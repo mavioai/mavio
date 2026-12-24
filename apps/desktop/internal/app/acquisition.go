@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -112,44 +113,44 @@ var mediaKinds = []struct {
 	{acquisitionv1.MediaKind_MEDIA_KIND_SERIES, "acquisition.series"},
 }
 
-func mediaKindTitle(c *ui.Context, k acquisitionv1.MediaKind) string {
+func mediaKindTitle(k acquisitionv1.MediaKind) string {
 	for _, m := range mediaKinds {
 		if m.kind == k {
-			return style.T(c, m.title)
+			return style.T(m.title)
 		}
 	}
 	return ""
 }
 
 // clientProtocols names the protocols a download client takes.
-func clientProtocols(c *ui.Context, x *acquisitionv1.DownloadClient) string {
-	names := []string{protocolTitle(c, x.GetProtocol())}
+func clientProtocols(x *acquisitionv1.DownloadClient) string {
+	names := []string{protocolTitle(x.GetProtocol())}
 	for _, p := range x.GetAdditionalProtocols() {
-		names = append(names, protocolTitle(c, p))
+		names = append(names, protocolTitle(p))
 	}
 	return strings.Join(names, " + ")
 }
 
-func protocolTitle(c *ui.Context, p acquisitionv1.DownloadProtocol) string {
+func protocolTitle(p acquisitionv1.DownloadProtocol) string {
 	switch p {
 	case acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT:
-		return style.T(c, "acquisition.torrent")
+		return style.T("acquisition.torrent")
 	case acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_USENET:
-		return style.T(c, "acquisition.usenet")
+		return style.T("acquisition.usenet")
 	case acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_ED2K:
-		return style.T(c, "acquisition.edonkey")
+		return style.T("acquisition.edonkey")
 	}
 	return ""
 }
 
-func privacyTitle(c *ui.Context, p acquisitionv1.IndexerPrivacy) string {
+func privacyTitle(p acquisitionv1.IndexerPrivacy) string {
 	switch p {
 	case acquisitionv1.IndexerPrivacy_INDEXER_PRIVACY_PUBLIC:
-		return style.T(c, "acquisition.public")
+		return style.T("acquisition.public")
 	case acquisitionv1.IndexerPrivacy_INDEXER_PRIVACY_SEMI_PRIVATE:
-		return style.T(c, "acquisition.semiPrivate")
+		return style.T("acquisition.semiPrivate")
 	case acquisitionv1.IndexerPrivacy_INDEXER_PRIVACY_PRIVATE:
-		return style.T(c, "acquisition.private")
+		return style.T("acquisition.private")
 	}
 	return ""
 }
@@ -161,14 +162,14 @@ func joinDetail(parts ...string) string {
 
 // leftOut tells why an indexer or download client is left out: it is
 // off, or failed, until when.
-func leftOut(c *ui.Context, enabled bool, failure string, until *timestamppb.Timestamp) string {
+func leftOut(enabled bool, failure string, until *timestamppb.Timestamp) string {
 	if !enabled {
-		return style.T(c, "acquisition.off")
+		return style.T("acquisition.off")
 	}
 	if until == nil || !until.AsTime().After(time.Now()) {
 		return ""
 	}
-	return style.T(c, "acquisition.leftOut", "when", fromNow(c, until.AsTime()), "failure", failure)
+	return style.T("acquisition.leftOut", "when", fromNow(until.AsTime()), "failure", failure)
 }
 
 func (a *App) profileService(id string) acquisitionv1connect.ProfileServiceClient {
@@ -253,7 +254,7 @@ func (a *App) acquisitionAction(what string, fn func(ctx context.Context, server
 	}()
 }
 
-func (a *App) acquisitionSection(c *ui.Context, r *ui.Route) {
+func (a *App) acquisitionSection(r *ui.Route) {
 	st := &a.settingsState.admin.acquisition
 	page, id := r.Query("acquisition"), r.Query("id")
 	if k := page + "/" + id; st.page != k {
@@ -263,35 +264,35 @@ func (a *App) acquisitionSection(c *ui.Context, r *ui.Route) {
 	}
 	switch page {
 	case "profile":
-		a.qualityProfilePage(c, id)
+		a.qualityProfilePage(id)
 	case "qualities":
-		a.qualityDefinitionsPage(c)
+		a.qualityDefinitionsPage()
 	case "formats":
-		a.customFormatsPage(c)
+		a.customFormatsPage()
 	case "format":
-		a.customFormatPage(c, id)
+		a.customFormatPage(id)
 	case "delays":
-		a.delayProfilesPage(c)
+		a.delayProfilesPage()
 	case "releases":
-		a.releaseProfilesPage(c)
+		a.releaseProfilesPage()
 	case "titleRules":
-		a.titleRulesPage(c)
+		a.titleRulesPage()
 	case "libraryRules":
-		a.libraryRulesPage(c)
+		a.libraryRulesPage()
 	case "client":
-		a.downloadClientPage(c, id)
+		a.downloadClientPage(id)
 	case "options":
-		a.acquisitionOptionsPage(c)
+		a.acquisitionOptionsPage()
 	case "requests":
-		a.requestSettingsPage(c)
+		a.requestSettingsPage()
 	default:
-		a.acquisitionList(c)
+		a.acquisitionList()
 	}
 }
 
-func (a *App) acquisitionList(c *ui.Context) {
+func (a *App) acquisitionList() {
 	st := &a.settingsState.admin.acquisition
-	sectionHeader(c, style.T(c, "settings.acquisition"), style.T(c, "acquisition.message"))
+	sectionHeader(style.T("settings.acquisition"), style.T("acquisition.message"))
 	indexers := a.acquisitionIndexers()
 	clients := adminTask(a, &st.clients, "download-clients", func(ctx context.Context, s string) (*acquisitionv1.ListDownloadClientsResponse, error) {
 		return a.downloadService(s).ListDownloadClients(ctx, &acquisitionv1.ListDownloadClientsRequest{})
@@ -310,16 +311,16 @@ func (a *App) acquisitionList(c *ui.Context) {
 		return id
 	}
 	// leftOutColor is the color of an indexer's or client's tile.
-	tileColor := func(enabled bool, failure string, color ui.Color) ui.Color {
+	tileColor := func(enabled bool, failure string, color mygostyle.Color) mygostyle.Color {
 		switch {
 		case !enabled:
-			return ui.RGB(0x8E, 0x8E, 0x93)
+			return mygostyle.RGB(0x8E, 0x8E, 0x93)
 		case failure != "":
-			return ui.RGB(0xFF, 0x95, 0x00)
+			return mygostyle.RGB(0xFF, 0x95, 0x00)
 		}
 		return color
 	}
-	colors := style.Colors(c)
+	colors := style.Colors()
 	// The result of an indexer's test under it, once tested.
 	testResult := func(k string) func() {
 		r, ok := st.tests[k]
@@ -327,42 +328,43 @@ func (a *App) acquisitionList(c *ui.Context) {
 			return nil
 		}
 		return func() {
-			text, color := style.T(c, "acquisition.testing"), colors.TextSecondary
+			text, color := style.T("acquisition.testing"), colors.TextSecondary
 			switch {
 			case r == nil:
 			case r.err != nil:
-				text, color = style.T(c, "acquisition.testFailed", "message", errorMessage(c, r.err)), colors.Danger
+				text, color = style.T("acquisition.testFailed", "message", errorMessage(r.err)), colors.Danger
 			case r.failure != "":
-				text, color = style.T(c, "acquisition.testFailed", "message", r.failure), colors.Danger
+				text, color = style.T("acquisition.testFailed", "message", r.failure), colors.Danger
 			case r.releases == 0:
-				text = style.T(c, "acquisition.testEmpty")
+				text = style.T("acquisition.testEmpty")
 			default:
-				text, color = style.T(c, "acquisition.testPassed", "count", r.releases), colors.Success
+				text, color = style.T("acquisition.testPassed", "count", r.releases), colors.Success
 			}
-			style.Text(ui.Text(c, text), style.Type(c).Footnote).TextColor(style.Color(color))
+			style.Text(ui.Text(text), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(color)))
 		}
 	}
-	group(c, "indexers", style.T(c, "acquisition.indexers"), style.T(c, "acquisition.indexersFooter"), func(g *settingsGroup) {
+	group("indexers", style.T("acquisition.indexers"), style.T("acquisition.indexersFooter"), func(g *settingsGroup) {
 		enabled := false
 		for _, x := range indexers.value.GetIndexers() {
-			failure := leftOut(c, x.GetEnabled(), x.GetFailure(), x.GetDisabledUntil())
+			failure := leftOut(x.GetEnabled(), x.GetFailure(), x.GetDisabledUntil())
 			k := x.GetPluginId() + "/" + x.GetId()
-			g.linkBelow(k, "search", tileColor(x.GetEnabled(), failure, ui.RGB(0x58, 0x56, 0xD6)), x.GetName(),
-				joinDetail(pluginName(x.GetPluginId()), protocolTitle(c, x.GetProtocol()), privacyTitle(c, x.GetPrivacy()),
-					style.T(c, "acquisition.priority", "priority", x.GetPriority()), failure), false, testResult(k))
+			g.linkBelow(k, "search", tileColor(x.GetEnabled(), failure, mygostyle.RGB(0x58, 0x56, 0xD6)), x.GetName(),
+				joinDetail(pluginName(x.GetPluginId()), protocolTitle(x.GetProtocol()), privacyTitle(x.GetPrivacy()),
+					style.T("acquisition.priority", "priority", x.GetPriority()), failure), false, testResult(k))
 			enabled = enabled || x.GetEnabled()
 		}
 		if enabled {
 			testing := slices.ContainsFunc(slices.Collect(maps.Values(st.tests)), func(r *indexerTest) bool { return r == nil })
-			label := style.T(c, "acquisition.testIndexers")
+			label := style.T("acquisition.testIndexers")
 			if testing {
-				label = style.T(c, "acquisition.testing")
+				label = style.T("acquisition.testing")
 			}
 			g.divider()
-			ui.Row(c.Key("test")).Padding(10, 16).Children(func() {
-				if smallButton(c, label, testing) {
+			ui.Row().Key("test").Style(mygostyle.Padding(10, 16)).Children(func() {
+				smallButton(label, testing, func() {
 					a.testIndexers(a.chosenServer().GetId(), indexers.value.GetIndexers())
-				}
+					a.dirty()
+				})
 			})
 		}
 		failures := indexers.value.GetFailures()
@@ -371,29 +373,30 @@ func (a *App) acquisitionList(c *ui.Context) {
 		}
 		switch {
 		case indexers.err != nil:
-			g.note(errorMessage(c, indexers.err), true)
+			g.note(errorMessage(indexers.err), true)
 		case indexers.loaded && len(indexers.value.GetIndexers()) == 0 && len(failures) == 0:
-			g.note(style.T(c, "acquisition.noIndexers"), false)
+			g.note(style.T("acquisition.noIndexers"), false)
 		}
 	})
-	group(c, "clients", style.T(c, "acquisition.clients"), style.T(c, "acquisition.clientsFooter"), func(g *settingsGroup) {
+	group("clients", style.T("acquisition.clients"), style.T("acquisition.clientsFooter"), func(g *settingsGroup) {
 		for _, x := range clients.value.GetClients() {
-			failure := leftOut(c, x.GetEnabled(), x.GetFailure(), x.GetDisabledUntil())
+			failure := leftOut(x.GetEnabled(), x.GetFailure(), x.GetDisabledUntil())
 			offline := x.GetPluginId() == offlineProvider
 			provider := pluginName(x.GetPluginId())
 			if offline {
-				provider = style.T(c, "storage.offline")
+				provider = style.T("storage.offline")
 			}
-			if g.link(x.GetPluginId()+"/"+x.GetId(), "downloads", tileColor(x.GetEnabled(), failure, ui.RGB(0x34, 0xC7, 0x59)), x.GetName(),
-				joinDetail(provider, clientProtocols(c, x),
-					style.T(c, "acquisition.priority", "priority", x.GetPriority()), failure), true) {
-				// A remote's offline downloads are set on the remote's page.
-				if offline {
-					a.router.Push(storagePath(x.GetId()))
-				} else {
-					a.router.Push(acquisitionPath("client", x.GetPluginId()+"/"+x.GetId()))
-				}
-			}
+			pid, cid := x.GetPluginId(), x.GetId()
+			g.link(pid+"/"+cid, "downloads", tileColor(x.GetEnabled(), failure, mygostyle.RGB(0x34, 0xC7, 0x59)), x.GetName(),
+				joinDetail(provider, clientProtocols(x),
+					style.T("acquisition.priority", "priority", x.GetPriority()), failure), true, func() {
+					// A remote's offline downloads are set on the remote's page.
+					if offline {
+						a.router.Push(storagePath(cid))
+					} else {
+						a.router.Push(acquisitionPath("client", pid+"/"+cid))
+					}
+				})
 		}
 		failures := clients.value.GetFailures()
 		for _, plugin := range slices.Sorted(func(yield func(string) bool) {
@@ -407,13 +410,13 @@ func (a *App) acquisitionList(c *ui.Context) {
 		}
 		switch {
 		case clients.err != nil:
-			g.note(errorMessage(c, clients.err), true)
+			g.note(errorMessage(clients.err), true)
 		case clients.loaded && len(clients.value.GetClients()) == 0 && len(failures) == 0:
-			g.note(style.T(c, "acquisition.noClients"), false)
+			g.note(style.T("acquisition.noClients"), false)
 		}
 	})
 	for _, k := range mediaKinds {
-		group(c, k.kind.String(), style.T(c, "acquisition.profilesOf", "kind", style.T(c, k.title)), "", func(g *settingsGroup) {
+		group(k.kind.String(), style.T("acquisition.profilesOf", "kind", style.T(k.title)), "", func(g *settingsGroup) {
 			var list []*acquisitionv1.QualityProfile
 			for _, p := range profiles.value {
 				if p.GetKind() == k.kind {
@@ -424,40 +427,42 @@ func (a *App) acquisitionList(c *ui.Context) {
 				return strings.Compare(strings.ToLower(x.GetName()), strings.ToLower(y.GetName()))
 			})
 			for _, p := range list {
+				pid := p.GetId()
 				detail := ""
 				if p.GetUpgradeAllowed() {
-					detail = style.T(c, "acquisition.upgrades")
+					detail = style.T("acquisition.upgrades")
 				}
-				if g.link(p.GetId(), "", ui.Color{}, p.GetName(), detail, true) {
-					a.router.Push(acquisitionPath("profile", p.GetId()))
-				}
+				g.link(pid, "", mygostyle.Color{}, p.GetName(), detail, true, func() {
+					a.router.Push(acquisitionPath("profile", pid))
+				})
 			}
-			if g.addRow(style.T(c, "acquisition.addProfile")) {
+			kind := k.kind
+			g.addRow(style.T("acquisition.addProfile"), func() {
 				id := "new-movie"
-				if k.kind == acquisitionv1.MediaKind_MEDIA_KIND_SERIES {
+				if kind == acquisitionv1.MediaKind_MEDIA_KIND_SERIES {
 					id = "new-series"
 				}
 				a.router.Push(acquisitionPath("profile", id))
-			}
+			})
 			if profiles.err != nil {
-				g.note(errorMessage(c, profiles.err), true)
+				g.note(errorMessage(profiles.err), true)
 			}
 		})
 	}
-	group(c, "rules", style.T(c, "acquisition.rules"), "", func(g *settingsGroup) {
+	group("rules", style.T("acquisition.rules"), "", func(g *settingsGroup) {
 		for _, l := range []struct {
 			page, icon string
-			color      ui.Color
+			color      mygostyle.Color
 			title      string
 		}{
-			{"qualities", "quality", ui.RGB(0xFF, 0x2D, 0x55), "qualities"},
-			{"formats", "filter", ui.RGB(0xAF, 0x52, 0xDE), "formats"},
-			{"delays", "pending", ui.RGB(0xFF, 0x95, 0x00), "delays"},
-			{"releases", "sort", ui.RGB(0x00, 0x7A, 0xFF), "releases"},
-			{"titleRules", "selector", ui.RGB(0x34, 0xC7, 0x59), "titlerules.title"},
-			{"libraryRules", "folder", ui.RGB(0x58, 0x56, 0xD6), "libraryrules.title"},
-			{"requests", "discover", ui.RGB(0x5A, 0xC8, 0xFA), "requestsettings.title"},
-			{"options", "settings", ui.RGB(0x8E, 0x8E, 0x93), "options.options"},
+			{"qualities", "quality", mygostyle.RGB(0xFF, 0x2D, 0x55), "qualities"},
+			{"formats", "filter", mygostyle.RGB(0xAF, 0x52, 0xDE), "formats"},
+			{"delays", "pending", mygostyle.RGB(0xFF, 0x95, 0x00), "delays"},
+			{"releases", "sort", mygostyle.RGB(0x00, 0x7A, 0xFF), "releases"},
+			{"titleRules", "selector", mygostyle.RGB(0x34, 0xC7, 0x59), "titlerules.title"},
+			{"libraryRules", "folder", mygostyle.RGB(0x58, 0x56, 0xD6), "libraryrules.title"},
+			{"requests", "discover", mygostyle.RGB(0x5A, 0xC8, 0xFA), "requestsettings.title"},
+			{"options", "settings", mygostyle.RGB(0x8E, 0x8E, 0x93), "options.options"},
 		} {
 			title := l.title
 			if !strings.Contains(title, ".") {
@@ -467,90 +472,108 @@ func (a *App) acquisitionList(c *ui.Context) {
 			if t, ok := strings.CutSuffix(title, ".title"); ok {
 				detail = t + ".detail"
 			}
-			if g.link(l.page, l.icon, l.color, style.T(c, title), style.T(c, detail), true) {
-				a.router.Push(acquisitionPath(l.page, ""))
-			}
+			page := l.page
+			g.link(page, l.icon, l.color, style.T(title), style.T(detail), true, func() {
+				a.router.Push(acquisitionPath(page, ""))
+			})
 		}
 	})
 }
 
 // numberField builds a number input of a value, which set takes when it
 // changes.
-func numberField(c *ui.Context, label string, value, lo, hi, step float64, set func(v float64)) {
+func numberField(label string, value, lo, hi, step float64, set func(v float64)) {
 	v := value
-	if ui.NumberInput(c, &v, lo, hi, step).Width(128).Label(label).Changed() {
-		set(v)
-	}
+	dirty := currentDirty()
+	ui.NumberInput(bindSignal(&v, func(val float64) {
+		set(val)
+		dirty()
+	}), lo, hi, step).Style(mygostyle.Width(128)).Label(label)
 }
 
-// moveButton builds a button moving a row up, or down, and reports a
-// click.
-func moveButton(c *ui.Context, up, disabled bool) bool {
-	colors := style.Colors(c)
-	label := style.T(c, "acquisition.moveDown")
+// moveButton builds a button moving a row up, or down.
+func moveButton(up, disabled bool, onClick ...func()) ui.Element {
+	colors := style.Colors()
+	label := style.T("acquisition.moveDown")
 	if up {
-		label = style.T(c, "acquisition.moveUp")
+		label = style.T("acquisition.moveUp")
 	}
-	b := ui.ButtonBase(c).Size(28, 28).Shrink(0).Radius(6).Center().Label(label).Tooltip(label).Disabled(disabled)
-	switch {
-	case disabled:
-		b.Opacity(0.3)
-	case b.Hovered():
-		b.Background(style.Color(colors.Fill))
+	attrs := []mygostyle.Attr{
+		mygostyle.Width(28),
+		mygostyle.Height(28),
+		mygostyle.NoShrink(true),
+		mygostyle.Radius(6),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Justify(mygostyle.Center),
 	}
+	if disabled {
+		attrs = append(attrs, mygostyle.Opacity(0.3))
+	} else {
+		attrs = append(attrs, mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))))
+	}
+	b := ui.ButtonBase().Style(attrs...).Label(label).Tooltip(label).Disabled(disabled)
 	b.Children(func() {
-		icon := ui.Icon(c, style.Icon("expand", false)).Size(16, 16).TextColor(style.Color(colors.TextSecondary))
+		iconAttrs := []mygostyle.Attr{mygostyle.Width(16), mygostyle.Height(16), mygostyle.TextColor(style.Color(colors.TextSecondary))}
 		if up {
-			icon.Rotate(180)
+			iconAttrs = append(iconAttrs, mygostyle.Rotate(180))
 		}
+		ui.Icon(style.Icon("expand", false)).Style(iconAttrs...)
 	})
-	return b.Clicked() && !disabled
+	if !disabled && len(onClick) > 0 && onClick[0] != nil {
+		fn := onClick[0]
+		dirty := currentDirty()
+		b.OnClick(func() {
+			fn()
+			dirty()
+		})
+	}
+	return b
 }
 
 // acquisitionSave builds a page's Save, labeled label, its notice once
 // saved and the error of the last change.
-func (a *App) acquisitionSave(c *ui.Context, label string, enabled, changed bool, save func()) {
-	a.acquisitionSaveWhy(c, label, enabled, changed, "", save)
+func (a *App) acquisitionSave(label string, enabled, changed bool, save func()) {
+	a.acquisitionSaveWhy(label, enabled, changed, "", save)
 }
 
 // acquisitionSaveWhy is acquisitionSave saying, beside a Save disabled
 // for a change, why: why names what the change still needs. Leaving the
 // page while changed asks first; discarding forgets the page's form.
-func (a *App) acquisitionSaveWhy(c *ui.Context, label string, enabled, changed bool, why string, save func()) {
+func (a *App) acquisitionSaveWhy(label string, enabled, changed bool, why string, save func()) {
 	st := &a.settingsState.admin.acquisition
 	a.guardUnsaved(changed, func() { st.page = "" })
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
+	ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
 		if st.busy == "save" {
 			label = "…"
 		}
-		if ui.PrimaryButton(c, label).Disabled(!enabled || st.busy != "").Clicked() {
+		ui.PrimaryButton(label).Disabled(!enabled || st.busy != "").OnClick(func() {
 			save()
-		}
+		})
 		if changed && !enabled && why != "" {
-			secondaryText(c, why)
+			secondaryText(why)
 		}
 		if st.notice != "" && !changed {
-			secondaryText(c, style.T(c, st.notice))
+			secondaryText(style.T(st.notice))
 		}
 		if st.err != nil {
-			dangerText(c, errorMessage(c, st.err))
+			dangerText(errorMessage(st.err))
 		}
 	})
 }
 
-func (a *App) qualityDefinitionsPage(c *ui.Context) {
+func (a *App) qualityDefinitionsPage() {
 	st := &a.settingsState.admin.acquisition
-	colors := style.Colors(c)
-	a.backTo(c, style.T(c, "settings.acquisition"), acquisitionPath("", ""))
-	sectionHeader(c, style.T(c, "acquisition.qualities"), style.T(c, "acquisition.qualitiesMessage"))
+	colors := style.Colors()
+	a.backTo(style.T("settings.acquisition"), acquisitionPath("", ""))
+	sectionHeader(style.T("acquisition.qualities"), style.T("acquisition.qualitiesMessage"))
 	labels := make([]string, len(mediaKinds))
 	for i, k := range mediaKinds {
-		labels[i] = style.T(c, k.title)
+		labels[i] = style.T(k.title)
 	}
-	ui.Row(c).Children(func() {
-		if choose(c, style.T(c, "acquisition.kind"), &st.kind, labels) {
+	ui.Row().Children(func() {
+		choose(style.T("acquisition.kind"), &st.kind, labels, func(int) {
 			st.sizes, st.notice, st.err = nil, "", nil
-		}
+		})
 	})
 	kind := mediaKinds[st.kind].kind
 	t := a.qualityDefinitions(kind)
@@ -561,16 +584,17 @@ func (a *App) qualityDefinitionsPage(c *ui.Context) {
 		}
 	}
 	const most = 1_000_000
-	group(c, "definitions", "", style.T(c, "acquisition.qualitiesFooter"), func(g *settingsGroup) {
+	group("definitions", "", style.T("acquisition.qualitiesFooter"), func(g *settingsGroup) {
 		g.divider()
-		ui.Row(c.Key("head")).MinHeight(44).Padding(0, 16).Gap(12).AlignItems(ui.Center).Children(func() {
+		ui.Row().Key("head").Style(mygostyle.MinHeight(44), mygostyle.Padding(0, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
 			head := func(key string, width float32) {
-				t := style.Text(ui.Text(c, style.T(c, key)), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+				attrs := []mygostyle.Attr{mygostyle.TextColor(style.Color(colors.TextSecondary))}
 				if width > 0 {
-					t.Width(width)
+					attrs = append(attrs, mygostyle.Width(width))
 				} else {
-					t.Grow(1)
+					attrs = append(attrs, mygostyle.Grow(1))
 				}
+				style.Text(ui.Text(style.T(key)), style.Type().Footnote).Style(attrs...)
 			}
 			head("acquisition.quality", 0)
 			head("acquisition.minSize", 128)
@@ -593,21 +617,21 @@ func (a *App) qualityDefinitionsPage(c *ui.Context) {
 			}
 			title := d.GetTitle()
 			g.divider()
-			ui.Row(c.Key(q)).MinHeight(52).Padding(8, 16).Gap(12).AlignItems(ui.Center).Children(func() {
-				style.Text(ui.Text(c, title), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).Grow(1).MinWidth(0)
-				numberField(c.Key("min"), title+" "+style.T(c, "acquisition.minSize"), d.GetMinSize(), 0, most, 0.1,
+			ui.Row().Key(q).Style(mygostyle.MinHeight(52), mygostyle.Padding(8, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+				style.Text(ui.Text(title), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Grow(1), mygostyle.MinWidth(0))
+				numberField(title+" "+style.T("acquisition.minSize"), d.GetMinSize(), 0, most, 0.1,
 					func(v float64) { set(func(d *acquisitionv1.QualityDefinition) { d.SetMinSize(v) }) })
-				numberField(c.Key("preferred"), title+" "+style.T(c, "acquisition.preferredSize"), d.GetPreferredSize(), 0, most, 0.1,
+				numberField(title+" "+style.T("acquisition.preferredSize"), d.GetPreferredSize(), 0, most, 0.1,
 					func(v float64) { set(func(d *acquisitionv1.QualityDefinition) { d.SetPreferredSize(v) }) })
-				numberField(c.Key("max"), title+" "+style.T(c, "acquisition.maxSize"), d.GetMaxSize(), 0, most, 0.1,
+				numberField(title+" "+style.T("acquisition.maxSize"), d.GetMaxSize(), 0, most, 0.1,
 					func(v float64) { set(func(d *acquisitionv1.QualityDefinition) { d.SetMaxSize(v) }) })
 			})
 		}
 		if t.err != nil {
-			g.note(errorMessage(c, t.err), true)
+			g.note(errorMessage(t.err), true)
 		}
 	})
-	a.acquisitionSave(c, style.T(c, "action.save"), len(changed) > 0, len(changed) > 0, func() {
+	a.acquisitionSave(style.T("action.save"), len(changed) > 0, len(changed) > 0, func() {
 		a.acquisitionAction("save", func(ctx context.Context, s string) error {
 			_, err := a.profileService(s).UpdateQualityDefinitions(ctx, acquisitionv1.UpdateQualityDefinitionsRequest_builder{
 				Kind: &kind, Definitions: changed,
@@ -628,9 +652,9 @@ func itemID(it *acquisitionv1.QualityProfileItem) int32 {
 
 // qualityProfilePage builds a quality profile's page; id is "new-movie"
 // or "new-series" for one to add.
-func (a *App) qualityProfilePage(c *ui.Context, id string) {
+func (a *App) qualityProfilePage(id string) {
 	st := &a.settingsState.admin.acquisition
-	a.backTo(c, style.T(c, "settings.acquisition"), acquisitionPath("", ""))
+	a.backTo(style.T("settings.acquisition"), acquisitionPath("", ""))
 	profiles := a.qualityProfiles()
 	isNew := strings.HasPrefix(id, "new-")
 	kind := acquisitionv1.MediaKind_MEDIA_KIND_MOVIE
@@ -645,18 +669,18 @@ func (a *App) qualityProfilePage(c *ui.Context, id string) {
 	}
 	defs := a.qualityDefinitions(kind)
 	if !isNew && profiles.loaded && profiles.err == nil && saved == nil {
-		sectionHeader(c, style.T(c, "acquisition.profile"), "")
-		secondaryText(c, style.T(c, "acquisition.noProfile"))
+		sectionHeader(style.T("acquisition.profile"), "")
+		secondaryText(style.T("acquisition.noProfile"))
 		return
 	}
 	title := saved.GetName()
 	if title == "" {
-		title = style.T(c, "acquisition.newProfile")
+		title = style.T("acquisition.newProfile")
 	}
-	sectionHeader(c, title, mediaKindTitle(c, kind))
+	sectionHeader(title, mediaKindTitle(kind))
 	for _, err := range []error{profiles.err, defs.err} {
 		if err != nil {
-			dangerText(c, errorMessage(c, err))
+			dangerText(errorMessage(err))
 		}
 	}
 	if st.profile == nil {
@@ -677,12 +701,12 @@ func (a *App) qualityProfilePage(c *ui.Context, id string) {
 	if st.profile == nil || !defs.loaded {
 		return
 	}
-	a.profileForm(c, defs.value)
+	a.profileForm(defs.value)
 }
 
-func (a *App) profileForm(c *ui.Context, defs []*acquisitionv1.QualityDefinition) {
+func (a *App) profileForm(defs []*acquisitionv1.QualityDefinition) {
 	st := &a.settingsState.admin.acquisition
-	colors := style.Colors(c)
+	colors := style.Colors()
 	d := st.profile
 	isNew := st.profile0.GetId() == ""
 	titles := map[int32]string{}
@@ -723,21 +747,22 @@ func (a *App) profileForm(c *ui.Context, defs []*acquisitionv1.QualityDefinition
 		}
 		edited()
 	}
-	group(c, "profile", "", "", func(g *settingsGroup) {
-		g.row(style.T(c, "acquisition.profileName"), "", nil, func() {
+	group("profile", "", "", func(g *settingsGroup) {
+		g.row(style.T("acquisition.profileName"), "", nil, func() {
 			name := d.GetName()
-			if ui.TextInput(c, &name).Width(288).Label(style.T(c, "acquisition.profileName")).Changed() {
-				d.SetName(name)
+			ui.TextInput(bindSignal(&name, func(v string) {
+				d.SetName(v)
 				edited()
-			}
+				a.dirty()
+			})).Style(mygostyle.Width(288)).Label(style.T("acquisition.profileName"))
 		})
 		upgrade := d.GetUpgradeAllowed()
-		if g.switchRow(style.T(c, "acquisition.upgradeAllowed"), style.T(c, "acquisition.upgradeAllowedDetail"), &upgrade) {
-			d.SetUpgradeAllowed(upgrade)
+		g.switchRow(style.T("acquisition.upgradeAllowed"), style.T("acquisition.upgradeAllowedDetail"), &upgrade, func(v bool) {
+			d.SetUpgradeAllowed(v)
 			edited()
-		}
+		})
 		if upgrade {
-			g.row(style.T(c, "acquisition.cutoff"), style.T(c, "acquisition.cutoffDetail"), nil, func() {
+			g.row(style.T("acquisition.cutoff"), style.T("acquisition.cutoffDetail"), nil, func() {
 				var values, labels []string
 				if !slices.ContainsFunc(allowed, func(it *acquisitionv1.QualityProfileItem) bool { return itemID(it) == d.GetCutoff() }) {
 					values, labels = append(values, strconv.Itoa(int(d.GetCutoff()))), append(labels, "—")
@@ -745,82 +770,79 @@ func (a *App) profileForm(c *ui.Context, defs []*acquisitionv1.QualityDefinition
 				for _, it := range slices.Backward(allowed) {
 					values, labels = append(values, strconv.Itoa(int(itemID(it)))), append(labels, nameOf(it))
 				}
-				cutoff := strconv.Itoa(int(d.GetCutoff()))
-				chooseString(c, style.T(c, "acquisition.cutoff"), &cutoff, values, labels)
-				if n, err := strconv.Atoi(cutoff); err == nil && int32(n) != d.GetCutoff() {
-					d.SetCutoff(int32(n))
-					edited()
-				}
+				i := max(0, slices.Index(values, strconv.Itoa(int(d.GetCutoff()))))
+				choose(style.T("acquisition.cutoff"), &i, labels, func(i int) {
+					if n, err := strconv.Atoi(values[i]); err == nil && int32(n) != d.GetCutoff() {
+						d.SetCutoff(int32(n))
+						edited()
+					}
+				})
 			})
 		}
 		if d.GetKind() == acquisitionv1.MediaKind_MEDIA_KIND_MOVIE {
-			g.row(style.T(c, "acquisition.language"), style.T(c, "acquisition.languageDetail"), nil, func() {
+			g.row(style.T("acquisition.language"), style.T("acquisition.languageDetail"), nil, func() {
 				values := []string{"", "Original", "Unknown"}
-				labels := []string{style.T(c, "acquisition.languageAny"), style.T(c, "acquisition.languageOriginal"), style.T(c, "acquisition.languageUnknown")}
-				sorted, names := sortedReleaseLanguages(c)
+				labels := []string{style.T("acquisition.languageAny"), style.T("acquisition.languageOriginal"), style.T("acquisition.languageUnknown")}
+				sorted, names := sortedReleaseLanguages()
 				values, labels = append(values, sorted...), append(labels, names...)
 				language := d.GetLanguage()
 				if language == "Any" {
 					language = ""
 				}
-				was := language
-				chooseString(c, style.T(c, "acquisition.language"), &language, values, labels)
-				if language != was {
-					d.SetLanguage(language)
+				i := max(0, slices.Index(values, language))
+				choose(style.T("acquisition.language"), &i, labels, func(i int) {
+					d.SetLanguage(values[i])
 					edited()
-				}
+				})
 			})
 		}
 	})
-	group(c, "qualities", style.T(c, "acquisition.profileQualities"), style.T(c, "acquisition.profileQualitiesFooter"), func(g *settingsGroup) {
+	group("qualities", style.T("acquisition.profileQualities"), style.T("acquisition.profileQualitiesFooter"), func(g *settingsGroup) {
 		// Best first, as Radarr shows them; the profile keeps them lowest
 		// first.
 		for i := len(items) - 1; i >= 0; i-- {
-			it := items[i]
+			idx := i
+			it := items[idx]
 			name := nameOf(it)
 			g.divider()
-			ui.Row(c.Key(itemID(it))).MinHeight(44).Padding(6, 16).Gap(12).AlignItems(ui.Center).Children(func() {
+			ui.Row().Key(itemID(it)).Style(mygostyle.MinHeight(44), mygostyle.Padding(6, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
 				on := it.GetAllowed()
-				if ui.Switch(c, &on).Label(name).Changed() {
+				ui.Switch(bindBoolChange(&on, func(v bool) {
 					next := slices.Clone(items)
 					n := proto.CloneOf(it)
-					n.SetAllowed(on)
+					n.SetAllowed(v)
 					for _, q := range n.GetItems() {
-						q.SetAllowed(on)
+						q.SetAllowed(v)
 					}
-					next[i] = n
+					next[idx] = n
 					setItems(next)
-				}
-				ui.Column(c).Grow(1).MinWidth(0).Children(func() {
+				}), "").Label(name)
+				ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
 					color := colors.TextPrimary
 					if !on {
 						color = colors.TextSecondary
 					}
-					style.Text(ui.Text(c, name), style.Type(c).Body).TextColor(style.Color(color))
+					style.Text(ui.Text(name), style.Type().Body).Style(mygostyle.TextColor(style.Color(color)))
 					if it.GetId() > 0 {
 						var names []string
 						for _, q := range it.GetItems() {
 							names = append(names, nameOf(q))
 						}
-						style.Text(ui.Text(c, strings.Join(names, ", ")), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+						style.Text(ui.Text(strings.Join(names, ", ")), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 					}
 				})
 				move := func(by int) {
 					next := slices.Clone(items)
-					next[i], next[i+by] = next[i+by], next[i]
+					next[idx], next[idx+by] = next[idx+by], next[idx]
 					setItems(next)
 				}
-				if moveButton(c.Key("up"), true, i == len(items)-1) {
-					move(1)
-				}
-				if moveButton(c.Key("down"), false, i == 0) {
-					move(-1)
-				}
+				moveButton(true, idx == len(items)-1, func() { move(1) })
+				moveButton(false, idx == 0, func() { move(-1) })
 			})
 		}
 	})
 	formats := a.customFormats()
-	group(c, "scores", style.T(c, "acquisition.formatScores"), style.T(c, "acquisition.formatScoresFooter"), func(g *settingsGroup) {
+	group("scores", style.T("acquisition.formatScores"), style.T("acquisition.formatScoresFooter"), func(g *settingsGroup) {
 		const most = 100_000
 		for _, f := range formats.value {
 			fid := f.GetId()
@@ -831,7 +853,7 @@ func (a *App) profileForm(c *ui.Context, defs []*acquisitionv1.QualityDefinition
 				}
 			}
 			g.row(f.GetName(), "", nil, func() {
-				numberField(c, f.GetName(), score, -most, most, 1, func(v float64) {
+				numberField(f.GetName(), score, -most, most, 1, func(v float64) {
 					scores := slices.DeleteFunc(slices.Clone(d.GetFormatScores()), func(s *acquisitionv1.FormatScore) bool { return s.GetFormatId() == fid })
 					if v != 0 {
 						scores = append(scores, acquisitionv1.FormatScore_builder{FormatId: &fid, Score: new(int32(v))}.Build())
@@ -843,13 +865,13 @@ func (a *App) profileForm(c *ui.Context, defs []*acquisitionv1.QualityDefinition
 		}
 		switch {
 		case formats.err != nil:
-			g.note(errorMessage(c, formats.err), true)
+			g.note(errorMessage(formats.err), true)
 		case formats.loaded && len(formats.value) == 0:
-			g.note(style.T(c, "acquisition.noFormats"), false)
+			g.note(style.T("acquisition.noFormats"), false)
 		}
 		score := func(key string, value int32, lo float64, set func(int32)) {
-			g.row(style.T(c, key), style.T(c, key+"Detail"), nil, func() {
-				numberField(c, style.T(c, key), float64(value), lo, most, 1, func(v float64) {
+			g.row(style.T(key), style.T(key+"Detail"), nil, func() {
+				numberField(style.T(key), float64(value), lo, most, 1, func(v float64) {
 					set(int32(v))
 					edited()
 				})
@@ -862,18 +884,18 @@ func (a *App) profileForm(c *ui.Context, defs []*acquisitionv1.QualityDefinition
 		}
 	})
 	changed := !proto.Equal(d, st.profile0)
-	label := style.T(c, "action.save")
+	label := style.T("action.save")
 	if isNew {
-		label = style.T(c, "acquisition.create")
+		label = style.T("acquisition.create")
 	}
 	why := ""
 	switch {
 	case strings.TrimSpace(d.GetName()) == "":
-		why = style.T(c, "acquisition.profileNeedsName")
+		why = style.T("acquisition.profileNeedsName")
 	case len(allowed) == 0:
-		why = style.T(c, "acquisition.profileNeedsQuality")
+		why = style.T("acquisition.profileNeedsQuality")
 	}
-	a.acquisitionSaveWhy(c, label, changed && why == "", changed, why, func() {
+	a.acquisitionSaveWhy(label, changed && why == "", changed, why, func() {
 		p := proto.CloneOf(d)
 		p.SetName(strings.TrimSpace(p.GetName()))
 		var created string
@@ -897,7 +919,7 @@ func (a *App) profileForm(c *ui.Context, defs []*acquisitionv1.QualityDefinition
 	if isNew {
 		return
 	}
-	a.removeButton(c, "acquisition.removeProfile", "acquisition.removeProfileConfirm", "acquisition.removeProfileDetail", st.profile0.GetName(),
+	a.removeButton("acquisition.removeProfile", "acquisition.removeProfileConfirm", "acquisition.removeProfileDetail", st.profile0.GetName(),
 		func(ctx context.Context, s string) error {
 			_, err := a.profileService(s).DeleteQualityProfile(ctx, acquisitionv1.DeleteQualityProfileRequest_builder{Id: new(st.profile0.GetId())}.Build())
 			return err
@@ -906,18 +928,22 @@ func (a *App) profileForm(c *ui.Context, defs []*acquisitionv1.QualityDefinition
 
 // removeButton builds the button deleting what a page shows, which asks
 // first, then goes back to back.
-func (a *App) removeButton(c *ui.Context, label, confirm, detail, name string, remove func(ctx context.Context, s string) error, back string) {
+func (a *App) removeButton(label, confirm, detail, name string, remove func(ctx context.Context, s string) error, back string) {
 	st := &a.settingsState.admin.acquisition
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		if dangerButton(c, style.T(c, label), st.busy != "") {
+	ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+		dangerButton(style.T(label), st.busy != "", func() {
 			st.confirming = true
-		}
+			a.dirty()
+		})
 		if st.busy == "delete" {
-			secondaryText(c, "…")
+			secondaryText("…")
 		}
 	})
-	if ui.AlertDialog(c, &st.confirming, style.T(c, confirm, "name", name), style.T(c, detail),
-		style.T(c, "action.cancel"), style.T(c, label)) == 1 {
-		a.acquisitionAction("delete", remove, func() { a.replace(back) })
-	}
+	ui.AlertDialog(bindBool(&st.confirming), style.T(confirm, "name", name), style.T(detail),
+		ui.AlertButton{Label: style.T("action.cancel")},
+		ui.AlertButton{Label: style.T(label), OnClick: func() {
+			a.acquisitionAction("delete", remove, func() { a.replace(back) })
+			a.dirty()
+		}},
+	)
 }

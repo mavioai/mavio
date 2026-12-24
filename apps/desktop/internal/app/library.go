@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
@@ -24,7 +25,6 @@ type grid struct {
 	more    bool
 	loading bool
 	err     error
-	state   ui.GridState
 	started time.Time // when it started loading for key
 }
 
@@ -38,12 +38,12 @@ type libraryState struct {
 
 // library builds a library: its Recommended tab and the grid of all its
 // items.
-func (a *App) library(c *ui.Context, r *ui.Route) {
+func (a *App) library(r *ui.Route) {
 	server, id := r.Param("server"), r.Param("id")
 	name, kind := "", capiv1.LibraryType_LIBRARY_TYPE_UNSPECIFIED
 	for _, l := range a.serverLibraries(server).value.GetLibraries() {
 		if l.GetId() == id {
-			name, kind = libraryName(c, l), l.GetKind()
+			name, kind = libraryName(l), l.GetKind()
 		}
 	}
 	// The collections and playlists users curate have no hubs: they show
@@ -59,30 +59,30 @@ func (a *App) library(c *ui.Context, r *ui.Route) {
 		if hubless {
 			return
 		}
-		if style.TV(c) {
-			a.tvPill(c, []string{style.T(c, "library.recommended"), style.T(c, "library.all")}, &st.tab)
+		if style.TV() {
+			a.tvPill([]string{style.T("library.recommended"), style.T("library.all")}, &st.tab)
 			return
 		}
-		segmented(c, &st.tab, style.T(c, "library.recommended"), style.T(c, "library.all")).Width(240)
+		segmented(&st.tab, style.T("library.recommended"), style.T("library.all")).Style(mygostyle.Width(240))
 	}
 	if st.tab == 0 && !hubless {
 		t := load(a, &st.recommended, key("recommended", server, id, a.generation), func(ctx context.Context) ([]*capiv1.Row, error) {
 			m, err := a.opts.Core.Call(ctx, capiv1.Request_builder{GetRecommended: capiv1.GetRecommended_builder{ServerId: server, LibraryId: id}.Build()}.Build())
 			return m.GetRows().GetRows(), err
 		})
-		ui.Column(c).Fill().Children(func() {
-			a.pageHeader(c, name, tabs)
-			if taskStatus(c, t, func() { st.recommended.key = "" }, nil) {
+		ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill)).Children(func() {
+			a.pageHeader(name, tabs)
+			if taskStatus(t, func() { st.recommended.key = "" }, nil) {
 				return
 			}
 			if len(t.value) == 0 {
-				statusView(c, "", style.T(c, "state.empty"), "", nil)
+				statusView("", style.T("state.empty"), "", nil)
 				return
 			}
-			ui.Scroll(c).TrackScroll(a.pageScroll(a.pagePath)).Grow(1).Children(func() {
-				ui.Column(c).Gap(32).Padding(0, 0, 40).Children(func() {
+			ui.ScrollView().TrackScroll(a.pageScroll(a.pagePath)).Style(mygostyle.Grow(1)).Children(func() {
+				ui.Column().Style(mygostyle.Gap(32), mygostyle.Padding(0, 0, 40)).Children(func() {
 					for _, row := range t.value {
-						a.row(c, row)
+						a.row(row)
 					}
 				})
 			})
@@ -94,7 +94,7 @@ func (a *App) library(c *ui.Context, r *ui.Route) {
 	var value, valueLabel string
 	for _, v := range []struct{ query, label string }{{"genre", "library.genreValue"}, {"tag", "library.tagValue"}, {"studio", "library.studioValue"}} {
 		if q := r.Query(v.query); q != "" && value == "" {
-			value, valueLabel = v.query+"\x00"+q, style.T(c, v.label, "value", q)
+			value, valueLabel = v.query+"\x00"+q, style.T(v.label, "value", q)
 		}
 	}
 	filters := []string{"library.filterAll", "library.filterUnplayed", "library.filterPlayed", "library.filterFavorites"}
@@ -112,50 +112,55 @@ func (a *App) library(c *ui.Context, r *ui.Route) {
 	sortName := ""
 	for _, s := range sorts {
 		if s.sort == st.sort {
-			sortName = style.T(c, s.key)
+			sortName = style.T(s.key)
 		}
 	}
 	controls := func() {
 		tabs()
-		if valueLabel != "" && a.valuePill(c, valueLabel).Clicked() {
-			a.router.Replace(libraryPath(server, id, "", ""))
+		if valueLabel != "" {
+			a.valuePill(valueLabel).OnClick(func() {
+				a.router.Replace(libraryPath(server, id, "", ""))
+				a.dirty()
+			})
 		}
 		// On the television, the filters are a pill alike, which focus
 		// applies (docs/tv.md §6.3).
-		if style.TV(c) {
+		if style.TV() {
 			labels := make([]string, len(filters))
 			for i, f := range filters {
-				labels[i] = style.T(c, f)
+				labels[i] = style.T(f)
 			}
-			a.tvPill(c, labels, &st.filter)
+			a.tvPill(labels, &st.filter)
 		}
-		ui.Spacer(c)
-		if style.TV(c) {
+		ui.Spacer()
+		if style.TV() {
 			labels := make([]string, len(sorts))
 			current := 0
 			for i, s := range sorts {
-				labels[i] = style.T(c, s.key)
+				labels[i] = style.T(s.key)
 				if s.sort == st.sort {
 					current = i
 				}
 			}
-			if i := a.tvChoiceMenu(c, "sort", "sort", style.T(c, "library.sortBy", "sort", sortName), labels, current); i >= 0 {
+			if i := a.tvChoiceMenu("sort", "sort", style.T("library.sortBy", "sort", sortName), labels, current); i >= 0 {
 				st.sort = sorts[i].sort
 			}
 			return
 		}
-		ui.MenuButton(c, style.T(c, "library.sortBy", "sort", sortName), func(m *ui.Menu) {
+		ui.MenuButton(style.T("library.sortBy", "sort", sortName), func(m *ui.Menu) {
 			for _, s := range sorts {
-				if m.Item(style.T(c, s.key)).Checked(s.sort == st.sort).Chosen() {
+				m.Item(style.T(s.key)).Checked(s.sort == st.sort).OnClick(func() {
 					st.sort = s.sort
-				}
+					a.dirty()
+				})
 			}
 		})
-		ui.MenuButton(c, style.T(c, filters[st.filter]), func(m *ui.Menu) {
+		ui.MenuButton(style.T(filters[st.filter]), func(m *ui.Menu) {
 			for i, f := range filters {
-				if m.Item(style.T(c, f)).Checked(i == st.filter).Chosen() {
+				m.Item(style.T(f)).Checked(i == st.filter).OnClick(func() {
 					st.filter = i
-				}
+					a.dirty()
+				})
 			}
 		})
 	}
@@ -177,7 +182,7 @@ func (a *App) library(c *ui.Context, r *ui.Route) {
 		filter.Studio = v
 	}
 	f := filter.Build()
-	a.cardGrid(c, key("library", server, id, st.sort, st.filter, value), name, controls, func(ctx context.Context, offset, limit uint32) (*capiv1.Page, error) {
+	a.cardGrid(key("library", server, id, st.sort, st.filter, value), name, controls, func(ctx context.Context, offset, limit uint32) (*capiv1.Page, error) {
 		m, err := a.opts.Core.Call(ctx, capiv1.Request_builder{ListLibraryItems: capiv1.ListLibraryItems_builder{
 			ServerId: server, LibraryId: id, Sort: st.sort, Filter: f, Offset: offset, Limit: limit,
 		}.Build()}.Build())
@@ -207,53 +212,56 @@ func cutValue(v string) (kind, value string, ok bool) {
 
 // valuePill builds the accent pill telling a library's value filter,
 // which removes it.
-func (a *App) valuePill(c *ui.Context, label string) ui.Element {
-	colors := style.Colors(c)
-	tv := style.TV(c)
-	b := ui.ButtonBase(c).Height(32).Padding(0, 10, 0, 14).Gap(6).Radius(design.RadiusFull).AlignItems(ui.Center).
-		Background(style.Color(colors.Accent)).Label(label + ", " + style.T(c, "library.clearValue"))
+func (a *App) valuePill(label string) ui.Element {
+	colors := style.Colors()
+	tv := style.TV()
+	attrs := []mygostyle.Attr{
+		mygostyle.Gap(6), mygostyle.Radius(design.RadiusFull), mygostyle.Align(mygostyle.Center),
+		mygostyle.Background(style.Color(colors.Accent)),
+		mygostyle.Hover(mygostyle.Opacity(0.9)),
+	}
 	if tv {
-		b.Height(48).Padding(0, 20)
+		attrs = append(attrs, mygostyle.Height(48), mygostyle.Padding(0, 20))
+	} else {
+		attrs = append(attrs, mygostyle.Height(32), mygostyle.Padding(0, 10, 0, 14))
 	}
-	if b.Hovered() {
-		b.Opacity(0.9)
-	}
+	b := ui.ButtonBase().Style(attrs...).Label(label + ", " + style.T("library.clearValue"))
 	b.Children(func() {
-		ts := style.Type(c).Callout
+		ts := style.Type().Callout
 		if tv {
-			ts = style.Type(c).Headline
+			ts = style.Type().Headline
 		}
-		style.Text(ui.Text(c, label), ts).FontWeight(600).TextColor(style.Color(colors.OnAccent)).SingleLine()
-		ui.Icon(c, style.Icon("close", false)).Size(14, 14).TextColor(style.Color(colors.OnAccent))
+		style.Text(ui.Text(label), ts).Style(mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.OnAccent)), mygostyle.SingleLine(true))
+		ui.Icon(style.Icon("close", false)).Style(mygostyle.Width(14), mygostyle.Height(14), mygostyle.TextColor(style.Color(colors.OnAccent)))
 	})
 	return b
 }
 
 // pageHeader builds the top of a page with a title and controls beside it.
-func (a *App) pageHeader(c *ui.Context, title string, controls func()) {
-	colors := style.Colors(c)
+func (a *App) pageHeader(title string, controls func()) {
+	colors := style.Colors()
 	// On the television, the name heads the page at the top left, beside
 	// the controls (docs/tv.md §6.3).
-	if style.TV(c) {
-		ui.Row(c).Padding(48, style.Layout(c).Margin, 24).Gap(32).AlignItems(ui.Center).DragWindow().Children(func() {
-			style.Text(ui.Text(c, title), style.Type(c).Title1).TextColor(style.Color(colors.TextPrimary)).SingleLine().Shrink(1)
+	if style.TV() {
+		ui.Row().Style(mygostyle.Padding(48, style.Layout().Margin, 24), mygostyle.Gap(32), mygostyle.Align(mygostyle.Center)).DragWindow().Children(func() {
+			style.Text(ui.Text(title), style.Type().Title1).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true), mygostyle.Shrink(1))
 			if controls != nil {
-				ui.Row(c).Grow(1).Gap(16).AlignItems(ui.Center).Children(controls)
+				ui.Row().Style(mygostyle.Grow(1), mygostyle.Gap(16), mygostyle.Align(mygostyle.Center)).Children(controls)
 			}
 		})
 		return
 	}
-	ui.Column(c).Padding(a.pageTop(c), style.Layout(c).Margin, 16).Gap(12).DragWindow().Children(func() {
-		style.Text(ui.Text(c, title), style.Type(c).Title1).TextColor(style.Color(colors.TextPrimary)).SingleLine()
+	ui.Column().Style(mygostyle.Padding(a.pageTop(), style.Layout().Margin, 16), mygostyle.Gap(12)).DragWindow().Children(func() {
+		style.Text(ui.Text(title), style.Type().Title1).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true))
 		if controls != nil {
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(controls)
+			ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(controls)
 		}
 	})
 }
 
 // cardGrid builds a page of a grid of cards that fetch loads page by page,
 // starting anew when id changes.
-func (a *App) cardGrid(c *ui.Context, id, title string, controls func(), fetch func(ctx context.Context, offset, limit uint32) (*capiv1.Page, error)) {
+func (a *App) cardGrid(id, title string, controls func(), fetch func(ctx context.Context, offset, limit uint32) (*capiv1.Page, error)) {
 	g := a.grids[id]
 	if g == nil {
 		g = &grid{}
@@ -261,7 +269,7 @@ func (a *App) cardGrid(c *ui.Context, id, title string, controls func(), fetch f
 	}
 	k := key(id, a.generation)
 	if g.key != k {
-		*g = grid{key: k, total: -1, more: true, state: g.state, started: time.Now()}
+		*g = grid{key: k, total: -1, more: true, started: time.Now()}
 	}
 	next := func() {
 		if g.loading || !g.more || g.err != nil {
@@ -290,70 +298,72 @@ func (a *App) cardGrid(c *ui.Context, id, title string, controls func(), fetch f
 	if len(g.cards) == 0 {
 		next()
 	}
-	colors := style.Colors(c)
-	ui.Column(c).Fill().Children(func() {
-		a.pageHeader(c, title, func() {
+	colors := style.Colors()
+	ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill)).Children(func() {
+		a.pageHeader(title, func() {
 			if controls != nil {
 				controls()
 			}
 			if g.total >= 0 {
-				style.Text(ui.Text(c, style.T(c, "library.itemCount", "count", g.total)), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+				style.Text(ui.Text(style.T("library.itemCount", "count", g.total)), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 			}
 		})
 		switch {
 		case len(g.cards) == 0 && g.err != nil:
-			statusView(c, "error", style.T(c, "state.error"), errorMessage(c, g.err), func() { g.err = nil; next() })
+			statusView("error", style.T("state.error"), errorMessage(g.err), func() { g.err = nil; next() })
 			return
 		case len(g.cards) == 0 && !g.more:
-			statusView(c, "", style.T(c, "state.empty"), "", nil)
+			statusView("", style.T("state.empty"), "", nil)
 			return
 		case len(g.cards) == 0:
-			loading(c, g.started)
+			loading(g.started)
 			return
 		}
-		width, _ := a.gridColumns(c)
+		width, _ := a.gridColumns()
 		height := width*1.5 + 58
-		ui.GridView(c, &g.state, len(g.cards), width-1, height, func(i int) {
-			if i >= len(g.cards)-pageSize/2 {
+		ui.GridView(g.cards, func(card *capiv1.Card) string {
+			return card.GetServerId() + "\x00" + card.GetItemId()
+		}, func(card *capiv1.Card, r ui.ListRow) {
+			if r.Index() >= len(g.cards)-pageSize/2 {
 				next()
 			}
-			a.posterCard(c, g.cards[i], width)
-		}).Grow(1).Padding(0, style.Layout(c).Margin, 40).Gap(style.Layout(c).Gutter)
+			a.posterCard(card, width)
+		}).CellSize(width-1, height).Style(mygostyle.Grow(1), mygostyle.Gap(style.Layout().Gutter), mygostyle.Padding(0, style.Layout().Margin, 40))
 	})
 }
 
 // gridColumns returns the width of the cards of a grid filling the page,
 // as many as fit at least the poster's width, and how many there are.
-func (a *App) gridColumns(c *ui.Context) (float32, int) {
-	avail := a.contentWidth - 2*style.Layout(c).Margin
-	gap := style.Layout(c).Gutter
-	cols := max(int((avail+gap)/(style.Layout(c).Poster+gap)), 1)
+func (a *App) gridColumns() (float32, int) {
+	avail := a.contentWidth - 2*style.Layout().Margin
+	gap := style.Layout().Gutter
+	cols := max(int((avail+gap)/(style.Layout().Poster+gap)), 1)
 	return (avail - gap*float32(cols-1)) / float32(cols), cols
 }
 
 // librariesPage builds the TV mode's Libraries: each server's libraries,
 // under the server's name when there are several, as a grid of their
 // artwork at least a thumbnail wide (docs/tv.md §3).
-func (a *App) librariesPage(c *ui.Context) {
-	colors := style.Colors(c)
-	layout := style.Layout(c)
+func (a *App) librariesPage() {
+	colors := style.Colors()
+	layout := style.Layout()
 	avail := a.contentWidth - 2*layout.Margin
 	cols := max(int((avail+layout.Gutter)/(layout.Thumbnail*0.75+layout.Gutter)), 1)
 	width := (avail - layout.Gutter*float32(cols-1)) / float32(cols)
-	ui.Scroll(c).TrackScroll(a.pageScroll(a.pagePath)).Fill().Children(func() {
-		ui.Column(c).Padding(8, layout.Margin, 40).Gap(32).Children(func() {
+	ui.ScrollView().TrackScroll(a.pageScroll(a.pagePath)).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill)).Children(func() {
+		ui.Column().Style(mygostyle.Padding(8, layout.Margin, 40), mygostyle.Gap(32)).Children(func() {
 			for _, s := range a.servers {
 				libs := a.serverLibraries(s.GetId()).value.GetLibraries()
 				if len(libs) == 0 {
 					continue
 				}
-				ui.Column(c.Key(s.GetId())).Gap(16).Children(func() {
+				ui.Column().Key(s.GetId()).Style(mygostyle.Gap(16)).Children(func() {
 					if len(a.servers) > 1 {
-						style.Text(ui.Text(c, s.GetName()), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
+						style.Text(ui.Text(s.GetName()), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 					}
-					ui.Row(c).Wrap().Gap(layout.Gutter).Children(func() {
+					ui.Row().Style(mygostyle.Wrap(true), mygostyle.Gap(layout.Gutter)).Children(func() {
 						for _, l := range libs {
-							a.libraryCard(c, s.GetId(), l, width)
+							a.libraryCard(s.GetId(), l, width)
 						}
 					})
 				})
@@ -363,15 +373,16 @@ func (a *App) librariesPage(c *ui.Context) {
 }
 
 // libraryCard builds a library's card on Libraries: its collage and name.
-func (a *App) libraryCard(c *ui.Context, server string, l *capiv1.Library, width float32) {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c.Key(l.GetId())).Cursor(ui.CursorPointer).Column().Width(width).Gap(10).AlignItems(ui.Start).Label(libraryName(c, l))
-	focused := a.cardFocus(c, b)
+func (a *App) libraryCard(server string, l *capiv1.Library, width float32) {
+	colors := style.Colors()
+	b := ui.ButtonBase().Key(l.GetId()).Style(mygostyle.Cursor(mygostyle.CursorPointer), mygostyle.Direction(mygostyle.Vertical), mygostyle.Width(width), mygostyle.Gap(10), mygostyle.Align(mygostyle.Start)).Label(libraryName(l))
+	focused := a.cardFocus(b)
 	b.Children(func() {
-		a.artwork(c, capiv1.Artwork_builder{Url: l.GetImageUrl()}.Build(), libraryIcon(l.GetKind()), nil, width, width*9/16, b.Hovered() || focused)
-		style.Text(ui.Text(c, libraryName(c, l)), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).SingleLine().Width(width)
+		a.artwork(capiv1.Artwork_builder{Url: l.GetImageUrl()}.Build(), libraryIcon(l.GetKind()), nil, width, width*9/16, focused)
+		style.Text(ui.Text(libraryName(l)), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true), mygostyle.Width(width))
 	})
-	if b.Clicked() {
+	b.OnClick(func() {
 		a.router.Push("/library/" + server + "/" + l.GetId())
-	}
+		a.dirty()
+	})
 }

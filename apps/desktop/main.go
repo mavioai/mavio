@@ -64,9 +64,9 @@ func run() error {
 	}
 	// A development build is signed anew each time, which the credential
 	// store would ask about each launch: it keeps its secrets in a file.
-	var backend secrets.Backend = mygo.Secrets
+	var backend secrets.Backend = mygoSecrets{}
 	if mygo.IsDev() {
-		backend = secrets.NewFile(filepath.Join(data, "dev-secrets.json"), mygo.Secrets, mygo.ErrSecretNotFound)
+		backend = secrets.NewFile(filepath.Join(data, "dev-secrets.json"), mygoSecrets{}, mygo.ErrSecretNotFound)
 	}
 	store := secrets.New(backend, filepath.Join(data, "secrets.json"), mygo.ErrSecretNotFound)
 	tokens, err := store.Load()
@@ -162,7 +162,7 @@ func run() error {
 			return paths[0], nil
 		},
 		MavioDev: cmp.Or(os.Getenv("MAVIO_DEV_URL"), "https://mavio.dev/api"),
-		NewWindow: func(view func(*ui.Context), closed func()) app.Window {
+		NewWindow: func(view func(), closed func()) app.Window {
 			opts := mygo.WindowOptions{
 				Title:           "Mavio",
 				Width:           1280,
@@ -246,6 +246,13 @@ func run() error {
 	})
 	return mygo.App.Run()
 }
+
+// mygoSecrets adapts mygo.Secrets to secrets.Backend.
+type mygoSecrets struct{}
+
+func (mygoSecrets) Get(key string) ([]byte, error)   { return mygo.Secrets.Get(key) }
+func (mygoSecrets) Set(key string, val []byte) error { return mygo.Secrets.Set(key, val) }
+func (mygoSecrets) Delete(key string) error          { return mygo.Secrets.Delete(key) }
 
 // mpvName is the name of libmpv's shared library, as library takes it.
 var mpvName = map[string]string{"darwin": "mpv.2", "windows": "mpv-2", "linux": "mpv"}

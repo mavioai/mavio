@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"connectrpc.com/connect"
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
@@ -69,16 +70,16 @@ func subtitleKey(s *acquisitionv1.ItemSubtitle) string {
 
 // specName names a subtitle's language with its kind, as "English
 // (Forced)".
-func specName(c *ui.Context, s *acquisitionv1.SubtitleLanguageSpec) string {
+func specName(s *acquisitionv1.SubtitleLanguageSpec) string {
 	if s.GetLanguage() == "" {
-		return style.T(c, "itemsubs.unknown")
+		return style.T("itemsubs.unknown")
 	}
-	name := cmpOr(languageName(c, s.GetLanguage()), s.GetLanguage())
+	name := cmpOr(languageName(s.GetLanguage()), s.GetLanguage())
 	switch {
 	case s.GetForced():
-		return style.T(c, "itemsubs.forcedLanguage", "language", name)
+		return style.T("itemsubs.forcedLanguage", "language", name)
 	case s.GetHearingImpaired():
-		return style.T(c, "itemsubs.hiLanguage", "language", name)
+		return style.T("itemsubs.hiLanguage", "language", name)
 	}
 	return name
 }
@@ -88,13 +89,13 @@ func specName(c *ui.Context, s *acquisitionv1.SubtitleLanguageSpec) string {
 // languages it lacks; the subtitles it has, each synchronized, modified,
 // translated, extracted or deleted; the providers' subtitles searched and
 // downloaded; and a subtitle file uploaded.
-func (a *App) itemSubtitles(c *ui.Context, st *itemSubsState, server string, it *libraryv1.Item) {
+func (a *App) itemSubtitles(st *itemSubsState, server string, it *libraryv1.Item) {
 	k := it.GetKind()
 	// A JAV work's subtitles are found as a movie's, by its code.
 	if !a.isAdmin(server) || k != libraryv1.ItemKind_ITEM_KIND_MOVIE && k != libraryv1.ItemKind_ITEM_KIND_JAV && k != libraryv1.ItemKind_ITEM_KIND_EPISODE {
 		return
 	}
-	colors := style.Colors(c)
+	colors := style.Colors()
 	id := it.GetId()
 	t := load(a, &st.subs, key("item-subtitles", server, id, a.generation, st.reload), func(ctx context.Context) (*acquisitionv1.GetItemSubtitlesResponse, error) {
 		return a.subtitleService(server).GetItemSubtitles(ctx, acquisitionv1.GetItemSubtitlesRequest_builder{ItemId: &id}.Build())
@@ -105,42 +106,44 @@ func (a *App) itemSubtitles(c *ui.Context, st *itemSubsState, server string, it 
 		return
 	}
 	data := t.value
-	ui.Column(c).Padding(4, style.Layout(c).Margin, 0).Gap(16).Children(func() {
-		style.Text(ui.Text(c, style.T(c, "itemsubs.title")), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
-		ui.Column(c).MaxWidth(768).Gap(24).Children(func() {
+	ui.Column().Style(mygostyle.Padding(4, style.Layout().Margin, 0), mygostyle.Gap(16)).Children(func() {
+		style.Text(ui.Text(style.T("itemsubs.title")), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
+		ui.Column().Style(mygostyle.MaxWidth(768), mygostyle.Gap(24)).Children(func() {
 			if t.err != nil {
-				footnote(c, errorMessage(c, t.err), true)
+				footnote(errorMessage(t.err), true)
 			}
 			if data == nil {
 				return
 			}
-			group(c, "profile", "", style.T(c, "itemsubs.profileFooter"), func(g *settingsGroup) {
-				g.row(style.T(c, "itemsubs.profile"), "", nil, func() {
-					secondaryText(c, cmpOr(data.GetProfile().GetName(), style.T(c, "itemsubs.noProfile")))
+			group("profile", "", style.T("itemsubs.profileFooter"), func(g *settingsGroup) {
+				g.row(style.T("itemsubs.profile"), "", nil, func() {
+					secondaryText(cmpOr(data.GetProfile().GetName(), style.T("itemsubs.noProfile")))
 				})
 				if missing := data.GetMissing(); len(missing) > 0 {
 					names := make([]string, len(missing))
 					for i, m := range missing {
-						names[i] = specName(c, m)
+						names[i] = specName(m)
 					}
-					g.row(style.T(c, "itemsubs.missing"), "", nil, func() {
-						style.Text(ui.Text(c, strings.Join(names, ", ")), style.Type(c).Callout).TextColor(style.Color(colors.Danger))
+					g.row(style.T("itemsubs.missing"), "", nil, func() {
+						style.Text(ui.Text(strings.Join(names, ", ")), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.Danger)))
 					})
 				}
 				g.divider()
-				ui.Row(c.Key("actions")).Padding(12, 16).Gap(8).Wrap().Children(func() {
-					if smallButton(c, style.T(c, "itemsubs.search"), false) {
+				ui.Row().Key("actions").Style(mygostyle.Padding(12, 16), mygostyle.Gap(8), mygostyle.Wrap(true)).Children(func() {
+					smallButton(style.T("itemsubs.search"), false, func() {
 						st.searching, st.downloads = true, nil
 						st.language = ""
 						if len(data.GetMissing()) == 0 {
-							st.language = discoverLanguage(c)
+							st.language = discoverLanguage()
 						}
-					}
-					if smallButton(c, style.T(c, "itemsubs.upload"), false) {
+						a.dirty()
+					})
+					smallButton(style.T("itemsubs.upload"), false, func() {
 						st.uploading = !st.uploading
-					}
+						a.dirty()
+					})
 					if data.GetTranscribable() {
-						if smallButton(c, style.T(c, "itemsubs.transcribe"), false) {
+						smallButton(style.T("itemsubs.transcribe"), false, func() {
 							st.transcribing = !st.transcribing
 							if st.transcribing && !st.transcribeInit {
 								st.transcribeInit = true
@@ -151,32 +154,33 @@ func (a *App) itemSubtitles(c *ui.Context, st *itemSubsState, server string, it 
 									}
 								}
 							}
-						}
+							a.dirty()
+						})
 					}
 				})
 				if st.uploading {
 					g.divider()
-					ui.Column(c.Key("upload")).Padding(12, 16).Gap(12).Children(func() { a.uploadSubtitle(c, st, server, id) })
+					ui.Column().Key("upload").Style(mygostyle.Padding(12, 16), mygostyle.Gap(12)).Children(func() { a.uploadSubtitle(st, server, id) })
 				}
 				if st.transcribing {
 					g.divider()
-					ui.Column(c.Key("transcribe")).Padding(12, 16).Gap(12).Children(func() { a.transcribeSubtitle(c, st, server, id, data) })
+					ui.Column().Key("transcribe").Style(mygostyle.Padding(12, 16), mygostyle.Gap(12)).Children(func() { a.transcribeSubtitle(st, server, id, data) })
 				}
 			})
 			external := slices.DeleteFunc(slices.Clone(data.GetSubtitles()), func(s *acquisitionv1.ItemSubtitle) bool { return s.GetPath() == "" })
-			group(c, "present", style.T(c, "itemsubs.present"), "", func(g *settingsGroup) {
+			group("present", style.T("itemsubs.present"), "", func(g *settingsGroup) {
 				for _, s := range data.GetSubtitles() {
 					g.divider()
-					ui.Column(c.Key(subtitleKey(s))).Padding(12, 16).Gap(8).Children(func() { a.subtitleRow(c, st, server, id, s, external) })
+					ui.Column().Key(subtitleKey(s)).Style(mygostyle.Padding(12, 16), mygostyle.Gap(8)).Children(func() { a.subtitleRow(st, server, id, s, external) })
 				}
 				if len(data.GetSubtitles()) == 0 {
-					g.note(style.T(c, "itemsubs.none"), false)
+					g.note(style.T("itemsubs.none"), false)
 				}
 			})
 		})
 	})
 	if data != nil {
-		a.subtitleSearchDialog(c, st, server, it, data.GetMissing())
+		a.subtitleSearchDialog(st, server, it, data.GetMissing())
 	}
 }
 
@@ -206,16 +210,16 @@ func (a *App) subtitleAct(st *itemSubsState, server, what string, fn func(ctx co
 }
 
 // actionError builds the error of what was done, if it failed.
-func (st *itemSubsState) actionError(c *ui.Context, what string) {
+func (st *itemSubsState) actionError(what string) {
 	if err := st.errs[what]; err != nil {
-		footnote(c, errorMessage(c, err), true)
+		footnote(errorMessage(err), true)
 	}
 }
 
 // subtitleRow builds a subtitle the item has: its language, file or
 // stream and codec, and its actions with their panels.
-func (a *App) subtitleRow(c *ui.Context, st *itemSubsState, server, id string, s *acquisitionv1.ItemSubtitle, external []*acquisitionv1.ItemSubtitle) {
-	colors := style.Colors(c)
+func (a *App) subtitleRow(st *itemSubsState, server, id string, s *acquisitionv1.ItemSubtitle, external []*acquisitionv1.ItemSubtitle) {
+	colors := style.Colors()
 	k := subtitleKey(s)
 	if st.panels == nil {
 		st.panels = map[string]string{}
@@ -234,19 +238,20 @@ func (a *App) subtitleRow(c *ui.Context, st *itemSubsState, server, id string, s
 	if s.GetPath() != "" {
 		detail = append(detail, path.Base(s.GetPath()))
 	} else {
-		detail = append(detail, style.T(c, "itemsubs.embedded", "index", s.GetStreamIndex()))
+		detail = append(detail, style.T("itemsubs.embedded", "index", s.GetStreamIndex()))
 	}
 	detail = append(detail, strings.ToUpper(s.GetCodec()))
 	if !s.GetCounted() {
-		detail = append(detail, style.T(c, "itemsubs.notCounted"))
+		detail = append(detail, style.T("itemsubs.notCounted"))
 	}
 	if st.panels[k] == "delete" {
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
-			style.Text(ui.Text(c, style.T(c, "itemsubs.deleteTitle", "name", path.Base(s.GetPath()))), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary)).Grow(1)
-			if linkButton(c, style.T(c, "action.cancel")).Clicked() {
+		ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
+			style.Text(ui.Text(style.T("itemsubs.deleteTitle", "name", path.Base(s.GetPath()))), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Grow(1))
+			linkButton(style.T("action.cancel")).OnClick(func() {
 				delete(st.panels, k)
-			}
-			if dangerButton(c, style.T(c, "itemsubs.delete"), st.busy == "delete"+k) {
+				a.dirty()
+			})
+			dangerButton(style.T("itemsubs.delete"), st.busy == "delete"+k, func() {
 				p := s.GetPath()
 				a.subtitleAct(st, server, "delete"+k, func(ctx context.Context, svc acquisitionv1connect.SubtitleServiceClient) error {
 					_, err := svc.DeleteSubtitle(ctx, acquisitionv1.DeleteSubtitleRequest_builder{ItemId: &id, Path: &p}.Build())
@@ -255,98 +260,104 @@ func (a *App) subtitleRow(c *ui.Context, st *itemSubsState, server, id string, s
 					delete(st.panels, k)
 					st.reload++
 				})
-			}
+				a.dirty()
+			})
 		})
-		st.actionError(c, "delete"+k)
+		st.actionError("delete" + k)
 		return
 	}
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
-		ui.Column(c).Grow(1).Basis(224).MinWidth(0).Children(func() {
-			style.Text(ui.Text(c, specName(c, s.GetLanguage())), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
-			footnote(c, joinDetail(detail...), false)
+	ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.Basis(224), mygostyle.MinWidth(0)).Children(func() {
+			style.Text(ui.Text(specName(s.GetLanguage())), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
+			footnote(joinDetail(detail...), false)
 		})
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
-			plain := func(label string) bool { return linkButton(c.Key(label), label).Clicked() }
+		ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
+			plain := func(label string, onClick func()) {
+				linkButton(label).OnClick(func() {
+					onClick()
+					a.dirty()
+				})
+			}
 			if s.GetPath() != "" {
-				if plain(style.T(c, "itemsubs.sync")) {
-					toggle("sync")
-				}
-				if plain(style.T(c, "itemsubs.modify")) {
-					toggle("mods")
-				}
+				plain(style.T("itemsubs.sync"), func() { toggle("sync") })
+				plain(style.T("itemsubs.modify"), func() { toggle("mods") })
 			} else if s.GetExtractable() {
 				// Embedded subtitles on cloud storage are never extracted,
 				// so neither extracted nor translated.
-				label := style.T(c, "itemsubs.extract")
+				label := style.T("itemsubs.extract")
 				if st.busy == "extract"+k {
 					label = "…"
 				}
-				if plain(label) && st.busy == "" {
+				plain(label, func() {
+					if st.busy != "" {
+						return
+					}
 					index, language := s.GetStreamIndex(), s.GetLanguage()
 					a.subtitleAct(st, server, "extract"+k, func(ctx context.Context, svc acquisitionv1connect.SubtitleServiceClient) error {
 						_, err := svc.ExtractSubtitle(ctx, acquisitionv1.ExtractSubtitleRequest_builder{ItemId: &id, StreamIndex: &index, Language: language}.Build())
 						return err
 					}, func() { st.reload++ })
-				}
+				})
 			}
-			if (s.GetPath() != "" || s.GetExtractable()) && plain(style.T(c, "itemsubs.translate")) {
-				toggle("translate")
+			if s.GetPath() != "" || s.GetExtractable() {
+				plain(style.T("itemsubs.translate"), func() { toggle("translate") })
 			}
 			if s.GetPath() != "" {
-				b := ui.ButtonBase(c.Key("delete")).Height(28).Padding(0, 8).AlignItems(ui.Center).Label(style.T(c, "itemsubs.delete"))
+				b := ui.ButtonBase().Key("delete").Style(mygostyle.Height(28), mygostyle.Padding(0, 8), mygostyle.Align(mygostyle.Center)).Label(style.T("itemsubs.delete"))
 				b.Children(func() {
-					style.Text(ui.Text(c, style.T(c, "itemsubs.delete")), style.Type(c).Callout).FontWeight(600).TextColor(style.Color(colors.Danger))
+					style.Text(ui.Text(style.T("itemsubs.delete")), style.Type().Callout).Style(mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.Danger)))
 				})
-				if b.Clicked() {
+				b.OnClick(func() {
 					st.panels[k] = "delete"
-				}
+					a.dirty()
+				})
 			}
 		})
 	})
-	st.actionError(c, "extract"+k)
+	st.actionError("extract" + k)
 	switch st.panels[k] {
 	case "sync":
-		a.syncPanel(c, st, server, id, s, external)
+		a.syncPanel(st, server, id, s, external)
 	case "mods":
-		a.modsPanel(c, st, server, id, s)
+		a.modsPanel(st, server, id, s)
 	case "translate":
-		a.translatePanel(c, st, server, id, s)
+		a.translatePanel(st, server, id, s)
 	}
 }
 
 // inset builds a row of controls under a subtitle, on the inset fill.
-func inset(c *ui.Context, fn func()) {
-	ui.Column(c).Padding(12).Gap(12).Radius(10).Background(style.Color(style.Colors(c).Fill)).Children(fn)
+func inset(fn func()) {
+	ui.Column().Style(mygostyle.Padding(12), mygostyle.Gap(12), mygostyle.Radius(10), mygostyle.Background(style.Color(style.Colors().Fill))).Children(fn)
 }
 
 // syncPanel builds synchronizing a subtitle with the audio or another
 // subtitle file.
-func (a *App) syncPanel(c *ui.Context, st *itemSubsState, server, id string, s *acquisitionv1.ItemSubtitle, external []*acquisitionv1.ItemSubtitle) {
+func (a *App) syncPanel(st *itemSubsState, server, id string, s *acquisitionv1.ItemSubtitle, external []*acquisitionv1.ItemSubtitle) {
 	k := subtitleKey(s)
 	if st.references == nil {
 		st.references = map[string]string{}
 		st.synced = map[string]*acquisitionv1.SyncSubtitleResponse{}
 	}
 	paths := []string{""}
-	labels := []string{style.T(c, "itemsubs.audio")}
+	labels := []string{style.T("itemsubs.audio")}
 	for _, o := range external {
 		if o.GetPath() != s.GetPath() {
 			paths = append(paths, o.GetPath())
-			labels = append(labels, specName(c, o.GetLanguage())+" · "+path.Base(o.GetPath()))
+			labels = append(labels, specName(o.GetLanguage())+" · "+path.Base(o.GetPath()))
 		}
 	}
-	inset(c, func() {
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
+	inset(func() {
+		ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
 			i := max(0, slices.Index(paths, st.references[k]))
-			if choose(c, style.T(c, "itemsubs.reference"), &i, labels) {
+			choose(style.T("itemsubs.reference"), &i, labels, func(i int) {
 				st.references[k] = paths[i]
-			}
-			label := style.T(c, "itemsubs.sync")
+			})
+			label := style.T("itemsubs.sync")
 			if st.busy == "sync"+k {
-				label = style.T(c, "itemsubs.syncing")
+				label = style.T("itemsubs.syncing")
 			}
 			// Named with the subtitle, as the row's Sync opening it shows the same.
-			if ui.PrimaryButton(c, label).Label(label + ", " + specName(c, s.GetLanguage())).Disabled(st.busy != "").Clicked() {
+			ui.PrimaryButton(label).Label(label + ", " + specName(s.GetLanguage())).Disabled(st.busy != "").OnClick(func() {
 				p, ref := s.GetPath(), st.references[k]
 				var res *acquisitionv1.SyncSubtitleResponse
 				a.subtitleAct(st, server, "sync"+k, func(ctx context.Context, svc acquisitionv1connect.SubtitleServiceClient) error {
@@ -358,17 +369,18 @@ func (a *App) syncPanel(c *ui.Context, st *itemSubsState, server, id string, s *
 					res = r
 					return err
 				}, func() { st.synced[k] = res })
-			}
+				a.dirty()
+			})
 		})
 		if r := st.synced[k]; r != nil {
-			footnote(c, style.T(c, "itemsubs.synced", "offset", r.GetOffsetMs(), "ratio", fmt.Sprintf("%.4f", r.GetRatio())), false)
+			footnote(style.T("itemsubs.synced", "offset", r.GetOffsetMs(), "ratio", fmt.Sprintf("%.4f", r.GetRatio())), false)
 		}
-		st.actionError(c, "sync"+k)
+		st.actionError("sync" + k)
 	})
 }
 
 // modsPanel builds applying modifications to a subtitle file.
-func (a *App) modsPanel(c *ui.Context, st *itemSubsState, server, id string, s *acquisitionv1.ItemSubtitle) {
+func (a *App) modsPanel(st *itemSubsState, server, id string, s *acquisitionv1.ItemSubtitle) {
 	k := subtitleKey(s)
 	if st.mods == nil {
 		st.mods = map[string]map[string]bool{}
@@ -377,14 +389,15 @@ func (a *App) modsPanel(c *ui.Context, st *itemSubsState, server, id string, s *
 		st.mods[k] = map[string]bool{}
 	}
 	chosen := st.mods[k]
-	inset(c, func() {
+	inset(func() {
 		for _, m := range subtitleMods {
-			on := chosen[m[0]]
-			ui.Row(c.Key(m[0])).Gap(12).AlignItems(ui.Center).Children(func() {
-				style.Text(ui.Text(c, style.T(c, m[1])), style.Type(c).Callout).TextColor(style.Color(style.Colors(c).TextPrimary)).Grow(1)
-				if ui.Switch(c, &on).Label(style.T(c, m[1])).Changed() {
-					chosen[m[0]] = on
-				}
+			modKey := m[0]
+			on := chosen[modKey]
+			ui.Row().Key(modKey).Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+				style.Text(ui.Text(style.T(m[1])), style.Type().Callout).Style(mygostyle.TextColor(style.Color(style.Colors().TextPrimary)), mygostyle.Grow(1))
+				ui.Switch(bindBoolChange(&on, func(v bool) {
+					chosen[modKey] = v
+				}), "").Label(style.T(m[1]))
 			})
 		}
 		var mods []string
@@ -393,12 +406,12 @@ func (a *App) modsPanel(c *ui.Context, st *itemSubsState, server, id string, s *
 				mods = append(mods, m[0])
 			}
 		}
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-			label := style.T(c, "itemsubs.apply")
+		ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+			label := style.T("itemsubs.apply")
 			if st.busy == "mods"+k {
 				label = "…"
 			}
-			if ui.PrimaryButton(c, label).Disabled(len(mods) == 0 || st.busy != "").Clicked() {
+			ui.PrimaryButton(label).Disabled(len(mods) == 0 || st.busy != "").OnClick(func() {
 				p := s.GetPath()
 				a.subtitleAct(st, server, "mods"+k, func(ctx context.Context, svc acquisitionv1connect.SubtitleServiceClient) error {
 					_, err := svc.ModifySubtitle(ctx, acquisitionv1.ModifySubtitleRequest_builder{ItemId: &id, Path: &p, Mods: mods}.Build())
@@ -407,35 +420,37 @@ func (a *App) modsPanel(c *ui.Context, st *itemSubsState, server, id string, s *
 					delete(st.panels, k)
 					delete(st.mods, k)
 				})
-			}
-			st.actionError(c, "mods"+k)
+				a.dirty()
+			})
+			st.actionError("mods" + k)
 		})
 	})
 }
 
 // languageChoice builds a drop-down of the subtitle languages choosing
 // *code, first naming the empty choice.
-func (a *App) languageChoice(c *ui.Context, server, label, first string, code *string) bool {
+func (a *App) languageChoice(server, label, first string, code *string, onChange ...func(string)) {
 	var codes, labels []string
-	a.asItemServer(server, func() { codes, labels = a.subtitleLanguages(c, *code) })
+	a.asItemServer(server, func() { codes, labels = a.subtitleLanguages(*code) })
 	codes, labels = append([]string{""}, codes...), append([]string{first}, labels...)
 	i := max(0, slices.Index(codes, *code))
-	if choose(c, label, &i, labels) {
+	choose(label, &i, labels, func(i int) {
 		*code = codes[i]
-		return true
-	}
-	return false
+		if len(onChange) > 0 && onChange[0] != nil {
+			onChange[0](*code)
+		}
+	})
 }
 
 // translatePanel builds translating a subtitle into another language, by
 // the default translator, another or an AI model.
-func (a *App) translatePanel(c *ui.Context, st *itemSubsState, server, id string, s *acquisitionv1.ItemSubtitle) {
+func (a *App) translatePanel(st *itemSubsState, server, id string, s *acquisitionv1.ItemSubtitle) {
 	k := subtitleKey(s)
 	if st.into == nil {
 		st.into, st.translator, st.queued = map[string]string{}, map[string]string{}, map[string]bool{}
 	}
 	values := []string{""}
-	labels := []string{style.T(c, "itemsubs.settingsTranslator")}
+	labels := []string{style.T("itemsubs.settingsTranslator")}
 	a.asItemServer(server, func() {
 		for _, x := range a.subtitleTranslators().value.GetTranslators() {
 			values = append(values, x.GetId())
@@ -446,24 +461,24 @@ func (a *App) translatePanel(c *ui.Context, st *itemSubsState, server, id string
 			labels = append(labels, cmpOr(m.GetName(), m.GetId())+" ("+m.GetProvider()+")")
 		}
 	})
-	inset(c, func() {
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
+	inset(func() {
+		ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
 			into := st.into[k]
-			if a.languageChoice(c, server, style.T(c, "itemsubs.into"), style.T(c, "itemsubs.into"), &into) {
-				st.into[k] = into
-			}
+			a.languageChoice(server, style.T("itemsubs.into"), style.T("itemsubs.into"), &into, func(v string) {
+				st.into[k] = v
+			})
 			i := max(0, slices.Index(values, st.translator[k]))
-			if choose(c, style.T(c, "subtitles.translator"), &i, labels) {
+			choose(style.T("subtitles.translator"), &i, labels, func(i int) {
 				st.translator[k] = values[i]
-			}
-			label := style.T(c, "itemsubs.translate")
+			})
+			label := style.T("itemsubs.translate")
 			switch {
 			case st.queued[k]:
-				label = style.T(c, "itemsubs.translationQueued")
+				label = style.T("itemsubs.translationQueued")
 			case st.busy == "translate"+k:
 				label = "…"
 			}
-			if ui.PrimaryButton(c, label).Disabled(into == "" || st.busy != "" || st.queued[k]).Clicked() {
+			ui.PrimaryButton(label).Disabled(into == "" || st.busy != "" || st.queued[k]).OnClick(func() {
 				req := acquisitionv1.TranslateSubtitleRequest_builder{
 					ItemId: &id, Language: acquisitionv1.SubtitleLanguageSpec_builder{Language: &into}.Build(),
 				}
@@ -479,52 +494,57 @@ func (a *App) translatePanel(c *ui.Context, st *itemSubsState, server, id string
 					_, err := svc.TranslateSubtitle(ctx, req.Build())
 					return err
 				}, func() { st.queued[k] = true })
-			}
+				a.dirty()
+			})
 		})
 		if st.queued[k] {
-			footnote(c, style.T(c, "itemsubs.translationFooter"), false)
+			footnote(style.T("itemsubs.translationFooter"), false)
 		}
-		st.actionError(c, "translate"+k)
+		st.actionError("translate" + k)
 	})
 }
 
 // uploadSubtitle builds uploading a subtitle file: the file chosen, its
 // language and whether it is forced or for the hearing impaired.
-func (a *App) uploadSubtitle(c *ui.Context, st *itemSubsState, server, id string) {
+func (a *App) uploadSubtitle(st *itemSubsState, server, id string) {
 	u := &st.upload
 	format := strings.TrimPrefix(strings.ToLower(filepath.Ext(u.path)), ".")
 	known := slices.Contains(subtitleFormats, format)
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		if smallButton(c, style.T(c, "itemsubs.chooseFile"), a.opts.ChooseFile == nil) {
-			if p, err := a.opts.ChooseFile(style.T(c, "itemsubs.file"), subtitleFormats); err == nil && p != "" {
+	ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+		smallButton(style.T("itemsubs.chooseFile"), a.opts.ChooseFile == nil, func() {
+			if p, err := a.opts.ChooseFile(style.T("itemsubs.file"), subtitleFormats); err == nil && p != "" {
 				u.path = p
+				a.dirty()
 			}
-		}
+		})
 		if u.path != "" {
-			secondaryText(c, filepath.Base(u.path))
+			secondaryText(filepath.Base(u.path))
 		}
 	})
 	if u.path != "" && !known {
-		footnote(c, style.T(c, "itemsubs.badFormat"), true)
+		footnote(style.T("itemsubs.badFormat"), true)
 	}
-	a.languageChoice(c, server, style.T(c, "itemsubs.language"), style.T(c, "itemsubs.language"), &u.language)
+	a.languageChoice(server, style.T("itemsubs.language"), style.T("itemsubs.language"), &u.language)
 	for _, x := range []struct {
 		label     string
 		on, other *bool
-	}{{style.T(c, "subtitles.forced"), &u.forced, &u.hi}, {style.T(c, "subtitles.hearingImpaired"), &u.hi, &u.forced}} {
-		ui.Row(c.Key(x.label)).Gap(12).AlignItems(ui.Center).Children(func() {
-			style.Text(ui.Text(c, x.label), style.Type(c).Callout).TextColor(style.Color(style.Colors(c).TextPrimary)).Grow(1)
-			if ui.Switch(c, x.on).Label(x.label).Changed() && *x.on {
-				*x.other = false
-			}
+	}{{style.T("subtitles.forced"), &u.forced, &u.hi}, {style.T("subtitles.hearingImpaired"), &u.hi, &u.forced}} {
+		other := x.other
+		ui.Row().Key(x.label).Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+			style.Text(ui.Text(x.label), style.Type().Callout).Style(mygostyle.TextColor(style.Color(style.Colors().TextPrimary)), mygostyle.Grow(1))
+			ui.Switch(bindBoolChange(x.on, func(v bool) {
+				if v {
+					*other = false
+				}
+			}), "").Label(x.label)
 		})
 	}
-	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		label := style.T(c, "itemsubs.uploadAction")
+	ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+		label := style.T("itemsubs.uploadAction")
 		if st.busy == "upload" {
 			label = "…"
 		}
-		if ui.PrimaryButton(c, label).Disabled(u.path == "" || u.language == "" || !known || st.busy != "").Clicked() {
+		ui.PrimaryButton(label).Disabled(u.path == "" || u.language == "" || !known || st.busy != "").OnClick(func() {
 			file := *u
 			a.subtitleAct(st, server, "upload", func(ctx context.Context, svc acquisitionv1connect.SubtitleServiceClient) error {
 				data, err := os.ReadFile(file.path)
@@ -540,19 +560,20 @@ func (a *App) uploadSubtitle(c *ui.Context, st *itemSubsState, server, id string
 				st.uploading, st.upload = false, subtitleUpload{}
 				st.reload++
 			})
-		}
-		st.actionError(c, "upload")
+			a.dirty()
+		})
+		st.actionError("upload")
 	})
 }
 
 // transcribeSubtitle builds transcribing an item's audio by hand: in the
 // language spoken, then translated into the languages chosen, its
 // profile's at first.
-func (a *App) transcribeSubtitle(c *ui.Context, st *itemSubsState, server, id string, data *acquisitionv1.GetItemSubtitlesResponse) {
-	colors := style.Colors(c)
-	footnote(c, style.T(c, "itemsubs.transcribeFooter"), false)
+func (a *App) transcribeSubtitle(st *itemSubsState, server, id string, data *acquisitionv1.GetItemSubtitlesResponse) {
+	colors := style.Colors()
+	footnote(style.T("itemsubs.transcribeFooter"), false)
 	if data.GetCloud() {
-		style.Text(ui.Text(c, style.T(c, "itemsubs.transcribeCloud")), style.Type(c).Footnote).TextColor(style.Color(colors.Warning))
+		style.Text(ui.Text(style.T("itemsubs.transcribeCloud")), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.Warning)))
 	}
 	var wanted []string
 	for _, it := range data.GetProfile().GetItems() {
@@ -566,53 +587,55 @@ func (a *App) transcribeSubtitle(c *ui.Context, st *itemSubsState, server, id st
 			all = append(all, l)
 		}
 	}
-	style.Text(ui.Text(c, style.T(c, "itemsubs.translateTo")), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary))
+	style.Text(ui.Text(style.T("itemsubs.translateTo")), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 	for _, l := range all {
-		name := cmpOr(languageName(c, l), l)
-		on := slices.Contains(st.transcribeChosen, l)
-		ui.Row(c.Key("tr-" + l)).Gap(12).AlignItems(ui.Center).Children(func() {
-			style.Text(ui.Text(c, name), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary)).Grow(1)
-			if ui.Switch(c, &on).Label(name).Changed() {
-				if on {
-					if !slices.Contains(st.transcribeChosen, l) {
-						st.transcribeChosen = append(st.transcribeChosen, l)
+		lang := l
+		name := cmpOr(languageName(lang), lang)
+		on := slices.Contains(st.transcribeChosen, lang)
+		ui.Row().Key("tr-"+lang).Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+			style.Text(ui.Text(name), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Grow(1))
+			ui.Switch(bindBoolChange(&on, func(v bool) {
+				if v {
+					if !slices.Contains(st.transcribeChosen, lang) {
+						st.transcribeChosen = append(st.transcribeChosen, lang)
 					}
 				} else {
-					st.transcribeChosen = slices.DeleteFunc(st.transcribeChosen, func(x string) bool { return x == l })
+					st.transcribeChosen = slices.DeleteFunc(st.transcribeChosen, func(x string) bool { return x == lang })
 				}
-			}
+			}), "").Label(name)
 		})
 	}
-	codes, labels := a.subtitleLanguages(c)
-	addCodes, addLabels := []string{""}, []string{style.T(c, "itemsubs.addLanguage")}
+	codes, labels := a.subtitleLanguages()
+	addCodes, addLabels := []string{""}, []string{style.T("itemsubs.addLanguage")}
 	for i, code := range codes {
 		if code != "" && !slices.Contains(all, code) {
 			addCodes = append(addCodes, code)
 			addLabels = append(addLabels, labels[i])
 		}
 	}
-	addLang := ""
-	chooseString(c.Key("add-tr-lang"), style.T(c, "itemsubs.addLanguage"), &addLang, addCodes, addLabels)
-	if addLang != "" {
-		st.transcribeAdded = append(st.transcribeAdded, addLang)
-		if !slices.Contains(st.transcribeChosen, addLang) {
-			st.transcribeChosen = append(st.transcribeChosen, addLang)
+	addIdx := 0
+	choose(style.T("itemsubs.addLanguage"), &addIdx, addLabels, func(addIdx int) {
+		if addLang := addCodes[addIdx]; addLang != "" {
+			st.transcribeAdded = append(st.transcribeAdded, addLang)
+			if !slices.Contains(st.transcribeChosen, addLang) {
+				st.transcribeChosen = append(st.transcribeChosen, addLang)
+			}
 		}
-	}
+	})
 	vocalSep := !st.vocalSeparationOff
-	if ui.Switch(c.Key("vocal-sep"), &vocalSep).Label(style.T(c, "itemsubs.vocalSeparation")).Changed() {
-		st.vocalSeparationOff = !vocalSep
-	}
-	footnote(c, style.T(c, "itemsubs.vocalSeparationHelp"), false)
-	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		label := style.T(c, "itemsubs.transcribe")
+	ui.Switch(bindBoolChange(&vocalSep, func(v bool) {
+		st.vocalSeparationOff = !v
+	}), style.T("itemsubs.vocalSeparation")).Key("vocal-sep")
+	footnote(style.T("itemsubs.vocalSeparationHelp"), false)
+	ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+		label := style.T("itemsubs.transcribe")
 		switch {
 		case st.transcribeJobID != "":
-			label = style.T(c, "itemsubs.translationQueued")
+			label = style.T("itemsubs.translationQueued")
 		case st.busy == "transcribe":
 			label = "…"
 		}
-		if ui.PrimaryButton(c, label).Disabled(st.busy != "" || st.transcribeJobID != "").Clicked() {
+		ui.PrimaryButton(label).Disabled(st.busy != "" || st.transcribeJobID != "").OnClick(func() {
 			chosen := slices.Clone(st.transcribeChosen)
 			useVocalSep := !st.vocalSeparationOff
 			var jobID string
@@ -635,27 +658,29 @@ func (a *App) transcribeSubtitle(c *ui.Context, st *itemSubsState, server, id st
 			}, func() {
 				st.transcribeJobID = jobID
 			})
-		}
-		st.actionError(c, "transcribe")
+			a.dirty()
+		})
+		st.actionError("transcribe")
 	})
 	if st.transcribeJobID != "" {
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
-			footnote(c, style.T(c, "itemsubs.transcriptionFooter"), false)
-			if linkButton(c, style.T(c, "itemsubs.transcriptionProgress")).Clicked() {
+		ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
+			footnote(style.T("itemsubs.transcriptionFooter"), false)
+			linkButton(style.T("itemsubs.transcriptionProgress")).OnClick(func() {
 				a.settingsState.server = server
 				a.router.Push(subtitlesPath("transcription", st.transcribeJobID))
-			}
+				a.dirty()
+			})
 		})
 	}
 }
 
 // subtitleSearchDialog builds the providers' subtitles of the item in a
 // language, or those its profile wants, each downloaded in place.
-func (a *App) subtitleSearchDialog(c *ui.Context, st *itemSubsState, server string, it *libraryv1.Item, missing []*acquisitionv1.SubtitleLanguageSpec) {
+func (a *App) subtitleSearchDialog(st *itemSubsState, server string, it *libraryv1.Item, missing []*acquisitionv1.SubtitleLanguageSpec) {
 	if !st.searching {
 		return
 	}
-	colors := style.Colors(c)
+	colors := style.Colors()
 	id := it.GetId()
 	specs := missing
 	if st.language != "" {
@@ -664,42 +689,45 @@ func (a *App) subtitleSearchDialog(c *ui.Context, st *itemSubsState, server stri
 	found := load(a, &st.found, key("subtitle-search", server, id, st.language), func(ctx context.Context) (*acquisitionv1.SearchItemSubtitlesResponse, error) {
 		return a.subtitleService(server).SearchItemSubtitles(ctx, acquisitionv1.SearchItemSubtitlesRequest_builder{ItemId: &id, Languages: specs}.Build())
 	})
-	title := style.T(c, "itemsubs.searchTitle", "name", it.GetName())
-	ui.Modal(c, &st.searching, func() {
-		ui.Column(c).Width(min(960, a.contentWidth-64)).MaxHeight(720).Gap(12).Children(func() {
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
-				style.Text(ui.Text(c, title), style.Type(c).Title2).TextColor(style.Color(colors.TextPrimary)).Grow(1).Shrink(1)
-				first := style.T(c, "itemsubs.wantedLanguages")
+	title := style.T("itemsubs.searchTitle", "name", it.GetName())
+	w := min(960, a.contentWidth-64)
+	ui.Dialog(bindBool(&st.searching), func(panel ui.Element) {
+		panel.Style(mygostyle.MaxWidth(w + 48))
+		ui.Column().Style(mygostyle.Width(w), mygostyle.MaxHeight(720), mygostyle.Gap(12)).Children(func() {
+			ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
+				style.Text(ui.Text(title), style.Type().Title2).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Grow(1), mygostyle.Shrink(1))
+				first := style.T("itemsubs.wantedLanguages")
 				if len(missing) == 0 {
-					first = style.T(c, "itemsubs.language")
+					first = style.T("itemsubs.language")
 				}
-				if a.languageChoice(c, server, style.T(c, "itemsubs.language"), first, &st.language) {
+				a.languageChoice(server, style.T("itemsubs.language"), first, &st.language, func(string) {
 					st.downloads = nil
-				}
-				if linkButton(c, style.T(c, "keys.done")).Clicked() {
+				})
+				linkButton(style.T("keys.done")).OnClick(func() {
 					st.searching = false
-				}
+					a.dirty()
+				})
 			})
 			for _, p := range found.value.GetFailedProviders() {
-				footnote(c.Key(p), style.T(c, "itemsubs.providerFailed", "provider", p), true)
+				footnote(style.T("itemsubs.providerFailed", "provider", p), true)
 			}
-			ui.Box(c).Height(1).Background(style.Color(colors.Border))
-			ui.Scroll(c).Grow(1).Shrink(1).Children(func() {
-				ui.Column(c).Children(func() {
+			ui.Box().Style(mygostyle.Height(1), mygostyle.Background(style.Color(colors.Border)))
+			ui.ScrollView().Style(mygostyle.Grow(1), mygostyle.Shrink(1)).Children(func() {
+				ui.Column().Children(func() {
 					list := found.value.GetSubtitles()
 					switch {
 					case !found.loaded:
-						secondaryText(c, style.T(c, "itemsubs.searching"))
+						secondaryText(style.T("itemsubs.searching"))
 					case found.err != nil:
-						footnote(c, errorMessage(c, found.err), true)
+						footnote(errorMessage(found.err), true)
 					case len(list) == 0:
-						secondaryText(c, style.T(c, "itemsubs.noResults"))
+						secondaryText(style.T("itemsubs.noResults"))
 					}
 					for i, r := range list {
 						if i > 0 {
-							ui.Box(c.Key(key("divider", i))).Height(1).Background(style.Color(colors.Border))
+							ui.Box().Key(key("divider", i)).Style(mygostyle.Height(1), mygostyle.Background(style.Color(colors.Border)))
 						}
-						a.subtitleResult(c.Key(r.GetProvider()+"/"+r.GetSubtitleId()), st, server, id, r)
+						a.subtitleResult(st, server, id, r)
 					}
 				})
 			})
@@ -710,8 +738,8 @@ func (a *App) subtitleSearchDialog(c *ui.Context, st *itemSubsState, server stri
 // subtitleResult builds a subtitle a provider has: its releases, language,
 // score, provider, uploader and format, what it does not match, and
 // downloading it.
-func (a *App) subtitleResult(c *ui.Context, st *itemSubsState, server, id string, r *acquisitionv1.ScoredSubtitle) {
-	colors := style.Colors(c)
+func (a *App) subtitleResult(st *itemSubsState, server, id string, r *acquisitionv1.ScoredSubtitle) {
+	colors := style.Colors()
 	k := r.GetProvider() + "/" + r.GetSubtitleId()
 	if st.downloads == nil {
 		st.downloads = map[string]*grab{}
@@ -721,45 +749,43 @@ func (a *App) subtitleResult(c *ui.Context, st *itemSubsState, server, id string
 		g = &grab{}
 		st.downloads[k] = g
 	}
-	detail := []string{specName(c, r.GetLanguage()), style.T(c, "itemsubs.score", "percent", r.GetPercent()), r.GetProvider(), r.GetUploader(), strings.ToUpper(r.GetFormat())}
+	detail := []string{specName(r.GetLanguage()), style.T("itemsubs.score", "percent", r.GetPercent()), r.GetProvider(), r.GetUploader(), strings.ToUpper(r.GetFormat())}
 	names := r.GetReleaseNames()
-	ui.Row(c).Padding(12, 0).Gap(16).AlignItems(ui.Center).Children(func() {
-		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
+	ui.Row().Style(mygostyle.Padding(12, 0), mygostyle.Gap(16), mygostyle.Align(mygostyle.Center)).Children(func() {
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(2)).Children(func() {
 			name := r.GetSubtitleId()
 			if len(names) > 0 {
 				name = names[0]
 			}
-			style.Text(ui.Text(c, name), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary)).Selectable()
+			style.Text(ui.Text(name), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextPrimary))).Selectable()
 			if len(names) > 1 {
-				footnote(c, strings.Join(names[1:], ", "), false)
+				footnote(strings.Join(names[1:], ", "), false)
 			}
-			footnote(c, joinDetail(detail...), false)
+			footnote(joinDetail(detail...), false)
 			if len(r.GetNotMatched()) > 0 {
-				style.Text(ui.Text(c, style.T(c, "itemsubs.notMatched", "fields", strings.Join(r.GetNotMatched(), ", "))), style.Type(c).Footnote).TextColor(style.Color(colors.TextTertiary))
+				style.Text(ui.Text(style.T("itemsubs.notMatched", "fields", strings.Join(r.GetNotMatched(), ", "))), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextTertiary)))
 			}
 			if r.GetBlocklisted() {
-				footnote(c, style.T(c, "itemsubs.blocklisted"), true)
+				footnote(style.T("itemsubs.blocklisted"), true)
 			}
 			if g.err != nil {
-				footnote(c, errorMessage(c, g.err), true)
+				footnote(errorMessage(g.err), true)
 			}
 		})
-		label := style.T(c, "itemsubs.download")
+		label := style.T("itemsubs.download")
 		switch {
 		case g.done:
-			label = style.T(c, "itemsubs.downloaded")
+			label = style.T("itemsubs.downloaded")
 		case g.busy:
 			label = "…"
 		}
 		disabled := g.busy || g.done || !r.HasLanguage()
-		var clicked bool
-		if r.GetBlocklisted() {
-			clicked = smallButton(c, label, disabled)
-		} else {
-			clicked = ui.PrimaryButton(c, label).Disabled(disabled).Clicked()
-		}
-		if clicked && !disabled {
+		doDownload := func() {
+			if disabled {
+				return
+			}
 			g.busy, g.err = true, nil
+			a.dirty()
 			provider, sub := r.GetProvider(), r.GetSubtitleId()
 			go func() {
 				_, err := a.subtitleService(server).DownloadItemSubtitle(a.ctx, acquisitionv1.DownloadItemSubtitleRequest_builder{
@@ -772,6 +798,11 @@ func (a *App) subtitleResult(c *ui.Context, st *itemSubsState, server, id string
 					}
 				})
 			}()
+		}
+		if r.GetBlocklisted() {
+			smallButton(label, disabled, doDownload)
+		} else {
+			ui.PrimaryButton(label).Disabled(disabled).OnClick(doDownload)
 		}
 	})
 }

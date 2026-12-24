@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/plugins/glass"
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
@@ -84,14 +85,14 @@ type tvScrub struct {
 // tvTileRef is a tile of a panel as the frame before laid it out: where it
 // is, its row and group, -1 for none, and whether it is the one chosen.
 type tvTileRef struct {
-	rect       ui.Rect
+	el         ui.Element
 	row, group int
 	current    bool
 }
 
 // tvRowRef is a row of a panel's tiles: its viewport and its scroll.
 type tvRowRef struct {
-	view   ui.Rect
+	el     ui.Element
 	scroll *ui.ScrollState
 }
 
@@ -107,14 +108,14 @@ type tvPlayerState struct {
 	// built them; row and group are those being built, -1 for none.
 	tiles      []tvTileRef
 	rows       []tvRowRef
-	groups     []ui.Rect
+	groups     []ui.Element
 	row, group int
 	// tilesOf is the tab whose panel built the tiles.
 	tilesOf playerTab
 	// view is the panel's viewport, scroll its scroll, and rowScrolls the
 	// scrolls of its rows, by their IDs.
-	view       ui.Rect
-	scroll     ui.ScrollState
+	viewEl     ui.Element
+	scroll     *ui.ScrollState
 	rowScrolls map[string]*ui.ScrollState
 	// scrub is the seek on its way, presses how many presses it has had,
 	// and lastPress when the last came.
@@ -135,93 +136,94 @@ type tvPlayerState struct {
 
 // tvPlayerKeys handles the player's keys in the TV mode, as a remote's
 // (docs/tv.md §7).
-func (a *App) tvPlayerKeys(c *ui.Context, p *player, pressed func(...ui.Key) bool) {
-	t := &p.tv
-	now := c.Now()
-	shown := p.controlsShown(now)
-	switch {
-	// A seek takes the arrows, select lands it, back returns.
-	case t.scrub != nil:
+func (a *App) tvPlayerKeys(p *player) {
+	handle := func(k ui.Key) {
+		c := ui.Current()
+		t := &p.tv
+		now := c.Now()
+		shown := p.controlsShown(now)
+		p.input, p.hidden = now, false
 		switch {
-		case pressed(ui.KeyLeft):
-			a.nudge(c, p, -1)
-		case pressed(ui.KeyRight):
-			a.nudge(c, p, 1)
-		case pressed(ui.KeyEscape, ui.KeyBackspace):
-			t.scrub, t.presses = nil, 0
-		case pressed(ui.KeyEnter, ui.KeySpace, ui.KeyUp, ui.KeyDown):
-			a.landSeek(p)
-		}
-	// In the panel, above the tabs, the arrows move among its tiles, down
-	// out of it to its tab; select presses the tile with focus.
-	case t.tab != tabNone && t.inPanel:
-		for _, k := range []ui.Key{ui.KeyUp, ui.KeyDown, ui.KeyLeft, ui.KeyRight} {
-			if pressed(k) {
-				t.move(c, k)
+		// A seek takes the arrows, select lands it, back returns.
+		case t.scrub != nil:
+			switch k {
+			case ui.KeyLeft:
+				a.nudge(p, -1)
+			case ui.KeyRight:
+				a.nudge(p, 1)
+			case ui.KeyEscape, ui.KeyBackspace:
+				t.scrub, t.presses = nil, 0
+			case ui.KeyEnter, ui.KeySpace, ui.KeyUp, ui.KeyDown:
+				a.landSeek(p)
 			}
-		}
-		if pressed(ui.KeyEscape, ui.KeyBackspace) {
-			t.inPanel = false
-		}
-	// In the tabs, left and right move among them, opening each one's
-	// panel, up or select enter it, down and back leave for the bar; the
-	// tab with focus takes select itself (playerTabRow).
-	case t.tab != tabNone:
-		tabs := a.playerTabs(p)
-		at := slices.Index(tabs, t.tab)
-		switch {
-		case pressed(ui.KeyLeft):
-			if at > 0 {
-				t.focusTab(tabs[at-1])
+		// In the panel, above the tabs, the arrows move among its tiles, down
+		// out of it to its tab; select presses the tile with focus.
+		case t.tab != tabNone && t.inPanel:
+			switch k {
+			case ui.KeyUp, ui.KeyDown, ui.KeyLeft, ui.KeyRight:
+				t.move(k)
+			case ui.KeyEscape, ui.KeyBackspace:
+				t.inPanel = false
+			}
+		// In the tabs, left and right move among them, opening each one's
+		// panel, up or select enter it, down and back leave for the bar; the
+		// tab with focus takes select itself (playerTabRow).
+		case t.tab != tabNone:
+			tabs := a.playerTabs(p)
+			at := slices.Index(tabs, t.tab)
+			switch k {
+			case ui.KeyLeft:
+				if at > 0 {
+					t.focusTab(tabs[at-1])
+				}
+			case ui.KeyRight:
+				if at >= 0 && at+1 < len(tabs) {
+					t.focusTab(tabs[at+1])
+				}
+			case ui.KeyUp:
+				t.enterPanel()
+			case ui.KeyDown, ui.KeyEscape, ui.KeyBackspace:
+				t.tab, t.inPanel = tabNone, false
+			}
+		// The card of the next episode: select starts it, back dismisses it.
+		case a.upNextShown(p, now, shown) && (k == ui.KeyEnter || k == ui.KeySpace):
+			a.playNext(p)
+		case a.upNextShown(p, now, shown) && (k == ui.KeyEscape || k == ui.KeyBackspace):
+			// Dismissing the card leaves the controller hidden.
+			t.upNextDismissed, p.hidden = true, true
+		case k == ui.KeyEscape || k == ui.KeyBackspace:
+			if shown {
+				p.hidden = true
 			} else {
-				c.ShakeFocus()
+				a.closePlayer(p, true)
 			}
-		case pressed(ui.KeyRight):
-			if at >= 0 && at+1 < len(tabs) {
-				t.focusTab(tabs[at+1])
-			} else {
-				c.ShakeFocus()
+		case k == ui.KeyLeft:
+			a.nudge(p, -1)
+		case k == ui.KeyRight:
+			a.nudge(p, 1)
+		case k == ui.KeyEnter || k == ui.KeySpace:
+			// Paused, the controller stays; playing on, it goes.
+			p.hidden = p.state.Paused
+			a.togglePause(p)
+		case k == ui.KeyDown:
+			if tabs := a.playerTabs(p); shown && len(tabs) > 0 {
+				t.focusTab(tabs[0])
 			}
-		case pressed(ui.KeyUp):
-			if !t.enterPanel() {
-				c.ShakeFocus()
-			}
-		case pressed(ui.KeyDown, ui.KeyEscape, ui.KeyBackspace):
-			t.tab, t.inPanel = tabNone, false
+		case k == ui.KeyUp:
+			p.hidden = shown && !p.state.Paused
 		}
-	// The card of the next episode: select starts it, back dismisses it.
-	case a.upNextShown(p, now, shown) && pressed(ui.KeyEnter, ui.KeySpace):
-		a.playNext(p)
-	case a.upNextShown(p, now, shown) && pressed(ui.KeyEscape, ui.KeyBackspace):
-		// Dismissing the card leaves the controller hidden.
-		t.upNextDismissed, p.hidden = true, true
-	case pressed(ui.KeyEscape, ui.KeyBackspace):
-		if shown {
-			p.hidden = true
-		} else {
-			a.closePlayer(p, true)
-		}
-	case pressed(ui.KeyLeft):
-		a.nudge(c, p, -1)
-	case pressed(ui.KeyRight):
-		a.nudge(c, p, 1)
-	case pressed(ui.KeyEnter, ui.KeySpace):
-		// Paused, the controller stays; playing on, it goes.
-		p.hidden = p.state.Paused
-		a.togglePause(p)
-	case pressed(ui.KeyDown):
-		if tabs := a.playerTabs(p); shown && len(tabs) > 0 {
-			t.focusTab(tabs[0])
-		}
-	case pressed(ui.KeyUp):
-		p.hidden = shown && !p.state.Paused
+		a.dirty()
+	}
+	for _, k := range []ui.Key{ui.KeyLeft, ui.KeyRight, ui.KeyUp, ui.KeyDown, ui.KeyEnter, ui.KeySpace, ui.KeyEscape, ui.KeyBackspace} {
+		key := k
+		ui.Shortcut(0, key, func() { handle(key) })
 	}
 }
 
 // focusTab moves focus to tab, opening its panel.
 func (t *tvPlayerState) focusTab(tab playerTab) {
 	if tab != t.tab {
-		t.scroll = ui.ScrollState{}
+		t.scroll = ui.NewScrollState()
 	}
 	t.tab, t.inPanel = tab, false
 }
@@ -249,18 +251,18 @@ func (t *tvPlayerState) currentTile() int {
 
 // move moves focus in the panel the way dir points, to the nearest tile
 // there; down from its last row returns to its tab.
-func (t *tvPlayerState) move(c *ui.Context, dir ui.Key) {
+func (t *tvPlayerState) move(dir ui.Key) {
 	if t.panelAt < 0 || t.panelAt >= len(t.tiles) {
 		return
 	}
-	from := t.tiles[t.panelAt].rect
+	from := t.tiles[t.panelAt].el.Bounds()
 	cx, cy := from.X+from.W/2, from.Y+from.H/2
 	best, score := -1, float32(math.MaxFloat32)
 	for i, it := range t.tiles {
 		if i == t.panelAt {
 			continue
 		}
-		r := it.rect
+		r := it.el.Bounds()
 		var along, across float32
 		switch dir {
 		case ui.KeyRight:
@@ -285,8 +287,6 @@ func (t *tvPlayerState) move(c *ui.Context, dir ui.Key) {
 		t.reveal(best, true)
 	case dir == ui.KeyDown:
 		t.inPanel = false
-	default:
-		c.ShakeFocus()
 	}
 }
 
@@ -302,31 +302,32 @@ func (t *tvPlayerState) reveal(i int, smooth bool) {
 		if smooth {
 			s.ScrollTo(x, y, ui.Smooth)
 		} else {
-			s.X, s.Y = x, y
+			s.ScrollTo(x, y)
 		}
 	}
 	it := t.tiles[i]
-	r := it.rect
+	r := it.el.Bounds()
 	var region ui.Rect
 	if it.row >= 0 && it.row < len(t.rows) {
 		row := t.rows[it.row]
-		region = row.view
+		v := row.el.Bounds()
+		region = v
 		first, last := true, true
 		for j, o := range t.tiles {
 			if o.row == it.row {
 				first, last = first && j >= i, last && j <= i
 			}
 		}
-		if s, v := row.scroll, row.view; s != nil {
+		if s := row.scroll; s != nil {
 			switch {
 			case first:
-				to(s, 0, s.Y)
+				to(s, 0, s.Y())
 			case last:
-				to(s, s.MaxX, s.Y)
+				to(s, s.MaxX(), s.Y())
 			case r.X < v.X+revealRoom:
-				to(s, max(s.X-(v.X+revealRoom-r.X), 0), s.Y)
+				to(s, max(s.X()-(v.X+revealRoom-r.X), 0), s.Y())
 			case r.X+r.W > v.X+v.W-revealRoom:
-				to(s, min(s.X+(r.X+r.W-(v.X+v.W-revealRoom)), s.MaxX), s.Y)
+				to(s, min(s.X()+(r.X+r.W-(v.X+v.W-revealRoom)), s.MaxX()), s.Y())
 			}
 		}
 	}
@@ -338,27 +339,33 @@ func (t *tvPlayerState) reveal(i int, smooth bool) {
 		return o.row == it.row
 	}
 	if it.group >= 0 && it.group < len(t.groups) {
-		region = t.groups[it.group]
+		region = t.groups[it.group].Bounds()
 	}
-	s, v, pad := &t.scroll, t.view, float32(28)
+	if t.scroll == nil {
+		t.scroll = ui.NewScrollState()
+	}
+	s, v, pad := t.scroll, t.viewEl.Bounds(), float32(28)
 	switch {
 	case in(0):
-		to(s, s.X, 0)
+		to(s, s.X(), 0)
 	case in(len(t.tiles) - 1):
-		to(s, s.X, s.MaxY)
+		to(s, s.X(), s.MaxY())
 	case region.Y < v.Y+pad:
-		to(s, s.X, max(s.Y-(v.Y+pad-region.Y), 0))
+		to(s, s.X(), max(s.Y()-(v.Y+pad-region.Y), 0))
 	case region.Y+region.H > v.Y+v.H-pad:
-		to(s, s.X, min(s.Y+(region.Y+region.H-(v.Y+v.H-pad)), s.MaxY))
+		to(s, s.X(), min(s.Y()+(region.Y+region.H-(v.Y+v.H-pad)), s.MaxY()))
 	}
 }
 
 // nudge seeks the way dir points by a step that grows as the presses
 // come close together or the key is held, landing a second after the
 // last press.
-func (a *App) nudge(c *ui.Context, p *player, dir int) {
-	t := &p.tv
+func (a *App) nudge(p *player, dir int) {
+	c := ui.Current(
 	// Until the video plays, a seek would go from its beginning.
+	)
+	t := &p.tv
+
 	if p.video == nil || t.scrub == nil && !p.state.Loaded {
 		return
 	}
@@ -423,33 +430,34 @@ func (a *App) playerTabs(p *player) []playerTab {
 	return append(tabs, tabAudio, tabQuality, tabSpeed, tabMore)
 }
 
-func tabLabel(c *ui.Context, tab playerTab) string {
+func tabLabel(tab playerTab) string {
 	switch tab {
 	case tabEpisodes:
-		return style.T(c, "player.episodes")
+		return style.T("player.episodes")
 	case tabChapters:
-		return style.T(c, "player.chapters")
+		return style.T("player.chapters")
 	case tabSubtitles:
-		return style.T(c, "player.subtitles")
+		return style.T("player.subtitles")
 	case tabAudio:
-		return style.T(c, "player.audio")
+		return style.T("player.audio")
 	case tabQuality:
-		return style.T(c, "player.quality")
+		return style.T("player.quality")
 	case tabSpeed:
-		return style.T(c, "player.speedShort")
+		return style.T("player.speedShort")
 	case tabMore:
-		return style.T(c, "player.more")
+		return style.T("player.more")
 	}
-	return style.T(c, "player.info")
+	return style.T("player.info")
 }
 
 // tvController builds the TV mode's controller over the video, and
 // returns how high above the bottom it reaches while it shows, the
 // subtitles' place over it.
-func (a *App) tvController(c *ui.Context, p *player, shown bool) float32 {
+func (a *App) tvController(p *player, shown bool) float32 {
+	c := ui.Current()
 	t := &p.tv
-	white := ui.RGB(255, 255, 255)
-	w, h := c.Size()
+	white := mygostyle.RGB(255, 255, 255)
+	w, h := windowSize(c)
 	now := c.Now()
 	side, foot := w*0.05, h*0.035
 	load(a, &t.item, key("tv-item", p.server, p.item), func(ctx context.Context) (*libraryv1.GetItemResponse, error) {
@@ -462,7 +470,7 @@ func (a *App) tvController(c *ui.Context, p *player, shown bool) float32 {
 	}
 	if s := t.scrub; s != nil {
 		if now.Before(s.landAt) {
-			c.After(s.landAt.Sub(now))
+			afterDirty(c, s.landAt.Sub(now))
 		} else {
 			a.landSeek(p)
 		}
@@ -470,48 +478,65 @@ func (a *App) tvController(c *ui.Context, p *player, shown bool) float32 {
 	shown = shown || t.scrub != nil
 	total := p.total()
 	if shown {
-		style.Text(ui.Text(c, now.Format("15:04")), style.Type(c).Title2).FontSize(28).FontWeight(600).FontFeatures("tnum").
-			TextColor(white).TextShadow(0, 1, 8, ui.RGBA(0, 0, 0, 0.6)).Absolute().Top(h * 0.045).Right(side).PassThrough()
+		style.Text(ui.Text(now.Format("15:04")), style.Type().Title2).Style(mygostyle.FontSize(28), mygostyle.FontWeight(600), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(white), ui.TextShadow(0, 1, 8, mygostyle.RGBA(0, 0, 0, 0.6)), mygostyle.Position(mygostyle.Absolute), mygostyle.Top(h*0.045), mygostyle.Right(side)).PassThrough(true)
 	}
 	if a.upNextShown(p, now, shown) {
 		left := int(math.Ceil((total - p.state.Position).Seconds()))
-		a.upNextCard(c, p, max(left, 0)).Absolute().Right(side).Bottom(h * 0.07)
+		a.upNextCard(p, max(left, 0)).Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Right(side), mygostyle.Bottom(h*0.07))
 	}
 	lift := float32(0)
 	const fade = 160
-	bar := ui.Column(c.Key("tv-controls")).Absolute().Left(0).Right(0).Bottom(0).Padding(fade, side, foot).PassThrough()
-	bar.Opacity(bar.Animate("shown", boolf(shown), 300*time.Millisecond))
+	bar := ui.Column().Key("tv-controls").Style(
+		mygostyle.Position(mygostyle.Absolute),
+		mygostyle.Left(0),
+		mygostyle.Right(0),
+		mygostyle.Bottom(0),
+		mygostyle.Padding(fade, side, foot),
+		mygostyle.Opacity(boolf(shown)),
+	).PassThrough(true)
 	if shown {
-		bar.LinearGradient(ui.LinearGradient{Angle: 0, Stops: []ui.GradientStop{
-			{At: 0, Color: ui.RGBA(0, 0, 0, 0.9)}, {At: 0.5, Color: ui.RGBA(0, 0, 0, 0.55)}, {At: 1, Color: ui.RGBA(0, 0, 0, 0)},
-		}})
+		bar.Style(ui.GradientFill(ui.LinearGradient{Angle: 0, Stops: []ui.GradientStop{
+			{At: 0, Color: mygostyle.RGBA(0, 0, 0, 0.9)}, {At: 0.5, Color: mygostyle.RGBA(0, 0, 0, 0.55)}, {At: 1, Color: mygostyle.RGBA(0, 0, 0, 0)},
+		}}))
 		bar.Children(func() {
 			if t.tab != tabNone {
-				a.tvPanel(c, p, h*0.58)
+				a.tvPanel(p, h*0.58)
 			} else {
-				a.tvTitleRow(c, p, total)
+				a.tvTitleRow(p, total)
 			}
-			a.tvTabRow(c, p, tabs)
+			a.tvTabRow(p, tabs)
 		})
-		lift = bar.LayoutBounds().H - fade + 16
+		bar.Draw(func(_ *ui.Painter, r ui.Rect) {
+			if r.H > fade {
+				p.tvBarHeight = r.H
+				a.liftSubtitles(p, r.H-fade+16)
+			}
+		})
+		if h := bar.LayoutBounds().H; h > fade {
+			p.tvBarHeight = h
+		}
+		if p.tvBarHeight > fade {
+			lift = p.tvBarHeight - fade + 16
+		}
 	}
 	if t.tab == tabNone {
 		t.tiles, t.rows, t.groups, t.tilesOf = t.tiles[:0], t.rows[:0], t.groups[:0], tabNone
 	}
-	if opacity, ok := noticeOpacity(c, p.notice, tvNoticeTime); ok {
+	if opacity, ok := noticeOpacity(p.notice, tvNoticeTime); ok {
 		bottom := h * 0.05
 		if shown {
 			bottom = bar.LayoutBounds().H - fade + foot + 20
 		}
-		a.tvNotice(c, p.notice).Absolute().Left(side).Bottom(bottom).Opacity(opacity)
+		a.tvNotice(p.notice).Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Left(side), mygostyle.Bottom(bottom), mygostyle.Opacity(opacity))
 	}
 	return lift
 }
 
 // tvTitleRow builds the title, the source's badges, the time and when the
 // item ends over the timeline, and over them the thumbnails while seeking.
-func (a *App) tvTitleRow(c *ui.Context, p *player, total time.Duration) {
-	white := ui.RGB(255, 255, 255)
+func (a *App) tvTitleRow(p *player, total time.Duration) {
+	c := ui.Current()
+	white := mygostyle.RGB(255, 255, 255)
 	t := &p.tv
 	at := p.state.Position
 	if t.scrub != nil {
@@ -519,14 +544,14 @@ func (a *App) tvTitleRow(c *ui.Context, p *player, total time.Duration) {
 	}
 	sheets := chooseTrickplay(p.details.value.GetTrickplay(), int32(frameWide*scale))
 	if t.scrub != nil && sheets != nil {
-		a.filmstrip(c, p, t.scrub)
+		a.filmstrip(p, t.scrub)
 	}
 	it := t.item.value.GetItem()
 	title, subtitle := headerTitle(p.details.value), ""
 	if p.details.value.GetCard().GetKind() == capiv1.CardKind_CARD_KIND_EPISODE {
 		var parts []string
 		if it.GetIndexNumber() > 0 {
-			parts = append(parts, style.T(c, "item.episodeNumber", "season", it.GetParentIndexNumber(), "episode", it.GetIndexNumber()))
+			parts = append(parts, style.T("item.episodeNumber", "season", it.GetParentIndexNumber(), "episode", it.GetIndexNumber()))
 		}
 		if series := it.GetSeriesName(); series != "" {
 			parts = append(parts, title)
@@ -534,30 +559,30 @@ func (a *App) tvTitleRow(c *ui.Context, p *player, total time.Duration) {
 		}
 		subtitle = strings.Join(parts, " · ")
 	}
-	ui.Row(c).Gap(32).AlignItems(ui.End).Children(func() {
-		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-			style.Text(ui.Text(c, title), style.Type(c).Title1).FontSize(40).FixedLineHeight(48).FontWeight(700).TextColor(white).SingleLine()
-			ui.Row(c).Gap(12).Margin(4, 0, 0).AlignItems(ui.Center).Children(func() {
+	ui.Row().Style(mygostyle.Gap(32), mygostyle.Align(mygostyle.End)).Children(func() {
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
+			style.Text(ui.Text(title), style.Type().Title1).Style(mygostyle.FontSize(40), mygostyle.FixedLineHeight(48), mygostyle.FontWeight(700), mygostyle.TextColor(white), mygostyle.SingleLine(true))
+			ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Margin(4, 0, 0)).Children(func() {
 				if subtitle != "" {
-					style.Text(ui.Text(c, subtitle), style.Type(c).Headline).TextColor(white.Alpha(0.8)).SingleLine().Shrink(1)
+					style.Text(ui.Text(subtitle), style.Type().Headline).Style(mygostyle.TextColor(white.Alpha(0.8)), mygostyle.SingleLine(true), mygostyle.Shrink(1))
 				}
 				for _, b := range tvBadges(a.playedSource(p)) {
-					ui.Box(c).Shrink(0).Padding(2, 8).Radius(6).Border(1, white.Alpha(0.35)).Children(func() {
-						style.Text(ui.Text(c, b), style.Type(c).Caption).FontWeight(600).TextColor(white.Alpha(0.85)).SingleLine()
+					ui.Box().Style(mygostyle.NoShrink(true), mygostyle.Padding(2, 8), mygostyle.Radius(6), mygostyle.BorderWidth(1), mygostyle.BorderColor(white.Alpha(0.35))).Children(func() {
+						style.Text(ui.Text(b), style.Type().Caption).Style(mygostyle.FontWeight(600), mygostyle.TextColor(white.Alpha(0.85)), mygostyle.SingleLine(true))
 					})
 				}
 			})
 		})
-		ui.Column(c).Shrink(0).AlignItems(ui.End).Children(func() {
-			ui.Row(c).Children(func() {
-				style.Text(ui.Text(c, clock(at)), style.Type(c).Title1).FontSize(28).FixedLineHeight(34).FontWeight(700).FontFeatures("tnum").TextColor(white)
-				style.Text(ui.Text(c, " / "+clock(total)), style.Type(c).Title1).FontSize(28).FixedLineHeight(34).FontWeight(400).FontFeatures("tnum").TextColor(white.Alpha(0.6))
+		ui.Column().Style(mygostyle.NoShrink(true), mygostyle.Align(mygostyle.End)).Children(func() {
+			ui.Row().Children(func() {
+				style.Text(ui.Text(clock(at)), style.Type().Title1).Style(mygostyle.FontSize(28), mygostyle.FixedLineHeight(34), mygostyle.FontWeight(700), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(white))
+				style.Text(ui.Text(" / "+clock(total)), style.Type().Title1).Style(mygostyle.FontSize(28), mygostyle.FixedLineHeight(34), mygostyle.FontWeight(400), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(white.Alpha(0.6)))
 			})
 			if total > 0 {
 				speed := max(cmp.Or(p.state.Speed, 1), 0.1)
 				ends := c.Now().Add(time.Duration(float64(max(total-at, 0)) / speed))
-				style.Text(ui.Text(c, style.T(c, "item.endsAt", "time", ends.Format("15:04"))), style.Type(c).Callout).
-					TextColor(white.Alpha(0.6)).Margin(4, 0, 0).SingleLine()
+				style.Text(ui.Text(style.T("item.endsAt", "time", ends.Format("15:04"))), style.Type().Callout).
+					Style(mygostyle.TextColor(white.Alpha(0.6)), mygostyle.SingleLine(true), mygostyle.Margin(4, 0, 0))
 			}
 		})
 	})
@@ -565,14 +590,14 @@ func (a *App) tvTitleRow(c *ui.Context, p *player, total time.Duration) {
 	if t.scrub != nil && sheets == nil {
 		label = clock(at)
 	}
-	a.tvTimeline(c, p, total, label)
+	a.tvTimeline(p, total, label)
 }
 
 // tvTimeline builds the timeline: what has played, gaps where chapters
 // start, and while seeking where the seek goes, its time over it without
 // thumbnails.
-func (a *App) tvTimeline(c *ui.Context, p *player, total time.Duration, label string) {
-	white := ui.RGB(255, 255, 255)
+func (a *App) tvTimeline(p *player, total time.Duration, label string) {
+	white := mygostyle.RGB(255, 255, 255)
 	accent := style.Color(design.DarkColors.Accent)
 	frac := func(d time.Duration) float32 {
 		if total <= 0 {
@@ -596,7 +621,7 @@ func (a *App) tvTimeline(c *ui.Context, p *player, total time.Duration, label st
 	if label != "" {
 		top = 64
 	}
-	line := ui.Box(c).FillWidth().Height(24).Margin(top, 0, 0).Label(style.T(c, "player.position"))
+	line := ui.Box().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(24), mygostyle.Margin(top, 0, 0)).Label(style.T("player.position"))
 	line.Draw(func(pt *ui.Painter, r ui.Rect) {
 		y, hh := r.Y+r.H/2-2, float32(4)
 		track := ui.Rect{X: r.X, Y: y, W: r.W, H: hh}
@@ -608,7 +633,7 @@ func (a *App) tvTimeline(c *ui.Context, p *player, total time.Duration, label st
 				pt.Fill(ui.Rect{X: r.X + r.W*lo, Y: y, W: r.W * (hi - lo), H: hh}, accent.Alpha(0.8), 0)
 			}
 			for _, x := range cuts {
-				pt.Fill(ui.Rect{X: r.X + r.W*x - 1.5, Y: y, W: 3, H: hh}, ui.RGBA(0, 0, 0, 0.7), 0)
+				pt.Fill(ui.Rect{X: r.X + r.W*x - 1.5, Y: y, W: 3, H: hh}, mygostyle.RGBA(0, 0, 0, 0.7), 0)
 			}
 		})
 		knob := float32(16)
@@ -620,9 +645,8 @@ func (a *App) tvTimeline(c *ui.Context, p *player, total time.Duration, label st
 	if label != "" {
 		line.Children(func() {
 			width := line.Bounds().W
-			ui.Box(c).Absolute().Bottom(28).Left(max(width*head-48, 0)).Padding(4, 12).Radius(16).
-				Background(ui.RGBA(23, 23, 23, 0.7)).Children(func() {
-				style.Text(ui.Text(c, label), style.Type(c).Headline).FontWeight(600).FontFeatures("tnum").TextColor(white).SingleLine()
+			ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Bottom(28), mygostyle.Left(max(width*head-48, 0)), mygostyle.Padding(4, 12), mygostyle.Radius(16), mygostyle.Background(mygostyle.RGBA(23, 23, 23, 0.7))).Children(func() {
+				style.Text(ui.Text(label), style.Type().Headline).Style(mygostyle.FontWeight(600), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(white), mygostyle.SingleLine(true))
 			})
 		})
 	}
@@ -630,34 +654,39 @@ func (a *App) tvTimeline(c *ui.Context, p *player, total time.Duration, label st
 
 // filmstrip builds the thumbnails around where a seek goes, the one it
 // goes to outlined with its time above it.
-func (a *App) filmstrip(c *ui.Context, p *player, s *tvScrub) {
-	white := ui.RGB(255, 255, 255)
+func (a *App) filmstrip(p *player, s *tvScrub) {
+	white := mygostyle.RGB(255, 255, 255)
 	total := p.total()
-	ui.Row(c).Gap(16).Margin(0, 0, 24).Justify(ui.Center).AlignItems(ui.End).Children(func() {
+	ui.Row().Style(mygostyle.Gap(16), mygostyle.Justify(mygostyle.Center), mygostyle.Align(mygostyle.End), mygostyle.Margin(0, 0, 24)).Children(func() {
 		for k := -2; k <= 2; k++ {
 			at := s.target + time.Duration(k)*s.step
 			width := float32(frameNarrow)
 			if k == 0 {
 				width = frameWide
 			}
-			ui.Column(c.Key(key("frame", k))).Width(width).Gap(8).AlignItems(ui.Center).Children(func() {
+			ui.Column().Key(key("frame", k)).Style(mygostyle.Width(width), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
 				if k == 0 {
-					ui.Box(c).Padding(4, 12).Radius(16).Background(ui.RGBA(23, 23, 23, 0.7)).Children(func() {
-						style.Text(ui.Text(c, clock(s.target)), style.Type(c).Title3).FontWeight(600).FontFeatures("tnum").TextColor(white).SingleLine()
+					ui.Box().Style(mygostyle.Padding(4, 12), mygostyle.Radius(16), mygostyle.Background(mygostyle.RGBA(23, 23, 23, 0.7))).Children(func() {
+						style.Text(ui.Text(clock(s.target)), style.Type().Title3).Style(mygostyle.FontWeight(600), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(white), mygostyle.SingleLine(true))
 					})
 				}
 				var frame ui.Element
 				ok := false
 				if at >= 0 && at <= total {
-					frame, ok = a.trickplayFrame(c, p, at, width)
+					frame, ok = a.trickplayFrame(p, at, width)
 				}
 				if !ok {
-					frame = ui.Box(c).Size(width, width*9/16).Radius(12).Background(white.Alpha(0.05))
+					frame = ui.Box().Style(mygostyle.Width(width), mygostyle.Height(width*9/16), mygostyle.Radius(12), mygostyle.Background(white.Alpha(0.05)))
 				}
 				if k == 0 {
-					frame.Radius(12).Border(3, white).Shadow(0, 12, 32, 0, ui.RGBA(0, 0, 0, 0.5))
+					frame.Style(
+						mygostyle.Radius(12),
+						mygostyle.BorderWidth(3),
+						mygostyle.BorderColor(white),
+						mygostyle.Shadow(mygostyle.BoxShadow{Y: 12, Blur: 32, Color: mygostyle.RGBA(0, 0, 0, 0.5)}),
+					)
 				} else {
-					frame.Radius(12).Opacity(0.6)
+					frame.Style(mygostyle.Radius(12), mygostyle.Opacity(0.6))
 				}
 			})
 		}
@@ -699,101 +728,102 @@ func (a *App) playedSource(p *player) *libraryv1.MediaSource {
 
 // tvTabRow builds the row of tabs: the one with focus white, the one whose
 // panel focus is in bright, the others quieter.
-func (a *App) tvTabRow(c *ui.Context, p *player, tabs []playerTab) {
-	white := ui.RGB(255, 255, 255)
+func (a *App) tvTabRow(p *player, tabs []playerTab) {
+	white := mygostyle.RGB(255, 255, 255)
 	t := &p.tv
-	ui.Row(c).Gap(8).Margin(16, 0, 0, -20).AlignItems(ui.Center).Label(style.T(c, "player.options")).Children(func() {
+	ui.Row().Style(mygostyle.Gap(8), mygostyle.Margin(16, 0, 0, -20), mygostyle.Align(mygostyle.Center)).Label(style.T("player.options")).Children(func() {
 		for _, tab := range tabs {
-			label := tabLabel(c, tab)
-			b := ui.ButtonBase(c.Key(key("tab", int(tab)))).Height(48).Padding(0, 20).Radius(24).Center().Shrink(0).Label(label).FocusRing(false)
+			label := tabLabel(tab)
+			b := ui.ButtonBase().Key(key("tab", int(tab))).Style(mygostyle.Height(48), mygostyle.Padding(0, 20), mygostyle.Radius(24), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center), mygostyle.NoShrink(true)).Label(label).FocusRing(false)
 			color := white.Alpha(0.65)
 			switch {
 			case t.tab == tab && !t.inPanel:
-				b.Background(white)
-				color = ui.RGB(0, 0, 0)
+				b.Style(mygostyle.Background(white))
+				color = mygostyle.RGB(0, 0, 0)
 				if !b.Focused() {
 					b.Focus()
 				}
 			case t.tab == tab:
-				b.Background(white.Alpha(0.2))
+				b.Style(mygostyle.Background(white.Alpha(0.2)))
 				color = white
-			case b.Hovered():
-				b.Background(white.Alpha(0.1))
+			default:
+				b.Style(mygostyle.Hover(mygostyle.Background(white.Alpha(0.1))))
 			}
 			b.Children(func() {
-				style.Text(ui.Text(c, label), style.Type(c).Headline).FontWeight(600).TextColor(color).SingleLine()
+				style.Text(ui.Text(label), style.Type().Headline).Style(mygostyle.FontWeight(600), mygostyle.TextColor(color), mygostyle.SingleLine(true))
 			})
-			if b.Clicked() {
+			b.OnClick(a.act(func() {
 				// Select on the tab with focus enters its panel.
-				p.input = c.Now()
+				p.input = ui.Current().Now()
 				if t.tab == tab && !t.inPanel {
-					if !t.enterPanel() {
-						c.ShakeFocus()
-					}
+					t.enterPanel()
 				} else {
 					t.focusTab(tab)
 				}
-			}
+			}))
 		}
 	})
 }
 
 // tvPanel builds the glass panel of the tab with focus, at most maxH high,
 // its tiles in rows that scroll sideways.
-func (a *App) tvPanel(c *ui.Context, p *player, maxH float32) {
+func (a *App) tvPanel(p *player, maxH float32) {
+	c := ui.Current()
 	t := &p.tv
-	white := ui.RGB(255, 255, 255)
+	if t.scroll == nil {
+		t.scroll = ui.NewScrollState()
+	}
+	white := mygostyle.RGB(255, 255, 255)
 	t.tiles, t.rows, t.groups, t.row, t.group = t.tiles[:0], t.rows[:0], t.groups[:0], -1, -1
 	t.tilesOf = t.tab
 	// The glass's tint goes on a column of its own over the blur, as an
 	// element's background takes the place of its material.
-	ui.Column(c.Key(key("panel", int(t.tab)))).MaxHeight(maxH).Margin(0, 0, 20).Radius(28).Clip().Material(glass.Blur{Radius: 40}).
-		AlignItems(ui.Stretch).Label(style.T(c, "player.options")).Children(func() {
-		ui.Column(c).Grow(1).MinHeight(0).Radius(28).Background(ui.RGBA(23, 23, 23, 0.55)).Border(1, white.Alpha(0.1)).
-			AlignItems(ui.Stretch).Children(func() {
-			scroll := ui.Scroll(c).TrackScroll(&t.scroll).Scrollbars(false).Grow(1).MinHeight(0)
-			t.view = scroll.Bounds()
+	ui.Column().Key(key("panel", int(t.tab))).Style(mygostyle.MaxHeight(maxH), mygostyle.Radius(28), mygostyle.Overflow(mygostyle.Clip), mygostyle.Align(mygostyle.Stretch), mygostyle.Margin(0, 0, 20)).Material(glass.Blur{Radius: 40}).
+		Label(style.T("player.options")).Children(func() {
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinHeight(0), mygostyle.Radius(28), mygostyle.Background(mygostyle.RGBA(23, 23, 23, 0.55)), mygostyle.BorderWidth(1), mygostyle.BorderColor(white.Alpha(0.1)), mygostyle.Align(mygostyle.Stretch)).Children(func() {
+			scroll := ui.ScrollView().TrackScroll(t.scroll).Scrollbars(false).Style(mygostyle.Grow(1), mygostyle.MinHeight(0))
+			t.viewEl = scroll
 			scroll.Children(func() {
-				ui.Column(c).Padding(28).Gap(24).AlignItems(ui.Stretch).Children(func() {
+				ui.Column().Style(mygostyle.Padding(28), mygostyle.Gap(24), mygostyle.Align(mygostyle.Stretch)).Children(func() {
 					switch t.tab {
 					case tabInfo:
-						a.tvInfoPanel(c, p)
+						a.tvInfoPanel(p)
 					case tabEpisodes:
-						a.tvEpisodesPanel(c, p)
+						a.tvEpisodesPanel(p)
 					case tabChapters:
-						a.tvChaptersPanel(c, p)
+						a.tvChaptersPanel(p)
 					case tabSubtitles:
-						a.tvSubtitlesPanel(c, p)
+						a.tvSubtitlesPanel(p)
 					case tabAudio:
-						a.tvAudioPanel(c, p)
+						a.tvAudioPanel(p)
 					case tabQuality:
-						a.tvRow(c, p, "quality", func() {
+						a.tvRow(p, "quality", func() {
 							for _, q := range qualities {
 								checked := q.key == a.quality().key
-								name := qualityName(c, q)
-								if a.tvTile(c, p, tvTileSpec{id: q.key, name: name, checked: checked, check: true}) && !checked {
-									a.tell(c, p, "quality", style.T(c, "player.quality")+" · "+name)
+								name := qualityName(q)
+								if a.tvTile(p, tvTileSpec{id: q.key, name: name, checked: checked, check: true}) && !checked {
+									a.tell(p, "quality", style.T("player.quality")+" · "+name)
 									a.chooseQuality(p, q)
 								}
 							}
 						})
 					case tabSpeed:
-						a.tvRow(c, p, "speed", func() {
+						a.tvRow(p, "speed", func() {
 							for _, r := range speeds {
 								label := strconv.FormatFloat(r, 'f', -1, 64)
 								details := ""
 								if r == 1 {
-									details = style.T(c, "player.speedNormal")
+									details = style.T("player.speedNormal")
 								}
-								if a.tvTile(c, p, tvTileSpec{id: key("speed", r), name: label + "×", details: details, checked: r == p.state.Speed, check: true, compact: true}) {
+								if a.tvTile(p, tvTileSpec{id: key("speed", r), name: label + "×", details: details, checked: r == p.state.Speed, check: true, compact: true}) {
 									p.state.Speed = r
 									a.setVideo(p, "speed", label)
-									a.tell(c, p, "speed", style.T(c, "player.speed")+" "+label+"×")
+									a.tell(p, "speed", style.T("player.speed")+" "+label+"×")
 								}
 							}
 						})
 					case tabMore:
-						a.tvMorePanel(c, p)
+						a.tvMorePanel(p)
 					}
 				})
 			})
@@ -805,65 +835,74 @@ func (a *App) tvPanel(c *ui.Context, p *player, maxH float32) {
 			t.inPanel = false
 		} else {
 			t.panelAt = t.currentTile()
-			c.After(0)
+			afterDirty(c, 0)
 		}
 	}
 }
 
 // tvRow builds a row of a panel's tiles, scrolling sideways, with room
 // for focus to grow.
-func (a *App) tvRow(c *ui.Context, p *player, id string, fn func()) {
+func (a *App) tvRow(p *player, id string, fn func()) {
 	t := &p.tv
 	if t.rowScrolls == nil {
 		t.rowScrolls = map[string]*ui.ScrollState{}
 	}
 	s, ok := t.rowScrolls[id]
 	if !ok {
-		s = &ui.ScrollState{}
+		s = ui.NewScrollState()
 		t.rowScrolls[id] = s
 	}
-	row := ui.ScrollHorizontal(c.Key(key("row", id))).TrackScroll(s).Scrollbars(false).Margin(-12)
-	t.rows = append(t.rows, tvRowRef{view: row.Bounds(), scroll: s})
+	row := ui.ScrollView().Style(mygostyle.Direction(mygostyle.Horizontal), mygostyle.Overflow(mygostyle.ScrollX), mygostyle.Margin(-12)).Key(key("row", id)).TrackScroll(s).Scrollbars(false)
+	t.rows = append(t.rows, tvRowRef{el: row, scroll: s})
 	was := t.row
 	t.row = len(t.rows) - 1
 	row.Children(func() {
-		ui.Row(c).Padding(12).Gap(16).AlignItems(ui.Stretch).Children(fn)
+		ui.Row().Style(mygostyle.Padding(12), mygostyle.Gap(16), mygostyle.Align(mygostyle.Stretch)).Children(fn)
 	})
 	t.row = was
 }
 
 // tvGroup builds a group of a panel, under its title.
-func (a *App) tvGroup(c *ui.Context, p *player, title string, fn func()) {
+func (a *App) tvGroup(p *player, title string, fn func()) {
 	t := &p.tv
-	g := ui.Column(c.Key(key("group", title))).Gap(12).AlignItems(ui.Stretch)
-	t.groups = append(t.groups, g.Bounds())
+	g := ui.Column().Key(key("group", title)).Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Stretch))
+	t.groups = append(t.groups, g)
 	was := t.group
 	t.group = len(t.groups) - 1
 	g.Children(func() {
-		style.Text(ui.Text(c, title), style.Type(c).Callout).FontWeight(600).TextColor(ui.RGB(255, 255, 255).Alpha(0.55))
+		style.Text(ui.Text(title), style.Type().Callout).Style(mygostyle.FontWeight(600), mygostyle.TextColor(mygostyle.RGB(255, 255, 255).Alpha(0.55)))
 		fn()
 	})
 	t.group = was
 }
 
+var tvPlayerClicked = map[string]bool{}
+
 // tvFocusTile makes el a tile of the panel, chosen when current, and
-// reports whether it has focus.
-func (p *player) tvFocusTile(c *ui.Context, el ui.Element, current bool) bool {
+// reports whether it has focus and whether it was clicked.
+func (p *player) tvFocusTile(el ui.Element, clickKey string, current bool) (lit, clicked bool) {
 	t := &p.tv
 	i := len(t.tiles)
 	el.FocusRing(false)
-	t.tiles = append(t.tiles, tvTileRef{rect: el.Bounds(), row: t.row, group: t.group, current: current})
-	if el.Clicked() {
-		p.input = c.Now()
-		t.inPanel, t.panelAt = true, i
+	t.tiles = append(t.tiles, tvTileRef{el: el, row: t.row, group: t.group, current: current})
+	clicked = tvPlayerClicked[clickKey]
+	if clicked {
+		delete(tvPlayerClicked, clickKey)
 	}
-	lit := t.inPanel && t.panelAt == i
+	dirty := currentDirty()
+	el.OnClick(func() {
+		p.input = ui.Current().Now()
+		t.inPanel, t.panelAt = true, i
+		tvPlayerClicked[clickKey] = true
+		dirty()
+	})
+	lit = t.inPanel && t.panelAt == i
 	if lit && !el.Focused() {
 		el.Focus()
 	}
-	s := el.Animate("focus", boolf(lit)*0.06+1, design.DurationFast)
-	el.TransformOrigin(0.5, 0.5).Scale(s, s)
-	return lit
+	scale := boolf(lit)*0.06 + 1
+	el.Style(mygostyle.Origin(0.5, 0.5), mygostyle.Scale(scale))
+	return lit, clicked
 }
 
 // tvTileSpec is a tile: its name and details, which show quieter, an icon,
@@ -875,85 +914,89 @@ type tvTileSpec struct {
 
 // tvTile builds a tile of a panel: white with focus, the one chosen checked
 // and bright, the others quieter; and reports whether it was pressed.
-func (a *App) tvTile(c *ui.Context, p *player, s tvTileSpec) bool {
-	white := ui.RGB(255, 255, 255)
+func (a *App) tvTile(p *player, s tvTileSpec) bool {
+	white := mygostyle.RGB(255, 255, 255)
 	label := cmp.Or(s.label, s.name)
-	b := ui.ButtonBase(c.Key(key("tile", s.id))).Shrink(0).Padding(0, 24).Gap(12).Radius(18).AlignItems(ui.Center).Label(label)
+	k := key("tile", s.id)
+	b := ui.ButtonBase().Key(k).Style(mygostyle.NoShrink(true), mygostyle.Padding(0, 24), mygostyle.Gap(12), mygostyle.Radius(18), mygostyle.Align(mygostyle.Center)).Label(label)
 	if s.compact {
-		b.Height(64)
+		b.Style(mygostyle.Height(64))
 	} else {
-		b.Height(88).MinWidth(220).MaxWidth(420)
+		b.Style(mygostyle.Height(88), mygostyle.MinWidth(220), mygostyle.MaxWidth(420))
 	}
 	if s.check {
 		b.Checked(s.checked)
 	}
 	color := white.Alpha(0.75)
+	lit, clicked := p.tvFocusTile(b, k, s.checked)
 	switch {
-	case p.tvFocusTile(c, b, s.checked):
-		b.Background(white)
-		color = ui.RGB(0, 0, 0)
+	case lit:
+		b.Style(mygostyle.Background(white))
+		color = mygostyle.RGB(0, 0, 0)
 	case s.checked:
-		b.Background(white.Alpha(0.2))
+		b.Style(mygostyle.Background(white.Alpha(0.2)))
 		color = white
-	case b.Hovered():
-		b.Background(white.Alpha(0.12))
 	default:
-		b.Background(white.Alpha(0.07))
+		b.Style(mygostyle.Background(white.Alpha(0.07)), mygostyle.Hover(mygostyle.Background(white.Alpha(0.12))))
 	}
 	b.Children(func() {
 		if s.checked {
-			ui.Icon(c, style.Icon("check", false)).Size(22, 22).Shrink(0).TextColor(color)
+			ui.Icon(style.Icon("check", false)).Style(mygostyle.Width(22), mygostyle.Height(22), mygostyle.NoShrink(true), mygostyle.TextColor(color))
 		}
 		if s.icon != "" {
-			ui.Icon(c, style.Icon(s.icon, false)).Size(22, 22).Shrink(0).TextColor(color)
+			ui.Icon(style.Icon(s.icon, false)).Style(mygostyle.Width(22), mygostyle.Height(22), mygostyle.NoShrink(true), mygostyle.TextColor(color))
 		}
 		if s.name == "" {
 			return
 		}
-		ui.Column(c).MinWidth(0).Children(func() {
+		ui.Column().Style(mygostyle.MinWidth(0)).Children(func() {
 			weight := 500
 			if s.checked {
 				weight = 700
 			}
-			style.Text(ui.Text(c, s.name), style.Type(c).Headline).FontWeight(weight).TextColor(color).SingleLine()
+			style.Text(ui.Text(s.name), style.Type().Headline).Style(mygostyle.FontWeight(mygostyle.Weight(weight)), mygostyle.TextColor(color), mygostyle.SingleLine(true))
 			if s.details != "" {
-				style.Text(ui.Text(c, s.details), style.Type(c).Footnote).TextColor(color.Alpha(0.6)).SingleLine()
+				style.Text(ui.Text(s.details), style.Type().Footnote).Style(mygostyle.TextColor(color.Alpha(0.6)), mygostyle.SingleLine(true))
 			}
 		})
 	})
-	return b.Clicked()
+	return clicked
 }
 
 // tvValue builds the value between a panel's steps, as an offset's.
-func tvValue(c *ui.Context, text string) {
-	ui.Box(c).MinWidth(112).Center().Children(func() {
-		style.Text(ui.Text(c, text), style.Type(c).Title3).FontWeight(600).FontFeatures("tnum").TextColor(ui.RGB(255, 255, 255)).SingleLine()
+func tvValue(text string) {
+	ui.Box().Style(mygostyle.MinWidth(112), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Children(func() {
+		style.Text(ui.Text(text), style.Type().Title3).Style(mygostyle.FontWeight(600), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(mygostyle.RGB(255, 255, 255)), mygostyle.SingleLine(true))
 	})
 }
 
 // tvCard builds a card of a panel with a picture, as an episode or a
 // chapter, and reports whether it was pressed.
-func (a *App) tvCard(c *ui.Context, p *player, id, title, detail, badge string, current bool, progress float32, art func()) bool {
-	white := ui.RGB(255, 255, 255)
-	b := ui.ButtonBase(c.Key(key("card", id))).Column().Width(tvCardWidth).Shrink(0).Gap(2).AlignItems(ui.Stretch).Label(title)
-	lit := p.tvFocusTile(c, b, current)
+func (a *App) tvCard(p *player, id, title, detail, badge string, current bool, progress float32, art func()) bool {
+	white := mygostyle.RGB(255, 255, 255)
+	k := key("card", id)
+	b := ui.ButtonBase().Key(k).Style(mygostyle.Direction(mygostyle.Vertical), mygostyle.Width(tvCardWidth), mygostyle.NoShrink(true), mygostyle.Gap(2), mygostyle.Align(mygostyle.Stretch)).Label(title)
+	lit, clicked := p.tvFocusTile(b, k, current)
 	b.Children(func() {
-		box := ui.Box(c).Size(tvCardWidth, tvCardWidth*9/16).Radius(14).Clip().Background(white.Alpha(0.05))
+		box := ui.Box().Style(mygostyle.Width(tvCardWidth), mygostyle.Height(tvCardWidth*9/16), mygostyle.Radius(14), mygostyle.Overflow(mygostyle.Clip), mygostyle.Background(white.Alpha(0.05)))
 		if lit {
-			box.Border(3, white).Shadow(0, 12, 32, 0, ui.RGBA(0, 0, 0, 0.5))
+			box.Style(
+				mygostyle.BorderWidth(3),
+				mygostyle.BorderColor(white),
+				mygostyle.Shadow(mygostyle.BoxShadow{Y: 12, Blur: 32, Color: mygostyle.RGBA(0, 0, 0, 0.5)}),
+			)
 		}
 		box.Children(func() {
 			art()
 			if badge != "" {
-				ui.Row(c).Absolute().Top(10).Left(10).Gap(6).Padding(4, 12).Radius(12).AlignItems(ui.Center).
-					Background(style.Color(design.DarkColors.Accent)).Children(func() {
-					ui.Icon(c, style.Icon("play", true)).Size(12, 12).TextColor(white)
-					style.Text(ui.Text(c, badge), style.Type(c).Caption).FontWeight(600).TextColor(white).SingleLine()
+				ui.Row().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(10), mygostyle.Left(10), mygostyle.Gap(6), mygostyle.Padding(4, 12), mygostyle.Radius(12), mygostyle.Align(mygostyle.Center), mygostyle.Background(style.Color(design.DarkColors.Accent))).Children(func() {
+					ui.Icon(style.Icon("play", true)).Style(mygostyle.Width(12), mygostyle.Height(12), mygostyle.TextColor(white))
+					style.Text(ui.Text(badge), style.Type().Caption).Style(mygostyle.FontWeight(600), mygostyle.TextColor(white), mygostyle.SingleLine(true))
 				})
 			}
 			if progress > 0 {
-				ui.Box(c).Absolute().Left(12).Right(12).Bottom(10).Height(4).Radius(2).Clip().Background(white.Alpha(0.25)).Children(func() {
-					ui.Box(c).Height(4).WidthPercent(min(progress, 1) * 100).Background(white)
+				ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Left(12), mygostyle.Right(12), mygostyle.Bottom(10), mygostyle.Height(4), mygostyle.Radius(2), mygostyle.Overflow(mygostyle.Clip), mygostyle.Background(white.Alpha(0.25))).Children(func() {
+					ui.Box().Style(mygostyle.Height(4), mygostyle.Width(mygostyle.Percent(min(progress, 1)*100)), mygostyle.Background(white))
 				})
 			}
 		})
@@ -961,60 +1004,60 @@ func (a *App) tvCard(c *ui.Context, p *player, id, title, detail, badge string, 
 		if current || lit {
 			color = white
 		}
-		style.Text(ui.Text(c, title), style.Type(c).Callout).FontWeight(600).TextColor(color).SingleLine().Margin(8, 0, 0)
+		style.Text(ui.Text(title), style.Type().Callout).Style(mygostyle.FontWeight(600), mygostyle.TextColor(color), mygostyle.SingleLine(true), mygostyle.Margin(8, 0, 0))
 		if detail != "" {
-			style.Text(ui.Text(c, detail), style.Type(c).Footnote).TextColor(white.Alpha(0.5)).SingleLine()
+			style.Text(ui.Text(detail), style.Type().Footnote).Style(mygostyle.TextColor(white.Alpha(0.5)), mygostyle.SingleLine(true))
 		}
 	})
-	return b.Clicked()
+	return clicked
 }
 
 // tell tells a change in the line at the bottom left.
-func (a *App) tell(c *ui.Context, p *player, icon, text string) {
+func (a *App) tell(p *player, icon, text string) {
+	c := ui.Current()
 	p.notice = playerNotice{icon: icon, text: text, level: -1, at: c.Now()}
 }
 
 // tvNotice builds the line telling a change, in the clients' glass.
-func (a *App) tvNotice(c *ui.Context, n playerNotice) ui.Element {
-	white := ui.RGB(255, 255, 255)
-	return ui.Row(c.Key("tv-notice")).Radius(28).Clip().Material(glass.Blur{Radius: 40}).PassThrough().Children(func() {
-		ui.Row(c).Padding(10, 24, 10, 20).Gap(12).Radius(28).AlignItems(ui.Center).MaxWidth(900).
-			Background(ui.RGBA(23, 23, 23, 0.6)).Border(1, white.Alpha(0.1)).Children(func() {
-			ui.Icon(c, style.Icon(n.icon, true)).Size(22, 22).Shrink(0).TextColor(white)
-			style.Text(ui.Text(c, n.text), style.Type(c).Headline).FontWeight(600).FontFeatures("tnum").TextColor(white).SingleLine().Shrink(1)
+func (a *App) tvNotice(n playerNotice) ui.Element {
+	white := mygostyle.RGB(255, 255, 255)
+	return ui.Row().Key("tv-notice").Style(mygostyle.Radius(28), mygostyle.Overflow(mygostyle.Clip)).Material(glass.Blur{Radius: 40}).PassThrough(true).Children(func() {
+		ui.Row().Style(mygostyle.Padding(10, 24, 10, 20), mygostyle.Gap(12), mygostyle.Radius(28), mygostyle.Align(mygostyle.Center), mygostyle.MaxWidth(900), mygostyle.Background(mygostyle.RGBA(23, 23, 23, 0.6)), mygostyle.BorderWidth(1), mygostyle.BorderColor(white.Alpha(0.1))).Children(func() {
+			ui.Icon(style.Icon(n.icon, true)).Style(mygostyle.Width(22), mygostyle.Height(22), mygostyle.NoShrink(true), mygostyle.TextColor(white))
+			style.Text(ui.Text(n.text), style.Type().Headline).Style(mygostyle.FontWeight(600), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(white), mygostyle.SingleLine(true), mygostyle.Shrink(1))
 		})
 	})
 }
 
 // upNextCard builds the card offering the next episode as the credits
 // play, which starts in seconds.
-func (a *App) upNextCard(c *ui.Context, p *player, seconds int) ui.Element {
-	white := ui.RGB(255, 255, 255)
+func (a *App) upNextCard(p *player, seconds int) ui.Element {
+	white := mygostyle.RGB(255, 255, 255)
 	next := p.next[0]
 	const width = 420
-	card := ui.Column(c.Key("up-next")).Width(width).Radius(24).Clip().Material(glass.Blur{Radius: 40}).AlignItems(ui.Stretch).PassThrough()
+	card := ui.Column().Key("up-next").Style(mygostyle.Width(width), mygostyle.Radius(24), mygostyle.Overflow(mygostyle.Clip), mygostyle.Align(mygostyle.Stretch)).Material(glass.Blur{Radius: 40}).PassThrough(true)
 	card.Children(func() {
-		ui.Column(c).Radius(24).Background(ui.RGBA(23, 23, 23, 0.6)).Border(1, white.Alpha(0.1)).AlignItems(ui.Stretch).Children(func() {
-			ui.Box(c).Size(width, width*9/16).Background(white.Alpha(0.05)).Children(func() {
+		ui.Column().Style(mygostyle.Radius(24), mygostyle.Background(mygostyle.RGBA(23, 23, 23, 0.6)), mygostyle.BorderWidth(1), mygostyle.BorderColor(white.Alpha(0.1)), mygostyle.Align(mygostyle.Stretch)).Children(func() {
+			ui.Box().Style(mygostyle.Width(width), mygostyle.Height(width*9/16), mygostyle.Background(white.Alpha(0.05))).Children(func() {
 				if bitmap := a.opts.Images.Get(next.GetThumb().GetUrl(), width, scale); bitmap != nil {
-					ui.Image(c, bitmap).Fill().Fit(ui.Cover)
+					ui.Image(bitmap).Fit(ui.Cover).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill))
 				}
-				ui.Column(c).Absolute().Left(0).Right(0).Bottom(0).Padding(40, 20, 12).
-					LinearGradient(ui.LinearGradient{Angle: 0, From: ui.RGBA(0, 0, 0, 0.8), To: ui.RGBA(0, 0, 0, 0)}).Children(func() {
-					style.Text(ui.Text(c, strings.ToUpper(style.T(c, "player.upNext"))), style.Type(c).Footnote).FontWeight(600).TextColor(white.Alpha(0.7)).SingleLine()
-					name := next.GetTitle()
-					if n := episodeNumber(c, next, nil); n != "" {
-						name = n + " · " + name
-					}
-					style.Text(ui.Text(c, name), style.Type(c).Headline).FontWeight(600).TextColor(white).SingleLine()
-				})
+				ui.Column().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Left(0), mygostyle.Right(0), mygostyle.Bottom(0), mygostyle.Padding(40, 20, 12), ui.GradientFill(ui.LinearGradient{Angle: 0, From: mygostyle.RGBA(0, 0, 0, 0.8), To: mygostyle.RGBA(0, 0, 0, 0)})).
+					Children(func() {
+						style.Text(ui.Text(strings.ToUpper(style.T("player.upNext"))), style.Type().Footnote).Style(mygostyle.FontWeight(600), mygostyle.TextColor(white.Alpha(0.7)), mygostyle.SingleLine(true))
+						name := next.GetTitle()
+						if n := episodeNumber(next, nil); n != "" {
+							name = n + " · " + name
+						}
+						style.Text(ui.Text(name), style.Type().Headline).Style(mygostyle.FontWeight(600), mygostyle.TextColor(white), mygostyle.SingleLine(true))
+					})
 			})
-			ui.Row(c).Padding(16, 20).Gap(16).AlignItems(ui.Center).Children(func() {
-				ui.Row(c).Height(44).Padding(0, 20).Gap(8).Radius(22).AlignItems(ui.Center).Background(white).Children(func() {
-					ui.Icon(c, style.Icon("play", true)).Size(18, 18).TextColor(ui.RGB(0, 0, 0))
-					style.Text(ui.Text(c, style.T(c, "player.playNow")), style.Type(c).Callout).FontWeight(600).TextColor(ui.RGB(0, 0, 0)).SingleLine()
+			ui.Row().Style(mygostyle.Padding(16, 20), mygostyle.Gap(16), mygostyle.Align(mygostyle.Center)).Children(func() {
+				ui.Row().Style(mygostyle.Height(44), mygostyle.Padding(0, 20), mygostyle.Gap(8), mygostyle.Radius(22), mygostyle.Align(mygostyle.Center), mygostyle.Background(white)).Children(func() {
+					ui.Icon(style.Icon("play", true)).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.TextColor(mygostyle.RGB(0, 0, 0)))
+					style.Text(ui.Text(style.T("player.playNow")), style.Type().Callout).Style(mygostyle.FontWeight(600), mygostyle.TextColor(mygostyle.RGB(0, 0, 0)), mygostyle.SingleLine(true))
 				})
-				style.Text(ui.Text(c, style.T(c, "player.upNextIn", "count", seconds)), style.Type(c).Callout).FontFeatures("tnum").TextColor(white.Alpha(0.7)).SingleLine()
+				style.Text(ui.Text(style.T("player.upNextIn", "count", seconds)), style.Type().Callout).Style(mygostyle.FontFeatures("tnum"), mygostyle.TextColor(white.Alpha(0.7)), mygostyle.SingleLine(true))
 			})
 		})
 	})
@@ -1025,18 +1068,18 @@ func (a *App) upNextCard(c *ui.Context, p *player, seconds int) ui.Element {
 // content rating and genres, its overview and the way to its details;
 // beside them, for the server's administrators, how it plays and its
 // source.
-func (a *App) tvInfoPanel(c *ui.Context, p *player) {
-	white := ui.RGB(255, 255, 255)
+func (a *App) tvInfoPanel(p *player) {
+	white := mygostyle.RGB(255, 255, 255)
 	d := p.details.value
 	card := d.GetCard()
-	ui.Row(c).Gap(40).AlignItems(ui.Start).Children(func() {
-		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-			style.Text(ui.Text(c, headerTitle(d)), style.Type(c).Title2).FontWeight(700).TextColor(white).SingleLine()
-			ui.Row(c).Gap(16).Margin(8, 0, 0).AlignItems(ui.Center).Wrap().Children(func() {
+	ui.Row().Style(mygostyle.Gap(40), mygostyle.Align(mygostyle.Start)).Children(func() {
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
+			style.Text(ui.Text(headerTitle(d)), style.Type().Title2).Style(mygostyle.FontWeight(700), mygostyle.TextColor(white), mygostyle.SingleLine(true))
+			ui.Row().Style(mygostyle.Gap(16), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true), mygostyle.Margin(8, 0, 0)).Children(func() {
 				if d.HasCommunityRating() && d.GetCommunityRating() > 0 {
-					ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-						ui.Icon(c, style.Icon("rating", true)).Size(18, 18).TextColor(ui.RGB(0xf5, 0xc5, 0x18))
-						style.Text(ui.Text(c, strconv.FormatFloat(float64(d.GetCommunityRating()), 'f', 1, 32)), style.Type(c).Callout).FontWeight(600).TextColor(white)
+					ui.Row().Style(mygostyle.Gap(6), mygostyle.Align(mygostyle.Center)).Children(func() {
+						ui.Icon(style.Icon("rating", true)).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.TextColor(mygostyle.RGB(0xf5, 0xc5, 0x18)))
+						style.Text(ui.Text(strconv.FormatFloat(float64(d.GetCommunityRating()), 'f', 1, 32)), style.Type().Callout).Style(mygostyle.FontWeight(600), mygostyle.TextColor(white))
 					})
 				}
 				var facts []string
@@ -1044,22 +1087,22 @@ func (a *App) tvInfoPanel(c *ui.Context, p *player) {
 					facts = append(facts, strconv.Itoa(int(card.GetYear())))
 				}
 				if card.GetRuntimeMs() > 0 {
-					facts = append(facts, runtime(c, time.Duration(card.GetRuntimeMs())*time.Millisecond))
+					facts = append(facts, runtime(time.Duration(card.GetRuntimeMs())*time.Millisecond))
 				}
 				facts = append(facts, d.GetOfficialRating())
 				facts = append(facts, d.GetGenres()[:min(len(d.GetGenres()), 3)]...)
 				for _, f := range facts {
 					if f != "" {
-						style.Text(ui.Text(c, f), style.Type(c).Callout).TextColor(white.Alpha(0.7)).SingleLine()
+						style.Text(ui.Text(f), style.Type().Callout).Style(mygostyle.TextColor(white.Alpha(0.7)), mygostyle.SingleLine(true))
 					}
 				}
 			})
 			if o := d.GetOverview(); o != "" {
-				style.Text(ui.Text(c, o), style.Type(c).Body).TextColor(white.Alpha(0.85)).MaxLines(3).MaxWidth(960).Margin(16, 0, 0)
+				style.Text(ui.Text(o), style.Type().Body).Style(mygostyle.TextColor(white.Alpha(0.85)), mygostyle.MaxLines(3), mygostyle.MaxWidth(960), mygostyle.Margin(16, 0, 0))
 			}
-			ui.Column(c).Margin(24, 0, 0).AlignItems(ui.Stretch).Children(func() {
-				a.tvRow(c, p, "info", func() {
-					if a.tvTile(c, p, tvTileSpec{id: "details", name: style.T(c, "item.details"), icon: "info", compact: true}) {
+			ui.Column().Style(mygostyle.Margin(24, 0, 0), mygostyle.Align(mygostyle.Stretch)).Children(func() {
+				a.tvRow(p, "info", func() {
+					if a.tvTile(p, tvTileSpec{id: "details", name: style.T("item.details"), icon: "info", compact: true}) {
 						a.closePlayer(p, true)
 						a.open(card)
 					}
@@ -1069,16 +1112,16 @@ func (a *App) tvInfoPanel(c *ui.Context, p *player) {
 		if p.playback == nil || !a.isAdmin(p.server) {
 			return
 		}
-		ui.Column(c).Width(360).Shrink(0).Gap(16).Padding(0, 0, 0, 32).BorderWidth(0, 0, 0, 1).BorderColor(white.Alpha(0.1)).Children(func() {
+		ui.Column().Style(mygostyle.Width(360), mygostyle.NoShrink(true), mygostyle.Gap(16), mygostyle.Padding(0, 0, 0, 32), mygostyle.BorderColor(white.Alpha(0.1)), mygostyle.BorderWidth(0, 0, 0, 1)).Children(func() {
 			fact := func(label, value string) {
-				ui.Column(c.Key(key("fact", label))).Gap(2).Children(func() {
-					style.Text(ui.Text(c, label), style.Type(c).Footnote).FontWeight(600).TextColor(white.Alpha(0.55))
-					style.Text(ui.Text(c, value), style.Type(c).Callout).TextColor(white)
+				ui.Column().Key(key("fact", label)).Style(mygostyle.Gap(2)).Children(func() {
+					style.Text(ui.Text(label), style.Type().Footnote).Style(mygostyle.FontWeight(600), mygostyle.TextColor(white.Alpha(0.55)))
+					style.Text(ui.Text(value), style.Type().Callout).Style(mygostyle.TextColor(white))
 				})
 			}
-			fact(style.T(c, "player.method"), playMethod(c, p.playback))
+			fact(style.T("player.method"), playMethod(p.playback))
 			if s := p.source(); s != nil {
-				fact(style.T(c, "player.source"), sourceFacts(s))
+				fact(style.T("player.source"), sourceFacts(s))
 			}
 		})
 	})
@@ -1086,7 +1129,7 @@ func (a *App) tvInfoPanel(c *ui.Context, p *player) {
 
 // tvEpisodesPanel builds the episodes tab: the series' seasons, and the
 // episodes of the one chosen, the one playing marked.
-func (a *App) tvEpisodesPanel(c *ui.Context, p *player) {
+func (a *App) tvEpisodesPanel(p *player) {
 	t := &p.tv
 	it := t.item.value.GetItem()
 	series := it.GetSeriesId()
@@ -1114,14 +1157,14 @@ func (a *App) tvEpisodesPanel(c *ui.Context, p *player) {
 		n := e.GetParentIndexNumber()
 		if !slices.Contains(seasons, n) {
 			seasons = append(seasons, n)
-			names[n] = cmpOr(e.GetSeasonName(), style.T(c, "player.season", "number", n))
+			names[n] = cmpOr(e.GetSeasonName(), style.T("player.season", "number", n))
 		}
 	}
 	if len(seasons) > 1 {
-		a.tvRow(c, p, "seasons", func() {
+		a.tvRow(p, "seasons", func() {
 			for _, n := range seasons {
 				// Focus on a season shows its episodes.
-				if a.tvTile(c, p, tvTileSpec{id: key("season", n), name: names[n], checked: n == t.season, compact: true}) {
+				if a.tvTile(p, tvTileSpec{id: key("season", n), name: names[n], checked: n == t.season, compact: true}) {
 					t.season = n
 				}
 				if t.inPanel && t.panelAt == len(t.tiles)-1 {
@@ -1130,7 +1173,7 @@ func (a *App) tvEpisodesPanel(c *ui.Context, p *player) {
 			}
 		})
 	}
-	a.tvRow(c, p, key("episodes", t.season), func() {
+	a.tvRow(p, key("episodes", t.season), func() {
 		for i, e := range episodes {
 			if e.GetParentIndexNumber() != t.season {
 				continue
@@ -1143,13 +1186,13 @@ func (a *App) tvEpisodesPanel(c *ui.Context, p *player) {
 			}
 			detail := ""
 			if ec.GetRuntimeMs() > 0 {
-				detail = runtime(c, time.Duration(ec.GetRuntimeMs())*time.Millisecond)
+				detail = runtime(time.Duration(ec.GetRuntimeMs()) * time.Millisecond)
 			}
 			progress := float32(0)
 			badge := ""
 			switch {
 			case playing:
-				badge = style.T(c, "player.playing")
+				badge = style.T("player.playing")
 			case ec.GetPlayed():
 				progress = 1
 			case ec.HasProgress():
@@ -1157,14 +1200,14 @@ func (a *App) tvEpisodesPanel(c *ui.Context, p *player) {
 			}
 			art := func() {
 				if bitmap := a.opts.Images.Get(ec.GetThumb().GetUrl(), tvCardWidth, scale); bitmap != nil {
-					ui.Image(c, bitmap).Fill().Fit(ui.Cover)
+					ui.Image(bitmap).Fit(ui.Cover).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill))
 				} else {
-					ui.Box(c).Fill().Center().Children(func() {
-						ui.Icon(c, style.Icon("shows", false)).Size(40, 40).TextColor(ui.RGBA(255, 255, 255, 0.3))
+					ui.Box().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Children(func() {
+						ui.Icon(style.Icon("shows", false)).Style(mygostyle.Width(40), mygostyle.Height(40), mygostyle.TextColor(mygostyle.RGBA(255, 255, 255, 0.3)))
 					})
 				}
 			}
-			if a.tvCard(c, p, e.GetId(), title, detail, badge, playing, progress, art) && !playing {
+			if a.tvCard(p, e.GetId(), title, detail, badge, playing, progress, art) && !playing {
 				var options *capiv1.PlaybackOptions
 				if u := e.GetUserData(); u.HasPosition() && !u.GetPlayed() {
 					options = capiv1.PlaybackOptions_builder{StartPositionMs: new(u.GetPosition().AsDuration().Milliseconds())}.Build()
@@ -1181,7 +1224,7 @@ func (a *App) tvEpisodesPanel(c *ui.Context, p *player) {
 
 // tvChaptersPanel builds the chapters tab: a card of each chapter, its
 // picture the trickplay thumbnail where it starts, the one playing marked.
-func (a *App) tvChaptersPanel(c *ui.Context, p *player) {
+func (a *App) tvChaptersPanel(p *player) {
 	chapters := p.source().GetChapters()
 	current := -1
 	for i, ch := range chapters {
@@ -1189,14 +1232,14 @@ func (a *App) tvChaptersPanel(c *ui.Context, p *player) {
 			current = i
 		}
 	}
-	a.tvRow(c, p, "chapters", func() {
+	a.tvRow(p, "chapters", func() {
 		for i, ch := range chapters {
 			at := time.Duration(ch.GetStartMs()) * time.Millisecond
 			name := cmpOr(ch.GetName(), clock(at))
-			art := func() { a.trickplayFrame(c, p, at, tvCardWidth) }
-			if a.tvCard(c, p, key("chapter", i), name, clock(at), "", i == current, 0, art) {
+			art := func() { a.trickplayFrame(p, at, tvCardWidth) }
+			if a.tvCard(p, key("chapter", i), name, clock(at), "", i == current, 0, art) {
 				a.seekTo(p, at, true)
-				a.tell(c, p, "seekForward", name)
+				a.tell(p, "seekForward", name)
 			}
 		}
 	})
@@ -1204,68 +1247,68 @@ func (a *App) tvChaptersPanel(c *ui.Context, p *player) {
 
 // tvSubtitlesPanel builds the subtitles tab: off and the tracks, and the
 // offset of those shown.
-func (a *App) tvSubtitlesPanel(c *ui.Context, p *player) {
+func (a *App) tvSubtitlesPanel(p *player) {
 	current := p.playback.GetSubtitleStreamIndex()
 	if !p.playback.HasSubtitleStreamIndex() {
 		current = -1
 	}
-	label := style.T(c, "player.subtitles")
-	a.tvRow(c, p, "subtitles", func() {
-		off := style.T(c, "player.subtitlesOff")
-		if a.tvTile(c, p, tvTileSpec{id: "sub-off", name: off, checked: current < 0, check: true}) && current >= 0 {
-			a.tell(c, p, "subtitles", label+" · "+off)
+	label := style.T("player.subtitles")
+	a.tvRow(p, "subtitles", func() {
+		off := style.T("player.subtitlesOff")
+		if a.tvTile(p, tvTileSpec{id: "sub-off", name: off, checked: current < 0, check: true}) && current >= 0 {
+			a.tell(p, "subtitles", label+" · "+off)
 			a.restart(p, func(o *capiv1.PlaybackOptions) { o.SetSubtitleStreamIndex(-1) })
 		}
 		for _, s := range p.playback.GetSubtitles() {
-			name := trackName(c, s.GetTitle(), s.GetLanguage(), s.GetStreamIndex())
+			name := trackName(s.GetTitle(), s.GetLanguage(), s.GetStreamIndex())
 			checked := s.GetStreamIndex() == current
-			if a.tvTile(c, p, tvTileSpec{id: key("sub", s.GetStreamIndex()), name: name, details: subtitleDetails(c, s), checked: checked, check: true}) && !checked {
+			if a.tvTile(p, tvTileSpec{id: key("sub", s.GetStreamIndex()), name: name, details: subtitleDetails(s), checked: checked, check: true}) && !checked {
 				index := s.GetStreamIndex()
-				a.tell(c, p, "subtitles", label+" · "+name)
+				a.tell(p, "subtitles", label+" · "+name)
 				a.restart(p, func(o *capiv1.PlaybackOptions) { o.SetSubtitleStreamIndex(index) })
 			}
 		}
 	})
-	a.tvSecondary(c, p)
+	a.tvSecondary(p)
 	if current < 0 {
 		return
 	}
-	a.tvOffset(c, p, "sub", style.T(c, "player.subtitleOffset"), p.state.SubtitleDelay, func(d time.Duration) {
+	a.tvOffset(p, "sub", style.T("player.subtitleOffset"), p.state.SubtitleDelay, func(d time.Duration) {
 		p.state.SubtitleDelay = d
 		a.setVideo(p, "sub-delay", strconv.FormatFloat(d.Seconds(), 'f', 3, 64))
 	})
 	for _, s := range p.playback.GetSubtitles() {
 		if s.GetStreamIndex() == current {
-			a.tvSubtitleStyle(c, p, s)
+			a.tvSubtitleStyle(p, s)
 		}
 	}
 }
 
 // tvSecondary builds the secondary subtitle's group: none and the other
 // text subtitles, chosen without restarting the playback.
-func (a *App) tvSecondary(c *ui.Context, p *player) {
+func (a *App) tvSecondary(p *player) {
 	tracks := secondaryTracks(p.playback)
 	if len(tracks) == 0 {
 		return
 	}
 	shown := shownSecondary(p.playback)
-	label := style.T(c, "player.secondarySubtitle")
+	label := style.T("player.secondarySubtitle")
 	title := label
 	if primaryBilingual(p.playback) {
-		title += " · " + style.T(c, "player.secondaryBilingual")
+		title += " · " + style.T("player.secondaryBilingual")
 	}
-	a.tvGroup(c, p, title, func() {
-		a.tvRow(c, p, "secondary", func() {
-			none := style.T(c, "player.secondaryNone")
-			if a.tvTile(c, p, tvTileSpec{id: "secondary-none", name: none, checked: shown < 0, check: true, compact: true}) && shown >= 0 {
-				a.tell(c, p, "subtitles", label+" · "+none)
+	a.tvGroup(p, title, func() {
+		a.tvRow(p, "secondary", func() {
+			none := style.T("player.secondaryNone")
+			if a.tvTile(p, tvTileSpec{id: "secondary-none", name: none, checked: shown < 0, check: true, compact: true}) && shown >= 0 {
+				a.tell(p, "subtitles", label+" · "+none)
 				a.pickSecondary(p, -1)
 			}
 			for _, s := range tracks {
-				name := trackName(c, s.GetTitle(), s.GetLanguage(), s.GetStreamIndex())
+				name := trackName(s.GetTitle(), s.GetLanguage(), s.GetStreamIndex())
 				on := s.GetStreamIndex() == shown
-				if a.tvTile(c, p, tvTileSpec{id: key("secondary", s.GetStreamIndex()), name: name, details: subtitleDetails(c, s), checked: on, check: true, compact: true}) && !on {
-					a.tell(c, p, "subtitles", label+" · "+name)
+				if a.tvTile(p, tvTileSpec{id: key("secondary", s.GetStreamIndex()), name: name, details: subtitleDetails(s), checked: on, check: true, compact: true}) && !on {
+					a.tell(p, "subtitles", label+" · "+name)
 					a.pickSecondary(p, s.GetStreamIndex())
 				}
 			}
@@ -1275,24 +1318,24 @@ func (a *App) tvSecondary(c *ui.Context, p *player) {
 
 // tvSubtitleStyle builds the groups of the subtitles' look: their size,
 // and an SSA one's styles giving way.
-func (a *App) tvSubtitleStyle(c *ui.Context, p *player, track *capiv1.SubtitleTrack) {
+func (a *App) tvSubtitleStyle(p *player, track *capiv1.SubtitleTrack) {
 	l := a.subtitleLookOf(p.server)
-	a.tvGroup(c, p, style.T(c, "subtitleStyle.size")+": "+percentOf(float64(l.size)), func() {
-		a.tvRow(c, p, "look-size", func() {
-			if a.tvTile(c, p, tvTileSpec{id: "look-smaller", name: style.T(c, "subtitleStyle.smaller"), compact: true}) && l.size > 0.5 {
+	a.tvGroup(p, style.T("subtitleStyle.size")+": "+percentOf(float64(l.size)), func() {
+		a.tvRow(p, "look-size", func() {
+			if a.tvTile(p, tvTileSpec{id: "look-smaller", name: style.T("subtitleStyle.smaller"), compact: true}) && l.size > 0.5 {
 				a.changeSubtitleLook(l.stepped(-0.1))
 			}
-			if a.tvTile(c, p, tvTileSpec{id: "look-larger", name: style.T(c, "subtitleStyle.larger"), compact: true}) && l.size < 2 {
+			if a.tvTile(p, tvTileSpec{id: "look-larger", name: style.T("subtitleStyle.larger"), compact: true}) && l.size < 2 {
 				a.changeSubtitleLook(l.stepped(0.1))
 			}
 		})
 	})
 	if f := strings.ToLower(track.GetFormat()); f == "ass" || f == "ssa" {
-		a.tvGroup(c, p, style.T(c, "subtitleStyle.assOverride"), func() {
-			a.tvRow(c, p, "look-ass", func() {
+		a.tvGroup(p, style.T("subtitleStyle.assOverride"), func() {
+			a.tvRow(p, "look-ass", func() {
 				for _, o := range assOverrides {
 					on := l.ass == o.value
-					if a.tvTile(c, p, tvTileSpec{id: key("look-ass", int32(o.value)), name: style.T(c, o.key), checked: on, check: true, compact: true}) && !on {
+					if a.tvTile(p, tvTileSpec{id: key("look-ass", int32(o.value)), name: style.T(o.key), checked: on, check: true, compact: true}) && !on {
 						l.ass = o.value
 						a.changeSubtitleLook(l)
 					}
@@ -1304,17 +1347,17 @@ func (a *App) tvSubtitleStyle(c *ui.Context, p *player, track *capiv1.SubtitleTr
 
 // tvOffset builds an offset's group: earlier, the offset, later, and back
 // to none.
-func (a *App) tvOffset(c *ui.Context, p *player, id, title string, offset time.Duration, set func(time.Duration)) {
-	a.tvGroup(c, p, title, func() {
-		a.tvRow(c, p, key("offset", id), func() {
-			if a.tvTile(c, p, tvTileSpec{id: key(id, "earlier"), name: style.T(c, "player.offsetEarlier"), compact: true}) {
+func (a *App) tvOffset(p *player, id, title string, offset time.Duration, set func(time.Duration)) {
+	a.tvGroup(p, title, func() {
+		a.tvRow(p, key("offset", id), func() {
+			if a.tvTile(p, tvTileSpec{id: key(id, "earlier"), name: style.T("player.offsetEarlier"), compact: true}) {
 				set((offset - 100*time.Millisecond).Round(time.Millisecond))
 			}
-			tvValue(c, fmt.Sprintf("%+.1f s", offset.Seconds()))
-			if a.tvTile(c, p, tvTileSpec{id: key(id, "later"), name: style.T(c, "player.offsetLater"), compact: true}) {
+			tvValue(fmt.Sprintf("%+.1f s", offset.Seconds()))
+			if a.tvTile(p, tvTileSpec{id: key(id, "later"), name: style.T("player.offsetLater"), compact: true}) {
 				set((offset + 100*time.Millisecond).Round(time.Millisecond))
 			}
-			if offset != 0 && a.tvTile(c, p, tvTileSpec{id: key(id, "reset"), name: style.T(c, "player.offsetReset"), compact: true}) {
+			if offset != 0 && a.tvTile(p, tvTileSpec{id: key(id, "reset"), name: style.T("player.offsetReset"), compact: true}) {
 				set(0)
 			}
 		})
@@ -1323,44 +1366,45 @@ func (a *App) tvOffset(c *ui.Context, p *player, id, title string, offset time.D
 
 // tvAudioPanel builds the audio tab: the tracks, the volume and muting,
 // the offset of the sound, and the device it plays to.
-func (a *App) tvAudioPanel(c *ui.Context, p *player) {
-	label := style.T(c, "player.audio")
+func (a *App) tvAudioPanel(p *player) {
+	c := ui.Current()
+	label := style.T("player.audio")
 	if audio := p.source().GetAudio(); len(audio) > 0 {
-		a.tvRow(c, p, "audio", func() {
+		a.tvRow(p, "audio", func() {
 			for _, s := range audio {
-				name := trackName(c, s.GetTitle(), s.GetLanguage(), s.GetIndex())
+				name := trackName(s.GetTitle(), s.GetLanguage(), s.GetIndex())
 				checked := p.playback.HasAudioStreamIndex() && s.GetIndex() == p.playback.GetAudioStreamIndex()
-				if a.tvTile(c, p, tvTileSpec{id: key("audio", s.GetIndex()), name: name, details: audioDetails(s), checked: checked, check: true}) && !checked {
+				if a.tvTile(p, tvTileSpec{id: key("audio", s.GetIndex()), name: name, details: audioDetails(s), checked: checked, check: true}) && !checked {
 					index := s.GetIndex()
-					a.tell(c, p, "audio", label+" · "+name)
+					a.tell(p, "audio", label+" · "+name)
 					a.restart(p, func(o *capiv1.PlaybackOptions) { o.SetAudioStreamIndex(index) })
 				}
 			}
 		})
 	}
-	a.tvGroup(c, p, style.T(c, "player.volume"), func() {
-		a.tvRow(c, p, "volume", func() {
+	a.tvGroup(p, style.T("player.volume"), func() {
+		a.tvRow(p, "volume", func() {
 			icon := "mute"
 			if p.state.Muted {
 				icon = ""
 			}
-			if a.tvTile(c, p, tvTileSpec{id: "mute", name: style.T(c, "player.mute"), icon: icon, checked: p.state.Muted, check: true, compact: true}) {
+			if a.tvTile(p, tvTileSpec{id: "mute", name: style.T("player.mute"), icon: icon, checked: p.state.Muted, check: true, compact: true}) {
 				a.toggleMute(c.Now(), p)
 			}
-			if a.tvTile(c, p, tvTileSpec{id: "volume-down", name: "−", label: style.T(c, "player.volumeDown"), compact: true}) {
+			if a.tvTile(p, tvTileSpec{id: "volume-down", name: "−", label: style.T("player.volumeDown"), compact: true}) {
 				a.changeVolume(c.Now(), p, -10)
 			}
 			level := p.volume
 			if p.state.Muted {
 				level = 0
 			}
-			tvValue(c, strconv.Itoa(level)+"%")
-			if a.tvTile(c, p, tvTileSpec{id: "volume-up", name: "+", label: style.T(c, "player.volumeUp"), compact: true}) {
+			tvValue(strconv.Itoa(level) + "%")
+			if a.tvTile(p, tvTileSpec{id: "volume-up", name: "+", label: style.T("player.volumeUp"), compact: true}) {
 				a.changeVolume(c.Now(), p, 10)
 			}
 		})
 	})
-	a.tvOffset(c, p, "audio", style.T(c, "player.audioOffset"), p.state.AudioDelay, func(d time.Duration) {
+	a.tvOffset(p, "audio", style.T("player.audioOffset"), p.state.AudioDelay, func(d time.Duration) {
 		p.state.AudioDelay = d
 		a.prefs.AudioDelay = d.Seconds()
 		a.setVideo(p, "audio-delay", strconv.FormatFloat(d.Seconds(), 'f', 3, 64))
@@ -1369,19 +1413,19 @@ func (a *App) tvAudioPanel(c *ui.Context, p *player) {
 	if len(devices) < 2 {
 		return
 	}
-	title := style.T(c, "player.audioDevice")
-	a.tvGroup(c, p, title, func() {
-		a.tvRow(c, p, "outputs", func() {
+	title := style.T("player.audioDevice")
+	a.tvGroup(p, title, func() {
+		a.tvRow(p, "outputs", func() {
 			current := cmpOr(p.state.AudioDevice, "auto")
 			for _, d := range devices {
 				name := d.Description
 				if d.Name == "auto" {
-					name = style.T(c, "player.audioDeviceSystem")
+					name = style.T("player.audioDeviceSystem")
 				}
 				name = cmpOr(name, d.Name)
 				checked := d.Name == current
-				if a.tvTile(c, p, tvTileSpec{id: key("output", d.Name), name: name, checked: checked, check: true, compact: true}) && !checked {
-					a.tell(c, p, "audio", title+" · "+name)
+				if a.tvTile(p, tvTileSpec{id: key("output", d.Name), name: name, checked: checked, check: true, compact: true}) && !checked {
+					a.tell(p, "audio", title+" · "+name)
 					a.chooseOutput(p, d.Name)
 				}
 			}
@@ -1391,22 +1435,23 @@ func (a *App) tvAudioPanel(c *ui.Context, p *player) {
 
 // tvMorePanel builds the more tab: the next episode and playing the next
 // automatically; full screen and the assistant.
-func (a *App) tvMorePanel(c *ui.Context, p *player) {
+func (a *App) tvMorePanel(p *player) {
+	c := ui.Current()
 	episode := p.details.value.GetCard().GetKind() == capiv1.CardKind_CARD_KIND_EPISODE
 	if len(p.next) > 0 || episode {
-		a.tvGroup(c, p, style.T(c, "player.playback"), func() {
-			a.tvRow(c, p, "playback", func() {
-				if len(p.next) > 0 && a.tvTile(c, p, tvTileSpec{id: "next", name: style.T(c, "player.nextEpisode"), icon: "next", compact: true}) {
+		a.tvGroup(p, style.T("player.playback"), func() {
+			a.tvRow(p, "playback", func() {
+				if len(p.next) > 0 && a.tvTile(p, tvTileSpec{id: "next", name: style.T("player.nextEpisode"), icon: "next", compact: true}) {
 					a.playNext(p)
 					return
 				}
 				if episode {
 					on := a.autoplayNext()
-					state := style.T(c, "player.off")
+					state := style.T("player.off")
 					if on {
-						state = style.T(c, "player.on")
+						state = style.T("player.on")
 					}
-					if a.tvTile(c, p, tvTileSpec{id: "autoplay", name: style.T(c, "settings.autoplayNext"), details: state, checked: on, check: true, compact: true}) {
+					if a.tvTile(p, tvTileSpec{id: "autoplay", name: style.T("settings.autoplayNext"), details: state, checked: on, check: true, compact: true}) {
 						a.prefs.NoAutoplayNext = on
 						a.savePreferences()
 					}
@@ -1414,17 +1459,17 @@ func (a *App) tvMorePanel(c *ui.Context, p *player) {
 			})
 		})
 	}
-	a.tvGroup(c, p, style.T(c, "player.display"), func() {
-		a.tvRow(c, p, "display", func() {
+	a.tvGroup(p, style.T("player.display"), func() {
+		a.tvRow(p, "display", func() {
 			full := a.isFullScreen(p)
 			icon := "fullScreen"
 			if full {
 				icon = ""
 			}
-			if a.tvTile(c, p, tvTileSpec{id: "full-screen", name: style.T(c, "player.fullScreen"), icon: icon, checked: full, check: true, compact: true}) {
+			if a.tvTile(p, tvTileSpec{id: "full-screen", name: style.T("player.fullScreen"), icon: icon, checked: full, check: true, compact: true}) {
 				a.toggleFullScreen(p)
 			}
-			if a.assistantOn(c) && a.tvTile(c, p, tvTileSpec{id: "assistant", name: style.T(c, "assistant.title"), icon: "microphone", compact: true}) {
+			if a.assistantOn() && a.tvTile(p, tvTileSpec{id: "assistant", name: style.T("assistant.title"), icon: "microphone", compact: true}) {
 				a.startAssistant(p.win, c.Locale())
 			}
 		})
@@ -1433,15 +1478,16 @@ func (a *App) tvMorePanel(c *ui.Context, p *player) {
 
 // noticeOpacity returns how opaque notice n shows now, which it shows for
 // total, fading out at its end, and whether it shows.
-func noticeOpacity(c *ui.Context, n playerNotice, total time.Duration) (float32, bool) {
+func noticeOpacity(n playerNotice, total time.Duration) (float32, bool) {
+	c := ui.Current()
 	since := c.Now().Sub(n.at)
 	if n.at.IsZero() || since >= total {
 		return 0, false
 	}
 	if fade := since - (total - noticeFade); fade > 0 {
-		c.After(16 * time.Millisecond)
+		afterDirty(c, 16*time.Millisecond)
 		return 1 - float32(fade)/float32(noticeFade), true
 	}
-	c.After(total - noticeFade - since)
+	afterDirty(c, total-noticeFade-since)
 	return 1, true
 }

@@ -17,6 +17,7 @@ func TestSwitchUser(t *testing.T) {
 	}
 	me := user()
 	h.app.userMenuOpen = true
+	h.app.dirty()
 	h.settle()
 	for _, want := range []string{"Switch User", "Anna", "Kids"} {
 		if !h.tt.HasText(want) {
@@ -58,6 +59,7 @@ func TestSwitchUser(t *testing.T) {
 
 	// Anna has none: choosing her switches at once.
 	h.app.userMenuOpen = true
+	h.app.dirty()
 	h.settle()
 	h.click("Anna")
 	h.settle()
@@ -100,6 +102,7 @@ func TestSwitchHomeMember(t *testing.T) {
 	h.app.account = capiv1.Account_builder{Id: "ann", Name: "Ann"}.Build()
 	h.app.generation++
 	h.app.userMenuOpen = true
+	h.app.dirty()
 	h.settle()
 	for _, want := range []string{"Switch User", "Ann", "Kid"} {
 		if !h.tt.HasText(want) {
@@ -137,6 +140,7 @@ func TestSwitchHomeMember(t *testing.T) {
 	}
 	h.save(shots, "switch-password")
 	h.app.switching.secret = homePassword
+	h.app.dirty()
 	h.settle()
 	h.click("Switch User")
 	h.settle()

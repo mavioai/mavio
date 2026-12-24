@@ -39,20 +39,20 @@ var releaseLanguages = []string{
 
 // releaseLanguageName names in the app's language a release language the
 // server names in English; one it does not know keeps its name.
-func releaseLanguageName(c *ui.Context, name string) string {
+func releaseLanguageName(name string) string {
 	switch name {
 	case "Unknown":
-		return style.T(c, "acquisition.languageUnknown")
+		return style.T("acquisition.languageUnknown")
 	case "Original":
-		return style.T(c, "acquisition.languageOriginal")
+		return style.T("acquisition.languageOriginal")
 	case "Any":
-		return style.T(c, "acquisition.languageAny")
+		return style.T("acquisition.languageAny")
 	}
 	code, ok := releaseLanguageCodes[name]
 	if !ok {
 		return name
 	}
-	if n := languageName(c, code); n != "" && n != code {
+	if n := languageName(code); n != "" && n != code {
 		return n
 	}
 	return name
@@ -60,21 +60,22 @@ func releaseLanguageName(c *ui.Context, name string) string {
 
 // releaseLanguageList names release languages in the app's language,
 // joined.
-func releaseLanguageList(c *ui.Context, names []string) string {
+func releaseLanguageList(names []string) string {
 	shown := make([]string, len(names))
 	for i, n := range names {
-		shown[i] = releaseLanguageName(c, n)
+		shown[i] = releaseLanguageName(n)
 	}
 	return strings.Join(shown, ", ")
 }
 
 // sortedReleaseLanguages are the release languages and their names in the
 // app's language, in the order of their names.
-func sortedReleaseLanguages(c *ui.Context) (languages, names []string) {
+func sortedReleaseLanguages() (languages, names []string) {
+	c := ui.Current()
 	type named struct{ language, name string }
 	list := make([]named, len(releaseLanguages))
 	for i, l := range releaseLanguages {
-		list[i] = named{l, releaseLanguageName(c, l)}
+		list[i] = named{l, releaseLanguageName(l)}
 	}
 	collator := collate.New(language.Make(c.Locale()))
 	slices.SortStableFunc(list, func(x, y named) int { return collator.CompareString(x.name, y.name) })

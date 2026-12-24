@@ -11,6 +11,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	design "github.com/mavioai/mavio/libs/design/gen/go"
@@ -72,14 +73,14 @@ func isAssistantConversation(s *pluginv1.AgentSession) bool {
 
 // conversationTitle is a conversation's title; the assistant's have none,
 // and are named so.
-func conversationTitle(c *ui.Context, s *pluginv1.AgentSession) string {
+func conversationTitle(s *pluginv1.AgentSession) string {
 	switch {
 	case s.GetTitle() != "":
 		return s.GetTitle()
 	case isAssistantConversation(s):
-		return style.T(c, "conversations.assistant")
+		return style.T("conversations.assistant")
 	}
-	return style.T(c, "conversations.untitled")
+	return style.T("conversations.untitled")
 }
 
 // grouped writes n with its thousands grouped.
@@ -101,8 +102,8 @@ func usageDollars(v float64) string {
 	return "$" + strconv.FormatFloat(v, 'f', digits, 64)
 }
 
-func usageOf(c *ui.Context, u *pluginv1.AiUsage) string {
-	return style.T(c, "conversations.usage", "input", grouped(u.GetInputTokens()), "output", grouped(u.GetOutputTokens()),
+func usageOf(u *pluginv1.AiUsage) string {
+	return style.T("conversations.usage", "input", grouped(u.GetInputTokens()), "output", grouped(u.GetOutputTokens()),
 		"cost", usageDollars(u.GetCost()))
 }
 
@@ -145,23 +146,23 @@ func (a *App) conversationList() *task[[]*pluginv1.AgentSession] {
 
 // aiConversations builds the groups of the conversations at the end of the
 // AI settings, as the web UI's: a new one, and those kept.
-func (a *App) aiConversations(c *ui.Context) {
+func (a *App) aiConversations() {
 	list := a.conversationList()
 	if isNoAiGateway(list.err) {
-		group(c, "conversations-plugin", style.T(c, "settings.conversations"), style.T(c, "conversations.noPluginFooter"), func(g *settingsGroup) {
-			if g.link("plugins", "plugins", ui.RGB(0xAF, 0x52, 0xDE), style.T(c, "conversations.noPlugin"), style.T(c, "ai.noGatewayDetail"), true) {
+		group("conversations-plugin", style.T("settings.conversations"), style.T("conversations.noPluginFooter"), func(g *settingsGroup) {
+			g.link("plugins", "plugins", mygostyle.RGB(0xAF, 0x52, 0xDE), style.T("conversations.noPlugin"), style.T("ai.noGatewayDetail"), true, func() {
 				a.router.Push(pluginsPath("", false))
-			}
+			})
 		})
 		return
 	}
-	options := modelOptions(c, "", a.aiModels().value, a.providerNames())
-	a.newConversation(c, options)
+	options := modelOptions("", a.aiModels().value, a.providerNames())
+	a.newConversation(options)
 	names := map[string]string{}
 	for _, u := range a.users().value {
 		names[u.GetId()] = userName(u)
 	}
-	group(c, "conversations", style.T(c, "conversations.list"), style.T(c, "conversations.message"), func(g *settingsGroup) {
+	group("conversations", style.T("conversations.list"), style.T("conversations.message"), func(g *settingsGroup) {
 		for _, s := range list.value {
 			var detail []string
 			if isAssistantConversation(s) {
@@ -171,30 +172,30 @@ func (a *App) aiConversations(c *ui.Context) {
 			}
 			detail = append(detail, modelName(conversationModel(options, s)))
 			if s.HasUpdated() {
-				detail = append(detail, fromNow(c, s.GetUpdated().AsTime()))
+				detail = append(detail, fromNow(s.GetUpdated().AsTime()))
 			}
-			detail = append(detail, usageOf(c, s.GetUsage()))
-			if g.link("conversation-"+s.GetId(), "", ui.Color{}, conversationTitle(c, s), joinDetail(detail...), true) {
+			detail = append(detail, usageOf(s.GetUsage()))
+			g.link("conversation-"+s.GetId(), "", mygostyle.Color{}, conversationTitle(s), joinDetail(detail...), true, func() {
 				a.router.Push(conversationPath(s.GetId()))
-			}
+			})
 		}
 		if list.loaded && list.err == nil && len(list.value) == 0 {
-			g.note(style.T(c, "conversations.none"), false)
+			g.note(style.T("conversations.none"), false)
 		}
 		if list.err != nil {
-			g.note(errorMessage(c, list.err), true)
+			g.note(errorMessage(list.err), true)
 		}
 	})
 }
 
 // newConversation builds the form starting a conversation with a model,
 // instructions and its first message, as the web UI's.
-func (a *App) newConversation(c *ui.Context, options []modelOption) {
+func (a *App) newConversation(options []modelOption) {
 	st := &a.settingsState.admin.ai.conv
-	colors := style.Colors(c)
+	colors := style.Colors()
 	if a.aiModels().loaded && len(options) == 0 {
-		group(c, "new-conversation", style.T(c, "conversations.new"), "", func(g *settingsGroup) {
-			g.note(style.T(c, "conversations.noModels"), false)
+		group("new-conversation", style.T("conversations.new"), "", func(g *settingsGroup) {
+			g.note(style.T("conversations.noModels"), false)
 		})
 		return
 	}
@@ -208,23 +209,25 @@ func (a *App) newConversation(c *ui.Context, options []modelOption) {
 			label = o.label
 		}
 	}
-	group(c, "new-conversation", style.T(c, "conversations.new"), style.T(c, "conversations.newFooter"), func(g *settingsGroup) {
-		g.row(style.T(c, "conversations.model"), "", nil, func() {
-			if modelPicker(c, style.T(c, "conversations.model"), style.T(c, "conversations.model"), &chosen, options, false, 288) {
-				st.model = chosen
-			}
+	group("new-conversation", style.T("conversations.new"), style.T("conversations.newFooter"), func(g *settingsGroup) {
+		g.row(style.T("conversations.model"), "", nil, func() {
+			modelPicker(style.T("conversations.model"), style.T("conversations.model"), &chosen, options, false, 288, func(v string) {
+				st.model = v
+			})
 		})
 		g.block(func() {
-			ui.Column(c).Gap(12).AlignItems(ui.Stretch).Children(func() {
-				instructions := style.T(c, "conversations.instructions")
-				ui.TextArea(c, &st.instructions).FillWidth().MinHeight(64).Label(instructions).
-					Placeholder(instructions + " (" + style.T(c, "conversations.instructionsPlaceholder") + ")")
-				if a.composer(c, "new", &st.first, style.T(c, "conversations.placeholder", "model", label),
-					style.T(c, "conversations.start"), st.creating, chosen == "") {
-					a.startConversation(chosen)
-				}
+			ui.Column().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Stretch)).Children(func() {
+				instructions := style.T("conversations.instructions")
+				ui.TextArea(bindString(&st.instructions)).
+					Placeholder(instructions+" ("+style.T("conversations.instructionsPlaceholder")+")").Style(mygostyle.Width(mygostyle.Fill), mygostyle.MinHeight(64)).Label(instructions)
+
+				a.composer("new", &st.first, style.T("conversations.placeholder", "model", label),
+					style.T("conversations.start"), st.creating, chosen == "", func() {
+						a.startConversation(chosen)
+						a.dirty()
+					})
 				if st.createErr != nil {
-					style.Text(ui.Text(c, errorMessage(c, st.createErr)), style.Type(c).Callout).TextColor(style.Color(colors.Danger)).Selectable()
+					style.Text(ui.Text(errorMessage(st.createErr)), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.Danger))).Selectable()
 				}
 			})
 		})
@@ -307,41 +310,57 @@ func (a *App) sendAiMessage(conversation, text string) {
 
 // composer builds a field for a message with its button sending it at its
 // end, as the web UI's: the field grows with its text, and ⌘↩ sends it as
-// the button does. It reports a send.
-func (a *App) composer(c *ui.Context, key string, value *string, label, action string, busy, disabled bool) bool {
-	colors := style.Colors(c)
-	send := false
-	empty := strings.TrimSpace(*value) == ""
-	box := ui.Row(c.Key("composer-"+key)).Gap(8).Padding(6, 6, 6, 0).AlignItems(ui.End).Radius(design.RadiusMd).
-		Border(1, style.Color(colors.Border)).Background(style.Color(colors.Background))
+// the button does.
+func (a *App) composer(key string, value *string, label, action string, busy, disabled bool, onSend func()) {
+	colors := style.Colors()
+	valSig := bindString(value)
+	focused := ui.NewSignal(false)
+	isDisabled := func() bool {
+		return disabled || busy || strings.TrimSpace(valSig.Get()) == ""
+	}
+	send := func() {
+		if !isDisabled() && onSend != nil {
+			onSend()
+		}
+	}
+	box := ui.Row().Key("composer-"+key).Style(
+		mygostyle.Gap(8), mygostyle.Padding(6, 6, 6, 0), mygostyle.Align(mygostyle.End),
+		mygostyle.Radius(design.RadiusMd), mygostyle.BorderWidth(1),
+		mygostyle.Dynamic(func() mygostyle.Attr {
+			if focused.Get() {
+				return mygostyle.BorderColor(style.Color(colors.Accent))
+			}
+			return mygostyle.BorderColor(style.Color(colors.Border))
+		}),
+		mygostyle.Background(style.Color(colors.Background)),
+	)
 	box.Children(func() {
-		f := ui.TextAreaBase(c, value).Grow(1).MinWidth(0).MinHeight(56).MaxHeight(240).Padding(2, 0, 0, 12).
-			Placeholder(label).Label(label)
-		if f.Focused() {
-			box.Border(1, style.Color(colors.Accent))
-		}
-		if f.Shortcut(ui.Cmd, ui.KeyEnter) && !empty && !busy && !disabled {
-			send = true
-		}
-		b := ui.ButtonBase(c.Key("send")).Size(28, 28).Radius(14).Center().Shrink(0).Label(action).Tooltip(action + " (⌘↩)").
-			Disabled(disabled || empty || busy).Background(style.Color(colors.Button))
-		if disabled || empty || busy {
-			b.Opacity(0.4)
-		} else if b.Hovered() {
-			b.Opacity(0.85)
-		}
+		f := ui.TextAreaBase(valSig).
+			Placeholder(label).Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.MinHeight(56), mygostyle.MaxHeight(240), mygostyle.Padding(2, 0, 0, 12)).
+			Label(label)
+		f.OnFocus(focused.Set)
+		f.OnShortcut(ui.Cmd, ui.KeyEnter, send)
+		b := ui.ButtonBase().Key("send").Style(
+			mygostyle.Width(28), mygostyle.Height(28), mygostyle.Radius(14),
+			mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center), mygostyle.NoShrink(true),
+			mygostyle.Background(style.Color(colors.Button)),
+			mygostyle.Dynamic(func() mygostyle.Attr {
+				if isDisabled() {
+					return mygostyle.Opacity(0.4)
+				}
+				return mygostyle.Attr{}
+			}),
+			mygostyle.Hover(mygostyle.Opacity(0.85)),
+		).Label(action).Tooltip(action + " (⌘↩)").Disabled(isDisabled)
 		b.Children(func() {
 			if busy {
-				ui.Spinner(c).Size(16, 16).TextColor(style.Color(colors.OnButton))
+				ui.Spinner().Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.TextColor(style.Color(colors.OnButton)))
 			} else {
-				ui.Icon(c, style.Icon("send", false)).Size(18, 18).TextColor(style.Color(colors.OnButton))
+				ui.Icon(style.Icon("send", false)).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.TextColor(style.Color(colors.OnButton)))
 			}
 		})
-		if b.Clicked() && !disabled && !empty && !busy {
-			send = true
-		}
+		b.OnClick(send)
 	})
-	return send
 }
 
 func (a *App) conversation(id string) *task[*systemv1.GetAiConversationResponse] {
@@ -355,35 +374,35 @@ func (a *App) conversation(id string) *task[*systemv1.GetAiConversationResponse]
 // the web UI's: its messages, the user's on the right and the model's on
 // the left under the model, the answer shown as the model writes it, then
 // the field for the next message and Delete Conversation.
-func (a *App) conversationPage(c *ui.Context, id string) {
+func (a *App) conversationPage(id string) {
 	st := &a.settingsState.admin.ai.conv
-	colors := style.Colors(c)
-	a.backTo(c, style.T(c, "settings.ai"), aiPath(""))
+	colors := style.Colors()
+	a.backTo(style.T("settings.ai"), aiPath(""))
 	res := a.conversation(id)
 	s := res.value.GetConversation()
 	if res.value != nil && s.GetId() != id {
 		s = nil
 	}
 	if s == nil {
-		sectionHeader(c, style.T(c, "settings.conversations"), "")
+		sectionHeader(style.T("settings.conversations"), "")
 		switch {
 		case res.err != nil:
-			dangerText(c, errorMessage(c, res.err))
+			dangerText(errorMessage(res.err))
 		case res.loaded:
-			secondaryText(c, style.T(c, "conversations.gone"))
+			secondaryText(style.T("conversations.gone"))
 		}
 		return
 	}
-	options := modelOptions(c, "", a.aiModels().value, a.providerNames())
+	options := modelOptions("", a.aiModels().value, a.providerNames())
 	model := conversationModel(options, s)
-	sectionHeader(c, conversationTitle(c, s), modelName(model)+" · "+usageOf(c, s.GetUsage()))
+	sectionHeader(conversationTitle(s), modelName(model)+" · "+usageOf(s.GetUsage()))
 
 	// The user's messages are the caller's, or those of the user whose
 	// conversation it is: another's assistant conversation, or one another
 	// administrator started.
-	asker := style.T(c, "conversations.you")
+	asker := style.T("conversations.you")
 	if owner := s.GetOwner(); owner != "" && owner != a.chosenServer().GetUserId() {
-		asker = style.T(c, "conversations.user")
+		asker = style.T("conversations.user")
 		for _, u := range a.users().value {
 			if u.GetId() == owner {
 				asker = cmpOr(userName(u), asker)
@@ -399,7 +418,7 @@ func (a *App) conversationPage(c *ui.Context, id string) {
 	sending := ex != nil && ex.err == nil
 	// Only the caller's own messages are sent again, here.
 	own := (s.GetOwner() == "" || s.GetOwner() == a.chosenServer().GetUserId()) && !assistant
-	ui.Column(c).Gap(24).AlignItems(ui.Stretch).Children(func() {
+	ui.Column().Style(mygostyle.Gap(24), mygostyle.Align(mygostyle.Stretch)).Children(func() {
 		for i, m := range messages {
 			user := m.GetRole() == pluginv1.AiRole_AI_ROLE_USER
 			context, text := partedMessage(user && assistant, m.GetText())
@@ -411,12 +430,12 @@ func (a *App) conversationPage(c *ui.Context, id string) {
 			if user && m.GetError() != "" && own && !sending {
 				retry = func() { a.sendAiMessage(id, text) }
 			}
-			a.conversationBubble(c, strconv.Itoa(i), who, asker, context, text, false, m, retry)
+			a.conversationBubble(strconv.Itoa(i), who, asker, context, text, false, m, retry)
 		}
 		// A failed message shows as the conversation kept it.
 		if sending {
-			a.conversationBubble(c, "sending", nil, asker, "", ex.text, false, nil, nil)
-			a.conversationBubble(c, "answer", &model, asker, "", ex.answer, true, nil, nil)
+			a.conversationBubble("sending", nil, asker, "", ex.text, false, nil, nil)
+			a.conversationBubble("answer", &model, asker, "", ex.answer, true, nil, nil)
 		}
 	})
 	// A failure the conversation did not keep, as one before the message
@@ -424,21 +443,22 @@ func (a *App) conversationPage(c *ui.Context, id string) {
 	kept := len(messages) > 0 && messages[len(messages)-1].GetRole() == pluginv1.AiRole_AI_ROLE_USER &&
 		messages[len(messages)-1].GetError() != ""
 	if ex != nil && ex.err != nil && !kept {
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
-			style.Text(ui.Text(c, errorMessage(c, ex.err)), style.Type(c).Callout).TextColor(style.Color(colors.Danger)).Selectable()
-			if smallButton(c, style.T(c, "conversations.retry"), false) {
+		ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
+			style.Text(ui.Text(errorMessage(ex.err)), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.Danger))).Selectable()
+			smallButton(style.T("conversations.retry"), false, func() {
 				a.sendAiMessage(id, ex.text)
-			}
+			})
 		})
 	}
-	end := ui.Column(c.Key("conversation-end")).AlignItems(ui.Stretch)
+	end := ui.Column().Key("conversation-end").Style(mygostyle.Align(mygostyle.Stretch))
 	end.Children(func() {
-		if a.composer(c, "message", &st.text, style.T(c, "conversations.placeholder", "model", model.label),
-			style.T(c, "conversations.send"), sending, false) {
-			text := strings.TrimSpace(st.text)
-			st.text = ""
-			a.sendAiMessage(id, text)
-		}
+		a.composer("message", &st.text, style.T("conversations.placeholder", "model", model.label),
+			style.T("conversations.send"), sending, false, func() {
+				text := strings.TrimSpace(st.text)
+				st.text = ""
+				a.sendAiMessage(id, text)
+				a.dirty()
+			})
 	})
 	// The end in view as messages come and the answer grows.
 	shown := fmt.Sprint(id, len(messages), ex != nil)
@@ -447,31 +467,34 @@ func (a *App) conversationPage(c *ui.Context, id string) {
 	}
 	if shown != st.shown {
 		st.shown = shown
-		end.ScrollIntoView()
+		end.ScrollIntoView(ui.ScrollIntoViewOptions{})
 	}
-	ui.Row(c).Children(func() {
-		if dangerButton(c, style.T(c, "conversations.delete"), st.deleting) {
+	ui.Row().Children(func() {
+		dangerButton(style.T("conversations.delete"), st.deleting, func() {
 			st.confirming = true
-		}
+		})
 	})
 	if st.deleteErr != nil {
-		dangerText(c, errorMessage(c, st.deleteErr))
+		dangerText(errorMessage(st.deleteErr))
 	}
-	if ui.AlertDialog(c, &st.confirming, style.T(c, "conversations.deleteConfirm"), style.T(c, "conversations.deleteMessage"),
-		style.T(c, "action.cancel"), style.T(c, "conversations.delete")) == 1 {
-		st.deleting, st.deleteErr = true, nil
-		svc := a.aiConversationService(a.chosenServer().GetId())
-		go func() {
-			_, err := svc.DeleteAiConversation(a.ctx, systemv1.DeleteAiConversationRequest_builder{Id: &id}.Build())
-			a.opts.Update(func() {
-				st.deleting, st.deleteErr = false, err
-				if err == nil {
-					st.reload++
-					a.router.Replace(aiPath(""))
-				}
-			})
-		}()
-	}
+	ui.AlertDialog(bindBool(&st.confirming), style.T("conversations.deleteConfirm"), style.T("conversations.deleteMessage"),
+		ui.AlertButton{Label: style.T("action.cancel")},
+		ui.AlertButton{Label: style.T("conversations.delete"), OnClick: func() {
+			st.deleting, st.deleteErr = true, nil
+			svc := a.aiConversationService(a.chosenServer().GetId())
+			go func() {
+				_, err := svc.DeleteAiConversation(a.ctx, systemv1.DeleteAiConversationRequest_builder{Id: &id}.Build())
+				a.opts.Update(func() {
+					st.deleting, st.deleteErr = false, err
+					if err == nil {
+						st.reload++
+						a.router.Replace(aiPath(""))
+					}
+				})
+			}()
+			a.dirty()
+		}},
+	)
 }
 
 // conversationBubble builds a message of a conversation, as the web UI's:
@@ -481,53 +504,54 @@ func (a *App) conversationPage(c *ui.Context, id string) {
 // and the bar copying it and telling its time under it, once answered; why
 // the model did not answer a user's message under it, with retry sending
 // it again when there is one.
-func (a *App) conversationBubble(c *ui.Context, key string, who *modelOption, asker, context, text string, pending bool,
+func (a *App) conversationBubble(key string, who *modelOption, asker, context, text string, pending bool,
 	m *pluginv1.AgentMessage, retry func(),
 ) {
-	colors := style.Colors(c)
+	colors := style.Colors()
 	user := who == nil
-	row := ui.Column(c.Key("message-" + key)).Gap(4).FillWidth()
+	rowAttrs := []mygostyle.Attr{mygostyle.Gap(4), mygostyle.Width(mygostyle.Fill)}
 	if user {
-		row.AlignItems(ui.End).Padding(0, 0, 0, 96)
+		rowAttrs = append(rowAttrs, mygostyle.Align(mygostyle.End), mygostyle.Padding(0, 0, 0, 96))
 	} else {
-		row.AlignItems(ui.Start).Padding(0, 96, 0, 0)
+		rowAttrs = append(rowAttrs, mygostyle.Align(mygostyle.Start), mygostyle.Padding(0, 96, 0, 0))
 	}
+	row := ui.Column().Key("message-" + key).Style(rowAttrs...)
 	row.Children(func() {
 		if who != nil {
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Padding(0, 4).MaxWidthPercent(100).Children(func() {
-				modelLabel(c, *who, style.Color(colors.TextPrimary))
+			ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center), mygostyle.Padding(0, 4), mygostyle.MaxWidth(mygostyle.Percent(100))).Children(func() {
+				modelLabel(*who, style.Color(colors.TextPrimary))
 			})
 		} else {
-			style.Text(ui.Text(c, asker), style.Type(c).Caption).TextColor(style.Color(colors.TextTertiary)).Padding(0, 4)
+			style.Text(ui.Text(asker), style.Type().Caption).Style(mygostyle.TextColor(style.Color(colors.TextTertiary)), mygostyle.Padding(0, 4))
 		}
-		b := ui.Column(c).MaxWidth(672).Padding(8, 12).Radius(design.RadiusLg).Background(style.Color(colors.Surface))
+		bubbleAttrs := []mygostyle.Attr{mygostyle.MaxWidth(672), mygostyle.Padding(8, 12), mygostyle.Radius(design.RadiusLg), mygostyle.Background(style.Color(colors.Surface))}
 		if !user {
-			b.Border(1, style.Color(colors.Accent).Alpha(0.5)).BorderStyle(ui.BorderDashed)
+			bubbleAttrs = append(bubbleAttrs, mygostyle.BorderWidth(1), mygostyle.BorderColor(style.Color(colors.Accent).Alpha(0.5)), mygostyle.BorderStyle(mygostyle.Dashed))
 		}
+		b := ui.Column().Style(bubbleAttrs...)
 		b.Children(func() {
 			if context != "" {
-				style.Text(ui.Text(c, context), style.Type(c).Caption).Font("SF Mono, Menlo, monospace").
-					TextColor(style.Color(colors.TextTertiary)).Selectable()
-				ui.Box(c).Height(1).FillWidth().Margin(6, 0).Background(style.Color(colors.Border))
+				style.Text(ui.Text(context), style.Type().Caption).Style(mygostyle.Font("SF Mono, Menlo, monospace"), mygostyle.TextColor(style.Color(colors.TextTertiary))).Selectable()
+				ui.Box().Style(mygostyle.Height(1), mygostyle.Width(mygostyle.Fill), mygostyle.Margin(6, 0), mygostyle.Background(style.Color(colors.Border)))
 			}
 			shown := text
 			if shown == "" && pending {
 				shown = "…"
 			}
-			style.Text(ui.Text(c, shown), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary)).Selectable()
+			style.Text(ui.Text(shown), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextPrimary))).Selectable()
 		})
 		if !pending && text != "" {
 			var at time.Time
 			if m.HasTime() {
 				at = m.GetTime().AsTime()
 			}
-			a.messageBar(c, "conversation-"+key, text, at)
+			a.messageBar("conversation-"+key, text, at)
 		}
 		if failed := m.GetError(); user && failed != "" {
-			ui.Row(c.Key("error")).Gap(12).Padding(0, 4).AlignItems(ui.Center).Justify(ui.End).Wrap().Children(func() {
-				footnote(c, failed, true)
-				if retry != nil && smallButton(c.Key("retry"), style.T(c, "conversations.retry"), false) {
-					retry()
+			ui.Row().Key("error").Style(mygostyle.Gap(12), mygostyle.Padding(0, 4), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.End), mygostyle.Wrap(true)).Children(func() {
+				footnote(failed, true)
+				if retry != nil {
+					smallButton(style.T("conversations.retry"), false, retry)
 				}
 			})
 		}

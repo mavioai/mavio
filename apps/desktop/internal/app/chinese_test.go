@@ -36,6 +36,7 @@ func TestTitleRules(t *testing.T) {
 	want("New Title Rule")
 	st := h.app.titleRulesOf(server, "")
 	st.draft.line = "国语 =>"
+	h.app.dirty()
 	h.settle()
 	h.click("Save")
 	want("nothing to replace with")
@@ -43,6 +44,7 @@ func TestTitleRules(t *testing.T) {
 		t.Errorf("len(titles) = %d, want 1: an invalid line saved", n)
 	}
 	st.draft.line = "国语 => 中文"
+	h.app.dirty()
 	h.settle()
 	h.save(shots, "settings-title-rules-dialog")
 	h.click("Save")
@@ -53,6 +55,7 @@ func TestTitleRules(t *testing.T) {
 
 	// The test of a title.
 	st.title = "三体.国语.S01E03"
+	h.app.dirty()
 	h.settle()
 	// Enter in the title runs it.
 	if err := h.tt.Click("Release title"); err != nil {
@@ -99,9 +102,11 @@ func TestLibraryRules(t *testing.T) {
 	// A rule from a preset, of movies, into the movies' library.
 	h.app.editEntry(key("new", int32(libraryv1.ItemKind_ITEM_KIND_MOVIE)))
 	st.libraryRule = libraryRuleDraft{name: "Chinese Movies", enabled: true, languages: "zh，yue", countries: "cn tw"}
+	h.app.dirty()
 	h.settle()
 	want("New Library Rule")
 	st.libraryRule.library = "movies"
+	h.app.dirty()
 	h.settle()
 	h.save(shots, "settings-library-rules-sheet")
 	h.click("Save")
@@ -115,7 +120,7 @@ func TestLibraryRules(t *testing.T) {
 	up, _ := h.tt.Find("Move Up")
 	name, _ := h.tt.Find("Chinese Movies")
 	detail, _ := h.tt.Find("Movies · zh,yue · CN,TW")
-	h.tt.ClickAt(up.X+up.W/2, (name.Y+detail.Y+detail.H)/2)
+	h.tt.ClickAt(ui.Point{X: up.X + up.W/2, Y: (name.Y + detail.Y + detail.H) / 2})
 	h.settle()
 	if got := library(); got[0].GetName() != "Chinese Movies" {
 		t.Errorf("first rule = %q, want Chinese Movies", got[0].GetName())

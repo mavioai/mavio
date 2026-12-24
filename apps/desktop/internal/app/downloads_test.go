@@ -3,6 +3,8 @@ package app
 import (
 	"slices"
 	"testing"
+
+	"github.com/egoist/mygo/ui"
 )
 
 func TestDownloads(t *testing.T) {
@@ -52,10 +54,11 @@ func TestDownloads(t *testing.T) {
 	want("Search for another release")
 	h.save(shots, "settings-downloads-remove")
 	st.removals["q1"].search = true
+	h.app.dirty()
 	h.settle()
 	// The dialog's Remove, after its Cancel.
 	r, _ := h.tt.Find("Cancel")
-	h.tt.ClickAt(r.X+r.W+30, r.Y+r.H/2)
+	h.tt.ClickAt(ui.Point{X: r.X + r.W + 30, Y: r.Y + r.H/2})
 	h.settle()
 	locked(func() {
 		if len(d.removed) != 1 || d.removed[0].GetId() != "q1" || !d.removed[0].GetRemoveFromClient() || !d.removed[0].GetBlocklist() || !d.removed[0].GetSearch() {
@@ -65,6 +68,7 @@ func TestDownloads(t *testing.T) {
 
 	// The history, a grab marked failed.
 	st.tab = 1
+	h.app.dirty()
 	h.settle()
 	want("Grabbed", "Heat.1995.720p", "2 events")
 	// The event's data shows once disclosed.
@@ -82,11 +86,13 @@ func TestDownloads(t *testing.T) {
 		}
 	})
 	st.event = 2
+	h.app.dirty()
 	h.settle()
 	want("1 event")
 
 	// The blocklist, an entry removed.
 	st.tab = 2
+	h.app.dirty()
 	h.settle()
 	want("Dune.2021.CAM", "Manually marked failed")
 	h.click("Remove")
@@ -94,6 +100,7 @@ func TestDownloads(t *testing.T) {
 
 	// The completed downloads no grab tracks, one the server cannot read.
 	st.tab = 3
+	h.app.dirty()
 	h.settle()
 	want("Completed Downloads Not Tracked", "Heat.1995.1080p", "qBittorrent · 8 GB", "Ronin.1998.720p",
 		"The server cannot read /elsewhere/Ronin; set where it reads the client’s folders.")
@@ -104,9 +111,10 @@ func TestDownloads(t *testing.T) {
 
 	// A folder's files.
 	st.path = "/mnt/incoming"
+	h.app.dirty()
 	h.settle()
 	r, _ = h.tt.Find("Browse")
-	h.tt.ClickAt(r.X-60, r.Y+r.H/2)
+	h.tt.ClickAt(ui.Point{X: r.X - 60, Y: r.Y + r.H/2})
 	h.settle()
 	want("Unknown.mkv", "Unknown Movie")
 }

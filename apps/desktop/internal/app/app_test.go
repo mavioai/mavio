@@ -117,6 +117,7 @@ func TestSignInLink(t *testing.T) {
 func TestSignInTV(t *testing.T) {
 	h := newHarness(t, false, 1920, 1080)
 	h.app.prefs.TV = true
+	h.app.dirty()
 	h.tt.Frame()
 	h.settle()
 	if h.app.signIn.step != stepLink || h.app.signIn.link == nil {
@@ -164,14 +165,14 @@ func TestHomeHero(t *testing.T) {
 
 	// The pointer over the hero pauses it; away, the next title follows.
 	at := h.app.homeState.heroAt
-	h.tt.Move(640, 300)
+	h.tt.MoveTo(ui.Point{X: 640, Y: 300})
 	h.tt.Frame()
 	h.tt.Advance(20 * time.Second)
 	h.settle()
 	if got := h.app.homeState.heroAt; got != at {
 		t.Errorf("paused hero moved from %d to %d", at, got)
 	}
-	h.tt.Move(640, 700)
+	h.tt.MoveTo(ui.Point{X: 640, Y: 700})
 	h.tt.Frame()
 	h.tt.Advance(10 * time.Second)
 	h.settle()
@@ -204,14 +205,14 @@ func TestSidebarResize(t *testing.T) {
 	edge := func() float32 { return h.app.sidebarWidth() - 3 }
 	drag := func(dx float32) {
 		x := edge()
-		h.tt.Move(x, 400)
-		h.tt.Press(x, 400)
+		h.tt.MoveTo(ui.Point{X: x, Y: 400})
+		h.tt.Press(ui.Point{X: x, Y: 400}, 0)
 		h.tt.Frame()
-		h.tt.Move(x+dx/2, 400)
+		h.tt.MoveTo(ui.Point{X: x + dx/2, Y: 400})
 		h.tt.Frame()
-		h.tt.Move(x+dx, 400)
+		h.tt.MoveTo(ui.Point{X: x + dx, Y: 400})
 		h.tt.Frame()
-		h.tt.Release(x+dx, 400)
+		h.tt.Release(ui.Point{X: x + dx, Y: 400})
 		h.settle()
 	}
 	want := design.DesktopLayout.Sidebar + 60
@@ -238,8 +239,8 @@ func TestSidebarResize(t *testing.T) {
 	if got := h.app.sidebarWidth(); got != sidebarWidths.min+10 {
 		t.Errorf("after the right arrow: width = %v, want = %v", got, sidebarWidths.min+10)
 	}
-	h.tt.ClickAt(edge(), 400)
-	h.tt.ClickAt(edge(), 400)
+	h.tt.ClickCount(ui.Point{X: edge(), Y: 400}, 1)
+	h.tt.ClickCount(ui.Point{X: edge(), Y: 400}, 2)
 	h.settle()
 	if got := h.app.sidebarWidth(); got != design.DesktopLayout.Sidebar {
 		t.Errorf("double-clicked: width = %v, want = %v", got, design.DesktopLayout.Sidebar)

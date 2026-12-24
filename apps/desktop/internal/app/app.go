@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync/atomic"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
@@ -67,7 +68,7 @@ type Options struct {
 	MavioDev string
 	// NewWindow opens a window of the player's, which view builds, and
 	// calls closed once it closes; nil plays in the app's window.
-	NewWindow func(view func(*ui.Context), closed func()) Window
+	NewWindow func(view func(), closed func()) Window
 	// NewVideo makes a video to play in, in win, the app's window when
 	// nil, which tells of its changes from its own goroutine; nil plays
 	// nothing.
@@ -152,10 +153,13 @@ type preferences struct {
 	SubtitleStyle json.RawMessage `json:"subtitleStyle,omitempty"`
 }
 
+// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // App is the app's state, owned by the main thread.
 type App struct {
 	ctx  context.Context
 	opts Options
+	// rev is bumped whenever state changes so the reactive view rebuilds.
+	rev *ui.Signal[uint64]
 	// loads counts the tasks loading whose result has not reached the
 	// main thread yet.
 	loads  atomic.Int64
@@ -213,7 +217,8 @@ type App struct {
 	pagePath string
 	// sidebarResizing tells that the sidebar's edge is being dragged, to
 	// keep the width it ends at.
-	sidebarResizing bool
+	sidebarResizing   bool
+	sidebarDragStartX float32
 	// contentWidth is the width of the page beside the sidebar.
 	contentWidth    float32
 	signIn          signIn
@@ -239,6 +244,7 @@ func New(ctx context.Context, opts Options) *App {
 	a := &App{
 		ctx:           ctx,
 		opts:          opts,
+		rev:           ui.NewSignal[uint64](0),
 		router:        ui.NewRouter("/home"),
 		state:         map[string]capiv1.StreamState_State{},
 		libraries:     map[string]*task[*capiv1.Libraries]{},
@@ -248,6 +254,18 @@ func New(ctx context.Context, opts Options) *App {
 		detailStates:  map[string]*detailsState{},
 		personStates:  map[string]*personState{},
 		creditStates:  map[string]*creditsState{},
+	}
+	origUpdate := opts.Update
+	a.opts.Update = func(fn func()) {
+		wrapped := func() {
+			fn()
+			a.dirty()
+		}
+		if origUpdate != nil {
+			origUpdate(wrapped)
+		} else {
+			wrapped()
+		}
 	}
 	a.loadPreferences()
 	return a
@@ -363,25 +381,29 @@ func (a *App) signOut() {
 }
 
 // windowKeys moves between the app's windows with ⌘` and ⇧⌘` on the Mac.
-func (a *App) windowKeys(c *ui.Context) {
+func (a *App) windowKeys() {
 	if goruntime.GOOS != "darwin" || a.opts.NextWindow == nil {
 		return
 	}
-	switch {
-	case c.Shortcut(ui.Cmd, ui.KeyBackquote):
+	ui.Shortcut(ui.Cmd, ui.KeyBackquote, func() {
 		a.opts.NextWindow(false)
-	case c.Shortcut(ui.Cmd|ui.Shift, ui.KeyBackquote):
+	})
+	ui.Shortcut(ui.Cmd|ui.Shift, ui.KeyBackquote, func() {
 		a.opts.NextWindow(true)
-	}
+	})
 }
 
-// tvShortcut reports whether the TV mode's shortcut was pressed: ⌃⌘T on
-// the Mac, Shift+F11 elsewhere.
-func tvShortcut(c *ui.Context) bool {
-	if goruntime.GOOS == "darwin" {
-		return c.Shortcut(ui.Ctrl|ui.Super, ui.KeyT)
+// registerTVShortcut toggles TV mode with ⌃⌘T on the Mac, Shift+F11 elsewhere.
+func (a *App) registerTVShortcut() {
+	toggle := func() {
+		a.setTV(!a.prefs.TV)
+		a.dirty()
 	}
-	return c.Shortcut(ui.Shift, ui.KeyF11)
+	if goruntime.GOOS == "darwin" {
+		ui.Shortcut(ui.Ctrl|ui.Super, ui.KeyT, toggle)
+		return
+	}
+	ui.Shortcut(ui.Shift, ui.KeyF11, toggle)
 }
 
 // setTV turns the TV mode on or off and keeps it.
@@ -474,31 +496,55 @@ func (a *App) savePreferences() {
 }
 
 // View builds the window.
-func (a *App) View(c *ui.Context) {
-	c.SetTheme(style.Theme(c.Theme().Dark, a.prefs.TV && a.phase == phaseReady))
-	a.askLocale(c.Locale())
-	a.windowKeys(c)
-	if tvShortcut(c) {
-		a.setTV(!a.prefs.TV)
-	}
+func (a *App) View() {
+	c := ui.Current()
+	a.windowKeys()
+	a.registerTVShortcut()
+	ui.Dynamic(func() {
+		prev := viewApp
+		viewApp = a
+		defer func() { viewApp = prev }()
+		_ = a.rev.Get()
+		_ = c.Size().Get()
+		_ = a.router.Path()
+		curTheme := ui.Untrack(func() *ui.Theme { return c.Theme() })
+		dark := curTheme.Dark || a.playerOf(nil) != nil
+		if want := style.Theme(dark, a.prefs.TV && a.phase == phaseReady); want != curTheme {
+			c.SetTheme(want)
+		}
+		_ = c.Theme()
+		loc := c.Locale()
+		style.SetLocale(loc)
+		a.askLocale(loc)
+		ui.Untrack(func() struct{} {
+			a.viewBody()
+			return struct{}{}
+		})
+	})
+}
+
+func (a *App) viewBody() {
 	switch a.phase {
 	case phaseStarting:
-		ui.Box(c).Fill().DragWindow()
+		ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill)).DragWindow()
 	case phaseSignIn:
-		a.signInView(c)
+		a.signInView()
 	default:
 		a.followUnsaved()
 		// The PIN pad of the user switched to shows over every page.
-		defer a.pinPad(c)
-		defer a.assistantPanel(c, nil)
-		defer a.unsavedDialog(c)
+		defer a.pinPad()
+		defer a.assistantPanel(nil)
+		defer a.unsavedDialog()
 		if p := a.playerOf(nil); p != nil {
-			a.playerView(c, p)
+			a.playerView(p)
 			return
 		}
-		if c.Shortcut(ui.Cmd, ui.KeyComma) && !strings.HasPrefix(a.router.Path(), "/settings") {
-			a.router.Push("/settings")
-		}
+		ui.Shortcut(ui.Cmd, ui.KeyComma, func() {
+			if !strings.HasPrefix(a.router.Path(), "/settings") {
+				a.router.Push("/settings")
+				a.dirty()
+			}
+		})
 		// The settings have a layout of their own, as in the web UI. Going
 		// between it and the app's, the page shows at once: fading in, it
 		// would show through what the other layout left.
@@ -509,17 +555,17 @@ func (a *App) View(c *ui.Context) {
 		if a.instantPage {
 			a.instantPage = false
 			transition := a.router.Transition
-			a.router.Transition = ui.TransitionNone
+			a.router.Transition = ui.PageNone
 			defer func() { a.router.Transition = transition }()
 		}
 		if settings {
 			if a.prefs.TV {
-				a.tvSettingsView(c)
+				a.tvSettingsView()
 				return
 			}
-			a.router.View(c, func(r *ui.Route) { a.settings(c, r) })
+			a.router.View(func(r *ui.Route) { a.settings(r) })
 			return
 		}
-		a.shell(c)
+		a.shell()
 	}
 }

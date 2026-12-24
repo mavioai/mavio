@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
@@ -69,20 +70,20 @@ func ranged(k acquisitionv1.CustomFormatSpecKind) bool {
 		k == acquisitionv1.CustomFormatSpecKind_CUSTOM_FORMAT_SPEC_KIND_YEAR
 }
 
-func specKindTitle(c *ui.Context, k acquisitionv1.CustomFormatSpecKind) string {
+func specKindTitle(k acquisitionv1.CustomFormatSpecKind) string {
 	for _, s := range specKinds {
 		if s.kind == k {
-			return style.T(c, s.title)
+			return style.T(s.title)
 		}
 	}
 	return ""
 }
 
-func (a *App) customFormatsPage(c *ui.Context) {
-	a.backTo(c, style.T(c, "settings.acquisition"), acquisitionPath("", ""))
-	sectionHeader(c, style.T(c, "acquisition.formats"), style.T(c, "formats.message"))
+func (a *App) customFormatsPage() {
+	a.backTo(style.T("settings.acquisition"), acquisitionPath("", ""))
+	sectionHeader(style.T("acquisition.formats"), style.T("formats.message"))
 	t := a.customFormats()
-	group(c, "formats", "", "", func(g *settingsGroup) {
+	group("formats", "", "", func(g *settingsGroup) {
 		list := slices.Clone(t.value)
 		slices.SortFunc(list, func(x, y *acquisitionv1.CustomFormat) int {
 			return strings.Compare(strings.ToLower(x.GetName()), strings.ToLower(y.GetName()))
@@ -90,29 +91,30 @@ func (a *App) customFormatsPage(c *ui.Context) {
 		for _, f := range list {
 			var kinds []string
 			for _, s := range f.GetSpecifications() {
-				if k := specKindTitle(c, s.GetKind()); !slices.Contains(kinds, k) {
+				if k := specKindTitle(s.GetKind()); !slices.Contains(kinds, k) {
 					kinds = append(kinds, k)
 				}
 			}
-			if g.link(f.GetId(), "", ui.Color{}, f.GetName(), strings.Join(kinds, ", "), true) {
-				a.router.Push(acquisitionPath("format", f.GetId()))
-			}
+			fid := f.GetId()
+			g.link(fid, "", mygostyle.Color{}, f.GetName(), strings.Join(kinds, ", "), true, func() {
+				a.router.Push(acquisitionPath("format", fid))
+			})
 		}
-		if g.addRow(style.T(c, "formats.add")) {
+		g.addRow(style.T("formats.add"), func() {
 			a.router.Push(acquisitionPath("format", "new"))
-		}
+		})
 		if t.err != nil {
-			g.note(errorMessage(c, t.err), true)
+			g.note(errorMessage(t.err), true)
 		}
 	})
 }
 
 // customFormatPage builds a custom format's page; id is "new" for one to
 // add.
-func (a *App) customFormatPage(c *ui.Context, id string) {
+func (a *App) customFormatPage(id string) {
 	st := &a.settingsState.admin.acquisition
 	back := acquisitionPath("formats", "")
-	a.backTo(c, style.T(c, "acquisition.formats"), back)
+	a.backTo(style.T("acquisition.formats"), back)
 	t := a.customFormats()
 	isNew := id == "new"
 	var saved *acquisitionv1.CustomFormat
@@ -120,17 +122,17 @@ func (a *App) customFormatPage(c *ui.Context, id string) {
 		saved = t.value[i]
 	}
 	if !isNew && t.loaded && t.err == nil && saved == nil {
-		sectionHeader(c, style.T(c, "acquisition.formats"), "")
-		secondaryText(c, style.T(c, "formats.none"))
+		sectionHeader(style.T("acquisition.formats"), "")
+		secondaryText(style.T("formats.none"))
 		return
 	}
 	title := saved.GetName()
 	if title == "" {
-		title = style.T(c, "formats.new")
+		title = style.T("formats.new")
 	}
-	sectionHeader(c, title, "")
+	sectionHeader(title, "")
 	if t.err != nil {
-		dangerText(c, errorMessage(c, t.err))
+		dangerText(errorMessage(t.err))
 	}
 	if st.format == nil {
 		switch {
@@ -148,38 +150,41 @@ func (a *App) customFormatPage(c *ui.Context, id string) {
 		return
 	}
 	edited := func() { st.notice = "" }
-	group(c, "format", "", "", func(g *settingsGroup) {
-		g.row(style.T(c, "formats.name"), "", nil, func() {
+	group("format", "", "", func(g *settingsGroup) {
+		g.row(style.T("formats.name"), "", nil, func() {
 			name := d.GetName()
-			if ui.TextInput(c, &name).Width(288).Label(style.T(c, "formats.name")).Changed() {
-				d.SetName(name)
+			ui.TextInput(bindSignal(&name, func(v string) {
+				d.SetName(v)
 				edited()
-			}
+				a.dirty()
+			})).Style(mygostyle.Width(288)).Label(style.T("formats.name"))
 		})
 		rename := d.GetIncludeWhenRenaming()
-		if g.switchRow(style.T(c, "formats.rename"), style.T(c, "formats.renameDetail"), &rename) {
-			d.SetIncludeWhenRenaming(rename)
+		g.switchRow(style.T("formats.rename"), style.T("formats.renameDetail"), &rename, func(v bool) {
+			d.SetIncludeWhenRenaming(v)
 			edited()
-		}
+		})
 	})
 	add := func() {
-		if linkButton(c, style.T(c, "formats.addCondition")).Clicked() {
+		linkButton(style.T("formats.addCondition")).OnClick(func() {
 			kind := acquisitionv1.CustomFormatSpecKind_CUSTOM_FORMAT_SPEC_KIND_RELEASE_TITLE
 			d.SetSpecifications(append(d.GetSpecifications(), acquisitionv1.CustomFormatSpec_builder{Kind: &kind}.Build()))
 			edited()
-		}
+			a.dirty()
+		})
 	}
-	groupWith(c, "conditions", style.T(c, "formats.conditions"), add, style.T(c, "formats.conditionsFooter"), func(g *settingsGroup) {
+	groupWith("conditions", style.T("formats.conditions"), add, style.T("formats.conditionsFooter"), func(g *settingsGroup) {
 		specs := d.GetSpecifications()
 		for i, s := range specs {
+			idx := i
 			g.block(func() {
-				if specForm(c, s) {
-					d.SetSpecifications(slices.Delete(slices.Clone(specs), i, i+1))
-				}
+				specForm(s, func() {
+					d.SetSpecifications(slices.Delete(slices.Clone(specs), idx, idx+1))
+				})
 			})
 		}
 		if len(specs) == 0 {
-			g.note(style.T(c, "formats.noConditions"), false)
+			g.note(style.T("formats.noConditions"), false)
 		}
 	})
 	// The edits of conditions change them in place: the notice of saving
@@ -197,11 +202,11 @@ func (a *App) customFormatPage(c *ui.Context, id string) {
 		}
 		return strings.TrimSpace(s.GetValue()) == ""
 	})
-	label := style.T(c, "action.save")
+	label := style.T("action.save")
 	if isNew {
-		label = style.T(c, "acquisition.create")
+		label = style.T("acquisition.create")
 	}
-	a.acquisitionSave(c, label, changed && strings.TrimSpace(d.GetName()) != "" && complete, changed, func() {
+	a.acquisitionSave(label, changed && strings.TrimSpace(d.GetName()) != "" && complete, changed, func() {
 		f := proto.CloneOf(d)
 		f.SetName(strings.TrimSpace(f.GetName()))
 		a.acquisitionAction("save", func(ctx context.Context, s string) error {
@@ -220,7 +225,7 @@ func (a *App) customFormatPage(c *ui.Context, id string) {
 		})
 	})
 	if !isNew {
-		a.removeButton(c, "formats.remove", "formats.removeConfirm", "formats.removeDetail", st.format0.GetName(),
+		a.removeButton("formats.remove", "formats.removeConfirm", "formats.removeDetail", st.format0.GetName(),
 			func(ctx context.Context, s string) error {
 				_, err := a.profileService(s).DeleteCustomFormat(ctx, acquisitionv1.DeleteCustomFormatRequest_builder{Id: new(st.format0.GetId())}.Build())
 				return err
@@ -229,40 +234,41 @@ func (a *App) customFormatPage(c *ui.Context, id string) {
 }
 
 // specForm builds the form of a custom format's condition, changing it in
-// place, and reports a click of its Remove.
-func specForm(c *ui.Context, s *acquisitionv1.CustomFormatSpec) (removed bool) {
-	colors := style.Colors(c)
+// place, and calls onRemove when its Remove is clicked.
+func specForm(s *acquisitionv1.CustomFormatSpec, onRemove func()) {
+	colors := style.Colors()
+	dirty := currentDirty()
 	kind := s.GetKind()
-	ui.Row(c).Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
+	ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
 		labels := make([]string, len(specKinds))
 		i := 0
 		for j, k := range specKinds {
-			labels[j] = style.T(c, k.title)
+			labels[j] = style.T(k.title)
 			if k.kind == kind {
 				i = j
 			}
 		}
-		if choose(c, style.T(c, "formats.kind"), &i, labels) {
+		choose(style.T("formats.kind"), &i, labels, func(i int) {
 			s.SetKind(specKinds[i].kind)
 			s.SetValue("")
 			s.SetMin(0)
 			s.SetMax(0)
 			s.SetExceptLanguage(false)
-		}
+		})
 		name := s.GetName()
-		if ui.TextInput(c, &name).Grow(1).MinWidth(160).Label(style.T(c, "formats.conditionName")).
-			Placeholder(style.T(c, "formats.conditionName")).Changed() {
-			s.SetName(name)
-		}
-		removed = dangerButton(c, style.T(c, "formats.removeCondition"), false)
+		ui.TextInput(bindSignal(&name, func(v string) {
+			s.SetName(v)
+			dirty()
+		})).Placeholder(style.T("formats.conditionName")).Style(mygostyle.Grow(1), mygostyle.MinWidth(160)).Label(style.T("formats.conditionName"))
+		dangerButton(style.T("formats.removeCondition"), false, onRemove)
 	})
-	ui.Row(c).Gap(16).AlignItems(ui.Center).Wrap().Children(func() {
+	ui.Row().Style(mygostyle.Gap(16), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
 		if patterned(kind) {
 			value := s.GetValue()
-			if ui.TextInput(c.Key("pattern"), &value).Grow(1).MinWidth(240).Label(style.T(c, "formats.pattern")).
-				Placeholder(style.T(c, "formats.pattern")).Changed() {
-				s.SetValue(value)
-			}
+			ui.TextInput(bindSignal(&value, func(v string) {
+				s.SetValue(v)
+				dirty()
+			})).Placeholder(style.T("formats.pattern")).Key("pattern").Style(mygostyle.Grow(1), mygostyle.MinWidth(240)).Label(style.T("formats.pattern"))
 		}
 		list, ok := specChoices[kind]
 		if kind == acquisitionv1.CustomFormatSpecKind_CUSTOM_FORMAT_SPEC_KIND_LANGUAGE {
@@ -270,7 +276,7 @@ func specForm(c *ui.Context, s *acquisitionv1.CustomFormatSpec) (removed bool) {
 			values := append([]string{"Original", "Unknown"}, releaseLanguages...)
 			labels := make([]string, len(values))
 			for i, v := range values {
-				labels[i] = releaseLanguageName(c, v)
+				labels[i] = releaseLanguageName(v)
 			}
 			list, ok = [2][]string{values, labels}, true
 		}
@@ -282,40 +288,38 @@ func specForm(c *ui.Context, s *acquisitionv1.CustomFormatSpec) (removed bool) {
 			if !slices.Contains(values, s.GetValue()) {
 				label := s.GetValue()
 				if label == "" {
-					label = style.T(c, "formats.choose")
+					label = style.T("formats.choose")
 				}
 				values, labels = append([]string{s.GetValue()}, values...), append([]string{label}, labels...)
 			}
-			value := s.GetValue()
-			chooseString(c.Key("value"), style.T(c, "formats.value"), &value, values, labels)
-			s.SetValue(value)
+			i := max(0, slices.Index(values, s.GetValue()))
+			choose(style.T("formats.value"), &i, labels, func(i int) {
+				s.SetValue(values[i])
+			})
 		}
 		if ranged(kind) {
 			step := 1.0
 			if kind == acquisitionv1.CustomFormatSpecKind_CUSTOM_FORMAT_SPEC_KIND_SIZE {
 				step = 0.1
 			}
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				numberField(c.Key("min"), style.T(c, "formats.min"), s.GetMin(), 0, 1_000_000, step, s.SetMin)
-				style.Text(ui.Text(c, "–"), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
-				numberField(c.Key("max"), style.T(c, "formats.max"), s.GetMax(), 0, 1_000_000, step, s.SetMax)
+			ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+				numberField(style.T("formats.min"), s.GetMin(), 0, 1_000_000, step, s.SetMin)
+				style.Text(ui.Text("–"), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
+				numberField(style.T("formats.max"), s.GetMax(), 0, 1_000_000, step, s.SetMax)
 				if step < 1 {
-					secondaryText(c, style.T(c, "formats.gigabytes"))
+					secondaryText(style.T("formats.gigabytes"))
 				}
 			})
 		}
 		check := func(label string, on bool, set func(bool)) {
-			if ui.Checkbox(c.Key(label), &on, label).Changed() {
-				set(on)
-			}
+			ui.Checkbox(bindBoolChange(&on, set), label).Key(label)
 		}
 		if kind == acquisitionv1.CustomFormatSpecKind_CUSTOM_FORMAT_SPEC_KIND_LANGUAGE {
-			check(style.T(c, "formats.exceptLanguage"), s.GetExceptLanguage(), s.SetExceptLanguage)
+			check(style.T("formats.exceptLanguage"), s.GetExceptLanguage(), s.SetExceptLanguage)
 		}
-		check(style.T(c, "formats.negate"), s.GetNegate(), s.SetNegate)
-		check(style.T(c, "formats.required"), s.GetRequired(), s.SetRequired)
+		check(style.T("formats.negate"), s.GetNegate(), s.SetNegate)
+		check(style.T("formats.required"), s.GetRequired(), s.SetRequired)
 	})
-	return removed
 }
 
 // splitList returns the entries of a list typed with sep between them.
@@ -337,37 +341,50 @@ func (a *App) editEntry(id string) {
 }
 
 // entryRow adds a row of a list that opens its form, its trailing
-// controls after it; it reports a click.
-func entryRow(g *settingsGroup, key, label, detail string, disabled bool, trailing func()) bool {
-	c := g.c
-	colors := style.Colors(c)
+// controls after it.
+func entryRow(g *settingsGroup, key, label, detail string, disabled bool, trailing func(), onClick ...func()) ui.Element {
+	colors := style.Colors()
 	g.divider()
-	clicked := false
-	ui.Row(c.Key(key)).MinHeight(52).Padding(0, 8, 0, 0).Gap(4).AlignItems(ui.Center).Children(func() {
-		b := ui.ButtonBase(c).Grow(1).MinWidth(0).Padding(10, 16).AlignItems(ui.Center).Justify(ui.Start).Label(label).Disabled(disabled)
-		if b.Hovered() && !disabled {
-			b.Background(style.Color(colors.Fill))
+	var b ui.Element
+	ui.Row().Key(key).Style(mygostyle.MinHeight(52), mygostyle.Padding(0, 8, 0, 0), mygostyle.Gap(4), mygostyle.Align(mygostyle.Center)).Children(func() {
+		attrs := []mygostyle.Attr{
+			mygostyle.Grow(1),
+			mygostyle.MinWidth(0),
+			mygostyle.Padding(10, 16),
+			mygostyle.Align(mygostyle.Center),
+			mygostyle.Justify(mygostyle.Start),
 		}
+		if !disabled {
+			attrs = append(attrs, mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))))
+		}
+		b = ui.ButtonBase().Style(attrs...).Label(label).Disabled(disabled)
 		b.Children(func() {
-			ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-				style.Text(ui.Text(c, label), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).MaxLines(1)
+			ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
+				style.Text(ui.Text(label), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.MaxLines(1))
 				if detail != "" {
-					style.Text(ui.Text(c, detail), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+					style.Text(ui.Text(detail), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 				}
 			})
 		})
-		clicked = b.Clicked() && !disabled
+		if !disabled && len(onClick) > 0 && onClick[0] != nil {
+			fn := onClick[0]
+			dirty := currentDirty()
+			b.OnClick(func() {
+				fn()
+				dirty()
+			})
+		}
 		if trailing != nil {
 			trailing()
 		}
 	})
-	return clicked
+	return b
 }
 
 // editSurface builds the form of the entry edited on an acquisition page,
 // titled newTitle for a new one ("new" or "new-…") and editTitle
 // otherwise, in a dialog, or with sheet in a sheet.
-func (a *App) editSurface(c *ui.Context, sheet bool, newTitle, editTitle string, fields func(g *settingsGroup) entryForm) {
+func (a *App) editSurface(sheet bool, newTitle, editTitle string, fields func(g *settingsGroup) entryForm) {
 	st := &a.settingsState.admin.acquisition
 	if st.editing == nil {
 		st.closing = closeGuard{}
@@ -377,7 +394,7 @@ func (a *App) editSurface(c *ui.Context, sheet bool, newTitle, editTitle string,
 	if strings.HasPrefix(*st.editing, "new") {
 		title = newTitle
 	}
-	entrySurface(c, sheet, &open, &st.closing, title, st.busy != "", st.err, &st.removing, fields)
+	entrySurface(sheet, &open, &st.closing, title, st.busy != "", st.err, &st.removing, fields)
 	if !open {
 		st.editing, st.removing = nil, false
 	}
@@ -453,10 +470,10 @@ func (d delayDraft) profile(p *acquisitionv1.DelayProfile) *acquisitionv1.DelayP
 	return n
 }
 
-func (a *App) delayProfilesPage(c *ui.Context) {
+func (a *App) delayProfilesPage() {
 	st := &a.settingsState.admin.acquisition
-	a.backTo(c, style.T(c, "settings.acquisition"), acquisitionPath("", ""))
-	sectionHeader(c, style.T(c, "acquisition.delays"), style.T(c, "rules.delaysMessage"))
+	a.backTo(style.T("settings.acquisition"), acquisitionPath("", ""))
+	sectionHeader(style.T("acquisition.delays"), style.T("rules.delaysMessage"))
 	t := adminTask(a, &st.delays, "delay-profiles", func(ctx context.Context, s string) ([]*acquisitionv1.DelayProfile, error) {
 		res, err := a.profileService(s).ListDelayProfiles(ctx, &acquisitionv1.ListDelayProfilesRequest{})
 		return res.GetProfiles(), err
@@ -482,115 +499,116 @@ func (a *App) delayProfilesPage(c *ui.Context) {
 	summary := func(p *acquisitionv1.DelayProfile) string {
 		var protocols []string
 		if p.GetEnableUsenet() {
-			protocols = append(protocols, style.T(c, "acquisition.usenet"))
+			protocols = append(protocols, style.T("acquisition.usenet"))
 		}
 		if p.GetEnableTorrent() {
-			protocols = append(protocols, style.T(c, "acquisition.torrent"))
+			protocols = append(protocols, style.T("acquisition.torrent"))
 		}
 		if p.GetEnableEd2K() {
-			protocols = append(protocols, style.T(c, "acquisition.edonkey"))
+			protocols = append(protocols, style.T("acquisition.edonkey"))
 		}
-		preferred := cmp.Or(protocolTitle(c, p.GetPreferredProtocol()), style.T(c, "acquisition.usenet"))
-		parts := []string{strings.Join(protocols, " + "), style.T(c, "rules.prefers", "protocol", preferred)}
+		preferred := cmp.Or(protocolTitle(p.GetPreferredProtocol()), style.T("acquisition.usenet"))
+		parts := []string{strings.Join(protocols, " + "), style.T("rules.prefers", "protocol", preferred)}
 		if p.GetEnableUsenet() {
-			parts = append(parts, style.T(c, "rules.usenetDelayOf", "minutes", int(minutesOf(p.GetUsenetDelay()))))
+			parts = append(parts, style.T("rules.usenetDelayOf", "minutes", int(minutesOf(p.GetUsenetDelay()))))
 		}
 		if p.GetEnableTorrent() {
-			parts = append(parts, style.T(c, "rules.torrentDelayOf", "minutes", int(minutesOf(p.GetTorrentDelay()))))
+			parts = append(parts, style.T("rules.torrentDelayOf", "minutes", int(minutesOf(p.GetTorrentDelay()))))
 		}
 		if p.GetEnableEd2K() {
-			parts = append(parts, style.T(c, "rules.edonkeyDelayOf", "minutes", int(minutesOf(p.GetEd2KDelay()))))
+			parts = append(parts, style.T("rules.edonkeyDelayOf", "minutes", int(minutesOf(p.GetEd2KDelay()))))
 		}
 		return joinDetail(parts...)
 	}
 	add := func() {
-		if linkButton(c, style.T(c, "rules.add")).Clicked() {
+		linkButton(style.T("rules.add")).OnClick(func() {
 			a.editEntry("new")
 			st.delay = delayDraft{usenet: true, torrent: true, ed2k: true}
-		}
+			a.dirty()
+		})
 	}
 	edited := acquisitionv1.DelayProfile_builder{}.Build()
-	groupWith(c, "delays", style.T(c, "rules.delaysInOrder"), add, style.T(c, "rules.delaysFooter"), func(g *settingsGroup) {
+	groupWith("delays", style.T("rules.delaysInOrder"), add, style.T("rules.delaysFooter"), func(g *settingsGroup) {
 		for _, p := range list {
-			if st.editing != nil && *st.editing == p.GetId() {
-				edited = p
+			prof := p
+			if st.editing != nil && *st.editing == prof.GetId() {
+				edited = prof
 			}
-			label := strings.Join(p.GetTags(), ", ")
-			if p.GetDefault() {
-				label = style.T(c, "rules.defaultDelay")
+			label := strings.Join(prof.GetTags(), ", ")
+			if prof.GetDefault() {
+				label = style.T("rules.defaultDelay")
 			}
-			i := slices.Index(ordered, p)
+			i := slices.Index(ordered, prof)
 			trailing := func() {
-				if p.GetDefault() {
+				if prof.GetDefault() {
 					return
 				}
-				if moveButton(c.Key("up"), true, i == 0 || st.busy != "") {
+				moveButton(true, i == 0 || st.busy != "", func() {
 					move(i, -1)
-				}
-				if moveButton(c.Key("down"), false, i == len(ordered)-1 || st.busy != "") {
+				})
+				moveButton(false, i == len(ordered)-1 || st.busy != "", func() {
 					move(i, 1)
-				}
+				})
 			}
-			if entryRow(g, p.GetId(), label, summary(p), false, trailing) {
-				a.editEntry(p.GetId())
-				st.delay = delayDraftOf(p)
-			}
+			entryRow(g, prof.GetId(), label, summary(prof), false, trailing, func() {
+				a.editEntry(prof.GetId())
+				st.delay = delayDraftOf(prof)
+			})
 		}
 		if t.err != nil {
-			g.note(errorMessage(c, t.err), true)
+			g.note(errorMessage(t.err), true)
 		}
 		if st.err != nil && st.editing == nil {
-			g.note(errorMessage(c, st.err), true)
+			g.note(errorMessage(st.err), true)
 		}
 	})
-	a.editSurface(c, false, style.T(c, "rules.newDelay"), style.T(c, "rules.editDelay"), func(g *settingsGroup) entryForm { return a.delayForm(g, edited) })
+	a.editSurface(false, style.T("rules.newDelay"), style.T("rules.editDelay"), func(g *settingsGroup) entryForm { return a.delayForm(g, edited) })
 }
 
 // delayForm adds the fields of the delay profile p, or of a new one.
 func (a *App) delayForm(g *settingsGroup, p *acquisitionv1.DelayProfile) entryForm {
-	c := g.c
 	st := &a.settingsState.admin.acquisition
 	d := &st.delay
 	isNew := p.GetId() == ""
 	if !p.GetDefault() {
-		g.row(style.T(c, "rules.tags"), style.T(c, "rules.delayTagsDetail"), nil, func() {
-			ui.TextInput(c, &d.tags).Width(288).Label(style.T(c, "rules.tags"))
+		g.row(style.T("rules.tags"), style.T("rules.delayTagsDetail"), nil, func() {
+			ui.TextInput(bindStringDirty(&d.tags)).Style(mygostyle.Width(288)).Label(style.T("rules.tags"))
 		})
 	}
-	g.switchRow(style.T(c, "acquisition.usenet"), "", &d.usenet)
-	g.switchRow(style.T(c, "acquisition.torrent"), "", &d.torrent)
-	g.switchRow(style.T(c, "acquisition.edonkey"), "", &d.ed2k)
+	g.switchRow(style.T("acquisition.usenet"), "", &d.usenet)
+	g.switchRow(style.T("acquisition.torrent"), "", &d.torrent)
+	g.switchRow(style.T("acquisition.edonkey"), "", &d.ed2k)
 	if enabled := d.enabled(); len(enabled) > 1 {
-		g.row(style.T(c, "rules.preferred"), "", nil, func() {
+		g.row(style.T("rules.preferred"), "", nil, func() {
 			i := max(slices.Index(enabled, d.preferredProtocol()), 0)
 			names := make([]string, len(enabled))
 			for j, p := range enabled {
-				names[j] = protocolTitle(c, p)
+				names[j] = protocolTitle(p)
 			}
-			if choose(c, style.T(c, "rules.preferred"), &i, names) {
+			choose(style.T("rules.preferred"), &i, names, func(i int) {
 				d.preferred = enabled[i]
-			}
+			})
 		})
 	}
 	minutes := func(label string, value *float64) {
-		g.row(label, style.T(c, "rules.minutes"), nil, func() {
-			ui.NumberInput(c, value, 0, 525600, 1).Width(128).Label(label)
+		g.row(label, style.T("rules.minutes"), nil, func() {
+			ui.NumberInput(bindFloat(value), 0, 525600, 1).Style(mygostyle.Width(128)).Label(label)
 		})
 	}
 	if d.usenet {
-		minutes(style.T(c, "rules.usenetDelay"), &d.usenetDelay)
+		minutes(style.T("rules.usenetDelay"), &d.usenetDelay)
 	}
 	if d.torrent {
-		minutes(style.T(c, "rules.torrentDelay"), &d.torrentDelay)
+		minutes(style.T("rules.torrentDelay"), &d.torrentDelay)
 	}
 	if d.ed2k {
-		minutes(style.T(c, "rules.edonkeyDelay"), &d.ed2kDelay)
+		minutes(style.T("rules.edonkeyDelay"), &d.ed2kDelay)
 	}
-	g.switchRow(style.T(c, "rules.bypassQuality"), style.T(c, "rules.bypassQualityDetail"), &d.bypassQuality)
-	g.switchRow(style.T(c, "rules.bypassScore"), "", &d.bypassScore)
+	g.switchRow(style.T("rules.bypassQuality"), style.T("rules.bypassQualityDetail"), &d.bypassQuality)
+	g.switchRow(style.T("rules.bypassScore"), "", &d.bypassScore)
 	if d.bypassScore {
-		g.row(style.T(c, "rules.minScore"), "", nil, func() {
-			ui.NumberInput(c, &d.minScore, -100000, 100000, 1).Width(128).Label(style.T(c, "rules.minScore"))
+		g.row(style.T("rules.minScore"), "", nil, func() {
+			ui.NumberInput(bindFloat(&d.minScore), -100000, 100000, 1).Style(mygostyle.Width(128)).Label(style.T("rules.minScore"))
 		})
 	}
 	valid := len(d.enabled()) > 0 && (p.GetDefault() || len(splitList(d.tags, ",")) > 0)
@@ -636,10 +654,10 @@ func releaseDraftOf(p *acquisitionv1.ReleaseProfile) releaseDraft {
 	return d
 }
 
-func (a *App) releaseProfilesPage(c *ui.Context) {
+func (a *App) releaseProfilesPage() {
 	st := &a.settingsState.admin.acquisition
-	a.backTo(c, style.T(c, "settings.acquisition"), acquisitionPath("", ""))
-	sectionHeader(c, style.T(c, "acquisition.releases"), style.T(c, "rules.releasesMessage"))
+	a.backTo(style.T("settings.acquisition"), acquisitionPath("", ""))
+	sectionHeader(style.T("acquisition.releases"), style.T("rules.releasesMessage"))
 	t := adminTask(a, &st.releases, "release-profiles", func(ctx context.Context, s string) ([]*acquisitionv1.ReleaseProfile, error) {
 		res, err := a.profileService(s).ListReleaseProfiles(ctx, &acquisitionv1.ListReleaseProfilesRequest{})
 		return res.GetProfiles(), err
@@ -658,38 +676,40 @@ func (a *App) releaseProfilesPage(c *ui.Context) {
 		return ref.GetIndexerId()
 	}
 	add := func() {
-		if linkButton(c, style.T(c, "rules.add")).Clicked() {
+		linkButton(style.T("rules.add")).OnClick(func() {
 			a.editEntry("new")
 			st.release = releaseDraft{enabled: true}
-		}
+			a.dirty()
+		})
 	}
-	groupWith(c, "releases", style.T(c, "acquisition.releases"), add, style.T(c, "rules.releasesFooter"), func(g *settingsGroup) {
+	groupWith("releases", style.T("acquisition.releases"), add, style.T("rules.releasesFooter"), func(g *settingsGroup) {
 		for _, p := range t.value {
+			prof := p
 			var parts []string
-			if !p.GetEnabled() {
-				parts = append(parts, style.T(c, "acquisition.off"))
+			if !prof.GetEnabled() {
+				parts = append(parts, style.T("acquisition.off"))
 			}
-			if n := len(p.GetRequired()); n > 0 {
-				parts = append(parts, style.T(c, "rules.requiredCount", "count", n))
+			if n := len(prof.GetRequired()); n > 0 {
+				parts = append(parts, style.T("rules.requiredCount", "count", n))
 			}
-			if n := len(p.GetIgnored()); n > 0 {
-				parts = append(parts, style.T(c, "rules.ignoredCount", "count", n))
+			if n := len(prof.GetIgnored()); n > 0 {
+				parts = append(parts, style.T("rules.ignoredCount", "count", n))
 			}
-			parts = append(parts, indexerName(p), strings.Join(p.GetTags(), ", "))
-			label := cmpOr(p.GetName(), style.T(c, "rules.unnamed"))
-			if entryRow(g, p.GetId(), label, joinDetail(parts...), false, nil) {
-				a.editEntry(p.GetId())
-				st.release = releaseDraftOf(p)
-			}
+			parts = append(parts, indexerName(prof), strings.Join(prof.GetTags(), ", "))
+			label := cmpOr(prof.GetName(), style.T("rules.unnamed"))
+			entryRow(g, prof.GetId(), label, joinDetail(parts...), false, nil, func() {
+				a.editEntry(prof.GetId())
+				st.release = releaseDraftOf(prof)
+			})
 		}
 		switch {
 		case t.err != nil:
-			g.note(errorMessage(c, t.err), true)
+			g.note(errorMessage(t.err), true)
 		case t.loaded && len(t.value) == 0:
-			g.note(style.T(c, "rules.noReleases"), false)
+			g.note(style.T("rules.noReleases"), false)
 		}
 	})
-	a.editSurface(c, true, style.T(c, "rules.newRelease"), style.T(c, "rules.editRelease"), func(g *settingsGroup) entryForm {
+	a.editSurface(true, style.T("rules.newRelease"), style.T("rules.editRelease"), func(g *settingsGroup) entryForm {
 		id := *st.editing
 		if id == "new" {
 			id = ""
@@ -701,27 +721,26 @@ func (a *App) releaseProfilesPage(c *ui.Context) {
 // releaseForm adds the fields of the release profile of an ID, "" for a
 // new one.
 func (a *App) releaseForm(g *settingsGroup, id string, indexers []*acquisitionv1.Indexer) entryForm {
-	c := g.c
 	st := &a.settingsState.admin.acquisition
 	d := &st.release
-	g.row(style.T(c, "rules.name"), "", nil, func() {
-		ui.TextInput(c, &d.name).Width(288).Label(style.T(c, "rules.name"))
+	g.row(style.T("rules.name"), "", nil, func() {
+		ui.TextInput(bindStringDirty(&d.name)).Style(mygostyle.Width(288)).Label(style.T("rules.name"))
 	})
-	g.switchRow(style.T(c, "rules.enabled"), "", &d.enabled)
+	g.switchRow(style.T("rules.enabled"), "", &d.enabled)
 	terms := func(value *string, label, detail string) {
 		g.block(func() {
-			colors := style.Colors(c)
-			ui.Column(c).Gap(6).Children(func() {
-				style.Text(ui.Text(c, label), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
-				style.Text(ui.Text(c, detail), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
-				ui.TextArea(c, value).FillWidth().Height(76).Label(label)
+			colors := style.Colors()
+			ui.Column().Style(mygostyle.Gap(6)).Children(func() {
+				style.Text(ui.Text(label), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
+				style.Text(ui.Text(detail), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
+				ui.TextArea(bindStringDirty(value)).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(76)).Label(label)
 			})
 		})
 	}
-	terms(&d.required, style.T(c, "rules.required"), style.T(c, "rules.requiredDetail"))
-	terms(&d.ignored, style.T(c, "rules.ignored"), style.T(c, "rules.ignoredDetail"))
-	g.row(style.T(c, "rules.indexer"), "", nil, func() {
-		values, labels := []string{""}, []string{style.T(c, "rules.allIndexers")}
+	terms(&d.required, style.T("rules.required"), style.T("rules.requiredDetail"))
+	terms(&d.ignored, style.T("rules.ignored"), style.T("rules.ignoredDetail"))
+	g.row(style.T("rules.indexer"), "", nil, func() {
+		values, labels := []string{""}, []string{style.T("rules.allIndexers")}
 		for _, x := range indexers {
 			values, labels = append(values, x.GetPluginId()+"/"+x.GetId()), append(labels, x.GetName())
 		}
@@ -729,10 +748,13 @@ func (a *App) releaseForm(g *settingsGroup, id string, indexers []*acquisitionv1
 			_, rest, _ := strings.Cut(d.indexer, "/")
 			values, labels = append(values, d.indexer), append(labels, rest)
 		}
-		chooseString(c, style.T(c, "rules.indexer"), &d.indexer, values, labels)
+		i := max(0, slices.Index(values, d.indexer))
+		choose(style.T("rules.indexer"), &i, labels, func(i int) {
+			d.indexer = values[i]
+		})
 	})
-	g.row(style.T(c, "rules.tags"), style.T(c, "rules.releaseTagsDetail"), nil, func() {
-		ui.TextInput(c, &d.tags).Width(288).Label(style.T(c, "rules.tags"))
+	g.row(style.T("rules.tags"), style.T("rules.releaseTagsDetail"), nil, func() {
+		ui.TextInput(bindStringDirty(&d.tags)).Style(mygostyle.Width(288)).Label(style.T("rules.tags"))
 	})
 	required, ignored := splitList(d.required, "\n"), splitList(d.ignored, "\n")
 	done := func() { st.editing = nil }

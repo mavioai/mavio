@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"google.golang.org/protobuf/types/known/durationpb"
 
@@ -107,11 +108,11 @@ var bitrates = []int64{0, 120, 80, 40, 20, 10, 8, 4, 2, 1}
 // adultScore is the rating score of adult content.
 const adultScore = 1000
 
-func bitrateTitle(c *ui.Context, b int64) string {
+func bitrateTitle(b int64) string {
 	if b == 0 {
-		return style.T(c, "users.unlimited")
+		return style.T("users.unlimited")
 	}
-	return style.T(c, "users.mbps", "mbps", b/1_000_000)
+	return style.T("users.mbps", "mbps", b/1_000_000)
 }
 
 // accessible tells the libraries access is given to: not those of
@@ -208,10 +209,14 @@ func (d userDraft) policy() *userv1.UserPolicy {
 	return b.Build()
 }
 
-// checkRow adds a row of a checkbox and reports a change of *on.
-func (g *settingsGroup) checkRow(label string, on *bool, disabled bool) bool {
+// checkRow adds a row of a checkbox.
+func (g *settingsGroup) checkRow(label string, on *bool, disabled bool, onChange ...func(bool)) {
 	g.divider()
-	return ui.Checkbox(g.c.Key(g.rows), on, label).MinHeight(44).Padding(8, 16).Disabled(disabled).Changed()
+	var cb func(bool)
+	if len(onChange) > 0 {
+		cb = onChange[0]
+	}
+	ui.Checkbox(bindBoolChange(on, cb), label).Key(g.rows).Style(mygostyle.MinHeight(44), mygostyle.Padding(8, 16)).Disabled(disabled)
 }
 
 // toggleRow adds a row of a switch, or of its state when readOnly.
@@ -220,73 +225,94 @@ func (g *settingsGroup) toggleRow(label, detail string, on *bool, readOnly bool)
 		g.switchRow(label, detail, on)
 		return
 	}
-	c := g.c
-	state := style.T(c, "users.off")
+	state := style.T("users.off")
 	if *on {
-		state = style.T(c, "users.on")
+		state = style.T("users.on")
 	}
-	g.row(label, detail, nil, func() { secondaryText(c, state) })
+	g.row(label, detail, nil, func() {
+		secondaryText(state)
+	})
 }
 
 // addRow adds the last row of a group, adding to what it lists.
-func (g *settingsGroup) addRow(label string) bool {
-	c := g.c
+func (g *settingsGroup) addRow(label string, onClick ...func()) ui.Element {
 	g.divider()
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c.Key(g.rows)).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Justify(ui.Start).Label(label)
-	if b.Hovered() {
-		b.Background(style.Color(colors.Fill))
-	}
+	colors := style.Colors()
+	dirty := currentDirty()
+	b := ui.ButtonBase().Key(g.rows).Style(
+		mygostyle.MinHeight(52), mygostyle.Padding(10, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Start),
+		mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+	).Label(label)
 	b.Children(func() {
-		ui.Icon(c, style.Icon("add", false)).Size(20, 20).TextColor(style.Color(colors.AccentText))
-		style.Text(ui.Text(c, label), style.Type(c).Body).TextColor(style.Color(colors.AccentText))
+		ui.Icon(style.Icon("add", false)).Style(mygostyle.Width(20), mygostyle.Height(20), mygostyle.TextColor(style.Color(colors.AccentText)))
+		style.Text(ui.Text(label), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.AccentText)))
 	})
-	return b.Clicked()
+	if len(onClick) > 0 && onClick[0] != nil {
+		fn := onClick[0]
+		b.OnClick(func() {
+			fn()
+			dirty()
+		})
+	}
+	return b
 }
 
-func secondaryText(c *ui.Context, text string) {
-	style.Text(ui.Text(c, text), style.Type(c).Callout).TextColor(style.Color(style.Colors(c).TextSecondary))
+func secondaryText(text string) {
+	style.Text(ui.Text(text), style.Type().Callout).Style(mygostyle.TextColor(style.Color(style.Colors().TextSecondary)))
 }
 
-func dangerText(c *ui.Context, text string) {
-	style.Text(ui.Text(c, text), style.Type(c).Callout).TextColor(style.Color(style.Colors(c).Danger)).Selectable()
+func dangerText(text string) {
+	style.Text(ui.Text(text), style.Type().Callout).Style(mygostyle.TextColor(style.Color(style.Colors().Danger))).Selectable()
 }
 
 // dangerButton builds a small button of the secondary look whose label
 // is of the danger color.
-func dangerButton(c *ui.Context, label string, disabled bool) bool {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c).Height(28).Padding(0, 12).Radius(8).AlignItems(ui.Center).Label(label).Disabled(disabled).
-		Background(style.Color(colors.Fill))
-	if b.Hovered() && !disabled {
-		b.Background(style.Color(colors.FillSelected))
+func dangerButton(label string, disabled bool, onClick ...func()) ui.Element {
+	colors := style.Colors()
+	dirty := currentDirty()
+	attrs := []mygostyle.Attr{
+		mygostyle.Height(28),
+		mygostyle.Padding(0, 12),
+		mygostyle.Radius(8),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Background(style.Color(colors.Fill)),
 	}
 	if disabled {
-		b.Opacity(0.5)
+		attrs = append(attrs, mygostyle.Opacity(0.5))
+	} else {
+		attrs = append(attrs, mygostyle.Hover(mygostyle.Background(style.Color(colors.FillSelected))))
 	}
+	b := ui.ButtonBase().Style(attrs...).Label(label).Disabled(disabled)
 	b.Children(func() {
-		style.Text(ui.Text(c, label), style.Type(c).Callout).FontWeight(600).TextColor(style.Color(colors.Danger))
+		style.Text(ui.Text(label), style.Type().Callout).Style(mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.Danger)))
 	})
-	return b.Clicked() && !disabled
+	if !disabled && len(onClick) > 0 && onClick[0] != nil {
+		fn := onClick[0]
+		b.OnClick(func() {
+			fn()
+			dirty()
+		})
+	}
+	return b
 }
 
 // backTo builds the trail of a page within a section up to it, as the
 // web UI's breadcrumb: the menu holding the section, then the section's
 // page at path as a link; on the television the settings and the menu
 // are links too.
-func (a *App) backTo(c *ui.Context, label, path string) {
-	colors := style.Colors(c)
-	tv := style.TV(c)
+func (a *App) backTo(label, path string) {
+	colors := style.Colors()
+	tv := style.TV()
 	id, _, _ := strings.Cut(strings.TrimPrefix(path, "/settings/"), "?")
 	type step struct{ label, path string }
 	var steps []step
 	if tv {
-		steps = append(steps, step{style.T(c, "nav.settings"), "/settings"})
+		steps = append(steps, step{style.T("nav.settings"), "/settings"})
 	}
 	admin, _ := a.admin()
 	for _, m := range settingsMenus {
 		if slices.Contains(m.sections, id) && len(shownSections(m.sections, admin)) > 1 {
-			s := step{label: style.T(c, m.title)}
+			s := step{label: style.T(m.title)}
 			if tv {
 				s.path = "/settings/" + m.id
 			}
@@ -294,45 +320,52 @@ func (a *App) backTo(c *ui.Context, label, path string) {
 		}
 	}
 	steps = append(steps, step{label, path})
-	ui.Row(c).AlignSelf(ui.Start).Gap(4).AlignItems(ui.Center).Wrap().Children(func() {
+	ui.Row().Style(mygostyle.AlignSelf(mygostyle.Start), mygostyle.Gap(4), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
 		for i, s := range steps {
 			if i > 0 {
-				ui.Icon(c.Key(key("chevron", i)), style.Icon("forward", false)).Size(12, 12).TextColor(style.Color(colors.TextTertiary))
+				ui.Icon(style.Icon("forward", false)).Key(key("chevron", i)).Style(mygostyle.Width(12), mygostyle.Height(12), mygostyle.TextColor(style.Color(colors.TextTertiary)))
 			}
 			if s.path == "" {
-				style.Text(ui.Text(c.Key(key("step", i)), s.label), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+				style.Text(ui.Text(s.label).Key(key("step", i)), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 				continue
 			}
-			b := ui.ButtonBase(c.Key(key("step", i))).Label(s.label)
+			hovered := ui.NewSignal(false)
+			b := ui.ButtonBase().Key(key("step", i)).Label(s.label)
+			b.OnHover(hovered.Set)
 			b.Children(func() {
-				t := style.Text(ui.Text(c, s.label), style.Type(c).Callout).TextColor(style.Color(colors.AccentText))
-				if a.tvFocus(c, b, false) || b.Hovered() {
-					t.Underline()
-				}
+				style.Text(ui.Text(s.label), style.Type().Callout).Style(
+					mygostyle.TextColor(style.Color(colors.AccentText)),
+					mygostyle.Dynamic(func() mygostyle.Attr {
+						if a.tvFocus(b, false) || hovered.Get() {
+							return mygostyle.Underline(true)
+						}
+						return mygostyle.Attr{}
+					}),
+				)
 			})
-			if b.Clicked() {
+			b.OnClick(func() {
 				a.router.Push(s.path)
-			}
+				a.dirty()
+			})
 		}
 	})
 }
 
-func badges(c *ui.Context, u *userv1.User) {
-	colors := style.Colors(c)
+func badges(u *userv1.User) {
+	colors := style.Colors()
 	var list []string
 	if u.GetAdmin() {
-		list = append(list, style.T(c, "users.admin"))
+		list = append(list, style.T("users.admin"))
 	}
 	if u.GetManaged() {
-		list = append(list, style.T(c, "users.managed"))
+		list = append(list, style.T("users.managed"))
 	}
 	if u.GetDisabled() {
-		list = append(list, style.T(c, "users.disabled"))
+		list = append(list, style.T("users.disabled"))
 	}
-	ui.Row(c.Key(u.GetId())).Gap(6).AlignItems(ui.Center).Children(func() {
+	ui.Row().Key(u.GetId()).Style(mygostyle.Gap(6), mygostyle.Align(mygostyle.Center)).Children(func() {
 		for _, b := range list {
-			style.Text(ui.Text(c.Key(b), b), style.Type(c).Caption).TextColor(style.Color(colors.TextSecondary)).
-				Padding(1, 6).Radius(4).Background(style.Color(colors.Fill))
+			style.Text(ui.Text(b).Key(b), style.Type().Caption).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.Padding(1, 6), mygostyle.Radius(4), mygostyle.Background(style.Color(colors.Fill)))
 		}
 	})
 }
@@ -355,14 +388,14 @@ func (a *App) userAction(what string, fn func(ctx context.Context, s userv1conne
 	}()
 }
 
-func (a *App) usersSection(c *ui.Context, r *ui.Route) {
+func (a *App) usersSection(r *ui.Route) {
 	switch user := r.Query("user"); user {
 	case "":
-		a.userList(c)
+		a.userList()
 	case "new":
-		a.newUser(c)
+		a.newUser()
 	default:
-		a.userPage(c, user)
+		a.userPage(user)
 	}
 }
 
@@ -385,16 +418,16 @@ func (a *App) adminLibraries() *task[[]*libraryv1.Library] {
 	})
 }
 
-func (a *App) userList(c *ui.Context) {
+func (a *App) userList() {
 	st := &a.settingsState.admin
 	standalone := a.account == nil
-	message := style.T(c, "users.message")
+	message := style.T("users.message")
 	if !standalone {
-		message = style.T(c, "users.messageMavioDev")
+		message = style.T("users.messageMavioDev")
 	}
-	sectionHeader(c, style.T(c, "settings.users"), message)
+	sectionHeader(style.T("settings.users"), message)
 	t := a.users()
-	if taskStatus(c, t, func() { st.users.key = "" }, nil) {
+	if taskStatus(t, func() { st.users.key = "" }, nil) {
 		return
 	}
 	users := slices.Clone(t.value)
@@ -407,90 +440,93 @@ func (a *App) userList(c *ui.Context) {
 		}
 		return strings.Compare(strings.ToLower(userName(x)), strings.ToLower(userName(y)))
 	})
-	colors := style.Colors(c)
-	group(c, "users", "", "", func(g *settingsGroup) {
+	colors := style.Colors()
+	group("users", "", "", func(g *settingsGroup) {
 		for _, u := range users {
 			g.divider()
-			b := ui.ButtonBase(c.Key(u.GetId())).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Label(userName(u))
-			if b.Hovered() {
-				b.Background(style.Color(colors.Fill))
-			}
+			b := ui.ButtonBase().Key(u.GetId()).Style(
+				mygostyle.MinHeight(52), mygostyle.Padding(10, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center),
+				mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+			).Label(userName(u))
 			b.Children(func() {
-				avatar(c, userName(u), 32)
-				ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-					ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-						style.Text(ui.Text(c, userName(u)), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
+				avatar(userName(u), 32)
+				ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
+					ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+						style.Text(ui.Text(userName(u)), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 						if shown := u.GetDisplayName(); shown != "" && shown != u.GetName() {
-							style.Text(ui.Text(c, u.GetName()), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+							style.Text(ui.Text(u.GetName()), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 						}
-						badges(c, u)
+						badges(u)
 					})
-					detail := style.T(c, "users.neverSignedIn")
+					detail := style.T("users.neverSignedIn")
 					if u.HasLastLoginTime() {
-						detail = style.T(c, "users.lastSignIn", "date", mediumDate(u.GetLastLoginTime().AsTime()))
+						detail = style.T("users.lastSignIn", "date", mediumDate(u.GetLastLoginTime().AsTime()))
 					}
-					style.Text(ui.Text(c, detail), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+					style.Text(ui.Text(detail), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 				})
-				ui.Icon(c, style.Icon("forward", false)).Size(16, 16).TextColor(style.Color(colors.TextTertiary))
+				ui.Icon(style.Icon("forward", false)).Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.TextColor(style.Color(colors.TextTertiary)))
 			})
-			if b.Clicked() {
+			b.OnClick(func() {
 				a.router.Push(usersPath(u.GetId()))
-			}
+				a.dirty()
+			})
 		}
-		if standalone && g.addRow(style.T(c, "users.add")) {
-			a.settingsState.admin.people.fresh = newUserForm{}
-			a.router.Push(usersPath("new"))
+		if standalone {
+			g.addRow(style.T("users.add"), func() {
+				a.settingsState.admin.people.fresh = newUserForm{}
+				a.router.Push(usersPath("new"))
+			})
 		}
 	})
 	if standalone {
-		a.invitationsGroup(c, users)
+		a.invitationsGroup(users)
 	}
 }
 
 // newUser adds a member with a password, or a managed user with a PIN
 // and a restriction profile.
-func (a *App) newUser(c *ui.Context) {
+func (a *App) newUser() {
 	us := &a.settingsState.admin.people
 	f := &us.fresh
-	a.backTo(c, style.T(c, "settings.users"), usersPath(""))
-	sectionHeader(c, style.T(c, "users.add"), "")
-	footer := style.T(c, "users.memberFooter")
+	a.backTo(style.T("settings.users"), usersPath(""))
+	sectionHeader(style.T("users.add"), "")
+	footer := style.T("users.memberFooter")
 	if f.managed {
-		footer = style.T(c, "users.managedFooter")
+		footer = style.T("users.managedFooter")
 	}
-	group(c, "new", "", footer, func(g *settingsGroup) {
-		g.row(style.T(c, "users.kind"), "", nil, func() {
+	group("new", "", footer, func(g *settingsGroup) {
+		g.row(style.T("users.kind"), "", nil, func() {
 			kind := 0
 			if f.managed {
 				kind = 1
 			}
-			if choose(c, style.T(c, "users.kind"), &kind, []string{style.T(c, "users.member"), style.T(c, "users.managed")}) {
+			choose(style.T("users.kind"), &kind, []string{style.T("users.member"), style.T("users.managed")}, func(kind int) {
 				f.managed = kind == 1
-			}
+			})
 		})
-		g.row(style.T(c, "users.name"), "", nil, func() {
-			ui.TextInput(c, &f.name).Width(288).Label(style.T(c, "users.name"))
+		g.row(style.T("users.name"), "", nil, func() {
+			ui.TextInput(bindStringDirty(&f.name)).Style(mygostyle.Width(288)).Label(style.T("users.name"))
 		})
 		if f.managed {
-			g.row(style.T(c, "users.pin"), style.T(c, "users.pinDetail"), nil, func() { pinInput(c, &f.pin, "") })
-			g.row(style.T(c, "users.restriction"), style.T(c, "users.restrictionDetail"), nil, func() {
-				choose(c, style.T(c, "users.restriction"), &f.restriction, translated(c, restrictions))
+			g.row(style.T("users.pin"), style.T("users.pinDetail"), nil, func() { pinInput(&f.pin, "") })
+			g.row(style.T("users.restriction"), style.T("users.restrictionDetail"), nil, func() {
+				choose(style.T("users.restriction"), &f.restriction, translated(restrictions))
 			})
 		} else {
-			g.row(style.T(c, "auth.password"), "", nil, func() {
-				ui.TextInput(c, &f.password).Width(288).Password().Label(style.T(c, "auth.password"))
+			g.row(style.T("auth.password"), "", nil, func() {
+				ui.TextInput(bindStringDirty(&f.password)).Password(true).Style(mygostyle.Width(288)).Label(style.T("auth.password"))
 			})
 		}
 	})
 	name := strings.TrimSpace(f.name)
 	valid := name != "" && (f.managed && (f.pin == "" || len(f.pin) == 4) || !f.managed && f.password != "")
 	a.guardUnsaved(name != "" || f.password != "" || f.pin != "", func() { us.fresh = newUserForm{} })
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		label := style.T(c, "users.create")
+	ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+		label := style.T("users.create")
 		if us.busy == "create" {
 			label = "…"
 		}
-		if ui.PrimaryButton(c, label).Disabled(!valid || us.busy != "").Clicked() {
+		ui.PrimaryButton(label).Disabled(!valid || us.busy != "").OnClick(func() {
 			b := userv1.CreateUserRequest_builder{Name: &name}
 			if f.managed {
 				b.Managed, b.Restriction = new(true), new(userv1.RestrictionProfile(f.restriction))
@@ -512,97 +548,101 @@ func (a *App) newUser(c *ui.Context) {
 					a.replace(usersPath(created))
 				}
 			})
-		}
+			a.dirty()
+		})
 		if f.err != nil {
-			dangerText(c, errorMessage(c, f.err))
+			dangerText(errorMessage(f.err))
 		}
 	})
 }
 
 // pinInput builds the field of a four-digit PIN.
-func pinInput(c *ui.Context, pin *string, placeholder string) {
-	in := ui.TextInput(c, pin).Width(112).Label(style.T(c, "users.pin"))
-	if placeholder != "" {
-		in.Placeholder(placeholder)
-	}
-	if in.Changed() {
+func pinInput(pin *string, placeholder string) {
+	dirty := currentDirty()
+	sig := bindSignal(pin, func(v string) {
 		digits := strings.Map(func(r rune) rune {
 			if r >= '0' && r <= '9' {
 				return r
 			}
 			return -1
-		}, *pin)
+		}, v)
 		*pin = digits[:min(len(digits), 4)]
+		dirty()
+	})
+	in := ui.TextInput(sig)
+	if placeholder != "" {
+		in = in.Placeholder(placeholder)
 	}
+	in.Style(mygostyle.Width(112)).Label(style.T("users.pin"))
 }
 
-func translated(c *ui.Context, keys []string) []string {
+func translated(keys []string) []string {
 	labels := make([]string, len(keys))
 	for i, k := range keys {
-		labels[i] = style.T(c, k)
+		labels[i] = style.T(k)
 	}
 	return labels
 }
 
-func (a *App) userPage(c *ui.Context, id string) {
+func (a *App) userPage(id string) {
 	st := &a.settingsState.admin
-	a.backTo(c, style.T(c, "settings.users"), usersPath(""))
+	a.backTo(style.T("settings.users"), usersPath(""))
 	t := a.users()
-	if taskStatus(c, t, func() { st.users.key = "" }, nil) {
+	if taskStatus(t, func() { st.users.key = "" }, nil) {
 		return
 	}
 	i := slices.IndexFunc(t.value, func(u *userv1.User) bool { return u.GetId() == id })
 	if i < 0 {
-		secondaryText(c, style.T(c, "users.notFound"))
+		secondaryText(style.T("users.notFound"))
 		return
 	}
-	a.userForm(c, t.value[i])
+	a.userForm(t.value[i])
 }
 
-func (a *App) userForm(c *ui.Context, user *userv1.User) {
+func (a *App) userForm(user *userv1.User) {
 	us := &a.settingsState.admin.people
 	f := &us.form
 	if f.id != user.GetId() {
 		*f = userForm{id: user.GetId(), draft: draftOf(user)}
 		f.saved = draftOf(user)
 	}
-	colors := style.Colors(c)
+	colors := style.Colors()
 	d := &f.draft
 	standalone := a.account == nil
 	own := standalone
-	ui.Column(c).Gap(4).Children(func() {
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-			avatar(c, userName(user), 40)
-			style.Text(ui.Text(c, userName(user)), style.Type(c).Title1).TextColor(style.Color(colors.TextPrimary))
-			badges(c, user)
+	ui.Column().Style(mygostyle.Gap(4)).Children(func() {
+		ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+			avatar(userName(user), 40)
+			style.Text(ui.Text(userName(user)), style.Type().Title1).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
+			badges(user)
 		})
 		if !standalone {
-			style.Text(ui.Text(c, style.T(c, "users.mavioDevNote")), style.Type(c).Body).TextColor(style.Color(colors.TextSecondary))
+			style.Text(ui.Text(style.T("users.mavioDevNote")), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 		}
 	})
-	group(c, "user", "", "", func(g *settingsGroup) {
-		g.row(style.T(c, "users.name"), "", nil, func() {
+	group("user", "", "", func(g *settingsGroup) {
+		g.row(style.T("users.name"), "", nil, func() {
 			if own {
-				ui.TextInput(c, &d.name).Width(288).Label(style.T(c, "users.name"))
+				ui.TextInput(bindStringDirty(&d.name)).Style(mygostyle.Width(288)).Label(style.T("users.name"))
 			} else {
-				secondaryText(c, user.GetName())
+				secondaryText(user.GetName())
 			}
 		})
 		if !user.GetAdmin() {
-			g.toggleRow(style.T(c, "users.disable"), style.T(c, "users.disableDetail"), &d.disabled, !own)
+			g.toggleRow(style.T("users.disable"), style.T("users.disableDetail"), &d.disabled, !own)
 		}
 		if user.GetManaged() {
-			g.row(style.T(c, "users.restriction"), style.T(c, "users.restrictionDetail"), nil, func() {
-				choose(c, style.T(c, "users.restriction"), &d.restriction, translated(c, restrictions))
+			g.row(style.T("users.restriction"), style.T("users.restrictionDetail"), nil, func() {
+				choose(style.T("users.restriction"), &d.restriction, translated(restrictions))
 			})
 		}
 	})
 	if !user.GetAdmin() {
-		a.accessGroup(c, d, own)
+		a.accessGroup(d, own)
 	}
-	group(c, "playback", style.T(c, "users.playback"), "", func(g *settingsGroup) {
-		g.switchRow(style.T(c, "users.allowTranscoding"), style.T(c, "users.allowTranscodingDetail"), &d.allowTranscoding)
-		g.row(style.T(c, "users.maxBitrate"), "", nil, func() {
+	group("playback", style.T("users.playback"), "", func(g *settingsGroup) {
+		g.switchRow(style.T("users.allowTranscoding"), style.T("users.allowTranscodingDetail"), &d.allowTranscoding)
+		g.row(style.T("users.maxBitrate"), "", nil, func() {
 			values := slices.Clone(bitrates)
 			for j := range values {
 				values[j] *= 1_000_000
@@ -612,30 +652,30 @@ func (a *App) userForm(c *ui.Context, user *userv1.User) {
 			}
 			labels := make([]string, len(values))
 			for j, v := range values {
-				labels[j] = bitrateTitle(c, v)
+				labels[j] = bitrateTitle(v)
 			}
 			j := slices.Index(values, d.maxBitrate)
-			if choose(c, style.T(c, "users.maxBitrate"), &j, labels) {
+			choose(style.T("users.maxBitrate"), &j, labels, func(j int) {
 				d.maxBitrate = values[j]
-			}
+			})
 		})
-		g.row(style.T(c, "users.maxSessions"), style.T(c, "users.maxSessionsDetail"), nil, func() {
-			ui.NumberInput(c, &d.maxSessions, 0, 100, 1).Label(style.T(c, "users.maxSessions"))
+		g.row(style.T("users.maxSessions"), style.T("users.maxSessionsDetail"), nil, func() {
+			ui.NumberInput(bindFloat(&d.maxSessions), 0, 100, 1).Label(style.T("users.maxSessions"))
 		})
 	})
 	if !user.GetAdmin() {
-		group(c, "requests", style.T(c, "users.requests"), "", func(g *settingsGroup) {
-			g.switchRow(style.T(c, "users.requestMovies"), "", &d.requestMovies)
+		group("requests", style.T("users.requests"), "", func(g *settingsGroup) {
+			g.switchRow(style.T("users.requestMovies"), "", &d.requestMovies)
 			if d.requestMovies {
-				g.switchRow(style.T(c, "users.autoApproveMovies"), "", &d.autoApproveMovies)
-				quotaRow(g, "movie", style.T(c, "users.movieQuota"), &d.movieQuota)
+				g.switchRow(style.T("users.autoApproveMovies"), "", &d.autoApproveMovies)
+				quotaRow(g, "movie", style.T("users.movieQuota"), &d.movieQuota)
 			}
-			g.switchRow(style.T(c, "users.requestSeries"), "", &d.requestSeries)
+			g.switchRow(style.T("users.requestSeries"), "", &d.requestSeries)
 			if d.requestSeries {
-				g.switchRow(style.T(c, "users.autoApproveSeries"), "", &d.autoApproveSeries)
-				quotaRow(g, "series", style.T(c, "users.seriesQuota"), &d.seriesQuota)
+				g.switchRow(style.T("users.autoApproveSeries"), "", &d.autoApproveSeries)
+				quotaRow(g, "series", style.T("users.seriesQuota"), &d.seriesQuota)
 			}
-			g.switchRow(style.T(c, "users.reportIssues"), "", &d.reportIssues)
+			g.switchRow(style.T("users.reportIssues"), "", &d.reportIssues)
 		})
 	}
 	changed := !d.equal(f.saved)
@@ -643,12 +683,12 @@ func (a *App) userForm(c *ui.Context, user *userv1.User) {
 		f.notice = ""
 	}
 	a.guardUnsaved(changed, func() { f.id = "" })
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		label := style.T(c, "action.save")
+	ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+		label := style.T("action.save")
 		if us.busy == "save" {
 			label = "…"
 		}
-		if ui.PrimaryButton(c, label).Disabled(!changed || strings.TrimSpace(d.name) == "" || us.busy != "").Clicked() {
+		ui.PrimaryButton(label).Disabled(!changed || strings.TrimSpace(d.name) == "" || us.busy != "").OnClick(func() {
 			draft := *d
 			name := strings.TrimSpace(draft.name)
 			req := userv1.UpdateUserRequest_builder{
@@ -662,47 +702,52 @@ func (a *App) userForm(c *ui.Context, user *userv1.User) {
 			}, func(err error) {
 				f.err = err
 				if err == nil {
-					f.saved, f.notice = draft, style.T(c, "users.saved")
+					f.saved, f.notice = draft, style.T("users.saved")
 				}
 			})
-		}
+			a.dirty()
+		})
 		if f.notice != "" && !changed {
-			secondaryText(c, f.notice)
+			secondaryText(f.notice)
 		}
 		if f.err != nil {
-			dangerText(c, errorMessage(c, f.err))
+			dangerText(errorMessage(f.err))
 		}
 	})
 	if standalone {
-		a.signIns(c, user)
+		a.signIns(user)
 	}
-	a.userDevices(c, user)
+	a.userDevices(user)
 	if !user.GetAdmin() && (standalone || user.GetDisabled()) {
-		ui.Row(c).Children(func() {
-			if dangerButton(c, style.T(c, "action.delete"), us.busy != "") {
+		ui.Row().Children(func() {
+			dangerButton(style.T("action.delete"), us.busy != "", func() {
 				f.confirming = true
-			}
+			})
 		})
 	}
-	title := style.T(c, "users.deleteTitle", "name", userName(user))
-	if ui.AlertDialog(c, &f.confirming, title, style.T(c, "users.deleteMessage"), style.T(c, "action.cancel"), style.T(c, "action.delete")) == 1 {
-		id := user.GetId()
-		a.userAction("delete", func(ctx context.Context, s userv1connect.UserServiceClient) error {
-			_, err := s.DeleteUser(ctx, userv1.DeleteUserRequest_builder{Id: &id}.Build())
-			return err
-		}, func(err error) {
-			f.err = err
-			if err == nil {
-				a.replace(usersPath(""))
-			}
-		})
-	}
+	title := style.T("users.deleteTitle", "name", userName(user))
+	ui.AlertDialog(bindBool(&f.confirming), title, style.T("users.deleteMessage"),
+		ui.AlertButton{Label: style.T("action.cancel")},
+		ui.AlertButton{Label: style.T("action.delete"), OnClick: func() {
+			id := user.GetId()
+			a.userAction("delete", func(ctx context.Context, s userv1connect.UserServiceClient) error {
+				_, err := s.DeleteUser(ctx, userv1.DeleteUserRequest_builder{Id: &id}.Build())
+				return err
+			}, func(err error) {
+				f.err = err
+				if err == nil {
+					a.replace(usersPath(""))
+				}
+			})
+			a.dirty()
+		}},
+	)
 }
 
 // userDevices builds the devices a user is signed in on, to sign them out
 // and, while the server has JAV, to hide or show adult content on them.
-func (a *App) userDevices(c *ui.Context, user *userv1.User) {
-	colors := style.Colors(c)
+func (a *App) userDevices(user *userv1.User) {
+	colors := style.Colors()
 	us := &a.settingsState.admin.people
 	server := a.chosenServer().GetId()
 	t := adminTask(a, &us.devices, "userDevices", func(ctx context.Context, s string) ([]*sessionv1.Session, error) {
@@ -721,11 +766,11 @@ func (a *App) userDevices(c *ui.Context, user *userv1.User) {
 	}
 	footer := ""
 	if jav && len(list) > 0 {
-		footer = style.T(c, "users.devicesFooter")
+		footer = style.T("users.devicesFooter")
 	}
-	group(c, "devices", style.T(c, "users.devices"), footer, func(g *settingsGroup) {
+	group("devices", style.T("users.devices"), footer, func(g *settingsGroup) {
 		if t.loaded && t.err == nil && len(list) == 0 {
-			g.row(style.T(c, "users.noDevices"), "", nil, nil)
+			g.row(style.T("users.noDevices"), "", nil, nil)
 		}
 		for _, s := range list {
 			var detail []string
@@ -734,30 +779,33 @@ func (a *App) userDevices(c *ui.Context, user *userv1.User) {
 			}
 			switch {
 			case s.GetOnline():
-				detail = append(detail, style.T(c, "remote.online"))
+				detail = append(detail, style.T("remote.online"))
 			case s.HasLastSeenTime():
 				detail = append(detail, mediumDateTime(s.GetLastSeenTime().AsTime()))
 			}
 			if jav && s.GetHideAdult() {
-				detail = append(detail, style.T(c, "settings.deviceHidesAdult"))
+				detail = append(detail, style.T("settings.deviceHidesAdult"))
 			}
 			g.row(cmp.Or(s.GetDeviceName(), s.GetClient(), "—"), strings.Join(detail, " · "), nil, func() {
-				a.deviceAdultAction(c, server, s)
+				a.deviceAdultAction(server, s)
 				if s.GetCurrent() {
-					secondaryText(c, style.T(c, "settings.thisDevice"))
+					secondaryText(style.T("settings.thisDevice"))
 					return
 				}
 				if s.GetPluginId() != "" {
 					return
 				}
-				b := ui.ButtonBase(c.Key("signout-"+s.GetId())).Padding(6, 10).Radius(8).Label(style.T(c, "auth.signOut")).Disabled(us.revoking != "")
-				if b.Hovered() {
-					b.Background(style.Color(colors.Fill))
-				}
+				b := ui.ButtonBase().Key("signout-"+s.GetId()).Style(
+					mygostyle.Padding(6, 10), mygostyle.Radius(8),
+					mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+				).Label(style.T("auth.signOut")).Disabled(us.revoking != "")
 				b.Children(func() {
-					style.Text(ui.Text(c, style.T(c, "auth.signOut")), style.Type(c).Body).TextColor(style.Color(colors.Danger))
+					style.Text(ui.Text(style.T("auth.signOut")), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.Danger)))
 				})
-				if b.Clicked() && us.revoking == "" {
+				b.OnClick(func() {
+					if us.revoking != "" {
+						return
+					}
 					us.revoking, us.devicesErr = s.GetId(), nil
 					sid := s.GetId()
 					go func() {
@@ -767,13 +815,14 @@ func (a *App) userDevices(c *ui.Context, user *userv1.User) {
 							a.settingsState.reload++
 						})
 					}()
-				}
+					a.dirty()
+				})
 			})
 		}
 	})
 	for _, err := range []error{t.err, us.devicesErr, a.settingsState.adult.err} {
 		if err != nil {
-			dangerText(c, errorMessage(c, err))
+			dangerText(errorMessage(err))
 			break
 		}
 	}
@@ -781,35 +830,35 @@ func (a *App) userDevices(c *ui.Context, user *userv1.User) {
 
 // accessGroup builds what a user may see: the libraries, the ratings and
 // labels, and downloads.
-func (a *App) accessGroup(c *ui.Context, d *userDraft, own bool) {
+func (a *App) accessGroup(d *userDraft, own bool) {
 	us := &a.settingsState.admin.people
 	footer := ""
 	if !own {
-		footer = style.T(c, "users.accessMavioDev")
+		footer = style.T("users.accessMavioDev")
 	}
 	libs := a.adminLibraries()
 	ratings := adminTask(a, &us.ratings, "ratings", func(ctx context.Context, s string) ([]*systemv1.Rating, error) {
 		res, err := a.localizationService(s).ListRatings(ctx, &systemv1.ListRatingsRequest{})
 		return res.GetRatings(), err
 	})
-	group(c, "access", style.T(c, "users.access"), footer, func(g *settingsGroup) {
-		g.toggleRow(style.T(c, "users.allLibraries"), "", &d.allLibraries, !own)
+	group("access", style.T("users.access"), footer, func(g *settingsGroup) {
+		g.toggleRow(style.T("users.allLibraries"), "", &d.allLibraries, !own)
 		if !d.allLibraries {
 			for _, l := range libs.value {
 				if !accessible(l) {
 					continue
 				}
 				on := slices.Contains(d.libraryIDs, l.GetId())
-				if g.checkRow(l.GetName(), &on, !own) {
-					if on {
+				g.checkRow(l.GetName(), &on, !own, func(v bool) {
+					if v {
 						d.libraryIDs = append(d.libraryIDs, l.GetId())
 					} else {
 						d.libraryIDs = slices.DeleteFunc(slices.Clone(d.libraryIDs), func(x string) bool { return x == l.GetId() })
 					}
-				}
+				})
 			}
 		}
-		g.row(style.T(c, "users.maxRating"), style.T(c, "users.maxRatingDetail"), nil, func() {
+		g.row(style.T("users.maxRating"), style.T("users.maxRatingDetail"), nil, func() {
 			// Ratings by the age they stand for, a few of their names
 			// beside it; those above adult content are left to no limit.
 			var scores []int32
@@ -822,7 +871,7 @@ func (a *App) accessGroup(c *ui.Context, d *userDraft, own bool) {
 				scores = append(scores, d.maxRating)
 			}
 			slices.Sort(scores)
-			labels := []string{style.T(c, "users.noLimit")}
+			labels := []string{style.T("users.noLimit")}
 			for _, s := range scores {
 				var names []string
 				for _, r := range ratings.value {
@@ -830,12 +879,12 @@ func (a *App) accessGroup(c *ui.Context, d *userDraft, own bool) {
 						names = append(names, r.GetName())
 					}
 				}
-				age := style.T(c, "users.ratingAge", "age", s)
+				age := style.T("users.ratingAge", "age", s)
 				switch {
 				case s == 0:
-					age = style.T(c, "users.ratingAll")
+					age = style.T("users.ratingAll")
 				case s >= adultScore:
-					age = style.T(c, "users.ratingAdult")
+					age = style.T("users.ratingAdult")
 				}
 				if len(names) > 0 && len(names) <= 3 {
 					age = fmt.Sprintf("%s (%s)", age, strings.Join(names, ", "))
@@ -846,54 +895,56 @@ func (a *App) accessGroup(c *ui.Context, d *userDraft, own bool) {
 			if d.hasMax {
 				i = slices.Index(scores, d.maxRating) + 1
 			}
-			if choose(c, style.T(c, "users.maxRating"), &i, labels) && own {
+			choose(style.T("users.maxRating"), &i, labels, func(i int) {
+				if !own {
+					return
+				}
 				d.hasMax = i > 0
 				if d.hasMax {
 					d.maxRating = scores[i-1]
 				}
-			}
+			})
 		})
-		g.toggleRow(style.T(c, "users.blockUnrated"), "", &d.blockUnrated, !own)
-		g.row(style.T(c, "users.allowedLabels"), style.T(c, "users.allowedLabelsDetail"), nil, func() {
-			ui.TextInput(c, &d.allowedLabels).Width(288).Disabled(!own).Label(style.T(c, "users.allowedLabels"))
+		g.toggleRow(style.T("users.blockUnrated"), "", &d.blockUnrated, !own)
+		g.row(style.T("users.allowedLabels"), style.T("users.allowedLabelsDetail"), nil, func() {
+			ui.TextInput(bindStringDirty(&d.allowedLabels)).Style(mygostyle.Width(288)).Disabled(!own).Label(style.T("users.allowedLabels"))
 		})
-		g.row(style.T(c, "users.blockedLabels"), style.T(c, "users.blockedLabelsDetail"), nil, func() {
-			ui.TextInput(c, &d.blockedLabels).Width(288).Disabled(!own).Label(style.T(c, "users.blockedLabels"))
+		g.row(style.T("users.blockedLabels"), style.T("users.blockedLabelsDetail"), nil, func() {
+			ui.TextInput(bindStringDirty(&d.blockedLabels)).Style(mygostyle.Width(288)).Disabled(!own).Label(style.T("users.blockedLabels"))
 		})
-		g.toggleRow(style.T(c, "users.allowDownload"), "", &d.allowDownload, !own)
+		g.toggleRow(style.T("users.allowDownload"), "", &d.allowDownload, !own)
 	})
 }
 
 // quotaRow adds a row of a user's quota of requests: the server's, or
 // its own, of a number of requests every so many days.
 func quotaRow(g *settingsGroup, name, label string, q **quota) {
-	c := g.c
 	detail := ""
 	if *q == nil {
-		detail = style.T(c, "users.quotaServer")
+		detail = style.T("users.quotaServer")
 	}
 	g.row(label, detail, nil, func() {
-		ui.Row(c.Key(name)).Shrink(0).Gap(8).AlignItems(ui.Center).Children(func() {
+		ui.Row().Key(name).Style(mygostyle.NoShrink(true), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
 			if v := *q; v != nil {
-				ui.NumberInput(c.Key("limit"), &v.limit, 0, 1000, 1).Label(style.T(c, "users.quotaLimit"))
-				secondaryText(c, style.T(c, "users.quotaEvery"))
-				ui.NumberInput(c.Key("days"), &v.days, 0, 1000, 1).Label(style.T(c, "users.quotaDays"))
-				secondaryText(c, style.T(c, "users.quotaDaysUnit"))
+				ui.NumberInput(bindFloat(&v.limit), 0, 1000, 1).Key("limit").Label(style.T("users.quotaLimit"))
+				secondaryText(style.T("users.quotaEvery"))
+				ui.NumberInput(bindFloat(&v.days), 0, 1000, 1).Key("days").Label(style.T("users.quotaDays"))
+				secondaryText(style.T("users.quotaDaysUnit"))
 			}
 			on := *q != nil
-			if ui.Switch(c, &on).Label(style.T(c, "users.quotaCustom")).Changed() {
+			ui.Switch(bindBoolChange(&on, func(v bool) {
 				*q = nil
-				if on {
+				if v {
 					*q = &quota{limit: 10, days: 7}
 				}
-			}
+			}), style.T("users.quotaCustom"))
 		})
 	})
 }
 
 // signIns builds a user's sign-ins: its password, PIN, authenticator and
 // passkeys, and an invitation that converts a managed user.
-func (a *App) signIns(c *ui.Context, user *userv1.User) {
+func (a *App) signIns(user *userv1.User) {
 	us := &a.settingsState.admin.people
 	f := &us.form
 	id := user.GetId()
@@ -902,30 +953,30 @@ func (a *App) signIns(c *ui.Context, user *userv1.User) {
 		return func(err error) {
 			f.signErr = err
 			if err == nil {
-				f.signNotice = style.T(c, notice)
+				f.signNotice = style.T(notice)
 			}
 		}
 	}
 	footer := f.signNotice
 	if f.signErr != nil {
-		footer = errorMessage(c, f.signErr)
+		footer = errorMessage(f.signErr)
 	}
 	settable := user.GetAuthProvider() == "" && !self
 	if !settable && !user.GetManaged() && !user.GetHasTotp() && len(user.GetPasskeys()) == 0 {
 		return
 	}
-	group(c, "signIns", style.T(c, "users.signIns"), footer, func(g *settingsGroup) {
+	group("signIns", style.T("users.signIns"), footer, func(g *settingsGroup) {
 		// Users change their own password, with the current one, in
 		// their account's settings.
 		if settable {
-			label, detail, notice := style.T(c, "users.setPassword"), style.T(c, "users.setPasswordDetail"), "users.passwordSet"
+			label, detail, notice := style.T("users.setPassword"), style.T("users.setPasswordDetail"), "users.passwordSet"
 			if user.GetManaged() {
-				label, detail, notice = style.T(c, "users.givePassword"), style.T(c, "users.givePasswordDetail"), "users.converted"
+				label, detail, notice = style.T("users.givePassword"), style.T("users.givePasswordDetail"), "users.converted"
 			}
 			g.row(label, detail, nil, func() {
-				ui.Row(c.Key("password")).Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.TextInput(c, &f.password).Width(224).Password().Placeholder(style.T(c, "auth.password")).Label(style.T(c, "auth.password"))
-					if smallButton(c, style.T(c, "users.set"), f.password == "" || us.busy != "") {
+				ui.Row().Key("password").Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+					ui.TextInput(bindStringDirty(&f.password)).Password(true).Placeholder(style.T("auth.password")).Style(mygostyle.Width(224)).Label(style.T("auth.password"))
+					smallButton(style.T("users.set"), f.password == "" || us.busy != "", func() {
 						password := f.password
 						a.userAction("password", func(ctx context.Context, s userv1connect.UserServiceClient) error {
 							_, err := s.SetPassword(ctx, userv1.SetPasswordRequest_builder{UserId: &id, NewPassword: &password}.Build())
@@ -936,14 +987,14 @@ func (a *App) signIns(c *ui.Context, user *userv1.User) {
 							}
 							done(notice)(err)
 						})
-					}
+					})
 				})
 			})
 		}
 		if user.GetManaged() {
-			detail := style.T(c, "users.pinOff")
+			detail := style.T("users.pinOff")
 			if user.GetHasPin() {
-				detail = style.T(c, "users.pinOn")
+				detail = style.T("users.pinOn")
 			}
 			setPin := func(pin string) {
 				notice := "users.pinCleared"
@@ -960,27 +1011,32 @@ func (a *App) signIns(c *ui.Context, user *userv1.User) {
 					done(notice)(err)
 				})
 			}
-			g.row(style.T(c, "users.pin"), detail, nil, func() {
-				ui.Row(c.Key("pin")).Gap(8).AlignItems(ui.Center).Children(func() {
-					pinInput(c, &f.pin, "0000")
-					if smallButton(c, style.T(c, "users.set"), len(f.pin) != 4 || us.busy != "") {
+			g.row(style.T("users.pin"), detail, nil, func() {
+				ui.Row().Key("pin").Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+					pinInput(&f.pin, "0000")
+					smallButton(style.T("users.set"), len(f.pin) != 4 || us.busy != "", func() {
 						setPin(f.pin)
-					}
-					if user.GetHasPin() && linkButton(c.Key("clear"), style.T(c, "users.clear")).Clicked() && us.busy == "" {
-						setPin("")
+					})
+					if user.GetHasPin() {
+						linkButton(style.T("users.clear")).OnClick(func() {
+							if us.busy == "" {
+								setPin("")
+								a.dirty()
+							}
+						})
 					}
 				})
 			})
-			detail = style.T(c, "users.inviteManagedDetail")
+			detail = style.T("users.inviteManagedDetail")
 			if f.link != "" {
 				detail = f.link
 			}
-			g.row(style.T(c, "users.inviteManaged"), detail, nil, func() {
+			g.row(style.T("users.inviteManaged"), detail, nil, func() {
 				if f.link != "" {
-					a.copyButton(c, f.link)
+					a.copyButton(f.link)
 					return
 				}
-				if smallButton(c, style.T(c, "users.createLink"), us.busy != "") {
+				smallButton(style.T("users.createLink"), us.busy != "", func() {
 					var token string
 					a.userAction("invite", func(ctx context.Context, s userv1connect.UserServiceClient) error {
 						res, err := s.CreateInvitation(ctx, userv1.CreateInvitationRequest_builder{
@@ -994,17 +1050,17 @@ func (a *App) signIns(c *ui.Context, user *userv1.User) {
 							f.link = a.invitationLink(token)
 						}
 					})
-				}
+				})
 			})
 		}
 		if user.GetHasTotp() {
-			g.row(style.T(c, "users.totp"), style.T(c, "users.totpDetail"), nil, func() {
-				if dangerButton(c, style.T(c, "users.turnOff"), us.busy != "") {
+			g.row(style.T("users.totp"), style.T("users.totpDetail"), nil, func() {
+				dangerButton(style.T("users.turnOff"), us.busy != "", func() {
 					a.userAction("totp", func(ctx context.Context, s userv1connect.UserServiceClient) error {
 						_, err := s.DeleteTotp(ctx, userv1.DeleteTotpRequest_builder{UserId: &id}.Build())
 						return err
 					}, func(err error) { f.signErr = err })
-				}
+				})
 			})
 		}
 		for _, k := range user.GetPasskeys() {
@@ -1013,20 +1069,20 @@ func (a *App) signIns(c *ui.Context, user *userv1.User) {
 				detail = append(detail, k.GetRpId())
 			}
 			if k.HasLastUseTime() {
-				detail = append(detail, style.T(c, "users.lastUsed", "date", mediumDate(k.GetLastUseTime().AsTime())))
+				detail = append(detail, style.T("users.lastUsed", "date", mediumDate(k.GetLastUseTime().AsTime())))
 			}
 			name := k.GetName()
 			if name == "" {
-				name = style.T(c, "users.passkey")
+				name = style.T("users.passkey")
 			}
 			g.row(name, strings.Join(detail, " · "), nil, func() {
-				if dangerButton(c.Key(k.GetId()), style.T(c, "action.delete"), us.busy != "") {
+				dangerButton(style.T("action.delete"), us.busy != "", func() {
 					key := k.GetId()
 					a.userAction("passkey", func(ctx context.Context, s userv1connect.UserServiceClient) error {
 						_, err := s.DeletePasskey(ctx, userv1.DeletePasskeyRequest_builder{UserId: &id, Id: &key}.Build())
 						return err
 					}, func(err error) { f.signErr = err })
-				}
+				}).Key(k.GetId())
 			})
 		}
 	})
@@ -1039,22 +1095,23 @@ func (a *App) invitationLink(token string) string {
 }
 
 // copyButton builds a button copying a link.
-func (a *App) copyButton(c *ui.Context, link string) {
+func (a *App) copyButton(link string) {
+	c := ui.Current()
 	us := &a.settingsState.admin.people
-	label := style.T(c, "users.copyLink")
+	label := style.T("users.copyLink")
 	if us.copied == link {
-		label = style.T(c, "users.copied")
+		label = style.T("users.copied")
 	}
-	if smallButton(c.Key(link), label, false) {
+	smallButton(label, false, func() {
 		c.WriteClipboard(link)
 		us.copied = link
-	}
+	})
 }
 
 // invitationsGroup builds the server's invitation links: making one,
 // which shows its link once, and revoking them; and the links made for
 // managed users.
-func (a *App) invitationsGroup(c *ui.Context, users []*userv1.User) {
+func (a *App) invitationsGroup(users []*userv1.User) {
 	us := &a.settingsState.admin.people
 	f := &us.invites
 	t := adminTask(a, &us.invitations, "invitations", func(ctx context.Context, s string) ([]*userv1.Invitation, error) {
@@ -1077,23 +1134,24 @@ func (a *App) invitationsGroup(c *ui.Context, users []*userv1.User) {
 	if f.link != "" && slices.ContainsFunc(list, func(i *userv1.Invitation) bool { return i.GetId() == f.madeID }) {
 		link = f.link
 	}
-	footer := style.T(c, "users.invitationsFooter")
+	footer := style.T("users.invitationsFooter")
 	if err := cmp.Or(t.err, f.err); err != nil {
-		footer = errorMessage(c, err)
+		footer = errorMessage(err)
 	}
 	control := func() {
 		if f.making {
 			return
 		}
-		b := ui.ButtonBase(c).Gap(4).AlignItems(ui.Center).Label(style.T(c, "users.invite"))
-		colors := style.Colors(c)
+		b := ui.ButtonBase().Style(mygostyle.Gap(4), mygostyle.Align(mygostyle.Center)).Label(style.T("users.invite"))
+		colors := style.Colors()
 		b.Children(func() {
-			ui.Icon(c, style.Icon("add", false)).Size(18, 18).TextColor(style.Color(colors.AccentText))
-			style.Text(ui.Text(c, style.T(c, "users.invite")), style.Type(c).Callout).FontWeight(600).TextColor(style.Color(colors.AccentText))
+			ui.Icon(style.Icon("add", false)).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.TextColor(style.Color(colors.AccentText)))
+			style.Text(ui.Text(style.T("users.invite")), style.Type().Callout).Style(mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.AccentText)))
 		})
-		if b.Clicked() {
+		b.OnClick(func() {
 			*f = invitesForm{making: true, uses: 1, days: 7, all: true, download: true}
-		}
+			a.dirty()
+		})
 	}
 	revoke := func(id string) {
 		a.userAction("revoke", func(ctx context.Context, s userv1connect.UserServiceClient) error {
@@ -1101,37 +1159,37 @@ func (a *App) invitationsGroup(c *ui.Context, users []*userv1.User) {
 			return err
 		}, func(err error) { f.err = err })
 	}
-	groupWith(c, "invitations", style.T(c, "users.invitations"), control, footer, func(g *settingsGroup) {
+	groupWith("invitations", style.T("users.invitations"), control, footer, func(g *settingsGroup) {
 		if link != "" {
-			g.row(style.T(c, "users.linkMade"), link, nil, func() { a.copyButton(c, link) })
+			g.row(style.T("users.linkMade"), link, nil, func() { a.copyButton(link) })
 		}
 		if f.making {
-			g.row(style.T(c, "users.maxUses"), "", nil, func() {
-				ui.NumberInput(c, &f.uses, 1, 100, 1).Label(style.T(c, "users.maxUses"))
+			g.row(style.T("users.maxUses"), "", nil, func() {
+				ui.NumberInput(bindFloat(&f.uses), 1, 100, 1).Label(style.T("users.maxUses"))
 			})
-			g.row(style.T(c, "users.validDays"), "", nil, func() {
-				ui.NumberInput(c, &f.days, 1, 30, 1).Label(style.T(c, "users.validDays"))
+			g.row(style.T("users.validDays"), "", nil, func() {
+				ui.NumberInput(bindFloat(&f.days), 1, 30, 1).Label(style.T("users.validDays"))
 			})
-			g.switchRow(style.T(c, "users.allLibraries"), "", &f.all)
+			g.switchRow(style.T("users.allLibraries"), "", &f.all)
 			if !f.all {
 				for _, l := range a.adminLibraries().value {
 					if !accessible(l) {
 						continue
 					}
 					on := slices.Contains(f.ids, l.GetId())
-					if g.checkRow(l.GetName(), &on, false) {
-						if on {
+					g.checkRow(l.GetName(), &on, false, func(v bool) {
+						if v {
 							f.ids = append(f.ids, l.GetId())
 						} else {
 							f.ids = slices.DeleteFunc(f.ids, func(x string) bool { return x == l.GetId() })
 						}
-					}
+					})
 				}
 			}
-			g.switchRow(style.T(c, "users.allowDownload"), "", &f.download)
+			g.switchRow(style.T("users.allowDownload"), "", &f.download)
 			g.block(func() {
-				ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-					if ui.PrimaryButton(c, style.T(c, "users.createLink")).Disabled(us.busy != "").Clicked() {
+				ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+					ui.PrimaryButton(style.T("users.createLink")).Disabled(us.busy != "").OnClick(func() {
 						access := userv1.UserPolicy_builder{AllLibraries: new(f.all), AllowDownload: new(f.download)}
 						if !f.all {
 							access.LibraryIds = slices.Clone(f.ids)
@@ -1149,42 +1207,44 @@ func (a *App) invitationsGroup(c *ui.Context, users []*userv1.User) {
 								f.making, f.madeID, f.link = false, res.GetInvitation().GetId(), a.invitationLink(res.GetToken())
 							}
 						})
-					}
-					if linkButton(c, style.T(c, "action.cancel")).Clicked() {
+						a.dirty()
+					})
+					linkButton(style.T("action.cancel")).OnClick(func() {
 						f.making = false
-					}
+						a.dirty()
+					})
 				})
 			})
 		}
 		for _, i := range list {
-			label := style.T(c, "users.invitationUses", "uses", i.GetUses(), "max", i.GetMaxUses())
-			a.invitationRow(c, g, i, label, revoke)
+			label := style.T("users.invitationUses", "uses", i.GetUses(), "max", i.GetMaxUses())
+			a.invitationRow(g, i, label, revoke)
 		}
 		if t.loaded && t.err == nil && len(list) == 0 && !f.making && link == "" {
-			g.note(style.T(c, "users.noInvitations"), false)
+			g.note(style.T("users.noInvitations"), false)
 		}
 	})
 	if len(conversions) > 0 {
-		group(c, "conversions", style.T(c, "users.conversionLinks"), "", func(g *settingsGroup) {
+		group("conversions", style.T("users.conversionLinks"), "", func(g *settingsGroup) {
 			for _, i := range conversions {
 				label := i.GetUserId()
 				if j := slices.IndexFunc(users, func(u *userv1.User) bool { return u.GetId() == i.GetUserId() }); j >= 0 {
 					label = userName(users[j])
 				}
-				a.invitationRow(c, g, i, label, revoke)
+				a.invitationRow(g, i, label, revoke)
 			}
 		})
 	}
 }
 
-func (a *App) invitationRow(c *ui.Context, g *settingsGroup, i *userv1.Invitation, label string, revoke func(id string)) {
-	detail := style.T(c, "users.expires", "date", mediumDate(i.GetExpireTime().AsTime()))
+func (a *App) invitationRow(g *settingsGroup, i *userv1.Invitation, label string, revoke func(id string)) {
+	detail := style.T("users.expires", "date", mediumDate(i.GetExpireTime().AsTime()))
 	if i.HasCreateTime() {
-		detail += " · " + style.T(c, "users.created", "date", mediumDate(i.GetCreateTime().AsTime()))
+		detail += " · " + style.T("users.created", "date", mediumDate(i.GetCreateTime().AsTime()))
 	}
 	g.row(label, detail, nil, func() {
-		if dangerButton(c.Key(i.GetId()), style.T(c, "users.revoke"), a.settingsState.admin.people.busy != "") {
+		dangerButton(style.T("users.revoke"), a.settingsState.admin.people.busy != "", func() {
 			revoke(i.GetId())
-		}
+		}).Key(i.GetId())
 	})
 }

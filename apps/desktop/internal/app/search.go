@@ -9,6 +9,7 @@ import (
 	"time"
 	"unicode"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
@@ -55,9 +56,10 @@ type searchState struct {
 	caret ui.Rect
 	// onKeys tells that focus is on the TV mode's keyboard, visited that
 	// it has been; middleKey is its middle letter and lastKey the key
-	// focus was last on.
+	// focus was last on, tracked by name across rebuilds.
 	onKeys, visited    bool
 	middleKey, lastKey uint64
+	lastKeyName        string
 	// shown is the query whose results the TV mode shows.
 	shown string
 	// servers are what each server found, searched one by one so that
@@ -105,9 +107,10 @@ func (a *App) followSearch() {
 // search builds the search: a field, confirmed with Return, and what each
 // server found (docs/clients.md §5.4); in the TV mode it runs as the
 // keyboard types, the address following the query after a pause.
-func (a *App) search(c *ui.Context) {
+func (a *App) search() {
+	c := ui.Current()
 	s := &a.searchState
-	tv := style.TV(c)
+	tv := style.TV()
 	a.followSearch()
 	query := s.seen
 	if tv {
@@ -119,7 +122,7 @@ func (a *App) search(c *ui.Context) {
 		// for the pending pinyin to be converted.
 		if typed := strings.TrimSpace(s.query); typed != query && s.composing == "" && s.pinyin == "" {
 			if wait := searchDelay - now.Sub(s.changed); wait > 0 {
-				c.After(wait)
+				afterDirty(c, wait)
 			} else {
 				// The address takes the query's place, so that results
 				// are its own while Back leaves the page rather than
@@ -133,18 +136,18 @@ func (a *App) search(c *ui.Context) {
 		a.searchServers(query)
 	}
 	if tv {
-		a.tvSearch(c, query)
+		a.tvSearch(query)
 		return
 	}
 	// The sidebar has the field.
-	ui.Column(c).Fill().Children(func() {
-		a.pageHeader(c, style.T(c, "nav.search"), nil)
+	ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill)).Children(func() {
+		a.pageHeader(style.T("nav.search"), nil)
 		if query == "" {
 			return
 		}
-		ui.Scroll(c).TrackScroll(a.pageScroll(a.pagePath)).Grow(1).Children(func() {
-			ui.Column(c).Padding(0, 0, 40).Gap(24).Children(func() {
-				a.searchResults(c, query, false)
+		ui.ScrollView().TrackScroll(a.pageScroll(a.pagePath)).Style(mygostyle.Grow(1)).Children(func() {
+			ui.Column().Style(mygostyle.Padding(0, 0, 40), mygostyle.Gap(24)).Children(func() {
+				a.searchResults(query, false)
 			})
 		})
 	})
@@ -228,10 +231,11 @@ func tvMiddleKey() int {
 // the letters and digits, with focus on its middle letter as the page
 // opens; on the right, Home's rows while there is no query, else what
 // each server found by kind and the titles discovery finds, in rows.
-func (a *App) tvSearch(c *ui.Context, query string) {
+func (a *App) tvSearch(query string) {
+	c := ui.Current()
 	s := &a.searchState
-	w, _ := c.Size()
-	layout := style.Layout(c)
+	w, _ := windowSize(c)
+	layout := style.Layout()
 	left := min(max(w*0.3, 300), 480)
 	if s.shown != query {
 		// New results start at the top, each row at its start.
@@ -244,19 +248,19 @@ func (a *App) tvSearch(c *ui.Context, query string) {
 		}
 	}
 	chinese := a.prefs.TVKeyboard == tvKeyboardChinese
-	candidates := a.pinyinCandidates(c)
+	candidates := a.pinyinCandidates()
 	onKeys := false
 	var shown []uint64 // the candidates' elements
-	ui.Row(c).Fill().Padding(48, 0, 0, layout.Margin).Gap(layout.Gutter).AlignItems(ui.Start).Children(func() {
+	ui.Row().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill), mygostyle.Padding(48, 0, 0, layout.Margin), mygostyle.Gap(layout.Gutter), mygostyle.Align(mygostyle.Start)).Children(func() {
 		a.inRegion("search", func() {
 			// Focus entering the keyboard from elsewhere the first time
 			// lands on its middle letter, as the page opens with it.
 			a.inChoice(func() {
-				ui.Column(c).Width(left).Shrink(0).Gap(16).Label(style.T(c, "nav.search")).Children(func() {
-					a.tvQuery(c)
+				ui.Column().Style(mygostyle.Width(left), mygostyle.NoShrink(true), mygostyle.Gap(16)).Label(style.T("nav.search")).Children(func() {
+					a.tvQuery()
 					focus := func(b ui.Element, middle bool) bool {
 						a.tvSearchTyping(b)
-						a.tvFocus(c, b, middle && !s.visited)
+						a.tvFocus(b, middle && !s.visited)
 						if b.Focused() {
 							onKeys = true
 						}
@@ -264,53 +268,83 @@ func (a *App) tvSearch(c *ui.Context, query string) {
 					}
 					// The keys, which focus returns to from the candidates
 					// and the results.
-					key := func(b ui.Element, middle bool) {
+					key := func(b ui.Element, name string, middle bool) {
 						if focus(b, middle) {
+							s.lastKey = b.ID()
+							s.lastKeyName = name
+						} else if s.lastKeyName == name {
+							if s.refocus != 0 && s.refocus == s.lastKey {
+								s.refocus = b.ID()
+							}
 							s.lastKey = b.ID()
 						}
 					}
 					if len(candidates) > 0 {
-						shown = a.tvCandidates(c, candidates, func(b ui.Element) { focus(b, false) })
+						candIdx := 0
+						shown = a.tvCandidates(candidates, func(b ui.Element) {
+							ci := candIdx
+							candIdx++
+							focus(b, false)
+							if ci < len(candidates) {
+								cand := candidates[ci]
+								a.tvSearchTypingPress(b, func() {
+									a.chooseCandidate(cand)
+									a.dirty()
+								})
+							}
+						})
 					}
 					// Keyed, so that the keys stay the elements they are as
 					// the candidates come and go.
-					ui.Row(c.Key("controls")).Gap(8).Children(func() {
-						mode := style.T(c, "search.letterMode")
+					ui.Row().Key("controls").Style(mygostyle.Gap(8)).Children(func() {
+						mode := style.T("search.letterMode")
 						if chinese {
-							mode = style.T(c, "search.chineseMode")
+							mode = style.T("search.chineseMode")
 						}
 						for _, k := range []struct {
 							key, label string
 							f          func()
 						}{
-							{"space", style.T(c, "search.space"), func() { s.spaceKey(candidates) }},
-							{"delete", style.T(c, "search.backspace"), s.eraseKey},
-							{"clear", style.T(c, "search.clear"), s.clearKey},
+							{"space", style.T("search.space"), func() { s.spaceKey(candidates) }},
+							{"delete", style.T("search.backspace"), s.eraseKey},
+							{"clear", style.T("search.clear"), s.clearKey},
 							{"mode", mode, func() { a.setTVKeyboard(!chinese) }},
 						} {
-							b := tvKey(c, k.key, k.label, false, false).Grow(1).Basis(0)
-							key(b, false)
-							if b.Clicked() {
+							b := tvKey(k.key, k.label, false, false).Style(mygostyle.Grow(1), mygostyle.Basis(0))
+							key(b, k.key, false)
+							press := func() {
+								if idx := a.focus.focused(); idx >= 0 {
+									a.focus.at = idx
+								}
 								k.f()
+								a.dirty()
 							}
+							b.OnClick(press)
+							a.tvSearchTypingPress(b, press)
 						}
 					})
 					size := (left - (tvColumns-1)*8) / tvColumns
 					middle := tvMiddleKey()
-					ui.Column(c.Key("keys")).Gap(8).Children(func() {
+					ui.Column().Key("keys").Style(mygostyle.Gap(8)).Children(func() {
 						for r := 0; r < len(tvKeys); r += tvColumns {
-							ui.Row(c.Key(r)).Gap(8).Children(func() {
+							ui.Row().Key(r).Style(mygostyle.Gap(8)).Children(func() {
 								for i, k := range tvKeys[r : r+tvColumns] {
-									b := tvKey(c, k, strings.ToUpper(k), false, false).Grow(1).Basis(0).Height(size)
+									b := tvKey(k, strings.ToUpper(k), false, false).Style(mygostyle.Grow(1), mygostyle.Basis(0), mygostyle.Height(size))
 									if r+i == middle {
-										a.initialFocus(func() { key(b, true) })
+										a.initialFocus(func() { key(b, k, true) })
 										s.middleKey = b.ID()
 									} else {
-										key(b, false)
+										key(b, k, false)
 									}
-									if b.Clicked() {
+									press := func() {
+										if idx := a.focus.focused(); idx >= 0 {
+											a.focus.at = idx
+										}
 										s.typeKey(k, chinese)
+										a.dirty()
 									}
+									b.OnClick(press)
+									a.tvSearchTypingPress(b, press)
 								}
 							})
 						}
@@ -320,26 +354,26 @@ func (a *App) tvSearch(c *ui.Context, query string) {
 		})
 		// The results start right of the keyboard, past the gutter; their
 		// rows keep room for a focused card to grow.
-		was, width := c.Theme(), a.contentWidth
-		c.SetTheme(style.Pane(was.Dark))
+		width := a.contentWidth
 		a.contentWidth = w - layout.Margin - left - layout.Gutter
-		ui.Scroll(c).TrackScroll(a.pageScroll(a.pagePath)).Grow(1).Basis(0).MinWidth(0).FillHeight().Children(func() {
-			ui.Column(c).Padding(0, 0, 40).Gap(32).Children(func() {
-				if query == "" {
-					a.loadHome()
-					for _, r := range a.homeState.rows {
-						a.row(c, r)
+		ui.Themed(style.Pane(c.Theme().Dark)).Style(mygostyle.Grow(1), mygostyle.Basis(0), mygostyle.MinWidth(0), mygostyle.Height(mygostyle.Fill), mygostyle.Background(mygostyle.Transparent)).Children(func() {
+			ui.ScrollView().TrackScroll(a.pageScroll(a.pagePath)).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill)).Children(func() {
+				ui.Column().Style(mygostyle.Padding(0, 0, 40), mygostyle.Gap(32)).Children(func() {
+					if query == "" {
+						a.loadHome()
+						for _, r := range a.homeState.rows {
+							a.row(r)
+						}
+						return
 					}
-					return
-				}
-				a.searchResults(c, query, true)
+					a.searchResults(query, true)
+				})
 			})
 		})
 		a.contentWidth = width
-		c.SetTheme(was)
 	})
 	s.onKeys = onKeys
-	a.tvSearchRefocus(c, shown)
+	a.tvSearchRefocus(shown)
 	if onKeys {
 		s.visited = true
 	} else {
@@ -349,10 +383,11 @@ func (a *App) tvSearch(c *ui.Context, query string) {
 		// results; on the keyboard, its keys take what it types
 		// (tvSearchTyping).
 		for _, k := range tvKeys {
-			if c.Shortcut(0, tvKeyOf(k)) {
+			ui.Shortcut(0, tvKeyOf(k), func() {
 				s.commitPinyin()
 				s.query += k
-			}
+				a.dirty()
+			})
 		}
 	}
 }
@@ -361,7 +396,7 @@ func (a *App) tvSearch(c *ui.Context, query string) {
 // results: focus returns to the keyboard, on the key it was last on, and
 // it reports true; on the keyboard it reports false, for Back to leave
 // the page, keeping the query (docs/tv.md §6.4).
-func (a *App) tvSearchBack(c *ui.Context) bool {
+func (a *App) tvSearchBack() bool {
 	s := &a.searchState
 	f := &a.focus
 	if s.onKeys {
@@ -369,7 +404,7 @@ func (a *App) tvSearchBack(c *ui.Context) bool {
 	}
 	for _, id := range []uint64{s.lastKey, s.middleKey} {
 		if i := slices.IndexFunc(f.items, func(it focusItem) bool { return it.id == id && id != 0 }); i >= 0 {
-			a.focusTo(c, i)
+			a.focusTo(i)
 			return true
 		}
 	}
@@ -382,34 +417,51 @@ func (a *App) tvSearchBack(c *ui.Context) bool {
 // then (s.composing), where no search runs; Space types a space rather
 // than pressing the key. Backspace stays Back, as MyGo's spatial focus has
 // it for what is no text field: only the Delete key deletes.
-func (a *App) tvSearchTyping(b ui.Element) {
-	s := &a.searchState
-	caret := ui.Rect{W: 1, H: 1}
-	if r, at := s.caret, b.Bounds(); r.W > 0 && at.W > 0 {
-		// The input method's candidates show by the query's caret.
-		caret = ui.Rect{X: r.X - at.X, Y: r.Y - at.Y, W: r.W, H: r.H}
+type tvSearchTextClient struct {
+	a *App
+}
+
+func (tc tvSearchTextClient) InsertText(text string, _ bool, _, _ int) {
+	s := &tc.a.searchState
+	s.composing = ""
+	s.commitPinyin()
+	s.query += typedText(text)
+	tc.a.dirty()
+}
+
+func (tc tvSearchTextClient) Compose(text string, _ int, _ bool, _, _ int) {
+	s := &tc.a.searchState
+	if text != "" {
+		s.commitPinyin()
 	}
-	b.TextCaret(caret).HandleInput(func(ev ui.InputEvent) bool {
-		switch ev.Kind {
-		case ui.InputKeyDown:
-			// Their text follows, as InputText, rather than the key
-			// pressing the button or typing as a shortcut (tvSearch).
-			return ev.Mods&^ui.Shift == 0 && (ev.Key == ui.KeySpace || ev.Key >= ui.KeyA && ev.Key <= ui.KeyZ || ev.Key >= ui.Key0 && ev.Key <= ui.Key9)
-		case ui.InputText:
-			// A computer's keyboard types into the query, after the
-			// pending pinyin.
-			s.composing = ""
-			s.commitPinyin()
-			s.query += typedText(ev.Text)
-			return true
-		case ui.InputCompose:
-			if ev.Text != "" {
-				s.commitPinyin()
-			}
-			s.composing = ev.Text
+	s.composing = text
+	tc.a.dirty()
+}
+
+func (tc tvSearchTextClient) EndComposition() {}
+
+func (tc tvSearchTextClient) TextInputState() ui.TextInputState {
+	s := &tc.a.searchState
+	caret := s.caret
+	if caret.W <= 0 {
+		caret = ui.Rect{W: 1, H: 1}
+	}
+	return ui.TextInputState{Caret: caret}
+}
+
+func (a *App) tvSearchTyping(b ui.Element) {
+	a.tvSearchTypingPress(b, nil)
+}
+
+func (a *App) tvSearchTypingPress(b ui.Element, onEnter func()) {
+	b.TextClient(tvSearchTextClient{a: a}).OnKey(func(ev ui.KeyEvent) bool {
+		if onEnter != nil && ev.Mods == 0 && ev.Key == ui.KeyEnter {
+			onEnter()
 			return true
 		}
-		return false
+		// Their text follows, via InsertText, rather than the key
+		// pressing the button or typing as a shortcut (tvSearch).
+		return ev.Mods&^ui.Shift == 0 && (ev.Key == ui.KeySpace || ev.Key >= ui.KeyA && ev.Key <= ui.KeyZ || ev.Key >= ui.Key0 && ev.Key <= ui.Key9)
 	})
 }
 
@@ -435,31 +487,33 @@ func tvKeyOf(k string) ui.Key {
 // tvQuery builds the TV mode search's query, with the pending pinyin and
 // what an input method composes underlined after it and a caret blinking where the keys type,
 // wherever focus is.
-func (a *App) tvQuery(c *ui.Context) {
+func (a *App) tvQuery() {
+	c := ui.Current()
 	s := &a.searchState
-	colors := style.Colors(c)
+	colors := style.Colors()
 	now := c.Now()
 	blink := now.Sub(a.searchState.changed) % time.Second
-	c.After(time.Second/2 - blink%(time.Second/2))
-	ui.Row(c).MinHeight(64).Padding(0, 20).Gap(12).Radius(design.RadiusLg).AlignItems(ui.Center).Background(style.Color(colors.SurfaceRaised)).Children(func() {
-		ui.Icon(c, style.Icon("search", false)).Size(20, 20).Shrink(0).TextColor(style.Color(colors.TextSecondary))
-		ui.Row(c).Grow(1).MinWidth(0).AlignItems(ui.Center).Children(func() {
+	afterDirty(c, time.Second/2-blink%(time.Second/2))
+	ui.Row().Style(mygostyle.MinHeight(64), mygostyle.Padding(0, 20), mygostyle.Gap(12), mygostyle.Radius(design.RadiusLg), mygostyle.Align(mygostyle.Center), mygostyle.Background(style.Color(colors.SurfaceRaised))).Children(func() {
+		ui.Icon(style.Icon("search", false)).Style(mygostyle.Width(20), mygostyle.Height(20), mygostyle.NoShrink(true), mygostyle.TextColor(style.Color(colors.TextSecondary)))
+		ui.Row().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Align(mygostyle.Center)).Children(func() {
 			if s.query != "" {
-				style.Text(ui.Text(c, s.query), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary)).SingleLine().Shrink(1).MinWidth(0)
+				style.Text(ui.Text(s.query), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true), mygostyle.Shrink(1), mygostyle.MinWidth(0))
 			}
 			if s.pinyin != "" {
-				style.Text(ui.Text(c, s.pinyin), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary)).Underline().SingleLine().Shrink(1).MinWidth(0)
+				style.Text(ui.Text(s.pinyin), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Underline(true), mygostyle.SingleLine(true), mygostyle.Shrink(1), mygostyle.MinWidth(0))
 			}
 			if s.composing != "" {
-				style.Text(ui.Text(c, s.composing), style.Type(c).Title3).TextColor(style.Color(colors.TextSecondary)).Underline().SingleLine().Shrink(1).MinWidth(0)
+				style.Text(ui.Text(s.composing), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.Underline(true), mygostyle.SingleLine(true), mygostyle.Shrink(1), mygostyle.MinWidth(0))
 			}
-			caret := ui.Box(c).Width(2).Height(style.Type(c).Title3.Size*1.1).Margin(0, 1).Radius(1).Shrink(0).Background(style.Color(colors.Accent))
-			s.caret = caret.Bounds()
+			caretAttrs := []mygostyle.Attr{mygostyle.Width(2), mygostyle.Height(style.Type().Title3.Size * 1.1), mygostyle.Margin(0, 1), mygostyle.Radius(1), mygostyle.NoShrink(true), mygostyle.Background(style.Color(colors.Accent))}
 			if blink >= time.Second/2 {
-				caret.Opacity(0)
+				caretAttrs = append(caretAttrs, mygostyle.Opacity(0))
 			}
+			caret := ui.Box().Style(caretAttrs...)
+			s.caret = caret.Bounds()
 			if s.query == "" && s.pinyin == "" && s.composing == "" {
-				style.Text(ui.Text(c, style.T(c, "search.placeholder")), style.Type(c).Title3).TextColor(style.Color(colors.TextTertiary)).SingleLine().Shrink(1).MinWidth(0)
+				style.Text(ui.Text(style.T("search.placeholder")), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextTertiary)), mygostyle.SingleLine(true), mygostyle.Shrink(1), mygostyle.MinWidth(0))
 			}
 		})
 	})
@@ -533,12 +587,12 @@ func discoverable(t *acquisitionv1.DiscoveredTitle) bool {
 // (§6.3.28). The TV mode has a row of each kind of a server's results
 // in place of its row (docs/tv.md §6.4), and only the titles discovery
 // finds that are well enough known.
-func (a *App) searchResults(c *ui.Context, query string, tv bool) {
+func (a *App) searchResults(query string, tv bool) {
 	s := &a.searchState
-	colors := style.Colors(c)
-	layout := style.Layout(c)
+	colors := style.Colors()
+	layout := style.Layout()
 	several := len(a.servers) > 1
-	server, catalogs, pending := a.discovery(c)
+	server, catalogs, pending := a.discovery()
 	found := &s.titles
 	var titles []*acquisitionv1.DiscoveredTitle
 	// What each server found so far, in their order, and whether any
@@ -570,7 +624,7 @@ func (a *App) searchResults(c *ui.Context, query string, tv bool) {
 	}
 	// They are asked for once the query has settled, as the search.
 	if server != "" && len(catalogs) > 0 && !started.IsZero() {
-		language := discoverLanguage(c)
+		language := discoverLanguage()
 		k := key("titles", server, query, language, a.generation)
 		load(a, found, k, func(ctx context.Context) ([]*acquisitionv1.DiscoveredTitle, error) {
 			res, err := a.discoverService(server).SearchTitles(ctx, acquisitionv1.SearchTitlesRequest_builder{Query: &query, Language: &language}.Build())
@@ -586,13 +640,13 @@ func (a *App) searchResults(c *ui.Context, query string, tv bool) {
 		server = ""
 	}
 	section := func(id, title string, cards func()) {
-		a.shelf(c, "search/"+id, title, nil, cards)
+		a.shelf("search/"+id, title, nil, cards)
 	}
 	title := func(name string) string {
 		if several {
 			return name
 		}
-		return style.T(c, "search.server")
+		return style.T("search.server")
 	}
 	// The TV mode's row of a kind of a server's results: posters, but
 	// for episodes' wide cards.
@@ -602,16 +656,16 @@ func (a *App) searchResults(c *ui.Context, query string, tv bool) {
 				continue
 			}
 			key, id := searchKind(k).key()
-			name := style.T(c, key)
+			name := style.T(key)
 			if several {
-				name = style.T(c, "search.kindOn", "kind", name, "server", r.GetServerName())
+				name = style.T("search.kindOn", "kind", name, "server", r.GetServerName())
 			}
 			section(r.GetServerId()+"/"+id, name, func() {
 				for _, card := range cards {
 					if searchKind(k) == searchEpisodes {
-						a.thumbCard(c, card, layout.Thumbnail*0.85)
+						a.thumbCard(card, layout.Thumbnail*0.85)
 					} else {
-						a.posterCard(c, card, layout.Poster)
+						a.posterCard(card, layout.Poster)
 					}
 				}
 			})
@@ -625,9 +679,9 @@ func (a *App) searchResults(c *ui.Context, query string, tv bool) {
 	// answered with nothing.
 	if !shown {
 		if searching || pending || server != "" && (!found.loaded || found.loading) {
-			loading(c, started)
+			loading(started)
 		} else {
-			statusView(c, "search", style.T(c, "search.noResults"), "", nil)
+			statusView("search", style.T("search.noResults"), "", nil)
 		}
 		return
 	}
@@ -636,9 +690,9 @@ func (a *App) searchResults(c *ui.Context, query string, tv bool) {
 	for _, r := range answered {
 		switch {
 		case r.GetError() != "":
-			ui.Row(c.Key(r.GetServerId())).Padding(12, layout.Margin).Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, style.Icon("offline", false)).Size(18, 18).TextColor(style.Color(colors.TextTertiary))
-				style.Text(ui.Text(c, style.T(c, "home.serverUnreachable", "server", r.GetServerName())), style.Type(c).Callout).TextColor(style.Color(colors.TextTertiary))
+			ui.Row().Key(r.GetServerId()).Style(mygostyle.Padding(12, layout.Margin), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+				ui.Icon(style.Icon("offline", false)).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.TextColor(style.Color(colors.TextTertiary)))
+				style.Text(ui.Text(style.T("home.serverUnreachable", "server", r.GetServerName())), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextTertiary)))
 			})
 		default:
 			switch {
@@ -647,25 +701,25 @@ func (a *App) searchResults(c *ui.Context, query string, tv bool) {
 			case len(r.GetCards()) > 0:
 				section(r.GetServerId(), title(r.GetServerName()), func() {
 					for _, card := range r.GetCards() {
-						a.posterCard(c, card, layout.Poster)
+						a.posterCard(card, layout.Poster)
 					}
 				})
 			}
 			if len(r.GetPeople()) > 0 {
-				people := style.T(c, "search.people")
+				people := style.T("search.people")
 				if several {
-					people = style.T(c, "search.peopleOn", "server", r.GetServerName())
+					people = style.T("search.peopleOn", "server", r.GetServerName())
 				}
 				section(r.GetServerId()+"/people", people, func() {
-					a.searchPeople(c, r)
+					a.searchPeople(r)
 				})
 			}
 		}
 	}
 	if server != "" && len(titles) > 0 {
-		section("discover", style.T(c, "search.discover"), func() {
+		section("discover", style.T("search.discover"), func() {
 			for _, title := range titles {
-				a.discoveredCard(c, server, title, layout.Poster, "")
+				a.discoveredCard(server, title, layout.Poster, "")
 			}
 		})
 	}
@@ -674,9 +728,9 @@ func (a *App) searchResults(c *ui.Context, query string, tv bool) {
 // searchPeople builds the people a server's search found by name, as the
 // cast's tiles, each with the number of the server's items crediting
 // them.
-func (a *App) searchPeople(c *ui.Context, r *capiv1.ServerResults) {
+func (a *App) searchPeople(r *capiv1.ServerResults) {
 	for _, p := range r.GetPeople() {
 		e := creditEntry{personID: p.GetPersonId(), name: p.GetName(), photo: p.GetPhoto().GetUrl()}
-		a.personTile(c.Key(p.GetPersonId()), r.GetServerId(), e, style.T(c, "library.itemCount", "count", int(p.GetItemCount())), 120)
+		a.personTile(r.GetServerId(), e, style.T("library.itemCount", "count", int(p.GetItemCount())), 120).Key(p.GetPersonId())
 	}
 }

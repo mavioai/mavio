@@ -28,6 +28,7 @@ func TestDetailsValueLinks(t *testing.T) {
 			t.Errorf("location = %q, want = %q", got, tc.path)
 		}
 		h.app.libraryStates[key(server, library)].tab = 1
+		h.app.dirty()
 		h.settle()
 		if !h.tt.HasText(tc.pill) {
 			t.Errorf("library has no %q; texts = %q", tc.pill, h.tt.Texts())
@@ -138,10 +139,9 @@ func TestDetailsSubtitles(t *testing.T) {
 			t.Errorf("details have no %q; texts = %q", want, h.tt.Texts())
 		}
 	}
-	// The subtitle on cloud storage is neither extracted nor translated;
-	// each button's label is a text as well as its text.
+	// The subtitle on cloud storage is neither extracted nor translated.
 	for _, label := range []string{"Extract", "Translate"} {
-		want := map[string]int{"Extract": 2, "Translate": 4}[label]
+		want := map[string]int{"Extract": 1, "Translate": 2}[label]
 		if got := countText(h.tt.Texts(), label); got != want {
 			t.Errorf("%d %q, want %d", got, label, want)
 		}
@@ -172,6 +172,7 @@ func TestDetailsSubtitles(t *testing.T) {
 
 	// The sidebar's Search comes first.
 	h.app.detailStates[key(server, "orbit")].subs.searching = true
+	h.app.dirty()
 	h.settle()
 	for _, want := range []string{"Subtitles for The Long Orbit", "Orbit.2024.1080p.BluRay", "French (Forced) · 92% match · opensubtitles · ana · SRT", "Not matched: source", "podnapisi failed"} {
 		if !h.tt.HasText(want) {

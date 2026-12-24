@@ -50,6 +50,7 @@ func TestAI(t *testing.T) {
 		"The models can be used once the provider has a credential.")
 	// The key typed: the field is labeled as its row and group are.
 	h.app.settingsState.admin.ai.apiKey = "sk-or"
+	h.app.dirty()
 	h.settle()
 	open("Save")
 	want("API key stored", "Remove API key")
@@ -83,7 +84,7 @@ func TestAI(t *testing.T) {
 	h.save(shots, "settings-ai-login")
 	// The field under the question.
 	r, _ := h.tt.Find("Paste the code")
-	h.tt.ClickAt(r.X+20, r.Y+r.H+24)
+	h.tt.ClickAt(ui.Point{X: r.X + 20, Y: r.Y + r.H + 24})
 	h.settle()
 	h.tt.Type("abc123")
 	h.settle()
@@ -128,6 +129,7 @@ func TestAIConversations(t *testing.T) {
 	h.settle()
 	h.app.settingsState.admin.ai.conv.instructions = "Be brief."
 	h.app.settingsState.admin.ai.conv.first = "Hello there"
+	h.app.dirty()
 	h.settle()
 	h.click("Start")
 	h.settle()
@@ -138,6 +140,7 @@ func TestAIConversations(t *testing.T) {
 
 	// Another message.
 	h.app.settingsState.admin.ai.conv.text = "Again"
+	h.app.dirty()
 	h.settle()
 	h.click("Send")
 	h.settle()
@@ -150,6 +153,7 @@ func TestAIConversations(t *testing.T) {
 	h.core.convs.fail = "The model is overloaded."
 	h.core.convs.mu.Unlock()
 	h.app.settingsState.admin.ai.conv.text = "Once more"
+	h.app.dirty()
 	h.settle()
 	h.click("Send")
 	h.settle()

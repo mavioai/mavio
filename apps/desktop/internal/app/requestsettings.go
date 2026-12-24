@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"google.golang.org/protobuf/proto"
 
@@ -45,16 +46,16 @@ var (
 // what new users may request and their quotas, and the keywords whose
 // titles are blocklisted, as Seerr's Radarr and Sonarr servers, user
 // defaults and blocklisted tags.
-func (a *App) requestSettingsPage(c *ui.Context) {
+func (a *App) requestSettingsPage() {
 	st := &a.settingsState.admin.acquisition
 	f := &st.requests
-	a.backTo(c, style.T(c, "settings.acquisition"), acquisitionPath("", ""))
-	sectionHeader(c, style.T(c, "requestsettings.title"), style.T(c, "requestsettings.message"))
+	a.backTo(style.T("settings.acquisition"), acquisitionPath("", ""))
+	sectionHeader(style.T("requestsettings.title"), style.T("requestsettings.message"))
 	t := adminTask(a, &f.settings, "request-settings", func(ctx context.Context, s string) (*acquisitionv1.RequestSettings, error) {
 		res, err := a.requestService(s).GetRequestSettings(ctx, &acquisitionv1.GetRequestSettingsRequest{})
 		return res.GetSettings(), err
 	})
-	if taskStatus(c, t, func() { f.settings.key = "" }, nil) {
+	if taskStatus(t, func() { f.settings.key = "" }, nil) {
 		return
 	}
 	if t.value != f.loaded && (f.loaded == nil || proto.Equal(f.draft, f.loaded)) {
@@ -102,78 +103,73 @@ func (a *App) requestSettingsPage(c *ui.Context) {
 					i = j + 1
 				}
 			}
-			if choose(c, label, &i, labels) {
+			choose(label, &i, labels, func(i int) {
 				set("")
 				if i > 0 {
 					set(options[i-1].id)
 				}
-			}
+			})
 		})
 	}
 	toggle := func(g *settingsGroup, label, detail string, get func() bool, set func(bool)) {
 		on := get()
-		g.switchRow(label, detail, &on)
-		if on != get() {
-			set(on)
-		}
+		g.switchRow(label, detail, &on, set)
 	}
 	quota := func(g *settingsGroup, label string, limit, days func() int32, setLimit, setDays func(int32)) {
-		g.row(label, style.T(c, "requestsettings.quotaDetail"), nil, func() {
-			ui.Row(c.Key(label)).Shrink(0).Gap(8).AlignItems(ui.Center).Children(func() {
+		g.row(label, style.T("requestsettings.quotaDetail"), nil, func() {
+			ui.Row().Key(label).Style(mygostyle.NoShrink(true), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
 				l, d := float64(limit()), float64(days())
-				if ui.NumberInput(c.Key("limit"), &l, 0, 1000, 1).Label(style.T(c, "users.quotaLimit")).Changed() {
-					setLimit(int32(l))
-				}
-				secondaryText(c, style.T(c, "users.quotaEvery"))
-				if ui.NumberInput(c.Key("days"), &d, 0, 1000, 1).Label(style.T(c, "users.quotaDays")).Changed() {
-					setDays(int32(d))
-				}
-				secondaryText(c, style.T(c, "users.quotaDaysUnit"))
+				ui.NumberInput(bindSignal(&l, func(v float64) {
+					setLimit(int32(v))
+					a.dirty()
+				}), 0, 1000, 1).Key("limit").Label(style.T("users.quotaLimit"))
+				secondaryText(style.T("users.quotaEvery"))
+				ui.NumberInput(bindSignal(&d, func(v float64) {
+					setDays(int32(v))
+					a.dirty()
+				}), 0, 1000, 1).Key("days").Label(style.T("users.quotaDays"))
+				secondaryText(style.T("users.quotaDaysUnit"))
 			})
 		})
 	}
-	none, same := style.T(c, "requestsettings.none"), style.T(c, "requestsettings.sameAsSeries")
-	library, profile := style.T(c, "requestsettings.library"), style.T(c, "requestsettings.profile")
+	none, same := style.T("requestsettings.none"), style.T("requestsettings.sameAsSeries")
+	library, profile := style.T("requestsettings.library"), style.T("requestsettings.profile")
 	movies, shows := libraryv1.LibraryKind_LIBRARY_KIND_MOVIES, libraryv1.LibraryKind_LIBRARY_KIND_SHOWS
 	movie, series := acquisitionv1.MediaKind_MEDIA_KIND_MOVIE, acquisitionv1.MediaKind_MEDIA_KIND_SERIES
-	group(c, "movies", style.T(c, "requestsettings.movies"), style.T(c, "requestsettings.moviesFooter"), func(g *settingsGroup) {
+	group("movies", style.T("requestsettings.movies"), style.T("requestsettings.moviesFooter"), func(g *settingsGroup) {
 		choice(g, library, librariesOf(movies), none, s.GetMovieLibraryId, s.SetMovieLibraryId)
 		choice(g, profile, profilesOf(movie), none, s.GetMovieQualityProfileId, s.SetMovieQualityProfileId)
-		g.row(style.T(c, "requestsettings.minimumAvailability"), style.T(c, "requestsettings.minimumAvailabilityDetail"), nil, func() {
+		g.row(style.T("requestsettings.minimumAvailability"), style.T("requestsettings.minimumAvailabilityDetail"), nil, func() {
 			v := s.GetMinimumAvailability()
-			if chooseEnum(c, style.T(c, "requestsettings.minimumAvailability"), &v, acquisitionv1.MinimumAvailability_MINIMUM_AVAILABILITY_RELEASED, availabilityChoices) {
-				s.SetMinimumAvailability(v)
-			}
+			chooseEnum(style.T("requestsettings.minimumAvailability"), &v, acquisitionv1.MinimumAvailability_MINIMUM_AVAILABILITY_RELEASED, availabilityChoices, s.SetMinimumAvailability)
 		})
 	})
-	group(c, "series", style.T(c, "requestsettings.series"), style.T(c, "requestsettings.seriesFooter"), func(g *settingsGroup) {
+	group("series", style.T("requestsettings.series"), style.T("requestsettings.seriesFooter"), func(g *settingsGroup) {
 		choice(g, library, librariesOf(shows), none, s.GetSeriesLibraryId, s.SetSeriesLibraryId)
 		choice(g, profile, profilesOf(series), none, s.GetSeriesQualityProfileId, s.SetSeriesQualityProfileId)
-		toggle(g, style.T(c, "requestsettings.seasonFolder"), style.T(c, "requestsettings.seasonFolderDetail"), s.GetSeasonFolder, s.SetSeasonFolder)
-		g.row(style.T(c, "requestsettings.monitorNew"), style.T(c, "requestsettings.monitorNewDetail"), nil, func() {
+		toggle(g, style.T("requestsettings.seasonFolder"), style.T("requestsettings.seasonFolderDetail"), s.GetSeasonFolder, s.SetSeasonFolder)
+		g.row(style.T("requestsettings.monitorNew"), style.T("requestsettings.monitorNewDetail"), nil, func() {
 			v := s.GetMonitorNewItems()
-			if chooseEnum(c, style.T(c, "requestsettings.monitorNew"), &v, acquisitionv1.NewItemMonitor_NEW_ITEM_MONITOR_ALL, monitorChoices) {
-				s.SetMonitorNewItems(v)
-			}
+			chooseEnum(style.T("requestsettings.monitorNew"), &v, acquisitionv1.NewItemMonitor_NEW_ITEM_MONITOR_ALL, monitorChoices, s.SetMonitorNewItems)
 		})
-		toggle(g, style.T(c, "requestsettings.specials"), style.T(c, "requestsettings.specialsDetail"), s.GetSpecials, s.SetSpecials)
+		toggle(g, style.T("requestsettings.specials"), style.T("requestsettings.specialsDetail"), s.GetSpecials, s.SetSpecials)
 	})
-	group(c, "anime", style.T(c, "requestsettings.anime"), style.T(c, "requestsettings.animeFooter"), func(g *settingsGroup) {
+	group("anime", style.T("requestsettings.anime"), style.T("requestsettings.animeFooter"), func(g *settingsGroup) {
 		choice(g, library, librariesOf(shows), same, s.GetAnimeLibraryId, s.SetAnimeLibraryId)
 		choice(g, profile, profilesOf(series), same, s.GetAnimeQualityProfileId, s.SetAnimeQualityProfileId)
 	})
-	group(c, "defaults", style.T(c, "requestsettings.defaults"), style.T(c, "requestsettings.defaultsFooter"), func(g *settingsGroup) {
-		toggle(g, style.T(c, "users.requestMovies"), "", s.GetDefaultRequestMovies, s.SetDefaultRequestMovies)
-		toggle(g, style.T(c, "users.autoApproveMovies"), "", s.GetDefaultAutoApproveMovies, s.SetDefaultAutoApproveMovies)
-		toggle(g, style.T(c, "users.requestSeries"), "", s.GetDefaultRequestSeries, s.SetDefaultRequestSeries)
-		toggle(g, style.T(c, "users.autoApproveSeries"), "", s.GetDefaultAutoApproveSeries, s.SetDefaultAutoApproveSeries)
-		toggle(g, style.T(c, "users.reportIssues"), "", s.GetDefaultReportIssues, s.SetDefaultReportIssues)
-		quota(g, style.T(c, "users.movieQuota"), s.GetMovieQuotaLimit, s.GetMovieQuotaDays, s.SetMovieQuotaLimit, s.SetMovieQuotaDays)
-		quota(g, style.T(c, "users.seriesQuota"), s.GetSeriesQuotaLimit, s.GetSeriesQuotaDays, s.SetSeriesQuotaLimit, s.SetSeriesQuotaDays)
+	group("defaults", style.T("requestsettings.defaults"), style.T("requestsettings.defaultsFooter"), func(g *settingsGroup) {
+		toggle(g, style.T("users.requestMovies"), "", s.GetDefaultRequestMovies, s.SetDefaultRequestMovies)
+		toggle(g, style.T("users.autoApproveMovies"), "", s.GetDefaultAutoApproveMovies, s.SetDefaultAutoApproveMovies)
+		toggle(g, style.T("users.requestSeries"), "", s.GetDefaultRequestSeries, s.SetDefaultRequestSeries)
+		toggle(g, style.T("users.autoApproveSeries"), "", s.GetDefaultAutoApproveSeries, s.SetDefaultAutoApproveSeries)
+		toggle(g, style.T("users.reportIssues"), "", s.GetDefaultReportIssues, s.SetDefaultReportIssues)
+		quota(g, style.T("users.movieQuota"), s.GetMovieQuotaLimit, s.GetMovieQuotaDays, s.SetMovieQuotaLimit, s.SetMovieQuotaDays)
+		quota(g, style.T("users.seriesQuota"), s.GetSeriesQuotaLimit, s.GetSeriesQuotaDays, s.SetSeriesQuotaLimit, s.SetSeriesQuotaDays)
 	})
-	a.blocklistedTags(c, f, s)
+	a.blocklistedTags(f, s)
 	changed := !proto.Equal(s, f.loaded)
-	a.acquisitionSave(c, style.T(c, "action.save"), changed, changed, func() {
+	a.acquisitionSave(style.T("action.save"), changed, changed, func() {
 		settings := proto.CloneOf(s)
 		a.acquisitionAction("save", func(ctx context.Context, server string) error {
 			_, err := a.requestService(server).UpdateRequestSettings(ctx, acquisitionv1.UpdateRequestSettingsRequest_builder{Settings: settings}.Build())
@@ -187,9 +183,9 @@ func (a *App) requestSettingsPage(c *ui.Context) {
 // blocklistedTags builds the blocklisted tags: keywords of a discovery
 // provider, as "<plugin>/<keyword>", found by name in the first catalog
 // filtering by keyword, and shown by their names.
-func (a *App) blocklistedTags(c *ui.Context, f *requestsForm, s *acquisitionv1.RequestSettings) {
-	colors := style.Colors(c)
-	language := discoverLanguage(c)
+func (a *App) blocklistedTags(f *requestsForm, s *acquisitionv1.RequestSettings) {
+	colors := style.Colors()
+	language := discoverLanguage()
 	catalogs := adminTask(a, &f.catalogs, "catalogs", func(ctx context.Context, server string) ([]*acquisitionv1.Catalog, error) {
 		res, err := a.discoverService(server).ListCatalogs(ctx, acquisitionv1.ListCatalogsRequest_builder{Language: &language}.Build())
 		return res.GetCatalogs(), err
@@ -236,29 +232,28 @@ func (a *App) blocklistedTags(c *ui.Context, f *requestsForm, s *acquisitionv1.R
 		}
 		return tag
 	}
-	group(c, "tags", style.T(c, "requestsettings.tags"), style.T(c, "requestsettings.tagsFooter"), func(g *settingsGroup) {
+	group("tags", style.T("requestsettings.tags"), style.T("requestsettings.tagsFooter"), func(g *settingsGroup) {
 		if len(tags) > 0 {
 			g.block(func() {
-				ui.Row(c).Gap(8).Wrap().Children(func() {
+				ui.Row().Style(mygostyle.Gap(8), mygostyle.Wrap(true)).Children(func() {
 					for _, tag := range tags {
-						if a.toggleChip(c.Key(tag), nameOf(tag), "", true) {
+						tag := tag
+						a.toggleChip(nameOf(tag), "", true).OnClick(func() {
 							s.SetBlocklistedTags(slices.DeleteFunc(slices.Clone(tags), func(x string) bool { return x == tag }))
-						}
+							a.dirty()
+						})
 					}
 				})
 			})
 		}
 		if catalog == nil {
 			if catalogs.loaded {
-				g.note(style.T(c, "requestsettings.noProvider"), false)
+				g.note(style.T("requestsettings.noProvider"), false)
 			}
 		} else {
 			g.block(func() {
-				ui.Column(c).Gap(8).Children(func() {
-					before := f.text
-					ui.TextInput(c, &f.text).FillWidth().Label(style.T(c, "requestsettings.searchKeywords")).Placeholder(style.T(c, "requestsettings.searchKeywords"))
-					if f.text != before {
-						text := f.text
+				ui.Column().Style(mygostyle.Gap(8)).Children(func() {
+					ui.TextInput(bindSignal(&f.text, func(text string) {
 						time.AfterFunc(300*time.Millisecond, func() {
 							a.opts.Update(func() {
 								if f.text == text {
@@ -266,37 +261,40 @@ func (a *App) blocklistedTags(c *ui.Context, f *requestsForm, s *acquisitionv1.R
 								}
 							})
 						})
-					}
+					})).Placeholder(style.T("requestsettings.searchKeywords")).Style(mygostyle.Width(mygostyle.Fill)).Label(style.T("requestsettings.searchKeywords"))
 					if f.query == "" {
 						return
 					}
 					query := f.query
 					found := values(&f.found, "keywords/"+query, func(b *acquisitionv1.ListFilterValuesRequest_builder) { b.Query = &query })
-					ui.Row(c).Gap(8).Wrap().Children(func() {
+					ui.Row().Style(mygostyle.Gap(8), mygostyle.Wrap(true)).Children(func() {
 						n := 0
 						for _, x := range found.value {
 							if slices.Contains(tags, prefix+x.GetId()) || n == 20 {
 								continue
 							}
 							n++
-							if a.toggleChip(c.Key("found-"+x.GetId()), "+ "+x.GetName(), "", false) {
+							x := x
+							a.toggleChip("+ "+x.GetName(), "", false).OnClick(func() {
 								f.added = append(f.added, x)
 								s.SetBlocklistedTags(append(slices.Clone(tags), prefix+x.GetId()))
 								f.text, f.query = "", ""
-							}
+								a.dirty()
+							})
 						}
 						if found.loaded && found.err == nil && len(found.value) == 0 {
-							style.Text(ui.Text(c, style.T(c, "requestsettings.noKeywords")), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+							style.Text(ui.Text(style.T("requestsettings.noKeywords")), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 						}
 					})
 				})
 			})
 		}
-		g.row(style.T(c, "requestsettings.tagsLimit"), style.T(c, "requestsettings.tagsLimitDetail"), nil, func() {
+		g.row(style.T("requestsettings.tagsLimit"), style.T("requestsettings.tagsLimitDetail"), nil, func() {
 			v := float64(cmp.Or(s.GetBlocklistedTagsLimit(), 50))
-			if ui.NumberInput(c, &v, 1, 250, 1).Width(128).Label(style.T(c, "requestsettings.tagsLimit")).Changed() {
-				s.SetBlocklistedTagsLimit(int32(v))
-			}
+			ui.NumberInput(bindSignal(&v, func(val float64) {
+				s.SetBlocklistedTagsLimit(int32(val))
+				a.dirty()
+			}), 1, 250, 1).Style(mygostyle.Width(128)).Label(style.T("requestsettings.tagsLimit"))
 		})
 	})
 }

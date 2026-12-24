@@ -482,7 +482,7 @@ func newHarness(t testing.TB, signedIn bool, width, height int) *harness {
 			return h.video, nil
 		},
 	})
-	h.tt = ui.NewTester(h.app.View, width, height)
+	h.tt = ui.NewTester(h.app.View, float32(width), float32(height))
 	h.app.opts.SetLocale = h.tt.SetLocale
 	h.app.Start()
 	h.settle()
@@ -553,7 +553,7 @@ func (h *harness) click(label string) {
 		if mid > 60 && mid < float32(height)-40 {
 			break
 		}
-		h.tt.Scroll(float32(h.tt.Image().Bounds().Dx())/2+100, float32(height)/2, 0, mid-float32(height)/2)
+		h.tt.Scroll(ui.Point{X: float32(h.tt.Image().Bounds().Dx())/2 + 100, Y: float32(height) / 2}, 0, mid-float32(height)/2)
 		h.tt.Frame()
 		h.tt.Advance(time.Second)
 	}

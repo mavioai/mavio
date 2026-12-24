@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
@@ -27,6 +28,7 @@ type fakeVideo struct {
 	closed   bool
 }
 
+// TODO(mygo 1.0): ui.NativeVideoView is not in 1.0: see docs/ui/migration.md
 func (v *fakeVideo) View() ui.NativeVideoView { return nil }
 
 func (v *fakeVideo) Load(url string, start time.Duration) error {
@@ -424,7 +426,7 @@ func TestPlayerControls(t *testing.T) {
 	if !ok {
 		t.Fatalf("no timeline; texts = %q", h.tt.Texts())
 	}
-	h.tt.Move(r.X+8+(r.W-16)*0.5, r.Y+r.H/2)
+	h.tt.MoveTo(ui.Point{X: r.X + 8 + (r.W-16)*0.5, Y: r.Y + r.H/2})
 	h.settle()
 	for _, want := range []string{"The Station", "21:00"} {
 		if !h.tt.HasText(want) {
@@ -448,13 +450,13 @@ func TestPlayerControls(t *testing.T) {
 
 	// Across, the wheel seeks over the picture, 5 seconds a line; up and
 	// down, a moment later, it sets the volume.
-	h.tt.Wheel(640, 300, -40, 0)
+	h.tt.Wheel(ui.Point{X: 640, Y: 300}, -40, 0, false, 0)
 	h.settle()
 	if !v.has("seek 725.000 absolute+exact") {
 		t.Errorf("commands = %q, want a seek 5 s later", v.commands)
 	}
 	h.tt.Advance(time.Second)
-	h.tt.Wheel(640, 300, 0, -40)
+	h.tt.Wheel(ui.Point{X: 640, Y: 300}, 0, -40, false, 0)
 	h.settle()
 	if !v.has("set volume 90") {
 		t.Errorf("commands = %q, want the volume at 90", v.commands)
@@ -466,14 +468,14 @@ func TestPlayerControls(t *testing.T) {
 	// The pointer hides with the controller.
 	h.tt.Advance(controlsTimeout + time.Second)
 	h.settle()
-	if got := h.tt.Cursor(); got != ui.CursorNone {
+	if got := h.tt.Cursor(); got != style.CursorNone {
 		t.Errorf("cursor = %v, want none with the controller hidden", got)
 	}
 
 	// The audio's menu offers the offset, which keeps it open, and the
 	// outputs.
 	p.state.AudioDevices = []mpv.AudioDevice{{Name: "auto", Description: "Autoselect device"}, {Name: "coreaudio/speakers", Description: "MacBook Speakers"}}
-	h.tt.Move(600, 320)
+	h.tt.MoveTo(ui.Point{X: 600, Y: 320})
 	h.settle()
 	if err := h.tt.Click("Audio"); err != nil {
 		t.Fatal(err)
@@ -600,24 +602,24 @@ func TestPlayerScrub(t *testing.T) {
 	}
 
 	// A click seeks exactly where it is.
-	h.tt.ClickAt(x(0.25), y)
+	h.tt.ClickAt(ui.Point{X: x(0.25), Y: y})
 	h.settle()
 	if got, want := last(), "seek 630.000 absolute+exact"; got != want {
 		t.Errorf("click: seek = %q, want = %q", got, want)
 	}
 
 	// A drag seeks to keyframes as it goes, and exactly where it lets go.
-	h.tt.Move(x(0.5), y)
-	h.tt.Press(x(0.5), y)
+	h.tt.MoveTo(ui.Point{X: x(0.5), Y: y})
+	h.tt.Press(ui.Point{X: x(0.5), Y: y}, 0)
 	h.tt.Frame()
-	h.tt.Move(x(0.6), y)
+	h.tt.MoveTo(ui.Point{X: x(0.6), Y: y})
 	h.tt.Frame()
 	if got, want := last(), "seek 1512.000 absolute+keyframes"; got != want {
 		t.Errorf("dragging: seek = %q, want = %q", got, want)
 	}
-	h.tt.Move(x(0.75), y)
+	h.tt.MoveTo(ui.Point{X: x(0.75), Y: y})
 	h.tt.Frame()
-	h.tt.Release(x(0.75), y)
+	h.tt.Release(ui.Point{X: x(0.75), Y: y})
 	h.settle()
 	if got, want := last(), "seek 1890.000 absolute+exact"; got != want {
 		t.Errorf("let go: seek = %q, want = %q", got, want)

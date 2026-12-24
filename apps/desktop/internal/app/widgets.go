@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
@@ -27,78 +28,98 @@ func key(parts ...any) string {
 }
 
 // errorMessage returns what to tell the user of err.
-func errorMessage(c *ui.Context, err error) string {
+func errorMessage(err error) string {
 	if e := coreError(err); e != nil {
 		switch e.Code {
 		case capiv1.Error_CODE_UNAUTHENTICATED:
-			return style.T(c, "auth.wrongPassword")
+			return style.T("auth.wrongPassword")
 		case capiv1.Error_CODE_UNREACHABLE:
-			return style.T(c, "auth.unreachable")
+			return style.T("auth.unreachable")
 		}
 		if e.Reason != "" {
 			return e.Reason
 		}
 	}
-	return style.T(c, "state.error")
+	return style.T("state.error")
 }
 
 // segmented builds a segmented control as MyGo's ui.Segmented looks,
 // its segments showing the pointing hand under the pointer, as the web
 // UI's do.
-func segmented(c *ui.Context, selected *int, labels ...string) ui.Element {
+func segmented(selected *int, labels ...string) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	parts := ui.SegmentedBase(c, selected, len(labels))
-	g := parts.Track.AlignItems(ui.Stretch).Padding(t.Space(0.5)).Gap(t.Space(0.5)).Radius(t.Radius).
-		Background(t.Surface).Border(1, t.Border)
+	sig := bindInt(selected)
+	parts := ui.SegmentedBase(sig)
+	g := parts.Group.Style(
+		mygostyle.Align(mygostyle.Stretch),
+		mygostyle.Padding(t.Space(0.5)),
+		mygostyle.Gap(t.Space(0.5)),
+		mygostyle.Radius(t.Radius),
+		mygostyle.Background(mygostyle.Palette.Surface),
+		mygostyle.BorderWidth(1),
+		mygostyle.BorderColor(mygostyle.Palette.Border),
+	)
 	g.Children(func() {
 		for i, label := range labels {
-			s := parts.Segment(i).Padding(t.Space(1), t.Space(3)).Radius(max(t.Radius-t.Space(0.5), 0)).
-				TextColor(t.Text).Cursor(ui.CursorPointer)
-			switch {
-			case i == *selected:
-				chosen := t.Background
-				if t.Dark {
-					chosen = t.SurfacePressed
-				}
-				s.Background(chosen).Shadow(0, 1, 2, 0, ui.RGBA(0, 0, 0, 0.12))
-			case s.Pressed():
-				s.Background(t.SurfacePressed)
-			case s.Hovered():
-				s.Background(t.SurfaceHover)
+			attrs := []mygostyle.Attr{
+				mygostyle.Padding(t.Space(1), t.Space(3)),
+				mygostyle.Radius(max(t.Radius-t.Space(0.5), 0)),
+				mygostyle.TextColor(mygostyle.Palette.Text),
+				mygostyle.Cursor(mygostyle.CursorPointer),
 			}
-			s.Children(func() { ui.Text(c, label).SingleLine() })
+			if i == *selected {
+				chosen := mygostyle.Palette.Background
+				if t.Dark {
+					chosen = mygostyle.Palette.SurfacePressed
+				}
+				attrs = append(attrs,
+					mygostyle.Background(chosen),
+					mygostyle.Shadow(mygostyle.BoxShadow{Y: 1, Blur: 2, Color: mygostyle.RGBA(0, 0, 0, 0.12)}),
+				)
+			} else {
+				attrs = append(attrs,
+					mygostyle.Hover(mygostyle.Background(mygostyle.Palette.SurfaceHover)),
+					mygostyle.Pressed(mygostyle.Background(mygostyle.Palette.SurfacePressed)),
+				)
+			}
+			seg := parts.Segment().Style(attrs...)
+			seg.Children(func() { ui.Text(label).Style(mygostyle.SingleLine(true)) })
 		}
 	})
 	return g
 }
 
 // secondaryButton builds a button on the fill color.
-func secondaryButton(c *ui.Context, icon, label string) ui.Element {
-	return tintedButton(c, icon, label, style.Color(style.Colors(c).TextPrimary))
+func secondaryButton(icon, label string) ui.Element {
+	return tintedButton(icon, label, style.Color(style.Colors().TextPrimary))
 }
 
 // destructiveButton builds a button on the fill color whose label is of
 // the danger color.
-func destructiveButton(c *ui.Context, label string) ui.Element {
-	return tintedButton(c, "", label, style.Color(style.Colors(c).Danger))
+func destructiveButton(label string) ui.Element {
+	return tintedButton("", label, style.Color(style.Colors().Danger))
 }
 
 // tintedButton builds a button on the fill color with content of fg.
-func tintedButton(c *ui.Context, icon, label string, fg ui.Color) ui.Element {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c).Height(36).Padding(0, 16).Gap(8).Radius(18).AlignItems(ui.Center).Justify(ui.Center).
-		Background(style.Color(colors.Fill)).Label(label)
-	if b.Hovered() {
-		b.Background(style.Color(colors.FillSelected))
-	}
-	if b.Pressed() {
-		b.Opacity(0.8)
-	}
+func tintedButton(icon, label string, fg mygostyle.Color) ui.Element {
+	colors := style.Colors()
+	b := ui.ButtonBase().Style(
+		mygostyle.Height(36),
+		mygostyle.Padding(0, 16),
+		mygostyle.Gap(8),
+		mygostyle.Radius(18),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Justify(mygostyle.Center),
+		mygostyle.Background(style.Color(colors.Fill)),
+		mygostyle.Hover(mygostyle.Background(style.Color(colors.FillSelected))),
+		mygostyle.Pressed(mygostyle.Opacity(0.8)),
+	).Label(label)
 	b.Children(func() {
 		if icon != "" {
-			ui.Icon(c, style.Icon(icon, false)).Size(18, 18).TextColor(fg)
+			ui.Icon(style.Icon(icon, false)).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.TextColor(fg))
 		}
-		style.Text(ui.Text(c, label), style.Type(c).Headline).TextColor(fg).SingleLine()
+		style.Text(ui.Text(label), style.Type().Headline).Style(mygostyle.TextColor(fg), mygostyle.SingleLine(true))
 	})
 	return b
 }
@@ -106,27 +127,31 @@ func tintedButton(c *ui.Context, icon, label string, fg ui.Color) ui.Element {
 // statusView builds the empty, error or offline state of a screen: an
 // icon, a title, a message and a retry action, which retry runs when not
 // nil.
-func statusView(c *ui.Context, icon, title, message string, retry func()) {
-	colors := style.Colors(c)
-	ui.Column(c).Grow(1).Padding(48).Gap(8).AlignItems(ui.Center).Justify(ui.Center).Children(func() {
+func statusView(icon, title, message string, retry func()) {
+	colors := style.Colors()
+	dirty := currentDirty()
+	ui.Column().Style(mygostyle.Grow(1), mygostyle.Padding(48), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Children(func() {
 		if icon != "" {
-			ui.Icon(c, style.Icon(icon, false)).Size(48, 48).TextColor(style.Color(colors.TextTertiary))
+			ui.Icon(style.Icon(icon, false)).Style(mygostyle.Width(48), mygostyle.Height(48), mygostyle.TextColor(style.Color(colors.TextTertiary)))
 		}
-		style.Text(ui.Text(c, title), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary)).TextAlign(ui.Center)
+		style.Text(ui.Text(title), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.TextAlign(mygostyle.Center))
 		if message != "" {
-			style.Text(ui.Text(c, message), style.Type(c).Body).TextColor(style.Color(colors.TextSecondary)).TextAlign(ui.Center).MaxWidth(420)
+			style.Text(ui.Text(message), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.TextAlign(mygostyle.Center), mygostyle.MaxWidth(420))
 		}
-		if retry != nil && secondaryButton(c, "retry", style.T(c, "action.retry")).Margin(8, 0, 0).Clicked() {
-			retry()
+		if retry != nil {
+			secondaryButton("retry", style.T("action.retry")).Style(mygostyle.Margin(8, 0, 0)).OnClick(func() {
+				retry()
+				dirty()
+			})
 		}
 	})
 }
 
 // loading builds a page's content on its way, loading since since: the
 // activity indicator, centered in the room the page is given.
-func loading(c *ui.Context, since time.Time) {
-	ui.Column(c).Grow(1).Padding(48).AlignItems(ui.Center).Justify(ui.Center).Children(func() {
-		activityIndicator(c, 28, since)
+func loading(since time.Time) {
+	ui.Column().Style(mygostyle.Grow(1), mygostyle.Padding(48), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Children(func() {
+		activityIndicator(28, since)
 	})
 }
 
@@ -135,14 +160,14 @@ func loading(c *ui.Context, since time.Time) {
 // fading around the circle and turning a spoke a step, once in 0.9 s. It
 // fades in from 0.4 s after since, so that what comes quickly shows
 // nothing first.
-func activityIndicator(c *ui.Context, size float32, since time.Time) {
-	color := style.Color(style.Colors(c).TextTertiary)
-	ui.Box(c).Size(size, size).Shrink(0).Role(ui.RoleProgress).Label(style.T(c, "state.loading")).Draw(func(p *ui.Painter, r ui.Rect) {
+func activityIndicator(size float32, since time.Time) {
+	color := style.Color(style.Colors().TextTertiary)
+	ui.Box().Style(mygostyle.Width(size), mygostyle.Height(size), mygostyle.NoShrink(true)).Role(ui.RoleProgress).Label(style.T("state.loading")).Draw(func(p *ui.Painter, r ui.Rect) {
 		const spokes, turn, delay, fade = 8, 900 * time.Millisecond, 400 * time.Millisecond, 300 * time.Millisecond
 		now := p.Now()
 		shown := now.Sub(since) - delay
 		if shown < 0 {
-			p.After(-shown)
+			p.RepaintAfter(-shown)
 			return
 		}
 		alpha := float32(1)
@@ -151,7 +176,7 @@ func activityIndicator(c *ui.Context, size float32, since time.Time) {
 			p.AnimationFrame()
 		}
 		step := int(now.UnixMilli()%turn.Milliseconds()) * spokes / int(turn.Milliseconds())
-		p.After(turn / spokes)
+		p.RepaintAfter(turn / spokes)
 		// In a box of 24: spokes from 4 to 10 from the center, 2 wide.
 		u := r.W / 24
 		cx, cy := r.X+r.W/2, r.Y+r.H/2
@@ -170,20 +195,20 @@ func activityIndicator(c *ui.Context, size float32, since time.Time) {
 // placeholder while it loads, or the activity indicator without one, else
 // its error; it reports whether it built
 // one.
-func taskStatus[T any](c *ui.Context, t *task[T], retry func(), placeholder func()) bool {
+func taskStatus[T any](t *task[T], retry func(), placeholder func()) bool {
 	switch {
 	case !t.loaded:
 		if placeholder != nil {
 			placeholder()
 		} else {
-			loading(c, t.started)
+			loading(t.started)
 		}
 		return true
 	case t.err != nil:
 		if e := coreError(t.err); e != nil && e.Code == capiv1.Error_CODE_UNREACHABLE {
-			statusView(c, "offline", style.T(c, "state.offline"), "", retry)
+			statusView("offline", style.T("state.offline"), "", retry)
 		} else {
-			statusView(c, "error", style.T(c, "state.error"), errorMessage(c, t.err), retry)
+			statusView("error", style.T("state.error"), errorMessage(t.err), retry)
 		}
 		return true
 	}
@@ -193,37 +218,46 @@ func taskStatus[T any](c *ui.Context, t *task[T], retry func(), placeholder func
 // artwork builds a card's artwork width × height: the image, else the
 // placeholder of missing artwork with icon, or with the icon of card's
 // kind when icon is empty, and the card's overlays.
-func (a *App) artwork(c *ui.Context, art *capiv1.Artwork, icon string, card *capiv1.Card, width, height float32, hovered bool) {
-	colors := style.Colors(c)
+func (a *App) artwork(art *capiv1.Artwork, icon string, card *capiv1.Card, width, height float32, hovered bool) {
+	colors := style.Colors()
 	// The fill, which shows on the light theme's white as on the dark.
-	box := ui.Box(c).Size(width, height).Shrink(0).Radius(design.RadiusMd).Background(style.Color(colors.Fill))
-	artRing(c, box, hovered)
+	// TODO(mygo 1.0): .Background(style.Color(colors.Fill)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	box := ui.Box().Style(mygostyle.Width(width), mygostyle.Height(height), mygostyle.NoShrink(true), mygostyle.Radius(design.RadiusMd), mygostyle.Background(style.Color(colors.Fill)))
+	artRing(box, hovered)
 	box.Children(func() {
-		ui.Box(c).Fill().Radius(design.RadiusMd).Clip().Children(func() {
+		ui.Box().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill), mygostyle.Radius(design.RadiusMd), mygostyle.Overflow(mygostyle.Clip)).Children(func() {
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if bitmap := a.opts.Images.Get(art.GetUrl(), width, scale); bitmap != nil {
-				ui.Image(c, bitmap).Fill().Fit(ui.Cover)
+				ui.Image(bitmap).Fit(ui.Cover).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill))
 			} else if art.GetUrl() == "" || a.imageFailed(art.GetUrl(), width) {
 				if icon == "" {
 					icon = cardIcon(card.GetKind())
 				}
-				noArtwork(c, icon, width)
+				noArtwork(icon, width)
 			}
 			if card == nil {
 				return
 			}
-			white := ui.RGB(255, 255, 255)
+			white := mygostyle.RGB(255, 255, 255)
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if card.HasProgress() && card.GetProgress() > 0 {
-				ui.Box(c).Absolute().Left(0).Right(0).Bottom(0).Height(3).Background(style.Color(colors.Scrim)).Children(func() {
-					ui.Box(c).Height(3).WidthPercent(min(card.GetProgress(), 1) * 100).Background(style.Color(colors.Progress))
+				// TODO(mygo 1.0): .Background(style.Color(colors.Scrim)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Left(0), mygostyle.Right(0), mygostyle.Bottom(0), mygostyle.Height(3), mygostyle.Background(style.Color(colors.Scrim))).Children(func() {
+					// TODO(mygo 1.0): .WidthPercent(min(card.GetProgress(), 1) * 100) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Background(style.Color(colors.Progress)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Box().Style(mygostyle.Height(3), mygostyle.Width(mygostyle.Percent(min(card.GetProgress(), 1)*100)), mygostyle.Background(style.Color(colors.Progress)))
 				})
-				if left := time.Duration(float64(card.GetRuntimeMs())*(1-float64(card.GetProgress()))) * time.Millisecond; left > time.Minute && width >= style.Layout(c).Thumbnail/2 && height < width {
-					style.Text(ui.Text(c, style.T(c, "item.minutesLeft", "count", int(left.Minutes()))), style.Type(c).Caption).
-						TextColor(white).Absolute().Left(8).Bottom(10).Padding(2, 6).Radius(design.RadiusSm).Background(style.Color(colors.Scrim))
+				if left := time.Duration(float64(card.GetRuntimeMs())*(1-float64(card.GetProgress()))) * time.Millisecond; left > time.Minute && width >= style.Layout().Thumbnail/2 && height < width {
+					// TODO(mygo 1.0): .Background(style.Color(colors.Scrim)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					style.Text(ui.Text(style.T("item.minutesLeft", "count", int(left.Minutes()))), style.Type().Caption).
+						Style(mygostyle.TextColor(white), mygostyle.Position(mygostyle.Absolute), mygostyle.Left(8), mygostyle.Bottom(10), mygostyle.Padding(2, 6), mygostyle.Radius(design.RadiusSm), mygostyle.Background(style.Color(colors.Scrim)))
 				}
 			}
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if card.GetPlayed() {
-				ui.Box(c).Absolute().Top(6).Right(6).Size(22, 22).Radius(11).Background(style.Color(colors.Scrim)).Center().Children(func() {
-					ui.Icon(c, style.Icon("played", true)).Size(16, 16).TextColor(white)
+				// TODO(mygo 1.0): .Background(style.Color(colors.Scrim)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(6), mygostyle.Right(6), mygostyle.Width(22), mygostyle.Height(22), mygostyle.Radius(11), mygostyle.Background(style.Color(colors.Scrim)), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Children(func() {
+					ui.Icon(style.Icon("played", true)).Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.TextColor(white))
 				})
 			}
 		})
@@ -233,27 +267,38 @@ func (a *App) artwork(c *ui.Context, art *capiv1.Artwork, icon string, card *cap
 // artRing rings a card's artwork el when hovered, or focused on the
 // television: a thin ring of the accent a little apart from it, over a
 // shadow on the television (libs/design/components.md, States).
-func artRing(c *ui.Context, el ui.Element, hovered bool) {
+func artRing(el ui.Element, hovered bool) {
 	if !hovered {
 		return
 	}
-	colors := style.Colors(c)
+	el.Style(artRingAttr())
+}
+
+func artRingAttr() mygostyle.Attr {
+	colors := style.Colors()
 	ring, gap := float32(3), float32(1)
-	if style.TV(c) {
+	var shadows []mygostyle.BoxShadow
+	if style.TV() {
 		ring, gap = 3.5, 1.5
-		el.Shadow(0, 12, 32, 0, style.Color(colors.TvFocusShadow))
+		shadows = append(shadows, mygostyle.BoxShadow{Y: 12, Blur: 32, Color: style.Color(colors.TvFocusShadow)})
 	}
-	el.Shadow(0, 0, 0, ring, style.Color(colors.Accent)).Shadow(0, 0, 0, gap, style.Color(colors.Background))
+	shadows = append(shadows,
+		mygostyle.BoxShadow{Spread: ring, Color: style.Color(colors.Accent)},
+		mygostyle.BoxShadow{Spread: gap, Color: style.Color(colors.Background)},
+	)
+	return mygostyle.Shadow(shadows[0], shadows[1:]...)
 }
 
 // noArtwork builds the placeholder of missing artwork, width wide: a quiet
 // wash of gray from its top left, gone by 70% of the way, and icon.
-func noArtwork(c *ui.Context, icon string, width float32) {
-	colors := style.Colors(c)
+func noArtwork(icon string, width float32) {
+	colors := style.Colors()
 	fill := style.Color(colors.Fill)
 	size := min(width*0.26, 56)
-	ui.Box(c).Fill().LinearGradient(ui.LinearGradient{From: fill, To: fill.Alpha(0), Angle: 160, End: 0.7}).Center().Children(func() {
-		ui.Icon(c, style.Icon(icon, false)).Size(size, size).TextColor(style.Color(colors.TextTertiary)).Opacity(0.6)
+	// TODO(mygo 1.0): .LinearGradient(ui.LinearGradient{From: fill, To: fill.Alpha(0), Angle: 160, End: 0.7}) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, ui.GradientFill(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Box().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill), ui.GradientFill(ui.LinearGradient{From: fill, To: fill.Alpha(0), Angle: 160, End: 0.7}), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Children(func() {
+		// TODO(mygo 1.0): .TextColor(style.Color(colors.TextTertiary)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Icon(style.Icon(icon, false)).Style(mygostyle.Width(size), mygostyle.Height(size), mygostyle.TextColor(style.Color(colors.TextTertiary)), mygostyle.Opacity(0.6))
 	})
 }
 
@@ -286,63 +331,74 @@ func (a *App) imageFailed(url string, width float32) bool {
 }
 
 // posterCard builds a 2:3 card of width.
-func (a *App) posterCard(c *ui.Context, card *capiv1.Card, width float32) {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c.Key(key(card.GetServerId(), card.GetItemId()))).Cursor(ui.CursorPointer).Column().Width(width).Gap(6).AlignItems(ui.Start).Label(card.GetTitle())
-	hovered := a.cardFocus(c, b) || b.Hovered()
-	if b.Pressed() {
-		b.Opacity(0.8)
-	}
+func (a *App) posterCard(card *capiv1.Card, width float32) {
+	colors := style.Colors()
+	b := ui.ButtonBase().Key(key(card.GetServerId(), card.GetItemId())).Style(
+		mygostyle.Cursor(mygostyle.CursorPointer),
+		mygostyle.Direction(mygostyle.Vertical),
+		mygostyle.Width(width),
+		mygostyle.Gap(6),
+		mygostyle.Align(mygostyle.Start),
+		mygostyle.Pressed(mygostyle.Opacity(0.8)),
+	).Label(card.GetTitle())
+	focused := a.cardFocus(b)
 	art := card.GetPoster()
 	if art.GetUrl() == "" && card.GetKind() == capiv1.CardKind_CARD_KIND_EPISODE {
 		art = card.GetThumb()
 	}
 	b.Children(func() {
-		a.artwork(c, art, "", card, width, width*1.5, hovered)
-		style.Text(ui.Text(c, card.GetTitle()), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).SingleLine().Width(width)
+		a.artwork(art, "", card, width, width*1.5, focused)
+		style.Text(ui.Text(card.GetTitle()), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true), mygostyle.Width(width))
 		if sub := cardSubtitle(card); sub != "" {
-			style.Text(ui.Text(c, sub), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).SingleLine().Width(width)
+			style.Text(ui.Text(sub), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.SingleLine(true), mygostyle.Width(width))
 		}
 	})
-	if b.Clicked() {
+	b.OnClick(func() {
 		a.open(card)
-	}
+	})
 }
 
 // thumbCard builds a 16:9 card of width.
-func (a *App) thumbCard(c *ui.Context, card *capiv1.Card, width float32) {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c.Key(key(card.GetServerId(), card.GetItemId()))).Cursor(ui.CursorPointer).Column().Width(width).Gap(6).AlignItems(ui.Start).Label(card.GetTitle())
-	hovered := a.cardFocus(c, b) || b.Hovered()
-	if b.Pressed() {
-		b.Opacity(0.8)
-	}
+func (a *App) thumbCard(card *capiv1.Card, width float32) {
+	colors := style.Colors()
+	b := ui.ButtonBase().Key(key(card.GetServerId(), card.GetItemId())).Style(
+		mygostyle.Cursor(mygostyle.CursorPointer),
+		mygostyle.Direction(mygostyle.Vertical),
+		mygostyle.Width(width),
+		mygostyle.Gap(6),
+		mygostyle.Align(mygostyle.Start),
+		mygostyle.Pressed(mygostyle.Opacity(0.8)),
+	).Label(card.GetTitle())
+	focused := a.cardFocus(b)
 	b.Children(func() {
-		a.artwork(c, card.GetThumb(), "", card, width, width*9/16, hovered)
-		style.Text(ui.Text(c, card.GetTitle()), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).SingleLine().Width(width)
+		a.artwork(card.GetThumb(), "", card, width, width*9/16, focused)
+		style.Text(ui.Text(card.GetTitle()), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true), mygostyle.Width(width))
 		if sub := card.GetSubtitle(); sub != "" {
-			style.Text(ui.Text(c, sub), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).SingleLine().Width(width)
+			style.Text(ui.Text(sub), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.SingleLine(true), mygostyle.Width(width))
 		}
 	})
-	if b.Clicked() {
+	b.OnClick(func() {
 		a.open(card)
-	}
+	})
 }
 
 // cardFocus makes a card one focus moves to in the TV mode, which grows
 // by the layout's focus scale with focus while the other cards of its row
 // fade to 75 % (docs/tv.md §4), and reports whether it has focus.
-func (a *App) cardFocus(c *ui.Context, b ui.Element) bool {
-	if !style.TV(c) {
+func (a *App) cardFocus(b ui.Element) bool {
+	if !style.TV() {
 		return false
 	}
-	focused := a.tvFocus(c, b, false)
+	focused := a.tvFocus(b, false)
 	scale := float32(1)
 	if focused {
-		scale = style.Layout(c).FocusScale
+		scale = style.Layout().FocusScale
 	}
-	s := b.Animate("focus", scale, design.DurationFast)
-	b.TransformOrigin(0.5, 0.5).Scale(s, s)
+	b.Style(
+		mygostyle.Origin(0.5, 0.5),
+		mygostyle.Scale(scale),
+		ui.Animate(&ui.Transition{Pose: true, Animation: ui.Animation{Duration: design.DurationFast, Ease: ui.EaseOut}}),
+	)
 	return focused
 }
 
@@ -373,69 +429,81 @@ func wide(card *capiv1.Card) bool {
 
 // shelf builds a titled horizontal row of cards; more, when not nil, is
 // its "more" action.
-func (a *App) shelf(c *ui.Context, id, title string, more func(), cards func()) {
-	a.labeledShelf(c, id, title, more, "", cards)
+func (a *App) shelf(id, title string, more func(), cards func()) {
+	a.labeledShelf(id, title, more, "", cards)
 }
 
 // labeledShelf builds a shelf whose "more" action also shows as a link
 // of label at its end, when label is not empty.
-func (a *App) labeledShelf(c *ui.Context, id, title string, more func(), label string, cards func()) {
-	colors := style.Colors(c)
+func (a *App) labeledShelf(id, title string, more func(), label string, cards func()) {
+	c := ui.Current()
+	colors := style.Colors()
 	scroll := a.shelfScroll(id)
-	ui.Column(c.Key(id)).Gap(6).Children(func() {
-		head := ui.Row(c).Padding(0, style.Layout(c).Margin).Gap(8).AlignItems(ui.Center)
-		hovered := head.Hovered()
+	ui.Column().Key(id).Style(mygostyle.Gap(6)).Children(func() {
+		headHovered := ui.NewSignal(false)
+		head := ui.Row().Style(mygostyle.Padding(0, style.Layout().Margin), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).OnHover(headHovered.Set)
 		head.Children(func() {
-			t := style.Text(ui.Text(c, title), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary)).SingleLine()
+			t := style.Text(ui.Text(title), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true))
 			if more != nil {
-				t.Cursor(ui.CursorPointer)
-				if t.Clicked() {
+				t.Style(mygostyle.Cursor(mygostyle.CursorPointer))
+				t.OnClick(func() {
 					more()
-				}
+					a.dirty()
+				})
 			}
-			ui.Spacer(c)
+			ui.Spacer()
 			// On the television, See All is the row's last card instead.
-			if label != "" && !style.TV(c) && linkButton(c, label).Clicked() {
-				more()
+			if label != "" && !style.TV() {
+				linkButton(label).OnClick(func() {
+					more()
+					a.dirty()
+				})
 			}
 			// A remote has no arrows to scroll a row with.
-			if scroll.MaxX <= 0 || style.TV(c) {
+			if scroll.MaxX() <= 0 || style.TV() {
 				return
 			}
-			w, _ := c.Size()
+			w, _ := windowSize(c)
 			step := max(w*0.8, 200)
-			back := iconButton(c, "back", style.T(c, "action.scrollBack")).Disabled(scroll.X <= 0).Opacity(arrowOpacity(hovered, scroll.X <= 0))
-			if back.Clicked() {
-				scroll.ScrollTo(max(scroll.X-step, 0), 0, ui.Smooth)
-			}
-			fwd := iconButton(c, "forward", style.T(c, "action.scrollForward")).Disabled(scroll.X >= scroll.MaxX).Opacity(arrowOpacity(hovered, scroll.X >= scroll.MaxX))
-			if fwd.Clicked() {
-				scroll.ScrollTo(min(scroll.X+step, scroll.MaxX), 0, ui.Smooth)
-			}
+			back := iconButton("back", style.T("action.scrollBack")).Disabled(func() bool { return scroll.X() <= 0 }).Style(mygostyle.Opacity(func() float32 {
+				return arrowOpacity(headHovered.Get(), scroll.X() <= 0)
+			}))
+			back.OnClick(func() {
+				scroll.ScrollTo(max(scroll.X()-step, 0), 0, ui.Smooth)
+			})
+			fwd := iconButton("forward", style.T("action.scrollForward")).Disabled(func() bool { return scroll.X() >= scroll.MaxX() }).Style(mygostyle.Opacity(func() float32 {
+				return arrowOpacity(headHovered.Get(), scroll.X() >= scroll.MaxX())
+			}))
+			fwd.OnClick(func() {
+				scroll.ScrollTo(min(scroll.X()+step, scroll.MaxX()), 0, ui.Smooth)
+			})
 		})
-		a.cardRow(c, scroll, func() {
+		a.cardRow(scroll, func() {
 			cards()
-			if label != "" && more != nil && style.TV(c) {
-				a.seeAllCard(c, label, more, true)
+			if label != "" && more != nil && style.TV() {
+				a.seeAllCard(label, more, true)
 			}
 		})
 	})
 }
 
+// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // cardRow builds cards in a row that scroll scrolls sideways, without
 // bars; on the television focus moving along it scrolls it.
-func (a *App) cardRow(c *ui.Context, scroll *ui.ScrollState, cards func()) {
+func (a *App) cardRow(scroll *ui.ScrollState, cards func()) {
 	// The padding leaves room for a hovered card's ring, which the scroll
 	// would clip; the column's gap is the less for it.
-	row := ui.ScrollHorizontal(c).TrackScroll(scroll).Scrollbars(false)
-	gap, pad := style.Layout(c).Gutter*1.5, float32(4)
-	if style.TV(c) {
+	row := ui.ScrollView().Style(mygostyle.Direction(mygostyle.Horizontal), mygostyle.Overflow(mygostyle.ScrollX)).TrackScroll(scroll).Scrollbars(false)
+	gap, pad := style.Layout().Gutter*1.5, float32(4)
+	if style.TV() {
 		// Room above and below for a focused card to grow.
-		gap, pad = style.Layout(c).Gutter, 20
+		gap, pad = style.Layout().Gutter, 20
 	}
 	row.Children(func() {
 		a.inScrollRow(row.Bounds(), scroll, func() {
-			ui.Row(c).Padding(pad, style.Layout(c).Margin).Gap(gap).AlignItems(ui.Start).Children(cards)
+			// TODO(mygo 1.0): .Padding(style.Layout().Margin) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(mygostyle.Padding(pad, style.Layout().Margin), mygostyle.Gap(gap), mygostyle.Align(mygostyle.Start)).Children(cards)
 		})
 	})
 }
@@ -443,36 +511,47 @@ func (a *App) cardRow(c *ui.Context, scroll *ui.ScrollState, cards func()) {
 // seeAllCard builds the card ending a row on the television, which opens
 // all of what the row shows (docs/tv.md §6.2, §6.3): round as a person's
 // when round, else a poster's, focused as a card is.
-func (a *App) seeAllCard(c *ui.Context, label string, more func(), round bool) {
-	colors := style.Colors(c)
-	width, art := style.Layout(c).Poster, style.Layout(c).Poster*1.5
+func (a *App) seeAllCard(label string, more func(), round bool) {
+	colors := style.Colors()
+	width, art := style.Layout().Poster, style.Layout().Poster*1.5
 	if round {
 		width, art = 160, 144
 	}
-	b := ui.ButtonBase(c.Key("see-all")).Cursor(ui.CursorPointer).Column().Width(width).Gap(8).AlignItems(ui.Center).Label(label)
-	focused := a.cardFocus(c, b) || b.Hovered()
+	b := ui.ButtonBase().Key("see-all").Style(mygostyle.Cursor(mygostyle.CursorPointer), mygostyle.Direction(mygostyle.Vertical), mygostyle.Width(width), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Label(label)
+	focused := a.cardFocus(b)
 	// The fill, which shows on the light theme's white, where white also
 	// belongs to focus alone on the television (docs/tv.md §4).
 	bg := colors.Fill
 	b.Children(func() {
-		box := ui.Column(c).Size(width, art).Radius(design.RadiusMd).Gap(12).Center().Background(style.Color(bg))
+		w, h, rad := width, art, float32(design.RadiusMd)
 		if round {
-			box.Size(art, art).Radius(art / 2)
+			w, h, rad = art, art, art/2
 		}
-		artRing(c, box, focused)
+		box := ui.Column().Style(
+			mygostyle.Width(w),
+			mygostyle.Height(h),
+			mygostyle.Radius(rad),
+			mygostyle.Gap(12),
+			mygostyle.Align(mygostyle.Center),
+			mygostyle.Justify(mygostyle.Center),
+			mygostyle.Background(style.Color(bg)),
+			mygostyle.Hover(artRingAttr()),
+		)
+		artRing(box, focused)
 		box.Children(func() {
-			ui.Icon(c, style.Icon("forward", false)).Size(40, 40).TextColor(style.Color(colors.TextPrimary))
+			ui.Icon(style.Icon("forward", false)).Style(mygostyle.Width(40), mygostyle.Height(40), mygostyle.TextColor(style.Color(colors.TextPrimary)))
 			if !round {
-				style.Text(ui.Text(c, label), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).TextAlign(ui.Center)
+				style.Text(ui.Text(label), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.TextAlign(mygostyle.Center))
 			}
 		})
 		if round {
-			style.Text(ui.Text(c, label), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary)).TextAlign(ui.Center).MaxLines(2)
+			style.Text(ui.Text(label), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.TextAlign(mygostyle.Center), mygostyle.MaxLines(2))
 		}
 	})
-	if b.Clicked() {
+	b.OnClick(func() {
 		more()
-	}
+		a.dirty()
+	})
 }
 
 func arrowOpacity(hovered, atEnd bool) float32 {
@@ -485,24 +564,31 @@ func arrowOpacity(hovered, atEnd bool) float32 {
 	return 0.6
 }
 
+// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // shelfScroll returns the scroll state of the shelf id.
 func (a *App) shelfScroll(id string) *ui.ScrollState {
 	s, ok := a.scrolls[id]
 	if !ok {
-		s = &ui.ScrollState{}
+		s = ui.NewScrollState()
 		a.scrolls[id] = s
 	}
 	return s
 }
 
 // placeholderShelf builds a shelf's loading state.
-func placeholderShelf(c *ui.Context, n int) {
-	colors := style.Colors(c)
-	ui.Column(c).Gap(10).Children(func() {
-		ui.Box(c).Margin(0, style.Layout(c).Margin).Size(180, 22).Radius(design.RadiusSm).Background(style.Color(colors.Fill))
-		ui.Row(c).Padding(0, style.Layout(c).Margin).Gap(style.Layout(c).Gutter * 1.5).ClipX().Children(func() {
+func placeholderShelf(n int) {
+	colors := style.Colors()
+	ui.Column().Style(mygostyle.Gap(10)).Children(func() {
+		// TODO(mygo 1.0): .Margin(style.Layout().Margin) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(style.Color(colors.Fill)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Style(mygostyle.Margin(0, style.Layout().Margin), mygostyle.Width(180), mygostyle.Height(22), mygostyle.Radius(design.RadiusSm), mygostyle.Background(style.Color(colors.Fill)))
+		// TODO(mygo 1.0): .Padding(style.Layout().Margin) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Gap(style.Layout().Gutter * 1.5) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(mygostyle.Padding(0, style.Layout().Margin), mygostyle.Gap(style.Layout().Gutter*1.5), mygostyle.Overflow(mygostyle.ClipX)).Children(func() {
 			for range n {
-				ui.Box(c).Size(style.Layout(c).Poster, style.Layout(c).Poster*1.5).Shrink(0).Radius(design.RadiusMd).Background(style.Color(colors.Fill))
+				// TODO(mygo 1.0): .Size(style.Layout().Poster) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Background(style.Color(colors.Fill)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Style(mygostyle.Width(style.Layout().Poster), mygostyle.Height(style.Layout().Poster*1.5), mygostyle.NoShrink(true), mygostyle.Radius(design.RadiusMd), mygostyle.Background(style.Color(colors.Fill)))
 			}
 		})
 	})
@@ -510,11 +596,16 @@ func placeholderShelf(c *ui.Context, n int) {
 
 // header builds the top of a page: room for the window controls, which
 // drags the window, and the title.
-func header(c *ui.Context, title string) {
-	colors := style.Colors(c)
-	bar := c.TitleBar()
-	ui.Row(c).MinHeight(max(bar.Height, 28)+24).Padding(max(bar.Height, 12), style.Layout(c).Margin, 12).AlignItems(ui.End).DragWindow().Children(func() {
-		style.Text(ui.Text(c, title), style.Type(c).Title1).TextColor(style.Color(colors.TextPrimary)).SingleLine()
+func header(title string) {
+	c := ui.Current()
+	colors := style.Colors()
+	bar := c.TitleBar().Get()
+	ui.Row().Style(
+		mygostyle.MinHeight(max(bar.Height, 28)+24),
+		mygostyle.Align(mygostyle.End),
+		mygostyle.Padding(max(bar.Height, 12), style.Layout().Margin, 12),
+	).DragWindow().Children(func() {
+		style.Text(ui.Text(title), style.Type().Title1).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true))
 	})
 }
 
@@ -527,16 +618,16 @@ func header(c *ui.Context, title string) {
 // foot of Cancel and its action, a destructive action at the foot's
 // leading side. Clicking outside it or Escape closes it, asking first
 // while guard's form has unsaved changes.
-func formDialog(c *ui.Context, open *bool, guard *closeGuard, title string, body, foot func()) {
-	colors := style.Colors(c)
-	guardClose(c, open, guard, func(open *bool) {
-		ui.Modal(c, open, func() {
-			ui.Column(c).Width(480).MaxHeight(640).Gap(16).Children(func() {
-				style.Text(ui.Text(c, title), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
-				ui.Scroll(c).Shrink(1).Children(func() {
-					ui.Column(c).Gap(8).Children(body)
+func formDialog(open *bool, guard *closeGuard, title string, body, foot func()) {
+	colors := style.Colors()
+	guardClose(open, guard, func(open *bool) {
+		ui.Dialog(bindBool(open), func(_ ui.Element) {
+			ui.Column().Style(mygostyle.Width(480), mygostyle.MaxHeight(640), mygostyle.Gap(16)).Children(func() {
+				style.Text(ui.Text(title), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
+				ui.ScrollView().Style(mygostyle.Shrink(1)).Children(func() {
+					ui.Column().Style(mygostyle.Gap(8)).Children(body)
 				})
-				ui.Row(c).Gap(8).AlignItems(ui.Center).Justify(ui.End).Wrap().Children(foot)
+				ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.End), mygostyle.Wrap(true)).Children(foot)
 			})
 		})
 	})
@@ -548,29 +639,41 @@ func formDialog(c *ui.Context, open *bool, guard *closeGuard, title string, body
 // foot that stay while its content scrolls between them. Clicking beside
 // it, its close button or Escape closes it, asking first while guard's
 // form has unsaved changes.
-func formSheet(c *ui.Context, open *bool, guard *closeGuard, title string, body, foot func()) {
-	guardClose(c, open, guard, func(open *bool) { sheetPanel(c, open, title, body, foot) })
+func formSheet(open *bool, guard *closeGuard, title string, body, foot func()) {
+	guardClose(open, guard, func(open *bool) { sheetPanel(open, title, body, foot) })
 }
 
 // sheetPanel builds formSheet's sheet, which closes by setting *open.
-func sheetPanel(c *ui.Context, open *bool, title string, body, foot func()) {
-	colors := style.Colors(c)
-	ui.DialogBase(c, open, func(back, panel ui.Element) {
-		back.Background(ui.RGBA(0, 0, 0, 0.25)).Row().Justify(ui.End).AlignItems(ui.Stretch)
-		panel.Column().Width(560).Background(style.Color(colors.Background)).Shadow(0, 0, 30, 0, ui.RGBA(0, 0, 0, 0.25))
-		ui.Row(c).MinHeight(56).Padding(12, 16, 12, 24).Gap(12).AlignItems(ui.Center).Children(func() {
-			style.Text(ui.Text(c, title), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary)).Grow(1).MinWidth(0)
-			if iconButton(c, "close", style.T(c, "action.close")).Clicked() {
+func sheetPanel(open *bool, title string, body, foot func()) {
+	colors := style.Colors()
+	dirty := currentDirty()
+	ui.DialogBase(bindBool(open), func(back, panel ui.Element) {
+		back.Style(
+			mygostyle.Background(mygostyle.RGBA(0, 0, 0, 0.25)),
+			mygostyle.Direction(mygostyle.Horizontal),
+			mygostyle.Justify(mygostyle.End),
+			mygostyle.Align(mygostyle.Stretch),
+		)
+		panel.Style(
+			mygostyle.Direction(mygostyle.Vertical),
+			mygostyle.Width(560),
+			mygostyle.Background(style.Color(colors.Background)),
+			mygostyle.Shadow(mygostyle.BoxShadow{Blur: 30, Color: mygostyle.RGBA(0, 0, 0, 0.25)}),
+		)
+		ui.Row().Style(mygostyle.MinHeight(56), mygostyle.Padding(12, 16, 12, 24), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+			style.Text(ui.Text(title), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Grow(1), mygostyle.MinWidth(0))
+			iconButton("close", style.T("action.close")).OnClick(func() {
 				*open = false
-			}
+				dirty()
+			})
 		})
-		ui.Box(c).Height(1).Background(style.Color(colors.Border))
-		ui.Scroll(c).Grow(1).Shrink(1).Children(func() {
-			ui.Column(c).Padding(16, 24).Gap(12).Children(body)
+		ui.Box().Style(mygostyle.Height(1), mygostyle.Background(style.Color(colors.Border)))
+		ui.ScrollView().Style(mygostyle.Grow(1), mygostyle.Shrink(1)).Children(func() {
+			ui.Column().Style(mygostyle.Padding(16, 24), mygostyle.Gap(12)).Children(body)
 		})
 		if foot != nil {
-			ui.Box(c).Height(1).Background(style.Color(colors.Border))
-			ui.Row(c).Padding(12, 24).Gap(8).AlignItems(ui.Center).Justify(ui.End).Wrap().Children(foot)
+			ui.Box().Style(mygostyle.Height(1), mygostyle.Background(style.Color(colors.Border)))
+			ui.Row().Style(mygostyle.Padding(12, 24), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.End), mygostyle.Wrap(true)).Children(foot)
 		}
 	})
 }
@@ -591,39 +694,49 @@ type entryForm struct {
 // error of saving it, and a foot of Delete at its leading side, Cancel and
 // Save. Delete sets *removing, which the caller confirms. Closing it other
 // than by Cancel asks first, with guard, while its fields are changed.
-func entrySurface(c *ui.Context, sheet bool, open *bool, guard *closeGuard, title string, busy bool, err error, removing *bool, fields func(g *settingsGroup) entryForm) {
+func entrySurface(sheet bool, open *bool, guard *closeGuard, title string, busy bool, err error, removing *bool, fields func(g *settingsGroup) entryForm) {
+	dirty := currentDirty()
 	var f entryForm
 	body := func() {
-		group(c, "fields", "", "", func(g *settingsGroup) { f = fields(g) })
+		group("fields", "", "", func(g *settingsGroup) { f = fields(g) })
 		guard.compare(f.draft)
 		if err != nil && !*removing {
-			footnote(c, errorMessage(c, err), true)
+			footnote(errorMessage(err), true)
 		}
 	}
 	foot := func() {
 		if f.remove != nil {
-			if dangerButton(c, style.T(c, "rules.remove"), busy) {
+			dangerButton(style.T("rules.remove"), busy, func() {
 				*removing = true
-			}
-			ui.Box(c).Grow(1)
+				dirty()
+			})
+			ui.Box().Style(mygostyle.Grow(1))
 		}
-		if secondaryButton(c, "", style.T(c, "action.cancel")).Clicked() {
+		secondaryButton("", style.T("action.cancel")).OnClick(func() {
 			*open = false
-		}
-		label := style.T(c, "action.save")
+			dirty()
+		})
+		label := style.T("action.save")
 		if busy {
 			label = "…"
 		}
-		if ui.PrimaryButton(c, label).Disabled(!f.valid || busy).Clicked() {
+		ui.PrimaryButton(label).Disabled(!f.valid || busy).OnClick(func() {
 			f.save()
-		}
+			dirty()
+		})
 	}
 	if sheet {
-		formSheet(c, open, guard, title, body, foot)
+		formSheet(open, guard, title, body, foot)
 	} else {
-		formDialog(c, open, guard, title, body, foot)
+		formDialog(open, guard, title, body, foot)
 	}
-	if *open && f.remove != nil && ui.AlertDialog(c, removing, style.T(c, "rules.removeTitle"), "", style.T(c, "action.cancel"), style.T(c, "rules.remove")) == 1 {
-		f.remove()
+	if *open && f.remove != nil {
+		ui.AlertDialog(bindBool(removing), style.T("rules.removeTitle"), "",
+			ui.AlertButton{Label: style.T("action.cancel")},
+			ui.AlertButton{Label: style.T("rules.remove"), OnClick: func() {
+				f.remove()
+				dirty()
+			}},
+		)
 	}
 }

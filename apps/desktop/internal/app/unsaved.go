@@ -110,19 +110,27 @@ func (a *App) leaveUnsaved() {
 
 // unsavedDialog asks, while a move was turned back, whether to discard the
 // changes: Cancel stays, Discard drops them and moves on.
-func (a *App) unsavedDialog(c *ui.Context) {
+func (a *App) unsavedDialog() {
 	g := &a.unsaved
 	if !g.asking {
 		return
 	}
-	choice := ui.AlertDialog(c, &g.asking, style.T(c, "unsaved.title"), style.T(c, "unsaved.message"), style.T(c, "action.cancel"), style.T(c, "unsaved.discard"))
-	if choice != 1 {
-		if !g.asking {
+	sig := bindBoolChange(&g.asking, func(open bool) {
+		if !open {
 			g.redo = nil
 		}
-		return
-	}
-	a.discardUnsaved()
+	})
+	ui.AlertDialog(sig, style.T("unsaved.title"), style.T("unsaved.message"),
+		ui.AlertButton{Label: style.T("action.cancel"), OnClick: func() {
+			g.asking = false
+			g.redo = nil
+			a.dirty()
+		}},
+		ui.AlertButton{Label: style.T("unsaved.discard"), OnClick: func() {
+			a.discardUnsaved()
+			a.dirty()
+		}},
+	)
 }
 
 // discardUnsaved drops the changes of the page asked about, and makes the
@@ -148,6 +156,9 @@ type closeGuard struct {
 	changed, asking bool
 	from            any
 	started         bool
+	// open and shown track the guarded dialog across reactive rebuilds;
+	// discarded is set by the Discard button so the next frame closes *open.
+	open, shown, discarded bool
 }
 
 // compare sets changed by whether draft, a comparable value, differs from
@@ -163,7 +174,8 @@ func (g *closeGuard) compare(draft any) {
 // given what it closes: closing it other than by setting *open, as by
 // Escape, a click outside it or its close button, asks first while
 // guard's form has unsaved changes. A nil guard closes at once.
-func guardClose(c *ui.Context, open *bool, guard *closeGuard, build func(open *bool)) {
+func guardClose(open *bool, guard *closeGuard, build func(open *bool)) {
+	dirty := currentDirty()
 	if guard == nil {
 		build(open)
 		return
@@ -173,17 +185,47 @@ func guardClose(c *ui.Context, open *bool, guard *closeGuard, build func(open *b
 		build(open)
 		return
 	}
-	asked := guard.asking
-	shown := true
-	build(&shown)
-	if !shown && *open && !asked {
-		if guard.changed {
+	if guard.discarded {
+		*open = false
+		*guard = closeGuard{}
+		build(open)
+		return
+	}
+	if !guard.open {
+		guard.open = true
+		guard.shown = true
+	} else if !guard.shown {
+		if guard.asking {
+			guard.shown = true
+		} else if guard.changed {
 			guard.asking = true
+			guard.shown = true
 		} else {
 			*open = false
+			*guard = closeGuard{}
+			build(open)
+			return
 		}
 	}
-	if *open && ui.AlertDialog(c, &guard.asking, style.T(c, "unsaved.title"), style.T(c, "unsaved.message"), style.T(c, "action.cancel"), style.T(c, "unsaved.discard")) == 1 {
-		*open = false
+	asked := guard.asking
+	build(&guard.shown)
+	if !guard.shown && *open && !asked {
+		if guard.changed {
+			guard.asking = true
+			guard.shown = true
+		} else {
+			*open = false
+			*guard = closeGuard{}
+		}
+	}
+	if *open {
+		ui.AlertDialog(bindBool(&guard.asking), style.T("unsaved.title"), style.T("unsaved.message"),
+			ui.AlertButton{Label: style.T("action.cancel")},
+			ui.AlertButton{Label: style.T("unsaved.discard"), OnClick: func() {
+				guard.discarded = true
+				guard.asking = false
+				dirty()
+			}},
+		)
 	}
 }

@@ -9,6 +9,7 @@ import (
 	"unicode"
 
 	"github.com/egoist/mygo/plugins/glass"
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"golang.org/x/text/language"
 	"golang.org/x/text/language/display"
@@ -36,7 +37,7 @@ func (a *App) sessionService(id string) sessionv1connect.SessionServiceClient {
 // settingsSection is a section of the settings, as the web UI's.
 type settingsSection struct {
 	id, icon string
-	color    ui.Color
+	color    mygostyle.Color
 	title    string // its string's key
 	// admin marks a section of the server's administrators.
 	admin bool
@@ -45,32 +46,32 @@ type settingsSection struct {
 }
 
 var settingsSections = []settingsSection{
-	{id: "overview", icon: "server", color: ui.RGB(0x8E, 0x8E, 0x93), title: "settings.overview", admin: true},
-	{id: "general", icon: "settings", color: ui.RGB(0x8E, 0x8E, 0x93), title: "settings.general", admin: true},
-	{id: "users", icon: "users", color: ui.RGB(0xFF, 0x95, 0x00), title: "settings.users", admin: true},
-	{id: "api-keys", icon: "lock", color: ui.RGB(0x63, 0x63, 0x66), title: "settings.apiKeys", admin: true},
-	{id: "ai", icon: "key", color: ui.RGB(0xBF, 0x5A, 0xF2), title: "settings.ai", admin: true},
-	{id: "plugins", icon: "plugins", color: ui.RGB(0xAF, 0x52, 0xDE), title: "settings.plugins", admin: true},
-	{id: "proxies", icon: "network", color: ui.RGB(0x30, 0xB0, 0xC7), title: "settings.proxies", admin: true},
-	{id: "libraries", icon: "folder", color: ui.RGB(0x00, 0x7A, 0xFF), title: "settings.libraries", admin: true},
-	{id: "storage", icon: "server", color: ui.RGB(0x30, 0xB0, 0xC7), title: "settings.storage", admin: true},
-	{id: "acquisition", icon: "downloads", color: ui.RGB(0x34, 0xC7, 0x59), title: "settings.acquisition", admin: true},
-	{id: "wanted", icon: "pending", color: ui.RGB(0xFF, 0x3B, 0x30), title: "settings.wanted", admin: true},
-	{id: "downloads", icon: "downloads", color: ui.RGB(0x34, 0xC7, 0x59), title: "settings.downloads", admin: true},
-	{id: "subtitles", icon: "subtitles", color: ui.RGB(0xFF, 0x95, 0x00), title: "settings.subtitles", admin: true},
-	{id: "transcoding", icon: "quality", color: ui.RGB(0xFF, 0x2D, 0x55), title: "settings.transcoding", admin: true},
-	{id: "activity", icon: "activity", color: ui.RGB(0xFF, 0x2D, 0x55), title: "settings.activity", admin: true},
-	{id: "tasks", icon: "pending", color: ui.RGB(0x58, 0x56, 0xD6), title: "settings.tasks", admin: true},
-	{id: "issues", icon: "error", color: ui.RGB(0xFF, 0x95, 0x00), title: "settings.issues"},
-	{id: "backups", icon: "folder", color: ui.RGB(0x58, 0x56, 0xD6), title: "settings.backups", admin: true},
-	{id: "logs", icon: "info", color: ui.RGB(0x8E, 0x8E, 0x93), title: "settings.logs", admin: true},
-	{id: "appearance", icon: "appearance", color: ui.RGB(0x5E, 0x5C, 0xE6), title: "settings.appearance"},
-	{id: "playback", icon: "play", color: ui.RGB(0xFF, 0x3B, 0x30), title: "settings.playback"},
-	{id: "assistant", icon: "microphone", color: ui.RGB(0xFF, 0x2D, 0x55), title: "assistant.title"},
-	{id: "account", icon: "profile", color: ui.RGB(0xFF, 0x95, 0x00), title: "settings.account"},
-	{id: "devices", icon: "devices", color: ui.RGB(0x32, 0xAD, 0xE6), title: "settings.devices"},
-	{id: "adult", icon: "lock", color: ui.RGB(0xFF, 0x3B, 0x30), title: "settings.adult"},
-	{id: "about", icon: "info", color: ui.RGB(0x8E, 0x8E, 0x93), title: "settings.about"},
+	{id: "overview", icon: "server", color: mygostyle.RGB(0x8E, 0x8E, 0x93), title: "settings.overview", admin: true},
+	{id: "general", icon: "settings", color: mygostyle.RGB(0x8E, 0x8E, 0x93), title: "settings.general", admin: true},
+	{id: "users", icon: "users", color: mygostyle.RGB(0xFF, 0x95, 0x00), title: "settings.users", admin: true},
+	{id: "api-keys", icon: "lock", color: mygostyle.RGB(0x63, 0x63, 0x66), title: "settings.apiKeys", admin: true},
+	{id: "ai", icon: "key", color: mygostyle.RGB(0xBF, 0x5A, 0xF2), title: "settings.ai", admin: true},
+	{id: "plugins", icon: "plugins", color: mygostyle.RGB(0xAF, 0x52, 0xDE), title: "settings.plugins", admin: true},
+	{id: "proxies", icon: "network", color: mygostyle.RGB(0x30, 0xB0, 0xC7), title: "settings.proxies", admin: true},
+	{id: "libraries", icon: "folder", color: mygostyle.RGB(0x00, 0x7A, 0xFF), title: "settings.libraries", admin: true},
+	{id: "storage", icon: "server", color: mygostyle.RGB(0x30, 0xB0, 0xC7), title: "settings.storage", admin: true},
+	{id: "acquisition", icon: "downloads", color: mygostyle.RGB(0x34, 0xC7, 0x59), title: "settings.acquisition", admin: true},
+	{id: "wanted", icon: "pending", color: mygostyle.RGB(0xFF, 0x3B, 0x30), title: "settings.wanted", admin: true},
+	{id: "downloads", icon: "downloads", color: mygostyle.RGB(0x34, 0xC7, 0x59), title: "settings.downloads", admin: true},
+	{id: "subtitles", icon: "subtitles", color: mygostyle.RGB(0xFF, 0x95, 0x00), title: "settings.subtitles", admin: true},
+	{id: "transcoding", icon: "quality", color: mygostyle.RGB(0xFF, 0x2D, 0x55), title: "settings.transcoding", admin: true},
+	{id: "activity", icon: "activity", color: mygostyle.RGB(0xFF, 0x2D, 0x55), title: "settings.activity", admin: true},
+	{id: "tasks", icon: "pending", color: mygostyle.RGB(0x58, 0x56, 0xD6), title: "settings.tasks", admin: true},
+	{id: "issues", icon: "error", color: mygostyle.RGB(0xFF, 0x95, 0x00), title: "settings.issues"},
+	{id: "backups", icon: "folder", color: mygostyle.RGB(0x58, 0x56, 0xD6), title: "settings.backups", admin: true},
+	{id: "logs", icon: "info", color: mygostyle.RGB(0x8E, 0x8E, 0x93), title: "settings.logs", admin: true},
+	{id: "appearance", icon: "appearance", color: mygostyle.RGB(0x5E, 0x5C, 0xE6), title: "settings.appearance"},
+	{id: "playback", icon: "play", color: mygostyle.RGB(0xFF, 0x3B, 0x30), title: "settings.playback"},
+	{id: "assistant", icon: "microphone", color: mygostyle.RGB(0xFF, 0x2D, 0x55), title: "assistant.title"},
+	{id: "account", icon: "profile", color: mygostyle.RGB(0xFF, 0x95, 0x00), title: "settings.account"},
+	{id: "devices", icon: "devices", color: mygostyle.RGB(0x32, 0xAD, 0xE6), title: "settings.devices"},
+	{id: "adult", icon: "lock", color: mygostyle.RGB(0xFF, 0x3B, 0x30), title: "settings.adult"},
+	{id: "about", icon: "info", color: mygostyle.RGB(0x8E, 0x8E, 0x93), title: "settings.about"},
 }
 
 func sectionOf(id string) (settingsSection, bool) {
@@ -87,15 +88,15 @@ func sectionOf(id string) (settingsSection, bool) {
 // television.
 type settingsMenu struct {
 	id, icon string
-	color    ui.Color
+	color    mygostyle.Color
 	title    string
 	sections []string
 }
 
 var settingsMenus = []settingsMenu{
-	{id: "media", icon: "movies", color: ui.RGB(0xFF, 0x9F, 0x0A), title: "settings.mediaMenu", sections: []string{"libraries", "storage", "transcoding"}},
-	{id: "acquiring", icon: "cloud", color: ui.RGB(0x30, 0xD1, 0x58), title: "settings.acquisitionMenu", sections: []string{"acquisition", "wanted", "downloads", "subtitles"}},
-	{id: "maintenance", icon: "admin", color: ui.RGB(0x8E, 0x8E, 0x93), title: "settings.maintenanceMenu", sections: []string{"activity", "issues", "tasks", "logs", "backups", "api-keys"}},
+	{id: "media", icon: "movies", color: mygostyle.RGB(0xFF, 0x9F, 0x0A), title: "settings.mediaMenu", sections: []string{"libraries", "storage", "transcoding"}},
+	{id: "acquiring", icon: "cloud", color: mygostyle.RGB(0x30, 0xD1, 0x58), title: "settings.acquisitionMenu", sections: []string{"acquisition", "wanted", "downloads", "subtitles"}},
+	{id: "maintenance", icon: "admin", color: mygostyle.RGB(0x8E, 0x8E, 0x93), title: "settings.maintenanceMenu", sections: []string{"activity", "issues", "tasks", "logs", "backups", "api-keys"}},
 }
 
 // settingsGroups are the sidebar's groups: this device's sections, then
@@ -211,13 +212,14 @@ func (a *App) chosenServer() *capiv1.ServerRecord {
 
 // settings builds the settings, in a window of their own layout: the
 // sidebar of the sections beside the section shown.
-func (a *App) settings(c *ui.Context, r *ui.Route) {
+func (a *App) settings(r *ui.Route) {
 	// The settings are a layout: the sidebar stays as the section beside
 	// it changes, which alone fades in.
+	c := ui.Current()
 	r.Match("/settings/{section...}")
 	id := strings.SplitN(r.Param("section"), "/", 2)[0]
-	if style.TV(c) {
-		a.tvSettings(c, r, id)
+	if style.TV() {
+		a.tvSettings(r, id)
 		return
 	}
 	if id == "" {
@@ -246,72 +248,79 @@ func (a *App) settings(c *ui.Context, r *ui.Route) {
 	if offered, known := a.adultOffered(); id == "adult" && known && !offered {
 		id = "devices"
 	}
-	r.Title(style.T(c, "nav.settings"))
-	colors := style.Colors(c)
-	if c.Vibrancy() {
-		c.Root().Background(ui.Transparent)
+	r.Title(style.T("nav.settings"))
+	colors := style.Colors()
+	vibrancy := c.Vibrancy().Get()
+	if vibrancy {
+		c.Root().Style(mygostyle.Background(mygostyle.Transparent))
 	}
-	ui.Row(c).Fill().AlignItems(ui.Stretch).Children(func() {
-		bar := ui.Column(c).Shrink(0).Width(a.sidebarWidth())
-		if !c.Vibrancy() {
-			bar.Background(style.Color(colors.Sidebar))
+	ui.Row().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill), mygostyle.Align(mygostyle.Stretch)).Children(func() {
+		bar := ui.Column().Style(mygostyle.NoShrink(true), mygostyle.Width(a.sidebarWidth()))
+		if !vibrancy {
+			bar.Style(mygostyle.Background(style.Color(colors.Sidebar)))
 		}
 		bar.Children(func() {
-			a.settingsSidebar(c, id)
-			a.sidebarResizer(c)
+			a.settingsSidebar(id)
+			a.sidebarResizer()
 		})
-		ui.Column(c).Grow(1).MinWidth(0).Background(style.Color(colors.Background)).Children(func() {
-			r.View(c, func(r *ui.Route) {
-				r.Page().Background(style.Color(colors.Background))
-				ui.Scroll(c.Key(subpageKey(id, r))).Fill().Children(func() {
-					top := max(c.TitleBar().Height, 12)
-					ui.Column(c).Padding(top+28, 56, 40).AlignItems(ui.Center).Children(func() {
-						ui.Column(c).FillWidth().MaxWidth(900).Gap(28).Children(func() { a.settingsSection(c, r, id) })
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Background(style.Color(colors.Background))).Children(func() {
+			top := max(c.TitleBar().Get().Height, 12)
+			r.View(func(r *ui.Route) {
+				r.Page().Style(mygostyle.Background(style.Color(colors.Background)))
+				ui.ScrollView().Key(subpageKey(id, r)).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill)).Children(func() {
+					ui.Column().Style(mygostyle.Padding(top+28, 56, 40), mygostyle.Align(mygostyle.Center)).Children(func() {
+						ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.MaxWidth(900), mygostyle.Gap(28)).Children(func() { a.settingsSection(r, id) })
 					})
 				})
 			})
 			// The band under the title bar drags the window, and zooms it
 			// when double-clicked, as the home screen's.
-			ui.Box(c).Absolute().Top(0).Left(0).Right(0).Height(max(c.TitleBar().Height, 12) + 16).DragWindow()
+			ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Right(0), mygostyle.Height(top+16)).DragWindow()
 		})
 	})
-	if c.Shortcut(0, ui.KeyEscape) {
+	ui.Shortcut(0, ui.KeyEscape, func() {
 		a.router.Push("/home")
-	}
+		a.dirty()
+	})
 }
 
-func (a *App) settingsSidebar(c *ui.Context, current string) {
-	colors := style.Colors(c)
-	top := max(c.TitleBar().Height, 12)
+func (a *App) settingsSidebar(current string) {
+	c := ui.Current()
+	colors := style.Colors()
+	top := max(c.TitleBar().Get().Height, 12)
 	// The title stays under the window's buttons; what follows it scrolls.
-	ui.Column(c).Padding(top+8, 16, 12).Shrink(0).DragWindow().Children(func() {
-		ui.Box(c).Height(4).FillWidth()
-		home := ui.ButtonBase(c).AlignSelf(ui.Start).Gap(4).AlignItems(ui.Center).Margin(0, 0, 10).Label(style.T(c, "nav.home"))
+	ui.Column().Style(mygostyle.Padding(top+8, 16, 12), mygostyle.NoShrink(true)).DragWindow().Children(func() {
+		ui.Box().Style(mygostyle.Height(4), mygostyle.Width(mygostyle.Fill))
+		homeHovered := ui.NewSignal(false)
+		home := ui.ButtonBase().Style(mygostyle.AlignSelf(mygostyle.Start), mygostyle.Gap(4), mygostyle.Align(mygostyle.Center), mygostyle.Margin(0, 0, 10)).Label(style.T("nav.home")).OnHover(homeHovered.Set)
 		home.Children(func() {
-			ui.Icon(c, style.Icon("back", false)).Size(18, 18).TextColor(style.Color(colors.AccentText))
-			t := style.Text(ui.Text(c, style.T(c, "nav.home")), style.Type(c).Body).TextColor(style.Color(colors.AccentText))
-			if home.Hovered() {
-				t.Underline()
-			}
+			ui.Icon(style.Icon("back", false)).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.TextColor(style.Color(colors.AccentText)))
+			style.Text(ui.Text(style.T("nav.home")), style.Type().Body).Style(
+				mygostyle.TextColor(style.Color(colors.AccentText)),
+				hoverStyle(homeHovered, mygostyle.Underline(true)),
+			)
 		})
-		if home.Clicked() {
+		home.OnClick(func() {
 			a.router.Push("/home")
-		}
-		style.Text(ui.Text(c, style.T(c, "nav.settings")), style.Type(c).Title1).TextColor(style.Color(colors.TextPrimary)).Padding(0, 4)
+			a.dirty()
+		})
+		style.Text(ui.Text(style.T("nav.settings")), style.Type().Title1).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Padding(0, 4))
 	})
-	ui.Scroll(c).Grow(1).MinHeight(0).Children(func() {
-		ui.Column(c).Padding(12, 16, 20).Gap(16).Children(func() {
-			a.accountCard(c, current == "account")
+	ui.ScrollView().Style(mygostyle.Grow(1), mygostyle.MinHeight(0)).Children(func() {
+		ui.Column().Style(mygostyle.Padding(12, 16, 20), mygostyle.Gap(16)).Children(func() {
+			a.accountCard(current == "account")
 			server := a.chosenServer()
 			admin, _ := a.admin()
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if admins, _ := a.adminServers(); len(admins) > 0 {
-				ui.Column(c.Key("tools")).Gap(2).Children(func() {
-					sidebarHeading(c, style.T(c, "settings.advancedGroup"))
+				ui.Column().Key("tools").Style(mygostyle.Gap(2)).Children(func() {
+					sidebarHeading(style.T("settings.advancedGroup"))
 					for _, s := range tools {
-						a.toolLink(c, s, s.id == current)
+						a.toolLink(s, s.id == current)
 					}
 				})
 			}
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for _, g := range settingsGroups {
 				if g.server && server == nil {
 					continue
@@ -328,16 +337,16 @@ func (a *App) settingsSidebar(c *ui.Context, current string) {
 						sections = append(sections, shownSections([]string{id}, admin)...)
 					}
 				}
-				ui.Column(c.Key(cmp.Or(g.title, g.entries[0]))).Gap(2).Children(func() {
+				ui.Column().Key(cmp.Or(g.title, g.entries[0])).Style(mygostyle.Gap(2)).Children(func() {
 					if g.title != "" {
-						sidebarHeading(c, style.T(c, g.title))
+						sidebarHeading(style.T(g.title))
 					}
 					if g.server && a.choosesServer() {
-						a.serverChoice(c)
+						a.serverChoice()
 					}
 					for _, id := range sections {
 						s, _ := sectionOf(id)
-						a.sidebarLink(c, s, s.id == current)
+						a.sidebarLink(s, s.id == current)
 					}
 				})
 			}
@@ -346,8 +355,8 @@ func (a *App) settingsSidebar(c *ui.Context, current string) {
 }
 
 // sidebarHeading builds the heading of a group in the sidebar.
-func sidebarHeading(c *ui.Context, title string) {
-	style.Text(ui.Text(c, title), style.Type(c).Caption).FontWeight(600).TextColor(style.Color(style.Colors(c).TextTertiary)).Padding(0, 8, 4)
+func sidebarHeading(title string) {
+	style.Text(ui.Text(title), style.Type().Caption).Style(mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(style.Colors().TextTertiary)), mygostyle.Padding(0, 8, 4))
 }
 
 // choosesServer reports whether the settings choose the server whose
@@ -357,51 +366,60 @@ func (a *App) choosesServer() bool { return a.account != nil && len(a.servers) >
 
 // serverChoice builds the choice of the server whose settings are shown,
 // in the sidebar as wide and tall as its rows.
-func (a *App) serverChoice(c *ui.Context) {
+func (a *App) serverChoice() {
 	names := make([]string, len(a.servers))
 	for i, s := range a.servers {
 		names[i] = s.GetName()
 	}
 	chosen := a.chosenServer().GetName()
-	sel := selectOf(c, &chosen, names).FillWidth().MinHeight(40).Radius(10).Margin(0, 0, 6).Label(style.T(c, "settings.serverChoice"))
-	if sel.Changed() {
-		if i := slices.Index(names, chosen); i >= 0 {
+	selectOf(&chosen, names, func(v string) {
+		if i := slices.Index(names, v); i >= 0 {
 			a.settingsState.server = a.servers[i].GetId()
+			a.dirty()
 		}
-	}
+	}).Style(mygostyle.Width(mygostyle.Fill), mygostyle.MinHeight(40), mygostyle.Radius(10), mygostyle.Margin(0, 0, 6)).Label(style.T("settings.serverChoice"))
 }
 
 // sidebarLink builds a section's link in the sidebar.
-func (a *App) sidebarLink(c *ui.Context, s settingsSection, selected bool) {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c.Key(s.id)).Height(40).Padding(0, 8).Gap(12).Radius(10).AlignItems(ui.Center).Label(style.T(c, s.title)).Selected(selected)
-	switch {
-	case selected:
-		b.Background(style.Color(colors.FillSelected))
-	case b.Hovered():
-		b.Background(style.Color(colors.Fill))
+func (a *App) sidebarLink(s settingsSection, selected bool) {
+	colors := style.Colors()
+	attrs := []mygostyle.Attr{
+		mygostyle.Height(40),
+		mygostyle.Padding(0, 8),
+		mygostyle.Gap(12),
+		mygostyle.Radius(10),
+		mygostyle.Align(mygostyle.Center),
 	}
+	if selected {
+		attrs = append(attrs, mygostyle.Background(style.Color(colors.FillSelected)))
+	} else {
+		attrs = append(attrs, mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))))
+	}
+	b := ui.ButtonBase().Key(s.id).Style(attrs...).Label(style.T(s.title)).Selected(selected)
 	b.Children(func() {
-		sectionTile(c, s.icon, s.color)
-		style.Text(ui.Text(c, style.T(c, s.title)), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).SingleLine().Grow(1)
+		sectionTile(s.icon, s.color)
+		style.Text(ui.Text(style.T(s.title)), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true), mygostyle.Grow(1))
 	})
-	if b.Clicked() && !selected {
-		a.replace("/settings/" + s.id)
-	}
+	b.OnClick(func() {
+		if !selected {
+			a.replace("/settings/" + s.id)
+			a.dirty()
+		}
+	})
 }
 
 // sectionTile builds a section's icon on its colored tile.
-func sectionTile(c *ui.Context, icon string, color ui.Color) {
-	ui.Box(c).Size(28, 28).Shrink(0).Radius(7).Background(color).Center().Children(func() {
-		ui.Icon(c, style.Icon(icon, true)).Size(17, 17).TextColor(ui.RGB(255, 255, 255))
+func sectionTile(icon string, color mygostyle.Color) {
+	ui.Box().Style(mygostyle.Width(28), mygostyle.Height(28), mygostyle.NoShrink(true), mygostyle.Radius(7), mygostyle.Background(color), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Children(func() {
+		ui.Icon(style.Icon(icon, true)).Style(mygostyle.Width(17), mygostyle.Height(17), mygostyle.TextColor(mygostyle.RGB(255, 255, 255)))
 	})
 }
 
 // accountName returns the name of the account signed in, and the line
 // under it: how many servers it has, or the server of a standalone user.
-func (a *App) accountName(c *ui.Context) (name, line string) {
+func (a *App) accountName() (name, line string) {
 	if a.account != nil {
-		return a.account.GetName(), style.T(c, "menu.serverCount", "count", len(a.servers))
+		return a.account.GetName(), style.T("menu.serverCount", "count", len(a.servers))
 	}
 	if len(a.servers) > 0 {
 		return a.servers[0].GetUserName(), a.servers[0].GetName()
@@ -410,110 +428,113 @@ func (a *App) accountName(c *ui.Context) (name, line string) {
 }
 
 // accountCard builds the user's card, opening the account's section.
-func (a *App) accountCard(c *ui.Context, active bool) {
-	colors := style.Colors(c)
-	name, line := a.accountName(c)
+func (a *App) accountCard(active bool) {
+	c := ui.Current()
+	colors := style.Colors()
+	name, line := a.accountName()
 	if a.account != nil {
-		line = style.T(c, "auth.mavioAccount")
+		line = style.T("auth.mavioAccount")
 	}
-	b := ui.ButtonBase(c).Padding(12).Gap(12).Radius(14).AlignItems(ui.Center).Label(name).Selected(active)
-	// At rest the card is the surface, as the web UI's, which differs
-	// from the sidebar by a shade; over the sidebar of the desktop's own
-	// material, where an opaque surface would stand apart, it is clear.
-	// Hovered, the fill tints it.
-	// Over keeps the alpha of what is under it, so over the clear card
-	// the fill shows by itself.
 	rest, hovered := style.Color(colors.Surface), style.Color(colors.Fill).Over(style.Color(colors.Surface))
-	if c.Vibrancy() {
-		rest, hovered = ui.Transparent, style.Color(colors.Fill)
+	if c.Vibrancy().Get() {
+		rest, hovered = mygostyle.Transparent, style.Color(colors.Fill)
 	}
-	switch {
-	case active:
-		b.Background(style.Color(colors.FillSelected))
-	case b.Hovered():
-		b.Background(hovered)
-	default:
-		b.Background(rest)
+	attrs := []mygostyle.Attr{
+		mygostyle.Padding(12),
+		mygostyle.Gap(12),
+		mygostyle.Radius(14),
+		mygostyle.Align(mygostyle.Center),
 	}
+	if active {
+		attrs = append(attrs, mygostyle.Background(style.Color(colors.FillSelected)))
+	} else {
+		attrs = append(attrs, mygostyle.Background(rest), mygostyle.Hover(mygostyle.Background(hovered)))
+	}
+	b := ui.ButtonBase().Style(attrs...).Label(name).Selected(active)
 	b.Children(func() {
-		avatar(c, name, 44)
-		ui.Column(c).MinWidth(0).Grow(1).Children(func() {
-			style.Text(ui.Text(c, name), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).SingleLine()
-			style.Text(ui.Text(c, line), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).SingleLine()
+		avatar(name, 44)
+		ui.Column().Style(mygostyle.MinWidth(0), mygostyle.Grow(1)).Children(func() {
+			style.Text(ui.Text(name), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true))
+			style.Text(ui.Text(line), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.SingleLine(true))
 		})
 	})
-	if b.Clicked() && !active {
-		a.replace("/settings/account")
-	}
+	b.OnClick(func() {
+		if !active {
+			a.replace("/settings/account")
+			a.dirty()
+		}
+	})
 }
 
 // settingsSection builds the section with id.
-func (a *App) settingsSection(c *ui.Context, r *ui.Route, id string) {
+func (a *App) settingsSection(r *ui.Route, id string) {
 	switch id {
 	case "appearance":
-		a.appearanceSection(c)
+		a.appearanceSection()
 	case "playback":
-		a.playbackSection(c)
+		a.playbackSection()
 	case "assistant":
-		a.assistantPrefs(c)
+		a.assistantPrefs()
 	case "indexer-search":
-		a.indexerSearch(c)
+		a.indexerSearch()
 	case "account":
-		a.accountSection(c)
+		a.accountSection()
 	case "devices":
-		a.devicesSection(c)
+		a.devicesSection()
 	case "adult":
-		a.adultSection(c)
+		a.adultSection()
 	case "overview":
-		a.overviewSection(c)
+		a.overviewSection()
 	case "general":
-		a.generalSection(c)
+		a.generalSection()
 	case "users":
-		a.usersSection(c, r)
+		a.usersSection(r)
 	case "api-keys":
-		a.apiKeysSection(c)
+		a.apiKeysSection()
 	case "transcoding":
-		a.transcodingSection(c)
+		a.transcodingSection()
 	case "ai":
-		a.aiSection(c, r)
+		a.aiSection(r)
 	case "plugins":
-		a.pluginsSection(c, r)
+		a.pluginsSection(r)
 	case "proxies":
-		a.proxiesSection(c)
+		a.proxiesSection()
 	case "libraries":
-		a.librariesSection(c, r)
+		a.librariesSection(r)
 	case "storage":
-		a.storageSection(c, r)
+		a.storageSection(r)
 	case "acquisition":
-		a.acquisitionSection(c, r)
+		a.acquisitionSection(r)
 	case "wanted":
-		a.wantedSection(c)
+		a.wantedSection()
 	case "downloads":
-		a.downloadsSection(c)
+		a.downloadsSection()
 	case "subtitles":
-		a.subtitlesSection(c, r)
+		a.subtitlesSection(r)
 	case "activity":
-		a.activitySection(c)
+		a.activitySection()
 	case "tasks":
-		a.tasksSection(c)
+		a.tasksSection()
 	case "logs":
-		a.logsSection(c)
+		a.logsSection()
 	case "issues":
-		a.issuesSection(c)
+		a.issuesSection()
 	case "backups":
-		a.backupsSection(c)
+		a.backupsSection()
 	case "about":
-		a.aboutSection(c)
+		a.aboutSection()
 	}
 }
 
 // sectionHeader builds a section's title and the line under it.
-func sectionHeader(c *ui.Context, title, message string) {
-	colors := style.Colors(c)
-	ui.Column(c).Gap(4).Children(func() {
-		style.Text(ui.Text(c, title), style.Type(c).Title1).TextColor(style.Color(colors.TextPrimary))
+func sectionHeader(title, message string) {
+	colors := style.Colors()
+	ui.Column().Style(mygostyle.Gap(4)).Children(func() {
+		// TODO(mygo 1.0): .TextColor(style.Color(colors.TextPrimary)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		style.Text(ui.Text(title), style.Type().Title1).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 		if message != "" {
-			style.Text(ui.Text(c, message), style.Type(c).Body).TextColor(style.Color(colors.TextSecondary))
+			// TODO(mygo 1.0): .TextColor(style.Color(colors.TextSecondary)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			style.Text(ui.Text(message), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 		}
 	})
 }
@@ -526,28 +547,33 @@ type settingsGroup struct {
 
 // group builds a group, with a title over it and a footer under it, of
 // the rows fn adds.
-func group(c *ui.Context, key, title, footer string, fn func(g *settingsGroup)) {
-	groupWith(c, key, title, nil, footer, fn)
+func group(key, title, footer string, fn func(g *settingsGroup)) {
+	groupWith(key, title, nil, footer, fn)
 }
 
 // groupWith is group with a control at the end of its title, such as a
 // filter of its rows.
-func groupWith(c *ui.Context, key, title string, control func(), footer string, fn func(g *settingsGroup)) {
-	colors := style.Colors(c)
-	ui.Column(c.Key(key)).Gap(8).Children(func() {
+func groupWith(key, title string, control func(), footer string, fn func(g *settingsGroup)) {
+	c := ui.Current()
+	colors := style.Colors()
+	ui.Column().Key(key).Style(mygostyle.Gap(8)).Children(func() {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if title != "" || control != nil {
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Padding(0, 4).Children(func() {
-				style.Text(ui.Text(c, title), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).Grow(1)
+			ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Padding(0, 4)).Children(func() {
+				// TODO(mygo 1.0): .TextColor(style.Color(colors.TextPrimary)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				style.Text(ui.Text(title), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Grow(1))
 				if control != nil {
 					control()
 				}
 			})
 		}
-		ui.Column(c).Radius(14).Clip().Background(style.Color(colors.Surface)).Children(func() {
+		// TODO(mygo 1.0): .Background(style.Color(colors.Surface)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(mygostyle.Radius(14), mygostyle.Overflow(mygostyle.Clip), mygostyle.Background(style.Color(colors.Surface))).Children(func() {
 			fn(&settingsGroup{c: c})
 		})
 		if footer != "" {
-			style.Text(ui.Text(c, footer), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).Padding(0, 4)
+			// TODO(mygo 1.0): .TextColor(style.Color(colors.TextSecondary)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			style.Text(ui.Text(footer), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.Padding(0, 4))
 		}
 	})
 }
@@ -555,7 +581,7 @@ func groupWith(c *ui.Context, key, title string, control func(), footer string, 
 // divider separates a row from the one before it.
 func (g *settingsGroup) divider() {
 	if g.rows > 0 {
-		ui.Box(g.c).Height(1).Margin(0, 0, 0, 16).Background(style.Color(style.Colors(g.c).Border))
+		ui.Box().Style(mygostyle.Height(1), mygostyle.Margin(0, 0, 0, 16), mygostyle.Background(style.Color(style.Colors().Border)))
 	}
 	g.rows++
 }
@@ -563,17 +589,16 @@ func (g *settingsGroup) divider() {
 // row adds a row of a label, the line under it, what leads it and its
 // control.
 func (g *settingsGroup) row(label, detail string, leading, control func()) {
-	c := g.c
 	g.divider()
-	colors := style.Colors(c)
-	ui.Row(c.Key(g.rows)).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Children(func() {
+	colors := style.Colors()
+	ui.Row().Key(g.rows).Style(mygostyle.MinHeight(52), mygostyle.Padding(10, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
 		if leading != nil {
 			leading()
 		}
-		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-			style.Text(ui.Text(c, label), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
+			style.Text(ui.Text(label), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 			if detail != "" {
-				style.Text(ui.Text(c, detail), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).Selectable()
+				style.Text(ui.Text(detail), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary))).Selectable()
 			}
 		})
 		if control != nil {
@@ -583,199 +608,259 @@ func (g *settingsGroup) row(label, detail string, leading, control func()) {
 }
 
 // switchRow adds a row of a switch, which a click anywhere on the row
-// toggles, and reports a change of *on.
-func (g *settingsGroup) switchRow(label, detail string, on *bool) bool {
-	return g.switchRowOf(label, detail, on, false)
+// toggles. When onChange is given, it runs after *on changes.
+func (g *settingsGroup) switchRow(label, detail string, on *bool, onChange ...func(bool)) {
+	g.switchRowOf(label, detail, on, false, onChange...)
 }
 
 // switchRowOf is switchRow, its switch disabled when disabled.
-func (g *settingsGroup) switchRowOf(label, detail string, on *bool, disabled bool) bool {
-	c := g.c
+func (g *settingsGroup) switchRowOf(label, detail string, on *bool, disabled bool, onChange ...func(bool)) {
 	g.divider()
-	changed := false
-	b := ui.ButtonBase(c.Key(g.rows)).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Label(label).Disabled(disabled)
-	fg, sub := rowColors(c, b)
+	var cb func(bool)
+	if len(onChange) > 0 {
+		cb = onChange[0]
+	}
+	sig := bindBoolChange(on, cb)
+	b := ui.ButtonBase().Key(g.rows).Style(mygostyle.MinHeight(52), mygostyle.Padding(10, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Label(label).Disabled(disabled)
+	fg, sub := rowColors(b)
 	b.Children(func() {
-		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-			style.Text(ui.Text(c, label), style.Type(c).Body).TextColor(fg)
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
+			style.Text(ui.Text(label), style.Type().Body).Style(mygostyle.TextColor(fg))
 			if detail != "" {
-				style.Text(ui.Text(c, detail), style.Type(c).Footnote).TextColor(sub)
+				style.Text(ui.Text(detail), style.Type().Footnote).Style(mygostyle.TextColor(sub))
 			}
 		})
-		changed = ui.Switch(c, on).Label(label).Disabled(disabled).Changed()
+		ui.Switch(sig, "").Label(label).Disabled(disabled)
 	})
-	if b.Clicked() && !changed && !disabled {
-		*on, changed = !*on, true
-	}
-	return changed
+	b.OnClick(func() {
+		if !disabled {
+			sig.Set(!sig.Peek())
+		}
+	})
 }
 
 // link adds a row of a page's link, or of what is listed when it opens
-// nothing: its tile when icon is set, its label and the line under it. It
-// reports a click.
-func (g *settingsGroup) link(key, icon string, color ui.Color, label, detail string, opens bool) bool {
-	return g.linkBelow(key, icon, color, label, detail, opens, nil)
+// nothing: its tile when icon is set, its label and the line under it.
+func (g *settingsGroup) link(key, icon string, color mygostyle.Color, label, detail string, opens bool, onClick ...func()) ui.Element {
+	return g.linkBelow(key, icon, color, label, detail, opens, nil, onClick...)
 }
 
 // linkBelow is link with below, if any, built under the row's detail.
-func (g *settingsGroup) linkBelow(key, icon string, color ui.Color, label, detail string, opens bool, below func()) bool {
-	c := g.c
+func (g *settingsGroup) linkBelow(key, icon string, color mygostyle.Color, label, detail string, opens bool, below func(), onClick ...func()) ui.Element {
 	g.divider()
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c.Key(key)).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Justify(ui.Start).Label(label).Disabled(!opens)
-	if opens && b.Hovered() && !style.TV(c) {
-		b.Background(style.Color(colors.Fill))
+	colors := style.Colors()
+	dirty := currentDirty()
+	attrs := []mygostyle.Attr{
+		mygostyle.MinHeight(52),
+		mygostyle.Padding(10, 16),
+		mygostyle.Gap(12),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Justify(mygostyle.Start),
 	}
+	if opens && !style.TV() {
+		attrs = append(attrs, mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))))
+	}
+	b := ui.ButtonBase().Key(key).Style(attrs...).Label(label).Disabled(!opens)
 	fg, sub := style.Color(colors.TextPrimary), style.Color(colors.TextSecondary)
 	if opens {
-		fg, sub = rowColors(c, b)
+		fg, sub = rowColors(b)
 	}
 	b.Children(func() {
 		if icon != "" {
-			sectionTile(c, icon, color)
+			sectionTile(icon, color)
 		}
-		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-			style.Text(ui.Text(c, label), style.Type(c).Body).TextColor(fg).MaxLines(1)
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
+			style.Text(ui.Text(label), style.Type().Body).Style(mygostyle.TextColor(fg), mygostyle.MaxLines(1))
 			if detail != "" {
-				style.Text(ui.Text(c, detail), style.Type(c).Footnote).TextColor(sub)
+				style.Text(ui.Text(detail), style.Type().Footnote).Style(mygostyle.TextColor(sub))
 			}
 			if below != nil {
 				below()
 			}
 		})
 		if opens {
-			ui.Icon(c, style.Icon("forward", false)).Size(16, 16).Shrink(0).TextColor(sub)
+			ui.Icon(style.Icon("forward", false)).Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.NoShrink(true), mygostyle.TextColor(sub))
 		}
 	})
-	return opens && b.Clicked()
+	if opens && len(onClick) > 0 && onClick[0] != nil {
+		fn := onClick[0]
+		b.OnClick(func() {
+			fn()
+			dirty()
+		})
+	}
+	return b
 }
 
 // rowColors returns the colors of a row's text and the line under it: in
 // the TV mode a row with focus turns white, its text black, its corners
 // rounded as its group's (docs/tv.md §4).
-func rowColors(c *ui.Context, b ui.Element) (fg, sub ui.Color) {
-	colors := style.Colors(c)
-	if !style.TV(c) {
+func rowColors(b ui.Element) (fg, sub mygostyle.Color) {
+	colors := style.Colors()
+	if !style.TV() {
 		return style.Color(colors.TextPrimary), style.Color(colors.TextSecondary)
 	}
-	b.FocusRing(false).Radius(14)
+	b.FocusRing(false).Style(
+		mygostyle.Radius(14),
+		mygostyle.Focused(
+			mygostyle.Background(mygostyle.RGB(255, 255, 255)),
+			mygostyle.Shadow(mygostyle.BoxShadow{Y: 8, Blur: 24, Color: style.Color(colors.TvFocusShadow)}),
+		),
+	)
 	if !b.Focused() {
 		return style.Color(colors.TextPrimary), style.Color(colors.TextSecondary)
 	}
-	b.Background(ui.RGB(255, 255, 255)).Shadow(0, 8, 24, 0, style.Color(colors.TvFocusShadow))
-	return ui.RGB(0, 0, 0), style.Color(design.LightColors.TextSecondary)
+	return mygostyle.RGB(0, 0, 0), style.Color(design.LightColors.TextSecondary)
 }
 
 // disclosure adds a row showing or hiding the rows under it, and turns
 // *open when clicked.
 func (g *settingsGroup) disclosure(label string, open *bool) {
-	c := g.c
 	g.divider()
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c.Key(g.rows)).MinHeight(44).Padding(0, 16).Gap(12).AlignItems(ui.Center).Label(label)
-	if b.Hovered() && !style.TV(c) {
-		b.Background(style.Color(colors.Fill))
+	colors := style.Colors()
+	dirty := currentDirty()
+	attrs := []mygostyle.Attr{
+		mygostyle.MinHeight(44),
+		mygostyle.Padding(0, 16),
+		mygostyle.Gap(12),
+		mygostyle.Align(mygostyle.Center),
 	}
-	fg, sub := rowColors(c, b)
+	if !style.TV() {
+		attrs = append(attrs, mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))))
+	}
+	b := ui.ButtonBase().Key(g.rows).Style(attrs...).Label(label)
+	fg, sub := rowColors(b)
 	b.Children(func() {
-		style.Text(ui.Text(c, label), style.Type(c).Body).TextColor(fg).Grow(1)
+		style.Text(ui.Text(label), style.Type().Body).Style(mygostyle.TextColor(fg), mygostyle.Grow(1))
 		icon := "forward"
 		if *open {
 			icon = "expand"
 		}
-		ui.Icon(c, style.Icon(icon, false)).Size(16, 16).Shrink(0).TextColor(sub)
+		ui.Icon(style.Icon(icon, false)).Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.NoShrink(true), mygostyle.TextColor(sub))
 	})
-	if b.Clicked() {
+	b.OnClick(func() {
 		*open = !*open
-	}
+		dirty()
+	})
 }
 
 // titleLink builds a link beside a group's title, as the web UI's: the
-// accent's text, dimmed when disabled; it reports a click.
-func titleLink(c *ui.Context, label string, disabled bool) bool {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c).Padding(2, 4).Radius(6).AlignItems(ui.Center).Label(label).Disabled(disabled)
-	color := colors.AccentText
-	switch {
-	case disabled:
-		color = colors.TextTertiary
-	case b.Hovered():
-		b.Background(style.Color(colors.Fill))
+// accent's text, dimmed when disabled.
+func titleLink(label string, disabled bool, onClick ...func()) ui.Element {
+	colors := style.Colors()
+	dirty := currentDirty()
+	attrs := []mygostyle.Attr{
+		mygostyle.Padding(2, 4),
+		mygostyle.Radius(6),
+		mygostyle.Align(mygostyle.Center),
 	}
+	color := colors.AccentText
+	if disabled {
+		color = colors.TextTertiary
+	} else {
+		attrs = append(attrs, mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))))
+	}
+	b := ui.ButtonBase().Style(attrs...).Label(label).Disabled(disabled)
 	b.Children(func() {
-		style.Text(ui.Text(c, label), style.Type(c).Callout).TextColor(style.Color(color))
+		style.Text(ui.Text(label), style.Type().Callout).Style(mygostyle.TextColor(style.Color(color)))
 	})
-	return !disabled && b.Clicked()
+	if !disabled && len(onClick) > 0 && onClick[0] != nil {
+		fn := onClick[0]
+		b.OnClick(func() {
+			fn()
+			dirty()
+		})
+	}
+	return b
 }
 
 // block adds a row of its own content.
 func (g *settingsGroup) block(fn func()) {
 	g.divider()
-	ui.Column(g.c.Key(g.rows)).Padding(16).Gap(16).Children(fn)
+	ui.Column().Key(g.rows).Style(mygostyle.Padding(16), mygostyle.Gap(16)).Children(fn)
 }
 
-// choose builds a drop-down of labels choosing *value, an index of them,
-// and reports a new choice.
-func choose(c *ui.Context, label string, value *int, labels []string) bool {
+// choose builds a drop-down of labels choosing *value, an index of them.
+func choose(label string, value *int, labels []string, onChange ...func(int)) {
 	chosen := labels[max(0, min(*value, len(labels)-1))]
-	if selectOf(c, &chosen, labels).MinWidth(200).Label(label).Changed() {
-		if i := slices.Index(labels, chosen); i >= 0 && i != *value {
+	selectOf(&chosen, labels, func(v string) {
+		if i := slices.Index(labels, v); i >= 0 && i != *value {
 			*value = i
-			return true
+			if len(onChange) > 0 && onChange[0] != nil {
+				onChange[0](i)
+			}
 		}
-	}
-	return false
+	}).Style(mygostyle.MinWidth(200)).Label(label)
 }
 
 // selectSearchFrom is how many options a select lists without a field
 // searching them.
 const selectSearchFrom = 16
 
-// selectOf builds a drop-down of labels choosing *chosen, which Changed
-// reports. On the television, as the web UI's (docs/tv.md §5), it turns
-// white with focus, up and down move focus on from it while it is closed,
-// and select opens its options below it as the menus open, in frosted
-// glass with larger items, on the chosen one.
-func selectOf(c *ui.Context, chosen *string, labels []string) ui.Element {
-	if !style.TV(c) {
-		return deskSelect(c, chosen, labels)
+// selectOf builds a drop-down of labels choosing *chosen.
+func selectOf(chosen *string, labels []string, onChange ...func(string)) ui.Element {
+	var cb func(string)
+	if len(onChange) > 0 {
+		cb = onChange[0]
 	}
-	colors := style.Colors(c)
-	sp := ui.SelectBase(c, chosen)
+	if !style.TV() {
+		return deskSelect(chosen, labels, cb)
+	}
+	colors := style.Colors()
+	dirty := currentDirty()
+	sig := bindSignal(chosen, func(v string) {
+		if cb != nil {
+			cb(v)
+		}
+		dirty()
+	})
+	sp := ui.SelectBase(sig)
 	sp.Trigger.PassArrows()
-	b := sp.Trigger.MinHeight(36).Padding(0, 10).Gap(8).Radius(6).AlignItems(ui.Center).FocusRing(false).
-		Background(style.Color(colors.Fill))
+	b := sp.Trigger.FocusRing(false).Style(
+		mygostyle.MinHeight(36),
+		mygostyle.Padding(0, 10),
+		mygostyle.Gap(8),
+		mygostyle.Radius(6),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Background(style.Color(colors.Fill)),
+		mygostyle.Focused(mygostyle.Background(mygostyle.RGB(255, 255, 255))),
+	)
 	fg, sub := style.Color(colors.TextPrimary), style.Color(colors.TextSecondary)
-	switch {
-	case b.Focused():
-		b.Background(ui.RGB(255, 255, 255))
-		fg, sub = ui.RGB(0, 0, 0), style.Color(design.LightColors.TextSecondary)
-	case sp.Open():
-		b.Background(style.Color(colors.FillSelected))
+	if b.Focused() {
+		fg, sub = mygostyle.RGB(0, 0, 0), style.Color(design.LightColors.TextSecondary)
 	}
 	b.Children(func() {
-		style.Text(ui.Text(c, *chosen), style.Type(c).Callout).TextColor(fg).SingleLine().Grow(1).MinWidth(0)
-		ui.Icon(c, style.Icon("expand", false)).Size(14, 14).Shrink(0).TextColor(sub)
+		style.Text(ui.Text(sig), style.Type().Callout).Style(mygostyle.TextColor(fg), mygostyle.SingleLine(true), mygostyle.Grow(1), mygostyle.MinWidth(0))
+		ui.Icon(style.Icon("expand", false)).Style(mygostyle.Width(14), mygostyle.Height(14), mygostyle.NoShrink(true), mygostyle.TextColor(sub))
 	})
 	shadow := design.ElevationLevel3
 	sp.Popup(func(panel ui.Element) {
-		panel.Margin(8, 0, 0, 0).Radius(14).Material(glass.Blur{Radius: 48}).AlignItems(ui.Stretch).
-			Shadow(shadow.X, shadow.Y, shadow.Blur, shadow.Spread, style.Color(shadow.Color))
-		ui.Scroll(c).MaxHeight(384).Radius(14).Background(style.Color(colors.SurfaceOverlay).Alpha(0.45)).Border(1, style.Color(colors.Border)).Children(func() {
-			ui.Column(c).Padding(6).AlignItems(ui.Stretch).Children(func() {
+		panel.Material(glass.Blur{Radius: 48}).Style(
+			mygostyle.Margin(8, 0, 0, 0),
+			mygostyle.Radius(14),
+			mygostyle.Align(mygostyle.Stretch),
+			mygostyle.Shadow(mygostyle.BoxShadow{X: shadow.X, Y: shadow.Y, Blur: shadow.Blur, Spread: shadow.Spread, Color: style.Color(shadow.Color)}),
+		)
+		ui.ScrollView().Style(mygostyle.MaxHeight(384), mygostyle.Radius(14), mygostyle.Background(style.Color(colors.SurfaceOverlay).Alpha(0.45)), mygostyle.BorderWidth(1), mygostyle.BorderColor(style.Color(colors.Border))).Children(func() {
+			ui.Column().Style(mygostyle.Padding(6), mygostyle.Align(mygostyle.Stretch)).Children(func() {
 				for _, l := range labels {
-					item := sp.Item(l).MinHeight(48).Padding(0, 10).Gap(10).Radius(8).AlignItems(ui.Center)
-					if item.Highlighted() {
-						item.Background(style.Color(colors.Fill))
-					}
+					item := sp.Item(l).Style(
+						mygostyle.MinHeight(48),
+						mygostyle.Padding(0, 10),
+						mygostyle.Gap(10),
+						mygostyle.Radius(8),
+						mygostyle.Align(mygostyle.Center),
+						mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+						mygostyle.Focused(mygostyle.Background(style.Color(colors.Fill))),
+					)
 					item.Children(func() {
-						check := ui.Box(c).Size(16, 16).Shrink(0)
+						check := ui.Box().Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.NoShrink(true))
 						if l == *chosen {
 							check.Children(func() {
-								ui.Icon(c, style.Icon("check", false)).Size(16, 16).TextColor(style.Color(colors.Accent))
+								ui.Icon(style.Icon("check", false)).Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.TextColor(style.Color(colors.Accent)))
 							})
 						}
-						style.Text(ui.Text(c, l), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).SingleLine()
+						style.Text(ui.Text(l), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true))
 					})
 				}
 			})
@@ -784,77 +869,104 @@ func selectOf(c *ui.Context, chosen *string, labels []string) ui.Element {
 	return b
 }
 
-// deskSelect builds selectOf in the desktop layout, as the web UI's
-// select: a quiet button of the fill, and its options in a popup of glass
-// as the menus are, at least as wide as the button, the one pointed at or
-// reached with the keys on the fill and the chosen one checked, never in
-// the accent's color.
-func deskSelect(c *ui.Context, chosen *string, labels []string) ui.Element {
-	colors := style.Colors(c)
-	sp := ui.SelectBase(c, chosen)
-	b := sp.Trigger.MinHeight(28).Padding(0, 6, 0, 8).Gap(6).Radius(6).AlignItems(ui.Center).
-		Background(style.Color(colors.Fill))
-	if b.Hovered() || sp.Open() {
-		b.Background(style.Color(colors.FillSelected))
-	}
+// deskSelect builds selectOf in the desktop layout.
+func deskSelect(chosen *string, labels []string, onChange func(string)) ui.Element {
+	colors := style.Colors()
+	dirty := currentDirty()
+	sig := bindSignal(chosen, func(v string) {
+		if onChange != nil {
+			onChange(v)
+		}
+		dirty()
+	})
+	sp := ui.SelectBase(sig)
+	b := sp.Trigger.Style(
+		mygostyle.MinHeight(28),
+		mygostyle.Padding(0, 6, 0, 8),
+		mygostyle.Gap(6),
+		mygostyle.Radius(6),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Background(style.Color(colors.Fill)),
+		mygostyle.Hover(mygostyle.Background(style.Color(colors.FillSelected))),
+	)
 	b.Children(func() {
-		style.Text(ui.Text(c, *chosen), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary)).SingleLine().Grow(1).MinWidth(0)
-		ui.Icon(c, style.Icon("expand", false)).Size(14, 14).Shrink(0).TextColor(style.Color(colors.TextSecondary))
+		style.Text(ui.Text(sig), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true), mygostyle.Grow(1), mygostyle.MinWidth(0))
+		ui.Icon(style.Icon("expand", false)).Style(mygostyle.Width(14), mygostyle.Height(14), mygostyle.NoShrink(true), mygostyle.TextColor(style.Color(colors.TextSecondary)))
 	})
 	width := b.Bounds().W
-	// Of many options, the popup searches them by what is typed in a
-	// field above them, as the web UI's.
 	searched := len(labels) >= selectSearchFrom
-	query := ui.Local(b, "query", func() string { return "" })
-	if !sp.Open() {
-		*query = ""
-	}
 	shadow := design.ElevationLevel3
 	sp.Popup(func(panel ui.Element) {
-		panel.Margin(4, 0, 0, 0).MinWidth(width).Radius(14).AlignItems(ui.Stretch).
-			Shadow(shadow.X, shadow.Y, shadow.Blur, shadow.Spread, style.Color(shadow.Color))
-		if searched {
-			panel.MinWidth(max(width, 256)).Background(style.Color(colors.SurfaceOverlay)).Border(1, style.Color(colors.Border))
+		query := ui.NewSignal("")
+		panelAttrs := []mygostyle.Attr{
+			mygostyle.Margin(4, 0, 0, 0),
+			mygostyle.MinWidth(width),
+			mygostyle.Radius(14),
+			mygostyle.Align(mygostyle.Stretch),
+			mygostyle.Shadow(mygostyle.BoxShadow{X: shadow.X, Y: shadow.Y, Blur: shadow.Blur, Spread: shadow.Spread, Color: style.Color(shadow.Color)}),
 		}
-		shown := labels
 		if searched {
-			ui.SearchField(c, query).Placeholder(style.T(c, "nav.search")).AutoFocus().Margin(6, 6, 0)
-			q := strings.ToLower(strings.TrimSpace(*query))
-			shown = slices.DeleteFunc(slices.Clone(labels), func(l string) bool { return !strings.Contains(strings.ToLower(l), q) })
-			if len(shown) == 0 {
-				style.Text(ui.Text(c, style.T(c, "schema.noMatches")), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary)).Padding(8, 16)
-			}
+			panelAttrs = append(panelAttrs,
+				mygostyle.MinWidth(max(width, 256)),
+				mygostyle.Background(style.Color(colors.SurfaceOverlay)),
+				mygostyle.BorderWidth(1),
+				mygostyle.BorderColor(style.Color(colors.Border)),
+			)
 		}
-		scroll := ui.Scroll(c).MaxHeight(384).Radius(14)
+		panel.Style(panelAttrs...)
+		if searched {
+			ui.SearchField(query).Placeholder(style.T("nav.search")).AutoFocus().Style(mygostyle.Margin(6, 6, 0))
+		}
+		scrollAttrs := []mygostyle.Attr{mygostyle.MaxHeight(384), mygostyle.Radius(14)}
 		if !searched {
-			scroll.Background(style.Color(colors.SurfaceOverlay)).Border(1, style.Color(colors.Border))
+			scrollAttrs = append(scrollAttrs,
+				mygostyle.Background(style.Color(colors.SurfaceOverlay)),
+				mygostyle.BorderWidth(1),
+				mygostyle.BorderColor(style.Color(colors.Border)),
+			)
 		}
-		scroll.Children(func() {
-			ui.Column(c).Padding(6).AlignItems(ui.Stretch).Children(func() {
-				for _, l := range shown {
-					item := sp.Item(l).MinHeight(28).Padding(0, 8).Gap(8).Radius(6).AlignItems(ui.Center)
-					if item.Highlighted() {
-						item.Background(style.Color(colors.Fill))
-					}
-					item.Children(func() {
-						check := ui.Box(c).Size(16, 16).Shrink(0)
-						if l == *chosen {
-							check.Children(func() {
-								ui.Icon(c, style.Icon("check", false)).Size(16, 16).TextColor(style.Color(colors.Accent))
-							})
-						}
-						style.Text(ui.Text(c, l), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).SingleLine()
-					})
+		ui.Dynamic(func() {
+			shown := labels
+			if searched {
+				q := strings.ToLower(strings.TrimSpace(query.Get()))
+				shown = slices.DeleteFunc(slices.Clone(labels), func(l string) bool { return !strings.Contains(strings.ToLower(l), q) })
+				if len(shown) == 0 {
+					style.Text(ui.Text(style.T("schema.noMatches")), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.Padding(8, 16))
+					return
 				}
+			}
+			ui.ScrollView().Style(scrollAttrs...).Children(func() {
+				ui.Column().Style(mygostyle.Padding(6), mygostyle.Align(mygostyle.Stretch)).Children(func() {
+					for _, l := range shown {
+						item := sp.Item(l).Style(
+							mygostyle.MinHeight(28),
+							mygostyle.Padding(0, 8),
+							mygostyle.Gap(8),
+							mygostyle.Radius(6),
+							mygostyle.Align(mygostyle.Center),
+							mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+							mygostyle.Focused(mygostyle.Background(style.Color(colors.Fill))),
+						)
+						item.Children(func() {
+							check := ui.Box().Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.NoShrink(true))
+							if l == sig.Peek() {
+								check.Children(func() {
+									ui.Icon(style.Icon("check", false)).Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.TextColor(style.Color(colors.Accent)))
+								})
+							}
+							style.Text(ui.Text(l), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true))
+						})
+					}
+				})
 			})
 		})
 	})
 	return b
 }
 
-func (a *App) appearanceSection(c *ui.Context) {
-	colors := style.Colors(c)
-	sectionHeader(c, style.T(c, "settings.appearance"), style.T(c, "settings.appearanceMessage"))
+func (a *App) appearanceSection() {
+	colors := style.Colors()
+	sectionHeader(style.T("settings.appearance"), style.T("settings.appearanceMessage"))
 	themes := []struct {
 		appearance Appearance
 		key        string
@@ -863,29 +975,31 @@ func (a *App) appearanceSection(c *ui.Context) {
 		{AppearanceLight, "settings.light"},
 		{AppearanceDark, "settings.dark"},
 	}
-	ui.Row(c).Gap(16).Children(func() {
+	ui.Row().Style(mygostyle.Gap(16)).Children(func() {
 		for _, th := range themes {
 			on := a.Appearance() == th.appearance
-			b := ui.ButtonBase(c.Key(th.key)).Basis(0).Grow(1).Column().Gap(8).AlignItems(ui.Center).Label(style.T(c, th.key))
+			hovered := ui.NewSignal(false)
+			b := ui.ButtonBase().Key(th.key).Style(mygostyle.Basis(0), mygostyle.Grow(1), mygostyle.Direction(mygostyle.Vertical), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Label(style.T(th.key)).OnHover(hovered.Set)
 			b.Children(func() {
-				themePreview(c, th.appearance, on || b.Hovered())
-				t := style.Text(ui.Text(c, style.T(c, th.key)), style.Type(c).Callout)
+				themePreview(th.appearance, on, hovered)
+				t := style.Text(ui.Text(style.T(th.key)), style.Type().Callout)
 				if on {
-					t.FontWeight(600).TextColor(style.Color(colors.TextPrimary))
+					t.Style(mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.TextPrimary)))
 				} else {
-					t.TextColor(style.Color(colors.TextSecondary))
+					t.Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 				}
 			})
-			if b.Clicked() {
+			b.OnClick(func() {
 				a.setAppearance(th.appearance)
-			}
+				a.dirty()
+			})
 		}
 	})
 	locales := append([]string{""}, design.Locales...)
 	labels := make([]string, len(locales))
 	for i, l := range locales {
 		if l == "" {
-			labels[i] = style.T(c, "settings.systemLanguage")
+			labels[i] = style.T("settings.systemLanguage")
 			continue
 		}
 		name := display.Self.Name(language.Make(l))
@@ -894,47 +1008,56 @@ func (a *App) appearanceSection(c *ui.Context) {
 		}
 		labels[i] = name
 	}
-	group(c, "language", "", "", func(g *settingsGroup) {
-		g.row(style.T(c, "settings.language"), "", nil, func() {
+	group("language", "", "", func(g *settingsGroup) {
+		g.row(style.T("settings.language"), "", nil, func() {
 			i := max(slices.Index(locales, a.prefs.Language), 0)
-			if choose(c, style.T(c, "settings.language"), &i, labels) {
-				a.setLanguage(locales[i])
-			}
+			choose(style.T("settings.language"), &i, labels, func(next int) {
+				a.setLanguage(locales[next])
+			})
 		})
 	})
-	group(c, "tv", "", style.T(c, "settings.tvModeNote"), func(g *settingsGroup) {
+	group("tv", "", style.T("settings.tvModeNote"), func(g *settingsGroup) {
 		on := a.prefs.TV
-		if g.switchRow(style.T(c, "settings.tvMode"), style.T(c, "settings.tvModeMessage"), &on) {
-			a.setTV(on)
-		}
+		g.switchRow(style.T("settings.tvMode"), style.T("settings.tvModeMessage"), &on, func(v bool) {
+			a.setTV(v)
+		})
 	})
 }
 
 // themePreview builds a small window in a theme; System shows both
 // halves.
-func themePreview(c *ui.Context, theme Appearance, on bool) {
-	colors := style.Colors(c)
+func themePreview(theme Appearance, on bool, hovered *ui.Signal[bool]) {
+	colors := style.Colors()
 	pane := func(dark bool) {
-		bg, side, line := ui.RGB(0xF2, 0xF2, 0xF7), ui.RGB(255, 255, 255), ui.RGB(0xD1, 0xD1, 0xD6)
+		bg, side, line := mygostyle.RGB(0xF2, 0xF2, 0xF7), mygostyle.RGB(255, 255, 255), mygostyle.RGB(0xD1, 0xD1, 0xD6)
 		if dark {
-			bg, side, line = ui.RGB(0x1C, 0x1C, 0x1E), ui.RGB(0x2C, 0x2C, 0x2E), ui.RGB(0x3A, 0x3A, 0x3C)
+			bg, side, line = mygostyle.RGB(0x1C, 0x1C, 0x1E), mygostyle.RGB(0x2C, 0x2C, 0x2E), mygostyle.RGB(0x3A, 0x3A, 0x3C)
 		}
-		ui.Row(c).Basis(0).Grow(1).AlignItems(ui.Stretch).Padding(8).Gap(6).Background(bg).Children(func() {
-			ui.Box(c).Basis(0).Grow(1).Radius(4).Background(side)
-			ui.Column(c).Basis(0).Grow(3).Gap(6).Children(func() {
-				ui.Box(c).Basis(0).Grow(1).Radius(4).LinearGradient(ui.LinearGradient{
+		ui.Row().Style(mygostyle.Basis(0), mygostyle.Grow(1), mygostyle.Align(mygostyle.Stretch), mygostyle.Padding(8), mygostyle.Gap(6), mygostyle.Background(bg)).Children(func() {
+			ui.Box().Style(mygostyle.Basis(0), mygostyle.Grow(1), mygostyle.Radius(4), mygostyle.Background(side))
+			ui.Column().Style(mygostyle.Basis(0), mygostyle.Grow(3), mygostyle.Gap(6)).Children(func() {
+				ui.Box().Style(mygostyle.Basis(0), mygostyle.Grow(1), mygostyle.Radius(4), ui.GradientFill(ui.LinearGradient{
 					Angle: 135,
-					Stops: []ui.GradientStop{{At: 0, Color: ui.RGB(0xFF, 0xD3, 0x4E)}, {At: 0.5, Color: ui.RGB(0xFF, 0x9A, 0x2E)}, {At: 1, Color: ui.RGB(0xF0, 0x41, 0x2F)}},
-				})
-				ui.Box(c).Height(6).Width(60).Radius(3).Background(line)
-				ui.Box(c).Basis(0).Grow(1)
+					Stops: []ui.GradientStop{{At: 0, Color: mygostyle.RGB(0xFF, 0xD3, 0x4E)}, {At: 0.5, Color: mygostyle.RGB(0xFF, 0x9A, 0x2E)}, {At: 1, Color: mygostyle.RGB(0xF0, 0x41, 0x2F)}},
+				}))
+				ui.Box().Style(mygostyle.Height(6), mygostyle.Width(60), mygostyle.Radius(3), mygostyle.Background(line))
+				ui.Box().Style(mygostyle.Basis(0), mygostyle.Grow(1))
 			})
 		})
 	}
-	box := ui.Row(c).FillWidth().AspectRatio(1.6).Radius(12).Clip().AlignItems(ui.Stretch).Border(1, style.Color(colors.Border))
-	if on {
-		box.Border(2, style.Color(colors.Accent))
-	}
+	box := ui.Row().Style(
+		mygostyle.Width(mygostyle.Fill),
+		mygostyle.AspectRatio(1.6),
+		mygostyle.Radius(12),
+		mygostyle.Overflow(mygostyle.Clip),
+		mygostyle.Align(mygostyle.Stretch),
+		mygostyle.Dynamic(func() mygostyle.Attr {
+			if on || (hovered != nil && hovered.Get()) {
+				return mygostyle.Of(mygostyle.BorderWidth(2), mygostyle.BorderColor(style.Color(colors.Accent)))
+			}
+			return mygostyle.Of(mygostyle.BorderWidth(1), mygostyle.BorderColor(style.Color(colors.Border)))
+		}),
+	)
 	box.Children(func() {
 		if theme == AppearanceSystem {
 			pane(false)
@@ -946,9 +1069,9 @@ func themePreview(c *ui.Context, theme Appearance, on bool) {
 }
 
 // qualityName returns how a quality is called.
-func qualityName(c *ui.Context, q quality) string {
+func qualityName(q quality) string {
 	if q.key == "original" || q.key == "auto" {
-		return style.T(c, "player.quality"+strings.ToUpper(q.key[:1])+q.key[1:])
+		return style.T("player.quality" + strings.ToUpper(q.key[:1]) + q.key[1:])
 	}
 	return q.key
 }
@@ -956,36 +1079,36 @@ func qualityName(c *ui.Context, q quality) string {
 // playbackSection builds playback: this device's quality, autoplay and
 // windows, then the account's languages and when subtitles show, then
 // how subtitles look.
-func (a *App) playbackSection(c *ui.Context) {
-	sectionHeader(c, style.T(c, "settings.playback"), style.T(c, "settings.playbackMessage"))
-	group(c, "playback", "", "", func(g *settingsGroup) {
-		g.row(style.T(c, "settings.maxQuality"), "", nil, func() {
+func (a *App) playbackSection() {
+	sectionHeader(style.T("settings.playback"), style.T("settings.playbackMessage"))
+	group("playback", "", "", func(g *settingsGroup) {
+		g.row(style.T("settings.maxQuality"), "", nil, func() {
 			labels := make([]string, len(qualities))
 			for i, q := range qualities {
-				labels[i] = qualityName(c, q)
+				labels[i] = qualityName(q)
 			}
 			i := slices.IndexFunc(qualities, func(q quality) bool { return q.key == a.quality().key })
-			if choose(c, style.T(c, "settings.maxQuality"), &i, labels) {
-				a.prefs.Quality = qualities[i].key
+			choose(style.T("settings.maxQuality"), &i, labels, func(next int) {
+				a.prefs.Quality = qualities[next].key
 				a.savePreferences()
-			}
+			})
 		})
 		on := a.autoplayNext()
-		if g.switchRow(style.T(c, "settings.autoplayNext"), "", &on) {
-			a.prefs.NoAutoplayNext = !on
+		g.switchRow(style.T("settings.autoplayNext"), "", &on, func(v bool) {
+			a.prefs.NoAutoplayNext = !v
 			a.savePreferences()
-		}
+		})
 		windows := a.prefs.PlayerWindows
-		if g.switchRow(style.T(c, "settings.playerWindows"), style.T(c, "settings.playerWindowsMessage"), &windows) {
-			a.prefs.PlayerWindows = windows
+		g.switchRow(style.T("settings.playerWindows"), style.T("settings.playerWindowsMessage"), &windows, func(v bool) {
+			a.prefs.PlayerWindows = v
 			a.savePreferences()
-		}
+		})
 	})
 	if len(a.servers) == 0 {
 		return
 	}
-	a.languagesSection(c)
-	a.subtitleStyleSection(c)
+	a.languagesSection()
+	a.subtitleStyleSection()
 }
 
 // subtitleModes are the choices of when subtitles show, in their order.
@@ -1023,13 +1146,13 @@ func (a *App) currentUser(server string) *task[*userv1.User] {
 // read from the first server and saved to each once changed: the
 // preferred audio, primary and secondary subtitle languages, each a select
 // of several of the server's languages.
-func (a *App) languagesSection(c *ui.Context) {
+func (a *App) languagesSection() {
 	if len(a.servers) == 0 {
 		return
 	}
 	server := a.servers[0].GetId()
 	t := a.currentUser(server)
-	if taskStatus(c, t, func() { t.key = "" }, nil) {
+	if taskStatus(t, func() { t.key = "" }, nil) {
 		return
 	}
 	f := &a.settingsState.languages
@@ -1040,28 +1163,27 @@ func (a *App) languagesSection(c *ui.Context) {
 			mode: p.GetSubtitleMode(), playDefaultAudioTrack: !p.HasPlayDefaultAudioTrack() || p.GetPlayDefaultAudioTrack(),
 		}
 	}
-	options := languageOptions(c, a.languages(server))
-	commit := false
+	options := languageOptions(a.languages(server))
 	picker := func(g *settingsGroup, label, none string, codes *[]string) {
 		g.row(label, "", nil, func() {
-			if next, ok := languagesSelect(c, label, none, *codes, options, f.saving); ok {
+			languagesSelect(label, none, *codes, options, f.saving, func(next []string) {
 				*codes = next
-				commit = true
-			}
+				a.saveLanguages(f)
+			})
 		})
 	}
-	footer := style.T(c, "settings.languagesOrderHint")
+	footer := style.T("settings.languagesOrderHint")
 	if f.err != nil {
-		footer = errorMessage(c, f.err)
+		footer = errorMessage(f.err)
 	}
-	group(c, "languages", style.T(c, "settings.languagesSubtitles"), footer, func(g *settingsGroup) {
-		picker(g, style.T(c, "settings.audioLanguages"), style.T(c, "settings.audioLanguagesDefault"), &f.audio)
-		picker(g, style.T(c, "settings.subtitleLanguages"), style.T(c, "settings.subtitleLanguagesApp"), &f.subtitles)
-		picker(g, style.T(c, "settings.secondarySubtitleLanguages"), style.T(c, "settings.secondaryNone"), &f.secondary)
-		g.row(style.T(c, "settings.subtitleMode"), "", nil, func() {
+	group("languages", style.T("settings.languagesSubtitles"), footer, func(g *settingsGroup) {
+		picker(g, style.T("settings.audioLanguages"), style.T("settings.audioLanguagesDefault"), &f.audio)
+		picker(g, style.T("settings.subtitleLanguages"), style.T("settings.subtitleLanguagesApp"), &f.subtitles)
+		picker(g, style.T("settings.secondarySubtitleLanguages"), style.T("settings.secondaryNone"), &f.secondary)
+		g.row(style.T("settings.subtitleMode"), "", nil, func() {
 			labels := make([]string, len(subtitleModes))
 			for i, m := range subtitleModes {
-				labels[i] = style.T(c, m.key)
+				labels[i] = style.T(m.key)
 			}
 			i := slices.IndexFunc(subtitleModes, func(m struct {
 				mode userv1.SubtitleMode
@@ -1070,15 +1192,12 @@ func (a *App) languagesSection(c *ui.Context) {
 			) bool {
 				return m.mode == f.mode
 			})
-			if choose(c, style.T(c, "settings.subtitleMode"), &i, labels) {
-				f.mode = subtitleModes[i].mode
-				commit = true
-			}
+			choose(style.T("settings.subtitleMode"), &i, labels, func(next int) {
+				f.mode = subtitleModes[next].mode
+				a.saveLanguages(f)
+			})
 		})
 	})
-	if commit {
-		a.saveLanguages(f)
-	}
 }
 
 // saveLanguages saves the languages and the mode to every server.
@@ -1113,81 +1232,91 @@ func (a *App) mavioDevSite() string {
 	return strings.TrimSuffix(strings.TrimSuffix(a.account.GetApi(), "/"), "/api")
 }
 
-func (a *App) accountSection(c *ui.Context) {
-	colors := style.Colors(c)
+func (a *App) accountSection() {
+	colors := style.Colors()
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if a.account != nil {
-		sectionHeader(c, style.T(c, "settings.account"), style.T(c, "settings.mavioAccountMessage"))
-		name, line := a.accountName(c)
-		group(c, "account", "", "", func(g *settingsGroup) {
-			g.row(name, line, func() { avatar(c, name, 44) }, func() {
+		sectionHeader(style.T("settings.account"), style.T("settings.mavioAccountMessage"))
+		name, line := a.accountName()
+		group("account", "", "", func(g *settingsGroup) {
+			g.row(name, line, func() { avatar(name, 44) }, func() {
 				if a.opts.OpenURL == nil {
 					return
 				}
-				b := ui.ButtonBase(c).Gap(6).AlignItems(ui.Center).Label(style.T(c, "settings.manageAtMavio"))
+				bHovered := ui.NewSignal(false)
+				b := ui.ButtonBase().Style(mygostyle.Gap(6), mygostyle.Align(mygostyle.Center)).Label(style.T("settings.manageAtMavio")).OnHover(bHovered.Set)
 				b.Children(func() {
-					t := style.Text(ui.Text(c, style.T(c, "settings.manageAtMavio")), style.Type(c).Body).TextColor(style.Color(colors.AccentText))
-					if b.Hovered() {
-						t.Underline()
-					}
-					ui.Icon(c, style.Icon("external", false)).Size(16, 16).TextColor(style.Color(colors.AccentText))
+					style.Text(ui.Text(style.T("settings.manageAtMavio")), style.Type().Body).Style(
+						mygostyle.TextColor(style.Color(colors.AccentText)),
+						hoverStyle(bHovered, mygostyle.Underline(true)),
+					)
+					ui.Icon(style.Icon("external", false)).Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.TextColor(style.Color(colors.AccentText)))
 				})
-				if b.Clicked() {
+				b.OnClick(func() {
 					_ = a.opts.OpenURL(a.mavioDevSite() + "/account")
-				}
+				})
 			})
 		})
 	} else if len(a.servers) > 0 {
 		s := a.servers[0]
-		sectionHeader(c, style.T(c, "settings.account"), style.T(c, "settings.standaloneAccountMessage", "name", s.GetUserName(), "server", s.GetName()))
-		a.authorizeDevice(c, s.GetId())
+		sectionHeader(style.T("settings.account"), style.T("settings.standaloneAccountMessage", "name", s.GetUserName(), "server", s.GetName()))
+		a.authorizeDevice(s.GetId())
 	}
-	a.serversGroup(c)
+	a.serversGroup()
 }
 
 // authorizeDevice builds the signing in of another device showing a Quick
 // Connect code, as the user of a standalone server.
-func (a *App) authorizeDevice(c *ui.Context, server string) {
-	colors := style.Colors(c)
+func (a *App) authorizeDevice(server string) {
+	colors := style.Colors()
 	st := &a.settingsState
-	group(c, "authorize", style.T(c, "auth.authorizeDevice"), "", func(g *settingsGroup) {
+	submit := func() {
+		if len(st.code) < 6 || st.authorize.busy {
+			return
+		}
+		st.authorize.busy, st.authorize.err = true, nil
+		code := st.code
+		a.dirty()
+		go func() {
+			_, err := a.opts.Core.Call(a.ctx, capiv1.Request_builder{
+				AuthorizeQuickConnect: capiv1.AuthorizeQuickConnect_builder{ServerId: server, Code: code}.Build(),
+			}.Build())
+			a.opts.Update(func() {
+				st.authorize.busy, st.authorize.err, st.authorize.done = false, err, err == nil
+				if err == nil {
+					st.code = ""
+				}
+			})
+		}()
+	}
+	group("authorize", style.T("auth.authorizeDevice"), "", func(g *settingsGroup) {
 		g.block(func() {
-			ui.Row(c).Gap(12).AlignItems(ui.End).Wrap().Children(func() {
-				ui.Column(c).Width(160).Gap(6).Children(func() {
-					style.Text(ui.Text(c, style.T(c, "auth.quickConnect")), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
-					in := ui.TextInput(c, &st.code).Placeholder("000000").Label(style.T(c, "auth.quickConnect"))
-					if in.Changed() {
+			codeSig := bindString(&st.code)
+			ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.End), mygostyle.Wrap(true)).Children(func() {
+				ui.Column().Style(mygostyle.Width(160), mygostyle.Gap(6)).Children(func() {
+					style.Text(ui.Text(style.T("auth.quickConnect")), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
+					ui.TextInput(codeSig).Placeholder("000000").OnSubmit(submit).OnChange(func() {
 						digits := strings.Map(func(r rune) rune {
 							if r >= '0' && r <= '9' {
 								return r
 							}
 							return -1
-						}, st.code)
-						st.code = digits[:min(len(digits), 6)]
+						}, codeSig.Peek())
+						digits = digits[:min(len(digits), 6)]
+						if digits != codeSig.Peek() {
+							codeSig.Set(digits)
+						}
+						st.code = digits
 						st.authorize.done, st.authorize.err = false, nil
-					}
+					}).Label(style.T("auth.quickConnect"))
 				})
-				b := ui.PrimaryButton(c, style.T(c, "auth.authorize")).Disabled(len(st.code) < 6 || st.authorize.busy)
-				if b.Clicked() || (len(st.code) == 6 && c.Shortcut(0, ui.KeyEnter)) {
-					st.authorize.busy, st.authorize.err = true, nil
-					code := st.code
-					go func() {
-						_, err := a.opts.Core.Call(a.ctx, capiv1.Request_builder{
-							AuthorizeQuickConnect: capiv1.AuthorizeQuickConnect_builder{ServerId: server, Code: code}.Build(),
-						}.Build())
-						a.opts.Update(func() {
-							st.authorize.busy, st.authorize.err, st.authorize.done = false, err, err == nil
-							if err == nil {
-								st.code = ""
-							}
-						})
-					}()
-				}
+				ui.PrimaryButton(style.T("auth.authorize")).Disabled(func() bool { return len(codeSig.Get()) < 6 || st.authorize.busy }).OnClick(submit)
 			})
 			switch {
 			case st.authorize.done:
-				style.Text(ui.Text(c, style.T(c, "auth.authorized")), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+				style.Text(ui.Text(style.T("auth.authorized")), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 			case st.authorize.err != nil:
-				style.Text(ui.Text(c, errorMessage(c, st.authorize.err)), style.Type(c).Callout).TextColor(style.Color(colors.Danger))
+				style.Text(ui.Text(errorMessage(st.authorize.err)), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.Danger)))
 			}
 		})
 	})
@@ -1195,12 +1324,13 @@ func (a *App) authorizeDevice(c *ui.Context, server string) {
 
 // serversGroup builds the servers in the user's order, each with its
 // address, moved up and down.
-func (a *App) serversGroup(c *ui.Context) {
-	colors := style.Colors(c)
+func (a *App) serversGroup() {
+	c := ui.Current()
+	colors := style.Colors()
 	st := &a.settingsState
-	footer := style.T(c, "settings.serversMessage")
+	footer := style.T("settings.serversMessage")
 	if a.account != nil {
-		footer = style.T(c, "settings.serversMavioMessage")
+		footer = style.T("settings.serversMavioMessage")
 	}
 	move := func(i, by int) {
 		ids := make([]string, len(a.servers))
@@ -1218,49 +1348,59 @@ func (a *App) serversGroup(c *ui.Context) {
 			a.listServers()
 		}()
 	}
-	group(c, "servers", style.T(c, "auth.servers"), footer, func(g *settingsGroup) {
+	group("servers", style.T("auth.servers"), footer, func(g *settingsGroup) {
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, s := range a.servers {
-			detail := style.T(c, "auth.signedInAs", "name", s.GetUserName()) + " · " + s.GetAddress()
+			detail := style.T("auth.signedInAs", "name", s.GetUserName()) + " · " + s.GetAddress()
 			leading := func() {
-				ui.Box(c).Size(36, 36).Shrink(0).Radius(9).Background(style.Color(colors.Fill)).Center().Children(func() {
-					style.Text(ui.Text(c, initials(s.GetName())[:min(len(initials(s.GetName())), 1)]), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary))
+				// TODO(mygo 1.0): .Background(style.Color(colors.Fill)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Style(mygostyle.Width(36), mygostyle.Height(36), mygostyle.NoShrink(true), mygostyle.Radius(9), mygostyle.Background(style.Color(colors.Fill)), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Children(func() {
+					// TODO(mygo 1.0): .TextColor(style.Color(colors.TextPrimary)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					style.Text(ui.Text(initials(s.GetName())[:min(len(initials(s.GetName())), 1)]), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 				})
 			}
 			g.row(s.GetName(), detail, leading, func() {
-				ui.Row(c.Key(s.GetId())).Gap(2).AlignItems(ui.Center).Children(func() {
+				ui.Row().Key(s.GetId()).Style(mygostyle.Gap(2), mygostyle.Align(mygostyle.Center)).Children(func() {
 					if len(a.servers) > 1 {
-						up := iconButton(c.Key("up"), "expand", style.T(c, "auth.moveUp")).Size(36, 36).Rotate(180).Disabled(i == 0)
-						if up.Clicked() && i > 0 {
-							move(i, -1)
-						}
-						down := iconButton(c.Key("down"), "expand", style.T(c, "auth.moveDown")).Size(36, 36).Disabled(i == len(a.servers)-1)
-						if down.Clicked() && i < len(a.servers)-1 {
-							move(i, 1)
-						}
+						iconButton("expand", style.T("auth.moveUp")).Key("up-"+s.GetId()).Style(mygostyle.Width(36), mygostyle.Height(36), mygostyle.Rotate(180)).Disabled(i == 0).OnClick(func() {
+							if i > 0 {
+								move(i, -1)
+								a.dirty()
+							}
+						})
+						iconButton("expand", style.T("auth.moveDown")).Key("down-"+s.GetId()).Style(mygostyle.Width(36), mygostyle.Height(36)).Disabled(i == len(a.servers)-1).OnClick(func() {
+							if i < len(a.servers)-1 {
+								move(i, 1)
+								a.dirty()
+							}
+						})
 					}
 					icon := "copy"
 					if st.copied == s.GetId() {
 						icon = "check"
 					}
-					if iconButton(c.Key("copy"), icon, style.T(c, "settings.copyAddress")).Size(36, 36).Clicked() {
+					iconButton(icon, style.T("settings.copyAddress")).Key("copy-"+s.GetId()).Style(mygostyle.Width(36), mygostyle.Height(36)).OnClick(func() {
 						c.WriteClipboard(s.GetAddress())
 						st.copied = s.GetId()
-					}
+						a.dirty()
+					})
 				})
 			})
 		}
 	})
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if st.err != nil {
-		style.Text(ui.Text(c, errorMessage(c, st.err)), style.Type(c).Callout).TextColor(style.Color(colors.Danger))
+		// TODO(mygo 1.0): .TextColor(style.Color(colors.Danger)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		style.Text(ui.Text(errorMessage(st.err)), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.Danger)))
 	}
 }
 
 // devicesSection builds the devices signed in to the server chosen as the
 // user, to sign them out.
-func (a *App) devicesSection(c *ui.Context) {
-	colors := style.Colors(c)
+func (a *App) devicesSection() {
+	colors := style.Colors()
 	st := &a.settingsState
-	sectionHeader(c, style.T(c, "settings.devices"), style.T(c, "settings.devicesMessage"))
+	sectionHeader(style.T("settings.devices"), style.T("settings.devicesMessage"))
 	server := a.chosenServer()
 	if server == nil {
 		return
@@ -1270,10 +1410,11 @@ func (a *App) devicesSection(c *ui.Context) {
 		res, err := a.sessionService(id).ListSessions(ctx, &sessionv1.ListSessionsRequest{})
 		return res.GetSessions(), err
 	})
-	if taskStatus(c, t, func() { st.sessions.key = "" }, nil) {
+	if taskStatus(t, func() { st.sessions.key = "" }, nil) {
 		return
 	}
-	group(c, "sessions", "", "", func(g *settingsGroup) {
+	group("sessions", "", "", func(g *settingsGroup) {
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for _, s := range t.value {
 			name := cmp.Or(s.GetDeviceName(), s.GetClient(), "—")
 			var detail []string
@@ -1282,51 +1423,53 @@ func (a *App) devicesSection(c *ui.Context) {
 			}
 			switch {
 			case s.GetNowPlaying().GetItem() != nil:
-				detail = append(detail, style.T(c, "remote.playing", "name", s.GetNowPlaying().GetItem().GetName()))
+				detail = append(detail, style.T("remote.playing", "name", s.GetNowPlaying().GetItem().GetName()))
 			case s.GetOnline():
-				detail = append(detail, style.T(c, "remote.online"))
+				detail = append(detail, style.T("remote.online"))
 			case s.HasLastSeenTime():
 				detail = append(detail, mediumDateTime(s.GetLastSeenTime().AsTime()))
 			}
 			if s.GetHideAdult() {
-				detail = append(detail, style.T(c, "settings.deviceHidesAdult"))
+				detail = append(detail, style.T("settings.deviceHidesAdult"))
 			}
 			leading := func() {
-				ui.Box(c).Size(36, 36).Shrink(0).Radius(9).Background(style.Color(colors.Fill)).Center().Children(func() {
-					ui.Icon(c, style.Icon("devices", false)).Size(20, 20).TextColor(style.Color(colors.TextPrimary))
+				// TODO(mygo 1.0): .Background(style.Color(colors.Fill)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Style(mygostyle.Width(36), mygostyle.Height(36), mygostyle.NoShrink(true), mygostyle.Radius(9), mygostyle.Background(style.Color(colors.Fill)), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Children(func() {
+					// TODO(mygo 1.0): .TextColor(style.Color(colors.TextPrimary)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Icon(style.Icon("devices", false)).Style(mygostyle.Width(20), mygostyle.Height(20), mygostyle.TextColor(style.Color(colors.TextPrimary)))
 				})
 			}
 			g.row(name, strings.Join(detail, " · "), leading, func() {
-				a.deviceAdultAction(c, id, s)
+				a.deviceAdultAction(id, s)
 				if s.GetCurrent() {
-					style.Text(ui.Text(c, style.T(c, "settings.thisDevice")), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+					// TODO(mygo 1.0): .TextColor(style.Color(colors.TextSecondary)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					style.Text(ui.Text(style.T("settings.thisDevice")), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 					return
 				}
 				if s.GetOnline() {
-					cb := ui.ButtonBase(c.Key("control-"+s.GetId())).Padding(6, 10).Radius(8).Label(style.T(c, "remote.control"))
-					if cb.Hovered() {
-						cb.Background(style.Color(colors.Fill))
-					}
+					cb := ui.ButtonBase().Key("control-"+s.GetId()).Style(mygostyle.Padding(6, 10), mygostyle.Radius(8), mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill)))).Label(style.T("remote.control"))
 					cb.Children(func() {
-						style.Text(ui.Text(c, style.T(c, "remote.control")), style.Type(c).Body).TextColor(style.Color(colors.Accent))
+						style.Text(ui.Text(style.T("remote.control")), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.Accent)))
 					})
-					if cb.Clicked() {
+					cb.OnClick(func() {
 						st.remote = remoteState{open: true, session: s.GetId(), volume: 100}
-					}
+						a.dirty()
+					})
 				}
 				if s.GetPluginId() != "" {
 					return
 				}
-				b := ui.ButtonBase(c.Key(s.GetId())).Padding(6, 10).Radius(8).Label(style.T(c, "auth.signOut")).Disabled(st.revoking != "")
-				if b.Hovered() {
-					b.Background(style.Color(colors.Fill))
-				}
+				b := ui.ButtonBase().Key(s.GetId()).Style(mygostyle.Padding(6, 10), mygostyle.Radius(8), mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill)))).Label(style.T("auth.signOut")).Disabled(st.revoking != "")
 				b.Children(func() {
-					style.Text(ui.Text(c, style.T(c, "auth.signOut")), style.Type(c).Body).TextColor(style.Color(colors.Danger))
+					style.Text(ui.Text(style.T("auth.signOut")), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.Danger)))
 				})
-				if b.Clicked() && st.revoking == "" {
+				b.OnClick(func() {
+					if st.revoking != "" {
+						return
+					}
 					st.revoking, st.err = s.GetId(), nil
 					sid := s.GetId()
+					a.dirty()
 					go func() {
 						_, err := a.sessionService(id).RevokeSession(a.ctx, sessionv1.RevokeSessionRequest_builder{Id: &sid}.Build())
 						a.opts.Update(func() {
@@ -1334,15 +1477,17 @@ func (a *App) devicesSection(c *ui.Context) {
 							st.reload++
 						})
 					}()
-				}
+				})
 			})
 		}
 	})
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if st.err != nil {
-		style.Text(ui.Text(c, errorMessage(c, st.err)), style.Type(c).Callout).TextColor(style.Color(colors.Danger))
+		// TODO(mygo 1.0): .TextColor(style.Color(colors.Danger)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		style.Text(ui.Text(errorMessage(st.err)), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.Danger)))
 	}
 	if st.remote.open {
-		a.remoteDialog(c, &st.remote, id)
+		a.remoteDialog(&st.remote, id)
 	}
 }
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"slices"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
@@ -167,94 +168,99 @@ func (a *App) switchHomeMember(u *authv1.SwitchableUser, pin, password string) {
 
 // switchError tells why switching failed, as the web UI does: a wrong PIN,
 // a wait after too many, or the failure.
-func switchError(c *ui.Context, err error) string {
+func switchError(err error) string {
 	if e := coreError(err); e != nil {
 		switch e.Code {
 		case capiv1.Error_CODE_WRONG_PIN:
-			return style.T(c, "auth.wrongPin")
+			return style.T("auth.wrongPin")
 		case capiv1.Error_CODE_WAIT:
-			return style.T(c, "auth.tooManyPins")
+			return style.T("auth.tooManyPins")
 		case capiv1.Error_CODE_PERMISSION_DENIED:
 			// The server refuses a wrong PIN.
-			return style.T(c, "auth.wrongCode")
+			return style.T("auth.wrongCode")
 		}
 	}
-	return errorMessage(c, err)
+	return errorMessage(err)
 }
 
 // switchMenu builds the user menu's users to switch to, as the web UI's:
 // each with its avatar, the current one checked and those with a PIN
 // locked.
-func (a *App) switchMenu(c *ui.Context) {
+func (a *App) switchMenu() {
 	users := a.switchableUsers()
 	if len(users) == 0 {
 		return
 	}
-	colors := style.Colors(c)
-	menuSeparator(c)
-	style.Text(ui.Text(c, style.T(c, "auth.switchUser")), style.Type(c).Footnote).FontWeight(600).TextColor(style.Color(colors.TextSecondary)).Padding(4, 8)
+	colors := style.Colors()
+	menuSeparator()
+	style.Text(ui.Text(style.T("auth.switchUser")), style.Type().Footnote).Style(mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.Padding(4, 8))
 	for _, u := range users {
-		b := ui.ButtonBase(c.Key("switch-"+u.GetId())).MinHeight(32).Padding(4, 8).Gap(10).Radius(6).AlignItems(ui.Center).Label(u.GetName()).
+		b := ui.ButtonBase().Key("switch-"+u.GetId()).Style(mygostyle.MinHeight(32), mygostyle.Padding(4, 8), mygostyle.Gap(10), mygostyle.Radius(6), mygostyle.Align(mygostyle.Center)).Label(u.GetName()).
 			Disabled(u.GetCurrent() || a.switching.busy)
-		if !u.GetCurrent() && (a.tvFocus(c, b, false) || b.Hovered()) {
-			b.Background(style.Color(colors.Fill))
+		if !u.GetCurrent() {
+			b.Style(mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))))
+			if a.tvFocus(b, false) {
+				b.Style(mygostyle.Background(style.Color(colors.Fill)))
+			}
 		}
 		b.Children(func() {
-			avatar(c, u.GetName(), 24)
-			style.Text(ui.Text(c, u.GetName()), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).SingleLine().Grow(1)
+			avatar(u.GetName(), 24)
+			style.Text(ui.Text(u.GetName()), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true), mygostyle.Grow(1))
 			switch {
 			case u.GetCurrent():
-				ui.Icon(c, style.Icon("check", false)).Size(16, 16).TextColor(style.Color(colors.AccentText))
+				ui.Icon(style.Icon("check", false)).Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.TextColor(style.Color(colors.AccentText)))
 			case u.GetHasPin():
-				ui.Icon(c, style.Icon("lock", false)).Size(14, 14).TextColor(style.Color(colors.TextTertiary))
+				ui.Icon(style.Icon("lock", false)).Style(mygostyle.Width(14), mygostyle.Height(14), mygostyle.TextColor(style.Color(colors.TextTertiary)))
 			}
 		})
-		if b.Clicked() {
+		b.OnClick(func() {
 			if u.GetHasPin() {
 				a.userMenuOpen = false
 			}
 			a.chooseUser(u)
-		}
+			a.dirty()
+		})
 	}
 }
 
 // tvMembers builds the users to switch to on the television's settings,
 // as avatars (docs/tv.md §6.6).
-func (a *App) tvMembers(c *ui.Context) {
+func (a *App) tvMembers() {
 	users := a.switchableUsers()
 	if len(users) == 0 {
 		return
 	}
-	colors := style.Colors(c)
-	group(c, "members", style.T(c, "auth.switchUser"), "", func(g *settingsGroup) {
+	colors := style.Colors()
+	group("members", style.T("auth.switchUser"), "", func(g *settingsGroup) {
 		g.block(func() {
-			ui.Row(c).Padding(16).Gap(24).Wrap().Children(func() {
+			ui.Row().Style(mygostyle.Padding(16), mygostyle.Gap(24), mygostyle.Wrap(true)).Children(func() {
 				for _, u := range users {
-					b := ui.ButtonBase(c.Key("member-" + u.GetId())).Column().Width(96).Padding(8).Gap(8).Radius(14).AlignItems(ui.Center).Label(u.GetName())
-					lit := a.tvFocusLit(c, b, false)
+					b := ui.ButtonBase().Key("member-"+u.GetId()).Style(mygostyle.Direction(mygostyle.Vertical), mygostyle.Width(96), mygostyle.Padding(8), mygostyle.Gap(8), mygostyle.Radius(14), mygostyle.Align(mygostyle.Center)).Label(u.GetName())
+					lit := a.tvFocusLit(b, false)
 					fg := style.Color(colors.TextPrimary)
 					if lit {
-						fg = ui.RGB(0, 0, 0)
+						fg = mygostyle.RGB(0, 0, 0)
 					}
 					b.Children(func() {
-						ui.Box(c).Children(func() {
+						ui.Box().Children(func() {
 							// Every avatar has the ring's room, so that the names line up.
-							ring := ui.Box(c).Padding(3).Radius(999).Border(2, ui.RGBA(0, 0, 0, 0))
+							ringColor := mygostyle.RGBA(0, 0, 0, 0)
 							if u.GetCurrent() {
-								ring.Border(2, style.Color(colors.Accent))
+								ringColor = style.Color(colors.Accent)
 							}
-							ring.Children(func() { avatar(c, u.GetName(), 64) })
+							ui.Box().Style(mygostyle.Padding(3), mygostyle.Radius(999), mygostyle.BorderWidth(2), mygostyle.BorderColor(ringColor)).Children(func() { avatar(u.GetName(), 64) })
 							if u.GetHasPin() {
-								ui.Box(c).Absolute().Right(0).Bottom(0).Padding(4).Radius(999).Background(style.Color(colors.SurfaceOverlay)).Children(func() {
-									ui.Icon(c, style.Icon("lock", true)).Size(14, 14).TextColor(style.Color(colors.TextPrimary))
+								ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Right(0), mygostyle.Bottom(0), mygostyle.Padding(4), mygostyle.Radius(999), mygostyle.Background(style.Color(colors.SurfaceOverlay))).Children(func() {
+									ui.Icon(style.Icon("lock", true)).Style(mygostyle.Width(14), mygostyle.Height(14), mygostyle.TextColor(style.Color(colors.TextPrimary)))
 								})
 							}
 						})
-						style.Text(ui.Text(c, u.GetName()), style.Type(c).Callout).TextColor(fg).SingleLine()
+						style.Text(ui.Text(u.GetName()), style.Type().Callout).Style(mygostyle.TextColor(fg), mygostyle.SingleLine(true))
 					})
-					if b.Clicked() {
+					b.OnClick(func() {
 						a.chooseUser(u)
-					}
+						a.dirty()
+					})
 				}
 			})
 		})
@@ -264,16 +270,16 @@ func (a *App) tvMembers(c *ui.Context) {
 // pinPad builds the dialog asking for the PIN of the user to switch to,
 // as the web UI's: four dots and a keypad, the digits typed too; the PIN
 // is sent once four are entered.
-func (a *App) pinPad(c *ui.Context) {
+func (a *App) pinPad() {
 	st := &a.switching
 	if st.asking == nil {
 		return
 	}
 	if st.password {
-		a.passwordDialog(c)
+		a.passwordDialog()
 		return
 	}
-	colors := style.Colors(c)
+	colors := style.Colors()
 	u := st.asking
 	press := func(k string) {
 		if st.busy {
@@ -295,115 +301,127 @@ func (a *App) pinPad(c *ui.Context) {
 	}
 	cancel := a.cancelSwitch
 	open := true
-	title := style.T(c, "auth.enterPin", "name", u.GetName())
-	ui.Modal(c, &open, func() {
+	openSig := bindBoolChange(&open, func(v bool) {
+		if !v {
+			cancel()
+		}
+	})
+	title := style.T("auth.enterPin", "name", u.GetName())
+	ui.Dialog(openSig, func(_ ui.Element) {
 		// The keys count only inside the dialog, which they are not behind.
 		for d := range 10 {
-			if c.Shortcut(0, ui.Key0+ui.Key(d)) {
+			ui.Shortcut(0, ui.Key0+ui.Key(d), func() {
 				press(string(rune('0' + d)))
-			}
+				a.dirty()
+			})
 		}
-		if c.Shortcut(0, ui.KeyBackspace) {
+		ui.Shortcut(0, ui.KeyBackspace, func() {
 			// On the television Back with no digit entered leaves, as Escape.
-			if st.pin == "" && style.TV(c) {
-				open = false
+			if st.pin == "" && style.TV() {
+				cancel()
 			} else {
 				press("⌫")
 			}
-		}
-		ui.Column(c).Width(288).Gap(0).AlignItems(ui.Center).Label(title).Children(func() {
-			avatar(c, u.GetName(), 56)
-			style.Text(ui.Text(c, title), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary)).Margin(12, 0, 0)
-			ui.Row(c).Gap(16).Margin(20, 0).Children(func() {
+			a.dirty()
+		})
+		ui.Column().Style(mygostyle.Width(288), mygostyle.Gap(0), mygostyle.Align(mygostyle.Center)).Label(title).Children(func() {
+			avatar(u.GetName(), 56)
+			style.Text(ui.Text(title), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Margin(12, 0, 0))
+			ui.Row().Style(mygostyle.Gap(16), mygostyle.Margin(20, 0)).Children(func() {
 				for i := range 4 {
-					dot := ui.Box(c.Key(key("dot", i))).Size(12, 12).Radius(999).Border(2, style.Color(colors.TextPrimary))
+					dotStyle := []mygostyle.Attr{mygostyle.Width(12), mygostyle.Height(12), mygostyle.Radius(999), mygostyle.BorderWidth(2), mygostyle.BorderColor(style.Color(colors.TextPrimary))}
 					if i < len(st.pin) {
-						dot.Background(style.Color(colors.TextPrimary))
+						dotStyle = append(dotStyle, mygostyle.Background(style.Color(colors.TextPrimary)))
 					}
+					ui.Box().Key(key("dot", i)).Style(dotStyle...)
 				}
 			})
 			if st.err != nil {
-				footnote(c, switchError(c, st.err), true)
-				ui.Box(c).Height(12)
+				footnote(switchError(st.err), true)
+				ui.Box().Style(mygostyle.Height(12))
 			}
-			ui.Column(c).Gap(12).Children(func() {
+			ui.Column().Style(mygostyle.Gap(12)).Children(func() {
 				for _, row := range [][]string{{"1", "2", "3"}, {"4", "5", "6"}, {"7", "8", "9"}, {"", "0", "⌫"}} {
-					ui.Row(c.Key(row[1])).Gap(12).Children(func() {
+					ui.Row().Key(row[1]).Style(mygostyle.Gap(12)).Children(func() {
 						for _, k := range row {
 							label := k
 							switch k {
 							case "":
 								// Cancel takes the keypad's empty corner, as on a phone's.
-								label = style.T(c, "action.cancel")
+								label = style.T("action.cancel")
 							case "⌫":
-								label = style.T(c, "action.delete")
+								label = style.T("action.delete")
 							}
-							b := ui.ButtonBase(c.Key("key-"+label)).Size(64, 64).Radius(999).Center().Label(label)
-							if a.tvFocusLit(c, b, false) || b.Hovered() {
-								b.Background(style.Color(colors.FillSelected))
-							} else {
-								b.Background(style.Color(colors.Fill))
+							b := ui.ButtonBase().Key("key-"+label).Style(mygostyle.Width(64), mygostyle.Height(64), mygostyle.Radius(999), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center), mygostyle.Background(style.Color(colors.Fill)), mygostyle.Hover(mygostyle.Background(style.Color(colors.FillSelected)))).Label(label)
+							if a.tvFocusLit(b, false) {
+								b.Style(mygostyle.Background(style.Color(colors.FillSelected)))
 							}
 							b.Children(func() {
 								switch k {
 								case "":
-									style.Text(ui.Text(c, label), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary))
+									style.Text(ui.Text(label), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 								case "⌫":
-									ui.Icon(c, style.Icon("backspace", false)).Size(24, 24).TextColor(style.Color(colors.TextPrimary))
+									ui.Icon(style.Icon("backspace", false)).Style(mygostyle.Width(24), mygostyle.Height(24), mygostyle.TextColor(style.Color(colors.TextPrimary)))
 								default:
-									style.Text(ui.Text(c, k), style.Type(c).Title2).TextColor(style.Color(colors.TextPrimary))
+									style.Text(ui.Text(k), style.Type().Title2).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 								}
 							})
-							if b.Clicked() {
+							b.OnClick(func() {
 								if k == "" {
 									cancel()
 								} else {
 									press(k)
 								}
-							}
+								a.dirty()
+							})
 						}
 					})
 				}
 			})
 		})
 	})
-	if !open {
-		cancel()
-	}
 }
 
 // passwordDialog builds the dialog asking for the password of the Home
 // member to switch to, once mavio.dev asks for it after too many wrong
 // PINs, as the web UI's: the member's avatar, why, the field, and Cancel
 // and Switch User.
-func (a *App) passwordDialog(c *ui.Context) {
+func (a *App) passwordDialog() {
 	st := &a.switching
 	u := st.asking
-	colors := style.Colors(c)
+	colors := style.Colors()
 	open := true
-	title := style.T(c, "auth.enterPassword", "name", u.GetName())
-	ui.Modal(c, &open, func() {
-		ui.Column(c).Width(320).Gap(16).AlignItems(ui.Center).Label(title).Children(func() {
-			avatar(c, u.GetName(), 56)
-			style.Text(ui.Text(c, title), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
-			style.Text(ui.Text(c, style.T(c, "auth.tooManyPinsPassword")), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).TextAlign(ui.Center)
-			in := ui.TextInput(c, &st.secret).Password().AutoFocus().AlignSelf(ui.Stretch).Height(44).Padding(0, 12).Radius(8).
-				Background(style.Color(colors.Surface)).Border(1, style.Color(colors.Border)).Label(style.T(c, "auth.password"))
+	openSig := bindBoolChange(&open, func(v bool) {
+		if !v {
+			a.cancelSwitch()
+		}
+	})
+	secretSig := bindString(&st.secret)
+	submit := func() {
+		if st.secret != "" && !st.busy {
+			a.switchUser(u, "", st.secret)
+			a.dirty()
+		}
+	}
+	title := style.T("auth.enterPassword", "name", u.GetName())
+	ui.Dialog(openSig, func(_ ui.Element) {
+		ui.Column().Style(mygostyle.Width(320), mygostyle.Gap(16), mygostyle.Align(mygostyle.Center)).Label(title).Children(func() {
+			avatar(u.GetName(), 56)
+			style.Text(ui.Text(title), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
+			style.Text(ui.Text(style.T("auth.tooManyPinsPassword")), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.TextAlign(mygostyle.Center))
+			ui.TextInput(secretSig).Password(true).OnSubmit(submit).AutoFocus().Style(mygostyle.AlignSelf(mygostyle.Stretch), mygostyle.Height(44), mygostyle.Padding(0, 12), mygostyle.Radius(8), mygostyle.Background(style.Color(colors.Surface)), mygostyle.BorderWidth(1), mygostyle.BorderColor(style.Color(colors.Border))).Label(style.T("auth.password"))
 			if st.err != nil {
-				footnote(c, switchError(c, st.err), true)
+				footnote(switchError(st.err), true)
 			}
-			ok := st.secret != "" && !st.busy
-			ui.Row(c).Gap(12).AlignSelf(ui.Stretch).Children(func() {
-				if secondaryButton(c, "", style.T(c, "action.cancel")).Grow(1).Clicked() {
-					open = false
-				}
-				if ui.PrimaryButton(c, style.T(c, "auth.switchUser")).Grow(1).Disabled(!ok).Clicked() || in.Submitted() && ok {
-					a.switchUser(u, "", st.secret)
-				}
+			ui.Row().Style(mygostyle.Gap(12), mygostyle.AlignSelf(mygostyle.Stretch)).Children(func() {
+				secondaryButton("", style.T("action.cancel")).Style(mygostyle.Grow(1)).OnClick(func() {
+					a.cancelSwitch()
+					a.dirty()
+				})
+				ui.PrimaryButton(style.T("auth.switchUser")).Style(mygostyle.Grow(1)).Disabled(func() bool {
+					return secretSig.Get() == "" || st.busy
+				}).OnClick(submit)
 			})
 		})
 	})
-	if !open {
-		a.cancelSwitch()
-	}
 }

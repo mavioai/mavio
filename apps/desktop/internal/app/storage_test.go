@@ -50,12 +50,13 @@ func TestStorage(t *testing.T) {
 	}
 	want("Download Folder", "Remove Offline Downloads")
 	ss.offline.draft.folder = "media/incoming"
+	h.app.dirty()
 	h.settle()
 	h.save(shots, "settings-storage-offline")
 	// The first Save is the remote's: the offline downloads' is left of
 	// their Remove.
 	r, _ := h.tt.Find("Remove Offline Downloads")
-	h.tt.ClickAt(r.X-40, r.Y+r.H/2)
+	h.tt.ClickAt(ui.Point{X: r.X - 40, Y: r.Y + r.H/2})
 	h.settle()
 	if _, offline, _ := core(); offline["drive"].GetFolder() != "media/incoming" {
 		t.Errorf("offline = %v, want drive's into media/incoming", offline)
@@ -72,9 +73,11 @@ func TestStorage(t *testing.T) {
 	h.click("Add Remote")
 	want("New Remote", "Choose…")
 	ss.form.name, ss.form.kind = "nas", "sftp"
+	h.app.dirty()
 	h.settle()
 	want("SSH host to connect to.")
 	ss.form.values["host"] = "nas.lan"
+	h.app.dirty()
 	h.settle()
 	h.click("Add")
 	if r := remote("nas"); r.GetParameters()["host"] != "nas.lan" {
@@ -89,6 +92,7 @@ func TestStorage(t *testing.T) {
 	h.app.router.Push(storagePath("new"))
 	h.settle()
 	ss.form.name, ss.form.kind = "gd", "drive"
+	h.app.dirty()
 	h.settle()
 	h.click("Add")
 	want("Use web browser to automatically authenticate rclone with remote?", "Yes", "No")
@@ -104,6 +108,7 @@ func TestStorage(t *testing.T) {
 	// Its settings, saved, and the remote deleted.
 	want("Google Drive", "scope", "Show advanced settings")
 	ss.form.values["scope"] = "drive.readonly"
+	h.app.dirty()
 	h.settle()
 	h.click("Save")
 	want("Saved.")

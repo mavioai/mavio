@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"connectrpc.com/connect"
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
@@ -79,16 +80,16 @@ func aiPath(provider string) string {
 
 // aiSection builds the settings' AI, as the web UI's: the assistant's
 // settings and the providers, or a provider's page.
-func (a *App) aiSection(c *ui.Context, r *ui.Route) {
+func (a *App) aiSection(r *ui.Route) {
 	if id := r.Query("id"); id != "" {
-		a.aiProviderPage(c, id)
+		a.aiProviderPage(id)
 		return
 	}
 	if id := r.Query("conversation"); id != "" {
-		a.conversationPage(c, id)
+		a.conversationPage(id)
 		return
 	}
-	a.aiProviders(c)
+	a.aiProviders()
 }
 
 func (a *App) aiProviderList() *task[[]*pluginv1.AiProvider] {
@@ -110,27 +111,27 @@ func (a *App) providerNames() map[string]string {
 
 // credentialOf is where a provider's credential comes from, or that it has
 // none.
-func credentialOf(c *ui.Context, p *pluginv1.AiProvider) string {
+func credentialOf(p *pluginv1.AiProvider) string {
 	switch {
 	case !p.GetAvailable():
-		return style.T(c, "ai.notSignedIn")
+		return style.T("ai.notSignedIn")
 	case p.GetCredential() == pluginv1.AiCredential_AI_CREDENTIAL_OAUTH:
-		return style.T(c, "ai.signedIn", "label", cmpOr(p.GetOauthLabel(), p.GetName()))
+		return style.T("ai.signedIn", "label", cmpOr(p.GetOauthLabel(), p.GetName()))
 	case p.GetCredential() == pluginv1.AiCredential_AI_CREDENTIAL_API_KEY:
-		return style.T(c, "ai.apiKeyStored")
+		return style.T("ai.apiKeyStored")
 	}
-	return style.T(c, "ai.fromSource", "source", p.GetSource())
+	return style.T("ai.fromSource", "source", p.GetSource())
 }
 
-func (a *App) aiProviders(c *ui.Context) {
-	sectionHeader(c, style.T(c, "settings.ai"), style.T(c, "ai.message"))
+func (a *App) aiProviders() {
+	sectionHeader(style.T("settings.ai"), style.T("ai.message"))
 	providers := a.aiProviderList()
-	a.assistantServerSettings(c)
+	a.assistantServerSettings()
 	if isNoAiGateway(providers.err) {
-		group(c, "no-gateway", "", style.T(c, "ai.noGatewayFooter"), func(g *settingsGroup) {
-			if g.link("plugins", "plugins", ui.RGB(0xAF, 0x52, 0xDE), style.T(c, "ai.noGateway"), style.T(c, "ai.noGatewayDetail"), true) {
+		group("no-gateway", "", style.T("ai.noGatewayFooter"), func(g *settingsGroup) {
+			g.link("plugins", "plugins", mygostyle.RGB(0xAF, 0x52, 0xDE), style.T("ai.noGateway"), style.T("ai.noGatewayDetail"), true, func() {
 				a.router.Push(pluginsPath("", false))
-			}
+			})
 		})
 		return
 	}
@@ -148,7 +149,7 @@ func (a *App) aiProviders(c *ui.Context) {
 	}
 	slices.SortFunc(added, byName)
 	slices.SortFunc(others, byName)
-	group(c, "providers", style.T(c, "ai.providers"), style.T(c, "ai.providersFooter"), func(g *settingsGroup) {
+	group("providers", style.T("ai.providers"), style.T("ai.providersFooter"), func(g *settingsGroup) {
 		for _, p := range added {
 			n := 0
 			for _, m := range models.value {
@@ -156,59 +157,59 @@ func (a *App) aiProviders(c *ui.Context) {
 					n++
 				}
 			}
-			detail := []string{credentialOf(c, p), style.T(c, "ai.modelCount", "count", n)}
+			detail := []string{credentialOf(p), style.T("ai.modelCount", "count", n)}
 			if p.GetCustom() {
-				detail = append(detail, style.T(c, "ai.custom"))
+				detail = append(detail, style.T("ai.custom"))
 			}
-			if g.link("provider-"+p.GetId(), "key", ui.RGB(0x34, 0xC7, 0x59), p.GetName(), strings.Join(detail, " · "), true) {
+			g.link("provider-"+p.GetId(), "key", mygostyle.RGB(0x34, 0xC7, 0x59), p.GetName(), strings.Join(detail, " · "), true, func() {
 				a.router.Push(aiPath(p.GetId()))
-			}
+			})
 		}
 		if providers.loaded && providers.err == nil && len(added) == 0 {
-			g.note(style.T(c, "ai.noProviders"), false)
+			g.note(style.T("ai.noProviders"), false)
 		}
 		if providers.err != nil {
-			g.note(errorMessage(c, providers.err), true)
+			g.note(errorMessage(providers.err), true)
 		}
 		if len(others) > 0 {
-			g.row(style.T(c, "ai.addProvider"), "", nil, func() {
+			g.row(style.T("ai.addProvider"), "", nil, func() {
 				options := make([]modelOption, 0, len(others))
 				for _, p := range others {
 					var ways []string
 					if p.GetApiKey() {
-						ways = append(ways, style.T(c, "ai.apiKey"))
+						ways = append(ways, style.T("ai.apiKey"))
 					}
 					if p.GetOauth() {
-						ways = append(ways, style.T(c, "ai.oauth"))
+						ways = append(ways, style.T("ai.oauth"))
 					}
 					if p.GetCustom() {
-						ways = append(ways, style.T(c, "ai.custom"))
+						ways = append(ways, style.T("ai.custom"))
 					}
 					options = append(options, modelOption{value: p.GetId(), label: p.GetName(), detail: strings.Join(ways, " · "), provider: p.GetId()})
 				}
 				chosen := ""
-				if modelPicker(c, style.T(c, "ai.addProvider"), style.T(c, "ai.chooseProvider"), &chosen, options, false, 256) {
-					a.router.Push(aiPath(chosen))
-				}
+				modelPicker(style.T("ai.addProvider"), style.T("ai.chooseProvider"), &chosen, options, false, 256, func(v string) {
+					a.router.Push(aiPath(v))
+				})
 			})
 		}
 	})
-	a.aiConversations(c)
+	a.aiConversations()
 }
 
-func (a *App) aiProviderPage(c *ui.Context, id string) {
+func (a *App) aiProviderPage(id string) {
 	st := &a.settingsState.admin.ai
-	colors := style.Colors(c)
-	a.backTo(c, style.T(c, "settings.ai"), aiPath(""))
+	colors := style.Colors()
+	a.backTo(style.T("settings.ai"), aiPath(""))
 	providers := a.aiProviderList()
 	i := slices.IndexFunc(providers.value, func(p *pluginv1.AiProvider) bool { return p.GetId() == id })
 	if i < 0 {
-		sectionHeader(c, id, "")
+		sectionHeader(id, "")
 		switch {
 		case providers.err != nil:
-			dangerText(c, errorMessage(c, providers.err))
+			dangerText(errorMessage(providers.err))
 		case providers.loaded:
-			style.Text(ui.Text(c, style.T(c, "ai.providerGone")), style.Type(c).Body).TextColor(style.Color(colors.TextSecondary))
+			style.Text(ui.Text(style.T("ai.providerGone")), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 		}
 		return
 	}
@@ -218,44 +219,46 @@ func (a *App) aiProviderPage(c *ui.Context, id string) {
 		st.login = aiLogin{provider: id}
 		st.apiKey, st.keySaved, st.keyErr, st.signOutErr = "", false, nil, nil
 	}
-	sectionHeader(c, p.GetName(), credentialOf(c, p))
+	sectionHeader(p.GetName(), credentialOf(p))
 	if p.GetOauth() {
-		a.oauthLogin(c, p)
+		a.oauthLogin(p)
 	}
 	if p.GetApiKey() {
-		a.apiKeyGroup(c, p)
+		a.apiKeyGroup(p)
 	}
 	if p.GetCredential() != pluginv1.AiCredential_AI_CREDENTIAL_UNSPECIFIED {
-		a.aiSignOut(c, p)
+		a.aiSignOut(p)
 	}
-	a.providerModels(c, p)
+	a.providerModels(p)
 }
 
-func (a *App) apiKeyGroup(c *ui.Context, p *pluginv1.AiProvider) {
+func (a *App) apiKeyGroup(p *pluginv1.AiProvider) {
 	st := &a.settingsState.admin.ai
 	stored := p.GetCredential() == pluginv1.AiCredential_AI_CREDENTIAL_API_KEY
-	footer := style.T(c, "ai.apiKeyFooter")
+	footer := style.T("ai.apiKeyFooter")
 	if stored {
-		footer = style.T(c, "ai.apiKeyReplaceFooter")
+		footer = style.T("ai.apiKeyReplaceFooter")
 	}
-	group(c, "api-key", style.T(c, "ai.apiKey"), footer, func(g *settingsGroup) {
-		g.row(style.T(c, "ai.apiKey"), "", nil, func() {
-			in := ui.TextInput(c.Key("api-key"), &st.apiKey).Password().Width(288).Label(style.T(c, "ai.apiKey"))
-			if stored {
-				in.Placeholder("••••••••")
-			}
-			if in.Changed() {
+	group("api-key", style.T("ai.apiKey"), footer, func(g *settingsGroup) {
+		g.row(style.T("ai.apiKey"), "", nil, func() {
+			sig := bindSignal(&st.apiKey, func(string) {
 				st.keySaved = false
+				a.dirty()
+			})
+			in := ui.TextInput(sig).Password(true)
+			if stored {
+				in = in.Placeholder("••••••••")
 			}
+			in.Key("api-key").Style(mygostyle.Width(288)).Label(style.T("ai.apiKey"))
 		})
 		g.block(func() {
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
-				label := style.T(c, "action.save")
+			ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
+				label := style.T("action.save")
 				if st.keyBusy {
 					label = "…"
 				}
 				key := strings.TrimSpace(st.apiKey)
-				if ui.PrimaryButton(c, label).Disabled(key == "" || st.keyBusy).Clicked() {
+				ui.PrimaryButton(label).Disabled(key == "" || st.keyBusy).OnClick(func() {
 					provider := p.GetId()
 					st.keyBusy, st.keyErr = true, nil
 					a.aiAction(func(ctx context.Context, s systemv1connect.AiProviderServiceClient) error {
@@ -267,12 +270,13 @@ func (a *App) apiKeyGroup(c *ui.Context, p *pluginv1.AiProvider) {
 							st.apiKey, st.keySaved = "", true
 						}
 					})
-				}
+					a.dirty()
+				})
 				if st.keySaved {
-					secondaryText(c, style.T(c, "ai.apiKeySaved"))
+					secondaryText(style.T("ai.apiKeySaved"))
 				}
 				if st.keyErr != nil {
-					dangerText(c, errorMessage(c, st.keyErr))
+					dangerText(errorMessage(st.keyErr))
 				}
 			})
 		})
@@ -293,28 +297,32 @@ func (a *App) aiAction(fn func(ctx context.Context, s systemv1connect.AiProvider
 	}()
 }
 
-func (a *App) aiSignOut(c *ui.Context, p *pluginv1.AiProvider) {
+func (a *App) aiSignOut(p *pluginv1.AiProvider) {
 	st := &a.settingsState.admin.ai
-	action := style.T(c, "ai.removeKey")
+	action := style.T("ai.removeKey")
 	if p.GetCredential() == pluginv1.AiCredential_AI_CREDENTIAL_OAUTH {
-		action = style.T(c, "ai.signOut")
+		action = style.T("ai.signOut")
 	}
-	ui.Row(c).Children(func() {
-		if dangerButton(c, action, st.signingOut) {
+	ui.Row().Children(func() {
+		dangerButton(action, st.signingOut, func() {
 			st.confirming = true
-		}
+		})
 	})
 	if st.signOutErr != nil {
-		dangerText(c, errorMessage(c, st.signOutErr))
+		dangerText(errorMessage(st.signOutErr))
 	}
-	if ui.AlertDialog(c, &st.confirming, action, style.T(c, "ai.signOutFooter"), style.T(c, "action.cancel"), action) == 1 {
-		provider := p.GetId()
-		st.signingOut, st.signOutErr = true, nil
-		a.aiAction(func(ctx context.Context, s systemv1connect.AiProviderServiceClient) error {
-			_, err := s.LogoutAi(ctx, systemv1.LogoutAiRequest_builder{Provider: &provider}.Build())
-			return err
-		}, func(err error) { st.signingOut, st.signOutErr = false, err })
-	}
+	ui.AlertDialog(bindBool(&st.confirming), action, style.T("ai.signOutFooter"),
+		ui.AlertButton{Label: style.T("action.cancel")},
+		ui.AlertButton{Label: action, OnClick: func() {
+			provider := p.GetId()
+			st.signingOut, st.signOutErr = true, nil
+			a.aiAction(func(ctx context.Context, s systemv1connect.AiProviderServiceClient) error {
+				_, err := s.LogoutAi(ctx, systemv1.LogoutAiRequest_builder{Provider: &provider}.Build())
+				return err
+			}, func(err error) { st.signingOut, st.signOutErr = false, err })
+			a.dirty()
+		}},
+	)
 }
 
 // stopLogin stops following the login under way, if any.
@@ -375,47 +383,63 @@ func (a *App) startLogin(provider string) {
 // oauthLogin builds a provider's OAuth login, as the web UI's: started
 // here, then followed in a sheet as it shows pages and codes and asks
 // questions, until it ends.
-func (a *App) oauthLogin(c *ui.Context, p *pluginv1.AiProvider) {
+func (a *App) oauthLogin(p *pluginv1.AiProvider) {
 	st := &a.settingsState.admin.ai
 	l := &st.login
 	label := cmpOr(p.GetOauthLabel(), p.GetName())
 	footer := ""
 	if p.GetSubscription() {
-		footer = style.T(c, "ai.subscriptionFooter")
+		footer = style.T("ai.subscriptionFooter")
 	}
-	group(c, "oauth", style.T(c, "ai.oauth"), footer, func(g *settingsGroup) {
+	group("oauth", style.T("ai.oauth"), footer, func(g *settingsGroup) {
 		detail := ""
 		if p.GetCredential() == pluginv1.AiCredential_AI_CREDENTIAL_OAUTH {
-			detail = style.T(c, "ai.signInAgain")
+			detail = style.T("ai.signInAgain")
 		}
-		g.row(style.T(c, "ai.signInWith", "label", label), detail, nil, func() {
-			text := style.T(c, "ai.signIn")
+		g.row(style.T("ai.signInWith", "label", label), detail, nil, func() {
+			text := style.T("ai.signIn")
 			if l.starting {
 				text = "…"
 			}
-			if smallButton(c, text, l.starting || l.id != "") {
+			smallButton(text, l.starting || l.id != "", func() {
 				a.startLogin(p.GetId())
-			}
+			})
 		})
 		if l.err != nil && l.id == "" {
-			g.note(errorMessage(c, l.err), true)
+			g.note(errorMessage(l.err), true)
 		}
 	})
 	if l.id != "" {
-		a.loginSheet(c, p, label)
+		a.loginSheet(p, label)
 	}
 }
 
 // loginSheet builds the sheet a provider's sign-in runs in once started:
 // its steps, what it asks, and how it ended; closing it while it runs
 // cancels it.
-func (a *App) loginSheet(c *ui.Context, p *pluginv1.AiProvider, label string) {
+func (a *App) loginSheet(p *pluginv1.AiProvider, label string) {
 	l := &a.settingsState.admin.ai.login
 	state := l.state.GetState()
 	running := (l.state == nil || state == pluginv1.AiLoginState_AI_LOGIN_STATE_RUNNING) && l.err == nil
+	closeLogin := func() {
+		id := l.id
+		a.stopLogin()
+		*l = aiLogin{provider: p.GetId()}
+		if running {
+			a.aiAction(func(ctx context.Context, s systemv1connect.AiProviderServiceClient) error {
+				_, err := s.CancelAiLogin(ctx, systemv1.CancelAiLoginRequest_builder{LoginId: &id}.Build())
+				return err
+			}, func(err error) {
+				if err != nil && l.provider == p.GetId() && l.id == "" {
+					l.err = err
+				}
+			})
+		}
+		a.dirty()
+	}
 	open := true
-	formSheet(c, &open, nil, style.T(c, "ai.signInWith", "label", label), func() {
-		group(c.Key(l.id), "login", "", "", func(g *settingsGroup) {
+	formSheet(&open, nil, style.T("ai.signInWith", "label", label), func() {
+		group("login", "", "", func(g *settingsGroup) {
 			for i, e := range l.state.GetEvents() {
 				a.loginEvent(g, i, e)
 			}
@@ -424,42 +448,23 @@ func (a *App) loginSheet(c *ui.Context, p *pluginv1.AiProvider, label string) {
 			}
 			switch {
 			case running:
-				g.note(style.T(c, "ai.waiting"), false)
+				g.note(style.T("ai.waiting"), false)
 			case state == pluginv1.AiLoginState_AI_LOGIN_STATE_SUCCEEDED:
-				g.note(style.T(c, "ai.loginSucceeded"), false)
+				g.note(style.T("ai.loginSucceeded"), false)
 			case state == pluginv1.AiLoginState_AI_LOGIN_STATE_FAILED:
-				g.note(cmpOr(l.state.GetError(), style.T(c, "ai.loginFailed")), true)
+				g.note(cmpOr(l.state.GetError(), style.T("ai.loginFailed")), true)
 			case state == pluginv1.AiLoginState_AI_LOGIN_STATE_CANCELED:
-				g.note(style.T(c, "ai.loginCanceled"), false)
+				g.note(style.T("ai.loginCanceled"), false)
 			}
 			if l.err != nil {
-				g.note(errorMessage(c, l.err), true)
+				g.note(errorMessage(l.err), true)
 			}
 		})
 	}, func() {
 		if running {
-			if secondaryButton(c, "", style.T(c, "action.cancel")).Clicked() {
-				open = false
-			}
-		} else if ui.PrimaryButton(c, style.T(c, "keys.done")).Clicked() {
-			open = false
-		}
-	})
-	if open {
-		return
-	}
-	id := l.id
-	a.stopLogin()
-	*l = aiLogin{provider: p.GetId()}
-	if !running {
-		return
-	}
-	a.aiAction(func(ctx context.Context, s systemv1connect.AiProviderServiceClient) error {
-		_, err := s.CancelAiLogin(ctx, systemv1.CancelAiLoginRequest_builder{LoginId: &id}.Build())
-		return err
-	}, func(err error) {
-		if err != nil && l.provider == p.GetId() && l.id == "" {
-			l.err = err
+			secondaryButton("", style.T("action.cancel")).OnClick(closeLogin)
+		} else {
+			ui.PrimaryButton(style.T("keys.done")).OnClick(closeLogin)
 		}
 	})
 }
@@ -467,86 +472,97 @@ func (a *App) loginSheet(c *ui.Context, p *pluginv1.AiProvider, label string) {
 // loginEvent builds what a login shows: a message with its links, a page
 // to open, a code to enter on a page, or its progress.
 func (a *App) loginEvent(g *settingsGroup, i int, e *pluginv1.AiLoginEvent) {
-	c := g.c
-	colors := style.Colors(c)
+	colors := style.Colors()
 	link := func(k, label, href string) {
-		b := ui.ButtonBase(c.Key(k)).AlignSelf(ui.Start).Label(label).Cursor(ui.CursorPointer)
+		hovered := ui.NewSignal(false)
+		b := ui.ButtonBase().Key(k).Style(mygostyle.AlignSelf(mygostyle.Start), mygostyle.Cursor(mygostyle.CursorPointer)).Label(label)
+		b.OnHover(hovered.Set)
 		b.Children(func() {
-			t := style.Text(ui.Text(c, label), style.Type(c).Callout).TextColor(style.Color(colors.AccentText))
-			if b.Hovered() {
-				t.Underline()
-			}
+			style.Text(ui.Text(label), style.Type().Callout).Style(
+				mygostyle.TextColor(style.Color(colors.AccentText)),
+				hoverStyle(hovered, mygostyle.Underline(true)),
+			)
 		})
-		if b.Clicked() {
+		b.OnClick(func() {
 			_ = a.opts.OpenURL(href)
-		}
+		})
 	}
 	g.divider()
-	ui.Column(c.Key(key("event", i))).Padding(10, 16).Gap(6).Children(func() {
+	ui.Column().Key(key("event", i)).Style(mygostyle.Padding(10, 16), mygostyle.Gap(6)).Children(func() {
 		switch {
 		case e.HasInfo():
 			info := e.GetInfo()
-			style.Text(ui.Text(c, info.GetMessage()), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary)).Selectable()
+			style.Text(ui.Text(info.GetMessage()), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextPrimary))).Selectable()
 			for j, l := range info.GetLinks() {
 				link(key("link", j), cmpOr(l.GetLabel(), l.GetUrl()), l.GetUrl())
 			}
 		case e.HasUrl():
 			u := e.GetUrl()
 			if u.GetInstructions() != "" {
-				style.Text(ui.Text(c, u.GetInstructions()), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary)).Selectable()
+				style.Text(ui.Text(u.GetInstructions()), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextPrimary))).Selectable()
 			}
-			ui.Row(c).Children(func() {
-				if ui.Button(c, style.T(c, "ai.openPage")).Clicked() {
+			ui.Row().Children(func() {
+				ui.Button(style.T("ai.openPage")).OnClick(func() {
 					_ = a.opts.OpenURL(u.GetUrl())
-				}
+				})
 			})
-			a.copyableURL(c, u.GetUrl())
+			a.copyableURL(u.GetUrl())
 		case e.HasDeviceCode():
 			d := e.GetDeviceCode()
-			style.Text(ui.Text(c, style.T(c, "ai.enterCode")), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary))
-			ui.Box(c).AlignSelf(ui.Start).Padding(6, 12).Radius(6).Background(style.Color(colors.SurfaceRaised)).Children(func() {
-				style.Text(ui.Text(c, d.GetUserCode()), style.Type(c).Title3).Font("SF Mono, Menlo, monospace").LetterSpacing(2).
-					TextColor(style.Color(colors.TextPrimary)).Selectable()
+			style.Text(ui.Text(style.T("ai.enterCode")), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
+			ui.Box().Style(mygostyle.AlignSelf(mygostyle.Start), mygostyle.Padding(6, 12), mygostyle.Radius(6), mygostyle.Background(style.Color(colors.SurfaceRaised))).Children(func() {
+				style.Text(ui.Text(d.GetUserCode()), style.Type().Title3).Style(mygostyle.Font("SF Mono, Menlo, monospace"), mygostyle.LetterSpacing(2), mygostyle.TextColor(style.Color(colors.TextPrimary))).Selectable()
 			})
 			link("verify", d.GetVerificationUri(), d.GetVerificationUri())
 		case e.HasProgress():
-			style.Text(ui.Text(c, e.GetProgress()), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+			style.Text(ui.Text(e.GetProgress()), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 		}
 	})
 }
 
 // copyableURL builds a long address on one line, cut to fit, with a
 // button copying it.
-func (a *App) copyableURL(c *ui.Context, u string) {
+func (a *App) copyableURL(u string) {
+	c := ui.Current()
 	st := &a.settingsState.admin.ai
-	colors := style.Colors(c)
-	ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
-		style.Text(ui.Text(c, u), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).SingleLine().
-			Grow(1).Shrink(1).MinWidth(0).Tooltip(u)
-		icon, label := "copy", style.T(c, "ai.copyLink")
+	colors := style.Colors()
+	ui.Row().Style(mygostyle.Gap(4), mygostyle.Align(mygostyle.Center)).Children(func() {
+		style.Text(ui.Text(u), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.SingleLine(true), mygostyle.Grow(1), mygostyle.Shrink(1), mygostyle.MinWidth(0)).Tooltip(u)
+		icon, label := "copy", style.T("ai.copyLink")
 		if st.copied == u {
-			icon, label = "check", style.T(c, "users.copied")
+			icon, label = "check", style.T("users.copied")
 		}
-		b := ui.ButtonBase(c.Key("copy-link")).Size(32, 32).Shrink(0).Radius(8).Center().Label(style.T(c, "ai.copyLink")).Tooltip(label)
-		fg := colors.TextSecondary
-		if b.Hovered() {
-			b.Background(style.Color(colors.Fill))
-			fg = colors.TextPrimary
-		}
-		b.Children(func() { ui.Icon(c, style.Icon(icon, false)).Size(16, 16).TextColor(style.Color(fg)) })
-		if b.Clicked() {
+		hovered := ui.NewSignal(false)
+		b := ui.ButtonBase().Key("copy-link").Style(
+			mygostyle.Width(32), mygostyle.Height(32), mygostyle.NoShrink(true), mygostyle.Radius(8),
+			mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center),
+			mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+		).Label(style.T("ai.copyLink")).Tooltip(label)
+		b.OnHover(hovered.Set)
+		b.Children(func() {
+			ui.Icon(style.Icon(icon, false)).Style(
+				mygostyle.Width(16), mygostyle.Height(16),
+				mygostyle.Dynamic(func() mygostyle.Attr {
+					if hovered.Get() {
+						return mygostyle.TextColor(style.Color(colors.TextPrimary))
+					}
+					return mygostyle.TextColor(style.Color(colors.TextSecondary))
+				}),
+			)
+		})
+		b.OnClick(func() {
 			c.WriteClipboard(u)
 			st.copied = u
-		}
+			a.dirty()
+		})
 	})
 }
 
 // loginPrompt builds a login's question: text, a secret, a choice, or the
 // code of a page whose redirect could not reach the plugin.
 func (a *App) loginPrompt(g *settingsGroup, pr *pluginv1.AiLoginPrompt) {
-	c := g.c
 	l := &a.settingsState.admin.ai.login
-	colors := style.Colors(c)
+	colors := style.Colors()
 	kind := pr.GetKind()
 	if l.promptID != pr.GetId() {
 		l.promptID, l.answer = pr.GetId(), ""
@@ -554,10 +570,10 @@ func (a *App) loginPrompt(g *settingsGroup, pr *pluginv1.AiLoginPrompt) {
 			l.answer = pr.GetOptions()[0].GetId()
 		}
 	}
-	label := cmpOr(pr.GetMessage(), style.T(c, "ai.answer"))
+	label := cmpOr(pr.GetMessage(), style.T("ai.answer"))
 	g.divider()
-	ui.Column(c.Key("prompt-"+pr.GetId())).Padding(10, 16).Gap(8).Children(func() {
-		style.Text(ui.Text(c, label), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).Selectable()
+	ui.Column().Key("prompt-"+pr.GetId()).Style(mygostyle.Padding(10, 16), mygostyle.Gap(8)).Children(func() {
+		style.Text(ui.Text(label), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary))).Selectable()
 		if kind == pluginv1.AiLoginPromptKind_AI_LOGIN_PROMPT_KIND_SELECT {
 			var ids, labels []string
 			for _, o := range pr.GetOptions() {
@@ -568,23 +584,26 @@ func (a *App) loginPrompt(g *settingsGroup, pr *pluginv1.AiLoginPrompt) {
 					labels = append(labels, o.GetLabel())
 				}
 			}
-			ui.Row(c).Children(func() { chooseString(c, label, &l.answer, ids, labels) })
+			ui.Row().Children(func() {
+				chooseString(label, &l.answer, ids, labels)
+			})
 		} else {
-			in := ui.TextInput(c.Key("answer"), &l.answer).Label(label).Placeholder(pr.GetPlaceholder())
+			in := ui.TextInput(bindStringDirty(&l.answer)).Placeholder(pr.GetPlaceholder())
 			if kind == pluginv1.AiLoginPromptKind_AI_LOGIN_PROMPT_KIND_SECRET {
-				in.Password()
+				in = in.Password(true)
 			}
+			in.Key("answer").Label(label)
 		}
 		if kind == pluginv1.AiLoginPromptKind_AI_LOGIN_PROMPT_KIND_MANUAL_CODE {
-			style.Text(ui.Text(c, style.T(c, "ai.manualCode")), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+			style.Text(ui.Text(style.T("ai.manualCode")), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 		}
-		ui.Row(c).Children(func() {
-			text := style.T(c, "ai.submit")
+		ui.Row().Children(func() {
+			text := style.T("ai.submit")
 			if l.answering {
 				text = "…"
 			}
 			value := strings.TrimSpace(l.answer)
-			if ui.PrimaryButton(c, text).Disabled(value == "" || l.answering).Clicked() {
+			ui.PrimaryButton(text).Disabled(value == "" || l.answering).OnClick(func() {
 				id, prompt, provider := l.id, pr.GetId(), l.provider
 				l.answering, l.err = true, nil
 				a.aiAction(func(ctx context.Context, s systemv1connect.AiProviderServiceClient) error {
@@ -595,14 +614,15 @@ func (a *App) loginPrompt(g *settingsGroup, pr *pluginv1.AiLoginPrompt) {
 						l.answering, l.err = false, err
 					}
 				})
-			}
+				a.dirty()
+			})
 		})
 	})
 }
 
-func (a *App) providerModels(c *ui.Context, p *pluginv1.AiProvider) {
+func (a *App) providerModels(p *pluginv1.AiProvider) {
 	st := &a.settingsState.admin.ai
-	colors := style.Colors(c)
+	colors := style.Colors()
 	id := p.GetId()
 	models := adminTask(a, &st.models, "ai-provider-models", func(ctx context.Context, s string) ([]*pluginv1.AiModel, error) {
 		res, err := a.aiProviderService(s).ListAiModels(ctx, systemv1.ListAiModelsRequest_builder{Provider: &id}.Build())
@@ -610,23 +630,23 @@ func (a *App) providerModels(c *ui.Context, p *pluginv1.AiProvider) {
 	}, id)
 	footer := ""
 	if !p.GetAvailable() {
-		footer = style.T(c, "ai.modelsFooter")
+		footer = style.T("ai.modelsFooter")
 	}
-	group(c, "models", style.T(c, "ai.models"), footer, func(g *settingsGroup) {
+	group("models", style.T("ai.models"), footer, func(g *settingsGroup) {
 		if len(models.value) > 0 {
 			g.divider()
 			// Providers list up to hundreds of models; the list scrolls
 			// within the group.
-			ui.Scroll(c.Key("models")).MaxHeight(448).Children(func() {
-				ui.Column(c).Children(func() {
+			ui.ScrollView().Key("models").Style(mygostyle.MaxHeight(448)).Children(func() {
+				ui.Column().Children(func() {
 					for i, m := range models.value {
 						if i > 0 {
-							ui.Box(c).Height(1).Margin(0, 0, 0, 16).Background(style.Color(colors.Border))
+							ui.Box().Style(mygostyle.Height(1), mygostyle.Margin(0, 0, 0, 16), mygostyle.Background(style.Color(colors.Border)))
 						}
-						ui.Column(c.Key(m.GetId())).Padding(10, 16).Gap(2).Children(func() {
-							style.Text(ui.Text(c, cmpOr(m.GetName(), m.GetId())), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
-							if d := modelDetail(c, m); d != "" {
-								style.Text(ui.Text(c, d), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).Selectable()
+						ui.Column().Key(m.GetId()).Style(mygostyle.Padding(10, 16), mygostyle.Gap(2)).Children(func() {
+							style.Text(ui.Text(cmpOr(m.GetName(), m.GetId())), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
+							if d := modelDetail(m); d != "" {
+								style.Text(ui.Text(d), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary))).Selectable()
 							}
 						})
 					}
@@ -634,32 +654,32 @@ func (a *App) providerModels(c *ui.Context, p *pluginv1.AiProvider) {
 			})
 		}
 		if models.loaded && models.err == nil && len(models.value) == 0 {
-			g.note(style.T(c, "ai.noModels"), false)
+			g.note(style.T("ai.noModels"), false)
 		}
 		if models.err != nil {
-			g.note(errorMessage(c, models.err), true)
+			g.note(errorMessage(models.err), true)
 		}
 	})
 }
 
 // modelDetail is a model's details on one line, as the web UI's: its ID
 // when it has a name, its context window, reasoning, images and cost.
-func modelDetail(c *ui.Context, m *pluginv1.AiModel) string {
+func modelDetail(m *pluginv1.AiModel) string {
 	var parts []string
 	if m.GetName() != "" && m.GetId() != m.GetName() {
 		parts = append(parts, m.GetId())
 	}
 	if w := m.GetContextWindow(); w > 0 {
-		parts = append(parts, style.T(c, "ai.contextWindow", "tokens", compactNumber(w)))
+		parts = append(parts, style.T("ai.contextWindow", "tokens", compactNumber(w)))
 	}
 	if m.GetReasoning() {
-		parts = append(parts, style.T(c, "ai.reasoning"))
+		parts = append(parts, style.T("ai.reasoning"))
 	}
 	if m.GetImages() {
-		parts = append(parts, style.T(c, "ai.images"))
+		parts = append(parts, style.T("ai.images"))
 	}
 	if cost := m.GetCost(); cost.GetInput() > 0 || cost.GetOutput() > 0 {
-		parts = append(parts, style.T(c, "ai.cost", "input", dollars(cost.GetInput()), "output", dollars(cost.GetOutput())))
+		parts = append(parts, style.T("ai.cost", "input", dollars(cost.GetInput()), "output", dollars(cost.GetOutput())))
 	}
 	return strings.Join(parts, " · ")
 }
@@ -690,13 +710,13 @@ func dollars(v float64) string { return fmt.Sprintf("$%.2f", v) }
 
 // assistantServerSettings builds the server's assistant settings, in its
 // AI settings, as the web UI's (docs/assistant.md §10).
-func (a *App) assistantServerSettings(c *ui.Context) {
+func (a *App) assistantServerSettings() {
 	st := &a.settingsState.admin.ai
 	res := adminTask(a, &st.assistant, "assistant-settings", func(ctx context.Context, s string) (*assistantv1.GetAssistantSettingsResponse, error) {
 		return a.assistantService(s).GetAssistantSettings(ctx, &assistantv1.GetAssistantSettingsRequest{})
 	})
 	if res.err != nil {
-		dangerText(c, errorMessage(c, res.err))
+		dangerText(errorMessage(res.err))
 		return
 	}
 	settings := res.value.GetSettings()
@@ -707,25 +727,25 @@ func (a *App) assistantServerSettings(c *ui.Context) {
 		st.draftOf, st.draft, st.numbers = settings, proto.CloneOf(settings), map[string]string{}
 	}
 	d := st.draft
-	t := func(k string) string { return style.T(c, k) }
+	t := func(k string) string { return style.T(k) }
 	off := !d.GetEnabled()
 	changed := !proto.Equal(d, settings)
 	a.guardUnsaved(changed, func() { st.draft, st.numbers = proto.CloneOf(settings), map[string]string{} })
 	switchRow := func(g *settingsGroup, label, detail string, on bool, disabled bool, set func(bool)) {
-		if g.switchRowOf(label, detail, &on, disabled) {
-			set(on)
+		g.switchRowOf(label, detail, &on, disabled, func(v bool) {
+			set(v)
 			st.saved = false
-		}
+		})
 	}
-	group(c, "assistant", t("assistant.server"), "", func(g *settingsGroup) {
+	group("assistant", t("assistant.server"), "", func(g *settingsGroup) {
 		switchRow(g, t("assistant.enabled"), t("assistant.enabledDetail"), d.GetEnabled(), false, d.SetEnabled)
 		g.row(t("assistant.model"), "", nil, func() {
-			options := append([]modelOption{{label: t("assistant.noModel")}}, modelOptions(c, "ai/", a.aiModels().value, a.providerNames())...)
+			options := append([]modelOption{{label: t("assistant.noModel")}}, modelOptions("ai/", a.aiModels().value, a.providerNames())...)
 			model := d.GetModel()
-			if modelPicker(c, t("assistant.model"), t("assistant.noModel"), &model, options, off, 288) {
-				d.SetModel(model)
+			modelPicker(t("assistant.model"), t("assistant.noModel"), &model, options, off, 288, func(v string) {
+				d.SetModel(v)
 				st.saved = false
-			}
+			})
 		})
 		switchRow(g, t("assistant.codeMode"), t("assistant.codeModeDetail"), d.GetCodeMode(), off || d.GetModel() == "", d.SetCodeMode)
 		g.row(t("assistant.aiAccess"), "", nil, func() {
@@ -737,35 +757,35 @@ func (a *App) assistantServerSettings(c *ui.Context) {
 			i := max(0, slices.Index(values, d.GetAiAccess()))
 			labels := []string{t("assistant.accessAll"), t("assistant.accessAdmins"), t("assistant.accessSelected")}
 			chosen := labels[i]
-			if selectOf(c, &chosen, labels).MinWidth(200).Label(t("assistant.aiAccess")).Disabled(off || d.GetModel() == "").Changed() {
-				d.SetAiAccess(values[slices.Index(labels, chosen)])
+			selectOf(&chosen, labels, func(v string) {
+				d.SetAiAccess(values[slices.Index(labels, v)])
 				st.saved = false
-			}
+			}).Style(mygostyle.MinWidth(200)).Label(t("assistant.aiAccess")).Disabled(off || d.GetModel() == "")
 		})
 		if d.GetAiAccess() == assistantv1.AssistantAccess_ASSISTANT_ACCESS_SELECTED {
 			g.divider()
-			ui.Row(c.Key("ai-users")).Padding(12, 16).GapX(20).GapY(8).Wrap().Children(func() {
+			ui.Row().Key("ai-users").Style(mygostyle.Padding(12, 16), mygostyle.GapX(20), mygostyle.GapY(8), mygostyle.Wrap(true)).Children(func() {
 				for _, u := range a.users().value {
 					on := slices.Contains(d.GetAiUserIds(), u.GetId())
-					if ui.Checkbox(c.Key("user-"+u.GetId()), &on, userName(u)).Changed() {
+					ui.Checkbox(bindBoolChange(&on, func(v bool) {
 						ids := slices.DeleteFunc(slices.Clone(d.GetAiUserIds()), func(x string) bool { return x == u.GetId() })
-						if on {
+						if v {
 							ids = append(ids, u.GetId())
 						}
 						d.SetAiUserIds(ids)
 						st.saved = false
-					}
+					}), userName(u)).Key("user-" + u.GetId())
 				}
 			})
 		}
 		g.row(t("assistant.idleMinutes"), "", nil, func() {
-			optionalNumber(c, st.numbers, t("assistant.idleMinutes"), "30", float64(d.GetIdleMinutes()), 1, 1440, true, false, func(v float64) {
+			optionalNumber(st.numbers, t("assistant.idleMinutes"), "30", float64(d.GetIdleMinutes()), 1, 1440, true, false, func(v float64) {
 				d.SetIdleMinutes(int32(v))
 				st.saved = false
 			})
 		})
 		g.row(t("assistant.retentionDays"), "", nil, func() {
-			optionalNumber(c, st.numbers, t("assistant.retentionDays"), "30", float64(d.GetRetentionDays()), 1, 3650, true, false, func(v float64) {
+			optionalNumber(st.numbers, t("assistant.retentionDays"), "30", float64(d.GetRetentionDays()), 1, 3650, true, false, func(v float64) {
 				d.SetRetentionDays(int32(v))
 				st.saved = false
 			})
@@ -773,13 +793,13 @@ func (a *App) assistantServerSettings(c *ui.Context) {
 		switchRow(g, t("assistant.serverMemory"), t("assistant.serverMemoryDetail"), d.GetMemory(), off, d.SetMemory)
 		switchRow(g, t("assistant.hints"), t("assistant.hintsDetail"), d.GetHints(), off, d.SetHints)
 	})
-	a.assistantSpeech(c, d, res.value, off)
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
+	a.assistantSpeech(d, res.value, off)
+	ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
 		label := t("action.save")
 		if st.saving {
 			label = "…"
 		}
-		if ui.PrimaryButton(c, label).Disabled(!changed || st.saving).Clicked() {
+		ui.PrimaryButton(label).Disabled(!changed || st.saving).OnClick(func() {
 			draft := proto.CloneOf(d)
 			server := a.chosenServer().GetId()
 			st.saving, st.saveErr = true, nil
@@ -792,24 +812,29 @@ func (a *App) assistantServerSettings(c *ui.Context) {
 					}
 				})
 			}()
-		}
-		if changed && ui.Button(c, t("action.cancel")).Clicked() {
-			st.draft, st.numbers = proto.CloneOf(settings), map[string]string{}
+			a.dirty()
+		})
+		if changed {
+			ui.Button(t("action.cancel")).OnClick(func() {
+				st.draft, st.numbers = proto.CloneOf(settings), map[string]string{}
+				a.dirty()
+			})
 		}
 		if st.saved && !changed {
-			secondaryText(c, t("assistant.saved"))
+			secondaryText(t("assistant.saved"))
 		}
 		if st.saveErr != nil {
-			dangerText(c, errorMessage(c, st.saveErr))
+			dangerText(errorMessage(st.saveErr))
 		}
 	})
 }
 
 // assistantSpeech builds the recognizer and voice of each language and the
 // timing of turns.
-func (a *App) assistantSpeech(c *ui.Context, d *assistantv1.AssistantSettings, res *assistantv1.GetAssistantSettingsResponse, off bool) {
+func (a *App) assistantSpeech(d *assistantv1.AssistantSettings, res *assistantv1.GetAssistantSettingsResponse, off bool) {
+	c := ui.Current()
 	st := &a.settingsState.admin.ai
-	t := func(k string) string { return style.T(c, k) }
+	t := func(k string) string { return style.T(k) }
 	engines := func(es []*assistantv1.VoiceEngine) (ids, labels []string) {
 		ids, labels = []string{""}, []string{t("assistant.firstReady")}
 		for _, e := range es {
@@ -827,46 +852,51 @@ func (a *App) assistantSpeech(c *ui.Context, d *assistantv1.AssistantSettings, r
 		d.SetSpeech(speech)
 		st.saved = false
 	}
-	group(c, "speech", t("assistant.speech"), t("assistant.speechFooter"), func(g *settingsGroup) {
+	group("speech", t("assistant.speech"), t("assistant.speechFooter"), func(g *settingsGroup) {
 		for i, s := range d.GetSpeech() {
 			g.divider()
-			ui.Row(c.Key(key("speech", i))).Padding(10, 16).Gap(8).AlignItems(ui.Center).Children(func() {
+			ui.Row().Key(key("speech", i)).Style(mygostyle.Padding(10, 16), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
 				lang := s.GetLanguage()
-				if ui.TextInput(c.Key("language"), &lang).Width(96).Placeholder("en").Label(t("assistant.language")).Disabled(off).Changed() {
-					set(i, func(s *assistantv1.AssistantSpeech) { s.SetLanguage(strings.TrimSpace(lang)) })
-				}
-				ui.Box(c.Key("recognizer")).Grow(1).MinWidth(0).Children(func() {
+				langSig := bindSignal(&lang, func(v string) {
+					set(i, func(s *assistantv1.AssistantSpeech) { s.SetLanguage(strings.TrimSpace(v)) })
+					a.dirty()
+				})
+				ui.TextInput(langSig).Placeholder("en").Key("language").Style(mygostyle.Width(96)).Label(t("assistant.language")).Disabled(off)
+				ui.Box().Key("recognizer").Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
 					v := s.GetRecognizer()
-					chooseString(c, t("assistant.recognizer"), &v, recognizers, recognizerLabels)
-					if v != s.GetRecognizer() && !off {
-						set(i, func(s *assistantv1.AssistantSpeech) { s.SetRecognizer(v) })
-					}
+					chooseString(t("assistant.recognizer"), &v, recognizers, recognizerLabels, func(v string) {
+						if !off {
+							set(i, func(s *assistantv1.AssistantSpeech) { s.SetRecognizer(v) })
+						}
+					})
 				})
-				ui.Box(c.Key("voice")).Grow(1).MinWidth(0).Children(func() {
+				ui.Box().Key("voice").Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
 					v := s.GetVoice()
-					chooseString(c, t("assistant.voice"), &v, voices, voiceLabels)
-					if v != s.GetVoice() && !off {
-						set(i, func(s *assistantv1.AssistantSpeech) { s.SetVoice(v) })
-					}
+					chooseString(t("assistant.voice"), &v, voices, voiceLabels, func(v string) {
+						if !off {
+							set(i, func(s *assistantv1.AssistantSpeech) { s.SetVoice(v) })
+						}
+					})
 				})
-				if dangerButton(c, t("action.delete"), false) {
+				dangerButton(t("action.delete"), false, func() {
 					d.SetSpeech(slices.Delete(slices.Clone(d.GetSpeech()), i, i+1))
 					st.saved = false
-				}
+				})
 			})
 		}
 		if len(res.GetRecognizers()) == 0 && len(res.GetVoices()) == 0 {
-			if g.link("voice-plugins", "plugins", ui.RGB(0xAF, 0x52, 0xDE), t("assistant.noVoicePlugin"), t("ai.noGatewayDetail"), true) {
+			g.link("voice-plugins", "plugins", mygostyle.RGB(0xAF, 0x52, 0xDE), t("assistant.noVoicePlugin"), t("ai.noGatewayDetail"), true, func() {
 				a.router.Push(pluginsPath("", false))
-			}
+			})
 		}
 		g.block(func() {
-			ui.Row(c).Children(func() {
-				if ui.Button(c, t("assistant.addLanguage")).Disabled(off).Clicked() {
+			ui.Row().Children(func() {
+				ui.Button(t("assistant.addLanguage")).Disabled(off).OnClick(func() {
 					lang, _, _ := strings.Cut(c.Locale(), "-")
 					d.SetSpeech(append(slices.Clone(d.GetSpeech()), assistantv1.AssistantSpeech_builder{Language: &lang}.Build()))
 					st.saved = false
-				}
+					a.dirty()
+				})
 			})
 		})
 		durationRow := func(label, placeholder string, v *durationpb.Duration, lo, hi float64, integer bool, setD func(*durationpb.Duration)) {
@@ -875,7 +905,7 @@ func (a *App) assistantSpeech(c *ui.Context, d *assistantv1.AssistantSettings, r
 				if v != nil {
 					secs = v.AsDuration().Seconds()
 				}
-				optionalNumber(c, st.numbers, label, placeholder, secs, lo, hi, integer, off, func(s float64) {
+				optionalNumber(st.numbers, label, placeholder, secs, lo, hi, integer, off, func(s float64) {
 					if s == 0 {
 						setD(nil)
 					} else {
@@ -894,24 +924,27 @@ func (a *App) assistantSpeech(c *ui.Context, d *assistantv1.AssistantSettings, r
 // optionalNumber builds a field of a number between lo and hi, empty for
 // 0, which leaves the server's default, placeholder. What is typed stays
 // in texts, by label, until it is a number in range, which set takes.
-func optionalNumber(c *ui.Context, texts map[string]string, label, placeholder string, value, lo, hi float64, integer, disabled bool, set func(float64)) {
+func optionalNumber(texts map[string]string, label, placeholder string, value, lo, hi float64, integer, disabled bool, set func(float64)) {
+	dirty := currentDirty()
 	text, typing := texts[label]
 	if !typing && value != 0 {
 		text = strconv.FormatFloat(value, 'f', -1, 64)
 	}
-	in := ui.TextInput(c.Key(label), &text).Width(128).Placeholder(placeholder).Label(label).Disabled(disabled)
-	if !in.Changed() {
-		return
-	}
-	texts[label] = text
-	t := strings.TrimSpace(text)
-	if t == "" {
-		set(0)
-		return
-	}
-	n, err := strconv.ParseFloat(t, 64)
-	if err != nil || math.IsNaN(n) || n < lo || n > hi || (integer && n != math.Trunc(n)) {
-		return
-	}
-	set(n)
+	sig := bindSignal(&text, func(v string) {
+		texts[label] = v
+		t := strings.TrimSpace(v)
+		if t == "" {
+			set(0)
+			dirty()
+			return
+		}
+		n, err := strconv.ParseFloat(t, 64)
+		if err != nil || math.IsNaN(n) || n < lo || n > hi || (integer && n != math.Trunc(n)) {
+			dirty()
+			return
+		}
+		set(n)
+		dirty()
+	})
+	ui.TextInput(sig).Placeholder(placeholder).Key(label).Style(mygostyle.Width(128)).Label(label).Disabled(disabled)
 }

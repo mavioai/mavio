@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	authv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/auth/v1"
@@ -93,55 +94,68 @@ type apiKeysForm struct {
 
 // newKeyDialog builds the dialog making an API key: its name, then
 // its token, shown this once until the dialog closes; create makes it.
-func (a *App) newKeyDialog(c *ui.Context, busy bool, create func()) {
+func (a *App) newKeyDialog(busy bool, create func()) {
+	c := ui.Current()
 	f := &a.settingsState.admin.server.apiKeys
 	if f.made != "" {
-		formDialog(c, &f.creating, nil, style.T(c, "keys.madeTitle", "name", f.madeName), func() {
-			footnote(c, style.T(c, "keys.madeFooter"), false)
-			ui.Box(c).Padding(8, 12).Radius(8).Background(style.Color(style.Colors(c).Surface)).Children(func() {
-				style.Text(ui.Text(c, f.made), style.Type(c).Callout).Font("SF Mono, Menlo, monospace").Selectable().
-					TextColor(style.Color(style.Colors(c).TextPrimary))
+		formDialog(&f.creating, nil, style.T("keys.madeTitle", "name", f.madeName), func() {
+			footnote(style.T("keys.madeFooter"), false)
+			ui.Box().Style(mygostyle.Padding(8, 12), mygostyle.Radius(8), mygostyle.Background(style.Color(style.Colors().Surface))).Children(func() {
+				style.Text(ui.Text(f.made), style.Type().Callout).Style(mygostyle.Font("SF Mono, Menlo, monospace"), mygostyle.TextColor(style.Color(style.Colors().TextPrimary))).Selectable()
 			})
 		}, func() {
-			label := style.T(c, "keys.copy")
+			label := style.T("keys.copy")
 			if f.copied {
-				label = style.T(c, "users.copied")
+				label = style.T("users.copied")
 			}
-			if secondaryButton(c, "", label).Clicked() {
+			secondaryButton("", label).OnClick(func() {
 				c.WriteClipboard(f.made)
 				f.copied = true
-			}
-			if ui.PrimaryButton(c, style.T(c, "keys.done")).Clicked() {
+				a.dirty()
+			})
+			ui.PrimaryButton(style.T("keys.done")).OnClick(func() {
 				f.creating = false
-			}
+				a.dirty()
+			})
 		})
 	} else {
-		name := strings.TrimSpace(f.name)
-		valid := name != "" && len([]rune(name)) <= 100
-		f.closing.changed = name != ""
-		formDialog(c, &f.creating, &f.closing, style.T(c, "keys.new"), func() {
-			footnote(c, style.T(c, "keys.createFooter"), false)
-			group(c, "fields", "", "", func(g *settingsGroup) {
-				g.row(style.T(c, "keys.name"), "", nil, func() {
-					if ui.TextInput(c, &f.name).Width(240).Label(style.T(c, "keys.name")).Submitted() && valid && !busy {
-						create()
-					}
+		nameSig := bindString(&f.name)
+		valid := func() bool {
+			name := strings.TrimSpace(nameSig.Get())
+			return name != "" && len([]rune(name)) <= 100
+		}
+		f.closing.changed = strings.TrimSpace(f.name) != ""
+		ui.Watch(nameSig.Get, func(v, _ string) {
+			f.closing.changed = strings.TrimSpace(v) != ""
+		})
+		formDialog(&f.creating, &f.closing, style.T("keys.new"), func() {
+			footnote(style.T("keys.createFooter"), false)
+			group("fields", "", "", func(g *settingsGroup) {
+				g.row(style.T("keys.name"), "", nil, func() {
+					ui.TextInput(nameSig).OnSubmit(func() {
+						if valid() && !busy {
+							create()
+							a.dirty()
+						}
+					}).Style(mygostyle.Width(240)).Label(style.T("keys.name"))
 				})
 			})
 			if f.err != nil {
-				footnote(c, errorMessage(c, f.err), true)
+				footnote(errorMessage(f.err), true)
 			}
 		}, func() {
-			if secondaryButton(c, "", style.T(c, "action.cancel")).Clicked() {
+			secondaryButton("", style.T("action.cancel")).OnClick(func() {
 				f.creating = false
-			}
-			label := style.T(c, "keys.create")
+				a.dirty()
+			})
+			label := style.T("keys.create")
 			if busy {
 				label = "…"
 			}
-			if ui.PrimaryButton(c, label).Disabled(!valid || busy).Clicked() {
+			ui.PrimaryButton(label).Disabled(func() bool { return !valid() || busy }).OnClick(func() {
 				create()
-			}
+				a.dirty()
+			})
 		})
 	}
 	if !f.creating {
@@ -200,22 +214,23 @@ func (a *App) saveSettings(save func(ctx context.Context, server string) error, 
 // saveRow builds a section's Save, its notice once saved and the error
 // of saving. Leaving the section while changed asks first, and discard
 // drops the changes.
-func (a *App) saveRow(c *ui.Context, changed bool, discard func(), notice string, err error, save func()) {
+func (a *App) saveRow(changed bool, discard func(), notice string, err error, save func()) {
 	a.guardUnsaved(changed, discard)
 	busy := a.settingsState.admin.server.busy != ""
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		label := style.T(c, "action.save")
+	ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+		label := style.T("action.save")
 		if busy {
 			label = "…"
 		}
-		if ui.PrimaryButton(c, label).Disabled(!changed || busy).Clicked() {
+		ui.PrimaryButton(label).Disabled(!changed || busy).OnClick(func() {
 			save()
-		}
+			a.dirty()
+		})
 		if notice != "" && !changed {
-			secondaryText(c, style.T(c, notice))
+			secondaryText(style.T(notice))
 		}
 		if err != nil {
-			dangerText(c, errorMessage(c, err))
+			dangerText(errorMessage(err))
 		}
 	})
 }
@@ -233,12 +248,12 @@ func generalDraftOf(s *systemv1.GeneralSettings) generalDraft {
 // generalSection builds the server's name, the language and country of
 // its metadata, how long devices stay signed in, the plugin that resets
 // forgotten passwords, and how it is reached.
-func (a *App) generalSection(c *ui.Context) {
+func (a *App) generalSection() {
 	ss := &a.settingsState.admin.server
 	f := &ss.general
-	sectionHeader(c, style.T(c, "settings.general"), "")
+	sectionHeader(style.T("settings.general"), "")
 	t := a.generalSettings()
-	if taskStatus(c, t, func() { ss.settings.key = "" }, nil) {
+	if taskStatus(t, func() { ss.settings.key = "" }, nil) {
 		return
 	}
 	if s := t.value; s != f.from && (f.from == nil || f.draft == f.saved) {
@@ -250,46 +265,46 @@ func (a *App) generalSection(c *ui.Context) {
 	text := func(value *string, label, detail, placeholder string) func(g *settingsGroup) {
 		return func(g *settingsGroup) {
 			g.row(label, detail, nil, func() {
-				ui.TextInput(c, value).Width(288).Label(label).Placeholder(placeholder)
+				ui.TextInput(bindStringDirty(value)).Placeholder(placeholder).Style(mygostyle.Width(288)).Label(label)
 			})
 		}
 	}
-	group(c, "general", "", "", func(g *settingsGroup) {
-		text(&d.name, style.T(c, "general.name"), style.T(c, "general.nameDetail"), "")(g)
-		g.row(style.T(c, "general.language"), style.T(c, "general.languageDetail"), nil, func() {
-			codes, labels := []string{""}, []string{style.T(c, "general.languageDefault")}
+	group("general", "", "", func(g *settingsGroup) {
+		text(&d.name, style.T("general.name"), style.T("general.nameDetail"), "")(g)
+		g.row(style.T("general.language"), style.T("general.languageDetail"), nil, func() {
+			codes, labels := []string{""}, []string{style.T("general.languageDefault")}
 			for _, l := range a.languages(server) {
 				if l.GetCode() != "" && !slices.Contains(codes, l.GetCode()) {
-					codes, labels = append(codes, l.GetCode()), append(labels, cmpOr(languageName(c, l.GetCode()), l.GetName()))
+					codes, labels = append(codes, l.GetCode()), append(labels, cmpOr(languageName(l.GetCode()), l.GetName()))
 				}
 			}
 			if !slices.Contains(codes, d.language) {
-				codes, labels = append(codes, d.language), append(labels, languageName(c, d.language))
+				codes, labels = append(codes, d.language), append(labels, languageName(d.language))
 			}
 			i := slices.Index(codes, d.language)
-			if choose(c, style.T(c, "general.language"), &i, labels) {
+			choose(style.T("general.language"), &i, labels, func(i int) {
 				d.language = codes[i]
-			}
+			})
 		})
-		g.row(style.T(c, "general.country"), style.T(c, "general.countryDetail"), nil, func() {
-			codes, labels := []string{""}, []string{style.T(c, "general.countryDefault")}
+		g.row(style.T("general.country"), style.T("general.countryDetail"), nil, func() {
+			codes, labels := []string{""}, []string{style.T("general.countryDefault")}
 			for _, x := range a.countries(server) {
 				if x.GetCode() != "" && !slices.Contains(codes, x.GetCode()) {
-					codes, labels = append(codes, x.GetCode()), append(labels, regionName(c, x.GetCode()))
+					codes, labels = append(codes, x.GetCode()), append(labels, regionName(x.GetCode()))
 				}
 			}
 			if !slices.Contains(codes, d.country) {
-				codes, labels = append(codes, d.country), append(labels, regionName(c, d.country))
+				codes, labels = append(codes, d.country), append(labels, regionName(d.country))
 			}
 			i := slices.Index(codes, d.country)
-			if choose(c, style.T(c, "general.country"), &i, labels) {
+			choose(style.T("general.country"), &i, labels, func(i int) {
 				d.country = codes[i]
-			}
+			})
 		})
 	})
-	group(c, "sign-in", style.T(c, "general.signIn"), "", func(g *settingsGroup) {
-		g.row(style.T(c, "general.idleDays"), style.T(c, "general.idleDaysDetail"), nil, func() {
-			ui.NumberInput(c, &d.idleDays, 1, 3650, 1).Label(style.T(c, "general.idleDays"))
+	group("sign-in", style.T("general.signIn"), "", func(g *settingsGroup) {
+		g.row(style.T("general.idleDays"), style.T("general.idleDaysDetail"), nil, func() {
+			ui.NumberInput(bindFloat(&d.idleDays), 1, 3650, 1).Label(style.T("general.idleDays"))
 		})
 		if mavioDev {
 			return
@@ -298,47 +313,47 @@ func (a *App) generalSection(c *ui.Context) {
 			res, err := a.pluginService(s).ListPlugins(ctx, &systemv1.ListPluginsRequest{})
 			return res.GetPlugins(), err
 		})
-		ids, labels := []string{""}, []string{style.T(c, "general.resetOff")}
+		ids, labels := []string{""}, []string{style.T("general.resetOff")}
 		for _, p := range plugins.value {
 			m := p.GetManifest()
 			if slices.Contains(m.GetCapabilities(), pluginv1.Capability_CAPABILITY_PASSWORD_RESET) {
 				ids, labels = append(ids, m.GetId()), append(labels, cmpOr(m.GetName(), m.GetId()))
 			}
 		}
-		detail := style.T(c, "general.resetPluginDetail")
+		detail := style.T("general.resetPluginDetail")
 		if len(ids) == 1 {
-			detail = style.T(c, "general.resetPluginNone")
+			detail = style.T("general.resetPluginNone")
 		}
 		if !slices.Contains(ids, d.resetPlugin) {
 			ids, labels = append(ids, d.resetPlugin), append(labels, d.resetPlugin)
 		}
-		g.row(style.T(c, "general.resetPlugin"), detail, nil, func() {
+		g.row(style.T("general.resetPlugin"), detail, nil, func() {
 			i := slices.Index(ids, d.resetPlugin)
-			if choose(c, style.T(c, "general.resetPlugin"), &i, labels) {
+			choose(style.T("general.resetPlugin"), &i, labels, func(i int) {
 				d.resetPlugin = ids[i]
-			}
+			})
 		})
 	})
-	group(c, "network", style.T(c, "general.network"), style.T(c, "general.networkFooter"), func(g *settingsGroup) {
-		text(&d.baseURL, style.T(c, "general.baseUrl"), style.T(c, "general.baseUrlDetail"), "/mavio")(g)
-		detail := style.T(c, "general.httpsPortDetail")
+	group("network", style.T("general.network"), style.T("general.networkFooter"), func(g *settingsGroup) {
+		text(&d.baseURL, style.T("general.baseUrl"), style.T("general.baseUrlDetail"), "/mavio")(g)
+		detail := style.T("general.httpsPortDetail")
 		if mavioDev {
-			detail = style.T(c, "general.httpsPortMavioDev")
+			detail = style.T("general.httpsPortMavioDev")
 		}
-		g.row(style.T(c, "general.httpsPort"), detail, nil, func() {
-			ui.NumberInput(c, &d.httpsPort, 0, 65535, 1).Label(style.T(c, "general.httpsPort"))
+		g.row(style.T("general.httpsPort"), detail, nil, func() {
+			ui.NumberInput(bindFloat(&d.httpsPort), 0, 65535, 1).Label(style.T("general.httpsPort"))
 		})
 		if d.httpsPort > 0 {
-			text(&d.certificate, style.T(c, "general.certificate"), style.T(c, "general.certificateDetail"), "/etc/mavio/cert.pem")(g)
-			text(&d.key, style.T(c, "general.key"), "", "/etc/mavio/key.pem")(g)
+			text(&d.certificate, style.T("general.certificate"), style.T("general.certificateDetail"), "/etc/mavio/cert.pem")(g)
+			text(&d.key, style.T("general.key"), "", "/etc/mavio/key.pem")(g)
 		}
-		g.switchRow(style.T(c, "general.discovery"), style.T(c, "general.discoveryDetail"), &d.discovery)
+		g.switchRow(style.T("general.discovery"), style.T("general.discoveryDetail"), &d.discovery)
 		if mavioDev {
-			g.switchRow(style.T(c, "general.relay"), style.T(c, "general.relayDetail"), &d.relay)
+			g.switchRow(style.T("general.relay"), style.T("general.relayDetail"), &d.relay)
 		}
 	})
 	changed := *d != f.saved
-	a.saveRow(c, changed, func() { f.draft = f.saved }, f.notice, f.err, func() {
+	a.saveRow(changed, func() { f.draft = f.saved }, f.notice, f.err, func() {
 		draft := *d
 		f.err = nil
 		settings := systemv1.GeneralSettings_builder{
@@ -400,7 +415,7 @@ func (d transcodingDraft) settings() *playbackv1.TranscodingSettings {
 
 // chooseString builds a choice among values, with labels of their own
 // or the values themselves; a value not offered is added.
-func chooseString(c *ui.Context, label string, value *string, values, labels []string) {
+func chooseString(label string, value *string, values, labels []string, onChange ...func(string)) {
 	values, labels = slices.Clone(values), slices.Clone(labels)
 	if labels == nil {
 		labels = slices.Clone(values)
@@ -409,19 +424,22 @@ func chooseString(c *ui.Context, label string, value *string, values, labels []s
 		values, labels = append(values, *value), append(labels, *value)
 	}
 	i := slices.Index(values, *value)
-	if choose(c, label, &i, labels) {
+	choose(label, &i, labels, func(i int) {
 		*value = values[i]
-	}
+		if len(onChange) > 0 && onChange[0] != nil {
+			onChange[0](values[i])
+		}
+	})
 }
 
 // transcodingSection builds how the server re-encodes what devices
 // cannot play.
-func (a *App) transcodingSection(c *ui.Context) {
+func (a *App) transcodingSection() {
 	ss := &a.settingsState.admin.server
 	f := &ss.transcoding
-	sectionHeader(c, style.T(c, "settings.transcoding"), style.T(c, "transcoding.message"))
+	sectionHeader(style.T("settings.transcoding"), style.T("transcoding.message"))
 	t := a.transcodingSettings()
-	if taskStatus(c, t, func() { ss.transcode.key = "" }, nil) {
+	if taskStatus(t, func() { ss.transcode.key = "" }, nil) {
 		return
 	}
 	if s := t.value.GetSettings(); s != f.from && (f.from == nil || f.draft == f.saved) {
@@ -430,11 +448,11 @@ func (a *App) transcodingSection(c *ui.Context) {
 	d := &f.draft
 	number := func(g *settingsGroup, value *float64, label, detail string, lo, hi, step float64) {
 		g.row(label, detail, nil, func() {
-			ui.NumberInput(c, value, lo, hi, step).Label(label)
+			ui.NumberInput(bindFloat(value), lo, hi, step).Label(label)
 		})
 	}
-	group(c, "hardware", style.T(c, "transcoding.hardware"), "", func(g *settingsGroup) {
-		g.row(style.T(c, "transcoding.acceleration"), style.T(c, "transcoding.accelerationDetail"), nil, func() {
+	group("hardware", style.T("transcoding.hardware"), "", func(g *settingsGroup) {
+		g.row(style.T("transcoding.acceleration"), style.T("transcoding.accelerationDetail"), nil, func() {
 			offered := slices.Clone(t.value.GetAvailableHardwareAccelerations())
 			if len(offered) == 0 {
 				offered = []playbackv1.HardwareAcceleration{playbackv1.HardwareAcceleration_HARDWARE_ACCELERATION_AUTO, playbackv1.HardwareAcceleration_HARDWARE_ACCELERATION_NONE}
@@ -448,53 +466,53 @@ func (a *App) transcodingSection(c *ui.Context) {
 				if title, ok := accelerationTitles[x]; ok {
 					labels[i] = title
 					if strings.HasPrefix(title, "transcoding.") {
-						labels[i] = style.T(c, title)
+						labels[i] = style.T(title)
 					}
 				}
 			}
 			i := slices.Index(offered, d.acceleration)
-			if choose(c, style.T(c, "transcoding.acceleration"), &i, labels) {
+			choose(style.T("transcoding.acceleration"), &i, labels, func(i int) {
 				d.acceleration = offered[i]
-			}
+			})
 		})
 		if d.acceleration != playbackv1.HardwareAcceleration_HARDWARE_ACCELERATION_NONE {
-			g.switchRow(style.T(c, "transcoding.hardwareEncoding"), style.T(c, "transcoding.hardwareEncodingDetail"), &d.hardwareEncoding)
+			g.switchRow(style.T("transcoding.hardwareEncoding"), style.T("transcoding.hardwareEncodingDetail"), &d.hardwareEncoding)
 		}
 	})
-	group(c, "encoding", style.T(c, "transcoding.encoding"), "", func(g *settingsGroup) {
-		g.row(style.T(c, "transcoding.preset"), style.T(c, "transcoding.presetDetail"), nil, func() {
-			chooseString(c, style.T(c, "transcoding.preset"), &d.preset, append([]string{""}, encoderPresets...),
-				append([]string{style.T(c, "transcoding.presetAuto")}, encoderPresets...))
+	group("encoding", style.T("transcoding.encoding"), "", func(g *settingsGroup) {
+		g.row(style.T("transcoding.preset"), style.T("transcoding.presetDetail"), nil, func() {
+			chooseString(style.T("transcoding.preset"), &d.preset, append([]string{""}, encoderPresets...),
+				append([]string{style.T("transcoding.presetAuto")}, encoderPresets...))
 		})
-		number(g, &d.avcCRF, style.T(c, "transcoding.avcCrf"), style.T(c, "transcoding.crfDetail"), 0, 51, 1)
-		number(g, &d.hevcCRF, style.T(c, "transcoding.hevcCrf"), "", 0, 51, 1)
-		number(g, &d.threads, style.T(c, "transcoding.threads"), style.T(c, "transcoding.threadsDetail"), 0, 256, 1)
+		number(g, &d.avcCRF, style.T("transcoding.avcCrf"), style.T("transcoding.crfDetail"), 0, 51, 1)
+		number(g, &d.hevcCRF, style.T("transcoding.hevcCrf"), "", 0, 51, 1)
+		number(g, &d.threads, style.T("transcoding.threads"), style.T("transcoding.threadsDetail"), 0, 256, 1)
 	})
-	group(c, "video", style.T(c, "transcoding.video"), "", func(g *settingsGroup) {
-		g.row(style.T(c, "transcoding.tonemap"), style.T(c, "transcoding.tonemapDetail"), nil, func() {
-			chooseString(c, style.T(c, "transcoding.tonemap"), &d.tonemap, tonemaps, nil)
+	group("video", style.T("transcoding.video"), "", func(g *settingsGroup) {
+		g.row(style.T("transcoding.tonemap"), style.T("transcoding.tonemapDetail"), nil, func() {
+			chooseString(style.T("transcoding.tonemap"), &d.tonemap, tonemaps, nil)
 		})
-		g.row(style.T(c, "transcoding.tonemapRange"), "", nil, func() {
-			chooseString(c, style.T(c, "transcoding.tonemapRange"), &d.tonemapRange, tonemapRanges, nil)
+		g.row(style.T("transcoding.tonemapRange"), "", nil, func() {
+			chooseString(style.T("transcoding.tonemapRange"), &d.tonemapRange, tonemapRanges, nil)
 		})
-		number(g, &d.tonemapDesat, style.T(c, "transcoding.tonemapDesat"), "", 0, 10, 0.1)
-		number(g, &d.tonemapPeak, style.T(c, "transcoding.tonemapPeak"), style.T(c, "transcoding.tonemapPeakDetail"), 0, 10000, 1)
-		g.row(style.T(c, "transcoding.deinterlace"), "", nil, func() {
-			chooseString(c, style.T(c, "transcoding.deinterlace"), &d.deinterlace, deinterlacers, nil)
+		number(g, &d.tonemapDesat, style.T("transcoding.tonemapDesat"), "", 0, 10, 0.1)
+		number(g, &d.tonemapPeak, style.T("transcoding.tonemapPeak"), style.T("transcoding.tonemapPeakDetail"), 0, 10000, 1)
+		g.row(style.T("transcoding.deinterlace"), "", nil, func() {
+			chooseString(style.T("transcoding.deinterlace"), &d.deinterlace, deinterlacers, nil)
 		})
-		g.switchRow(style.T(c, "transcoding.doubleRate"), style.T(c, "transcoding.doubleRateDetail"), &d.doubleRate)
-		g.switchRow(style.T(c, "transcoding.crop"), style.T(c, "transcoding.cropDetail"), &d.crop)
+		g.switchRow(style.T("transcoding.doubleRate"), style.T("transcoding.doubleRateDetail"), &d.doubleRate)
+		g.switchRow(style.T("transcoding.crop"), style.T("transcoding.cropDetail"), &d.crop)
 	})
-	group(c, "audio", style.T(c, "transcoding.audio"), "", func(g *settingsGroup) {
-		number(g, &d.downmixBoost, style.T(c, "transcoding.downmixBoost"), style.T(c, "transcoding.downmixBoostDetail"), 0.5, 3, 0.1)
+	group("audio", style.T("transcoding.audio"), "", func(g *settingsGroup) {
+		number(g, &d.downmixBoost, style.T("transcoding.downmixBoost"), style.T("transcoding.downmixBoostDetail"), 0.5, 3, 0.1)
 	})
-	group(c, "folder", style.T(c, "transcoding.folder"), style.T(c, "transcoding.folderFooter"), func(g *settingsGroup) {
-		g.row(style.T(c, "transcoding.folder"), "", nil, func() {
-			ui.TextInput(c, &d.folder).Width(288).Label(style.T(c, "transcoding.folder")).Placeholder(style.T(c, "transcoding.folderDefault"))
+	group("folder", style.T("transcoding.folder"), style.T("transcoding.folderFooter"), func(g *settingsGroup) {
+		g.row(style.T("transcoding.folder"), "", nil, func() {
+			ui.TextInput(bindStringDirty(&d.folder)).Placeholder(style.T("transcoding.folderDefault")).Style(mygostyle.Width(288)).Label(style.T("transcoding.folder"))
 		})
 	})
 	changed := *d != f.saved
-	a.saveRow(c, changed, func() { f.draft = f.saved }, f.notice, f.err, func() {
+	a.saveRow(changed, func() { f.draft = f.saved }, f.notice, f.err, func() {
 		draft := *d
 		f.err = nil
 		a.saveSettings(func(ctx context.Context, server string) error {
@@ -511,10 +529,10 @@ func (a *App) transcodingSection(c *ui.Context) {
 
 // apiKeysSection builds the keys integrations call the server's API with:
 // making one, whose token shows once, and revoking them.
-func (a *App) apiKeysSection(c *ui.Context) {
+func (a *App) apiKeysSection() {
 	ss := &a.settingsState.admin.server
 	f := &ss.apiKeys
-	sectionHeader(c, style.T(c, "settings.apiKeys"), style.T(c, "keys.message"))
+	sectionHeader(style.T("settings.apiKeys"), style.T("keys.message"))
 	t := adminTask(a, &ss.keys, "api-keys", func(ctx context.Context, s string) ([]*authv1.ApiKey, error) {
 		res, err := a.authService(s).ListApiKeys(ctx, &authv1.ListApiKeysRequest{})
 		return res.GetApiKeys(), err
@@ -548,7 +566,7 @@ func (a *App) apiKeysSection(c *ui.Context) {
 			}
 		})
 	}
-	if taskStatus(c, t, func() { ss.keys.key = "" }, nil) {
+	if taskStatus(t, func() { ss.keys.key = "" }, nil) {
 		return
 	}
 	names := map[string]string{}
@@ -556,52 +574,57 @@ func (a *App) apiKeysSection(c *ui.Context) {
 		names[u.GetId()] = userName(u)
 	}
 	keys := slices.Clone(t.value)
-	footer := style.T(c, "keys.createFooter")
+	footer := style.T("keys.createFooter")
 	if f.err != nil && !f.creating {
-		footer = errorMessage(c, f.err)
+		footer = errorMessage(f.err)
 	}
-	group(c, "keys", style.T(c, "keys.list"), footer, func(g *settingsGroup) {
+	group("keys", style.T("keys.list"), footer, func(g *settingsGroup) {
 		for _, k := range keys {
 			var parts []string
 			if n := names[k.GetUserId()]; n != "" {
-				parts = append(parts, style.T(c, "keys.actsAs", "name", n))
+				parts = append(parts, style.T("keys.actsAs", "name", n))
 			}
 			if k.HasCreateTime() {
-				parts = append(parts, style.T(c, "keys.created", "when", fromNow(c, k.GetCreateTime().AsTime())))
+				parts = append(parts, style.T("keys.created", "when", fromNow(k.GetCreateTime().AsTime())))
 			}
 			if k.HasLastUseTime() {
-				parts = append(parts, style.T(c, "keys.used", "when", fromNow(c, k.GetLastUseTime().AsTime())))
+				parts = append(parts, style.T("keys.used", "when", fromNow(k.GetLastUseTime().AsTime())))
 			} else {
-				parts = append(parts, style.T(c, "keys.neverUsed"))
+				parts = append(parts, style.T("keys.neverUsed"))
 			}
 			g.row(k.GetName(), strings.Join(parts, " · "), nil, func() {
-				if dangerButton(c.Key(k.GetId()), style.T(c, "keys.revoke"), ss.busy != "") {
+				dangerButton(style.T("keys.revoke"), ss.busy != "", func() {
 					f.revoking, f.confirming = k, true
-				}
+				}).Key(k.GetId())
 			})
 		}
 		if len(keys) == 0 {
-			g.note(style.T(c, "keys.none"), false)
+			g.note(style.T("keys.none"), false)
 		}
-		if g.addRow(style.T(c, "keys.new")) {
+		g.addRow(style.T("keys.new"), func() {
 			f.creating, f.name, f.made, f.err = true, "", "", nil
-		}
+		})
 	})
 	if f.creating {
-		a.newKeyDialog(c, ss.busy == "keys", create)
+		a.newKeyDialog(ss.busy == "keys", create)
 	}
 	if f.revoking == nil {
 		return
 	}
-	title := style.T(c, "keys.revokeTitle", "name", f.revoking.GetName())
-	if ui.AlertDialog(c, &f.confirming, title, style.T(c, "keys.revokeMessage"), style.T(c, "action.cancel"), style.T(c, "keys.revoke")) == 1 {
-		id := f.revoking.GetId()
-		f.err = nil
-		action(func(ctx context.Context, s authv1connect.AuthServiceClient) error {
-			_, err := s.RevokeApiKey(ctx, authv1.RevokeApiKeyRequest_builder{Id: &id}.Build())
-			return err
-		}, func(err error) { f.err = err })
-	}
+	title := style.T("keys.revokeTitle", "name", f.revoking.GetName())
+	ui.AlertDialog(bindBool(&f.confirming), title, style.T("keys.revokeMessage"),
+		ui.AlertButton{Label: style.T("action.cancel")},
+		ui.AlertButton{Label: style.T("keys.revoke"), OnClick: func() {
+			id := f.revoking.GetId()
+			f.confirming, f.revoking = false, nil
+			f.err = nil
+			action(func(ctx context.Context, s authv1connect.AuthServiceClient) error {
+				_, err := s.RevokeApiKey(ctx, authv1.RevokeApiKeyRequest_builder{Id: &id}.Build())
+				return err
+			}, func(err error) { f.err = err })
+			a.dirty()
+		}},
+	)
 	if !f.confirming {
 		f.revoking = nil
 	}

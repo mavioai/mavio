@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
@@ -95,7 +96,7 @@ func listable(kind libraryv1.ItemKind) bool {
 // (apps/web/src/screens/lists.tsx): adding the item to a playlist, or for
 // administrators to a collection, and renaming or deleting a playlist or
 // collection; and the dialogs it opens.
-func (a *App) moreMenu(c *ui.Context, st *detailsState, server string, it *libraryv1.Item) {
+func (a *App) moreMenu(st *detailsState, server string, it *libraryv1.Item) {
 	admin := a.isAdmin(server)
 	kind := it.GetKind()
 	own := kind == libraryv1.ItemKind_ITEM_KIND_PLAYLIST || kind == libraryv1.ItemKind_ITEM_KIND_COLLECTION && admin
@@ -113,48 +114,49 @@ func (a *App) moreMenu(c *ui.Context, st *detailsState, server string, it *libra
 		}
 	}
 	if playable(kind) {
-		add(entry{morePlayOn, style.T(c, "remote.playOn")})
+		add(entry{morePlayOn, style.T("remote.playOn")})
 	}
 	if listable(kind) {
-		g := []entry{{morePlaylist, style.T(c, "lists.addToPlaylist")}}
+		g := []entry{{morePlaylist, style.T("lists.addToPlaylist")}}
 		if admin {
-			g = append(g, entry{moreCollection, style.T(c, "lists.addToCollection")})
+			g = append(g, entry{moreCollection, style.T("lists.addToCollection")})
 		}
 		add(g...)
 	}
 	if admin && kind != libraryv1.ItemKind_ITEM_KIND_PLAYLIST {
-		g := []entry{{moreEdit, style.T(c, "metadata.edit")}}
+		g := []entry{{moreEdit, style.T("metadata.edit")}}
 		if identifiable(kind) {
-			g = append(g, entry{moreIdentify, style.T(c, "metadata.identify")})
+			g = append(g, entry{moreIdentify, style.T("metadata.identify")})
 		}
 		if kind != libraryv1.ItemKind_ITEM_KIND_COLLECTION {
-			g = append(g, entry{moreRefresh, style.T(c, "metadata.refresh")})
+			g = append(g, entry{moreRefresh, style.T("metadata.refresh")})
 		}
-		add(append(g, entry{moreImages, style.T(c, "metadata.images")})...)
+		add(append(g, entry{moreImages, style.T("metadata.images")})...)
 	}
 	if reportable(kind) && a.mayReport(server) {
-		add(entry{moreReport, style.T(c, "issues.report")})
+		add(entry{moreReport, style.T("issues.report")})
 	}
 	if own {
-		add(entry{moreRename, style.T(c, "lists.rename")}, entry{moreDelete, style.T(c, "lists.delete")})
+		add(entry{moreRename, style.T("lists.rename")}, entry{moreDelete, style.T("lists.delete")})
 	}
 	if admin && deletable(kind) {
-		add(entry{moreDeleteItem, style.T(c, "item.delete")})
+		add(entry{moreDeleteItem, style.T("item.delete")})
 	}
 	if len(groups) == 0 {
 		return
 	}
 	m := &st.more
-	a.overButton(c, "more", style.T(c, "lists.more"), false).Menu(func(menu *ui.Menu) {
+	a.overButton("more", style.T("lists.more"), false).Menu(func(menu *ui.Menu) {
 		for i, e := range slices.Concat(groups...) {
 			if i > 0 && slices.ContainsFunc(groups, func(g []entry) bool { return g[0] == e }) {
 				menu.Separator()
 			}
 			// Plain names, without the ellipsis some strings end in.
-			if menu.Item(strings.TrimSuffix(e.label, "…")).Chosen() {
+			menu.Item(strings.TrimSuffix(e.label, "…")).OnClick(func() {
 				if e.dialog == moreReport {
 					a.report(it)
-					continue
+					a.dirty()
+					return
 				}
 				*m = moreState{dialog: e.dialog, open: true, remote: remoteState{open: true, volume: 100}}
 				switch e.dialog {
@@ -166,7 +168,8 @@ func (a *App) moreMenu(c *ui.Context, st *detailsState, server string, it *libra
 					m.metadata.name, m.metadata.year = it.GetName(), numberOf(it.GetProductionYear())
 					m.metadata.query = m.metadata.name + "\x00" + m.metadata.year
 				}
-			}
+				a.dirty()
+			})
 		}
 	})
 	if !m.open {
@@ -175,24 +178,24 @@ func (a *App) moreMenu(c *ui.Context, st *detailsState, server string, it *libra
 	}
 	switch m.dialog {
 	case morePlayOn:
-		a.playOnDialog(c, &m.remote, server, it)
+		a.playOnDialog(&m.remote, server, it)
 		m.open = m.remote.open
 	case morePlaylist, moreCollection:
-		a.addListDialog(c, m, server, it)
+		a.addListDialog(m, server, it)
 	case moreEdit:
-		a.editDialog(c, m, server, it)
+		a.editDialog(m, server, it)
 	case moreIdentify:
-		a.identifyDialog(c, m, server, it)
+		a.identifyDialog(m, server, it)
 	case moreRefresh:
-		a.refreshDialog(c, m, server, it)
+		a.refreshDialog(m, server, it)
 	case moreImages:
-		a.imagesDialog(c, m, server, it)
+		a.imagesDialog(m, server, it)
 	case moreRename:
-		a.renameDialog(c, m, server, it)
+		a.renameDialog(m, server, it)
 	case moreDelete:
-		a.deleteListDialog(c, m, server, it)
+		a.deleteListDialog(m, server, it)
 	case moreDeleteItem:
-		a.deleteItemDialog(c, m, server, it)
+		a.deleteItemDialog(m, server, it)
 	}
 }
 
@@ -206,8 +209,8 @@ func (m *moreState) markAdded(id string) {
 
 // addListDialog builds the dialog adding the item to a playlist or
 // collection, or to a new one.
-func (a *App) addListDialog(c *ui.Context, m *moreState, server string, it *libraryv1.Item) {
-	colors := style.Colors(c)
+func (a *App) addListDialog(m *moreState, server string, it *libraryv1.Item) {
+	colors := style.Colors()
 	playlist := m.dialog == morePlaylist
 	lists := load(a, &m.lists, key("lists", server, playlist, a.generation), func(ctx context.Context) ([]*libraryv1.Item, error) {
 		if playlist {
@@ -220,12 +223,13 @@ func (a *App) addListDialog(c *ui.Context, m *moreState, server string, it *libr
 		}.Build())
 		return res.GetItems(), err
 	})
-	title, icon, placeholder := style.T(c, "lists.addToCollection"), "collections", style.T(c, "lists.newCollection")
+	title, icon, placeholder := style.T("lists.addToCollection"), "collections", style.T("lists.newCollection")
 	if playlist {
-		title, icon, placeholder = style.T(c, "lists.addToPlaylist"), "playlists", style.T(c, "lists.newPlaylist")
+		title, icon, placeholder = style.T("lists.addToPlaylist"), "playlists", style.T("lists.newPlaylist")
 	}
 	add := func(id, name string) {
 		m.busy, m.err = true, nil
+		a.dirty()
 		go func() {
 			var err error
 			if playlist {
@@ -244,6 +248,7 @@ func (a *App) addListDialog(c *ui.Context, m *moreState, server string, it *libr
 	}
 	create := func(name string) {
 		m.busy, m.err = true, nil
+		a.dirty()
 		go func() {
 			var (
 				created *libraryv1.Item
@@ -270,62 +275,76 @@ func (a *App) addListDialog(c *ui.Context, m *moreState, server string, it *libr
 			})
 		}()
 	}
-	ui.Modal(c, &m.open, func() {
-		ui.Column(c).Width(440).MaxHeight(600).Gap(12).Children(func() {
-			style.Text(ui.Text(c, title), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
+	ui.Dialog(bindBool(&m.open), func(_ ui.Element) {
+		ui.Column().Style(s.Width(440), s.MaxHeight(600), s.Gap(12)).Children(func() {
+			style.Text(ui.Text(title), style.Type().Title3).Style(s.TextColor(style.Color(colors.TextPrimary)))
 			note := it.GetName()
 			if m.added != "" {
-				note = style.T(c, "lists.added", "name", it.GetName(), "list", m.added)
+				note = style.T("lists.added", "name", it.GetName(), "list", m.added)
 			}
-			style.Text(ui.Text(c, note), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
-			ui.Scroll(c).Grow(1).Shrink(1).Children(func() {
-				ui.Column(c).Gap(2).Children(func() {
+			style.Text(ui.Text(note), style.Type().Callout).Style(s.TextColor(style.Color(colors.TextSecondary)))
+			ui.ScrollView().Style(s.Grow(1), s.Shrink(1)).Children(func() {
+				ui.Column().Style(s.Gap(2)).Children(func() {
 					for _, l := range lists.value {
-						b := ui.ButtonBase(c.Key(l.GetId())).MinHeight(44).Padding(0, 12).Gap(12).Radius(8).AlignItems(ui.Center).
-							Label(l.GetName()).Cursor(ui.CursorPointer).Disabled(m.busy || m.addedTo[l.GetId()])
-						if !m.addedTo[l.GetId()] && b.Hovered() || a.tvFocus(c, b, false) {
-							b.Background(style.Color(colors.Fill))
+						b := ui.ButtonBase().Key(l.GetId()).Label(l.GetName()).Disabled(m.busy || m.addedTo[l.GetId()])
+						attrs := []s.Attr{s.MinHeight(44), s.Padding(0, 12), s.Gap(12), s.Radius(8), s.Align(s.Center), s.Cursor(s.CursorPointer)}
+						if a.tvFocus(b, false) {
+							attrs = append(attrs, s.Background(style.Color(colors.Fill)))
+						} else if !m.addedTo[l.GetId()] {
+							attrs = append(attrs, s.Hover(s.Background(style.Color(colors.Fill))))
 						}
+						b.Style(attrs...)
 						b.Children(func() {
-							ui.Icon(c, style.Icon(icon, false)).Size(18, 18).TextColor(style.Color(colors.TextSecondary))
-							style.Text(ui.Text(c, l.GetName()), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).SingleLine().Grow(1)
+							ui.Icon(style.Icon(icon, false)).Style(s.Width(18), s.Height(18), s.TextColor(style.Color(colors.TextSecondary)))
+							style.Text(ui.Text(l.GetName()), style.Type().Body).Style(s.TextColor(style.Color(colors.TextPrimary)), s.SingleLine(true), s.Grow(1))
 							if m.addedTo[l.GetId()] {
-								ui.Icon(c, style.Icon("check", false)).Size(16, 16).TextColor(style.Color(colors.Accent))
+								ui.Icon(style.Icon("check", false)).Style(s.Width(16), s.Height(16), s.TextColor(style.Color(colors.Accent)))
 							}
 						})
-						if b.Clicked() && !m.busy && !m.addedTo[l.GetId()] {
-							add(l.GetId(), l.GetName())
-						}
+						b.OnClick(func() {
+							if !m.busy && !m.addedTo[l.GetId()] {
+								add(l.GetId(), l.GetName())
+							}
+						})
 					}
 				})
 			})
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				in := ui.TextInput(c, &m.name).Grow(1).Label(placeholder).Placeholder(placeholder)
-				ok := len(m.name) > 0 && len(m.name) <= 200 && !m.busy
-				if secondaryButton(c, "", style.T(c, "lists.create")).Disabled(!ok).Clicked() || in.Submitted() && ok {
-					create(m.name)
-				}
+			ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+				nameSig := bindString(&m.name)
+				canCreate := func() bool { n := len(nameSig.Get()); return n > 0 && n <= 200 && !m.busy }
+				ui.TextInput(nameSig).Placeholder(placeholder).OnSubmit(func() {
+					if canCreate() {
+						create(m.name)
+					}
+				}).Style(s.Grow(1)).Label(placeholder)
+				secondaryButton("", style.T("lists.create")).Disabled(func() bool { return !canCreate() }).OnClick(func() {
+					if canCreate() {
+						create(m.name)
+					}
+				})
 			})
 			if err := m.err; err != nil {
-				style.Text(ui.Text(c, errorMessage(c, err)), style.Type(c).Footnote).TextColor(style.Color(colors.Danger))
+				style.Text(ui.Text(errorMessage(err)), style.Type().Footnote).Style(s.TextColor(style.Color(colors.Danger)))
 			} else if err := lists.err; err != nil {
-				style.Text(ui.Text(c, errorMessage(c, err)), style.Type(c).Footnote).TextColor(style.Color(colors.Danger))
+				style.Text(ui.Text(errorMessage(err)), style.Type().Footnote).Style(s.TextColor(style.Color(colors.Danger)))
 			}
-			ui.Row(c).Justify(ui.End).Children(func() {
-				if ui.PrimaryButton(c, style.T(c, "keys.done")).Clicked() {
+			ui.Row().Style(s.Justify(s.End)).Children(func() {
+				ui.PrimaryButton(style.T("keys.done")).OnClick(func() {
 					m.open = false
-				}
+					a.dirty()
+				})
 			})
 		})
 	})
 }
 
 // renameDialog builds the dialog renaming a playlist or collection.
-func (a *App) renameDialog(c *ui.Context, m *moreState, server string, it *libraryv1.Item) {
-	colors := style.Colors(c)
+func (a *App) renameDialog(m *moreState, server string, it *libraryv1.Item) {
+	colors := style.Colors()
 	save := func() {
 		id, name := it.GetId(), m.name
 		m.busy, m.err = true, nil
+		a.dirty()
 		go func() {
 			var err error
 			if it.GetKind() == libraryv1.ItemKind_ITEM_KIND_PLAYLIST {
@@ -342,23 +361,29 @@ func (a *App) renameDialog(c *ui.Context, m *moreState, server string, it *libra
 			})
 		}()
 	}
-	ui.Modal(c, &m.open, func() {
-		ui.Column(c).Width(400).Gap(12).Children(func() {
-			style.Text(ui.Text(c, style.T(c, "lists.rename")), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
-			ok := len(m.name) > 0 && len(m.name) <= 200 && !m.busy
-			if ui.TextInput(c, &m.name).Label(style.T(c, "lists.name")).AutoFocus().Submitted() && ok {
-				save()
-			}
-			if m.err != nil {
-				style.Text(ui.Text(c, errorMessage(c, m.err)), style.Type(c).Footnote).TextColor(style.Color(colors.Danger))
-			}
-			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-				if secondaryButton(c, "", style.T(c, "action.cancel")).Clicked() {
-					m.open = false
-				}
-				if ui.PrimaryButton(c, style.T(c, "lists.save")).Disabled(!ok).Clicked() {
+	ui.Dialog(bindBool(&m.open), func(_ ui.Element) {
+		ui.Column().Style(s.Width(400), s.Gap(12)).Children(func() {
+			style.Text(ui.Text(style.T("lists.rename")), style.Type().Title3).Style(s.TextColor(style.Color(colors.TextPrimary)))
+			nameSig := bindString(&m.name)
+			canSave := func() bool { n := len(nameSig.Get()); return n > 0 && n <= 200 && !m.busy }
+			ui.TextInput(nameSig).OnSubmit(func() {
+				if canSave() {
 					save()
 				}
+			}).Label(style.T("lists.name")).AutoFocus()
+			if m.err != nil {
+				style.Text(ui.Text(errorMessage(m.err)), style.Type().Footnote).Style(s.TextColor(style.Color(colors.Danger)))
+			}
+			ui.Row().Style(s.Gap(8), s.Justify(s.End)).Children(func() {
+				secondaryButton("", style.T("action.cancel")).OnClick(func() {
+					m.open = false
+					a.dirty()
+				})
+				ui.PrimaryButton(style.T("lists.save")).Disabled(func() bool { return !canSave() }).OnClick(func() {
+					if canSave() {
+						save()
+					}
+				})
 			})
 		})
 	})
@@ -366,50 +391,54 @@ func (a *App) renameDialog(c *ui.Context, m *moreState, server string, it *libra
 
 // deleteListDialog builds the dialog asking before deleting a playlist or
 // collection, whose page is then left for its library.
-func (a *App) deleteListDialog(c *ui.Context, m *moreState, server string, it *libraryv1.Item) {
-	colors := style.Colors(c)
+func (a *App) deleteListDialog(m *moreState, server string, it *libraryv1.Item) {
+	colors := style.Colors()
 	playlist := it.GetKind() == libraryv1.ItemKind_ITEM_KIND_PLAYLIST
-	detail := style.T(c, "lists.deleteCollection")
+	detail := style.T("lists.deleteCollection")
 	if playlist {
-		detail = style.T(c, "lists.deletePlaylist")
+		detail = style.T("lists.deletePlaylist")
 	}
-	ui.Modal(c, &m.open, func() {
-		ui.Column(c).Width(400).Gap(12).Children(func() {
-			style.Text(ui.Text(c, style.T(c, "lists.deleteTitle", "name", it.GetName())), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
-			style.Text(ui.Text(c, detail), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+	ui.Dialog(bindBool(&m.open), func(_ ui.Element) {
+		ui.Column().Style(s.Width(400), s.Gap(12)).Children(func() {
+			style.Text(ui.Text(style.T("lists.deleteTitle", "name", it.GetName())), style.Type().Title3).Style(s.TextColor(style.Color(colors.TextPrimary)))
+			style.Text(ui.Text(detail), style.Type().Callout).Style(s.TextColor(style.Color(colors.TextSecondary)))
 			if m.err != nil {
-				style.Text(ui.Text(c, errorMessage(c, m.err)), style.Type(c).Footnote).TextColor(style.Color(colors.Danger))
+				style.Text(ui.Text(errorMessage(m.err)), style.Type().Footnote).Style(s.TextColor(style.Color(colors.Danger)))
 			}
-			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-				if secondaryButton(c, "", style.T(c, "action.cancel")).Clicked() {
+			ui.Row().Style(s.Gap(8), s.Justify(s.End)).Children(func() {
+				secondaryButton("", style.T("action.cancel")).OnClick(func() {
 					m.open = false
-				}
-				if !destructiveButton(c, style.T(c, "lists.delete")).Disabled(m.busy).Clicked() {
-					return
-				}
-				id := it.GetId()
-				m.busy, m.err = true, nil
-				go func() {
-					var err error
-					if playlist {
-						_, err = a.playlistService(server).DeletePlaylist(a.ctx, libraryv1.DeletePlaylistRequest_builder{Id: &id}.Build())
-					} else {
-						_, err = a.collectionService(server).DeleteCollection(a.ctx, libraryv1.DeleteCollectionRequest_builder{Id: &id}.Build())
+					a.dirty()
+				})
+				destructiveButton(style.T("lists.delete")).Disabled(m.busy).OnClick(func() {
+					if m.busy {
+						return
 					}
-					a.opts.Update(func() {
-						m.busy, m.err = false, err
-						if err != nil {
-							return
-						}
-						m.open = false
-						a.generation++
-						if lib := it.GetLibraryId(); lib != "" {
-							a.router.Replace("/library/" + server + "/" + lib)
+					id := it.GetId()
+					m.busy, m.err = true, nil
+					a.dirty()
+					go func() {
+						var err error
+						if playlist {
+							_, err = a.playlistService(server).DeletePlaylist(a.ctx, libraryv1.DeletePlaylistRequest_builder{Id: &id}.Build())
 						} else {
-							a.router.Replace("/libraries")
+							_, err = a.collectionService(server).DeleteCollection(a.ctx, libraryv1.DeleteCollectionRequest_builder{Id: &id}.Build())
 						}
-					})
-				}()
+						a.opts.Update(func() {
+							m.busy, m.err = false, err
+							if err != nil {
+								return
+							}
+							m.open = false
+							a.generation++
+							if lib := it.GetLibraryId(); lib != "" {
+								a.router.Replace("/library/" + server + "/" + lib)
+							} else {
+								a.router.Replace("/libraries")
+							}
+						})
+					}()
+				})
 			})
 		})
 	})
@@ -417,60 +446,64 @@ func (a *App) deleteListDialog(c *ui.Context, m *moreState, server string, it *l
 
 // deleteItemDialog builds the dialog confirming permanent deletion of a
 // library item and its storage files, showing a preview first.
-func (a *App) deleteItemDialog(c *ui.Context, m *moreState, server string, it *libraryv1.Item) {
-	colors := style.Colors(c)
+func (a *App) deleteItemDialog(m *moreState, server string, it *libraryv1.Item) {
+	colors := style.Colors()
 	id := it.GetId()
 	preview := load(a, &m.deletePreview, key("delete-preview", server, id, a.generation), func(ctx context.Context) (*libraryv1.GetItemDeletePreviewResponse, error) {
 		return a.itemService(server).GetItemDeletePreview(ctx, libraryv1.GetItemDeletePreviewRequest_builder{ItemId: &id}.Build())
 	})
-	ui.Modal(c, &m.open, func() {
-		ui.Column(c).Width(440).Gap(12).Children(func() {
-			style.Text(ui.Text(c, style.T(c, "item.deleteTitle", "name", it.GetName())), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
-			style.Text(ui.Text(c, style.T(c, "item.deleteWarning")), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+	ui.Dialog(bindBool(&m.open), func(_ ui.Element) {
+		ui.Column().Style(s.Width(440), s.Gap(12)).Children(func() {
+			style.Text(ui.Text(style.T("item.deleteTitle", "name", it.GetName())), style.Type().Title3).Style(s.TextColor(style.Color(colors.TextPrimary)))
+			style.Text(ui.Text(style.T("item.deleteWarning")), style.Type().Callout).Style(s.TextColor(style.Color(colors.TextSecondary)))
 			if preview.err != nil {
-				style.Text(ui.Text(c, errorMessage(c, preview.err)), style.Type(c).Footnote).TextColor(style.Color(colors.Danger))
+				style.Text(ui.Text(errorMessage(preview.err)), style.Type().Footnote).Style(s.TextColor(style.Color(colors.Danger)))
 			}
 			if p := preview.value; p != nil {
-				style.Text(ui.Text(c, style.T(c, "item.deleteSummary", "files", p.GetFileCount(), "size", sizeOf(p.GetTotalSize()))), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary))
+				style.Text(ui.Text(style.T("item.deleteSummary", "files", p.GetFileCount(), "size", sizeOf(p.GetTotalSize()))), style.Type().Callout).Style(s.TextColor(style.Color(colors.TextPrimary)))
 				if p.GetCloud() {
-					style.Text(ui.Text(c, style.T(c, "item.deleteCloudWarning")), style.Type(c).Footnote).TextColor(style.Color(colors.Warning))
+					style.Text(ui.Text(style.T("item.deleteCloudWarning")), style.Type().Footnote).Style(s.TextColor(style.Color(colors.Warning)))
 				}
 				if p.GetRemovesFolder() {
-					style.Text(ui.Text(c, style.T(c, "item.deleteFolderNote")), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+					style.Text(ui.Text(style.T("item.deleteFolderNote")), style.Type().Footnote).Style(s.TextColor(style.Color(colors.TextSecondary)))
 				}
 				if p.GetDescendantCount() > 0 {
-					style.Text(ui.Text(c, style.T(c, "item.deleteDescendantsNote", "count", p.GetDescendantCount())), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+					style.Text(ui.Text(style.T("item.deleteDescendantsNote", "count", p.GetDescendantCount())), style.Type().Footnote).Style(s.TextColor(style.Color(colors.TextSecondary)))
 				}
 			}
 			if m.err != nil {
-				style.Text(ui.Text(c, errorMessage(c, m.err)), style.Type(c).Footnote).TextColor(style.Color(colors.Danger))
+				style.Text(ui.Text(errorMessage(m.err)), style.Type().Footnote).Style(s.TextColor(style.Color(colors.Danger)))
 			}
-			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-				if secondaryButton(c, "", style.T(c, "action.cancel")).Disabled(m.busy).Clicked() {
+			ui.Row().Style(s.Gap(8), s.Justify(s.End)).Children(func() {
+				secondaryButton("", style.T("action.cancel")).Disabled(m.busy).OnClick(func() {
 					m.open = false
-				}
-				if !destructiveButton(c, style.T(c, "item.deleteAction")).Disabled(m.busy).Clicked() {
-					return
-				}
-				m.busy, m.err = true, nil
-				go func() {
-					_, err := a.itemService(server).DeleteItem(a.ctx, libraryv1.DeleteItemRequest_builder{ItemId: &id}.Build())
-					a.opts.Update(func() {
-						m.busy, m.err = false, err
-						if err != nil {
-							return
-						}
-						m.open = false
-						a.generation++
-						if parent := it.GetParentId(); parent != "" {
-							a.router.Replace("/item/" + server + "/" + parent)
-						} else if lib := it.GetLibraryId(); lib != "" {
-							a.router.Replace("/library/" + server + "/" + lib)
-						} else {
-							a.router.Replace("/libraries")
-						}
-					})
-				}()
+					a.dirty()
+				})
+				destructiveButton(style.T("item.deleteAction")).Disabled(m.busy).OnClick(func() {
+					if m.busy {
+						return
+					}
+					m.busy, m.err = true, nil
+					a.dirty()
+					go func() {
+						_, err := a.itemService(server).DeleteItem(a.ctx, libraryv1.DeleteItemRequest_builder{ItemId: &id}.Build())
+						a.opts.Update(func() {
+							m.busy, m.err = false, err
+							if err != nil {
+								return
+							}
+							m.open = false
+							a.generation++
+							if parent := it.GetParentId(); parent != "" {
+								a.router.Replace("/item/" + server + "/" + parent)
+							} else if lib := it.GetLibraryId(); lib != "" {
+								a.router.Replace("/library/" + server + "/" + lib)
+							} else {
+								a.router.Replace("/libraries")
+							}
+						})
+					}()
+				})
 			})
 		})
 	})

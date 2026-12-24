@@ -65,6 +65,7 @@ func TestUsers(t *testing.T) {
 	h.click("Clear")
 	want("No PIN", "The PIN is cleared.")
 	people.form.password = "secret"
+	h.app.dirty()
 	h.settle()
 	h.click("Set")
 	want("The user is now a member.")
@@ -85,6 +86,7 @@ func TestUsers(t *testing.T) {
 	h.click("Add User")
 	h.click("Kind")
 	people.fresh.managed, people.fresh.name, people.fresh.pin = true, "Leo", "1234"
+	h.app.dirty()
 	h.settle()
 	want("PIN", "Restriction", "Managed users have no password")
 	h.save(shots, "settings-user-new")

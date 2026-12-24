@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	storagev1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/storage/v1"
@@ -106,34 +107,34 @@ func (a *App) storageProviders() *task[[]*storagev1.Provider] {
 	})
 }
 
-func (a *App) storageSection(c *ui.Context, r *ui.Route) {
+func (a *App) storageSection(r *ui.Route) {
 	switch remote := r.Query("remote"); remote {
 	case "":
-		a.storageList(c)
+		a.storageList()
 	case "new":
-		a.newRemote(c)
+		a.newRemote()
 	default:
-		a.remotePage(c, remote)
+		a.remotePage(remote)
 	}
 }
 
-func (a *App) storageList(c *ui.Context) {
+func (a *App) storageList() {
 	ss := &a.settingsState.admin.storage
-	sectionHeader(c, style.T(c, "settings.storage"), style.T(c, "storage.message"))
+	sectionHeader(style.T("settings.storage"), style.T("storage.message"))
 	status := a.storageStatus()
 	disks := adminTask(a, &ss.disks, "disks", func(ctx context.Context, s string) ([]*storagev1.Disk, error) {
 		res, err := a.storageService(s).ListDisks(ctx, &storagev1.ListDisksRequest{})
 		return res.GetDisks(), err
 	})
-	group(c, "disks", style.T(c, "storage.disks"), style.T(c, "storage.disksFooter"), func(g *settingsGroup) {
+	group("disks", style.T("storage.disks"), style.T("storage.disksFooter"), func(g *settingsGroup) {
 		for _, d := range disks.value {
 			diskRow(g, d)
 		}
 		switch {
 		case disks.err != nil:
-			g.note(errorMessage(c, disks.err), true)
+			g.note(errorMessage(disks.err), true)
 		case disks.loaded && len(disks.value) == 0:
-			g.note(style.T(c, "storage.noDisks"), false)
+			g.note(style.T("storage.noDisks"), false)
 		}
 	})
 	available := status.value.GetAvailable()
@@ -141,29 +142,29 @@ func (a *App) storageList(c *ui.Context) {
 	if available {
 		rt, providers := a.storageRemotes(), a.storageProviders()
 		remotes = rt.value
-		group(c, "remotes", style.T(c, "storage.remotes"), style.T(c, "storage.remotesFooter"), func(g *settingsGroup) {
+		group("remotes", style.T("storage.remotes"), style.T("storage.remotesFooter"), func(g *settingsGroup) {
 			sorted := slices.Clone(remotes)
 			slices.SortFunc(sorted, func(x, y *storagev1.Remote) int {
 				return strings.Compare(strings.ToLower(x.GetName()), strings.ToLower(y.GetName()))
 			})
 			for _, r := range sorted {
-				a.remoteRow(g, r, kindOf(c, providers.value, r.GetType()))
+				a.remoteRow(g, r, kindOf(providers.value, r.GetType()))
 			}
 			switch {
 			case rt.err != nil:
-				g.note(errorMessage(c, rt.err), true)
+				g.note(errorMessage(rt.err), true)
 			case rt.loaded && len(remotes) == 0:
-				g.note(style.T(c, "storage.noRemotes"), false)
+				g.note(style.T("storage.noRemotes"), false)
 			}
-			if g.addRow(style.T(c, "storage.add")) {
+			g.addRow(style.T("storage.add"), func() {
 				a.router.Push(storagePath("new"))
-			}
+			})
 		})
 	}
 	// Without rclone there are no remotes; the Overview tells of it.
 	if status.loaded && status.err == nil && !available {
-		group(c, "remotes", style.T(c, "storage.remotes"), "", func(g *settingsGroup) {
-			g.note(cmpOr(status.value.GetError(), style.T(c, "storage.unavailable")), true)
+		group("remotes", style.T("storage.remotes"), "", func(g *settingsGroup) {
+			g.note(cmpOr(status.value.GetError(), style.T("storage.unavailable")), true)
 		})
 	}
 }
@@ -171,42 +172,40 @@ func (a *App) storageList(c *ui.Context) {
 // diskKinds are the tile and name of each kind of disk.
 var diskKinds = map[storagev1.DiskKind]struct {
 	icon  string
-	color ui.Color
+	color mygostyle.Color
 	label string
 }{
-	storagev1.DiskKind_DISK_KIND_UNSPECIFIED: {"disk", ui.RGB(0x8E, 0x8E, 0x93), "storage.diskUnknown"},
-	storagev1.DiskKind_DISK_KIND_SSD:         {"disk", ui.RGB(0x5E, 0x5C, 0xE6), "storage.diskSsd"},
-	storagev1.DiskKind_DISK_KIND_HDD:         {"disk", ui.RGB(0x5E, 0x5C, 0xE6), "storage.diskHdd"},
-	storagev1.DiskKind_DISK_KIND_NETWORK:     {"network", ui.RGB(0x00, 0x7A, 0xFF), "storage.diskNetwork"},
-	storagev1.DiskKind_DISK_KIND_CLOUD:       {"cloud", ui.RGB(0x30, 0xB0, 0xC7), "storage.diskCloud"},
+	storagev1.DiskKind_DISK_KIND_UNSPECIFIED: {"disk", mygostyle.RGB(0x8E, 0x8E, 0x93), "storage.diskUnknown"},
+	storagev1.DiskKind_DISK_KIND_SSD:         {"disk", mygostyle.RGB(0x5E, 0x5C, 0xE6), "storage.diskSsd"},
+	storagev1.DiskKind_DISK_KIND_HDD:         {"disk", mygostyle.RGB(0x5E, 0x5C, 0xE6), "storage.diskHdd"},
+	storagev1.DiskKind_DISK_KIND_NETWORK:     {"network", mygostyle.RGB(0x00, 0x7A, 0xFF), "storage.diskNetwork"},
+	storagev1.DiskKind_DISK_KIND_CLOUD:       {"cloud", mygostyle.RGB(0x30, 0xB0, 0xC7), "storage.diskCloud"},
 }
 
 // diskRow adds a disk of the server's computer: its name or path, its kind
 // and file system, and how much of it is used.
 func diskRow(g *settingsGroup, d *storagev1.Disk) {
-	c := g.c
-	colors := style.Colors(c)
+	colors := style.Colors()
 	k := diskKinds[d.GetKind()]
 	g.divider()
-	ui.Row(c.Key(d.GetPath())).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Children(func() {
-		sectionTile(c, k.icon, k.color)
-		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-				style.Text(ui.Text(c, cmpOr(d.GetName(), d.GetPath())), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).
-					MaxLines(1).Grow(1).MinWidth(0)
-				facts := style.T(c, k.label)
+	ui.Row().Key(d.GetPath()).Style(mygostyle.MinHeight(52), mygostyle.Padding(10, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+		sectionTile(k.icon, k.color)
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
+			ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+				style.Text(ui.Text(cmpOr(d.GetName(), d.GetPath())), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.MaxLines(1), mygostyle.Grow(1), mygostyle.MinWidth(0))
+				facts := style.T(k.label)
 				if d.GetFileSystem() != "" {
 					facts += " · " + d.GetFileSystem()
 				}
-				style.Text(ui.Text(c, facts), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).Shrink(0)
+				style.Text(ui.Text(facts), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.NoShrink(true))
 			})
 			if d.GetName() != "" {
-				style.Text(ui.Text(c, d.GetPath()), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).MaxLines(1).Selectable()
+				style.Text(ui.Text(d.GetPath()), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.MaxLines(1)).Selectable()
 			}
 			if d.HasTotalBytes() {
-				usageBar(c, d.GetUsedBytes(), d.GetTotalBytes())
+				usageBar(d.GetUsedBytes(), d.GetTotalBytes())
 			} else {
-				style.Text(ui.Text(c, style.T(c, "storage.noAnswer")), style.Type(c).Footnote).TextColor(style.Color(colors.TextTertiary))
+				style.Text(ui.Text(style.T("storage.noAnswer")), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextTertiary)))
 			}
 		})
 	})
@@ -214,30 +213,30 @@ func diskRow(g *settingsGroup, d *storagev1.Disk) {
 
 // usageBar builds a bar of how much of a disk or a remote is used, orange
 // when nearly full and red when full, and its sizes.
-func usageBar(c *ui.Context, used, total int64) {
-	colors := style.Colors(c)
+func usageBar(used, total int64) {
+	colors := style.Colors()
 	share := 0.0
 	if total > 0 {
 		share = min(1, float64(used)/float64(total))
 	}
-	color := ui.RGB(0x00, 0x7A, 0xFF)
+	color := mygostyle.RGB(0x00, 0x7A, 0xFF)
 	switch {
 	case share >= 0.95:
 		color = style.Color(colors.Danger)
 	case share >= 0.85:
-		color = ui.RGB(0xFF, 0x95, 0x00)
+		color = mygostyle.RGB(0xFF, 0x95, 0x00)
 	}
-	text := style.T(c, "storage.usage", "used", capacityOf(used), "total", capacityOf(total))
-	ui.Column(c).Gap(4).Margin(6, 0, 0).Children(func() {
-		ui.Row(c).Height(6).Radius(3).Clip().Background(style.Color(colors.Fill)).Label(text).Children(func() {
+	text := style.T("storage.usage", "used", capacityOf(used), "total", capacityOf(total))
+	ui.Column().Style(mygostyle.Gap(4), mygostyle.Margin(6, 0, 0)).Children(func() {
+		ui.Row().Style(mygostyle.Height(6), mygostyle.Radius(3), mygostyle.Overflow(mygostyle.Clip), mygostyle.Background(style.Color(colors.Fill))).Label(text).Children(func() {
 			if share > 0 {
-				ui.Box(c).Height(6).Grow(float32(share)).Radius(3).Background(color)
+				ui.Box().Style(mygostyle.Height(6), mygostyle.Grow(float32(share)), mygostyle.Radius(3), mygostyle.Background(color))
 			}
 			if share < 1 {
-				ui.Box(c).Height(6).Grow(float32(1 - share))
+				ui.Box().Style(mygostyle.Height(6), mygostyle.Grow(float32(1-share)))
 			}
 		})
-		style.Text(ui.Text(c, text), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+		style.Text(ui.Text(text), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 	})
 }
 
@@ -259,9 +258,8 @@ func capacityOf(n int64) string {
 // when it fails, as a remote whose login expired does; and how much of it
 // is used, where its backend tells.
 func (a *App) remoteRow(g *settingsGroup, r *storagev1.Remote, kind string) {
-	c := g.c
 	ss := &a.settingsState.admin.storage
-	colors := style.Colors(c)
+	colors := style.Colors()
 	name := r.GetName()
 	root := adminTask(a, taskIn(&ss.roots, name), "root", func(ctx context.Context, s string) ([]string, error) {
 		path := "remote:" + name + ":"
@@ -276,42 +274,43 @@ func (a *App) remoteRow(g *settingsGroup, r *storagev1.Remote, kind string) {
 	if !hasUsed && u.HasTotalBytes() && u.HasFreeBytes() {
 		used, hasUsed = u.GetTotalBytes()-u.GetFreeBytes(), true
 	}
-	state, mark := style.T(c, "storage.checking"), style.Color(colors.Fill)
+	state, mark := style.T("storage.checking"), style.Color(colors.Fill)
 	switch {
 	case root.err != nil:
-		state, mark = style.T(c, "storage.unreached"), style.Color(colors.Danger)
+		state, mark = style.T("storage.unreached"), style.Color(colors.Danger)
 	case root.loaded:
-		state, mark = style.T(c, "storage.reached"), ui.RGB(0x34, 0xC7, 0x59)
+		state, mark = style.T("storage.reached"), mygostyle.RGB(0x34, 0xC7, 0x59)
 	}
 	g.divider()
-	b := ui.ButtonBase(c.Key(name)).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Justify(ui.Start).Label(name)
-	if b.Hovered() {
-		b.Background(style.Color(colors.Fill))
-	}
+	b := ui.ButtonBase().Key(name).Style(
+		mygostyle.MinHeight(52), mygostyle.Padding(10, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Start),
+		mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+	).Label(name)
 	b.Children(func() {
-		sectionTile(c, "cloud", ui.RGB(0x30, 0xB0, 0xC7))
-		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				style.Text(ui.Text(c, name), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).MaxLines(1).Shrink(1).MinWidth(0)
-				ui.Box(c).Size(6, 6).Shrink(0).Radius(3).Background(mark).Label(state)
+		sectionTile("cloud", mygostyle.RGB(0x30, 0xB0, 0xC7))
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
+			ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+				style.Text(ui.Text(name), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.MaxLines(1), mygostyle.Shrink(1), mygostyle.MinWidth(0))
+				ui.Box().Style(mygostyle.Width(6), mygostyle.Height(6), mygostyle.NoShrink(true), mygostyle.Radius(3), mygostyle.Background(mark)).Label(state)
 			})
-			style.Text(ui.Text(c, kind), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).MaxLines(1)
+			style.Text(ui.Text(kind), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.MaxLines(1))
 			switch {
 			case root.err != nil:
-				style.Text(ui.Text(c, errorMessage(c, root.err)), style.Type(c).Footnote).TextColor(style.Color(colors.Danger)).MaxLines(2)
+				style.Text(ui.Text(errorMessage(root.err)), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.Danger)), mygostyle.MaxLines(2))
 			case !hasUsed:
 			case u.GetTotalBytes() > 0:
-				usageBar(c, used, u.GetTotalBytes())
+				usageBar(used, u.GetTotalBytes())
 			default:
-				style.Text(ui.Text(c, style.T(c, "storage.used", "used", capacityOf(used))), style.Type(c).Footnote).
-					TextColor(style.Color(colors.TextSecondary))
+				style.Text(ui.Text(style.T("storage.used", "used", capacityOf(used))), style.Type().Footnote).
+					Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 			}
 		})
-		ui.Icon(c, style.Icon("forward", false)).Size(16, 16).Shrink(0).TextColor(style.Color(colors.TextTertiary))
+		ui.Icon(style.Icon("forward", false)).Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.NoShrink(true), mygostyle.TextColor(style.Color(colors.TextTertiary)))
 	})
-	if b.Clicked() {
+	b.OnClick(func() {
 		a.router.Push(storagePath(name))
-	}
+		a.dirty()
+	})
 }
 
 // kindKeys are the keys of the kinds of remotes whose names are not
@@ -322,13 +321,13 @@ var spacedWord = regexp.MustCompile(` (\w)`)
 
 // kindOf returns a kind of remote's name in the UI's language, else as
 // rclone describes it.
-func kindOf(c *ui.Context, providers []*storagev1.Provider, typ string) string {
+func kindOf(providers []*storagev1.Provider, typ string) string {
 	k, ok := kindKeys[typ]
 	if !ok {
 		k = spacedWord.ReplaceAllStringFunc(typ, func(s string) string { return strings.ToUpper(s[1:]) })
 	}
 	key := "storage.provider." + k
-	if s := style.T(c, key); s != key {
+	if s := style.T(key); s != key {
 		return s
 	}
 	for _, p := range providers {
@@ -400,8 +399,9 @@ func changedValues(options []*storagev1.Option, values map[string]string) map[st
 }
 
 // optionControl builds the control of an option's value, set or else
-// its default, and returns a new value.
-func optionControl(c *ui.Context, o *storagev1.Option, value string, set bool, provider, placeholder string) (string, bool) {
+// its default, calling onChange with a new value.
+func optionControl(o *storagev1.Option, value string, set bool, provider, placeholder string, onChange func(string)) {
+	dirty := currentDirty()
 	var examples []*storagev1.Example
 	for _, e := range o.GetExamples() {
 		if providerMatches(e.GetProvider(), provider) {
@@ -417,10 +417,10 @@ func optionControl(c *ui.Context, o *storagev1.Option, value string, set bool, p
 	}
 	if o.GetType() == "bool" {
 		on := current == "true"
-		if ui.Switch(c, &on).Label(o.GetName()).Changed() {
-			return strconv.FormatBool(on), true
-		}
-		return "", false
+		ui.Switch(bindBoolChange(&on, func(v bool) {
+			onChange(strconv.FormatBool(v))
+		}), o.GetName())
+		return
 	}
 	if len(examples) > 0 && o.GetExclusive() {
 		var values, labels []string
@@ -435,54 +435,51 @@ func optionControl(c *ui.Context, o *storagev1.Option, value string, set bool, p
 			values, labels = append([]string{current}, values...), append([]string{cmpOr(current, "—")}, labels...)
 		}
 		v := current
-		chooseString(c, o.GetName(), &v, values, labels)
-		return v, v != current
+		chooseString(o.GetName(), &v, values, labels, onChange)
+		return
 	}
 	v := value
 	if !set {
 		v = ""
 	}
-	var in ui.Element
+	sig := bindSignal(&v, func(val string) {
+		onChange(val)
+		dirty()
+	})
 	if len(examples) > 0 && !o.GetPassword() {
 		suggestions := make([]string, len(examples))
 		for i, e := range examples {
 			suggestions[i] = e.GetValue()
 		}
-		in = ui.Autocomplete(c, &v, suggestions)
-		// On the television up and down move focus on from it while its
-		// suggestions are closed (docs/tv.md §4).
-		if style.TV(c) {
-			in.PassArrows()
-		}
+		ui.Autocomplete(sig, suggestions).Placeholder(placeholder).Style(mygostyle.Width(288)).Label(o.GetName())
 	} else {
-		in = ui.TextInput(c, &v)
+		in := ui.TextInput(sig).Placeholder(placeholder)
 		if o.GetPassword() {
-			in.Password()
+			in = in.Password(true)
 		}
+		in.Style(mygostyle.Width(288)).Label(o.GetName())
 	}
-	in.Width(288).Label(o.GetName()).Placeholder(placeholder)
-	return v, in.Changed()
 }
 
 // optionsGroup builds a remote's settings: its kind's options, with
 // those rarely changed behind a switch; placeholder names the
 // placeholder of an option, if not its default.
-func optionsGroup(c *ui.Context, options []*storagev1.Option, values map[string]string, advanced *bool, placeholder func(o *storagev1.Option) string, changed func()) {
-	colors := style.Colors(c)
+func optionsGroup(options []*storagev1.Option, values map[string]string, advanced *bool, placeholder func(o *storagev1.Option) string, changed func()) {
+	colors := style.Colors()
 	provider := providerOf(options, values)
-	group(c, "options", style.T(c, "storage.settings"), style.T(c, "storage.settingsFooter"), func(g *settingsGroup) {
+	group("options", style.T("storage.settings"), style.T("storage.settingsFooter"), func(g *settingsGroup) {
 		for _, o := range shownOptions(options, values, *advanced) {
 			g.divider()
-			ui.Row(c.Key(o.GetName())).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
-				ui.Column(c).Grow(1).MinWidth(240).Gap(2).Children(func() {
-					ui.Row(c).Children(func() {
-						style.Text(ui.Text(c, o.GetName()), style.Type(c).Body).Font("SF Mono, Menlo, monospace").TextColor(style.Color(colors.TextPrimary))
+			ui.Row().Key(o.GetName()).Style(mygostyle.MinHeight(52), mygostyle.Padding(10, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
+				ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(240), mygostyle.Gap(2)).Children(func() {
+					ui.Row().Children(func() {
+						style.Text(ui.Text(o.GetName()), style.Type().Body).Style(mygostyle.Font("SF Mono, Menlo, monospace"), mygostyle.TextColor(style.Color(colors.TextPrimary)))
 						if o.GetRequired() {
-							style.Text(ui.Text(c, " *"), style.Type(c).Body).TextColor(style.Color(colors.Danger))
+							style.Text(ui.Text(" *"), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.Danger)))
 						}
 					})
 					if help := strings.TrimSpace(o.GetHelp()); help != "" {
-						style.Text(ui.Text(c, help), style.Type(c).Caption).FontWeight(400).TextColor(style.Color(colors.TextSecondary)).Selectable()
+						style.Text(ui.Text(help), style.Type().Caption).Style(mygostyle.FontWeight(400), mygostyle.TextColor(style.Color(colors.TextSecondary))).Selectable()
 					}
 				})
 				p := ""
@@ -490,14 +487,14 @@ func optionsGroup(c *ui.Context, options []*storagev1.Option, values map[string]
 					p = placeholder(o)
 				}
 				value, set := values[o.GetName()]
-				if v, ok := optionControl(c, o, value, set, provider, p); ok {
+				optionControl(o, value, set, provider, p, func(v string) {
 					values[o.GetName()] = v
 					changed()
-				}
+				})
 			})
 		}
 		if slices.ContainsFunc(options, func(o *storagev1.Option) bool { return o.GetAdvanced() && !o.GetRequired() }) {
-			g.switchRow(style.T(c, "storage.advanced"), "", advanced)
+			g.switchRow(style.T("storage.advanced"), "", advanced)
 		}
 	})
 }
@@ -505,54 +502,52 @@ func optionsGroup(c *ui.Context, options []*storagev1.Option, values map[string]
 // remoteName is the pattern of remotes' names.
 var remoteName = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.+@-]*$`)
 
-func (a *App) newRemote(c *ui.Context) {
+func (a *App) newRemote() {
 	ss := &a.settingsState.admin.storage
 	f := &ss.form
 	if f.remote != "new" {
 		*f = remoteForm{remote: "new", values: map[string]string{}}
 	}
-	a.backTo(c, style.T(c, "settings.storage"), storagePath(""))
+	a.backTo(style.T("settings.storage"), storagePath(""))
 	name := strings.TrimSpace(f.name)
 	if f.question != nil {
-		sectionHeader(c, name, style.T(c, "storage.questionMessage"))
-		a.questionStep(c, name, true)
+		sectionHeader(name, style.T("storage.questionMessage"))
+		a.questionStep(name, true)
 		return
 	}
-	sectionHeader(c, style.T(c, "storage.new"), "")
+	sectionHeader(style.T("storage.new"), "")
 	providers, remotes := a.storageProviders(), a.storageRemotes()
 	sorted := slices.Clone(providers.value)
 	slices.SortFunc(sorted, func(x, y *storagev1.Provider) int {
-		return strings.Compare(strings.ToLower(kindOf(c, nil, x.GetName())), strings.ToLower(kindOf(c, nil, y.GetName())))
+		return strings.Compare(strings.ToLower(kindOf(nil, x.GetName())), strings.ToLower(kindOf(nil, y.GetName())))
 	})
 	taken := slices.ContainsFunc(remotes.value, func(r *storagev1.Remote) bool { return r.GetName() == name })
-	group(c, "remote", "", "", func(g *settingsGroup) {
-		detail := style.T(c, "storage.nameDetail")
+	group("remote", "", "", func(g *settingsGroup) {
+		detail := style.T("storage.nameDetail")
 		if taken {
-			detail = style.T(c, "storage.nameTaken")
+			detail = style.T("storage.nameTaken")
 		}
-		g.row(style.T(c, "storage.name"), detail, nil, func() {
-			ui.TextInput(c, &f.name).Width(288).Label(style.T(c, "storage.name"))
+		g.row(style.T("storage.name"), detail, nil, func() {
+			ui.TextInput(bindStringDirty(&f.name)).Style(mygostyle.Width(288)).Label(style.T("storage.name"))
 		})
-		g.row(style.T(c, "storage.kind"), "", nil, func() {
-			values, labels := []string{""}, []string{style.T(c, "storage.chooseKind")}
+		g.row(style.T("storage.kind"), "", nil, func() {
+			values, labels := []string{""}, []string{style.T("storage.chooseKind")}
 			for _, p := range sorted {
-				values, labels = append(values, p.GetName()), append(labels, fmt.Sprintf("%s (%s)", kindOf(c, providers.value, p.GetName()), p.GetName()))
+				values, labels = append(values, p.GetName()), append(labels, fmt.Sprintf("%s (%s)", kindOf(providers.value, p.GetName()), p.GetName()))
 			}
-			kind := f.kind
-			chooseString(c, style.T(c, "storage.kind"), &f.kind, values, labels)
-			if f.kind != kind {
+			chooseString(style.T("storage.kind"), &f.kind, values, labels, func(string) {
 				f.values, f.advanced = map[string]string{}, false
-			}
+			})
 		})
 		if providers.err != nil {
-			g.note(errorMessage(c, providers.err), true)
+			g.note(errorMessage(providers.err), true)
 		}
 	})
 	i := slices.IndexFunc(sorted, func(p *storagev1.Provider) bool { return p.GetName() == f.kind })
 	var provider *storagev1.Provider
 	if i >= 0 {
 		provider = sorted[i]
-		optionsGroup(c, provider.GetOptions(), f.values, &f.advanced, nil, func() {})
+		optionsGroup(provider.GetOptions(), f.values, &f.advanced, nil, func() {})
 	}
 	missing := provider == nil || slices.ContainsFunc(shownOptions(provider.GetOptions(), f.values, false), func(o *storagev1.Option) bool {
 		v, ok := f.values[o.GetName()]
@@ -561,12 +556,12 @@ func (a *App) newRemote(c *ui.Context) {
 		}
 		return o.GetRequired() && v == ""
 	})
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		label := style.T(c, "storage.create")
+	ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+		label := style.T("storage.create")
 		if f.busy == "create" {
 			label = "…"
 		}
-		if ui.PrimaryButton(c, label).Disabled(!remoteName.MatchString(name) || taken || missing || f.busy != "").Clicked() {
+		ui.PrimaryButton(label).Disabled(!remoteName.MatchString(name) || taken || missing || f.busy != "").OnClick(func() {
 			typ, params := f.kind, changedValues(provider.GetOptions(), f.values)
 			a.remoteAction("create", func(ctx context.Context, s string) (*storagev1.ConfigQuestion, error) {
 				res, err := a.storageService(s).CreateRemote(ctx, storagev1.CreateRemoteRequest_builder{Name: &name, Type: &typ, Parameters: params}.Build())
@@ -578,9 +573,10 @@ func (a *App) newRemote(c *ui.Context) {
 				}
 				a.replace(storagePath(name))
 			})
-		}
+			a.dirty()
+		})
 		if f.err != nil {
-			dangerText(c, errorMessage(c, f.err))
+			dangerText(errorMessage(f.err))
 		}
 	})
 }
@@ -613,58 +609,61 @@ func (a *App) askQuestion(q *storagev1.ConfigQuestion) {
 	f.question, f.answer, f.cancelled, f.waiting = q, q.GetOption().GetDefaultValue(), false, false
 }
 
-func (a *App) remotePage(c *ui.Context, name string) {
+func (a *App) remotePage(name string) {
 	ss := &a.settingsState.admin.storage
 	f := &ss.form
 	if f.remote != name {
 		*f = remoteForm{remote: name, path: "remote:" + name + ":"}
 	}
-	a.backTo(c, style.T(c, "settings.storage"), storagePath(""))
+	a.backTo(style.T("settings.storage"), storagePath(""))
 	remotes, providers := a.storageRemotes(), a.storageProviders()
 	if f.question != nil {
-		sectionHeader(c, name, style.T(c, "storage.questionMessage"))
-		a.questionStep(c, name, false)
+		sectionHeader(name, style.T("storage.questionMessage"))
+		a.questionStep(name, false)
 		return
 	}
-	if taskStatus(c, remotes, func() { ss.remotes.key = "" }, nil) {
+	if taskStatus(remotes, func() { ss.remotes.key = "" }, nil) {
 		return
 	}
 	i := slices.IndexFunc(remotes.value, func(r *storagev1.Remote) bool { return r.GetName() == name })
 	if i < 0 {
-		sectionHeader(c, name, "")
-		secondaryText(c, style.T(c, "storage.noRemote"))
+		sectionHeader(name, "")
+		secondaryText(style.T("storage.noRemote"))
 		return
 	}
 	remote := remotes.value[i]
-	sectionHeader(c, name, kindOf(c, providers.value, remote.GetType()))
+	sectionHeader(name, kindOf(providers.value, remote.GetType()))
 	if providers.err != nil {
-		dangerText(c, errorMessage(c, providers.err))
+		dangerText(errorMessage(providers.err))
 	}
 	if j := slices.IndexFunc(providers.value, func(p *storagev1.Provider) bool { return p.GetName() == remote.GetType() }); j >= 0 {
-		a.remoteForm(c, remote, providers.value[j])
+		a.remoteForm(remote, providers.value[j])
 	}
-	a.offlineDownloads(c, name)
-	a.remoteFolders(c, name)
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		if dangerButton(c, style.T(c, "storage.remove"), f.busy != "") {
+	a.offlineDownloads(name)
+	a.remoteFolders(name)
+	ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+		dangerButton(style.T("storage.remove"), f.busy != "", func() {
 			f.confirming = true
-		}
+		})
 		if f.busy == "delete" {
-			secondaryText(c, "…")
+			secondaryText("…")
 		}
 	})
-	if ui.AlertDialog(c, &f.confirming, style.T(c, "storage.removeConfirm", "name", name), style.T(c, "storage.removeDetail"),
-		style.T(c, "action.cancel"), style.T(c, "storage.remove")) == 1 {
-		a.remoteAction("delete", func(ctx context.Context, s string) (*storagev1.ConfigQuestion, error) {
-			_, err := a.storageService(s).DeleteRemote(ctx, storagev1.DeleteRemoteRequest_builder{Name: &name}.Build())
-			return nil, err
-		}, func(*storagev1.ConfigQuestion) { a.replace(storagePath("")) })
-	}
+	ui.AlertDialog(bindBool(&f.confirming), style.T("storage.removeConfirm", "name", name), style.T("storage.removeDetail"),
+		ui.AlertButton{Label: style.T("action.cancel")},
+		ui.AlertButton{Label: style.T("storage.remove"), OnClick: func() {
+			a.remoteAction("delete", func(ctx context.Context, s string) (*storagev1.ConfigQuestion, error) {
+				_, err := a.storageService(s).DeleteRemote(ctx, storagev1.DeleteRemoteRequest_builder{Name: &name}.Build())
+				return nil, err
+			}, func(*storagev1.ConfigQuestion) { a.replace(storagePath("")) })
+			a.dirty()
+		}},
+	)
 }
 
 // remoteForm builds a remote's settings, saved, or configured again.
 // Secrets are never listed: an empty one keeps what is set.
-func (a *App) remoteForm(c *ui.Context, remote *storagev1.Remote, provider *storagev1.Provider) {
+func (a *App) remoteForm(remote *storagev1.Remote, provider *storagev1.Provider) {
 	f := &a.settingsState.admin.storage.form
 	if f.values == nil {
 		f.values = maps.Clone(remote.GetParameters())
@@ -686,29 +685,30 @@ func (a *App) remoteForm(c *ui.Context, remote *storagev1.Remote, provider *stor
 	}
 	placeholder := func(o *storagev1.Option) string {
 		if secret(o) {
-			return style.T(c, "storage.secretKept")
+			return style.T("storage.secretKept")
 		}
 		return ""
 	}
-	optionsGroup(c, options, f.values, &f.advanced, placeholder, func() { f.notice = "" })
+	optionsGroup(options, f.values, &f.advanced, placeholder, func() { f.notice = "" })
 	a.guardUnsaved(len(changes) > 0, func() { f.values = nil })
 	name := remote.GetName()
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		label := style.T(c, "action.save")
+	ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+		label := style.T("action.save")
 		if f.busy == "save" {
 			label = "…"
 		}
-		if ui.PrimaryButton(c, label).Disabled(len(changes) == 0 || f.busy != "").Clicked() {
+		ui.PrimaryButton(label).Disabled(len(changes) == 0 || f.busy != "").OnClick(func() {
 			a.updateRemote(name, changes, "storage.saved")
-		}
-		if smallButton(c, style.T(c, "storage.reconfigure"), f.busy != "") {
+			a.dirty()
+		})
+		smallButton(style.T("storage.reconfigure"), f.busy != "", func() {
 			a.updateRemote(name, map[string]string{}, "storage.reconfigured")
-		}
+		})
 		if f.notice != "" && len(changes) == 0 {
-			secondaryText(c, style.T(c, f.notice))
+			secondaryText(style.T(f.notice))
 		}
 		if f.err != nil {
-			dangerText(c, errorMessage(c, f.err))
+			dangerText(errorMessage(f.err))
 		}
 	})
 }
@@ -739,10 +739,10 @@ func (a *App) updateRemote(name string, params map[string]string, notice string)
 // the login, its code kept on screen while rclone asks again without it.
 // Cancelling stops asking once no answer is being sent, and deletes a
 // new remote, leaving an existing one as its answers left it.
-func (a *App) questionStep(c *ui.Context, name string, isNew bool) {
+func (a *App) questionStep(name string, isNew bool) {
 	ss := &a.settingsState.admin.storage
 	f := &ss.form
-	colors := style.Colors(c)
+	colors := style.Colors()
 	q := f.question
 	o := q.GetOption()
 	drawn := qrOf(o.GetHelp())
@@ -801,84 +801,91 @@ func (a *App) questionStep(c *ui.Context, name string, isNew bool) {
 	}
 	footer := ""
 	if o.GetName() == "config_token" {
-		footer = style.T(c, "storage.questionFooter")
+		footer = style.T("storage.questionFooter")
 	}
-	group(c, "question", "", footer, func(g *settingsGroup) {
+	group("question", "", footer, func(g *settingsGroup) {
 		g.block(func() {
 			help := strings.TrimSpace(o.GetHelp())
 			switch {
 			case o == nil:
-				secondaryText(c, style.T(c, "storage.questionNone"))
+				secondaryText(style.T("storage.questionNone"))
 			case qr != nil:
 				if qr.before != "" {
-					style.Text(ui.Text(c, qr.before), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).Selectable()
+					style.Text(ui.Text(qr.before), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary))).Selectable()
 				}
 				if svg := ss.qrSVG(qr); svg != nil {
-					ui.Box(c).AlignSelf(ui.Start).Padding(8).Radius(8).Background(ui.RGB(255, 255, 255)).Children(func() {
-						ui.Image(c, svg).Size(208, 208).Label("QR")
+					ui.Box().Style(mygostyle.AlignSelf(mygostyle.Start), mygostyle.Padding(8), mygostyle.Radius(8), mygostyle.Background(mygostyle.RGB(255, 255, 255))).Children(func() {
+						ui.Image(svg).Style(mygostyle.Width(208), mygostyle.Height(208)).Label("QR")
 					})
 				}
 				if !f.cancelled {
 					text := qr.after
 					if waiting {
-						text = style.T(c, "storage.waitingScan")
+						text = style.T("storage.waitingScan")
 					}
-					style.Text(ui.Text(c, text), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+					style.Text(ui.Text(text), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 				}
 			case help != "":
-				style.Text(ui.Text(c, help), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).Selectable()
+				style.Text(ui.Text(help), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary))).Selectable()
 			}
 			if o != nil && !confirm {
-				if v, ok := optionControl(c, o, f.answer, true, "", ""); ok {
+				optionControl(o, f.answer, true, "", "", func(v string) {
 					f.answer = v
-				}
+				})
 			}
 		})
 		if q.GetError() != "" {
 			g.note(q.GetError(), true)
 		}
 	})
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+	ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
 		switch {
 		case waiting || f.cancelled:
 		case confirm:
-			yes, no := style.T(c, "storage.yes"), style.T(c, "storage.no")
+			yes, no := style.T("storage.yes"), style.T("storage.no")
 			if o.GetDefaultValue() == "false" {
-				if ui.PrimaryButton(c, no).Disabled(pending).Clicked() {
+				ui.PrimaryButton(no).Disabled(pending).OnClick(func() {
 					send("false")
-				}
-				if smallButton(c, yes, pending) {
+					a.dirty()
+				})
+				smallButton(yes, pending, func() {
 					send("true")
-				}
+				})
 			} else {
-				if ui.PrimaryButton(c, yes).Disabled(pending).Clicked() {
+				ui.PrimaryButton(yes).Disabled(pending).OnClick(func() {
 					send("true")
-				}
-				if smallButton(c, no, pending) {
+					a.dirty()
+				})
+				smallButton(no, pending, func() {
 					send("false")
-				}
+				})
 			}
 		default:
-			label := style.T(c, "storage.continue")
+			label := style.T("storage.continue")
 			if pending {
 				label = "…"
 			}
-			if ui.PrimaryButton(c, label).Disabled(pending).Clicked() {
+			ui.PrimaryButton(label).Disabled(pending).OnClick(func() {
 				send(f.answer)
-			}
+				a.dirty()
+			})
 		}
-		label := style.T(c, "action.cancel")
+		label := style.T("action.cancel")
 		if f.cancelled {
-			label = style.T(c, "storage.cancelling")
+			label = style.T("storage.cancelling")
 		}
-		if linkButton(c, label).Disabled(f.cancelled).Clicked() && !f.cancelled {
+		linkButton(label).Disabled(f.cancelled).OnClick(func() {
+			if f.cancelled {
+				return
+			}
 			f.cancelled, f.waiting = true, false
 			if !pending {
 				a.cancelQuestion(name, isNew)
 			}
-		}
+			a.dirty()
+		})
 		if f.err != nil {
-			dangerText(c, errorMessage(c, f.err))
+			dangerText(errorMessage(f.err))
 		}
 	})
 }
@@ -982,10 +989,10 @@ func (ss *storageState) qrSVG(qr *helpQR) *ui.SVG {
 
 // remoteFolders builds a remote's folders, to walk and to see that it is
 // reached.
-func (a *App) remoteFolders(c *ui.Context, name string) {
+func (a *App) remoteFolders(name string) {
 	ss := &a.settingsState.admin.storage
 	f := &ss.form
-	colors := style.Colors(c)
+	colors := style.Colors()
 	root := "remote:" + name + ":"
 	path := f.path
 	t := adminTask(a, taskIn(&ss.folders, path), "folders", func(ctx context.Context, s string) ([]string, error) {
@@ -999,27 +1006,28 @@ func (a *App) remoteFolders(c *ui.Context, name string) {
 			parent = path[:i]
 		}
 	}
-	group(c, "folders", style.T(c, "storage.folders"), style.T(c, "storage.foldersFooter"), func(g *settingsGroup) {
+	group("folders", style.T("storage.folders"), style.T("storage.foldersFooter"), func(g *settingsGroup) {
 		g.divider()
-		style.Text(ui.Text(c, path), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary)).Padding(10, 16).Selectable()
+		style.Text(ui.Text(path), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.Padding(10, 16)).Selectable()
 		g.divider()
-		ui.Scroll(c.Key(path)).MaxHeight(320).Children(func() {
-			ui.Column(c).Children(func() {
+		ui.ScrollView().Key(path).Style(mygostyle.MaxHeight(320)).Children(func() {
+			ui.Column().Children(func() {
 				row := func(key, label, icon, to string) {
-					b := ui.ButtonBase(c.Key(key)).MinHeight(44).Padding(0, 16).Gap(12).AlignItems(ui.Center).Justify(ui.Start).Label(label)
-					if b.Hovered() {
-						b.Background(style.Color(colors.Fill))
-					}
+					b := ui.ButtonBase().Key(key).Style(
+						mygostyle.MinHeight(44), mygostyle.Padding(0, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Start),
+						mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+					).Label(label)
 					b.Children(func() {
-						ui.Icon(c, style.Icon(icon, false)).Size(18, 18).Shrink(0).TextColor(style.Color(colors.TextSecondary))
-						style.Text(ui.Text(c, label), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).MaxLines(1).Grow(1).MinWidth(0)
+						ui.Icon(style.Icon(icon, false)).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.NoShrink(true), mygostyle.TextColor(style.Color(colors.TextSecondary)))
+						style.Text(ui.Text(label), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.MaxLines(1), mygostyle.Grow(1), mygostyle.MinWidth(0))
 					})
-					if b.Clicked() {
+					b.OnClick(func() {
 						f.path = to
-					}
+						a.dirty()
+					})
 				}
 				if hasParent {
-					row("..", style.T(c, "libraries.parentFolder"), "back", parent)
+					row("..", style.T("libraries.parentFolder"), "back", parent)
 				}
 				for _, p := range t.value {
 					sep := ":"
@@ -1028,16 +1036,16 @@ func (a *App) remoteFolders(c *ui.Context, name string) {
 					}
 					row(p, p[strings.LastIndex(p, sep)+1:], "folder", p)
 				}
-				note := func(text string, color ui.Color) {
-					style.Text(ui.Text(c, text), style.Type(c).Callout).TextColor(color).Padding(12, 16).Selectable()
+				note := func(text string, color mygostyle.Color) {
+					style.Text(ui.Text(text), style.Type().Callout).Style(mygostyle.TextColor(color), mygostyle.Padding(12, 16)).Selectable()
 				}
 				switch {
 				case t.err != nil:
-					note(errorMessage(c, t.err), style.Color(colors.Danger))
+					note(errorMessage(t.err), style.Color(colors.Danger))
 				case !t.loaded:
 					note("…", style.Color(colors.TextSecondary))
 				case len(t.value) == 0:
-					note(style.T(c, "libraries.noFolders"), style.Color(colors.TextSecondary))
+					note(style.T("libraries.noFolders"), style.Color(colors.TextSecondary))
 				}
 			})
 		})
@@ -1073,13 +1081,13 @@ func validOfflineFolder(f string) bool {
 // offlineDownloads builds a remote's offline downloads, shown when its
 // backend makes them: the drive downloads magnet links itself into a
 // folder of the remote, as a download client named after the remote.
-func (a *App) offlineDownloads(c *ui.Context, remote string) {
+func (a *App) offlineDownloads(remote string) {
 	off := &a.settingsState.admin.storage.offline
 	t := adminTask(a, &off.downloads, "offline/"+remote, func(ctx context.Context, s string) (*storagev1.GetOfflineDownloadsResponse, error) {
 		return a.storageService(s).GetOfflineDownloads(ctx, storagev1.GetOfflineDownloadsRequest_builder{Remote: &remote}.Build())
 	})
 	if t.err != nil {
-		dangerText(c, errorMessage(c, t.err))
+		dangerText(errorMessage(t.err))
 		return
 	}
 	if !t.value.GetSupported() {
@@ -1109,54 +1117,59 @@ func (a *App) offlineDownloads(c *ui.Context, remote string) {
 		}
 		return label
 	}
-	group(c, "offline", style.T(c, "storage.offline"), style.T(c, "storage.offlineRemoteFooter"), func(g *settingsGroup) {
+	group("offline", style.T("storage.offline"), style.T("storage.offlineRemoteFooter"), func(g *settingsGroup) {
 		if settings == nil {
 			g.block(func() {
-				ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
-					if ui.Button(c, busy(style.T(c, "storage.offlineSetUp"))).Disabled(off.busy).Clicked() {
+				ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
+					ui.Button(busy(style.T("storage.offlineSetUp"))).Disabled(off.busy).OnClick(func() {
 						update(storagev1.OfflineDownloads_builder{Enabled: new(true), Priority: new(int32(1)), RemoveCompletedDownloads: new(true)}.Build())
-					}
+						a.dirty()
+					})
 					if off.err != nil {
-						dangerText(c, errorMessage(c, off.err))
+						dangerText(errorMessage(off.err))
 					}
 				})
 			})
 			return
 		}
 		d := &off.draft
-		g.switchRow(style.T(c, "storage.offlineEnabled"), "", &d.enabled)
-		g.row(style.T(c, "storage.offlineDownloadFolder"), style.T(c, "storage.offlineFolderBelow"), nil, func() {
-			in := ui.TextInput(c, &d.folder).Width(288).Label(style.T(c, "storage.offlineDownloadFolder")).Placeholder("downloads")
+		g.switchRow(style.T("storage.offlineEnabled"), "", &d.enabled)
+		g.row(style.T("storage.offlineDownloadFolder"), style.T("storage.offlineFolderBelow"), nil, func() {
+			attrs := []mygostyle.Attr{mygostyle.Width(288)}
 			if !validOfflineFolder(d.folder) && strings.TrimSpace(d.folder) != "" {
-				in.Border(1, style.Color(style.Colors(c).Danger))
+				attrs = append(attrs, mygostyle.BorderWidth(1), mygostyle.BorderColor(style.Color(style.Colors().Danger)))
 			}
+			ui.TextInput(bindStringDirty(&d.folder)).Placeholder("downloads").Style(attrs...).Label(style.T("storage.offlineDownloadFolder"))
 		})
-		g.row(style.T(c, "storage.offlineTags"), style.T(c, "storage.offlineTagsDetail"), nil, func() {
-			ui.TextInput(c, &d.tags).Width(288).Label(style.T(c, "storage.offlineTags"))
+		g.row(style.T("storage.offlineTags"), style.T("storage.offlineTagsDetail"), nil, func() {
+			ui.TextInput(bindStringDirty(&d.tags)).Style(mygostyle.Width(288)).Label(style.T("storage.offlineTags"))
 		})
-		g.row(style.T(c, "storage.offlinePriority"), style.T(c, "storage.offlinePriorityDetail"), nil, func() {
-			ui.NumberInput(c, &d.priority, 1, 50, 1).Label(style.T(c, "storage.offlinePriority"))
+		g.row(style.T("storage.offlinePriority"), style.T("storage.offlinePriorityDetail"), nil, func() {
+			ui.NumberInput(bindFloat(&d.priority), 1, 50, 1).Label(style.T("storage.offlinePriority"))
 		})
-		g.switchRow(style.T(c, "storage.removeCompleted"), "", &d.removeCompleted)
-		g.switchRow(style.T(c, "storage.removeFailed"), "", &d.removeFailed)
+		g.switchRow(style.T("storage.removeCompleted"), "", &d.removeCompleted)
+		g.switchRow(style.T("storage.removeFailed"), "", &d.removeFailed)
 		changed := *d != offlineDraftOf(settings)
 		a.guardUnsaved(changed, func() { off.draft = offlineDraftOf(settings) })
 		valid := strings.TrimSpace(d.folder) == "" || validOfflineFolder(d.folder)
 		g.block(func() {
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
-				if ui.PrimaryButton(c, busy(style.T(c, "action.save"))).Disabled(!changed || !valid || off.busy).Clicked() {
+			ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
+				ui.PrimaryButton(busy(style.T("action.save"))).Disabled(!changed || !valid || off.busy).OnClick(func() {
 					update(d.settings())
-				}
+					a.dirty()
+				})
 				if off.stopping {
-					if dangerButton(c, style.T(c, "storage.removeOfflineConfirm"), off.busy) {
+					dangerButton(style.T("storage.removeOfflineConfirm"), off.busy, func() {
 						update(nil)
-					}
-					secondaryText(c, style.T(c, "storage.removeOfflineDetail"))
-				} else if dangerButton(c, style.T(c, "storage.offlineStop"), false) {
-					off.stopping = true
+					})
+					secondaryText(style.T("storage.removeOfflineDetail"))
+				} else {
+					dangerButton(style.T("storage.offlineStop"), false, func() {
+						off.stopping = true
+					})
 				}
 				if off.err != nil {
-					dangerText(c, errorMessage(c, off.err))
+					dangerText(errorMessage(off.err))
 				}
 			})
 		})

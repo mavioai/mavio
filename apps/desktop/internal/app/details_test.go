@@ -7,6 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/ui"
+
 	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
 )
 
@@ -272,7 +274,7 @@ func TestDetailsMetadata(t *testing.T) {
 	if !ok {
 		t.Fatal("no Tagline")
 	}
-	h.tt.ClickAt(r.X+20, r.Y+r.H+16)
+	h.tt.ClickAt(ui.Point{X: r.X + 20, Y: r.Y + r.H + 16})
 	h.settle()
 	h.tt.Type("Nothing orbits forever")
 	h.settle()
@@ -307,7 +309,7 @@ func TestDetailsMetadata(t *testing.T) {
 	if !ok {
 		t.Fatal("no Replace All Metadata")
 	}
-	h.tt.ClickAt(r.X+400-16, r.Y+r.H/2)
+	h.tt.ClickAt(ui.Point{X: r.X + 400 - 16, Y: r.Y + r.H/2})
 	h.settle()
 	if err := h.tt.Click("Refresh Metadata"); err != nil {
 		t.Fatal(err)

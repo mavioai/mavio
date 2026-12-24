@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -495,21 +496,21 @@ func (a *App) styleSubtitles(p *player) {
 
 // subtitleStyleItems builds the subtitle menu's items of the look: its
 // size, and an SSA one's styles giving way.
-func (a *App) subtitleStyleItems(c *ui.Context, p *player, track *capiv1.SubtitleTrack) {
+func (a *App) subtitleStyleItems(p *player, track *capiv1.SubtitleTrack) {
 	l := a.subtitleLookOf(p.server)
-	menuSeparator(c)
-	menuHeading(c, style.T(c, "subtitleStyle.size")+": "+percentOf(float64(l.size)))
-	if menuChoice(c, key("look", "smaller"), style.T(c, "subtitleStyle.smaller"), "", false, l.size <= 0.5) {
+	menuSeparator()
+	menuHeading(style.T("subtitleStyle.size") + ": " + percentOf(float64(l.size)))
+	if menuChoice(key("look", "smaller"), style.T("subtitleStyle.smaller"), "", false, l.size <= 0.5) {
 		a.changeSubtitleLook(l.stepped(-0.1))
 	}
-	if menuChoice(c, key("look", "larger"), style.T(c, "subtitleStyle.larger"), "", false, l.size >= 2) {
+	if menuChoice(key("look", "larger"), style.T("subtitleStyle.larger"), "", false, l.size >= 2) {
 		a.changeSubtitleLook(l.stepped(0.1))
 	}
 	if f := strings.ToLower(track.GetFormat()); f == "ass" || f == "ssa" {
-		menuSeparator(c)
-		menuHeading(c, style.T(c, "subtitleStyle.assOverride"))
+		menuSeparator()
+		menuHeading(style.T("subtitleStyle.assOverride"))
 		for _, o := range assOverrides {
-			if menuChoice(c, key("look", "ass", int32(o.value)), style.T(c, o.key), "", l.ass == o.value, false) && l.ass != o.value {
+			if menuChoice(key("look", "ass", int32(o.value)), style.T(o.key), "", l.ass == o.value, false) && l.ass != o.value {
 				l.ass = o.value
 				a.changeSubtitleLook(l)
 			}
@@ -559,21 +560,22 @@ var (
 )
 
 // chooseOf builds a choice among an enumeration's values.
-func chooseOf[E comparable](c *ui.Context, label string, value *E, list []choice[E]) bool {
+func chooseOf[E comparable](label string, value *E, list []choice[E], onChange ...func(E)) {
 	labels := make([]string, len(list))
 	for i, e := range list {
-		labels[i] = style.T(c, e.key)
+		labels[i] = style.T(e.key)
 	}
 	i := max(0, slices.IndexFunc(list, func(e choice[E]) bool { return e.value == *value }))
-	if choose(c, label, &i, labels) {
+	choose(label, &i, labels, func(i int) {
 		*value = list[i].value
-		return true
-	}
-	return false
+		if len(onChange) > 0 && onChange[0] != nil {
+			onChange[0](*value)
+		}
+	})
 }
 
 // choosePercent builds a choice of a share among steps from lo to hi.
-func choosePercent(c *ui.Context, label string, value *float32, lo, hi, step float32) bool {
+func choosePercent(label string, value *float32, lo, hi, step float32, onChange ...func(float32)) {
 	var values []float32
 	var labels []string
 	for v := lo; v <= hi+step/2; v += step {
@@ -585,40 +587,49 @@ func choosePercent(c *ui.Context, label string, value *float32, lo, hi, step flo
 		values, labels = append(values, *value), append(labels, percentOf(float64(*value)))
 		i = len(values) - 1
 	}
-	if choose(c, label, &i, labels) {
+	choose(label, &i, labels, func(i int) {
 		*value = values[i]
-		return true
-	}
-	return false
+		if len(onChange) > 0 && onChange[0] != nil {
+			onChange[0](*value)
+		}
+	})
 }
 
 // chooseColor builds the choices of a color and its opacity, RRGGBBAA.
-func chooseColor(c *ui.Context, g *settingsGroup, label string, color *uint32) bool {
-	changed := false
+func chooseColor(g *settingsGroup, label string, color *uint32, onChange ...func(uint32)) {
+	var cb func(uint32)
+	if len(onChange) > 0 {
+		cb = onChange[0]
+	}
 	g.row(label, "", nil, func() {
 		rgb := *color >> 8
 		list := subtitleColors
 		if !slices.ContainsFunc(list, func(e choice[uint32]) bool { return e.value == rgb }) {
 			list = append(slices.Clone(list), choice[uint32]{rgb, ""})
 		}
-		if chooseOf(c, label, &rgb, list) {
-			*color, changed = rgb<<8|*color&0xFF, true
-		}
+		chooseOf(label, &rgb, list, func(rgb uint32) {
+			*color = rgb<<8 | *color&0xFF
+			if cb != nil {
+				cb(*color)
+			}
+		})
 	})
-	g.row(style.T(c, "subtitleStyle.opacity"), "", nil, func() {
+	g.row(style.T("subtitleStyle.opacity"), "", nil, func() {
 		alpha := float32(*color&0xFF) / 255
-		if choosePercent(c, style.T(c, "subtitleStyle.opacity"), &alpha, 0, 1, 0.1) {
-			*color, changed = *color&^0xFF|uint32(math.Round(float64(alpha)*255)), true
-		}
+		choosePercent(style.T("subtitleStyle.opacity"), &alpha, 0, 1, 0.1, func(alpha float32) {
+			*color = *color&^0xFF | uint32(math.Round(float64(alpha)*255))
+			if cb != nil {
+				cb(*color)
+			}
+		})
 	})
-	return changed
 }
 
 // subtitleStyleSection builds how subtitles look: the kind of device
 // whose look is set over its preview, with Restore Defaults beside the
 // title; the system's style, a preset, size and position; the text and
 // background on request; the secondary subtitle and SSA subtitles.
-func (a *App) subtitleStyleSection(c *ui.Context) {
+func (a *App) subtitleStyleSection() {
 	server := ""
 	if len(a.servers) > 0 {
 		server = a.servers[0].GetId()
@@ -628,103 +639,142 @@ func (a *App) subtitleStyleSection(c *ui.Context) {
 		}
 	}
 	kind := a.deviceKind()
-	kindName := style.T(c, deviceKindNames[kind])
+	kindName := style.T(deviceKindNames[kind])
 	scope := a.subtitleScopeOf()
 	l := a.shownSubtitleLook(server, scope)
-	was := l
+	apply := func(fn func(*subtitleLook)) {
+		next := l
+		fn(&next)
+		a.setSubtitleLook(&next, scope)
+	}
 	previewKind := kind
 	if scope != scopeDevice {
 		previewKind = userv1.DeviceKind(scope)
 	}
-	reset := false
 	reset0 := func() {
-		reset = titleLink(c, style.T(c, "subtitleStyle.reset"), !a.subtitleResettable(server, scope))
+		titleLink(style.T("subtitleStyle.reset"), !a.subtitleResettable(server, scope), func() {
+			a.setSubtitleLook(nil, scope)
+		})
 	}
-	groupWith(c, "look", style.T(c, "subtitleStyle.title"), reset0, style.T(c, "subtitleStyle.scopeHint", "kind", kindName), func(g *settingsGroup) {
-		ui.Column(c.Key("preview")).Padding(16).Gap(16).AlignItems(ui.Center).Children(func() {
+	groupWith("look", style.T("subtitleStyle.title"), reset0, style.T("subtitleStyle.scopeHint", "kind", kindName), func(g *settingsGroup) {
+		ui.Column().Key("preview").Style(mygostyle.Padding(16), mygostyle.Gap(16), mygostyle.Align(mygostyle.Center)).Children(func() {
 			// In the order offered: each kind, this device.
 			order := make([]subtitleScope, 0, len(deviceKinds)+1)
 			labels := make([]string, 0, len(deviceKinds)+1)
 			for _, k := range deviceKinds {
 				order = append(order, subtitleScope(k))
-				labels = append(labels, style.T(c, scopeNames[k]))
+				labels = append(labels, style.T(scopeNames[k]))
 			}
 			order = append(order, scopeDevice)
-			labels = append(labels, style.T(c, "subtitleStyle.scopeDeviceShort"))
+			labels = append(labels, style.T("subtitleStyle.scopeDeviceShort"))
 			i := slices.Index(order, scope)
 			chosen := i
-			segmented(c, &chosen, labels...)
+			segmented(&chosen, labels...)
 			if chosen != i && chosen >= 0 {
 				a.changeSubtitleScope(order[chosen])
 			}
-			subtitlePreview(c, l, previewKind)
+			subtitlePreview(l, previewKind)
 		})
 	})
-	if reset {
-		a.setSubtitleLook(nil, scope)
-		return
-	}
-	group(c, "basics", "", "", func(g *settingsGroup) {
-		if g.switchRow(style.T(c, "subtitleStyle.followSystem"), "", &l.followSystem) && !l.followSystem {
-			l = l.withPreset(0)
-		}
+	group("basics", "", "", func(g *settingsGroup) {
+		follow := l.followSystem
+		g.switchRow(style.T("subtitleStyle.followSystem"), "", &follow, func(on bool) {
+			apply(func(x *subtitleLook) {
+				x.followSystem = on
+				if !on {
+					*x = x.withPreset(0)
+				}
+			})
+		})
 		if !l.followSystem {
-			g.row(style.T(c, "subtitleStyle.preset"), "", nil, func() {
+			g.row(style.T("subtitleStyle.preset"), "", nil, func() {
 				labels := make([]string, len(subtitlePresets), len(subtitlePresets)+1)
 				for i, k := range subtitlePresets {
-					labels[i] = style.T(c, k)
+					labels[i] = style.T(k)
 				}
 				i := l.preset()
 				if i < 0 {
-					labels, i = append(labels, style.T(c, "subtitleStyle.presetCustom")), len(labels)
+					labels, i = append(labels, style.T("subtitleStyle.presetCustom")), len(labels)
 				}
-				if choose(c, style.T(c, "subtitleStyle.preset"), &i, labels) && i < len(subtitlePresets) {
-					l = l.withPreset(i)
-				}
+				choose(style.T("subtitleStyle.preset"), &i, labels, func(i int) {
+					if i < len(subtitlePresets) {
+						apply(func(x *subtitleLook) { *x = x.withPreset(i) })
+					}
+				})
 			})
 		}
-		g.row(style.T(c, "subtitleStyle.size"), "", nil, func() {
-			choosePercent(c, style.T(c, "subtitleStyle.size"), &l.size, 0.5, 2, 0.1)
+		g.row(style.T("subtitleStyle.size"), "", nil, func() {
+			v := l.size
+			choosePercent(style.T("subtitleStyle.size"), &v, 0.5, 2, 0.1, func(v float32) {
+				apply(func(x *subtitleLook) { x.size = v })
+			})
 		})
-		g.row(style.T(c, "subtitleStyle.position"), "", nil, func() {
-			choosePercent(c, style.T(c, "subtitleStyle.position"), &l.margin, 0, 0.3, 0.02)
+		g.row(style.T("subtitleStyle.position"), "", nil, func() {
+			v := l.margin
+			choosePercent(style.T("subtitleStyle.position"), &v, 0, 0.3, 0.02, func(v float32) {
+				apply(func(x *subtitleLook) { x.margin = v })
+			})
 		})
 	})
 	if !l.followSystem {
-		group(c, "more", "", "", func(g *settingsGroup) {
+		group("more", "", "", func(g *settingsGroup) {
 			more := &a.settingsState.subtitleLookMore
-			g.disclosure(style.T(c, "subtitleStyle.textBackground"), more)
+			g.disclosure(style.T("subtitleStyle.textBackground"), more)
 			if !*more {
 				return
 			}
-			g.row(style.T(c, "subtitleStyle.font"), "", nil, func() {
-				chooseOf(c, style.T(c, "subtitleStyle.font"), &l.font, subtitleFontChoices)
+			g.row(style.T("subtitleStyle.font"), "", nil, func() {
+				v := l.font
+				chooseOf(style.T("subtitleStyle.font"), &v, subtitleFontChoices, func(v userv1.SubtitleFont) {
+					apply(func(x *subtitleLook) { x.font = v })
+				})
 			})
-			g.switchRow(style.T(c, "subtitleStyle.bold"), "", &l.bold)
-			chooseColor(c, g, style.T(c, "subtitleStyle.color"), &l.text)
-			g.row(style.T(c, "subtitleStyle.edge"), "", nil, func() {
-				chooseOf(c, style.T(c, "subtitleStyle.edge"), &l.edge, subtitleEdges)
+			bold := l.bold
+			g.switchRow(style.T("subtitleStyle.bold"), "", &bold, func(on bool) {
+				apply(func(x *subtitleLook) { x.bold = on })
+			})
+			textColor := l.text
+			chooseColor(g, style.T("subtitleStyle.color"), &textColor, func(v uint32) {
+				apply(func(x *subtitleLook) { x.text = v })
+			})
+			g.row(style.T("subtitleStyle.edge"), "", nil, func() {
+				v := l.edge
+				chooseOf(style.T("subtitleStyle.edge"), &v, subtitleEdges, func(v userv1.SubtitleEdge) {
+					apply(func(x *subtitleLook) { x.edge = v })
+				})
 			})
 			if l.edge != userv1.SubtitleEdge_SUBTITLE_EDGE_NONE {
-				chooseColor(c, g, style.T(c, "subtitleStyle.edgeColor"), &l.edgeColor)
+				edgeColor := l.edgeColor
+				chooseColor(g, style.T("subtitleStyle.edgeColor"), &edgeColor, func(v uint32) {
+					apply(func(x *subtitleLook) { x.edgeColor = v })
+				})
 			}
-			chooseColor(c, g, style.T(c, "subtitleStyle.background"), &l.backColor)
+			backColor := l.backColor
+			chooseColor(g, style.T("subtitleStyle.background"), &backColor, func(v uint32) {
+				apply(func(x *subtitleLook) { x.backColor = v })
+			})
 		})
 	}
-	group(c, "secondary", "", style.T(c, "subtitleStyle.secondaryFooter"), func(g *settingsGroup) {
-		g.row(style.T(c, "subtitleStyle.secondarySize"), "", nil, func() {
-			choosePercent(c, style.T(c, "subtitleStyle.secondarySize"), &l.originalSize, 0.5, 1, 0.05)
+	group("secondary", "", style.T("subtitleStyle.secondaryFooter"), func(g *settingsGroup) {
+		g.row(style.T("subtitleStyle.secondarySize"), "", nil, func() {
+			v := l.originalSize
+			choosePercent(style.T("subtitleStyle.secondarySize"), &v, 0.5, 1, 0.05, func(v float32) {
+				apply(func(x *subtitleLook) { x.originalSize = v })
+			})
 		})
-		chooseColor(c, g, style.T(c, "subtitleStyle.secondaryColor"), &l.originalColor)
-	})
-	group(c, "ass", "", style.T(c, "subtitleStyle.assFooter"), func(g *settingsGroup) {
-		g.row(style.T(c, "subtitleStyle.ass"), "", nil, func() {
-			chooseOf(c, style.T(c, "subtitleStyle.ass"), &l.ass, assOverrides)
+		origColor := l.originalColor
+		chooseColor(g, style.T("subtitleStyle.secondaryColor"), &origColor, func(v uint32) {
+			apply(func(x *subtitleLook) { x.originalColor = v })
 		})
 	})
-	if l != was {
-		a.setSubtitleLook(&l, scope)
-	}
+	group("ass", "", style.T("subtitleStyle.assFooter"), func(g *settingsGroup) {
+		g.row(style.T("subtitleStyle.ass"), "", nil, func() {
+			v := l.ass
+			chooseOf(style.T("subtitleStyle.ass"), &v, assOverrides, func(v userv1.AssOverride) {
+				apply(func(x *subtitleLook) { x.ass = v })
+			})
+		})
+	})
 }
 
 // changeSubtitleScope shows the look of other devices: a kind's its own;
@@ -763,10 +813,10 @@ func (a *App) subtitleResettable(server string, scope subtitleScope) bool {
 
 // subtitlePreview builds a picture with a primary and a secondary cue drawn in the
 // look, as the player draws it.
-func subtitlePreview(c *ui.Context, l subtitleLook, kind userv1.DeviceKind) {
+func subtitlePreview(l subtitleLook, kind userv1.DeviceKind) {
 	l = l.drawn()
-	rgba := func(c uint32) ui.Color {
-		return ui.RGBA(uint8(c>>24), uint8(c>>16), uint8(c>>8), float32(c&0xFF)/255)
+	rgba := func(c uint32) mygostyle.Color {
+		return mygostyle.RGBA(uint8(c>>24), uint8(c>>16), uint8(c>>8), float32(c&0xFF)/255)
 	}
 	// The kind's screen, its picture fit to it.
 	sc := previewScreens[kind]
@@ -782,39 +832,36 @@ func subtitlePreview(c *ui.Context, l subtitleLook, kind userv1.DeviceKind) {
 	size := float32(height) * subtitleSizeFraction * l.size
 	font := subtitleFonts(goruntime.GOOS)[l.font]
 	line := func(text string, size float32, color uint32) {
-		t := ui.Text(c, text).FontSize(size).TextColor(rgba(color)).TextAlign(ui.Center)
+		attrs := []mygostyle.Attr{mygostyle.FontSize(size), mygostyle.TextColor(rgba(color)), mygostyle.TextAlign(mygostyle.Center)}
 		if font != "" {
-			t.Font(font)
+			attrs = append(attrs, mygostyle.Font(font))
 		}
 		if l.bold {
-			t.Bold()
+			attrs = append(attrs, mygostyle.FontWeight(mygostyle.Bold))
 		}
 		if l.backColor&0xFF != 0 {
-			t.TextBackground(rgba(l.backColor))
+			attrs = append(attrs, mygostyle.TextBackground(rgba(l.backColor)))
 		}
 		edge := rgba(l.edgeColor)
 		switch l.edge {
 		case userv1.SubtitleEdge_SUBTITLE_EDGE_UNSPECIFIED:
-			t.TextShadow(0, 1, 4, edge)
+			attrs = append(attrs, ui.TextShadow(0, 1, 4, edge))
 		case userv1.SubtitleEdge_SUBTITLE_EDGE_OUTLINE:
-			t.TextStroke(size/12, edge)
+			attrs = append(attrs, ui.TextStroke(size/12, edge))
 		case userv1.SubtitleEdge_SUBTITLE_EDGE_DROP_SHADOW:
-			t.TextShadow(size/14, size/14, 0, edge)
+			attrs = append(attrs, ui.TextShadow(size/14, size/14, 0, edge))
 		case userv1.SubtitleEdge_SUBTITLE_EDGE_RAISED:
-			t.TextShadow(-1, -1, 0, ui.RGBA(255, 255, 255, 0.6)).TextShadow(1, 1, 0, edge)
+			attrs = append(attrs, ui.TextShadow(-1, -1, 0, mygostyle.RGBA(255, 255, 255, 0.6)), ui.TextShadow(1, 1, 0, edge))
 		case userv1.SubtitleEdge_SUBTITLE_EDGE_DEPRESSED:
-			t.TextShadow(1, 1, 0, ui.RGBA(255, 255, 255, 0.6)).TextShadow(-1, -1, 0, edge)
+			attrs = append(attrs, ui.TextShadow(1, 1, 0, mygostyle.RGBA(255, 255, 255, 0.6)), ui.TextShadow(-1, -1, 0, edge))
 		}
+		ui.Text(text).Style(attrs...)
 	}
-	ui.Column(c.Key("preview-device")).Width(screenHeight * sc.ratio).Height(screenHeight).Radius(sc.radius).Clip().
-		Background(ui.RGB(0x17, 0x17, 0x17)).Padding(sc.bezel).Children(func() {
-		ui.Column(c.Key("preview-screen")).Width(innerW).Height(innerH).Radius(max(sc.radius-sc.bezel, 2)).Clip().
-			Background(ui.RGB(0, 0, 0)).Justify(ui.Center).AlignItems(ui.Center).Children(func() {
-			ui.Column(c.Key("preview")).Width(width).Height(height).
-				Gradient(ui.RGB(0x2C, 0x3E, 0x50), ui.RGB(0x4C, 0xA1, 0xAF), 135).
-				Justify(ui.End).AlignItems(ui.Center).Padding(0, 12, height*l.margin, 12).Children(func() {
-				line(style.T(c, "subtitleStyle.previewPrimary"), size, l.text)
-				line(style.T(c, "subtitleStyle.previewSecondary"), size*l.originalSize, l.originalColor)
+	ui.Column().Key("preview-device").Style(mygostyle.Width(screenHeight*sc.ratio), mygostyle.Height(screenHeight), mygostyle.Radius(sc.radius), mygostyle.Overflow(mygostyle.Clip), mygostyle.Background(mygostyle.RGB(0x17, 0x17, 0x17)), mygostyle.Padding(sc.bezel)).Children(func() {
+		ui.Column().Key("preview-screen").Style(mygostyle.Width(innerW), mygostyle.Height(innerH), mygostyle.Radius(max(sc.radius-sc.bezel, 2)), mygostyle.Overflow(mygostyle.Clip), mygostyle.Background(mygostyle.RGB(0, 0, 0)), mygostyle.Justify(mygostyle.Center), mygostyle.Align(mygostyle.Center)).Children(func() {
+			ui.Column().Key("preview").Style(mygostyle.Width(width), mygostyle.Height(height), ui.GradientFill(ui.LinearGradient{From: mygostyle.RGB(0x2C, 0x3E, 0x50), To: mygostyle.RGB(0x4C, 0xA1, 0xAF), Angle: 135}), mygostyle.Justify(mygostyle.End), mygostyle.Align(mygostyle.Center), mygostyle.Padding(0, 12, height*l.margin, 12)).Children(func() {
+				line(style.T("subtitleStyle.previewPrimary"), size, l.text)
+				line(style.T("subtitleStyle.previewSecondary"), size*l.originalSize, l.originalColor)
 			})
 		})
 	})

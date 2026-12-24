@@ -11,6 +11,7 @@ func TestAssistant(t *testing.T) {
 	send := func(text string) {
 		t.Helper()
 		h.app.assistant.text = text
+		h.app.dirty()
 		h.settle()
 		if err := h.tt.Click("Send"); err != nil {
 			t.Fatal(err)
@@ -66,6 +67,7 @@ func TestAssistant(t *testing.T) {
 		t.Errorf("screen = %q, want = home", got)
 	}
 	h.app.closePlayer(p, true)
+	h.app.dirty()
 	h.settle()
 
 	// Results to choose from, the one chosen opened.
@@ -130,6 +132,7 @@ func TestAssistantPrefs(t *testing.T) {
 
 	// A memory added, and one forgotten from its menu.
 	h.app.settingsState.assistant.text = "Prefers dubbed anime"
+	h.app.dirty()
 	h.settle()
 	h.click("Remember")
 	want("Prefers dubbed anime")

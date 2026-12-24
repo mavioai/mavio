@@ -49,6 +49,7 @@ func TestAcquisition(t *testing.T) {
 	items := slices.Clone(st.profile.GetItems())
 	items[2].SetAllowed(true)
 	st.profile.SetItems(items)
+	h.app.dirty()
 	h.settle()
 	h.click("Save")
 	want("Saved.")
@@ -64,6 +65,7 @@ func TestAcquisition(t *testing.T) {
 	want("New Quality Profile", "Series", "WEBDL-1080p")
 	st.profile.SetName("Anime")
 	st.profile.GetItems()[0].SetAllowed(true)
+	h.app.dirty()
 	h.settle()
 	h.click("Add")
 	path(acquisitionPath("profile", "qp1"))
@@ -88,6 +90,7 @@ func TestAcquisition(t *testing.T) {
 	want("WEBDL-1080p", "Bluray-2160p", "Minimum")
 	d := acquisitionv1.QualityDefinition_builder{Quality: new(int32(3)), Title: new("WEBDL-1080p"), MinSize: new(5.0), MaxSize: new(100.0), PreferredSize: new(50.0)}.Build()
 	st.sizes = map[int32]*acquisitionv1.QualityDefinition{3: d}
+	h.app.dirty()
 	h.settle()
 	h.click("Save")
 	locked(func() {
@@ -107,6 +110,7 @@ func TestAcquisition(t *testing.T) {
 	spec := st.format.GetSpecifications()[0]
 	spec.SetName("HDR10")
 	spec.SetValue(`\bHDR10\b`)
+	h.app.dirty()
 	h.settle()
 	h.save(shots, "settings-acquisition-format")
 	h.click("Add")
@@ -120,6 +124,7 @@ func TestAcquisition(t *testing.T) {
 	h.click("Add")
 	want("New Delay Profile")
 	st.delay.tags = "anime"
+	h.app.dirty()
 	h.settle()
 	h.click("Save")
 	want("anime")
@@ -136,6 +141,7 @@ func TestAcquisition(t *testing.T) {
 	h.click("Add")
 	want("New Release Profile")
 	st.release.name, st.release.ignored = "No CAM", "CAM\nTS"
+	h.app.dirty()
 	h.settle()
 	h.click("Save")
 	want("No CAM", "2 ignored")
@@ -172,6 +178,7 @@ func TestAcquisition(t *testing.T) {
 	want("Naming", "Importing")
 	h.save(shots, "settings-acquisition-options")
 	st.options.draft.SetMinimumFreeSpace(200)
+	h.app.dirty()
 	h.settle()
 	h.click("Save")
 	want("Saved.")
@@ -187,6 +194,7 @@ func TestAcquisition(t *testing.T) {
 	h.settle()
 	want("Requests", "Movies", "Shows", "Anime", "New Users", "Blocklisted Tags", "keyword k9", "Pages per Keyword")
 	st.requests.text, st.requests.query = "space", "space"
+	h.app.dirty()
 	h.settle()
 	h.click("+ space station")
 	h.save(shots, "settings-acquisition-requests")

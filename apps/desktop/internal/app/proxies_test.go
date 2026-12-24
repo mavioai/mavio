@@ -39,6 +39,7 @@ func TestProxies(t *testing.T) {
 	h.click("Add Proxy")
 	want("New Proxy")
 	ps.draft.name, ps.draft.host, ps.draft.port = "Lab", "192.168.1.2", 8888
+	h.app.dirty()
 	h.settle()
 	h.save(shots, "settings-proxies")
 	h.click("Save")

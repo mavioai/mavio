@@ -11,6 +11,7 @@ import (
 	"unicode"
 
 	"github.com/egoist/mygo/plugins/glass"
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"google.golang.org/protobuf/encoding/protojson"
 
@@ -345,18 +346,18 @@ func (a *App) orbMode() orbMode {
 
 // assistantMessage is the text of the assistant's error or note: a
 // string's key, with its argument after a colon, or a message as it is.
-func (a *App) assistantMessage(c *ui.Context, msg string) string {
+func (a *App) assistantMessage(msg string) string {
 	key, arg, _ := strings.Cut(msg, ":")
 	switch key {
 	case "assistant.cantDo", "assistant.noVoice", "assistant.microphoneDenied":
-		return style.T(c, key)
+		return style.T(key)
 	case "assistant.noMicrophone":
-		return style.T(c, key, "error", arg)
+		return style.T(key, "error", arg)
 	case "assistant.silentMicrophone":
 		if arg == "" {
-			arg = style.T(c, "assistant.microphone")
+			arg = style.T("assistant.microphone")
 		}
-		return style.T(c, key, "device", arg)
+		return style.T(key, "device", arg)
 	}
 	if msg == errUnreachable.Error() {
 		name := ""
@@ -365,7 +366,7 @@ func (a *App) assistantMessage(c *ui.Context, msg string) string {
 				name = s.GetName()
 			}
 		}
-		return style.T(c, "home.serverUnreachable", "server", name)
+		return style.T("home.serverUnreachable", "server", name)
 	}
 	return msg
 }
@@ -373,99 +374,116 @@ func (a *App) assistantMessage(c *ui.Context, msg string) string {
 // voicePress builds the press of an element starting or ending a voice
 // session, held or tapped: el is the assistant's button or the orb, which
 // key names.
-func (a *App) voicePress(c *ui.Context, el ui.Element, key string, win Window) {
+func (a *App) voicePress(el ui.Element, key string, win Window) {
+	c := ui.Current()
 	st := &a.assistant
 	lang := c.Locale()
-	pressed := el.Pressed()
-	switch {
-	case pressed && st.down == "":
-		st.down = key
-		a.pressAssistant(win, lang)
-	case !pressed && st.down == key:
-		st.down = ""
-		a.releaseAssistant(lang)
-	// A keyboard's press taps it.
-	case el.Clicked() && st.down == "":
-		a.tapAssistant(win, lang)
-	}
+	var handled bool
+	el.OnPress(func(down bool) {
+		switch {
+		case down && st.down == "":
+			st.down = key
+			handled = true
+			a.pressAssistant(win, lang)
+		case !down && st.down == key:
+			st.down = ""
+			a.releaseAssistant(lang)
+			a.dirty()
+		}
+	}).OnClick(func() {
+		// A keyboard's press taps it.
+		if handled {
+			handled = false
+			return
+		}
+		if st.down == "" {
+			a.tapAssistant(win, lang)
+			a.dirty()
+		}
+	})
 }
 
 // voiceOverlay builds the orb and the cards over the window win, nil for
 // the app's.
-func (a *App) voiceOverlay(c *ui.Context, win Window) {
+func (a *App) voiceOverlay(win Window) {
+	c := ui.Current()
 	st := &a.assistant
-	colors := style.Colors(c)
+	colors := style.Colors()
 	lang := c.Locale()
-	if c.Shortcut(0, ui.KeyEscape) {
+	ui.Shortcut(0, ui.KeyEscape, a.act(func() {
 		a.closeAssistant()
-		return
-	}
-	_, h := c.Size()
+	}))
+	_, h := windowSize(c)
 	opacity := float32(1)
 	if st.leaving {
 		opacity = 0
 	}
 	material := style.Color(colors.SurfaceOverlay).Alpha(0.72)
 	if !c.Theme().Dark {
-		material = ui.RGB(255, 255, 255).Alpha(0.74)
+		material = mygostyle.RGB(255, 255, 255).Alpha(0.74)
 	}
 	card := func(key string) ui.Element {
-		return ui.Column(c.Key(key)).Radius(design.RadiusXl).Border(1, style.Color(colors.Border)).Background(material).
-			Material(glass.Blur{Radius: 28}).Shadow(0, 12, 32, 0, style.Color(design.ElevationLevel3.Color))
+		return ui.Column().Key(key).Style(mygostyle.Radius(design.RadiusXl), mygostyle.BorderWidth(1), mygostyle.BorderColor(style.Color(colors.Border)), mygostyle.Background(material), mygostyle.Shadow(mygostyle.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: style.Color(design.ElevationLevel3.Color)})).Material(glass.Blur{Radius: 28})
 	}
 	mode := a.orbMode()
 	var status string
 	switch {
 	case mode == orbOpening:
-		status = style.T(c, "state.loading")
+		status = style.T("state.loading")
 	case mode == orbIdle && st.heard == "":
-		status = style.T(c, "assistant.listening")
+		status = style.T("assistant.listening")
 	}
-	root := ui.Box(c.Key("voice")).Absolute().Top(0).Right(0).Bottom(0).Left(0).PassThrough()
-	root.Opacity(root.Animate("fade", opacity, leaveTime))
+	root := ui.Box().Key("voice").Style(
+		mygostyle.Position(mygostyle.Absolute),
+		mygostyle.Top(0),
+		mygostyle.Right(0),
+		mygostyle.Bottom(0),
+		mygostyle.Left(0),
+		mygostyle.Opacity(opacity),
+	).PassThrough(true)
 	root.Children(func() {
-		top := ui.Row(c.Key("voice-orb")).Absolute().Top(12).Right(12).Gap(8).AlignItems(ui.Center)
+		top := ui.Row().Key("voice-orb").Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(12), mygostyle.Right(12), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center))
 		top.Children(func() {
 			if status != "" {
-				style.Text(ui.Text(c, status), style.Type(c).Footnote).TextColor(style.Color(colors.TextPrimary)).
-					Padding(4, 12).Radius(design.RadiusFull).Background(material).Border(1, style.Color(colors.Border)).
-					Material(glass.Blur{Radius: 24}).SingleLine()
+				style.Text(ui.Text(status), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Padding(4, 12), mygostyle.Radius(design.RadiusFull), mygostyle.Background(material), mygostyle.BorderWidth(1), mygostyle.BorderColor(style.Color(colors.Border)), mygostyle.SingleLine(true)).Material(glass.Blur{Radius: 24})
 			}
-			label := style.T(c, "assistant.talk")
+			label := style.T("assistant.talk")
 			if st.listening {
-				label = style.T(c, "assistant.stopListening")
+				label = style.T("assistant.stopListening")
 			}
 			scale := float32(1)
 			if st.leaving {
 				scale = 0.4
 			}
-			b := ui.ButtonBase(c.Key("orb-button")).Size(orbSize, orbSize).Radius(orbSize / 2).Label(label)
-			k := b.Animate("scale", scale, leaveTime)
-			b.Scale(k, k)
+			b := ui.ButtonBase().Key("orb-button").Style(mygostyle.Width(orbSize), mygostyle.Height(orbSize), mygostyle.Radius(orbSize/2), mygostyle.Scale(scale)).Label(label)
 			b.Children(func() {
-				orb(c, &st.orb, mode, a.orbLevel, st.interrupts)
+				orb(&st.orb, mode, a.orbLevel, st.interrupts)
 			})
-			a.voicePress(c, b, "orb", win)
+			a.voicePress(b, "orb", win)
 		})
-		cards := ui.Column(c.Key("voice-cards")).Absolute().Top(80).Right(16).Width(380).MaxHeight(h - 96).Gap(8).PassThrough()
+		cards := ui.Column().Key("voice-cards").Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(80), mygostyle.Right(16), mygostyle.Width(380), mygostyle.MaxHeight(h-96), mygostyle.Gap(8)).PassThrough(true)
 		cards.Children(func() {
-			ui.Scroll(c.Key("voice-scroll")).Shrink(1).Children(func() {
-				ui.Column(c).Padding(4).Gap(8).Children(func() { a.voiceCards(c, card, lang) })
+			ui.ScrollView().Key("voice-scroll").Style(mygostyle.Shrink(1)).Children(func() {
+				ui.Column().Style(mygostyle.Padding(4), mygostyle.Gap(8)).Children(func() { a.voiceCards(card, lang) })
 			})
 		})
 		// Over the cards, the assistant stays.
-		hovered := cards.Hovered()
-		switch {
-		case hovered && !st.hovered:
-			st.lingering = 0
-		case !hovered && st.hovered && st.voice == nil && !st.working && !st.leaving:
-			a.linger(st.run)
-		}
-		st.hovered = hovered
+		cards.OnHover(func(hovered bool) {
+			switch {
+			case hovered && !st.hovered:
+				st.lingering = 0
+			case !hovered && st.hovered && st.voice == nil && !st.working && !st.leaving:
+				a.linger(st.run)
+			}
+			st.hovered = hovered
+		})
 		// A click outside the orb and the cards dismisses them.
-		if top.PressedOutside() && cards.PressedOutside() && st.down == "" && !st.leaving {
-			a.closeAssistant()
-		}
+		top.OnPressOutside(func() {
+			if !st.hovered && st.down == "" && !st.leaving {
+				a.closeAssistant()
+				a.dirty()
+			}
+		})
 	})
 }
 
@@ -485,129 +503,135 @@ func (a *App) orbLevel() float32 {
 
 // voiceCards builds the cards: the off note, what was said and the
 // answer, the tools, the results, a confirmation and an error.
-func (a *App) voiceCards(c *ui.Context, card func(string) ui.Element, lang string) {
+func (a *App) voiceCards(card func(string) ui.Element, lang string) {
 	st := &a.assistant
-	colors := style.Colors(c)
-	body := style.Type(c).Body
+	colors := style.Colors()
+	body := style.Type().Body
 	if st.info.err == nil && st.info.value != nil && !st.info.value.GetEnabled() {
-		card("card-off").Padding(14, 16).Children(func() {
-			style.Text(ui.Text(c, style.T(c, "assistant.off")), body).TextColor(style.Color(colors.TextSecondary))
+		card("card-off").Style(mygostyle.Padding(14, 16)).Children(func() {
+			style.Text(ui.Text(style.T("assistant.off")), body).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 		})
 	}
 	if st.heard != "" || st.answer != "" {
-		card("card-talk").Padding(14, 16).Gap(10).Children(func() {
+		card("card-talk").Style(mygostyle.Padding(14, 16), mygostyle.Gap(10)).Children(func() {
 			if st.heard != "" {
-				spans := []ui.Span{{Text: st.heard, Color: style.Color(colors.TextSecondary)}}
+				spans := []ui.Span{{Text: st.heard, Style: mygostyle.TextColor(style.Color(colors.TextSecondary))}}
 				if !st.userSpeaking && !st.heardAt.IsZero() {
-					spans = append(spans, ui.Span{Text: " ›", Color: style.Color(colors.TextTertiary)})
+					spans = append(spans, ui.Span{Text: " ›", Style: mygostyle.TextColor(style.Color(colors.TextTertiary))})
 				}
-				style.Text(ui.RichText(c, spans...), body).Selectable()
+				style.Text(ui.Spans(spans), body).Selectable()
 			}
 			if st.answer != "" {
-				a.spoken(c, st.answer, st.voiced && (st.speaking || st.working || st.answerAt.IsZero()))
+				a.spoken(st.answer, st.voiced && (st.speaking || st.working || st.answerAt.IsZero()))
 			}
 		})
 	}
 	if len(st.activity) > 0 {
-		card("card-tools").Padding(12, 14).Gap(8).Children(func() {
+		card("card-tools").Style(mygostyle.Padding(12, 14), mygostyle.Gap(8)).Children(func() {
 			for _, l := range st.activity {
-				ui.Row(c.Key(l.id)).Gap(10).AlignItems(ui.Center).Children(func() {
-					ui.Box(c).Size(26, 26).Shrink(0).Radius(design.RadiusSm).Center().Background(style.Color(colors.Accent).Alpha(0.16)).Children(func() {
-						ui.Icon(c, style.Icon("search", false)).Size(14, 14).TextColor(style.Color(colors.Accent))
+				ui.Row().Key(l.id).Style(mygostyle.Gap(10), mygostyle.Align(mygostyle.Center)).Children(func() {
+					ui.Box().Style(mygostyle.Width(26), mygostyle.Height(26), mygostyle.NoShrink(true), mygostyle.Radius(design.RadiusSm), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center), mygostyle.Background(style.Color(colors.Accent).Alpha(0.16))).Children(func() {
+						ui.Icon(style.Icon("search", false)).Style(mygostyle.Width(14), mygostyle.Height(14), mygostyle.TextColor(style.Color(colors.Accent)))
 					})
-					style.Text(ui.Text(c, l.summary), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).Grow(1).MinWidth(0)
+					style.Text(ui.Text(l.summary), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.Grow(1), mygostyle.MinWidth(0))
 					switch {
 					case l.failed:
-						ui.Icon(c, style.Icon("close", false)).Size(16, 16).TextColor(style.Color(colors.Danger))
+						ui.Icon(style.Icon("close", false)).Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.TextColor(style.Color(colors.Danger)))
 					case l.done:
-						ui.Icon(c, style.Icon("check", false)).Size(16, 16).TextColor(style.Color(colors.Success))
+						ui.Icon(style.Icon("check", false)).Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.TextColor(style.Color(colors.Success)))
 					default:
-						activityIndicator(c, 16, time.Time{})
+						activityIndicator(16, time.Time{})
 					}
 				})
 			}
 		})
 	}
 	if len(st.items) > 0 {
-		card("card-results").Padding(10).Gap(2).Children(func() { a.voiceResults(c) })
+		card("card-results").Style(mygostyle.Padding(10), mygostyle.Gap(2)).Children(func() { a.voiceResults() })
 	}
 	if cf := st.confirmation; cf != nil {
-		card("card-confirm").Padding(14, 16).Gap(12).Children(func() {
-			style.Text(ui.Text(c, cf.GetText()), body).TextColor(style.Color(colors.TextPrimary))
-			ui.Row(c).Gap(8).Children(func() {
+		card("card-confirm").Style(mygostyle.Padding(14, 16), mygostyle.Gap(12)).Children(func() {
+			style.Text(ui.Text(cf.GetText()), body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
+			ui.Row().Style(mygostyle.Gap(8)).Children(func() {
 				answer := func(ok bool) {
 					a.ask(lang, assistantv1.AskRequest_builder{Answer: assistantv1.ConfirmationAnswer_builder{Id: new(cf.GetId()), Confirmed: new(ok)}.Build()}.Build())
+					a.dirty()
 				}
-				if voiceButton(c, style.T(c, "action.cancel"), false) {
-					answer(false)
-				}
-				if voiceButton(c, style.T(c, "assistant.confirm"), true) {
-					answer(true)
-				}
+				voiceButton(style.T("action.cancel"), false, func() { answer(false) })
+				voiceButton(style.T("assistant.confirm"), true, func() { answer(true) })
 			})
 		})
 	}
 	if st.err != "" {
-		card("card-error").Padding(14, 16).Children(func() {
-			style.Text(ui.Text(c, a.assistantMessage(c, st.err)), body).TextColor(style.Color(colors.Danger)).Selectable()
+		card("card-error").Style(mygostyle.Padding(14, 16)).Children(func() {
+			style.Text(ui.Text(a.assistantMessage(st.err)), body).Style(mygostyle.TextColor(style.Color(colors.Danger))).Selectable()
 		})
 	}
 }
 
 // voiceButton builds a button of a confirmation's card: Confirm the
 // accent's, Cancel the fill's.
-func voiceButton(c *ui.Context, label string, primary bool) bool {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c.Key("voice-" + label)).Grow(1).Basis(0).MinHeight(36).Radius(design.RadiusMd).Center().Label(label)
+func voiceButton(label string, primary bool, onClick func()) {
+	colors := style.Colors()
 	bg, fg := style.Color(colors.Fill), style.Color(colors.TextPrimary)
+	hover := mygostyle.Background(style.Color(colors.FillSelected))
 	if primary {
 		bg, fg = style.Color(colors.Accent), style.Color(colors.OnAccent)
+		hover = mygostyle.Opacity(0.9)
 	}
-	switch {
-	case primary && b.Hovered():
-		b.Opacity(0.9)
-	case b.Hovered():
-		bg = style.Color(colors.FillSelected)
-	}
-	b.Background(bg).Children(func() {
-		style.Text(ui.Text(c, label), style.Type(c).Callout).TextColor(fg)
+	b := ui.ButtonBase().Key("voice-"+label).Style(
+		mygostyle.Grow(1),
+		mygostyle.Basis(0),
+		mygostyle.MinHeight(36),
+		mygostyle.Radius(design.RadiusMd),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Justify(mygostyle.Center),
+		mygostyle.Background(bg),
+		mygostyle.Hover(hover),
+	).Label(label)
+	b.Children(func() {
+		style.Text(ui.Text(label), style.Type().Callout).Style(mygostyle.TextColor(fg))
 	})
-	return b.Clicked()
+	b.OnClick(onClick)
 }
 
 // voiceResults builds the results of an answer: to choose from,
 // numbered, or to open.
-func (a *App) voiceResults(c *ui.Context) {
+func (a *App) voiceResults() {
+	c := ui.Current()
 	st := &a.assistant
-	colors := style.Colors(c)
+	colors := style.Colors()
 	for i, it := range st.items {
 		card := a.cardOf(st.server, it)
-		b := ui.ButtonBase(c.Key("result-" + it.GetId())).Padding(6).Gap(10).Radius(design.RadiusMd).AlignItems(ui.Center).Label(it.GetName())
-		if b.Hovered() {
-			b.Background(style.Color(colors.Fill))
-		}
+		b := ui.ButtonBase().Key("result-"+it.GetId()).Style(
+			mygostyle.Padding(6),
+			mygostyle.Gap(10),
+			mygostyle.Radius(design.RadiusMd),
+			mygostyle.Align(mygostyle.Center),
+			mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+		).Label(it.GetName())
 		b.Children(func() {
 			if st.choose {
-				style.Text(ui.Text(c, strconv.Itoa(i+1)), style.Type(c).Footnote).FontWeight(600).TextColor(style.Color(colors.TextTertiary)).Width(16).TextAlign(ui.Center).Shrink(0)
+				style.Text(ui.Text(strconv.Itoa(i+1)), style.Type().Footnote).Style(mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.TextTertiary)), mygostyle.Width(16), mygostyle.TextAlign(mygostyle.Center), mygostyle.NoShrink(true))
 			}
-			ui.Box(c).Width(34).Height(51).Radius(5).Clip().Shrink(0).Children(func() {
-				a.artwork(c, card.GetPoster(), "film", card, 34, 51, false)
+			ui.Box().Style(mygostyle.Width(34), mygostyle.Height(51), mygostyle.Radius(5), mygostyle.Overflow(mygostyle.Clip), mygostyle.NoShrink(true)).Children(func() {
+				a.artwork(card.GetPoster(), "film", card, 34, 51, false)
 			})
-			ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-				style.Text(ui.Text(c, it.GetName()), style.Type(c).Callout).FontWeight(500).TextColor(style.Color(colors.TextPrimary)).SingleLine()
+			ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
+				style.Text(ui.Text(it.GetName()), style.Type().Callout).Style(mygostyle.FontWeight(500), mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true))
 				if sub := card.GetSubtitle(); sub != "" {
-					style.Text(ui.Text(c, sub), style.Type(c).Caption).TextColor(style.Color(colors.TextSecondary)).SingleLine()
+					style.Text(ui.Text(sub), style.Type().Caption).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.SingleLine(true))
 				}
 			})
 		})
-		if b.Clicked() {
+		b.OnClick(a.act(func() {
 			if st.choose {
 				a.ask(c.Locale(), assistantv1.AskRequest_builder{Choice: new(it.GetId())}.Build())
 			} else {
 				a.leavePlayer()
 				a.router.Push("/item/" + st.server + "/" + it.GetId())
 			}
-		}
+		}))
 	}
 }
 
@@ -650,13 +674,14 @@ func answerWords(text string) []string {
 
 // spoken builds the answer, its words lit as its speech plays; all lit
 // when it is not spoken.
-func (a *App) spoken(c *ui.Context, text string, live bool) {
-	colors := style.Colors(c)
+func (a *App) spoken(text string, live bool) {
+	colors := style.Colors()
 	var played time.Duration
 	if v := a.assistant.voice; live && v != nil {
 		played, _ = v.dev.Progress()
 	}
 	var spans []ui.Span
+	var prevColor mygostyle.Color
 	var at time.Duration
 	for _, w := range answerWords(text) {
 		at += sayTime(w)
@@ -664,13 +689,15 @@ func (a *App) spoken(c *ui.Context, text string, live bool) {
 		if live && at > played+120*time.Millisecond {
 			color = colors.TextTertiary
 		}
-		if n := len(spans); n > 0 && spans[n-1].Color == style.Color(color) {
+		sc := style.Color(color)
+		if n := len(spans); n > 0 && prevColor == sc {
 			spans[n-1].Text += w
 			continue
 		}
-		spans = append(spans, ui.Span{Text: w, Color: style.Color(color)})
+		prevColor = sc
+		spans = append(spans, ui.Span{Text: w, Style: mygostyle.TextColor(sc)})
 	}
-	style.Text(ui.RichText(c.Key("answer"), spans...), style.Type(c).Body).Selectable()
+	style.Text(ui.Spans(spans).Key("answer"), style.Type().Body).Selectable()
 	if live {
 		a.tick()
 	}

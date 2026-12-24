@@ -19,6 +19,7 @@ func newVoiceHarness(t *testing.T, audio *fakeAudio) (*harness, *fakeVoiceServer
 	srv := newFakeVoiceServer(t)
 	h.core.assistant.voiceURL = srv.url
 	h.app.opts.Voice = audio
+	h.app.dirty()
 	h.settle()
 	return h, srv
 }
@@ -112,9 +113,14 @@ func TestAssistantVoicePlayer(t *testing.T) {
 	audio := &fakeAudio{}
 	h, _ := newVoiceHarness(t, audio)
 	h.app.play(h.core.s.Server.ID, "atlas-s2e3", nil)
+	h.app.dirty()
 	h.settle()
 	h.video.emit(mpv.State{Loaded: true, Position: time.Minute, Duration: 42 * time.Minute, Speed: 1, Volume: 100, Restarts: 1})
 	h.settle()
+	if err := h.tt.Hover("Assistant"); err != nil {
+		t.Fatal(err)
+	}
+	h.tt.Frame()
 	if err := h.tt.Click("Assistant"); err != nil {
 		t.Fatal(err)
 	}
@@ -215,16 +221,16 @@ func TestAssistantVoiceKey(t *testing.T) {
 	if !h.tt.Focused("Search") {
 		t.Fatal("the search field is not focused")
 	}
-	h.tt.TypeKey(0, ui.KeyV, "v")
+	h.tt.Type("v")
 	h.settle()
 	if len(audio.opened) != 0 {
 		t.Fatalf("V in the search field opened the microphone")
 	}
 	h.tt.Key(0, ui.KeyEscape)
 	h.settle()
-	h.tt.ClickAt(640, 500)
+	h.tt.ClickAt(ui.Point{X: 640, Y: 500})
 	h.settle()
-	h.tt.TypeKey(0, ui.KeyV, "v")
+	h.tt.Key(0, ui.KeyV)
 	h.until("opened", func() bool { return audio.device() != nil })
 }
 

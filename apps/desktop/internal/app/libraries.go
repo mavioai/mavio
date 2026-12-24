@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"google.golang.org/protobuf/types/known/durationpb"
 
@@ -70,7 +71,7 @@ var libraryKindOrder = []libraryv1.LibraryKind{
 // offered.
 func libraryKindOf(k libraryv1.LibraryKind) struct {
 	title, icon string
-	color       ui.Color
+	color       mygostyle.Color
 } {
 	if x, ok := libraryKinds[k]; ok {
 		return x
@@ -94,18 +95,18 @@ var (
 // scanIntervals are the intervals of automatic scans offered; 0 for none.
 var scanIntervals = []time.Duration{0, time.Hour, 6 * time.Hour, 12 * time.Hour, 24 * time.Hour, 7 * 24 * time.Hour}
 
-func scanIntervalTitle(c *ui.Context, d time.Duration) string {
+func scanIntervalTitle(d time.Duration) string {
 	switch d {
 	case 0:
-		return style.T(c, "libraries.scanNever")
+		return style.T("libraries.scanNever")
 	case time.Hour:
-		return style.T(c, "libraries.scanHourly")
+		return style.T("libraries.scanHourly")
 	case 24 * time.Hour:
-		return style.T(c, "libraries.scanDaily")
+		return style.T("libraries.scanDaily")
 	case 7 * 24 * time.Hour:
-		return style.T(c, "libraries.scanWeekly")
+		return style.T("libraries.scanWeekly")
 	}
-	return style.T(c, "libraries.scanEveryHours", "hours", int(d.Hours()))
+	return style.T("libraries.scanEveryHours", "hours", int(d.Hours()))
 }
 
 // storageClasses are the storage classes a folder is given, by title.
@@ -174,19 +175,19 @@ func (d libraryDraft) spec(l *libraryv1.Library) *libraryv1.LibrarySpec {
 	return b.Build()
 }
 
-func (a *App) librariesSection(c *ui.Context, r *ui.Route) {
+func (a *App) librariesSection(r *ui.Route) {
 	if id := r.Query("library"); id != "" {
-		a.libraryPage(c, id)
+		a.libraryPage(id)
 		return
 	}
-	a.libraryList(c)
+	a.libraryList()
 }
 
-func (a *App) libraryList(c *ui.Context) {
+func (a *App) libraryList() {
 	st := &a.settingsState.admin
-	sectionHeader(c, style.T(c, "settings.libraries"), style.T(c, "libraries.message"))
+	sectionHeader(style.T("settings.libraries"), style.T("libraries.message"))
 	t := a.adminLibraries()
-	if taskStatus(c, t, func() { st.libs.key = "" }, nil) {
+	if taskStatus(t, func() { st.libs.key = "" }, nil) {
 		return
 	}
 	var libs []*libraryv1.Library
@@ -198,64 +199,67 @@ func (a *App) libraryList(c *ui.Context) {
 	slices.SortFunc(libs, func(x, y *libraryv1.Library) int {
 		return strings.Compare(strings.ToLower(x.GetName()), strings.ToLower(y.GetName()))
 	})
-	colors := style.Colors(c)
-	group(c, "libraries", "", "", func(g *settingsGroup) {
+	colors := style.Colors()
+	group("libraries", "", "", func(g *settingsGroup) {
 		if len(libs) == 0 {
-			g.note(style.T(c, "libraries.none"), false)
+			g.note(style.T("libraries.none"), false)
 		}
 		for _, l := range libs {
 			k := libraryKindOf(l.GetKind())
-			detail := style.T(c, k.title) + " · " + style.T(c, "libraries.folderCount", "count", len(l.GetPaths()))
+			detail := style.T(k.title) + " · " + style.T("libraries.folderCount", "count", len(l.GetPaths()))
 			id := l.GetId()
 			progress := a.scans[a.chosenServer().GetId()][id]
 			switch n, ok := st.notices[id]; {
 			case progress != nil:
-				detail = scanDetail(c, progress)
+				detail = scanDetail(progress)
 			case st.scanned[id]:
-				detail = style.T(c, "libraries.scanDone")
+				detail = style.T("libraries.scanDone")
 			case ok:
 				detail = n
 			}
 			g.divider()
-			ui.Row(c.Key(id)).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Children(func() {
-				b := ui.ButtonBase(c).Grow(1).MinWidth(0).Gap(12).AlignItems(ui.Center).Justify(ui.Start).Label(l.GetName())
+			ui.Row().Key(id).Style(mygostyle.MinHeight(52), mygostyle.Padding(10, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+				hovered := ui.NewSignal(false)
+				b := ui.ButtonBase().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Start)).Label(l.GetName())
+				b.OnHover(hovered.Set)
 				b.Children(func() {
-					sectionTile(c, k.icon, k.color)
-					ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-						t := style.Text(ui.Text(c, l.GetName()), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
-						if b.Hovered() {
-							t.Underline()
-						}
-						style.Text(ui.Text(c, detail), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+					sectionTile(k.icon, k.color)
+					ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
+						style.Text(ui.Text(l.GetName()), style.Type().Body).Style(
+							mygostyle.TextColor(style.Color(colors.TextPrimary)),
+							hoverStyle(hovered, mygostyle.Underline(true)),
+						)
+						style.Text(ui.Text(detail), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 						if progress != nil {
-							ui.Box(c).Height(4).Radius(2).Margin(4, 0, 0, 0).Background(style.Color(colors.Fill)).Role(ui.RoleProgress).Children(func() {
-								ui.Box(c).Height(4).Radius(2).WidthPercent(float32(min(max(progress.GetFraction(), 0), 1) * 100)).Background(style.Color(colors.Accent))
+							ui.Box().Style(mygostyle.Height(4), mygostyle.Radius(2), mygostyle.Margin(4, 0, 0, 0), mygostyle.Background(style.Color(colors.Fill))).Role(ui.RoleProgress).Children(func() {
+								ui.Box().Style(mygostyle.Height(4), mygostyle.Radius(2), mygostyle.Width(mygostyle.Percent(float32(min(max(progress.GetFraction(), 0), 1)*100))), mygostyle.Background(style.Color(colors.Accent)))
 							})
 						}
 					})
 				})
-				if b.Clicked() {
+				b.OnClick(func() {
 					a.router.Push(librariesPath(id))
-				}
-				a.scanButton(c, id, func(notice string, err error) { a.notice(c, id, notice, err) })
+					a.dirty()
+				})
+				a.scanButton(id, func(notice string, err error) { a.notice(id, notice, err) })
 			})
 		}
-		if g.addRow(style.T(c, "libraries.add")) {
+		g.addRow(style.T("libraries.add"), func() {
 			a.router.Push(librariesPath("new"))
-		}
+		})
 	})
 }
 
 // scanButton builds the button scanning a library; done takes the
 // notice of the scan, or its error.
-func (a *App) scanButton(c *ui.Context, id string, done func(notice string, err error)) {
+func (a *App) scanButton(id string, done func(notice string, err error)) {
 	st := &a.settingsState.admin
 	server := a.chosenServer().GetId()
-	label := style.T(c, "libraries.scan")
+	label := style.T("libraries.scan")
 	if st.running == id {
 		label = "…"
 	}
-	if smallButton(c.Key("scan"+id), label, st.running != "") {
+	smallButton(label, st.running != "", func() {
 		delete(st.scanned, id)
 		a.startAction(id, func(ctx context.Context) (string, error) {
 			res, err := a.libraryService(server).ScanLibrary(ctx, libraryv1.ScanLibraryRequest_builder{Id: &id}.Build())
@@ -264,15 +268,15 @@ func (a *App) scanButton(c *ui.Context, id string, done func(notice string, err 
 			}
 			return "libraries.scanPending", err
 		}, done)
-	}
+	}).Key("scan-" + id)
 }
 
 // scanDetail tells what a library's scan does, and how far it has come.
-func scanDetail(c *ui.Context, p *capiv1.ScanProgress) string {
+func scanDetail(p *capiv1.ScanProgress) string {
 	if p.GetReadingFolders() {
-		return style.T(c, "libraries.scanFolders", "done", p.GetFoldersDone(), "total", p.GetFoldersTotal())
+		return style.T("libraries.scanFolders", "done", p.GetFoldersDone(), "total", p.GetFoldersTotal())
 	}
-	return style.T(c, "libraries.scanItems", "done", p.GetItemsDone(), "total", p.GetItemsTotal())
+	return style.T("libraries.scanItems", "done", p.GetItemsDone(), "total", p.GetItemsTotal())
 }
 
 // listedScans takes the scans of a server's libraries as listed, which
@@ -321,29 +325,29 @@ func (a *App) scanChanged(server string, e *capiv1.ScanProgressChanged) {
 
 // libraryPage builds a library's page, or that of a new one when id is
 // "new".
-func (a *App) libraryPage(c *ui.Context, id string) {
+func (a *App) libraryPage(id string) {
 	st := &a.settingsState.admin
-	a.backTo(c, style.T(c, "settings.libraries"), librariesPath(""))
+	a.backTo(style.T("settings.libraries"), librariesPath(""))
 	t := a.adminLibraries()
-	if taskStatus(c, t, func() { st.libs.key = "" }, nil) {
+	if taskStatus(t, func() { st.libs.key = "" }, nil) {
 		return
 	}
 	var library *libraryv1.Library
 	if id != "new" {
 		i := slices.IndexFunc(t.value, func(l *libraryv1.Library) bool { return l.GetId() == id })
 		if i < 0 {
-			secondaryText(c, style.T(c, "libraries.notFound"))
+			secondaryText(style.T("libraries.notFound"))
 			return
 		}
 		library = t.value[i]
 	}
-	a.libraryForm(c, id, library)
+	a.libraryForm(id, library)
 }
 
 // trailingSlashes are the slashes ending a path, but its first.
 var trailingSlashes = regexp.MustCompile(`(.)/+$`)
 
-func (a *App) libraryForm(c *ui.Context, id string, library *libraryv1.Library) {
+func (a *App) libraryForm(id string, library *libraryv1.Library) {
 	ls := &a.settingsState.admin.libraries
 	f := &ls.form
 	if f.id != id {
@@ -351,88 +355,88 @@ func (a *App) libraryForm(c *ui.Context, id string, library *libraryv1.Library) 
 	}
 	d := &f.draft
 	server := a.chosenServer().GetId()
-	colors := style.Colors(c)
+	colors := style.Colors()
 	k := libraryKindOf(d.kind)
-	title := style.T(c, "libraries.add")
+	title := style.T("libraries.add")
 	if library != nil {
 		title = library.GetName()
 	}
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		ui.Box(c).Size(40, 40).Shrink(0).Radius(10).Background(k.color).Center().Children(func() {
-			ui.Icon(c, style.Icon(k.icon, true)).Size(24, 24).TextColor(ui.RGB(0xFF, 0xFF, 0xFF))
+	ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+		ui.Box().Style(mygostyle.Width(40), mygostyle.Height(40), mygostyle.NoShrink(true), mygostyle.Radius(10), mygostyle.Background(k.color), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Children(func() {
+			ui.Icon(style.Icon(k.icon, true)).Style(mygostyle.Width(24), mygostyle.Height(24), mygostyle.TextColor(mygostyle.RGB(0xFF, 0xFF, 0xFF)))
 		})
-		style.Text(ui.Text(c, title), style.Type(c).Title1).TextColor(style.Color(colors.TextPrimary))
+		style.Text(ui.Text(title), style.Type().Title1).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 	})
-	group(c, "library", "", "", func(g *settingsGroup) {
-		g.row(style.T(c, "libraries.name"), "", nil, func() {
-			ui.TextInput(c, &d.name).Width(288).Label(style.T(c, "libraries.name"))
+	group("library", "", "", func(g *settingsGroup) {
+		g.row(style.T("libraries.name"), "", nil, func() {
+			ui.TextInput(bindStringDirty(&d.name)).Style(mygostyle.Width(288)).Label(style.T("libraries.name"))
 		})
-		g.row(style.T(c, "libraries.kind"), "", nil, func() {
+		g.row(style.T("libraries.kind"), "", nil, func() {
 			labels := make([]string, len(libraryKindOrder))
 			for i, x := range libraryKindOrder {
-				labels[i] = style.T(c, libraryKinds[x].title)
+				labels[i] = style.T(libraryKinds[x].title)
 			}
 			i := max(slices.Index(libraryKindOrder, d.kind), 0)
-			if choose(c, style.T(c, "libraries.kind"), &i, labels) {
+			choose(style.T("libraries.kind"), &i, labels, func(i int) {
 				d.kind = libraryKindOrder[i]
-			}
+			})
 		})
 	})
-	a.foldersGroup(c, server, library)
-	group(c, "metadata", style.T(c, "libraries.metadata"), "", func(g *settingsGroup) {
-		g.row(style.T(c, "libraries.language"), "", nil, func() {
-			codes, labels := a.languageChoices(c, server, style.T(c, "libraries.serverDefault"), d.language)
+	a.foldersGroup(server, library)
+	group("metadata", style.T("libraries.metadata"), "", func(g *settingsGroup) {
+		g.row(style.T("libraries.language"), "", nil, func() {
+			codes, labels := a.languageChoices(server, style.T("libraries.serverDefault"), d.language)
 			i := slices.Index(codes, d.language)
-			if choose(c, style.T(c, "libraries.language"), &i, labels) {
+			choose(style.T("libraries.language"), &i, labels, func(i int) {
 				d.language = codes[i]
-			}
+			})
 		})
-		g.row(style.T(c, "libraries.country"), "", nil, func() {
-			codes, labels := a.countryChoices(c, server, style.T(c, "libraries.serverDefault"), d.country)
+		g.row(style.T("libraries.country"), "", nil, func() {
+			codes, labels := a.countryChoices(server, style.T("libraries.serverDefault"), d.country)
 			i := slices.Index(codes, d.country)
-			if choose(c, style.T(c, "libraries.country"), &i, labels) {
+			choose(style.T("libraries.country"), &i, labels, func(i int) {
 				d.country = codes[i]
-			}
+			})
 		})
-		g.switchRow(style.T(c, "libraries.saveLocalMetadata"), style.T(c, "libraries.saveLocalMetadataDetail"), &d.saveLocal)
+		g.switchRow(style.T("libraries.saveLocalMetadata"), style.T("libraries.saveLocalMetadataDetail"), &d.saveLocal)
 		if movieKinds(d.kind) {
-			g.switchRow(style.T(c, "libraries.autoCollections"), style.T(c, "libraries.autoCollectionsDetail"), &d.autoCollections)
+			g.switchRow(style.T("libraries.autoCollections"), style.T("libraries.autoCollectionsDetail"), &d.autoCollections)
 		}
 		if musicKinds(d.kind) {
-			g.switchRow(style.T(c, "libraries.downloadLyrics"), "", &d.lyrics)
+			g.switchRow(style.T("libraries.downloadLyrics"), "", &d.lyrics)
 		}
 	})
-	group(c, "scanning", style.T(c, "libraries.scanning"), "", func(g *settingsGroup) {
-		g.row(style.T(c, "libraries.scanInterval"), "", nil, func() {
+	group("scanning", style.T("libraries.scanning"), "", func(g *settingsGroup) {
+		g.row(style.T("libraries.scanInterval"), "", nil, func() {
 			values := slices.Clone(scanIntervals)
 			if !slices.Contains(values, d.scan) {
 				values = append(values, d.scan)
 			}
 			labels := make([]string, len(values))
 			for i, v := range values {
-				labels[i] = scanIntervalTitle(c, v)
+				labels[i] = scanIntervalTitle(v)
 			}
 			i := slices.Index(values, d.scan)
-			if choose(c, style.T(c, "libraries.scanInterval"), &i, labels) {
+			choose(style.T("libraries.scanInterval"), &i, labels, func(i int) {
 				d.scan = values[i]
-			}
+			})
 		})
 		if videoKinds(d.kind) {
-			g.switchRow(style.T(c, "libraries.trickplay"), style.T(c, "libraries.trickplayDetail"), &d.trickplay)
-			g.switchRow(style.T(c, "libraries.chapterImages"), "", &d.chapterImages)
+			g.switchRow(style.T("libraries.trickplay"), style.T("libraries.trickplayDetail"), &d.trickplay)
+			g.switchRow(style.T("libraries.chapterImages"), "", &d.chapterImages)
 		}
 		if musicKinds(d.kind) {
-			g.switchRow(style.T(c, "libraries.loudness"), style.T(c, "libraries.loudnessDetail"), &d.loudness)
+			g.switchRow(style.T("libraries.loudness"), style.T("libraries.loudnessDetail"), &d.loudness)
 		}
 	})
 	if showKinds(d.kind) {
-		group(c, "missing", style.T(c, "libraries.missingEpisodes"), style.T(c, "libraries.missingEpisodesFooter"), func(g *settingsGroup) {
-			g.switchRow(style.T(c, "libraries.missingAired"), "", &d.missing)
-			g.switchRow(style.T(c, "libraries.missingUnaired"), "", &d.unaired)
-			g.switchRow(style.T(c, "libraries.missingSpecials"), "", &d.specials)
+		group("missing", style.T("libraries.missingEpisodes"), style.T("libraries.missingEpisodesFooter"), func(g *settingsGroup) {
+			g.switchRow(style.T("libraries.missingAired"), "", &d.missing)
+			g.switchRow(style.T("libraries.missingUnaired"), "", &d.unaired)
+			g.switchRow(style.T("libraries.missingSpecials"), "", &d.specials)
 			if !d.missing {
-				g.row(style.T(c, "libraries.graceDays"), style.T(c, "libraries.graceDaysDetail"), nil, func() {
-					ui.NumberInput(c, &d.graceDays, 0, 3650, 1).Label(style.T(c, "libraries.graceDays"))
+				g.row(style.T("libraries.graceDays"), style.T("libraries.graceDaysDetail"), nil, func() {
+					ui.NumberInput(bindFloat(&d.graceDays), 0, 3650, 1).Label(style.T("libraries.graceDays"))
 				})
 			}
 		})
@@ -440,19 +444,20 @@ func (a *App) libraryForm(c *ui.Context, id string, library *libraryv1.Library) 
 	changed := !reflect.DeepEqual(*d, f.saved)
 	a.guardUnsaved(changed, func() { f.id = "" })
 	valid := strings.TrimSpace(d.name) != "" && len(d.paths) > 0
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		label := style.T(c, "action.save")
+	ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+		label := style.T("action.save")
 		if library == nil {
-			label = style.T(c, "libraries.create")
+			label = style.T("libraries.create")
 		}
 		if ls.busy == "save" {
 			label = "…"
 		}
-		if ui.PrimaryButton(c, label).Disabled(!changed || !valid || ls.busy != "").Clicked() {
+		ui.PrimaryButton(label).Disabled(!changed || !valid || ls.busy != "").OnClick(func() {
 			a.saveLibrary(library)
-		}
+			a.dirty()
+		})
 		if library != nil {
-			a.scanButton(c, library.GetId(), func(notice string, err error) {
+			a.scanButton(library.GetId(), func(notice string, err error) {
 				f.err = err
 				if err == nil {
 					f.notice = notice
@@ -460,33 +465,37 @@ func (a *App) libraryForm(c *ui.Context, id string, library *libraryv1.Library) 
 			})
 		}
 		if f.notice != "" && !changed {
-			secondaryText(c, style.T(c, f.notice))
+			secondaryText(style.T(f.notice))
 		}
 		if f.err != nil {
-			dangerText(c, errorMessage(c, f.err))
+			dangerText(errorMessage(f.err))
 		}
 	})
 	if library == nil {
 		return
 	}
-	ui.Row(c).Children(func() {
-		if dangerButton(c, style.T(c, "action.delete"), ls.busy != "") {
+	ui.Row().Children(func() {
+		dangerButton(style.T("action.delete"), ls.busy != "", func() {
 			f.confirming = true
-		}
-	})
-	title = style.T(c, "libraries.deleteTitle", "name", library.GetName())
-	if ui.AlertDialog(c, &f.confirming, title, style.T(c, "libraries.deleteMessage"), style.T(c, "action.cancel"), style.T(c, "action.delete")) == 1 {
-		id := library.GetId()
-		a.libraryAction("delete", func(ctx context.Context) error {
-			_, err := a.libraryService(server).DeleteLibrary(ctx, libraryv1.DeleteLibraryRequest_builder{Id: &id}.Build())
-			return err
-		}, func(err error) {
-			f.err = err
-			if err == nil {
-				a.replace(librariesPath(""))
-			}
 		})
-	}
+	})
+	title = style.T("libraries.deleteTitle", "name", library.GetName())
+	ui.AlertDialog(bindBool(&f.confirming), title, style.T("libraries.deleteMessage"),
+		ui.AlertButton{Label: style.T("action.cancel")},
+		ui.AlertButton{Label: style.T("action.delete"), OnClick: func() {
+			id := library.GetId()
+			a.libraryAction("delete", func(ctx context.Context) error {
+				_, err := a.libraryService(server).DeleteLibrary(ctx, libraryv1.DeleteLibraryRequest_builder{Id: &id}.Build())
+				return err
+			}, func(err error) {
+				f.err = err
+				if err == nil {
+					a.replace(librariesPath(""))
+				}
+			})
+			a.dirty()
+		}},
+	)
 }
 
 // saveLibrary adds the library drafted, or saves the changes of library.
@@ -543,74 +552,84 @@ func (a *App) libraryAction(what string, fn func(ctx context.Context) error, don
 
 // foldersGroup builds a library's folders, with their storage classes,
 // and adding folders typed or chosen from the server's.
-func (a *App) foldersGroup(c *ui.Context, server string, library *libraryv1.Library) {
+func (a *App) foldersGroup(server string, library *libraryv1.Library) {
 	f := &a.settingsState.admin.libraries.form
 	d := &f.draft
-	colors := style.Colors(c)
+	colors := style.Colors()
 	addPath := func(p string) {
 		p = trailingSlashes.ReplaceAllString(strings.TrimSpace(p), "$1")
 		if p != "" && !slices.Contains(d.paths, p) {
 			d.paths = append(slices.Clone(d.paths), p)
 		}
 	}
-	group(c, "folders", style.T(c, "libraries.folders"), style.T(c, "libraries.foldersFooter"), func(g *settingsGroup) {
+	group("folders", style.T("libraries.folders"), style.T("libraries.foldersFooter"), func(g *settingsGroup) {
 		for _, p := range d.paths {
 			g.divider()
-			ui.Row(c.Key(p)).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Children(func() {
-				style.Text(ui.Text(c, p), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).Grow(1).MinWidth(0).Selectable()
-				auto := style.T(c, "libraries.storageAuto")
+			ui.Row().Key(p).Style(mygostyle.MinHeight(52), mygostyle.Padding(10, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+				style.Text(ui.Text(p), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Grow(1), mygostyle.MinWidth(0)).Selectable()
+				auto := style.T("libraries.storageAuto")
 				for _, s := range storageClasses {
 					if s.class == library.GetEffectiveStorageClasses()[p] {
-						auto = style.T(c, "libraries.storageAutoIs", "storage", style.T(c, s.title))
+						auto = style.T("libraries.storageAutoIs", "storage", style.T(s.title))
 					}
 				}
 				labels := []string{auto}
 				values := []libraryv1.StorageClass{libraryv1.StorageClass_STORAGE_CLASS_UNSPECIFIED}
 				for _, s := range storageClasses {
-					labels, values = append(labels, style.T(c, s.title)), append(values, s.class)
+					labels, values = append(labels, style.T(s.title)), append(values, s.class)
 				}
 				i := max(slices.Index(values, d.classes[p]), 0)
-				if choose(c, style.T(c, "libraries.storageClass"), &i, labels) {
+				choose(style.T("libraries.storageClass"), &i, labels, func(i int) {
 					classes := maps.Clone(d.classes)
 					classes[p] = values[i]
 					d.classes = classes
-				}
-				if iconButton(c, "close", style.T(c, "libraries.removeFolder")).Size(32, 32).Clicked() {
+				})
+				iconButton("close", style.T("libraries.removeFolder")).Style(mygostyle.Width(32), mygostyle.Height(32)).OnClick(func() {
 					d.paths = slices.DeleteFunc(slices.Clone(d.paths), func(x string) bool { return x == p })
-				}
+					a.dirty()
+				})
 			})
 		}
 		g.divider()
-		ui.Row(c.Key("add")).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Children(func() {
-			in := ui.TextInput(c, &f.typed).Grow(1).MinWidth(224).Placeholder(style.T(c, "libraries.folderPath")).Label(style.T(c, "libraries.folderPath"))
-			if smallButton(c, style.T(c, "libraries.addFolder"), strings.TrimSpace(f.typed) == "") || in.Submitted() {
-				addPath(f.typed)
-				f.typed = ""
+		ui.Row().Key("add").Style(mygostyle.MinHeight(52), mygostyle.Padding(10, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+			submitPath := func() {
+				if strings.TrimSpace(f.typed) != "" {
+					addPath(f.typed)
+					f.typed = ""
+					a.dirty()
+				}
 			}
-			b := ui.ButtonBase(c).Height(28).Padding(0, 10).Radius(8).Gap(6).AlignItems(ui.Center).Label(style.T(c, "libraries.browse"))
-			if f.picking || b.Hovered() {
-				b.Background(style.Color(colors.Fill))
+			ui.TextInput(bindStringDirty(&f.typed)).Placeholder(style.T("libraries.folderPath")).OnSubmit(submitPath).Style(mygostyle.Grow(1), mygostyle.MinWidth(224)).Label(style.T("libraries.folderPath"))
+			smallButton(style.T("libraries.addFolder"), strings.TrimSpace(f.typed) == "", submitPath)
+			browseAttrs := []mygostyle.Attr{
+				mygostyle.Height(28), mygostyle.Padding(0, 10), mygostyle.Radius(8), mygostyle.Gap(6), mygostyle.Align(mygostyle.Center),
+				mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
 			}
+			if f.picking {
+				browseAttrs = append(browseAttrs, mygostyle.Background(style.Color(colors.Fill)))
+			}
+			b := ui.ButtonBase().Style(browseAttrs...).Label(style.T("libraries.browse"))
 			b.Children(func() {
-				ui.Icon(c, style.Icon("folder", false)).Size(18, 18).TextColor(style.Color(colors.AccentText))
-				style.Text(ui.Text(c, style.T(c, "libraries.browse")), style.Type(c).Callout).FontWeight(600).TextColor(style.Color(colors.AccentText))
+				ui.Icon(style.Icon("folder", false)).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.TextColor(style.Color(colors.AccentText)))
+				style.Text(ui.Text(style.T("libraries.browse")), style.Type().Callout).Style(mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.AccentText)))
 			})
-			if b.Clicked() {
+			b.OnClick(func() {
 				f.picking = !f.picking
-			}
+				a.dirty()
+			})
 		})
 		if f.picking {
 			g.divider()
-			a.folderPicker(c, server, d.paths, style.T(c, "libraries.chooseFolder"), &f.path, addPath)
+			a.folderPicker(server, d.paths, style.T("libraries.chooseFolder"), &f.path, addPath)
 		}
 	})
 }
 
 // folderPicker builds the folders of the server's file system and of its
 // rclone remotes, to walk from *at and choose from with label.
-func (a *App) folderPicker(c *ui.Context, server string, chosen []string, label string, at *string, choose func(path string)) {
+func (a *App) folderPicker(server string, chosen []string, label string, at *string, choose func(path string)) {
 	ls := &a.settingsState.admin.libraries
-	colors := style.Colors(c)
+	colors := style.Colors()
 	path := *at
 	type folder struct{ path, name string }
 	var (
@@ -670,41 +689,42 @@ func (a *App) folderPicker(c *ui.Context, server string, chosen []string, label 
 			}
 		}
 	}
-	ui.Column(c.Key("picker")).Background(style.Color(colors.Background)).Children(func() {
-		ui.Row(c).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Children(func() {
-			style.Text(ui.Text(c, cmpOr(here, style.T(c, "libraries.roots"))), style.Type(c).Callout).
-				TextColor(style.Color(colors.TextSecondary)).Grow(1).MinWidth(0).Selectable()
-			if smallButton(c, label, here == "" || slices.Contains(chosen, here)) {
+	ui.Column().Key("picker").Style(mygostyle.Background(style.Color(colors.Background))).Children(func() {
+		ui.Row().Style(mygostyle.MinHeight(52), mygostyle.Padding(10, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+			style.Text(ui.Text(cmpOr(here, style.T("libraries.roots"))), style.Type().Callout).
+				Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.Grow(1), mygostyle.MinWidth(0)).Selectable()
+			smallButton(label, here == "" || slices.Contains(chosen, here), func() {
 				choose(here)
-			}
+			})
 		})
-		ui.Box(c).Height(1).FillWidth().Background(style.Color(colors.Border))
-		ui.Scroll(c.Key(path)).MaxHeight(320).Children(func() {
-			ui.Column(c).Children(func() {
+		ui.Box().Style(mygostyle.Height(1), mygostyle.Width(mygostyle.Fill), mygostyle.Background(style.Color(colors.Border)))
+		ui.ScrollView().Key(path).Style(mygostyle.MaxHeight(320)).Children(func() {
+			ui.Column().Children(func() {
 				row := func(key, label, icon, to string) {
-					b := ui.ButtonBase(c.Key(key)).MinHeight(44).Padding(0, 16).Gap(12).AlignItems(ui.Center).Justify(ui.Start).Label(label)
-					if b.Hovered() {
-						b.Background(style.Color(colors.Fill))
-					}
+					b := ui.ButtonBase().Key(key).Style(
+						mygostyle.MinHeight(44), mygostyle.Padding(0, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Start),
+						mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+					).Label(label)
 					b.Children(func() {
-						ui.Icon(c, style.Icon(icon, false)).Size(18, 18).Shrink(0).TextColor(style.Color(colors.TextSecondary))
-						style.Text(ui.Text(c, label), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).MaxLines(1).Grow(1).MinWidth(0)
+						ui.Icon(style.Icon(icon, false)).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.NoShrink(true), mygostyle.TextColor(style.Color(colors.TextSecondary)))
+						style.Text(ui.Text(label), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.MaxLines(1), mygostyle.Grow(1), mygostyle.MinWidth(0))
 					})
-					if b.Clicked() {
+					b.OnClick(func() {
 						*at = to
-					}
+						a.dirty()
+					})
 				}
 				if here != "" {
-					row("..", style.T(c, "libraries.parentFolder"), "back", parent)
+					row("..", style.T("libraries.parentFolder"), "back", parent)
 				}
 				for _, x := range folders {
 					row(x.path, x.name, "folder", x.path)
 				}
 				switch {
 				case err != nil:
-					style.Text(ui.Text(c, errorMessage(c, err)), style.Type(c).Callout).TextColor(style.Color(colors.Danger)).Padding(12, 16)
+					style.Text(ui.Text(errorMessage(err)), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.Danger)), mygostyle.Padding(12, 16))
 				case loaded && len(folders) == 0:
-					style.Text(ui.Text(c, style.T(c, "libraries.noFolders")), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary)).Padding(12, 16)
+					style.Text(ui.Text(style.T("libraries.noFolders")), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.Padding(12, 16))
 				}
 			})
 		})
@@ -713,30 +733,30 @@ func (a *App) folderPicker(c *ui.Context, server string, chosen []string, label 
 
 // languageChoices returns the server's metadata languages' codes and
 // names, after an empty code named none and with current kept.
-func (a *App) languageChoices(c *ui.Context, server, none, current string) (codes, labels []string) {
+func (a *App) languageChoices(server, none, current string) (codes, labels []string) {
 	codes, labels = []string{""}, []string{none}
 	for _, l := range a.languages(server) {
 		if l.GetCode() != "" && !slices.Contains(codes, l.GetCode()) {
-			codes, labels = append(codes, l.GetCode()), append(labels, cmpOr(languageName(c, l.GetCode()), l.GetName()))
+			codes, labels = append(codes, l.GetCode()), append(labels, cmpOr(languageName(l.GetCode()), l.GetName()))
 		}
 	}
 	if !slices.Contains(codes, current) {
-		codes, labels = append(codes, current), append(labels, languageName(c, current))
+		codes, labels = append(codes, current), append(labels, languageName(current))
 	}
 	return codes, labels
 }
 
 // countryChoices returns the server's metadata countries' codes and
 // names, after an empty code named none and with current kept.
-func (a *App) countryChoices(c *ui.Context, server, none, current string) (codes, labels []string) {
+func (a *App) countryChoices(server, none, current string) (codes, labels []string) {
 	codes, labels = []string{""}, []string{none}
 	for _, x := range a.countries(server) {
 		if x.GetCode() != "" && !slices.Contains(codes, x.GetCode()) {
-			codes, labels = append(codes, x.GetCode()), append(labels, regionName(c, x.GetCode()))
+			codes, labels = append(codes, x.GetCode()), append(labels, regionName(x.GetCode()))
 		}
 	}
 	if !slices.Contains(codes, current) {
-		codes, labels = append(codes, current), append(labels, regionName(c, current))
+		codes, labels = append(codes, current), append(labels, regionName(current))
 	}
 	return codes, labels
 }

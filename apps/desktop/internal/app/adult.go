@@ -4,6 +4,7 @@ import (
 	"context"
 	"slices"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"google.golang.org/protobuf/proto"
 
@@ -93,23 +94,23 @@ func (a *App) adultChanged(server string, state *javv1.GetStateResponse) {
 
 // adultSection builds where adult content appears for the user on the
 // server chosen, and the switch hiding it on this device.
-func (a *App) adultSection(c *ui.Context) {
-	colors := style.Colors(c)
+func (a *App) adultSection() {
+	colors := style.Colors()
 	st := &a.settingsState.adult
-	sectionHeader(c, style.T(c, "settings.adult"), style.T(c, "settings.adultMessage"))
+	sectionHeader(style.T("settings.adult"), style.T("settings.adultMessage"))
 	server := a.chosenServer()
 	if server == nil {
 		return
 	}
 	id := server.GetId()
 	t := a.javState(id)
-	if taskStatus(c, t, func() { t.key = "" }, nil) {
+	if taskStatus(t, func() { t.key = "" }, nil) {
 		return
 	}
 	state := t.value
 	admin, _ := a.admin()
 	hidden := state.GetDeviceHidden()
-	group(c, "placement", "", "", func(g *settingsGroup) {
+	group("placement", "", "", func(g *settingsGroup) {
 		i := slices.IndexFunc(adultPlacements, func(p struct {
 			placement   javv1.AdultPlacement
 			key, detail string
@@ -120,36 +121,39 @@ func (a *App) adultSection(c *ui.Context) {
 		i = max(i, 0)
 		detail := ""
 		if d := adultPlacements[i].detail; d != "" {
-			detail = style.T(c, d)
+			detail = style.T(d)
 		}
 		if hidden {
-			detail = style.T(c, "settings.adultHiddenOnDevice")
+			detail = style.T("settings.adultHiddenOnDevice")
 		}
-		g.row(style.T(c, "settings.adultPlacement"), detail, nil, func() {
+		g.row(style.T("settings.adultPlacement"), detail, nil, func() {
 			labels := make([]string, len(adultPlacements))
 			for j, p := range adultPlacements {
-				labels[j] = style.T(c, p.key)
+				labels[j] = style.T(p.key)
 			}
 			chosen := labels[i]
-			sel := selectOf(c, &chosen, labels).MinWidth(200).Label(style.T(c, "settings.adultPlacement")).Disabled(hidden || st.saving)
-			if j := slices.Index(labels, chosen); sel.Changed() && j >= 0 && j != i && !hidden {
-				a.setAdultPlacement(id, adultPlacements[j].placement)
-			}
+			selectOf(&chosen, labels, func(v string) {
+				if j := slices.Index(labels, v); j >= 0 && j != i && !hidden {
+					a.setAdultPlacement(id, adultPlacements[j].placement)
+				}
+			}).Style(mygostyle.MinWidth(200)).Label(style.T("settings.adultPlacement")).Disabled(hidden || st.saving)
 		})
 	})
-	group(c, "device", "", "", func(g *settingsGroup) {
-		detail := style.T(c, "settings.hideAdultOnDeviceDetail")
+	group("device", "", "", func(g *settingsGroup) {
+		detail := style.T("settings.hideAdultOnDeviceDetail")
 		if admin {
-			detail = style.T(c, "settings.hideAdultOnDeviceAdminDetail")
+			detail = style.T("settings.hideAdultOnDeviceAdminDetail")
 		}
 		on := hidden
 		// One who does not administer the server turns it on alone.
-		if g.switchRowOf(style.T(c, "settings.hideAdultOnDevice"), detail, &on, st.saving || hidden && !admin) && on != hidden {
-			a.setDeviceHidden(id, "", on)
-		}
+		g.switchRowOf(style.T("settings.hideAdultOnDevice"), detail, &on, st.saving || hidden && !admin, func(v bool) {
+			if v != hidden {
+				a.setDeviceHidden(id, "", v)
+			}
+		})
 	})
 	if st.err != nil {
-		style.Text(ui.Text(c, errorMessage(c, st.err)), style.Type(c).Callout).TextColor(style.Color(colors.Danger))
+		style.Text(ui.Text(errorMessage(st.err)), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.Danger)))
 	}
 }
 
@@ -208,32 +212,37 @@ func (a *App) setDeviceHidden(server, session string, hidden bool) {
 // deviceAdultAction builds an administrator's action hiding or showing
 // adult content on a device of the devices' list, while the server has
 // JAV.
-func (a *App) deviceAdultAction(c *ui.Context, server string, s *sessionv1.Session) {
+func (a *App) deviceAdultAction(server string, s *sessionv1.Session) {
 	if admin, _ := a.admin(); !admin {
 		return
 	}
 	if t := a.javState(server); !t.loaded || !t.value.GetAvailable() {
 		return
 	}
-	colors := style.Colors(c)
+	colors := style.Colors()
 	st := &a.settingsState.adult
-	label := style.T(c, "settings.deviceHideAdult")
+	label := style.T("settings.deviceHideAdult")
 	if s.GetHideAdult() {
-		label = style.T(c, "settings.deviceShowAdult")
+		label = style.T("settings.deviceShowAdult")
 	}
-	b := ui.ButtonBase(c.Key("adult-"+s.GetId())).Padding(6, 10).Radius(8).Label(label).Disabled(st.saving)
-	if b.Hovered() {
-		b.Background(style.Color(colors.Fill))
-	}
+	b := ui.ButtonBase().Key("adult-"+s.GetId()).Style(
+		mygostyle.Padding(6, 10),
+		mygostyle.Radius(8),
+		mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+	).Label(label).Disabled(st.saving)
 	b.Children(func() {
-		style.Text(ui.Text(c, label), style.Type(c).Body).TextColor(style.Color(colors.Accent))
+		style.Text(ui.Text(label), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.Accent)))
 	})
-	if b.Clicked() && !st.saving {
+	b.OnClick(func() {
+		if st.saving {
+			return
+		}
 		if s.GetCurrent() {
 			// This device's switch is the section's, whose state changes.
 			a.setDeviceHidden(server, "", !s.GetHideAdult())
-			return
+		} else {
+			a.setDeviceHidden(server, s.GetId(), !s.GetHideAdult())
 		}
-		a.setDeviceHidden(server, s.GetId(), !s.GetHideAdult())
-	}
+		a.dirty()
+	})
 }

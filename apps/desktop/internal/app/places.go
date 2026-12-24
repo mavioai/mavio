@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/egoist/mygo/plugins/glass"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	design "github.com/mavioai/mavio/libs/design/gen/go"
@@ -255,39 +256,40 @@ const backRow = 60
 
 // pageTop returns the room a page leaves at its top: Back's row on a
 // page opened from another, else the window's controls'.
-func (a *App) pageTop(c *ui.Context) float32 {
+func (a *App) pageTop() float32 {
+	c := ui.Current()
 	if !a.places.isPlace(a.router.Path()) {
 		return backRow
 	}
-	return max(c.TitleBar().Height, 12)
+	return max(c.TitleBar().Get().Height, 12)
 }
 
 // backButton builds Back over a page opened from another: a round button
 // of glass 12 points from the content's top and left edges.
-func (a *App) backButton(c *ui.Context) {
+func (a *App) backButton() {
+	c := ui.Current()
 	if a.places.isPlace(a.router.Path()) {
 		return
 	}
-	colors := style.Colors(c)
-	glassColor, shadow := ui.RGBA(255, 255, 255, 0.35), ui.RGBA(0, 0, 0, 0.12)
+	colors := style.Colors()
+	glassColor, shadow := s.RGBA(255, 255, 255, 0.35), s.RGBA(0, 0, 0, 0.12)
 	if c.Theme().Dark {
-		glassColor, shadow = ui.RGBA(37, 37, 40, 0.38), ui.RGBA(0, 0, 0, 0.45)
+		glassColor, shadow = s.RGBA(37, 37, 40, 0.38), s.RGBA(0, 0, 0, 0.45)
 	}
-	label := style.T(c, "action.back")
+	label := style.T("action.back")
 	// An element's background takes the place of its material, so the
 	// glass's tint goes on a box of its own over the blur.
-	b := ui.ButtonBase(c).Absolute().Top(12).Left(12).Size(36, 36).Radius(design.RadiusFull).
-		Material(glass.Blur{Radius: 12}).Shadow(0, 10, 30, 0, shadow).Label(label).Tooltip(label)
-	tint := glassColor
-	if b.Hovered() {
-		tint = ui.RGBA(128, 128, 128, 0.1).Over(glassColor)
-	}
+	b := ui.ButtonBase().Style(s.Position(s.Absolute), s.Top(12), s.Left(12), s.Width(36), s.Height(36), s.Radius(design.RadiusFull), s.Shadow(s.BoxShadow{X: 0, Y: 10, Blur: 30, Spread: 0, Color: shadow})).Material(glass.Blur{Radius: 12}).Label(label).Tooltip(label)
+	hovered := ui.NewSignal(false)
+	b.OnHover(hovered.Set)
+	hoverTint := s.RGBA(128, 128, 128, 0.1).Over(glassColor)
 	b.Children(func() {
-		ui.Box(c).Size(36, 36).Radius(design.RadiusFull).Background(tint).Center().Children(func() {
-			ui.Icon(c, style.Icon("back", false)).Size(18, 18).TextColor(style.Color(colors.TextPrimary))
+		ui.Box().Style(s.Width(36), s.Height(36), s.Radius(design.RadiusFull), s.Background(glassColor), hoverStyle(hovered, s.Background(hoverTint)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+			ui.Icon(style.Icon("back", false)).Style(s.Width(18), s.Height(18), s.TextColor(style.Color(colors.TextPrimary)))
 		})
 	})
-	if b.Clicked() {
+	b.OnClick(func() {
 		a.goBack()
-	}
+		a.dirty()
+	})
 }

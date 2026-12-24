@@ -64,6 +64,7 @@ func TestDiscover(t *testing.T) {
 	click("Request")
 	want("Request Northern Lights", "Request 2 Seasons")
 	h.app.discoverState.chosen[1] = false
+	h.app.dirty()
 	h.tt.Frame()
 	want("Request 1 Season")
 	h.save(shots, "discover-seasons")

@@ -2,8 +2,6 @@ package app
 
 import (
 	"testing"
-
-	"github.com/egoist/mygo/ui"
 )
 
 // fakeWindow is a window of the player's that only records what it is
@@ -38,7 +36,7 @@ func TestPlayerWindows(t *testing.T) {
 	h := newHarness(t, true, 1280, 800)
 	server := h.core.s.Server.ID
 	var windows []*fakeWindow
-	h.app.opts.NewWindow = func(_ func(*ui.Context), closed func()) Window {
+	h.app.opts.NewWindow = func(_ func(), closed func()) Window {
 		w := &fakeWindow{closed: closed}
 		windows = append(windows, w)
 		return w

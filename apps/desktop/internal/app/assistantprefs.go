@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	design "github.com/mavioai/mavio/libs/design/gen/go"
@@ -42,9 +43,10 @@ type assistantPrefsState struct {
 // the microphone voice sessions listen with where the server has them, the
 // assistant's memories of the user, and the user's conversations with it,
 // on the server chosen.
-func (a *App) assistantPrefs(c *ui.Context) {
+func (a *App) assistantPrefs() {
+	c := ui.Current()
 	st := &a.settingsState.assistant
-	sectionHeader(c, style.T(c, "assistant.title"), style.T(c, "assistant.settingsMessage"))
+	sectionHeader(style.T("assistant.title"), style.T("assistant.settingsMessage"))
 	server := a.chosenServer().GetId()
 	if server == "" {
 		return
@@ -55,49 +57,50 @@ func (a *App) assistantPrefs(c *ui.Context) {
 	})
 	switch {
 	case info.err != nil:
-		dangerText(c, errorMessage(c, info.err))
+		dangerText(errorMessage(info.err))
 		return
 	case info.value == nil:
 		return
 	case !info.value.GetEnabled():
-		group(c, "assistant-off", "", "", func(g *settingsGroup) {
-			g.row(style.T(c, "assistant.off"), "", nil, nil)
+		group("assistant-off", "", "", func(g *settingsGroup) {
+			g.row(style.T("assistant.off"), "", nil, nil)
 		})
 		return
 	}
 	if info.value.GetVoice() && a.voiceOn() {
-		a.assistantMicrophone(c)
+		a.assistantMicrophone()
 	}
-	a.assistantMemories(c, server, info.value.GetAi(), info.value.GetMemory())
+	a.assistantMemories(server, info.value.GetAi(), info.value.GetMemory())
 	if info.value.GetAi() {
-		a.assistantConversations(c, server)
+		a.assistantConversations(server)
 	}
 }
 
 // assistantMicrophone builds the choice of the microphone voice sessions
 // listen with: the system's default, or one of the others.
-func (a *App) assistantMicrophone(c *ui.Context) {
+func (a *App) assistantMicrophone() {
 	st := &a.settingsState.assistant
 	audio := a.opts.Voice
 	mics := load(a, &st.microphones, key("microphones", a.generation), func(context.Context) ([]voice.Microphone, error) {
 		return audio.Microphones()
 	})
-	group(c, "microphone", "", style.T(c, "assistant.deviceMicrophoneFooter"), func(g *settingsGroup) {
-		g.row(style.T(c, "assistant.microphoneChoice"), "", nil, func() {
-			labels := []string{style.T(c, "assistant.systemMicrophone")}
+	group("microphone", "", style.T("assistant.deviceMicrophoneFooter"), func(g *settingsGroup) {
+		g.row(style.T("assistant.microphoneChoice"), "", nil, func() {
+			labels := []string{style.T("assistant.systemMicrophone")}
 			ids := []string{""}
 			for _, m := range mics.value {
 				labels, ids = append(labels, m.Name), append(ids, m.ID)
 			}
 			// One chosen that is gone is the system's until it is back.
 			i := max(0, slices.Index(ids, a.prefs.Microphone))
-			if choose(c, style.T(c, "assistant.microphoneChoice"), &i, labels) {
-				a.prefs.Microphone = ids[i]
+			choose(style.T("assistant.microphoneChoice"), &i, labels, func(idx int) {
+				a.prefs.Microphone = ids[idx]
 				a.savePreferences()
-			}
+				a.dirty()
+			})
 		})
 		if mics.err != nil {
-			g.note(errorMessage(c, mics.err), true)
+			g.note(errorMessage(mics.err), true)
 		}
 	})
 }
@@ -119,15 +122,15 @@ func (a *App) assistantChange(server string, fn func(ctx context.Context, s stri
 	}()
 }
 
-func (a *App) assistantMemories(c *ui.Context, server string, ai, on bool) {
+func (a *App) assistantMemories(server string, ai, on bool) {
 	st := &a.settingsState.assistant
 	if !on {
 		label := "assistant.memoryNoAi"
 		if ai {
 			label = "assistant.memoryOff"
 		}
-		group(c, "memories", style.T(c, "assistant.memory"), "", func(g *settingsGroup) {
-			g.row(style.T(c, label), "", nil, nil)
+		group("memories", style.T("assistant.memory"), "", func(g *settingsGroup) {
+			g.row(style.T(label), "", nil, nil)
 		})
 		return
 	}
@@ -141,65 +144,71 @@ func (a *App) assistantMemories(c *ui.Context, server string, ai, on bool) {
 			return err
 		}, func() { st.asking = false })
 	}
-	group(c, "memories", style.T(c, "assistant.memory"), style.T(c, "assistant.memoryFooter"), func(g *settingsGroup) {
+	group("memories", style.T("assistant.memory"), style.T("assistant.memoryFooter"), func(g *settingsGroup) {
 		for _, m := range memories.value {
 			detail := ""
 			if m.HasUpdateTime() {
 				detail = mediumDateTime(m.GetUpdateTime().AsTime())
 			}
 			g.row(m.GetText(), detail, nil, func() {
-				moreMenu(c, "memory-"+m.GetId(), func(close func()) {
-					if menuDangerItem(c, style.T(c, "assistant.forget")) {
+				moreMenu("memory-"+m.GetId(), func(close func()) {
+					menuDangerItem(style.T("assistant.forget"), a.act(func() {
 						close()
 						forget(m.GetId())
-					}
+					}))
 				})
 			})
 		}
 		if memories.loaded && memories.err == nil && len(memories.value) == 0 {
-			g.row(style.T(c, "assistant.noMemories"), "", nil, nil)
+			g.row(style.T("assistant.noMemories"), "", nil, nil)
 		}
 		g.divider()
-		ui.Row(c.Key("new-memory")).Padding(10, 16).Gap(8).AlignItems(ui.Center).Children(func() {
-			label := style.T(c, "assistant.newMemory")
-			f := ui.TextInput(c, &st.text).Grow(1).MinWidth(0).Placeholder(label).Label(label)
-			text := strings.TrimSpace(st.text)
-			add := smallButton(c, style.T(c, "assistant.remember"), text == "" || st.busy)
-			if (add || f.Submitted()) && text != "" && !st.busy {
+		ui.Row().Key("new-memory").Style(mygostyle.Padding(10, 16), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+			label := style.T("assistant.newMemory")
+			submit := func() {
+				text := strings.TrimSpace(st.text)
+				if text == "" || st.busy {
+					return
+				}
 				a.assistantChange(server, func(ctx context.Context, s string) error {
 					_, err := a.assistantService(s).UpdateAssistantMemory(ctx, assistantv1.UpdateAssistantMemoryRequest_builder{Text: &text}.Build())
 					return err
 				}, func() { st.text = "" })
+				a.dirty()
 			}
+			ui.TextInput(bindStringDirty(&st.text)).Placeholder(label).OnSubmit(submit).Key("new-memory-input").Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Label(label)
+			text := strings.TrimSpace(st.text)
+			smallButton(style.T("assistant.remember"), text == "" || st.busy, submit)
 			if len(memories.value) > 0 {
-				moreMenu(c, "memories", func(close func()) {
-					if menuDangerItem(c, style.T(c, "assistant.forgetAll")) {
+				moreMenu("memories", func(close func()) {
+					menuDangerItem(style.T("assistant.forgetAll"), a.act(func() {
 						close()
 						st.asking = true
-					}
+					}))
 				})
 			}
 		})
 		for _, err := range []error{st.err, memories.err} {
 			if err != nil {
-				g.note(errorMessage(c, err), true)
+				g.note(errorMessage(err), true)
 				break
 			}
 		}
 	})
-	if ui.AlertDialog(c, &st.asking, style.T(c, "assistant.forgetAllConfirm"), "", style.T(c, "action.cancel"), style.T(c, "assistant.forgetAll")) == 1 {
-		forget()
-	}
+	ui.AlertDialog(bindBool(&st.asking), style.T("assistant.forgetAllConfirm"), "",
+		ui.AlertButton{Label: style.T("action.cancel")},
+		ui.AlertButton{Label: style.T("assistant.forgetAll"), OnClick: a.act(func() { forget() })},
+	)
 }
 
-func (a *App) assistantConversations(c *ui.Context, server string) {
+func (a *App) assistantConversations(server string) {
 	st := &a.settingsState.assistant
-	colors := style.Colors(c)
+	colors := style.Colors()
 	list := load(a, &st.conversations, key("assistant-conversations", server, a.generation, st.reload), func(ctx context.Context) ([]*assistantv1.AssistantConversation, error) {
 		res, err := a.assistantService(server).ListAssistantConversations(ctx, &assistantv1.ListAssistantConversationsRequest{})
 		return res.GetConversations(), err
 	})
-	group(c, "assistant-conversations", style.T(c, "assistant.conversations"), style.T(c, "assistant.conversationsFooter"), func(g *settingsGroup) {
+	group("assistant-conversations", style.T("assistant.conversations"), style.T("assistant.conversationsFooter"), func(g *settingsGroup) {
 		for _, conv := range list.value {
 			// The assistant's conversations have no titles: they go by when
 			// they were, and where.
@@ -215,34 +224,37 @@ func (a *App) assistantConversations(c *ui.Context, server string) {
 			}
 			id := conv.GetId()
 			g.divider()
-			b := ui.ButtonBase(c.Key("conversation-"+id)).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Label(label)
-			if b.Hovered() {
-				b.Background(style.Color(colors.Fill))
-			}
+			b := ui.ButtonBase().Key("conversation-"+id).Style(
+				mygostyle.MinHeight(52),
+				mygostyle.Padding(10, 16),
+				mygostyle.Gap(12),
+				mygostyle.Align(mygostyle.Center),
+				mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+			).Label(label)
 			b.Children(func() {
-				ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-					style.Text(ui.Text(c, label), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
+				ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
+					style.Text(ui.Text(label), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 					if d := joinDetail(detail...); d != "" {
-						style.Text(ui.Text(c, d), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+						style.Text(ui.Text(d), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 					}
 				})
 			})
-			if b.Clicked() {
+			b.OnClick(a.act(func() {
 				if st.shown == id {
 					st.shown = ""
 				} else {
 					st.shown = id
 				}
-			}
+			}))
 			if st.shown == id {
-				a.assistantMessages(c, server, id)
+				a.assistantMessages(server, id)
 			}
 		}
 		if list.loaded && list.err == nil && len(list.value) == 0 {
-			g.row(style.T(c, "assistant.noConversations"), "", nil, nil)
+			g.row(style.T("assistant.noConversations"), "", nil, nil)
 		}
 		if list.err != nil {
-			g.note(errorMessage(c, list.err), true)
+			g.note(errorMessage(list.err), true)
 		}
 	})
 }
@@ -251,92 +263,111 @@ func (a *App) assistantConversations(c *ui.Context, server string) {
 // web UI's: the user's on the right in the button's color, the answers on
 // the left in the fill, each with the bar copying it and telling its time;
 // then Delete Conversation.
-func (a *App) assistantMessages(c *ui.Context, server, id string) {
+func (a *App) assistantMessages(server, id string) {
 	st := &a.settingsState.assistant
-	colors := style.Colors(c)
+	colors := style.Colors()
 	res := load(a, &st.conversation, key("assistant-conversation", server, id, a.generation), func(ctx context.Context) (*assistantv1.GetAssistantConversationResponse, error) {
 		return a.assistantService(server).GetAssistantConversation(ctx, assistantv1.GetAssistantConversationRequest_builder{Id: &id}.Build())
 	})
-	ui.Column(c.Key("messages-"+id)).Padding(12, 16).Gap(16).AlignItems(ui.Stretch).Children(func() {
+	ui.Column().Key("messages-"+id).Style(mygostyle.Padding(12, 16), mygostyle.Gap(16), mygostyle.Align(mygostyle.Stretch)).Children(func() {
 		if res.value.GetConversation().GetId() == id {
 			for i, m := range res.value.GetMessages() {
-				row := ui.Column(c.Key(i)).Gap(2).FillWidth()
+				row := ui.Column().Key(i).Style(mygostyle.Gap(2), mygostyle.Width(mygostyle.Fill))
 				if m.GetUser() {
-					row.AlignItems(ui.End).Padding(0, 0, 0, 96)
+					row.Style(mygostyle.Align(mygostyle.End), mygostyle.Padding(0, 0, 0, 96))
 				} else {
-					row.AlignItems(ui.Start).Padding(0, 96, 0, 0)
+					row.Style(mygostyle.Align(mygostyle.Start), mygostyle.Padding(0, 96, 0, 0))
 				}
 				row.Children(func() {
 					bg, fg := style.Color(colors.Fill), style.Color(colors.TextPrimary)
 					if m.GetUser() {
 						bg, fg = style.Color(colors.Button), style.Color(colors.OnButton)
 					}
-					ui.Box(c).Padding(8, 12).Radius(14).Background(bg).Children(func() {
-						style.Text(ui.Text(c, m.GetText()), style.Type(c).Callout).TextColor(fg).Selectable()
+					ui.Box().Style(mygostyle.Padding(8, 12), mygostyle.Radius(14), mygostyle.Background(bg)).Children(func() {
+						style.Text(ui.Text(m.GetText()), style.Type().Callout).Style(mygostyle.TextColor(fg)).Selectable()
 					})
 					var at time.Time
 					if m.HasTime() {
 						at = m.GetTime().AsTime()
 					}
-					a.messageBar(c, "assistant-"+id+"-"+strconv.Itoa(i), m.GetText(), at)
+					a.messageBar("assistant-"+id+"-"+strconv.Itoa(i), m.GetText(), at)
 				})
 			}
 		}
 		if res.err != nil {
-			dangerText(c, errorMessage(c, res.err))
+			dangerText(errorMessage(res.err))
 		}
-		ui.Row(c).Children(func() {
-			label := style.T(c, "assistant.deleteConversation")
-			b := ui.ButtonBase(c.Key("delete")).MinHeight(28).Padding(0, 8).Radius(design.RadiusMd).AlignItems(ui.Center).Label(label).Disabled(st.busy)
-			if b.Hovered() {
-				b.Background(style.Color(colors.Fill))
-			}
+		ui.Row().Children(func() {
+			label := style.T("assistant.deleteConversation")
+			b := ui.ButtonBase().Key("delete").Style(
+				mygostyle.MinHeight(28),
+				mygostyle.Padding(0, 8),
+				mygostyle.Radius(design.RadiusMd),
+				mygostyle.Align(mygostyle.Center),
+				mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+			).Label(label).Disabled(st.busy)
 			b.Children(func() {
-				style.Text(ui.Text(c, label), style.Type(c).Callout).FontWeight(600).TextColor(style.Color(colors.Danger))
+				style.Text(ui.Text(label), style.Type().Callout).Style(mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.Danger)))
 			})
-			if b.Clicked() && !st.busy {
-				a.assistantChange(server, func(ctx context.Context, s string) error {
-					_, err := a.assistantService(s).DeleteAssistantConversation(ctx, assistantv1.DeleteAssistantConversationRequest_builder{Id: &id}.Build())
-					return err
-				}, func() { st.shown = "" })
-			}
+			b.OnClick(a.act(func() {
+				if !st.busy {
+					a.assistantChange(server, func(ctx context.Context, s string) error {
+						_, err := a.assistantService(s).DeleteAssistantConversation(ctx, assistantv1.DeleteAssistantConversationRequest_builder{Id: &id}.Build())
+						return err
+					}, func() { st.shown = "" })
+				}
+			}))
 		})
 	})
 }
 
 // moreMenu builds a button of three dots, as the web UI's row menus,
 // opening a menu which fill builds; close closes it.
-func moreMenu(c *ui.Context, key string, fill func(close func())) {
-	colors := style.Colors(c)
-	label := style.T(c, "item.more")
-	b := ui.ButtonBase(c.Key("more-"+key)).Size(32, 32).Radius(16).Center().Shrink(0).Label(label).Tooltip(label)
-	open := ui.Local(b, "open", func() bool { return false })
-	if *open || b.Hovered() {
-		b.Background(style.Color(colors.Fill))
-	}
+func moreMenu(key string, fill func(close func())) {
+	colors := style.Colors()
+	label := style.T("item.more")
+	open := ui.NewSignal(false)
+	b := ui.ButtonBase().Key("more-"+key).Style(
+		mygostyle.Width(32),
+		mygostyle.Height(32),
+		mygostyle.Radius(16),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Justify(mygostyle.Center),
+		mygostyle.NoShrink(true),
+		mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+		mygostyle.Dynamic(func() mygostyle.Attr {
+			if open.Get() {
+				return mygostyle.Background(style.Color(colors.Fill))
+			}
+			return mygostyle.Attr{}
+		}),
+	).Label(label).Tooltip(label)
 	b.Children(func() {
-		ui.Icon(c, style.Icon("moreVertical", false)).Size(20, 20).TextColor(style.Color(colors.TextSecondary))
+		ui.Icon(style.Icon("moreVertical", false)).Style(mygostyle.Width(20), mygostyle.Height(20), mygostyle.TextColor(style.Color(colors.TextSecondary)))
 	})
-	if b.Clicked() {
-		*open = !*open
-	}
-	ui.PopoverBase(c, b, open, func(panel ui.Element) {
-		menuPanel(c, panel, 192, 0.9, 24, func() {
-			fill(func() { *open = false })
+	b.OnClick(func() {
+		open.Set(!open.Peek())
+	})
+	ui.PopoverBase(b, open, func(panel ui.Element) {
+		menuPanel(panel, 192, 0.9, 24, func() {
+			fill(func() { open.Set(false) })
 		})
 	})
 }
 
 // menuDangerItem builds an item of a menu that removes something, its
-// text the danger color, and reports whether it was chosen.
-func menuDangerItem(c *ui.Context, text string) bool {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c.Key("item-"+text)).MinHeight(28).Padding(4, 8).Radius(6).AlignItems(ui.Center).Label(text)
-	if b.Hovered() {
-		b.Background(style.Color(colors.Fill))
-	}
+// text the danger color.
+func menuDangerItem(text string, onClick func()) {
+	colors := style.Colors()
+	b := ui.ButtonBase().Key("item-"+text).Style(
+		mygostyle.MinHeight(28),
+		mygostyle.Padding(4, 8),
+		mygostyle.Radius(6),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+	).Label(text)
 	b.Children(func() {
-		style.Text(ui.Text(c, text), style.Type(c).Body).TextColor(style.Color(colors.Danger)).SingleLine().Grow(1)
+		style.Text(ui.Text(text), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.Danger)), mygostyle.SingleLine(true), mygostyle.Grow(1))
 	})
-	return b.Clicked()
+	b.OnClick(onClick)
 }

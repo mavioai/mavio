@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
@@ -236,50 +237,48 @@ var lockable = []struct {
 
 // metadataField builds a labelled field of the edit form: half the
 // form's width, or all of it when wide.
-func metadataField(c *ui.Context, label string, wide bool, field func() ui.Element) {
-	colors := style.Colors(c)
-	col := ui.Column(c.Key(label)).Gap(4).MinWidth(0)
+func metadataField(label string, wide bool, field func() ui.Element) {
+	colors := style.Colors()
+	w := mygostyle.Width(300)
 	if wide {
-		col.WidthPercent(100)
-	} else {
-		col.Width(300)
+		w = mygostyle.Width(mygostyle.Percent(100))
 	}
-	col.Children(func() {
-		style.Text(ui.Text(c, label), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
-		field().FillWidth().Label(label)
+	ui.Column().Key(label).Style(mygostyle.Gap(4), mygostyle.MinWidth(0), w).Children(func() {
+		style.Text(ui.Text(label), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
+		field().Style(mygostyle.Width(mygostyle.Fill)).Label(label)
 	})
 }
 
 // switchRow builds a toggle with its label before it.
-func switchRow(c *ui.Context, label string, on *bool, width float32) bool {
-	changed := false
-	ui.Row(c.Key(label)).Width(width).Gap(12).AlignItems(ui.Center).Justify(ui.SpaceBetween).Children(func() {
-		style.Text(ui.Text(c, label), style.Type(c).Callout).TextColor(style.Color(style.Colors(c).TextPrimary))
-		changed = ui.Switch(c, on).Label(label).Changed()
+func switchRow(label string, on *bool, width float32, onChange ...func(bool)) {
+	var cb func(bool)
+	if len(onChange) > 0 {
+		cb = onChange[0]
+	}
+	ui.Row().Key(label).Style(mygostyle.Width(width), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.SpaceBetween)).Children(func() {
+		style.Text(ui.Text(label), style.Type().Callout).Style(mygostyle.TextColor(style.Color(style.Colors().TextPrimary)))
+		ui.Switch(bindBoolChange(on, cb), label)
 	})
-	return changed
 }
 
 // metadataChoice builds the edit form's select of a field's code among
 // those choices lists, the first following the library.
-func (a *App) metadataChoice(c *ui.Context, server string, f *metadataForm, k, label string,
-	choices func(c *ui.Context, server, none, current string) ([]string, []string),
+func (a *App) metadataChoice(server string, f *metadataForm, k, label string,
+	choices func(server, none, current string) ([]string, []string),
 ) {
-	metadataField(c, label, false, func() ui.Element {
-		codes, labels := choices(c, server, style.T(c, "metadata.libraryDefault"), f.text[k])
+	metadataField(label, false, func() ui.Element {
+		codes, labels := choices(server, style.T("metadata.libraryDefault"), f.text[k])
 		chosen := labels[max(slices.Index(codes, f.text[k]), 0)]
-		s := selectOf(c, &chosen, labels)
-		if s.Changed() {
-			f.text[k] = codes[slices.Index(labels, chosen)]
-		}
-		return s
+		return selectOf(&chosen, labels, func(v string) {
+			f.text[k] = codes[slices.Index(labels, v)]
+		})
 	})
 }
 
 // editDialog builds the dialog editing the item's fields and locks,
 // which saves only those changed.
-func (a *App) editDialog(c *ui.Context, m *moreState, server string, it *libraryv1.Item) {
-	colors := style.Colors(c)
+func (a *App) editDialog(m *moreState, server string, it *libraryv1.Item) {
+	colors := style.Colors()
 	md := &m.metadata
 	f := &md.form
 	kind := it.GetKind()
@@ -308,145 +307,145 @@ func (a *App) editDialog(c *ui.Context, m *moreState, server string, it *library
 		}()
 	}
 	text := func(k, label string, wide bool, placeholder string) {
-		metadataField(c, label, wide, func() ui.Element {
+		metadataField(label, wide, func() ui.Element {
 			v := f.text[k]
-			in := ui.TextInput(c, &v).Placeholder(placeholder)
-			if in.Changed() {
-				f.text[k] = v
-			}
-			return in
+			sig := bindSignal(&v, func(val string) {
+				f.text[k] = val
+				a.dirty()
+			})
+			return ui.TextInput(sig).Placeholder(placeholder).Style()
 		})
 	}
-	commas := style.T(c, "metadata.commas")
+	commas := style.T("metadata.commas")
 	md.closing.changed = len(paths) > 0
-	guardClose(c, &m.open, &md.closing, func(open *bool) {
-		ui.Modal(c, open, func() {
-			ui.Column(c).Width(620).MaxHeight(720).Gap(12).Children(func() {
-				style.Text(ui.Text(c, style.T(c, "metadata.editTitle", "name", it.GetName())), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
-				ui.Scroll(c).Grow(1).Shrink(1).Children(func() {
-					ui.Column(c).Gap(12).Padding(0, 4, 4, 0).Children(func() {
-						ui.Row(c).Wrap().GapX(16).GapY(12).Children(func() {
-							text("name", style.T(c, "metadata.name"), true, "")
-							text("original_title", style.T(c, "metadata.originalTitle"), false, "")
-							text("sort_name", style.T(c, "metadata.sortName"), false, f.text["name"])
-							metadataField(c, style.T(c, "metadata.overview"), true, func() ui.Element {
+	guardClose(&m.open, &md.closing, func(open *bool) {
+		ui.Dialog(bindBool(open), func(_ ui.Element) {
+			ui.Column().Style(mygostyle.Width(620), mygostyle.MaxHeight(720), mygostyle.Gap(12)).Children(func() {
+				style.Text(ui.Text(style.T("metadata.editTitle", "name", it.GetName())), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
+				ui.ScrollView().Style(mygostyle.Grow(1), mygostyle.Shrink(1)).Children(func() {
+					ui.Column().Style(mygostyle.Gap(12), mygostyle.Padding(0, 4, 4, 0)).Children(func() {
+						ui.Row().Style(mygostyle.Wrap(true), mygostyle.GapX(16), mygostyle.GapY(12)).Children(func() {
+							text("name", style.T("metadata.name"), true, "")
+							text("original_title", style.T("metadata.originalTitle"), false, "")
+							text("sort_name", style.T("metadata.sortName"), false, f.text["name"])
+							metadataField(style.T("metadata.overview"), true, func() ui.Element {
 								v := f.text["overview"]
-								in := ui.TextArea(c, &v).Height(112)
-								if in.Changed() {
-									f.text["overview"] = v
-								}
-								return in
+								sig := bindSignal(&v, func(val string) {
+									f.text["overview"] = val
+									a.dirty()
+								})
+								return ui.TextArea(sig).Style(mygostyle.Height(112))
 							})
 							if kind == libraryv1.ItemKind_ITEM_KIND_MOVIE || series {
-								text("tagline", style.T(c, "metadata.tagline"), true, "")
+								text("tagline", style.T("metadata.tagline"), true, "")
 							}
 							if kind == libraryv1.ItemKind_ITEM_KIND_SEASON {
-								text("index_number", style.T(c, "metadata.seasonNumber"), false, "")
+								text("index_number", style.T("metadata.seasonNumber"), false, "")
 							}
 							if episode {
-								text("parent_index_number", style.T(c, "metadata.seasonNumber"), false, "")
+								text("parent_index_number", style.T("metadata.seasonNumber"), false, "")
 							}
 							switch kind {
 							case libraryv1.ItemKind_ITEM_KIND_EPISODE:
-								text("index_number", style.T(c, "metadata.episodeNumber"), false, "")
-								text("absolute_number", style.T(c, "metadata.absoluteNumber"), false, "")
+								text("index_number", style.T("metadata.episodeNumber"), false, "")
+								text("absolute_number", style.T("metadata.absoluteNumber"), false, "")
 							case libraryv1.ItemKind_ITEM_KIND_TRACK:
-								text("index_number", style.T(c, "metadata.trackNumber"), false, "")
+								text("index_number", style.T("metadata.trackNumber"), false, "")
 							}
-							text("production_year", style.T(c, "metadata.year"), false, "")
-							premiere := style.T(c, "metadata.releaseDate")
+							text("production_year", style.T("metadata.year"), false, "")
+							premiere := style.T("metadata.releaseDate")
 							if series {
-								premiere = style.T(c, "metadata.firstAired")
+								premiere = style.T("metadata.firstAired")
 							}
 							text("premiere_date", premiere, false, "YYYY-MM-DD")
 							if series {
-								text("end_date", style.T(c, "metadata.endDate"), false, "YYYY-MM-DD")
-								metadataField(c, style.T(c, "metadata.status"), false, func() ui.Element {
+								text("end_date", style.T("metadata.endDate"), false, "YYYY-MM-DD")
+								metadataField(style.T("metadata.status"), false, func() ui.Element {
 									labels := []string{
-										style.T(c, "metadata.statusUnknown"), style.T(c, "metadata.continuing"),
-										style.T(c, "metadata.ended"), style.T(c, "metadata.unreleased"),
+										style.T("metadata.statusUnknown"), style.T("metadata.continuing"),
+										style.T("metadata.ended"), style.T("metadata.unreleased"),
 									}
 									chosen := labels[min(max(f.status, 0), len(labels)-1)]
-									s := selectOf(c, &chosen, labels)
-									if s.Changed() {
-										f.status = slices.Index(labels, chosen)
-									}
-									return s
+									return selectOf(&chosen, labels, func(v string) {
+										f.status = slices.Index(labels, v)
+									})
 								})
 							}
 							if video {
-								text("runtime", style.T(c, "metadata.runtimeMinutes"), false, "")
+								text("runtime", style.T("metadata.runtimeMinutes"), false, "")
 							}
-							text("official_rating", style.T(c, "metadata.officialRating"), false, "")
-							text("custom_rating", style.T(c, "metadata.customRating"), false, "")
-							text("community_rating", style.T(c, "metadata.communityRating"), false, "")
-							text("critic_rating", style.T(c, "metadata.criticRating"), false, "")
+							text("official_rating", style.T("metadata.officialRating"), false, "")
+							text("custom_rating", style.T("metadata.customRating"), false, "")
+							text("community_rating", style.T("metadata.communityRating"), false, "")
+							text("critic_rating", style.T("metadata.criticRating"), false, "")
 							if music {
-								text("artists", style.T(c, "metadata.artists"), true, commas)
+								text("artists", style.T("metadata.artists"), true, commas)
 							}
 							if kind == libraryv1.ItemKind_ITEM_KIND_MUSIC_ALBUM {
-								text("album_artists", style.T(c, "metadata.albumArtists"), true, commas)
+								text("album_artists", style.T("metadata.albumArtists"), true, commas)
 							}
-							text("genres", style.T(c, "metadata.genres"), true, commas)
-							text("tags", style.T(c, "metadata.tags"), true, commas)
-							text("studios", style.T(c, "metadata.studios"), true, commas)
-							text("production_locations", style.T(c, "metadata.locations"), true, commas)
+							text("genres", style.T("metadata.genres"), true, commas)
+							text("tags", style.T("metadata.tags"), true, commas)
+							text("studios", style.T("metadata.studios"), true, commas)
+							text("production_locations", style.T("metadata.locations"), true, commas)
 							if identifiable(kind) {
-								a.metadataChoice(c, server, f, "metadata_language", style.T(c, "libraries.language"), a.languageChoices)
-								a.metadataChoice(c, server, f, "metadata_country", style.T(c, "libraries.country"), a.countryChoices)
+								a.metadataChoice(server, f, "metadata_language", style.T("libraries.language"), a.languageChoices)
+								a.metadataChoice(server, f, "metadata_country", style.T("libraries.country"), a.countryChoices)
 							}
 						})
 						if len(kinds.value) > 0 {
-							style.Text(ui.Text(c, style.T(c, "metadata.externalIds")), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).Margin(8, 0, 0)
-							ui.Row(c).Wrap().GapX(16).GapY(12).Children(func() {
+							style.Text(ui.Text(style.T("metadata.externalIds")), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Margin(8, 0, 0))
+							ui.Row().Style(mygostyle.Wrap(true), mygostyle.GapX(16), mygostyle.GapY(12)).Children(func() {
 								for _, x := range kinds.value {
-									metadataField(c, x.GetName(), false, func() ui.Element {
+									metadataField(x.GetName(), false, func() ui.Element {
 										v := f.externalIDs[x.GetKey()]
-										in := ui.TextInput(c, &v)
-										if in.Changed() {
+										sig := bindSignal(&v, func(val string) {
 											if f.externalIDs == nil {
 												f.externalIDs = map[string]string{}
 											}
-											f.externalIDs[x.GetKey()] = v
-										}
-										return in
+											f.externalIDs[x.GetKey()] = val
+											a.dirty()
+										})
+										return ui.TextInput(sig).Style()
 									})
 								}
 							})
 						}
-						style.Text(ui.Text(c, style.T(c, "metadata.locks")), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).Margin(8, 0, 0)
-						switchRow(c, style.T(c, "metadata.lockAll"), &f.locked, 612)
+						style.Text(ui.Text(style.T("metadata.locks")), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Margin(8, 0, 0))
+						switchRow(style.T("metadata.lockAll"), &f.locked, 612)
 						if !f.locked {
-							ui.Row(c).Wrap().GapX(16).GapY(8).Children(func() {
+							ui.Row().Style(mygostyle.Wrap(true), mygostyle.GapX(16), mygostyle.GapY(8)).Children(func() {
 								for _, l := range lockable {
 									on := slices.Contains(f.lockedFields, l.field)
-									if switchRow(c, style.T(c, l.label), &on, 300) {
-										if on {
+									switchRow(style.T(l.label), &on, 300, func(v bool) {
+										if v {
 											f.lockedFields = append(f.lockedFields, l.field)
 										} else {
 											f.lockedFields = slices.DeleteFunc(slices.Clone(f.lockedFields), func(x libraryv1.MetadataField) bool { return x == l.field })
 										}
-									}
+									})
 								}
 							})
 						}
-						style.Text(ui.Text(c, style.T(c, "metadata.locksFooter")), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+						style.Text(ui.Text(style.T("metadata.locksFooter")), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 					})
 				})
 				if md.err != nil {
-					style.Text(ui.Text(c, errorMessage(c, md.err)), style.Type(c).Footnote).TextColor(style.Color(colors.Danger))
+					style.Text(ui.Text(errorMessage(md.err)), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.Danger)))
 				}
-				ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-					if secondaryButton(c, "", style.T(c, "action.cancel")).Clicked() {
+				ui.Row().Style(mygostyle.Gap(8), mygostyle.Justify(mygostyle.End)).Children(func() {
+					secondaryButton("", style.T("action.cancel")).OnClick(func() {
 						m.open = false
-					}
-					label := style.T(c, "metadata.save")
+						a.dirty()
+					})
+					label := style.T("metadata.save")
 					if md.busy {
 						label = "…"
 					}
-					if ui.PrimaryButton(c, label).Disabled(md.busy || strings.TrimSpace(f.text["name"]) == "" || bad != "").Clicked() {
+					ui.PrimaryButton(label).Disabled(md.busy || strings.TrimSpace(f.text["name"]) == "" || bad != "").OnClick(func() {
 						save()
-					}
+						a.dirty()
+					})
 				})
 			})
 		})
@@ -455,8 +454,8 @@ func (a *App) editDialog(c *ui.Context, m *moreState, server string, it *library
 
 // identifyDialog builds the dialog searching the providers for what the
 // item is, and identifying it as a result.
-func (a *App) identifyDialog(c *ui.Context, m *moreState, server string, it *libraryv1.Item) {
-	colors := style.Colors(c)
+func (a *App) identifyDialog(m *moreState, server string, it *libraryv1.Item) {
+	colors := style.Colors()
 	md := &m.metadata
 	results := load(a, &md.results, key("identify", server, it.GetId(), md.query), func(ctx context.Context) ([]*libraryv1.RemoteSearchResult, error) {
 		name, year, _ := strings.Cut(md.query, "\x00")
@@ -470,52 +469,60 @@ func (a *App) identifyDialog(c *ui.Context, m *moreState, server string, it *lib
 	search := func() {
 		md.query = strings.TrimSpace(md.name) + "\x00" + strings.TrimSpace(md.year)
 	}
-	ui.Modal(c, &m.open, func() {
-		ui.Column(c).Width(620).MaxHeight(680).Gap(12).Children(func() {
-			style.Text(ui.Text(c, style.T(c, "metadata.identifyTitle", "name", it.GetName())), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				name := ui.TextInput(c, &md.name).Grow(1).Label(style.T(c, "metadata.name")).Placeholder(style.T(c, "metadata.name"))
-				year := ui.TextInput(c, &md.year).Width(120).Label(style.T(c, "metadata.year")).Placeholder(style.T(c, "metadata.year"))
-				ok := strings.TrimSpace(md.name) != ""
-				if secondaryButton(c, "", style.T(c, "metadata.search")).Disabled(!ok).Clicked() || (name.Submitted() || year.Submitted()) && ok {
-					search()
+	ui.Dialog(bindBool(&m.open), func(_ ui.Element) {
+		ui.Column().Style(mygostyle.Width(620), mygostyle.MaxHeight(680), mygostyle.Gap(12)).Children(func() {
+			style.Text(ui.Text(style.T("metadata.identifyTitle", "name", it.GetName())), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
+			ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+				nameSig := bindString(&md.name)
+				yearSig := bindString(&md.year)
+				canSearch := func() bool { return strings.TrimSpace(nameSig.Get()) != "" }
+				doSearch := func() {
+					if canSearch() {
+						search()
+						a.dirty()
+					}
 				}
+				ui.TextInput(nameSig).Placeholder(style.T("metadata.name")).OnSubmit(doSearch).Style(mygostyle.Grow(1)).Label(style.T("metadata.name"))
+				ui.TextInput(yearSig).Placeholder(style.T("metadata.year")).OnSubmit(doSearch).Style(mygostyle.Width(120)).Label(style.T("metadata.year"))
+				secondaryButton("", style.T("metadata.search")).Disabled(func() bool { return !canSearch() }).OnClick(doSearch)
 			})
-			ui.Scroll(c).Grow(1).Shrink(1).MinHeight(120).Children(func() {
-				ui.Column(c).Children(func() {
-					note := func(s string, color ui.Color) {
-						style.Text(ui.Text(c, s), style.Type(c).Callout).TextColor(color).Padding(12, 0)
+			ui.ScrollView().Style(mygostyle.Grow(1), mygostyle.Shrink(1), mygostyle.MinHeight(120)).Children(func() {
+				ui.Column().Children(func() {
+					note := func(s string, color mygostyle.Color) {
+						style.Text(ui.Text(s), style.Type().Callout).Style(mygostyle.TextColor(color), mygostyle.Padding(12, 0))
 					}
 					switch {
 					case results.loading:
-						note(style.T(c, "metadata.searching"), style.Color(colors.TextSecondary))
+						note(style.T("metadata.searching"), style.Color(colors.TextSecondary))
 						return
 					case results.err != nil:
-						note(errorMessage(c, results.err), style.Color(colors.Danger))
+						note(errorMessage(results.err), style.Color(colors.Danger))
 						return
 					case results.loaded && len(results.value) == 0:
-						note(style.T(c, "metadata.noResults"), style.Color(colors.TextSecondary))
+						note(style.T("metadata.noResults"), style.Color(colors.TextSecondary))
 						return
 					}
 					for i, r := range results.value {
-						a.resultRow(c, i, r, md.busy, func() {
+						a.resultRow(i, r, md.busy, func() {
 							ids, id := r.GetExternalIds(), it.GetId()
 							md.busy, md.err = true, nil
 							go func() {
 								_, err := a.metadataService(server).IdentifyItem(a.ctx, libraryv1.IdentifyItemRequest_builder{ItemId: &id, ExternalIds: ids}.Build())
 								a.opts.Update(func() { a.metadataDone(m, err, true) })
 							}()
+							a.dirty()
 						})
 					}
 				})
 			})
 			if md.err != nil {
-				style.Text(ui.Text(c, errorMessage(c, md.err)), style.Type(c).Footnote).TextColor(style.Color(colors.Danger))
+				style.Text(ui.Text(errorMessage(md.err)), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.Danger)))
 			}
-			ui.Row(c).Justify(ui.End).Children(func() {
-				if secondaryButton(c, "", style.T(c, "action.cancel")).Clicked() {
+			ui.Row().Style(mygostyle.Justify(mygostyle.End)).Children(func() {
+				secondaryButton("", style.T("action.cancel")).OnClick(func() {
 					m.open = false
-				}
+					a.dirty()
+				})
 			})
 		})
 	})
@@ -523,68 +530,70 @@ func (a *App) identifyDialog(c *ui.Context, m *moreState, server string, it *lib
 
 // resultRow builds a provider's search result with its poster, its IDs
 // and its overview, and the button identifying the item as it.
-func (a *App) resultRow(c *ui.Context, i int, r *libraryv1.RemoteSearchResult, busy bool, identify func()) {
-	colors := style.Colors(c)
-	ui.Row(c.Key(i)).Gap(12).Padding(12, 0).AlignItems(ui.Start).BorderWidth(1, 0, 0, 0).BorderColor(style.Color(colors.Border)).Children(func() {
-		ui.Box(c).Size(56, 84).Shrink(0).Radius(6).Clip().Background(style.Color(colors.Fill)).Children(func() {
+func (a *App) resultRow(i int, r *libraryv1.RemoteSearchResult, busy bool, identify func()) {
+	colors := style.Colors()
+	ui.Row().Key(i).Style(mygostyle.Gap(12), mygostyle.Padding(12, 0), mygostyle.Align(mygostyle.Start), mygostyle.BorderColor(style.Color(colors.Border)), mygostyle.BorderWidth(1, 0, 0, 0)).Children(func() {
+		ui.Box().Style(mygostyle.Width(56), mygostyle.Height(84), mygostyle.NoShrink(true), mygostyle.Radius(6), mygostyle.Overflow(mygostyle.Clip), mygostyle.Background(style.Color(colors.Fill))).Children(func() {
 			if bitmap := a.opts.Images.Get(r.GetImageUrl(), 56, scale); bitmap != nil {
-				ui.Image(c, bitmap).Fill().Fit(ui.Cover)
+				ui.Image(bitmap).Fit(ui.Cover).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill))
 			}
 		})
-		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(2)).Children(func() {
 			name := r.GetName()
 			if r.GetYear() > 0 {
 				name += fmt.Sprintf(" (%d)", r.GetYear())
 			}
-			style.Text(ui.Text(c, name), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary))
+			style.Text(ui.Text(name), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 			facts := []string{r.GetProvider()}
 			for _, k := range slices.Sorted(maps.Keys(r.GetExternalIds())) {
 				facts = append(facts, k+" "+r.GetExternalIds()[k])
 			}
-			style.Text(ui.Text(c, strings.Join(facts, " · ")), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+			style.Text(ui.Text(strings.Join(facts, " · ")), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 			if r.GetOverview() != "" {
-				style.Text(ui.Text(c, r.GetOverview()), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).MaxLines(2)
+				style.Text(ui.Text(r.GetOverview()), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.MaxLines(2))
 			}
 		})
-		if secondaryButton(c, "", style.T(c, "metadata.identify")).Disabled(busy).Clicked() {
+		secondaryButton("", style.T("metadata.identify")).Disabled(busy).OnClick(func() {
 			identify()
-		}
+		})
 	})
 }
 
 // refreshDialog builds the dialog refreshing the item's metadata, filling
 // what is missing or replacing all of it.
-func (a *App) refreshDialog(c *ui.Context, m *moreState, server string, it *libraryv1.Item) {
-	colors := style.Colors(c)
+func (a *App) refreshDialog(m *moreState, server string, it *libraryv1.Item) {
+	colors := style.Colors()
 	md := &m.metadata
-	ui.Modal(c, &m.open, func() {
-		ui.Column(c).Width(440).Gap(12).Children(func() {
-			style.Text(ui.Text(c, style.T(c, "metadata.refreshTitle", "name", it.GetName())), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
-			switchRow(c, style.T(c, "metadata.replace"), &md.replace, 400)
-			footer := style.T(c, "metadata.refreshFooter")
+	ui.Dialog(bindBool(&m.open), func(_ ui.Element) {
+		ui.Column().Style(mygostyle.Width(440), mygostyle.Gap(12)).Children(func() {
+			style.Text(ui.Text(style.T("metadata.refreshTitle", "name", it.GetName())), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
+			switchRow(style.T("metadata.replace"), &md.replace, 400)
+			footer := style.T("metadata.refreshFooter")
 			if md.replace {
-				footer = style.T(c, "metadata.replaceFooter")
+				footer = style.T("metadata.replaceFooter")
 			}
-			style.Text(ui.Text(c, footer), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+			style.Text(ui.Text(footer), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 			if md.err != nil {
-				style.Text(ui.Text(c, errorMessage(c, md.err)), style.Type(c).Footnote).TextColor(style.Color(colors.Danger))
+				style.Text(ui.Text(errorMessage(md.err)), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.Danger)))
 			}
-			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-				if secondaryButton(c, "", style.T(c, "action.cancel")).Clicked() {
+			ui.Row().Style(mygostyle.Gap(8), mygostyle.Justify(mygostyle.End)).Children(func() {
+				secondaryButton("", style.T("action.cancel")).OnClick(func() {
 					m.open = false
-				}
-				label := style.T(c, "metadata.refresh")
+					a.dirty()
+				})
+				label := style.T("metadata.refresh")
 				if md.busy {
-					label = style.T(c, "metadata.refreshing")
+					label = style.T("metadata.refreshing")
 				}
-				if ui.PrimaryButton(c, label).Disabled(md.busy).Clicked() {
+				ui.PrimaryButton(label).Disabled(md.busy).OnClick(func() {
 					id, replace := it.GetId(), md.replace
 					md.busy, md.err = true, nil
 					go func() {
 						_, err := a.metadataService(server).RefreshItem(a.ctx, libraryv1.RefreshItemRequest_builder{Id: &id, ReplaceMetadata: &replace}.Build())
 						a.opts.Update(func() { a.metadataDone(m, err, true) })
 					}()
-				}
+					a.dirty()
+				})
 			})
 		})
 	})
@@ -622,8 +631,8 @@ func (a *App) setImage(m *moreState, server, item string, kind libraryv1.ImageKi
 
 // imagesDialog builds the dialog of the item's images of a kind: deleted,
 // replaced from the providers' or by a file.
-func (a *App) imagesDialog(c *ui.Context, m *moreState, server string, it *libraryv1.Item) {
-	colors := style.Colors(c)
+func (a *App) imagesDialog(m *moreState, server string, it *libraryv1.Item) {
+	colors := style.Colors()
 	md := &m.metadata
 	kind := imageKinds[md.imageKind].kind
 	remote := load(a, &md.remote, key("images", server, it.GetId(), kind), func(ctx context.Context) ([]*libraryv1.RemoteImage, error) {
@@ -643,7 +652,7 @@ func (a *App) imagesDialog(c *ui.Context, m *moreState, server string, it *libra
 	}
 	upload := func() {
 		go func() {
-			path, err := a.opts.ChooseFile(style.T(c, "metadata.imageKind"), []string{"jpg", "jpeg", "png", "webp", "gif"})
+			path, err := a.opts.ChooseFile(style.T("metadata.imageKind"), []string{"jpg", "jpeg", "png", "webp", "gif"})
 			var data []byte
 			if err == nil && path != "" {
 				data, err = os.ReadFile(path)
@@ -658,71 +667,83 @@ func (a *App) imagesDialog(c *ui.Context, m *moreState, server string, it *libra
 			})
 		}()
 	}
-	ui.Modal(c, &m.open, func() {
-		ui.Column(c).Width(620).MaxHeight(720).Gap(12).Children(func() {
-			style.Text(ui.Text(c, style.T(c, "metadata.imagesTitle", "name", it.GetName())), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+	ui.Dialog(bindBool(&m.open), func(_ ui.Element) {
+		ui.Column().Style(mygostyle.Width(620), mygostyle.MaxHeight(720), mygostyle.Gap(12)).Children(func() {
+			style.Text(ui.Text(style.T("metadata.imagesTitle", "name", it.GetName())), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
+			ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
 				labels := make([]string, len(imageKinds))
 				for i, k := range imageKinds {
-					labels[i] = style.T(c, k.label)
+					labels[i] = style.T(k.label)
 				}
 				chosen := labels[md.imageKind]
-				if selectOf(c, &chosen, labels).Label(style.T(c, "metadata.imageKind")).Changed() {
-					md.imageKind, md.deleting = slices.Index(labels, chosen), ""
-				}
-				if a.opts.ChooseFile != nil && secondaryButton(c, "", style.T(c, "metadata.uploadImage")).Disabled(md.busy).Clicked() {
-					upload()
+				selectOf(&chosen, labels, func(v string) {
+					md.imageKind, md.deleting = slices.Index(labels, v), ""
+				}).Label(style.T("metadata.imageKind"))
+				if a.opts.ChooseFile != nil {
+					secondaryButton("", style.T("metadata.uploadImage")).Disabled(md.busy).OnClick(func() {
+						upload()
+						a.dirty()
+					})
 				}
 				if md.busy {
-					style.Text(ui.Text(c, "…"), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+					style.Text(ui.Text("…"), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 				}
 			})
 			if md.err != nil {
-				style.Text(ui.Text(c, errorMessage(c, md.err)), style.Type(c).Footnote).TextColor(style.Color(colors.Danger))
+				style.Text(ui.Text(errorMessage(md.err)), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.Danger)))
 			}
 			heading := func(s string) {
-				style.Text(ui.Text(c, s), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary))
+				style.Text(ui.Text(s), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 			}
-			secondary := func(s string, color ui.Color) {
-				style.Text(ui.Text(c, s), style.Type(c).Callout).TextColor(color)
+			secondary := func(s string, color mygostyle.Color) {
+				style.Text(ui.Text(s), style.Type().Callout).Style(mygostyle.TextColor(color))
 			}
-			ui.Scroll(c).Grow(1).Shrink(1).Children(func() {
-				ui.Column(c).Gap(16).Padding(0, 4, 4, 0).Children(func() {
-					ui.Column(c).Gap(8).Children(func() {
-						heading(style.T(c, "metadata.current"))
+			ui.ScrollView().Style(mygostyle.Grow(1), mygostyle.Shrink(1)).Children(func() {
+				ui.Column().Style(mygostyle.Gap(16), mygostyle.Padding(0, 4, 4, 0)).Children(func() {
+					ui.Column().Style(mygostyle.Gap(8)).Children(func() {
+						heading(style.T("metadata.current"))
 						if len(current) == 0 {
-							secondary(style.T(c, "metadata.noImage"), style.Color(colors.TextSecondary))
+							secondary(style.T("metadata.noImage"), style.Color(colors.TextSecondary))
 						}
-						ui.Row(c).Wrap().Gap(12).Children(func() {
+						ui.Row().Style(mygostyle.Wrap(true), mygostyle.Gap(12)).Children(func() {
 							for _, i := range current {
-								a.currentImage(c, m, server, it.GetId(), i, width, height)
+								a.currentImage(m, server, it.GetId(), i, width, height)
 							}
 						})
 					})
-					ui.Column(c).Gap(8).Children(func() {
-						heading(style.T(c, "metadata.fromProviders"))
+					ui.Column().Style(mygostyle.Gap(8)).Children(func() {
+						heading(style.T("metadata.fromProviders"))
 						switch {
 						case remote.loading:
-							secondary(style.T(c, "metadata.searching"), style.Color(colors.TextSecondary))
+							secondary(style.T("metadata.searching"), style.Color(colors.TextSecondary))
 							return
 						case remote.err != nil:
-							secondary(errorMessage(c, remote.err), style.Color(colors.Danger))
+							secondary(errorMessage(remote.err), style.Color(colors.Danger))
 							return
 						case remote.loaded && len(remote.value) == 0:
-							secondary(style.T(c, "metadata.noRemoteImages"), style.Color(colors.TextSecondary))
+							secondary(style.T("metadata.noRemoteImages"), style.Color(colors.TextSecondary))
 							return
 						}
-						ui.Row(c).Wrap().Gap(12).Children(func() {
+						ui.Row().Style(mygostyle.Wrap(true), mygostyle.Gap(12)).Children(func() {
 							for _, r := range remote.value {
-								b := ui.ButtonBase(c.Key(r.GetUrl())).Column().Width(width).Gap(4).Label(r.GetProvider()).Cursor(ui.CursorPointer).Disabled(md.busy)
+								hovered := ui.NewSignal(false)
+								b := ui.ButtonBase().Key(r.GetUrl()).Style(mygostyle.Direction(mygostyle.Vertical), mygostyle.Width(width), mygostyle.Gap(4), mygostyle.Cursor(mygostyle.CursorPointer)).Label(r.GetProvider()).Disabled(md.busy)
+								b.OnHover(hovered.Set)
 								b.Children(func() {
-									art := ui.Box(c).Size(width, height).Radius(6).Clip().Background(style.Color(colors.Fill))
-									if b.Hovered() || a.tvFocus(c, b, false) {
-										art.Border(2, style.Color(colors.Accent))
-									}
+									art := ui.Box().Style(
+										mygostyle.Width(width), mygostyle.Height(height), mygostyle.Radius(6),
+										mygostyle.Overflow(mygostyle.Clip), mygostyle.Background(style.Color(colors.Fill)),
+										mygostyle.BorderColor(style.Color(colors.Accent)),
+										mygostyle.Dynamic(func() mygostyle.Attr {
+											if hovered.Get() || a.tvFocus(b, false) {
+												return mygostyle.BorderWidth(2)
+											}
+											return mygostyle.BorderWidth(0)
+										}),
+									)
 									art.Children(func() {
 										if bitmap := a.opts.Images.Get(r.GetUrl(), width, scale); bitmap != nil {
-											ui.Image(c, bitmap).Fill().Fit(ui.Cover)
+											ui.Image(bitmap).Fit(ui.Cover).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill))
 										}
 									})
 									var facts []string
@@ -731,20 +752,22 @@ func (a *App) imagesDialog(c *ui.Context, m *moreState, server string, it *libra
 											facts = append(facts, f)
 										}
 									}
-									style.Text(ui.Text(c, strings.Join(facts, " · ")), style.Type(c).Caption).TextColor(style.Color(colors.TextSecondary))
+									style.Text(ui.Text(strings.Join(facts, " · ")), style.Type().Caption).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 								})
-								if b.Clicked() {
+								b.OnClick(func() {
 									a.setImage(m, server, it.GetId(), kind, r.GetUrl(), nil)
-								}
+									a.dirty()
+								})
 							}
 						})
 					})
 				})
 			})
-			ui.Row(c).Justify(ui.End).Children(func() {
-				if ui.PrimaryButton(c, style.T(c, "keys.done")).Clicked() {
+			ui.Row().Style(mygostyle.Justify(mygostyle.End)).Children(func() {
+				ui.PrimaryButton(style.T("keys.done")).OnClick(func() {
 					m.open = false
-				}
+					a.dirty()
+				})
 			})
 		})
 	})
@@ -759,42 +782,48 @@ func dimensions(w, h int32) string {
 }
 
 // currentImage builds one of the item's images, deleted after asking.
-func (a *App) currentImage(c *ui.Context, m *moreState, server, item string, i *libraryv1.Image, width, height float32) {
-	colors := style.Colors(c)
+func (a *App) currentImage(m *moreState, server, item string, i *libraryv1.Image, width, height float32) {
+	colors := style.Colors()
 	md := &m.metadata
-	link := func(label string, color ui.Color) bool {
-		b := ui.ButtonBase(c.Key(label)).Label(label).Cursor(ui.CursorPointer)
+	link := func(label string, color mygostyle.Color, onClick func()) {
+		b := ui.ButtonBase().Key(label).Label(label).Style(mygostyle.Cursor(mygostyle.CursorPointer))
 		b.Children(func() {
-			style.Text(ui.Text(c, label), style.Type(c).Footnote).FontWeight(600).TextColor(color)
+			style.Text(ui.Text(label), style.Type().Footnote).Style(mygostyle.FontWeight(600), mygostyle.TextColor(color))
 		})
-		return b.Clicked()
+		b.OnClick(func() {
+			onClick()
+			a.dirty()
+		})
 	}
-	ui.Column(c.Key(i.GetId())).Width(width).Gap(4).Children(func() {
-		ui.Box(c).Size(width, height).Radius(6).Clip().Background(style.Color(colors.Fill)).Children(func() {
+	ui.Column().Key(i.GetId()).Style(mygostyle.Width(width), mygostyle.Gap(4)).Children(func() {
+		ui.Box().Style(mygostyle.Width(width), mygostyle.Height(height), mygostyle.Radius(6), mygostyle.Overflow(mygostyle.Clip), mygostyle.Background(style.Color(colors.Fill))).Children(func() {
 			if bitmap := a.opts.Images.Get(a.serverURLOf(server, i.GetUrl()), width, scale); bitmap != nil {
-				ui.Image(c, bitmap).Fill().Fit(ui.Cover)
+				ui.Image(bitmap).Fit(ui.Cover).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill))
 			}
 		})
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Justify(ui.SpaceBetween).Children(func() {
-			style.Text(ui.Text(c, dimensions(i.GetWidth(), i.GetHeight())), style.Type(c).Caption).TextColor(style.Color(colors.TextSecondary))
+		ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.SpaceBetween)).Children(func() {
+			style.Text(ui.Text(dimensions(i.GetWidth(), i.GetHeight())), style.Type().Caption).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 			if md.deleting != i.GetUrl() {
-				if link(style.T(c, "metadata.deleteImage"), style.Color(colors.Danger)) {
+				link(style.T("metadata.deleteImage"), style.Color(colors.Danger), func() {
 					md.deleting = i.GetUrl()
-				}
+				})
 				return
 			}
-			ui.Row(c).Gap(12).Children(func() {
-				if link(style.T(c, "action.cancel"), style.Color(colors.TextPrimary)) {
+			ui.Row().Style(mygostyle.Gap(12)).Children(func() {
+				link(style.T("action.cancel"), style.Color(colors.TextPrimary), func() {
 					md.deleting = ""
-				}
-				if link(style.T(c, "metadata.confirmDelete"), style.Color(colors.Danger)) && !md.busy {
+				})
+				link(style.T("metadata.confirmDelete"), style.Color(colors.Danger), func() {
+					if md.busy {
+						return
+					}
 					id := i.GetId()
 					md.busy, md.err, md.deleting = true, nil, ""
 					go func() {
 						_, err := a.metadataService(server).DeleteItemImage(a.ctx, libraryv1.DeleteItemImageRequest_builder{ItemId: &item, ImageId: &id}.Build())
 						a.opts.Update(func() { a.metadataDone(m, err, false) })
 					}()
-				}
+				})
 			})
 		})
 	})

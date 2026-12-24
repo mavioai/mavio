@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	design "github.com/mavioai/mavio/libs/design/gen/go"
@@ -142,11 +143,11 @@ func catalogLocation(server, id, title string, kind acquisitionv1.MediaKind, tmd
 
 // alikePath returns the address of the popular titles of a kind filtered
 // alike, empty without such a catalog.
-func (a *App) alikePath(c *ui.Context, server string, kind acquisitionv1.MediaKind, f catalogFilter) string {
-	_, catalogs, _ := a.discovery(c)
+func (a *App) alikePath(server string, kind acquisitionv1.MediaKind, f catalogFilter) string {
+	_, catalogs, _ := a.discovery()
 	for _, cat := range catalogs {
 		if cat.GetKind() == pluginv1.CatalogKind_CATALOG_KIND_POPULAR && slices.Contains(cat.GetMediaKinds(), kind) {
-			return catalogLocation(server, cat.GetId(), catalogRowTitle(c, catalogRow{cat, kind}), kind, 0, f)
+			return catalogLocation(server, cat.GetId(), catalogRowTitle(catalogRow{cat, kind}), kind, 0, f)
 		}
 	}
 	return ""
@@ -201,9 +202,9 @@ func (a *App) openFilters(f catalogFilter) {
 
 // filterValues loads the values a catalog's filter takes, those matching
 // query when given.
-func (a *App) filterValues(c *ui.Context, server, catalog string, filter pluginv1.DiscoverFilter, kind acquisitionv1.MediaKind, query, region string) *task[[]*pluginv1.FilterValue] {
+func (a *App) filterValues(server, catalog string, filter pluginv1.DiscoverFilter, kind acquisitionv1.MediaKind, query, region string) *task[[]*pluginv1.FilterValue] {
 	st := &a.discoverState.filters
-	language := discoverLanguage(c)
+	language := discoverLanguage()
 	k := key(server, catalog, filter, kind, query, region, language)
 	return load(a, taskIn(&st.values, k), key("values", k, a.generation), func(ctx context.Context) ([]*pluginv1.FilterValue, error) {
 		b := acquisitionv1.ListFilterValuesRequest_builder{Catalog: &catalog, Filter: &filter, MediaKind: &kind, Language: &language}
@@ -218,39 +219,42 @@ func (a *App) filterValues(c *ui.Context, server, catalog string, filter pluginv
 	})
 }
 
-// toggleChip builds a chip turned on or off, reporting a click.
-func (a *App) toggleChip(c *ui.Context, label, image string, on bool) bool {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c).Cursor(ui.CursorPointer).MinHeight(32).Padding(0, 12).Gap(6).Radius(design.RadiusFull).AlignItems(ui.Center).Label(label)
-	switch {
-	case on:
-		b.Background(style.Color(colors.Accent))
-	case b.Hovered():
-		b.Background(style.Color(colors.FillSelected))
-	default:
-		b.Background(style.Color(colors.Fill))
+// toggleChip builds a chip turned on or off.
+func (a *App) toggleChip(label, image string, on bool) ui.Element {
+	colors := style.Colors()
+	attrs := []mygostyle.Attr{
+		mygostyle.Cursor(mygostyle.CursorPointer), mygostyle.MinHeight(32), mygostyle.Padding(0, 12), mygostyle.Gap(6),
+		mygostyle.Radius(design.RadiusFull), mygostyle.Align(mygostyle.Center),
 	}
+	if on {
+		attrs = append(attrs, mygostyle.Background(style.Color(colors.Accent)))
+	} else {
+		attrs = append(attrs, mygostyle.Background(style.Color(colors.Fill)), mygostyle.Hover(mygostyle.Background(style.Color(colors.FillSelected))))
+	}
+	b := ui.ButtonBase().Style(attrs...).Label(label)
 	b.Children(func() {
 		if bitmap := a.opts.Images.Get(image, 20, scale); bitmap != nil {
-			ui.Box(c).Size(20, 20).Radius(4).Clip().Children(func() { ui.Image(c, bitmap).Fill().Fit(ui.Cover) })
+			ui.Box().Style(mygostyle.Width(20), mygostyle.Height(20), mygostyle.Radius(4), mygostyle.Overflow(mygostyle.Clip)).Children(func() {
+				ui.Image(bitmap).Fit(ui.Cover).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill))
+			})
 		}
 		tc := style.Color(colors.TextPrimary)
 		if on {
 			tc = style.Color(colors.OnAccent)
 		}
-		style.Text(ui.Text(c, label), style.Type(c).Footnote).FontWeight(600).TextColor(tc)
+		style.Text(ui.Text(label), style.Type().Footnote).Style(mygostyle.FontWeight(600), mygostyle.TextColor(tc))
 		if on && image == "" {
-			ui.Icon(c, style.Icon("close", false)).Size(14, 14).TextColor(tc)
+			ui.Icon(style.Icon("close", false)).Style(mygostyle.Width(14), mygostyle.Height(14), mygostyle.TextColor(tc))
 		}
 	})
-	return b.Clicked()
+	return b
 }
 
 // filterSection builds a section of the filters dialog.
-func filterSection(c *ui.Context, title string, fn func()) {
-	colors := style.Colors(c)
-	ui.Column(c.Key(title)).Gap(8).Children(func() {
-		style.Text(ui.Text(c, title), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary))
+func filterSection(title string, fn func()) {
+	colors := style.Colors()
+	ui.Column().Key(title).Style(mygostyle.Gap(8)).Children(func() {
+		style.Text(ui.Text(title), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 		fn()
 	})
 }
@@ -258,7 +262,7 @@ func filterSection(c *ui.Context, title string, fn func()) {
 // filtersDialog builds the dialog of a catalog's filters and sorts,
 // offering those the catalog takes; its values are those of the catalog's
 // kind of title, movies when it mixes them.
-func (a *App) filtersDialog(c *ui.Context, server string, cat *acquisitionv1.Catalog, kind acquisitionv1.MediaKind, apply func(catalogFilter)) {
+func (a *App) filtersDialog(server string, cat *acquisitionv1.Catalog, kind acquisitionv1.MediaKind, apply func(catalogFilter)) {
 	st := &a.discoverState.filters
 	if !st.open {
 		return
@@ -268,130 +272,139 @@ func (a *App) filtersDialog(c *ui.Context, server string, cat *acquisitionv1.Cat
 		kind = acquisitionv1.MediaKind_MEDIA_KIND_MOVIE
 	}
 	takes := func(x pluginv1.DiscoverFilter) bool { return slices.Contains(cat.GetFilters(), x) }
-	colors := style.Colors(c)
-	ui.Modal(c, &st.open, func() {
-		ui.Column(c).Width(640).MaxHeight(720).Gap(16).Children(func() {
-			style.Text(ui.Text(c, style.T(c, "discover.filters")), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
-			ui.Scroll(c).Grow(1).Shrink(1).Children(func() {
-				ui.Column(c).Gap(20).Padding(0, 4, 0, 0).Children(func() {
+	colors := style.Colors()
+	ui.Dialog(bindBool(&st.open), func(panel ui.Element) {
+		panel.Style(mygostyle.MaxWidth(688))
+		ui.Column().Style(mygostyle.Width(640), mygostyle.MaxHeight(720), mygostyle.Gap(16)).Children(func() {
+			style.Text(ui.Text(style.T("discover.filters")), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
+			ui.ScrollView().Style(mygostyle.Grow(1), mygostyle.Shrink(1)).Children(func() {
+				ui.Column().Style(mygostyle.Gap(20), mygostyle.Padding(0, 4, 0, 0)).Children(func() {
 					if sorts := cat.GetSorts(); len(sorts) > 0 {
-						filterSection(c, style.T(c, "discover.sortBy"), func() {
-							ui.Row(c).Gap(8).Children(func() {
+						filterSection(style.T("discover.sortBy"), func() {
+							ui.Row().Style(mygostyle.Gap(8)).Children(func() {
 								all := append([]pluginv1.DiscoverSort{pluginv1.DiscoverSort_DISCOVER_SORT_UNSPECIFIED}, sorts...)
 								var labels []string
 								for _, s := range all {
-									labels = append(labels, style.T(c, sortNames[s]))
+									labels = append(labels, style.T(sortNames[s]))
 								}
 								chosen := max(slices.Index(all, f.Sort), 0)
-								if choose(c, style.T(c, "discover.sortBy"), &chosen, labels) {
-									f.Sort = all[chosen]
-								}
+								choose(style.T("discover.sortBy"), &chosen, labels, func(i int) {
+									f.Sort = all[i]
+									a.dirty()
+								})
 								if f.Sort != pluginv1.DiscoverSort_DISCOVER_SORT_UNSPECIFIED {
 									order := 0
 									if f.Ascending {
 										order = 1
 									}
-									if choose(c, style.T(c, "discover.sortBy"), &order, []string{style.T(c, "discover.descending"), style.T(c, "discover.ascending")}) {
-										f.Ascending = order == 1
-									}
+									choose(style.T("discover.sortBy"), &order, []string{style.T("discover.descending"), style.T("discover.ascending")}, func(i int) {
+										f.Ascending = i == 1
+										a.dirty()
+									})
 								}
 							})
 						})
 					}
 					if takes(pluginv1.DiscoverFilter_DISCOVER_FILTER_GENRE) {
-						a.listedValues(c, server, cat.GetId(), pluginv1.DiscoverFilter_DISCOVER_FILTER_GENRE, kind, "", style.T(c, "discover.genres"), &f.Genres, nil)
+						a.listedValues(server, cat.GetId(), pluginv1.DiscoverFilter_DISCOVER_FILTER_GENRE, kind, "", style.T("discover.genres"), &f.Genres, nil)
 					}
 					if takes(pluginv1.DiscoverFilter_DISCOVER_FILTER_STUDIO) && kind == acquisitionv1.MediaKind_MEDIA_KIND_MOVIE {
-						a.searchedValues(c, server, cat.GetId(), pluginv1.DiscoverFilter_DISCOVER_FILTER_STUDIO, kind, style.T(c, "discover.studios"), &f.Studios, true)
+						a.searchedValues(server, cat.GetId(), pluginv1.DiscoverFilter_DISCOVER_FILTER_STUDIO, kind, style.T("discover.studios"), &f.Studios, true)
 					}
 					if kind == acquisitionv1.MediaKind_MEDIA_KIND_SERIES && len(f.Networks) > 0 {
-						a.searchedValues(c, server, cat.GetId(), pluginv1.DiscoverFilter_DISCOVER_FILTER_NETWORK, kind, style.T(c, "discover.networks"), &f.Networks, false)
+						a.searchedValues(server, cat.GetId(), pluginv1.DiscoverFilter_DISCOVER_FILTER_NETWORK, kind, style.T("discover.networks"), &f.Networks, false)
 					}
 					if takes(pluginv1.DiscoverFilter_DISCOVER_FILTER_KEYWORD) {
-						a.searchedValues(c, server, cat.GetId(), pluginv1.DiscoverFilter_DISCOVER_FILTER_KEYWORD, kind, style.T(c, "discover.keywords"), &f.Keywords, true)
+						a.searchedValues(server, cat.GetId(), pluginv1.DiscoverFilter_DISCOVER_FILTER_KEYWORD, kind, style.T("discover.keywords"), &f.Keywords, true)
 					}
 					if takes(pluginv1.DiscoverFilter_DISCOVER_FILTER_WATCH_PROVIDER) {
 						region := f.WatchRegion
 						if region == "" {
 							region = defaultRegion
 						}
-						a.listedValues(c, server, cat.GetId(), pluginv1.DiscoverFilter_DISCOVER_FILTER_WATCH_PROVIDER, kind, region, style.T(c, "discover.watchProviders"), &f.WatchProviders, func() {
+						a.listedValues(server, cat.GetId(), pluginv1.DiscoverFilter_DISCOVER_FILTER_WATCH_PROVIDER, kind, region, style.T("discover.watchProviders"), &f.WatchProviders, func() {
 							countries := a.countries(server)
 							codes, labels := []string{}, []string{}
 							for _, x := range countries {
-								codes, labels = append(codes, x.GetCode()), append(labels, countryName(c, x.GetCode()))
+								codes, labels = append(codes, x.GetCode()), append(labels, countryName(x.GetCode()))
 							}
 							if len(codes) == 0 {
-								codes, labels = []string{region}, []string{countryName(c, region)}
+								codes, labels = []string{region}, []string{countryName(region)}
 							}
 							chosen := max(slices.Index(codes, region), 0)
-							if choose(c, style.T(c, "discover.region"), &chosen, labels) {
-								f.WatchRegion, f.WatchProviders = codes[chosen], nil
-							}
+							choose(style.T("discover.region"), &chosen, labels, func(i int) {
+								f.WatchRegion, f.WatchProviders = codes[i], nil
+								a.dirty()
+							})
 						})
 						if len(f.WatchProviders) > 0 {
 							f.WatchRegion = region
 						}
 					}
 					if takes(pluginv1.DiscoverFilter_DISCOVER_FILTER_ORIGINAL_LANGUAGE) {
-						filterSection(c, style.T(c, "discover.originalLanguage"), func() {
-							codes, labels := []string{""}, []string{style.T(c, "discover.any")}
+						filterSection(style.T("discover.originalLanguage"), func() {
+							codes, labels := []string{""}, []string{style.T("discover.any")}
 							for _, l := range a.languages(server) {
 								if l.GetCode() != "" && !slices.Contains(codes, l.GetCode()) {
-									codes, labels = append(codes, l.GetCode()), append(labels, languageName(c, l.GetCode()))
+									codes, labels = append(codes, l.GetCode()), append(labels, languageName(l.GetCode()))
 								}
 							}
 							if f.OriginalLanguage != "" && !slices.Contains(codes, f.OriginalLanguage) {
-								codes, labels = append(codes, f.OriginalLanguage), append(labels, languageName(c, f.OriginalLanguage))
+								codes, labels = append(codes, f.OriginalLanguage), append(labels, languageName(f.OriginalLanguage))
 							}
 							chosen := max(slices.Index(codes, f.OriginalLanguage), 0)
-							if choose(c, style.T(c, "discover.originalLanguage"), &chosen, labels) {
-								f.OriginalLanguage = codes[chosen]
-							}
+							choose(style.T("discover.originalLanguage"), &chosen, labels, func(i int) {
+								f.OriginalLanguage = codes[i]
+								a.dirty()
+							})
 						})
 					}
 					if takes(pluginv1.DiscoverFilter_DISCOVER_FILTER_RELEASE_DATE) {
-						filterSection(c, style.T(c, "discover.released"), func() {
-							a.numberRange(c, "yearFrom", "yearTo", &f.YearFrom, &f.YearTo, 9999)
+						filterSection(style.T("discover.released"), func() {
+							a.numberRange("yearFrom", "yearTo", &f.YearFrom, &f.YearTo, 9999)
 						})
 					}
 					if takes(pluginv1.DiscoverFilter_DISCOVER_FILTER_RUNTIME) {
-						filterSection(c, style.T(c, "discover.runtime"), func() {
-							a.numberRange(c, "runtimeMin", "runtimeMax", &f.RuntimeMin, &f.RuntimeMax, 1000)
+						filterSection(style.T("discover.runtime"), func() {
+							a.numberRange("runtimeMin", "runtimeMax", &f.RuntimeMin, &f.RuntimeMax, 1000)
 						})
 					}
-					ui.Row(c).GapX(20).GapY(20).Wrap().Children(func() {
+					ui.Row().Style(mygostyle.GapX(20), mygostyle.GapY(20), mygostyle.Wrap(true)).Children(func() {
 						if takes(pluginv1.DiscoverFilter_DISCOVER_FILTER_RATING) {
-							filterSection(c, style.T(c, "discover.ratingMin"), func() {
-								labels := []string{style.T(c, "discover.any")}
+							filterSection(style.T("discover.ratingMin"), func() {
+								labels := []string{style.T("discover.any")}
 								for i := 1; i < 10; i++ {
 									labels = append(labels, strconv.Itoa(i))
 								}
 								chosen := int(f.RatingMin)
-								if choose(c, style.T(c, "discover.ratingMin"), &chosen, labels) {
-									f.RatingMin = int32(chosen)
-								}
+								choose(style.T("discover.ratingMin"), &chosen, labels, func(i int) {
+									f.RatingMin = int32(i)
+									a.dirty()
+								})
 							})
 						}
 						if takes(pluginv1.DiscoverFilter_DISCOVER_FILTER_VOTE_COUNT) {
-							filterSection(c, style.T(c, "discover.votesMin"), func() {
-								a.numberField(c, "votesMin", style.T(c, "discover.any"), &f.VotesMin, 1_000_000)
+							filterSection(style.T("discover.votesMin"), func() {
+								a.numberField("votesMin", style.T("discover.any"), &f.VotesMin, 1_000_000)
 							})
 						}
 					})
 				})
 			})
-			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-				if linkButton(c, style.T(c, "discover.reset")).Margin(0, 8, 0, 0).Clicked() {
+			ui.Row().Style(mygostyle.Gap(8), mygostyle.Justify(mygostyle.End)).Children(func() {
+				linkButton(style.T("discover.reset")).Style(mygostyle.Margin(0, 8, 0, 0)).OnClick(func() {
 					a.openFilters(catalogFilter{})
-				}
-				if secondaryButton(c, "", style.T(c, "action.cancel")).Clicked() {
+					a.dirty()
+				})
+				secondaryButton("", style.T("action.cancel")).OnClick(func() {
 					st.open = false
-				}
-				if ui.PrimaryButton(c, style.T(c, "discover.apply")).Clicked() {
+					a.dirty()
+				})
+				ui.PrimaryButton(style.T("discover.apply")).OnClick(func() {
 					st.open = false
 					apply(st.draft)
-				}
+					a.dirty()
+				})
 			})
 		})
 	})
@@ -399,60 +412,61 @@ func (a *App) filtersDialog(c *ui.Context, server string, cat *acquisitionv1.Cat
 
 // numberField builds a field of a whole number up to most, unset when
 // empty.
-func (a *App) numberField(c *ui.Context, name, placeholder string, n *int32, most int) {
+func (a *App) numberField(name, placeholder string, n *int32, most int) {
 	st := &a.discoverState.filters
 	text := st.numbers[name]
 	if text == nil {
 		text = new("")
 		st.numbers[name] = text
 	}
-	if ui.TextInput(c.Key(name), text).Placeholder(placeholder).Width(144).Label(placeholder).Changed() {
+	ui.TextInput(bindString(text)).Placeholder(placeholder).OnChange(func() {
 		v, err := strconv.Atoi(*text)
 		if err != nil || v <= 0 || v > most {
 			v = 0
 		}
 		*n = int32(v)
-	}
+	}).Key(name).Style(mygostyle.Width(144)).Label(placeholder)
 }
 
 // numberRange builds two number fields, from and to.
-func (a *App) numberRange(c *ui.Context, fromName, toName string, from, to *int32, most int) {
-	colors := style.Colors(c)
-	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		a.numberField(c, fromName, style.T(c, "discover.from"), from, most)
-		style.Text(ui.Text(c, "–"), style.Type(c).Body).TextColor(style.Color(colors.TextSecondary))
-		a.numberField(c, toName, style.T(c, "discover.to"), to, most)
+func (a *App) numberRange(fromName, toName string, from, to *int32, most int) {
+	colors := style.Colors()
+	ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+		a.numberField(fromName, style.T("discover.from"), from, most)
+		style.Text(ui.Text("–"), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
+		a.numberField(toName, style.T("discover.to"), to, most)
 	})
 }
 
 // listedValues builds values listed whole, as genres and streaming
 // services are, to pick from; control, when given, chooses the values
 // listed, and the section shows with it even when none is listed.
-func (a *App) listedValues(c *ui.Context, server, catalog string, filter pluginv1.DiscoverFilter, kind acquisitionv1.MediaKind, region, title string, value *[]string, control func()) {
-	t := a.filterValues(c, server, catalog, filter, kind, "", region)
+func (a *App) listedValues(server, catalog string, filter pluginv1.DiscoverFilter, kind acquisitionv1.MediaKind, region, title string, value *[]string, control func()) {
+	t := a.filterValues(server, catalog, filter, kind, "", region)
 	if t.loaded && len(t.value) == 0 && control == nil {
 		return
 	}
-	filterSection(c, title, func() {
+	filterSection(title, func() {
 		if control != nil {
 			control()
 		}
 		list := func() {
-			ui.Row(c).Gap(8).Wrap().Children(func() {
+			ui.Row().Style(mygostyle.Gap(8), mygostyle.Wrap(true)).Children(func() {
 				for _, v := range t.value {
 					on := slices.Contains(*value, v.GetId())
-					if a.toggleChip(c.Key(v.GetId()), v.GetName(), v.GetImageUrl(), on) {
+					a.toggleChip(v.GetName(), v.GetImageUrl(), on).Key(v.GetId()).OnClick(func() {
 						if on {
 							*value = slices.DeleteFunc(slices.Clone(*value), func(x string) bool { return x == v.GetId() })
 						} else {
 							*value = append(slices.Clone(*value), v.GetId())
 						}
-					}
+						a.dirty()
+					})
 				}
 			})
 		}
 		if len(t.value) > 30 {
-			ui.Scroll(c).MaxHeight(160).Children(list)
+			ui.ScrollView().Style(mygostyle.MaxHeight(160)).Children(list)
 		} else {
 			list()
 		}
@@ -462,28 +476,29 @@ func (a *App) listedValues(c *ui.Context, server, catalog string, filter pluginv
 // searchedValues builds values found by name, as studios and keywords
 // are: the chosen ones, a field, and what it finds; just the chosen ones
 // unless searchable.
-func (a *App) searchedValues(c *ui.Context, server, catalog string, filter pluginv1.DiscoverFilter, kind acquisitionv1.MediaKind, title string, value *[]namedValue, searchable bool) {
+func (a *App) searchedValues(server, catalog string, filter pluginv1.DiscoverFilter, kind acquisitionv1.MediaKind, title string, value *[]namedValue, searchable bool) {
 	st := &a.discoverState.filters
 	text := st.queries[filter]
 	if text == nil {
 		text = new("")
 		st.queries[filter] = text
 	}
-	filterSection(c, title, func() {
+	filterSection(title, func() {
 		if len(*value) > 0 {
-			ui.Row(c).Gap(8).Wrap().Children(func() {
+			ui.Row().Style(mygostyle.Gap(8), mygostyle.Wrap(true)).Children(func() {
 				for _, v := range *value {
-					if a.toggleChip(c.Key(v.ID), v.Name, "", true) {
+					a.toggleChip(v.Name, "", true).Key(v.ID).OnClick(func() {
 						*value = slices.DeleteFunc(slices.Clone(*value), func(x namedValue) bool { return x.ID == v.ID })
-					}
+						a.dirty()
+					})
 				}
 			})
 		}
 		if !searchable {
 			return
 		}
-		placeholder := style.T(c, "discover.searchValues", "filter", title)
-		if ui.TextInput(c, text).Placeholder(placeholder).Label(placeholder).FillWidth().Changed() {
+		placeholder := style.T("discover.searchValues", "filter", title)
+		ui.TextInput(bindString(text)).Placeholder(placeholder).OnChange(func() {
 			typed := *text
 			go func() {
 				time.Sleep(300 * time.Millisecond)
@@ -493,7 +508,7 @@ func (a *App) searchedValues(c *ui.Context, server, catalog string, filter plugi
 					}
 				})
 			}()
-		}
+		}).Style(mygostyle.Width(mygostyle.Fill)).Label(placeholder)
 		query := st.settled[filter]
 		if strings.TrimSpace(*text) == "" {
 			query = ""
@@ -501,19 +516,20 @@ func (a *App) searchedValues(c *ui.Context, server, catalog string, filter plugi
 		if query == "" {
 			return
 		}
-		found := a.filterValues(c, server, catalog, filter, kind, query, "")
-		ui.Scroll(c).MaxHeight(128).Children(func() {
-			ui.Row(c).Gap(8).Wrap().Children(func() {
+		found := a.filterValues(server, catalog, filter, kind, query, "")
+		ui.ScrollView().Style(mygostyle.MaxHeight(128)).Children(func() {
+			ui.Row().Style(mygostyle.Gap(8), mygostyle.Wrap(true)).Children(func() {
 				n := 0
 				for _, v := range found.value {
 					if n == 20 || slices.ContainsFunc(*value, func(x namedValue) bool { return x.ID == v.GetId() }) {
 						continue
 					}
 					n++
-					if a.toggleChip(c.Key(v.GetId()), v.GetName(), "", false) {
+					a.toggleChip(v.GetName(), "", false).Key(v.GetId()).OnClick(func() {
 						*value = append(slices.Clone(*value), namedValue{v.GetId(), v.GetName()})
 						*text, st.settled[filter] = "", ""
-					}
+						a.dirty()
+					})
 				}
 			})
 		})

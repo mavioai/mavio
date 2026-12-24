@@ -33,6 +33,7 @@ func TestServerSettings(t *testing.T) {
 	ss.general.draft.name = "Den"
 	ss.general.draft.resetPlugin = "dev.mavio.mail"
 	ss.general.draft.httpsPort = 8920
+	h.app.dirty()
 	h.settle()
 	want("Certificate", "Private key")
 	h.save(shots, "settings-general")
@@ -66,6 +67,7 @@ func TestServerSettings(t *testing.T) {
 		t.Errorf("a key was made without a name")
 	}
 	ss.apiKeys.name = "Scripts"
+	h.app.dirty()
 	h.settle()
 	h.click("Create")
 	want("Key for Scripts", "mk_secret-token", "Copy", "Never used")

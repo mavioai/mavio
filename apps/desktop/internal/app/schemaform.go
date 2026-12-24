@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	systemv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1"
@@ -271,14 +272,35 @@ func (s *schema) initial() any {
 // object of arbitrary keys, as JSON. Properties the server generates are
 // left out; a switch needing a container dependency
 // (x-mavio-requires-container) stays off until the dependency is set up.
+// schemaFormState holds per-field UI state across rebuilds of a schemaForm.
+type schemaFormState struct {
+	shown     map[string]bool
+	linesText map[string]string
+	jsonState map[string]*jsonFieldState
+	openList  map[string]int
+}
+
+type jsonFieldState struct {
+	text string
+	bad  bool
+}
+
 type schemaForm struct {
-	c *ui.Context
+	c     *ui.Context
+	state *schemaFormState
 	// options returns the options of a source, nil while they load or
 	// when they cannot be had.
 	options func(source string) []*systemv1.PluginConfigOption
 	// unset reports whether a container dependency is not set up, by its
 	// name.
 	unset func(name string) bool
+}
+
+func (f *schemaForm) formState() *schemaFormState {
+	if f.state == nil {
+		f.state = &schemaFormState{}
+	}
+	return f.state
 }
 
 // draw builds the form of a configuration object, calling set with the
@@ -292,7 +314,7 @@ func (f *schemaForm) draw(s *schema, value any, set func(any)) {
 // is the form's own group, a nested object's is bordered.
 func (f *schemaForm) objectFields(path string, s *schema, value map[string]any, set func(map[string]any), top bool) {
 	c := f.c
-	colors := style.Colors(c)
+	colors := style.Colors()
 	var props []namedSchema
 	for _, p := range s.properties {
 		if !p.schema.generated() {
@@ -334,12 +356,13 @@ func (f *schemaForm) objectFields(path string, s *schema, value map[string]any, 
 		}
 		given[spec.Settings] = gs
 	}
-	box := ui.Column(c.Key("fields" + path)).Clip()
+	boxAttrs := []mygostyle.Attr{mygostyle.Overflow(mygostyle.Clip)}
 	if top {
-		box.Radius(14).Background(style.Color(colors.Surface))
+		boxAttrs = append(boxAttrs, mygostyle.Radius(14), mygostyle.Background(style.Color(colors.Surface)))
 	} else {
-		box.Radius(12).Border(1, style.Color(colors.Border))
+		boxAttrs = append(boxAttrs, mygostyle.Radius(12), mygostyle.BorderWidth(1), mygostyle.BorderColor(style.Color(colors.Border)))
 	}
+	box := ui.Column().Key("fields" + path).Style(boxAttrs...)
 	box.Children(func() {
 		g := &settingsGroup{c: c}
 		for _, p := range props {
@@ -414,21 +437,20 @@ func cloneObject(o map[string]any) map[string]any {
 func (f *schemaForm) property(g *settingsGroup, path, name string, s *schema, required bool, value any, set func(any),
 	list []*systemv1.PluginConfigOption, choose func(string), waiting string,
 ) {
-	c := f.c
-	colors := style.Colors(c)
+	colors := style.Colors()
 	label := labelOf(name, s)
 	head := func(detail string, control func()) {
 		g.divider()
-		ui.Row(c.Key(path)).MinHeight(52).Padding(10, 16).Gap(16).AlignItems(ui.Center).Wrap().Children(func() {
-			ui.Column(c).Grow(1).Shrink(1).MinWidth(224).Children(func() {
-				ui.Row(c).Children(func() {
-					style.Text(ui.Text(c, label), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
+		ui.Row().Key(path).Style(mygostyle.MinHeight(52), mygostyle.Padding(10, 16), mygostyle.Gap(16), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
+			ui.Column().Style(mygostyle.Grow(1), mygostyle.Shrink(1), mygostyle.MinWidth(224)).Children(func() {
+				ui.Row().Children(func() {
+					style.Text(ui.Text(label), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 					if required {
-						style.Text(ui.Text(c, " *"), style.Type(c).Body).TextColor(style.Color(colors.Danger))
+						style.Text(ui.Text(" *"), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.Danger)))
 					}
 				})
 				if detail != "" {
-					style.Text(ui.Text(c, detail), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+					style.Text(ui.Text(detail), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 				}
 			})
 			if control != nil {
@@ -438,7 +460,7 @@ func (f *schemaForm) property(g *settingsGroup, path, name string, s *schema, re
 	}
 	below := func(control func()) {
 		head(s.description, nil)
-		ui.Column(c.Key(path+"#below")).Padding(0, 16, 12).Children(control)
+		ui.Column().Key(path + "#below").Style(mygostyle.Padding(0, 16, 12)).Children(control)
 	}
 	if list != nil && choose != nil {
 		head(s.description, func() { f.optionPicker(path, label, s, value, list, choose) })
@@ -453,9 +475,8 @@ func (f *schemaForm) property(g *settingsGroup, path, name string, s *schema, re
 	switch t {
 	case "boolean":
 		if waiting != "" {
-			head(style.T(c, "schema.needsContainer", "name", waiting), func() {
-				off := false
-				ui.Switch(c, &off).Label(label).Disabled(true)
+			head(style.T("schema.needsContainer", "name", waiting), func() {
+				ui.Switch(ui.NewSignal(false), "").Label(label).Disabled(true)
 			})
 			return
 		}
@@ -464,9 +485,7 @@ func (f *schemaForm) property(g *settingsGroup, path, name string, s *schema, re
 			if !ok {
 				on = s.def == true
 			}
-			if ui.Switch(c, &on).Label(label).Changed() {
-				set(on)
-			}
+			ui.Switch(bindBoolChange(&on, func(v bool) { set(v) }), "").Label(label)
 		})
 	case "enum", "string":
 		if s.choices() != nil {
@@ -487,18 +506,18 @@ func (f *schemaForm) property(g *settingsGroup, path, name string, s *schema, re
 		if !required {
 			control = func() {
 				on := isSet
-				if ui.Switch(c, &on).Label(label).Changed() {
-					if on {
+				ui.Switch(bindBoolChange(&on, func(v bool) {
+					if v {
 						set(s.initial())
 					} else {
 						set(nil)
 					}
-				}
+				}), "").Label(label)
 			}
 		}
 		head(s.description, control)
 		if isSet || required {
-			ui.Column(c.Key(path+"#object")).Padding(0, 16, 12).Children(func() {
+			ui.Column().Key(path + "#object").Style(mygostyle.Padding(0, 16, 12)).Children(func() {
 				f.objectFields(path, s, o, func(v map[string]any) { set(v) }, false)
 			})
 		}
@@ -551,84 +570,90 @@ const tagsAbove = 8
 // textField builds a text input, revealed by a button when it holds a
 // secret.
 func (f *schemaForm) textField(path, label string, secret bool, s *schema, required bool, value any, set func(any)) {
-	c := f.c
-	colors := style.Colors(c)
+	colors := style.Colors()
+	dirty := currentDirty()
+	fs := f.formState()
+	if fs.shown == nil {
+		fs.shown = map[string]bool{}
+	}
+	shown := fs.shown[path]
 	text, _ := value.(string)
-	row := ui.Row(c.Key(path + "#text")).Width(320).Gap(4).AlignItems(ui.Center)
-	shown := ui.Local(row, "shown", func() bool { return false })
+	row := ui.Row().Key(path+"#text").Style(mygostyle.Width(320), mygostyle.Gap(4), mygostyle.Align(mygostyle.Center))
 	row.Children(func() {
-		in := ui.TextInput(c, &text).Grow(1).Label(label)
+		in := ui.TextInput(bindSignal(&text, func(v string) {
+			if v == "" && !required {
+				set(nil)
+			} else {
+				set(v)
+			}
+		}))
 		if d, ok := s.def.(string); ok {
 			in.Placeholder(d)
 		}
-		if secret && !*shown {
-			in.Password()
+		if secret && !shown {
+			in.Password(true)
 		}
-		if in.Changed() {
-			if text == "" && !required {
-				set(nil)
-			} else {
-				set(text)
-			}
-		}
+		in.Style(mygostyle.Grow(1)).Label(label)
 		if secret {
-			tip := style.T(c, "schema.show")
+			tip := style.T("schema.show")
 			icon := "key"
-			if *shown {
-				tip, icon = style.T(c, "schema.hide"), "lock"
+			if shown {
+				tip, icon = style.T("schema.hide"), "lock"
 			}
-			b := ui.ButtonBase(c).Size(28, 28).Radius(6).Center().Label(tip).Tooltip(tip)
-			if b.Hovered() {
-				b.Background(style.Color(colors.Fill))
-			}
+			b := ui.ButtonBase().Style(
+				mygostyle.Width(28),
+				mygostyle.Height(28),
+				mygostyle.Radius(6),
+				mygostyle.Align(mygostyle.Center),
+				mygostyle.Justify(mygostyle.Center),
+				mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+			).Label(tip).Tooltip(tip)
 			b.Children(func() {
-				ui.Icon(c, style.Icon(icon, false)).Size(16, 16).TextColor(style.Color(colors.TextSecondary))
+				ui.Icon(style.Icon(icon, false)).Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.TextColor(style.Color(colors.TextSecondary)))
 			})
-			if b.Clicked() {
-				*shown = !*shown
-			}
+			b.OnClick(func() {
+				fs.shown[path] = !shown
+				dirty()
+			})
 		}
 	})
 }
 
 // numberField builds a number input, empty while unset.
 func (f *schemaForm) numberField(path, label string, integer bool, s *schema, value any, set func(any)) {
-	c := f.c
 	text := ""
 	if n, ok := value.(float64); ok {
 		text = strconv.FormatFloat(n, 'f', -1, 64)
 	}
-	in := ui.TextInput(c.Key(path+"#number"), &text).Width(160).Label(label)
+	in := ui.TextInput(bindSignal(&text, func(v string) {
+		v = strings.TrimSpace(v)
+		if v == "" {
+			set(nil)
+			return
+		}
+		n, err := strconv.ParseFloat(v, 64)
+		if err != nil || math.IsNaN(n) {
+			return
+		}
+		if integer {
+			n = math.Trunc(n)
+		}
+		if s.minimum != nil {
+			n = max(n, *s.minimum)
+		}
+		if s.maximum != nil {
+			n = min(n, *s.maximum)
+		}
+		set(n)
+	}))
 	if s.hasDefault {
 		in.Placeholder(jsonLabel(s.def))
 	}
-	if !in.Changed() {
-		return
-	}
-	text = strings.TrimSpace(text)
-	if text == "" {
-		set(nil)
-		return
-	}
-	n, err := strconv.ParseFloat(text, 64)
-	if err != nil || math.IsNaN(n) {
-		return
-	}
-	if integer {
-		n = math.Trunc(n)
-	}
-	if s.minimum != nil {
-		n = max(n, *s.minimum)
-	}
-	if s.maximum != nil {
-		n = min(n, *s.maximum)
-	}
-	set(n)
+	in.Key(path + "#number").Style(mygostyle.Width(160)).Label(label)
 }
 
 // enumField builds a choice of an enumeration; unset shows the default.
 func (f *schemaForm) enumField(label string, s *schema, required bool, value any, set func(any)) {
-	c := f.c
 	options := s.choices()
 	index := slices.IndexFunc(options, func(o schemaChoice) bool { return jsonEqual(o.value, value) })
 	var labels []string
@@ -640,7 +665,7 @@ func (f *schemaForm) enumField(label string, s *schema, required bool, value any
 			if i := slices.IndexFunc(options, func(o schemaChoice) bool { return jsonEqual(o.value, s.def) }); i >= 0 {
 				d = options[i].label
 			}
-			empty = style.T(c, "schema.default", "value", d)
+			empty = style.T("schema.default", "value", d)
 		}
 		labels, values = append(labels, empty), append(values, nil)
 	}
@@ -651,24 +676,24 @@ func (f *schemaForm) enumField(label string, s *schema, required bool, value any
 	if index >= 0 {
 		i = len(labels) - len(options) + index
 	}
-	if choose(c, label, &i, labels) {
+	choose(label, &i, labels, func(i int) {
 		set(values[i])
-	}
+	})
 }
 
 // enumSet builds values chosen among an enumeration, as checkboxes.
 func (f *schemaForm) enumSet(s *schema, value []any, set func([]any)) {
-	c := f.c
-	ui.Row(c).Gap(20).Wrap().Children(func() {
+	ui.Row().Style(mygostyle.Gap(20), mygostyle.Wrap(true)).Children(func() {
 		for i, o := range s.choices() {
-			on := slices.ContainsFunc(value, func(v any) bool { return jsonEqual(v, o.value) })
-			if ui.Checkbox(c.Key(i), &on, o.label).Changed() {
-				if on {
-					set(append(slices.Clone(value), o.value))
+			opt := o
+			on := slices.ContainsFunc(value, func(v any) bool { return jsonEqual(v, opt.value) })
+			ui.Checkbox(bindBoolChange(&on, func(v bool) {
+				if v {
+					set(append(slices.Clone(value), opt.value))
 				} else {
-					set(slices.DeleteFunc(slices.Clone(value), func(v any) bool { return jsonEqual(v, o.value) }))
+					set(slices.DeleteFunc(slices.Clone(value), func(x any) bool { return jsonEqual(x, opt.value) }))
 				}
-			}
+			}), opt.label).Key(i)
 		}
 	})
 }
@@ -677,8 +702,7 @@ func (f *schemaForm) enumSet(s *schema, value []any, set func([]any)) {
 // removed by its button, but the last, and the others added from a
 // searchable choice.
 func (f *schemaForm) tagSet(path, label string, s *schema, value []any, set func([]any)) {
-	c := f.c
-	colors := style.Colors(c)
+	colors := style.Colors()
 	options := s.choices()
 	title := func(v any) string {
 		if i := slices.IndexFunc(options, func(o schemaChoice) bool { return jsonEqual(o.value, v) }); i >= 0 {
@@ -692,25 +716,29 @@ func (f *schemaForm) tagSet(path, label string, s *schema, value []any, set func
 			rest = append(rest, o)
 		}
 	}
-	ui.Row(c.Key(path + "#tags")).Gap(8).Wrap().AlignItems(ui.Center).Children(func() {
+	ui.Row().Key(path+"#tags").Style(mygostyle.Gap(8), mygostyle.Wrap(true), mygostyle.Align(mygostyle.Center)).Children(func() {
 		for i, v := range value {
-			ui.Row(c.Key(i)).MinHeight(28).Padding(0, 4, 0, 10).Gap(4).Radius(999).AlignItems(ui.Center).
-				Background(style.Color(colors.Fill)).Children(func() {
-				style.Text(ui.Text(c, title(v)), style.Type(c).Footnote).TextColor(style.Color(colors.TextPrimary))
+			idx := i
+			ui.Row().Key(i).Style(mygostyle.MinHeight(28), mygostyle.Padding(0, 4, 0, 10), mygostyle.Gap(4), mygostyle.Radius(999), mygostyle.Align(mygostyle.Center), mygostyle.Background(style.Color(colors.Fill))).Children(func() {
+				style.Text(ui.Text(title(v)), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 				if len(value) < 2 {
 					return
 				}
-				remove := style.T(c, "schema.remove") + " " + title(v)
-				b := ui.ButtonBase(c).Size(20, 20).Radius(999).Center().Label(remove)
-				if b.Hovered() {
-					b.Background(style.Color(colors.FillSelected))
-				}
+				remove := style.T("schema.remove") + " " + title(v)
+				b := ui.ButtonBase().Style(
+					mygostyle.Width(20),
+					mygostyle.Height(20),
+					mygostyle.Radius(999),
+					mygostyle.Align(mygostyle.Center),
+					mygostyle.Justify(mygostyle.Center),
+					mygostyle.Hover(mygostyle.Background(style.Color(colors.FillSelected))),
+				).Label(remove)
 				b.Children(func() {
-					ui.Icon(c, style.Icon("close", false)).Size(12, 12).TextColor(style.Color(colors.TextSecondary))
+					ui.Icon(style.Icon("close", false)).Style(mygostyle.Width(12), mygostyle.Height(12), mygostyle.TextColor(style.Color(colors.TextSecondary)))
 				})
-				if b.Clicked() {
-					set(slices.Delete(slices.Clone(value), i, i+1))
-				}
+				b.OnClick(func() {
+					set(slices.Delete(slices.Clone(value), idx, idx+1))
+				})
 			})
 		}
 		if len(rest) == 0 {
@@ -721,18 +749,17 @@ func (f *schemaForm) tagSet(path, label string, s *schema, value []any, set func
 			labels[i] = o.label
 		}
 		chosen := ""
-		if ui.Combobox(c.Key("add"), &chosen, labels).Width(192).Label(label).Placeholder(style.T(c, "schema.add")).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
+		ui.Combobox(bindSignal(&chosen, func(v string) {
+			if i := slices.Index(labels, v); i >= 0 {
 				set(append(slices.Clone(value), rest[i].value))
 			}
-		}
+		}), labels).Placeholder(style.T("schema.add")).Key("add").Style(mygostyle.Width(192)).Label(label)
 	})
 }
 
 // optionPicker builds a searchable choice among a source's options, by
 // name: the proxies none first, then the system proxy, then the others.
 func (f *schemaForm) optionPicker(path, label string, s *schema, value any, list []*systemv1.PluginConfigOption, choose func(string)) {
-	c := f.c
 	type option struct{ value, label string }
 	var options []option
 	sorted := slices.Clone(list)
@@ -740,9 +767,9 @@ func (f *schemaForm) optionPicker(path, label string, s *schema, value any, list
 		return strings.Compare(strings.ToLower(a.GetName()), strings.ToLower(b.GetName()))
 	})
 	if s.options.Source == "proxies" {
-		options = append(options, option{"", style.T(c, "proxies.none")})
+		options = append(options, option{"", style.T("proxies.none")})
 		if slices.ContainsFunc(list, func(o *systemv1.PluginConfigOption) bool { return o.GetValue() == systemProxyID }) {
-			options = append(options, option{systemProxyID, style.T(c, "proxies.system")})
+			options = append(options, option{systemProxyID, style.T("proxies.system")})
 		}
 		sorted = slices.DeleteFunc(sorted, func(o *systemv1.PluginConfigOption) bool { return o.GetValue() == systemProxyID })
 	}
@@ -767,82 +794,89 @@ func (f *schemaForm) optionPicker(path, label string, s *schema, value any, list
 			chosen = o.label
 		}
 	}
-	if ui.Combobox(c.Key(path+"#picker"), &chosen, labels).Width(320).Label(label).Placeholder(style.T(c, "schema.choose")).Changed() {
-		if i := slices.Index(labels, chosen); i >= 0 {
+	ui.Combobox(bindSignal(&chosen, func(v string) {
+		if i := slices.Index(labels, v); i >= 0 {
 			choose(options[i].value)
 		}
-	}
+	}), labels).Placeholder(style.T("schema.choose")).Key(path + "#picker").Style(mygostyle.Width(320)).Label(label)
 }
 
 // lines builds a list of strings or numbers, one per line.
 func (f *schemaForm) lines(path, label string, numeric bool, value []any, set func([]any)) {
-	c := f.c
-	area := ui.Column(c.Key(path + "#lines"))
-	text := ui.Local(area, "text", func() string {
+	fs := f.formState()
+	if fs.linesText == nil {
+		fs.linesText = map[string]string{}
+	}
+	text, ok := fs.linesText[path]
+	if !ok {
 		parts := make([]string, len(value))
 		for i, v := range value {
 			parts[i] = jsonLabel(v)
 		}
-		return strings.Join(parts, "\n")
-	})
+		text = strings.Join(parts, "\n")
+		fs.linesText[path] = text
+	}
+	area := ui.Column().Key(path + "#lines")
 	area.Children(func() {
-		in := ui.TextArea(c, text).MinHeight(80).Label(label).Placeholder(style.T(c, "schema.onePerLine")).Font("SF Mono, Menlo, monospace")
-		if !in.Changed() {
-			return
-		}
-		var out []any
-		for l := range strings.SplitSeq(*text, "\n") {
-			l = strings.TrimSpace(l)
-			if l == "" {
-				continue
+		ui.TextArea(bindSignal(&text, func(v string) {
+			fs.linesText[path] = v
+			var out []any
+			for l := range strings.SplitSeq(v, "\n") {
+				l = strings.TrimSpace(l)
+				if l == "" {
+					continue
+				}
+				if !numeric {
+					out = append(out, l)
+				} else if n, err := strconv.ParseFloat(l, 64); err == nil {
+					out = append(out, n)
+				}
 			}
-			if !numeric {
-				out = append(out, l)
-			} else if n, err := strconv.ParseFloat(l, 64); err == nil {
-				out = append(out, n)
-			}
-		}
-		set(out)
+			set(out)
+		})).Placeholder(style.T("schema.onePerLine")).Style(mygostyle.MinHeight(80), mygostyle.Font("SF Mono, Menlo, monospace")).Label(label)
 	})
 }
 
 // jsonField builds a value of no shape the form knows, edited as JSON.
 func (f *schemaForm) jsonField(path string, value any, set func(any)) {
-	c := f.c
-	colors := style.Colors(c)
-	box := ui.Column(c.Key(path + "#json")).Gap(4)
-	type state struct {
-		text string
-		bad  bool
+	colors := style.Colors()
+	dirty := currentDirty()
+	fs := f.formState()
+	if fs.jsonState == nil {
+		fs.jsonState = map[string]*jsonFieldState{}
 	}
-	st := ui.Local(box, "json", func() state {
-		if value == nil {
-			return state{}
+	st, ok := fs.jsonState[path]
+	if !ok {
+		st = &jsonFieldState{}
+		if value != nil {
+			b, _ := json.MarshalIndent(value, "", "  ")
+			st.text = string(b)
 		}
-		b, _ := json.MarshalIndent(value, "", "  ")
-		return state{text: string(b)}
-	})
+		fs.jsonState[path] = st
+	}
+	box := ui.Column().Key(path + "#json").Style(mygostyle.Gap(4))
 	box.Children(func() {
-		in := ui.TextArea(c, &st.text).MinHeight(96).Font("SF Mono, Menlo, monospace")
+		attrs := []mygostyle.Attr{mygostyle.MinHeight(96), mygostyle.Font("SF Mono, Menlo, monospace")}
 		if st.bad {
-			in.Border(1, style.Color(colors.Danger))
+			attrs = append(attrs, mygostyle.BorderWidth(1), mygostyle.BorderColor(style.Color(colors.Danger)))
 		}
-		if in.Changed() {
-			if strings.TrimSpace(st.text) == "" {
+		ui.TextArea(bindSignal(&st.text, func(txt string) {
+			if strings.TrimSpace(txt) == "" {
 				st.bad = false
 				set(nil)
 			} else {
 				var v any
-				if err := json.Unmarshal([]byte(st.text), &v); err != nil {
+				if err := json.Unmarshal([]byte(txt), &v); err != nil {
 					st.bad = true
+					dirty()
 				} else {
 					st.bad = false
 					set(v)
 				}
 			}
-		}
+		})).Style(attrs...)
 		if st.bad {
-			style.Text(ui.Text(c, style.T(c, "schema.invalidJson")), style.Type(c).Footnote).TextColor(style.Color(colors.Danger))
+			style.Text(ui.Text(style.T("schema.invalidJson")), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.Danger)))
 		}
 	})
 }
@@ -870,60 +904,71 @@ func (f *schemaForm) itemTitle(s *schema, v any, i int) string {
 			return x
 		}
 	}
-	return style.T(f.c, "schema.item", "number", strconv.Itoa(i+1))
+	return style.T("schema.item", "number", strconv.Itoa(i+1))
 }
 
 // objectList builds the objects of a list, as cards that open to their
 // fields.
 func (f *schemaForm) objectList(path string, s *schema, value []any, set func([]any)) {
-	c := f.c
-	colors := style.Colors(c)
-	list := ui.Column(c.Key(path + "#list")).Gap(8)
-	open := ui.Local(list, "open", func() int { return -1 })
+	colors := style.Colors()
+	dirty := currentDirty()
+	fs := f.formState()
+	if fs.openList == nil {
+		fs.openList = map[string]int{}
+	}
+	open, ok := fs.openList[path]
+	if !ok {
+		open = -1
+		fs.openList[path] = open
+	}
+	list := ui.Column().Key(path + "#list").Style(mygostyle.Gap(8))
 	list.Children(func() {
 		for i, v := range value {
+			idx := i
 			// Items have no identity of their own: their place and the
 			// list's length key them, so that removing one draws the rest
 			// anew.
-			ui.Column(c.Key(fmt.Sprintf("%d/%d", i, len(value)))).Radius(12).Border(1, style.Color(colors.Border)).Clip().Children(func() {
-				title := f.itemTitle(s, v, i)
-				ui.Row(c).Padding(6, 12).Gap(8).AlignItems(ui.Center).Children(func() {
-					b := ui.ButtonBase(c).MinHeight(36).Grow(1).MinWidth(0).Gap(8).AlignItems(ui.Center).Justify(ui.Start).Label(title)
+			ui.Column().Key(fmt.Sprintf("%d/%d", i, len(value))).Style(mygostyle.Radius(12), mygostyle.BorderWidth(1), mygostyle.BorderColor(style.Color(colors.Border)), mygostyle.Overflow(mygostyle.Clip)).Children(func() {
+				title := f.itemTitle(s, v, idx)
+				ui.Row().Style(mygostyle.Padding(6, 12), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+					b := ui.ButtonBase().Style(mygostyle.MinHeight(36), mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Start)).Label(title)
 					b.Children(func() {
-						icon := ui.Icon(c, style.Icon("expand", false)).Size(16, 16).TextColor(style.Color(colors.TextPrimary))
-						if *open != i {
-							icon.Rotate(-90)
+						iconAttrs := []mygostyle.Attr{mygostyle.Width(16), mygostyle.Height(16), mygostyle.TextColor(style.Color(colors.TextPrimary))}
+						if open != idx {
+							iconAttrs = append(iconAttrs, mygostyle.Rotate(-90))
 						}
-						style.Text(ui.Text(c, title), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).SingleLine()
+						ui.Icon(style.Icon("expand", false)).Style(iconAttrs...)
+						style.Text(ui.Text(title), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true))
 					})
-					if b.Clicked() {
-						if *open == i {
-							*open = -1
+					b.OnClick(func() {
+						if fs.openList[path] == idx {
+							fs.openList[path] = -1
 						} else {
-							*open = i
+							fs.openList[path] = idx
 						}
-					}
-					if dangerButton(c.Key("remove"), style.T(c, "schema.remove"), false) {
-						*open = -1
-						set(slices.Delete(slices.Clone(value), i, i+1))
-					}
+						dirty()
+					})
+					dangerButton(style.T("schema.remove"), false, func() {
+						fs.openList[path] = -1
+						set(slices.Delete(slices.Clone(value), idx, idx+1))
+					})
 				})
-				if *open == i {
-					ui.Box(c).Height(1).Background(style.Color(colors.Border))
+				if open == idx {
+					ui.Box().Style(mygostyle.Height(1), mygostyle.Background(style.Color(colors.Border)))
 					o, _ := v.(map[string]any)
-					f.objectFields(fmt.Sprintf("%s/%d", path, i), s, o, func(o map[string]any) {
+					f.objectFields(fmt.Sprintf("%s/%d", path, idx), s, o, func(o map[string]any) {
 						next := slices.Clone(value)
-						next[i] = o
+						next[idx] = o
 						set(next)
 					}, false)
 				}
 			})
 		}
-		ui.Row(c.Key("add")).Children(func() {
-			if smallButton(c, style.T(c, "schema.add"), false) {
-				*open = len(value)
+		ui.Row().Key("add").Children(func() {
+			smallButton(style.T("schema.add"), false, func() {
+				fs.openList[path] = len(value)
 				set(append(slices.Clone(value), s.initial()))
-			}
+			})
 		})
 	})
 }

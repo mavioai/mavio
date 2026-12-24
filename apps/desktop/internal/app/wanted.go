@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"google.golang.org/protobuf/proto"
 
@@ -48,74 +49,73 @@ func episodeCode(season, episode int32) string {
 	return fmt.Sprintf("S%02dE%02d", season, episode)
 }
 
-func (a *App) wantedSection(c *ui.Context) {
+func (a *App) wantedSection() {
 	st := &a.settingsState.admin.wanted
 	if st.limit == 0 {
 		st.limit = wantedPage
 	}
-	sectionHeader(c, style.T(c, "settings.wanted"), style.T(c, "wanted.message"))
+	sectionHeader(style.T("settings.wanted"), style.T("wanted.message"))
 	filter, kind, limit := wantedFilters[st.filter], wantedKinds[st.kind], int32(st.limit)
 	t := adminTask(a, &st.list, "wanted", func(ctx context.Context, s string) (*acquisitionv1.ListWantedResponse, error) {
 		return a.wantedService(s).ListWanted(ctx, acquisitionv1.ListWantedRequest_builder{Filter: &filter, Kind: &kind, Limit: &limit}.Build())
 	}, st.filter, st.kind, st.limit)
 	total := t.value.GetTotal()
-	ui.Row(c).Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
-		changed := choose(c, style.T(c, "wanted.filter"), &st.filter, []string{style.T(c, "wanted.missing"), style.T(c, "wanted.cutoffUnmet")})
-		if choose(c, style.T(c, "wanted.kind"), &st.kind, []string{style.T(c, "wanted.movies"), style.T(c, "wanted.episodes")}) || changed {
-			st.queued, st.limit = nil, wantedPage
-		}
-		ui.Box(c).Grow(1)
-		label := style.T(c, "wanted.rssSync")
+	ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
+		reset := func(int) { st.queued, st.limit = nil, wantedPage }
+		choose(style.T("wanted.filter"), &st.filter, []string{style.T("wanted.missing"), style.T("wanted.cutoffUnmet")}, reset)
+		choose(style.T("wanted.kind"), &st.kind, []string{style.T("wanted.movies"), style.T("wanted.episodes")}, reset)
+		ui.Box().Style(mygostyle.Grow(1))
+		label := style.T("wanted.rssSync")
 		if st.busy == "rss" {
 			label = "…"
 		}
-		if smallButton(c, label, st.busy == "rss") {
+		smallButton(label, st.busy == "rss").OnClick(func() {
 			a.wantedAction("rss", func(ctx context.Context, s string) error {
 				_, err := a.wantedService(s).SyncRSS(ctx, &acquisitionv1.SyncRSSRequest{})
 				return err
 			}, func() { st.synced = true })
-		}
-		label = style.T(c, "wanted.searchAll")
+		})
+		label = style.T("wanted.searchAll")
 		if st.busy == "search" {
 			label = "…"
 		}
-		if ui.PrimaryButton(c, label).Disabled(st.busy == "search" || total == 0).Clicked() {
+		ui.PrimaryButton(label).Disabled(st.busy == "search" || total == 0).OnClick(func() {
 			var queued int32
 			a.wantedAction("search", func(ctx context.Context, s string) error {
 				res, err := a.wantedService(s).SearchWanted(ctx, acquisitionv1.SearchWantedRequest_builder{Filter: &filter, Kind: &kind}.Build())
 				queued = res.GetQueued()
 				return err
 			}, func() { st.queued = &queued })
-		}
+		})
 	})
 	var notes []string
 	if st.queued != nil {
-		notes = append(notes, style.T(c, "wanted.queued", "count", *st.queued))
+		notes = append(notes, style.T("wanted.queued", "count", *st.queued))
 	}
 	if st.synced {
-		notes = append(notes, style.T(c, "wanted.rssQueued"))
+		notes = append(notes, style.T("wanted.rssQueued"))
 	}
 	if len(notes) > 0 {
-		secondaryText(c, joinDetail(notes...))
+		secondaryText(joinDetail(notes...))
 	}
 	if st.err != nil {
-		dangerText(c, errorMessage(c, st.err))
+		dangerText(errorMessage(st.err))
 	}
 	footer := ""
 	if t.loaded && t.err == nil {
-		footer = style.T(c, "wanted.count", "count", total)
+		footer = style.T("wanted.count", "count", total)
 	}
-	group(c, "wanted", "", footer, func(g *settingsGroup) {
+	group("wanted", "", footer, func(g *settingsGroup) {
 		shown := 0
 		if kind == acquisitionv1.WantedKind_WANTED_KIND_MOVIE {
 			for _, m := range t.value.GetMovies() {
 				label := wantedMovieLabel(m)
 				var detail []string
 				if m.GetQuality() != "" {
-					detail = append(detail, style.T(c, "wanted.has", "quality", m.GetQuality()))
+					detail = append(detail, style.T("wanted.has", "quality", m.GetQuality()))
 				}
 				if !m.GetAvailable() {
-					detail = append(detail, style.T(c, "wanted.notAvailable"))
+					detail = append(detail, style.T("wanted.notAvailable"))
 				}
 				a.wantedRow(g, m.GetItemId(), true, label, joinDetail(detail...), lastSearch(m.GetWanted()))
 			}
@@ -131,10 +131,10 @@ func (a *App) wantedSection(c *ui.Context) {
 					detail = append(detail, mediumDate(e.GetAirTime().AsTime()))
 				}
 				if e.GetAbsoluteNumber() > 0 {
-					detail = append(detail, style.T(c, "wanted.absolute", "number", e.GetAbsoluteNumber()))
+					detail = append(detail, style.T("wanted.absolute", "number", e.GetAbsoluteNumber()))
 				}
 				if e.GetQuality() != "" {
-					detail = append(detail, style.T(c, "wanted.has", "quality", e.GetQuality()))
+					detail = append(detail, style.T("wanted.has", "quality", e.GetQuality()))
 				}
 				a.wantedRow(g, e.GetItemId(), false, label, joinDetail(detail...), lastSearch(e.GetWanted()))
 			}
@@ -145,11 +145,14 @@ func (a *App) wantedSection(c *ui.Context) {
 		}
 		switch {
 		case t.err != nil:
-			g.note(errorMessage(c, t.err), true)
+			g.note(errorMessage(t.err), true)
 		case t.loaded && total == 0:
-			g.note(style.T(c, "wanted.none"), false)
-		case int32(shown) < total && g.more(style.T(c, "activity.showMore")):
-			st.limit += wantedPage
+			g.note(style.T("wanted.none"), false)
+		case int32(shown) < total:
+			g.more(style.T("activity.showMore")).OnClick(func() {
+				st.limit += wantedPage
+				a.dirty()
+			})
 		}
 	})
 }
@@ -160,6 +163,7 @@ func (a *App) wantedSection(c *ui.Context) {
 func (a *App) wantedAction(what string, fn func(ctx context.Context, server string) error, done func()) {
 	st := &a.settingsState.admin.wanted
 	st.busy, st.err = what, nil
+	a.dirty()
 	server := a.chosenServer().GetId()
 	go func() {
 		err := fn(a.ctx, server)
@@ -177,23 +181,22 @@ func (a *App) wantedAction(what string, fn func(ctx context.Context, server stri
 // details, what it has, and searching for it and unmonitoring it; last is
 // when its movie or series was last searched for.
 func (a *App) wantedRow(g *settingsGroup, id string, movie bool, label, detail string, last time.Time) {
-	c := g.c
 	st := &a.settingsState.admin.wanted
-	colors := style.Colors(c)
+	colors := style.Colors()
 	server := a.chosenServer().GetId()
 	if s, ok := st.searched[id]; ok && s.done(last, time.Now()) {
 		delete(st.searched, id)
 	}
 	_, searchingNow := st.searched[id]
 	g.divider()
-	ui.Row(c.Key(id)).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Children(func() {
-		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-			a.itemLink(c, id, label, style.Type(c).Body)
+	ui.Row().Key(id).Style(mygostyle.MinHeight(52), mygostyle.Padding(10, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
+			a.itemLink(id, label, style.Type().Body)
 			if detail != "" {
-				style.Text(ui.Text(c, detail), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+				style.Text(ui.Text(detail), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 			}
 			if err := st.errs[id]; err != nil {
-				style.Text(ui.Text(c, errorMessage(c, err)), style.Type(c).Footnote).TextColor(style.Color(colors.Danger))
+				style.Text(ui.Text(errorMessage(err)), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.Danger)))
 			}
 		})
 		act := func(what string, fn func(ctx context.Context, w acquisitionv1connect.WantedServiceClient) error) {
@@ -202,6 +205,7 @@ func (a *App) wantedRow(g *settingsGroup, id string, movie bool, label, detail s
 			}
 			st.busy = what + id
 			delete(st.errs, id)
+			a.dirty()
 			go func() {
 				err := fn(a.ctx, a.wantedService(server))
 				a.opts.Update(func() {
@@ -220,7 +224,10 @@ func (a *App) wantedRow(g *settingsGroup, id string, movie bool, label, detail s
 				})
 			}()
 		}
-		if linkButton(c, style.T(c, "wanted.unmonitor")).Disabled(st.busy == "unmonitor"+id).Clicked() && st.busy != "unmonitor"+id {
+		linkButton(style.T("wanted.unmonitor")).Disabled(st.busy == "unmonitor"+id).OnClick(func() {
+			if st.busy == "unmonitor"+id {
+				return
+			}
 			act("unmonitor", func(ctx context.Context, w acquisitionv1connect.WantedServiceClient) error {
 				if !movie {
 					_, err := w.SetMonitored(ctx, acquisitionv1.SetMonitoredRequest_builder{
@@ -238,17 +245,17 @@ func (a *App) wantedRow(g *settingsGroup, id string, movie bool, label, detail s
 				_, err = w.UpdateWanted(ctx, acquisitionv1.UpdateWantedRequest_builder{Wanted: next}.Build())
 				return err
 			})
-		}
-		label := style.T(c, "wanted.search")
+		})
+		label := style.T("wanted.search")
 		if searchingNow {
-			label = style.T(c, "wanted.searching")
+			label = style.T("wanted.searching")
 		}
-		if smallButton(c, label, searchingNow || st.busy == "search"+id) {
+		smallButton(label, searchingNow || st.busy == "search"+id).OnClick(func() {
 			act("search", func(ctx context.Context, w acquisitionv1connect.WantedServiceClient) error {
 				_, err := w.SearchWanted(ctx, acquisitionv1.SearchWantedRequest_builder{ItemIds: []string{id}}.Build())
 				return err
 			})
-		}
+		})
 	})
 }
 

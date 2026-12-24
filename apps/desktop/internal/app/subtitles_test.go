@@ -46,6 +46,7 @@ func TestSubtitles(t *testing.T) {
 		t.Fatalf("len(items) = %d, want = 3", n)
 	}
 	st.mustContain = "WEB\n\nBluRay "
+	h.app.dirty()
 	h.settle()
 	h.save(shots, "settings-subtitles-profile")
 	h.click("Save")
@@ -61,6 +62,7 @@ func TestSubtitles(t *testing.T) {
 	h.settle()
 	want("New Subtitle Profile")
 	st.profile.SetName("Anime")
+	h.app.dirty()
 	h.settle()
 	h.click("Save")
 	path(subtitlesPath("profile", "new1"))
@@ -106,6 +108,7 @@ func TestSubtitles(t *testing.T) {
 	h.settle()
 	want("Google Translate", "Retries")
 	st.draft.GetTranslation().SetFallbackTranslators([]string{"ai/anthropic/claude-sonnet-5-5"})
+	h.app.dirty()
 	h.settle()
 	want("Claude Sonnet 5.5 (anthropic)")
 	h.save(shots, "settings-subtitles-translation")

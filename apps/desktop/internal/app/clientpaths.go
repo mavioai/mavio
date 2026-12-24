@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
@@ -56,7 +57,7 @@ func validServerFolder(s string) bool {
 // downloads in, with where the server reads each, whether it can, and the
 // libraries imports from it hard link to. A container's client takes no
 // folders of its own: they are its container's.
-func (a *App) downloadClientPage(c *ui.Context, id string) {
+func (a *App) downloadClientPage(id string) {
 	st := &a.settingsState.admin.acquisition
 	pluginID, clientID, _ := strings.Cut(id, "/")
 	clients := adminTask(a, &st.clients, "download-clients", func(ctx context.Context, s string) (*acquisitionv1.ListDownloadClientsResponse, error) {
@@ -70,16 +71,16 @@ func (a *App) downloadClientPage(c *ui.Context, id string) {
 	}
 	offline := pluginID == offlineProvider
 	readOnly := client.GetContainer() != "" || offline
-	a.backTo(c, style.T(c, "settings.acquisition"), acquisitionPath("", ""))
-	sectionHeader(c, cmpOr(client.GetName(), clientID), style.T(c, "client.message"))
+	a.backTo(style.T("settings.acquisition"), acquisitionPath("", ""))
+	sectionHeader(cmpOr(client.GetName(), clientID), style.T("client.message"))
 	t := adminTask(a, &st.paths, "client-paths/"+id, func(ctx context.Context, s string) (*acquisitionv1.GetDownloadClientPathsResponse, error) {
 		return a.downloadService(s).GetDownloadClientPaths(ctx, acquisitionv1.GetDownloadClientPathsRequest_builder{PluginId: &pluginID, ClientId: &clientID}.Build())
 	})
-	group(c, "link", "", "", func(g *settingsGroup) {
+	group("link", "", "", func(g *settingsGroup) {
 		if offline {
-			if g.link("remote", "cloud", ui.RGB(0x30, 0xB0, 0xC7), style.T(c, "client.remote"), clientID, true) {
+			g.link("remote", "cloud", mygostyle.RGB(0x30, 0xB0, 0xC7), style.T("client.remote"), clientID, true, func() {
 				a.router.Push(storagePath(clientID))
-			}
+			})
 			return
 		}
 		name := pluginID
@@ -88,9 +89,9 @@ func (a *App) downloadClientPage(c *ui.Context, id string) {
 				name = m.GetName()
 			}
 		}
-		if g.link("plugin", "plugins", ui.RGB(0x58, 0x56, 0xD6), style.T(c, "client.settings"), name, true) {
+		g.link("plugin", "plugins", mygostyle.RGB(0x58, 0x56, 0xD6), style.T("client.settings"), name, true, func() {
 			a.router.Push(pluginsPath(pluginID, false))
-		}
+		})
 	})
 	saved := t.value.GetPaths()
 	if t.loaded && (st.folders == nil || st.folders.from != t.value && slices.Equal(st.folders.list, folderDraftsOf(st.folders.from.GetPaths()))) {
@@ -107,8 +108,8 @@ func (a *App) downloadClientPage(c *ui.Context, id string) {
 	case client.GetContainer() != "":
 		footer = "client.containerFooter"
 	}
-	colors := style.Colors(c)
-	group(c, "folders", style.T(c, "client.folders"), style.T(c, footer), func(g *settingsGroup) {
+	colors := style.Colors()
+	group("folders", style.T("client.folders"), style.T(footer), func(g *settingsGroup) {
 		for i := range d {
 			x := &d[i]
 			var p *acquisitionv1.DownloadClientPath
@@ -122,27 +123,32 @@ func (a *App) downloadClientPage(c *ui.Context, id string) {
 			fixed := x.container || readOnly
 			unchanged := p != nil && x.local == p.GetLocalPath()
 			g.divider()
-			ui.Column(c.Key(fmt.Sprint("folder-", i))).Padding(12, 16).Gap(8).Children(func() {
+			ui.Column().Key(fmt.Sprint("folder-", i)).Style(mygostyle.Padding(12, 16), mygostyle.Gap(8)).Children(func() {
 				mono := func(s string) ui.Element {
-					return style.Text(ui.Text(c, s), style.Type(c).Body).Font("SF Mono, Menlo, monospace").TextColor(style.Color(colors.TextPrimary)).Selectable()
+					return style.Text(ui.Text(s), style.Type().Body).Style(mygostyle.Font("SF Mono, Menlo, monospace"), mygostyle.TextColor(style.Color(colors.TextPrimary))).Selectable()
 				}
 				if x.added {
-					ui.TextInput(c, &x.remote).FillWidth().Label(style.T(c, "client.clientFolder")).Placeholder(style.T(c, "client.clientFolder"))
+					ui.TextInput(bindStringDirty(&x.remote)).Placeholder(style.T("client.clientFolder")).Style(mygostyle.Width(mygostyle.Fill)).Label(style.T("client.clientFolder"))
 				} else {
 					mono(x.remote)
 				}
-				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					secondaryText(c, "→")
+				ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+					secondaryText("→")
 					if fixed {
-						mono(x.local).Grow(1)
+						mono(x.local).Style(mygostyle.Grow(1))
 					} else {
-						in := ui.TextInput(c, &x.local).Grow(1).Label(style.T(c, "client.serverFolder")).Placeholder(style.T(c, "client.readAt"))
+						attrs := []mygostyle.Attr{mygostyle.Grow(1)}
 						if !validServerFolder(x.local) {
-							in.Border(1, style.Color(colors.Danger))
+							attrs = append(attrs, mygostyle.BorderWidth(1), mygostyle.BorderColor(style.Color(colors.Danger)))
 						}
+						ui.TextInput(bindStringDirty(&x.local)).Placeholder(style.T("client.readAt")).Style(attrs...).Label(style.T("client.serverFolder"))
 					}
-					if !fixed && (x.added || (p != nil && !p.GetRootFolder())) && linkButton(c, style.T(c, "rules.remove")).Clicked() {
-						st.folders.list = slices.Delete(slices.Clone(d), i, i+1)
+					if !fixed && (x.added || (p != nil && !p.GetRootFolder())) {
+						idx := i
+						linkButton(style.T("rules.remove")).OnClick(func() {
+							st.folders.list = slices.Delete(slices.Clone(d), idx, idx+1)
+							a.dirty()
+						})
 					}
 				})
 				if p == nil || !unchanged {
@@ -150,7 +156,7 @@ func (a *App) downloadClientPage(c *ui.Context, id string) {
 				}
 				var parts []string
 				if x.container {
-					parts = append(parts, style.T(c, "client.containerFolder"))
+					parts = append(parts, style.T("client.containerFolder"))
 				}
 				if p.GetReadable() {
 					how := "client.copies"
@@ -162,34 +168,38 @@ func (a *App) downloadClientPage(c *ui.Context, id string) {
 					case p.GetMoves():
 						how = "client.transfers"
 					}
-					ui.Row(c).Gap(4).Wrap().Children(func() {
+					ui.Row().Style(mygostyle.Gap(4), mygostyle.Wrap(true)).Children(func() {
 						for _, s := range parts {
-							secondaryText(c, s+" ·")
+							secondaryText(s + " ·")
 						}
-						style.Text(ui.Text(c, style.T(c, "client.readable")), style.Type(c).Footnote).TextColor(style.Color(colors.Success))
-						style.Text(ui.Text(c, "· "+style.T(c, how, "paths", strings.Join(p.GetLinkLibraryPaths(), ", "))), style.Type(c).Footnote).
-							TextColor(style.Color(colors.TextSecondary))
+						style.Text(ui.Text(style.T("client.readable")), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.Success)))
+						style.Text(ui.Text("· "+style.T(how, "paths", strings.Join(p.GetLinkLibraryPaths(), ", "))), style.Type().Footnote).
+							Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 					})
 				} else {
-					style.Text(ui.Text(c, strings.Join(append(parts, p.GetError()), " · ")), style.Type(c).Footnote).TextColor(style.Color(colors.Danger))
+					style.Text(ui.Text(strings.Join(append(parts, p.GetError()), " · ")), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.Danger)))
 				}
 				if !fixed && !p.GetReadable() && p.GetSuggestedPath() != "" && x.local == "" {
-					if smallButton(c, style.T(c, "client.use", "path", p.GetSuggestedPath()), false) {
-						x.local = p.GetSuggestedPath()
-					}
+					suggested := p.GetSuggestedPath()
+					smallButton(style.T("client.use", "path", suggested), false, func() {
+						x.local = suggested
+						a.dirty()
+					})
 				}
 			})
 		}
 		switch {
 		case t.err != nil:
-			g.note(errorMessage(c, t.err), true)
+			g.note(errorMessage(t.err), true)
 		case t.value.GetFailure() != "":
-			g.note(style.T(c, "client.unreported", "failure", t.value.GetFailure()), true)
+			g.note(style.T("client.unreported", "failure", t.value.GetFailure()), true)
 		case t.loaded && len(d) == 0:
-			g.note(style.T(c, "client.noFolders"), false)
+			g.note(style.T("client.noFolders"), false)
 		}
-		if st.folders != nil && !readOnly && g.addRow(style.T(c, "client.addFolder")) {
-			st.folders.list = append(slices.Clone(d), folderDraft{added: true})
+		if st.folders != nil && !readOnly {
+			g.addRow(style.T("client.addFolder"), func() {
+				st.folders.list = append(slices.Clone(d), folderDraft{added: true})
+			})
 		}
 	})
 	if st.folders == nil || readOnly {
@@ -197,7 +207,7 @@ func (a *App) downloadClientPage(c *ui.Context, id string) {
 	}
 	changed := !slices.Equal(d, folderDraftsOf(saved))
 	valid := !slices.ContainsFunc(d, func(x folderDraft) bool { return strings.TrimSpace(x.remote) == "" || !validServerFolder(x.local) })
-	a.acquisitionSave(c, style.T(c, "action.save"), changed && valid, changed, func() {
+	a.acquisitionSave(style.T("action.save"), changed && valid, changed, func() {
 		var paths []*acquisitionv1.DownloadClientPath
 		for _, x := range d {
 			if !x.container && strings.TrimSpace(x.local) != "" {

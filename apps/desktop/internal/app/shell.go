@@ -7,6 +7,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
@@ -18,31 +19,33 @@ import (
 // shell builds the desktop layout: the sidebar beside the page shown.
 // It does not collapse: the window's controls would straddle a rail of
 // icons as narrow as the web UI's.
-func (a *App) shell(c *ui.Context) {
-	a.places.tv = style.TV(c)
+func (a *App) shell() {
+	c := ui.Current()
+	a.places.tv = style.TV()
 	if a.places.tv {
-		a.tvShell(c)
+		a.tvShell()
 		return
 	}
-	w, _ := c.Size()
+	w, _ := windowSize(c)
 	a.contentWidth = w - a.sidebarWidth()
-	colors := style.Colors(c)
-	if c.Vibrancy() {
-		c.Root().Background(ui.Transparent)
+	colors := style.Colors()
+	vibrancy := c.Vibrancy().Get()
+	if vibrancy {
+		c.Root().Style(mygostyle.Background(mygostyle.Transparent))
 	}
 	a.visitPlaces()
-	ui.Row(c).Fill().AlignItems(ui.Stretch).Children(func() {
-		bar := ui.Column(c).Shrink(0).Width(a.sidebarWidth())
-		if !c.Vibrancy() {
-			bar.Background(style.Color(colors.Sidebar))
+	ui.Row().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill), mygostyle.Align(mygostyle.Stretch)).Children(func() {
+		bar := ui.Column().Style(mygostyle.NoShrink(true), mygostyle.Width(a.sidebarWidth()))
+		if !vibrancy {
+			bar.Style(mygostyle.Background(style.Color(colors.Sidebar)))
 		}
 		bar.Children(func() {
-			a.sidebar(c)
-			a.sidebarResizer(c)
+			a.sidebar()
+			a.sidebarResizer()
 		})
-		ui.Column(c).Grow(1).MinWidth(0).Background(style.Color(colors.Background)).Children(func() {
-			a.router.View(c, func(r *ui.Route) { a.page(c, r) })
-			a.backButton(c)
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Background(style.Color(colors.Background))).Children(func() {
+			a.router.View(func(r *ui.Route) { a.page(r) })
+			a.backButton()
 		})
 	})
 }
@@ -63,42 +66,65 @@ func (a *App) sidebarWidth() float32 {
 // moved with the arrow keys to widen or narrow it within sidebarWidths,
 // and double-clicked to return it to the layout's width. The width is
 // kept, and shared by the app's sidebar and the settings'.
-func (a *App) sidebarResizer(c *ui.Context) {
-	colors := style.Colors(c)
-	edge := ui.Box(c.Key("sidebar-resizer")).Absolute().Top(0).Bottom(0).Right(0).Width(6).
-		Cursor(ui.CursorResizeEW).Focusable().FocusRing(false).Role(ui.RoleSplitter).
-		Label(style.T(c, "nav.resizeSidebar"))
+func (a *App) sidebarResizer() {
+	colors := style.Colors()
+	hovered := ui.NewSignal(false)
+	dragging := ui.NewSignal(a.sidebarResizing)
+	edge := ui.Box().Key("sidebar-resizer").Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Bottom(0), mygostyle.Right(0), mygostyle.Width(6), mygostyle.Cursor(mygostyle.CursorResizeEW)).Focusable().FocusRing(false).Role(ui.RoleSplitter).
+		Label(style.T("nav.resizeSidebar")).OnHover(hovered.Set)
 	resize := func(w float32) {
 		a.prefs.SidebarWidth = float32(math.Round(float64(min(max(w, sidebarWidths.min), sidebarWidths.max))))
 	}
-	if dx, _, ok := edge.Dragged(); ok {
-		a.sidebarResizing = true
-		if dx != 0 {
-			resize(a.sidebarWidth() + dx)
+	var dragStartW float32
+	var dragged bool
+	edge.OnPointer(func(ev ui.PointerEvent) {
+		switch ev.Kind {
+		case ui.PointerPress:
+			if ev.Clicks == 2 {
+				a.prefs.SidebarWidth = 0
+				a.savePreferences()
+				a.dirty()
+				return
+			}
+			a.sidebarDragStartX = ev.X
+			dragStartW = a.sidebarWidth()
+			dragged = false
+			a.sidebarResizing = true
+			dragging.Set(true)
+		case ui.PointerMove:
+			if a.sidebarResizing {
+				if dx := ev.X - a.sidebarDragStartX; dx != 0 {
+					dragged = true
+					resize(dragStartW + dx)
+				}
+			}
+		case ui.PointerRelease, ui.PointerCancel:
+			if a.sidebarResizing {
+				a.sidebarResizing = false
+				dragging.Set(false)
+				if dragged {
+					a.savePreferences()
+					a.dirty()
+				}
+			}
 		}
-	} else if a.sidebarResizing && !edge.Dragging() {
-		a.sidebarResizing = false
-		a.savePreferences()
-	}
-	if edge.DoubleClicked() {
-		a.prefs.SidebarWidth = 0
-		a.savePreferences()
-	}
+	})
 	for key, step := range map[ui.Key]float32{ui.KeyLeft: -10, ui.KeyRight: 10} {
-		if edge.Shortcut(0, key) {
+		edge.OnShortcut(0, key, func() {
 			resize(a.sidebarWidth() + step)
 			a.savePreferences()
-		}
-	}
-	if edge.Hovered() || edge.Dragging() || edge.Focused() {
-		edge.Children(func() {
-			ui.Box(c).Absolute().Top(0).Bottom(0).Right(0).Width(2).Background(style.Color(colors.Accent))
+			a.dirty()
 		})
 	}
+	edge.Children(func() {
+		ui.Show(func() bool { return hovered.Get() || dragging.Get() || edge.Focused() }, func() {
+			ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Bottom(0), mygostyle.Right(0), mygostyle.Width(2), mygostyle.Background(style.Color(colors.Accent)))
+		})
+	})
 }
 
 // page builds the page at the router's path.
-func (a *App) page(c *ui.Context, r *ui.Route) {
+func (a *App) page(r *ui.Route) {
 	a.pagePath = r.Path()
 	// A page going away keeps no focus.
 	leaving := a.focus.leaving
@@ -106,46 +132,46 @@ func (a *App) page(c *ui.Context, r *ui.Route) {
 	defer func() { a.focus.leaving = leaving }()
 	switch {
 	case r.Match("/home"):
-		r.Title(style.T(c, "nav.home"))
-		a.home(c)
+		r.Title(style.T("nav.home"))
+		a.home()
 	case r.Match("/libraries"):
-		r.Title(style.T(c, "nav.libraries"))
-		a.librariesPage(c)
+		r.Title(style.T("nav.libraries"))
+		a.librariesPage()
 	case r.Match("/search"):
-		r.Title(style.T(c, "nav.search"))
-		a.search(c)
+		r.Title(style.T("nav.search"))
+		a.search()
 	case r.Match("/library/{server}/{id}"):
-		a.library(c, r)
+		a.library(r)
 	case r.Match("/hub/{server}/{hub}"):
-		a.hubPage(c, r)
+		a.hubPage(r)
 	case r.Match("/item/{server}/{id}"):
-		a.details(c, r, r.Param("server"), r.Param("id"))
+		a.details(r, r.Param("server"), r.Param("id"))
 	case r.Match("/credits/{server}/{id}"):
-		a.creditsPage(c, r, r.Param("server"), r.Param("id"), false)
+		a.creditsPage(r, r.Param("server"), r.Param("id"), false)
 	case r.Match("/crew/{server}/{id}"):
-		a.creditsPage(c, r, r.Param("server"), r.Param("id"), true)
+		a.creditsPage(r, r.Param("server"), r.Param("id"), true)
 	case r.Match("/person/{server}/{id}"):
-		a.person(c, r, r.Param("server"), r.Param("id"))
+		a.person(r, r.Param("server"), r.Param("id"))
 	case r.Match("/discover"):
-		a.discoverPage(c, r)
+		a.discoverPage(r)
 	case r.Match("/catalog/{server}/{catalog}"):
-		a.catalogPage(c, r)
+		a.catalogPage(r)
 	case r.Match("/title/{server}/{kind}/{tmdb}/credits"):
-		a.titleCreditsPage(c, r, false)
+		a.titleCreditsPage(r, false)
 	case r.Match("/title/{server}/{kind}/{tmdb}/crew"):
-		a.titleCreditsPage(c, r, true)
+		a.titleCreditsPage(r, true)
 	case r.Match("/title/{server}/{kind}/{tmdb}"):
-		a.titlePage(c, r)
+		a.titlePage(r)
 	case r.Match("/discover/person/{server}/{tmdb}"):
-		a.discoveredPersonPage(c, r)
+		a.discoveredPersonPage(r)
 	case r.Match("/discover/collection/{server}/{tmdb}"):
-		a.collectionPage(c, r)
+		a.collectionPage(r)
 	case r.Match("/requests/{server}"):
-		a.requestsPage(c, r)
+		a.requestsPage(r)
 	case r.Match("/tools/{tool}"):
-		a.toolPage(c, r)
+		a.toolPage(r)
 	default:
-		a.home(c)
+		a.home()
 	}
 }
 
@@ -153,24 +179,24 @@ func (a *App) page(c *ui.Context, r *ui.Route) {
 type navItem struct {
 	path, icon, label string
 	// tile is the color of a tool's tile, its icon drawn on it.
-	tile *ui.Color
+	tile *mygostyle.Color
 }
 
 // navItems returns the top-level destinations, then each server's
 // libraries, under the server's name when there are several.
-func (a *App) navItems(c *ui.Context) (top []navItem, sections []navSection) {
+func (a *App) navItems() (top []navItem, sections []navSection) {
 	top = []navItem{
-		{path: "/search", icon: "search", label: style.T(c, "nav.search")},
-		{path: "/home", icon: "home", label: style.T(c, "nav.home")},
+		{path: "/search", icon: "search", label: style.T("nav.search")},
+		{path: "/home", icon: "home", label: style.T("nav.home")},
 	}
-	if server, _, _ := a.discovery(c); server != "" {
-		top = append(top, navItem{path: "/discover", icon: "discover", label: style.T(c, "nav.discover")})
+	if server, _, _ := a.discovery(); server != "" {
+		top = append(top, navItem{path: "/discover", icon: "discover", label: style.T("nav.discover")})
 	}
 	// The advanced tools pinned, as a place each.
 	if pinned := a.pinnedTools(); len(pinned) > 0 {
-		sec := navSection{title: style.T(c, "nav.features")}
+		sec := navSection{title: style.T("nav.features")}
 		for _, s := range pinned {
-			sec.items = append(sec.items, navItem{path: toolPath(s.id), icon: s.icon, label: style.T(c, s.title), tile: &s.color})
+			sec.items = append(sec.items, navItem{path: toolPath(s.id), icon: s.icon, label: style.T(s.title), tile: &s.color})
 		}
 		sections = append(sections, sec)
 	}
@@ -179,13 +205,13 @@ func (a *App) navItems(c *ui.Context) (top []navItem, sections []navSection) {
 		if len(libs.value.GetLibraries()) == 0 {
 			continue
 		}
-		title := style.T(c, "nav.libraries")
+		title := style.T("nav.libraries")
 		if len(a.servers) > 1 {
 			title = s.GetName()
 		}
 		sec := navSection{title: title}
 		for _, l := range libs.value.GetLibraries() {
-			sec.items = append(sec.items, navItem{path: "/library/" + s.GetId() + "/" + l.GetId(), icon: libraryIcon(l.GetKind()), label: libraryName(c, l)})
+			sec.items = append(sec.items, navItem{path: "/library/" + s.GetId() + "/" + l.GetId(), icon: libraryIcon(l.GetKind()), label: libraryName(l)})
 		}
 		sections = append(sections, sec)
 	}
@@ -235,12 +261,12 @@ func libraryIcon(k capiv1.LibraryType) string {
 // libraryName is a library's name: the server creates its libraries of
 // collections and playlists named in English, which are named in the UI's
 // language while they keep that name.
-func libraryName(c *ui.Context, l *capiv1.Library) string {
+func libraryName(l *capiv1.Library) string {
 	switch {
 	case l.GetKind() == capiv1.LibraryType_LIBRARY_TYPE_COLLECTIONS && l.GetName() == "Collections":
-		return style.T(c, "library.collections")
+		return style.T("library.collections")
 	case l.GetKind() == capiv1.LibraryType_LIBRARY_TYPE_PLAYLISTS && l.GetName() == "Playlists":
-		return style.T(c, "library.playlists")
+		return style.T("library.playlists")
 	}
 	return l.GetName()
 }
@@ -253,39 +279,39 @@ func curated(k capiv1.LibraryType) bool {
 
 // titleBar builds the band under the window controls, which drags the
 // window, with the assistant's button.
-func (a *App) titleBar(c *ui.Context) {
-	bar := c.TitleBar()
+func (a *App) titleBar() {
+	c := ui.Current()
+	bar := c.TitleBar().Get()
 	h := max(bar.Height, 28)
-	ui.Row(c).Height(h + style.Layout(c).Gutter/2).PaddingStart(bar.Left).PaddingEnd(8).AlignItems(ui.Center).DragWindow().Children(func() {
-		ui.Spacer(c)
-		a.assistantButton(c, nil, 28)
+	ui.Row().Style(mygostyle.Height(h+style.Layout().Gutter/2), mygostyle.PaddingStart(bar.Left), mygostyle.PaddingEnd(8), mygostyle.Align(mygostyle.Center)).DragWindow().Children(func() {
+		ui.Spacer()
+		a.assistantButton(nil, 28)
 	})
 }
 
 // sidebar builds the sidebar.
-func (a *App) sidebar(c *ui.Context) {
-	top, sections := a.navItems(c)
-	ui.Column(c).Width(a.sidebarWidth()).Fill().Label(style.T(c, "nav.navigation")).Children(func() {
-		a.titleBar(c)
-		ui.Scroll(c).Grow(1).Children(func() {
-			ui.Column(c).Padding(0, 12, 12).Gap(2).Children(func() {
+func (a *App) sidebar() {
+	top, sections := a.navItems()
+	ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill)).Label(style.T("nav.navigation")).Children(func() {
+		a.titleBar()
+		ui.ScrollView().Style(mygostyle.Grow(1)).Children(func() {
+			ui.Column().Style(mygostyle.Padding(0, 12, 12), mygostyle.Gap(2)).Children(func() {
 				for _, it := range top {
 					if it.path == "/search" {
-						a.sidebarSearch(c)
+						a.sidebarSearch()
 						continue
 					}
-					a.sidebarRow(c, it, a.places.current == it.path)
+					a.sidebarRow(it, a.places.current == it.path)
 				}
 				for _, sec := range sections {
-					style.Text(ui.Text(c, sec.title), style.Type(c).Footnote).FontWeight(600).
-						TextColor(style.Color(style.Colors(c).TextTertiary)).SingleLine().Padding(16, 8, 6)
+					style.Text(ui.Text(sec.title), style.Type().Footnote).Style(mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(style.Colors().TextTertiary)), mygostyle.SingleLine(true), mygostyle.Padding(16, 8, 6))
 					for _, it := range sec.items {
-						a.sidebarRow(c.Key(it.path), it, a.places.current == it.path)
+						a.sidebarRow(it, a.places.current == it.path)
 					}
 				}
 			})
 		})
-		a.userButton(c)
+		a.userButton()
 	})
 }
 
@@ -293,84 +319,96 @@ func (a *App) sidebar(c *ui.Context) {
 // row, as the web UI's: its search runs on the Search page as Return
 // confirms a query, and typing alone does not leave the page (docs/clients.md
 // §5.4). ⌘K (Ctrl+K) puts the focus in it.
-func (a *App) sidebarSearch(c *ui.Context) {
-	colors := style.Colors(c)
+func (a *App) sidebarSearch() {
+	colors := style.Colors()
 	s := &a.searchState
 	// Its text is the query searched while Search shows, else what was
 	// typed since leaving it.
 	a.followSearch()
-	ui.Box(c).Margin(0, 0, 8).Children(func() {
-		f := ui.SearchField(c, &s.query).Label(style.T(c, "nav.search")).Placeholder(style.T(c, "nav.search")).
-			FillWidth().Height(36).Radius(design.RadiusMd).Background(style.Color(colors.Fill))
-		if c.Shortcut(ui.Cmd, ui.KeyK) {
-			f.Focus()
-		}
-		if f.Submitted() {
+	q := bindString(&s.query)
+	ui.Box().Style(mygostyle.Margin(0, 0, 8)).Children(func() {
+		f := ui.SearchField(q).Placeholder(style.T("nav.search")).OnSubmit(func() {
 			a.confirmSearch()
-		}
-		if s.query == "" {
+			a.dirty()
+		}).Label(style.T("nav.search")).
+			Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(36), mygostyle.Radius(design.RadiusMd), mygostyle.Background(style.Color(colors.Fill)))
+		ui.Shortcut(ui.Cmd, ui.KeyK, func() {
+			f.Focus()
+		})
+		ui.Show(func() bool { return q.Get() == "" }, func() {
 			keys := "⌘K"
 			if goruntime.GOOS != "darwin" {
 				keys = "Ctrl+K"
 			}
-			ui.Row(c).Absolute().Top(0).Bottom(0).Right(10).AlignItems(ui.Center).PassThrough().Children(func() {
-				style.Text(ui.Text(c, keys), style.Type(c).Caption).TextColor(style.Color(colors.TextTertiary))
+			ui.Row().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Bottom(0), mygostyle.Right(10), mygostyle.Align(mygostyle.Center)).PassThrough(true).Children(func() {
+				style.Text(ui.Text(keys), style.Type().Caption).Style(mygostyle.TextColor(style.Color(colors.TextTertiary)))
 			})
-		}
+		})
 	})
 }
 
-func (a *App) sidebarRow(c *ui.Context, it navItem, selected bool) {
-	colors := style.Colors(c)
-	row := ui.ButtonBase(c).MinHeight(36).Padding(0, 10).Gap(10).Radius(10).AlignItems(ui.Center).Label(it.label)
-	switch {
-	case selected:
-		row.Background(style.Color(colors.FillSelected))
-	case row.Hovered():
-		row.Background(style.Color(colors.Fill))
+func (a *App) sidebarRow(it navItem, selected bool) {
+	colors := style.Colors()
+	attrs := []mygostyle.Attr{
+		mygostyle.MinHeight(36),
+		mygostyle.Padding(0, 10),
+		mygostyle.Gap(10),
+		mygostyle.Radius(10),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Pressed(mygostyle.Opacity(0.8)),
 	}
-	if row.Pressed() {
-		row.Opacity(0.8)
+	if selected {
+		attrs = append(attrs, mygostyle.Background(style.Color(colors.FillSelected)))
+	} else {
+		attrs = append(attrs, mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))))
 	}
+	row := ui.ButtonBase().Key(it.path).Style(attrs...).Label(it.label)
 	row.Children(func() {
 		if it.tile != nil {
-			toolTile(c, it.icon, *it.tile, 24)
+			toolTile(it.icon, *it.tile, 24)
 		} else {
-			ui.Icon(c, style.Icon(it.icon, selected)).Size(20, 20).TextColor(style.Color(colors.TextPrimary))
+			ui.Icon(style.Icon(it.icon, selected)).Style(mygostyle.Width(20), mygostyle.Height(20), mygostyle.TextColor(style.Color(colors.TextPrimary)))
 		}
-		t := style.Text(ui.Text(c, it.label), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary)).SingleLine().Grow(1)
+		t := style.Text(ui.Text(it.label), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true), mygostyle.Grow(1))
 		if selected {
-			t.FontWeight(600)
+			t.Style(mygostyle.FontWeight(600))
 		}
 	})
-	if row.Clicked() {
+	row.OnClick(func() {
 		a.openPlace(it.path)
-	}
+		a.dirty()
+	})
 }
 
 // iconButton builds a borderless button of an icon.
-func iconButton(c *ui.Context, icon, label string) ui.Element {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c).Size(28, 28).Radius(design.RadiusMd).Center().Label(label).Tooltip(label)
-	if b.Hovered() {
-		b.Background(style.Color(colors.Fill))
-	}
+func iconButton(icon, label string) ui.Element {
+	colors := style.Colors()
+	b := ui.ButtonBase().Style(
+		mygostyle.Width(28),
+		mygostyle.Height(28),
+		mygostyle.Radius(design.RadiusMd),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Justify(mygostyle.Center),
+		mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+	).Label(label).Tooltip(label)
 	b.Children(func() {
-		ui.Icon(c, style.Icon(icon, false)).Size(18, 18).TextColor(style.Color(colors.TextSecondary))
+		ui.Icon(style.Icon(icon, false)).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.TextColor(style.Color(colors.TextSecondary)))
 	})
 	return b
 }
 
 // avatar builds a user's avatar, size DIPs wide: the name's initial, quiet
 // and the same for everyone.
-func avatar(c *ui.Context, name string, size float32) {
+func avatar(name string, size float32) {
 	r, _ := utf8.DecodeRuneInString(name)
 	initial := ""
 	if r != utf8.RuneError {
 		initial = string(unicode.ToUpper(r))
 	}
-	colors := style.Colors(c)
-	ui.Box(c).Size(size, size).Shrink(0).Radius(size / 2).Background(style.Color(colors.FillSelected)).Center().Children(func() {
-		ui.Text(c, initial).FontSize(size * 0.42).FontWeight(600).TextColor(style.Color(colors.TextSecondary))
+	colors := style.Colors()
+	// TODO(mygo 1.0): .Background(style.Color(colors.FillSelected)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Box().Style(mygostyle.Width(size), mygostyle.Height(size), mygostyle.NoShrink(true), mygostyle.Radius(size/2), mygostyle.Background(style.Color(colors.FillSelected)), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Children(func() {
+		// TODO(mygo 1.0): .TextColor(style.Color(colors.TextSecondary)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(initial).Style(mygostyle.FontSize(size*0.42), mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.TextSecondary)))
 	})
 }

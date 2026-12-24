@@ -77,6 +77,7 @@ func TestLibraries(t *testing.T) {
 	form.draft.name = "Anime"
 	h.click("Content")
 	form.draft.kind = libraryv1.LibraryKind_LIBRARY_KIND_SHOWS
+	h.app.dirty()
 	h.settle()
 	want("Missing Episodes", "Keep for Days")
 	h.save(shots, "settings-library-new")

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
@@ -128,7 +129,8 @@ func (s *searchState) choose(c *libraryv1.PinyinCandidate) bool {
 // first, from the first server, asked once the pinyin rests for
 // pinyinDelay, the latest answer winning; none while there is no server,
 // nothing to convert, or the server fails.
-func (a *App) pinyinCandidates(c *ui.Context) []*libraryv1.PinyinCandidate {
+func (a *App) pinyinCandidates() []*libraryv1.PinyinCandidate {
+	c := ui.Current()
 	s := &a.searchState
 	input := s.pinyin[:min(len(s.pinyin), pinyinMaxLength)]
 	now := c.Now()
@@ -137,7 +139,7 @@ func (a *App) pinyinCandidates(c *ui.Context) []*libraryv1.PinyinCandidate {
 	}
 	if input != s.pinyinAsked {
 		if wait := pinyinDelay - now.Sub(s.pinyinChanged); wait > 0 {
-			c.After(wait)
+			afterDirty(c, wait)
 		} else {
 			s.pinyinAsked = input
 		}
@@ -184,7 +186,7 @@ func (a *App) chooseCandidate(c *libraryv1.PinyinCandidate) {
 // tvCandidates builds the candidates of the pending pinyin, best first, in
 // a row that scrolls sideways as focus moves along it, each made a key by
 // key, and returns their elements.
-func (a *App) tvCandidates(c *ui.Context, candidates []*libraryv1.PinyinCandidate, key func(ui.Element)) []uint64 {
+func (a *App) tvCandidates(candidates []*libraryv1.PinyinCandidate, key func(ui.Element)) []uint64 {
 	s := &a.searchState
 	scroll := a.shelfScroll("pinyin")
 	// New candidates start at the row's start.
@@ -193,17 +195,18 @@ func (a *App) tvCandidates(c *ui.Context, candidates []*libraryv1.PinyinCandidat
 		scroll.ScrollTo(0, 0, ui.Animation{})
 	}
 	var ids []uint64
-	row := ui.ScrollHorizontal(c.Key("candidates")).TrackScroll(scroll).Scrollbars(false).Label(style.T(c, "search.candidates"))
+	row := ui.ScrollView().Style(mygostyle.Direction(mygostyle.Horizontal), mygostyle.Overflow(mygostyle.ScrollX)).Key("candidates").TrackScroll(scroll).Scrollbars(false).Label(style.T("search.candidates"))
 	row.Children(func() {
 		a.inScrollRow(row.Bounds(), scroll, func() {
-			ui.Row(c).Gap(8).Children(func() {
+			ui.Row().Style(mygostyle.Gap(8)).Children(func() {
 				for i, cand := range candidates {
-					b := tvKey(c, fmt.Sprintf("candidate%d", i), cand.GetText(), false, false).Height(48).Radius(24).Padding(0, 16).Shrink(0)
+					b := tvKey(fmt.Sprintf("candidate%d", i), cand.GetText(), false, false).Style(mygostyle.Height(48), mygostyle.Radius(24), mygostyle.Padding(0, 16), mygostyle.NoShrink(true))
 					key(b)
 					ids = append(ids, b.ID())
-					if b.Clicked() {
+					b.OnClick(func() {
 						a.chooseCandidate(cand)
-					}
+						a.dirty()
+					})
 				}
 			})
 		})
@@ -214,14 +217,15 @@ func (a *App) tvCandidates(c *ui.Context, candidates []*libraryv1.PinyinCandidat
 // tvSearchRefocus moves focus, the frame after a candidate was picked, to
 // the key used last, and once the candidates of the pinyin left show, to
 // their first, unless focus moved on meanwhile.
-func (a *App) tvSearchRefocus(c *ui.Context, shown []uint64) {
+func (a *App) tvSearchRefocus(shown []uint64) {
+	c := ui.Current()
 	s := &a.searchState
 	f := &a.focus
 	if s.refocusWait {
 		// The frame a candidate was picked in still built the candidates
 		// before.
 		s.refocusWait = false
-		c.After(0)
+		afterDirty(c, 0)
 		return
 	}
 	index := func(id uint64) int {
@@ -231,12 +235,12 @@ func (a *App) tvSearchRefocus(c *ui.Context, shown []uint64) {
 		s.toCandidates, s.refocus = false, 0
 		at := f.focused()
 		if at < 0 || f.items[at].id == s.lastKey || slices.Contains(shown, f.items[at].id) {
-			a.focusTo(c, index(shown[0]))
+			a.focusTo(index(shown[0]))
 		}
 		return
 	}
 	if id := s.refocus; id != 0 {
 		s.refocus = 0
-		a.focusTo(c, index(id))
+		a.focusTo(index(id))
 	}
 }

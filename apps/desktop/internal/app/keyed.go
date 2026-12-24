@@ -3,8 +3,6 @@ package app
 import (
 	"strings"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/mavioai/mavio/apps/desktop/internal/style"
 	systemv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1"
 )
@@ -13,7 +11,7 @@ import (
 // back to what the server gives, in English.
 
 // activityTitle returns an activity's title in the app's language.
-func activityTitle(c *ui.Context, a *systemv1.Activity) string {
+func activityTitle(a *systemv1.Activity) string {
 	attrs := a.GetAttributes()
 	key := attrs["titleKey"]
 	if key == "" {
@@ -29,11 +27,11 @@ func activityTitle(c *ui.Context, a *systemv1.Activity) string {
 		}
 	}
 	for name, k := range nested {
-		if s, ok := style.Keyed(c, k, args); ok {
+		if s, ok := style.Keyed(k, args); ok {
 			args[name] = s
 		}
 	}
-	if s, ok := style.Keyed(c, key, args); ok {
+	if s, ok := style.Keyed(key, args); ok {
 		return s
 	}
 	return a.GetTitle()
@@ -55,9 +53,9 @@ func kindKey(kind string) string {
 
 // taskName returns a task's name in the app's language: a plugin's as the
 // server gives it, the server's own by its kind.
-func taskName(c *ui.Context, t *systemv1.Task) string {
+func taskName(t *systemv1.Task) string {
 	if t.GetPluginId() == "" {
-		if s, ok := style.Keyed(c, "taskName."+kindKey(t.GetKind()), t.GetArgs()); ok {
+		if s, ok := style.Keyed("taskName."+kindKey(t.GetKind()), t.GetArgs()); ok {
 			return s
 		}
 	}
@@ -66,9 +64,9 @@ func taskName(c *ui.Context, t *systemv1.Task) string {
 
 // taskDescription returns a task's description in the app's language, as
 // taskName.
-func taskDescription(c *ui.Context, t *systemv1.Task) string {
+func taskDescription(t *systemv1.Task) string {
 	if t.GetPluginId() == "" {
-		if s, ok := style.Keyed(c, "taskDescription."+kindKey(t.GetKind()), t.GetArgs()); ok {
+		if s, ok := style.Keyed("taskDescription."+kindKey(t.GetKind()), t.GetArgs()); ok {
 			return s
 		}
 	}
@@ -76,8 +74,8 @@ func taskDescription(c *ui.Context, t *systemv1.Task) string {
 }
 
 // jobKind returns a job's kind in the app's language.
-func jobKind(c *ui.Context, kind string) string {
-	if s, ok := style.Keyed(c, "jobKind."+kindKey(kind), nil); ok {
+func jobKind(kind string) string {
+	if s, ok := style.Keyed("jobKind."+kindKey(kind), nil); ok {
 		return s
 	}
 	return kind

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"connectrpc.com/connect"
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -18,74 +19,74 @@ import (
 
 const transcriptionPreviewLines = 30
 
-func transcriptionJobColor(c *ui.Context, s acquisitionv1.SubtitleJobState) ui.Color {
+func transcriptionJobColor(s acquisitionv1.SubtitleJobState) mygostyle.Color {
 	switch s {
 	case acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_RUNNING:
-		return ui.RGB(0x00, 0x7A, 0xFF)
+		return mygostyle.RGB(0x00, 0x7A, 0xFF)
 	case acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_SUCCEEDED:
-		return ui.RGB(0x34, 0xC7, 0x59)
+		return mygostyle.RGB(0x34, 0xC7, 0x59)
 	case acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_FAILED:
-		return ui.RGB(0xFF, 0x3B, 0x30)
+		return mygostyle.RGB(0xFF, 0x3B, 0x30)
 	default:
-		return style.Color(style.Colors(c).TextTertiary)
+		return style.Color(style.Colors().TextTertiary)
 	}
 }
 
-func transcriptionJobLabel(c *ui.Context, s acquisitionv1.SubtitleJobState) string {
+func transcriptionJobLabel(s acquisitionv1.SubtitleJobState) string {
 	switch s {
 	case acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_PENDING:
-		return style.T(c, "tasks.pending")
+		return style.T("tasks.pending")
 	case acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_RUNNING:
-		return style.T(c, "tasks.running")
+		return style.T("tasks.running")
 	case acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_SUCCEEDED:
-		return style.T(c, "tasks.succeeded")
+		return style.T("tasks.succeeded")
 	case acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_FAILED:
-		return style.T(c, "tasks.failed")
+		return style.T("tasks.failed")
 	case acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_CANCELED:
-		return style.T(c, "tasks.canceled")
+		return style.T("tasks.canceled")
 	default:
-		return style.T(c, "subtitles.cleared")
+		return style.T("subtitles.cleared")
 	}
 }
 
-func transcriptionStepColor(c *ui.Context, s acquisitionv1.SubtitleTranscriptionStepState) ui.Color {
+func transcriptionStepColor(s acquisitionv1.SubtitleTranscriptionStepState) mygostyle.Color {
 	switch s {
 	case acquisitionv1.SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING:
-		return ui.RGB(0x00, 0x7A, 0xFF)
+		return mygostyle.RGB(0x00, 0x7A, 0xFF)
 	case acquisitionv1.SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE:
-		return ui.RGB(0x34, 0xC7, 0x59)
+		return mygostyle.RGB(0x34, 0xC7, 0x59)
 	case acquisitionv1.SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED:
-		return ui.RGB(0xFF, 0x3B, 0x30)
+		return mygostyle.RGB(0xFF, 0x3B, 0x30)
 	default:
-		return style.Color(style.Colors(c).Fill)
+		return style.Color(style.Colors().Fill)
 	}
 }
 
-func transcriptionStepLabel(c *ui.Context, s acquisitionv1.SubtitleTranscriptionStepState) string {
+func transcriptionStepLabel(s acquisitionv1.SubtitleTranscriptionStepState) string {
 	switch s {
 	case acquisitionv1.SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING:
-		return style.T(c, "tasks.pending")
+		return style.T("tasks.pending")
 	case acquisitionv1.SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING:
-		return style.T(c, "tasks.running")
+		return style.T("tasks.running")
 	case acquisitionv1.SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_DONE:
-		return style.T(c, "subtitles.stepDone")
+		return style.T("subtitles.stepDone")
 	case acquisitionv1.SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_FAILED:
-		return style.T(c, "tasks.failed")
+		return style.T("tasks.failed")
 	default:
 		return ""
 	}
 }
 
-func currentTranscriptionStep(c *ui.Context, tr *acquisitionv1.SubtitleTranscription) (string, *acquisitionv1.SubtitleTranscriptionStep) {
+func currentTranscriptionStep(tr *acquisitionv1.SubtitleTranscription) (string, *acquisitionv1.SubtitleTranscriptionStep) {
 	steps := []struct {
 		name string
 		step *acquisitionv1.SubtitleTranscriptionStep
 	}{
-		{style.T(c, "subtitles.stepAudio"), tr.GetAudio()},
-		{style.T(c, "subtitles.stepLanguage"), tr.GetLanguage()},
-		{style.T(c, "subtitles.stepTranscribe"), tr.GetTranscribe()},
-		{style.T(c, "subtitles.stepProofread"), tr.GetProofread()},
-		{style.T(c, "subtitles.stepSave"), tr.GetSave()},
+		{style.T("subtitles.stepAudio"), tr.GetAudio()},
+		{style.T("subtitles.stepLanguage"), tr.GetLanguage()},
+		{style.T("subtitles.stepTranscribe"), tr.GetTranscribe()},
+		{style.T("subtitles.stepProofread"), tr.GetProofread()},
+		{style.T("subtitles.stepSave"), tr.GetSave()},
 	}
 	for _, s := range steps {
 		if s.step != nil &&
@@ -97,14 +98,14 @@ func currentTranscriptionStep(c *ui.Context, tr *acquisitionv1.SubtitleTranscrip
 	return "", nil
 }
 
-func transcriptionSegments(c *ui.Context, s *acquisitionv1.SubtitleTranscriptionStep) string {
+func transcriptionSegments(s *acquisitionv1.SubtitleTranscriptionStep) string {
 	if s.GetTotal() > 0 {
-		return style.T(c, "subtitles.segments", "done", s.GetDone(), "total", s.GetTotal())
+		return style.T("subtitles.segments", "done", s.GetDone(), "total", s.GetTotal())
 	}
-	return style.T(c, "subtitles.segmentsRead", "done", s.GetDone())
+	return style.T("subtitles.segmentsRead", "done", s.GetDone())
 }
 
-func transcriptionTimeLeft(c *ui.Context, s *acquisitionv1.SubtitleTranscriptionStep, now time.Time) string {
+func transcriptionTimeLeft(s *acquisitionv1.SubtitleTranscriptionStep, now time.Time) string {
 	if s == nil ||
 		s.GetState() != acquisitionv1.SubtitleTranscriptionStepState_SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING ||
 		!s.HasStartTime() || s.GetTotal() <= 0 || s.GetDone() <= 0 || s.GetDone() >= s.GetTotal() {
@@ -116,7 +117,7 @@ func transcriptionTimeLeft(c *ui.Context, s *acquisitionv1.SubtitleTranscription
 	}
 	per := elapsed / time.Duration(s.GetDone())
 	left := per * time.Duration(s.GetTotal()-s.GetDone())
-	return style.T(c, "subtitles.timeLeft", "length", formatStepDuration(left))
+	return style.T("subtitles.timeLeft", "length", formatStepDuration(left))
 }
 
 func formatStepDuration(d time.Duration) string {
@@ -137,21 +138,21 @@ func transcriptionClock(d time.Duration) string {
 	return fmt.Sprintf("%d:%02d:%02d", sec/3600, (sec%3600)/60, sec%60)
 }
 
-func transcriptionAgo(c *ui.Context, ts *timestamppb.Timestamp) string {
+func transcriptionAgo(ts *timestamppb.Timestamp) string {
 	if ts == nil {
 		return ""
 	}
-	return fromNow(c, ts.AsTime())
+	return fromNow(ts.AsTime())
 }
 
 // subtitleTranscriptionsPage lists the subtitle transcriptions asked for by hand.
-func (a *App) subtitleTranscriptionsPage(c *ui.Context) {
+func (a *App) subtitleTranscriptionsPage() {
 	st := &a.settingsState.admin.subtitles
 	if st.trLimit <= 0 {
 		st.trLimit = 50
 	}
-	a.backTo(c, style.T(c, "settings.subtitles"), subtitlesPath("", ""))
-	sectionHeader(c, style.T(c, "subtitles.transcriptions"), style.T(c, "subtitles.transcriptionsDetail"))
+	a.backTo(style.T("settings.subtitles"), subtitlesPath("", ""))
+	sectionHeader(style.T("subtitles.transcriptions"), style.T("subtitles.transcriptionsDetail"))
 	limit := int32(st.trLimit)
 	list := adminTask(a, &st.transcriptions, key("subtitle-transcriptions", limit, st.trReload), func(ctx context.Context, s string) (*acquisitionv1.ListSubtitleTranscriptionsResponse, error) {
 		return a.subtitleService(s).ListSubtitleTranscriptions(ctx, acquisitionv1.ListSubtitleTranscriptionsRequest_builder{Limit: &limit}.Build())
@@ -168,19 +169,19 @@ func (a *App) subtitleTranscriptionsPage(c *ui.Context) {
 	if hasActive {
 		a.pollSearch(&st.trPolling, func() { st.trReload++ })
 	}
-	group(c, "transcriptions", "", style.T(c, "subtitles.transcriptionsFooter"), func(g *settingsGroup) {
+	group("transcriptions", "", style.T("subtitles.transcriptionsFooter"), func(g *settingsGroup) {
 		for _, tr := range items {
 			var parts []string
-			parts = append(parts, transcriptionJobLabel(c, tr.GetState()))
+			parts = append(parts, transcriptionJobLabel(tr.GetState()))
 			if tr.GetState() == acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_RUNNING ||
 				tr.GetState() == acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_FAILED {
-				if stepName, step := currentTranscriptionStep(c, tr); step != nil {
+				if stepName, step := currentTranscriptionStep(tr); step != nil {
 					txt := stepName
 					switch {
 					case step == tr.GetAudio() && step.GetDone() > 0:
-						txt += " (" + transcriptionSegments(c, step) + ")"
+						txt += " (" + transcriptionSegments(step) + ")"
 					case step == tr.GetTranscribe() && step.GetTotal() > 0:
-						txt += " (" + style.T(c, "subtitles.segmentsTranscribed", "done", step.GetDone(), "total", step.GetTotal()) + ")"
+						txt += " (" + style.T("subtitles.segmentsTranscribed", "done", step.GetDone(), "total", step.GetTotal()) + ")"
 					case step == tr.GetProofread() && step.GetTotal() > 0:
 						txt += fmt.Sprintf(" (%d/%d)", step.GetDone(), step.GetTotal())
 					}
@@ -190,61 +191,62 @@ func (a *App) subtitleTranscriptionsPage(c *ui.Context) {
 			if langs := tr.GetTranslateTo(); len(langs) > 0 {
 				names := make([]string, len(langs))
 				for i, l := range langs {
-					names[i] = cmpOr(languageName(c, l.GetLanguage()), l.GetLanguage())
+					names[i] = cmpOr(languageName(l.GetLanguage()), l.GetLanguage())
 				}
 				parts = append(parts, "→ "+strings.Join(names, ", "))
 			}
 			if tr.HasFinishTime() {
-				parts = append(parts, transcriptionAgo(c, tr.GetFinishTime()))
+				parts = append(parts, transcriptionAgo(tr.GetFinishTime()))
 			} else if tr.HasCreateTime() {
-				parts = append(parts, transcriptionAgo(c, tr.GetCreateTime()))
+				parts = append(parts, transcriptionAgo(tr.GetCreateTime()))
 			}
 			detail := joinDetail(parts...)
 			if tr.GetState() == acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_FAILED && tr.GetError() != "" {
 				detail = joinDetail(detail, tr.GetError())
 			}
-			if g.link(tr.GetJobId(), "subtitles", transcriptionJobColor(c, tr.GetState()), cmpOr(tr.GetItemName(), style.T(c, "subtitles.itemGone")), detail, true) {
-				a.router.Push(subtitlesPath("transcription", tr.GetJobId()))
-			}
+			jobID := tr.GetJobId()
+			g.link(jobID, "subtitles", transcriptionJobColor(tr.GetState()), cmpOr(tr.GetItemName(), style.T("subtitles.itemGone")), detail, true, func() {
+				a.router.Push(subtitlesPath("transcription", jobID))
+			})
 		}
 		switch {
 		case !list.loaded:
-			g.block(func() { activityIndicator(c, 20, list.started) })
+			g.block(func() { activityIndicator(20, list.started) })
 		case list.err != nil:
-			g.note(errorMessage(c, list.err), true)
+			g.note(errorMessage(list.err), true)
 		case len(items) == 0:
-			g.note(style.T(c, "subtitles.noTranscriptions"), false)
+			g.note(style.T("subtitles.noTranscriptions"), false)
 		}
 		if int(list.value.GetTotal()) > len(items) {
-			if g.addRow(style.T(c, "tasks.showMore")) {
+			g.addRow(style.T("tasks.showMore"), func() {
 				st.trLimit = min(100, st.trLimit+50)
-			}
+			})
 		}
 	})
 }
 
 // subtitleTranscriptionPage shows one transcription job, its 5 steps
 // (including AI proofreading), recent transcribed cues, and translations.
-func (a *App) subtitleTranscriptionPage(c *ui.Context, id string) {
+func (a *App) subtitleTranscriptionPage(id string) {
 	st := &a.settingsState.admin.subtitles
-	a.backTo(c, style.T(c, "subtitles.transcriptions"), subtitlesPath("transcriptions", ""))
+	a.backTo(style.T("subtitles.transcriptions"), subtitlesPath("transcriptions", ""))
 	tr := adminTask(a, &st.transcription, key("subtitle-transcription", id, st.trReload), func(ctx context.Context, s string) (*acquisitionv1.SubtitleTranscription, error) {
 		res, err := a.subtitleService(s).GetSubtitleTranscription(ctx, acquisitionv1.GetSubtitleTranscriptionRequest_builder{JobId: &id}.Build())
 		return res.GetTranscription(), err
 	})
 	if tr.err != nil {
-		sectionHeader(c, style.T(c, "subtitles.transcription"), "")
+		sectionHeader(style.T("subtitles.transcription"), "")
 		if connect.CodeOf(tr.err) == connect.CodeNotFound {
-			footnote(c, style.T(c, "subtitles.transcriptionGone"), true)
+			footnote(style.T("subtitles.transcriptionGone"), true)
 		} else {
-			footnote(c, errorMessage(c, tr.err), true)
+			footnote(errorMessage(tr.err), true)
 		}
 		return
 	}
 	x := tr.value
 	if x == nil {
-		sectionHeader(c, style.T(c, "subtitles.transcription"), "")
-		activityIndicator(c, 24, tr.started)
+		sectionHeader(style.T("subtitles.transcription"), "")
+		activityIndicator(24, tr.started)
 		return
 	}
 	running := x.GetState() == acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_PENDING ||
@@ -255,23 +257,17 @@ func (a *App) subtitleTranscriptionPage(c *ui.Context, id string) {
 		a.pollSearch(&st.trPolling, func() { st.trReload++ })
 	}
 
-	sectionHeader(c, cmpOr(x.GetItemName(), style.T(c, "subtitles.itemGone")), "")
-	ui.Row(c).Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
+	sectionHeader(cmpOr(x.GetItemName(), style.T("subtitles.itemGone")), "")
+	ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
 		if failed || x.GetState() == acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_SUCCEEDED {
-			label := style.T(c, "subtitles.transcribeAgain")
+			label := style.T("subtitles.transcribeAgain")
 			if failed {
-				label = style.T(c, "subtitles.retry")
+				label = style.T("subtitles.retry")
 			}
 			if st.busy == "retry" {
 				label = "…"
 			}
-			var clicked bool
-			if failed {
-				clicked = ui.PrimaryButton(c, label).Disabled(st.busy != "").Clicked()
-			} else {
-				clicked = smallButton(c, label, st.busy != "")
-			}
-			if clicked {
+			retry := func() {
 				jobID := x.GetJobId()
 				var nextID string
 				a.subtitleAction("retry", func(ctx context.Context, svc acquisitionv1connect.SubtitleServiceClient) error {
@@ -285,22 +281,30 @@ func (a *App) subtitleTranscriptionPage(c *ui.Context, id string) {
 					st.trReload++
 					a.router.Push(subtitlesPath("transcription", nextID))
 				})
+				a.dirty()
+			}
+			if failed {
+				ui.PrimaryButton(label).Disabled(st.busy != "").OnClick(retry)
+			} else {
+				smallButton(label, st.busy != "", retry)
 			}
 		}
 		if running && !st.confirming {
-			label := style.T(c, "subtitles.cancelTranscription")
+			label := style.T("subtitles.cancelTranscription")
 			if st.busy == "cancel" {
 				label = "…"
 			}
-			if smallButton(c, label, st.busy != "") {
+			smallButton(label, st.busy != "", func() {
 				st.confirming = true
-			}
+				a.dirty()
+			})
 		}
 		if running && st.confirming {
-			if smallButton(c, style.T(c, "keys.cancel"), st.busy != "") {
+			smallButton(style.T("keys.cancel"), st.busy != "", func() {
 				st.confirming = false
-			}
-			if ui.PrimaryButton(c, style.T(c, "subtitles.cancelTranscription")).Disabled(st.busy != "").Clicked() {
+				a.dirty()
+			})
+			ui.PrimaryButton(style.T("subtitles.cancelTranscription")).Disabled(st.busy != "").OnClick(func() {
 				jobID := x.GetJobId()
 				a.subtitleAction("cancel", func(ctx context.Context, svc acquisitionv1connect.SubtitleServiceClient) error {
 					_, err := svc.CancelSubtitleTranscription(ctx, acquisitionv1.CancelSubtitleTranscriptionRequest_builder{JobId: &jobID}.Build())
@@ -309,26 +313,27 @@ func (a *App) subtitleTranscriptionPage(c *ui.Context, id string) {
 					st.confirming = false
 					st.trReload++
 				})
-			}
+				a.dirty()
+			})
 		}
 	})
 	if st.err != nil {
-		footnote(c, errorMessage(c, st.err), true)
+		footnote(errorMessage(st.err), true)
 	}
 
 	now := time.Now()
-	group(c, "status", "", "", func(g *settingsGroup) {
-		g.row(style.T(c, "subtitles.state"), "", nil, func() {
-			ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-				ui.Box(c).Width(8).Height(8).Radius(4).Background(transcriptionJobColor(c, x.GetState()))
-				secondaryText(c, transcriptionJobLabel(c, x.GetState()))
+	group("status", "", "", func(g *settingsGroup) {
+		g.row(style.T("subtitles.state"), "", nil, func() {
+			ui.Row().Style(mygostyle.Gap(6), mygostyle.Align(mygostyle.Center)).Children(func() {
+				ui.Box().Style(mygostyle.Width(8), mygostyle.Height(8), mygostyle.Radius(4), mygostyle.Background(transcriptionJobColor(x.GetState())))
+				secondaryText(transcriptionJobLabel(x.GetState()))
 			})
 		})
 		if x.HasCreateTime() {
-			g.row(style.T(c, "subtitles.asked"), "", nil, func() { secondaryText(c, transcriptionAgo(c, x.GetCreateTime())) })
+			g.row(style.T("subtitles.asked"), "", nil, func() { secondaryText(transcriptionAgo(x.GetCreateTime())) })
 		}
 		if x.HasFinishTime() {
-			g.row(style.T(c, "subtitles.stepDone"), "", nil, func() { secondaryText(c, transcriptionAgo(c, x.GetFinishTime())) })
+			g.row(style.T("subtitles.stepDone"), "", nil, func() { secondaryText(transcriptionAgo(x.GetFinishTime())) })
 		}
 		if failed && x.GetError() != "" {
 			g.note(x.GetError(), true)
@@ -337,66 +342,66 @@ func (a *App) subtitleTranscriptionPage(c *ui.Context, id string) {
 
 	stepRow := func(g *settingsGroup, name string, s *acquisitionv1.SubtitleTranscriptionStep, detail string) {
 		g.row(name, detail, nil, func() {
-			ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-				ui.Box(c).Width(8).Height(8).Radius(4).Background(transcriptionStepColor(c, s.GetState()))
-				secondaryText(c, transcriptionStepLabel(c, s.GetState()))
+			ui.Row().Style(mygostyle.Gap(6), mygostyle.Align(mygostyle.Center)).Children(func() {
+				ui.Box().Style(mygostyle.Width(8), mygostyle.Height(8), mygostyle.Radius(4), mygostyle.Background(transcriptionStepColor(s.GetState())))
+				secondaryText(transcriptionStepLabel(s.GetState()))
 			})
 		})
 	}
 	audio := x.GetAudio()
 	audioDetail := ""
 	if audio != nil && (audio.GetDone() > 0 || audio.GetTotal() > 0) {
-		audioDetail = joinDetail(transcriptionSegments(c, audio), transcriptionTimeLeft(c, audio, now))
+		audioDetail = joinDetail(transcriptionSegments(audio), transcriptionTimeLeft(audio, now))
 	}
 	lang := x.GetLanguage()
 	langDetail := ""
 	if lang.GetDetail() != "" {
-		langDetail = cmpOr(languageName(c, lang.GetDetail()), lang.GetDetail())
+		langDetail = cmpOr(languageName(lang.GetDetail()), lang.GetDetail())
 	}
 	transcribe := x.GetTranscribe()
 	trSegs := ""
 	if transcribe != nil && transcribe.GetTotal() > 0 {
-		trSegs = style.T(c, "subtitles.segmentsTranscribed", "done", transcribe.GetDone(), "total", transcribe.GetTotal())
+		trSegs = style.T("subtitles.segmentsTranscribed", "done", transcribe.GetDone(), "total", transcribe.GetTotal())
 	}
-	trDetail := joinDetail(trSegs, transcribe.GetDetail(), transcriptionTimeLeft(c, transcribe, now))
+	trDetail := joinDetail(trSegs, transcribe.GetDetail(), transcriptionTimeLeft(transcribe, now))
 
 	proofread := x.GetProofread()
 	prCount := ""
 	if proofread != nil && proofread.GetTotal() > 0 {
 		prCount = fmt.Sprintf("%d/%d", proofread.GetDone(), proofread.GetTotal())
 	}
-	prDetail := joinDetail(prCount, proofread.GetDetail(), transcriptionTimeLeft(c, proofread, now))
+	prDetail := joinDetail(prCount, proofread.GetDetail(), transcriptionTimeLeft(proofread, now))
 
 	save := x.GetSave()
-	group(c, "steps", style.T(c, "subtitles.steps"), "", func(g *settingsGroup) {
-		stepRow(g, style.T(c, "subtitles.stepAudio"), audio, audioDetail)
-		stepRow(g, style.T(c, "subtitles.stepLanguage"), lang, langDetail)
-		stepRow(g, style.T(c, "subtitles.stepTranscribe"), transcribe, trDetail)
-		stepRow(g, style.T(c, "subtitles.stepProofread"), proofread, prDetail)
-		stepRow(g, style.T(c, "subtitles.stepSave"), save, save.GetDetail())
+	group("steps", style.T("subtitles.steps"), "", func(g *settingsGroup) {
+		stepRow(g, style.T("subtitles.stepAudio"), audio, audioDetail)
+		stepRow(g, style.T("subtitles.stepLanguage"), lang, langDetail)
+		stepRow(g, style.T("subtitles.stepTranscribe"), transcribe, trDetail)
+		stepRow(g, style.T("subtitles.stepProofread"), proofread, prDetail)
+		stepRow(g, style.T("subtitles.stepSave"), save, save.GetDetail())
 	})
 
 	if cues := x.GetCues(); len(cues) > 0 {
 		start := max(0, len(cues)-transcriptionPreviewLines)
-		group(c, "cues", style.T(c, "subtitles.preview"), style.T(c, "subtitles.previewFooter"), func(g *settingsGroup) {
+		group("cues", style.T("subtitles.preview"), style.T("subtitles.previewFooter"), func(g *settingsGroup) {
 			for i, cue := range cues[start:] {
 				g.divider()
-				ui.Row(c.Key(key("cue", start+i))).Padding(6, 16).Gap(12).Children(func() {
-					secondaryText(c, transcriptionClock(cue.GetStart().AsDuration()))
-					style.Text(ui.Text(c, cue.GetText()), style.Type(c).Callout).TextColor(style.Color(style.Colors(c).TextPrimary)).Grow(1).Shrink(1)
+				ui.Row().Key(key("cue", start+i)).Style(mygostyle.Padding(6, 16), mygostyle.Gap(12)).Children(func() {
+					secondaryText(transcriptionClock(cue.GetStart().AsDuration()))
+					style.Text(ui.Text(cue.GetText()), style.Type().Callout).Style(mygostyle.TextColor(style.Color(style.Colors().TextPrimary)), mygostyle.Grow(1), mygostyle.Shrink(1))
 				})
 			}
 		})
 	}
 
 	if trs := x.GetTranslations(); len(trs) > 0 {
-		group(c, "translations", style.T(c, "subtitles.translationsOf"), "", func(g *settingsGroup) {
+		group("translations", style.T("subtitles.translationsOf"), "", func(g *settingsGroup) {
 			for _, t := range trs {
-				langName := cmpOr(languageName(c, t.GetLanguage().GetLanguage()), t.GetLanguage().GetLanguage())
+				langName := cmpOr(languageName(t.GetLanguage().GetLanguage()), t.GetLanguage().GetLanguage())
 				g.row(langName, t.GetError(), nil, func() {
-					ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-						ui.Box(c).Width(8).Height(8).Radius(4).Background(transcriptionJobColor(c, t.GetState()))
-						secondaryText(c, transcriptionJobLabel(c, t.GetState()))
+					ui.Row().Style(mygostyle.Gap(6), mygostyle.Align(mygostyle.Center)).Children(func() {
+						ui.Box().Style(mygostyle.Width(8), mygostyle.Height(8), mygostyle.Radius(4), mygostyle.Background(transcriptionJobColor(t.GetState())))
+						secondaryText(transcriptionJobLabel(t.GetState()))
 					})
 				})
 			}

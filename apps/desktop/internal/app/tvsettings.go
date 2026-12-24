@@ -5,7 +5,9 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	design "github.com/mavioai/mavio/libs/design/gen/go"
@@ -16,36 +18,67 @@ import (
 // tvSettingsView builds the settings in the TV mode (docs/tv.md §6.6):
 // the list of their sections, a menu's list or a section in its place,
 // with no sidebar, focus moved by the arrows and back going up a level.
-func (a *App) tvSettingsView(c *ui.Context) {
-	colors := style.Colors(c)
+func (a *App) tvSettingsView() {
+	colors := style.Colors()
 	a.visitPlaces()
 	a.focusPage()
 	a.beginFocus()
-	ui.Column(c).Fill().Background(style.Color(colors.Background)).Children(func() {
-		a.router.View(c, func(r *ui.Route) { a.settings(c, r) })
+	root := ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill), mygostyle.Background(style.Color(colors.Background)))
+	a.tvFocusArrows(root)
+	root.ObserveInput(func(ev ui.InputEvent) {
+		if ev.Kind != ui.InputKeyDown || ev.Mods != 0 {
+			return
+		}
+		cur := ui.Current()
+		if !a.tvKeys.open && ev.Key == ui.KeyEnter {
+			if f, ok := cur.FocusedTextField(); ok && !f.Expanded {
+				field := f
+				cur.Post(func() {
+					if !a.tvKeys.open {
+						a.tvKeys = tvKeyboard{open: true, field: field, original: field.Text, text: field.Text}
+						a.dirty()
+					}
+				})
+				return
+			}
+		}
+		if len(a.focus.items) == 0 && !cur.FocusInOverlay() {
+			switch ev.Key {
+			case ui.KeyDown:
+				a.focus.spatialAt++
+				a.focus.at = a.focus.spatialAt
+			case ui.KeyUp:
+				if a.focus.spatialAt > 0 {
+					a.focus.spatialAt--
+					a.focus.at = a.focus.spatialAt
+				}
+			}
+		}
 	})
-	a.tvKeyboardKeys(c)
-	if c.Shortcut(0, ui.KeyEscape) || c.Shortcut(0, ui.KeyBackspace) {
-		a.settingsBack()
-	}
-	a.focusKeys(c, false)
+	root.Children(func() {
+		a.router.View(func(r *ui.Route) { a.settings(r) })
+	})
+	a.tvKeyboardKeys()
+	ui.Shortcut(0, ui.KeyEscape, a.act(func() { a.settingsBack() }))
+	ui.Shortcut(0, ui.KeyBackspace, a.act(func() { a.settingsBack() }))
+	a.focusKeys(false)
 }
 
 // tvSettings builds the page of the settings at id in the TV mode: their
 // list, a menu's sections, or a section alone.
-func (a *App) tvSettings(c *ui.Context, r *ui.Route, id string) {
-	r.Title(style.T(c, "nav.settings"))
-	r.Page().Background(style.Color(style.Colors(c).Background))
+func (a *App) tvSettings(r *ui.Route, id string) {
+	r.Title(style.T("nav.settings"))
+	r.Page().Style(mygostyle.Background(style.Color(style.Colors().Background)))
 	admin, _ := a.admin()
 	key := subpageKey(id, r)
-	ui.Scroll(c.Key(key)).Fill().Children(func() {
-		ui.Column(c).Padding(64, style.Layout(c).Margin, 48).AlignItems(ui.Center).Children(func() {
-			ui.Column(c).FillWidth().MaxWidth(768).Gap(28).Children(func() {
+	ui.ScrollView().Key(key).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill)).Children(func() {
+		ui.Column().Style(mygostyle.Padding(64, style.Layout().Margin, 48), mygostyle.Align(mygostyle.Center)).Children(func() {
+			ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.MaxWidth(768), mygostyle.Gap(28)).Children(func() {
 				if m, ok := menuOf(id); ok {
 					ids := shownSections(m.sections, admin)
 					if len(ids) > 1 {
 						m.sections = ids
-						a.tvMenuList(c, m)
+						a.tvMenuList(m)
 						return
 					}
 					id = m.sections[0]
@@ -54,7 +87,7 @@ func (a *App) tvSettings(c *ui.Context, r *ui.Route, id string) {
 					}
 				}
 				if id == "" {
-					a.tvSettingsList(c)
+					a.tvSettingsList()
 					return
 				}
 				if sec, ok := sectionOf(id); !ok || sec.admin && !admin {
@@ -63,11 +96,36 @@ func (a *App) tvSettings(c *ui.Context, r *ui.Route, id string) {
 				if offered, known := a.adultOffered(); id == "adult" && known && !offered {
 					id = "devices"
 				}
-				a.settingsSection(c, r, id)
+				if a.focus.spatialSeed {
+					c := ui.Current()
+					seed := ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(88), mygostyle.Right(0), mygostyle.Width(288), mygostyle.Height(36)).Focusable().FocusRing(false)
+					var cancel func()
+					var check func()
+					check = func() {
+						if !seed.Valid() {
+							return
+						}
+						if seed.Bounds().W == 0 {
+							cancel = c.After(16*time.Millisecond, check)
+							return
+						}
+						seed.Focus()
+						a.focus.spatialSeed = false
+						a.focus.want = -1
+						a.dirty()
+					}
+					cancel = c.After(16*time.Millisecond, check)
+					ui.OnCleanup(func() {
+						if cancel != nil {
+							cancel()
+						}
+					})
+				}
+				a.settingsSection(r, id)
 				// A server's section names the server chosen beside its
 				// title, as the sidebar would.
 				if !slices.Contains(settingsGroups[0].entries, id) && id != "account" && id != "about" && a.choosesServer() {
-					ui.Box(c).Absolute().Top(0).Right(0).Width(280).Children(func() { a.serverChoice(c) })
+					ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Right(0), mygostyle.Width(280)).Children(func() { a.serverChoice() })
 				}
 			})
 		})
@@ -76,11 +134,11 @@ func (a *App) tvSettings(c *ui.Context, r *ui.Route, id string) {
 
 // tvSettingsList builds the list of the settings: the account, then the
 // sections and menus by group, and signing out.
-func (a *App) tvSettingsList(c *ui.Context) {
-	colors := style.Colors(c)
-	style.Text(ui.Text(c, style.T(c, "nav.settings")), style.Type(c).Display).TextColor(style.Color(colors.TextPrimary))
-	a.tvAccountRow(c)
-	a.tvMembers(c)
+func (a *App) tvSettingsList() {
+	colors := style.Colors()
+	style.Text(ui.Text(style.T("nav.settings")), style.Type().Display).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
+	a.tvAccountRow()
+	a.tvMembers()
 	admin, _ := a.admin()
 	server := a.chosenServer()
 	for _, g := range settingsGroups {
@@ -89,11 +147,11 @@ func (a *App) tvSettingsList(c *ui.Context) {
 		}
 		title := ""
 		if g.title != "" {
-			title = style.T(c, g.title)
+			title = style.T(g.title)
 		}
-		group(c, cmp.Or(g.title, g.entries[0]), title, "", func(gr *settingsGroup) {
+		group(cmp.Or(g.title, g.entries[0]), title, "", func(gr *settingsGroup) {
 			if g.server && a.choosesServer() {
-				gr.block(func() { a.serverChoice(c) })
+				gr.block(func() { a.serverChoice() })
 			}
 			for _, id := range g.entries {
 				if m, ok := menuOf(id); ok {
@@ -116,32 +174,32 @@ func (a *App) tvSettingsList(c *ui.Context) {
 		})
 	}
 	if len(a.servers) > 0 {
-		b := ui.ButtonBase(c.Key("sign-out")).Height(52).Radius(14).Center().Label(style.T(c, "auth.signOut"))
-		lit := a.tvFocusLit(c, b, false)
+		b := ui.ButtonBase().Key("sign-out").Style(mygostyle.Height(52), mygostyle.Radius(14), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Label(style.T("auth.signOut"))
+		lit := a.tvFocusLit(b, false)
 		if !lit {
-			b.Background(style.Color(colors.Surface))
+			b.Style(mygostyle.Background(style.Color(colors.Surface)))
 		}
 		fg := style.Color(colors.Danger)
 		b.Children(func() {
-			style.Text(ui.Text(c, style.T(c, "auth.signOut")), style.Type(c).Headline).TextColor(fg)
+			style.Text(ui.Text(style.T("auth.signOut")), style.Type().Headline).Style(mygostyle.TextColor(fg))
 		})
-		if b.Clicked() {
+		b.OnClick(a.act(func() {
 			a.signOut()
-		}
+		}))
 	}
 }
 
 // tvMenuList builds a menu's list of its sections, under its title and
 // the choice of the server, whose they are.
-func (a *App) tvMenuList(c *ui.Context, m settingsMenu) {
-	colors := style.Colors(c)
-	ui.Row(c).Gap(16).AlignItems(ui.Center).Children(func() {
-		style.Text(ui.Text(c, style.T(c, m.title)), style.Type(c).Display).TextColor(style.Color(colors.TextPrimary)).Grow(1).MinWidth(0)
+func (a *App) tvMenuList(m settingsMenu) {
+	colors := style.Colors()
+	ui.Row().Style(mygostyle.Gap(16), mygostyle.Align(mygostyle.Center)).Children(func() {
+		style.Text(ui.Text(style.T(m.title)), style.Type().Display).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Grow(1), mygostyle.MinWidth(0))
 		if a.choosesServer() {
-			ui.Box(c).Width(280).Children(func() { a.serverChoice(c) })
+			ui.Box().Style(mygostyle.Width(280)).Children(func() { a.serverChoice() })
 		}
 	})
-	group(c, m.id, "", "", func(g *settingsGroup) {
+	group(m.id, "", "", func(g *settingsGroup) {
 		for _, id := range m.sections {
 			s, _ := sectionOf(id)
 			a.tvEntryRow(g, s.id, s.icon, s.color, s.title)
@@ -150,55 +208,54 @@ func (a *App) tvMenuList(c *ui.Context, m settingsMenu) {
 }
 
 // tvAccountRow builds the user's card, opening the account's section.
-func (a *App) tvAccountRow(c *ui.Context) {
-	colors := style.Colors(c)
-	name, line := a.accountName(c)
+func (a *App) tvAccountRow() {
+	colors := style.Colors()
+	name, line := a.accountName()
 	if a.account != nil {
-		line = style.T(c, "auth.mavioAccount")
+		line = style.T("auth.mavioAccount")
 	}
-	b := ui.ButtonBase(c.Key("account")).Padding(16).Gap(16).Radius(14).AlignItems(ui.Center).Label(name)
-	lit := a.tvFocusLit(c, b, false)
+	b := ui.ButtonBase().Key("account").Style(mygostyle.Padding(16), mygostyle.Gap(16), mygostyle.Radius(14), mygostyle.Align(mygostyle.Center)).Label(name)
+	lit := a.tvFocusLit(b, false)
 	fg, sub := style.Color(colors.TextPrimary), style.Color(colors.TextSecondary)
 	if lit {
-		fg, sub = ui.RGB(0, 0, 0), style.Color(design.LightColors.TextSecondary)
+		fg, sub = mygostyle.RGB(0, 0, 0), style.Color(design.LightColors.TextSecondary)
 	} else {
-		b.Background(style.Color(colors.Surface))
+		b.Style(mygostyle.Background(style.Color(colors.Surface)))
 	}
 	b.Children(func() {
-		avatar(c, name, 64)
-		ui.Column(c).MinWidth(0).Grow(1).Children(func() {
-			style.Text(ui.Text(c, name), style.Type(c).Title3).TextColor(fg).SingleLine()
-			style.Text(ui.Text(c, line), style.Type(c).Callout).TextColor(sub).SingleLine()
+		avatar(name, 64)
+		ui.Column().Style(mygostyle.MinWidth(0), mygostyle.Grow(1)).Children(func() {
+			style.Text(ui.Text(name), style.Type().Title3).Style(mygostyle.TextColor(fg), mygostyle.SingleLine(true))
+			style.Text(ui.Text(line), style.Type().Callout).Style(mygostyle.TextColor(sub), mygostyle.SingleLine(true))
 		})
-		ui.Icon(c, style.Icon("forward", false)).Size(20, 20).Shrink(0).TextColor(sub)
+		ui.Icon(style.Icon("forward", false)).Style(mygostyle.Width(20), mygostyle.Height(20), mygostyle.NoShrink(true), mygostyle.TextColor(sub))
 	})
-	if b.Clicked() {
+	b.OnClick(a.act(func() {
 		a.router.Push("/settings/account")
-	}
+	}))
 }
 
 // tvEntryRow adds the row of a section or a menu, opening it, white with
 // focus and filling the group's row, its corners rounded as the group's
 // (docs/tv.md §4).
-func (a *App) tvEntryRow(g *settingsGroup, id, icon string, color ui.Color, title string) {
-	c := g.c
+func (a *App) tvEntryRow(g *settingsGroup, id, icon string, color mygostyle.Color, title string) {
 	g.divider()
-	colors := style.Colors(c)
-	label := style.T(c, title)
-	b := ui.ButtonBase(c.Key(id)).MinHeight(64).Padding(12, 20).Gap(16).Radius(14).AlignItems(ui.Center).Label(label)
-	lit := a.tvFocusLit(c, b, false)
+	colors := style.Colors()
+	label := style.T(title)
+	b := ui.ButtonBase().Key(id).Style(mygostyle.MinHeight(64), mygostyle.Padding(12, 20), mygostyle.Gap(16), mygostyle.Radius(14), mygostyle.Align(mygostyle.Center)).Label(label)
+	lit := a.tvFocusLit(b, false)
 	fg, sub := style.Color(colors.TextPrimary), style.Color(colors.TextTertiary)
 	if lit {
-		fg, sub = ui.RGB(0, 0, 0), style.Color(design.LightColors.TextSecondary)
+		fg, sub = mygostyle.RGB(0, 0, 0), style.Color(design.LightColors.TextSecondary)
 	}
 	b.Children(func() {
-		sectionTile(c, icon, color)
-		style.Text(ui.Text(c, label), style.Type(c).Body).TextColor(fg).SingleLine().Grow(1)
-		ui.Icon(c, style.Icon("forward", false)).Size(18, 18).Shrink(0).TextColor(sub)
+		sectionTile(icon, color)
+		style.Text(ui.Text(label), style.Type().Body).Style(mygostyle.TextColor(fg), mygostyle.SingleLine(true), mygostyle.Grow(1))
+		ui.Icon(style.Icon("forward", false)).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.NoShrink(true), mygostyle.TextColor(sub))
 	})
-	if b.Clicked() {
+	b.OnClick(a.act(func() {
 		a.router.Push("/settings/" + id)
-	}
+	}))
 }
 
 // settingsSubpages are the parameters naming a page within a section of

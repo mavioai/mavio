@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
@@ -26,7 +27,7 @@ import (
 // group, for administrators, which can be pinned to the sidebar's
 // Features group to open in the app's own layout.
 var tools = []settingsSection{
-	{id: "indexer-search", icon: "indexers", color: ui.RGB(0x0A, 0x84, 0xFF), title: "indexers.title", tool: true},
+	{id: "indexer-search", icon: "indexers", color: mygostyle.RGB(0x0A, 0x84, 0xFF), title: "indexers.title", tool: true},
 }
 
 // toolPath returns the page of a tool pinned to the sidebar.
@@ -77,16 +78,17 @@ func (a *App) adminServers() (list []*capiv1.ServerRecord, known bool) {
 }
 
 // toolPage builds a tool pinned to the sidebar, in the app's own layout.
-func (a *App) toolPage(c *ui.Context, r *ui.Route) {
+func (a *App) toolPage(r *ui.Route) {
+	c := ui.Current()
 	if r.Param("tool") != "indexer-search" {
-		a.home(c)
+		a.home()
 		return
 	}
-	r.Title(style.T(c, "indexers.title"))
-	ui.Scroll(c).TrackScroll(a.pageScroll(a.pagePath)).Fill().Children(func() {
-		top := max(c.TitleBar().Height, 12)
-		ui.Column(c).Padding(top+28, style.Layout(c).Margin, 40).AlignItems(ui.Center).Children(func() {
-			ui.Column(c).FillWidth().MaxWidth(1200).Gap(28).Children(func() { a.indexerSearch(c) })
+	r.Title(style.T("indexers.title"))
+	ui.ScrollView().TrackScroll(a.pageScroll(a.pagePath)).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill)).Children(func() {
+		top := max(c.TitleBar().Get().Height, 12)
+		ui.Column().Style(mygostyle.Padding(top+28, style.Layout().Margin, 40), mygostyle.Align(mygostyle.Center)).Children(func() {
+			ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.MaxWidth(1200), mygostyle.Gap(28)).Children(func() { a.indexerSearch() })
 		})
 	})
 }
@@ -172,7 +174,7 @@ var newznabCategories = []newznabCategory{
 
 // categoryNames returns the top categories of a release's categories, by
 // name.
-func categoryNames(c *ui.Context, list []int32) string {
+func categoryNames(list []int32) string {
 	var names []string
 	var seen []int32
 	for _, id := range list {
@@ -182,7 +184,7 @@ func categoryNames(c *ui.Context, list []int32) string {
 		}
 		seen = append(seen, top)
 		if i := slices.IndexFunc(newznabCategories, func(x newznabCategory) bool { return x.id == top }); i >= 0 {
-			names = append(names, style.T(c, newznabCategories[i].label))
+			names = append(names, style.T(newznabCategories[i].label))
 		}
 	}
 	return strings.Join(names, ", ")
@@ -190,7 +192,7 @@ func categoryNames(c *ui.Context, list []int32) string {
 
 // releaseAge tells how long ago a release was published: in days from a
 // day, as Prowlarr tells.
-func releaseAge(c *ui.Context, r *acquisitionv1.Release) string {
+func releaseAge(r *acquisitionv1.Release) string {
 	if !r.HasPublishDate() {
 		return ""
 	}
@@ -198,18 +200,18 @@ func releaseAge(c *ui.Context, r *acquisitionv1.Release) string {
 	if d >= 24*time.Hour {
 		d = d.Truncate(24 * time.Hour)
 	}
-	return lengthOf(c, d)
+	return lengthOf(d)
 }
 
 // releaseProtocol names a release's protocol.
-func releaseProtocol(c *ui.Context, p acquisitionv1.DownloadProtocol) string {
+func releaseProtocol(p acquisitionv1.DownloadProtocol) string {
 	switch p {
 	case acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT:
-		return style.T(c, "indexers.torrent")
+		return style.T("indexers.torrent")
 	case acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_ED2K:
-		return style.T(c, "acquisition.edonkey")
+		return style.T("acquisition.edonkey")
 	}
-	return style.T(c, "acquire.usenet")
+	return style.T("acquire.usenet")
 }
 
 func isTorrent(r *acquisitionv1.Release) bool {
@@ -217,23 +219,24 @@ func isTorrent(r *acquisitionv1.Release) bool {
 }
 
 // pick builds a drop-down of labels choosing *value, an index of them,
-// and reports a new choice.
-func pick(c *ui.Context, label string, value *int, labels []string) bool {
+// and calls onChange on a new choice.
+func pick(label string, value *int, labels []string, onChange ...func(int)) {
 	chosen := labels[max(0, min(*value, len(labels)-1))]
-	if selectOf(c, &chosen, labels).Label(label).Changed() {
-		if i := slices.Index(labels, chosen); i >= 0 && i != *value {
+	selectOf(&chosen, labels, func(v string) {
+		if i := slices.Index(labels, v); i >= 0 && i != *value {
 			*value = i
-			return true
+			if len(onChange) > 0 && onChange[0] != nil {
+				onChange[0](i)
+			}
 		}
-	}
-	return false
+	}).Label(label)
 }
 
 // indexerSearch builds the indexer search: the servers to search, the
 // search, and each server's releases.
-func (a *App) indexerSearch(c *ui.Context) {
+func (a *App) indexerSearch() {
 	st := &a.settingsState.indexers
-	sectionHeader(c, style.T(c, "indexers.title"), style.T(c, "indexers.message"))
+	sectionHeader(style.T("indexers.title"), style.T("indexers.message"))
 	admins, _ := a.adminServers()
 	var one *capiv1.ServerRecord
 	if a.account != nil {
@@ -255,12 +258,29 @@ func (a *App) indexerSearch(c *ui.Context) {
 			}
 		}
 	}
-	ui.Row(c).Gap(12).Wrap().AlignItems(ui.Center).Children(func() {
-		label := style.T(c, "indexers.query")
-		f := ui.SearchField(c, &st.query).Grow(1).MinWidth(224).Placeholder(label).Label(label)
-		submit := f.Submitted()
+	doSearch := func() {
+		query := strings.TrimSpace(st.query)
+		if query == "" {
+			return
+		}
+		s := &releaseSearch{query: query, kind: releaseKinds[st.kind].kind}
+		if st.category > 0 {
+			s.categories = []int32{newznabCategories[st.category-1].id}
+		}
+		if one != nil && st.indexer > 0 && st.indexer <= len(enabled) {
+			x := enabled[st.indexer-1]
+			s.indexers = []*acquisitionv1.IndexerRef{acquisitionv1.IndexerRef_builder{PluginId: new(x.GetPluginId()), IndexerId: new(x.GetId())}.Build()}
+		}
+		st.search = s
+		st.searches++
+		st.results = map[string]*serverReleases{}
+		a.dirty()
+	}
+	ui.Row().Style(mygostyle.Gap(12), mygostyle.Wrap(true), mygostyle.Align(mygostyle.Center)).Children(func() {
+		label := style.T("indexers.query")
+		ui.SearchField(bindStringDirty(&st.query)).Placeholder(label).OnSubmit(doSearch).Style(mygostyle.Grow(1), mygostyle.MinWidth(224)).Label(label)
 		if a.account != nil && len(admins) > 0 {
-			labels := []string{style.T(c, "indexers.allServers")}
+			labels := []string{style.T("indexers.allServers")}
 			chosen := 0
 			for i, s := range admins {
 				labels = append(labels, s.GetName())
@@ -268,54 +288,39 @@ func (a *App) indexerSearch(c *ui.Context) {
 					chosen = i + 1
 				}
 			}
-			if pick(c.Key("server"), style.T(c, "settings.serverChoice"), &chosen, labels) {
+			pick(style.T("settings.serverChoice"), &chosen, labels, func(chosen int) {
 				st.server, st.indexer = "", 0
 				if chosen > 0 {
 					st.server = admins[chosen-1].GetId()
 				}
-			}
+			})
 		}
 		kinds := make([]string, len(releaseKinds))
 		for i, k := range releaseKinds {
-			kinds[i] = style.T(c, k.label)
+			kinds[i] = style.T(k.label)
 		}
-		pick(c.Key("type"), style.T(c, "indexers.type"), &st.kind, kinds)
-		categories := []string{style.T(c, "indexers.allCategories")}
+		pick(style.T("indexers.type"), &st.kind, kinds)
+		categories := []string{style.T("indexers.allCategories")}
 		for _, x := range newznabCategories {
-			categories = append(categories, style.T(c, x.label))
+			categories = append(categories, style.T(x.label))
 		}
-		pick(c.Key("category"), style.T(c, "indexers.category"), &st.category, categories)
+		pick(style.T("indexers.category"), &st.category, categories)
 		if one != nil {
-			indexers := []string{style.T(c, "indexers.allIndexers")}
+			indexers := []string{style.T("indexers.allIndexers")}
 			for _, x := range enabled {
 				indexers = append(indexers, x.GetName())
 			}
-			pick(c.Key("indexer-"+one.GetId()), style.T(c, "indexers.indexer"), &st.indexer, indexers)
+			pick(style.T("indexers.indexer"), &st.indexer, indexers)
 		}
 		query := strings.TrimSpace(st.query)
-		if ui.PrimaryButton(c, style.T(c, "indexers.search")).Disabled(query == "").Clicked() {
-			submit = true
-		}
-		if submit && query != "" {
-			s := &releaseSearch{query: query, kind: releaseKinds[st.kind].kind}
-			if st.category > 0 {
-				s.categories = []int32{newznabCategories[st.category-1].id}
-			}
-			if one != nil && st.indexer > 0 && st.indexer <= len(enabled) {
-				x := enabled[st.indexer-1]
-				s.indexers = []*acquisitionv1.IndexerRef{acquisitionv1.IndexerRef_builder{PluginId: new(x.GetPluginId()), IndexerId: new(x.GetId())}.Build()}
-			}
-			st.search = s
-			st.searches++
-			st.results = map[string]*serverReleases{}
-		}
+		ui.PrimaryButton(style.T("indexers.search")).Disabled(query == "").OnClick(doSearch)
 	})
 	if st.search == nil {
-		secondaryText(c, style.T(c, "indexers.prompt"))
+		secondaryText(style.T("indexers.prompt"))
 		return
 	}
 	for _, s := range searched {
-		a.serverReleases(c.Key("releases-"+s.GetId()), s, one == nil)
+		a.serverReleases(s, one == nil)
 	}
 }
 
@@ -342,9 +347,9 @@ func releaseKey(r *acquisitionv1.Release) string {
 
 // serverReleases builds a server's releases of the search, page by page,
 // named by the server when every server is searched.
-func (a *App) serverReleases(c *ui.Context, s *capiv1.ServerRecord, named bool) {
+func (a *App) serverReleases(s *capiv1.ServerRecord, named bool) {
 	st := &a.settingsState.indexers
-	colors := style.Colors(c)
+	colors := style.Colors()
 	id := s.GetId()
 	sr := st.results[id]
 	if sr == nil {
@@ -375,54 +380,54 @@ func (a *App) serverReleases(c *ui.Context, s *capiv1.ServerRecord, named bool) 
 		title = s.GetName()
 		if found.loaded && found.err == nil {
 			count = func() {
-				style.Text(ui.Text(c, style.T(c, "indexers.results", "count", len(all))), style.Type(c).Callout).TextColor(style.Color(colors.TextTertiary))
+				style.Text(ui.Text(style.T("indexers.results", "count", len(all))), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextTertiary)))
 			}
 		}
 	}
 	compact := a.contentWidth < 860
-	ui.Column(c).Gap(8).Children(func() {
-		groupWith(c, "releases", title, count, "", func(g *settingsGroup) {
+	ui.Column().Style(mygostyle.Gap(8)).Children(func() {
+		groupWith("releases", title, count, "", func(g *settingsGroup) {
 			line := func(key, text string, danger bool) {
-				ui.Box(c.Key(key)).Padding(10, 16).Children(func() { footnote(c, text, danger) })
+				ui.Box().Key(key).Style(mygostyle.Padding(10, 16)).Children(func() { footnote(text, danger) })
 			}
 			for _, f := range found.value.GetFailures() {
 				k := f.GetPluginId() + "/" + f.GetIndexerId()
-				line("failure-"+k, style.T(c, "acquire.indexerFailed", "indexer", cmpOr(names[k], f.GetIndexerId(), f.GetPluginId()), "message", f.GetMessage()), true)
+				line("failure-"+k, style.T("acquire.indexerFailed", "indexer", cmpOr(names[k], f.GetIndexerId(), f.GetPluginId()), "message", f.GetMessage()), true)
 			}
 			switch {
 			case found.err != nil:
-				line("status", errorMessage(c, found.err), true)
+				line("status", errorMessage(found.err), true)
 			case !found.loaded && len(all) == 0:
-				line("status", style.T(c, "acquire.searchingIndexers"), false)
+				line("status", style.T("acquire.searchingIndexers"), false)
 			case found.loaded && len(all) == 0:
-				line("status", style.T(c, "acquire.noReleases"), false)
+				line("status", style.T("acquire.noReleases"), false)
 			}
 			if len(shown) == 0 {
 				return
 			}
 			if n := found.value.GetWaiting(); n > 0 && !found.loaded {
-				line("waiting", style.T(c, "indexers.waiting", "count", n), false)
+				line("waiting", style.T("indexers.waiting", "count", n), false)
 			}
 			if compact {
 				for i, r := range shown {
 					if i > 0 {
-						ui.Box(c.Key(key("divider", i))).Height(1).Background(style.Color(colors.Border))
+						ui.Box().Key(key("divider", i)).Style(mygostyle.Height(1), mygostyle.Background(style.Color(colors.Border)))
 					}
-					a.releaseItem(c.Key(releaseKey(r)), id, sr, r)
+					a.releaseItem(id, sr, r)
 				}
 				return
 			}
-			a.releaseTable(c, id, sr, shown)
+			a.releaseTable(id, sr, shown)
 		})
 		if pages > 1 {
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Justify(ui.End).Padding(0, 4).Children(func() {
-				footnote(c, style.T(c, "indexers.page", "page", sr.page+1, "pages", pages), false)
-				if pageButton(c, "back", style.T(c, "indexers.previous"), sr.page == 0) {
+			ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.End), mygostyle.Padding(0, 4)).Children(func() {
+				footnote(style.T("indexers.page", "page", sr.page+1, "pages", pages), false)
+				pageButton("back", style.T("indexers.previous"), sr.page == 0, func() {
 					sr.page--
-				}
-				if pageButton(c, "forward", style.T(c, "indexers.next"), sr.page+1 >= pages) {
+				})
+				pageButton("forward", style.T("indexers.next"), sr.page+1 >= pages, func() {
 					sr.page++
-				}
+				})
 			})
 		}
 	})
@@ -552,21 +557,33 @@ func cmpInt[T int32 | int64](x, y T) int {
 	return 0
 }
 
-// pageButton builds a button of an icon turning a page, and reports a
-// click.
-func pageButton(c *ui.Context, icon, label string, disabled bool) bool {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c.Key(icon)).Size(28, 28).Radius(6).Center().Label(label).Tooltip(label).Disabled(disabled)
+// pageButton builds a button of an icon turning a page.
+func pageButton(icon, label string, disabled bool, onClick func()) {
+	colors := style.Colors()
+	attrs := []mygostyle.Attr{
+		mygostyle.Width(28),
+		mygostyle.Height(28),
+		mygostyle.Radius(6),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Justify(mygostyle.Center),
+	}
 	fg := colors.TextPrimary
 	if disabled {
 		fg = colors.TextDisabled
-	} else if b.Hovered() {
-		b.Background(style.Color(colors.Fill))
+	} else {
+		attrs = append(attrs, mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))))
 	}
+	b := ui.ButtonBase().Key(icon).Style(attrs...).Label(label).Tooltip(label).Disabled(disabled)
 	b.Children(func() {
-		ui.Icon(c, style.Icon(icon, false)).Size(14, 14).TextColor(style.Color(fg))
+		ui.Icon(style.Icon(icon, false)).Style(mygostyle.Width(14), mygostyle.Height(14), mygostyle.TextColor(style.Color(fg)))
 	})
-	return b.Clicked() && !disabled
+	if !disabled && onClick != nil {
+		dirty := currentDirty()
+		b.OnClick(func() {
+			onClick()
+			dirty()
+		})
+	}
 }
 
 // releaseColumn is a column of the releases' table: sorted by its key,
@@ -590,82 +607,88 @@ var releaseColumns = []releaseColumn{
 }
 
 // releaseCell builds a cell of a column in the releases' table.
-func releaseCell(c *ui.Context, col releaseColumn, fn func()) {
-	cell := ui.Row(c).AlignItems(ui.Center).Shrink(0)
+func releaseCell(col releaseColumn, fn func()) {
+	attrs := []mygostyle.Attr{mygostyle.Align(mygostyle.Center), mygostyle.NoShrink(true)}
 	if col.width == 0 {
-		cell.Grow(1).Shrink(1).MinWidth(160)
+		attrs = append(attrs, mygostyle.Grow(1), mygostyle.Shrink(1), mygostyle.MinWidth(160))
 	} else {
-		cell.Width(col.width)
+		attrs = append(attrs, mygostyle.Width(col.width))
 	}
 	if col.end {
-		cell.Justify(ui.End)
+		attrs = append(attrs, mygostyle.Justify(mygostyle.End))
 	}
-	cell.Children(fn)
+	ui.Row().Style(attrs...).Children(fn)
 }
 
 // releaseTable builds a page of releases as a table, as Prowlarr's search
 // lists them; a column's heading sorts by it.
-func (a *App) releaseTable(c *ui.Context, server string, sr *serverReleases, releases []*acquisitionv1.Release) {
+func (a *App) releaseTable(server string, sr *serverReleases, releases []*acquisitionv1.Release) {
 	st := &a.settingsState.indexers
-	colors := style.Colors(c)
-	ui.Row(c.Key("head")).Padding(8, 16).Gap(8).AlignItems(ui.Center).Children(func() {
-		for i, col := range releaseColumns {
-			releaseCell(c.Key(i), col, func() {
+	colors := style.Colors()
+	ui.Row().Key("head").Style(mygostyle.Padding(8, 16), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+		for _, col := range releaseColumns {
+			col := col
+			releaseCell(col, func() {
 				if col.label == "" {
 					return
 				}
-				label := style.T(c, col.label)
+				label := style.T(col.label)
 				if col.key == "" {
-					style.Text(ui.Text(c, label), style.Type(c).Footnote).FontWeight(500).TextColor(style.Color(colors.TextSecondary)).SingleLine()
+					style.Text(ui.Text(label), style.Type().Footnote).Style(mygostyle.FontWeight(500), mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.SingleLine(true))
 					return
 				}
-				b := ui.ButtonBase(c).Gap(4).AlignItems(ui.Center).Label(label)
-				fg := colors.TextSecondary
-				if b.Hovered() {
-					fg = colors.TextPrimary
-				}
+				hovered := ui.NewSignal(false)
+				b := ui.ButtonBase().Style(mygostyle.Gap(4), mygostyle.Align(mygostyle.Center)).Label(label).OnHover(hovered.Set)
+				fgColor := mygostyle.TextColor(func() mygostyle.Color {
+					if hovered.Get() {
+						return style.Color(colors.TextPrimary)
+					}
+					return style.Color(colors.TextSecondary)
+				})
 				b.Children(func() {
-					style.Text(ui.Text(c, label), style.Type(c).Footnote).FontWeight(500).TextColor(style.Color(fg)).SingleLine()
+					style.Text(ui.Text(label), style.Type().Footnote).Style(mygostyle.FontWeight(500), fgColor, mygostyle.SingleLine(true))
 					if st.sort.key == col.key {
-						icon := ui.Icon(c, style.Icon("expand", false)).Size(12, 12).TextColor(style.Color(fg))
+						iconAttrs := []mygostyle.Attr{mygostyle.Width(12), mygostyle.Height(12), fgColor}
 						if !st.sort.desc {
-							icon.Rotate(180)
+							iconAttrs = append(iconAttrs, mygostyle.Rotate(180))
 						}
+						ui.Icon(style.Icon("expand", false)).Style(iconAttrs...)
 					}
 				})
-				if b.Clicked() {
+				b.OnClick(func() {
 					desc := col.key == "size" || col.key == "grabs" || col.key == "peers"
 					if st.sort.key == col.key {
 						desc = !st.sort.desc
 					}
 					st.sort = releaseSort{key: col.key, desc: desc}
-				}
+					a.dirty()
+				})
 			})
 		}
 	})
 	for _, r := range releases {
-		ui.Box(c.Key("divider-" + releaseKey(r))).Height(1).Background(style.Color(colors.Border))
-		a.releaseLine(c.Key(releaseKey(r)), server, sr, r)
+		ui.Box().Key("divider-"+releaseKey(r)).Style(mygostyle.Height(1), mygostyle.Background(style.Color(colors.Border)))
+		a.releaseLine(server, sr, r)
 	}
 }
 
 // releaseLine builds a release's row of the table.
-func (a *App) releaseLine(c *ui.Context, server string, sr *serverReleases, r *acquisitionv1.Release) {
-	colors := style.Colors(c)
+func (a *App) releaseLine(server string, sr *serverReleases, r *acquisitionv1.Release) {
+	colors := style.Colors()
 	torrent := isTorrent(r)
 	text := func(s string, fg design.Color) {
-		style.Text(ui.Text(c, s), style.Type(c).Footnote).TextColor(style.Color(fg)).SingleLine()
+		style.Text(ui.Text(s), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(fg)), mygostyle.SingleLine(true))
 	}
-	ui.Row(c).Padding(8, 16).Gap(8).AlignItems(ui.Center).Children(func() {
+	ui.Row().Style(mygostyle.Padding(8, 16), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
 		for i, col := range releaseColumns {
-			releaseCell(c.Key(i), col, func() {
+			releaseCell(col, func() {
 				switch i {
 				case 0:
-					protocolBadge(c, r.GetProtocol())
+					protocolBadge(r.GetProtocol())
 				case 1:
-					text(releaseAge(c, r), colors.TextSecondary)
+					text(releaseAge(r), colors.TextSecondary)
 				case 2:
-					style.Text(ui.Text(c, r.GetTitle()), style.Type(c).Footnote).TextColor(style.Color(colors.TextPrimary)).Selectable().Shrink(1).MinWidth(0)
+					style.Text(ui.Text(r.GetTitle()), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Shrink(1), mygostyle.MinWidth(0)).Selectable()
 				case 3:
 					text(r.GetIndexerName(), colors.TextSecondary)
 				case 4:
@@ -681,9 +704,9 @@ func (a *App) releaseLine(c *ui.Context, server string, sr *serverReleases, r *a
 						text(strconv.Itoa(int(r.GetSeeders()))+" / "+strconv.Itoa(int(r.GetPeers())), colors.TextPrimary)
 					}
 				case 7:
-					text(categoryNames(c, r.GetCategories()), colors.TextSecondary)
+					text(categoryNames(r.GetCategories()), colors.TextSecondary)
 				case 8:
-					a.releaseActions(c, server, sr, r)
+					a.releaseActions(server, sr, r)
 				}
 			})
 		}
@@ -691,75 +714,76 @@ func (a *App) releaseLine(c *ui.Context, server string, sr *serverReleases, r *a
 }
 
 // protocolBadge builds the badge of a release's protocol.
-func protocolBadge(c *ui.Context, protocol acquisitionv1.DownloadProtocol) {
-	colors := style.Colors(c)
-	bg, fg, label := colors.Fill, colors.TextSecondary, releaseProtocol(c, protocol)
+func protocolBadge(protocol acquisitionv1.DownloadProtocol) {
+	colors := style.Colors()
+	bg, fg, label := colors.Fill, colors.TextSecondary, releaseProtocol(protocol)
 	if protocol == acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT {
 		bg, fg = colors.FillSelected, colors.TextPrimary
 	}
-	ui.Box(c).Padding(2, 6).Radius(4).Background(style.Color(bg)).Children(func() {
-		style.Text(ui.Text(c, label), style.Type(c).Caption).FontWeight(500).TextColor(style.Color(fg)).SingleLine()
+	ui.Box().Style(mygostyle.Padding(2, 6), mygostyle.Radius(4), mygostyle.Background(style.Color(bg))).Children(func() {
+		style.Text(ui.Text(label), style.Type().Caption).Style(mygostyle.FontWeight(500), mygostyle.TextColor(style.Color(fg)), mygostyle.SingleLine(true))
 	})
 }
 
 // releaseItem builds a release where the table has no room: its title,
 // and what the table's columns would tell, in a line under it.
-func (a *App) releaseItem(c *ui.Context, server string, sr *serverReleases, r *acquisitionv1.Release) {
-	colors := style.Colors(c)
-	protocol := releaseProtocol(c, r.GetProtocol())
+func (a *App) releaseItem(server string, sr *serverReleases, r *acquisitionv1.Release) {
+	colors := style.Colors()
+	protocol := releaseProtocol(r.GetProtocol())
 	var peers string
 	if isTorrent(r) {
-		peers = style.T(c, "acquire.peers", "seeders", r.GetSeeders(), "peers", r.GetPeers())
+		peers = style.T("acquire.peers", "seeders", r.GetSeeders(), "peers", r.GetPeers())
 	}
 	var size string
 	if r.GetSize() > 0 {
 		size = sizeOf(r.GetSize())
 	}
-	ui.Row(c).Padding(10, 16).Gap(12).AlignItems(ui.Center).Children(func() {
-		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-			style.Text(ui.Text(c, r.GetTitle()), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary)).Selectable()
-			footnote(c, joinDetail(protocol, releaseAge(c, r), r.GetIndexerName(), size, peers, categoryNames(c, r.GetCategories())), false)
+	ui.Row().Style(mygostyle.Padding(10, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(2)).Children(func() {
+			style.Text(ui.Text(r.GetTitle()), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextPrimary))).Selectable()
+			footnote(joinDetail(protocol, releaseAge(r), r.GetIndexerName(), size, peers, categoryNames(r.GetCategories())), false)
 		})
-		a.releaseActions(c, server, sr, r)
+		a.releaseActions(server, sr, r)
 	})
 }
 
 // releaseActions builds the release's page on the indexer, opened in the
 // browser, copying its magnet link, and sending it to a download client.
-func (a *App) releaseActions(c *ui.Context, server string, sr *serverReleases, r *acquisitionv1.Release) {
-	colors := style.Colors(c)
+func (a *App) releaseActions(server string, sr *serverReleases, r *acquisitionv1.Release) {
+	c := ui.Current()
+	colors := style.Colors()
 	k := releaseKey(r)
 	s := sr.sends[k]
 	if s == nil {
 		s = &releaseSend{}
 		sr.sends[k] = s
 	}
-	ui.Row(c).Gap(2).AlignItems(ui.Center).Justify(ui.End).FillWidth().Children(func() {
+	ui.Row().Style(mygostyle.Gap(2), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.End), mygostyle.Width(mygostyle.Fill)).Children(func() {
 		if u := r.GetInfoUrl(); u != "" && a.opts.OpenURL != nil {
-			if releaseAction(c, "info", "external", style.T(c, "indexers.info"), colors.TextSecondary, false) {
+			releaseAction("info", "external", style.T("indexers.info"), colors.TextSecondary, false, func() {
 				_ = a.opts.OpenURL(u)
-			}
+			})
 		}
 		if m := r.GetMagnetUrl(); m != "" {
-			label, icon, fg := style.T(c, "indexers.magnet"), "magnet", colors.TextSecondary
+			label, icon, fg := style.T("indexers.magnet"), "magnet", colors.TextSecondary
 			if s.copied {
-				label, icon, fg = style.T(c, "indexers.magnetCopied"), "check", colors.Success
+				label, icon, fg = style.T("indexers.magnetCopied"), "check", colors.Success
 			}
-			if releaseAction(c, "magnet", icon, label, fg, false) {
+			releaseAction("magnet", icon, label, fg, false, func() {
 				c.WriteClipboard(m)
 				s.copied = true
-			}
+			})
 		}
-		label, icon, fg := style.T(c, "indexers.send"), "downloads", colors.AccentText
+		label, icon, fg := style.T("indexers.send"), "downloads", colors.AccentText
 		switch {
 		case s.client != "":
-			label, icon, fg = style.T(c, "indexers.sent", "client", s.client), "check", colors.Success
+			label, icon, fg = style.T("indexers.sent", "client", s.client), "check", colors.Success
 		case s.err != nil:
-			label, icon, fg = errorMessage(c, s.err), "error", colors.Danger
+			label, icon, fg = errorMessage(s.err), "error", colors.Danger
 		case s.busy:
 			fg = colors.TextTertiary
 		}
-		if releaseAction(c, "send", icon, label, fg, s.busy || s.client != "") {
+		releaseAction("send", icon, label, fg, s.busy || s.client != "", func() {
 			s.busy, s.err = true, nil
 			go func() {
 				res, err := a.downloadService(server).GrabRelease(a.ctx, acquisitionv1.GrabReleaseRequest_builder{Release: r}.Build())
@@ -770,59 +794,76 @@ func (a *App) releaseActions(c *ui.Context, server string, sr *serverReleases, r
 					}
 				})
 			}()
-		}
+		})
 	})
 }
 
 // releaseAction builds a button of an icon acting on a release, its label
-// its tooltip, and reports a click.
-func releaseAction(c *ui.Context, key, icon, label string, fg design.Color, disabled bool) bool {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c.Key(key)).Size(28, 28).Radius(6).Center().Label(label).Tooltip(label).Disabled(disabled)
-	if b.Hovered() && !disabled {
-		b.Background(style.Color(colors.Fill))
+// its tooltip.
+func releaseAction(key, icon, label string, fg design.Color, disabled bool, onClick func()) {
+	colors := style.Colors()
+	attrs := []mygostyle.Attr{
+		mygostyle.Width(28),
+		mygostyle.Height(28),
+		mygostyle.Radius(6),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Justify(mygostyle.Center),
 	}
+	if !disabled {
+		attrs = append(attrs, mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))))
+	}
+	b := ui.ButtonBase().Key(key).Style(attrs...).Label(label).Tooltip(label).Disabled(disabled)
 	b.Children(func() {
-		ui.Icon(c, style.Icon(icon, false)).Size(16, 16).TextColor(style.Color(fg))
+		ui.Icon(style.Icon(icon, false)).Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.TextColor(style.Color(fg)))
 	})
-	return b.Clicked() && !disabled
+	if !disabled && onClick != nil {
+		dirty := currentDirty()
+		b.OnClick(func() {
+			onClick()
+			dirty()
+		})
+	}
 }
 
 // toolLink builds a tool's link in the settings' sidebar, with its pin,
 // shown while pinned or pointed at.
-func (a *App) toolLink(c *ui.Context, s settingsSection, selected bool) {
-	colors := style.Colors(c)
-	row := ui.Box(c.Key("tool-" + s.id))
+func (a *App) toolLink(s settingsSection, selected bool) {
+	colors := style.Colors()
+	rowHovered := ui.NewSignal(false)
+	row := ui.Box().Key("tool-" + s.id).OnHover(rowHovered.Set)
 	row.Children(func() {
-		a.sidebarLink(c, s, selected)
+		a.sidebarLink(s, selected)
 		on := a.pinned(s.id)
-		if !on && !row.Hovered() {
-			return
-		}
-		label := style.T(c, "settings.pin")
+		label := style.T("settings.pin")
 		fg := colors.TextTertiary
 		if on {
-			label, fg = style.T(c, "settings.unpin"), colors.AccentText
+			label, fg = style.T("settings.unpin"), colors.AccentText
 		}
-		ui.Row(c).Absolute().Top(0).Bottom(0).Right(8).AlignItems(ui.Center).Children(func() {
-			b := ui.ButtonBase(c.Key("pin")).Size(24, 24).Radius(6).Center().Label(label).Tooltip(label).Selected(on)
-			if b.Hovered() && !on {
-				fg = colors.TextPrimary
-			}
-			b.Children(func() {
-				ui.Icon(c, style.Icon("pin", on)).Size(16, 16).TextColor(style.Color(fg))
+		ui.Show(func() bool { return on || rowHovered.Get() }, func() {
+			ui.Row().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Bottom(0), mygostyle.Right(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+				pinHovered := ui.NewSignal(false)
+				b := ui.ButtonBase().Key("pin").Style(mygostyle.Width(24), mygostyle.Height(24), mygostyle.Radius(6), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Label(label).Tooltip(label).Selected(on).OnHover(pinHovered.Set)
+				b.Children(func() {
+					ui.Icon(style.Icon("pin", on)).Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.TextColor(func() mygostyle.Color {
+						if pinHovered.Get() && !on {
+							return style.Color(colors.TextPrimary)
+						}
+						return style.Color(fg)
+					}))
+				})
+				b.OnClick(func() {
+					a.togglePin(s.id)
+					a.dirty()
+				})
 			})
-			if b.Clicked() {
-				a.togglePin(s.id)
-			}
 		})
 	})
 }
 
 // toolTile builds a tool's icon on its colored tile, size DIPs wide, in
 // the app's sidebar.
-func toolTile(c *ui.Context, icon string, color ui.Color, size float32) {
-	ui.Box(c).Size(size, size).Shrink(0).Radius(size / 4).Background(color).Center().Children(func() {
-		ui.Icon(c, style.Icon(icon, true)).Size(size*0.62, size*0.62).TextColor(ui.RGB(255, 255, 255))
+func toolTile(icon string, color mygostyle.Color, size float32) {
+	ui.Box().Style(mygostyle.Width(size), mygostyle.Height(size), mygostyle.NoShrink(true), mygostyle.Radius(size/4), mygostyle.Background(color), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Children(func() {
+		ui.Icon(style.Icon(icon, true)).Style(mygostyle.Width(size*0.62), mygostyle.Height(size*0.62), mygostyle.TextColor(mygostyle.RGB(255, 255, 255)))
 	})
 }

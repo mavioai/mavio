@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"golang.org/x/text/collate"
 	"golang.org/x/text/language"
@@ -20,7 +21,8 @@ type languageOption struct{ code, name string }
 
 // languageOptions are a server's languages by their ISO 639-2 codes, named
 // in the app's language where it can, by name, each language once.
-func languageOptions(c *ui.Context, list []*systemv1.Language) []languageOption {
+func languageOptions(list []*systemv1.Language) []languageOption {
+	c := ui.Current()
 	var out []languageOption
 	for _, l := range list {
 		code := l.GetThreeLetterCode()
@@ -28,7 +30,7 @@ func languageOptions(c *ui.Context, list []*systemv1.Language) []languageOption 
 			continue
 		}
 		name := l.GetName()
-		if n := languageName(c, cmpOr(l.GetCode(), code)); n != "" && n != l.GetCode() && n != code {
+		if n := languageName(cmpOr(l.GetCode(), code)); n != "" && n != l.GetCode() && n != code {
 			name = n
 		}
 		// Codes of one language, as a macrolanguage's, are offered once.
@@ -46,8 +48,9 @@ func languageOptions(c *ui.Context, list []*systemv1.Language) []languageOption 
 // they were checked, named on it in that order, or none while there are
 // none; its first option, none, clears them, and the others check and
 // uncheck a language, keeping it open. It reports the codes changed.
-func languagesSelect(c *ui.Context, label, none string, codes []string, options []languageOption, disabled bool) ([]string, bool) {
-	colors := style.Colors(c)
+func languagesSelect(label, none string, codes []string, options []languageOption, disabled bool, onChange func([]string)) {
+	colors := style.Colors()
+	dirty := currentDirty()
 	nameOf := func(code string) string {
 		if i := slices.IndexFunc(options, func(o languageOption) bool { return o.code == code }); i >= 0 {
 			return options[i].name
@@ -62,80 +65,117 @@ func languagesSelect(c *ui.Context, label, none string, codes []string, options 
 	if len(names) > 0 {
 		shown = strings.Join(names, ", ")
 	}
-	// The value picked, which the select sets and this takes at once.
-	picked := ""
-	box := ui.Box(c.Key("languages:" + label))
-	open := ui.Local(box, "open", func() bool { return false })
-	var sp ui.SelectParts[string]
-	box.Children(func() { sp = ui.SelectBaseOpen(c, &picked, open) })
-	b := sp.Trigger.MinHeight(28).MinWidth(200).MaxWidth(256).Padding(0, 6, 0, 8).Gap(6).Radius(6).AlignItems(ui.Center).
-		Background(style.Color(colors.Fill)).Label(label)
+	picked := ui.NewSignal("")
+	open := ui.NewSignal(false)
+	first := true
+	ui.Watch(picked.Get, func(v, _ string) {
+		if first {
+			first = false
+			return
+		}
+		if v == "" {
+			return
+		}
+		picked.Set("")
+		if v == "\x00none" {
+			if len(codes) > 0 && onChange != nil {
+				onChange(nil)
+				dirty()
+			}
+			return
+		}
+		open.Set(true)
+		var next []string
+		if i := slices.Index(codes, v); i >= 0 {
+			next = slices.Delete(slices.Clone(codes), i, i+1)
+		} else {
+			next = append(slices.Clone(codes), v)
+		}
+		if onChange != nil {
+			onChange(next)
+			dirty()
+		}
+	})
+	box := ui.Box().Key("languages:" + label)
+	var sp *ui.SelectParts[string]
+	box.Children(func() {
+		sp = ui.SelectBaseOpen(picked, open)
+	})
+	b := sp.Trigger.Style(
+		s.MinHeight(28),
+		s.MinWidth(200),
+		s.MaxWidth(256),
+		s.Padding(0, 6, 0, 8),
+		s.Gap(6),
+		s.Radius(6),
+		s.Align(s.Center),
+		s.Background(style.Color(colors.Fill)),
+		s.Hover(s.Background(style.Color(colors.FillSelected))),
+	).Label(label)
 	if disabled {
 		b.Disabled(true)
-	}
-	if b.Hovered() || sp.Open() {
-		b.Background(style.Color(colors.FillSelected))
 	}
 	b.Children(func() {
 		fg := colors.TextPrimary
 		if len(names) == 0 {
 			fg = colors.TextSecondary
 		}
-		style.Text(ui.Text(c, shown), style.Type(c).Callout).TextColor(style.Color(fg)).SingleLine().Grow(1).MinWidth(0)
-		ui.Icon(c, style.Icon("expand", false)).Size(14, 14).Shrink(0).TextColor(style.Color(colors.TextSecondary))
+		style.Text(ui.Text(shown), style.Type().Callout).Style(s.TextColor(style.Color(fg)), s.SingleLine(true), s.Grow(1), s.MinWidth(0))
+		ui.Icon(style.Icon("expand", false)).Style(s.Width(14), s.Height(14), s.NoShrink(true), s.TextColor(style.Color(colors.TextSecondary)))
 	})
 	width := b.Bounds().W
-	query := ui.Local(b, "query", func() string { return "" })
-	if !sp.Open() {
-		*query = ""
-	}
 	shadow := design.ElevationLevel3
 	sp.Popup(func(panel ui.Element) {
-		panel.Margin(4, 0, 0, 0).MinWidth(max(width, 256)).Radius(14).AlignItems(ui.Stretch).
-			Background(style.Color(colors.SurfaceOverlay)).Border(1, style.Color(colors.Border)).
-			Shadow(shadow.X, shadow.Y, shadow.Blur, shadow.Spread, style.Color(shadow.Color))
-		list := options
+		query := ui.NewSignal("")
+		panel.Style(
+			s.Margin(4, 0, 0, 0),
+			s.MinWidth(max(width, 256)),
+			s.Radius(14),
+			s.Align(s.Stretch),
+			s.Background(style.Color(colors.SurfaceOverlay)),
+			s.BorderWidth(1),
+			s.BorderColor(style.Color(colors.Border)),
+			s.Shadow(s.BoxShadow{X: shadow.X, Y: shadow.Y, Blur: shadow.Blur, Spread: shadow.Spread, Color: style.Color(shadow.Color)}),
+		)
 		if len(options) >= selectSearchFrom {
-			ui.SearchField(c, query).Placeholder(style.T(c, "nav.search")).AutoFocus().Margin(6, 6, 0)
-			q := strings.ToLower(strings.TrimSpace(*query))
-			list = slices.DeleteFunc(slices.Clone(options), func(o languageOption) bool {
-				return !strings.Contains(strings.ToLower(o.name), q) && !strings.Contains(o.code, q)
-			})
+			ui.SearchField(query).Placeholder(style.T("nav.search")).AutoFocus().Style(s.Margin(6, 6, 0))
 		}
-		ui.Scroll(c).MaxHeight(384).Radius(14).Children(func() {
-			ui.Column(c).Padding(6).AlignItems(ui.Stretch).Children(func() {
-				item := func(value, name string, checked bool) {
-					it := sp.Item(value).MinHeight(28).Padding(0, 8).Gap(8).Radius(6).AlignItems(ui.Center)
-					if it.Highlighted() {
-						it.Background(style.Color(colors.Fill))
+		ui.Dynamic(func() {
+			list := options
+			if len(options) >= selectSearchFrom {
+				q := strings.ToLower(strings.TrimSpace(query.Get()))
+				list = slices.DeleteFunc(slices.Clone(options), func(o languageOption) bool {
+					return !strings.Contains(strings.ToLower(o.name), q) && !strings.Contains(o.code, q)
+				})
+			}
+			ui.ScrollView().Style(s.MaxHeight(384), s.Radius(14)).Children(func() {
+				ui.Column().Style(s.Padding(6), s.Align(s.Stretch)).Children(func() {
+					item := func(value, name string, checked bool) {
+						it := sp.Item(value).Style(
+							s.MinHeight(28),
+							s.Padding(0, 8),
+							s.Gap(8),
+							s.Radius(6),
+							s.Align(s.Center),
+							s.Hover(s.Background(style.Color(colors.Fill))),
+							s.Focused(s.Background(style.Color(colors.Fill))),
+						)
+						it.Children(func() {
+							check := ui.Box().Style(s.Width(16), s.Height(16), s.NoShrink(true))
+							if checked {
+								check.Children(func() {
+									ui.Icon(style.Icon("check", false)).Style(s.Width(16), s.Height(16), s.TextColor(style.Color(colors.Accent)))
+								})
+							}
+							style.Text(ui.Text(name), style.Type().Body).Style(s.TextColor(style.Color(colors.TextPrimary)), s.SingleLine(true))
+						})
 					}
-					it.Children(func() {
-						check := ui.Box(c).Size(16, 16).Shrink(0)
-						if checked {
-							check.Children(func() {
-								ui.Icon(c, style.Icon("check", false)).Size(16, 16).TextColor(style.Color(colors.Accent))
-							})
-						}
-						style.Text(ui.Text(c, name), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).SingleLine()
-					})
-				}
-				item("\x00none", none, len(codes) == 0)
-				for _, o := range list {
-					item(o.code, o.name, slices.Contains(codes, o.code))
-				}
+					item("\x00none", none, len(codes) == 0)
+					for _, o := range list {
+						item(o.code, o.name, slices.Contains(codes, o.code))
+					}
+				})
 			})
 		})
 	})
-	if !b.Changed() || picked == "" {
-		return codes, false
-	}
-	if picked == "\x00none" {
-		return nil, len(codes) > 0
-	}
-	// Checking another language keeps the select open for more.
-	*open = true
-	if i := slices.Index(codes, picked); i >= 0 {
-		return slices.Delete(slices.Clone(codes), i, i+1), true
-	}
-	return append(slices.Clone(codes), picked), true
 }

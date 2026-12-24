@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/plugins/glass"
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
@@ -144,7 +145,8 @@ func (a *App) lastPlayer() *player {
 
 // assistantOn reports whether the asked server's assistant is on, loading
 // it in the app's language.
-func (a *App) assistantOn(c *ui.Context) bool {
+func (a *App) assistantOn() bool {
+	c := ui.Current()
 	server := a.assistantServer()
 	if server == "" {
 		return false
@@ -746,24 +748,27 @@ func slotNumber(in *intentv1.Intent, name string) (float64, bool) {
 
 // assistantButton builds the button opening the assistant's panel, shown
 // when the server's assistant is on; size is the button's.
-func (a *App) assistantButton(c *ui.Context, win Window, size float32) {
-	if !a.assistantOn(c) {
+func (a *App) assistantButton(win Window, size float32) {
+	if !a.assistantOn() {
 		return
 	}
-	colors := style.Colors(c)
-	label := style.T(c, "assistant.title")
-	b := ui.ButtonBase(c.Key("assistant")).Size(size, size).Radius(design.RadiusMd).Center().Label(label).Tooltip(label)
-	if b.Hovered() {
-		b.Background(style.Color(colors.Fill))
-	}
+	colors := style.Colors()
+	label := style.T("assistant.title")
+	b := ui.ButtonBase().Key("assistant").Style(
+		mygostyle.Width(size),
+		mygostyle.Height(size),
+		mygostyle.Radius(design.RadiusMd),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Justify(mygostyle.Center),
+		mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+	).Label(label).Tooltip(label)
 	b.Children(func() {
-		ui.Icon(c, style.Icon("microphone", a.assistantActive())).Size(18, 18).TextColor(style.Color(colors.TextSecondary))
+		ui.Icon(style.Icon("microphone", a.assistantActive())).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.TextColor(style.Color(colors.TextSecondary)))
 	})
-	switch {
-	case a.voiceOn():
-		a.voicePress(c, b, "button", win)
-	case b.Clicked():
-		a.openAssistant(win)
+	if a.voiceOn() {
+		a.voicePress(b, "button", win)
+	} else {
+		b.OnClick(a.act(func() { a.openAssistant(win) }))
 	}
 }
 
@@ -780,12 +785,17 @@ func (a *App) assistantActive() bool {
 // for the app's, as the web UI's: the request, what the server does, the
 // answer, results to choose from, a confirmation and examples, and the
 // field to type a request in.
-func (a *App) assistantPanel(c *ui.Context, win Window) {
+func (a *App) assistantPanel(win Window) {
+	c := ui.Current()
 	st := &a.assistant
 	if a.voiceOn() {
 		// V taps the assistant outside text fields.
-		if win == nil && c.Shortcut(0, ui.KeyV) && a.assistantOn(c) {
-			a.tapAssistant(win, c.Locale())
+		if win == nil {
+			ui.Shortcut(0, ui.KeyV, a.act(func() {
+				if a.assistantOn() {
+					a.tapAssistant(win, ui.Current().Locale())
+				}
+			}))
 		}
 		if !st.open || st.win != win {
 			return
@@ -795,80 +805,84 @@ func (a *App) assistantPanel(c *ui.Context, win Window) {
 			st.sentPath = path
 			a.voiceContext(c.Locale())
 		}
-		a.voiceOverlay(c, win)
+		a.voiceOverlay(win)
 		return
 	}
 	if !st.open || st.win != win {
 		return
 	}
-	colors := style.Colors(c)
+	colors := style.Colors()
 	info := st.info.value
 	lang := c.Locale()
-	if c.Shortcut(0, ui.KeyEscape) {
+	ui.Shortcut(0, ui.KeyEscape, a.act(func() {
 		a.closeAssistant()
-		return
-	}
-	w, _ := c.Size()
+	}))
+	w, _ := windowSize(c)
 	width := min(w-24, 576)
-	ui.Column(c).Absolute().Left(0).Right(0).Bottom(24).AlignItems(ui.Center).PassThrough().Children(func() {
-		panel := ui.Column(c.Key("assistant-panel")).Width(width).MaxHeight(560).Radius(20).Clip().
-			Background(style.Color(colors.Surface)).Border(1, style.Color(colors.Border)).
-			Shadow(0, 12, 32, 0, style.Color(design.ElevationLevel3.Color)).Label(style.T(c, "assistant.title"))
-		if panel.Pressed() {
-			st.lingering = 0
-		}
+	ui.Column().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Left(0), mygostyle.Right(0), mygostyle.Bottom(24), mygostyle.Align(mygostyle.Center)).PassThrough(true).Children(func() {
+		panel := ui.Column().Key("assistant-panel").Style(mygostyle.Width(width), mygostyle.MaxHeight(560), mygostyle.Radius(20), mygostyle.Overflow(mygostyle.Clip), mygostyle.Background(style.Color(colors.Surface)), mygostyle.BorderWidth(1), mygostyle.BorderColor(style.Color(colors.Border)), mygostyle.Shadow(mygostyle.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: style.Color(design.ElevationLevel3.Color)})).Label(style.T("assistant.title"))
+		panel.OnPress(func(down bool) {
+			if down {
+				st.lingering = 0
+			}
+		})
 		panel.Children(func() {
-			ui.Row(c).Padding(12, 16, 0).Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, style.Icon("microphone", true)).Size(18, 18).TextColor(style.Color(colors.TextPrimary))
-				style.Text(ui.Text(c, style.T(c, "assistant.title")), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).Grow(1)
-				label := style.T(c, "action.close")
-				b := ui.ButtonBase(c.Key("assistant-close")).Size(32, 32).Radius(16).Center().Label(label).Background(style.Color(colors.Fill))
-				if b.Hovered() {
-					b.Background(style.Color(colors.FillSelected))
-				}
+			ui.Row().Style(mygostyle.Padding(12, 16, 0), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+				ui.Icon(style.Icon("microphone", true)).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.TextColor(style.Color(colors.TextPrimary)))
+				style.Text(ui.Text(style.T("assistant.title")), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Grow(1))
+				label := style.T("action.close")
+				b := ui.ButtonBase().Key("assistant-close").Style(
+					mygostyle.Width(32),
+					mygostyle.Height(32),
+					mygostyle.Radius(16),
+					mygostyle.Align(mygostyle.Center),
+					mygostyle.Justify(mygostyle.Center),
+					mygostyle.Background(style.Color(colors.Fill)),
+					mygostyle.Hover(mygostyle.Background(style.Color(colors.FillSelected))),
+				).Label(label)
 				b.Children(func() {
-					ui.Icon(c, style.Icon("close", false)).Size(16, 16).TextColor(style.Color(colors.TextPrimary))
+					ui.Icon(style.Icon("close", false)).Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.TextColor(style.Color(colors.TextPrimary)))
 				})
-				if b.Clicked() {
+				b.OnClick(a.act(func() {
 					a.closeAssistant()
-				}
+				}))
 			})
-			ui.Scroll(c.Key("assistant-scroll")).Grow(1).Shrink(1).Children(func() {
-				ui.Column(c).Padding(12, 16).Gap(20).Children(func() { a.assistantBody(c, info, lang) })
+			ui.ScrollView().Key("assistant-scroll").Style(mygostyle.Grow(1), mygostyle.Shrink(1)).Children(func() {
+				ui.Column().Style(mygostyle.Padding(12, 16), mygostyle.Gap(20)).Children(func() { a.assistantBody(info, lang) })
 			})
-			ui.Box(c).Height(1).Background(style.Color(colors.Border))
-			a.assistantField(c, lang)
+			ui.Box().Style(mygostyle.Height(1), mygostyle.Background(style.Color(colors.Border)))
+			a.assistantField(lang)
 		})
 	})
 }
 
 // assistantBody builds the panel's request, activity, answer, results,
 // confirmation and examples.
-func (a *App) assistantBody(c *ui.Context, info *assistantv1.GetAssistantResponse, lang string) {
+func (a *App) assistantBody(info *assistantv1.GetAssistantResponse, lang string) {
 	st := &a.assistant
-	colors := style.Colors(c)
+	colors := style.Colors()
 	if st.info.err == nil && info != nil && !info.GetEnabled() {
-		style.Text(ui.Text(c, style.T(c, "assistant.off")), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+		style.Text(ui.Text(style.T("assistant.off")), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 	}
 	if st.heard != "" {
 		// What the user said, in a bubble at the right under "You".
-		ui.Column(c.Key("heard")).Gap(4).AlignItems(ui.End).Padding(0, 0, 0, 64).Children(func() {
-			style.Text(ui.Text(c, style.T(c, "conversations.you")), style.Type(c).Caption).TextColor(style.Color(colors.TextTertiary)).Padding(0, 4)
-			bubble(c, st.heard, true)
-			a.messageBar(c, "heard", st.heard, st.heardAt)
+		ui.Column().Key("heard").Style(mygostyle.Gap(4), mygostyle.Align(mygostyle.End), mygostyle.Padding(0, 0, 0, 64)).Children(func() {
+			style.Text(ui.Text(style.T("conversations.you")), style.Type().Caption).Style(mygostyle.TextColor(style.Color(colors.TextTertiary)), mygostyle.Padding(0, 4))
+			bubble(st.heard, true)
+			a.messageBar("heard", st.heard, st.heardAt)
 		})
 	}
 	working := st.working && st.answer == ""
 	if working || len(st.activity) > 0 || st.answer != "" {
 		// The assistant's status, activity and answer, at the left under
 		// its name, the answer in a dashed bubble.
-		ui.Column(c.Key("answer")).Gap(4).AlignItems(ui.Start).Padding(0, 64, 0, 0).Children(func() {
-			style.Text(ui.Text(c, style.T(c, "assistant.title")), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary)).Padding(0, 4)
+		ui.Column().Key("answer").Style(mygostyle.Gap(4), mygostyle.Align(mygostyle.Start), mygostyle.Padding(0, 64, 0, 0)).Children(func() {
+			style.Text(ui.Text(style.T("assistant.title")), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Padding(0, 4))
 			if working {
-				style.Text(ui.Text(c, style.T(c, "assistant.working")), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary)).Padding(0, 4)
+				style.Text(ui.Text(style.T("assistant.working")), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.Padding(0, 4))
 			}
 			if len(st.activity) > 0 {
-				ui.Column(c).Gap(4).Padding(0, 4).Children(func() {
+				ui.Column().Style(mygostyle.Gap(4), mygostyle.Padding(0, 4)).Children(func() {
 					for _, l := range st.activity {
 						icon, color := "pending", colors.TextSecondary
 						switch {
@@ -877,63 +891,62 @@ func (a *App) assistantBody(c *ui.Context, info *assistantv1.GetAssistantRespons
 						case l.done:
 							icon = "check"
 						}
-						ui.Row(c.Key(l.id)).Gap(8).AlignItems(ui.Center).Children(func() {
-							ui.Icon(c, style.Icon(icon, false)).Size(14, 14).TextColor(style.Color(color))
-							style.Text(ui.Text(c, l.summary), style.Type(c).Footnote).TextColor(style.Color(color))
+						ui.Row().Key(l.id).Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+							ui.Icon(style.Icon(icon, false)).Style(mygostyle.Width(14), mygostyle.Height(14), mygostyle.TextColor(style.Color(color)))
+							style.Text(ui.Text(l.summary), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(color)))
 						})
 					}
 				})
 			}
 			if st.answer != "" {
-				bubble(c, st.answer, false)
+				bubble(st.answer, false)
 				if !st.answerAt.IsZero() {
-					a.messageBar(c, "answer", st.answer, st.answerAt)
+					a.messageBar("answer", st.answer, st.answerAt)
 				}
 			}
 		})
 	}
 	if len(st.items) > 0 {
-		a.assistantItems(c)
+		a.assistantItems()
 	}
 	if cf := st.confirmation; cf != nil {
-		ui.Column(c).Padding(12).Gap(12).Radius(14).Background(style.Color(colors.Background)).Children(func() {
-			style.Text(ui.Text(c, cf.GetText()), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
-			ui.Row(c).Gap(8).Children(func() {
+		ui.Column().Style(mygostyle.Padding(12), mygostyle.Gap(12), mygostyle.Radius(14), mygostyle.Background(style.Color(colors.Background))).Children(func() {
+			style.Text(ui.Text(cf.GetText()), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
+			ui.Row().Style(mygostyle.Gap(8)).Children(func() {
 				answer := func(ok bool) {
 					a.ask(lang, assistantv1.AskRequest_builder{Answer: assistantv1.ConfirmationAnswer_builder{Id: new(cf.GetId()), Confirmed: new(ok)}.Build()}.Build())
+					a.dirty()
 				}
-				if confirmButton(c, style.T(c, "assistant.confirm"), true) {
-					answer(true)
-				}
-				if confirmButton(c, style.T(c, "action.cancel"), false) {
-					answer(false)
-				}
+				confirmButton(style.T("assistant.confirm"), true, func() { answer(true) })
+				confirmButton(style.T("action.cancel"), false, func() { answer(false) })
 			})
 		})
 	}
 	if st.err != "" {
 		msg := st.err
 		if msg == "assistant.cantDo" {
-			msg = style.T(c, msg)
+			msg = style.T(msg)
 		}
-		style.Text(ui.Text(c, msg), style.Type(c).Callout).TextColor(style.Color(colors.Danger))
+		style.Text(ui.Text(msg), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.Danger)))
 	}
 	fresh := st.heard == "" && st.answer == "" && !st.working && st.err == "" && len(st.items) == 0
 	if examples := info.GetExamples(); fresh && len(examples) > 0 {
-		ui.Column(c).Gap(8).Children(func() {
-			style.Text(ui.Text(c, style.T(c, "assistant.trySaying")), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
-			ui.Row(c).Gap(8).Wrap().Children(func() {
+		ui.Column().Style(mygostyle.Gap(8)).Children(func() {
+			style.Text(ui.Text(style.T("assistant.trySaying")), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
+			ui.Row().Style(mygostyle.Gap(8), mygostyle.Wrap(true)).Children(func() {
 				for _, ex := range examples {
-					b := ui.ButtonBase(c.Key("example-"+ex)).Padding(6, 12).Radius(999).Label(ex).Background(style.Color(colors.Fill))
-					if b.Hovered() {
-						b.Background(style.Color(colors.FillSelected))
-					}
+					b := ui.ButtonBase().Key("example-"+ex).Style(
+						mygostyle.Padding(6, 12),
+						mygostyle.Radius(999),
+						mygostyle.Background(style.Color(colors.Fill)),
+						mygostyle.Hover(mygostyle.Background(style.Color(colors.FillSelected))),
+					).Label(ex)
 					b.Children(func() {
-						style.Text(ui.Text(c, ex), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary))
+						style.Text(ui.Text(ex), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 					})
-					if b.Clicked() {
+					b.OnClick(a.act(func() {
 						a.ask(lang, assistantv1.AskRequest_builder{Text: new(ex)}.Build())
-					}
+					}))
 				}
 			})
 		})
@@ -942,37 +955,46 @@ func (a *App) assistantBody(c *ui.Context, info *assistantv1.GetAssistantRespons
 
 // bubble builds a message's bubble, as the web UI's: the user's and the
 // answer's alike, the answer's in a dashed border of the accent.
-func bubble(c *ui.Context, text string, user bool) {
-	colors := style.Colors(c)
-	b := ui.Box(c).MaxWidth(672).Padding(8, 12).Radius(design.RadiusLg).Background(style.Color(colors.Background))
+func bubble(text string, user bool) {
+	colors := style.Colors()
+	b := ui.Box().Style(mygostyle.MaxWidth(672), mygostyle.Padding(8, 12), mygostyle.Radius(design.RadiusLg), mygostyle.Background(style.Color(colors.Background)))
 	if !user {
-		b.Border(1, style.Color(colors.Accent).Alpha(0.5)).BorderStyle(ui.BorderDashed)
+		b.Style(mygostyle.BorderWidth(1), mygostyle.BorderColor(style.Color(colors.Accent).Alpha(0.5)), mygostyle.BorderStyle(mygostyle.Dashed))
 	}
 	b.Children(func() {
-		style.Text(ui.Text(c, text), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary)).Selectable()
+		style.Text(ui.Text(text), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextPrimary))).Selectable()
 	})
 }
 
 // messageBar builds the bar under a message: a button copying it, then
 // its time, the date too when not today.
-func (a *App) messageBar(c *ui.Context, id, text string, at time.Time) {
+func (a *App) messageBar(id, text string, at time.Time) {
+	c := ui.Current()
 	st := &a.assistant
-	colors := style.Colors(c)
-	ui.Row(c.Key("bar-" + id)).Gap(2).AlignItems(ui.Center).Children(func() {
-		icon, label := "copy", style.T(c, "assistant.copyMessage")
+	colors := style.Colors()
+	ui.Row().Key("bar-"+id).Style(mygostyle.Gap(2), mygostyle.Align(mygostyle.Center)).Children(func() {
+		icon, label := "copy", style.T("assistant.copyMessage")
 		if st.copied == id {
-			icon, label = "check", style.T(c, "assistant.copiedMessage")
+			icon, label = "check", style.T("assistant.copiedMessage")
 		}
-		b := ui.ButtonBase(c.Key("copy")).Size(28, 28).Radius(design.RadiusMd).Center().Label(label).Tooltip(label)
-		color := colors.TextTertiary
-		if b.Hovered() {
-			b.Background(style.Color(colors.Fill))
-			color = colors.TextPrimary
-		}
+		hovered := ui.NewSignal(false)
+		b := ui.ButtonBase().Key("copy").Style(
+			mygostyle.Width(28),
+			mygostyle.Height(28),
+			mygostyle.Radius(design.RadiusMd),
+			mygostyle.Align(mygostyle.Center),
+			mygostyle.Justify(mygostyle.Center),
+			mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+		).OnHover(hovered.Set).Label(label).Tooltip(label)
 		b.Children(func() {
-			ui.Icon(c, style.Icon(icon, false)).Size(16, 16).TextColor(style.Color(color))
+			ui.Icon(style.Icon(icon, false)).Style(
+				mygostyle.Width(16),
+				mygostyle.Height(16),
+				mygostyle.TextColor(style.Color(colors.TextTertiary)),
+				hoverStyle(hovered, mygostyle.TextColor(style.Color(colors.TextPrimary))),
+			)
 		})
-		if b.Clicked() {
+		b.OnClick(a.act(func() {
 			c.WriteClipboard(text)
 			st.copied = id
 			time.AfterFunc(2*time.Second, func() {
@@ -982,7 +1004,7 @@ func (a *App) messageBar(c *ui.Context, id, text string, at time.Time) {
 					}
 				})
 			})
-		}
+		}))
 		if at.IsZero() {
 			return
 		}
@@ -990,138 +1012,156 @@ func (a *App) messageBar(c *ui.Context, id, text string, at time.Time) {
 		if y, m, d := at.Local().Date(); y != time.Now().Year() || m != time.Now().Month() || d != time.Now().Day() {
 			when = mediumDateTime(at)
 		}
-		style.Text(ui.Text(c, when), style.Type(c).Caption).TextColor(style.Color(colors.TextTertiary)).Padding(0, 4).Tooltip(mediumDateTime(at))
+		style.Text(ui.Text(when), style.Type().Caption).Style(mygostyle.TextColor(style.Color(colors.TextTertiary)), mygostyle.Padding(0, 4)).Tooltip(mediumDateTime(at))
 	})
 }
 
 // confirmButton builds a button of a confirmation, as the web UI's: the
 // primary one the button's color, the other the fill.
-func confirmButton(c *ui.Context, label string, primary bool) bool {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c.Key("confirm-"+label)).MinHeight(28).Padding(0, 12).Radius(design.RadiusMd).Center().Label(label)
+func confirmButton(label string, primary bool, onClick func()) {
+	colors := style.Colors()
 	bg, fg := style.Color(colors.Fill), style.Color(colors.TextPrimary)
+	hover := mygostyle.Background(style.Color(colors.FillSelected))
 	if primary {
 		bg, fg = style.Color(colors.Button), style.Color(colors.OnButton)
+		hover = mygostyle.Opacity(0.85)
 	}
-	switch {
-	case primary && b.Hovered():
-		b.Opacity(0.85)
-	case b.Hovered():
-		bg = style.Color(colors.FillSelected)
-	}
-	b.Background(bg).Children(func() {
-		style.Text(ui.Text(c, label), style.Type(c).Headline).TextColor(fg)
+	b := ui.ButtonBase().Key("confirm-"+label).Style(
+		mygostyle.MinHeight(28),
+		mygostyle.Padding(0, 12),
+		mygostyle.Radius(design.RadiusMd),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Justify(mygostyle.Center),
+		mygostyle.Background(bg),
+		mygostyle.Hover(hover),
+	).Label(label)
+	b.Children(func() {
+		style.Text(ui.Text(label), style.Type().Headline).Style(mygostyle.TextColor(fg))
 	})
-	return b.Clicked()
+	b.OnClick(onClick)
 }
 
 // assistantItems builds the results of an answer: to choose from,
 // numbered, or to open.
-func (a *App) assistantItems(c *ui.Context) {
+func (a *App) assistantItems() {
+	c := ui.Current()
 	st := &a.assistant
-	colors := style.Colors(c)
-	ui.Column(c).Radius(14).Clip().Background(style.Color(colors.Background)).Children(func() {
+	colors := style.Colors()
+	ui.Column().Style(mygostyle.Radius(14), mygostyle.Overflow(mygostyle.Clip), mygostyle.Background(style.Color(colors.Background))).Children(func() {
 		for i, it := range st.items {
 			if i > 0 {
-				ui.Box(c).Height(1).Background(style.Color(colors.Border))
+				ui.Box().Style(mygostyle.Height(1), mygostyle.Background(style.Color(colors.Border)))
 			}
 			card := a.cardOf(st.server, it)
 			label := it.GetName()
 			if st.choose {
 				label = strconv.Itoa(i+1) + ". " + label
 			}
-			b := ui.ButtonBase(c.Key("result-"+it.GetId())).Padding(8, 12).Gap(12).AlignItems(ui.Center).Label(label)
-			if b.Hovered() {
-				b.Background(style.Color(colors.Fill))
-			}
+			b := ui.ButtonBase().Key("result-"+it.GetId()).Style(
+				mygostyle.Padding(8, 12),
+				mygostyle.Gap(12),
+				mygostyle.Align(mygostyle.Center),
+				mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+			).Label(label)
 			b.Children(func() {
 				if st.choose {
-					style.Text(ui.Text(c, strconv.Itoa(i+1)), style.Type(c).Headline).TextColor(style.Color(colors.TextSecondary)).Width(20).TextAlign(ui.Center)
+					style.Text(ui.Text(strconv.Itoa(i+1)), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.Width(20), mygostyle.TextAlign(mygostyle.Center))
 				}
-				ui.Box(c).Width(40).Height(60).Radius(6).Clip().Shrink(0).Children(func() {
-					a.artwork(c, card.GetPoster(), "film", card, 40, 60, false)
+				ui.Box().Style(mygostyle.Width(40), mygostyle.Height(60), mygostyle.Radius(6), mygostyle.Overflow(mygostyle.Clip), mygostyle.NoShrink(true)).Children(func() {
+					a.artwork(card.GetPoster(), "film", card, 40, 60, false)
 				})
-				ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-					style.Text(ui.Text(c, it.GetName()), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).SingleLine()
+				ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
+					style.Text(ui.Text(it.GetName()), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true))
 					if sub := card.GetSubtitle(); sub != "" {
-						style.Text(ui.Text(c, sub), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).SingleLine()
+						style.Text(ui.Text(sub), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.SingleLine(true))
 					}
 				})
 			})
-			if b.Clicked() {
+			b.OnClick(a.act(func() {
 				if st.choose {
 					a.ask(c.Locale(), assistantv1.AskRequest_builder{Choice: new(it.GetId())}.Build())
 				} else {
 					a.leavePlayer()
 					a.router.Push("/item/" + st.server + "/" + it.GetId())
 				}
-			}
+			}))
 		}
 	})
 }
 
 // assistantField builds the field a request is typed in, with Send.
-func (a *App) assistantField(c *ui.Context, lang string) {
+func (a *App) assistantField(lang string) {
 	st := &a.assistant
-	colors := style.Colors(c)
-	ui.Row(c).Padding(10, 12).Gap(8).AlignItems(ui.Center).Children(func() {
-		label := style.T(c, "assistant.messagePlaceholder")
-		f := ui.TextInputBase(c, &st.text).Grow(1).MinWidth(0).Height(40).Padding(0, 16).Radius(20).
-			Background(style.Color(colors.Fill)).Placeholder(label).Label(label).AutoFocus()
-		if f.Changed() {
-			st.lingering = 0
-		}
-		send := primaryPill(c, style.T(c, "assistant.send"), strings.TrimSpace(st.text) == "")
-		if (send || f.Submitted()) && strings.TrimSpace(st.text) != "" {
-			a.ask(lang, assistantv1.AskRequest_builder{Text: new(st.text)}.Build())
-			st.text = ""
-		}
+	colors := style.Colors()
+	ui.Row().Style(mygostyle.Padding(10, 12), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+		label := style.T("assistant.messagePlaceholder")
+		submit := a.act(func() {
+			if strings.TrimSpace(st.text) != "" {
+				a.ask(lang, assistantv1.AskRequest_builder{Text: new(st.text)}.Build())
+				st.text = ""
+			}
+		})
+		ui.TextInputBase(bindStringDirty(&st.text)).
+			Placeholder(label).
+			OnChange(func() { st.lingering = 0 }).
+			OnSubmit(submit).
+			Key("assistant-input").
+			Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Height(40), mygostyle.Padding(0, 16), mygostyle.Radius(20), mygostyle.Background(style.Color(colors.Fill))).
+			Label(label).AutoFocus()
+		primaryPill(style.T("assistant.send"), strings.TrimSpace(st.text) == "", submit)
 	})
 }
 
-// primaryPill builds a round button of the primary color, reporting
-// whether it was clicked.
-func primaryPill(c *ui.Context, label string, disabled bool) bool {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c.Key("pill-"+label)).Height(40).Padding(0, 16).Radius(20).AlignItems(ui.Center).Label(label).Disabled(disabled).
-		Background(style.Color(colors.Button))
-	switch {
-	case disabled:
-		b.Opacity(0.4)
-	case b.Hovered():
-		b.Opacity(0.85)
+// primaryPill builds a round button of the primary color.
+func primaryPill(label string, disabled bool, onClick func()) {
+	colors := style.Colors()
+	opacity := float32(1)
+	if disabled {
+		opacity = 0.4
 	}
+	b := ui.ButtonBase().Key("pill-"+label).Style(
+		mygostyle.Height(40),
+		mygostyle.Padding(0, 16),
+		mygostyle.Radius(20),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Background(style.Color(colors.Button)),
+		mygostyle.Opacity(opacity),
+		mygostyle.Hover(mygostyle.Opacity(0.85)),
+	).Label(label).Disabled(disabled)
 	b.Children(func() {
-		style.Text(ui.Text(c, label), style.Type(c).Headline).TextColor(style.Color(colors.OnButton))
+		style.Text(ui.Text(label), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.OnButton)))
 	})
-	return b.Clicked() && !disabled
+	b.OnClick(func() {
+		if !disabled && onClick != nil {
+			onClick()
+		}
+	})
 }
 
 // tvAssistantButton builds the television's assistant button beside the
 // user menu's dots, as the web UI's: frosted, white with focus.
-func (a *App) tvAssistantButton(c *ui.Context) {
-	if !a.assistantOn(c) {
+func (a *App) tvAssistantButton() {
+	if !a.assistantOn() {
 		return
 	}
-	colors := style.Colors(c)
-	label := style.T(c, "assistant.title")
-	b := ui.ButtonBase(c.Key("tv-assistant")).Size(48, 48).Radius(design.RadiusFull).Label(label).Material(glass.Blur{Radius: 30})
+	colors := style.Colors()
+	label := style.T("assistant.title")
+	b := ui.ButtonBase().Key("tv-assistant").Style(mygostyle.Width(48), mygostyle.Height(48), mygostyle.Radius(design.RadiusFull)).Label(label).Material(glass.Blur{Radius: 30})
 	fg := style.Color(colors.TextSecondary)
-	focused := a.tvFocus(c, b, false)
+	focused := a.tvFocus(b, false)
 	b.Children(func() {
-		inner := ui.Box(c).Size(48, 48).Radius(design.RadiusFull).Center().Background(style.Color(colors.SurfaceRaised).Alpha(0.6))
+		inner := ui.Box().Style(mygostyle.Width(48), mygostyle.Height(48), mygostyle.Radius(design.RadiusFull), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center), mygostyle.Background(style.Color(colors.SurfaceRaised).Alpha(0.6)))
 		if focused {
-			inner.Background(ui.RGB(255, 255, 255))
-			fg = ui.RGB(0, 0, 0)
+			inner.Style(mygostyle.Background(mygostyle.RGB(255, 255, 255)))
+			fg = mygostyle.RGB(0, 0, 0)
 		}
 		inner.Children(func() {
-			ui.Icon(c, style.Icon("microphone", a.assistantActive())).Size(26, 26).TextColor(fg)
+			ui.Icon(style.Icon("microphone", a.assistantActive())).Style(mygostyle.Width(26), mygostyle.Height(26), mygostyle.TextColor(fg))
 		})
 	})
-	switch {
-	case a.voiceOn():
-		a.voicePress(c, b, "tv-button", nil)
-	case b.Clicked():
-		a.openAssistant(nil)
+	if a.voiceOn() {
+		a.voicePress(b, "tv-button", nil)
+	} else {
+		b.OnClick(a.act(func() { a.openAssistant(nil) }))
 	}
 }

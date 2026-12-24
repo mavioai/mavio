@@ -47,6 +47,7 @@ func TestWanted(t *testing.T) {
 
 	// An episode searched for.
 	st.kind = 1
+	h.app.dirty()
 	h.settle()
 	want("Severance · S02E03 · Who Is Alive?", "Has WEBDL-720p", "1 item")
 	h.click("Search")

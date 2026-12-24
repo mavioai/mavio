@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"golang.org/x/text/language"
 	"golang.org/x/text/language/display"
@@ -84,7 +85,8 @@ func titleCredits(title *acquisitionv1.Title) []creditEntry {
 }
 
 // regionName names an ISO 3166-1 country in the app's language.
-func regionName(c *ui.Context, code string) string {
+func regionName(code string) string {
+	c := ui.Current()
 	region, err := language.ParseRegion(code)
 	if err != nil {
 		return code
@@ -102,8 +104,8 @@ func regionName(c *ui.Context, code string) string {
 
 // countryName names an ISO 3166-1 country in the app's language, after
 // its flag.
-func countryName(c *ui.Context, code string) string {
-	name := regionName(c, code)
+func countryName(code string) string {
+	name := regionName(code)
 	if _, err := language.ParseRegion(code); err == nil && len(code) == 2 {
 		var flag strings.Builder
 		for _, r := range strings.ToUpper(code) {
@@ -134,15 +136,15 @@ func moneyText(dollars int64) string {
 // keywords beside its collection and facts, as Seerr's. On the
 // television it is a region of the page's flow, its two columns side by
 // side (docs/tv.md §6.3).
-func (a *App) titleOverview(c *ui.Context, server string, title *acquisitionv1.Title) {
+func (a *App) titleOverview(server string, title *acquisitionv1.Title) {
 	a.inFlow(func() {
-		ui.Row(c).Padding(0, style.Layout(c).Margin).GapX(32).GapY(32).AlignItems(ui.Start).Wrap().Children(func() {
-			a.inColumn(func() { a.overviewColumn(c, server, title) })
+		ui.Row().Style(mygostyle.Padding(0, style.Layout().Margin), mygostyle.GapX(32), mygostyle.GapY(32), mygostyle.Align(mygostyle.Start), mygostyle.Wrap(true)).Children(func() {
+			a.inColumn(func() { a.overviewColumn(server, title) })
 			a.inColumn(func() {
 				a.marked(focusMarks{beside: true}, func() {
-					ui.Column(c).Basis(320).MaxWidth(380).Grow(1).MinWidth(0).Gap(24).Children(func() {
-						a.collectionCard(c, server, title)
-						a.titleFactBox(c, server, title)
+					ui.Column().Style(mygostyle.Basis(320), mygostyle.MaxWidth(380), mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(24)).Children(func() {
+						a.collectionCard(server, title)
+						a.titleFactBox(server, title)
 					})
 				})
 			})
@@ -152,23 +154,24 @@ func (a *App) titleOverview(c *ui.Context, server string, title *acquisitionv1.T
 
 // overviewColumn builds a title's tagline, overview, leading crew and
 // keywords.
-func (a *App) overviewColumn(c *ui.Context, server string, title *acquisitionv1.Title) {
-	colors := style.Colors(c)
-	ui.Column(c).Basis(480).Grow(1).MinWidth(0).Gap(16).Children(func() {
+func (a *App) overviewColumn(server string, title *acquisitionv1.Title) {
+	colors := style.Colors()
+	ui.Column().Style(mygostyle.Basis(480), mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(16)).Children(func() {
 		if t := title.GetTagline(); t != "" {
-			style.Text(ui.Text(c, t), style.Type(c).Title3).FontWeight(400).Italic().TextColor(style.Color(colors.TextSecondary))
+			style.Text(ui.Text(t), style.Type().Title3).Style(mygostyle.FontWeight(400), mygostyle.Italic(true), mygostyle.TextColor(style.Color(colors.TextSecondary)))
 		}
-		style.Text(ui.Text(c, style.T(c, "discover.overview")), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
+		style.Text(ui.Text(style.T("discover.overview")), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 		overview := title.GetOverview()
 		if overview == "" {
-			overview = style.T(c, "discover.noOverview")
+			overview = style.T("discover.noOverview")
 		}
-		style.Text(ui.Text(c, overview), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).Selectable()
-		a.leadingCrew(c, server, titleCredits(title), func() {
+		style.Text(ui.Text(overview), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary))).Selectable()
+		a.leadingCrew(server, titleCredits(title), func() {
 			a.router.Push(titlePath(server, title.GetMediaKind(), title.GetTmdbId()) + "/crew")
+			a.dirty()
 		})
 		a.marked(focusMarks{block: "keywords"}, func() {
-			a.keywords(c, server, title)
+			a.keywords(server, title)
 		})
 	})
 }
@@ -176,7 +179,7 @@ func (a *App) overviewColumn(c *ui.Context, server string, title *acquisitionv1.
 // leadingCrew builds the leading crew, as Seerr's: six of them, a series'
 // creators first, then by the jobs Seerr shows first, each opening their
 // page; and under them the link to the whole crew.
-func (a *App) leadingCrew(c *ui.Context, server string, credits []creditEntry, more func()) {
+func (a *App) leadingCrew(server string, credits []creditEntry, more func()) {
 	type ranked struct {
 		e    creditEntry
 		rank int
@@ -195,21 +198,21 @@ func (a *App) leadingCrew(c *ui.Context, server string, credits []creditEntry, m
 	for _, r := range crew[:min(len(crew), 6)] {
 		names = append(names, r.e)
 	}
-	ui.Column(c).Gap(12).Padding(8, 0, 0).Children(func() {
+	ui.Column().Style(mygostyle.Gap(12), mygostyle.Padding(8, 0, 0)).Children(func() {
 		a.marked(focusMarks{block: "crew", beside: true}, func() {
-			a.crewNames(c, server, names)
+			a.crewNames(server, names)
 		})
 		a.marked(focusMarks{block: "crew", beside: true, end: true}, func() {
-			if a.crewMore(c).Clicked() {
+			a.crewMore().OnClick(func() {
 				more()
-			}
+			})
 		})
 	})
 }
 
 // keywords builds a title's keywords as pills, each opening the popular
 // titles of the keyword where a catalog can filter by it.
-func (a *App) keywords(c *ui.Context, server string, title *acquisitionv1.Title) {
+func (a *App) keywords(server string, title *acquisitionv1.Title) {
 	refs := title.GetKeywordRefs()
 	if len(refs) == 0 {
 		for _, k := range title.GetKeywords() {
@@ -219,56 +222,56 @@ func (a *App) keywords(c *ui.Context, server string, title *acquisitionv1.Title)
 	if len(refs) == 0 {
 		return
 	}
-	colors := style.Colors(c)
-	ui.Row(c).Gap(8).Wrap().Padding(8, 0, 0).Children(func() {
+	colors := style.Colors()
+	ui.Row().Style(mygostyle.Gap(8), mygostyle.Wrap(true), mygostyle.Padding(8, 0, 0)).Children(func() {
 		for i, k := range refs {
-			linked := k.GetId() != "" && a.alikePath(c, server, title.GetMediaKind(), catalogFilter{Keywords: namedOf([]*pluginv1.Reference{k})}) != ""
+			linked := k.GetId() != "" && a.alikePath(server, title.GetMediaKind(), catalogFilter{Keywords: namedOf([]*pluginv1.Reference{k})}) != ""
 			if !linked {
-				style.Text(ui.Text(c.Key(i), k.GetName()), style.Type(c).Footnote).TextColor(style.Color(colors.TextPrimary)).
-					Padding(4, 12).Radius(design.RadiusFull).Background(style.Color(colors.Fill))
+				style.Text(ui.Text(k.GetName()).Key(i), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Padding(4, 12), mygostyle.Radius(design.RadiusFull), mygostyle.Background(style.Color(colors.Fill)))
 				continue
 			}
-			b := ui.ButtonBase(c.Key(i)).Padding(4, 12).Radius(design.RadiusFull).Background(style.Color(colors.Fill)).Label(k.GetName())
+			b := ui.ButtonBase().Key(i).Label(k.GetName())
 			fg := style.Color(colors.TextPrimary)
-			switch {
-			case a.tvLink(c, b, design.RadiusFull):
-				fg = ui.RGB(0, 0, 0)
-			case b.Hovered():
-				b.Background(style.Color(colors.FillSelected))
+			attrs := []mygostyle.Attr{mygostyle.Padding(4, 12), mygostyle.Radius(design.RadiusFull), mygostyle.Background(style.Color(colors.Fill))}
+			if a.tvLink(b, design.RadiusFull) {
+				fg = mygostyle.RGB(0, 0, 0)
+			} else {
+				attrs = append(attrs, mygostyle.Hover(mygostyle.Background(style.Color(colors.FillSelected))))
 			}
+			b.Style(attrs...)
 			b.Children(func() {
-				style.Text(ui.Text(c, k.GetName()), style.Type(c).Footnote).TextColor(fg)
+				style.Text(ui.Text(k.GetName()), style.Type().Footnote).Style(mygostyle.TextColor(fg))
 			})
-			if b.Clicked() {
-				a.router.Push(a.alikePath(c, server, title.GetMediaKind(), catalogFilter{Keywords: namedOf([]*pluginv1.Reference{k})}))
-			}
+			b.OnClick(func() {
+				a.router.Push(a.alikePath(server, title.GetMediaKind(), catalogFilter{Keywords: namedOf([]*pluginv1.Reference{k})}))
+				a.dirty()
+			})
 		}
 	})
 }
 
 // collectionCard builds a movie's collection as Seerr's card: its
 // backdrop and name, opening its page.
-func (a *App) collectionCard(c *ui.Context, server string, title *acquisitionv1.Title) {
+func (a *App) collectionCard(server string, title *acquisitionv1.Title) {
 	id64, _ := strconv.ParseInt(title.GetExternalIds()["tmdb_collection"], 10, 32)
 	id := int32(id64)
 	if id <= 0 {
 		return
 	}
-	col := a.collection(c, server, id).value
+	col := a.collection(server, id).value
 	name := col.GetName()
 	if name == "" {
 		name = title.GetCollectionName()
 	}
 	if name == "" {
-		name = style.T(c, "item.collection")
+		name = style.T("item.collection")
 	}
-	white := ui.RGB(255, 255, 255)
-	b := ui.ButtonBase(c).Height(80).Radius(14).Clip().AlignItems(ui.Center).
-		Background(style.Color(design.DarkColors.SurfaceRaised)).Label(name)
-	hovered := b.Hovered()
-	if a.tvFocus(c, b, false) {
-		hovered = true
-		artRing(c, b, true)
+	white := mygostyle.RGB(255, 255, 255)
+	hoveredSig := ui.NewSignal(false)
+	b := ui.ButtonBase().Style(mygostyle.Height(80), mygostyle.Radius(14), mygostyle.Overflow(mygostyle.Clip), mygostyle.Align(mygostyle.Center), mygostyle.Background(style.Color(design.DarkColors.SurfaceRaised))).Label(name).OnHover(hoveredSig.Set)
+	focused := a.tvFocus(b, false)
+	if focused {
+		artRing(b, true)
 	}
 	b.Children(func() {
 		backdrop := col.GetBackdropUrl()
@@ -276,25 +279,28 @@ func (a *App) collectionCard(c *ui.Context, server string, title *acquisitionv1.
 			backdrop = col.GetPosterUrl()
 		}
 		if bitmap := a.opts.Images.Get(sized(backdrop, 780), 380, scale); bitmap != nil {
-			img := ui.Image(c, bitmap).Absolute().Top(0).Left(0).Right(0).Bottom(0).Fit(ui.Cover)
-			if hovered {
-				img.Scale(1.05, 1.05)
+			imgAttrs := []mygostyle.Attr{mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Right(0), mygostyle.Bottom(0)}
+			if focused {
+				imgAttrs = append(imgAttrs, mygostyle.Scale(1.05))
+			} else {
+				imgAttrs = append(imgAttrs, hoverStyle(hoveredSig, mygostyle.Scale(1.05)))
 			}
+			ui.Image(bitmap).Fit(ui.Cover).Style(imgAttrs...)
 		}
-		ui.Box(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).LinearGradient(ui.LinearGradient{
+		ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Right(0), mygostyle.Bottom(0), ui.GradientFill(ui.LinearGradient{
 			Angle: 180,
-			Stops: []ui.GradientStop{{At: 0, Color: ui.RGBA(0, 0, 0, 0.45)}, {At: 1, Color: ui.RGBA(0, 0, 0, 0.8)}},
-		})
+			Stops: []ui.GradientStop{{At: 0, Color: mygostyle.RGBA(0, 0, 0, 0.45)}, {At: 1, Color: mygostyle.RGBA(0, 0, 0, 0.8)}},
+		}))
 		// Above the backdrop and its gradient, which are drawn after the flow.
-		ui.Row(c).Absolute().Top(0).Left(16).Right(16).Bottom(0).Gap(12).AlignItems(ui.Center).Children(func() {
-			style.Text(ui.Text(c, name), style.Type(c).Headline).TextColor(white).SingleLine().Grow(1).MinWidth(0)
-			style.Text(ui.Text(c, style.T(c, "collection.view")), style.Type(c).Footnote).FontWeight(600).TextColor(white).
-				Padding(4, 12).Radius(design.RadiusFull).Background(white.Alpha(0.2)).Shrink(0)
+		ui.Row().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(16), mygostyle.Right(16), mygostyle.Bottom(0), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+			style.Text(ui.Text(name), style.Type().Headline).Style(mygostyle.TextColor(white), mygostyle.SingleLine(true), mygostyle.Grow(1), mygostyle.MinWidth(0))
+			style.Text(ui.Text(style.T("collection.view")), style.Type().Footnote).Style(mygostyle.FontWeight(600), mygostyle.TextColor(white), mygostyle.Padding(4, 12), mygostyle.Radius(design.RadiusFull), mygostyle.Background(white.Alpha(0.2)), mygostyle.NoShrink(true))
 		})
 	})
-	if b.Clicked() {
+	b.OnClick(func() {
 		a.router.Push(collectionPath(server, id))
-	}
+		a.dirty()
+	})
 }
 
 // ratings loads a title's ratings elsewhere.
@@ -317,7 +323,7 @@ var ratingOrder = []pluginv1.RatingSource{
 // titleRatings builds a title's ratings as Seerr's: Rotten Tomatoes', IMDb's
 // and Douban's, then TMDB's score, each opening its page. Douban's logo,
 // which the services' logos lack, is its name on its green.
-func (a *App) titleRatings(c *ui.Context, server string, title *acquisitionv1.Title) {
+func (a *App) titleRatings(server string, title *acquisitionv1.Title) {
 	kind, tmdb := title.GetMediaKind(), title.GetTmdbId()
 	rs := a.ratings(server, kind, tmdb).value
 	type shown struct {
@@ -333,13 +339,13 @@ func (a *App) titleRatings(c *ui.Context, server string, title *acquisitionv1.Ti
 			fresh := r.GetScore() >= 60
 			switch src {
 			case pluginv1.RatingSource_RATING_SOURCE_DOUBAN:
-				all = append(all, shown{"", fmt.Sprintf("%.1f", r.GetScore()), style.T(c, "discover.doubanScore", "votes", compactCount(r.GetVotes())), r.GetUrl()})
+				all = append(all, shown{"", fmt.Sprintf("%.1f", r.GetScore()), style.T("discover.doubanScore", "votes", compactCount(r.GetVotes())), r.GetUrl()})
 			case pluginv1.RatingSource_RATING_SOURCE_IMDB:
-				all = append(all, shown{"imdb", fmt.Sprintf("%.1f", r.GetScore()), style.T(c, "discover.imdbScore", "votes", compactCount(r.GetVotes())), r.GetUrl()})
+				all = append(all, shown{"imdb", fmt.Sprintf("%.1f", r.GetScore()), style.T("discover.imdbScore", "votes", compactCount(r.GetVotes())), r.GetUrl()})
 			case pluginv1.RatingSource_RATING_SOURCE_ROTTEN_TOMATOES_CRITICS:
-				tip := style.T(c, "discover.tomatometer")
+				tip := style.T("discover.tomatometer")
 				if r.GetCertified() {
-					tip = style.T(c, "discover.tomatometerCertified")
+					tip = style.T("discover.tomatometerCertified")
 				}
 				logo := "rt-fresh"
 				if !fresh {
@@ -351,30 +357,31 @@ func (a *App) titleRatings(c *ui.Context, server string, title *acquisitionv1.Ti
 				if !fresh {
 					logo = "rt-aud-rotten"
 				}
-				all = append(all, shown{logo, fmt.Sprintf("%.0f%%", r.GetScore()), style.T(c, "discover.audienceScore"), r.GetUrl()})
+				all = append(all, shown{logo, fmt.Sprintf("%.0f%%", r.GetScore()), style.T("discover.audienceScore"), r.GetUrl()})
 			}
 		}
 	}
 	if title.GetVoteCount() > 0 {
-		all = append(all, shown{"tmdb-wide", fmt.Sprintf("%.0f%%", title.GetCommunityRating()*10), style.T(c, "discover.tmdbScore"), tmdbURL(c, kind, tmdb)})
+		all = append(all, shown{"tmdb-wide", fmt.Sprintf("%.0f%%", title.GetCommunityRating()*10), style.T("discover.tmdbScore"), tmdbURL(kind, tmdb)})
 	}
 	if len(all) == 0 {
 		return
 	}
-	colors := style.Colors(c)
-	ui.Row(c).Padding(10, 16).GapX(16).GapY(4).Justify(ui.Center).Wrap().Children(func() {
+	colors := style.Colors()
+	ui.Row().Style(mygostyle.Padding(10, 16), mygostyle.GapX(16), mygostyle.GapY(4), mygostyle.Justify(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
 		for i, s := range all {
-			b := ui.ButtonBase(c.Key(i)).Gap(6).AlignItems(ui.Center).Label(s.tip).Tooltip(s.tip)
+			hovered := ui.NewSignal(false)
+			b := ui.ButtonBase().Key(i).Style(mygostyle.Gap(6), mygostyle.Align(mygostyle.Center)).Label(s.tip).Tooltip(s.tip).OnHover(hovered.Set)
 			fg := style.Color(colors.TextPrimary)
-			lit := a.tvLink(c, b, 6)
+			lit := a.tvLink(b, 6)
 			if lit {
-				fg = ui.RGB(0, 0, 0)
+				fg = mygostyle.RGB(0, 0, 0)
 			}
 			b.Children(func() {
 				// The logos 20 high, TMDB's wide one 16, as the web UI's.
 				if s.logo == "" {
-					ui.Row(c).Height(20).Padding(0, 4).Radius(4).AlignItems(ui.Center).Background(ui.RGB(0x00, 0xB5, 0x1D)).Children(func() {
-						style.Text(ui.Text(c, style.T(c, "discover.douban")), style.Type(c).Caption).FontWeight(600).TextColor(ui.RGB(255, 255, 255))
+					ui.Row().Style(mygostyle.Height(20), mygostyle.Padding(0, 4), mygostyle.Radius(4), mygostyle.Align(mygostyle.Center), mygostyle.Background(mygostyle.RGB(0x00, 0xB5, 0x1D))).Children(func() {
+						style.Text(ui.Text(style.T("discover.douban")), style.Type().Caption).Style(mygostyle.FontWeight(600), mygostyle.TextColor(mygostyle.RGB(255, 255, 255)))
 					})
 				} else {
 					logo, h := style.Service(s.logo, false), float32(20)
@@ -382,16 +389,19 @@ func (a *App) titleRatings(c *ui.Context, server string, title *acquisitionv1.Ti
 						h = 16
 					}
 					w, lh := logo.Size()
-					ui.Image(c, logo).Size(h*w/lh, h).Label(s.tip)
+					ui.Image(logo).Style(mygostyle.Width(h*w/lh), mygostyle.Height(h)).Label(s.tip)
 				}
-				t := style.Text(ui.Text(c, s.score), style.Type(c).Callout).FontWeight(600).TextColor(fg)
-				if b.Hovered() && !lit {
-					t.Underline()
+				tAttrs := []mygostyle.Attr{mygostyle.FontWeight(600), mygostyle.TextColor(fg)}
+				if !lit {
+					tAttrs = append(tAttrs, hoverStyle(hovered, mygostyle.Underline(true)))
+				}
+				style.Text(ui.Text(s.score), style.Type().Callout).Style(tAttrs...)
+			})
+			b.OnClick(func() {
+				if s.url != "" && a.opts.OpenURL != nil {
+					_ = a.opts.OpenURL(s.url)
 				}
 			})
-			if b.Clicked() && s.url != "" && a.opts.OpenURL != nil {
-				_ = a.opts.OpenURL(s.url)
-			}
 		}
 	})
 }
@@ -412,7 +422,8 @@ func compactCount(n int64) string {
 }
 
 // tmdbURL returns a title's page on TMDB in the app's language.
-func tmdbURL(c *ui.Context, kind acquisitionv1.MediaKind, tmdb int32) string {
+func tmdbURL(kind acquisitionv1.MediaKind, tmdb int32) string {
+	c := ui.Current()
 	k := "movie"
 	if kind == acquisitionv1.MediaKind_MEDIA_KIND_SERIES {
 		k = "tv"
@@ -421,7 +432,7 @@ func tmdbURL(c *ui.Context, kind acquisitionv1.MediaKind, tmdb int32) string {
 }
 
 // titleLinks returns the links of a title elsewhere, as Seerr's.
-func titleLinks(c *ui.Context, title *acquisitionv1.Title, ratings []*pluginv1.Rating) []externalLink {
+func titleLinks(title *acquisitionv1.Title, ratings []*pluginv1.Rating) []externalLink {
 	series := title.GetMediaKind() == acquisitionv1.MediaKind_MEDIA_KIND_SERIES
 	tmdb := title.GetTmdbId()
 	imdb := title.GetExternalIds()["imdb"]
@@ -429,7 +440,7 @@ func titleLinks(c *ui.Context, title *acquisitionv1.Title, ratings []*pluginv1.R
 	if tvdb == "" && title.GetTvdbId() > 0 {
 		tvdb = strconv.Itoa(int(title.GetTvdbId()))
 	}
-	links := []externalLink{{"TMDB", tmdbURL(c, title.GetMediaKind(), tmdb)}}
+	links := []externalLink{{"TMDB", tmdbURL(title.GetMediaKind(), tmdb)}}
 	if series && tvdb != "" {
 		links = append(links, externalLink{"TVDB", "https://www.thetvdb.com/dereferrer/series/" + tvdb})
 	}
@@ -477,34 +488,35 @@ var serviceLogos = map[string]struct {
 
 // serviceLinks builds links elsewhere whose names serviceLogos has as
 // their logos.
-func (a *App) serviceLinks(c *ui.Context, links []externalLink) {
+func (a *App) serviceLinks(links []externalLink) {
 	for i, l := range links {
 		s := serviceLogos[l.name]
-		if a.logoLink(c.Key(i), l.name, func(fg ui.Color) {
+		a.logoLink(l.name, func(fg mygostyle.Color) {
 			logo := style.Service(s.logo, s.mono)
 			w, h := logo.Size()
 			if s.mono {
-				ui.Icon(c, logo).Size(s.width, s.width*h/w).TextColor(fg)
+				ui.Icon(logo).Style(mygostyle.Width(s.width), mygostyle.Height(s.width*h/w), mygostyle.TextColor(fg))
 			} else {
-				ui.Image(c, logo).Size(s.width, s.width*h/w)
+				ui.Image(logo).Style(mygostyle.Width(s.width), mygostyle.Height(s.width*h/w))
 			}
-		}).Clicked() {
+		}).Key(i).OnClick(func() {
 			_ = a.opts.OpenURL(l.url)
-		}
+		})
 	}
 }
 
 // logoLink builds a link elsewhere as its logo, which logo builds in the
 // color given, faint until hovered or focused, as the web UI's.
-func (a *App) logoLink(c *ui.Context, label string, logo func(fg ui.Color)) ui.Element {
-	b := ui.ButtonBase(c).AlignItems(ui.Center).Cursor(ui.CursorPointer).Label(label).Tooltip(label)
-	fg := style.Color(style.Colors(c).TextPrimary)
-	switch {
-	case a.tvLink(c, b, 6):
-		fg = ui.RGB(0, 0, 0)
-	case !b.Hovered():
-		b.Opacity(0.5)
+func (a *App) logoLink(label string, logo func(fg mygostyle.Color)) ui.Element {
+	b := ui.ButtonBase().Label(label).Tooltip(label)
+	fg := style.Color(style.Colors().TextPrimary)
+	attrs := []mygostyle.Attr{mygostyle.Align(mygostyle.Center), mygostyle.Cursor(mygostyle.CursorPointer)}
+	if a.tvLink(b, 6) {
+		fg = mygostyle.RGB(0, 0, 0)
+	} else {
+		attrs = append(attrs, mygostyle.Opacity(0.5), mygostyle.Hover(mygostyle.Opacity(1)))
 	}
+	b.Style(attrs...)
 	b.Children(func() { logo(fg) })
 	return b
 }
@@ -515,69 +527,71 @@ const minStudios = 5
 // titleFactBox builds a discovered title's facts in a bordered box, as
 // Seerr's: its ratings, then each fact its label beside its value, its
 // streaming services, and its links elsewhere.
-func (a *App) titleFactBox(c *ui.Context, server string, title *acquisitionv1.Title) {
-	colors := style.Colors(c)
+func (a *App) titleFactBox(server string, title *acquisitionv1.Title) {
+	colors := style.Colors()
 	st := &a.discoveredState
 	series := title.GetMediaKind() == acquisitionv1.MediaKind_MEDIA_KIND_SERIES
 	kind := title.GetMediaKind()
 	divider := func(i int) {
 		if i > 0 {
-			ui.Box(c.Key(key("divider", i))).Height(1).Background(style.Color(colors.Border))
+			ui.Box().Key(key("divider", i)).Style(mygostyle.Height(1), mygostyle.Background(style.Color(colors.Border)))
 		}
 	}
 	n := 0
 	row := func(label string, values func()) {
 		divider(n)
 		n++
-		ui.Row(c.Key(label)).Padding(10, 16).Gap(16).AlignItems(ui.Start).Justify(ui.SpaceBetween).Children(func() {
-			style.Text(ui.Text(c, label), style.Type(c).Callout).FontWeight(600).TextColor(style.Color(colors.TextPrimary)).Shrink(0)
-			ui.Column(c).MinWidth(0).AlignItems(ui.End).Children(values)
+		ui.Row().Key(label).Style(mygostyle.Padding(10, 16), mygostyle.Gap(16), mygostyle.Align(mygostyle.Start), mygostyle.Justify(mygostyle.SpaceBetween)).Children(func() {
+			style.Text(ui.Text(label), style.Type().Callout).Style(mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.NoShrink(true))
+			ui.Column().Style(mygostyle.MinWidth(0), mygostyle.Align(mygostyle.End)).Children(values)
 		})
 	}
 	value := func(text string) {
-		style.Text(ui.Text(c.Key(text), text), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary)).TextAlign(ui.End).Selectable()
+		style.Text(ui.Text(text).Key(text), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.TextAlign(mygostyle.End)).Selectable()
 	}
 	linked := func(text string, f catalogFilter) {
-		path := a.alikePath(c, server, kind, f)
+		path := a.alikePath(server, kind, f)
 		if path == "" {
 			value(text)
 			return
 		}
-		b := ui.ButtonBase(c.Key(text)).Cursor(ui.CursorPointer).Label(text)
-		lit := a.tvLink(c, b, 6)
+		hovered := ui.NewSignal(false)
+		b := ui.ButtonBase().Key(text).Style(mygostyle.Cursor(mygostyle.CursorPointer)).Label(text).OnHover(hovered.Set)
+		lit := a.tvLink(b, 6)
 		b.Children(func() {
-			t := style.Text(ui.Text(c, text), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary)).TextAlign(ui.End)
-			switch {
-			case lit:
-				t.TextColor(ui.RGB(0, 0, 0))
-			case b.Hovered():
-				t.Underline()
+			tAttrs := []mygostyle.Attr{mygostyle.TextAlign(mygostyle.End)}
+			if lit {
+				tAttrs = append(tAttrs, mygostyle.TextColor(mygostyle.RGB(0, 0, 0)))
+			} else {
+				tAttrs = append(tAttrs, mygostyle.TextColor(style.Color(colors.TextSecondary)), hoverStyle(hovered, mygostyle.Underline(true)))
 			}
+			style.Text(ui.Text(text), style.Type().Callout).Style(tAttrs...)
 		})
-		if b.Clicked() {
+		b.OnClick(func() {
 			a.router.Push(path)
-		}
+			a.dirty()
+		})
 	}
 	rs := a.ratings(server, kind, title.GetTmdbId()).value
-	ui.Column(c).Radius(14).Clip().Border(1, style.Color(colors.Border)).Children(func() {
+	ui.Column().Style(mygostyle.Radius(14), mygostyle.Overflow(mygostyle.Clip), mygostyle.BorderWidth(1), mygostyle.BorderColor(style.Color(colors.Border))).Children(func() {
 		before := n
-		a.titleRatings(c, server, title)
+		a.titleRatings(server, title)
 		if len(rs) > 0 || title.GetVoteCount() > 0 {
 			n = before + 1
 		}
-		if o := title.GetOriginalTitle(); o != "" && title.GetOriginalLanguage() != discoverLanguage(c) {
-			row(style.T(c, "item.originalTitle"), func() { value(o) })
+		if o := title.GetOriginalTitle(); o != "" && title.GetOriginalLanguage() != discoverLanguage() {
+			row(style.T("item.originalTitle"), func() { value(o) })
 		}
 		if s, ok := productionStatuses[title.GetProductionStatus()]; ok {
-			row(style.T(c, "item.status"), func() { value(style.T(c, s)) })
+			row(style.T("item.status"), func() { value(style.T(s)) })
 		}
 		type release struct{ icon, label, date string }
 		var releases []release
 		if !series {
 			for _, r := range []release{
-				{"movies", style.T(c, "discover.theatricalRelease"), title.GetTheatricalReleaseDate()},
-				{"devices", style.T(c, "item.digitalRelease"), title.GetDigitalReleaseDate()},
-				{"collections", style.T(c, "item.physicalRelease"), title.GetPhysicalReleaseDate()},
+				{"movies", style.T("discover.theatricalRelease"), title.GetTheatricalReleaseDate()},
+				{"devices", style.T("item.digitalRelease"), title.GetDigitalReleaseDate()},
+				{"collections", style.T("item.physicalRelease"), title.GetPhysicalReleaseDate()},
 			} {
 				if r.date != "" {
 					releases = append(releases, r)
@@ -586,58 +600,58 @@ func (a *App) titleFactBox(c *ui.Context, server string, title *acquisitionv1.Ti
 		}
 		switch {
 		case len(releases) > 0:
-			label := style.T(c, "discover.releaseDate")
+			label := style.T("discover.releaseDate")
 			if len(releases) > 1 {
-				label = style.T(c, "discover.releaseDates")
+				label = style.T("discover.releaseDates")
 			}
 			row(label, func() {
 				// Each date with the icon of how it was released, named on
 				// hover.
 				for _, r := range releases {
-					ui.Row(c.Key(r.label)).Gap(6).AlignItems(ui.Center).Tooltip(r.label).Children(func() {
-						ui.Icon(c, style.Icon(r.icon, false)).Size(14, 14).TextColor(style.Color(colors.TextSecondary)).Label(r.label)
-						style.Text(ui.Text(c, dayText(r.date)), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+					ui.Row().Key(r.label).Style(mygostyle.Gap(6), mygostyle.Align(mygostyle.Center)).Tooltip(r.label).Children(func() {
+						ui.Icon(style.Icon(r.icon, false)).Style(mygostyle.Width(14), mygostyle.Height(14), mygostyle.TextColor(style.Color(colors.TextSecondary))).Label(r.label)
+						style.Text(ui.Text(dayText(r.date)), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 					})
 				}
 			})
 		case title.GetPremiereDate() != "":
-			label := style.T(c, "item.released")
+			label := style.T("item.released")
 			if series {
-				label = style.T(c, "item.firstAired")
+				label = style.T("item.firstAired")
 			}
 			row(label, func() { value(dayText(title.GetPremiereDate())) })
 		}
 		if series && title.GetEndDate() != "" && title.GetProductionStatus() == pluginv1.ProductionStatus_PRODUCTION_STATUS_ENDED {
-			row(style.T(c, "item.lastAired"), func() { value(dayText(title.GetEndDate())) })
+			row(style.T("item.lastAired"), func() { value(dayText(title.GetEndDate())) })
 		}
 		if series && title.GetNextAirDate() != "" {
-			row(style.T(c, "item.nextAirDate"), func() { value(dayText(title.GetNextAirDate())) })
+			row(style.T("item.nextAirDate"), func() { value(dayText(title.GetNextAirDate())) })
 		}
 		if m := title.GetRuntimeMinutes(); m > 0 {
-			label := style.T(c, "item.runtime")
+			label := style.T("item.runtime")
 			if series {
-				label = style.T(c, "discover.episodeRuntime")
+				label = style.T("discover.episodeRuntime")
 			}
-			row(label, func() { value(style.T(c, "time.minutes", "count", int(m))) })
+			row(label, func() { value(style.T("time.minutes", "count", int(m))) })
 		}
 		if s := moneyText(title.GetRevenue()); s != "" {
-			row(style.T(c, "item.revenue"), func() { value(s) })
+			row(style.T("item.revenue"), func() { value(s) })
 		}
 		if s := moneyText(title.GetBudget()); s != "" {
-			row(style.T(c, "item.budget"), func() { value(s) })
+			row(style.T("item.budget"), func() { value(s) })
 		}
 		if l := title.GetOriginalLanguage(); l != "" {
-			row(style.T(c, "item.originalLanguage"), func() { linked(languageName(c, l), catalogFilter{OriginalLanguage: l}) })
+			row(style.T("item.originalLanguage"), func() { linked(languageName(l), catalogFilter{OriginalLanguage: l}) })
 		}
 		countries := title.GetProductionLocations()
 		if codes := title.GetProductionCountries(); len(codes) > 0 {
 			countries = nil
 			for _, code := range codes {
-				countries = append(countries, countryName(c, code))
+				countries = append(countries, countryName(code))
 			}
 		}
 		if len(countries) > 0 {
-			row(style.T(c, "item.country"), func() {
+			row(style.T("item.country"), func() {
 				for _, s := range countries {
 					value(s)
 				}
@@ -650,9 +664,9 @@ func (a *App) titleFactBox(c *ui.Context, server string, title *acquisitionv1.Ti
 			}
 		}
 		if len(studios) > 0 {
-			label := style.T(c, "item.studio")
+			label := style.T("item.studio")
 			if series {
-				label = style.T(c, "item.networks")
+				label = style.T("item.networks")
 			}
 			row(label, func() {
 				shown := studios
@@ -671,60 +685,63 @@ func (a *App) titleFactBox(c *ui.Context, server string, title *acquisitionv1.Ti
 					linked(s.GetName(), f)
 				}
 				if len(studios) > minStudios {
-					label := style.T(c, "discover.showMore")
+					label := style.T("discover.showMore")
 					if st.allStudios {
-						label = style.T(c, "action.showLess")
+						label = style.T("action.showLess")
 					}
-					b := ui.ButtonBase(c).Gap(4).AlignItems(ui.Center).Label(label)
+					b := ui.ButtonBase().Style(mygostyle.Gap(4), mygostyle.Align(mygostyle.Center)).Label(label)
 					fg := style.Color(colors.TextSecondary)
-					if a.tvLink(c, b, 6) {
-						fg = ui.RGB(0, 0, 0)
+					if a.tvLink(b, 6) {
+						fg = mygostyle.RGB(0, 0, 0)
 					}
 					b.Children(func() {
-						style.Text(ui.Text(c, label), style.Type(c).Callout).TextColor(fg)
-						chevron := ui.Icon(c, style.Icon("expand", false)).Size(14, 14).TextColor(fg)
+						style.Text(ui.Text(label), style.Type().Callout).Style(mygostyle.TextColor(fg))
+						chevronAttrs := []mygostyle.Attr{mygostyle.Width(14), mygostyle.Height(14), mygostyle.TextColor(fg)}
 						if st.allStudios {
-							chevron.Rotate(180)
+							chevronAttrs = append(chevronAttrs, mygostyle.Rotate(180))
 						}
+						ui.Icon(style.Icon("expand", false)).Style(chevronAttrs...)
 					})
-					if b.Clicked() {
+					b.OnClick(func() {
 						st.allStudios = !st.allStudios
-					}
+						a.dirty()
+					})
 				}
 			})
 		}
 		if ps := title.GetWatchProviders(); len(ps) > 0 {
 			divider(n)
 			n++
-			ui.Column(c).Padding(10, 16).Gap(8).Children(func() {
-				style.Text(ui.Text(c, style.T(c, "item.streaming")), style.Type(c).Callout).FontWeight(600).TextColor(style.Color(colors.TextPrimary))
-				ui.Row(c).Gap(12).Wrap().Children(func() {
+			ui.Column().Style(mygostyle.Padding(10, 16), mygostyle.Gap(8)).Children(func() {
+				style.Text(ui.Text(style.T("item.streaming")), style.Type().Callout).Style(mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.TextPrimary)))
+				ui.Row().Style(mygostyle.Gap(12), mygostyle.Wrap(true)).Children(func() {
 					for i, p := range ps {
 						if bitmap := a.opts.Images.Get(p.GetLogoUrl(), 32, scale); bitmap != nil {
-							ui.Box(c.Key(i)).Size(32, 32).Radius(6).Clip().Opacity(0.7).Tooltip(p.GetName()).Children(func() {
-								ui.Image(c, bitmap).Fill().Fit(ui.Cover)
+							ui.Box().Key(i).Style(mygostyle.Width(32), mygostyle.Height(32), mygostyle.Radius(6), mygostyle.Overflow(mygostyle.Clip), mygostyle.Opacity(0.7)).Tooltip(p.GetName()).Children(func() {
+								ui.Image(bitmap).Fit(ui.Cover).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill))
 							})
 						} else {
-							style.Text(ui.Text(c.Key(i), p.GetName()), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+							style.Text(ui.Text(p.GetName()).Key(i), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 						}
 					}
 				})
 			})
 		}
 		divider(n)
-		ui.Column(c).Padding(12, 16).AlignItems(ui.Start).Children(func() {
-			ui.Row(c).GapX(20).GapY(12).Justify(ui.Start).AlignItems(ui.Center).Wrap().Children(func() {
+		ui.Column().Style(mygostyle.Padding(12, 16), mygostyle.Align(mygostyle.Start)).Children(func() {
+			ui.Row().Style(mygostyle.GapX(20), mygostyle.GapY(12), mygostyle.Justify(mygostyle.Start), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
 				// First Mavio's, opening the item when the server has it,
 				// where Seerr links its media server.
 				if id := title.GetItemId(); id != "" {
-					if a.logoLink(c, style.T(c, "discover.openItem"), func(ui.Color) {
-						ui.Image(c, style.Wordmark).Size(14*244.0/64, 14)
-					}).Clicked() {
+					a.logoLink(style.T("discover.openItem"), func(mygostyle.Color) {
+						ui.Image(style.Wordmark).Style(mygostyle.Width(14*244.0/64), mygostyle.Height(14))
+					}).OnClick(func() {
 						a.router.Push("/item/" + server + "/" + id)
-					}
+						a.dirty()
+					})
 				}
 				if a.opts.OpenURL != nil {
-					a.serviceLinks(c, titleLinks(c, title, rs))
+					a.serviceLinks(titleLinks(title, rs))
 				}
 			})
 		})
@@ -734,16 +751,16 @@ func (a *App) titleFactBox(c *ui.Context, server string, title *acquisitionv1.Ti
 // titleCreditsPage builds the whole cast and crew of a discovered title,
 // which the cast's See All opens, or with crew its crew alone, by job,
 // which View Full Crew opens, as Seerr's crew page.
-func (a *App) titleCreditsPage(c *ui.Context, r *ui.Route, crew bool) {
+func (a *App) titleCreditsPage(r *ui.Route, crew bool) {
 	server, kind, tmdb := r.Param("server"), mediaKindOf(r.Param("kind")), tmdbParam(r)
-	t := a.discoveredTitle(c, server, kind, tmdb)
-	if taskStatus(c, t, func() { a.discoverState.titles[key(server, kind, tmdb)].key = "" }, nil) {
+	t := a.discoveredTitle(server, kind, tmdb)
+	if taskStatus(t, func() { a.discoverState.titles[key(server, kind, tmdb)].key = "" }, nil) {
 		return
 	}
-	title := style.T(c, "item.cast")
+	title := style.T("item.cast")
 	credits := titleCredits(t.value)
 	if crew {
-		title = style.T(c, "credits.fullCrew")
+		title = style.T("credits.fullCrew")
 		credits = slices.DeleteFunc(credits, creditEntry.cast)
 	}
 	r.Title(title)
@@ -757,19 +774,19 @@ func (a *App) titleCreditsPage(c *ui.Context, r *ui.Route, crew bool) {
 		slices.SortStableFunc(out, func(x, y creditEntry) int { return int(x.order - y.order) })
 		return out
 	}
-	colors := style.Colors(c)
-	ui.Scroll(c).TrackScroll(a.pageScroll(a.pagePath)).Fill().Children(func() {
-		ui.Column(c).Gap(24).Padding(0, 0, 40).Children(func() {
-			a.pageHeader(c, title, func() {
-				style.Text(ui.Text(c, t.value.GetName()), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+	colors := style.Colors()
+	ui.ScrollView().TrackScroll(a.pageScroll(a.pagePath)).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill)).Children(func() {
+		ui.Column().Style(mygostyle.Gap(24), mygostyle.Padding(0, 0, 40)).Children(func() {
+			a.pageHeader(title, func() {
+				style.Text(ui.Text(t.value.GetName()), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 			})
 			if len(credits) == 0 {
-				style.Text(ui.Text(c, style.T(c, "credits.none")), style.Type(c).Body).TextColor(style.Color(colors.TextSecondary)).Margin(0, style.Layout(c).Margin)
+				style.Text(ui.Text(style.T("credits.none")), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.Margin(0, style.Layout().Margin))
 			}
-			a.people(c, server, style.T(c, "credits.cast"), of(libraryv1.CreditKind_CREDIT_KIND_ACTOR))
-			a.people(c, server, style.T(c, "credits.guestStars"), of(libraryv1.CreditKind_CREDIT_KIND_GUEST_STAR))
+			a.people(server, style.T("credits.cast"), of(libraryv1.CreditKind_CREDIT_KIND_ACTOR))
+			a.people(server, style.T("credits.guestStars"), of(libraryv1.CreditKind_CREDIT_KIND_GUEST_STAR))
 			for _, l := range crewLabels {
-				a.people(c, server, style.T(c, l.label), of(l.kind))
+				a.people(server, style.T(l.label), of(l.kind))
 			}
 		})
 	})

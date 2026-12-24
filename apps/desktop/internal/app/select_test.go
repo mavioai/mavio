@@ -15,10 +15,10 @@ func TestSelectSearch(t *testing.T) {
 		labels = append(labels, fmt.Sprintf("Option %02d", i+1))
 	}
 	chosen, changes := labels[0], 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if selectOf(c, &chosen, labels).Label("Options").Changed() {
+	tt := ui.NewTester(func() {
+		selectOf(&chosen, labels, func(string) {
 			changes++
-		}
+		}).Label("Options")
 	}, 600, 800)
 	tt.Frame()
 	if err := tt.Click("Option 01"); err != nil {

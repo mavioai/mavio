@@ -4,6 +4,7 @@ import (
 	"context"
 	goruntime "runtime"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/mavioai/mavio/apps/desktop/internal/style"
@@ -21,9 +22,9 @@ type aboutState struct {
 // apps': the app, its name as the servers know it, its versions and
 // license; and this device, the name and ID the servers know it by, its
 // maker and model, its system and architecture.
-func (a *App) aboutSection(c *ui.Context) {
+func (a *App) aboutSection() {
 	st := &a.settingsState.about
-	sectionHeader(c, style.T(c, "settings.about"), "")
+	sectionHeader(style.T("settings.about"), "")
 	core := load(a, &st.core, "core", func(ctx context.Context) (string, error) {
 		m, err := a.opts.Core.Call(ctx, capiv1.Request_builder{GetVersion: &capiv1.GetVersion{}}.Build())
 		return m.GetVersion(), err
@@ -35,23 +36,23 @@ func (a *App) aboutSection(c *ui.Context) {
 		return a.opts.System(ctx), nil
 	})
 	d := a.opts.Device
-	group(c, "about.app", style.T(c, "about.app"), "", func(g *settingsGroup) {
+	group("about.app", style.T("about.app"), "", func(g *settingsGroup) {
 		aboutFacts(g, [][2]string{
-			{style.T(c, "about.appName"), d.GetClient()},
-			{style.T(c, "about.clientVersion"), d.GetClientVersion()},
-			{style.T(c, "about.coreVersion"), core.value},
-			{style.T(c, "about.license"), "GPL-3.0"},
+			{style.T("about.appName"), d.GetClient()},
+			{style.T("about.clientVersion"), d.GetClientVersion()},
+			{style.T("about.coreVersion"), core.value},
+			{style.T("about.license"), "GPL-3.0"},
 		})
 	})
 	s := system.value
-	group(c, "about.device", style.T(c, "about.device"), style.T(c, "about.deviceFooter"), func(g *settingsGroup) {
+	group("about.device", style.T("about.device"), style.T("about.deviceFooter"), func(g *settingsGroup) {
 		aboutFacts(g, [][2]string{
-			{style.T(c, "about.deviceName"), d.GetName()},
-			{style.T(c, "about.deviceId"), d.GetId()},
-			{style.T(c, "about.manufacturer"), s.Manufacturer},
-			{style.T(c, "about.model"), s.Model},
-			{style.T(c, "about.system"), s.Version},
-			{style.T(c, "about.architecture"), goruntime.GOARCH},
+			{style.T("about.deviceName"), d.GetName()},
+			{style.T("about.deviceId"), d.GetId()},
+			{style.T("about.manufacturer"), s.Manufacturer},
+			{style.T("about.model"), s.Model},
+			{style.T("about.system"), s.Version},
+			{style.T("about.architecture"), goruntime.GOARCH},
 		})
 	})
 }
@@ -60,17 +61,15 @@ func (a *App) aboutSection(c *ui.Context) {
 // which takes the rest of the row and wraps when it is long, as a
 // device's ID.
 func aboutFacts(g *settingsGroup, facts [][2]string) {
-	c := g.c
-	colors := style.Colors(c)
+	colors := style.Colors()
 	for _, f := range facts {
 		if f[1] == "" {
 			continue
 		}
 		g.divider()
-		ui.Row(c.Key(g.rows)).MinHeight(52).Padding(10, 16).Gap(16).AlignItems(ui.Center).Children(func() {
-			style.Text(ui.Text(c, f[0]), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).Shrink(0)
-			style.Text(ui.Text(c, f[1]), style.Type(c).Body).TextColor(style.Color(colors.TextSecondary)).
-				Grow(1).MinWidth(0).TextAlign(ui.End).Selectable()
+		ui.Row().Key(g.rows).Style(mygostyle.MinHeight(52), mygostyle.Padding(10, 16), mygostyle.Gap(16), mygostyle.Align(mygostyle.Center)).Children(func() {
+			style.Text(ui.Text(f[0]), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.NoShrink(true))
+			style.Text(ui.Text(f[1]), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.TextAlign(mygostyle.End)).Selectable()
 		})
 	}
 }

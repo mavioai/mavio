@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -49,21 +50,21 @@ type pluginsState struct {
 // pluginCategories are how the plugins of each category show.
 var pluginCategories = map[pluginv1.Category]struct {
 	title, icon string
-	color       ui.Color
+	color       mygostyle.Color
 }{
-	pluginv1.Category_CATEGORY_UNSPECIFIED:    {"plugins.categoryOther", "plugins", ui.RGB(0x8E, 0x8E, 0x93)},
-	pluginv1.Category_CATEGORY_METADATA:       {"plugins.categoryMetadata", "info", ui.RGB(0x00, 0x7A, 0xFF)},
-	pluginv1.Category_CATEGORY_SUBTITLES:      {"plugins.categorySubtitles", "subtitles", ui.RGB(0x34, 0xC7, 0x59)},
-	pluginv1.Category_CATEGORY_DOWNLOADS:      {"plugins.categoryDownloads", "downloads", ui.RGB(0xFF, 0x95, 0x00)},
-	pluginv1.Category_CATEGORY_AUTHENTICATION: {"plugins.categoryAuthentication", "key", ui.RGB(0xFF, 0x2D, 0x55)},
-	pluginv1.Category_CATEGORY_NOTIFICATIONS:  {"plugins.categoryNotifications", "pending", ui.RGB(0xFF, 0x3B, 0x30)},
-	pluginv1.Category_CATEGORY_DEVICES:        {"plugins.categoryDevices", "television", ui.RGB(0x32, 0xAD, 0xE6)},
-	pluginv1.Category_CATEGORY_AI:             {"plugins.categoryAi", "plugins", ui.RGB(0xAF, 0x52, 0xDE)},
-	pluginv1.Category_CATEGORY_SPEECH:         {"plugins.categorySpeech", "plugins", ui.RGB(0x58, 0x56, 0xD6)},
-	pluginv1.Category_CATEGORY_ADULT:          {"plugins.categoryAdult", "lock", ui.RGB(0xA2, 0x84, 0x5E)},
+	pluginv1.Category_CATEGORY_UNSPECIFIED:    {"plugins.categoryOther", "plugins", mygostyle.RGB(0x8E, 0x8E, 0x93)},
+	pluginv1.Category_CATEGORY_METADATA:       {"plugins.categoryMetadata", "info", mygostyle.RGB(0x00, 0x7A, 0xFF)},
+	pluginv1.Category_CATEGORY_SUBTITLES:      {"plugins.categorySubtitles", "subtitles", mygostyle.RGB(0x34, 0xC7, 0x59)},
+	pluginv1.Category_CATEGORY_DOWNLOADS:      {"plugins.categoryDownloads", "downloads", mygostyle.RGB(0xFF, 0x95, 0x00)},
+	pluginv1.Category_CATEGORY_AUTHENTICATION: {"plugins.categoryAuthentication", "key", mygostyle.RGB(0xFF, 0x2D, 0x55)},
+	pluginv1.Category_CATEGORY_NOTIFICATIONS:  {"plugins.categoryNotifications", "pending", mygostyle.RGB(0xFF, 0x3B, 0x30)},
+	pluginv1.Category_CATEGORY_DEVICES:        {"plugins.categoryDevices", "television", mygostyle.RGB(0x32, 0xAD, 0xE6)},
+	pluginv1.Category_CATEGORY_AI:             {"plugins.categoryAi", "plugins", mygostyle.RGB(0xAF, 0x52, 0xDE)},
+	pluginv1.Category_CATEGORY_SPEECH:         {"plugins.categorySpeech", "plugins", mygostyle.RGB(0x58, 0x56, 0xD6)},
+	pluginv1.Category_CATEGORY_ADULT:          {"plugins.categoryAdult", "lock", mygostyle.RGB(0xA2, 0x84, 0x5E)},
 }
 
-func pluginCategory(c pluginv1.Category) (title, icon string, color ui.Color) {
+func pluginCategory(c pluginv1.Category) (title, icon string, color mygostyle.Color) {
 	k, ok := pluginCategories[c]
 	if !ok {
 		k = pluginCategories[pluginv1.Category_CATEGORY_UNSPECIFIED]
@@ -78,9 +79,9 @@ var pluginStates = map[systemv1.PluginState]string{
 	systemv1.PluginState_PLUGIN_STATE_DISABLED:     "plugins.stateDisabled",
 }
 
-func pluginStateName(c *ui.Context, s systemv1.PluginState) string {
+func pluginStateName(s systemv1.PluginState) string {
 	if k, ok := pluginStates[s]; ok {
-		return style.T(c, k)
+		return style.T(k)
 	}
 	return ""
 }
@@ -131,12 +132,12 @@ type pluginEntries struct {
 	byID               map[string]pluginEntry
 }
 
-func (a *App) pluginEntries(c *ui.Context) pluginEntries {
+func (a *App) pluginEntries() pluginEntries {
 	st := &a.settingsState.admin.plugins
 	dev := slices.ContainsFunc(st.installed.value, func(p *systemv1.Plugin) bool { return p.GetDevFolder() != "" })
 	var tick int64
 	if dev {
-		tick = every(c, 2*time.Second)
+		tick = every(2 * time.Second)
 	}
 	installed := adminTask(a, &st.installed, "plugins", func(ctx context.Context, s string) ([]*systemv1.Plugin, error) {
 		res, err := a.pluginService(s).ListPlugins(ctx, &systemv1.ListPluginsRequest{})
@@ -183,22 +184,22 @@ func pluginsPath(plugin string, catalogs bool) string {
 
 // pluginsSection builds the settings' Plugins, as the web UI's: their
 // list, a plugin's page or the catalogs'.
-func (a *App) pluginsSection(c *ui.Context, r *ui.Route) {
+func (a *App) pluginsSection(r *ui.Route) {
 	switch {
 	case r.Query("catalogs") != "":
-		a.pluginCatalogs(c)
+		a.pluginCatalogs()
 	case r.Query("plugin") != "":
-		a.pluginPage(c, r.Query("plugin"))
+		a.pluginPage(r.Query("plugin"))
 	default:
-		a.pluginList(c)
+		a.pluginList()
 	}
 }
 
-func (a *App) pluginList(c *ui.Context) {
+func (a *App) pluginList() {
 	st := &a.settingsState.admin.plugins
-	colors := style.Colors(c)
-	sectionHeader(c, style.T(c, "settings.plugins"), style.T(c, "settings.pluginsMessage"))
-	es := a.pluginEntries(c)
+	colors := style.Colors()
+	sectionHeader(style.T("settings.plugins"), style.T("settings.pluginsMessage"))
+	es := a.pluginEntries()
 	shown := es.available
 	if st.tab == 1 {
 		shown = es.mine
@@ -213,30 +214,31 @@ func (a *App) pluginList(c *ui.Context) {
 	if st.category >= 0 && !slices.Contains(present, pluginv1.Category(st.category)) {
 		st.category = -1
 	}
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
-		segmented(c, &st.tab, style.T(c, "plugins.available"), style.T(c, "plugins.installed")).Label(style.T(c, "settings.plugins"))
-		ui.Box(c).Grow(1)
-		labels := []string{style.T(c, "plugins.allCategories")}
+	ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
+		segmented(&st.tab, style.T("plugins.available"), style.T("plugins.installed")).Label(style.T("settings.plugins"))
+		ui.Box().Style(mygostyle.Grow(1))
+		labels := []string{style.T("plugins.allCategories")}
 		for _, k := range present {
 			title, _, _ := pluginCategory(k)
-			labels = append(labels, style.T(c, title))
+			labels = append(labels, style.T(title))
 		}
 		i := 0
 		if st.category >= 0 {
 			i = slices.Index(present, pluginv1.Category(st.category)) + 1
 		}
-		if choose(c.Key("category"), style.T(c, "plugins.category"), &i, labels) {
+		choose(style.T("plugins.category"), &i, labels, func(i int) {
 			st.category = -1
 			if i > 0 {
 				st.category = int32(present[i-1])
 			}
-		}
-		if smallButton(c, style.T(c, "plugins.manageCatalogs"), false) {
+		})
+		smallButton(style.T("plugins.manageCatalogs"), false, func() {
 			a.router.Push(pluginsPath("", true))
-		}
+			a.dirty()
+		})
 	})
 	if st.tab == 0 && es.catalogErr != nil {
-		footnote(c, style.T(c, "plugins.catalogsUnreachable", "reason", errorMessage(c, es.catalogErr)), true)
+		footnote(style.T("plugins.catalogsUnreachable", "reason", errorMessage(es.catalogErr)), true)
 	}
 	var list []pluginEntry
 	for _, e := range shown {
@@ -250,86 +252,93 @@ func (a *App) pluginList(c *ui.Context) {
 		loaded = es.installed
 	}
 	if loaded && len(list) == 0 {
-		msg := style.T(c, "plugins.noneAvailable")
+		msg := style.T("plugins.noneAvailable")
 		switch {
 		case st.category >= 0:
-			msg = style.T(c, "plugins.noneInCategory")
+			msg = style.T("plugins.noneInCategory")
 		case st.tab == 1:
-			msg = style.T(c, "plugins.noneInstalled")
+			msg = style.T("plugins.noneInstalled")
 		}
-		style.Text(ui.Text(c, msg), style.Type(c).Body).TextColor(style.Color(colors.TextSecondary)).AlignSelf(ui.Center).Padding(40, 0)
+		style.Text(ui.Text(msg), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.AlignSelf(mygostyle.Center), mygostyle.Padding(40, 0))
 	}
-	ui.Grid(c).Columns(2).Gap(16).Children(func() {
+	ui.Box().Style(mygostyle.Columns(mygostyle.Repeat(2, mygostyle.Fr(1))), mygostyle.Gap(16)).Children(func() {
 		for _, e := range list {
-			a.pluginCard(c, e)
+			a.pluginCard(e)
 		}
 	})
 }
 
 // pluginTile builds a category's icon on its colored tile.
-func pluginTile(c *ui.Context, category pluginv1.Category, size float32) {
+func pluginTile(category pluginv1.Category, size float32) {
 	_, icon, color := pluginCategory(category)
-	ui.Box(c).Size(size, size).Shrink(0).Radius(size * 0.22).Background(color).Center().Children(func() {
+	ui.Box().Style(mygostyle.Width(size), mygostyle.Height(size), mygostyle.NoShrink(true), mygostyle.Radius(size*0.22), mygostyle.Background(color), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Children(func() {
 		s := float32(int(size*0.55 + 0.5))
-		ui.Icon(c, style.Icon(icon, true)).Size(s, s).TextColor(ui.RGB(255, 255, 255))
+		ui.Icon(style.Icon(icon, true)).Style(mygostyle.Width(s), mygostyle.Height(s), mygostyle.TextColor(mygostyle.RGB(255, 255, 255)))
 	})
 }
 
-func (a *App) pluginCard(c *ui.Context, e pluginEntry) {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c.Key(e.id)).Column().AlignItems(ui.Start).Justify(ui.Start).MinHeight(160).MinWidth(0).Gap(12).Padding(16).Radius(14).Label(e.name).
-		Background(style.Color(colors.Surface))
-	if b.Hovered() {
-		b.Background(style.Color(colors.Fill))
-	}
+func (a *App) pluginCard(e pluginEntry) {
+	colors := style.Colors()
+	b := ui.ButtonBase().Key(e.id).Style(
+		mygostyle.Direction(mygostyle.Vertical),
+		mygostyle.Align(mygostyle.Start),
+		mygostyle.Justify(mygostyle.Start),
+		mygostyle.MinHeight(160),
+		mygostyle.MinWidth(0),
+		mygostyle.Gap(12),
+		mygostyle.Padding(16),
+		mygostyle.Radius(14),
+		mygostyle.Background(style.Color(colors.Surface)),
+		mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))),
+	).Label(e.name)
 	b.Children(func() {
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-			pluginTile(c, e.category, 40)
-			ui.Column(c).MinWidth(0).Shrink(1).Children(func() {
-				style.Text(ui.Text(c, e.name), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).SingleLine()
+		ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+			pluginTile(e.category, 40)
+			ui.Column().Style(mygostyle.MinWidth(0), mygostyle.Shrink(1)).Children(func() {
+				style.Text(ui.Text(e.name), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true))
 				title, _, _ := pluginCategory(e.category)
-				style.Text(ui.Text(c, joinDetail(style.T(c, title), e.installed.GetManifest().GetVersion())), style.Type(c).Footnote).
-					TextColor(style.Color(colors.TextSecondary)).SingleLine()
+				style.Text(ui.Text(joinDetail(style.T(title), e.installed.GetManifest().GetVersion())), style.Type().Footnote).
+					Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.SingleLine(true))
 			})
 		})
-		style.Text(ui.Text(c, e.description), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).MaxLines(3).Grow(1)
-		pluginBadge(c, e)
+		style.Text(ui.Text(e.description), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.MaxLines(3), mygostyle.Grow(1))
+		pluginBadge(e)
 	})
-	if b.Clicked() {
+	b.OnClick(func() {
 		a.router.Push(pluginsPath(e.id, false))
-	}
+	})
 }
 
 // pluginBadge builds a plugin's state as short marks.
-func pluginBadge(c *ui.Context, e pluginEntry) {
-	colors := style.Colors(c)
-	mark := func(text string, color ui.Color) {
-		style.Text(ui.Text(c, text), style.Type(c).Caption).FontWeight(600).TextColor(color)
+func pluginBadge(e pluginEntry) {
+	colors := style.Colors()
+	mark := func(text string, color mygostyle.Color) {
+		style.Text(ui.Text(text), style.Type().Caption).Style(mygostyle.FontWeight(600), mygostyle.TextColor(color))
 	}
-	ui.Row(c).Gap(8).Wrap().Children(func() {
+	ui.Row().Style(mygostyle.Gap(8), mygostyle.Wrap(true)).Children(func() {
 		if e.installed == nil {
 			if v := e.offered.GetVersions(); len(v) > 0 {
 				mark(v[0].GetVersion(), style.Color(colors.TextSecondary))
 			} else {
-				mark(style.T(c, "plugins.noVersion"), style.Color(colors.TextTertiary))
+				mark(style.T("plugins.noVersion"), style.Color(colors.TextTertiary))
 			}
 			return
 		}
 		if e.installed.GetDevFolder() != "" {
-			mark(style.T(c, "plugins.development"), style.Color(colors.AccentText))
+			mark(style.T("plugins.development"), style.Color(colors.AccentText))
 		} else {
-			mark(style.T(c, "plugins.installed"), style.Color(colors.TextSecondary))
+			mark(style.T("plugins.installed"), style.Color(colors.TextSecondary))
 		}
 		color := style.Color(colors.TextSecondary)
 		switch e.installed.GetState() {
 		case systemv1.PluginState_PLUGIN_STATE_FAILED:
 			color = style.Color(colors.Danger)
 		case systemv1.PluginState_PLUGIN_STATE_READY:
-			color = ui.RGB(0x34, 0xC7, 0x59)
+			color = mygostyle.RGB(0x34, 0xC7, 0x59)
 		}
-		mark(pluginStateName(c, e.installed.GetState()), color)
+		mark(pluginStateName(e.installed.GetState()), color)
 		if e.update() != "" {
-			mark(style.T(c, "plugins.updateAvailable"), style.Color(colors.TextPrimary))
+			mark(style.T("plugins.updateAvailable"), style.Color(colors.TextPrimary))
 		}
 	})
 }
@@ -349,15 +358,15 @@ func (a *App) pluginAction(busy string, fn func(ctx context.Context, s string) e
 	}()
 }
 
-func (a *App) pluginPage(c *ui.Context, id string) {
+func (a *App) pluginPage(id string) {
 	st := &a.settingsState.admin.plugins
-	colors := style.Colors(c)
-	a.backTo(c, style.T(c, "settings.plugins"), pluginsPath("", false))
-	es := a.pluginEntries(c)
+	colors := style.Colors()
+	a.backTo(style.T("settings.plugins"), pluginsPath("", false))
+	es := a.pluginEntries()
 	e, ok := es.byID[id]
 	if !ok {
 		if es.installed && es.catalog {
-			style.Text(ui.Text(c, style.T(c, "plugins.notFound")), style.Type(c).Body).TextColor(style.Color(colors.TextSecondary))
+			style.Text(ui.Text(style.T("plugins.notFound")), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 		}
 		return
 	}
@@ -397,24 +406,26 @@ func (a *App) pluginPage(c *ui.Context, id string) {
 		}
 		return label
 	}
-	ui.Row(c).Gap(16).AlignItems(ui.Center).Wrap().Children(func() {
-		pluginTile(c, e.category, 64)
-		ui.Column(c).MinWidth(192).Grow(1).Shrink(1).Children(func() {
-			style.Text(ui.Text(c, e.name), style.Type(c).Title1).TextColor(style.Color(colors.TextPrimary))
+	ui.Row().Style(mygostyle.Gap(16), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
+		pluginTile(e.category, 64)
+		ui.Column().Style(mygostyle.MinWidth(192), mygostyle.Grow(1), mygostyle.Shrink(1)).Children(func() {
+			style.Text(ui.Text(e.name), style.Type().Title1).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
 			if e.author != "" {
-				style.Text(ui.Text(c, style.T(c, "plugins.by", "author", e.author)), style.Type(c).Body).TextColor(style.Color(colors.TextSecondary))
+				style.Text(ui.Text(style.T("plugins.by", "author", e.author)), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 			}
 		})
-		ui.Row(c).Gap(12).Shrink(0).AlignItems(ui.Center).Children(func() {
+		ui.Row().Style(mygostyle.Gap(12), mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center)).Children(func() {
 			if e.installed == nil && newest != "" {
-				if ui.PrimaryButton(c, installLabel("", style.T(c, "plugins.install"))).Disabled(st.busy != "").Clicked() {
+				ui.PrimaryButton(installLabel("", style.T("plugins.install"))).Disabled(st.busy != "").OnClick(func() {
 					install("")
-				}
+					a.dirty()
+				})
 			}
 			if update != "" {
-				if ui.PrimaryButton(c, installLabel(update, style.T(c, "plugins.update", "version", update))).Disabled(st.busy != "").Clicked() {
+				ui.PrimaryButton(installLabel(update, style.T("plugins.update", "version", update))).Disabled(st.busy != "").OnClick(func() {
 					install(update)
-				}
+					a.dirty()
+				})
 			}
 			if e.installed == nil {
 				return
@@ -425,71 +436,80 @@ func (a *App) pluginPage(c *ui.Context, id string) {
 			if toggling {
 				on = !enabled
 			}
-			sw := ui.Switch(c, &on).Label(style.T(c, "plugins.enabled")).Disabled(toggling)
-			if toggling {
-				sw.Tooltip(style.T(c, map[bool]string{true: "plugins.disabling", false: "plugins.enabling"}[enabled]))
-			}
-			if sw.Changed() {
-				want := on
+			sw := ui.Switch(bindBoolChange(&on, func(want bool) {
 				a.pluginAction("enable:"+id, func(ctx context.Context, s string) error {
 					_, err := a.pluginService(s).SetPluginEnabled(ctx, systemv1.SetPluginEnabledRequest_builder{PluginId: &id, Enabled: &want}.Build())
 					return err
 				})
+			}), "").Label(style.T("plugins.enabled")).Disabled(toggling)
+			if toggling {
+				sw.Tooltip(style.T(map[bool]string{true: "plugins.disabling", false: "plugins.enabling"}[enabled]))
 			}
 			if enabled {
-				label := style.T(c, "plugins.restart")
+				label := style.T("plugins.restart")
 				if st.busy == "restart" {
 					label = "…"
 				}
-				if smallButton(c, label, st.busy != "") {
+				smallButton(label, st.busy != "", func() {
 					a.pluginAction("restart", func(ctx context.Context, s string) error {
 						_, err := a.pluginService(s).RestartPlugin(ctx, systemv1.RestartPluginRequest_builder{PluginId: &id}.Build())
 						return err
 					})
-				}
+					a.dirty()
+				})
 			}
-			if dev == "" && dangerButton(c.Key("uninstall"), style.T(c, "plugins.uninstall"), st.busy != "") {
-				st.confirming = true
+			if dev == "" {
+				dangerButton(style.T("plugins.uninstall"), st.busy != "", func() {
+					st.confirming = true
+					a.dirty()
+				})
 			}
 		})
 	})
-	if ui.AlertDialog(c, &st.confirming, style.T(c, "plugins.uninstallTitle", "name", e.name), style.T(c, "plugins.uninstallMessage"),
-		style.T(c, "action.cancel"), style.T(c, "plugins.uninstall")) == 1 {
-		a.pluginAction("uninstall", func(ctx context.Context, s string) error {
-			_, err := a.pluginService(s).UninstallPlugin(ctx, systemv1.UninstallPluginRequest_builder{PluginId: &id}.Build())
-			return err
-		})
-	}
-	if ui.AlertDialog(c, &st.confirmingInstall, style.T(c, "plugins.installAdultTitle", "name", e.name), style.T(c, "plugins.installAdultMessage"),
-		style.T(c, "action.cancel"), style.T(c, "plugins.install")) == 1 {
-		installNow(st.installVersion)
-	}
+	ui.AlertDialog(bindBool(&st.confirming), style.T("plugins.uninstallTitle", "name", e.name), style.T("plugins.uninstallMessage"),
+		ui.AlertButton{Label: style.T("action.cancel")},
+		ui.AlertButton{Label: style.T("plugins.uninstall"), OnClick: func() {
+			a.pluginAction("uninstall", func(ctx context.Context, s string) error {
+				_, err := a.pluginService(s).UninstallPlugin(ctx, systemv1.UninstallPluginRequest_builder{PluginId: &id}.Build())
+				return err
+			})
+			a.dirty()
+		}},
+	)
+	ui.AlertDialog(bindBool(&st.confirmingInstall), style.T("plugins.installAdultTitle", "name", e.name), style.T("plugins.installAdultMessage"),
+		ui.AlertButton{Label: style.T("action.cancel")},
+		ui.AlertButton{Label: style.T("plugins.install"), OnClick: func() {
+			installNow(st.installVersion)
+			a.dirty()
+		}},
+	)
 	if st.err != nil {
-		footnote(c, errorMessage(c, st.err), true)
+		footnote(errorMessage(st.err), true)
 	}
 	if e.description != "" {
-		style.Text(ui.Text(c, e.description), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).Selectable()
+		style.Text(ui.Text(e.description), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary))).Selectable()
 	}
 	if e.installed != nil && (m.GetConfigSchema() != "" || m.GetConfigPage() != "") {
-		a.pluginConfiguration(c, id, m.GetConfigSchema(), m.GetConfigPage())
+		a.pluginConfiguration(id, m.GetConfigSchema(), m.GetConfigPage())
 	}
 	hosts := m.GetPermissions().GetHttpHosts()
 	if e.installed != nil && (m.GetRuntime() == pluginv1.Runtime_RUNTIME_WASM && len(hosts) > 0 || m.GetRuntime() == pluginv1.Runtime_RUNTIME_PROCESS) {
 		if m.GetRuntime() == pluginv1.Runtime_RUNTIME_PROCESS {
 			hosts = nil
 		}
-		a.pluginProxy(c, id, e.name, hosts, e.installed.GetProxy())
+		a.pluginProxy(id, e.name, hosts, e.installed.GetProxy())
 	}
 	if e.installed != nil && len(m.GetContainers()) > 0 {
-		a.pluginContainersGroup(c, id)
+		a.pluginContainersGroup(id)
 	}
-	a.pluginInformation(c, e, newest)
+	a.pluginInformation(e, newest)
 	if e.installed != nil {
-		a.pluginLogs(c, id, dev)
+		a.pluginLogs(id, dev)
 	}
 	if dev == "" && len(e.offered.GetVersions()) > 0 {
-		group(c, "versions", style.T(c, "plugins.versions"), "", func(g *settingsGroup) {
+		group("versions", style.T("plugins.versions"), "", func(g *settingsGroup) {
 			for _, v := range e.offered.GetVersions() {
+				ver := v.GetVersion()
 				var detail []string
 				if v.HasReleaseTime() {
 					detail = append(detail, mediumDate(v.GetReleaseTime().AsTime()))
@@ -497,14 +517,15 @@ func (a *App) pluginPage(c *ui.Context, id string) {
 				if v.GetChangelog() != "" {
 					detail = append(detail, v.GetChangelog())
 				}
-				g.row(v.GetVersion(), strings.Join(detail, " · "), nil, func() {
+				g.row(ver, strings.Join(detail, " · "), nil, func() {
 					switch {
-					case v.GetVersion() == m.GetVersion():
-						style.Text(ui.Text(c, style.T(c, "plugins.installed")), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+					case ver == m.GetVersion():
+						style.Text(ui.Text(style.T("plugins.installed")), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 					case e.installed != nil:
-						if smallButton(c.Key(v.GetVersion()), installLabel(v.GetVersion(), style.T(c, "plugins.installThis")), st.busy != "") {
-							install(v.GetVersion())
-						}
+						smallButton(installLabel(ver, style.T("plugins.installThis")), st.busy != "", func() {
+							install(ver)
+							a.dirty()
+						})
 					}
 				})
 			}
@@ -515,64 +536,62 @@ func (a *App) pluginPage(c *ui.Context, id string) {
 // pluginInformation builds what is known of a plugin: its state, version
 // and where it runs from, its category, author, license, website and
 // catalog, and the hosts it reaches.
-func (a *App) pluginInformation(c *ui.Context, e pluginEntry, newest string) {
-	colors := style.Colors(c)
+func (a *App) pluginInformation(e pluginEntry, newest string) {
+	colors := style.Colors()
 	m := e.installed.GetManifest()
 	type fact struct{ label, value, link string }
 	var info []fact
 	if e.installed != nil {
-		state := pluginStateName(c, e.installed.GetState())
+		state := pluginStateName(e.installed.GetState())
 		if e.installed.GetState() == systemv1.PluginState_PLUGIN_STATE_FAILED && e.installed.GetError() != "" {
 			state += ": " + e.installed.GetError()
 		}
-		info = append(info, fact{label: style.T(c, "plugins.state"), value: state})
+		info = append(info, fact{label: style.T("plugins.state"), value: state})
 		if v := m.GetVersion(); v != "" {
-			info = append(info, fact{label: style.T(c, "plugins.version"), value: v})
+			info = append(info, fact{label: style.T("plugins.version"), value: v})
 		}
 		if d := e.installed.GetDevFolder(); d != "" {
-			info = append(info, fact{label: style.T(c, "plugins.devFolder"), value: d})
+			info = append(info, fact{label: style.T("plugins.devFolder"), value: d})
 		}
 	}
 	if newest != "" {
-		info = append(info, fact{label: style.T(c, "plugins.latestVersion"), value: newest})
+		info = append(info, fact{label: style.T("plugins.latestVersion"), value: newest})
 	}
 	title, _, _ := pluginCategory(e.category)
-	info = append(info, fact{label: style.T(c, "plugins.category"), value: style.T(c, title)})
+	info = append(info, fact{label: style.T("plugins.category"), value: style.T(title)})
 	if e.author != "" {
-		info = append(info, fact{label: style.T(c, "plugins.author"), value: e.author})
+		info = append(info, fact{label: style.T("plugins.author"), value: e.author})
 	}
 	if l := m.GetLicense(); l != "" {
-		info = append(info, fact{label: style.T(c, "plugins.license"), value: l})
+		info = append(info, fact{label: style.T("plugins.license"), value: l})
 	}
 	if h := cmpOr(m.GetHomepage(), e.offered.GetHomepage()); h != "" {
-		info = append(info, fact{label: style.T(c, "plugins.website"), value: h, link: h})
+		info = append(info, fact{label: style.T("plugins.website"), value: h, link: h})
 	}
 	if e.offered != nil {
-		info = append(info, fact{label: style.T(c, "plugins.catalog"), value: e.offered.GetCatalogUrl()})
+		info = append(info, fact{label: style.T("plugins.catalog"), value: e.offered.GetCatalogUrl()})
 	}
 	if hosts := m.GetPermissions().GetHttpHosts(); len(hosts) > 0 {
-		info = append(info, fact{label: style.T(c, "plugins.networkAccess"), value: strings.Join(hosts, ", ")})
+		info = append(info, fact{label: style.T("plugins.networkAccess"), value: strings.Join(hosts, ", ")})
 	}
-	group(c, "information", style.T(c, "plugins.information"), "", func(g *settingsGroup) {
+	group("information", style.T("plugins.information"), "", func(g *settingsGroup) {
 		for i, f := range info {
 			g.divider()
-			ui.Row(c.Key(i)).MinHeight(44).Padding(10, 16).Gap(24).Children(func() {
-				style.Text(ui.Text(c, f.label), style.Type(c).Body).TextColor(style.Color(colors.TextSecondary)).Width(160).Shrink(0)
+			ui.Row().Key(i).Style(mygostyle.MinHeight(44), mygostyle.Padding(10, 16), mygostyle.Gap(24)).Children(func() {
+				style.Text(ui.Text(f.label), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.Width(160), mygostyle.NoShrink(true))
 				if f.link != "" && a.opts.OpenURL != nil {
-					b := ui.ButtonBase(c).Gap(4).AlignItems(ui.Center).Shrink(1).Label(f.value)
+					hovered := ui.NewSignal(false)
+					b := ui.ButtonBase().Style(mygostyle.Gap(4), mygostyle.Align(mygostyle.Center), mygostyle.Shrink(1)).Label(f.value).OnHover(hovered.Set)
 					b.Children(func() {
-						t := style.Text(ui.Text(c, f.value), style.Type(c).Body).TextColor(style.Color(colors.AccentText))
-						if b.Hovered() {
-							t.Underline()
-						}
-						ui.Icon(c, style.Icon("external", false)).Size(14, 14).TextColor(style.Color(colors.AccentText))
+						style.Text(ui.Text(f.value), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.AccentText)), hoverStyle(hovered, mygostyle.Underline(true)))
+						ui.Icon(style.Icon("external", false)).Style(mygostyle.Width(14), mygostyle.Height(14), mygostyle.TextColor(style.Color(colors.AccentText)))
 					})
-					if b.Clicked() {
+					b.OnClick(func() {
 						_ = a.opts.OpenURL(f.link)
-					}
+					})
 					return
 				}
-				style.Text(ui.Text(c, f.value), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).Grow(1).Shrink(1).MinWidth(0).Selectable()
+				style.Text(ui.Text(f.value), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Grow(1), mygostyle.Shrink(1), mygostyle.MinWidth(0)).Selectable()
 			})
 		}
 	})
@@ -580,25 +599,25 @@ func (a *App) pluginInformation(c *ui.Context, e pluginEntry, newest string) {
 
 // pluginLogs builds a plugin's recent log records, newest first, loaded
 // again every 3 seconds; under development, with where it runs from.
-func (a *App) pluginLogs(c *ui.Context, id, dev string) {
+func (a *App) pluginLogs(id, dev string) {
 	st := &a.settingsState.admin.plugins
 	t := adminTask(a, &st.logs, "plugin-logs", func(ctx context.Context, s string) ([]*systemv1.LogRecord, error) {
 		res, err := a.systemService(s).ListLogs(ctx, systemv1.ListLogsRequest_builder{PluginId: &id, Limit: new(int32(200))}.Build())
 		return res.GetRecords(), err
-	}, id, every(c, 3*time.Second))
-	footer := style.T(c, "plugins.logsFooter")
+	}, id, every(3*time.Second))
+	footer := style.T("plugins.logsFooter")
 	if dev != "" {
-		footer += " " + style.T(c, "plugins.devFolderDetail")
+		footer += " " + style.T("plugins.devFolderDetail")
 	}
-	group(c, "logs", style.T(c, "plugins.logs"), footer, func(g *settingsGroup) {
+	group("logs", style.T("plugins.logs"), footer, func(g *settingsGroup) {
 		switch {
 		case t.err != nil && len(t.value) == 0:
-			g.note(errorMessage(c, t.err), true)
+			g.note(errorMessage(t.err), true)
 		case t.loaded && len(t.value) == 0:
-			g.note(style.T(c, "logs.none"), false)
+			g.note(style.T("logs.none"), false)
 		}
-		ui.Scroll(c).MaxHeight(384).Children(func() {
-			ui.Column(c).Children(func() {
+		ui.ScrollView().Style(mygostyle.MaxHeight(384)).Children(func() {
+			ui.Column().Children(func() {
 				for i, r := range t.value {
 					logRow(g, i, r)
 				}
@@ -611,11 +630,11 @@ func (a *App) pluginLogs(c *ui.Context, id, dev string) {
 // is chosen: a WASM plugin's requests to hosts, which the server performs,
 // or a process plugin's, without hosts; a process plugin going from direct
 // to proxied or back restarts, once confirmed.
-func (a *App) pluginProxy(c *ui.Context, id, name string, hosts []string, current string) {
+func (a *App) pluginProxy(id, name string, hosts []string, current string) {
 	st := &a.settingsState.admin.plugins
 	list := a.proxies().value
 	saving := st.busy == "proxy"
-	ids, labels := proxyChoices(c, list, current)
+	ids, labels := proxyChoices(list, current)
 	save := func(p string) {
 		st.busy, st.proxyErr = "proxy", nil
 		server := a.chosenServer().GetId()
@@ -627,14 +646,14 @@ func (a *App) pluginProxy(c *ui.Context, id, name string, hosts []string, curren
 			})
 		}()
 	}
-	detail := style.T(c, "plugins.proxyProcessDetail")
+	detail := style.T("plugins.proxyProcessDetail")
 	if hosts != nil {
-		detail = style.T(c, "plugins.proxyDetail", "hosts", strings.Join(hosts, ", "))
+		detail = style.T("plugins.proxyDetail", "hosts", strings.Join(hosts, ", "))
 	}
-	group(c, "network", style.T(c, "plugins.network"), "", func(g *settingsGroup) {
-		g.row(style.T(c, "plugins.proxy"), detail, nil, func() {
+	group("network", style.T("plugins.network"), "", func(g *settingsGroup) {
+		g.row(style.T("plugins.proxy"), detail, nil, func() {
 			chosen := labels[max(0, slices.Index(ids, current))]
-			if selectOf(c, &chosen, labels).Width(192).Label(style.T(c, "plugins.proxy")).Disabled(saving).Changed() {
+			selectOf(&chosen, labels, func(chosen string) {
 				p := ids[slices.Index(labels, chosen)]
 				was, wasKnown := proxyDirect(list, current)
 				next, nextKnown := proxyDirect(list, p)
@@ -643,23 +662,29 @@ func (a *App) pluginProxy(c *ui.Context, id, name string, hosts []string, curren
 				} else {
 					save(p)
 				}
-			}
+			}).Style(mygostyle.Width(192)).Label(style.T("plugins.proxy")).Disabled(saving)
 		})
 		if st.proxyErr != nil {
-			g.note(errorMessage(c, st.proxyErr), true)
+			g.note(errorMessage(st.proxyErr), true)
 		}
 	})
 	if st.restarting == nil {
 		return
 	}
 	open := true
-	if ui.AlertDialog(c, &open, style.T(c, "plugins.proxyRestartTitle", "name", name), style.T(c, "plugins.proxyRestartMessage"),
-		style.T(c, "action.cancel"), style.T(c, "plugins.proxyRestart")) == 1 {
-		save(*st.restarting)
-	}
-	if !open && !saving {
-		st.restarting = nil
-	}
+	ui.AlertDialog(bindBoolChange(&open, func(v bool) {
+		if !v && !saving {
+			st.restarting = nil
+		}
+	}), style.T("plugins.proxyRestartTitle", "name", name), style.T("plugins.proxyRestartMessage"),
+		ui.AlertButton{Label: style.T("action.cancel")},
+		ui.AlertButton{Label: style.T("plugins.proxyRestart"), OnClick: func() {
+			if st.restarting != nil {
+				save(*st.restarting)
+				a.dirty()
+			}
+		}},
+	)
 }
 
 // proxyDirect reports whether a proxy choice reaches sites directly: none,
@@ -682,11 +707,11 @@ func proxyDirect(list []*systemv1.Proxy, id string) (direct, known bool) {
 
 // pluginCatalogs builds the catalogs' page: their addresses, to remove,
 // and adding one.
-func (a *App) pluginCatalogs(c *ui.Context) {
+func (a *App) pluginCatalogs() {
 	st := &a.settingsState.admin.plugins
 	ss := &a.settingsState.admin.server
-	a.backTo(c, style.T(c, "settings.plugins"), pluginsPath("", false))
-	sectionHeader(c, style.T(c, "plugins.catalogs"), style.T(c, "plugins.catalogsMessage"))
+	a.backTo(style.T("settings.plugins"), pluginsPath("", false))
+	sectionHeader(style.T("plugins.catalogs"), style.T("plugins.catalogsMessage"))
 	t := adminTask(a, &ss.catalogs, "plugin-catalogs", func(ctx context.Context, s string) ([]string, error) {
 		res, err := a.pluginService(s).GetPluginCatalogs(ctx, &systemv1.GetPluginCatalogsRequest{})
 		return res.GetUrls(), err
@@ -705,27 +730,34 @@ func (a *App) pluginCatalogs(c *ui.Context) {
 			}
 		})
 	}
-	group(c, "catalogs", "", "", func(g *settingsGroup) {
+	group("catalogs", "", "", func(g *settingsGroup) {
 		for _, u := range list {
-			g.row(u, "", nil, func() {
-				if dangerButton(c.Key(u), style.T(c, "plugins.removeCatalog"), busy) {
-					set(slices.DeleteFunc(slices.Clone(list), func(o string) bool { return o == u }), nil)
-				}
+			urlStr := u
+			g.row(urlStr, "", nil, func() {
+				dangerButton(style.T("plugins.removeCatalog"), busy, func() {
+					set(slices.DeleteFunc(slices.Clone(list), func(o string) bool { return o == urlStr }), nil)
+					a.dirty()
+				})
 			})
 		}
 		g.block(func() {
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-				in := ui.TextInput(c, &st.catalogURL).Grow(1).Label(style.T(c, "plugins.catalogAddress")).Placeholder(style.T(c, "plugins.catalogAddress"))
+			ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+				doAdd := func() {
+					u := strings.TrimSpace(st.catalogURL)
+					if u != "" && !slices.Contains(list, u) && !busy {
+						set(append(slices.Clone(list), u), func() { st.catalogURL = "" })
+						a.dirty()
+					}
+				}
+				ui.TextInput(bindStringDirty(&st.catalogURL)).Placeholder(style.T("plugins.catalogAddress")).OnSubmit(doAdd).Style(mygostyle.Grow(1)).Label(style.T("plugins.catalogAddress"))
 				u := strings.TrimSpace(st.catalogURL)
 				ok := u != "" && !slices.Contains(list, u) && !busy
-				if (smallButton(c, style.T(c, "plugins.addCatalog"), !ok) || in.Submitted()) && ok {
-					set(append(slices.Clone(list), u), func() { st.catalogURL = "" })
-				}
+				smallButton(style.T("plugins.addCatalog"), !ok, doAdd)
 			})
 		})
 	})
 	if st.err != nil {
-		footnote(c, errorMessage(c, st.err), true)
+		footnote(errorMessage(st.err), true)
 	}
 }
 
@@ -742,6 +774,7 @@ type pluginConfigState struct {
 	done    bool
 	err     error
 	options map[string]*task[[]*systemv1.PluginConfigOption]
+	form    schemaFormState
 
 	containers task[[]*systemv1.PluginContainer]
 	// chosen is how each dependency is to run, by name, and address the
@@ -806,26 +839,27 @@ func parseConfig(text string) any {
 
 // pluginConfiguration builds an installed plugin's configuration: the
 // form of its schema, saved by Save, and a link to its own page.
-func (a *App) pluginConfiguration(c *ui.Context, id, schemaText, page string) {
+func (a *App) pluginConfiguration(id, schemaText, page string) {
+	c := ui.Current()
 	st := &a.settingsState.admin.plugins.config
-	colors := style.Colors(c)
+	colors := style.Colors()
 	s := parseSchema(schemaText)
 	if s != nil && len(s.properties) == 0 {
 		s = nil
 	}
-	ui.Column(c.Key("configuration")).Gap(8).Children(func() {
-		ui.Row(c).Gap(12).Padding(0, 4).AlignItems(ui.Center).Children(func() {
-			style.Text(ui.Text(c, style.T(c, "plugins.configuration")), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).Grow(1)
+	ui.Column().Key("configuration").Style(mygostyle.Gap(8)).Children(func() {
+		ui.Row().Style(mygostyle.Gap(12), mygostyle.Padding(0, 4), mygostyle.Align(mygostyle.Center)).Children(func() {
+			style.Text(ui.Text(style.T("plugins.configuration")), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Grow(1))
 			if page != "" && a.opts.OpenURL != nil {
 				own := strings.TrimSuffix(a.chosenServer().GetAddress(), "/") + "/plugins/" + url.PathEscape(id) + "/" + page
-				b := ui.ButtonBase(c).Gap(4).AlignItems(ui.Center).Label(style.T(c, "plugins.openSettingsPage"))
+				b := ui.ButtonBase().Style(mygostyle.Gap(4), mygostyle.Align(mygostyle.Center)).Label(style.T("plugins.openSettingsPage"))
 				b.Children(func() {
-					style.Text(ui.Text(c, style.T(c, "plugins.openSettingsPage")), style.Type(c).Callout).TextColor(style.Color(colors.AccentText))
-					ui.Icon(c, style.Icon("external", false)).Size(14, 14).TextColor(style.Color(colors.AccentText))
+					style.Text(ui.Text(style.T("plugins.openSettingsPage")), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.AccentText)))
+					ui.Icon(style.Icon("external", false)).Style(mygostyle.Width(14), mygostyle.Height(14), mygostyle.TextColor(style.Color(colors.AccentText)))
 				})
-				if b.Clicked() {
+				b.OnClick(func() {
 					_ = a.opts.OpenURL(own)
-				}
+				})
 			}
 		})
 		if s == nil {
@@ -836,32 +870,36 @@ func (a *App) pluginConfiguration(c *ui.Context, id, schemaText, page string) {
 			return res.GetConfigJson(), err
 		}, id)
 		if t.err != nil {
-			footnote(c, errorMessage(c, t.err), true)
+			footnote(errorMessage(t.err), true)
 			return
 		}
 		if !t.loaded {
 			return
 		}
 		if st.plugin != id {
-			st.plugin, st.value, st.saved, st.done, st.err = id, parseConfig(t.value), jsonText(parseConfig(t.value)), false, nil
+			st.plugin, st.value, st.saved, st.done, st.err, st.form = id, parseConfig(t.value), jsonText(parseConfig(t.value)), false, nil, schemaFormState{}
 		}
-		form := &schemaForm{c: c, options: a.pluginConfigOptions(id, optionSources(s)), unset: a.containerUnset(id)}
-		form.draw(s, st.value, func(v any) { st.value, st.done = v, false })
+		form := &schemaForm{c: c, state: &st.form, options: a.pluginConfigOptions(id, optionSources(s)), unset: a.containerUnset(id)}
+		form.draw(s, st.value, func(v any) {
+			st.value, st.done = v, false
+			a.dirty()
+		})
 		changed := jsonText(st.value) != st.saved
 		a.guardUnsaved(changed, func() { st.plugin = "" })
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
-			label := style.T(c, "action.save")
+		ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
+			label := style.T("action.save")
 			if st.saving {
 				label = "…"
 			}
-			if ui.PrimaryButton(c, label).Disabled(!changed || st.saving).Clicked() {
+			ui.PrimaryButton(label).Disabled(!changed || st.saving).OnClick(func() {
 				a.savePluginConfig(id, jsonText(st.value))
-			}
+				a.dirty()
+			})
 			if st.done && !changed {
-				style.Text(ui.Text(c, style.T(c, "plugins.configurationSaved")), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+				style.Text(ui.Text(style.T("plugins.configurationSaved")), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 			}
 			if st.err != nil {
-				style.Text(ui.Text(c, errorMessage(c, st.err)), style.Type(c).Callout).TextColor(style.Color(colors.Danger)).Selectable()
+				style.Text(ui.Text(errorMessage(st.err)), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.Danger))).Selectable()
 			}
 		})
 	})
@@ -920,12 +958,12 @@ func (a *App) pluginConfigOptions(id string, sources []string) func(string) []*s
 
 // pluginContainers loads a plugin's container dependencies, again every 5
 // seconds, as managed ones pull and start in the background.
-func (a *App) pluginContainers(c *ui.Context, id string) *task[[]*systemv1.PluginContainer] {
+func (a *App) pluginContainers(id string) *task[[]*systemv1.PluginContainer] {
 	st := &a.settingsState.admin.plugins.config
 	return adminTask(a, &st.containers, "plugin-containers", func(ctx context.Context, server string) ([]*systemv1.PluginContainer, error) {
 		res, err := a.pluginService(server).ListPluginContainers(ctx, systemv1.ListPluginContainersRequest_builder{PluginId: &id}.Build())
 		return res.GetContainers(), err
-	}, id, every(c, containersInterval))
+	}, id, every(containersInterval))
 }
 
 // containerUnset returns whether a container dependency of the plugin is
@@ -945,23 +983,23 @@ func (a *App) containerUnset(id string) func(string) bool {
 // pluginContainersGroup builds an installed plugin's container
 // dependencies: how each runs, its state, and the commands running it
 // elsewhere.
-func (a *App) pluginContainersGroup(c *ui.Context, id string) {
-	colors := style.Colors(c)
-	t := a.pluginContainers(c, id)
-	ui.Column(c.Key("containers")).Gap(8).Children(func() {
-		style.Text(ui.Text(c, style.T(c, "plugins.containers")), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).Padding(0, 4)
+func (a *App) pluginContainersGroup(id string) {
+	colors := style.Colors()
+	t := a.pluginContainers(id)
+	ui.Column().Key("containers").Style(mygostyle.Gap(8)).Children(func() {
+		style.Text(ui.Text(style.T("plugins.containers")), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Padding(0, 4))
 		for _, p := range t.value {
-			a.containerDependency(c, id, p)
+			a.containerDependency(id, p)
 		}
 		if t.err != nil {
-			footnote(c, errorMessage(c, t.err), true)
+			footnote(errorMessage(t.err), true)
 		}
 	})
 }
 
-func (a *App) containerDependency(c *ui.Context, id string, p *systemv1.PluginContainer) {
+func (a *App) containerDependency(id string, p *systemv1.PluginContainer) {
 	st := &a.settingsState.admin.plugins.config
-	colors := style.Colors(c)
+	colors := style.Colors()
 	d, s := p.GetDependency(), p.GetStatus()
 	name := d.GetName()
 	gpu := a.settingsState.admin.overview.runtime.value.GetGpu()
@@ -1010,7 +1048,7 @@ func (a *App) containerDependency(c *ui.Context, id string, p *systemv1.PluginCo
 	useGPU := gpu && p.GetUseGpu()
 	state := ""
 	if s != nil {
-		state = containerState(c, s)
+		state = containerState(s)
 	}
 	var detail []string
 	for _, x := range []string{d.GetDescription(), state} {
@@ -1018,28 +1056,27 @@ func (a *App) containerDependency(c *ui.Context, id string, p *systemv1.PluginCo
 			detail = append(detail, x)
 		}
 	}
-	group(c, "container-"+name, "", "", func(g *settingsGroup) {
+	group("container-"+name, "", "", func(g *settingsGroup) {
 		g.divider()
-		ui.Row(c.Key("head")).MinHeight(52).Padding(10, 16).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
-			ui.Column(c).Grow(1).Shrink(1).MinWidth(224).Children(func() {
-				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					style.Text(ui.Text(c, name), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary))
-					need := style.T(c, "plugins.containerOptional")
+		ui.Row().Key("head").Style(mygostyle.MinHeight(52), mygostyle.Padding(10, 16), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Wrap(true)).Children(func() {
+			ui.Column().Style(mygostyle.Grow(1), mygostyle.Shrink(1), mygostyle.MinWidth(224)).Children(func() {
+				ui.Row().Style(mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+					style.Text(ui.Text(name), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)))
+					need := style.T("plugins.containerOptional")
 					if d.GetRequired() {
-						need = style.T(c, "plugins.containerRequired")
+						need = style.T("plugins.containerRequired")
 					}
-					style.Text(ui.Text(c, need), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).
-						Padding(2, 8).Radius(999).Background(style.Color(colors.Fill))
+					style.Text(ui.Text(need), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.Padding(2, 8), mygostyle.Radius(999), mygostyle.Background(style.Color(colors.Fill)))
 				})
 				if len(detail) > 0 {
-					style.Text(ui.Text(c, strings.Join(detail, " · ")), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).Selectable()
+					style.Text(ui.Text(strings.Join(detail, " · ")), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary))).Selectable()
 				}
 			})
 			modes := []pluginv1.ContainerMode{pluginv1.ContainerMode_CONTAINER_MODE_UNSPECIFIED, pluginv1.ContainerMode_CONTAINER_MODE_MANAGED, pluginv1.ContainerMode_CONTAINER_MODE_EXTERNAL}
-			labels := []string{style.T(c, "plugins.containerUnset"), style.T(c, "plugins.containerManaged"), style.T(c, "plugins.containerExternal")}
+			labels := []string{style.T("plugins.containerUnset"), style.T("plugins.containerManaged"), style.T("plugins.containerExternal")}
 			i := max(0, slices.Index(modes, chosen))
 			l := labels[i]
-			if selectOf(c, &l, labels).Label(style.T(c, "plugins.containerMode")).Disabled(busy).Changed() {
+			selectOf(&l, labels, func(l string) {
 				m := modes[slices.Index(labels, l)]
 				st.chosen[name] = m
 				// One whose folders are not chosen yet runs once they are saved.
@@ -1048,15 +1085,15 @@ func (a *App) containerDependency(c *ui.Context, id string, p *systemv1.PluginCo
 					gpuOn := m == pluginv1.ContainerMode_CONTAINER_MODE_MANAGED && (d.GetGpu() == pluginv1.GpuSupport_GPU_SUPPORT_REQUIRED || useGPU)
 					set(m, "", gpuOn, nil)
 				}
-			}
+			}).Label(style.T("plugins.containerMode")).Disabled(busy)
 		})
 		managed := chosen == pluginv1.ContainerMode_CONTAINER_MODE_MANAGED
 		if managed && d.GetGpu() != pluginv1.GpuSupport_GPU_SUPPORT_UNSPECIFIED && gpu {
-			g.row(style.T(c, "plugins.containerUseGpu"), "", nil, func() {
+			g.row(style.T("plugins.containerUseGpu"), "", nil, func() {
 				on := p.GetUseGpu()
-				if ui.Switch(c, &on).Label(style.T(c, "plugins.containerUseGpu")).Disabled(busy || d.GetGpu() == pluginv1.GpuSupport_GPU_SUPPORT_REQUIRED).Changed() {
-					set(pluginv1.ContainerMode_CONTAINER_MODE_MANAGED, "", on, nil)
-				}
+				ui.Switch(bindBoolChange(&on, func(v bool) {
+					set(pluginv1.ContainerMode_CONTAINER_MODE_MANAGED, "", v, nil)
+				}), "").Label(style.T("plugins.containerUseGpu")).Disabled(busy || d.GetGpu() == pluginv1.GpuSupport_GPU_SUPPORT_REQUIRED)
 			})
 		}
 		if managed && (len(d.GetFolders()) > 0 || d.GetPeerPort() > 0) {
@@ -1080,10 +1117,10 @@ func (a *App) containerDependency(c *ui.Context, id string, p *systemv1.PluginCo
 			if !d.GetDirect() {
 				list := a.proxies().value
 				current := p.GetProxy()
-				ids, labels := proxyChoices(c, list, current)
-				g.row(style.T(c, "plugins.proxy"), style.T(c, "plugins.containerProxyDetail"), nil, func() {
+				ids, labels := proxyChoices(list, current)
+				g.row(style.T("plugins.proxy"), style.T("plugins.containerProxyDetail"), nil, func() {
 					l := labels[max(0, slices.Index(ids, current))]
-					if selectOf(c, &l, labels).Width(192).Label(style.T(c, "plugins.proxy")).Disabled(busy).Changed() {
+					selectOf(&l, labels, func(l string) {
 						next := ids[slices.Index(labels, l)]
 						was, wasKnown := proxyDirect(list, current)
 						now, nowKnown := proxyDirect(list, next)
@@ -1092,55 +1129,68 @@ func (a *App) containerDependency(c *ui.Context, id string, p *systemv1.PluginCo
 						} else {
 							set(pluginv1.ContainerMode_CONTAINER_MODE_MANAGED, "", useGPU, &next)
 						}
-					}
+					}).Style(mygostyle.Width(192)).Label(style.T("plugins.proxy")).Disabled(busy)
 				})
 			}
 			if p.GetCommand() != "" {
 				g.divider()
-				ui.Box(c.Key("command")).Padding(10, 0, 0).Children(func() {
-					a.containerDisclosure(c, id+"/"+name+"/command", style.T(c, "plugins.command"), p.GetCommand(), false)
+				ui.Box().Key("command").Style(mygostyle.Padding(10, 0, 0)).Children(func() {
+					a.containerDisclosure(id+"/"+name+"/command", style.T("plugins.command"), p.GetCommand(), false)
 				})
 			}
 		}
 		if s.GetError() != "" {
 			g.divider()
-			ui.Box(c.Key("error")).Padding(10, 0, 0).Children(func() {
-				a.containerDisclosure(c, id+"/"+name+"/error", style.T(c, "plugins.containerError"), s.GetError(), true)
+			ui.Box().Key("error").Style(mygostyle.Padding(10, 0, 0)).Children(func() {
+				a.containerDisclosure(id+"/"+name+"/error", style.T("plugins.containerError"), s.GetError(), true)
 			})
 		}
 		if chosen == pluginv1.ContainerMode_CONTAINER_MODE_EXTERNAL {
 			hint := cmpOr(p.GetCommands().GetAddress(), p.GetGpuCommands().GetAddress())
 			g.block(func() {
-				ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+				ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
 					address := st.address[name]
-					in := ui.TextInput(c, &address).Grow(1).Label(style.T(c, "plugins.containerAddress")).Placeholder(cmpOr(hint, style.T(c, "plugins.containerAddress")))
-					st.address[name] = address
+					doSave := func() {
+						v := strings.TrimSpace(st.address[name])
+						if v != "" && !busy && (mode != pluginv1.ContainerMode_CONTAINER_MODE_EXTERNAL || strings.TrimSuffix(v, "/") != s.GetAddress()) {
+							set(pluginv1.ContainerMode_CONTAINER_MODE_EXTERNAL, v, false, nil)
+							a.dirty()
+						}
+					}
+					ui.TextInput(bindSignal(&address, func(v string) {
+						st.address[name] = v
+						a.dirty()
+					})).Placeholder(cmpOr(hint, style.T("plugins.containerAddress"))).OnSubmit(doSave).Style(mygostyle.Grow(1)).Label(style.T("plugins.containerAddress"))
 					v := strings.TrimSpace(address)
 					ok := v != "" && !busy && (mode != pluginv1.ContainerMode_CONTAINER_MODE_EXTERNAL || strings.TrimSuffix(v, "/") != s.GetAddress())
-					if (smallButton(c, style.T(c, "action.save"), !ok) || in.Submitted()) && ok {
-						set(pluginv1.ContainerMode_CONTAINER_MODE_EXTERNAL, v, false, nil)
-					}
+					smallButton(style.T("action.save"), !ok, doSave)
 				})
 			})
-			g.note(style.T(c, "plugins.containerCommandsHint", "address", hint), false)
-			containerCommands(g, style.T(c, "plugins.containerCommands"), p.GetCommands())
-			containerCommands(g, style.T(c, "plugins.containerGpuCommands"), p.GetGpuCommands())
+			g.note(style.T("plugins.containerCommandsHint", "address", hint), false)
+			containerCommands(g, style.T("plugins.containerCommands"), p.GetCommands())
+			containerCommands(g, style.T("plugins.containerGpuCommands"), p.GetGpuCommands())
 		}
 		if err := st.containerErr[name]; err != nil {
-			g.note(errorMessage(c, err), true)
+			g.note(errorMessage(err), true)
 		}
 	})
 	if st.recreating == nil || st.recreatingName != name {
 		return
 	}
 	open := true
-	if ui.AlertDialog(c, &open, style.T(c, "plugins.containerProxyTitle", "name", name), style.T(c, "plugins.containerProxyMessage"),
-		style.T(c, "action.cancel"), style.T(c, "plugins.containerRecreate")) == 1 {
-		set(pluginv1.ContainerMode_CONTAINER_MODE_MANAGED, "", useGPU, st.recreating)
-	}
-	if !open && !busy {
-		st.recreating = nil
-	}
+	ui.AlertDialog(bindBoolChange(&open, func(v bool) {
+		if !v && !busy {
+			st.recreating = nil
+		}
+	}), style.T("plugins.containerProxyTitle", "name", name), style.T("plugins.containerProxyMessage"),
+		ui.AlertButton{Label: style.T("action.cancel")},
+		ui.AlertButton{Label: style.T("plugins.containerRecreate"), OnClick: func() {
+			if st.recreating != nil {
+				set(pluginv1.ContainerMode_CONTAINER_MODE_MANAGED, "", useGPU, st.recreating)
+				a.dirty()
+			}
+		}},
+	)
 }
 
 // containerCommands adds the commands running a container dependency
@@ -1149,32 +1199,31 @@ func containerCommands(g *settingsGroup, title string, cmds *systemv1.ContainerC
 	if cmds == nil {
 		return
 	}
-	c := g.c
-	colors := style.Colors(c)
+	colors := style.Colors()
 	code := func(text string) {
-		ui.Box(c).FillWidth().Padding(10).Radius(6).Background(style.Color(colors.Fill)).Children(func() {
-			style.Text(ui.Text(c, text), style.Type(c).Footnote).Font("SF Mono, Menlo, monospace").TextColor(style.Color(colors.TextPrimary)).Selectable()
+		ui.Box().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Padding(10), mygostyle.Radius(6), mygostyle.Background(style.Color(colors.Fill))).Children(func() {
+			style.Text(ui.Text(text), style.Type().Footnote).Style(mygostyle.Font("SF Mono, Menlo, monospace"), mygostyle.TextColor(style.Color(colors.TextPrimary))).Selectable()
 		})
 	}
 	note := func(text string) {
-		style.Text(ui.Text(c, text), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary))
+		style.Text(ui.Text(text), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 	}
 	// A server in a container is joined on its network, which the
 	// administrator names.
 	network := strings.Contains(cmds.GetDockerRun(), "<network>")
 	g.divider()
-	ui.Column(c.Key(title)).Padding(10, 16).Gap(6).Children(func() {
-		style.Text(ui.Text(c, title), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+	ui.Column().Key(title).Style(mygostyle.Padding(10, 16), mygostyle.Gap(6)).Children(func() {
+		style.Text(ui.Text(title), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 		if network {
-			note(style.T(c, "plugins.containerDockerRunNetwork", "network", "<network>"))
+			note(style.T("plugins.containerDockerRunNetwork", "network", "<network>"))
 		} else {
-			note(style.T(c, "plugins.containerDockerRun"))
+			note(style.T("plugins.containerDockerRun"))
 		}
 		code(cmds.GetDockerRun())
 		if network {
-			note(style.T(c, "plugins.containerComposeServer"))
+			note(style.T("plugins.containerComposeServer"))
 		} else {
-			note(style.T(c, "plugins.containerCompose"))
+			note(style.T("plugins.containerCompose"))
 		}
 		code(cmds.GetCompose())
 	})
@@ -1184,45 +1233,49 @@ func containerCommands(g *settingsGroup, title string, cmds *systemv1.ContainerC
 // and the port it publishes for peers, saved together; running tells
 // whether it runs managed already, when Save takes only changes.
 func (a *App) containerPlaces(g *settingsGroup, d *pluginv1.ContainerDependency, x *containerPlaces, running, busy bool, save func()) {
-	c := g.c
-	colors := style.Colors(c)
+	colors := style.Colors()
 	if len(d.GetFolders()) > 0 {
-		g.note(style.T(c, "plugins.containerFoldersHint"), false)
+		g.note(style.T("plugins.containerFoldersHint"), false)
 	}
 	for _, f := range d.GetFolders() {
+		fname := f.GetName()
 		g.divider()
-		ui.Column(c.Key("folder-"+f.GetName())).Padding(10, 16).Gap(6).Children(func() {
-			ui.Row(c).Gap(4).Wrap().Children(func() {
-				style.Text(ui.Text(c, f.GetPath()), style.Type(c).Callout).Font("SF Mono, Menlo, monospace").TextColor(style.Color(colors.TextPrimary))
+		ui.Column().Key("folder-"+fname).Style(mygostyle.Padding(10, 16), mygostyle.Gap(6)).Children(func() {
+			ui.Row().Style(mygostyle.Gap(4), mygostyle.Wrap(true)).Children(func() {
+				style.Text(ui.Text(f.GetPath()), style.Type().Callout).Style(mygostyle.Font("SF Mono, Menlo, monospace"), mygostyle.TextColor(style.Color(colors.TextPrimary)))
 				if f.GetDescription() != "" {
-					style.Text(ui.Text(c, "· "+f.GetDescription()), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+					style.Text(ui.Text("· "+f.GetDescription()), style.Type().Callout).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 				}
 			})
-			v := x.folders[f.GetName()]
-			ui.TextInput(c, &v).FillWidth().Label(f.GetPath()).Placeholder(style.T(c, "plugins.containerFolderPath"))
-			if x.folders == nil {
-				x.folders = map[string]string{}
-			}
-			x.folders[f.GetName()] = v
+			v := x.folders[fname]
+			ui.TextInput(bindSignal(&v, func(val string) {
+				if x.folders == nil {
+					x.folders = map[string]string{}
+				}
+				x.folders[fname] = val
+				a.dirty()
+			})).Placeholder(style.T("plugins.containerFolderPath")).Style(mygostyle.Width(mygostyle.Fill)).Label(f.GetPath())
 		})
 	}
 	portValid := true
 	if d.GetPeerPort() > 0 {
 		n, err := strconv.ParseUint(x.peerPort, 10, 32)
 		portValid = err == nil && n <= 65535
-		g.row(style.T(c, "plugins.containerPeerPort"), style.T(c, "plugins.containerPeerPortDetail"), nil, func() {
-			in := ui.TextInput(c, &x.peerPort).Width(96).Label(style.T(c, "plugins.containerPeerPort"))
+		g.row(style.T("plugins.containerPeerPort"), style.T("plugins.containerPeerPortDetail"), nil, func() {
+			attrs := []mygostyle.Attr{mygostyle.Width(96)}
 			if !portValid {
-				in.Border(1, style.Color(colors.Danger))
+				attrs = append(attrs, mygostyle.BorderWidth(1), mygostyle.BorderColor(style.Color(colors.Danger)))
 			}
+			ui.TextInput(bindStringDirty(&x.peerPort)).Style(attrs...).Label(style.T("plugins.containerPeerPort"))
 		})
 	}
 	valid := portValid && !slices.ContainsFunc(d.GetFolders(), func(f *pluginv1.ContainerFolder) bool {
 		return !absoluteFolder.MatchString(strings.TrimSpace(x.folders[f.GetName()]))
 	})
 	g.block(func() {
-		if smallButton(c, style.T(c, "action.save"), !valid || (running && !x.changed()) || busy) {
+		smallButton(style.T("action.save"), !valid || (running && !x.changed()) || busy, func() {
 			save()
-		}
+			a.dirty()
+		})
 	})
 }

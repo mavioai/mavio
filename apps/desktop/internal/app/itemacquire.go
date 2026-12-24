@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"connectrpc.com/connect"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
@@ -95,7 +96,7 @@ func (a *App) itemQueue(st *acquireState, server, id string) *task[[]*acquisitio
 
 // downloadBadge builds how much of a movie or series is downloaded while
 // it downloads, beside its header's badges.
-func (a *App) downloadBadge(c *ui.Context, st *acquireState, server string, it *libraryv1.Item) {
+func (a *App) downloadBadge(st *acquireState, server string, it *libraryv1.Item) {
 	if !a.isAdmin(server) || !whole(it.GetKind()) {
 		return
 	}
@@ -110,24 +111,26 @@ func (a *App) downloadBadge(c *ui.Context, st *acquireState, server string, it *
 		return
 	}
 	percent := int(max(0, min(1, 1-float64(left)/float64(size)))*100 + 0.5)
-	style.Text(ui.Text(c, style.T(c, "discover.downloading", "percent", percent)), style.Type(c).Caption).FontWeight(600).
-		TextColor(ui.RGB(255, 255, 255)).Padding(0, 6).Radius(4).Background(style.Color(style.Colors(c).Scrim))
+	style.Text(ui.Text(style.T("discover.downloading", "percent", percent)), style.Type().Caption).Style(s.FontWeight(600), s.TextColor(s.RGB(255, 255, 255)), s.Padding(0, 6), s.Radius(4), s.Background(style.Color(style.Colors().Scrim)))
 }
 
 // requestMore builds Request More of a series, as on its discovered
 // title, while it has seasons to request.
-func (a *App) requestMore(c *ui.Context, server string, it *libraryv1.Item) {
+func (a *App) requestMore(server string, it *libraryv1.Item) {
 	tmdb := tmdbOfItem(it)
 	if tmdb == 0 {
 		return
 	}
-	title := a.discoveredTitle(c, server, acquisitionv1.MediaKind_MEDIA_KIND_SERIES, tmdb).value
+	title := a.discoveredTitle(server, acquisitionv1.MediaKind_MEDIA_KIND_SERIES, tmdb).value
 	if !title.GetRequestable() || !slices.ContainsFunc(title.GetSeasons(), (*acquisitionv1.SeasonStatus).GetRequestable) {
 		return
 	}
-	if a.moreLink(c.Key("request-more"), style.T(c, "discover.requestMore")).Clicked() && !a.discoverState.busy {
-		a.askSeasons(title, nil)
-	}
+	a.moreLink(style.T("discover.requestMore")).OnClick(func() {
+		if !a.discoverState.busy {
+			a.askSeasons(title, nil)
+			a.dirty()
+		}
+	})
 }
 
 // serverUsers loads the users of a server, as the requests list them.
@@ -156,11 +159,11 @@ func (a *App) serverUsers(server string) map[string]string {
 // UI's, for administrators: whether it is monitored, its quality profile
 // and last search, searching for it automatically or among the releases
 // the indexers have, and its requests, downloads and history.
-func (a *App) acquisition(c *ui.Context, st *acquireState, server string, it *libraryv1.Item) {
+func (a *App) acquisition(st *acquireState, server string, it *libraryv1.Item) {
 	if !a.isAdmin(server) || !acquirable(it.GetKind()) {
 		return
 	}
-	colors := style.Colors(c)
+	colors := style.Colors()
 	id, kind := it.GetId(), it.GetKind()
 	isWhole := whole(kind)
 	var wanted *task[*acquisitionv1.Wanted]
@@ -208,26 +211,31 @@ func (a *App) acquisition(c *ui.Context, st *acquireState, server string, it *li
 	var requests []*acquisitionv1.Request
 	mediaKind := mediaKindOfItem(it)
 	if isWhole && tmdbOfItem(it) > 0 {
-		requests = a.discoveredTitle(c, server, mediaKind, tmdbOfItem(it)).value.GetRequests()
+		requests = a.discoveredTitle(server, mediaKind, tmdbOfItem(it)).value.GetRequests()
 	}
-	ui.Column(c).Padding(4, style.Layout(c).Margin, 0).Gap(16).Children(func() {
-		style.Text(ui.Text(c, style.T(c, "acquire.title")), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
-		ui.Column(c).MaxWidth(768).Gap(24).Children(func() {
+	ui.Column().Style(s.Padding(4, style.Layout().Margin, 0), s.Gap(16)).Children(func() {
+		style.Text(ui.Text(style.T("acquire.title")), style.Type().Title3).Style(s.TextColor(style.Color(colors.TextPrimary)))
+		ui.Column().Style(s.MaxWidth(768), s.Gap(24)).Children(func() {
 			if notWanted {
-				group(c, "acquire", "", style.T(c, "acquire.notWantedFooter"), func(g *settingsGroup) {
-					g.row(style.T(c, "acquire.notWanted"), "", nil, func() {
+				group("acquire", "", style.T("acquire.notWantedFooter"), func(g *settingsGroup) {
+					g.row(style.T("acquire.notWanted"), "", nil, func() {
 						// A release can be grabbed for a movie or JAV work not wanted, not for a series.
-						if kind != libraryv1.ItemKind_ITEM_KIND_SERIES && smallButton(c, style.T(c, "acquire.interactive"), false) {
-							st.releases = true
+						if kind != libraryv1.ItemKind_ITEM_KIND_SERIES {
+							smallButton(style.T("acquire.interactive"), false, func() {
+								st.releases = true
+								a.dirty()
+							})
 						}
 					})
 				})
 			} else {
-				group(c, "acquire", "", "", func(g *settingsGroup) {
+				group("acquire", "", "", func(g *settingsGroup) {
 					on := monitored
-					if g.switchRow(style.T(c, "acquire.monitored"), "", &on) && !st.busy {
-						a.setItemMonitored(st, server, it, wanted.value, on)
-					}
+					g.switchRow(style.T("acquire.monitored"), "", &on, func(on bool) {
+						if !st.busy {
+							a.setItemMonitored(st, server, it, wanted.value, on)
+						}
+					})
 					if isWhole && wanted.value != nil {
 						// A JAV work is wanted with a movie quality profile.
 						profileKind := mediaKind
@@ -236,67 +244,69 @@ func (a *App) acquisition(c *ui.Context, st *acquireState, server string, it *li
 						}
 						a.profileRow(g, st, server, wanted.value, profileKind)
 						if wanted.value.HasLastSearchTime() {
-							g.row(style.T(c, "acquire.lastSearch"), "", nil, func() {
-								style.Text(ui.Text(c, fromNow(c, wanted.value.GetLastSearchTime().AsTime())), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+							g.row(style.T("acquire.lastSearch"), "", nil, func() {
+								style.Text(ui.Text(fromNow(wanted.value.GetLastSearchTime().AsTime())), style.Type().Callout).Style(s.TextColor(style.Color(colors.TextSecondary)))
 							})
 						}
 					}
 					g.divider()
-					ui.Row(c.Key("search")).Padding(12, 16).Gap(8).Wrap().Children(func() {
-						label := style.T(c, "acquire.search")
+					ui.Row().Key("search").Style(s.Padding(12, 16), s.Gap(8), s.Wrap(true)).Children(func() {
+						label := style.T("acquire.search")
 						if st.searched != nil {
-							label = style.T(c, "wanted.searching")
+							label = style.T("wanted.searching")
 						}
-						if smallButton(c, label, st.busy || st.searched != nil) {
+						smallButton(label, st.busy || st.searched != nil, func() {
 							a.searchItem(st, server, id, last)
-						}
-						if smallButton(c, style.T(c, "acquire.interactive"), false) {
+							a.dirty()
+						})
+						smallButton(style.T("acquire.interactive"), false, func() {
 							st.releases = true
-						}
+							a.dirty()
+						})
 					})
 					if st.err != nil {
-						g.note(errorMessage(c, st.err), true)
+						g.note(errorMessage(st.err), true)
 					}
 					if isWhole && wanted.err != nil {
-						g.note(errorMessage(c, wanted.err), true)
+						g.note(errorMessage(wanted.err), true)
 					}
 				})
 			}
 			// A wanted movie's or series' own title rules; JAV is named by
 			// its code.
 			if isWhole && wanted.value != nil && kind != libraryv1.ItemKind_ITEM_KIND_JAV {
-				a.titleRules(c, server, id)
+				a.titleRules(server, id)
 			}
 			if len(requests) > 0 {
 				names := a.serverUsers(server)
-				group(c, "requests", style.T(c, "requests.title"), "", func(g *settingsGroup) {
+				group("requests", style.T("requests.title"), "", func(g *settingsGroup) {
 					for _, r := range requests {
 						g.divider()
-						a.requestRow(c, server, r, true, names[r.GetRequestedBy()])
+						a.requestRow(server, r, true, names[r.GetRequestedBy()])
 					}
 				})
 			}
 			a.asItemServer(server, func() {
 				if items := queue.value; len(items) > 0 {
-					group(c, "queue", style.T(c, "downloads.queue"), "", func(g *settingsGroup) {
+					group("queue", style.T("downloads.queue"), "", func(g *settingsGroup) {
 						for _, i := range items {
 							g.divider()
-							ui.Column(c.Key(i.GetId())).Padding(12, 16).Gap(6).Children(func() { a.queueRow(c, i) })
+							ui.Column().Key(i.GetId()).Style(s.Padding(12, 16), s.Gap(6)).Children(func() { a.queueRow(i) })
 						}
 					})
 				}
 				if events := history.value; len(events) > 0 {
-					group(c, "history", style.T(c, "downloads.history"), "", func(g *settingsGroup) {
+					group("history", style.T("downloads.history"), "", func(g *settingsGroup) {
 						for _, e := range events {
 							g.divider()
-							ui.Column(c.Key(e.GetId())).Padding(12, 16).Gap(6).Children(func() { a.historyRow(c, e) })
+							ui.Column().Key(e.GetId()).Style(s.Padding(12, 16), s.Gap(6)).Children(func() { a.historyRow(e) })
 						}
 					})
 				}
 			})
 		})
 	})
-	a.releasesDialog(c, st, server, it)
+	a.releasesDialog(st, server, it)
 }
 
 // setItemMonitored monitors an item or stops: a movie or series through
@@ -336,7 +346,6 @@ func cloneWanted(w *acquisitionv1.Wanted) *acquisitionv1.Wanted {
 
 // profileRow adds the row choosing a wanted item's quality profile.
 func (a *App) profileRow(g *settingsGroup, st *acquireState, server string, w *acquisitionv1.Wanted, kind acquisitionv1.MediaKind) {
-	c := g.c
 	var profiles []*acquisitionv1.QualityProfile
 	a.asItemServer(server, func() {
 		for _, p := range a.qualityProfiles().value {
@@ -345,7 +354,7 @@ func (a *App) profileRow(g *settingsGroup, st *acquireState, server string, w *a
 			}
 		}
 	})
-	g.row(style.T(c, "acquire.profile"), "", nil, func() {
+	g.row(style.T("acquire.profile"), "", nil, func() {
 		labels := make([]string, len(profiles))
 		current := -1
 		for i, p := range profiles {
@@ -361,8 +370,11 @@ func (a *App) profileRow(g *settingsGroup, st *acquireState, server string, w *a
 		if current >= 0 {
 			chosen = labels[current]
 		}
-		if selectOf(c, &chosen, labels).MinWidth(200).Label(style.T(c, "acquire.profile")).Changed() && !st.busy {
-			i := slices.Index(labels, chosen)
+		selectOf(&chosen, labels, func(v string) {
+			if st.busy {
+				return
+			}
+			i := slices.Index(labels, v)
 			if i < 0 || i == current {
 				return
 			}
@@ -376,7 +388,7 @@ func (a *App) profileRow(g *settingsGroup, st *acquireState, server string, w *a
 					st.reload++
 				})
 			}()
-		}
+		}).Style(s.MinWidth(200)).Label(style.T("acquire.profile"))
 	})
 }
 
@@ -397,11 +409,11 @@ func (a *App) searchItem(st *acquireState, server, id string, last time.Time) {
 
 // releasesDialog builds the releases the indexers have of an item, each
 // grabbed in place.
-func (a *App) releasesDialog(c *ui.Context, st *acquireState, server string, it *libraryv1.Item) {
+func (a *App) releasesDialog(st *acquireState, server string, it *libraryv1.Item) {
 	if !st.releases {
 		return
 	}
-	colors := style.Colors(c)
+	colors := style.Colors()
 	id := it.GetId()
 	k := key("releases", server, id, st.search)
 	found := load(a, &st.found, k, func(ctx context.Context) (*acquisitionv1.StreamSearchReleasesResponse, error) {
@@ -411,54 +423,58 @@ func (a *App) releasesDialog(c *ui.Context, st *acquireState, server string, it 
 			}
 		})
 	})
-	title := style.T(c, "acquire.releasesTitle", "name", itemTitle(it))
-	ui.Modal(c, &st.releases, func() {
-		ui.Column(c).Width(min(960, a.contentWidth-64)).MaxHeight(720).Gap(12).Children(func() {
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-				style.Text(ui.Text(c, title), style.Type(c).Title2).TextColor(style.Color(colors.TextPrimary)).Grow(1).Shrink(1)
-				label := style.T(c, "logs.refresh")
+	title := style.T("acquire.releasesTitle", "name", itemTitle(it))
+	w := min(960, a.contentWidth-64)
+	ui.Dialog(bindBool(&st.releases), func(panel ui.Element) {
+		panel.Style(s.MaxWidth(w + 48))
+		ui.Column().Style(s.Width(w), s.MaxHeight(720), s.Gap(12)).Children(func() {
+			ui.Row().Style(s.Gap(12), s.Align(s.Center)).Children(func() {
+				style.Text(ui.Text(title), style.Type().Title2).Style(s.TextColor(style.Color(colors.TextPrimary)), s.Grow(1), s.Shrink(1))
+				label := style.T("logs.refresh")
 				if !found.loaded {
 					label = "…"
 				}
-				if smallButton(c, label, !found.loaded) {
+				smallButton(label, !found.loaded, func() {
 					st.search++
 					st.grabs = nil
 					st.found.value = nil
-				}
-				if linkButton(c, style.T(c, "keys.done")).Clicked() {
+					a.dirty()
+				})
+				linkButton(style.T("keys.done")).OnClick(func() {
 					st.releases = false
-				}
+					a.dirty()
+				})
 			})
 			for _, f := range found.value.GetFailures() {
-				footnote(c.Key(f.GetPluginId()+"/"+f.GetIndexerId()), style.T(c, "acquire.indexerFailed", "indexer", f.GetIndexerId(), "message", f.GetMessage()), true)
+				footnote(style.T("acquire.indexerFailed", "indexer", f.GetIndexerId(), "message", f.GetMessage()), true)
 			}
-			ui.Box(c).Height(1).Background(style.Color(colors.Border))
-			ui.Scroll(c).Grow(1).Shrink(1).Children(func() {
-				ui.Column(c).Children(func() {
+			ui.Box().Style(s.Height(1), s.Background(style.Color(colors.Border)))
+			ui.ScrollView().Style(s.Grow(1), s.Shrink(1)).Children(func() {
+				ui.Column().Children(func() {
 					// The releases of the indexers that have answered show
 					// while the others are searched.
 					list := found.value.GetReleases()
 					switch {
 					case found.err != nil:
-						footnote(c, errorMessage(c, found.err), true)
+						footnote(errorMessage(found.err), true)
 					case !found.loaded && len(list) == 0:
-						secondaryText(c, style.T(c, "acquire.searchingIndexers"))
+						secondaryText(style.T("acquire.searchingIndexers"))
 					case found.loaded && len(list) == 0:
-						secondaryText(c, style.T(c, "acquire.noReleases"))
+						secondaryText(style.T("acquire.noReleases"))
 					}
 					for i, r := range list {
 						if i > 0 {
-							ui.Box(c.Key(key("divider", i))).Height(1).Background(style.Color(colors.Border))
+							ui.Box().Key(key("divider", i)).Style(s.Height(1), s.Background(style.Color(colors.Border)))
 						}
-						a.releaseRow(c.Key(r.GetIndexerId()+"/"+r.GetGuid()), st, server, id, r)
+						a.releaseRow(st, server, id, r)
 					}
 					if n := found.value.GetWaiting(); len(list) > 0 && n > 0 && !found.loaded {
-						secondaryText(c.Key("waiting"), style.T(c, "indexers.waiting", "count", n))
+						secondaryText(style.T("indexers.waiting", "count", n))
 					}
 				})
 			})
-			ui.Box(c).Height(1).Background(style.Color(colors.Border))
-			a.linkGrabBar(c, st, server, id)
+			ui.Box().Style(s.Height(1), s.Background(style.Color(colors.Border)))
+			a.linkGrabBar(st, server, id)
 		})
 	})
 }
@@ -495,8 +511,8 @@ func (a *App) streamReleases(ctx context.Context, server, id string, part func(*
 // releaseRow builds a release: its title, quality, languages, size, age,
 // peers and indexer, its custom formats and why it would be rejected, and
 // grabbing it.
-func (a *App) releaseRow(c *ui.Context, st *acquireState, server, id string, r *acquisitionv1.Release) {
-	colors := style.Colors(c)
+func (a *App) releaseRow(st *acquireState, server, id string, r *acquisitionv1.Release) {
+	colors := style.Colors()
 	k := r.GetIndexerId() + "/" + r.GetGuid()
 	if st.grabs == nil {
 		st.grabs = map[string]*grab{}
@@ -506,57 +522,55 @@ func (a *App) releaseRow(c *ui.Context, st *acquireState, server, id string, r *
 		g = &grab{}
 		st.grabs[k] = g
 	}
-	detail := []string{r.GetParsed().GetQuality().GetName(), releaseLanguageList(c, r.GetParsed().GetLanguages())}
+	detail := []string{r.GetParsed().GetQuality().GetName(), releaseLanguageList(r.GetParsed().GetLanguages())}
 	if r.GetSize() > 0 {
 		detail = append(detail, sizeOf(r.GetSize()))
 	}
 	if r.HasPublishDate() {
-		detail = append(detail, fromNow(c, r.GetPublishDate().AsTime()))
+		detail = append(detail, fromNow(r.GetPublishDate().AsTime()))
 	}
 	if r.GetProtocol() == acquisitionv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT {
-		detail = append(detail, style.T(c, "acquire.peers", "seeders", r.GetSeeders(), "peers", r.GetPeers()))
+		detail = append(detail, style.T("acquire.peers", "seeders", r.GetSeeders(), "peers", r.GetPeers()))
 	} else {
-		detail = append(detail, releaseProtocol(c, r.GetProtocol()))
+		detail = append(detail, releaseProtocol(r.GetProtocol()))
 	}
 	detail = append(detail, r.GetIndexerName())
 	formats := slices.Clone(r.GetCustomFormats())
 	if len(formats) > 0 || r.GetCustomFormatScore() != 0 {
-		formats = append(formats, style.T(c, "acquire.score", "score", r.GetCustomFormatScore()))
+		formats = append(formats, style.T("acquire.score", "score", r.GetCustomFormatScore()))
 	}
 	rejected := len(r.GetRejections()) > 0
-	ui.Row(c).Padding(12, 0).Gap(16).AlignItems(ui.Center).Children(func() {
-		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
+	ui.Row().Style(s.Padding(12, 0), s.Gap(16), s.Align(s.Center)).Children(func() {
+		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(2)).Children(func() {
 			fg := colors.TextPrimary
 			if rejected {
 				fg = colors.TextSecondary
 			}
-			style.Text(ui.Text(c, r.GetTitle()), style.Type(c).Callout).TextColor(style.Color(fg)).Selectable()
-			footnote(c, joinDetail(detail...), false)
+			style.Text(ui.Text(r.GetTitle()), style.Type().Callout).Style(s.TextColor(style.Color(fg))).Selectable()
+			footnote(joinDetail(detail...), false)
 			if len(formats) > 0 {
-				footnote(c, strings.Join(formats, " · "), false)
+				footnote(strings.Join(formats, " · "), false)
 			}
-			for i, x := range r.GetRejections() {
-				footnote(c.Key(key("rejection", i)), cmpOr(x.GetMessage(), x.GetReason()), true)
+			for _, x := range r.GetRejections() {
+				footnote(cmpOr(x.GetMessage(), x.GetReason()), true)
 			}
 			if g.err != nil {
-				footnote(c, errorMessage(c, g.err), true)
+				footnote(errorMessage(g.err), true)
 			}
 		})
-		label := style.T(c, "acquire.grab")
+		label := style.T("acquire.grab")
 		switch {
 		case g.done:
-			label = style.T(c, "downloads.grabbed")
+			label = style.T("downloads.grabbed")
 		case g.busy:
 			label = "…"
 		}
-		var clicked bool
-		if rejected {
-			clicked = smallButton(c, label, g.busy || g.done)
-		} else {
-			clicked = ui.PrimaryButton(c, label).Disabled(g.busy || g.done).Clicked()
-		}
-		if clicked && !g.busy && !g.done {
+		doGrab := func() {
+			if g.busy || g.done {
+				return
+			}
 			g.busy, g.err = true, nil
+			a.dirty()
 			go func() {
 				_, err := a.downloadService(server).GrabRelease(a.ctx, acquisitionv1.GrabReleaseRequest_builder{ItemId: &id, Release: r}.Build())
 				a.opts.Update(func() {
@@ -566,6 +580,11 @@ func (a *App) releaseRow(c *ui.Context, st *acquireState, server, id string, r *
 					}
 				})
 			}()
+		}
+		if rejected {
+			smallButton(label, g.busy || g.done, doGrab)
+		} else {
+			ui.PrimaryButton(label).Disabled(g.busy || g.done).OnClick(doGrab)
 		}
 	})
 }
@@ -641,7 +660,7 @@ func releaseFromLink(text string) *acquisitionv1.Release {
 
 // linkGrabBar lets an administrator paste an eD2k or magnet link and grab
 // it for the item, optionally into a specific enabled download client.
-func (a *App) linkGrabBar(c *ui.Context, st *acquireState, server, id string) {
+func (a *App) linkGrabBar(st *acquireState, server, id string) {
 	clients := load(a, &st.clients, key("download-clients", server, a.generation), func(ctx context.Context) ([]*acquisitionv1.DownloadClient, error) {
 		res, err := a.downloadService(server).ListDownloadClients(ctx, &acquisitionv1.ListDownloadClientsRequest{})
 		return res.GetClients(), err
@@ -663,15 +682,14 @@ func (a *App) linkGrabBar(c *ui.Context, st *acquireState, server, id string) {
 			break
 		}
 	}
-	ui.Column(c.Key("link-grab")).Gap(4).Children(func() {
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Wrap().Children(func() {
-			was := st.link
-			ui.TextInput(c.Key("link-input"), &st.link).Placeholder(style.T(c, "acquire.link")).Grow(1).MinWidth(240)
-			if st.link != was {
+	ui.Column().Key("link-grab").Style(s.Gap(4)).Children(func() {
+		ui.Row().Style(s.Gap(8), s.Align(s.Center), s.Wrap(true)).Children(func() {
+			ui.TextInput(bindSignal(&st.link, func(string) {
 				st.linkGrab = grab{}
-			}
+				a.dirty()
+			})).Placeholder(style.T("acquire.link")).Key("link-input").Style(s.Grow(1), s.MinWidth(240))
 			vals := []string{""}
-			labels := []string{style.T(c, "acquire.anyClient")}
+			labels := []string{style.T("acquire.anyClient")}
 			for _, cl := range takers {
 				vals = append(vals, cl.GetPluginId()+"/"+cl.GetId())
 				labels = append(labels, cl.GetName())
@@ -680,18 +698,22 @@ func (a *App) linkGrabBar(c *ui.Context, st *acquireState, server, id string) {
 			if chosen != nil {
 				clientVal = st.linkClient
 			}
-			chooseString(c.Key("link-client"), style.T(c, "acquire.linkClient"), &clientVal, vals, labels)
+			chooseString(style.T("acquire.linkClient"), &clientVal, vals, labels)
 			st.linkClient = clientVal
 
-			label := style.T(c, "acquire.grab")
+			label := style.T("acquire.grab")
 			switch {
 			case st.linkGrab.done:
-				label = style.T(c, "downloads.grabbed")
+				label = style.T("downloads.grabbed")
 			case st.linkGrab.busy:
 				label = "…"
 			}
-			if ui.PrimaryButton(c, label).Disabled(rel == nil || st.linkGrab.busy || st.linkGrab.done).Clicked() && rel != nil {
+			ui.PrimaryButton(label).Disabled(rel == nil || st.linkGrab.busy || st.linkGrab.done).OnClick(func() {
+				if rel == nil {
+					return
+				}
 				st.linkGrab.busy, st.linkGrab.err = true, nil
+				a.dirty()
 				req := acquisitionv1.GrabReleaseRequest_builder{ItemId: &id, Release: rel}
 				if chosen != nil {
 					pid, cid := chosen.GetPluginId(), chosen.GetId()
@@ -707,19 +729,19 @@ func (a *App) linkGrabBar(c *ui.Context, st *acquireState, server, id string) {
 						}
 					})
 				}()
-			}
+			})
 		})
 		if rel != nil {
 			parts := []string{rel.GetTitle()}
 			if rel.GetSize() > 0 {
 				parts = append(parts, sizeOf(rel.GetSize()))
 			}
-			footnote(c, joinDetail(parts...), false)
+			footnote(joinDetail(parts...), false)
 		} else if strings.TrimSpace(st.link) != "" {
-			footnote(c, style.T(c, "acquire.linkInvalid"), true)
+			footnote(style.T("acquire.linkInvalid"), true)
 		}
 		if st.linkGrab.err != nil {
-			footnote(c, errorMessage(c, st.linkGrab.err), true)
+			footnote(errorMessage(st.linkGrab.err), true)
 		}
 	})
 }

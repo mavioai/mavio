@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/plugins/glass"
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"rsc.io/qr"
 
@@ -173,7 +174,8 @@ func (a *App) signedIn(account *capiv1.Account) {
 }
 
 // signInView builds the sign-in, over the whole window.
-func (a *App) signInView(c *ui.Context) {
+func (a *App) signInView() {
+	c := ui.Current()
 	s := &a.signIn
 	l := cardLook
 	if a.prefs.TV {
@@ -183,52 +185,53 @@ func (a *App) signInView(c *ui.Context) {
 			*s = signIn{step: stepLink}
 		}
 	}
-	if c.Shortcut(0, ui.KeyEscape) && len(s.history) > 0 {
-		a.back()
-	}
-	colors := style.Colors(c)
-	width, height := c.Size()
-	ui.Box(c).Fill().Background(style.Color(colors.Background)).Clip().DragWindow().Children(func() {
-		stickerSky(c, width, height)
-		if l.tv {
-			ui.Image(c, style.Wordmark).Height(60).AspectRatio(244.0 / 64).Absolute().Top(90).Left(120)
+	ui.Shortcut(0, ui.KeyEscape, func() {
+		if len(s.history) > 0 {
+			a.back()
+			a.dirty()
 		}
-		bar := max(c.TitleBar().Height, 28) + 8
-		ui.Column(c).Absolute().Top(bar).Left(0).Right(0).Bottom(0).Children(func() {
-			ui.Scroll(c).Grow(1).Children(func() {
+	})
+	colors := style.Colors()
+	width, height := windowSize(c)
+	ui.Box().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill), mygostyle.Background(style.Color(colors.Background)), mygostyle.Overflow(mygostyle.Clip)).DragWindow().Children(func() {
+		stickerSky(width, height)
+		if l.tv {
+			ui.Image(style.Wordmark).Style(mygostyle.Height(60), mygostyle.AspectRatio(244.0/64), mygostyle.Position(mygostyle.Absolute), mygostyle.Top(90), mygostyle.Left(120))
+		}
+		bar := max(c.TitleBar().Get().Height, 28) + 8
+		ui.Column().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(bar), mygostyle.Left(0), mygostyle.Right(0), mygostyle.Bottom(0)).Children(func() {
+			ui.ScrollView().Style(mygostyle.Grow(1)).Children(func() {
 				pad := float32(24)
 				if l.tv {
 					pad = 90
 				}
-				ui.Column(c).MinHeight(height - bar).Padding(pad).AlignItems(ui.Center).Justify(ui.Center).Children(func() {
+				ui.Column().Style(mygostyle.MinHeight(height-bar), mygostyle.Padding(pad), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Children(func() {
 					maxWidth, padX, padTop, padBottom, radius := float32(460), float32(40), float32(40), float32(34), float32(26)
 					if l.tv {
 						maxWidth, padX, padTop, padBottom, radius = 1040, 90, 80, 80, 44
 					}
-					card := ui.Column(c).Width(min(maxWidth, width-2*pad)).Radius(radius).Material(glass.Blur{Radius: 40})
+					shadowColor := mygostyle.RGBA(0, 0, 0, 0.14)
 					if c.Theme().Dark {
-						card.Shadow(0, 30, 80, 0, ui.RGBA(0, 0, 0, 0.5))
-					} else {
-						card.Shadow(0, 30, 80, 0, ui.RGBA(0, 0, 0, 0.14))
+						shadowColor = mygostyle.RGBA(0, 0, 0, 0.5)
 					}
+					card := ui.Column().Style(mygostyle.Width(min(maxWidth, width-2*pad)), mygostyle.Radius(radius), mygostyle.Shadow(mygostyle.BoxShadow{X: 0, Y: 30, Blur: 80, Spread: 0, Color: shadowColor})).Material(glass.Blur{Radius: 40})
 					card.Children(func() {
-						ui.Column(c).Radius(radius).Background(signInCard(c)).Border(1, signInSeparator(c)).
-							Padding(padTop, padX, padBottom).Gap(l.gap).AlignItems(ui.Stretch).Children(func() {
+						ui.Column().Style(mygostyle.Radius(radius), mygostyle.Background(signInCard()), mygostyle.BorderWidth(1), mygostyle.BorderColor(signInSeparator()), mygostyle.Gap(l.gap), mygostyle.Align(mygostyle.Stretch), mygostyle.Padding(padTop, padX, padBottom)).Children(func() {
 							switch s.step {
 							case stepBrowser:
-								a.browserView(c, l)
+								a.browserView(l)
 							case stepLink:
-								a.linkView(c, l)
+								a.linkView(l)
 							case stepAddress:
-								a.addressView(c, l)
+								a.addressView(l)
 							case stepCredentials:
-								a.credentialsView(c, l)
+								a.credentialsView(l)
 							case stepQuickConnect:
-								a.quickConnectView(c, l)
+								a.quickConnectView(l)
 							case stepSetUp:
-								a.setUpView(c, l)
+								a.setUpView(l)
 							default:
-								a.mavioView(c, l)
+								a.mavioView(l)
 							}
 						})
 					})
@@ -238,41 +241,45 @@ func (a *App) signInView(c *ui.Context) {
 	})
 }
 
-func signInCard(c *ui.Context) ui.Color {
+func signInCard() mygostyle.Color {
+	c := ui.Current()
 	if c.Theme().Dark {
-		return ui.RGBA(28, 28, 30, 0.82)
+		return mygostyle.RGBA(28, 28, 30, 0.82)
 	}
-	return ui.RGBA(255, 255, 255, 0.84)
+	return mygostyle.RGBA(255, 255, 255, 0.84)
 }
 
-func signInSeparator(c *ui.Context) ui.Color {
+func signInSeparator() mygostyle.Color {
+	c := ui.Current()
 	if c.Theme().Dark {
-		return ui.RGBA(84, 84, 88, 0.5)
+		return mygostyle.RGBA(84, 84, 88, 0.5)
 	}
-	return ui.RGBA(60, 60, 67, 0.14)
+	return mygostyle.RGBA(60, 60, 67, 0.14)
 }
 
-func signInField(c *ui.Context) ui.Color {
+func signInField() mygostyle.Color {
+	c := ui.Current()
 	if c.Theme().Dark {
-		return ui.RGBA(118, 118, 128, 0.12)
+		return mygostyle.RGBA(118, 118, 128, 0.12)
 	}
-	return ui.RGBA(255, 255, 255, 0.9)
+	return mygostyle.RGBA(255, 255, 255, 0.9)
 }
 
 // stickerSky builds the screen behind sign-in, Popcorn parade
 // (libs/design/stickers/sky.json): a sky from top to bottom, clouds
 // drifting right, stars twinkling in the dark, and stickers bobbing and
 // swaying over it; still with reduced motion.
-func stickerSky(c *ui.Context, width, height float32) {
+func stickerSky(width, height float32) {
+	c := ui.Current()
 	dark := c.Theme().Dark
 	top, bottom, cloud := design.SkyLightTop, design.SkyLightBottom, design.SkyCloudLight
 	if dark {
 		top, bottom, cloud = design.SkyDarkTop, design.SkyDarkBottom, design.SkyCloudDark
 	}
-	sky := ui.LinearGradient{From: ui.Hex(top), To: ui.Hex(bottom), Angle: 180}
-	cloudColor, star := ui.Hex(cloud), ui.Hex(design.SkyStarColor)
+	sky := ui.LinearGradient{From: mygostyle.Hex(top), To: mygostyle.Hex(bottom), Angle: 180}
+	cloudColor, star := mygostyle.Hex(cloud), mygostyle.Hex(design.SkyStarColor)
 	stickers := style.SkyStickers()
-	ui.Box(c).Absolute().Top(0).Left(0).Width(width).Height(height).PassThrough().Draw(func(p *ui.Painter, r ui.Rect) {
+	ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Width(width), mygostyle.Height(height)).PassThrough(true).Draw(func(p *ui.Painter, r ui.Rect) {
 		t := float64(design.SkyStill)
 		if !p.Preferences().ReduceMotion {
 			// In float64, seconds since 1970 keep microseconds.
@@ -312,7 +319,7 @@ func stickerSky(c *ui.Context, width, height float32) {
 			turn := float64(st.Rotation) + design.SkySway*math.Sin(0.8*t*float64(st.Speed)+float64(st.Phase))
 			// Placed by the transform rather than the rectangle, which
 			// snaps to pixels, so that it glides.
-			p.Transform(ui.Rotation(float32(turn*180/math.Pi)).Then(ui.Translation(x, y)), 0, 0, func() {
+			p.Transform(ui.Rotation(float32(turn*180/math.Pi)).Then(ui.Translation(x, y)).Around(0, 0), func() {
 				p.Image(svg, ui.Rect{X: -s / 2, Y: -s / 2, W: s, H: s}, ui.FillBox)
 			})
 		}
@@ -320,121 +327,119 @@ func stickerSky(c *ui.Context, width, height float32) {
 }
 
 // steps builds a step's back link, eyebrow, title and the line under it.
-func (a *App) steps(c *ui.Context, l look, eyebrow, title, subtitle string) {
-	colors := style.Colors(c)
+func (a *App) steps(l look, eyebrow, title, subtitle string) {
+	colors := style.Colors()
 	if len(a.signIn.history) > 0 && !l.tv {
-		b := ui.ButtonBase(c).Gap(2).AlignItems(ui.Center).AlignSelf(ui.Start).Label(style.T(c, "action.back"))
-		if b.Hovered() {
-			b.Opacity(0.8)
-		}
+		b := ui.ButtonBase().Style(mygostyle.Gap(2), mygostyle.Align(mygostyle.Center), mygostyle.AlignSelf(mygostyle.Start), mygostyle.Hover(mygostyle.Opacity(0.8))).Label(style.T("action.back"))
 		b.Children(func() {
-			ui.Icon(c, style.Icon("back", false)).Size(18, 18).TextColor(style.Color(colors.AccentText))
-			ui.Text(c, style.T(c, "action.back")).FontSize(15).TextColor(style.Color(colors.AccentText))
+			ui.Icon(style.Icon("back", false)).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.TextColor(style.Color(colors.AccentText)))
+			ui.Text(style.T("action.back")).Style(mygostyle.FontSize(15), mygostyle.TextColor(style.Color(colors.AccentText)))
 		})
-		if b.Clicked() {
+		b.OnClick(func() {
 			a.back()
-		}
+			a.dirty()
+		})
 	}
 	if title == "" {
 		return
 	}
-	ui.Column(c).Gap(6).Children(func() {
+	ui.Column().Style(mygostyle.Gap(6)).Children(func() {
 		if eyebrow != "" {
-			ui.Text(c, eyebrow).FontSize(l.label).FontWeight(600).TextColor(style.Color(colors.TextTertiary))
+			ui.Text(eyebrow).Style(mygostyle.FontSize(l.label), mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.TextTertiary)))
 		}
-		ui.Text(c, title).FontSize(l.title).FontWeight(700).TextColor(style.Color(colors.TextPrimary))
+		ui.Text(title).Style(mygostyle.FontSize(l.title), mygostyle.FontWeight(700), mygostyle.TextColor(style.Color(colors.TextPrimary)))
 		if subtitle != "" {
-			ui.Text(c, subtitle).FontSize(l.subtitle).TextColor(style.Color(colors.TextTertiary)).SingleLine()
+			ui.Text(subtitle).Style(mygostyle.FontSize(l.subtitle), mygostyle.TextColor(style.Color(colors.TextTertiary)), mygostyle.SingleLine(true))
 		}
 	})
 }
 
-func body(c *ui.Context, l look, text string) ui.Element {
-	return ui.Text(c, text).FontSize(l.body).TextColor(style.Color(style.Colors(c).TextSecondary))
+func body(l look, text string) ui.Element {
+	return ui.Text(text).Style(mygostyle.FontSize(l.body), mygostyle.TextColor(style.Color(style.Colors().TextSecondary)))
 }
 
 // action builds a button of sign-in, as wide as its step.
-func action(c *ui.Context, l look, primary bool, icon, label string) ui.Element {
-	colors := style.Colors(c)
+func action(l look, primary bool, icon, label string) ui.Element {
+	colors := style.Colors()
 	fill, text := colors.Fill, colors.TextPrimary
+	hoverAttr := mygostyle.Hover(mygostyle.Background(style.Color(colors.FillSelected)))
 	if primary {
 		fill, text = colors.Button, colors.OnButton
+		hoverAttr = mygostyle.Hover(mygostyle.Opacity(0.9))
 	}
-	b := ui.ButtonBase(c.Key(label)).MinHeight(l.button).Padding(0, 20).Gap(8).Radius(l.buttonRadius).
-		AlignItems(ui.Center).Justify(ui.Center).Background(style.Color(fill)).Label(label)
-	switch {
-	case b.IsDisabled():
-		b.Opacity(0.5)
-	case b.Pressed():
-		b.Opacity(0.8)
-	case b.Hovered() && !primary:
-		b.Background(style.Color(colors.FillSelected))
-	case b.Hovered():
-		b.Opacity(0.9)
-	}
+	b := ui.ButtonBase().Key(label).Style(
+		mygostyle.MinHeight(l.button), mygostyle.Padding(0, 20), mygostyle.Gap(8),
+		mygostyle.Radius(l.buttonRadius), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center),
+		mygostyle.Background(style.Color(fill)),
+		hoverAttr,
+		mygostyle.Pressed(mygostyle.Opacity(0.8)),
+		mygostyle.Disabled(mygostyle.Opacity(0.5)),
+	).Label(label)
 	b.Children(func() {
 		if icon != "" {
-			ui.Icon(c, style.Icon(icon, false)).Size(l.icon, l.icon).TextColor(style.Color(text))
+			ui.Icon(style.Icon(icon, false)).Style(mygostyle.Width(l.icon), mygostyle.Height(l.icon), mygostyle.TextColor(style.Color(text)))
 		}
-		ui.Text(c, label).FontSize(l.body + 1).FontWeight(600).TextColor(style.Color(text)).SingleLine()
+		ui.Text(label).Style(mygostyle.FontSize(l.body+1), mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(text)), mygostyle.SingleLine(true))
 	})
 	return b
 }
 
 // or builds a line between ways of going on, broken by "or".
-func or(c *ui.Context) {
-	colors := style.Colors(c)
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		ui.Box(c).Height(1).Grow(1).Background(signInSeparator(c))
-		ui.Text(c, style.T(c, "auth.or")).FontSize(13).TextColor(style.Color(colors.TextTertiary))
-		ui.Box(c).Height(1).Grow(1).Background(signInSeparator(c))
+func or() {
+	colors := style.Colors()
+	ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+		ui.Box().Style(mygostyle.Height(1), mygostyle.Grow(1), mygostyle.Background(signInSeparator()))
+		ui.Text(style.T("auth.or")).Style(mygostyle.FontSize(13), mygostyle.TextColor(style.Color(colors.TextTertiary)))
+		ui.Box().Style(mygostyle.Height(1), mygostyle.Grow(1), mygostyle.Background(signInSeparator()))
 	})
 }
 
-func field(c *ui.Context, l look, label string, value *string, password, focus bool) ui.Element {
-	colors := style.Colors(c)
-	var in ui.Element
-	k := c.Key(label)
-	ui.Column(k).Gap(8).Children(func() {
-		ui.Text(c, label).FontSize(l.label).FontWeight(600).TextColor(style.Color(colors.TextSecondary))
-		in = ui.TextInput(c, value).Height(l.field).FontSize(l.fieldText).Padding(0, 14).Radius(10).
-			Background(signInField(c)).Border(1, signInSeparator(c)).Label(label)
+func field(l look, label string, value *ui.Signal[string], placeholder string, password, focus bool, onSubmit func()) {
+	colors := style.Colors()
+	ui.Column().Key(label).Style(mygostyle.Gap(8)).Children(func() {
+		ui.Text(label).Style(mygostyle.FontSize(l.label), mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.TextSecondary)))
+		ti := ui.TextInput(value)
+		if placeholder != "" {
+			ti.Placeholder(placeholder)
+		}
 		if password {
-			in.Password()
+			ti.Password(true)
 		}
+		if onSubmit != nil {
+			ti.OnSubmit(onSubmit)
+		}
+		el := ti.Style(mygostyle.Height(l.field), mygostyle.FontSize(l.fieldText), mygostyle.Padding(0, 14), mygostyle.Radius(10), mygostyle.Background(signInField()), mygostyle.BorderWidth(1), mygostyle.BorderColor(signInSeparator())).Label(label)
 		if focus {
-			in.AutoFocus()
+			el.AutoFocus()
 		}
 	})
-	return in
 }
 
-func errorLine(c *ui.Context, err error) {
+func errorLine(err error) {
 	if err != nil {
-		ui.Text(c, errorMessage(c, err)).FontSize(15).TextColor(style.Color(style.Colors(c).Danger))
+		ui.Text(errorMessage(err)).Style(mygostyle.FontSize(15), mygostyle.TextColor(style.Color(style.Colors().Danger)))
 	}
 }
 
-func waiting(c *ui.Context, l look) {
-	ui.Row(c).Gap(8).Justify(ui.Center).AlignItems(ui.Center).Children(func() {
-		activityIndicator(c, 28, time.Time{})
-		body(c, l, style.T(c, "auth.waiting"))
+func waiting(l look) {
+	ui.Row().Style(mygostyle.Gap(8), mygostyle.Justify(mygostyle.Center), mygostyle.Align(mygostyle.Center)).Children(func() {
+		activityIndicator(28, time.Time{})
+		body(l, style.T("auth.waiting"))
 	})
 }
 
 // codeBoxes shows a code to enter on another device, a character to a
 // box.
-func codeBoxes(c *ui.Context, l look, code string) {
-	colors := style.Colors(c)
-	ui.Row(c).Gap(l.gap / 3.5).Justify(ui.Center).AlignItems(ui.Center).Label(code).Children(func() {
+func codeBoxes(l look, code string) {
+	colors := style.Colors()
+	ui.Row().Style(mygostyle.Gap(l.gap/3.5), mygostyle.Justify(mygostyle.Center), mygostyle.Align(mygostyle.Center)).Label(code).Children(func() {
 		for i, r := range code {
 			if r == '-' {
-				ui.Text(c.Key(i), "–").Width(12).TextAlign(ui.Center).TextColor(style.Color(colors.TextTertiary))
+				ui.Text("–").Key(i).Style(mygostyle.Width(12), mygostyle.TextAlign(mygostyle.Center), mygostyle.TextColor(style.Color(colors.TextTertiary)))
 				continue
 			}
-			ui.Box(c.Key(i)).Width(l.digitW).Height(l.digitH).Radius(l.buttonRadius).Background(style.Color(colors.Fill)).
-				AlignItems(ui.Center).Justify(ui.Center).Children(func() {
-				ui.Text(c, string(r)).Font("monospace").FontSize(l.digit).FontWeight(600).TextColor(style.Color(colors.TextPrimary))
+			ui.Box().Key(i).Style(mygostyle.Width(l.digitW), mygostyle.Height(l.digitH), mygostyle.Radius(l.buttonRadius), mygostyle.Background(style.Color(colors.Fill)), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Children(func() {
+				ui.Text(string(r)).Style(mygostyle.Font("monospace"), mygostyle.FontSize(l.digit), mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.TextPrimary)))
 			})
 		}
 	})
@@ -442,31 +447,38 @@ func codeBoxes(c *ui.Context, l look, code string) {
 
 // mavioView offers signing a Mavio account in, in the browser or with a
 // link code, and connecting to a server by its address.
-func (a *App) mavioView(c *ui.Context, l look) {
+func (a *App) mavioView(l look) {
 	s := &a.signIn
-	colors := style.Colors(c)
+	colors := style.Colors()
 	if len(s.history) > 0 {
-		a.steps(c, l, "", "", "")
+		a.steps(l, "", "", "")
 	}
-	ui.Column(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		ui.Image(c, style.Wordmark).Height(36).Margin(0, 0, 12)
-		ui.Text(c, style.T(c, "auth.welcome")).FontSize(l.title).FontWeight(700).TextColor(style.Color(colors.TextPrimary)).TextAlign(ui.Center)
+	ui.Column().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+		ui.Image(style.Wordmark).Style(mygostyle.Height(36), mygostyle.Margin(0, 0, 12))
+		ui.Text(style.T("auth.welcome")).Style(mygostyle.FontSize(l.title), mygostyle.FontWeight(700), mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.TextAlign(mygostyle.Center))
 		if s.server != nil {
-			ui.Text(c, s.server.GetName()).FontSize(l.subtitle).TextColor(style.Color(colors.TextTertiary)).SingleLine()
+			ui.Text(s.server.GetName()).Style(mygostyle.FontSize(l.subtitle), mygostyle.TextColor(style.Color(colors.TextTertiary)), mygostyle.SingleLine(true))
 		}
 	})
-	errorLine(c, s.err)
-	if action(c, l, true, "", style.T(c, "auth.signInWithMavio")).Disabled(s.busy).Clicked() && !s.busy {
-		a.startBrowserSignIn()
-	}
-	if action(c, l, false, "devices", style.T(c, "auth.useLinkCode")).Disabled(s.busy).Clicked() && !s.busy {
-		a.goTo(stepLink)
-	}
-	if s.server == nil {
-		or(c)
-		if action(c, l, false, "server", style.T(c, "auth.connectToServer")).Clicked() {
-			a.goTo(stepAddress)
+	errorLine(s.err)
+	action(l, true, "", style.T("auth.signInWithMavio")).Disabled(s.busy).OnClick(func() {
+		if !s.busy {
+			a.startBrowserSignIn()
+			a.dirty()
 		}
+	})
+	action(l, false, "devices", style.T("auth.useLinkCode")).Disabled(s.busy).OnClick(func() {
+		if !s.busy {
+			a.goTo(stepLink)
+			a.dirty()
+		}
+	})
+	if s.server == nil {
+		or()
+		action(l, false, "server", style.T("auth.connectToServer")).OnClick(func() {
+			a.goTo(stepAddress)
+			a.dirty()
+		})
 	}
 }
 
@@ -532,16 +544,19 @@ func (a *App) openURL(u string) {
 }
 
 // browserView waits for the browser to come back from mavio.dev.
-func (a *App) browserView(c *ui.Context, l look) {
+func (a *App) browserView(l look) {
 	s := &a.signIn
 	host := hostOf(s.browser.GetUrl())
-	a.steps(c, l, "", style.T(c, "auth.continueInBrowser"), "")
-	body(c, l, style.T(c, "auth.continueInBrowserMessage", "host", host))
-	errorLine(c, s.err)
-	waiting(c, l)
-	if action(c, l, false, "external", style.T(c, "auth.openBrowserAgain")).Clicked() && s.browser != nil {
-		a.openURL(s.browser.GetUrl())
-	}
+	a.steps(l, "", style.T("auth.continueInBrowser"), "")
+	body(l, style.T("auth.continueInBrowserMessage", "host", host))
+	errorLine(s.err)
+	waiting(l)
+	action(l, false, "external", style.T("auth.openBrowserAgain")).OnClick(func() {
+		if s.browser != nil {
+			a.openURL(s.browser.GetUrl())
+			a.dirty()
+		}
+	})
 }
 
 func hostOf(u string) string {
@@ -646,50 +661,56 @@ func qrCode(text string) *ui.SVG {
 
 // linkView shows the link code to approve at mavio.dev/link, and its QR
 // code, which opens the page with the code filled in.
-func (a *App) linkView(c *ui.Context, l look) {
+func (a *App) linkView(l look) {
 	s := &a.signIn
-	colors := style.Colors(c)
+	colors := style.Colors()
 	if s.link == nil && !s.busy && s.err == nil {
 		a.startLink()
 	}
-	a.steps(c, l, "", style.T(c, "auth.signInWithMavio"), s.server.GetName())
+	a.steps(l, "", style.T("auth.signInWithMavio"), s.server.GetName())
 	if link := s.link; link != nil {
 		where := strings.TrimPrefix(strings.TrimPrefix(link.GetVerificationUri(), "https://"), "http://")
-		body(c, l, style.T(c, "auth.linkMessage", "url", where))
-		codeBoxes(c, l, link.GetUserCode())
+		body(l, style.T("auth.linkMessage", "url", where))
+		codeBoxes(l, link.GetUserCode())
 		if s.linkQR != nil {
-			ui.Column(c).Gap(10).AlignItems(ui.Center).Children(func() {
-				ui.Box(c).Padding(l.qr / 14).Radius(l.buttonRadius).Background(ui.RGB(255, 255, 255)).Children(func() {
-					ui.Image(c, s.linkQR).Size(l.qr, l.qr).Label(link.GetVerificationUriComplete())
+			ui.Column().Style(mygostyle.Gap(10), mygostyle.Align(mygostyle.Center)).Children(func() {
+				ui.Box().Style(mygostyle.Padding(l.qr/14), mygostyle.Radius(l.buttonRadius), mygostyle.Background(mygostyle.RGB(255, 255, 255))).Children(func() {
+					ui.Image(s.linkQR).Style(mygostyle.Width(l.qr), mygostyle.Height(l.qr)).Label(link.GetVerificationUriComplete())
 				})
-				ui.Text(c, style.T(c, "auth.scanLinkCode")).FontSize(l.subtitle).TextColor(style.Color(colors.TextTertiary)).TextAlign(ui.Center)
+				ui.Text(style.T("auth.scanLinkCode")).Style(mygostyle.FontSize(l.subtitle), mygostyle.TextColor(style.Color(colors.TextTertiary)), mygostyle.TextAlign(mygostyle.Center))
 			})
 		}
 	}
 	if s.err != nil {
-		errorLine(c, s.err)
-		if action(c, l, false, "", style.T(c, "auth.tryAgain")).Clicked() {
+		errorLine(s.err)
+		action(l, false, "", style.T("auth.tryAgain")).OnClick(func() {
 			s.err = nil
-		}
+			a.dirty()
+		})
 		return
 	}
-	waiting(c, l)
+	waiting(l)
 }
 
 // addressView asks for a server's address, offering those on the
 // network.
-func (a *App) addressView(c *ui.Context, l look) {
+func (a *App) addressView(l look) {
 	s := &a.signIn
-	colors := style.Colors(c)
-	a.steps(c, l, "", style.T(c, "auth.connectToServer"), "")
-	body(c, l, style.T(c, "auth.serverAddressMessage"))
-	in := field(c, l, style.T(c, "auth.server"), &s.address, false, true).Placeholder("http://192.168.1.5:8686")
-	errorLine(c, s.err)
-	ok := !s.busy && strings.TrimSpace(s.address) != ""
-	next := action(c, l, true, "", style.T(c, "action.continue")).Disabled(!ok)
-	if (in.Submitted() || next.Clicked()) && ok {
-		a.probe(strings.TrimSpace(s.address))
+	colors := style.Colors()
+	a.steps(l, "", style.T("auth.connectToServer"), "")
+	body(l, style.T("auth.serverAddressMessage"))
+	addrSig := bindString(&s.address)
+	submit := func() {
+		if !s.busy && strings.TrimSpace(s.address) != "" {
+			a.probe(strings.TrimSpace(s.address))
+			a.dirty()
+		}
 	}
+	field(l, style.T("auth.server"), addrSig, "http://192.168.1.5:8686", false, true, submit)
+	errorLine(s.err)
+	action(l, true, "", style.T("action.continue")).Disabled(func() bool {
+		return s.busy || strings.TrimSpace(addrSig.Get()) == ""
+	}).OnClick(submit)
 	found := load(a, &s.found, "discover", func(ctx context.Context) ([]*capiv1.FoundServer, error) {
 		m, err := a.opts.Core.Call(ctx, capiv1.Request_builder{Discover: capiv1.Discover_builder{WaitMs: uint32(discoverWait.Milliseconds())}.Build()}.Build())
 		return m.GetFoundServers().GetServers(), err
@@ -697,28 +718,28 @@ func (a *App) addressView(c *ui.Context, l look) {
 	if len(found.value) == 0 {
 		return
 	}
-	ui.Column(c).Gap(8).Children(func() {
-		ui.Text(c, style.T(c, "auth.nearby")).FontSize(13).FontWeight(600).TextColor(style.Color(colors.TextTertiary))
-		ui.Column(c).Radius(12).Clip().Background(signInField(c)).Children(func() {
+	ui.Column().Style(mygostyle.Gap(8)).Children(func() {
+		ui.Text(style.T("auth.nearby")).Style(mygostyle.FontSize(13), mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.TextTertiary)))
+		ui.Column().Style(mygostyle.Radius(12), mygostyle.Overflow(mygostyle.Clip), mygostyle.Background(signInField())).Children(func() {
 			for i, f := range found.value {
 				if i > 0 {
-					ui.Box(c.Key(i)).Height(1).Margin(0, 0, 0, 48).Background(signInSeparator(c))
+					ui.Box().Key(i).Style(mygostyle.Height(1), mygostyle.Margin(0, 0, 0, 48), mygostyle.Background(signInSeparator()))
 				}
-				row := ui.ButtonBase(c.Key(f.GetId())).Padding(10, 14).Gap(12).AlignItems(ui.Center).Label(f.GetName())
-				if row.Hovered() {
-					row.Background(style.Color(colors.FillSelected))
-				}
+				row := ui.ButtonBase().Key(f.GetId()).Style(mygostyle.Padding(10, 14), mygostyle.Gap(12), mygostyle.Align(mygostyle.Center), mygostyle.Hover(mygostyle.Background(style.Color(colors.FillSelected)))).Label(f.GetName())
 				row.Children(func() {
-					ui.Icon(c, style.Icon("server", false)).Size(22, 22).TextColor(style.Color(colors.Accent))
-					ui.Column(c).Grow(1).Children(func() {
-						ui.Text(c, f.GetName()).FontSize(15).FontWeight(600).TextColor(style.Color(colors.TextPrimary)).SingleLine()
-						ui.Text(c, f.GetAddress()).FontSize(13).TextColor(style.Color(colors.TextSecondary)).SingleLine()
+					ui.Icon(style.Icon("server", false)).Style(mygostyle.Width(22), mygostyle.Height(22), mygostyle.TextColor(style.Color(colors.Accent)))
+					ui.Column().Style(mygostyle.Grow(1)).Children(func() {
+						ui.Text(f.GetName()).Style(mygostyle.FontSize(15), mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true))
+						ui.Text(f.GetAddress()).Style(mygostyle.FontSize(13), mygostyle.TextColor(style.Color(colors.TextSecondary)), mygostyle.SingleLine(true))
 					})
 				})
-				if row.Clicked() && !s.busy {
-					s.address = f.GetAddress()
-					a.probe(f.GetAddress())
-				}
+				row.OnClick(func() {
+					if !s.busy {
+						s.address = f.GetAddress()
+						a.probe(f.GetAddress())
+						a.dirty()
+					}
+				})
 			}
 		})
 	})
@@ -757,35 +778,45 @@ func (a *App) probe(address string) {
 
 // setUpView sends a server not set up yet to the browser, where its setup
 // chooses its mode.
-func (a *App) setUpView(c *ui.Context, l look) {
+func (a *App) setUpView(l look) {
 	s := &a.signIn
-	colors := style.Colors(c)
-	a.steps(c, l, style.T(c, "auth.newServerSetup"), style.T(c, "auth.setUpElsewhere", "server", s.server.GetName()), "")
-	body(c, l, style.T(c, "auth.setUpElsewhereMessage"))
-	ui.Text(c, s.server.GetAddress()).Font("monospace").FontSize(l.title - 6).FontWeight(600).TextColor(style.Color(colors.TextPrimary)).Selectable()
-	if action(c, l, true, "external", style.T(c, "auth.openInBrowser")).Clicked() {
+	colors := style.Colors()
+	a.steps(l, style.T("auth.newServerSetup"), style.T("auth.setUpElsewhere", "server", s.server.GetName()), "")
+	body(l, style.T("auth.setUpElsewhereMessage"))
+	ui.Text(s.server.GetAddress()).Style(mygostyle.Font("monospace"), mygostyle.FontSize(l.title-6), mygostyle.FontWeight(600), mygostyle.TextColor(style.Color(colors.TextPrimary))).Selectable()
+	action(l, true, "external", style.T("auth.openInBrowser")).OnClick(func() {
 		a.openURL(s.server.GetAddress())
-	}
+		a.dirty()
+	})
 }
 
 // credentialsView asks for the name and password of a user of a
 // standalone server, or offers Quick Connect.
-func (a *App) credentialsView(c *ui.Context, l look) {
+func (a *App) credentialsView(l look) {
 	s := &a.signIn
-	subtitle := style.T(c, "auth.standaloneServer") + " · " + s.server.GetAddress()
-	a.steps(c, l, "", style.T(c, "auth.signInTo", "server", s.server.GetName()), subtitle)
-	field(c, l, style.T(c, "auth.username"), &s.name, false, true)
-	pw := field(c, l, style.T(c, "auth.password"), &s.password, true, false)
-	errorLine(c, s.err)
-	ok := strings.TrimSpace(s.name) != "" && !s.busy
-	submit := action(c, l, true, "", style.T(c, "auth.signIn")).Disabled(!ok)
-	if (submit.Clicked() || pw.Submitted()) && ok {
-		a.submitCredentials()
+	subtitle := style.T("auth.standaloneServer") + " · " + s.server.GetAddress()
+	a.steps(l, "", style.T("auth.signInTo", "server", s.server.GetName()), subtitle)
+	nameSig := bindString(&s.name)
+	pwSig := bindString(&s.password)
+	submit := func() {
+		if strings.TrimSpace(s.name) != "" && !s.busy {
+			a.submitCredentials()
+			a.dirty()
+		}
 	}
-	or(c)
-	if action(c, l, false, "devices", style.T(c, "auth.quickConnect")).Disabled(s.busy).Clicked() && !s.busy {
-		a.startQuickConnect()
-	}
+	field(l, style.T("auth.username"), nameSig, "", false, true, nil)
+	field(l, style.T("auth.password"), pwSig, "", true, false, submit)
+	errorLine(s.err)
+	action(l, true, "", style.T("auth.signIn")).Disabled(func() bool {
+		return strings.TrimSpace(nameSig.Get()) == "" || s.busy
+	}).OnClick(submit)
+	or()
+	action(l, false, "devices", style.T("auth.quickConnect")).Disabled(s.busy).OnClick(func() {
+		if !s.busy {
+			a.startQuickConnect()
+			a.dirty()
+		}
+	})
 }
 
 func (a *App) submitCredentials() {
@@ -865,20 +896,21 @@ func (a *App) pollQuickConnect(ctx context.Context, request uint64) {
 
 // quickConnectView shows the Quick Connect code while waiting for it to be
 // entered.
-func (a *App) quickConnectView(c *ui.Context, l look) {
+func (a *App) quickConnectView(l look) {
 	s := &a.signIn
-	a.steps(c, l, "", style.T(c, "auth.quickConnectTitle"), s.server.GetName())
+	a.steps(l, "", style.T("auth.quickConnectTitle"), s.server.GetName())
 	if q := s.quick; q != nil {
-		body(c, l, style.T(c, "auth.quickConnectCode", "code", q.GetCode()))
-		codeBoxes(c, l, q.GetCode())
+		body(l, style.T("auth.quickConnectCode", "code", q.GetCode()))
+		codeBoxes(l, q.GetCode())
 	}
 	if s.err != nil {
-		errorLine(c, s.err)
-		if action(c, l, false, "", style.T(c, "auth.tryAgain")).Clicked() {
+		errorLine(s.err)
+		action(l, false, "", style.T("auth.tryAgain")).OnClick(func() {
 			a.back()
 			a.startQuickConnect()
-		}
+			a.dirty()
+		})
 		return
 	}
-	waiting(c, l)
+	waiting(l)
 }

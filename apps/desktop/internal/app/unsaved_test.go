@@ -97,6 +97,7 @@ func TestUnsavedSettings(t *testing.T) {
 	h.settle()
 	saved := f.draft.name
 	f.draft.name = "Den"
+	h.app.dirty()
 	h.settle()
 
 	// Another section asks; Cancel stays.
@@ -127,6 +128,7 @@ func TestUnsavedSettings(t *testing.T) {
 	h.app.router.Push("/settings/general")
 	h.settle()
 	f.draft.name = "Den"
+	h.app.dirty()
 	h.settle()
 	h.click("Save")
 	h.app.router.Push("/settings/transcoding")
@@ -154,6 +156,7 @@ func TestUnsavedDialog(t *testing.T) {
 
 	h.click("Add Proxy")
 	ps.draft.name = "Lab"
+	h.app.dirty()
 	h.settle()
 	h.tt.Key(0, ui.KeyEscape)
 	h.settle()

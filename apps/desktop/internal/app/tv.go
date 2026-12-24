@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/egoist/mygo/plugins/glass"
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	design "github.com/mavioai/mavio/libs/design/gen/go"
@@ -20,12 +21,12 @@ type tvTab struct{ path, label string }
 
 // tvTabs returns the tabs: Home, Libraries, Discover where a server
 // discovers, and Search (docs/tv.md §3).
-func (a *App) tvTabs(c *ui.Context) []tvTab {
-	tabs := []tvTab{{"/home", style.T(c, "nav.home")}, {"/libraries", style.T(c, "nav.libraries")}}
-	if server, _, _ := a.discovery(c); server != "" {
-		tabs = append(tabs, tvTab{"/discover", style.T(c, "nav.discover")})
+func (a *App) tvTabs() []tvTab {
+	tabs := []tvTab{{"/home", style.T("nav.home")}, {"/libraries", style.T("nav.libraries")}}
+	if server, _, _ := a.discovery(); server != "" {
+		tabs = append(tabs, tvTab{"/discover", style.T("nav.discover")})
 	}
-	return append(tabs, tvTab{"/search", style.T(c, "nav.search")})
+	return append(tabs, tvTab{"/search", style.T("nav.search")})
 }
 
 // tvShowsBar reports whether the page at path shows the navigation bar:
@@ -46,9 +47,10 @@ func tvShowsBar(path string) bool {
 // tvShell builds the TV mode's layout (docs/tv.md): the page on the
 // screen's whole width, under the navigation bar where it shows it, with
 // focus moved by the arrow keys and back going up a level.
-func (a *App) tvShell(c *ui.Context) {
-	colors := style.Colors(c)
-	a.contentWidth, _ = c.Size()
+func (a *App) tvShell() {
+	c := ui.Current()
+	colors := style.Colors()
+	a.contentWidth, _ = windowSize(c)
 	a.visitPlaces()
 	a.focusPage()
 	a.beginFocus()
@@ -56,26 +58,27 @@ func (a *App) tvShell(c *ui.Context) {
 	bar := tvShowsBar(path)
 	// A menu of the page closes as the page builds, as a choice is made.
 	menuWasOpen := a.menuOpen()
-	page := ui.Column(c).Fill().Background(style.Color(colors.Background))
+	page := ui.Column().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill), mygostyle.Background(style.Color(colors.Background)))
+	a.tvFocusArrows(page)
 	// Home's hero reaches the top of the screen, behind the bar.
 	if bar && path != "/home" {
-		page.Padding(tvBarHeight, 0, 0)
+		page.Style(mygostyle.Padding(tvBarHeight, 0, 0))
 	}
 	page.Children(func() {
-		a.router.View(c, func(r *ui.Route) { a.page(c, r) })
+		a.router.View(func(r *ui.Route) { a.page(r) })
 	})
 	if bar {
-		a.tvBar(c)
+		a.tvBar()
 	} else {
 		a.userMenuOpen = false
 	}
-	a.tvKeyboardKeys(c)
-	a.tvBack(c)
-	a.focusKeys(c, a.menuOpen())
+	a.tvKeyboardKeys()
+	a.tvBack()
+	a.focusKeys(a.menuOpen())
 	// Focus returns to the menu's button as the menu closes.
 	if menuWasOpen && !a.menuOpen() {
 		a.focus.want = a.focus.menuButton
-		c.After(0)
+		afterDirty(c, 0)
 	}
 }
 
@@ -88,32 +91,33 @@ func (a *App) menuOpen() bool {
 // tvBar builds the navigation bar: the tabs in a pill centered at the
 // top, and the user menu's button at the screen's right, over a band of
 // the background once the page scrolls.
-func (a *App) tvBar(c *ui.Context) {
-	colors := style.Colors(c)
+func (a *App) tvBar() {
+	colors := style.Colors()
 	path := a.router.Path()
-	tabs := a.tvTabs(c)
+	tabs := a.tvTabs()
 	onTab := false
 	for _, t := range tabs {
 		onTab = onTab || t.path == path
 	}
-	band := ui.Row(c).Absolute().Top(0).Left(0).Right(0).Height(tvBarHeight).Padding(32, style.Layout(c).Margin, 24).
-		AlignItems(ui.Center).Justify(ui.Center).DragWindow()
-	if s, ok := a.scrolls["page:"+a.pagePath]; ok && s.Y > 0 && path != "/home" || path == "/home" && a.scrolledHome() {
-		band.Background(style.Color(colors.Background))
+	band := ui.Row().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Right(0), mygostyle.Height(tvBarHeight), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center), mygostyle.Padding(32, style.Layout().Margin, 24)).
+		DragWindow()
+	a.tvFocusArrows(band)
+	if s, ok := a.scrolls["page:"+a.pagePath]; ok && s.Y() > 0 && path != "/home" || path == "/home" && a.scrolledHome() {
+		band.Style(mygostyle.Background(style.Color(colors.Background)))
 	}
 	band.Children(func() {
 		a.inRegion(regionTabs, func() {
-			pill := ui.Row(c).Gap(4).Radius(design.RadiusFull).Material(glass.Blur{Radius: 30}).Label(style.T(c, "nav.navigation"))
+			pill := ui.Row().Style(mygostyle.Gap(4), mygostyle.Radius(design.RadiusFull)).Material(glass.Blur{Radius: 30}).Label(style.T("nav.navigation"))
 			pill.Children(func() {
-				ui.Row(c).Gap(4).Padding(6).Radius(design.RadiusFull).Background(style.Color(colors.SurfaceRaised).Alpha(0.6)).Children(func() {
+				ui.Row().Style(mygostyle.Gap(4), mygostyle.Padding(6), mygostyle.Radius(design.RadiusFull), mygostyle.Background(style.Color(colors.SurfaceRaised).Alpha(0.6))).Children(func() {
 					for _, t := range tabs {
-						a.tvTabButton(c, t, path, onTab)
+						a.tvTabButton(t, path, onTab)
 					}
 				})
 			})
-			ui.Row(c).Absolute().Top(42).Right(style.Layout(c).Margin).Gap(8).AlignItems(ui.Center).Children(func() {
-				a.tvAssistantButton(c)
-				a.tvDots(c)
+			ui.Row().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(42), mygostyle.Right(style.Layout().Margin), mygostyle.Gap(8), mygostyle.Align(mygostyle.Center)).Children(func() {
+				a.tvAssistantButton()
+				a.tvDots()
 			})
 		})
 	})
@@ -122,21 +126,21 @@ func (a *App) tvBar(c *ui.Context) {
 // scrolledHome reports whether Home has scrolled from its top.
 func (a *App) scrolledHome() bool {
 	s, ok := a.scrolls["page:/home"]
-	return ok && s.Y > 0
+	return ok && s.Y() > 0
 }
 
 // tvTabButton builds a tab: filled while current, white with focus. On a
 // tab's own page, focus on another tab opens it in its place; deeper pages
 // open a tab only when it is selected, and Search opens only so.
-func (a *App) tvTabButton(c *ui.Context, t tvTab, path string, onTab bool) {
+func (a *App) tvTabButton(t tvTab, path string, onTab bool) {
 	current := a.places.current == t.path
-	b := ui.ButtonBase(c.Key(t.path)).Label(t.label).Selected(current)
-	focused := a.tvFocus(c, b, current)
-	pillLook(c, b, t.label, focused, current)
-	switch {
-	case b.Clicked():
+	b := ui.ButtonBase().Key(t.path).Label(t.label).Selected(current)
+	focused := a.tvFocus(b, current)
+	pillLook(b, t.label, focused, current)
+	b.OnClick(a.act(func() {
 		a.openPlace(t.path)
-	case focused && onTab && t.path != path && t.path != "/search":
+	}))
+	if focused && onTab && t.path != path && t.path != "/search" {
 		a.replace(t.path)
 		a.places.current = t.path
 		// Focus stays on the tab rather than going to the page.
@@ -146,36 +150,39 @@ func (a *App) tvTabButton(c *ui.Context, t tvTab, path string, onTab bool) {
 
 // pillLook dresses b as an element of a pill like the tabs: filled while
 // current, white with black text with focus.
-func pillLook(c *ui.Context, b ui.Element, label string, focused, current bool) {
-	colors := style.Colors(c)
-	b.Padding(10, 28).Radius(design.RadiusFull)
+func pillLook(b ui.Element, label string, focused, current bool) {
+	colors := style.Colors()
+	b.Style(mygostyle.Padding(10, 28), mygostyle.Radius(design.RadiusFull))
 	fg := style.Color(colors.TextSecondary)
 	switch {
 	case focused:
-		b.Background(ui.RGB(255, 255, 255))
-		fg = ui.RGB(0, 0, 0)
+		b.Style(mygostyle.Background(mygostyle.RGB(255, 255, 255)))
+		fg = mygostyle.RGB(0, 0, 0)
 	case current:
-		b.Background(style.Color(colors.FillSelected))
+		b.Style(mygostyle.Background(style.Color(colors.FillSelected)))
 		fg = style.Color(colors.TextPrimary)
 	}
 	b.Children(func() {
-		style.Text(ui.Text(c, label), style.Type(c).Headline).TextColor(fg).SingleLine()
+		style.Text(ui.Text(label), style.Type().Headline).Style(mygostyle.TextColor(fg), mygostyle.SingleLine(true))
 	})
 }
 
 // tvPill builds a choice in a pill that looks like the tabs, as a
 // library's Recommended and All: focus chooses without selecting, and
 // focus entering it lands on the current one (docs/tv.md §6.3).
-func (a *App) tvPill(c *ui.Context, labels []string, current *int) {
-	colors := style.Colors(c)
+func (a *App) tvPill(labels []string, current *int) {
+	colors := style.Colors()
 	a.inChoice(func() {
-		ui.Row(c).Shrink(0).Gap(4).Padding(6).Radius(design.RadiusFull).Background(style.Color(colors.SurfaceRaised).Alpha(0.6)).
+		ui.Row().Style(mygostyle.NoShrink(true), mygostyle.Gap(4), mygostyle.Padding(6), mygostyle.Radius(design.RadiusFull), mygostyle.Background(style.Color(colors.SurfaceRaised).Alpha(0.6))).
 			Role(ui.RoleTabList).Children(func() {
 			for i, l := range labels {
-				b := ui.ButtonBase(c.Key(i)).Label(l).Selected(i == *current)
-				focused := a.tvFocus(c, b, i == *current)
-				pillLook(c, b, l, focused, i == *current)
-				if b.Clicked() || focused && i != *current {
+				b := ui.ButtonBase().Key(i).Label(l).Selected(i == *current)
+				focused := a.tvFocus(b, i == *current)
+				pillLook(b, l, focused, i == *current)
+				b.OnClick(a.act(func() {
+					*current = i
+				}))
+				if focused && i != *current {
 					*current = i
 				}
 			}
@@ -186,42 +193,45 @@ func (a *App) tvPill(c *ui.Context, labels []string, current *int) {
 // tvDots builds the user menu's button: three vertical dots in the tabs'
 // glass, as the assistant's button; white with focus, which it shows not
 // while its menu is open (docs/tv.md §3, §5).
-func (a *App) tvDots(c *ui.Context) {
+func (a *App) tvDots() {
 	if len(a.servers) == 0 {
 		return
 	}
-	colors := style.Colors(c)
-	name, _ := a.accountName(c)
-	label := style.T(c, "nav.userMenu", "name", name)
-	b := ui.ButtonBase(c.Key("tv-dots")).Size(48, 48).Radius(design.RadiusFull).Label(label)
+	colors := style.Colors()
+	name, _ := a.accountName()
+	label := style.T("nav.userMenu", "name", name)
+	b := ui.ButtonBase().Key("tv-dots").Style(mygostyle.Width(48), mygostyle.Height(48), mygostyle.Radius(design.RadiusFull)).Label(label)
 	a.focus.dots = len(a.focus.items)
-	focused := a.tvFocus(c, b, false) && !a.userMenuOpen
+	focused := a.tvFocus(b, false) && !a.userMenuOpen
 	fg := style.Color(colors.TextSecondary)
 	if focused {
-		b.Background(ui.RGB(255, 255, 255))
-		fg = ui.RGB(0, 0, 0)
+		b.Style(mygostyle.Background(mygostyle.RGB(255, 255, 255)))
+		fg = mygostyle.RGB(0, 0, 0)
 	} else {
 		b.Material(glass.Blur{Radius: 30})
 	}
 	b.Children(func() {
-		inner := ui.Box(c).Size(48, 48).Radius(design.RadiusFull).Center()
+		inner := ui.Box().Style(mygostyle.Width(48), mygostyle.Height(48), mygostyle.Radius(design.RadiusFull), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center))
 		if !focused {
-			inner.Background(style.Color(colors.SurfaceRaised).Alpha(0.6))
+			inner.Style(mygostyle.Background(style.Color(colors.SurfaceRaised).Alpha(0.6)))
 		}
 		inner.Children(func() {
-			ui.Icon(c, style.Icon("moreVertical", false)).Size(26, 26).TextColor(fg)
+			ui.Icon(style.Icon("moreVertical", false)).Style(mygostyle.Width(26), mygostyle.Height(26), mygostyle.TextColor(fg))
 		})
 	})
-	if b.Clicked() {
+	b.OnClick(a.act(func() {
 		a.userMenuOpen = !a.userMenuOpen
-	}
+	}))
 	if a.userMenuOpen {
 		a.focus.menuButton = a.focus.dots
 	}
-	ui.PopoverBase(c, b, &a.userMenuOpen, func(panel ui.Element) {
-		a.inRegion(regionMenu, func() { a.userMenu(c, panel) })
+	ui.PopoverBase(b, bindBool(&a.userMenuOpen), func(panel ui.Element) {
+		a.tvFocusArrows(panel)
+		a.inRegion(regionMenu, func() { a.userMenu(panel) })
 	})
 }
+
+var tvChoicePending = map[string]int{}
 
 // tvChoiceMenu builds a button opening a menu of choices of the app's own
 // in the TV mode, as the web UI's (docs/tv.md §5): with icon and label,
@@ -229,64 +239,78 @@ func (a *App) tvDots(c *ui.Context) {
 // menu in frosted glass, 320 points wide, its items marking the current
 // choice and opening with focus on it. Back closes it, focus returning to
 // the button. It returns the choice made, -1 for none.
-func (a *App) tvChoiceMenu(c *ui.Context, key, icon, label string, choices []string, current int) int {
-	colors := style.Colors(c)
+func (a *App) tvChoiceMenu(key, icon, label string, choices []string, current int) int {
+	colors := style.Colors()
+	chosen := -1
+	if v, ok := tvChoicePending[key]; ok {
+		delete(tvChoicePending, key)
+		chosen = v
+		afterDirty(ui.Current(), 0)
+	}
 	open := a.tvMenuOpen == key
-	b := ui.ButtonBase(c.Key("menu-"+key)).Height(48).Padding(0, 20).Gap(8).Radius(design.RadiusFull).AlignItems(ui.Center).Label(label)
+	b := ui.ButtonBase().Key("menu-"+key).Style(mygostyle.Height(48), mygostyle.Padding(0, 20), mygostyle.Gap(8), mygostyle.Radius(design.RadiusFull), mygostyle.Align(mygostyle.Center)).Label(label)
 	at := len(a.focus.items)
 	fg := style.Color(colors.TextSecondary)
 	switch {
-	case a.tvFocus(c, b, false):
-		b.Background(ui.RGB(255, 255, 255))
-		fg = ui.RGB(0, 0, 0)
+	case a.tvFocus(b, false):
+		b.Style(mygostyle.Background(mygostyle.RGB(255, 255, 255)))
+		fg = mygostyle.RGB(0, 0, 0)
 	case open:
-		b.Background(style.Color(colors.Fill))
+		b.Style(mygostyle.Background(style.Color(colors.Fill)))
 		fg = style.Color(colors.TextPrimary)
 	}
 	b.Children(func() {
-		ui.Icon(c, style.Icon(icon, false)).Size(22, 22).TextColor(fg)
-		style.Text(ui.Text(c, label), style.Type(c).Headline).TextColor(fg).SingleLine()
+		ui.Icon(style.Icon(icon, false)).Style(mygostyle.Width(22), mygostyle.Height(22), mygostyle.TextColor(fg))
+		style.Text(ui.Text(label), style.Type().Headline).Style(mygostyle.TextColor(fg), mygostyle.SingleLine(true))
 	})
-	if b.Clicked() {
-		open = !open
-	}
+	b.OnClick(a.act(func() {
+		if a.tvMenuOpen == key {
+			a.tvMenuOpen = ""
+		} else {
+			a.tvMenuOpen = key
+		}
+	}))
 	if open {
 		a.focus.menuButton = at
 	}
-	chosen := -1
-	ui.PopoverBase(c, b, &open, func(panel ui.Element) {
+	openSig := bindBoolChange(&open, func(v bool) {
+		if v {
+			a.tvMenuOpen = key
+		} else if a.tvMenuOpen == key {
+			a.tvMenuOpen = ""
+			a.focus.want = a.focus.menuButton
+		}
+	})
+	ui.PopoverBase(b, openSig, func(panel ui.Element) {
+		a.tvFocusArrows(panel)
 		a.inRegion(regionMenu, func() {
-			menuPanel(c, panel, 320, 0.45, 48, func() {
+			menuPanel(panel, 320, 0.45, 48, func() {
 				for i, choice := range choices {
-					it := ui.ButtonBase(c.Key(i)).MinHeight(48).Padding(6, 10).Gap(10).Radius(8).AlignItems(ui.Center).
+					it := ui.ButtonBase().Key(i).Style(mygostyle.MinHeight(48), mygostyle.Padding(6, 10), mygostyle.Gap(10), mygostyle.Radius(8), mygostyle.Align(mygostyle.Center)).
 						Label(choice).Role(ui.RoleMenuItemRadio).Checked(i == current)
-					if i == current {
+					if i == current && a.focus.want == -1 && a.focus.restore == -1 {
 						it.AutoFocus()
 					}
-					if a.tvFocus(c, it, i == current) {
-						it.Background(style.Color(colors.Fill))
+					if a.tvFocus(it, i == current) {
+						it.Style(mygostyle.Background(style.Color(colors.Fill)))
 					}
 					it.Children(func() {
-						ui.Box(c).Width(16).Shrink(0).Children(func() {
+						ui.Box().Style(mygostyle.Width(16), mygostyle.NoShrink(true)).Children(func() {
 							if i == current {
-								ui.Icon(c, style.Icon("check", false)).Size(16, 16).TextColor(style.Color(colors.AccentText))
+								ui.Icon(style.Icon("check", false)).Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.TextColor(style.Color(colors.AccentText)))
 							}
 						})
-						style.Text(ui.Text(c, choice), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).SingleLine().Grow(1)
+						style.Text(ui.Text(choice), style.Type().Headline).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true), mygostyle.Grow(1))
 					})
-					if it.Clicked() {
-						chosen, open = i, false
-					}
+					it.OnClick(a.act(func() {
+						tvChoicePending[key] = i
+						a.tvMenuOpen = ""
+						a.focus.want = a.focus.menuButton
+					}))
 				}
 			})
 		})
 	})
-	switch {
-	case open:
-		a.tvMenuOpen = key
-	case a.tvMenuOpen == key:
-		a.tvMenuOpen = ""
-	}
 	return chosen
 }
 
@@ -294,60 +318,61 @@ func (a *App) tvChoiceMenu(c *ui.Context, key, icon, label string, choices []str
 // tab's page from the page to its tab, the page returning to its top;
 // from a tab to Home's; from any deeper page to where it was opened from.
 // An open menu closes by itself.
-func (a *App) tvBack(c *ui.Context) {
-	back := c.Shortcut(0, ui.KeyEscape) || c.Shortcut(0, ui.KeyBackspace)
-	if !back {
-		return
-	}
-	if a.menuOpen() {
-		// Back closes the menu, focus returning to its button.
-		a.userMenuOpen, a.tvMenuOpen = false, ""
-		return
-	}
-	f := &a.focus
-	path := a.router.Path()
-	if !a.places.isPlace(path) {
-		a.goBack()
-		return
-	}
-	if path == "/search" && a.tvSearchBack(c) {
-		// Back from Search's results returns to its keyboard first
-		// (docs/tv.md §6.4).
-		return
-	}
-	if path == "/search" {
-		// Search, which hides the tabs, returns to where it was opened
-		// from, keeping its query and dropping the pending pinyin
-		// (docs/tv.md §4, §6.4).
-		a.searchState.pinyin = ""
-		if a.places.at > 0 {
-			a.router.Go(-1)
-		} else {
-			a.replace("/home")
+func (a *App) tvBack() {
+	handle := a.act(func() {
+		if a.menuOpen() {
+			// Back closes the menu, focus returning to its button.
+			a.userMenuOpen, a.tvMenuOpen = false, ""
+			a.focus.want = a.focus.menuButton
+			return
 		}
-		return
-	}
-	at := f.focused()
-	if at >= 0 && f.items[at].region == regionTabs {
-		if path != "/home" {
-			a.openPlace("/home")
+		f := &a.focus
+		path := a.router.Path()
+		if !a.places.isPlace(path) {
+			a.goBack()
+			return
 		}
-		return
-	}
-	if s, ok := a.scrolls["page:"+a.pagePath]; ok {
-		s.ScrollTo(0, 0, ui.Smooth)
-	}
-	for k, s := range a.scrolls {
-		if !strings.HasPrefix(k, "page:") {
+		if path == "/search" && a.tvSearchBack() {
+			// Back from Search's results returns to its keyboard first
+			// (docs/tv.md §6.4).
+			return
+		}
+		if path == "/search" {
+			// Search, which hides the tabs, returns to where it was opened
+			// from, keeping its query and dropping the pending pinyin
+			// (docs/tv.md §4, §6.4).
+			a.searchState.pinyin = ""
+			if a.places.at > 0 {
+				a.router.Go(-1)
+			} else {
+				a.replace("/home")
+			}
+			return
+		}
+		at := f.focused()
+		if at >= 0 && f.items[at].region == regionTabs {
+			if path != "/home" {
+				a.openPlace("/home")
+			}
+			return
+		}
+		if s, ok := a.scrolls["page:"+a.pagePath]; ok {
 			s.ScrollTo(0, 0, ui.Smooth)
 		}
-	}
-	tab := f.currentTab()
-	if tab < 0 && path != "/home" {
-		// A tab's page without its tab, as Discover with no server
-		// discovering, leaves for Home.
-		a.replace("/home")
-		return
-	}
-	a.focusTo(c, tab)
+		for k, s := range a.scrolls {
+			if !strings.HasPrefix(k, "page:") {
+				s.ScrollTo(0, 0, ui.Smooth)
+			}
+		}
+		tab := f.currentTab()
+		if tab < 0 && path != "/home" {
+			// A tab's page without its tab, as Discover with no server
+			// discovering, leaves for Home.
+			a.replace("/home")
+			return
+		}
+		a.focusTo(tab)
+	})
+	ui.Shortcut(0, ui.KeyEscape, handle)
+	ui.Shortcut(0, ui.KeyBackspace, handle)
 }

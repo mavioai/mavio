@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
@@ -24,7 +25,7 @@ type personState struct {
 // person builds a person's page, opened from the cast on an item's
 // details: their photo, dates, biography and links, and the movies,
 // series and episodes of the server crediting them.
-func (a *App) person(c *ui.Context, r *ui.Route, server, id string) {
+func (a *App) person(r *ui.Route, server, id string) {
 	st := a.personStates[key(server, id)]
 	if st == nil {
 		st = &personState{}
@@ -49,15 +50,15 @@ func (a *App) person(c *ui.Context, r *ui.Route, server, id string) {
 		}
 		return cards, err
 	})
-	if taskStatus(c, t, func() { st.person.key = "" }, nil) {
+	if taskStatus(t, func() { st.person.key = "" }, nil) {
 		return
 	}
 	p := t.value
 	r.Title(p.GetName())
-	colors := style.Colors(c)
-	ui.Scroll(c).TrackScroll(a.pageScroll(a.pagePath)).Fill().Children(func() {
-		ui.Column(c).Gap(32).Padding(0, 0, 40).Children(func() {
-			a.personHeader(c, st, server, p)
+	colors := style.Colors()
+	ui.ScrollView().TrackScroll(a.pageScroll(a.pagePath)).Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+		ui.Column().Style(s.Gap(32), s.Padding(0, 0, 40)).Children(func() {
+			a.personHeader(st, server, p)
 			of := func(kind capiv1.CardKind) []*capiv1.Card {
 				var out []*capiv1.Card
 				for _, card := range cards.value {
@@ -67,14 +68,14 @@ func (a *App) person(c *ui.Context, r *ui.Route, server, id string) {
 				}
 				return out
 			}
-			a.personTitles(c, style.T(c, "person.movies"), of(capiv1.CardKind_CARD_KIND_MOVIE), false)
-			a.personTitles(c, style.T(c, "person.series"), of(capiv1.CardKind_CARD_KIND_SERIES), false)
-			a.personTitles(c, style.T(c, "person.episodes"), of(capiv1.CardKind_CARD_KIND_EPISODE), true)
+			a.personTitles(style.T("person.movies"), of(capiv1.CardKind_CARD_KIND_MOVIE), false)
+			a.personTitles(style.T("person.series"), of(capiv1.CardKind_CARD_KIND_SERIES), false)
+			a.personTitles(style.T("person.episodes"), of(capiv1.CardKind_CARD_KIND_EPISODE), true)
 			switch {
 			case cards.err != nil:
-				style.Text(ui.Text(c, errorMessage(c, cards.err)), style.Type(c).Body).TextColor(style.Color(colors.Danger)).Margin(0, style.Layout(c).Margin)
+				style.Text(ui.Text(errorMessage(cards.err)), style.Type().Body).Style(s.TextColor(style.Color(colors.Danger)), s.Margin(0, style.Layout().Margin))
 			case cards.loaded && len(cards.value) == 0:
-				style.Text(ui.Text(c, style.T(c, "person.none")), style.Type(c).Body).TextColor(style.Color(colors.TextSecondary)).Margin(0, style.Layout(c).Margin)
+				style.Text(ui.Text(style.T("person.none")), style.Type().Body).Style(s.TextColor(style.Color(colors.TextSecondary)), s.Margin(0, style.Layout().Margin))
 			}
 		})
 	})
@@ -89,19 +90,19 @@ func yearsBetween(from, to time.Time) int {
 	return years
 }
 
-func (a *App) personHeader(c *ui.Context, st *personState, server string, p *libraryv1.Person) {
-	colors := style.Colors(c)
+func (a *App) personHeader(st *personState, server string, p *libraryv1.Person) {
+	colors := style.Colors()
 	const w = 208
-	ui.Row(c).Padding(a.pageTop(c), style.Layout(c).Margin, 0).Gap(24).AlignItems(ui.Start).Wrap().Children(func() {
-		ui.Box(c).Size(w, w*1.5).Shrink(0).Radius(14).Clip().Background(style.Color(colors.Fill)).Center().Children(func() {
+	ui.Row().Style(s.Padding(a.pageTop(), style.Layout().Margin, 0), s.Gap(24), s.Align(s.Start), s.Wrap(true)).Children(func() {
+		ui.Box().Style(s.Width(w), s.Height(w*1.5), s.NoShrink(true), s.Radius(14), s.Overflow(s.Clip), s.Background(style.Color(colors.Fill)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 			if bitmap := a.opts.Images.Get(a.imageOf(server, p.GetImages(), libraryv1.ImageKind_IMAGE_KIND_PRIMARY).GetUrl(), w, scale); bitmap != nil {
-				ui.Image(c, bitmap).Fill().Fit(ui.Cover)
+				ui.Image(bitmap).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 			} else {
-				noArtwork(c, "profile", w)
+				noArtwork("profile", w)
 			}
 		})
-		ui.Column(c).Basis(320).Grow(1).MaxWidth(768).Gap(12).Children(func() {
-			style.Text(ui.Text(c, p.GetName()), style.Type(c).Title1).TextColor(style.Color(colors.TextPrimary)).Selectable()
+		ui.Column().Style(s.Basis(320), s.Grow(1), s.MaxWidth(768), s.Gap(12)).Children(func() {
+			style.Text(ui.Text(p.GetName()), style.Type().Title1).Style(s.TextColor(style.Color(colors.TextPrimary))).Selectable()
 			var facts []string
 			if p.HasBirthDate() {
 				born := p.GetBirthDate().AsTime()
@@ -109,47 +110,49 @@ func (a *App) personHeader(c *ui.Context, st *personState, server string, p *lib
 				if p.HasDeathDate() {
 					end = p.GetDeathDate().AsTime()
 				}
-				facts = append(facts, style.T(c, "person.born", "date", longDate(born), "age", yearsBetween(born, end)))
+				facts = append(facts, style.T("person.born", "date", longDate(born), "age", yearsBetween(born, end)))
 			}
 			if p.GetBirthPlace() != "" {
 				facts = append(facts, p.GetBirthPlace())
 			}
 			if p.HasDeathDate() {
-				facts = append(facts, style.T(c, "person.died", "date", longDate(p.GetDeathDate().AsTime())))
+				facts = append(facts, style.T("person.died", "date", longDate(p.GetDeathDate().AsTime())))
 			}
 			for _, f := range facts {
-				style.Text(ui.Text(c, f), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+				style.Text(ui.Text(f), style.Type().Callout).Style(s.TextColor(style.Color(colors.TextSecondary)))
 			}
 			if bio := p.GetOverview(); bio != "" {
-				ui.Column(c).Gap(4).AlignItems(ui.Start).Children(func() {
-					text := style.Text(ui.Text(c, bio), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).Selectable()
+				ui.Column().Style(s.Gap(4), s.Align(s.Start)).Children(func() {
+					attrs := []s.Attr{s.TextColor(style.Color(colors.TextPrimary))}
 					if !st.more {
-						text.MaxLines(5)
+						attrs = append(attrs, s.MaxLines(5))
 					}
-					label := style.T(c, "person.more")
+					style.Text(ui.Text(bio), style.Type().Body).Style(attrs...).Selectable()
+					label := style.T("person.more")
 					if st.more {
-						label = style.T(c, "person.less")
+						label = style.T("person.less")
 					}
-					if linkButton(c, label).Clicked() {
+					linkButton(label).OnClick(func() {
 						st.more = !st.more
-					}
+						a.dirty()
+					})
 				})
 			}
 			if links := p.GetExternalUrls(); len(links) > 0 && a.opts.OpenURL != nil {
-				ui.Row(c).Gap(8).Wrap().Padding(4, 0, 0).Children(func() {
+				ui.Row().Style(s.Gap(8), s.Wrap(true), s.Padding(4, 0, 0)).Children(func() {
 					for i, l := range links {
-						b := ui.ButtonBase(c.Key(i)).Height(30).Padding(0, 14).Gap(6).Radius(design.RadiusFull).AlignItems(ui.Center).
-							Background(style.Color(colors.Fill)).Label(l.GetName())
-						if b.Hovered() {
-							b.Background(style.Color(colors.FillSelected))
-						}
+						b := ui.ButtonBase().Key(i).Style(
+							s.Height(30), s.Padding(0, 14), s.Gap(6), s.Radius(design.RadiusFull), s.Align(s.Center),
+							s.Background(style.Color(colors.Fill)),
+							s.Hover(s.Background(style.Color(colors.FillSelected))),
+						).Label(l.GetName())
 						b.Children(func() {
-							style.Text(ui.Text(c, l.GetName()), style.Type(c).Footnote).FontWeight(600).TextColor(style.Color(colors.TextPrimary))
-							ui.Icon(c, style.Icon("external", false)).Size(14, 14).TextColor(style.Color(colors.TextSecondary))
+							style.Text(ui.Text(l.GetName()), style.Type().Footnote).Style(s.FontWeight(600), s.TextColor(style.Color(colors.TextPrimary)))
+							ui.Icon(style.Icon("external", false)).Style(s.Width(14), s.Height(14), s.TextColor(style.Color(colors.TextSecondary)))
 						})
-						if b.Clicked() {
+						b.OnClick(func() {
 							_ = a.opts.OpenURL(l.GetUrl())
-						}
+						})
 					}
 				})
 			}
@@ -158,40 +161,42 @@ func (a *App) personHeader(c *ui.Context, st *personState, server string, p *lib
 }
 
 // linkButton builds a button of accent text.
-func linkButton(c *ui.Context, label string) ui.Element {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c).Label(label)
+func linkButton(label string) ui.Element {
+	colors := style.Colors()
+	hovered := ui.NewSignal(false)
+	b := ui.ButtonBase().Label(label).OnHover(hovered.Set)
 	b.Children(func() {
-		t := style.Text(ui.Text(c, label), style.Type(c).Callout).FontWeight(600).TextColor(style.Color(colors.AccentText))
-		if b.Hovered() {
-			t.Underline()
-		}
+		style.Text(ui.Text(label), style.Type().Callout).Style(
+			s.FontWeight(600),
+			s.TextColor(style.Color(colors.AccentText)),
+			hoverStyle(hovered, s.Underline(true)),
+		)
 	})
 	return b
 }
 
 // personTitles builds a section of a person's titles, a grid of posters,
 // or of thumbnails when thumb.
-func (a *App) personTitles(c *ui.Context, title string, cards []*capiv1.Card, thumb bool) {
+func (a *App) personTitles(title string, cards []*capiv1.Card, thumb bool) {
 	if len(cards) == 0 {
 		return
 	}
-	colors := style.Colors(c)
-	width, _ := a.gridColumns(c)
+	colors := style.Colors()
+	width, _ := a.gridColumns()
 	if thumb {
-		width, _ = a.thumbColumns(c)
+		width, _ = a.thumbColumns()
 	}
-	ui.Column(c).Gap(12).Children(func() {
-		ui.Row(c).Padding(0, style.Layout(c).Margin).Gap(8).AlignItems(ui.End).Children(func() {
-			style.Text(ui.Text(c, title), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary))
-			style.Text(ui.Text(c, fmt.Sprint(len(cards))), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+	ui.Column().Style(s.Gap(12)).Children(func() {
+		ui.Row().Style(s.Padding(0, style.Layout().Margin), s.Gap(8), s.Align(s.End)).Children(func() {
+			style.Text(ui.Text(title), style.Type().Title3).Style(s.TextColor(style.Color(colors.TextPrimary)))
+			style.Text(ui.Text(fmt.Sprint(len(cards))), style.Type().Callout).Style(s.TextColor(style.Color(colors.TextSecondary)))
 		})
-		ui.Row(c).Padding(0, style.Layout(c).Margin).Gap(style.Layout(c).Gutter).Wrap().Children(func() {
+		ui.Row().Style(s.Padding(0, style.Layout().Margin), s.Gap(style.Layout().Gutter), s.Wrap(true)).Children(func() {
 			for _, card := range cards {
 				if thumb {
-					a.thumbCard(c, card, width)
+					a.thumbCard(card, width)
 				} else {
-					a.posterCard(c, card, width)
+					a.posterCard(card, width)
 				}
 			}
 		})
@@ -200,10 +205,10 @@ func (a *App) personTitles(c *ui.Context, title string, cards []*capiv1.Card, th
 
 // thumbColumns returns the width of the thumbnail cards of a grid filling
 // the page, and how many there are.
-func (a *App) thumbColumns(c *ui.Context) (float32, int) {
-	avail := a.contentWidth - 2*style.Layout(c).Margin
-	gap := style.Layout(c).Gutter
-	cols := max(int((avail+gap)/(style.Layout(c).Thumbnail+gap)), 1)
+func (a *App) thumbColumns() (float32, int) {
+	avail := a.contentWidth - 2*style.Layout().Margin
+	gap := style.Layout().Gutter
+	cols := max(int((avail+gap)/(style.Layout().Thumbnail+gap)), 1)
 	return (avail - gap*float32(cols-1)) / float32(cols), cols
 }
 

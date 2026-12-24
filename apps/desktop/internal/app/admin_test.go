@@ -80,12 +80,14 @@ func TestAdmin(t *testing.T) {
 	open("Logs")
 	want("scan finished", "probe slow", "4 records")
 	h.app.settingsState.admin.logFilter = "tmdb"
+	h.app.dirty()
 	h.tt.Frame()
 	want("fetch metadata", "1 record")
 	if h.tt.HasText("scan finished") {
 		t.Errorf("the filter kept %q", "scan finished")
 	}
 	h.app.settingsState.admin.logFilter = ""
+	h.app.dirty()
 	h.tt.Frame()
 	h.save(shots, "settings-logs")
 

@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/mavioai/mavio/apps/desktop/internal/style"
@@ -25,6 +26,7 @@ const focusFirst = -2
 // focusItem is an element focus moves to in the TV mode, as the frame
 // before laid it out.
 type focusItem struct {
+	el     ui.Element
 	rect   ui.Rect
 	region string
 	// view is the viewport of the row that scrolls it sideways, and scroll
@@ -83,8 +85,16 @@ type focusEngine struct {
 	// one of a grid does, which the page's scroll does not hold.
 	reveal bool
 	// want is the item the frame focuses: its place in the order, or
-	// focusFirst for the page's first; -1 for none.
-	want int
+	// focusFirst for the page's first; -1 for none. restore is the item
+	// focused before a rebuild of the same page, -1 for none.
+	// spatialAt tracks the focused row index on pages with no tvFocus items
+	// (such as settings sections using standard inputs and selects), and
+	// spatialSeed is true while a top-right anchor seeds MyGo's spatial focus
+	// onto the first control.
+	want        int
+	restore     int
+	spatialAt   int
+	spatialSeed bool
 	// at is the item last focused, another element's place after the
 	// items included, location the page it was on, and saved where focus
 	// was on the pages left, by their locations, so that it returns there.
@@ -124,6 +134,12 @@ type focusEngine struct {
 // beginFocus starts the frame's items.
 func (a *App) beginFocus() {
 	f := &a.focus
+	f.restore = -1
+	if f.want == -1 && f.at >= 0 && f.at < len(f.items) && !ui.Current().FocusInOverlay() {
+		if (!a.menuOpen() && f.items[f.at].region != regionMenu) || (a.menuOpen() && f.items[f.at].region == regionMenu) {
+			f.restore = f.at
+		}
+	}
 	f.items, f.region, f.view, f.scroll = f.items[:0], regionPage, ui.Rect{}, nil
 	f.choice, f.choices = 0, 0
 	f.flow, f.column, f.flows, f.columns, f.marks = 0, 0, 0, 0, focusMarks{}
@@ -214,9 +230,9 @@ func (a *App) inScrollRow(view ui.Rect, scroll *ui.ScrollState, fn func()) {
 // it is the current tab or the chosen element of a choice, and reports
 // whether it has focus; outside the TV mode it does nothing and reports
 // false.
-func (a *App) tvFocus(c *ui.Context, el ui.Element, current bool) bool {
+func (a *App) tvFocus(el ui.Element, current bool) bool {
 	f := &a.focus
-	if !style.TV(c) || f.leaving {
+	if !style.TV() || f.leaving {
 		return false
 	}
 	i := len(f.items)
@@ -235,12 +251,13 @@ func (a *App) tvFocus(c *ui.Context, el ui.Element, current bool) bool {
 		f.first = i
 		f.opening = el.ID()
 	}
-	if f.want == i || first {
+	restore := f.want == -1 && f.restore == i && (!a.menuOpen() || f.region == regionMenu)
+	if f.want == i || first || restore {
 		el.Focus()
 		if f.reveal {
-			el.ScrollIntoView()
+			el.ScrollIntoView(ui.ScrollIntoViewOptions{})
 		}
-		f.want, f.reveal = -1, false
+		f.want, f.reveal, f.restore = -1, false, -1
 	}
 	// While a menu is open, focus is in it.
 	focused := el.Focused() && (!a.menuOpen() || f.region == regionMenu)
@@ -248,7 +265,7 @@ func (a *App) tvFocus(c *ui.Context, el ui.Element, current bool) bool {
 		f.at = i
 	}
 	f.items = append(f.items, focusItem{
-		rect: el.Bounds(), region: f.region, view: f.view, scroll: f.scroll, current: current, choice: f.choice, focused: focused, id: el.ID(),
+		el: el, rect: el.Bounds(), region: f.region, view: f.view, scroll: f.scroll, current: current, choice: f.choice, focused: focused, id: el.ID(),
 		flow: f.flow, column: f.column, marks: f.marks,
 	})
 	return focused
@@ -258,12 +275,15 @@ func (a *App) tvFocus(c *ui.Context, el ui.Element, current bool) bool {
 // focus, its content to be black, its corners rounded over a shadow, as a
 // row of the settings or a person of the cast (docs/tv.md §4); it reports
 // whether it has focus.
-func (a *App) tvFocusLit(c *ui.Context, el ui.Element, current bool) bool {
-	if !a.tvFocus(c, el, current) {
+func (a *App) tvFocusLit(el ui.Element, current bool) bool {
+	if !a.tvFocus(el, current) {
 		return false
 	}
-	shadow := style.Color(style.Colors(c).TvFocusShadow)
-	el.Background(ui.RGB(255, 255, 255)).Shadow(0, 8, 24, 0, shadow)
+	shadow := style.Color(style.Colors().TvFocusShadow)
+	el.Style(
+		mygostyle.Background(mygostyle.RGB(255, 255, 255)),
+		mygostyle.Shadow(mygostyle.BoxShadow{Y: 8, Blur: 24, Color: shadow}),
+	)
 	return true
 }
 
@@ -272,13 +292,19 @@ func (a *App) tvFocusLit(c *ui.Context, el ui.Element, current bool) bool {
 // white and over a shadow, its corners rounded by radius, and its layout
 // unchanged, so that nothing around it moves (docs/tv.md §4); it reports
 // whether it has focus.
-func (a *App) tvLink(c *ui.Context, el ui.Element, radius float32) bool {
-	if !a.tvFocus(c, el, false) {
+func (a *App) tvLink(el ui.Element, radius float32) bool {
+	if !a.tvFocus(el, false) {
 		return false
 	}
-	white := ui.RGB(255, 255, 255)
-	el.Background(white).Radius(radius).
-		Shadow(0, 8, 24, 0, style.Color(style.Colors(c).TvFocusShadow)).Shadow(0, 0, 0, 6, white)
+	white := mygostyle.RGB(255, 255, 255)
+	el.Style(
+		mygostyle.Background(white),
+		mygostyle.Radius(radius),
+		mygostyle.Shadow(
+			mygostyle.BoxShadow{Y: 8, Blur: 24, Color: style.Color(style.Colors().TvFocusShadow)},
+			mygostyle.BoxShadow{Spread: 6, Color: white},
+		),
+	)
 	return true
 }
 
@@ -303,8 +329,10 @@ func (a *App) focusPage() {
 		f.saved[f.location] = f.at
 	}
 	f.location, f.want, f.hasLast, f.frames, f.opening = loc, focusFirst, false, 0, 0
+	f.spatialAt, f.spatialSeed = 0, false
 	if i, ok := f.saved[loc]; ok {
 		f.want = i
+		f.spatialAt = i
 	}
 	// Only the pages the router keeps are returned to.
 	if len(f.saved) > maxHistory {
@@ -314,7 +342,24 @@ func (a *App) focusPage() {
 
 // focused returns the item with focus, -1 for none.
 func (f *focusEngine) focused() int {
+	if len(f.items) == 0 {
+		return f.spatialAt
+	}
+	if i := slices.IndexFunc(f.items, func(it focusItem) bool { return it.el.Valid() && it.el.Focused() }); i >= 0 {
+		return i
+	}
 	return slices.IndexFunc(f.items, func(it focusItem) bool { return it.focused })
+}
+
+// refreshBounds updates each item's rect from its laid-out element.
+func (f *focusEngine) refreshBounds() {
+	for i := range f.items {
+		if f.items[i].el.Valid() {
+			if r := f.items[i].el.Bounds(); r.W > 0 || r.H > 0 {
+				f.items[i].rect = r
+			}
+		}
+	}
 }
 
 // focusKeys moves focus with the arrow keys, and gives the page's first
@@ -323,46 +368,42 @@ func (f *focusEngine) focused() int {
 // items do not name lying in the page; an arrow a field keeps, as its
 // caret's, is its own, and in a dialog MyGo moves focus by rows itself
 // (ui.Context.SpatialFocus).
-func (a *App) focusKeys(c *ui.Context, menuOpen bool) {
+func (a *App) focusKeys(menuOpen bool) {
+	c := ui.Current()
 	f := &a.focus
-	c.SpatialFocus()
-	if c.InDialog() {
+	c.SetSpatialFocus(len(f.items) == 0 || c.FocusInOverlay())
+	if c.FocusInOverlay() {
 		return
 	}
 	f.frames++
 	if f.first >= 0 && f.initial > f.first {
 		// The page opens with focus on its initial item in place of its
 		// first, as the details' on Play.
-		a.focusItem(c, f.initial)
-		c.After(0)
+		a.focusItem(f.initial)
+		afterDirty(c, 0)
 		return
 	}
 	if f.want != -1 && f.frames < 2 {
 		// The elements MyGo reports are still the page's before.
-		c.After(0)
+		afterDirty(c, 0)
 		return
 	}
-	a.addOthers(c)
-	if f.lead < 0 {
-		// A page of no items opens on its first element.
-		f.lead = slices.IndexFunc(f.items, func(it focusItem) bool { return it.other })
-	}
-	if f.want >= 0 && f.want < len(f.items) && f.items[f.want].other {
-		// Back on a page, focus returns to the element it was on.
-		a.focusItem(c, f.want)
-		f.want, f.waited = -1, 0
-		c.After(0)
-		return
-	}
-	if f.want == focusFirst && f.frames >= 2 && !slices.ContainsFunc(f.items, func(it focusItem) bool { return it.region == regionPage && !it.other }) {
-		// A page of no items, as a section of the settings, opens at its
-		// first element (docs/tv.md §4).
-		if i := slices.IndexFunc(f.items, func(it focusItem) bool { return it.other }); i >= 0 {
-			a.focusItem(c, i)
-			f.want, f.opening = -1, f.items[i].id
-			c.After(0)
-			return
+	if len(f.items) == 0 {
+		f.at = f.spatialAt
+		if f.want == focusFirst && a.loads.Load() == 0 {
+			if !f.spatialSeed {
+				// Seed spatial focus at the top-right of the settings column
+				// so the next rebuild's spatial keep lands on the first
+				// control rather than a wider control below it.
+				f.spatialSeed = true
+				afterDirty(c, 0)
+			}
+		} else if f.want >= 0 && a.loads.Load() == 0 {
+			f.spatialAt = f.want
+			f.at = f.want
+			f.want = -1
 		}
+		return
 	}
 	if f.want >= len(f.items) {
 		// The element it returns to is not laid out yet; failing it, the
@@ -372,40 +413,30 @@ func (a *App) focusKeys(c *ui.Context, menuOpen bool) {
 		} else {
 			f.want, f.waited = focusFirst, 0
 		}
-		c.After(0)
+		afterDirty(c, 0)
 		return
 	}
 	at := f.focused()
 	if at >= 0 {
 		f.at = at
 	}
-	dir := ui.Key(0)
-	if at >= 0 {
-		// The menu keeps focus within itself.
-		inMenu := f.items[at].region == regionMenu
-		for _, k := range []ui.Key{ui.KeyUp, ui.KeyDown, ui.KeyLeft, ui.KeyRight} {
-			if (inMenu || !c.KeepsArrow(k)) && c.Shortcut(0, k) {
-				dir = k
-			}
-		}
-	}
 	if f.opening != 0 {
 		switch {
-		case dir != 0 || at >= 0 && f.items[at].id != f.opening:
+		case at >= 0 && f.items[at].id != f.opening:
 			f.opening = 0
 		case f.lead >= 0 && f.lead != at:
 			// Items came above the one the page opened on, or it went,
 			// rebuilt below them.
 			f.opening = f.items[f.lead].id
-			a.focusItem(c, f.lead)
-			c.After(0)
+			a.focusItem(f.lead)
+			afterDirty(c, 0)
 			return
 		}
 	}
 	if at >= 0 && f.items[at].rect.W > 0 {
 		f.last, f.hasLast = f.items[at].rect, true
 	}
-	if at < 0 && c.HasFocus() {
+	if at < 0 && c.Root().FocusWithin() {
 		// On an element in no row, as one a popup of MyGo's holds.
 		return
 	}
@@ -417,10 +448,10 @@ func (a *App) focusKeys(c *ui.Context, menuOpen bool) {
 		if f.waited < 2 && unlaid {
 			f.waited++
 		} else if i := f.nearestTo(f.last); i >= 0 {
-			a.focusItem(c, i)
+			a.focusItem(i)
 			f.waited = 0
 		}
-		c.After(0)
+		afterDirty(c, 0)
 		return
 	}
 	if at < 0 {
@@ -428,56 +459,59 @@ func (a *App) focusKeys(c *ui.Context, menuOpen bool) {
 			switch {
 			case slices.ContainsFunc(f.items, func(it focusItem) bool { return it.region == regionPage && !it.other }):
 				f.want = focusFirst
-			case slices.ContainsFunc(f.items, func(it focusItem) bool { return it.other }):
-				// A page of no items, as a section of the settings, at its
-				// first element.
-				i := slices.IndexFunc(f.items, func(it focusItem) bool { return it.other })
-				a.focusItem(c, i)
-				f.opening = f.items[i].id
 			default:
 				f.want = 0
 			}
-			c.After(0)
+			afterDirty(c, 0)
 		}
 		return
-	}
-	if dir == 0 {
-		return
-	}
-	to := f.enter(at, f.step(at, dir))
-	if to < 0 {
-		// Where focus cannot move, the element shakes (docs/tv.md §4).
-		c.ShakeFocus()
-		return
-	}
-	a.focusItem(c, to)
-	c.After(0)
-}
-
-// addOthers adds the elements that take focus which the frame made no
-// items, as fields and buttons of the settings, as items of the page.
-func (a *App) addOthers(c *ui.Context) {
-	f := &a.focus
-	items := make(map[uint64]bool, len(f.items))
-	for _, it := range f.items {
-		items[it.id] = true
-	}
-	for _, e := range c.FocusableElements() {
-		if items[e.ID] {
-			continue
-		}
-		it := focusItem{rect: e.Bounds, region: regionPage, id: e.ID, other: true, focused: e.Focused, view: e.Shown}
-		if e.Shown.W == 0 || e.Shown.H == 0 {
-			// Wholly out of view, as a card a row scrolled away.
-			it.view = ui.Rect{X: e.Bounds.X - 2, W: 1, H: 1}
-		}
-		f.items = append(f.items, it)
 	}
 }
 
-// focusItem gives focus to the item at i, scrolled into view: an item in
+// tvFocusArrows intercepts arrow keys on el before MyGo's built-in spatial
+// focus runs, so tvfocus's own region/flow/row navigation handles them
+// whenever the page has tvFocus items.
+func (a *App) tvFocusArrows(el ui.Element) {
+	el.OnKey(func(ev ui.KeyEvent) bool {
+		if ev.Mods != 0 {
+			return false
+		}
+		switch ev.Key {
+		case ui.KeyUp, ui.KeyDown, ui.KeyLeft, ui.KeyRight:
+		default:
+			return false
+		}
+		cur := ui.Current()
+		if cur.FocusInOverlay() && !a.menuOpen() {
+			return false
+		}
+		f := &a.focus
+		if len(f.items) == 0 {
+			return false
+		}
+		f.refreshBounds()
+		idx := f.focused()
+		if idx < 0 {
+			return false
+		}
+		inMenu := f.items[idx].region == regionMenu
+		if !inMenu {
+			if _, isField := cur.FocusedTextField(); isField && cur.FocusTakesText() && (ev.Key == ui.KeyLeft || ev.Key == ui.KeyRight) {
+				return false
+			}
+		}
+		f.opening = 0
+		to := f.enter(idx, f.step(idx, ev.Key))
+		if to >= 0 {
+			a.focusItem(to)
+			a.dirty()
+		}
+		return true
+	})
+}
+
 // the next frame, another element at once.
-func (a *App) focusItem(c *ui.Context, i int) {
+func (a *App) focusItem(i int) {
 	f := &a.focus
 	if i < 0 || i >= len(f.items) {
 		return
@@ -485,17 +519,19 @@ func (a *App) focusItem(c *ui.Context, i int) {
 	it := f.items[i]
 	if !it.other {
 		f.want = i
-		a.revealItem(c, it)
+		a.revealItem(it)
 		return
 	}
-	c.FocusID(it.id)
+	if it.el.Valid() {
+		it.el.Focus()
+	}
 	// The page stops 200 points below the window's top, and 120 above its
 	// bottom, as for an item; elsewhere, as in the settings' scroll, it
 	// scrolls only to show it.
 	if _, ok := a.scrolls["page:"+a.pagePath]; ok && it.region == regionPage {
-		a.revealItem(c, it)
-	} else {
-		c.RevealID(it.id)
+		a.revealItem(it)
+	} else if it.el.Valid() {
+		it.el.ScrollIntoView(ui.ScrollIntoViewOptions{})
 	}
 }
 
@@ -503,17 +539,23 @@ func (a *App) focusItem(c *ui.Context, i int) {
 // the page stopping 200 points below the window's top, under the tabs,
 // and 120 above its bottom (docs/tv.md §4); an item within the page's
 // first screen returns the page to its top.
-func (a *App) revealItem(c *ui.Context, it focusItem) {
+func (a *App) revealItem(it focusItem) {
+	c := ui.Current()
+	if it.el.Valid() {
+		if r := it.el.Bounds(); r.W > 0 || r.H > 0 {
+			it.rect = r
+		}
+	}
 	if s := it.scroll; s != nil && it.view.W > 0 {
 		// The row keeps the page's margin beside the item, as the web UI's
 		// scroll-padding.
-		room := style.Layout(c).Margin
+		room := style.Layout().Margin
 		r, v := it.rect, it.view
 		switch {
 		case r.X < v.X+room:
-			s.ScrollTo(max(s.X-(v.X+room-r.X), 0), 0, ui.Smooth)
+			s.ScrollTo(max(s.X()-(v.X+room-r.X), 0), 0, ui.Smooth)
 		case r.X+r.W > v.X+v.W-room:
-			s.ScrollTo(min(s.X+(r.X+r.W-(v.X+v.W-room)), s.MaxX), 0, ui.Smooth)
+			s.ScrollTo(min(s.X()+(r.X+r.W-(v.X+v.W-room)), s.MaxX()), 0, ui.Smooth)
 		}
 	}
 	if it.region != regionPage {
@@ -524,15 +566,15 @@ func (a *App) revealItem(c *ui.Context, it focusItem) {
 		a.focus.reveal = true
 		return
 	}
-	_, h := c.Size()
+	_, h := windowSize(c)
 	top, bottom := float32(200), h-120
 	switch r := it.rect; {
-	case r.Y+r.H+page.Y <= h:
+	case r.Y+r.H+page.Y() <= h:
 		page.ScrollTo(0, 0, ui.Smooth)
 	case r.Y < top:
-		page.ScrollTo(0, max(page.Y-(top-r.Y), 0), ui.Smooth)
+		page.ScrollTo(0, max(page.Y()-(top-r.Y), 0), ui.Smooth)
 	case r.Y+r.H > bottom:
-		page.ScrollTo(0, min(page.Y+(r.Y+r.H-bottom), page.MaxY), ui.Smooth)
+		page.ScrollTo(0, min(page.Y()+(r.Y+r.H-bottom), page.MaxY()), ui.Smooth)
 	}
 }
 
@@ -550,6 +592,7 @@ func (f *focusEngine) enter(at, to int) int {
 
 // nearestTo returns the item laid out nearest r, -1 for none.
 func (f *focusEngine) nearestTo(r ui.Rect) int {
+	f.refreshBounds()
 	best, d := -1, float32(math.MaxFloat32)
 	for i, it := range f.items {
 		if it.rect.W == 0 || it.region == regionMenu {
@@ -564,13 +607,14 @@ func (f *focusEngine) nearestTo(r ui.Rect) int {
 }
 
 // focusTo gives focus to the item at i in the next frame.
-func (a *App) focusTo(c *ui.Context, i int) {
+func (a *App) focusTo(i int) {
+	c := ui.Current()
 	if i < 0 || i >= len(a.focus.items) {
 		return
 	}
 	a.focus.want = i
-	a.revealItem(c, a.focus.items[i])
-	c.After(0)
+	a.revealItem(a.focus.items[i])
+	afterDirty(c, 0)
 }
 
 // currentTab returns the current tab's item, -1 for none.

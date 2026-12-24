@@ -23,6 +23,7 @@ func TestIndexerSearch(t *testing.T) {
 
 	// A search lists the releases in a table, the failed indexers above.
 	h.app.settingsState.indexers.query = "orbit"
+	h.app.dirty()
 	h.settle()
 	h.click("Search")
 	want("Orbit.2024.1080p.BluRay.x265-GRP", "Orbit.2024.CAM", "Torrent", "Movies", "42 / 50", "12", "6.4 GB")
@@ -67,6 +68,7 @@ func TestIndexerSearch(t *testing.T) {
 	h.app.router.Push("/home")
 	h.settle()
 	want("Features", "Indexers")
+	_ = h.tt.Hover("Indexers")
 	h.click("Indexers")
 	if got := h.app.router.Path(); got != "/tools/indexer-search" {
 		t.Errorf("path = %q, want = /tools/indexer-search", got)

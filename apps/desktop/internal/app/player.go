@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/plugins/glass"
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"golang.org/x/text/language"
 	"golang.org/x/text/language/display"
@@ -111,8 +112,11 @@ type player struct {
 	pointer [2]float32
 	// scrub is the scrubber's value, in seconds, and scrubbing tells that
 	// the pointer holds it, its seeks to keyframes until it lets go.
-	scrub     float64
-	scrubbing bool
+	scrub        float64
+	scrubbing    bool
+	scrubHovered bool
+	scrubX       float32
+	scrubWidth   float32
 	// reported is when the position was last sent to the core.
 	reported time.Time
 	release  func()
@@ -148,6 +152,10 @@ type player struct {
 	seek playerSeek
 	// subPos is where mpv places the subtitles, in percent of the height.
 	subPos int
+	// barHeight is the bottom controller bar's laid-out height, kept across
+	// rebuilds so liftSubtitles does not dip to 100 while rebuilding.
+	barHeight   float32
+	tvBarHeight float32
 	// recovered tells that the video was loaded again after it failed.
 	recovered bool
 	// swallow tells that a press outside a menu closed it, which the
@@ -230,7 +238,7 @@ func (a *App) play(server, item string, options *capiv1.PlaybackOptions, next ..
 	}
 	if windows && win == nil {
 		var w Window
-		w = a.opts.NewWindow(func(c *ui.Context) { a.playerWindowView(c, w) }, func() { a.windowClosed(w) })
+		w = a.opts.NewWindow(func() { a.playerWindowView(w) }, func() { a.windowClosed(w) })
 		win = w
 	}
 	a.playIn(win, server, item, options, next...)
@@ -597,7 +605,8 @@ func clock(d time.Duration) string {
 }
 
 // languageName names a language code in the app's language.
-func languageName(c *ui.Context, code string) string {
+func languageName(code string) string {
+	c := ui.Current()
 	if code == "" || code == "und" {
 		return ""
 	}
@@ -619,8 +628,8 @@ func languageName(c *ui.Context, code string) string {
 // trackName names a track by its language, then its title, else by its
 // index: a title that only names the language, as "English", is left out,
 // so that two tracks titled Forced read apart by their languages.
-func trackName(c *ui.Context, title, lang string, index int32) string {
-	name := languageName(c, lang)
+func trackName(title, lang string, index int32) string {
+	name := languageName(lang)
 	title = strings.TrimSpace(title)
 	english := ""
 	if tag, err := language.Parse(lang); err == nil && lang != "und" {
@@ -643,13 +652,13 @@ func trackName(c *ui.Context, title, lang string, index int32) string {
 
 // subtitleDetails returns a subtitle's format and flags, and the translator
 // of a translation, in the UI's language.
-func subtitleDetails(c *ui.Context, s *capiv1.SubtitleTrack) string {
+func subtitleDetails(s *capiv1.SubtitleTrack) string {
 	details := []string{strings.ToUpper(s.GetFormat())}
 	if s.GetForced() {
-		details = append(details, style.T(c, "subtitles.forced"))
+		details = append(details, style.T("subtitles.forced"))
 	}
 	if t := s.GetTranslator(); t != "" {
-		details = append(details, style.T(c, "player.translatedBy", "translator", t))
+		details = append(details, style.T("player.translatedBy", "translator", t))
 	}
 	return strings.Join(details, " · ")
 }
@@ -672,26 +681,25 @@ func cmpOr(s ...string) string {
 // volume and m mutes, [ and ] change the speed and \ resets it, s saves a
 // screenshot in the Pictures folder, f enters full screen; Escape closes
 // the menu, then leaves full screen, then the player.
-func (a *App) playerKeys(c *ui.Context, p *player) {
+func (a *App) playerKeys(p *player) {
 	// The assistant's panel over the player takes the keys.
 	if a.assistant.open && a.assistant.win == p.win {
 		return
 	}
-	pressed := func(keys ...ui.Key) bool {
-		for _, k := range keys {
-			if c.Shortcut(0, k) {
-				p.input, p.hidden = c.Now(), false
-				return true
-			}
-		}
-		return false
-	}
-	if style.TV(c) {
-		a.tvPlayerKeys(c, p, pressed)
+	if style.TV() {
+		a.tvPlayerKeys(p)
 		return
 	}
-	switch {
-	case pressed(ui.KeyEscape):
+	bind := func(fn func(), keys ...ui.Key) {
+		for _, k := range keys {
+			ui.Shortcut(0, k, func() {
+				p.input, p.hidden = ui.Current().Now(), false
+				fn()
+				a.dirty()
+			})
+		}
+	}
+	bind(func() {
 		switch {
 		case p.menu != menuNone:
 			p.menu = menuNone
@@ -700,29 +708,18 @@ func (a *App) playerKeys(c *ui.Context, p *player) {
 		default:
 			a.closePlayer(p, true)
 		}
-	case pressed(ui.KeySpace, ui.KeyK):
-		a.togglePause(p)
-	case pressed(ui.KeyLeft, ui.KeyJ):
-		a.seekBy(p, -10*time.Second)
-	case pressed(ui.KeyRight, ui.KeyL):
-		a.seekBy(p, 10*time.Second)
-	case pressed(ui.KeyF):
-		a.toggleFullScreen(p)
-	case pressed(ui.KeyM):
-		a.toggleMute(c.Now(), p)
-	case pressed(ui.KeyUp):
-		a.changeVolume(c.Now(), p, 5)
-	case pressed(ui.KeyDown):
-		a.changeVolume(c.Now(), p, -5)
-	case pressed(ui.KeyBracketLeft):
-		a.stepSpeed(c.Now(), p, -1)
-	case pressed(ui.KeyBracketRight):
-		a.stepSpeed(c.Now(), p, 1)
-	case pressed(ui.KeyBackslash):
-		a.stepSpeed(c.Now(), p, 0)
-	case pressed(ui.KeyS):
-		a.screenshot(c, p)
-	}
+	}, ui.KeyEscape)
+	bind(func() { a.togglePause(p) }, ui.KeySpace, ui.KeyK)
+	bind(func() { a.seekBy(p, -10*time.Second) }, ui.KeyLeft, ui.KeyJ)
+	bind(func() { a.seekBy(p, 10*time.Second) }, ui.KeyRight, ui.KeyL)
+	bind(func() { a.toggleFullScreen(p) }, ui.KeyF)
+	bind(func() { a.toggleMute(ui.Current().Now(), p) }, ui.KeyM)
+	bind(func() { a.changeVolume(ui.Current().Now(), p, 5) }, ui.KeyUp)
+	bind(func() { a.changeVolume(ui.Current().Now(), p, -5) }, ui.KeyDown)
+	bind(func() { a.stepSpeed(ui.Current().Now(), p, -1) }, ui.KeyBracketLeft)
+	bind(func() { a.stepSpeed(ui.Current().Now(), p, 1) }, ui.KeyBracketRight)
+	bind(func() { a.stepSpeed(ui.Current().Now(), p, 0) }, ui.KeyBackslash)
+	bind(func() { a.screenshot(p) }, ui.KeyS)
 }
 
 // changeVolume changes p's volume by d and tells it.
@@ -772,7 +769,8 @@ func (a *App) stepSpeed(now time.Time, p *player, step int) {
 
 // screenshot saves the picture, without the subtitles, as a PNG in the
 // Pictures folder, named after what plays and where, and tells it.
-func (a *App) screenshot(c *ui.Context, p *player) {
+func (a *App) screenshot(p *player) {
+	c := ui.Current()
 	home, err := os.UserHomeDir()
 	if err != nil || p.video == nil {
 		return
@@ -791,7 +789,7 @@ func (a *App) screenshot(c *ui.Context, p *player) {
 		p.notice = playerNotice{icon: "error", text: err.Error(), level: -1, at: c.Now()}
 		return
 	}
-	p.notice = playerNotice{icon: "photos", text: style.T(c, "player.screenshotSaved"), level: -1, at: c.Now()}
+	p.notice = playerNotice{icon: "photos", text: style.T("player.screenshotSaved"), level: -1, at: c.Now()}
 }
 
 // playerScrolled takes a turn of the wheel or trackpad over the picture,
@@ -799,8 +797,8 @@ func (a *App) screenshot(c *ui.Context, p *player) {
 // volume, the axis held for the gesture, as the Mac app's; over the
 // controller up and down seek too. MyGo tells not a gesture's phases, so
 // one ends as the turns pause.
-func (a *App) playerScrolled(p *player, ev ui.InputEvent, bar bool) {
-	now := ev.Time
+func (a *App) playerScrolled(p *player, ev ui.ScrollEvent, bar bool) {
+	now := ui.Current().Now()
 	p.input, p.hidden = now, false
 	// Fingers to the right and up, with the system's natural scrolling.
 	right, up := -float64(ev.DX), float64(ev.DY)
@@ -950,31 +948,40 @@ func (a *App) isFullScreen(p *player) bool {
 
 // playerWindowView builds a window of the player's: the player showing in
 // it, titled after what it plays.
-func (a *App) playerWindowView(c *ui.Context, win Window) {
+func (a *App) playerWindowView(win Window) {
+	c := ui.Current()
 	c.SetTheme(style.Theme(true, false))
-	a.windowKeys(c)
-	p := a.playerOf(win)
-	if win == nil || p == nil {
-		ui.Box(c).Fill().Background(ui.RGB(0, 0, 0)).DragWindow()
-		return
-	}
-	if title := headerTitle(p.details.value); title != "" && title != p.title {
-		p.title = title
-		win.SetTitle(title)
-	}
-	a.playerView(c, p)
-	a.assistantPanel(c, win)
+	a.windowKeys()
+	ui.Dynamic(func() {
+		prev := viewApp
+		viewApp = a
+		defer func() { viewApp = prev }()
+		_ = a.rev.Get()
+		_ = c.Size().Get()
+		style.SetLocale(c.Locale())
+		p := a.playerOf(win)
+		if win == nil || p == nil {
+			ui.Box().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill), mygostyle.Background(mygostyle.RGB(0, 0, 0))).DragWindow()
+			return
+		}
+		if title := headerTitle(p.details.value); title != "" && title != p.title {
+			p.title = title
+			win.SetTitle(title)
+		}
+		a.playerView(p)
+		a.assistantPanel(win)
+	})
 }
 
 // playerView builds player p: the video under the on-screen controller
 // (docs/clients.md §6.5).
-func (a *App) playerView(c *ui.Context, p *player) {
-	c.SetTheme(style.Theme(true, style.TV(c)))
-	a.playerKeys(c, p)
+func (a *App) playerView(p *player) {
+	c := ui.Current()
+	a.playerKeys(p)
 	if !a.playing(p) {
 		return
 	}
-	tv := style.TV(c)
+	tv := style.TV()
 	load(a, &p.details, key("details", p.server, p.item), func(ctx context.Context) (*capiv1.Details, error) {
 		return a.getDetails(ctx, p.server, p.item)
 	})
@@ -989,53 +996,61 @@ func (a *App) playerView(c *ui.Context, p *player) {
 	shown := p.controlsShown(now)
 	if shown && idle < controlsTimeout {
 		// Hidden then, until the pointer moves or a key is pressed.
-		c.After(controlsTimeout - idle)
+		afterDirty(c, controlsTimeout-idle)
 	}
-	black := ui.RGB(0, 0, 0)
-	root := ui.Box(c).Fill().Background(black)
-	if x, y, ok := root.PointerPosition(); ok && (x != p.pointer[0] || y != p.pointer[1]) {
-		p.pointer = [2]float32{x, y}
-		p.input, p.hidden = now, false
-	}
+	black := mygostyle.RGB(0, 0, 0)
+	root := ui.Box().Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill), mygostyle.Background(black))
+	root.OnPointerMove(func(x, y float32) {
+		if x != p.pointer[0] || y != p.pointer[1] {
+			now := ui.Current().Now()
+			wasShown := p.controlsShown(now)
+			p.pointer = [2]float32{x, y}
+			p.input, p.hidden = now, false
+			if !wasShown {
+				a.dirty()
+			}
+		}
+	})
 	root.Children(func() {
 		if p.video != nil && p.video.View() != nil {
-			ui.NativeVideo(c, p.video.View()).Absolute().Top(0).Left(0).Right(0).Bottom(0)
+			ui.NativeVideo(p.video.View()).Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Right(0), mygostyle.Bottom(0))
 		}
-		surface := ui.Box(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).DragWindow()
+		surface := ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Right(0), mygostyle.Bottom(0)).DragWindow()
 		if !shown && !tv {
 			// The pointer hides with the controller.
-			surface.Cursor(ui.CursorNone)
+			surface.Style(mygostyle.Cursor(mygostyle.CursorNone))
 		}
 		if !tv {
-			surface.HandleInput(func(ev ui.InputEvent) bool {
-				if ev.Kind != ui.InputScroll {
-					return false
-				}
+			surface.OnScroll(func(ev ui.ScrollEvent) bool {
 				a.playerScrolled(p, ev, false)
+				a.dirty()
 				return true
 			})
 		}
 		if tv && p.tv.tab == tabNone {
 			// Focus outside the tabs and the panel is on an element of its
 			// own, which shows it nowhere and leaves select to the keys.
-			sink := ui.Box(c).Absolute().Top(0).Left(0).Size(1, 1).PassThrough().Focusable().FocusRing(false)
+			sink := ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Width(1), mygostyle.Height(1)).PassThrough(true).Focusable().FocusRing(false)
 			if !sink.Focused() {
 				sink.Focus()
 			}
 		}
-		clicked := surface.Clicked()
-		if p.swallow && (clicked || !surface.Pressed()) {
-			p.swallow, clicked = false, false
-		}
-		if surface.DoubleClicked() {
-			a.toggleFullScreen(p)
-		} else if clicked {
+		surface.OnPointer(func(ev ui.PointerEvent) {
+			if ev.Kind == ui.PointerPress && ev.Button == 0 && ev.Clicks >= 2 {
+				a.toggleFullScreen(p)
+				a.dirty()
+			}
+		}).OnClick(a.act(func() {
+			if p.swallow {
+				p.swallow = false
+				return
+			}
 			if p.tv.tab != tabNone {
 				p.tv.tab, p.tv.inPanel = tabNone, false
 			} else {
 				a.togglePause(p)
 			}
-		}
+		}))
 		// After a seek's beat the old frame hides, the subtitles drawn on
 		// it too, behind the activity indicator.
 		hiding := false
@@ -1046,40 +1061,46 @@ func (a *App) playerView(c *ui.Context, p *player) {
 			if since := now.Sub(p.seek.at); since >= seekBeat {
 				hiding = true
 			} else {
-				c.After(seekBeat - since)
+				afterDirty(c, seekBeat-since)
 			}
 		}
 		if hiding {
-			ui.Box(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Background(black).PassThrough()
+			ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Right(0), mygostyle.Bottom(0), mygostyle.Background(black)).PassThrough(true)
 		}
 		if (p.playback == nil || p.loading) && p.err == nil || p.state.Buffering && !p.seek.pending || hiding {
-			ui.Box(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Center().PassThrough().Children(func() {
-				ui.Spinner(c).Size(48, 48).TextColor(ui.RGBA(255, 255, 255, 0.7))
+			ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Right(0), mygostyle.Bottom(0), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).PassThrough(true).Children(func() {
+				ui.Spinner().Style(mygostyle.Width(48), mygostyle.Height(48), mygostyle.TextColor(mygostyle.RGBA(255, 255, 255, 0.7)))
 			})
 		}
 		// Keyed, the controls keep their state, as their fade and the
 		// bottom bar's height, as the activity indicator before them comes
 		// and goes.
 		if tv {
-			a.liftSubtitles(c, p, a.tvController(c, p, shown))
+			a.liftSubtitles(p, a.tvController(p, shown))
 		} else {
-			controls := ui.Box(c.Key("controls")).Absolute().Top(0).Left(0).Right(0).Bottom(0).PassThrough()
-			controls.Opacity(controls.Animate("shown", boolf(shown), 300*time.Millisecond))
+			controls := ui.Box().Key("controls").Style(
+				mygostyle.Position(mygostyle.Absolute),
+				mygostyle.Top(0),
+				mygostyle.Left(0),
+				mygostyle.Right(0),
+				mygostyle.Bottom(0),
+				mygostyle.Opacity(boolf(shown)),
+			).PassThrough(true)
 			lift := float32(0)
 			if shown {
 				controls.Children(func() {
-					a.playerTopBar(c, p)
+					a.playerTopBar(p)
 					// The subtitles 8 DIPs above the controls.
-					lift = a.playerBottomBar(c, p) + 8
+					lift = a.playerBottomBar(p) + 8
 				})
 			}
-			a.liftSubtitles(c, p, lift)
-			if opacity, ok := noticeOpacity(c, p.notice, noticeTime); ok {
-				playerNoticeView(c, p.notice).Opacity(opacity)
+			a.liftSubtitles(p, lift)
+			if opacity, ok := noticeOpacity(p.notice, noticeTime); ok {
+				playerNoticeView(p.notice).Style(mygostyle.Opacity(opacity))
 			}
 		}
 		if p.err != nil {
-			a.playerError(c, p)
+			a.playerError(p)
 		}
 	})
 }
@@ -1087,15 +1108,14 @@ func (a *App) playerView(c *ui.Context, p *player) {
 // playerNoticeView builds a notice at the picture's top leading corner, as
 // the web UI's and the Mac app's: its icon and text, and its level as a
 // bar after them.
-func playerNoticeView(c *ui.Context, n playerNotice) ui.Element {
-	white := ui.RGB(255, 255, 255)
-	return ui.Row(c).Absolute().Top(80).Left(20).Padding(8, 16, 8, 14).Gap(12).Radius(10).AlignItems(ui.Center).
-		Background(ui.RGBA(0, 0, 0, 0.6)).PassThrough().Children(func() {
-		ui.Icon(c, style.Icon(n.icon, true)).Size(18, 18).TextColor(white)
-		style.Text(ui.Text(c, n.text), style.Type(c).Headline).FontWeight(600).FontFeatures("tnum").TextColor(white).SingleLine()
+func playerNoticeView(n playerNotice) ui.Element {
+	white := mygostyle.RGB(255, 255, 255)
+	return ui.Row().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(80), mygostyle.Left(20), mygostyle.Padding(8, 16, 8, 14), mygostyle.Gap(12), mygostyle.Radius(10), mygostyle.Align(mygostyle.Center), mygostyle.Background(mygostyle.RGBA(0, 0, 0, 0.6))).PassThrough(true).Children(func() {
+		ui.Icon(style.Icon(n.icon, true)).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.TextColor(white))
+		style.Text(ui.Text(n.text), style.Type().Headline).Style(mygostyle.FontWeight(600), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(white), mygostyle.SingleLine(true))
 		if n.level >= 0 {
 			level := float32(min(n.level, 1))
-			ui.Box(c).Size(100, 6).Draw(func(pt *ui.Painter, r ui.Rect) {
+			ui.Box().Style(mygostyle.Width(100), mygostyle.Height(6)).Draw(func(pt *ui.Painter, r ui.Rect) {
 				pt.Fill(r, white.Alpha(0.3), 3)
 				pt.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * level, H: r.H}, white, 3)
 			})
@@ -1106,8 +1126,9 @@ func playerNoticeView(c *ui.Context, n playerNotice) ui.Element {
 // liftSubtitles places the subtitles above the controller while it shows,
 // lift DIPs from the bottom, and back where they were as it hides, as the
 // web UI's. mpv's place of 100 % keeps the look's margin under them.
-func (a *App) liftSubtitles(c *ui.Context, p *player, lift float32) {
-	_, h := c.Size()
+func (a *App) liftSubtitles(p *player, lift float32) {
+	c := ui.Current()
+	_, h := windowSize(c)
 	pos := 100
 	if lift > 0 && h > 0 {
 		margin := a.subtitleLookOf(p.server).margin
@@ -1166,45 +1187,58 @@ func boolf(b bool) float32 {
 }
 
 // playerButton builds a round button of the controller.
-func playerButton(c *ui.Context, icon, label string, fill, active bool, size float32) ui.Element {
-	white := ui.RGB(255, 255, 255)
-	b := ui.ButtonBase(c).Size(size, size).Radius(size / 2).Center().Label(label).Tooltip(label)
-	switch {
-	case b.Hovered():
-		b.Background(white.Alpha(0.15))
-	case active:
-		b.Background(white.Alpha(0.2))
+func playerButton(icon, label string, fill, active bool, size float32) ui.Element {
+	white := mygostyle.RGB(255, 255, 255)
+	attrs := []mygostyle.Attr{
+		mygostyle.Width(size),
+		mygostyle.Height(size),
+		mygostyle.Radius(size / 2),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Justify(mygostyle.Center),
+		mygostyle.Hover(mygostyle.Background(white.Alpha(0.15))),
+		mygostyle.Pressed(mygostyle.Opacity(0.8)),
 	}
-	if b.Pressed() {
-		b.Opacity(0.8)
+	if active {
+		attrs = append(attrs, mygostyle.Background(white.Alpha(0.2)))
 	}
+	b := ui.ButtonBase().Style(attrs...).Label(label).Tooltip(label)
 	iconSize := float32(22)
 	if size > 44 {
 		iconSize = 30
 	}
 	b.Children(func() {
-		ui.Icon(c, style.Icon(icon, fill)).Size(iconSize, iconSize).TextColor(white)
+		ui.Icon(style.Icon(icon, fill)).Style(mygostyle.Width(iconSize), mygostyle.Height(iconSize), mygostyle.TextColor(white))
 	})
 	return b
 }
 
 // playerTopBar builds the title and, in the app's window, the way back;
 // a window of the player's closes as windows do. It drags the window.
-func (a *App) playerTopBar(c *ui.Context, p *player) {
-	white := ui.RGB(255, 255, 255)
+func (a *App) playerTopBar(p *player) {
+	white := mygostyle.RGB(255, 255, 255)
 	card := p.details.value.GetCard()
-	bar := ui.Row(c).Absolute().Top(0).Left(0).Right(0).Padding(28, 20, 48).Gap(12).AlignItems(ui.Center).DragWindow().
-		LinearGradient(ui.LinearGradient{Angle: 180, From: ui.RGBA(0, 0, 0, 0.75), To: ui.RGBA(0, 0, 0, 0)})
+	bar := ui.Row().Style(
+		mygostyle.Position(mygostyle.Absolute),
+		mygostyle.Top(0),
+		mygostyle.Left(0),
+		mygostyle.Right(0),
+		mygostyle.Gap(12),
+		mygostyle.Align(mygostyle.Center),
+		mygostyle.Padding(28, 20, 48),
+		ui.GradientFill(ui.LinearGradient{Angle: 180, From: mygostyle.RGBA(0, 0, 0, 0.75), To: mygostyle.RGBA(0, 0, 0, 0)}),
+	).DragWindow()
+
 	bar.Children(func() {
-		if p.win == nil && playerButton(c, "back", style.T(c, "player.back"), false, false, 44).Clicked() {
-			a.closePlayer(p, true)
-			return
+		if p.win == nil {
+			playerButton("back", style.T("player.back"), false, false, 44).OnClick(a.act(func() {
+				a.closePlayer(p, true)
+			}))
 		}
-		ui.Column(c).MinWidth(0).Grow(1).Children(func() {
+		ui.Column().Style(mygostyle.MinWidth(0), mygostyle.Grow(1)).Children(func() {
 			if card.GetKind() == capiv1.CardKind_CARD_KIND_EPISODE && card.GetSubtitle() != "" {
-				style.Text(ui.Text(c, card.GetSubtitle()), style.Type(c).Footnote).TextColor(white.Alpha(0.7)).SingleLine()
+				style.Text(ui.Text(card.GetSubtitle()), style.Type().Footnote).Style(mygostyle.TextColor(white.Alpha(0.7)), mygostyle.SingleLine(true))
 			}
-			style.Text(ui.Text(c, headerTitle(p.details.value)), style.Type(c).Title3).FontWeight(600).TextColor(white).SingleLine()
+			style.Text(ui.Text(headerTitle(p.details.value)), style.Type().Title3).Style(mygostyle.FontWeight(600), mygostyle.TextColor(white), mygostyle.SingleLine(true))
 		})
 	})
 }
@@ -1212,116 +1246,136 @@ func (a *App) playerTopBar(c *ui.Context, p *player) {
 // playerBottomBar builds the scrubber and the controls under it, and
 // returns how high above the bottom they reach, the subtitles' place over
 // them.
-func (a *App) playerBottomBar(c *ui.Context, p *player) float32 {
-	white := ui.RGB(255, 255, 255)
+func (a *App) playerBottomBar(p *player) float32 {
+	c := ui.Current()
+	white := mygostyle.RGB(255, 255, 255)
 	total := p.state.Duration
 	if total == 0 {
 		total = time.Duration(p.details.value.GetCard().GetRuntimeMs()) * time.Millisecond
 	}
 	// The gradient reaches over the picture, high above the controls.
 	const fade = 64
-	bar := ui.Column(c).Absolute().Left(0).Right(0).Bottom(0).Padding(fade, 20, 16).Gap(8)
-	bar.HandleInput(func(ev ui.InputEvent) bool {
-		if ev.Kind != ui.InputScroll {
-			return false
-		}
+	bar := ui.Column().Style(
+		mygostyle.Position(mygostyle.Absolute),
+		mygostyle.Left(0),
+		mygostyle.Right(0),
+		mygostyle.Bottom(0),
+		mygostyle.Gap(8),
+		mygostyle.Padding(fade, 20, 16),
+		ui.GradientFill(ui.LinearGradient{Angle: 0, Stops: []ui.GradientStop{
+			{At: 0, Color: mygostyle.RGBA(0, 0, 0, 0.85)}, {At: 0.5, Color: mygostyle.RGBA(0, 0, 0, 0.4)}, {At: 1, Color: mygostyle.RGBA(0, 0, 0, 0)},
+		}}),
+	)
+	bar.OnScroll(func(ev ui.ScrollEvent) bool {
 		a.playerScrolled(p, ev, true)
+		a.dirty()
 		return true
 	})
-	bar.LinearGradient(ui.LinearGradient{Angle: 0, Stops: []ui.GradientStop{
-		{At: 0, Color: ui.RGBA(0, 0, 0, 0.85)}, {At: 0.5, Color: ui.RGBA(0, 0, 0, 0.4)}, {At: 1, Color: ui.RGBA(0, 0, 0, 0)},
-	}}).
-		Children(func() {
-			// The time played and the time left on either side of the
-			// scrubber, as the Mac app's.
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-				times := func(s string) {
-					style.Text(ui.Text(c, s), style.Type(c).Footnote).TextColor(white.Alpha(0.85)).FontFeatures("tnum").SingleLine()
-				}
-				times(clock(p.state.Position))
-				ui.Box(c).Grow(1).MinWidth(0).Children(func() { a.scrubber(c, p, total) })
-				times("-" + clock(max(total-p.state.Position, 0)))
-			})
-			// As the Mac app's: playing and the sound on the leading side,
-			// the menus and the window on the trailing one, with no buttons
-			// seeking back and forward.
-			ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
-				label, icon := style.T(c, "player.pause"), "pause"
-				if p.state.Paused {
-					label, icon = style.T(c, "player.play"), "play"
-				}
-				if playerButton(c, icon, label, true, false, 48).Clicked() {
-					a.togglePause(p)
-				}
-				label, icon = style.T(c, "player.mute"), "volume"
-				if p.state.Muted {
-					label, icon = style.T(c, "player.unmute"), "mute"
-				}
-				if playerButton(c, icon, label, false, false, 44).Clicked() {
-					a.toggleMute(c.Now(), p)
-				}
-				a.volumeSlider(c, p)
-				if len(p.next) > 0 && playerButton(c, "next", style.T(c, "player.nextEpisode"), true, false, 44).Clicked() {
-					a.playNext(p)
-				}
-				ui.Spacer(c)
-				if a.assistantOn(c) {
-					b := playerButton(c, "microphone", style.T(c, "assistant.title"), a.assistant.open, false, 44)
-					switch {
-					case a.voiceOn():
-						a.voicePress(c, b, "player-button", p.win)
-					case b.Clicked():
-						a.openAssistant(p.win)
-					}
-				}
-				a.rowMenu(c, p, menuSpeed, "speed", false, style.T(c, "player.speed"), func(close func()) { a.speedMenu(c, p, close) })
-				if len(p.playback.GetSubtitles()) > 0 {
-					on := p.playback.GetSubtitleStreamIndex() >= 0
-					a.rowMenu(c, p, menuSubtitles, "subtitles", on, style.T(c, "player.subtitles"), func(close func()) { a.subtitlesMenu(c, p, close) })
-				}
-				a.rowMenu(c, p, menuAudio, "audio", false, style.T(c, "player.audio"), func(close func()) { a.audioMenu(c, p, close) })
-				a.rowMenu(c, p, menuQuality, "quality", false, style.T(c, "player.quality"), func(close func()) { a.qualityMenu(c, p, close) })
-				if p.playback != nil {
-					a.rowMenu(c, p, menuInfo, "info", false, style.T(c, "player.info"), func(func()) { a.infoMenu(c, p) })
-				}
-				icon = "fullScreen"
-				if a.isFullScreen(p) {
-					icon = "exitFullScreen"
-				}
-				if playerButton(c, icon, style.T(c, "player.fullScreen"), false, false, 44).Clicked() {
-					a.toggleFullScreen(p)
-				}
-			})
+	bar.Children(func() {
+		// The time played and the time left on either side of the
+		// scrubber, as the Mac app's.
+		ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
+			times := func(s string) {
+				style.Text(ui.Text(s), style.Type().Footnote).Style(mygostyle.TextColor(white.Alpha(0.85)), mygostyle.FontFeatures("tnum"), mygostyle.SingleLine(true))
+			}
+			times(clock(p.state.Position))
+			ui.Box().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() { a.scrubber(p, total) })
+			times("-" + clock(max(total-p.state.Position, 0)))
 		})
-	return bar.LayoutBounds().H - fade
+		// As the Mac app's: playing and the sound on the leading side,
+		// the menus and the window on the trailing one, with no buttons
+		// seeking back and forward.
+		ui.Row().Style(mygostyle.Gap(4), mygostyle.Align(mygostyle.Center)).Children(func() {
+			label, icon := style.T("player.pause"), "pause"
+			if p.state.Paused {
+				label, icon = style.T("player.play"), "play"
+			}
+			playerButton(icon, label, true, false, 48).OnClick(a.act(func() {
+				a.togglePause(p)
+			}))
+			label, icon = style.T("player.mute"), "volume"
+			if p.state.Muted {
+				label, icon = style.T("player.unmute"), "mute"
+			}
+			playerButton(icon, label, false, false, 44).OnClick(a.act(func() {
+				a.toggleMute(c.Now(), p)
+			}))
+			a.volumeSlider(p)
+			if len(p.next) > 0 {
+				playerButton("next", style.T("player.nextEpisode"), true, false, 44).OnClick(a.act(func() {
+					a.playNext(p)
+				}))
+			}
+			ui.Spacer()
+			if a.assistantOn() {
+				b := playerButton("microphone", style.T("assistant.title"), a.assistant.open, false, 44)
+				if a.voiceOn() {
+					a.voicePress(b, "player-button", p.win)
+				} else {
+					b.OnClick(a.act(func() { a.openAssistant(p.win) }))
+				}
+			}
+			a.rowMenu(p, menuSpeed, "speed", false, style.T("player.speed"), func(close func()) { a.speedMenu(p, close) })
+			if len(p.playback.GetSubtitles()) > 0 {
+				on := p.playback.GetSubtitleStreamIndex() >= 0
+				a.rowMenu(p, menuSubtitles, "subtitles", on, style.T("player.subtitles"), func(close func()) { a.subtitlesMenu(p, close) })
+			}
+			a.rowMenu(p, menuAudio, "audio", false, style.T("player.audio"), func(close func()) { a.audioMenu(p, close) })
+			a.rowMenu(p, menuQuality, "quality", false, style.T("player.quality"), func(close func()) { a.qualityMenu(p, close) })
+			if p.playback != nil {
+				a.rowMenu(p, menuInfo, "info", false, style.T("player.info"), func(func()) { a.infoMenu(p) })
+			}
+			icon = "fullScreen"
+			if a.isFullScreen(p) {
+				icon = "exitFullScreen"
+			}
+			playerButton(icon, style.T("player.fullScreen"), false, false, 44).OnClick(a.act(func() {
+				a.toggleFullScreen(p)
+			}))
+		})
+	})
+	bar.Draw(func(_ *ui.Painter, r ui.Rect) {
+		if r.H > fade {
+			p.barHeight = r.H
+			a.liftSubtitles(p, r.H-fade+8)
+		}
+	})
+	if h := bar.LayoutBounds().H; h > fade {
+		p.barHeight = h
+	}
+	if p.barHeight > fade {
+		return p.barHeight - fade
+	}
+	return 0
 }
 
 // volumeSlider builds the slider of the volume beside the mute button.
-func (a *App) volumeSlider(c *ui.Context, p *player) {
-	white := ui.RGB(255, 255, 255)
-	v := ui.SliderBase(c, &p.volumeValue, 0, 100).Width(96).Height(20).Padding(0, 6).Label(style.T(c, "player.volume"))
-	held := v.Pressed() || v.Dragging()
-	if v.Changed() {
+func (a *App) volumeSlider(p *player) {
+	white := mygostyle.RGB(255, 255, 255)
+	p.volumeValue = float64(p.volume)
+	if p.state.Muted {
+		p.volumeValue = 0
+	}
+	volSig := bindSignal(&p.volumeValue, func(val float64) {
 		if p.state.Muted {
 			p.state.Muted = false
 			a.setVideo(p, "mute", "no")
 		}
-		a.setVolume(p, int(math.Round(p.volumeValue)))
-	} else if !held {
-		p.volumeValue = float64(p.volume)
-		if p.state.Muted {
-			p.volumeValue = 0
-		}
-	}
-	active := v.Hovered() || held
+		a.setVolume(p, int(math.Round(val)))
+		a.dirty()
+	})
+	hovered, held := false, false
+	v := ui.SliderBase(volSig, 0, 100).Style(mygostyle.Width(96), mygostyle.Height(20), mygostyle.Padding(0, 6)).Label(style.T("player.volume"))
+	v.OnHover(func(in bool) { hovered = in; v.Repaint() })
+	v.OnPress(func(down bool) { held = down; v.Repaint() })
 	v.Draw(func(pt *ui.Painter, r ui.Rect) {
 		h := float32(4)
 		x0, w := r.X+6, r.W-12
 		y := r.Y + (r.H-h)/2
-		at := w * float32(p.volumeValue/100)
+		at := w * float32(volSig.Peek()/100)
 		pt.Fill(ui.Rect{X: x0, Y: y, W: w, H: h}, white.Alpha(0.3), h/2)
 		pt.Fill(ui.Rect{X: x0, Y: y, W: at, H: h}, white, h/2)
-		if active {
+		if hovered || held {
 			pt.Fill(ui.Rect{X: x0 + at - 6, Y: r.Y + r.H/2 - 6, W: 12, H: 12}, white, 6)
 		}
 	})
@@ -1330,30 +1384,44 @@ func (a *App) volumeSlider(c *ui.Context, p *player) {
 // scrubber builds the timeline: a slim bar that thickens under the
 // pointer, marked where the chapters start, and over the time under the
 // pointer, as the Mac app's, its thumbnail, its chapter and the time.
-func (a *App) scrubber(c *ui.Context, p *player, total time.Duration) {
-	white := ui.RGB(255, 255, 255)
+func (a *App) scrubber(p *player, total time.Duration) {
+	white := mygostyle.RGB(255, 255, 255)
 	hi := max(total.Seconds(), 1)
 	chapters := p.source().GetChapters()
-	ui.Box(c).FillWidth().Children(func() {
-		s := ui.SliderBase(c, &p.scrub, 0, hi).FillWidth().Height(20).Padding(0, 8).Label(style.T(c, "player.position"))
-		// The pointer's value, which Changed may have taken already in
-		// this frame, is not overwritten by the position. A slider held
-		// is not Dragging, which tells of Draggable's elements alone.
-		held := s.Pressed() || s.Dragging()
-		switch {
-		case s.Changed():
-			p.scrubbing = held
-			a.seekTo(p, time.Duration(p.scrub*float64(time.Second)), !held)
-		case held:
-		case p.scrubbing:
-			// Let go: exactly where it was let go.
-			p.scrubbing = false
-			a.seekTo(p, time.Duration(p.scrub*float64(time.Second)), true)
-		default:
-			p.scrub = min(p.state.Position.Seconds(), hi)
-		}
-		active := s.Hovered() || held
+	if !p.scrubbing {
+		p.scrub = min(p.state.Position.Seconds(), hi)
+	}
+	ui.Box().Style(mygostyle.Width(mygostyle.Fill)).Children(func() {
+		scrubSig := bindSignal(&p.scrub, func(val float64) {
+			a.seekTo(p, time.Duration(val*float64(time.Second)), !p.scrubbing)
+			if !p.scrubbing {
+				a.dirty()
+			}
+		})
+		hovered := ui.NewSignal(p.scrubHovered)
+		pointerX := ui.NewSignal(p.scrubX)
+		s := ui.SliderBase(scrubSig, 0, hi).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(20), mygostyle.Padding(0, 8)).Label(style.T("player.position"))
+		s.OnHover(func(in bool) { p.scrubHovered = in; hovered.Set(in); s.Repaint() })
+		s.OnPointerMove(func(x, _ float32) {
+			p.scrubX = x
+			pointerX.Set(x)
+			p.input, p.hidden = ui.Current().Now(), false
+		})
+		s.OnPress(func(down bool) {
+			if down {
+				p.scrubbing = true
+			} else if p.scrubbing {
+				p.scrubbing = false
+				a.seekTo(p, time.Duration(p.scrub*float64(time.Second)), true)
+				a.dirty()
+			}
+			s.Repaint()
+		})
 		s.Draw(func(pt *ui.Painter, r ui.Rect) {
+			if r.W > 16 {
+				p.scrubWidth = r.W
+			}
+			active := hovered.Peek() || p.scrubbing
 			h := float32(4)
 			if active {
 				h = 6
@@ -1362,13 +1430,13 @@ func (a *App) scrubber(c *ui.Context, p *player, total time.Duration) {
 			// within the bar at either end.
 			x0, w := r.X+8, r.W-16
 			y := r.Y + (r.H-h)/2
-			at := w * float32(p.scrub/hi)
+			at := w * float32(scrubSig.Peek()/hi)
 			// A gap of 2 DIPs where each chapter after the first starts,
 			// cut out of one rounded track and its fill alike.
 			cuts := []float32{x0}
 			for _, ch := range chapters {
-				if s := float64(ch.GetStartMs()) / 1000; s > 0 && s < hi {
-					x := x0 + w*float32(s/hi)
+				if sec := float64(ch.GetStartMs()) / 1000; sec > 0 && sec < hi {
+					x := x0 + w*float32(sec/hi)
 					cuts = append(cuts, x-1, x+1)
 				}
 			}
@@ -1386,22 +1454,29 @@ func (a *App) scrubber(c *ui.Context, p *player, total time.Duration) {
 				pt.Fill(ui.Rect{X: x0 + at - 7, Y: r.Y + r.H/2 - 7, W: 14, H: 14}, white, 7)
 			}
 		})
-		width := s.LayoutBounds().W
-		x, _, over := s.PointerPosition()
-		if held {
-			x, over = 8+(width-16)*float32(p.scrub/hi), true
-		}
-		if !over || width <= 16 || total <= 0 {
-			return
-		}
-		at := time.Duration(min(max(float64((x-8)/(width-16)), 0), 1) * hi * float64(time.Second))
-		left := min(max(x-thumbWidth/2, 0), width-thumbWidth)
-		ui.Column(c).Absolute().Bottom(24).Left(left).Width(thumbWidth).Gap(4).AlignItems(ui.Center).PassThrough().Children(func() {
-			a.trickplayThumbnail(c, p, at)
-			if name := chapterAt(chapters, at); name != "" {
-				style.Text(ui.Text(c, name), style.Type(c).Footnote).FontWeight(600).TextColor(white).SingleLine().MaxWidth(thumbWidth)
-			}
-			style.Text(ui.Text(c, clock(at)), style.Type(c).Footnote).FontWeight(600).FontFeatures("tnum").TextColor(white).SingleLine()
+		ui.Show(func() bool { return (hovered.Get() || p.scrubbing) && total > 0 }, func() {
+			ui.Dynamic(func() {
+				width := s.LayoutBounds().W
+				if width <= 16 {
+					width = p.scrubWidth
+				}
+				if width <= 16 {
+					return
+				}
+				x := pointerX.Get()
+				if p.scrubbing {
+					x = 8 + (width-16)*float32(scrubSig.Get()/hi)
+				}
+				at := time.Duration(min(max(float64((x-8)/(width-16)), 0), 1) * hi * float64(time.Second))
+				left := min(max(x-thumbWidth/2, 0), width-thumbWidth)
+				ui.Column().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Bottom(24), mygostyle.Left(left), mygostyle.Width(thumbWidth), mygostyle.Gap(4), mygostyle.Align(mygostyle.Center)).PassThrough(true).Children(func() {
+					a.trickplayThumbnail(p, at)
+					if name := chapterAt(chapters, at); name != "" {
+						style.Text(ui.Text(name), style.Type().Footnote).Style(mygostyle.FontWeight(600), mygostyle.TextColor(white), mygostyle.SingleLine(true), mygostyle.MaxWidth(thumbWidth))
+					}
+					style.Text(ui.Text(clock(at)), style.Type().Footnote).Style(mygostyle.FontWeight(600), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(white), mygostyle.SingleLine(true))
+				})
+			})
 		})
 	})
 }
@@ -1438,14 +1513,14 @@ func chooseTrickplay(sheets []*capiv1.Trickplay, wide int32) *capiv1.Trickplay {
 
 // trickplayThumbnail builds the thumbnail of p's video at, cut from its
 // sheet; nothing without sheets, and an empty frame while one loads.
-func (a *App) trickplayThumbnail(c *ui.Context, p *player, at time.Duration) {
-	a.trickplayFrame(c, p, at, thumbWidth)
+func (a *App) trickplayThumbnail(p *player, at time.Duration) {
+	a.trickplayFrame(p, at, thumbWidth)
 }
 
 // trickplayFrame builds the thumbnail of p's video at, width wide, cut
 // from its sheet, and returns its frame; nothing without sheets, which it
 // reports, and an empty frame while one loads.
-func (a *App) trickplayFrame(c *ui.Context, p *player, at time.Duration, width float32) (ui.Element, bool) {
+func (a *App) trickplayFrame(p *player, at time.Duration, width float32) (ui.Element, bool) {
 	t := chooseTrickplay(p.details.value.GetTrickplay(), int32(float64(width)*scale))
 	cols, rows, count, interval := t.GetColumns(), t.GetRows(), t.GetCount(), t.GetIntervalMs()
 	if cols <= 0 || rows <= 0 || count <= 0 || interval <= 0 || t.GetWidth() <= 0 || t.GetHeight() <= 0 {
@@ -1455,7 +1530,7 @@ func (a *App) trickplayFrame(c *ui.Context, p *player, at time.Duration, width f
 	per := cols * rows
 	bitmap := a.opts.Images.Get(fmt.Sprintf("%s/%d.jpg", t.GetUrl(), index/per), 0, 0)
 	height := width * float32(t.GetHeight()) / float32(t.GetWidth())
-	box := ui.Box(c).Size(width, height).Radius(6).Clip().Background(ui.RGB(0, 0, 0)).Border(1, ui.RGBA(255, 255, 255, 0.3))
+	box := ui.Box().Style(mygostyle.Width(width), mygostyle.Height(height), mygostyle.Radius(6), mygostyle.Overflow(mygostyle.Clip), mygostyle.Background(mygostyle.RGB(0, 0, 0)), mygostyle.BorderWidth(1), mygostyle.BorderColor(mygostyle.RGBA(255, 255, 255, 0.3)))
 	if bitmap == nil {
 		return box, true
 	}
@@ -1468,8 +1543,7 @@ func (a *App) trickplayFrame(c *ui.Context, p *player, at time.Duration, width f
 	k := width / tileW
 	tile := index % per
 	box.Children(func() {
-		ui.Image(c, bitmap).Absolute().Left(-float32(tile%cols)*width).Top(-float32(tile/cols)*tileH*k).
-			Size(float32(bw)*k, float32(bh)*k)
+		ui.Image(bitmap).Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Left(-float32(tile%cols)*width), mygostyle.Top(-float32(tile/cols)*tileH*k), mygostyle.Width(float32(bw)*k), mygostyle.Height(float32(bh)*k))
 	})
 	return box, true
 }
@@ -1485,14 +1559,14 @@ func (p *player) source() *capiv1.Source {
 }
 
 // playMethod names how pb plays.
-func playMethod(c *ui.Context, pb *capiv1.Playback) string {
+func playMethod(pb *capiv1.Playback) string {
 	switch pb.GetKind() {
 	case capiv1.PlayKind_PLAY_KIND_DIRECT_STREAM:
-		return style.T(c, "player.directStream")
+		return style.T("player.directStream")
 	case capiv1.PlayKind_PLAY_KIND_TRANSCODE:
-		return style.T(c, "player.transcode")
+		return style.T("player.transcode")
 	}
-	return style.T(c, "player.directPlay")
+	return style.T("player.directPlay")
 }
 
 // sourceFacts tells a source's name and container.
@@ -1542,22 +1616,26 @@ func (a *App) chooseQuality(p *player, q quality) {
 }
 
 // playerError builds why the item cannot play, with the way back.
-func (a *App) playerError(c *ui.Context, p *player) {
-	white := ui.RGB(255, 255, 255)
-	ui.Column(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Background(ui.RGBA(0, 0, 0, 0.7)).
-		AlignItems(ui.Center).Justify(ui.Center).Gap(12).Padding(24).Children(func() {
-		ui.Icon(c, style.Icon("error", false)).Size(48, 48).TextColor(white.Alpha(0.7))
-		style.Text(ui.Text(c, errorMessage(c, p.err)), style.Type(c).Body).TextColor(white).TextAlign(ui.Center).MaxWidth(420)
-		b := ui.ButtonBase(c).Height(36).Padding(0, 16).Radius(10).Center().Background(white.Alpha(0.15)).Label(style.T(c, "player.back"))
-		if b.Hovered() {
-			b.Background(white.Alpha(0.25))
-		}
+func (a *App) playerError(p *player) {
+	white := mygostyle.RGB(255, 255, 255)
+	ui.Column().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Right(0), mygostyle.Bottom(0), mygostyle.Background(mygostyle.RGBA(0, 0, 0, 0.7)), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center), mygostyle.Gap(12), mygostyle.Padding(24)).Children(func() {
+		ui.Icon(style.Icon("error", false)).Style(mygostyle.Width(48), mygostyle.Height(48), mygostyle.TextColor(white.Alpha(0.7)))
+		style.Text(ui.Text(errorMessage(p.err)), style.Type().Body).Style(mygostyle.TextColor(white), mygostyle.TextAlign(mygostyle.Center), mygostyle.MaxWidth(420))
+		b := ui.ButtonBase().Style(
+			mygostyle.Height(36),
+			mygostyle.Padding(0, 16),
+			mygostyle.Radius(10),
+			mygostyle.Align(mygostyle.Center),
+			mygostyle.Justify(mygostyle.Center),
+			mygostyle.Background(white.Alpha(0.15)),
+			mygostyle.Hover(mygostyle.Background(white.Alpha(0.25))),
+		).Label(style.T("player.back"))
 		b.Children(func() {
-			style.Text(ui.Text(c, style.T(c, "player.back")), style.Type(c).Headline).TextColor(white)
+			style.Text(ui.Text(style.T("player.back")), style.Type().Headline).Style(mygostyle.TextColor(white))
 		})
-		if b.Clicked() {
+		b.OnClick(a.act(func() {
 			a.closePlayer(p, true)
-		}
+		}))
 	})
 }
 
@@ -1565,81 +1643,106 @@ func (a *App) playerError(c *ui.Context, p *player) {
 // frosted glass above it, centered on it, as the Mac app's; fill builds its
 // items, and close closes it. The press outside that closes it does not go
 // on to the picture.
-func (a *App) rowMenu(c *ui.Context, p *player, which rowMenu, icon string, fill bool, label string, items func(close func())) {
-	b := playerButton(c.Key(key("menu", int(which))), icon, label, fill, p.menu == which, 44)
-	if b.Clicked() {
+func (a *App) rowMenu(p *player, which rowMenu, icon string, fill bool, label string, items func(close func())) {
+	b := playerButton(icon, label, fill, p.menu == which, 44).Key(key("rowmenu", int(which)))
+	b.OnClick(a.act(func() {
+		p.input = ui.Current().Now()
 		if p.menu == which {
 			p.menu = menuNone
 		} else {
 			p.menu = which
 		}
-	}
+	}))
 	open := p.menu == which
-	ui.PopoverBase(c, b, &open, func(panel ui.Element) {
-		colors := style.Colors(c)
+	openSig := bindBoolChange(&open, func(v bool) {
+		if !v && p.menu == which {
+			p.menu, p.swallow = menuNone, true
+			p.input = ui.Current().Now()
+		}
+	})
+	ui.PopoverBase(b, openSig, func(panel ui.Element) {
+		colors := style.Colors()
 		shadow := design.ElevationLevel3
-		panel.AttachTo(b, ui.AnchorTop, ui.AnchorBottom).Margin(0, 0, 8).Width(288).Radius(12).
-			Material(glass.Blur{Radius: 64}).AlignItems(ui.Stretch).
-			Shadow(shadow.X, shadow.Y, shadow.Blur, shadow.Spread, style.Color(shadow.Color))
+		panel.Style(
+			mygostyle.Width(288),
+			mygostyle.Radius(12),
+			mygostyle.Align(mygostyle.Stretch),
+			mygostyle.Shadow(mygostyle.BoxShadow{X: shadow.X, Y: shadow.Y, Blur: shadow.Blur, Spread: shadow.Spread, Color: style.Color(shadow.Color)}),
+		).Material(glass.Blur{Radius: 64})
 		// The tint goes on a column of its own over the blur, as an
 		// element's background takes the place of its material.
-		ui.Column(c).Radius(12).Background(style.Color(colors.SurfaceOverlay).Alpha(0.45)).Border(1, style.Color(colors.Border)).
-			Padding(6).AlignItems(ui.Stretch).Children(func() {
-			items(func() { p.menu = menuNone })
+		ui.Column().Style(mygostyle.Radius(12), mygostyle.Background(style.Color(colors.SurfaceOverlay).Alpha(0.45)), mygostyle.BorderWidth(1), mygostyle.BorderColor(style.Color(colors.Border)), mygostyle.Padding(6), mygostyle.Align(mygostyle.Stretch)).Children(func() {
+			items(a.act(func() {
+				p.input = ui.Current().Now()
+				p.menu = menuNone
+			}))
 		})
-	})
-	if !open && p.menu == which {
-		p.menu, p.swallow = menuNone, true
-		p.input = c.Now()
-	}
+	}, ui.Placement{Side: ui.SideTop, Align: mygostyle.Center, Offset: 8, SwallowOutside: true})
 }
 
 // menuHeading builds a heading of a row's menu, lined up after the column
 // of the checks.
-func menuHeading(c *ui.Context, text string) {
-	style.Text(ui.Text(c, text), style.Type(c).Caption).TextColor(style.Color(style.Colors(c).TextSecondary)).
-		Padding(6, 10, 4, 32).SingleLine()
+func menuHeading(text string) {
+	style.Text(ui.Text(text), style.Type().Caption).Style(mygostyle.TextColor(style.Color(style.Colors().TextSecondary)), mygostyle.Padding(6, 10, 4, 32), mygostyle.SingleLine(true))
 }
 
 // menuFact builds a line of a row's menu that tells, not does, as the
 // Mac's disabled items.
-func menuFact(c *ui.Context, text string) {
-	style.Text(ui.Text(c, text), style.Type(c).Callout).TextColor(style.Color(style.Colors(c).TextSecondary)).
-		Padding(0, 10, 6, 32)
+func menuFact(text string) {
+	style.Text(ui.Text(text), style.Type().Callout).Style(mygostyle.TextColor(style.Color(style.Colors().TextSecondary)), mygostyle.Padding(0, 10, 6, 32))
 }
+
+var menuChoiceClicked = map[string]bool{}
 
 // menuChoice builds an item of a row's menu, checked or not, its details
 // after its name, and reports whether it was chosen; no item has an icon.
-func menuChoice(c *ui.Context, id, name, details string, checked, disabled bool) bool {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c.Key(id)).MinHeight(28).Padding(4, 8).Gap(8).Radius(6).AlignItems(ui.Center).Label(name).Disabled(disabled)
-	if b.Hovered() && !disabled {
-		b.Background(style.Color(colors.Fill))
+func menuChoice(id, name, details string, checked, disabled bool) bool {
+	colors := style.Colors()
+	attrs := []mygostyle.Attr{
+		mygostyle.MinHeight(28),
+		mygostyle.Padding(4, 8),
+		mygostyle.Gap(8),
+		mygostyle.Radius(6),
+		mygostyle.Align(mygostyle.Center),
 	}
 	if disabled {
-		b.Opacity(0.5)
+		attrs = append(attrs, mygostyle.Opacity(0.5))
+	} else {
+		attrs = append(attrs, mygostyle.Hover(mygostyle.Background(style.Color(colors.Fill))))
 	}
+	b := ui.ButtonBase().Key(id).Style(attrs...).Label(name).Disabled(disabled)
 	b.Children(func() {
-		ui.Box(c).Size(16, 16).Shrink(0).Children(func() {
+		ui.Box().Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.NoShrink(true)).Children(func() {
 			if checked {
-				ui.Icon(c, style.Icon("check", false)).Size(16, 16).TextColor(style.Color(colors.AccentText))
+				ui.Icon(style.Icon("check", false)).Style(mygostyle.Width(16), mygostyle.Height(16), mygostyle.TextColor(style.Color(colors.AccentText)))
 			}
 		})
-		ui.Row(c).Grow(1).MinWidth(0).Gap(6).AlignItems(ui.Center).Children(func() {
-			style.Text(ui.Text(c, name), style.Type(c).Body).TextColor(style.Color(colors.TextPrimary)).SingleLine().Shrink(1)
+		ui.Row().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(6), mygostyle.Align(mygostyle.Center)).Children(func() {
+			style.Text(ui.Text(name), style.Type().Body).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.SingleLine(true), mygostyle.Shrink(1))
 			if details != "" {
-				style.Text(ui.Text(c, details), style.Type(c).Footnote).TextColor(style.Color(colors.TextTertiary)).SingleLine().Shrink(1)
+				style.Text(ui.Text(details), style.Type().Footnote).Style(mygostyle.TextColor(style.Color(colors.TextTertiary)), mygostyle.SingleLine(true), mygostyle.Shrink(1))
 			}
 		})
 	})
-	return b.Clicked()
+	clicked := menuChoiceClicked[id]
+	if clicked {
+		delete(menuChoiceClicked, id)
+	}
+	dirty := currentDirty()
+	b.OnClick(func() {
+		if !disabled {
+			menuChoiceClicked[id] = true
+			dirty()
+		}
+	})
+	return clicked
 }
 
-func (a *App) speedMenu(c *ui.Context, p *player, close func()) {
-	menuHeading(c, style.T(c, "player.speed"))
+func (a *App) speedMenu(p *player, close func()) {
+	menuHeading(style.T("player.speed"))
 	for _, r := range speeds {
 		label := strconv.FormatFloat(r, 'f', -1, 64)
-		if menuChoice(c, key("speed", r), label+"×", "", r == p.state.Speed, false) {
+		if menuChoice(key("speed", r), label+"×", "", r == p.state.Speed, false) {
 			p.state.Speed = r
 			a.setVideo(p, "speed", label)
 			close()
@@ -1647,22 +1750,22 @@ func (a *App) speedMenu(c *ui.Context, p *player, close func()) {
 	}
 }
 
-func (a *App) subtitlesMenu(c *ui.Context, p *player, close func()) {
+func (a *App) subtitlesMenu(p *player, close func()) {
 	current := p.playback.GetSubtitleStreamIndex()
 	if !p.playback.HasSubtitleStreamIndex() {
 		current = -1
 	}
-	menuHeading(c, style.T(c, "player.subtitles"))
-	if menuChoice(c, key("sub", -1), style.T(c, "player.subtitlesOff"), "", current < 0, false) {
+	menuHeading(style.T("player.subtitles"))
+	if menuChoice(key("sub", -1), style.T("player.subtitlesOff"), "", current < 0, false) {
 		close()
 		if current >= 0 {
 			a.restart(p, func(o *capiv1.PlaybackOptions) { o.SetSubtitleStreamIndex(-1) })
 		}
 	}
 	for _, s := range p.playback.GetSubtitles() {
-		name := trackName(c, s.GetTitle(), s.GetLanguage(), s.GetStreamIndex())
+		name := trackName(s.GetTitle(), s.GetLanguage(), s.GetStreamIndex())
 		checked := s.GetStreamIndex() == current
-		if menuChoice(c, key("sub", s.GetStreamIndex()), name, subtitleDetails(c, s), checked, false) {
+		if menuChoice(key("sub", s.GetStreamIndex()), name, subtitleDetails(s), checked, false) {
 			close()
 			if !checked {
 				index := s.GetStreamIndex()
@@ -1670,42 +1773,42 @@ func (a *App) subtitlesMenu(c *ui.Context, p *player, close func()) {
 			}
 		}
 	}
-	a.secondaryItems(c, p, close)
+	a.secondaryItems(p, close)
 	if current < 0 {
 		return
 	}
-	menuSeparator(c)
-	offsetItems(c, "sub", style.T(c, "player.subtitleOffset"), p.state.SubtitleDelay, func(d time.Duration) {
+	menuSeparator()
+	offsetItems("sub", style.T("player.subtitleOffset"), p.state.SubtitleDelay, func(d time.Duration) {
 		p.state.SubtitleDelay = d
 		a.setVideo(p, "sub-delay", strconv.FormatFloat(d.Seconds(), 'f', 3, 64))
 	})
 	for _, s := range p.playback.GetSubtitles() {
 		if s.GetStreamIndex() == current {
-			a.subtitleStyleItems(c, p, s)
+			a.subtitleStyleItems(p, s)
 		}
 	}
 }
 
 // secondaryItems builds the secondary subtitle's items: none and the
 // other text subtitles, chosen without restarting the playback.
-func (a *App) secondaryItems(c *ui.Context, p *player, close func()) {
+func (a *App) secondaryItems(p *player, close func()) {
 	tracks := secondaryTracks(p.playback)
 	if len(tracks) == 0 {
 		return
 	}
 	shown := shownSecondary(p.playback)
-	menuSeparator(c)
-	menuHeading(c, style.T(c, "player.secondarySubtitle"))
+	menuSeparator()
+	menuHeading(style.T("player.secondarySubtitle"))
 	if primaryBilingual(p.playback) {
-		menuFact(c, style.T(c, "player.secondaryBilingual"))
+		menuFact(style.T("player.secondaryBilingual"))
 	}
-	if menuChoice(c, key("secondary", -1), style.T(c, "player.secondaryNone"), "", shown < 0, false) {
+	if menuChoice(key("secondary", -1), style.T("player.secondaryNone"), "", shown < 0, false) {
 		close()
 		a.pickSecondary(p, -1)
 	}
 	for _, s := range tracks {
-		name := trackName(c, s.GetTitle(), s.GetLanguage(), s.GetStreamIndex())
-		if menuChoice(c, key("secondary", s.GetStreamIndex()), name, subtitleDetails(c, s), s.GetStreamIndex() == shown, false) {
+		name := trackName(s.GetTitle(), s.GetLanguage(), s.GetStreamIndex())
+		if menuChoice(key("secondary", s.GetStreamIndex()), name, subtitleDetails(s), s.GetStreamIndex() == shown, false) {
 			close()
 			a.pickSecondary(p, s.GetStreamIndex())
 		}
@@ -1715,25 +1818,25 @@ func (a *App) secondaryItems(c *ui.Context, p *player, close func()) {
 // offsetItems builds an offset's heading, telling it, and the items moving
 // it a tenth of a second earlier or later and back, which keep the menu
 // open, as the web UI's.
-func offsetItems(c *ui.Context, id, title string, offset time.Duration, set func(time.Duration)) {
-	menuHeading(c, fmt.Sprintf("%s: %+.1f s", title, offset.Seconds()))
-	if menuChoice(c, key("offset", id, -1), style.T(c, "player.offsetEarlier"), "", false, false) {
+func offsetItems(id, title string, offset time.Duration, set func(time.Duration)) {
+	menuHeading(fmt.Sprintf("%s: %+.1f s", title, offset.Seconds()))
+	if menuChoice(key("offset", id, -1), style.T("player.offsetEarlier"), "", false, false) {
 		set((offset - 100*time.Millisecond).Round(time.Millisecond))
 	}
-	if menuChoice(c, key("offset", id, 1), style.T(c, "player.offsetLater"), "", false, false) {
+	if menuChoice(key("offset", id, 1), style.T("player.offsetLater"), "", false, false) {
 		set((offset + 100*time.Millisecond).Round(time.Millisecond))
 	}
-	if menuChoice(c, key("offset", id, 0), style.T(c, "player.offsetReset"), "", false, offset == 0) {
+	if menuChoice(key("offset", id, 0), style.T("player.offsetReset"), "", false, offset == 0) {
 		set(0)
 	}
 }
 
-func (a *App) audioMenu(c *ui.Context, p *player, close func()) {
-	menuHeading(c, style.T(c, "player.audio"))
+func (a *App) audioMenu(p *player, close func()) {
+	menuHeading(style.T("player.audio"))
 	for _, s := range p.source().GetAudio() {
-		name := trackName(c, s.GetTitle(), s.GetLanguage(), s.GetIndex())
+		name := trackName(s.GetTitle(), s.GetLanguage(), s.GetIndex())
 		checked := p.playback.HasAudioStreamIndex() && s.GetIndex() == p.playback.GetAudioStreamIndex()
-		if menuChoice(c, key("audio", s.GetIndex()), name, audioDetails(s), checked, false) {
+		if menuChoice(key("audio", s.GetIndex()), name, audioDetails(s), checked, false) {
 			close()
 			if !checked {
 				index := s.GetIndex()
@@ -1741,8 +1844,8 @@ func (a *App) audioMenu(c *ui.Context, p *player, close func()) {
 			}
 		}
 	}
-	menuSeparator(c)
-	offsetItems(c, "audio", style.T(c, "player.audioOffset"), p.state.AudioDelay, func(d time.Duration) {
+	menuSeparator()
+	offsetItems("audio", style.T("player.audioOffset"), p.state.AudioDelay, func(d time.Duration) {
 		p.state.AudioDelay = d
 		a.prefs.AudioDelay = d.Seconds()
 		a.setVideo(p, "audio-delay", strconv.FormatFloat(d.Seconds(), 'f', 3, 64))
@@ -1751,16 +1854,16 @@ func (a *App) audioMenu(c *ui.Context, p *player, close func()) {
 	if len(devices) < 2 {
 		return
 	}
-	menuSeparator(c)
-	menuHeading(c, style.T(c, "player.audioDevice"))
+	menuSeparator()
+	menuHeading(style.T("player.audioDevice"))
 	current := cmpOr(p.state.AudioDevice, "auto")
 	for _, d := range devices {
 		name := d.Description
 		if d.Name == "auto" {
-			name = style.T(c, "player.audioDeviceSystem")
+			name = style.T("player.audioDeviceSystem")
 		}
 		checked := d.Name == current
-		if menuChoice(c, key("output", d.Name), cmpOr(name, d.Name), "", checked, false) {
+		if menuChoice(key("output", d.Name), cmpOr(name, d.Name), "", checked, false) {
 			close()
 			if !checked {
 				a.chooseOutput(p, d.Name)
@@ -1769,11 +1872,11 @@ func (a *App) audioMenu(c *ui.Context, p *player, close func()) {
 	}
 }
 
-func (a *App) qualityMenu(c *ui.Context, p *player, close func()) {
-	menuHeading(c, style.T(c, "player.quality"))
+func (a *App) qualityMenu(p *player, close func()) {
+	menuHeading(style.T("player.quality"))
 	for _, q := range qualities {
 		checked := q.key == a.quality().key
-		if menuChoice(c, key("quality", q.key), qualityName(c, q), "", checked, false) {
+		if menuChoice(key("quality", q.key), qualityName(q), "", checked, false) {
 			close()
 			if !checked {
 				a.chooseQuality(p, q)
@@ -1782,11 +1885,11 @@ func (a *App) qualityMenu(c *ui.Context, p *player, close func()) {
 	}
 }
 
-func (a *App) infoMenu(c *ui.Context, p *player) {
-	menuHeading(c, style.T(c, "player.method"))
-	menuFact(c, playMethod(c, p.playback))
+func (a *App) infoMenu(p *player) {
+	menuHeading(style.T("player.method"))
+	menuFact(playMethod(p.playback))
 	if s := p.source(); s != nil {
-		menuHeading(c, style.T(c, "player.source"))
-		menuFact(c, sourceFacts(s))
+		menuHeading(style.T("player.source"))
+		menuFact(sourceFacts(s))
 	}
 }

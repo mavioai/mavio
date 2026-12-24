@@ -5,6 +5,7 @@ import (
 	"math"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/shader"
 )
@@ -82,10 +83,11 @@ type orbState struct {
 
 // orb builds the orb in mode; level reads the audio's level and
 // interrupts counts the session's interrupts, each flashing it.
-func orb(c *ui.Context, o *orbState, mode orbMode, level func() float32, interrupts int) {
+func orb(o *orbState, mode orbMode, level func() float32, interrupts int) {
+	c := ui.Current()
 	still := c.Preferences().ReduceMotion
 	light := !c.Theme().Dark
-	ui.Box(c.Key("orb")).Size(orbSize, orbSize).PassThrough().Draw(func(p *ui.Painter, r ui.Rect) {
+	ui.Box().Key("orb").Style(s.Width(orbSize), s.Height(orbSize)).PassThrough(true).Draw(func(p *ui.Painter, r ui.Rect) {
 		now := p.Now()
 		if !o.started {
 			o.started = true
@@ -165,9 +167,9 @@ func orb(c *ui.Context, o *orbState, mode orbMode, level func() float32, interru
 		}
 		if light {
 			u["Light"] = float32(1)
-			u["Body"] = ui.RGBA(90, 70, 245, float32(0.55*o.cur.bright))
+			u["Body"] = s.RGBA(90, 70, 245, float32(0.55*o.cur.bright))
 		} else {
-			u["Body"] = ui.RGBA(18, 14, 58, float32(0.85*o.cur.bright))
+			u["Body"] = s.RGBA(18, 14, 58, float32(0.85*o.cur.bright))
 		}
 		if o.cur.ring > 0.02 {
 			u["Hole"] = float32(edge * 0.5 * o.cur.ring)

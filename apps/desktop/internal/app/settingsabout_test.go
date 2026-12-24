@@ -107,7 +107,7 @@ func TestSettingsSidebarScroll(t *testing.T) {
 	if !ok {
 		t.Fatalf("no Logs; texts = %q", h.tt.Texts())
 	}
-	h.tt.Scroll(100, 400, 0, 400)
+	h.tt.Scroll(ui.Point{X: 100, Y: 400}, 0, 400)
 	h.settle()
 	if got, _ := h.tt.Find("Settings"); got != title {
 		t.Errorf("title = %v, want = %v", got, title)

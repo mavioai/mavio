@@ -31,21 +31,21 @@ func (a *App) backupService(id string) systemv1connect.BackupServiceClient {
 
 // backupsSection builds the server's backups, as the web UI's: making
 // one, and those made, newest first, to remove.
-func (a *App) backupsSection(c *ui.Context) {
+func (a *App) backupsSection() {
 	st := &a.settingsState.admin.backups
-	sectionHeader(c, style.T(c, "settings.backups"), style.T(c, "backups.message"))
+	sectionHeader(style.T("settings.backups"), style.T("backups.message"))
 	t := adminTask(a, &st.list, "backups", func(ctx context.Context, s string) ([]*systemv1.Backup, error) {
 		res, err := a.backupService(s).ListBackups(ctx, &systemv1.ListBackupsRequest{})
 		return res.GetBackups(), err
 	})
 	server := a.chosenServer().GetId()
-	group(c, "create", "", style.T(c, "backups.restoreFooter"), func(g *settingsGroup) {
-		detail, label := style.T(c, "backups.createDetail"), style.T(c, "backups.createAction")
+	group("create", "", style.T("backups.restoreFooter"), func(g *settingsGroup) {
+		detail, label := style.T("backups.createDetail"), style.T("backups.createAction")
 		if st.creating {
-			detail, label = style.T(c, "backups.creating"), "…"
+			detail, label = style.T("backups.creating"), "…"
 		}
-		g.row(style.T(c, "backups.create"), detail, nil, func() {
-			if smallButton(c, label, st.creating) {
+		g.row(style.T("backups.create"), detail, nil, func() {
+			smallButton(label, st.creating, func() {
 				st.creating, st.err = true, nil
 				client := a.backupService(server)
 				go func() {
@@ -57,61 +57,64 @@ func (a *App) backupsSection(c *ui.Context) {
 						}
 					})
 				}()
-			}
+			})
 		})
 		if st.err != nil {
-			g.note(errorMessage(c, st.err), true)
+			g.note(errorMessage(st.err), true)
 		}
 	})
-	group(c, "backups", style.T(c, "backups.list"), "", func(g *settingsGroup) {
+	group("backups", style.T("backups.list"), "", func(g *settingsGroup) {
 		switch {
 		case t.err != nil:
-			g.note(errorMessage(c, t.err), true)
+			g.note(errorMessage(t.err), true)
 		case t.loaded && len(t.value) == 0:
-			g.note(style.T(c, "backups.none"), false)
+			g.note(style.T("backups.none"), false)
 		}
 		for _, b := range t.value {
 			var parts []string
 			if b.HasCreateTime() {
-				parts = append(parts, fromNow(c, b.GetCreateTime().AsTime()))
+				parts = append(parts, fromNow(b.GetCreateTime().AsTime()))
 			}
 			parts = append(parts, sizeOf(b.GetSizeBytes()))
 			if v := b.GetVersion(); v != "" {
-				parts = append(parts, style.T(c, "backups.version", "version", v))
+				parts = append(parts, style.T("backups.version", "version", v))
 			}
 			g.row(b.GetName(), strings.Join(parts, " · "), nil, func() {
-				if dangerButton(c.Key(b.GetName()), style.T(c, "backups.remove"), st.busy) {
+				dangerButton(style.T("backups.remove"), st.busy, func() {
 					st.removing, st.confirming, st.removeErr = b, true, nil
-				}
+				}).Key(b.GetName())
 			})
 		}
 	})
 	if st.removing == nil {
 		return
 	}
-	message := style.T(c, "backups.removeMessage")
+	message := style.T("backups.removeMessage")
 	if st.removeErr != nil {
-		message = errorMessage(c, st.removeErr)
+		message = errorMessage(st.removeErr)
 	}
 	b := st.removing
-	if ui.AlertDialog(c, &st.confirming, style.T(c, "backups.removeTitle", "name", b.GetName()), message,
-		style.T(c, "action.cancel"), style.T(c, "backups.remove")) == 1 {
-		name := b.GetName()
-		st.busy = true
-		client := a.backupService(server)
-		go func() {
-			_, err := client.DeleteBackup(a.ctx, systemv1.DeleteBackupRequest_builder{Name: &name}.Build())
-			a.opts.Update(func() {
-				st.busy, st.removeErr = false, err
-				if err == nil {
-					a.settingsState.admin.reload++
-				} else {
-					// The dialog stays, telling why.
-					st.confirming = true
-				}
-			})
-		}()
-	}
+	ui.AlertDialog(bindBool(&st.confirming), style.T("backups.removeTitle", "name", b.GetName()), message,
+		ui.AlertButton{Label: style.T("action.cancel")},
+		ui.AlertButton{Label: style.T("backups.remove"), OnClick: func() {
+			name := b.GetName()
+			st.busy = true
+			client := a.backupService(server)
+			go func() {
+				_, err := client.DeleteBackup(a.ctx, systemv1.DeleteBackupRequest_builder{Name: &name}.Build())
+				a.opts.Update(func() {
+					st.busy, st.removeErr = false, err
+					if err == nil {
+						a.settingsState.admin.reload++
+					} else {
+						// The dialog stays, telling why.
+						st.confirming = true
+					}
+				})
+			}()
+			a.dirty()
+		}},
+	)
 	if !st.confirming && !st.busy {
 		st.removing = nil
 	}

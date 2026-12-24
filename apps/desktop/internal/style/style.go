@@ -4,6 +4,7 @@ import (
 	"strings"
 	"sync"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	design "github.com/mavioai/mavio/libs/design/gen/go"
@@ -11,11 +12,12 @@ import (
 
 // Layout returns the layout of the frame's form factor: television's in
 // TV mode (TV), else the desktop's.
-func Layout(c *ui.Context) *design.Layout {
+func Layout() *design.Layout {
+	c := ui.Current()
 	if t := c.Theme(); t == paneThemes()[0] || t == paneThemes()[1] {
 		return &tvPaneLayout
 	}
-	if TV(c) {
+	if TV() {
 		return &design.TvLayout
 	}
 	return &design.DesktopLayout
@@ -23,8 +25,8 @@ func Layout(c *ui.Context) *design.Layout {
 
 // Type returns the type scale of the frame's form factor: television's in
 // TV mode, else the desktop's, with a body of 13 as on the Mac.
-func Type(c *ui.Context) *design.Typography {
-	if TV(c) {
+func Type() *design.Typography {
+	if TV() {
 		return &design.TvTypography
 	}
 	return &design.DesktopTypography
@@ -32,7 +34,8 @@ func Type(c *ui.Context) *design.Typography {
 
 // TV reports whether the frame is in TV mode (docs/tv.md): built with a
 // theme of Theme's for television.
-func TV(c *ui.Context) bool {
+func TV() bool {
+	c := ui.Current()
 	t := c.Theme()
 	tv, pane := tvThemes(), paneThemes()
 	return t == tv[0] || t == tv[1] || t == pane[0] || t == pane[1]
@@ -54,14 +57,15 @@ func Pane(dark bool) *ui.Theme {
 }
 
 // Color returns c as MyGo's color.
-func Color(c design.Color) ui.Color {
-	return ui.RGBA(c.R, c.G, c.B, float32(c.A)/255)
+func Color(c design.Color) mygostyle.Color {
+	return mygostyle.RGBA(c.R, c.G, c.B, float32(c.A)/255)
 }
 
 // Colors returns the design system's colors of the frame's theme.
-func Colors(c *ui.Context) *design.Colors {
+func Colors() *design.Colors {
+	c := ui.Current()
 	dark := c.Theme().Dark
-	if TV(c) {
+	if TV() {
 		return tvColors()[b2i(dark)]
 	}
 	if dark {
@@ -134,15 +138,15 @@ func theme(dark, tv bool) *ui.Theme {
 		t.FontSize = design.TvTypography.Body.Size
 		// A control with focus turns white with black content, and a
 		// field is ringed in white 3 pt wide (docs/tv.md §4).
-		t.Focus, t.FocusRingWidth = ui.RGB(255, 255, 255), 3
-		t.FocusFill, t.FocusText = ui.RGB(255, 255, 255), ui.RGB(0, 0, 0)
+		t.Focus, t.FocusRingWidth = mygostyle.RGB(255, 255, 255), 3
+		t.FocusFill, t.FocusText = mygostyle.RGB(255, 255, 255), mygostyle.RGB(0, 0, 0)
 	}
 	return t
 }
 
 // Text styles e as s of the type scale.
 func Text(e ui.Element, s design.TypeStyle) ui.Element {
-	return e.FontSize(s.Size).FontWeight(s.Weight).FixedLineHeight(s.LineHeight)
+	return e.Style(mygostyle.FontSize(s.Size), mygostyle.FontWeight(s.Weight), mygostyle.FixedLineHeight(s.LineHeight))
 }
 
 var icons sync.Map // icon name and weight → *ui.SVG

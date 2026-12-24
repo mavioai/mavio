@@ -3,6 +3,7 @@ package app
 import (
 	"strings"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	design "github.com/mavioai/mavio/libs/design/gen/go"
@@ -34,14 +35,18 @@ const (
 // tvKeyboardKeys opens the keyboard with Return on a field no keyboard
 // typed into, as a remote's OK, but one whose suggestions show, where it
 // chooses one, and builds it while open.
-func (a *App) tvKeyboardKeys(c *ui.Context) {
+func (a *App) tvKeyboardKeys() {
 	k := &a.tvKeys
 	if !k.open {
-		f, ok := c.FocusedTextField()
-		if !ok || f.Expanded || !c.Shortcut(0, ui.KeyEnter) {
-			return
-		}
-		*k = tvKeyboard{open: true, field: f, original: f.Text, text: f.Text}
+		ui.Shortcut(0, ui.KeyEnter, func() {
+			f, ok := ui.Current().FocusedTextField()
+			if !ok || f.Expanded {
+				return
+			}
+			*k = tvKeyboard{open: true, field: f, original: f.Text, text: f.Text}
+			a.dirty()
+		})
+		return
 	}
 	if t := k.typed; t != "" {
 		k.typed = ""
@@ -53,46 +58,62 @@ func (a *App) tvKeyboardKeys(c *ui.Context) {
 				return -1
 			}, t)
 		}
-		a.tvType(c, func(s string) string { return s + t })
+		a.tvType(func(s string) string { return s + t })
 	}
 	open := true
-	ui.DialogBase(c, &open, func(back, panel ui.Element) {
-		back.Background(ui.RGBA(0, 0, 0, 0.5))
-		a.tvKeyboardPanel(c, panel)
+	openSig := bindBoolChange(&open, func(v bool) {
+		if !v {
+			// Escape, and Backspace with it (ui.Context.SetSpatialFocus), is the
+			// keyboard's Back.
+			a.tvBackKey()
+		}
 	})
-	if !open {
-		// Escape, and Backspace with it (ui.Context.SpatialFocus), is the
-		// keyboard's Back.
-		a.tvBackKey(c)
-	}
+	ui.DialogBase(openSig, func(back, panel ui.Element) {
+		back.Style(mygostyle.Background(mygostyle.RGBA(0, 0, 0, 0.5)))
+		a.tvKeyboardPanel(panel)
+	})
 }
 
 // tvKeyboardPanel builds the keyboard's panel: the field's label, what is
 // typed, the keys, and the keys of what they type, Delete, Clear and Done.
-func (a *App) tvKeyboardPanel(c *ui.Context, panel ui.Element) {
+func (a *App) tvKeyboardPanel(panel ui.Element) {
+	c := ui.Current()
 	k := &a.tvKeys
-	colors := style.Colors(c)
+	colors := style.Colors()
 	width := float32(820)
 	if k.field.Number {
 		width = 440
 	}
-	w, _ := c.Size()
-	panel.Width(min(width, w-32)).Padding(24).Gap(16).Radius(design.RadiusLg * 2).Background(style.Color(colors.SurfaceRaised)).Label(k.field.Label)
-	panel.Shadow(0, 10, 30, 0, ui.RGBA(0, 0, 0, 0.3))
+	w, _ := windowSize(c)
+	panel.Style(
+		mygostyle.Width(min(width, w-32)),
+		mygostyle.Padding(24),
+		mygostyle.Gap(16),
+		mygostyle.Radius(design.RadiusLg*2),
+		mygostyle.Background(style.Color(colors.SurfaceRaised)),
+		mygostyle.Shadow(mygostyle.BoxShadow{Y: 10, Blur: 30, Color: mygostyle.RGBA(0, 0, 0, 0.3)}),
+	).Label(k.field.Label).OnKey(func(ev ui.KeyEvent) bool {
+		if ev.Mods == 0 && ev.Key == ui.KeyBackspace {
+			a.tvBackKey()
+			a.dirty()
+			return true
+		}
+		return false
+	})
 	panel.Children(func() {
 		if k.field.Label != "" {
-			style.Text(ui.Text(c, k.field.Label), style.Type(c).Title3).TextColor(style.Color(colors.TextSecondary))
+			style.Text(ui.Text(k.field.Label), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextSecondary)))
 		}
 		shown := k.text
 		if k.field.Password {
 			shown = strings.Repeat("•", len([]rune(k.text)))
 		}
-		ui.Row(c).MinHeight(64).Padding(0, 20).Radius(12).AlignItems(ui.Center).Background(style.Color(colors.Surface)).Children(func() {
-			t := style.Text(ui.Text(c, shown), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary)).Shrink(1).MinWidth(0)
+		ui.Row().Style(mygostyle.MinHeight(64), mygostyle.Padding(0, 20), mygostyle.Radius(12), mygostyle.Align(mygostyle.Center), mygostyle.Background(style.Color(colors.Surface))).Children(func() {
+			t := style.Text(ui.Text(shown), style.Type().Title3).Style(mygostyle.TextColor(style.Color(colors.TextPrimary)), mygostyle.Shrink(1), mygostyle.MinWidth(0))
 			if !k.field.Multiline {
-				t.SingleLine()
+				t.Style(mygostyle.SingleLine(true))
 			}
-			ui.Box(c).Width(2).Height(28).Margin(0, 1).Radius(1).Shrink(0).Background(style.Color(colors.Accent))
+			ui.Box().Style(mygostyle.Width(2), mygostyle.Height(28), mygostyle.Margin(0, 1), mygostyle.Radius(1), mygostyle.NoShrink(true), mygostyle.Background(style.Color(colors.Accent)))
 		})
 		var chars []string
 		cols := 10
@@ -112,57 +133,59 @@ func (a *App) tvKeyboardPanel(c *ui.Context, panel ui.Element) {
 		default:
 			chars = strings.Split(tvDigits+tvLetters+"-_.@", "")
 		}
-		ui.Column(c).Gap(8).Children(func() {
+		ui.Column().Style(mygostyle.Gap(8)).Children(func() {
 			for i := 0; i < len(chars); i += cols {
-				ui.Row(c.Key(i)).Gap(8).Children(func() {
+				ui.Row().Key(i).Style(mygostyle.Gap(8)).Children(func() {
 					for j := i; j < i+cols; j++ {
 						if j >= len(chars) {
-							ui.Box(c.Key(j)).Grow(1).Basis(0)
+							ui.Box().Key(j).Style(mygostyle.Grow(1), mygostyle.Basis(0))
 							continue
 						}
 						ch := chars[j]
 						if k.upper {
 							ch = strings.ToUpper(ch)
 						}
-						if a.tvTyping(tvKey(c, "k"+chars[j], ch, false, j == 0)).Grow(1).Basis(0).Clicked() {
-							a.tvType(c, func(s string) string { return s + ch })
-						}
+						a.tvTyping(tvKey("k"+chars[j], ch, false, j == 0)).Style(mygostyle.Grow(1), mygostyle.Basis(0)).OnClick(a.act(func() {
+							a.tvType(func(s string) string { return s + ch })
+						}))
 					}
 				})
 			}
 		})
-		ui.Row(c).Gap(8).Children(func() {
+		ui.Row().Style(mygostyle.Gap(8)).Children(func() {
 			if !k.field.Number {
 				label := "ABC"
 				if k.upper {
 					label = "abc"
 				}
-				if b := a.tvTyping(tvKey(c, "upper", label, false, false)).Width(96).Disabled(k.more); b.Clicked() {
+				a.tvTyping(tvKey("upper", label, false, false)).Style(mygostyle.Width(96)).Disabled(k.more).OnClick(a.act(func() {
 					k.upper = !k.upper
-				}
+				}))
 				label = "#+="
 				if k.more {
 					label = "abc"
 				}
-				if a.tvTyping(tvKey(c, "more", label, false, false)).Width(96).Clicked() {
+				a.tvTyping(tvKey("more", label, false, false)).Style(mygostyle.Width(96)).OnClick(a.act(func() {
 					k.more = !k.more
+				}))
+				a.tvTyping(tvKey("space", style.T("search.space"), false, false)).Style(mygostyle.Grow(1), mygostyle.Basis(0)).OnClick(a.act(func() {
+					a.tvType(func(s string) string { return s + " " })
+				}))
+				if k.field.Multiline {
+					a.tvTyping(tvKey("newline", "↵", false, false)).Style(mygostyle.Width(80)).OnClick(a.act(func() {
+						a.tvType(func(s string) string { return s + "\n" })
+					}))
 				}
-				if a.tvTyping(tvKey(c, "space", style.T(c, "search.space"), false, false)).Grow(1).Basis(0).Clicked() {
-					a.tvType(c, func(s string) string { return s + " " })
-				}
-				if k.field.Multiline && a.tvTyping(tvKey(c, "newline", "↵", false, false)).Width(80).Clicked() {
-					a.tvType(c, func(s string) string { return s + "\n" })
-				}
 			}
-			if a.tvTyping(tvKey(c, "delete", style.T(c, "search.backspace"), false, false)).Grow(1).Basis(0).Clicked() {
-				a.tvType(c, dropLast)
-			}
-			if a.tvTyping(tvKey(c, "clear", style.T(c, "search.clear"), false, false)).Grow(1).Basis(0).Clicked() {
-				a.tvType(c, func(string) string { return "" })
-			}
-			if a.tvTyping(tvKey(c, "done", style.T(c, "action.done"), true, false)).Grow(1).Basis(0).Clicked() {
-				a.tvKeyboardClose(c)
-			}
+			a.tvTyping(tvKey("delete", style.T("search.backspace"), false, false)).Style(mygostyle.Grow(1), mygostyle.Basis(0)).OnClick(a.act(func() {
+				a.tvType(dropLast)
+			}))
+			a.tvTyping(tvKey("clear", style.T("search.clear"), false, false)).Style(mygostyle.Grow(1), mygostyle.Basis(0)).OnClick(a.act(func() {
+				a.tvType(func(string) string { return "" })
+			}))
+			a.tvTyping(tvKey("done", style.T("action.done"), true, false)).Style(mygostyle.Grow(1), mygostyle.Basis(0)).OnClick(a.act(func() {
+				a.tvKeyboardClose()
+			}))
 		})
 	})
 }
@@ -173,23 +196,21 @@ func (a *App) tvKeyboardPanel(c *ui.Context, panel ui.Element) {
 // Return still presses it, and Backspace is Back.
 func (a *App) tvTyping(b ui.Element) ui.Element {
 	k := &a.tvKeys
-	return b.TextCaret(ui.Rect{W: 1, H: 1}).InputMethod(false).HandleInput(func(ev ui.InputEvent) bool {
-		switch ev.Kind {
-		case ui.InputKeyDown:
-			return ev.Key == ui.KeySpace && ev.Mods == 0
-		case ui.InputText:
+	return b.OnKey(func(ev ui.KeyEvent) bool {
+		return ev.Key == ui.KeySpace && ev.Mods == 0
+	}).ObserveInput(func(ev ui.InputEvent) {
+		if ev.Kind == ui.InputText && ev.Text != "" {
 			k.typed += ev.Text
-			return true
+			a.dirty()
 		}
-		return false
 	})
 }
 
 // tvKey builds a key of the keyboard, the accent's when primary, white
 // with focus, with focus as the keyboard opens when first.
-func tvKey(c *ui.Context, key, label string, primary, first bool) ui.Element {
-	colors := style.Colors(c)
-	b := ui.ButtonBase(c.Key(key)).Height(56).Radius(10).Center().Label(label).FocusRing(false)
+func tvKey(key, label string, primary, first bool) ui.Element {
+	colors := style.Colors()
+	b := ui.ButtonBase().Key(key).Style(mygostyle.Height(56), mygostyle.Radius(10), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Label(label).FocusRing(false)
 	if first {
 		b.AutoFocus()
 	}
@@ -197,18 +218,31 @@ func tvKey(c *ui.Context, key, label string, primary, first bool) ui.Element {
 	if primary {
 		bg, fg = style.Color(colors.Button), style.Color(colors.OnButton)
 	}
-	if b.Focused() {
-		bg, fg = ui.RGB(255, 255, 255), ui.RGB(0, 0, 0)
-		b.Shadow(0, 8, 24, 0, style.Color(colors.TvFocusShadow))
+	focused := ui.NewSignal(b.Focused())
+	b.OnFocus(focused.Set)
+	if focused.Peek() {
+		bg, fg = mygostyle.RGB(255, 255, 255), mygostyle.RGB(0, 0, 0)
 	}
-	b.Background(bg).Children(func() {
-		style.Text(ui.Text(c, label), style.Type(c).Headline).TextColor(fg)
+	b.Style(
+		mygostyle.Background(bg),
+		mygostyle.Focused(
+			mygostyle.Background(mygostyle.RGB(255, 255, 255)),
+			mygostyle.Shadow(mygostyle.BoxShadow{Y: 8, Blur: 24, Color: style.Color(colors.TvFocusShadow)}),
+		),
+	).Children(func() {
+		style.Text(ui.Text(label), style.Type().Headline).Style(mygostyle.TextColor(func() mygostyle.Color {
+			if focused.Get() {
+				return mygostyle.RGB(0, 0, 0)
+			}
+			return fg
+		}))
 	})
 	return b
 }
 
 // tvType changes what the keyboard typed by f, into the field too.
-func (a *App) tvType(c *ui.Context, f func(string) string) {
+func (a *App) tvType(f func(string) string) {
+	c := ui.Current()
 	k := &a.tvKeys
 	k.text = f(k.text)
 	c.SetFieldText(k.field, k.text)
@@ -216,21 +250,27 @@ func (a *App) tvType(c *ui.Context, f func(string) string) {
 
 // tvBackKey is Back on the keyboard: it deletes a character, and closes
 // the keyboard once there is none, putting back what the field held.
-func (a *App) tvBackKey(c *ui.Context) {
+func (a *App) tvBackKey() {
+	c := ui.Current()
 	k := &a.tvKeys
 	if k.text != "" {
-		a.tvType(c, dropLast)
+		a.tvType(dropLast)
 		return
 	}
 	c.SetFieldText(k.field, k.original)
-	a.tvKeyboardClose(c)
+	a.tvKeyboardClose()
 }
 
 // tvKeyboardClose closes the keyboard, focus back on the field, to move
 // on from or type into again.
-func (a *App) tvKeyboardClose(c *ui.Context) {
+func (a *App) tvKeyboardClose() {
+	c := ui.Current()
 	c.FocusField(a.tvKeys.field)
 	a.tvKeys = tvKeyboard{}
+	if len(a.focus.items) == 0 {
+		a.focus.want = focusFirst
+		a.focus.spatialSeed = true
+	}
 }
 
 // dropLast returns s without its last character.

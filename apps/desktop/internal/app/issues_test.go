@@ -34,6 +34,7 @@ func TestDetailsIssues(t *testing.T) {
 		}
 	}
 	h.app.issues.comment = "Fixed in the new release."
+	h.app.dirty()
 	h.settle()
 	for _, label := range []string{"Comment", "Resolve"} {
 		if err := h.tt.Click(label); err != nil {
@@ -78,6 +79,7 @@ func TestDetailsIssues(t *testing.T) {
 	// The details' Audio comes first.
 	h.app.issues.kind = 1
 	h.app.issues.message = "No sound after an hour."
+	h.app.dirty()
 	h.settle()
 	h.save(shots, "details-report")
 	if err := h.tt.Click("Report"); err != nil {

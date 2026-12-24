@@ -19,7 +19,7 @@ func TestReleaseLanguageName(t *testing.T) {
 		{"en", []string{"Klingon"}, "Klingon"},
 	} {
 		var got string
-		tt := ui.NewTester(func(c *ui.Context) { got = releaseLanguageList(c, tc.names) }, 100, 100)
+		tt := ui.NewTester(func() { got = releaseLanguageList(tc.names) }, 100, 100)
 		tt.SetLocale(tc.locale)
 		tt.Frame()
 		if got != tc.want {

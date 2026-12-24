@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
@@ -83,18 +84,18 @@ var jobKeys = map[string]string{
 
 // jobName returns a crew member's job in the UI's language where the
 // strings name it, else as the metadata provider tells it.
-func jobName(c *ui.Context, role string) string {
+func jobName(role string) string {
 	if k, ok := jobKeys[strings.ToLower(strings.TrimSpace(role))]; ok {
-		return style.T(c, k)
+		return style.T(k)
 	}
 	return role
 }
 
 // jobNames returns crew jobs joined with commas, each in the UI's language.
-func jobNames(c *ui.Context, roles string) string {
+func jobNames(roles string) string {
 	parts := strings.Split(roles, ", ")
 	for i, p := range parts {
-		parts[i] = jobName(c, p)
+		parts[i] = jobName(p)
 	}
 	return strings.Join(parts, ", ")
 }
@@ -160,7 +161,7 @@ var shelfCrew = []libraryv1.CreditKind{
 
 // castShelf builds the cast in billing order, then the creators,
 // directors and writers, with See All opening the whole cast and crew.
-func (a *App) castShelf(c *ui.Context, server, id string, credits []creditEntry) {
+func (a *App) castShelf(server, id string, credits []creditEntry) {
 	var shown []creditEntry
 	for _, e := range credits {
 		if e.cast() || slices.Contains(shelfCrew, e.kind) {
@@ -183,12 +184,12 @@ func (a *App) castShelf(c *ui.Context, server, id string, credits []creditEntry)
 		if e.cast() {
 			return e.role
 		}
-		return style.T(c, crewLabels[crewRank(e.kind)].label)
+		return style.T(crewLabels[crewRank(e.kind)].label)
 	}
-	all := func() { a.router.Push("/credits/" + server + "/" + id) }
-	a.labeledShelf(c, key("cast", server, id), style.T(c, "item.cast"), all, style.T(c, "credits.all"), func() {
+	all := func() { a.router.Push("/credits/" + server + "/" + id); a.dirty() }
+	a.labeledShelf(key("cast", server, id), style.T("item.cast"), all, style.T("credits.all"), func() {
 		for i, e := range shown {
-			a.personTile(c.Key(i), server, e, label(e), 120)
+			a.personTile(server, e, label(e), 120).Key(i)
 		}
 	})
 }
@@ -196,40 +197,48 @@ func (a *App) castShelf(c *ui.Context, server, id string, credits []creditEntry)
 // personTile builds a credited person width wide: their photo, else the
 // placeholder of missing artwork, their name, and under it a label, such as the character they
 // play or their job; it opens their page.
-func (a *App) personTile(c *ui.Context, server string, e creditEntry, label string, width float32) {
-	colors := style.Colors(c)
+func (a *App) personTile(server string, e creditEntry, label string, width float32) ui.Element {
+	colors := style.Colors()
 	photo := width - 24
-	if style.TV(c) {
+	if style.TV() {
 		// On the television, as large as the web UI's, and focused as a card
 		// is (docs/tv.md §4).
 		width, photo = 160, 144
 	}
-	b := ui.ButtonBase(c).Cursor(ui.CursorPointer).Column().Width(width).Gap(4).AlignItems(ui.Center).Label(e.name)
-	hovered := a.cardFocus(c, b) || b.Hovered()
-	if b.Pressed() {
-		b.Opacity(0.8)
-	}
+	hoveredSig := ui.NewSignal(false)
+	b := ui.ButtonBase().Style(
+		s.Cursor(s.CursorPointer), s.Direction(s.Vertical), s.Width(width), s.Gap(4), s.Align(s.Center),
+		s.Pressed(s.Opacity(0.8)),
+	).Label(e.name).OnHover(hoveredSig.Set)
+	focused := a.cardFocus(b)
 	b.Children(func() {
-		circle := ui.Box(c).Size(photo, photo).Radius(photo / 2).Background(style.Color(colors.Fill))
-		artRing(c, circle, hovered)
+		circleAttrs := []s.Attr{s.Width(photo), s.Height(photo), s.Radius(photo / 2), s.Background(style.Color(colors.Fill))}
+		if focused {
+			circleAttrs = append(circleAttrs, artRingAttr())
+		} else {
+			circleAttrs = append(circleAttrs, hoverStyle(hoveredSig, artRingAttr()))
+		}
+		circle := ui.Box().Style(circleAttrs...)
 		circle.Children(func() {
-			ui.Box(c).Fill().Radius(photo / 2).Clip().Children(func() {
+			ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Radius(photo/2), s.Overflow(s.Clip)).Children(func() {
 				if bitmap := a.opts.Images.Get(e.photo, photo, scale); bitmap != nil {
-					ui.Image(c, bitmap).Fill().Fit(ui.Cover)
+					ui.Image(bitmap).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 				} else {
-					noArtwork(c, "profile", photo)
+					noArtwork("profile", photo)
 				}
 			})
 		})
-		name := style.Text(ui.Text(c, e.name), style.Type(c).Callout).TextColor(style.Color(colors.TextPrimary)).TextAlign(ui.Center).MaxLines(2).Margin(4, 0, 0)
-		if b.Hovered() {
-			name.Underline()
-		}
-		style.Text(ui.Text(c, label), style.Type(c).Footnote).TextColor(style.Color(colors.TextSecondary)).TextAlign(ui.Center).MaxLines(2)
+		style.Text(ui.Text(e.name), style.Type().Callout).Style(
+			s.TextColor(style.Color(colors.TextPrimary)), s.TextAlign(s.Center), s.MaxLines(2), s.Margin(4, 0, 0),
+			hoverStyle(hoveredSig, s.Underline(true)),
+		)
+		style.Text(ui.Text(label), style.Type().Footnote).Style(s.TextColor(style.Color(colors.TextSecondary)), s.TextAlign(s.Center), s.MaxLines(2))
 	})
-	if b.Clicked() {
+	b.OnClick(func() {
 		a.openPerson(server, e)
-	}
+		a.dirty()
+	})
+	return b
 }
 
 // openPerson opens a credited person's page: the server's when it has
@@ -250,7 +259,7 @@ type creditsState struct {
 
 // creditsPage builds the whole cast and crew of an item: the cast in
 // billing order, then the crew by job; the crew alone when crew.
-func (a *App) creditsPage(c *ui.Context, r *ui.Route, server, id string, crew bool) {
+func (a *App) creditsPage(r *ui.Route, server, id string, crew bool) {
 	st := a.creditStates[key(server, id)]
 	if st == nil {
 		st = &creditsState{}
@@ -259,19 +268,19 @@ func (a *App) creditsPage(c *ui.Context, r *ui.Route, server, id string, crew bo
 	t := load(a, &st.item, key("item", server, id, a.generation), func(ctx context.Context) (*libraryv1.GetItemResponse, error) {
 		return a.itemService(server).GetItem(ctx, libraryv1.GetItemRequest_builder{Id: &id}.Build())
 	})
-	if taskStatus(c, t, func() { st.item.key = "" }, nil) {
+	if taskStatus(t, func() { st.item.key = "" }, nil) {
 		return
 	}
-	title := style.T(c, "item.cast")
+	title := style.T("item.cast")
 	if crew {
-		title = style.T(c, "credits.fullCrew")
+		title = style.T("credits.fullCrew")
 	}
 	r.Title(title)
 	credits := a.libraryCredits(server, t.value.GetCredits())
 	if crew {
 		credits = slices.DeleteFunc(credits, creditEntry.cast)
 	}
-	colors := style.Colors(c)
+	colors := style.Colors()
 	of := func(kind libraryv1.CreditKind) []creditEntry {
 		var out []creditEntry
 		for _, e := range credits {
@@ -282,38 +291,38 @@ func (a *App) creditsPage(c *ui.Context, r *ui.Route, server, id string, crew bo
 		slices.SortStableFunc(out, func(x, y creditEntry) int { return int(x.order - y.order) })
 		return out
 	}
-	ui.Scroll(c).TrackScroll(a.pageScroll(a.pagePath)).Fill().Children(func() {
-		ui.Column(c).Gap(24).Padding(0, 0, 40).Children(func() {
-			a.pageHeader(c, title, func() {
-				style.Text(ui.Text(c, t.value.GetItem().GetName()), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary))
+	ui.ScrollView().TrackScroll(a.pageScroll(a.pagePath)).Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+		ui.Column().Style(s.Gap(24), s.Padding(0, 0, 40)).Children(func() {
+			a.pageHeader(title, func() {
+				style.Text(ui.Text(t.value.GetItem().GetName()), style.Type().Callout).Style(s.TextColor(style.Color(colors.TextSecondary)))
 			})
 			if len(credits) == 0 {
-				style.Text(ui.Text(c, style.T(c, "credits.none")), style.Type(c).Body).TextColor(style.Color(colors.TextSecondary)).Margin(0, style.Layout(c).Margin)
+				style.Text(ui.Text(style.T("credits.none")), style.Type().Body).Style(s.TextColor(style.Color(colors.TextSecondary)), s.Margin(0, style.Layout().Margin))
 			}
-			a.people(c, server, style.T(c, "credits.cast"), of(libraryv1.CreditKind_CREDIT_KIND_ACTOR))
-			a.people(c, server, style.T(c, "credits.guestStars"), of(libraryv1.CreditKind_CREDIT_KIND_GUEST_STAR))
+			a.people(server, style.T("credits.cast"), of(libraryv1.CreditKind_CREDIT_KIND_ACTOR))
+			a.people(server, style.T("credits.guestStars"), of(libraryv1.CreditKind_CREDIT_KIND_GUEST_STAR))
 			for _, l := range crewLabels {
-				a.people(c, server, style.T(c, l.label), of(l.kind))
+				a.people(server, style.T(l.label), of(l.kind))
 			}
 		})
 	})
 }
 
 // people builds a heading over its people, in a grid.
-func (a *App) people(c *ui.Context, server, title string, credits []creditEntry) {
+func (a *App) people(server, title string, credits []creditEntry) {
 	if len(credits) == 0 {
 		return
 	}
-	colors := style.Colors(c)
-	ui.Column(c.Key(title)).Gap(12).Children(func() {
-		style.Text(ui.Text(c, title), style.Type(c).Title3).TextColor(style.Color(colors.TextPrimary)).Margin(0, style.Layout(c).Margin)
-		ui.Row(c).Padding(0, style.Layout(c).Margin).GapX(style.Layout(c).Gutter).GapY(24).Wrap().Children(func() {
+	colors := style.Colors()
+	ui.Column().Key(title).Style(s.Gap(12)).Children(func() {
+		style.Text(ui.Text(title), style.Type().Title3).Style(s.TextColor(style.Color(colors.TextPrimary)), s.Margin(0, style.Layout().Margin))
+		ui.Row().Style(s.Padding(0, style.Layout().Margin), s.GapX(style.Layout().Gutter), s.GapY(24), s.Wrap(true)).Children(func() {
 			for i, e := range credits {
 				role := e.role
 				if !e.cast() {
-					role = jobName(c, role)
+					role = jobName(role)
 				}
-				a.personTile(c.Key(i), server, e, role, 120)
+				a.personTile(server, e, role, 120).Key(i)
 			}
 		})
 	})
@@ -324,7 +333,7 @@ func (a *App) people(c *ui.Context, server, title string, credits []creditEntry)
 // television, in a region of the page's flow, left and right cross from
 // them to the column beside, and View Full Crew is reached by up and down
 // only from the last name of a row (docs/tv.md §6.2).
-func (a *App) crewList(c *ui.Context, server, id string, credits []creditEntry) {
+func (a *App) crewList(server, id string, credits []creditEntry) {
 	var crew []creditEntry
 	for _, e := range credits {
 		if !e.cast() && crewRank(e.kind) < len(crewLabels) {
@@ -336,69 +345,76 @@ func (a *App) crewList(c *ui.Context, server, id string, credits []creditEntry) 
 	}
 	slices.SortStableFunc(crew, func(x, y creditEntry) int { return crewRank(x.kind) - crewRank(y.kind) })
 	crew = crew[:min(len(crew), 6)]
-	ui.Column(c).Gap(12).AlignItems(ui.Start).Children(func() {
+	ui.Column().Style(s.Gap(12), s.Align(s.Start)).Children(func() {
 		a.marked(focusMarks{block: "crew", beside: true}, func() {
-			a.crewNames(c, server, crew)
+			a.crewNames(server, crew)
 		})
 		a.marked(focusMarks{block: "crew", beside: true, end: true}, func() {
-			if a.crewMore(c).Clicked() {
+			a.crewMore().OnClick(func() {
 				a.router.Push("/crew/" + server + "/" + id)
-			}
+				a.dirty()
+			})
 		})
 	})
 }
 
 // crewMore builds the link under the leading crew opening the whole crew,
 // as the web UI's: at the end of the names, before a chevron.
-func (a *App) crewMore(c *ui.Context) ui.Element {
-	colors := style.Colors(c)
-	label := style.T(c, "discover.fullCrew")
-	b := ui.ButtonBase(c.Key("full-crew")).Gap(4).AlignItems(ui.Center).AlignSelf(ui.End).Cursor(ui.CursorPointer).Label(label)
-	tc := style.Color(colors.TextSecondary)
-	switch {
-	case a.tvLink(c, b, 6):
-		tc = ui.RGB(0, 0, 0)
-	case b.Hovered():
-		tc = style.Color(colors.TextPrimary)
+func (a *App) crewMore() ui.Element {
+	colors := style.Colors()
+	label := style.T("discover.fullCrew")
+	hovered := ui.NewSignal(false)
+	b := ui.ButtonBase().Key("full-crew").Style(s.Gap(4), s.Align(s.Center), s.AlignSelf(s.End), s.Cursor(s.CursorPointer)).Label(label).OnHover(hovered.Set)
+	lit := a.tvLink(b, 6)
+	colorAttrs := []s.Attr{s.TextColor(style.Color(colors.TextSecondary))}
+	if lit {
+		colorAttrs = []s.Attr{s.TextColor(s.RGB(0, 0, 0))}
+	} else {
+		colorAttrs = append(colorAttrs, hoverStyle(hovered, s.TextColor(style.Color(colors.TextPrimary))))
 	}
 	b.Children(func() {
-		style.Text(ui.Text(c, label), style.Type(c).Callout).TextColor(tc)
-		ui.Icon(c, style.Icon("forward", false)).Size(16, 16).TextColor(tc)
+		style.Text(ui.Text(label), style.Type().Callout).Style(colorAttrs...)
+		ui.Icon(style.Icon("forward", false)).Style(append([]s.Attr{s.Width(16), s.Height(16)}, colorAttrs...)...)
 	})
 	return b
 }
 
 // crewNames builds the leading crew, each their job over their name,
 // opening their page.
-func (a *App) crewNames(c *ui.Context, server string, crew []creditEntry) {
-	colors := style.Colors(c)
-	ui.Row(c).GapX(24).GapY(16).Wrap().Children(func() {
+func (a *App) crewNames(server string, crew []creditEntry) {
+	colors := style.Colors()
+	ui.Row().Style(s.GapX(24), s.GapY(16), s.Wrap(true)).Children(func() {
 		for i, e := range crew {
-			job := style.T(c, crewLabels[crewRank(e.kind)].label)
+			job := style.T(crewLabels[crewRank(e.kind)].label)
 			if e.kind == libraryv1.CreditKind_CREDIT_KIND_OTHER && e.role != "" {
-				job = jobName(c, e.role)
+				job = jobName(e.role)
 			}
-			ui.Column(c.Key(i)).Width(160).AlignItems(ui.Start).Children(func() {
-				style.Text(ui.Text(c, job), style.Type(c).Headline).TextColor(style.Color(colors.TextPrimary)).SingleLine()
+			ui.Column().Key(i).Style(s.Width(160), s.Align(s.Start)).Children(func() {
+				style.Text(ui.Text(job), style.Type().Headline).Style(s.TextColor(style.Color(colors.TextPrimary)), s.SingleLine(true))
 				// One with no page is no link, which focus would stop at.
 				if e.personID == "" && e.tmdb == "" {
-					style.Text(ui.Text(c, e.name), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary)).SingleLine().MaxWidth(160)
+					style.Text(ui.Text(e.name), style.Type().Callout).Style(s.TextColor(style.Color(colors.TextSecondary)), s.SingleLine(true), s.MaxWidth(160))
 					return
 				}
-				b := ui.ButtonBase(c).Cursor(ui.CursorPointer).MaxWidth(160).Label(e.name)
-				lit := a.tvLink(c, b, 6)
+				hovered := ui.NewSignal(false)
+				b := ui.ButtonBase().Style(s.Cursor(s.CursorPointer), s.MaxWidth(160)).Label(e.name).OnHover(hovered.Set)
+				lit := a.tvLink(b, 6)
 				b.Children(func() {
-					name := style.Text(ui.Text(c, e.name), style.Type(c).Callout).TextColor(style.Color(colors.TextSecondary)).SingleLine()
-					switch {
-					case lit:
-						name.TextColor(ui.RGB(0, 0, 0))
-					case b.Hovered():
-						name.TextColor(style.Color(colors.TextPrimary)).Underline()
+					attrs := []s.Attr{s.SingleLine(true)}
+					if lit {
+						attrs = append(attrs, s.TextColor(s.RGB(0, 0, 0)))
+					} else {
+						attrs = append(attrs,
+							s.TextColor(style.Color(colors.TextSecondary)),
+							hoverStyle(hovered, s.Of(s.TextColor(style.Color(colors.TextPrimary)), s.Underline(true))),
+						)
 					}
+					style.Text(ui.Text(e.name), style.Type().Callout).Style(attrs...)
 				})
-				if b.Clicked() {
+				b.OnClick(func() {
 					a.openPerson(server, e)
-				}
+					a.dirty()
+				})
 			})
 		}
 	})

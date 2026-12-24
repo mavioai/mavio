@@ -14,6 +14,7 @@ import (
 func TestTVMode(t *testing.T) {
 	h := newHarness(t, true, 1920, 1080)
 	h.app.setTV(true)
+	h.app.dirty()
 	h.settle()
 	key := func(k ui.Key) {
 		t.Helper()
@@ -83,6 +84,7 @@ func TestTVMode(t *testing.T) {
 
 	// The user menu opens with focus on Settings.
 	h.app.userMenuOpen = true
+	h.app.dirty()
 	h.settle()
 	focused("Settings", "opening the menu")
 	h.save(shots, "tv-menu")
@@ -92,7 +94,7 @@ func TestTVMode(t *testing.T) {
 	}
 
 	// Videos play in the app's window, which a remote stays in.
-	h.app.opts.NewWindow = func(_ func(*ui.Context), closed func()) Window { return &fakeWindow{closed: closed} }
+	h.app.opts.NewWindow = func(_ func(), closed func()) Window { return &fakeWindow{closed: closed} }
 	h.app.play(h.core.s.Server.ID, "orbit", nil)
 	h.settle()
 	if h.app.playerOf(nil) == nil {
@@ -103,6 +105,7 @@ func TestTVMode(t *testing.T) {
 func TestTVDetailsAndLibrary(t *testing.T) {
 	h := newHarness(t, true, 1920, 1080)
 	h.app.setTV(true)
+	h.app.dirty()
 	h.settle()
 	key := func(k ui.Key) {
 		t.Helper()
@@ -234,6 +237,7 @@ func TestTVDetailsAndLibrary(t *testing.T) {
 func TestTVSettings(t *testing.T) {
 	h := newHarness(t, true, 1920, 1080)
 	h.app.setTV(true)
+	h.app.dirty()
 	h.settle()
 	key := func(k ui.Key) {
 		t.Helper()
@@ -302,6 +306,7 @@ func TestSettingsDepth(t *testing.T) {
 func TestTVKeyboard(t *testing.T) {
 	h := newHarness(t, true, 1920, 1080)
 	h.app.setTV(true)
+	h.app.dirty()
 	h.app.router.Push("/settings/general")
 	for range 40 {
 		if h.tt.HasText("Server name") && h.tt.HasText("Metadata language") {
@@ -345,7 +350,7 @@ func TestTVKeyboard(t *testing.T) {
 	// A computer's keyboard types into it as well, Space a space rather
 	// than pressing the key with focus.
 	h.tt.Type("Ab")
-	h.tt.TypeKey(0, ui.KeySpace, " ")
+	h.tt.Type(" ")
 	h.settle()
 	if got, want := k.text, original+"1Ab "; got != want {
 		t.Fatalf("after typing: text = %q, want = %q", got, want)
@@ -393,6 +398,7 @@ func TestTVKeyboard(t *testing.T) {
 func TestTVDiscoveredTitle(t *testing.T) {
 	h := newHarness(t, true, 1920, 1080)
 	h.app.setTV(true)
+	h.app.dirty()
 	h.settle()
 	key := func(k ui.Key) {
 		t.Helper()
@@ -466,6 +472,7 @@ func TestTVDiscoveredTitle(t *testing.T) {
 func TestTVDiscoveredSeasons(t *testing.T) {
 	h := newHarness(t, true, 1920, 1080)
 	h.app.setTV(true)
+	h.app.dirty()
 	h.settle()
 	key := func(k ui.Key) {
 		t.Helper()
@@ -536,6 +543,7 @@ func TestTVDiscoveredSeasons(t *testing.T) {
 func TestTVDiscoverRequests(t *testing.T) {
 	h := newHarness(t, true, 1920, 1080)
 	h.app.setTV(true)
+	h.app.dirty()
 	h.settle()
 	key := func(k ui.Key) {
 		t.Helper()
@@ -606,6 +614,7 @@ func TestTVDiscoverRequests(t *testing.T) {
 func TestTVSelect(t *testing.T) {
 	h := newHarness(t, true, 1920, 1080)
 	h.app.setTV(true)
+	h.app.dirty()
 	h.app.router.Push("/settings/general")
 	for range 40 {
 		if h.tt.Focused("Server name") {
@@ -662,6 +671,7 @@ func TestTVSelect(t *testing.T) {
 func TestTVSearch(t *testing.T) {
 	h := newHarness(t, true, 1920, 1080)
 	h.app.setTV(true)
+	h.app.dirty()
 	h.app.router.Push("/libraries")
 	h.settle()
 	h.app.router.Push("/search")
@@ -684,7 +694,7 @@ func TestTVSearch(t *testing.T) {
 		key  ui.Key
 		text string
 	}{{ui.KeyO, "o"}, {ui.KeyR, "r"}, {ui.KeyB, "b"}} {
-		h.tt.TypeKey(0, k.key, k.text)
+		h.tt.Type(k.text)
 		h.settle()
 	}
 	if got := h.app.searchState.query; got != "orb" {
@@ -788,6 +798,7 @@ func TestTVSearch(t *testing.T) {
 func TestTVSearchPinyin(t *testing.T) {
 	h := newHarness(t, true, 1920, 1080)
 	h.app.setTV(true)
+	h.app.dirty()
 	h.app.router.Push("/libraries")
 	h.settle()
 	h.app.router.Push("/search?q=orb")
@@ -844,7 +855,7 @@ func TestTVSearchPinyin(t *testing.T) {
 	if h.tt.Focused("翼杀手") || !h.app.searchState.onKeys {
 		t.Fatalf("down from the candidates did not reach the keys")
 	}
-	last := h.app.searchState.lastKey
+	lastName := h.app.searchState.lastKeyName
 	key(ui.KeyUp)
 	if !h.tt.Focused("翼杀手") {
 		t.Fatalf("up from the keys did not reach the candidates")
@@ -857,7 +868,7 @@ func TestTVSearchPinyin(t *testing.T) {
 	if _, ok := h.tt.Find("翼杀手"); ok {
 		t.Fatalf("the candidates stayed")
 	}
-	if at := h.app.focus.focused(); at < 0 || h.app.focus.items[at].id != last {
+	if at := h.app.focus.focused(); at < 0 || h.app.focus.items[at].id != h.app.searchState.lastKey || h.app.searchState.lastKeyName != lastName {
 		t.Fatalf("focus did not return to the key used last")
 	}
 
