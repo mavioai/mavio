@@ -81,7 +81,11 @@ func EpisodeSearchJob(p EpisodeSearchPayload, at time.Time) core.Job {
 		sum := sha256.Sum256([]byte(strings.Join(ids, ",")))
 		key += ":" + hex.EncodeToString(sum[:8])
 	}
-	return core.Job{ID: core.NewID(), Kind: JobEpisodeSearch, Payload: payload, UniqueKey: key, MaxAttempts: 1, RunAt: at}
+	priority := core.JobPriorityNormal
+	if p.UserInvoked {
+		priority = core.JobPriorityElevated
+	}
+	return core.Job{ID: core.NewID(), Kind: JobEpisodeSearch, Payload: payload, UniqueKey: key, Priority: priority, MaxAttempts: 1, RunAt: at}
 }
 
 // QueueEpisodeSearch enqueues an episode search and reports how many

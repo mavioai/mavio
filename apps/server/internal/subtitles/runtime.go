@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"sync"
 	"time"
 
@@ -204,9 +205,9 @@ func (r *Runtime) vad() (*vad.Model, error) {
 	return r.vadModel, r.vadErr
 }
 
-// Handlers returns the handlers of the subtitle jobs for a
-// library.Worker.
-func (r *Runtime) Handlers() map[string]library.Handler {
+// FastHandlers returns the lightweight subtitle search, translation,
+// proofreading and wanted-list handlers, isolated from heavy local transcription.
+func (r *Runtime) FastHandlers() map[string]library.Handler {
 	return map[string]library.Handler{
 		JobSearch: func(ctx context.Context, job core.Job) ([]core.Job, error) {
 			var p SearchPayload
@@ -229,14 +230,6 @@ func (r *Runtime) Handlers() map[string]library.Handler {
 			if n > 0 {
 				r.logger().InfoContext(ctx, "split bilingual translations", "files", n)
 			}
-			return nil, err
-		},
-		JobTranscribe: func(ctx context.Context, job core.Job) ([]core.Job, error) {
-			var p TranscribePayload
-			if err := json.Unmarshal(job.Payload, &p); err != nil {
-				return nil, fmt.Errorf("subtitle transcription payload: %w", err)
-			}
-			_, err := r.transcribe(ctx, job.ID, p)
 			return nil, err
 		},
 		JobProofread: func(ctx context.Context, job core.Job) ([]core.Job, error) {
@@ -262,26 +255,54 @@ func (r *Runtime) Handlers() map[string]library.Handler {
 	}
 }
 
+// TranscribeHandlers returns the local audio-transcription handler so heavy
+// ffmpeg/MDX-Net/Whisper work runs on its own single-slot worker.
+func (r *Runtime) TranscribeHandlers() map[string]library.Handler {
+	return map[string]library.Handler{
+		JobTranscribe: func(ctx context.Context, job core.Job) ([]core.Job, error) {
+			var p TranscribePayload
+			if err := json.Unmarshal(job.Payload, &p); err != nil {
+				return nil, fmt.Errorf("subtitle transcription payload: %w", err)
+			}
+			_, err := r.transcribe(ctx, job.ID, p)
+			return nil, err
+		},
+	}
+}
+
+// Handlers returns all subtitle handlers for a single combined Worker.
+func (r *Runtime) Handlers() map[string]library.Handler {
+	all := r.FastHandlers()
+	maps.Copy(all, r.TranscribeHandlers())
+	return all
+}
+
 // recurring returns the handler of a recurring job, which runs run and
 // schedules the next run after the interval the settings give; an
-// interval of 0 schedules none.
+// interval of 0 schedules none. Even a panic reschedules the next run.
 func (r *Runtime) recurring(kind string, interval func(core.SubtitleSettings) time.Duration, run func(context.Context) error) library.Handler {
-	return func(ctx context.Context, job core.Job) ([]core.Job, error) {
+	return library.Recurring(func(job core.Job) (core.Job, bool) {
+		var p scheduledPayload
+		if len(job.Payload) > 0 && json.Unmarshal(job.Payload, &p) != nil {
+			return core.Job{}, false
+		}
+		if !p.Scheduled {
+			return core.Job{}, false
+		}
+		d := interval(r.settings())
+		if d <= 0 {
+			return core.Job{}, false
+		}
+		return scheduledJob(kind, r.now().Add(d), true), true
+	}, func(ctx context.Context, job core.Job) error {
 		var p scheduledPayload
 		if len(job.Payload) > 0 {
 			if err := json.Unmarshal(job.Payload, &p); err != nil {
-				return nil, fmt.Errorf("%s payload: %w", kind, err)
+				return fmt.Errorf("%s payload: %w", kind, err)
 			}
 		}
-		err := run(ctx)
-		if !p.Scheduled {
-			return nil, err
-		}
-		if d := interval(r.settings()); d > 0 {
-			return []core.Job{scheduledJob(kind, r.now().Add(d), true)}, err
-		}
-		return nil, err
-	}
+		return run(ctx)
+	})
 }
 
 // scheduledJob returns a recurring job at a time. Scheduled and
@@ -293,7 +314,11 @@ func scheduledJob(kind string, at time.Time, scheduled bool) core.Job {
 	if scheduled {
 		key += ":scheduled"
 	}
-	return core.Job{ID: core.NewID(), Kind: kind, Payload: payload, UniqueKey: key, MaxAttempts: 1, RunAt: at}
+	priority := core.JobPriorityNormal
+	if kind == JobUpgrade {
+		priority = core.JobPriorityLow
+	}
+	return core.Job{ID: core.NewID(), Kind: kind, Payload: payload, UniqueKey: key, Priority: priority, MaxAttempts: 1, RunAt: at}
 }
 
 // RunJob returns a job running a recurring job now, apart from its
@@ -303,7 +328,7 @@ func RunJob(kind string, at time.Time) core.Job { return scheduledJob(kind, at, 
 // SearchJob returns a job searching for an item's missing subtitles.
 func SearchJob(itemID core.ID, at time.Time) core.Job {
 	payload, _ := json.Marshal(SearchPayload{ItemID: itemID})
-	return core.Job{ID: core.NewID(), Kind: JobSearch, Payload: payload, UniqueKey: JobSearch + ":" + itemID.String(), MaxAttempts: 1, RunAt: at}
+	return core.Job{ID: core.NewID(), Kind: JobSearch, Payload: payload, UniqueKey: JobSearch + ":" + itemID.String(), Priority: core.JobPriorityHigh, MaxAttempts: 1, RunAt: at}
 }
 
 // Schedule enqueues the recurring jobs s turns on that are not pending.

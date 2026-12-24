@@ -106,7 +106,7 @@ func (r *Runtime) QueueTranslate(ctx context.Context, p TranslatePayload) (core.
 	if err != nil {
 		return core.ID{}, err
 	}
-	job := core.Job{ID: core.NewID(), Kind: JobTranslate, Payload: payload, MaxAttempts: 1, RunAt: r.now()}
+	job := core.Job{ID: core.NewID(), Kind: JobTranslate, Payload: payload, Priority: core.JobPriorityHigh, MaxAttempts: 1, RunAt: r.now()}
 	if _, err := r.Store.Jobs().Enqueue(ctx, &job); err != nil {
 		return core.ID{}, fmt.Errorf("queue subtitle translation: %w", err)
 	}

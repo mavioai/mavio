@@ -241,7 +241,8 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 			return m != nil && m.IsDevice(session)
 		},
 	})
-	db := events.Observe(raw, hub)
+	jobNotifier := library.NewJobNotifier()
+	db := notifyStore(events.Observe(raw, hub), jobNotifier)
 	if cfg.DevLibrary != "" {
 		if err := addDevLibraries(ctx, log, db, cfg.DevLibrary); err != nil {
 			return err
@@ -677,40 +678,32 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 	// Plugin tasks have a worker of their own, so that they neither wait
 	// for library jobs nor need ffprobe.
 	hostname, _ := os.Hostname()
-	taskWorker := &library.Worker{
-		Queue: db.Jobs(), Owner: fmt.Sprintf("%s:%d:plugins", hostname, os.Getpid()),
-		Handlers: map[string]library.Handler{plugins.JobTask: plugs.RunTask}, Logger: log,
+	runWorker := func(w *library.Worker) {
+		g.Go(func() error {
+			if err := w.Run(ctx); !errors.Is(err, context.Canceled) {
+				return err
+			}
+			return nil
+		})
 	}
-	g.Go(func() error {
-		if err := taskWorker.Run(ctx); !errors.Is(err, context.Canceled) {
-			return err
-		}
-		return nil
+	runWorker(&library.Worker{
+		Queue: db.Jobs(), Owner: fmt.Sprintf("%s:%d:plugins", hostname, os.Getpid()),
+		Notifier: jobNotifier, Handlers: map[string]library.Handler{plugins.JobTask: plugs.RunTask}, Logger: log,
 	})
 	// Image pulls have one too, as they take minutes.
-	pullWorker := &library.Worker{
+	runWorker(&library.Worker{
 		Queue: db.Jobs(), Owner: fmt.Sprintf("%s:%d:pulls", hostname, os.Getpid()),
-		Handlers: map[string]library.Handler{dependencies.JobPull: deps.RunPull}, Logger: log,
-	}
-	g.Go(func() error {
-		if err := pullWorker.Run(ctx); !errors.Is(err, context.Canceled) {
-			return err
-		}
-		return nil
+		Notifier: jobNotifier, Handlers: map[string]library.Handler{dependencies.JobPull: deps.RunPull}, Logger: log,
 	})
-	// Acquisition has a worker of its own too, so that searches and
-	// imports neither wait for scans nor hold them up.
-	// It also completes the requests whose titles became available.
-	acqHandlers := acq.Handlers()
-	maps.Copy(acqHandlers, reqs.Handlers())
-	acqWorker := &library.Worker{
-		Queue: db.Jobs(), Owner: fmt.Sprintf("%s:%d:acquisition", hostname, os.Getpid()), Handlers: acqHandlers, Logger: log,
-	}
-	// Subtitles (transcription, translation, search) run on their own
-	// worker so long transcriptions never block download imports or searches.
-	subWorker := &library.Worker{
-		Queue: db.Jobs(), Owner: fmt.Sprintf("%s:%d:subtitles", hostname, os.Getpid()), Handlers: subs.Handlers(), Logger: log,
-	}
+	// Acquisition is split into two workers: fast download-queue imports and
+	// request availability run independently from slower indexer searches,
+	// RSS syncs and import lists.
+	acqImportHandlers := acq.ImportHandlers()
+	maps.Copy(acqImportHandlers, reqs.AvailabilityHandlers())
+	acqSearchHandlers := acq.SearchHandlers()
+	maps.Copy(acqSearchHandlers, reqs.MaintenanceHandlers())
+	// Subtitles are split into fast search/translation/proofread (2 slots)
+	// and heavy local audio transcription (1 slot).
 	// The recurring jobs are scheduled now and whenever the settings
 	// change, as when RSS sync is turned on.
 	if err := set.Register(ctx, func(ctx context.Context, s core.ServerSettings) error {
@@ -730,19 +723,23 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 	if err := acq.AddDefaultProfiles(ctx); err != nil {
 		log.ErrorContext(ctx, "add default quality profiles", "err", err)
 	}
-	g.Go(func() error {
-		if err := acqWorker.Run(ctx); !errors.Is(err, context.Canceled) {
-			return err
-		}
-		return nil
+	runWorker(&library.Worker{
+		Queue: db.Jobs(), Owner: fmt.Sprintf("%s:%d:acq-import", hostname, os.Getpid()),
+		Notifier: jobNotifier, Handlers: acqImportHandlers, Logger: log,
 	})
-	g.Go(func() error {
-		if err := subWorker.Run(ctx); !errors.Is(err, context.Canceled) {
-			return err
-		}
-		return nil
+	runWorker(&library.Worker{
+		Queue: db.Jobs(), Owner: fmt.Sprintf("%s:%d:acq-search", hostname, os.Getpid()),
+		Notifier: jobNotifier, Handlers: acqSearchHandlers, Logger: log,
 	})
-	if worker, scanner := newLibraryWorker(ctx, log, db, cfg.FFprobe, cfg.FFmpeg, imageServer, refresher, plugs.SegmentProviders, plugs.Resolvers, quietGate, volumeLedger, devices, growthPolicy, subs.Probed, plugs.JAVAvailable, discResolver); worker != nil {
+	runWorker(&library.Worker{
+		Queue: db.Jobs(), Owner: fmt.Sprintf("%s:%d:sub-fast", hostname, os.Getpid()),
+		Concurrency: 2, Notifier: jobNotifier, Handlers: subs.FastHandlers(), Logger: log,
+	})
+	runWorker(&library.Worker{
+		Queue: db.Jobs(), Owner: fmt.Sprintf("%s:%d:sub-transcribe", hostname, os.Getpid()),
+		Notifier: jobNotifier, Handlers: subs.TranscribeHandlers(), Logger: log,
+	})
+	if ingestWorker, mediaWorker, scanner := newLibraryWorkers(ctx, log, db, jobNotifier, cfg.FFprobe, cfg.FFmpeg, imageServer, refresher, plugs.SegmentProviders, plugs.Resolvers, quietGate, volumeLedger, devices, growthPolicy, subs.Probed, plugs.JAVAvailable, discResolver); ingestWorker != nil {
 		// Seasons and episodes scans find in wanted series are monitored
 		// as the series says, and episodes whose files go missing are
 		// unmonitored when the settings say to.
@@ -752,12 +749,8 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 		scanner.OnSidecars = subs.Sidecars
 		// Administrators follow how far scans have come.
 		scanner.OnFolders = hub.ScanFolders
-		g.Go(func() error {
-			if err := worker.Run(ctx); !errors.Is(err, context.Canceled) {
-				return err
-			}
-			return nil
-		})
+		runWorker(ingestWorker)
+		runWorker(mediaWorker)
 		g.Go(func() error {
 			if err := scanner.RunDeferred(ctx, 0); !errors.Is(err, context.Canceled) {
 				return err
@@ -869,20 +862,20 @@ func newAcquisition(log *slog.Logger, db core.Store, set *settings.Manager, plug
 	return rt
 }
 
-// newLibraryWorker returns the worker running scans, probes, keyframe
-// extractions, metadata refreshes and image placeholders, with a scan of
-// every library queued, and its scanner, or nil when there is no ffprobe
-// to probe media with.
-func newLibraryWorker(ctx context.Context, log *slog.Logger, db core.Store, ffprobe, ffmpeg string, analyzer library.ImageAnalyzer,
+// newLibraryWorkers returns two isolated workers — ingest (scans, probes,
+// refreshes, localization) and media (trickplay, loudness, keyframes, borders,
+// placeholders, segments, extras, cleanup) — and the scanner, or nil when
+// ffprobe is unavailable.
+func newLibraryWorkers(ctx context.Context, log *slog.Logger, db core.Store, notifier *library.JobNotifier, ffprobe, ffmpeg string, analyzer library.ImageAnalyzer,
 	refresher *library.Refresher, segments func() []library.SegmentProvider, resolvers func() []library.FolderResolver,
 	quietGate *storage.QuietGate, volumeLedger *storage.VolumeLedger, devices *storage.Detector,
 	growthPolicy *storage.GrowthPolicy, probed func(ctx context.Context, lib core.Library, it core.Item),
 	javAvailable func() bool, discResolver *disc.Resolver,
-) (*library.Worker, *library.Scanner) {
+) (*library.Worker, *library.Worker, *library.Scanner) {
 	path, err := exec.LookPath(ffprobe)
 	if err != nil {
 		log.ErrorContext(ctx, "ffprobe unavailable; libraries are not scanned", "ffprobe", ffprobe, "err", err)
-		return nil, nil
+		return nil, nil, nil
 	}
 	jobs := &library.Jobs{
 		Store: db, Storages: refresher.Storages, Probed: probed,
@@ -918,9 +911,15 @@ func newLibraryWorker(ctx context.Context, log *slog.Logger, db core.Store, ffpr
 		log.ErrorContext(ctx, "schedule housekeeping", "err", err)
 	}
 	host, _ := os.Hostname()
-	return &library.Worker{
-		Queue: db.Jobs(), Owner: fmt.Sprintf("%s:%d", host, os.Getpid()), Handlers: jobs.Handlers(), Logger: log,
-	}, jobs.Scanner
+	ingest := &library.Worker{
+		Queue: db.Jobs(), Owner: fmt.Sprintf("%s:%d:library-ingest", host, os.Getpid()),
+		Concurrency: 2, Notifier: notifier, Handlers: jobs.IngestHandlers(), Logger: log,
+	}
+	media := &library.Worker{
+		Queue: db.Jobs(), Owner: fmt.Sprintf("%s:%d:library-media", host, os.Getpid()),
+		Notifier: notifier, Handlers: jobs.MediaHandlers(), Logger: log,
+	}
+	return ingest, media, jobs.Scanner
 }
 
 // newPlaybacks sets up playback with the configured ffmpeg, or for direct

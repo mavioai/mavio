@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"maps"
 	"sync"
 	"time"
 
@@ -179,9 +180,20 @@ func (r *Runtime) searcher() *releases.Searcher {
 	return &releases.Searcher{Providers: r.Indexers, Items: r.Store.Items(), Cache: r.IndexerCache(), Now: r.Now, TitleRules: SearchTitleRules(r.Store, r.logger())}
 }
 
-// Handlers returns the handlers of the acquisition jobs for a
-// library.Worker.
-func (r *Runtime) Handlers() map[string]library.Handler {
+// ImportHandlers returns the fast queue-check and import handlers so completed
+// downloads are imported promptly without waiting behind searches or RSS syncs.
+func (r *Runtime) ImportHandlers() map[string]library.Handler {
+	return map[string]library.Handler{
+		JobQueue: r.recurring(JobQueue, func(s core.AcquisitionSettings) time.Duration {
+			return time.Duration(max(s.CheckFinishedInterval, 1)) * time.Minute
+		}, r.CheckQueue),
+		JobRecycleBin: r.recurring(JobRecycleBin, func(core.AcquisitionSettings) time.Duration { return 24 * time.Hour }, r.CleanRecycleBin),
+	}
+}
+
+// SearchHandlers returns the external indexer, RSS, metadata refresh and import
+// list handlers.
+func (r *Runtime) SearchHandlers() map[string]library.Handler {
 	return map[string]library.Handler{
 		JobSearch: func(ctx context.Context, job core.Job) ([]core.Job, error) {
 			var p SearchPayload
@@ -193,10 +205,6 @@ func (r *Runtime) Handlers() map[string]library.Handler {
 		JobRSS: r.recurring(JobRSS, func(s core.AcquisitionSettings) time.Duration {
 			return time.Duration(s.RSSSyncInterval) * time.Minute
 		}, r.SyncRSS),
-		JobQueue: r.recurring(JobQueue, func(s core.AcquisitionSettings) time.Duration {
-			return time.Duration(max(s.CheckFinishedInterval, 1)) * time.Minute
-		}, r.CheckQueue),
-		JobRecycleBin:    r.recurring(JobRecycleBin, func(core.AcquisitionSettings) time.Duration { return 24 * time.Hour }, r.CleanRecycleBin),
 		JobRefreshMovies: r.recurring(JobRefreshMovies, func(core.AcquisitionSettings) time.Duration { return 24 * time.Hour }, r.RefreshMovies),
 		JobEpisodeSearch: func(ctx context.Context, job core.Job) ([]core.Job, error) {
 			var p EpisodeSearchPayload
@@ -210,26 +218,39 @@ func (r *Runtime) Handlers() map[string]library.Handler {
 	}
 }
 
+// Handlers returns all acquisition handlers for a single combined Worker.
+func (r *Runtime) Handlers() map[string]library.Handler {
+	all := r.ImportHandlers()
+	maps.Copy(all, r.SearchHandlers())
+	return all
+}
+
 // recurring returns the handler of a recurring job, which runs run and
 // schedules the next run after the interval the settings give; an
-// interval of 0 schedules none.
+// interval of 0 schedules none. Even a panic reschedules the next run.
 func (r *Runtime) recurring(kind string, interval func(core.AcquisitionSettings) time.Duration, run func(context.Context) error) library.Handler {
-	return func(ctx context.Context, job core.Job) ([]core.Job, error) {
+	return library.Recurring(func(job core.Job) (core.Job, bool) {
+		var p ScheduledPayload
+		if len(job.Payload) > 0 && json.Unmarshal(job.Payload, &p) != nil {
+			return core.Job{}, false
+		}
+		if !p.Scheduled {
+			return core.Job{}, false
+		}
+		d := interval(r.settings())
+		if d <= 0 {
+			return core.Job{}, false
+		}
+		return scheduledJob(kind, r.now().Add(d), true), true
+	}, func(ctx context.Context, job core.Job) error {
 		var p ScheduledPayload
 		if len(job.Payload) > 0 {
 			if err := json.Unmarshal(job.Payload, &p); err != nil {
-				return nil, fmt.Errorf("%s payload: %w", kind, err)
+				return fmt.Errorf("%s payload: %w", kind, err)
 			}
 		}
-		err := run(ctx)
-		if !p.Scheduled {
-			return nil, err
-		}
-		if d := interval(r.settings()); d > 0 {
-			return []core.Job{scheduledJob(kind, r.now().Add(d), true)}, err
-		}
-		return nil, err
-	}
+		return run(ctx)
+	})
 }
 
 // scheduledJob returns a recurring job at a time. Scheduled and
@@ -241,13 +262,24 @@ func scheduledJob(kind string, at time.Time, scheduled bool) core.Job {
 	if scheduled {
 		key += ":scheduled"
 	}
-	return core.Job{ID: core.NewID(), Kind: kind, Payload: payload, UniqueKey: key, MaxAttempts: 1, RunAt: at}
+	priority := core.JobPriorityNormal
+	switch kind {
+	case JobQueue:
+		priority = core.JobPriorityHigh
+	case JobRecycleBin:
+		priority = core.JobPriorityLowest
+	}
+	return core.Job{ID: core.NewID(), Kind: kind, Payload: payload, UniqueKey: key, Priority: priority, MaxAttempts: 1, RunAt: at}
 }
 
 // SearchJob returns a job searching for a movie.
 func SearchJob(itemID core.ID, userInvoked bool, at time.Time) core.Job {
 	payload, _ := json.Marshal(SearchPayload{ItemID: itemID, UserInvoked: userInvoked})
-	return core.Job{ID: core.NewID(), Kind: JobSearch, Payload: payload, UniqueKey: JobSearch + ":" + itemID.String(), MaxAttempts: 1, RunAt: at}
+	priority := core.JobPriorityNormal
+	if userInvoked {
+		priority = core.JobPriorityElevated
+	}
+	return core.Job{ID: core.NewID(), Kind: JobSearch, Payload: payload, UniqueKey: JobSearch + ":" + itemID.String(), Priority: priority, MaxAttempts: 1, RunAt: at}
 }
 
 // Schedule enqueues the recurring jobs that are not pending: the queue

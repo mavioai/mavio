@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"time"
 
 	"github.com/mavioai/mavio/libs/core"
@@ -31,7 +32,11 @@ func requestsJob(kind string, at time.Time, scheduled bool) core.Job {
 	if scheduled {
 		key += ":scheduled"
 	}
-	return core.Job{ID: core.NewID(), Kind: kind, Payload: payload, UniqueKey: key, MaxAttempts: 1, RunAt: at}
+	priority := core.JobPriorityNormal
+	if kind == JobAvailability {
+		priority = core.JobPriorityHigh
+	}
+	return core.Job{ID: core.NewID(), Kind: kind, Payload: payload, UniqueKey: key, Priority: priority, MaxAttempts: 1, RunAt: at}
 }
 
 // RunJob returns the availability job running it now, on demand: the
@@ -42,28 +47,46 @@ func RunJob(at time.Time) core.Job { return requestsJob(JobAvailability, at, fal
 // on demand: the TaskService's task. It does not schedule another run.
 func RunBlocklistedTagsJob(at time.Time) core.Job { return requestsJob(JobBlocklistedTags, at, false) }
 
-// Handlers returns the handlers of the availability and blocklisted tags
-// jobs, which schedule their next runs.
-func (s *Service) Handlers() map[string]library.Handler {
-	recurring := func(kind string, every time.Duration, run func(context.Context) error) library.Handler {
-		return func(ctx context.Context, job core.Job) ([]core.Job, error) {
-			var p scheduledPayload
-			if len(job.Payload) > 0 {
-				if err := json.Unmarshal(job.Payload, &p); err != nil {
-					return nil, fmt.Errorf("%s payload: %w", kind, err)
-				}
-			}
-			err := run(ctx)
-			if !p.Scheduled {
-				return nil, err
-			}
-			return []core.Job{requestsJob(kind, s.now().Add(every), true)}, err
+func (s *Service) recurring(kind string, every time.Duration, run func(context.Context) error) library.Handler {
+	return library.Recurring(func(job core.Job) (core.Job, bool) {
+		var p scheduledPayload
+		if len(job.Payload) > 0 && json.Unmarshal(job.Payload, &p) != nil {
+			return core.Job{}, false
 		}
-	}
+		if !p.Scheduled {
+			return core.Job{}, false
+		}
+		return requestsJob(kind, s.now().Add(every), true), true
+	}, func(ctx context.Context, job core.Job) error {
+		var p scheduledPayload
+		if len(job.Payload) > 0 {
+			if err := json.Unmarshal(job.Payload, &p); err != nil {
+				return fmt.Errorf("%s payload: %w", kind, err)
+			}
+		}
+		return run(ctx)
+	})
+}
+
+// AvailabilityHandlers returns the request availability reconciliation handler.
+func (s *Service) AvailabilityHandlers() map[string]library.Handler {
 	return map[string]library.Handler{
-		JobAvailability:    recurring(JobAvailability, AvailabilityInterval, s.Reconcile),
-		JobBlocklistedTags: recurring(JobBlocklistedTags, BlocklistedTagsInterval, s.BlocklistTags),
+		JobAvailability: s.recurring(JobAvailability, AvailabilityInterval, s.Reconcile),
 	}
+}
+
+// MaintenanceHandlers returns the periodic tag-blocklisting handler.
+func (s *Service) MaintenanceHandlers() map[string]library.Handler {
+	return map[string]library.Handler{
+		JobBlocklistedTags: s.recurring(JobBlocklistedTags, BlocklistedTagsInterval, s.BlocklistTags),
+	}
+}
+
+// Handlers returns all handlers of the availability and blocklisted tags jobs.
+func (s *Service) Handlers() map[string]library.Handler {
+	all := s.AvailabilityHandlers()
+	maps.Copy(all, s.MaintenanceHandlers())
+	return all
 }
 
 // Schedule enqueues the availability job, now, and the blocklisted tags

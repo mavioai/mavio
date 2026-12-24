@@ -98,7 +98,7 @@ func (r *Runtime) QueueTranscribe(ctx context.Context, p TranscribePayload) (cor
 		return core.ID{}, err
 	}
 	job := core.Job{
-		ID: core.NewID(), Kind: JobTranscribe, Payload: payload, MaxAttempts: transcribeAttempts, RunAt: r.now(),
+		ID: core.NewID(), Kind: JobTranscribe, Payload: payload, Priority: core.JobPriorityHigh, MaxAttempts: transcribeAttempts, RunAt: r.now(),
 		UniqueKey: JobTranscribe + ":" + p.ItemID.String(),
 	}
 	if _, err := r.Store.Jobs().Enqueue(ctx, &job); err != nil {
