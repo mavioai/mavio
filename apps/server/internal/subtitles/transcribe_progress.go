@@ -339,7 +339,7 @@ func (r *Runtime) RetryTranscription(ctx context.Context, jobID core.ID, from Re
 		return core.ID{}, err
 	}
 	switch job.State {
-	case core.JobFailed:
+	case core.JobFailed, core.JobCanceled:
 	case core.JobSucceeded:
 		from = RetryAudio
 	default:

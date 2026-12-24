@@ -31,6 +31,7 @@ const (
 	JobState_JOB_STATE_RUNNING     JobState = 2
 	JobState_JOB_STATE_SUCCEEDED   JobState = 3
 	JobState_JOB_STATE_FAILED      JobState = 4
+	JobState_JOB_STATE_CANCELED    JobState = 5
 )
 
 // Enum value maps for JobState.
@@ -41,6 +42,7 @@ var (
 		2: "JOB_STATE_RUNNING",
 		3: "JOB_STATE_SUCCEEDED",
 		4: "JOB_STATE_FAILED",
+		5: "JOB_STATE_CANCELED",
 	}
 	JobState_value = map[string]int32{
 		"JOB_STATE_UNSPECIFIED": 0,
@@ -48,6 +50,7 @@ var (
 		"JOB_STATE_RUNNING":     2,
 		"JOB_STATE_SUCCEEDED":   3,
 		"JOB_STATE_FAILED":      4,
+		"JOB_STATE_CANCELED":    5,
 	}
 )
 
@@ -1531,13 +1534,14 @@ const file_mavio_system_v1_task_proto_rawDesc = "" +
 	"\x06offset\x18\x04 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x06offset\"R\n" +
 	"\x10ListJobsResponse\x12(\n" +
 	"\x04jobs\x18\x01 \x03(\v2\x14.mavio.system.v1.JobR\x04jobs\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total*\x82\x01\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total*\x9a\x01\n" +
 	"\bJobState\x12\x19\n" +
 	"\x15JOB_STATE_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11JOB_STATE_PENDING\x10\x01\x12\x15\n" +
 	"\x11JOB_STATE_RUNNING\x10\x02\x12\x17\n" +
 	"\x13JOB_STATE_SUCCEEDED\x10\x03\x12\x14\n" +
-	"\x10JOB_STATE_FAILED\x10\x042\x8a\x02\n" +
+	"\x10JOB_STATE_FAILED\x10\x04\x12\x16\n" +
+	"\x12JOB_STATE_CANCELED\x10\x052\x8a\x02\n" +
 	"\vTaskService\x12W\n" +
 	"\tListTasks\x12!.mavio.system.v1.ListTasksRequest\x1a\".mavio.system.v1.ListTasksResponse\"\x03\x90\x02\x01\x12L\n" +
 	"\aRunTask\x12\x1f.mavio.system.v1.RunTaskRequest\x1a .mavio.system.v1.RunTaskResponse\x12T\n" +

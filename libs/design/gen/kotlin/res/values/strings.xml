@@ -2139,6 +2139,8 @@
     <string name="tasks_succeeded">Succeeded</string>
     <!-- A job that failed. -->
     <string name="tasks_failed">Failed</string>
+    <!-- A job that was canceled. -->
+    <string name="tasks_canceled">Canceled</string>
     <!-- Group of the jobs of the server's queue. -->
     <string name="tasks_jobs">Jobs</string>
     <!-- Label of the filter of jobs. -->

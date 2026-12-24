@@ -172,6 +172,9 @@ public nonisolated enum Mavio_Acquisition_V1_SubtitleJobState: SwiftProtobuf.Enu
 
   /// Its attempts are exhausted.
   case failed // = 4
+
+  /// Canceled before finishing.
+  case canceled // = 5
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -185,6 +188,7 @@ public nonisolated enum Mavio_Acquisition_V1_SubtitleJobState: SwiftProtobuf.Enu
     case 2: self = .running
     case 3: self = .succeeded
     case 4: self = .failed
+    case 5: self = .canceled
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -196,6 +200,7 @@ public nonisolated enum Mavio_Acquisition_V1_SubtitleJobState: SwiftProtobuf.Enu
     case .running: return 2
     case .succeeded: return 3
     case .failed: return 4
+    case .canceled: return 5
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -207,6 +212,7 @@ public nonisolated enum Mavio_Acquisition_V1_SubtitleJobState: SwiftProtobuf.Enu
     .running,
     .succeeded,
     .failed,
+    .canceled,
   ]
 
 }
@@ -4483,7 +4489,7 @@ nonisolated extension Mavio_Acquisition_V1_SubtitleItemKind: SwiftProtobuf._Prot
 }
 
 nonisolated extension Mavio_Acquisition_V1_SubtitleJobState: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0SUBTITLE_JOB_STATE_UNSPECIFIED\0\u{1}SUBTITLE_JOB_STATE_PENDING\0\u{1}SUBTITLE_JOB_STATE_RUNNING\0\u{1}SUBTITLE_JOB_STATE_SUCCEEDED\0\u{1}SUBTITLE_JOB_STATE_FAILED\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0SUBTITLE_JOB_STATE_UNSPECIFIED\0\u{1}SUBTITLE_JOB_STATE_PENDING\0\u{1}SUBTITLE_JOB_STATE_RUNNING\0\u{1}SUBTITLE_JOB_STATE_SUCCEEDED\0\u{1}SUBTITLE_JOB_STATE_FAILED\0\u{1}SUBTITLE_JOB_STATE_CANCELED\0")
 }
 
 nonisolated extension Mavio_Acquisition_V1_SubtitleTranscriptionStepState: SwiftProtobuf._ProtoNameProviding {

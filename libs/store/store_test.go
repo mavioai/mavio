@@ -901,6 +901,41 @@ func TestJobRelease(t *testing.T) {
 	})
 }
 
+func TestJobCancel(t *testing.T) {
+	eachBackend(t, func(t *testing.T, s *store.Store) {
+		ctx := t.Context()
+		q := s.Jobs()
+
+		j := core.Job{Kind: "transcribe", UniqueKey: "tr:cancel", MaxAttempts: 3}
+		if _, err := q.Enqueue(ctx, &j); err != nil {
+			t.Fatal(err)
+		}
+		canceled, err := q.Cancel(ctx, j.ID, "transcription canceled")
+		if err != nil || !canceled {
+			t.Fatalf("Cancel pending = %v, %v; want true, nil", canceled, err)
+		}
+		got, err := q.List(ctx, core.JobQuery{Kinds: []string{"transcribe"}, States: []core.JobState{core.JobCanceled}})
+		if err != nil || len(got.Items) != 1 || got.Items[0].ID != j.ID {
+			t.Fatalf("canceled jobs = %+v, %v; want 1 canceled job", got.Items, err)
+		}
+		// Already canceled: second cancel returns false, and the UniqueKey is free immediately.
+		if again, err := q.Cancel(ctx, j.ID, "again"); err != nil || again {
+			t.Errorf("Cancel twice = %v, %v; want false, nil", again, err)
+		}
+		replacement := core.Job{Kind: "transcribe", UniqueKey: "tr:cancel", MaxAttempts: 3}
+		if added, err := q.Enqueue(ctx, &replacement); err != nil || !added {
+			t.Fatalf("Enqueue after cancel = %v, %v; want true, nil", added, err)
+		}
+		// Running jobs are not canceled by Cancel.
+		if _, err := q.Lease(ctx, "w1", []string{"transcribe"}, time.Minute); err != nil {
+			t.Fatal(err)
+		}
+		if running, err := q.Cancel(ctx, replacement.ID, "nope"); err != nil || running {
+			t.Errorf("Cancel running = %v, %v; want false, nil", running, err)
+		}
+	})
+}
+
 func TestJobUniqueKeys(t *testing.T) {
 	eachBackend(t, func(t *testing.T, s *store.Store) {
 		ctx := t.Context()

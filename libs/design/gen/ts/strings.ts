@@ -1041,6 +1041,7 @@ export type MessageKey =
   | 'tasks.running'
   | 'tasks.succeeded'
   | 'tasks.failed'
+  | 'tasks.canceled'
   | 'tasks.jobs'
   | 'tasks.jobsShown'
   | 'tasks.jobsAll'
@@ -4032,6 +4033,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "tasks.running": "Running",
     "tasks.succeeded": "Succeeded",
     "tasks.failed": "Failed",
+    "tasks.canceled": "Canceled",
     "tasks.jobs": "Jobs",
     "tasks.jobsShown": "Jobs shown",
     "tasks.jobsAll": "All",
@@ -7021,6 +7023,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "tasks.running": "运行中",
     "tasks.succeeded": "已成功",
     "tasks.failed": "失败",
+    "tasks.canceled": "已取消",
     "tasks.jobs": "作业",
     "tasks.jobsShown": "显示的作业",
     "tasks.jobsAll": "全部",

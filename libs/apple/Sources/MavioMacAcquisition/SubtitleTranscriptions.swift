@@ -20,6 +20,7 @@
         case .running: MavioStrings.tasksRunning
         case .succeeded: MavioStrings.tasksSucceeded
         case .failed: MavioStrings.tasksFailed
+        case .canceled: MavioStrings.tasksCanceled
         default: MavioStrings.subtitlesCleared
         }
     }

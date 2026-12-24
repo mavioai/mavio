@@ -37,6 +37,7 @@ class SubtitleJobState(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     SUBTITLE_JOB_STATE_RUNNING: _ClassVar[SubtitleJobState]
     SUBTITLE_JOB_STATE_SUCCEEDED: _ClassVar[SubtitleJobState]
     SUBTITLE_JOB_STATE_FAILED: _ClassVar[SubtitleJobState]
+    SUBTITLE_JOB_STATE_CANCELED: _ClassVar[SubtitleJobState]
 
 class SubtitleTranscriptionStepState(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -79,6 +80,7 @@ SUBTITLE_JOB_STATE_PENDING: SubtitleJobState
 SUBTITLE_JOB_STATE_RUNNING: SubtitleJobState
 SUBTITLE_JOB_STATE_SUCCEEDED: SubtitleJobState
 SUBTITLE_JOB_STATE_FAILED: SubtitleJobState
+SUBTITLE_JOB_STATE_CANCELED: SubtitleJobState
 SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED: SubtitleTranscriptionStepState
 SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING: SubtitleTranscriptionStepState
 SUBTITLE_TRANSCRIPTION_STEP_STATE_RUNNING: SubtitleTranscriptionStepState

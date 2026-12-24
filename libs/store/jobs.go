@@ -23,6 +23,7 @@ type jobQueries interface {
 	ExtendJob(ctx context.Context, arg sqlcsqlite.ExtendJobParams) (int64, error)
 	ReleaseJob(ctx context.Context, arg sqlcsqlite.ReleaseJobParams) (int64, error)
 	FinishJob(ctx context.Context, arg sqlcsqlite.FinishJobParams) (int64, error)
+	CancelJob(ctx context.Context, arg sqlcsqlite.CancelJobParams) (int64, error)
 }
 
 type pgJobQueries struct{ q *sqlcpg.Queries }
@@ -51,6 +52,10 @@ func (p pgJobQueries) ReleaseJob(ctx context.Context, arg sqlcsqlite.ReleaseJobP
 
 func (p pgJobQueries) FinishJob(ctx context.Context, arg sqlcsqlite.FinishJobParams) (int64, error) {
 	return p.q.FinishJob(ctx, sqlcpg.FinishJobParams(arg))
+}
+
+func (p pgJobQueries) CancelJob(ctx context.Context, arg sqlcsqlite.CancelJobParams) (int64, error) {
+	return p.q.CancelJob(ctx, sqlcpg.CancelJobParams(arg))
 }
 
 type jobs struct{ s *Store }
@@ -216,14 +221,30 @@ func (r jobs) Fail(ctx context.Context, id core.ID, owner string, cause error) e
 				return mapErr(err, "fail job "+id.String())
 			}
 		}
-		if j.Attempts >= j.MaxAttempts || queued || core.IsFinal(cause) {
-			params.State = string(core.JobFailed)
+		if j.Attempts >= j.MaxAttempts || queued || core.IsFinal(cause) || core.IsCanceled(cause) {
+			if core.IsCanceled(cause) {
+				params.State = string(core.JobCanceled)
+			} else {
+				params.State = string(core.JobFailed)
+			}
 			params.RunAt = j.RunAt
 			params.FinishedAt = sql.NullTime{Time: now, Valid: true}
 		}
 		n, err := q.FinishJob(ctx, params)
 		return leaseResult(n, err, "fail job "+id.String())
 	})
+}
+
+func (r jobs) Cancel(ctx context.Context, id core.ID, reason string) (bool, error) {
+	n, err := r.queries().CancelJob(ctx, sqlcsqlite.CancelJobParams{
+		FinishedAt: sql.NullTime{Time: time.Now(), Valid: true},
+		LastError:  reason,
+		ID:         id,
+	})
+	if err != nil {
+		return false, fmt.Errorf("cancel job %s: %w", id, err)
+	}
+	return n > 0, nil
 }
 
 // leaseResult maps an update that matched no row to a lost lease.

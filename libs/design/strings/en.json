@@ -1078,6 +1078,7 @@
   "tasks.running": { "message": "Running", "description": "A job running." },
   "tasks.succeeded": { "message": "Succeeded", "description": "A job that succeeded." },
   "tasks.failed": { "message": "Failed", "description": "A job that failed." },
+  "tasks.canceled": { "message": "Canceled", "description": "A job that was canceled." },
   "tasks.jobs": { "message": "Jobs", "description": "Group of the jobs of the server's queue." },
   "tasks.jobsShown": { "message": "Jobs shown", "description": "Label of the filter of jobs." },
   "tasks.jobsAll": { "message": "All", "description": "Shows every job." },

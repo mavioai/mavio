@@ -305,6 +305,7 @@ extension Mavio_System_V1_JobState {
         case .running: MavioStrings.tasksRunning
         case .succeeded: MavioStrings.tasksSucceeded
         case .failed: MavioStrings.tasksFailed
+        case .canceled: MavioStrings.tasksCanceled
         default: ""
         }
     }

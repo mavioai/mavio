@@ -524,12 +524,28 @@ func (r memJobs) Fail(_ context.Context, id core.ID, owner string, cause error) 
 		return err
 	}
 	j.LastError = cause.Error()
-	if j.Attempts >= j.MaxAttempts || core.IsFinal(cause) {
+	if core.IsCanceled(cause) {
+		j.State = core.JobCanceled
+	} else if j.Attempts >= j.MaxAttempts || core.IsFinal(cause) {
 		j.State = core.JobFailed
 	} else {
 		j.State, j.RunAt = core.JobPending, r.m.clock().Add(core.RetryDelay(j.Attempts))
 	}
 	return nil
+}
+
+func (r memJobs) Cancel(_ context.Context, id core.ID, reason string) (bool, error) {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	for i := range r.m.jobs {
+		j := &r.m.jobs[i]
+		if j.ID == id && (j.State == "" || j.State == core.JobPending) {
+			now := r.m.clock()
+			j.State, j.LastError, j.FinishedAt = core.JobCanceled, reason, &now
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 func slicesContains(list []string, s string) bool {

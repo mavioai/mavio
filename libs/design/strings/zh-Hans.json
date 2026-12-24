@@ -1077,6 +1077,7 @@
   "tasks.running": "运行中",
   "tasks.succeeded": "已成功",
   "tasks.failed": "失败",
+  "tasks.canceled": "已取消",
   "tasks.jobs": "作业",
   "tasks.jobsShown": "显示的作业",
   "tasks.jobsAll": "全部",

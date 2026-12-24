@@ -3404,6 +3404,9 @@ public enum MavioStrings {
     /// A job that failed.
     public static var tasksFailed: String { NSLocalizedString("tasks.failed", bundle: .module, comment: "") }
 
+    /// A job that was canceled.
+    public static var tasksCanceled: String { NSLocalizedString("tasks.canceled", bundle: .module, comment: "") }
+
     /// Group of the jobs of the server's queue.
     public static var tasksJobs: String { NSLocalizedString("tasks.jobs", bundle: .module, comment: "") }
 

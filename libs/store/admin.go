@@ -362,7 +362,7 @@ func (r jobs) List(ctx context.Context, q core.JobQuery) (core.Page[core.Job], e
 
 func (r jobs) Purge(ctx context.Context, before time.Time) (int, error) {
 	n, err := r.s.write.Job.Delete().
-		Where(job.StateIn(string(core.JobSucceeded), string(core.JobFailed)), job.FinishedAtLT(before)).
+		Where(job.StateIn(string(core.JobSucceeded), string(core.JobFailed), string(core.JobCanceled)), job.FinishedAtLT(before)).
 		Exec(ctx)
 	return n, mapErr(err, "purge jobs")
 }

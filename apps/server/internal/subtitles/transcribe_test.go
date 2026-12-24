@@ -656,8 +656,8 @@ func TestTranscribeRetriesAndCancels(t *testing.T) {
 		t.Fatal(err)
 	}
 	err = <-done
-	if !errors.Is(err, errCanceled) || !core.IsFinal(err) {
-		t.Fatalf("transcribe canceled: err = %v, want errCanceled, final", err)
+	if !errors.Is(err, errCanceled) || !core.IsCanceled(err) {
+		t.Fatalf("transcribe canceled: err = %v, want errCanceled, canceled", err)
 	}
 	if err := e.db.Jobs().Fail(e.ctx, id, "w", err); err != nil {
 		t.Fatal(err)
@@ -666,7 +666,19 @@ func TestTranscribeRetriesAndCancels(t *testing.T) {
 		t.Errorf("work folders after canceling = %v, want none", names)
 	}
 	if err := e.rt.CancelTranscription(e.ctx, id); !errors.Is(err, core.ErrInvalid) {
-		t.Errorf("CancelTranscription of a failed one: err = %v, want ErrInvalid", err)
+		t.Errorf("CancelTranscription of a canceled one: err = %v, want ErrInvalid", err)
+	}
+	// Canceling a pending transcription marks it canceled immediately without waiting to be leased.
+	pendingID, err := e.rt.QueueTranscribe(e.ctx, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.rt.CancelTranscription(e.ctx, pendingID); err != nil {
+		t.Fatalf("CancelTranscription(pending): %v", err)
+	}
+	got, err := e.db.Jobs().List(e.ctx, core.JobQuery{Kinds: []string{JobTranscribe}, States: []core.JobState{core.JobCanceled}})
+	if err != nil || len(got.Items) != 2 {
+		t.Fatalf("canceled transcriptions = %d, %v; want 2", len(got.Items), err)
 	}
 }
 

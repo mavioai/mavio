@@ -235,6 +235,8 @@ pub enum SubtitleJobState {
     SUBTITLE_JOB_STATE_SUCCEEDED = 3i32,
     /// Its attempts are exhausted.
     SUBTITLE_JOB_STATE_FAILED = 4i32,
+    /// Canceled before finishing.
+    SUBTITLE_JOB_STATE_CANCELED = 5i32,
 }
 impl SubtitleJobState {
     ///Idiomatic alias for [`Self::SUBTITLE_JOB_STATE_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -252,6 +254,9 @@ impl SubtitleJobState {
     ///Idiomatic alias for [`Self::SUBTITLE_JOB_STATE_FAILED`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const Failed: Self = Self::SUBTITLE_JOB_STATE_FAILED;
+    ///Idiomatic alias for [`Self::SUBTITLE_JOB_STATE_CANCELED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Canceled: Self = Self::SUBTITLE_JOB_STATE_CANCELED;
 }
 impl ::core::default::Default for SubtitleJobState {
     fn default() -> Self {
@@ -266,6 +271,7 @@ impl ::buffa::Enumeration for SubtitleJobState {
             2i32 => ::core::option::Option::Some(Self::SUBTITLE_JOB_STATE_RUNNING),
             3i32 => ::core::option::Option::Some(Self::SUBTITLE_JOB_STATE_SUCCEEDED),
             4i32 => ::core::option::Option::Some(Self::SUBTITLE_JOB_STATE_FAILED),
+            5i32 => ::core::option::Option::Some(Self::SUBTITLE_JOB_STATE_CANCELED),
             _ => ::core::option::Option::None,
         }
     }
@@ -279,6 +285,7 @@ impl ::buffa::Enumeration for SubtitleJobState {
             Self::SUBTITLE_JOB_STATE_RUNNING => "SUBTITLE_JOB_STATE_RUNNING",
             Self::SUBTITLE_JOB_STATE_SUCCEEDED => "SUBTITLE_JOB_STATE_SUCCEEDED",
             Self::SUBTITLE_JOB_STATE_FAILED => "SUBTITLE_JOB_STATE_FAILED",
+            Self::SUBTITLE_JOB_STATE_CANCELED => "SUBTITLE_JOB_STATE_CANCELED",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -298,6 +305,9 @@ impl ::buffa::Enumeration for SubtitleJobState {
             "SUBTITLE_JOB_STATE_FAILED" => {
                 ::core::option::Option::Some(Self::SUBTITLE_JOB_STATE_FAILED)
             }
+            "SUBTITLE_JOB_STATE_CANCELED" => {
+                ::core::option::Option::Some(Self::SUBTITLE_JOB_STATE_CANCELED)
+            }
             _ => ::core::option::Option::None,
         }
     }
@@ -308,6 +318,7 @@ impl ::buffa::Enumeration for SubtitleJobState {
             Self::SUBTITLE_JOB_STATE_RUNNING,
             Self::SUBTITLE_JOB_STATE_SUCCEEDED,
             Self::SUBTITLE_JOB_STATE_FAILED,
+            Self::SUBTITLE_JOB_STATE_CANCELED,
         ]
     }
 }

@@ -30,6 +30,7 @@ import (
 var jobStates = map[core.JobState]systemv1.JobState{
 	core.JobPending: systemv1.JobState_JOB_STATE_PENDING, core.JobRunning: systemv1.JobState_JOB_STATE_RUNNING,
 	core.JobSucceeded: systemv1.JobState_JOB_STATE_SUCCEEDED, core.JobFailed: systemv1.JobState_JOB_STATE_FAILED,
+	core.JobCanceled: systemv1.JobState_JOB_STATE_CANCELED,
 }
 
 func jobToProto(j *core.Job) *systemv1.Job {

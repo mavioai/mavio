@@ -29,6 +29,7 @@ enum JobState {
   JOB_STATE_RUNNING = 2;
   JOB_STATE_SUCCEEDED = 3;
   JOB_STATE_FAILED = 4;
+  JOB_STATE_CANCELED = 5;
 }
 
 // Job is a unit of background work.

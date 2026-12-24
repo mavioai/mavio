@@ -290,6 +290,10 @@ type JobQueue interface {
 	// the same UniqueKey while it ran stands for its retry: it is marked
 	// failed at once.
 	Fail(ctx context.Context, id ID, owner string, cause error) error
+	// Cancel marks a pending job canceled immediately with reason, freeing its
+	// UniqueKey without waiting for a worker to lease it. It reports whether
+	// the job was pending and canceled.
+	Cancel(ctx context.Context, id ID, reason string) (bool, error)
 	// List returns the jobs q selects, most recently created first.
 	List(ctx context.Context, q JobQuery) (Page[Job], error)
 	// Purge deletes the jobs that finished before a time, succeeded or

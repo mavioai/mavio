@@ -496,6 +496,7 @@ var jobStates = map[systemv1.JobState]struct {
 	systemv1.JobState_JOB_STATE_RUNNING:   {"tasks.running", ui.RGB(0x00, 0x7A, 0xFF)},
 	systemv1.JobState_JOB_STATE_SUCCEEDED: {"tasks.succeeded", ui.RGB(0x34, 0xC7, 0x59)},
 	systemv1.JobState_JOB_STATE_FAILED:    {"tasks.failed", ui.RGB(0xFF, 0x3B, 0x30)},
+	systemv1.JobState_JOB_STATE_CANCELED:  {"tasks.canceled", ui.RGB(0x8E, 0x8E, 0x93)},
 }
 
 // jobFilters are the jobs shown, by their states.

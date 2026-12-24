@@ -27,6 +27,7 @@ public nonisolated enum Mavio_System_V1_JobState: SwiftProtobuf.Enum, Swift.Case
   case running // = 2
   case succeeded // = 3
   case failed // = 4
+  case canceled // = 5
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -40,6 +41,7 @@ public nonisolated enum Mavio_System_V1_JobState: SwiftProtobuf.Enum, Swift.Case
     case 2: self = .running
     case 3: self = .succeeded
     case 4: self = .failed
+    case 5: self = .canceled
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -51,6 +53,7 @@ public nonisolated enum Mavio_System_V1_JobState: SwiftProtobuf.Enum, Swift.Case
     case .running: return 2
     case .succeeded: return 3
     case .failed: return 4
+    case .canceled: return 5
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -62,6 +65,7 @@ public nonisolated enum Mavio_System_V1_JobState: SwiftProtobuf.Enum, Swift.Case
     .running,
     .succeeded,
     .failed,
+    .canceled,
   ]
 
 }
@@ -491,7 +495,7 @@ public nonisolated struct Mavio_System_V1_ListJobsResponse: Sendable {
 fileprivate nonisolated let _protobuf_package = "mavio.system.v1"
 
 nonisolated extension Mavio_System_V1_JobState: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0JOB_STATE_UNSPECIFIED\0\u{1}JOB_STATE_PENDING\0\u{1}JOB_STATE_RUNNING\0\u{1}JOB_STATE_SUCCEEDED\0\u{1}JOB_STATE_FAILED\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0JOB_STATE_UNSPECIFIED\0\u{1}JOB_STATE_PENDING\0\u{1}JOB_STATE_RUNNING\0\u{1}JOB_STATE_SUCCEEDED\0\u{1}JOB_STATE_FAILED\0\u{1}JOB_STATE_CANCELED\0")
 }
 
 nonisolated extension Mavio_System_V1_Job: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {

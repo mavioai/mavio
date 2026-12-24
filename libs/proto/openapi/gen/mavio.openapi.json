@@ -7986,7 +7986,8 @@
           "SUBTITLE_JOB_STATE_PENDING",
           "SUBTITLE_JOB_STATE_RUNNING",
           "SUBTITLE_JOB_STATE_SUCCEEDED",
-          "SUBTITLE_JOB_STATE_FAILED"
+          "SUBTITLE_JOB_STATE_FAILED",
+          "SUBTITLE_JOB_STATE_CANCELED"
         ],
         "description": "SubtitleJobState is the state of a transcription's or translation's\n job."
       },
@@ -22143,7 +22144,8 @@
           "JOB_STATE_UNSPECIFIED",
           "JOB_STATE_RUNNING",
           "JOB_STATE_SUCCEEDED",
-          "JOB_STATE_FAILED"
+          "JOB_STATE_FAILED",
+          "JOB_STATE_CANCELED"
         ]
       },
       "mavio.session.v1.JoinGroupRequest": {
@@ -24852,7 +24854,8 @@
           "JOB_STATE_PENDING",
           "JOB_STATE_RUNNING",
           "JOB_STATE_SUCCEEDED",
-          "JOB_STATE_FAILED"
+          "JOB_STATE_FAILED",
+          "JOB_STATE_CANCELED"
         ]
       },
       "mavio.system.v1.Language": {

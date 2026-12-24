@@ -19153,6 +19153,24 @@
         }
       }
     },
+    "tasks.canceled": {
+      "comment": "A job that was canceled.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canceled"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消"
+          }
+        }
+      }
+    },
     "tasks.jobs": {
       "comment": "Group of the jobs of the server's queue.",
       "extractionState": "manual",

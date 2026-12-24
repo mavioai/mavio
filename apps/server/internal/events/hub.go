@@ -304,7 +304,9 @@ func (h *Hub) JobEnded(id core.ID, cause error) {
 	}
 	if job.Kind == library.JobScan {
 		state := sessionv1.JobState_JOB_STATE_SUCCEEDED
-		if cause != nil {
+		if core.IsCanceled(cause) {
+			state = sessionv1.JobState_JOB_STATE_CANCELED
+		} else if cause != nil {
 			state = sessionv1.JobState_JOB_STATE_FAILED
 		}
 		h.jobChanged(job, state)

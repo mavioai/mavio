@@ -133,6 +133,8 @@ enum JobState {
   JOB_STATE_SUCCEEDED = 2;
   // Retried later unless its attempts are used up.
   JOB_STATE_FAILED = 3;
+  // Canceled before finishing.
+  JOB_STATE_CANCELED = 4;
 }
 
 // NotificationReceived tells the user of a notification as it is

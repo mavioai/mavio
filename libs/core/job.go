@@ -15,6 +15,7 @@ const (
 	JobRunning   JobState = "running"   // leased by a worker
 	JobSucceeded JobState = "succeeded" //
 	JobFailed    JobState = "failed"    // attempts exhausted
+	JobCanceled  JobState = "canceled"  // canceled by user/administrator
 )
 
 // Job priority tiers; higher values are leased first.
@@ -82,10 +83,32 @@ func Final(err error) error {
 }
 
 // IsFinal reports whether err, or an error its chain carries, was marked
-// Final.
+// Final or Canceled.
 func IsFinal(err error) bool {
 	var f finalError
-	return errors.As(err, &f)
+	return errors.As(err, &f) || IsCanceled(err)
+}
+
+// canceledError marks a job as explicitly canceled rather than failed.
+type canceledError struct{ err error }
+
+func (e canceledError) Error() string { return e.err.Error() }
+func (e canceledError) Unwrap() error { return e.err }
+
+// Canceled marks err as an explicit job cancellation: the job ends in
+// JobCanceled without retrying rather than JobFailed.
+func Canceled(err error) error {
+	if err == nil {
+		return nil
+	}
+	return canceledError{err}
+}
+
+// IsCanceled reports whether err, or an error its chain carries, was marked
+// Canceled.
+func IsCanceled(err error) bool {
+	var c canceledError
+	return errors.As(err, &c)
 }
 
 // RetryAfter returns how long err asks to wait before what failed with it

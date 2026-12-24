@@ -723,6 +723,7 @@ var subtitleJobStates = map[core.JobState]acquisitionv1.SubtitleJobState{
 	core.JobRunning:   acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_RUNNING,
 	core.JobSucceeded: acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_SUCCEEDED,
 	core.JobFailed:    acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_FAILED,
+	core.JobCanceled:  acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_CANCELED,
 }
 
 // transcriptionStepStates are the states of a transcription's steps.

@@ -28,6 +28,9 @@ public nonisolated enum Mavio_Session_V1_JobState: SwiftProtobuf.Enum, Swift.Cas
 
   /// Retried later unless its attempts are used up.
   case failed // = 3
+
+  /// Canceled before finishing.
+  case canceled // = 4
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -40,6 +43,7 @@ public nonisolated enum Mavio_Session_V1_JobState: SwiftProtobuf.Enum, Swift.Cas
     case 1: self = .running
     case 2: self = .succeeded
     case 3: self = .failed
+    case 4: self = .canceled
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -50,6 +54,7 @@ public nonisolated enum Mavio_Session_V1_JobState: SwiftProtobuf.Enum, Swift.Cas
     case .running: return 1
     case .succeeded: return 2
     case .failed: return 3
+    case .canceled: return 4
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -60,6 +65,7 @@ public nonisolated enum Mavio_Session_V1_JobState: SwiftProtobuf.Enum, Swift.Cas
     .running,
     .succeeded,
     .failed,
+    .canceled,
   ]
 
 }
@@ -1073,7 +1079,7 @@ public nonisolated struct Mavio_Session_V1_SendCommandResponse: Sendable {
 fileprivate nonisolated let _protobuf_package = "mavio.session.v1"
 
 nonisolated extension Mavio_Session_V1_JobState: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0JOB_STATE_UNSPECIFIED\0\u{1}JOB_STATE_RUNNING\0\u{1}JOB_STATE_SUCCEEDED\0\u{1}JOB_STATE_FAILED\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0JOB_STATE_UNSPECIFIED\0\u{1}JOB_STATE_RUNNING\0\u{1}JOB_STATE_SUCCEEDED\0\u{1}JOB_STATE_FAILED\0\u{1}JOB_STATE_CANCELED\0")
 }
 
 nonisolated extension Mavio_Session_V1_PlayStateCommand: SwiftProtobuf._ProtoNameProviding {

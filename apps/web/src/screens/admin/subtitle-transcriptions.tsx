@@ -38,6 +38,7 @@ const jobStates: Record<SubtitleJobState, { color: string; title: () => string }
   [SubtitleJobState.RUNNING]: { color: "#007AFF", title: () => t("tasks.running") },
   [SubtitleJobState.SUCCEEDED]: { color: "#34C759", title: () => t("tasks.succeeded") },
   [SubtitleJobState.FAILED]: { color: "#FF3B30", title: () => t("tasks.failed") },
+  [SubtitleJobState.CANCELED]: { color: "var(--color-text-tertiary)", title: () => t("tasks.canceled") },
 };
 
 const stepStates: Record<SubtitleTranscriptionStepState, { color: string; title: () => string }> = {
@@ -192,7 +193,7 @@ export function TranscriptionPage({ server, id }: { server: ServerEntry; id: str
     );
   }
   const running = x.state === SubtitleJobState.PENDING || x.state === SubtitleJobState.RUNNING;
-  const failed = x.state === SubtitleJobState.FAILED;
+  const failed = x.state === SubtitleJobState.FAILED || x.state === SubtitleJobState.CANCELED;
   const now = Date.now();
   const onRetry = (from?: SubtitleTranscriptionStepKind) =>
     retry.mutate({ jobId: x.jobId, from }, {
@@ -204,7 +205,7 @@ export function TranscriptionPage({ server, id }: { server: ServerEntry; id: str
       documentTitle={t("subtitles.transcription")}
       back={back}
       actions={
-        x.state === SubtitleJobState.FAILED || x.state === SubtitleJobState.SUCCEEDED ? (
+        failed || x.state === SubtitleJobState.SUCCEEDED ? (
           <Button variant={failed ? "primary" : "secondary"} disabled={retry.isPending} onClick={() => onRetry()}>
             {retry.isPending ? "…" : t(failed ? "subtitles.retry" : "subtitles.transcribeAgain")}
           </Button>

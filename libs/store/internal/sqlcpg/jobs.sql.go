@@ -14,6 +14,26 @@ import (
 	"github.com/mavioai/mavio/libs/core"
 )
 
+const cancelJob = `-- name: CancelJob :execrows
+UPDATE jobs
+SET state = 'canceled', finished_at = $1, last_error = $2
+WHERE id = $3 AND state = 'pending'
+`
+
+type CancelJobParams struct {
+	FinishedAt sql.NullTime
+	LastError  string
+	ID         core.ID
+}
+
+func (q *Queries) CancelJob(ctx context.Context, arg CancelJobParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, cancelJob, arg.FinishedAt, arg.LastError, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const enqueueJob = `-- name: EnqueueJob :execrows
 INSERT INTO jobs (id, kind, payload, unique_key, state, priority, attempts, max_attempts, run_at, lease_owner, last_error, created_at)
 VALUES ($1, $2, $3, $4, 'pending', $5, 0, $6, $7, '', '', $8)

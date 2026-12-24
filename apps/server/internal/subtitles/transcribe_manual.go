@@ -187,18 +187,18 @@ func (r *Runtime) dropWork(ctx context.Context, w *work) error {
 	if err := w.remove(); err != nil {
 		r.logger().WarnContext(ctx, "remove transcription work folder", "folder", w.dir, "err", err)
 	}
-	return core.Final(errCanceled)
+	return core.Canceled(errCanceled)
 }
 
 // CancelTranscription cancels a transcription asked for by hand that has
-// not finished: it stops if it runs, or fails when it runs next, for good,
-// and what it did is removed.
+// not finished: a pending job is canceled immediately (freeing its unique key),
+// while a running job is stopped and its work folder removed.
 func (r *Runtime) CancelTranscription(ctx context.Context, jobID core.ID) error {
 	job, err := r.transcriptionJob(ctx, jobID)
 	if err != nil {
 		return err
 	}
-	if job.State == core.JobSucceeded || job.State == core.JobFailed {
+	if job.State == core.JobSucceeded || job.State == core.JobFailed || job.State == core.JobCanceled {
 		return fmt.Errorf("%w: transcription %s has finished", core.ErrInvalid, jobID)
 	}
 	var p TranscribePayload
@@ -206,14 +206,32 @@ func (r *Runtime) CancelTranscription(ctx context.Context, jobID core.ID) error 
 		return fmt.Errorf("transcription payload of %s: %w", job.ID, err)
 	}
 	s := r.settings()
+	var w *work
 	if t, err := r.load(ctx, p.ItemID, &s); err == nil {
-		if w, err := r.work(t); err == nil && w != nil {
-			if err := writeAtomic(filepath.Join(w.dir, canceledFile), func(f *os.File) error {
-				_, err := f.WriteString(jobID.String())
-				return err
-			}); err != nil {
-				return fmt.Errorf("cancel transcription %s: %w", jobID, err)
+		w, _ = r.work(t)
+	}
+	// Cancel a pending job directly in the queue so it does not linger in
+	// waiting state or block a new transcription for the same item.
+	if job.State == core.JobPending {
+		canceled, err := r.Store.Jobs().Cancel(ctx, jobID, errCanceled.Error())
+		if err != nil {
+			return fmt.Errorf("cancel transcription %s: %w", jobID, err)
+		}
+		if canceled {
+			if w != nil {
+				if prog, ok := r.keptProgress(p.ItemID); ok && prog.JobID == jobID {
+					_ = w.remove()
+				}
 			}
+			return nil
+		}
+	}
+	if w != nil {
+		if err := writeAtomic(filepath.Join(w.dir, canceledFile), func(f *os.File) error {
+			_, err := f.WriteString(jobID.String())
+			return err
+		}); err != nil {
+			return fmt.Errorf("cancel transcription %s: %w", jobID, err)
 		}
 	}
 	r.runningMu.Lock()

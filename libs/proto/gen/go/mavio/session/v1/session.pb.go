@@ -35,6 +35,8 @@ const (
 	JobState_JOB_STATE_SUCCEEDED   JobState = 2
 	// Retried later unless its attempts are used up.
 	JobState_JOB_STATE_FAILED JobState = 3
+	// Canceled before finishing.
+	JobState_JOB_STATE_CANCELED JobState = 4
 )
 
 // Enum value maps for JobState.
@@ -44,12 +46,14 @@ var (
 		1: "JOB_STATE_RUNNING",
 		2: "JOB_STATE_SUCCEEDED",
 		3: "JOB_STATE_FAILED",
+		4: "JOB_STATE_CANCELED",
 	}
 	JobState_value = map[string]int32{
 		"JOB_STATE_UNSPECIFIED": 0,
 		"JOB_STATE_RUNNING":     1,
 		"JOB_STATE_SUCCEEDED":   2,
 		"JOB_STATE_FAILED":      3,
+		"JOB_STATE_CANCELED":    4,
 	}
 )
 
@@ -3730,12 +3734,13 @@ const file_mavio_session_v1_session_proto_rawDesc = "" +
 	"\n" +
 	"session_id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\tsessionId\x12;\n" +
 	"\acommand\x18\x02 \x01(\v2\x19.mavio.session.v1.CommandB\x06\xbaH\x03\xc8\x01\x01R\acommand\"\x15\n" +
-	"\x13SendCommandResponse*k\n" +
+	"\x13SendCommandResponse*\x83\x01\n" +
 	"\bJobState\x12\x19\n" +
 	"\x15JOB_STATE_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11JOB_STATE_RUNNING\x10\x01\x12\x17\n" +
 	"\x13JOB_STATE_SUCCEEDED\x10\x02\x12\x14\n" +
-	"\x10JOB_STATE_FAILED\x10\x03*\xcf\x01\n" +
+	"\x10JOB_STATE_FAILED\x10\x03\x12\x16\n" +
+	"\x12JOB_STATE_CANCELED\x10\x04*\xcf\x01\n" +
 	"\x10PlayStateCommand\x12\"\n" +
 	"\x1ePLAY_STATE_COMMAND_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18PLAY_STATE_COMMAND_PAUSE\x10\x01\x12\x1e\n" +

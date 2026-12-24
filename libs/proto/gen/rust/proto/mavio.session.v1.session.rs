@@ -10,6 +10,8 @@ pub enum JobState {
     JOB_STATE_SUCCEEDED = 2i32,
     /// Retried later unless its attempts are used up.
     JOB_STATE_FAILED = 3i32,
+    /// Canceled before finishing.
+    JOB_STATE_CANCELED = 4i32,
 }
 impl JobState {
     ///Idiomatic alias for [`Self::JOB_STATE_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -24,6 +26,9 @@ impl JobState {
     ///Idiomatic alias for [`Self::JOB_STATE_FAILED`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const Failed: Self = Self::JOB_STATE_FAILED;
+    ///Idiomatic alias for [`Self::JOB_STATE_CANCELED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Canceled: Self = Self::JOB_STATE_CANCELED;
 }
 impl ::core::default::Default for JobState {
     fn default() -> Self {
@@ -37,6 +42,7 @@ impl ::buffa::Enumeration for JobState {
             1i32 => ::core::option::Option::Some(Self::JOB_STATE_RUNNING),
             2i32 => ::core::option::Option::Some(Self::JOB_STATE_SUCCEEDED),
             3i32 => ::core::option::Option::Some(Self::JOB_STATE_FAILED),
+            4i32 => ::core::option::Option::Some(Self::JOB_STATE_CANCELED),
             _ => ::core::option::Option::None,
         }
     }
@@ -49,6 +55,7 @@ impl ::buffa::Enumeration for JobState {
             Self::JOB_STATE_RUNNING => "JOB_STATE_RUNNING",
             Self::JOB_STATE_SUCCEEDED => "JOB_STATE_SUCCEEDED",
             Self::JOB_STATE_FAILED => "JOB_STATE_FAILED",
+            Self::JOB_STATE_CANCELED => "JOB_STATE_CANCELED",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -61,6 +68,9 @@ impl ::buffa::Enumeration for JobState {
                 ::core::option::Option::Some(Self::JOB_STATE_SUCCEEDED)
             }
             "JOB_STATE_FAILED" => ::core::option::Option::Some(Self::JOB_STATE_FAILED),
+            "JOB_STATE_CANCELED" => {
+                ::core::option::Option::Some(Self::JOB_STATE_CANCELED)
+            }
             _ => ::core::option::Option::None,
         }
     }
@@ -70,6 +80,7 @@ impl ::buffa::Enumeration for JobState {
             Self::JOB_STATE_RUNNING,
             Self::JOB_STATE_SUCCEEDED,
             Self::JOB_STATE_FAILED,
+            Self::JOB_STATE_CANCELED,
         ]
     }
 }

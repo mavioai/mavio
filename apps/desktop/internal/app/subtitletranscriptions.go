@@ -41,6 +41,8 @@ func transcriptionJobLabel(c *ui.Context, s acquisitionv1.SubtitleJobState) stri
 		return style.T(c, "tasks.succeeded")
 	case acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_FAILED:
 		return style.T(c, "tasks.failed")
+	case acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_CANCELED:
+		return style.T(c, "tasks.canceled")
 	default:
 		return style.T(c, "subtitles.cleared")
 	}
@@ -247,7 +249,8 @@ func (a *App) subtitleTranscriptionPage(c *ui.Context, id string) {
 	}
 	running := x.GetState() == acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_PENDING ||
 		x.GetState() == acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_RUNNING
-	failed := x.GetState() == acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_FAILED
+	failed := x.GetState() == acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_FAILED ||
+		x.GetState() == acquisitionv1.SubtitleJobState_SUBTITLE_JOB_STATE_CANCELED
 	if running {
 		a.pollSearch(&st.trPolling, func() { st.trReload++ })
 	}

@@ -181,6 +181,8 @@ const (
 	SubtitleJobState_SUBTITLE_JOB_STATE_SUCCEEDED SubtitleJobState = 3
 	// Its attempts are exhausted.
 	SubtitleJobState_SUBTITLE_JOB_STATE_FAILED SubtitleJobState = 4
+	// Canceled before finishing.
+	SubtitleJobState_SUBTITLE_JOB_STATE_CANCELED SubtitleJobState = 5
 )
 
 // Enum value maps for SubtitleJobState.
@@ -191,6 +193,7 @@ var (
 		2: "SUBTITLE_JOB_STATE_RUNNING",
 		3: "SUBTITLE_JOB_STATE_SUCCEEDED",
 		4: "SUBTITLE_JOB_STATE_FAILED",
+		5: "SUBTITLE_JOB_STATE_CANCELED",
 	}
 	SubtitleJobState_value = map[string]int32{
 		"SUBTITLE_JOB_STATE_UNSPECIFIED": 0,
@@ -198,6 +201,7 @@ var (
 		"SUBTITLE_JOB_STATE_RUNNING":     2,
 		"SUBTITLE_JOB_STATE_SUCCEEDED":   3,
 		"SUBTITLE_JOB_STATE_FAILED":      4,
+		"SUBTITLE_JOB_STATE_CANCELED":    5,
 	}
 )
 
@@ -14514,13 +14518,14 @@ const file_mavio_acquisition_v1_subtitle_proto_rawDesc = "" +
 	"\x10SubtitleItemKind\x12\"\n" +
 	"\x1eSUBTITLE_ITEM_KIND_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18SUBTITLE_ITEM_KIND_MOVIE\x10\x01\x12\x1e\n" +
-	"\x1aSUBTITLE_ITEM_KIND_EPISODE\x10\x02*\xb7\x01\n" +
+	"\x1aSUBTITLE_ITEM_KIND_EPISODE\x10\x02*\xd8\x01\n" +
 	"\x10SubtitleJobState\x12\"\n" +
 	"\x1eSUBTITLE_JOB_STATE_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aSUBTITLE_JOB_STATE_PENDING\x10\x01\x12\x1e\n" +
 	"\x1aSUBTITLE_JOB_STATE_RUNNING\x10\x02\x12 \n" +
 	"\x1cSUBTITLE_JOB_STATE_SUCCEEDED\x10\x03\x12\x1d\n" +
-	"\x19SUBTITLE_JOB_STATE_FAILED\x10\x04*\x8b\x02\n" +
+	"\x19SUBTITLE_JOB_STATE_FAILED\x10\x04\x12\x1f\n" +
+	"\x1bSUBTITLE_JOB_STATE_CANCELED\x10\x05*\x8b\x02\n" +
 	"\x1eSubtitleTranscriptionStepState\x121\n" +
 	"-SUBTITLE_TRANSCRIPTION_STEP_STATE_UNSPECIFIED\x10\x00\x12-\n" +
 	")SUBTITLE_TRANSCRIPTION_STEP_STATE_PENDING\x10\x01\x12-\n" +

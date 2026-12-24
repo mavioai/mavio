@@ -18,6 +18,7 @@ const states: Record<JobState, { color: string; title: () => string }> = {
   [JobState.RUNNING]: { color: "#007AFF", title: () => t("tasks.running") },
   [JobState.SUCCEEDED]: { color: "#34C759", title: () => t("tasks.succeeded") },
   [JobState.FAILED]: { color: "#FF3B30", title: () => t("tasks.failed") },
+  [JobState.CANCELED]: { color: "var(--color-text-tertiary)", title: () => t("tasks.canceled") },
 };
 
 const ago = (ts?: Timestamp) => (ts ? fromNow(timestampDate(ts)) : undefined);

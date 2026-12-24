@@ -834,6 +834,8 @@ enum SubtitleJobState {
   SUBTITLE_JOB_STATE_SUCCEEDED = 3;
   // Its attempts are exhausted.
   SUBTITLE_JOB_STATE_FAILED = 4;
+  // Canceled before finishing.
+  SUBTITLE_JOB_STATE_CANCELED = 5;
 }
 
 // SubtitleTranscriptionStepState is the state of a step of a
