@@ -156,13 +156,109 @@ func TestWorkerExpiresLeaseOnShutdown(t *testing.T) {
 		if ran, err := w.RunOne(ctx); !ran || err != nil {
 			t.Fatalf("RunOne = %v, %v; want true, nil", ran, err)
 		}
-		// Immediately after shutdown, a new worker resumes j1 ahead of k2.
+		// Immediately after shutdown, a new worker resumes j1 ahead of k2 without consuming an attempt.
 		leased, err := m.Jobs().Lease(t.Context(), "w2", []string{"long"}, time.Minute)
 		if err != nil {
 			t.Fatalf("Lease = %v", err)
 		}
-		if leased.ID != j1.ID {
-			t.Errorf("leased = %s, want = %s (interrupted job)", leased.ID, j1.ID)
+		if leased.ID != j1.ID || leased.Attempts != 1 {
+			t.Errorf("leased = %s (attempts=%d), want = %s (attempts=1)", leased.ID, leased.Attempts, j1.ID)
 		}
 	})
+}
+
+func TestWorkerConcurrency(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		m := newMemStore()
+		m.clock = time.Now
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+
+		bothStarted := make(chan struct{}, 2)
+		release := make(chan struct{})
+		w := &Worker{
+			Queue: m.Jobs(), Owner: "pool", Concurrency: 2, Idle: time.Minute,
+			Handlers: map[string]Handler{
+				"work": func(_ context.Context, _ core.Job) ([]core.Job, error) {
+					bothStarted <- struct{}{}
+					<-release
+					return nil, nil
+				},
+			},
+		}
+		enqueue(t, m, "work", "a")
+		enqueue(t, m, "work", "b")
+
+		done := make(chan error, 1)
+		go func() { done <- w.Run(ctx) }()
+
+		<-bothStarted
+		<-bothStarted
+		close(release)
+		synctest.Wait()
+		cancel()
+		if err := <-done; !errors.Is(err, context.Canceled) {
+			t.Errorf("Run = %v, want context.Canceled", err)
+		}
+	})
+}
+
+func TestWorkerNotifier(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		m := newMemStore()
+		m.clock = time.Now
+		n := NewJobNotifier()
+		q := NotifyingQueue(m.Jobs(), n)
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+
+		ran := make(chan struct{}, 1)
+		w := &Worker{
+			Queue: q, Owner: "fast", Notifier: n, Idle: time.Hour,
+			Handlers: map[string]Handler{
+				"ping": func(_ context.Context, _ core.Job) ([]core.Job, error) {
+					ran <- struct{}{}
+					return nil, nil
+				},
+			},
+		}
+		done := make(chan error, 1)
+		go func() { done <- w.Run(ctx) }()
+		synctest.Wait()
+
+		j := core.Job{Kind: "ping", MaxAttempts: 1, RunAt: time.Now()}
+		if _, err := q.Enqueue(ctx, &j); err != nil {
+			t.Fatal(err)
+		}
+		<-ran
+		cancel()
+		if err := <-done; !errors.Is(err, context.Canceled) {
+			t.Errorf("Run = %v, want context.Canceled", err)
+		}
+	})
+}
+
+func TestRecurringSurvivesPanic(t *testing.T) {
+	m := newMemStore()
+	j := core.Job{ID: core.NewID(), Kind: "tick", UniqueKey: "tick:scheduled", State: core.JobPending, MaxAttempts: 1}
+	if _, err := m.Jobs().Enqueue(t.Context(), &j); err != nil {
+		t.Fatal(err)
+	}
+	w := &Worker{
+		Queue: m.Jobs(), Owner: "w1",
+		Handlers: map[string]Handler{
+			"tick": Recurring(func(_ core.Job) (core.Job, bool) {
+				return core.Job{ID: core.NewID(), Kind: "tick", UniqueKey: "tick:scheduled", State: core.JobPending, MaxAttempts: 1, RunAt: time.Now().Add(time.Minute)}, true
+			}, func(_ context.Context, _ core.Job) error {
+				panic("boom")
+			}),
+		},
+	}
+	if ran, err := w.RunOne(t.Context()); !ran || err != nil {
+		t.Fatalf("RunOne = %v, %v; want true, nil", ran, err)
+	}
+	pending, err := m.Jobs().List(t.Context(), core.JobQuery{Kinds: []string{"tick"}, States: []core.JobState{core.JobPending}})
+	if err != nil || len(pending.Items) != 1 {
+		t.Fatalf("pending = %+v, %v; want 1 rescheduled job", pending.Items, err)
+	}
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -153,25 +154,39 @@ func (j *Jobs) now() time.Time {
 	return time.Now()
 }
 
-// Handlers returns the handlers for a Worker.
-func (j *Jobs) Handlers() map[string]Handler {
+// IngestHandlers returns the fast ingest and metadata handlers: directory
+// scans, probing, metadata refreshes and localization.
+func (j *Jobs) IngestHandlers() map[string]Handler {
 	return map[string]Handler{
-		JobScan:         j.scan,
-		JobScanFolder:   j.scanFolder,
-		JobProbe:        j.probe,
-		JobRefresh:      j.refresh,
-		JobLocalize:     j.localize,
-		JobKeyframes:    j.keyframes,
-		JobBorders:      j.borders,
-		JobPlaceholders: j.placeholders,
-		JobCleanup:      j.cleanup,
+		JobScan:       j.scan,
+		JobScanFolder: j.scanFolder,
+		JobProbe:      j.probe,
+		JobRefresh:    j.refresh,
+		JobLocalize:   j.localize,
+	}
+}
 
+// MediaHandlers returns the heavier background media analysis and housekeeping
+// handlers so they can run on a dedicated worker without blocking ingest.
+func (j *Jobs) MediaHandlers() map[string]Handler {
+	return map[string]Handler{
+		JobKeyframes:     j.keyframes,
+		JobBorders:       j.borders,
+		JobPlaceholders:  j.placeholders,
+		JobCleanup:       j.cleanup,
 		JobTrickplay:     j.trickplay,
 		JobChapterImages: j.chapterImages,
 		JobLoudness:      j.loudness,
 		JobSegments:      j.segments,
 		JobExtras:        j.extras,
 	}
+}
+
+// Handlers returns all handlers for a single combined Worker.
+func (j *Jobs) Handlers() map[string]Handler {
+	all := j.IngestHandlers()
+	maps.Copy(all, j.MediaHandlers())
+	return all
 }
 
 // Schedule enqueues a scan of every library with folders now, as on server

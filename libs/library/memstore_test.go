@@ -455,6 +455,32 @@ func (r memJobs) Extend(_ context.Context, id core.ID, owner string, ttl time.Du
 	return err
 }
 
+func (r memJobs) Release(_ context.Context, id core.ID, owner string) error {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	j, err := r.find(id, owner)
+	if err != nil {
+		return err
+	}
+	if j.UniqueKey != "" {
+		for i := range r.m.jobs {
+			other := &r.m.jobs[i]
+			if other.ID != j.ID && other.UniqueKey == j.UniqueKey && other.State == core.JobPending {
+				now := r.m.clock()
+				j.State, j.LeaseOwner, j.LeaseExpiresAt, j.FinishedAt = core.JobSucceeded, "", time.Time{}, &now
+				return nil
+			}
+		}
+	}
+	j.State = core.JobPending
+	if j.Attempts > 0 {
+		j.Attempts--
+	}
+	j.LeaseOwner = ""
+	j.LeaseExpiresAt = time.Time{}
+	return nil
+}
+
 func (r memJobs) Complete(_ context.Context, id core.ID, owner, result string) error {
 	r.m.mu.Lock()
 	defer r.m.mu.Unlock()
