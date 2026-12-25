@@ -33,6 +33,7 @@ type memStore struct {
 	studios map[core.ID]core.Studio
 	genres  map[string]core.Genre
 	cands   map[core.ID][]core.MetadataCandidate
+	audio   map[core.ID]core.AudioAnalysis
 	// moved are the items whose history went to others.
 	moved map[core.ID]core.ID
 	clock func() time.Time
@@ -78,7 +79,7 @@ func newMemStore() *memStore {
 		items: map[core.ID]core.Item{}, sources: map[core.ID][]core.MediaSource{}, folders: map[string]core.FolderState{},
 		gens: map[core.ID]int64{}, libs: map[core.ID]core.Library{}, people: map[core.ID]core.Person{},
 		credits: map[core.ID][]core.Credit{}, images: map[core.ID][]core.Image{}, links: map[core.ID][]core.Link{},
-		tricks: map[core.ID][]core.Trickplay{}, segs: map[core.ID][]core.MediaSegment{}, locs: map[core.ID]map[string]core.ItemLocalization{}, studios: map[core.ID]core.Studio{}, genres: map[string]core.Genre{}, cands: map[core.ID][]core.MetadataCandidate{}, moved: map[core.ID]core.ID{}, clock: time.Now,
+		tricks: map[core.ID][]core.Trickplay{}, segs: map[core.ID][]core.MediaSegment{}, locs: map[core.ID]map[string]core.ItemLocalization{}, studios: map[core.ID]core.Studio{}, genres: map[string]core.Genre{}, cands: map[core.ID][]core.MetadataCandidate{}, audio: map[core.ID]core.AudioAnalysis{}, moved: map[core.ID]core.ID{}, clock: time.Now,
 	}
 }
 
@@ -137,6 +138,12 @@ func (m *memStore) MetadataCandidates() core.MetadataCandidateRepository    { re
 func (m *memStore) ExtraFiles() core.ExtraFileRepository                    { panic("unused") }
 func (m *memStore) Proxies() core.ProxyRepository                           { panic("unused") }
 func (m *memStore) StorageJobs() core.StorageJobRepository                  { panic("unused") }
+func (m *memStore) AudioAnalyses() core.AudioAnalysisRepository             { return memAudioAnalyses{m} }
+func (m *memStore) UserLibrary() core.UserLibraryRepository                 { panic("unused") }
+func (m *memStore) PlayEvents() core.PlayEventRepository                    { panic("unused") }
+func (m *memStore) PlayQueues() core.PlayQueueRepository                    { panic("unused") }
+func (m *memStore) Flows() core.FlowRepository                              { panic("unused") }
+func (m *memStore) MusicTaste() core.MusicTasteRepository                   { panic("unused") }
 func (m *memStore) InTx(_ context.Context, fn func(core.Store) error) error { return fn(m) }
 
 // present returns the items not missing, by path.
@@ -792,6 +799,57 @@ func (r memCandidates) ReplacePending(_ context.Context, itemID core.ID, list []
 
 func (r memCandidates) SetStatus(context.Context, core.ID, core.CandidateStatus) error {
 	panic("unused")
+}
+
+type memAudioAnalyses struct{ m *memStore }
+
+func (r memAudioAnalyses) Get(_ context.Context, itemID core.ID) (core.AudioAnalysis, error) {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	a, ok := r.m.audio[itemID]
+	if !ok {
+		return a, core.ErrNotFound
+	}
+	return a, nil
+}
+
+func (r memAudioAnalyses) GetMany(_ context.Context, ids []core.ID) (map[core.ID]core.AudioAnalysis, error) {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	out := make(map[core.ID]core.AudioAnalysis, len(ids))
+	for _, id := range ids {
+		if a, ok := r.m.audio[id]; ok {
+			out[id] = a
+		}
+	}
+	return out, nil
+}
+
+func (r memAudioAnalyses) Put(_ context.Context, a *core.AudioAnalysis) error {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	r.m.audio[a.ItemID] = *a
+	return nil
+}
+
+func (r memAudioAnalyses) ListAll(_ context.Context, _ core.ID, limit int) ([]core.AudioAnalysis, error) {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	out := make([]core.AudioAnalysis, 0, len(r.m.audio))
+	for _, a := range r.m.audio {
+		out = append(out, a)
+		if limit > 0 && len(out) >= limit {
+			break
+		}
+	}
+	return out, nil
+}
+
+func (r memAudioAnalyses) Delete(_ context.Context, itemID core.ID) error {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	delete(r.m.audio, itemID)
+	return nil
 }
 
 type memImages struct{ m *memStore }

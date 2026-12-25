@@ -125,6 +125,10 @@ type Jobs struct {
 	// Loudness measures the loudness of tracks for libraries that ask for
 	// it; nil measures none.
 	Loudness LoudnessMeter
+	// AudioAnalyzer runs full in-core DSP analysis (loudness, fade edges,
+	// BPM, key, energy/mood descriptors, waveform peaks, fingerprint) on
+	// tracks; when set, supersedes Loudness for tracks.
+	AudioAnalyzer AudioAnalyzer
 	// Probed is told of the items refreshed after their new or changed
 	// media files were probed, with their metadata and streams; nil
 	// ignores them.

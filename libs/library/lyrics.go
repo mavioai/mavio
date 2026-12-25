@@ -157,7 +157,12 @@ func download(ctx context.Context, p LyricsProvider, id string) (string, string,
 	}
 	ext := ".txt"
 	if synced {
-		ext = ".lrc"
+		trimmed := strings.TrimSpace(content)
+		if strings.HasPrefix(trimmed, "<") && strings.Contains(trimmed, "<tt") {
+			ext = ".ttml"
+		} else {
+			ext = ".lrc"
+		}
 	}
 	if len(content) > MaxLyricsSize {
 		return "", "", nil, fmt.Errorf("download lyrics: %d bytes; at most %d", len(content), MaxLyricsSize)

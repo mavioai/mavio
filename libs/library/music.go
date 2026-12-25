@@ -2,8 +2,10 @@ package library
 
 import (
 	"path"
+	"strings"
 
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/naming"
 )
 
 // resolveMusic resolves a folder of a music library: a folder with audio
@@ -16,7 +18,8 @@ func (r *Resolver) resolveMusic(scope Scope, dir string, entries []Entry, l List
 	top := dir == scope.Root
 	var discs, others []Entry
 	for _, d := range dirs {
-		if r.Parser.IsMultiPartAlbum(d.Path) {
+		_, isDisc := naming.ParseDiscNumber(d.Name())
+		if r.Parser.IsMultiPartAlbum(d.Path) || isDisc {
 			discs = append(discs, d)
 		} else {
 			others = append(others, d)
@@ -33,7 +36,12 @@ func (r *Resolver) resolveMusic(scope Scope, dir string, entries []Entry, l List
 		return res, nil
 	}
 	if len(tracks) > 0 || len(discs) > 0 {
-		album := Node{Kind: core.KindMusicAlbum, Path: dir, Name: path.Base(dir)}
+		folderInfo := naming.ParseMusicAlbumFolder(path.Base(dir))
+		albumName := folderInfo.Name
+		if albumName == "" {
+			albumName = path.Base(dir)
+		}
+		album := Node{Kind: core.KindMusicAlbum, Path: dir, Name: albumName, Year: folderInfo.Year}
 		res.Item = &album
 		res.Items = tracks
 		for i, d := range discs {
@@ -46,8 +54,12 @@ func (r *Resolver) resolveMusic(scope Scope, dir string, entries []Entry, l List
 			}
 			subFiles, _ := split(sub)
 			disc := i + 1
+			if n, ok := naming.ParseDiscNumber(d.Name()); ok && n > 0 {
+				disc = n
+			}
 			for _, t := range r.tracks(subFiles) {
-				t.ParentIndex = &disc
+				dCopy := disc
+				t.ParentIndex = &dCopy
 				res.Items = append(res.Items, t)
 			}
 		}
@@ -63,7 +75,8 @@ func (r *Resolver) resolveMusic(scope Scope, dir string, entries []Entry, l List
 			subFiles, subDirs := split(sub)
 			hasDiscs := false
 			for _, s := range subDirs {
-				hasDiscs = hasDiscs || r.Parser.IsMultiPartAlbum(s.Path)
+				_, isDisc := naming.ParseDiscNumber(s.Name())
+				hasDiscs = hasDiscs || r.Parser.IsMultiPartAlbum(s.Path) || isDisc
 			}
 			if len(r.tracks(subFiles)) > 0 || hasDiscs {
 				artist := Node{Kind: core.KindMusicArtist, Path: dir, Name: path.Base(dir)}
@@ -81,10 +94,23 @@ func (r *Resolver) resolveMusic(scope Scope, dir string, entries []Entry, l List
 func (r *Resolver) tracks(files []Entry) []Node {
 	var nodes []Node
 	for _, f := range files {
-		if !r.Parser.IsAudioFile(f.Path) || path.Ext(f.Path) == ".cue" {
+		if !r.Parser.IsAudioFile(f.Path) || strings.EqualFold(path.Ext(f.Path), ".cue") {
 			continue
 		}
-		nodes = append(nodes, Node{Kind: core.KindTrack, Path: f.Path, Name: fileNameWithoutExt(f.Path), InMixedFolder: true})
+		parsed := naming.ParseMusicTrack(path.Base(f.Path))
+		name := parsed.Title
+		if name == "" {
+			name = fileNameWithoutExt(f.Path)
+		}
+		n := Node{
+			Kind:          core.KindTrack,
+			Path:          f.Path,
+			Name:          name,
+			Index:         parsed.TrackNumber,
+			ParentIndex:   parsed.DiscNumber,
+			InMixedFolder: true,
+		}
+		nodes = append(nodes, n)
 	}
 	return nodes
 }

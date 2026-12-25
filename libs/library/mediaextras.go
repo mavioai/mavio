@@ -61,6 +61,13 @@ type LoudnessMeter interface {
 	Loudness(ctx context.Context, f MediaFile) (float64, error)
 }
 
+// AudioAnalyzer runs full acoustic DSP analysis (EBU R128 loudness, fade
+// edges, BPM, musical key, energy/mood descriptors, waveform peaks and chroma
+// fingerprint) on a track, supporting optional CUE time-slicing.
+type AudioAnalyzer interface {
+	AnalyzeAudio(ctx context.Context, f MediaFile, start, end time.Duration) (core.AudioAnalysis, error)
+}
+
 // SegmentProvider finds the segments of videos, such as a segment plugin.
 type SegmentProvider interface {
 	Name() string
@@ -188,7 +195,7 @@ func (j *Jobs) extrasJobs(lib core.Library, it core.Item, video *core.MediaSourc
 			out = append(out, ItemJob(JobSegments, it.ID, now))
 		}
 	case it.Kind == core.KindTrack:
-		if j.Loudness != nil && lib.AnalyzeLoudness && j.policy(&lib, it.Path).WholeFiles {
+		if (j.AudioAnalyzer != nil || j.Loudness != nil) && lib.AnalyzeLoudness && j.policy(&lib, it.Path).WholeFiles {
 			out = append(out, ItemJob(JobLoudness, it.ID, now))
 		}
 	}
@@ -423,7 +430,7 @@ func (j *Jobs) chapterImages(ctx context.Context, job core.Job) ([]core.Job, err
 }
 
 func (j *Jobs) loudness(ctx context.Context, job core.Job) ([]core.Job, error) {
-	if j.Loudness == nil {
+	if j.AudioAnalyzer == nil && j.Loudness == nil {
 		return nil, nil
 	}
 	it, lib, err := j.itemAndLibrary(ctx, job)
@@ -446,12 +453,29 @@ func (j *Jobs) loudness(ctx context.Context, job core.Job) ([]core.Job, error) {
 		return nil, err
 	}
 	defer f.Close()
-	lufs, err := j.Loudness.Loudness(ctx, f)
-	if err != nil {
-		if ctx.Err() == nil {
-			j.Fails.Note(key)
+
+	var lufs float64
+	var fullAnalysis *core.AudioAnalysis
+	if j.AudioAnalyzer != nil {
+		a, aerr := j.AudioAnalyzer.AnalyzeAudio(ctx, f, sources[0].CueStart, sources[0].CueEnd)
+		if aerr != nil {
+			if ctx.Err() == nil {
+				j.Fails.Note(key)
+			}
+			return nil, aerr
 		}
-		return nil, err
+		a.ItemID = it.ID
+		a.AnalyzedAt = j.now()
+		lufs = a.LoudnessLUFS
+		fullAnalysis = &a
+	} else {
+		lufs, err = j.Loudness.Loudness(ctx, f)
+		if err != nil {
+			if ctx.Err() == nil {
+				j.Fails.Note(key)
+			}
+			return nil, err
+		}
 	}
 	err = j.Store.InTx(ctx, func(tx core.Store) error {
 		it, err := tx.Items().Get(ctx, it.ID)
@@ -459,6 +483,14 @@ func (j *Jobs) loudness(ctx context.Context, job core.Job) ([]core.Job, error) {
 			return err
 		}
 		it.Loudness = &lufs
+		if fullAnalysis != nil {
+			if fullAnalysis.Fingerprint != "" {
+				it.AudioFingerprint = fullAnalysis.Fingerprint
+			}
+			if err := tx.AudioAnalyses().Put(ctx, fullAnalysis); err != nil {
+				return err
+			}
+		}
 		if err := tx.Items().Upsert(ctx, it); err != nil {
 			return err
 		}
