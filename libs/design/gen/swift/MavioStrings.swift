@@ -2199,6 +2199,9 @@ public enum MavioStrings {
     /// Category of plugins for adult content, such as JAV's metadata.
     public static var pluginsCategoryAdult: String { NSLocalizedString("plugins.categoryAdult", bundle: .module, comment: "") }
 
+    /// Category of plugins for music discovery, lyrics, sources, audio analysis, and Subsonic compatibility.
+    public static var pluginsCategoryMusic: String { NSLocalizedString("plugins.categoryMusic", bundle: .module, comment: "") }
+
     /// Title of the confirmation of installing a plugin of adult content; name is the plugin's.
     public static func pluginsInstallAdultTitle(name: String) -> String {
         String.localizedStringWithFormat(NSLocalizedString("plugins.installAdultTitle", bundle: .module, comment: ""), name)
@@ -9278,6 +9281,125 @@ public enum MavioStrings {
 
     /// Player menu item making subtitles larger.
     public static var subtitleStyleLarger: String { NSLocalizedString("subtitleStyle.larger", bundle: .module, comment: "") }
+
+    /// Title of the Music workspace.
+    public static var musicTitle: String { NSLocalizedString("music.title", bundle: .module, comment: "") }
+
+    /// Music workspace tab for personalized stats, taste groups, and flows.
+    public static var musicTabForYou: String { NSLocalizedString("music.tabForYou", bundle: .module, comment: "") }
+
+    /// Music workspace tab for browsing artists, albums, and tracks.
+    public static var musicTabLibrary: String { NSLocalizedString("music.tabLibrary", bundle: .module, comment: "") }
+
+    /// Music workspace tab for manual playlists, smart playlists, and flows.
+    public static var musicTabPlaylists: String { NSLocalizedString("music.tabPlaylists", bundle: .module, comment: "") }
+
+    /// Music workspace tab for sonic similarity and bridging two songs.
+    public static var musicTabSonic: String { NSLocalizedString("music.tabSonic", bundle: .module, comment: "") }
+
+    /// Music workspace tab for Picard-style library management and history import.
+    public static var musicTabManage: String { NSLocalizedString("music.tabManage", bundle: .module, comment: "") }
+
+    /// Personal music shelf scope.
+    public static var musicScopePersonal: String { NSLocalizedString("music.scopePersonal", bundle: .module, comment: "") }
+
+    /// Server-wide music library scope.
+    public static var musicScopeServer: String { NSLocalizedString("music.scopeServer", bundle: .module, comment: "") }
+
+    /// Heading for frequently replayed tracks.
+    public static var musicOnRepeat: String { NSLocalizedString("music.onRepeat", bundle: .module, comment: "") }
+
+    /// Heading for recently played tracks.
+    public static var musicRecentlyPlayed: String { NSLocalizedString("music.recentlyPlayed", bundle: .module, comment: "") }
+
+    /// Heading for top artists over the stats window.
+    public static var musicTopArtists: String { NSLocalizedString("music.topArtists", bundle: .module, comment: "") }
+
+    /// Heading for acoustic taste clusters.
+    public static var musicTasteGroups: String { NSLocalizedString("music.tasteGroups", bundle: .module, comment: "") }
+
+    /// Button to recompute taste profile clusters.
+    public static var musicRebuildTaste: String { NSLocalizedString("music.rebuildTaste", bundle: .module, comment: "") }
+
+    /// Heading for rotating discovery flows.
+    public static var musicFlows: String { NSLocalizedString("music.flows", bundle: .module, comment: "") }
+
+    /// Button to create a discovery flow.
+    public static var musicCreateFlow: String { NSLocalizedString("music.createFlow", bundle: .module, comment: "") }
+
+    /// Button to trigger flow rotation immediately.
+    public static var musicRotateNow: String { NSLocalizedString("music.rotateNow", bundle: .module, comment: "") }
+
+    /// Heading for rule-based smart playlists.
+    public static var musicSmartPlaylists: String { NSLocalizedString("music.smartPlaylists", bundle: .module, comment: "") }
+
+    /// Button to create a smart playlist.
+    public static var musicCreateSmartPlaylist: String { NSLocalizedString("music.createSmartPlaylist", bundle: .module, comment: "") }
+
+    /// Button to import a Navidrome .nsp smart playlist JSON.
+    public static var musicImportNsp: String { NSLocalizedString("music.importNsp", bundle: .module, comment: "") }
+
+    /// Action to start an endless radio queue seeded from a track.
+    public static var musicSongRadio: String { NSLocalizedString("music.songRadio", bundle: .module, comment: "") }
+
+    /// Title for the geodesic transition playlist builder.
+    public static var musicBridgeTitle: String { NSLocalizedString("music.bridgeTitle", bundle: .module, comment: "") }
+
+    /// Title for acoustic similarity search.
+    public static var musicByEarTitle: String { NSLocalizedString("music.byEarTitle", bundle: .module, comment: "") }
+
+    /// Heading for the active play queue drawer.
+    public static var musicQueue: String { NSLocalizedString("music.queue", bundle: .module, comment: "") }
+
+    /// Heading for synced lyrics panel.
+    public static var musicLyrics: String { NSLocalizedString("music.lyrics", bundle: .module, comment: "") }
+
+    /// Heading for the Web Audio 10-band EQ and crossfade panel.
+    public static var musicEqualizer: String { NSLocalizedString("music.equalizer", bundle: .module, comment: "") }
+
+    /// Toggle for EBU R128 loudness normalization.
+    public static var musicLoudnessNorm: String { NSLocalizedString("music.loudnessNorm", bundle: .module, comment: "") }
+
+    /// Label for smart crossfade setting.
+    public static var musicCrossfade: String { NSLocalizedString("music.crossfade", bundle: .module, comment: "") }
+
+    /// Action to pin/save an item into the user's personal music library.
+    public static var musicAddToMyLibrary: String { NSLocalizedString("music.addToMyLibrary", bundle: .module, comment: "") }
+
+    /// Action to remove an item from the user's personal music library.
+    public static var musicRemoveFromMyLibrary: String { NSLocalizedString("music.removeFromMyLibrary", bundle: .module, comment: "") }
+
+    /// Button to expand the mini player to full-screen mode.
+    public static var musicOpenFullPlayer: String { NSLocalizedString("music.openFullPlayer", bundle: .module, comment: "") }
+
+    /// Button to collapse the mini player into a compact pill.
+    public static var musicCollapsePlayer: String { NSLocalizedString("music.collapsePlayer", bundle: .module, comment: "") }
+
+    /// Button to dry-run Picard-style library management.
+    public static var musicManagePreview: String { NSLocalizedString("music.managePreview", bundle: .module, comment: "") }
+
+    /// Button to write previewed tag/path changes.
+    public static var musicManageApply: String { NSLocalizedString("music.manageApply", bundle: .module, comment: "") }
+
+    /// Button to revert the last applied library management batch.
+    public static var musicManageUndo: String { NSLocalizedString("music.manageUndo", bundle: .module, comment: "") }
+
+    /// Heading for importing Spotify JSON or CSV play history.
+    public static var musicImportHistory: String { NSLocalizedString("music.importHistory", bundle: .module, comment: "") }
+
+    /// Empty state when a track has no lyrics.
+    public static var musicNoLyrics: String { NSLocalizedString("music.noLyrics", bundle: .module, comment: "") }
+
+    /// Button to play all tracks in the list.
+    public static var musicPlayAll: String { NSLocalizedString("music.playAll", bundle: .module, comment: "") }
+
+    /// Button to shuffle and play all tracks.
+    public static var musicShuffleAll: String { NSLocalizedString("music.shuffleAll", bundle: .module, comment: "") }
+
+    /// Formatted play count.
+    public static func musicPlaysCount(count: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("music.playsCount", bundle: .module, comment: ""), count)
+    }
 
     /// The string the server names by key, of the keyed namespaces (activityTitle, taskName, taskDescription,
     /// jobKind), with its arguments by name; nil when there is no such string or an argument is missing.

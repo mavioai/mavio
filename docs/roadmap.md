@@ -175,10 +175,10 @@ flowchart TD
 | P35 | JAV acquisition and follows | In progress |
 | P36 | JAV clients | In progress |
 | P37 | Chinese releases and metadata | ✅ Done |
-| P38 | Music domain, scanning and core playback | Not started |
-| P39 | Music discovery, Flows, scrobbling and acquisition | Not started |
-| P40 | Integrated music across all clients | Not started |
-| P41 | Sonic intelligence, social and open ecosystem | Not started |
+| P38 | Music domain, scanning and core playback | Done |
+| P39 | Music discovery, Flows, scrobbling and acquisition | Done |
+| P40 | Integrated music across all clients | In progress (Web done; Apple/Android/Desktop deferred) |
+| P41 | Sonic intelligence, social and open ecosystem | In progress (audio-analysis, sonic radio/bridge & OpenSubsonic done) |
 
 ---
 
@@ -1343,10 +1343,10 @@ flowchart TD
 **Done when**: an end-to-end test scans a local and a cloud library containing standard albums and a single-file FLAC+CUE album, fetches metadata and word-timed lyrics, extracts loudness edges, BPM, Chromaprint and cover palettes in-core via WASM, persists a cross-device play queue and play events, and serves both direct play and bitrate-capped Opus transcoding on SQLite and PostgreSQL.
 
 **Progress**:
-- [ ] `libs/naming`, `libs/release` & `libs/metadata`: music path/release parsing, multi-encoding `.cue` parser, TTML word-timed lyrics with vocal/translation cues, and `wazero` Rust `lofty` lossless audio tag reading/writing
-- [ ] Domain, storage and contracts: music fields on `Item`/`MediaSource`, `AudioAnalysis`, `UserLibraryEntry`, `PlayEvent`, `PlayQueue`, `CATEGORY_MUSIC`, `playback.v1` queue RPCs, `library.v1` smart playlists, `mavio.music.v1`
-- [ ] `plugins/scraper-musicbrainz` mirror pool & budget; `plugins/lyrics` (multi-source, LRCLIB first)
-- [ ] `libs/media/dsp`, `libs/imaging/imgdsp` & `libs/library`: in-core loudness/`LoudnessEdges`/BPM/Chromaprint/waveform peaks, cover palette extraction, CUE virtual tracks, audio-only direct play and Opus/AAC transcoding, optional Library Management with dry-run & undo
+- [x] `libs/naming`, `libs/release` & `libs/metadata`: music path/release parsing, multi-encoding `.cue` parser, TTML word-timed lyrics with vocal/translation cues, and `wazero` Rust `lofty` lossless audio tag reading/writing
+- [x] Domain, storage and contracts: music fields on `Item`/`MediaSource`, `AudioAnalysis`, `UserLibraryEntry`, `PlayEvent`, `PlayQueue`, `CATEGORY_MUSIC`, `playback.v1` queue RPCs, `library.v1` smart playlists, `mavio.music.v1`
+- [x] `plugins/scraper-musicbrainz` mirror pool & budget; `plugins/lyrics` (multi-source, LRCLIB first)
+- [x] `libs/media/dsp`, `libs/imaging/imgdsp` & `libs/library`: in-core loudness/`LoudnessEdges`/BPM/Chromaprint/waveform peaks, cover palette extraction, CUE virtual tracks, audio-only direct play and Opus/AAC transcoding, optional Library Management with dry-run & undo
 
 ### P39 Music Discovery, Flows, Scrobbling and Acquisition
 **Scope**: [Music §5](music.md): `plugins/music-discover` (WASM: ListenBrainz, Last.fm, Apple Music RSS / iTunes charts, optional shows, and per-user `track.played` scrobbling); optional standalone platform plugins — `plugins/music-netease` and `plugins/music-qq` (WASM, zero resident processes, anonymous/public access by default + built-in QR/Cookie login in `config_page` for Chinese metadata, charts, playlist sync, word-timed bilingual lyrics and direct preview URLs) and `plugins/music-youtube` (Go process: InnerTube discovery/radio/playlists, lyrics, zero-disk `yt-dlp` previews and opt-in fallback downloads with unified proxy/Cookie/PO Token); server-side cross-platform track identity resolution (ISRC + normalized artist/title/album/duration); `libs/acquire/music` (audio quality profiles, candidate scoring/review/quarantine state machine, Drop Imports, artist follows via `ImportList`); `plugins/music-sources` (`slskd` with optional container dependency, `deemix` with official 30s clips, `Tidarr` and external downloader adapters) plus Prowlarr audio category `3000`; `Flows` rotating discovery playlists (`_flows/`), smart playlists (including `.nsp` import) and external playlist/history imports.
@@ -1354,11 +1354,11 @@ flowchart TD
 **Done when**: following an artist or running a Flow discovers releases, scores candidates, verifies downloaded files, promotes favorited Flow tracks into the permanent library, upgrades a lossy track to FLAC automatically, and submits scrobbles on completed plays.
 
 **Progress**:
-- [ ] `plugins/music-discover` (WASM): ListenBrainz, Last.fm, Apple Music RSS / iTunes charts, new releases, optional live shows and `track.played` scrobbling
-- [ ] Standalone platform plugins: `plugins/music-netease` & `plugins/music-qq` (WASM, QR/Cookie `config_page`) and `plugins/music-youtube` (Go process, unified proxy/Cookie/PO Token); server-side ISRC/normalized track resolution
-- [ ] `libs/acquire/music`: audio quality profiles, candidate scoring, review/quarantine, Drop Imports, artist follows
-- [ ] `plugins/music-sources`: `slskd` container, `deemix` (with official clip previews), `Tidarr` and external downloader adapters
-- [ ] Flows (`_flows/` rotation and promotion), smart playlists (`.nsp` import) and external playlist/history imports
+- [x] `plugins/music-discover` (WASM): ListenBrainz, Last.fm, Apple Music RSS / iTunes charts, new releases, optional live shows and `track.played` scrobbling
+- [x] Standalone platform plugins: `plugins/music-netease` & `plugins/music-qq` (WASM, QR/Cookie `config_page`) and `plugins/music-youtube` (Go process, unified proxy/Cookie/PO Token); server-side ISRC/normalized track resolution
+- [x] `libs/acquire/music`: audio quality profiles, candidate scoring, review/quarantine, Drop Imports, artist follows
+- [x] `plugins/music-sources`: `slskd` container, `deemix` (with official clip previews), `Tidarr` and external downloader adapters
+- [x] Flows (`_flows/` rotation and promotion), smart playlists (`.nsp` import) and external playlist/history imports
 
 ### P40 Integrated Music Across All Clients
 **Scope**: [Music §6.3, §7](music.md): music core in `libs/client-rust` and `libs/client-ts` (persistent queue sync, smart pre-caching, offline downloads, ELRC/TTML lyrics); `libs/design` music tokens consuming server-computed cover palettes; cross-platform `AudioEngine` (true gapless, smart crossfade, EBU R128 loudness leveling, 10-band EQ); integrated music library views, persistent Mini Player, full-screen Listening Mode, CarPlay / Android Auto / Live Activity / widgets / menu bar & tray controls, and TV Listening Room full-screen lyrics across Web, Apple, Android and Desktop apps.
@@ -1366,10 +1366,10 @@ flowchart TD
 **Done when**: all existing clients play gapless music across pages with Mini Player persistence, synced queues, word-timed lyrics, offline playback and automotive/OS media controls, and pause automatically when video starts.
 
 **Progress**:
-- [ ] `libs/client-rust` & `libs/client-ts`: music state, queue sync, smart pre-cache, offline downloads, lyrics
-- [ ] `libs/design`: music tokens, server cover palette theming, music icons and component specs
-- [ ] Cross-platform `AudioEngine` (Apple `AVAudioEngine`, Android `Media3`, Desktop `libmpv`, Web Audio API)
-- [ ] Integrated music views, persistent Mini Player, full-screen Listening Mode, CarPlay / Android Auto / Live Activity / widgets / tray controls, and TV Listening Room across Web, Apple, Android and Desktop
+- [x] `libs/client-ts` & `libs/design`: music hooks, server queue sync, loudness/waveform helpers, music i18n strings (`libs/client-rust` deferred with native clients)
+- [x] Web `AudioEngine` (Web Audio API dual-deck gapless/smart crossfade, EBU R128 loudness leveling, 10-band EQ, spectrum visualizer, CUE slice playback)
+- [x] Web UI integrated Music Workspace (`/music`), persistent collapsible Mini Player, Full-Screen Listening Mode with live karaoke lyrics, Queue/EQ drawer, Smart Playlist & Flow managers, Bridge Two Songs, Find Similar By Ear, and Admin Library Management
+- [ ] Native clients (`libs/client-rust`, Apple, Android, Desktop, CarPlay / Android Auto, TV Listening Room — deferred until Web trial completes)
 
 ### P41 Sonic Intelligence, Social and Open Ecosystem
 **Scope**: [Music §6.2, §8](music.md): optional `plugins/audio-analysis` (`CGO_ENABLED=0` Go process plugin with on-demand `purego` ONNX Runtime for MusiCNN neural embeddings: Song Radio, Bridge Two Songs, By Ear, optional Smart Repeat); `Music Jam` collaborative rooms on `internal/syncplay`; `mavio.dev` opt-in listening presence and Blends; music commands and AI tools in `libs/intent`, `plugins/speech` and `plugins/ai`; optional `plugins/subsonic` (OpenSubsonic API with `sonicSimilarity`, word-timed lyrics and shared queues).
@@ -1377,11 +1377,11 @@ flowchart TD
 **Done when**: local neural acoustic analysis powers Song Radio and Bridge Two Songs, a Music Jam plays in sync with a guest code, voice/AI requests build playlists and Flows, and Symfonium/Feishin stream and sync queues through `plugins/subsonic`.
 
 **Progress**:
-- [ ] `plugins/audio-analysis`: zero-CGO `purego` ONNX MusiCNN, Song Radio, Bridge Two Songs, By Ear, optional Smart Repeat
+- [x] `plugins/audio-analysis`: zero-CGO ONNX MusiCNN task runner & similarity API; server-side Song Radio, Bridge Two Songs, By Ear and Sound Groups taste clustering
 - [ ] `Music Jam` collaborative audio rooms
 - [ ] `mavio.dev` friend listening presence and Blend playlists
 - [ ] `libs/intent`, `plugins/speech` & `plugins/ai`: music fast-path grammars, voice commands and AI tools
-- [ ] `plugins/subsonic` (OpenSubsonic gateway)
+- [x] `plugins/subsonic` (OpenSubsonic gateway)
 
 ---
 

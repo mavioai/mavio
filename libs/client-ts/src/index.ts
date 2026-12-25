@@ -314,3 +314,22 @@ export {
 export { Grammar, slotKeyword, slotLanguage, slotNumber, slotOf } from "./intent.ts";
 export { useLibraryRuleMatch, useLibraryRules, useTestTitleRules, useTitleRules } from "./rules.ts";
 export { useDeleteItem, useItemDeletePreview } from "./hooks.ts";
+export {
+  decodeWaveformPeaks,
+  formatTrackTime,
+  loudnessGainLinear,
+  useBridgeTwoSongs,
+  useFindSimilarByEar,
+  useFlowActions,
+  useFlows,
+  useMusicLibraryActions,
+  useMusicStats,
+  useMusicStatsActions,
+  useMyMusicLibrary,
+  usePlayQueueActions,
+  useServerPlayQueue,
+  useSmartPlaylistActions,
+  useSongRadio,
+  useTasteProfile,
+  useTrackAnalysis,
+} from "./music.ts";

@@ -35,6 +35,7 @@ import { Loading, NotFoundView } from "./ui.tsx";
 const SettingsScreen = lazyRouteComponent(() => import("./screens/settings.tsx"), "SettingsScreen");
 const PlayerScreen = lazyRouteComponent(() => import("./screens/player.tsx"), "PlayerScreen");
 const ToolScreen = lazyRouteComponent(() => import("./screens/indexer-search.tsx"), "ToolScreen");
+const MusicScreen = lazyRouteComponent(() => import("./screens/music.tsx"), "MusicScreen");
 import { Shell } from "./shell/shell.tsx";
 
 const root = createRootRoute({ component: Shell });
@@ -130,6 +131,7 @@ const javDiscover = createRoute({
 });
 
 const discover = createRoute({ getParentRoute: () => root, path: "/discover", component: DiscoverScreen });
+const music = createRoute({ getParentRoute: () => root, path: "/music", component: MusicScreen });
 
 const catalog = createRoute({
   getParentRoute: () => root,
@@ -224,6 +226,7 @@ export const router = createRouter({
     invite,
     libraries,
     search,
+    music,
     discover,
     catalog,
     title,

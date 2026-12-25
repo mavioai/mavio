@@ -671,6 +671,7 @@ export type MessageKey =
   | 'plugins.categoryAi'
   | 'plugins.categorySpeech'
   | 'plugins.categoryAdult'
+  | 'plugins.categoryMusic'
   | 'plugins.installAdultTitle'
   | 'plugins.installAdultMessage'
   | 'plugins.categoryOther'
@@ -2999,7 +3000,46 @@ export type MessageKey =
   | 'subtitleStyle.colorGray'
   | 'subtitleStyle.colorBlack'
   | 'subtitleStyle.smaller'
-  | 'subtitleStyle.larger';
+  | 'subtitleStyle.larger'
+  | 'music.title'
+  | 'music.tabForYou'
+  | 'music.tabLibrary'
+  | 'music.tabPlaylists'
+  | 'music.tabSonic'
+  | 'music.tabManage'
+  | 'music.scopePersonal'
+  | 'music.scopeServer'
+  | 'music.onRepeat'
+  | 'music.recentlyPlayed'
+  | 'music.topArtists'
+  | 'music.tasteGroups'
+  | 'music.rebuildTaste'
+  | 'music.flows'
+  | 'music.createFlow'
+  | 'music.rotateNow'
+  | 'music.smartPlaylists'
+  | 'music.createSmartPlaylist'
+  | 'music.importNsp'
+  | 'music.songRadio'
+  | 'music.bridgeTitle'
+  | 'music.byEarTitle'
+  | 'music.queue'
+  | 'music.lyrics'
+  | 'music.equalizer'
+  | 'music.loudnessNorm'
+  | 'music.crossfade'
+  | 'music.addToMyLibrary'
+  | 'music.removeFromMyLibrary'
+  | 'music.openFullPlayer'
+  | 'music.collapsePlayer'
+  | 'music.managePreview'
+  | 'music.manageApply'
+  | 'music.manageUndo'
+  | 'music.importHistory'
+  | 'music.noLyrics'
+  | 'music.playAll'
+  | 'music.shuffleAll'
+  | 'music.playsCount';
 
 /** The ICU MessageFormat strings of each locale. */
 export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: string } } = {
@@ -3663,6 +3703,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "plugins.categoryAi": "AI",
     "plugins.categorySpeech": "Speech",
     "plugins.categoryAdult": "Adult Content",
+    "plugins.categoryMusic": "Music",
     "plugins.installAdultTitle": "Install {name}?",
     "plugins.installAdultMessage": "It is for adult content. A new library kind appears, which no user sees until you allow them adult content.",
     "plugins.categoryOther": "Other",
@@ -5991,7 +6032,46 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "subtitleStyle.colorGray": "Gray",
     "subtitleStyle.colorBlack": "Black",
     "subtitleStyle.smaller": "Smaller",
-    "subtitleStyle.larger": "Larger"
+    "subtitleStyle.larger": "Larger",
+    "music.title": "Music",
+    "music.tabForYou": "For You",
+    "music.tabLibrary": "Library",
+    "music.tabPlaylists": "Playlists & Flows",
+    "music.tabSonic": "Bridge & By Ear",
+    "music.tabManage": "Manage",
+    "music.scopePersonal": "My Library",
+    "music.scopeServer": "Whole Server",
+    "music.onRepeat": "On Repeat",
+    "music.recentlyPlayed": "Recently Played",
+    "music.topArtists": "Top Artists",
+    "music.tasteGroups": "Sound Groups",
+    "music.rebuildTaste": "Rebuild Profile",
+    "music.flows": "Flows",
+    "music.createFlow": "New Flow",
+    "music.rotateNow": "Rotate Now",
+    "music.smartPlaylists": "Smart Playlists",
+    "music.createSmartPlaylist": "New Smart Playlist",
+    "music.importNsp": "Import .nsp",
+    "music.songRadio": "Song Radio",
+    "music.bridgeTitle": "Bridge Two Songs",
+    "music.byEarTitle": "Find Similar By Ear",
+    "music.queue": "Up Next",
+    "music.lyrics": "Lyrics",
+    "music.equalizer": "Equalizer & Audio",
+    "music.loudnessNorm": "Loudness Normalization (-14 LUFS)",
+    "music.crossfade": "Smart Crossfade",
+    "music.addToMyLibrary": "Add to My Library",
+    "music.removeFromMyLibrary": "In My Library",
+    "music.openFullPlayer": "Full-Screen Listening",
+    "music.collapsePlayer": "Minimize Player",
+    "music.managePreview": "Preview Tag & Path Changes",
+    "music.manageApply": "Apply Changes",
+    "music.manageUndo": "Undo Last Apply",
+    "music.importHistory": "Import Listening History",
+    "music.noLyrics": "No lyrics available for this track.",
+    "music.playAll": "Play All",
+    "music.shuffleAll": "Shuffle",
+    "music.playsCount": "{count} plays"
   },
   "zh-Hans": {
     "nav.home": "首页",
@@ -6653,6 +6733,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "plugins.categoryAi": "AI",
     "plugins.categorySpeech": "语音",
     "plugins.categoryAdult": "成人内容",
+    "plugins.categoryMusic": "音乐",
     "plugins.installAdultTitle": "安装 {name}？",
     "plugins.installAdultMessage": "它用于成人内容。安装后会出现新的库类型，在你允许用户访问成人内容之前，没有用户能看到。",
     "plugins.categoryOther": "其他",
@@ -8981,6 +9062,45 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "subtitleStyle.colorGray": "灰色",
     "subtitleStyle.colorBlack": "黑色",
     "subtitleStyle.smaller": "缩小",
-    "subtitleStyle.larger": "放大"
+    "subtitleStyle.larger": "放大",
+    "music.title": "音乐",
+    "music.tabForYou": "为你推荐",
+    "music.tabLibrary": "曲库",
+    "music.tabPlaylists": "歌单与漫游",
+    "music.tabSonic": "声学桥接",
+    "music.tabManage": "曲库整理",
+    "music.scopePersonal": "我的曲库",
+    "music.scopeServer": "全服曲库",
+    "music.onRepeat": "单曲循环",
+    "music.recentlyPlayed": "最近播放",
+    "music.topArtists": "常听艺人",
+    "music.tasteGroups": "听感分组",
+    "music.rebuildTaste": "重建口味画像",
+    "music.flows": "发现漫游 (Flows)",
+    "music.createFlow": "新建漫游",
+    "music.rotateNow": "立即轮换",
+    "music.smartPlaylists": "智能歌单",
+    "music.createSmartPlaylist": "新建智能歌单",
+    "music.importNsp": "导入 .nsp",
+    "music.songRadio": "以此曲建电台",
+    "music.bridgeTitle": "双曲过渡桥接",
+    "music.byEarTitle": "按听感找相似",
+    "music.queue": "待播队列",
+    "music.lyrics": "歌词",
+    "music.equalizer": "均衡器与音效",
+    "music.loudnessNorm": "响度均衡 (-14 LUFS)",
+    "music.crossfade": "智能无缝淡入淡出",
+    "music.addToMyLibrary": "加入我的曲库",
+    "music.removeFromMyLibrary": "已在我的曲库",
+    "music.openFullPlayer": "全屏沉浸模式",
+    "music.collapsePlayer": "收起播放器",
+    "music.managePreview": "预览标签与路径改动",
+    "music.manageApply": "应用改动",
+    "music.manageUndo": "撤销上次应用",
+    "music.importHistory": "导入听歌历史",
+    "music.noLyrics": "当前曲目暂无歌词。",
+    "music.playAll": "播放全部",
+    "music.shuffleAll": "随机播放",
+    "music.playsCount": "{count} 次播放"
   }
 };

@@ -117,6 +117,17 @@ function Library({ server, libraryId }: { server: ServerEntry; libraryId: string
           </Link>
         </div>
         {!tv && library.data?.kind === LibraryKind.JAV && <JAVActions server={server} libraryId={libraryId} />}
+        {!tv && library.data?.kind === LibraryKind.MUSIC && (
+          <div className="ms-auto flex gap-2">
+            <Link
+              to="/music"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-accent px-3.5 type-callout font-semibold text-on-accent hover:opacity-90"
+            >
+              <Icon name="music" size={16} />
+              {t("music.title")}
+            </Link>
+          </div>
+        )}
       </div>
       {all ? <AllItems server={server} libraryId={libraryId} /> : library.data ? <Recommended server={server} libraryId={libraryId} /> : <Loading />}
     </div>

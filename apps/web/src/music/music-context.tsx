@@ -1,0 +1,598 @@
+// Persistent global Music Player state and controls (docs/music.md §6.1).
+// Lives above <Content /> in Shell so music plays uninterrupted while navigating
+// across libraries, settings, search, or discover.
+import { durationMs } from "@bufbuild/protobuf/wkt";
+import {
+  artwork,
+  Playback,
+  type ServerEntry,
+  useServersStore,
+  useTrackAnalysis,
+} from "@mavio/client-ts";
+import { ImageKind, type Item, ItemService } from "@mavio/proto/mavio/library/v1/item_pb";
+import { MusicLibraryService, MusicStatsService, type TrackAnalysis } from "@mavio/proto/mavio/music/v1/music_pb";
+import { PlayQueueService, RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
+import { useLocation } from "@tanstack/react-router";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+
+import { EQ_PRESETS, MusicAudioEngine } from "./audio-engine.ts";
+import { FullPlayer } from "./full-player.tsx";
+import { MiniPlayer } from "./mini-player.tsx";
+import { QueueDrawer } from "./queue-drawer.tsx";
+
+export type PlayerViewMode = "bar" | "pill" | "full";
+export type DrawerTab = "none" | "queue" | "lyrics" | "eq";
+
+export interface MusicPlayerValue {
+  server: ServerEntry | undefined;
+  queue: Item[];
+  index: number;
+  current: Item | undefined;
+  analysis: TrackAnalysis | null | undefined;
+  playing: boolean;
+  positionMs: number;
+  durationMs: number;
+  shuffle: boolean;
+  repeat: RepeatMode;
+  volume: number;
+  muted: boolean;
+  loudnessNorm: boolean;
+  crossfadeSec: number;
+  eqPreset: string;
+  eqGains: number[];
+  viewMode: PlayerViewMode;
+  drawerTab: DrawerTab;
+  error: string | undefined;
+  engine: MusicAudioEngine;
+  playTracks: (server: ServerEntry, tracks: Item[], startIndex?: number) => void;
+  enqueue: (server: ServerEntry, tracks: Item[]) => void;
+  playNext: (server: ServerEntry, track: Item) => void;
+  startSongRadio: (server: ServerEntry, seedTrack: Item) => Promise<void>;
+  jumpTo: (index: number) => void;
+  togglePlay: () => void;
+  next: () => void;
+  prev: () => void;
+  seek: (ms: number) => void;
+  toggleShuffle: () => void;
+  cycleRepeat: () => void;
+  setVolume: (v: number) => void;
+  toggleMute: () => void;
+  setLoudnessNorm: (on: boolean) => void;
+  setCrossfadeSec: (sec: number) => void;
+  selectEqPreset: (preset: string) => void;
+  setEqBand: (bandIndex: number, gainDb: number) => void;
+  setViewMode: (m: PlayerViewMode) => void;
+  setDrawerTab: (tab: DrawerTab) => void;
+  removeAt: (index: number) => void;
+  moveItem: (from: number, to: number) => void;
+  clearQueue: () => void;
+}
+
+const MusicPlayerContext = createContext<MusicPlayerValue | null>(null);
+
+export function useMusicPlayer(): MusicPlayerValue {
+  const ctx = useContext(MusicPlayerContext);
+  if (!ctx) throw new Error("useMusicPlayer must be used within MusicPlayerProvider");
+  return ctx;
+}
+
+export function MusicPlayerProvider({ children }: { children: ReactNode }) {
+  const servers = useServersStore();
+  const { pathname } = useLocation();
+  const [server, setServer] = useState<ServerEntry>();
+  const [queue, setQueue] = useState<Item[]>([]);
+  const [index, setIndex] = useState(-1);
+  const [playing, setPlaying] = useState(false);
+  const [positionMs, setPositionMs] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [shuffle, setShuffle] = useState(false);
+  const [repeat, setRepeat] = useState<RepeatMode>(RepeatMode.OFF);
+  const [volume, setVolumeState] = useState(0.9);
+  const [muted, setMutedState] = useState(false);
+  const [loudnessNorm, setLoudnessNormState] = useState(true);
+  const [crossfadeSec, setCrossfadeSec] = useState(2);
+  const [eqPreset, setEqPreset] = useState("flat");
+  const [eqGains, setEqGains] = useState<number[]>(() => [...EQ_PRESETS.flat.gains]);
+  const [viewMode, setViewMode] = useState<PlayerViewMode>("bar");
+  const [drawerTab, setDrawerTab] = useState<DrawerTab>("none");
+  const [error, setError] = useState<string>();
+
+  const current = index >= 0 && index < queue.length ? queue[index] : undefined;
+  const analysisQuery = useTrackAnalysis(server, current?.id, !!current);
+  const analysis = analysisQuery.data;
+
+  // Refs for latest state inside engine callbacks.
+  const stateRef = useRef({ server, queue, index, shuffle, repeat, positionMs, duration, playing, crossfadeSec });
+  stateRef.current = { server, queue, index, shuffle, repeat, positionMs, duration, playing, crossfadeSec };
+
+  const playbackRef = useRef<Playback | null>(null);
+  const recordedForTrackRef = useRef<string>("");
+  const loadSeqRef = useRef(0);
+
+  const handleEndedRef = useRef<() => void>(() => {});
+
+  const engine = useMemo(
+    () =>
+      new MusicAudioEngine({
+        onTimeUpdate: (pos, dur) => {
+          setPositionMs(pos);
+          if (dur > 0) setDuration(dur);
+          // Record a listening event once >50% or >30s played.
+          const st = stateRef.current;
+          const track = st.queue[st.index];
+          if (
+            track &&
+            st.server &&
+            recordedForTrackRef.current !== `${st.index}:${track.id}` &&
+            (pos >= 30_000 || (dur > 0 && pos >= dur * 0.5))
+          ) {
+            recordedForTrackRef.current = `${st.index}:${track.id}`;
+            void servers
+              .client(MusicStatsService, st.server)
+              .recordPlayEvent({
+                itemId: track.id,
+                durationPlayed: { seconds: BigInt(Math.floor(pos / 1000)), nanos: 0 },
+                completed: dur > 0 && pos >= dur * 0.8,
+                source: "web",
+              })
+              .catch(() => {});
+          }
+        },
+        onPlayState: (p) => setPlaying(p),
+        onEnded: () => handleEndedRef.current(),
+        onError: (msg) => setError(msg),
+      }),
+    [servers],
+  );
+
+  useEffect(() => () => engine.dispose(), [engine]);
+
+  // Persist play queue to server when queue/index/mode changes.
+  const persistQueue = useCallback(
+    (srv: ServerEntry | undefined, items: Item[], idx: number, shuf: boolean, rep: RepeatMode, posMs = 0) => {
+      if (!srv?.token || items.length === 0) return;
+      void servers
+        .client(PlayQueueService, srv)
+        .savePlayQueue({
+          deviceId: "web",
+          itemIds: items.map((t) => t.id),
+          currentIndex: Math.max(0, idx),
+          position: { seconds: BigInt(Math.floor(posMs / 1000)), nanos: 0 },
+          shuffle: shuf,
+          repeatMode: rep,
+        })
+        .catch(() => {});
+    },
+    [servers],
+  );
+
+  // Load and start playing the active track whenever (server, current.id, index) changes.
+  const loadAndPlay = useCallback(
+    async (srv: ServerEntry, track: Item, crossfade: number) => {
+      const seq = ++loadSeqRef.current;
+      setError(undefined);
+      setPositionMs(0);
+      setDuration(track.runtime ? durationMs(track.runtime) : 0);
+
+      if (playbackRef.current) {
+        const old = playbackRef.current;
+        playbackRef.current = null;
+        void old.stop();
+      }
+
+      try {
+        // Fetch item details (for CUE start/end) and acoustic analysis (for LUFS) in parallel.
+        const [itemRes, analysisRes] = await Promise.all([
+          servers
+            .client(ItemService, srv)
+            .getItem({ id: track.id })
+            .catch(() => undefined),
+          servers
+            .client(MusicLibraryService, srv)
+            .getTrackAnalysis({ itemId: track.id })
+            .catch(() => undefined),
+        ]);
+        if (seq !== loadSeqRef.current) return;
+
+        const source = itemRes?.mediaSources?.[0];
+        const cueStartSec = source?.cueStart ? durationMs(source.cueStart) / 1000 : 0;
+        const cueEndSec = source?.cueEnd ? durationMs(source.cueEnd) / 1000 : 0;
+        const lufs = analysisRes?.analysis?.loudnessLufs;
+
+        const pb = await Playback.start(
+          servers,
+          srv,
+          track.id,
+          { mediaSourceId: source?.id },
+          () => ({ positionMs: stateRef.current.positionMs, paused: !stateRef.current.playing }),
+        );
+        if (seq !== loadSeqRef.current) {
+          void pb.stop();
+          return;
+        }
+        playbackRef.current = pb;
+
+        await engine.loadTrack(pb.url, {
+          loudnessLufs: lufs,
+          cueStartSec,
+          cueEndSec,
+          crossfadeSec: crossfade,
+          autoplay: true,
+        });
+      } catch (err) {
+        if (seq === loadSeqRef.current) {
+          setError(err instanceof Error ? err.message : "Failed to start track");
+        }
+      }
+    },
+    [engine, servers],
+  );
+
+  const jumpTo = useCallback(
+    (targetIdx: number) => {
+      const st = stateRef.current;
+      if (!st.server || targetIdx < 0 || targetIdx >= st.queue.length) return;
+      setIndex(targetIdx);
+      const track = st.queue[targetIdx]!;
+      persistQueue(st.server, st.queue, targetIdx, st.shuffle, st.repeat, 0);
+      void loadAndPlay(st.server, track, st.crossfadeSec);
+    },
+    [loadAndPlay, persistQueue],
+  );
+
+  const next = useCallback(() => {
+    const st = stateRef.current;
+    if (!st.server || st.queue.length === 0) return;
+    if (st.repeat === RepeatMode.ONE) {
+      engine.seek(0);
+      void engine.play();
+      return;
+    }
+    let nextIdx = st.index + 1;
+    if (st.shuffle && st.queue.length > 1) {
+      nextIdx = Math.floor(Math.random() * st.queue.length);
+      if (nextIdx === st.index) nextIdx = (st.index + 1) % st.queue.length;
+    } else if (nextIdx >= st.queue.length) {
+      if (st.repeat === RepeatMode.ALL) nextIdx = 0;
+      else {
+        engine.pause();
+        return;
+      }
+    }
+    jumpTo(nextIdx);
+  }, [engine, jumpTo]);
+
+  const prev = useCallback(() => {
+    const st = stateRef.current;
+    if (!st.server || st.queue.length === 0) return;
+    if (st.positionMs > 3000) {
+      engine.seek(0);
+      return;
+    }
+    const prevIdx = st.index > 0 ? st.index - 1 : st.repeat === RepeatMode.ALL ? st.queue.length - 1 : 0;
+    jumpTo(prevIdx);
+  }, [engine, jumpTo]);
+
+  handleEndedRef.current = next;
+
+  const playTracks = useCallback(
+    (srv: ServerEntry, tracks: Item[], startIndex = 0) => {
+      if (tracks.length === 0) return;
+      const clamped = Math.max(0, Math.min(tracks.length - 1, startIndex));
+      setServer(srv);
+      setQueue(tracks);
+      setIndex(clamped);
+      if (viewMode === "pill") setViewMode("bar");
+      persistQueue(srv, tracks, clamped, stateRef.current.shuffle, stateRef.current.repeat, 0);
+      void loadAndPlay(srv, tracks[clamped]!, 0);
+    },
+    [loadAndPlay, persistQueue, viewMode],
+  );
+
+  const enqueue = useCallback(
+    (srv: ServerEntry, tracks: Item[]) => {
+      if (tracks.length === 0) return;
+      if (!stateRef.current.server || stateRef.current.queue.length === 0) {
+        playTracks(srv, tracks, 0);
+        return;
+      }
+      setQueue((q) => {
+        const nextQ = [...q, ...tracks];
+        persistQueue(srv, nextQ, stateRef.current.index, stateRef.current.shuffle, stateRef.current.repeat, stateRef.current.positionMs);
+        return nextQ;
+      });
+    },
+    [persistQueue, playTracks],
+  );
+
+  const playNext = useCallback(
+    (srv: ServerEntry, track: Item) => {
+      if (!stateRef.current.server || stateRef.current.queue.length === 0) {
+        playTracks(srv, [track], 0);
+        return;
+      }
+      setQueue((q) => {
+        const at = Math.max(0, stateRef.current.index + 1);
+        const nextQ = [...q.slice(0, at), track, ...q.slice(at)];
+        persistQueue(srv, nextQ, stateRef.current.index, stateRef.current.shuffle, stateRef.current.repeat, stateRef.current.positionMs);
+        return nextQ;
+      });
+    },
+    [persistQueue, playTracks],
+  );
+
+  const startSongRadio = useCallback(
+    async (srv: ServerEntry, seedTrack: Item) => {
+      try {
+        const resp = await servers.client(MusicLibraryService, srv).getSongRadio({ seedItemId: seedTrack.id, limit: 25 });
+        const tracks = resp.tracks.length > 0 ? resp.tracks : [seedTrack];
+        playTracks(srv, tracks, 0);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to start Song Radio");
+      }
+    },
+    [playTracks, servers],
+  );
+
+  const togglePlay = useCallback(() => {
+    if (stateRef.current.playing) engine.pause();
+    else void engine.play();
+  }, [engine]);
+
+  const seek = useCallback(
+    (ms: number) => {
+      engine.seek(ms / 1000);
+      setPositionMs(ms);
+    },
+    [engine],
+  );
+
+  const toggleShuffle = useCallback(() => {
+    setShuffle((s) => {
+      const nextS = !s;
+      persistQueue(stateRef.current.server, stateRef.current.queue, stateRef.current.index, nextS, stateRef.current.repeat, stateRef.current.positionMs);
+      return nextS;
+    });
+  }, [persistQueue]);
+
+  const cycleRepeat = useCallback(() => {
+    setRepeat((r) => {
+      const nextR = r === RepeatMode.OFF ? RepeatMode.ALL : r === RepeatMode.ALL ? RepeatMode.ONE : RepeatMode.OFF;
+      persistQueue(stateRef.current.server, stateRef.current.queue, stateRef.current.index, stateRef.current.shuffle, nextR, stateRef.current.positionMs);
+      return nextR;
+    });
+  }, [persistQueue]);
+
+  const setVolume = useCallback(
+    (v: number) => {
+      const clamped = Math.max(0, Math.min(1, v));
+      setVolumeState(clamped);
+      if (clamped > 0 && muted) {
+        setMutedState(false);
+        engine.setMuted(false);
+      }
+      engine.setVolume(clamped);
+    },
+    [engine, muted],
+  );
+
+  const toggleMute = useCallback(() => {
+    setMutedState((m) => {
+      const nextM = !m;
+      engine.setMuted(nextM);
+      return nextM;
+    });
+  }, [engine]);
+
+  const setLoudnessNorm = useCallback(
+    (on: boolean) => {
+      setLoudnessNormState(on);
+      engine.setLoudnessEnabled(on);
+    },
+    [engine],
+  );
+
+  const selectEqPreset = useCallback(
+    (preset: string) => {
+      const def = EQ_PRESETS[preset];
+      if (!def) return;
+      setEqPreset(preset);
+      setEqGains([...def.gains]);
+      engine.setEqGains(def.gains);
+    },
+    [engine],
+  );
+
+  const setEqBand = useCallback(
+    (bandIndex: number, gainDb: number) => {
+      setEqPreset("custom");
+      setEqGains((prev) => {
+        const next = [...prev];
+        next[bandIndex] = gainDb;
+        engine.setEqGains(next);
+        return next;
+      });
+    },
+    [engine],
+  );
+
+  const removeAt = useCallback(
+    (idx: number) => {
+      setQueue((q) => {
+        if (idx < 0 || idx >= q.length) return q;
+        const nextQ = [...q.slice(0, idx), ...q.slice(idx + 1)];
+        if (nextQ.length === 0) {
+          engine.stop();
+          setIndex(-1);
+          return [];
+        }
+        if (idx < stateRef.current.index) setIndex(stateRef.current.index - 1);
+        else if (idx === stateRef.current.index) {
+          const nextIdx = Math.min(idx, nextQ.length - 1);
+          setIndex(nextIdx);
+          if (stateRef.current.server) void loadAndPlay(stateRef.current.server, nextQ[nextIdx]!, 0);
+        }
+        return nextQ;
+      });
+    },
+    [engine, loadAndPlay],
+  );
+
+  const moveItem = useCallback((from: number, to: number) => {
+    setQueue((q) => {
+      if (from < 0 || from >= q.length || to < 0 || to >= q.length || from === to) return q;
+      const copy = [...q];
+      const [moved] = copy.splice(from, 1);
+      copy.splice(to, 0, moved!);
+      const curIdx = stateRef.current.index;
+      if (curIdx === from) setIndex(to);
+      else if (from < curIdx && to >= curIdx) setIndex(curIdx - 1);
+      else if (from > curIdx && to <= curIdx) setIndex(curIdx + 1);
+      return copy;
+    });
+  }, []);
+
+  const clearQueue = useCallback(() => {
+    engine.stop();
+    if (playbackRef.current) {
+      const old = playbackRef.current;
+      playbackRef.current = null;
+      void old.stop();
+    }
+    setQueue([]);
+    setIndex(-1);
+    setDrawerTab("none");
+    setViewMode("bar");
+    if (stateRef.current.server?.token) {
+      void servers.client(PlayQueueService, stateRef.current.server).clearPlayQueue({ deviceId: "web" }).catch(() => {});
+    }
+  }, [engine, servers]);
+
+  // Pause background music if the user enters the video player screen.
+  useEffect(() => {
+    if (pathname.includes("/play/") && stateRef.current.playing) {
+      engine.pause();
+    }
+  }, [engine, pathname]);
+
+  // Media Session API integration (lock-screen / OS media keys).
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !current || !server) return;
+    const img = artwork(server, current, ImageKind.PRIMARY, 512);
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: current.name,
+      artist: (current.artists.length ? current.artists : current.albumArtists).join(", "),
+      album: current.albumName,
+      artwork: img?.url ? [{ src: img.url, sizes: "512x512" }] : [],
+    });
+    navigator.mediaSession.setActionHandler("play", () => void engine.play());
+    navigator.mediaSession.setActionHandler("pause", () => engine.pause());
+    navigator.mediaSession.setActionHandler("previoustrack", () => prev());
+    navigator.mediaSession.setActionHandler("nexttrack", () => next());
+    navigator.mediaSession.setActionHandler("seekto", (d) => {
+      if (d.seekTime !== undefined) seek(d.seekTime * 1000);
+    });
+  }, [current, engine, next, prev, seek, server]);
+
+  const value = useMemo<MusicPlayerValue>(
+    () => ({
+      server,
+      queue,
+      index,
+      current,
+      analysis,
+      playing,
+      positionMs,
+      durationMs: duration,
+      shuffle,
+      repeat,
+      volume,
+      muted,
+      loudnessNorm,
+      crossfadeSec,
+      eqPreset,
+      eqGains,
+      viewMode,
+      drawerTab,
+      error,
+      engine,
+      playTracks,
+      enqueue,
+      playNext,
+      startSongRadio,
+      jumpTo,
+      togglePlay,
+      next,
+      prev,
+      seek,
+      toggleShuffle,
+      cycleRepeat,
+      setVolume,
+      toggleMute,
+      setLoudnessNorm,
+      setCrossfadeSec,
+      selectEqPreset,
+      setEqBand,
+      setViewMode,
+      setDrawerTab,
+      removeAt,
+      moveItem,
+      clearQueue,
+    }),
+    [
+      server,
+      queue,
+      index,
+      current,
+      analysis,
+      playing,
+      positionMs,
+      duration,
+      shuffle,
+      repeat,
+      volume,
+      muted,
+      loudnessNorm,
+      crossfadeSec,
+      eqPreset,
+      eqGains,
+      viewMode,
+      drawerTab,
+      error,
+      engine,
+      playTracks,
+      enqueue,
+      playNext,
+      startSongRadio,
+      jumpTo,
+      togglePlay,
+      next,
+      prev,
+      seek,
+      toggleShuffle,
+      cycleRepeat,
+      setVolume,
+      toggleMute,
+      setLoudnessNorm,
+      selectEqPreset,
+      setEqBand,
+      removeAt,
+      moveItem,
+      clearQueue,
+    ],
+  );
+
+  const hideOverlay = ["/sign-in", "/setup", "/auth/callback", "/invite"].includes(pathname) || pathname.includes("/play/");
+
+  return (
+    <MusicPlayerContext.Provider value={value}>
+      {children}
+      {!hideOverlay && current && server && (
+        <>
+          {viewMode === "full" ? <FullPlayer /> : <MiniPlayer />}
+          {viewMode !== "full" && drawerTab !== "none" && <QueueDrawer />}
+        </>
+      )}
+    </MusicPlayerContext.Provider>
+  );
+}

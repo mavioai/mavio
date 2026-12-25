@@ -884,6 +884,24 @@ func itemToProto(ctx context.Context, it *core.Item, images []core.Image, admin 
 		ProductionLocations: it.ProductionLocations,
 		OriginalLanguage:    &it.OriginalLanguage,
 		RemoteTrailers:      it.RemoteTrailers,
+		ReleaseType:         &it.ReleaseType,
+		ReleaseEdition:      &it.ReleaseEdition,
+		CatalogNumber:       &it.CatalogNumber,
+		DiscSubtitle:        &it.DiscSubtitle,
+		Isrc:                &it.ISRC,
+		Popularity:          &it.Popularity,
+		Temporary:           &it.Temporary,
+		PlaylistMode:        new(string(it.PlaylistMode)),
+	}
+	if it.Palette != nil {
+		b.Palette = libraryv1.CoverPalette_builder{
+			Dominant:     &it.Palette.Dominant,
+			Vibrant:      &it.Palette.Vibrant,
+			Muted:        &it.Palette.Muted,
+			DarkSurface:  &it.Palette.DarkSurface,
+			LightSurface: &it.Palette.LightSurface,
+			Accent:       &it.Palette.Accent,
+		}.Build()
 	}
 	if it.CustomRating != "" {
 		b.OfficialRating = &it.CustomRating
@@ -949,6 +967,12 @@ func mediaSourceToProto(ctx context.Context, ms *core.MediaSource, admin bool) *
 	}
 	if ms.Duration > 0 {
 		b.Duration = durationpb.New(ms.Duration)
+	}
+	if ms.CueStart > 0 {
+		b.CueStart = durationpb.New(ms.CueStart)
+	}
+	if ms.CueEnd > 0 {
+		b.CueEnd = durationpb.New(ms.CueEnd)
 	}
 	for i := range ms.Streams {
 		b.Streams = append(b.Streams, streamToProto(&ms.Streams[i], admin))

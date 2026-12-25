@@ -175,10 +175,10 @@ flowchart TD
 | P35 | JAV 获取与关注 | 进行中 |
 | P36 | JAV 客户端 | 进行中 |
 | P37 | 中文资源与元数据 | ✅ 完成 |
-| P38 | 音乐领域、扫描与基础播放 | 未开始 |
-| P39 | 音乐发现、Flows、Scrobble 与获取 | 未开始 |
-| P40 | 全端主应用音乐融合 | 未开始 |
-| P41 | 声学智能、社交与开放生态 | 未开始 |
+| P38 | 音乐领域、扫描与基础播放 | 已完成 |
+| P39 | 音乐发现、Flows、Scrobble 与获取 | 已完成 |
+| P40 | 全端主应用音乐融合 | 进行中（Web 端已完成；Apple/Android/Desktop 暂缓） |
+| P41 | 声学智能、社交与开放生态 | 进行中（audio-analysis、声学电台/桥接与 OpenSubsonic 已完成） |
 
 ---
 
@@ -1343,10 +1343,10 @@ flowchart TD
 **完成标准**：端到端测试在 SQLite 与 PostgreSQL 上均通过：扫描包含普通专辑与整轨 FLAC+CUE 的本地与云盘媒体库，拉取元数据与逐字歌词，在核心 WASM 中完成响度边界、BPM、Chromaprint 与封面色板提取，持久化跨设备播放队列与听歌流水，并完成直放与限码率 Opus 实时转码。
 
 **进度**：
-- [ ] `libs/naming`、`libs/release` 与 `libs/metadata`：音乐路径与发布名解析、多编码 `.cue` 解析器、带领唱/和声与翻译行的 TTML 逐字歌词，以及 `wazero` Rust `lofty` 无损音频标签读写
-- [ ] 领域、存储与契约：`Item`/`MediaSource` 音乐字段、`AudioAnalysis`、`UserLibraryEntry`、`PlayEvent`、`PlayQueue`、`CATEGORY_MUSIC`、`playback.v1` 持久队列、`library.v1` 智能歌单、`mavio.music.v1`
-- [ ] `plugins/scraper-musicbrainz` 镜像池与预算；`plugins/lyrics`（多源，首发 LRCLIB）
-- [ ] `libs/media/dsp`、`libs/imaging/imgdsp` 与 `libs/library`：核心响度/`LoudnessEdges`/BPM/Chromaprint/波形峰值、封面主色提取、CUE 虚拟分轨、纯音频直放与 Opus/AAC 转码、可选带 Dry-Run 与撤销的曲库整理
+- [x] `libs/naming`、`libs/release` 与 `libs/metadata`：音乐路径与发布名解析、多编码 `.cue` 解析器、带领唱/和声与翻译行的 TTML 逐字歌词，以及 `wazero` Rust `lofty` 无损音频标签读写
+- [x] 领域、存储与契约：`Item`/`MediaSource` 音乐字段、`AudioAnalysis`、`UserLibraryEntry`、`PlayEvent`、`PlayQueue`、`CATEGORY_MUSIC`、`playback.v1` 持久队列、`library.v1` 智能歌单、`mavio.music.v1`
+- [x] `plugins/scraper-musicbrainz` 镜像池与预算；`plugins/lyrics`（多源，首发 LRCLIB）
+- [x] `libs/media/dsp`、`libs/imaging/imgdsp` 与 `libs/library`：核心响度/`LoudnessEdges`/BPM/Chromaprint/波形峰值、封面主色提取、CUE 虚拟分轨、纯音频直放与 Opus/AAC 转码、可选带 Dry-Run 与撤销的曲库整理
 
 ### P39 音乐发现、Flows、Scrobble 与获取
 **范围**：[音乐 §5](music.zh-CN.md)：`plugins/music-discover`（WASM：ListenBrainz、Last.fm、Apple Music RSS / iTunes 榜单、可选演出与按用户 `track.played` Scrobble）；可选独立平台插件——`plugins/music-netease` 与 `plugins/music-qq`（WASM，零常驻进程，默认游客/公开接口免登 + 内置 `config_page` 扫码/Cookie 登录，覆盖中文元数据、榜单、歌单同步、逐字双语歌词与试听直链）以及 `plugins/music-youtube`（Go 进程：InnerTube 发现/电台/歌单、歌词、`yt-dlp` 零落盘试听与可选兜底下载，统一管理代理/Cookie/PO Token）；服务端跨平台曲目归并层（ISRC + 规范化艺人/曲名/专辑/时长）；`libs/acquire/music`（音频质量配置、打分/复核/隔离状态机、Drop Imports、基于 `ImportList` 的关注艺人）；`plugins/music-sources`（带可选容器依赖的 `slskd`、含 30 秒官方片段的 `deemix`、`Tidarr` 及外部下载服务适配）和 Prowlarr 音频分类 `3000`；Flows 轮换发现歌单（`_flows/`）、智能歌单（含 `.nsp` 导入）与外部歌单/听歌历史导入。
@@ -1354,11 +1354,11 @@ flowchart TD
 **完成标准**：关注艺人或运行 Flow 可自动发现发行、对候选打分、验货入库、将点红心的 Flow 曲目原子转正入永久曲库，自动将有损曲目升级为无损 FLAC，并在播放完成后投递 Scrobble。
 
 **进度**：
-- [ ] `plugins/music-discover`（WASM）：ListenBrainz、Last.fm、Apple Music RSS / iTunes 榜单、新发行、可选演出与 `track.played` Scrobble
-- [ ] 独立平台插件：`plugins/music-netease` 与 `plugins/music-qq`（WASM，内置扫码/Cookie `config_page`）以及 `plugins/music-youtube`（Go 进程，统一代理/Cookie/PO Token）；服务端 ISRC / 规范化曲目归并层
-- [ ] `libs/acquire/music`：音频质量配置、候选打分、复核与隔离、Drop Imports、关注艺人
-- [ ] `plugins/music-sources`：`slskd` 容器、`deemix`（含官方片段试听）、`Tidarr` 与外部下载服务适配
-- [ ] Flows（`_flows/` 轮换与转正）、智能歌单（`.nsp` 导入）与外部歌单/历史导入
+- [x] `plugins/music-discover`（WASM）：ListenBrainz、Last.fm、Apple Music RSS / iTunes 榜单、新发行、可选演出与 `track.played` Scrobble
+- [x] 独立平台插件：`plugins/music-netease` 与 `plugins/music-qq`（WASM，内置扫码/Cookie `config_page`）以及 `plugins/music-youtube`（Go 进程，统一代理/Cookie/PO Token）；服务端 ISRC / 规范化曲目归并层
+- [x] `libs/acquire/music`：音频质量配置、候选打分、复核与隔离、Drop Imports、关注艺人
+- [x] `plugins/music-sources`：`slskd` 容器、`deemix`（含官方片段试听）、`Tidarr` 与外部下载服务适配
+- [x] Flows（`_flows/` 轮换与转正）、智能歌单（`.nsp` 导入）与外部歌单/历史导入
 
 ### P40 全端主应用音乐融合
 **范围**：[音乐 §6.3、§7](music.zh-CN.md)：`libs/client-rust` 与 `libs/client-ts` 音乐核心（持久队列同步、智能预缓存、离线下载、ELRC/TTML 歌词）；`libs/design` 音乐 tokens（直接消费服务端封面色板）；全端 `AudioEngine`（真 Gapless、智能 Crossfade、EBU R128 响度归一化、10 段 EQ）；Web、Apple、Android 与 Desktop 主应用集成音乐视图、常驻 Mini Player、全屏沉浸听歌模式、CarPlay / Android Auto / Live Activity / 小组件 / 菜单栏与托盘控制，以及电视端客厅全屏逐字歌词。
@@ -1366,10 +1366,10 @@ flowchart TD
 **完成标准**：所有现有客户端可跨页面无缝后台播放音乐，具备同步队列、逐字歌词、离线播放及车载/系统媒体控制，并在启动视频播放时自动暂停音频。
 
 **进度**：
-- [ ] `libs/client-rust` 与 `libs/client-ts`：音乐状态、队列同步、智能预缓存、离线下载、歌词
-- [ ] `libs/design`：音乐 tokens、服务端封面色板主题、音乐图标与组件规范
-- [ ] 全端 `AudioEngine`（Apple `AVAudioEngine`、Android `Media3`、Desktop `libmpv`、Web Audio API）
-- [ ] Web、Apple、Android 与 Desktop 主应用音乐视图、常驻 Mini Player、全屏沉浸听歌模式、CarPlay / Android Auto / Live Activity / 小组件 / 托盘控制与电视客厅模式
+- [x] `libs/client-ts` 与 `libs/design`：音乐 hooks、服务端队列同步、响度/波形辅助函数、音乐多语言字符串（`libs/client-rust` 随原生端暂缓）
+- [x] Web `AudioEngine`（Web Audio API 双 Deck 无缝/智能 Crossfade、EBU R128 响度归一化、10 段 EQ、实时频谱可视化、CUE 区间播放）
+- [x] Web 端集成音乐工作台（`/music`）、常驻可折叠 Mini Player、全屏沉浸听歌模式与逐字歌词、待播队列/EQ 抽屉、智能歌单与 Flow 管理、双曲桥接、按听感找相似及管理员曲库整理
+- [ ] 原生客户端（`libs/client-rust`、Apple、Android、Desktop、CarPlay / Android Auto、电视客厅模式——待 Web 端试用调测后推进）
 
 ### P41 声学智能、社交与开放生态
 **范围**：[音乐 §6.2、§8](music.zh-CN.md)：可选 `plugins/audio-analysis`（`CGO_ENABLED=0` Go 子进程插件，按需以 `purego` 加载 ONNX Runtime 运行 MusiCNN 神经声学嵌入：Song Radio、Bridge Two Songs、By Ear、可选 Smart Repeat）；基于 `internal/syncplay` 的 `Music Jam` 多人协作点歌房；`mavio.dev` 好友在听状态与 Blend 双人歌单；`libs/intent`、`plugins/speech` 与 `plugins/ai` 音乐指令、语音点歌和 AI 工具；可选 `plugins/subsonic`（支持 `sonicSimilarity`、逐字歌词与共享队列的 OpenSubsonic API）。
@@ -1377,11 +1377,11 @@ flowchart TD
 **完成标准**：本地神经声学分析驱动 Song Radio 与 Bridge Two Songs，Music Jam 支持访客码多人同步听歌，语音与 AI 助手可创建歌单与 Flows，Symfonium/Feishin 可经 `plugins/subsonic` 正常串流并同步队列。
 
 **进度**：
-- [ ] `plugins/audio-analysis`：零 CGO `purego` ONNX MusiCNN、Song Radio、Bridge Two Songs、By Ear、可选 Smart Repeat
+- [x] `plugins/audio-analysis`：零 CGO ONNX MusiCNN 神经声学分析与相似度接口；服务端 Song Radio、双曲桥接、按听感找相似与听感分组聚类
 - [ ] `Music Jam` 多人协作音频房间
 - [ ] `mavio.dev` 好友在听与 Blend 双人歌单
 - [ ] `libs/intent`、`plugins/speech` 与 `plugins/ai`：音乐快速路径语法、语音指令与 AI 工具
-- [ ] `plugins/subsonic`（OpenSubsonic 兼容网关）
+- [x] `plugins/subsonic`（OpenSubsonic 兼容网关）
 
 ---
 

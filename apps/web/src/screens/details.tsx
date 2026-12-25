@@ -64,6 +64,7 @@ import { ItemSubtitles } from "./item-subtitles.tsx";
 import { headerTitle } from "./item-title.ts";
 import { CollectionMembers, ListPlay, MoreMenu, PlaylistEntries } from "./lists.tsx";
 import { Icon } from "../icon.tsx";
+import { useMusicPlayer } from "../music/music-context.tsx";
 import { usePrefs, useWidthClass } from "../prefs.ts";
 import { Artwork, Grid, ItemCard, Loading, minutesLeft, minutesText, NotFoundView, progressOf, runtimeOf, Shelf, StatusView, VirtualList, yearOf } from "../ui.tsx";
 import { Dismiss, UntitledModal } from "../controls/dialog.tsx";
@@ -947,23 +948,34 @@ function EpisodeList({ server, items, current }: { server: ServerEntry; items: I
 
 /** An album's tracks or a folder's items. */
 function Children({ server, item, items }: { server: ServerEntry; item: Item; items: Item[] }) {
+  const musicPlayer = useMusicPlayer();
   if (items.length === 0) return null;
   if (item.kind === ItemKind.MUSIC_ALBUM) {
     return (
       <section className="px-margin py-4">
-        <h2 className="pb-2 type-title3">{t("item.tracks")}</h2>
+        <div className="flex items-center justify-between pb-2">
+          <h2 className="type-title3">{t("item.tracks")}</h2>
+          <button
+            type="button"
+            onClick={() => musicPlayer.playTracks(server, items, 0)}
+            className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1 type-footnote font-semibold text-on-accent hover:opacity-90"
+          >
+            <Icon name="play" fill size={13} />
+            {t("music.playAll")}
+          </button>
+        </div>
         <ol className="flex flex-col">
-          {items.map((track) => (
+          {items.map((track, idx) => (
             <li key={track.id}>
-              <Link
-                to="/s/$serverId/play/$itemId"
-                params={{ serverId: server.id, itemId: track.id }}
-                className="flex items-center gap-4 rounded-md px-2 py-2 hover:tint"
+              <button
+                type="button"
+                onClick={() => musicPlayer.playTracks(server, items, idx)}
+                className="flex w-full items-center gap-4 rounded-md px-2 py-2 text-left hover:tint"
               >
-                <span className="w-6 text-right type-callout text-text-tertiary">{track.indexNumber || ""}</span>
+                <span className="w-6 text-right type-callout text-text-tertiary">{track.indexNumber || idx + 1}</span>
                 <span className="flex-1 truncate type-body">{track.name}</span>
                 <span className="type-footnote text-text-secondary">{runtimeOf(track)}</span>
-              </Link>
+              </button>
             </li>
           ))}
         </ol>

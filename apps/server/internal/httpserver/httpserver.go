@@ -47,6 +47,7 @@ import (
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/hub/v1/hubv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/jav/v1/javv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1/libraryv1connect"
+	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1/musicv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/playback/v1/playbackv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1/pluginv1connect"
 	sessionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/session/v1"
@@ -291,6 +292,10 @@ func Handler(opts Options) (http.Handler, error) {
 	mux.Handle(libraryv1connect.NewMetadataServiceHandler(metadataService, interceptors))
 	playlists := rpc.NewPlaylistService(opts.Store)
 	mux.Handle(libraryv1connect.NewPlaylistServiceHandler(playlists, interceptors))
+	mux.Handle(libraryv1connect.NewSmartPlaylistServiceHandler(rpc.NewSmartPlaylistService(opts.Store), interceptors))
+	mux.Handle(musicv1connect.NewMusicLibraryServiceHandler(rpc.NewMusicLibraryService(opts.Store), interceptors))
+	mux.Handle(musicv1connect.NewFlowServiceHandler(rpc.NewFlowService(opts.Store), interceptors))
+	mux.Handle(musicv1connect.NewMusicStatsServiceHandler(rpc.NewMusicStatsService(opts.Store), interceptors))
 	users := rpc.NewUserService(opts.Store)
 	users.Activity, users.Requests = opts.Activity, requestSettings
 	users.Passkeys, users.TOTP = passkeys, totp
@@ -302,6 +307,7 @@ func Handler(opts Options) (http.Handler, error) {
 	playbackService.Intros = opts.Intros
 	playbackService.Settings, playbackService.Accelerations, playbackService.Activity = opts.Settings, opts.Accelerations, opts.Activity
 	mux.Handle(playbackv1connect.NewPlaybackServiceHandler(playbackService, interceptors))
+	mux.Handle(playbackv1connect.NewPlayQueueServiceHandler(rpc.NewPlayQueueService(opts.Store), interceptors))
 	mux.Handle(sessionv1connect.NewEventServiceHandler(rpc.NewEventService(opts.Hub), interceptors))
 	sessions := rpc.NewSessionService(opts.Store, opts.Hub, opts.Playbacks)
 	sessions.Devices = opts.Devices

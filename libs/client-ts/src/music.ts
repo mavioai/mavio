@@ -1,0 +1,370 @@
+// Music services (docs/music.md): personal music shelf, track audio analysis,
+// sonic radio/bridge/similarity, Flows, smart playlists, listening statistics,
+// and server-persisted cross-device play queues.
+import { durationFromMs } from "@bufbuild/protobuf/wkt";
+import { ItemKind } from "@mavio/proto/mavio/library/v1/item_pb";
+import {
+  type SmartRuleGroup,
+  SmartPlaylistService,
+} from "@mavio/proto/mavio/library/v1/playlist_pb";
+import {
+  FlowService,
+  MusicLibraryScope,
+  MusicLibraryService,
+  MusicStatsService,
+} from "@mavio/proto/mavio/music/v1/music_pb";
+import { PlayQueueService, RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { libraryStaleTime, serverKey, useServersStore } from "./hooks.ts";
+import type { ServerEntry } from "./servers.ts";
+
+/** Computes linear gain multiplier for EBU R128 loudness normalization, clamped to [-12 dB, +12 dB]. */
+export function loudnessGainLinear(lufs: number | undefined, targetLufs = -14): number {
+  if (lufs === undefined || !Number.isFinite(lufs) || lufs === 0) return 1;
+  const deltaDb = Math.max(-12, Math.min(12, targetLufs - lufs));
+  return Math.pow(10, deltaDb / 20);
+}
+
+/** Decodes packed uint8 waveform peaks (0..255) into normalized [0..1] bars. */
+export function decodeWaveformPeaks(peaks: Uint8Array | undefined): number[] {
+  if (!peaks || peaks.length === 0) return [];
+  const out = new Array<number>(peaks.length);
+  for (let i = 0; i < peaks.length; i++) {
+    out[i] = Math.max(0.04, (peaks[i] ?? 0) / 255);
+  }
+  return out;
+}
+
+/** Formats milliseconds as m:ss or h:mm:ss for track durations. */
+export function formatTrackTime(ms: number): string {
+  if (!Number.isFinite(ms) || ms <= 0) return "0:00";
+  const totalSec = Math.floor(ms / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  const ss = s < 10 ? `0${s}` : String(s);
+  if (h > 0) {
+    const mm = m < 10 ? `0${m}` : String(m);
+    return `${h}:${mm}:${ss}`;
+  }
+  return `${m}:${ss}`;
+}
+
+/** Server-persisted play queue for the caller (cross-device resume). */
+export function useServerPlayQueue(server: ServerEntry | undefined, deviceId = "", enabled = true) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server ? serverKey(server.id, "play-queue", deviceId) : ["play-queue", "none"],
+    queryFn: async () => (await servers.client(PlayQueueService, server!).getPlayQueue({ deviceId })).queue ?? null,
+    enabled: !!server?.token && enabled,
+    staleTime: 30_000,
+  });
+}
+
+/** Mutations for persisting or clearing the server play queue. */
+export function usePlayQueueActions(server: ServerEntry | undefined) {
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  return {
+    save: useMutation({
+      mutationFn: async (v: {
+        deviceId?: string;
+        itemIds: string[];
+        currentIndex: number;
+        positionMs: number;
+        shuffle: boolean;
+        repeatMode: RepeatMode;
+      }) => {
+        if (!server) return undefined;
+        return (
+          await servers.client(PlayQueueService, server).savePlayQueue({
+            deviceId: v.deviceId ?? "",
+            itemIds: v.itemIds,
+            currentIndex: v.currentIndex,
+            position: durationFromMs(Math.max(0, Math.round(v.positionMs))),
+            shuffle: v.shuffle,
+            repeatMode: v.repeatMode,
+          })
+        ).queue;
+      },
+      onSuccess: () => {
+        if (server) void qc.invalidateQueries({ queryKey: serverKey(server.id, "play-queue") });
+      },
+    }),
+    clear: useMutation({
+      mutationFn: async (deviceId?: string) => {
+        if (!server) return;
+        await servers.client(PlayQueueService, server).clearPlayQueue({ deviceId: deviceId ?? "" });
+      },
+      onSuccess: () => {
+        if (server) void qc.invalidateQueries({ queryKey: serverKey(server.id, "play-queue") });
+      },
+    }),
+  };
+}
+
+/** The caller's personal music library entries ("My Library") and current scope preference. */
+export function useMyMusicLibrary(server: ServerEntry | undefined, kind: ItemKind = ItemKind.UNSPECIFIED, limit = 200, offset = 0, enabled = true) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server ? serverKey(server.id, "music", "my-library", kind, limit, offset) : ["music", "none"],
+    queryFn: () => servers.client(MusicLibraryService, server!).getMyMusicLibrary({ kind, limit, offset }),
+    enabled: !!server?.token && enabled,
+    staleTime: libraryStaleTime,
+  });
+}
+
+/** Acoustic analysis (LUFS, BPM, musical key, fade points, waveform) for a track. */
+export function useTrackAnalysis(server: ServerEntry | undefined, itemId: string | undefined, enabled = true) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server && itemId ? serverKey(server.id, "music", "analysis", itemId) : ["music", "analysis", "none"],
+    queryFn: async () => (await servers.client(MusicLibraryService, server!).getTrackAnalysis({ itemId: itemId! })).analysis ?? null,
+    enabled: !!server?.token && !!itemId && enabled,
+    staleTime: 10 * 60_000,
+    retry: false,
+  });
+}
+
+/** Endless radio seeded from a single track. */
+export function useSongRadio(server: ServerEntry | undefined, seedItemId: string | undefined, limit = 25, enabled = false) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server && seedItemId ? serverKey(server.id, "music", "radio", seedItemId, limit) : ["music", "radio", "none"],
+    queryFn: async () => (await servers.client(MusicLibraryService, server!).getSongRadio({ seedItemId: seedItemId!, limit })).tracks,
+    enabled: !!server?.token && !!seedItemId && enabled,
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** Geodesic transition playlist bridging two tracks. */
+export function useBridgeTwoSongs(
+  server: ServerEntry | undefined,
+  startItemId: string | undefined,
+  endItemId: string | undefined,
+  steps = 8,
+  enabled = false,
+) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server ? serverKey(server.id, "music", "bridge", startItemId ?? "", endItemId ?? "", steps) : ["music", "bridge", "none"],
+    queryFn: async () =>
+      (await servers.client(MusicLibraryService, server!).bridgeTwoSongs({ startItemId: startItemId!, endItemId: endItemId!, steps })).tracks,
+    enabled: !!server?.token && !!startItemId && !!endItemId && startItemId !== endItemId && enabled,
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** Tracks acoustically similar to a seed track ("Find Similar By Ear"). */
+export function useFindSimilarByEar(server: ServerEntry | undefined, seedItemId: string | undefined, limit = 20, enabled = true) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server && seedItemId ? serverKey(server.id, "music", "similar-by-ear", seedItemId, limit) : ["music", "similar-by-ear", "none"],
+    queryFn: async () => (await servers.client(MusicLibraryService, server!).findSimilarByEar({ seedItemId: seedItemId!, limit })).tracks,
+    enabled: !!server?.token && !!seedItemId && enabled,
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** Personal music shelf mutations, scope toggle, and Picard-style library management preview/apply/undo. */
+export function useMusicLibraryActions(server: ServerEntry | undefined) {
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  const refresh = () => {
+    if (server) void qc.invalidateQueries({ queryKey: serverKey(server.id, "music") });
+  };
+  return {
+    add: useMutation({
+      mutationFn: (v: { itemId: string; pinned?: boolean }) =>
+        servers.client(MusicLibraryService, server!).addToMyMusicLibrary({ itemId: v.itemId, pinned: !!v.pinned }),
+      onSuccess: refresh,
+    }),
+    remove: useMutation({
+      mutationFn: (itemId: string) => servers.client(MusicLibraryService, server!).removeFromMyMusicLibrary({ itemId }),
+      onSuccess: refresh,
+    }),
+    setScope: useMutation({
+      mutationFn: (scope: MusicLibraryScope) => servers.client(MusicLibraryService, server!).setMusicLibraryScope({ scope }),
+      onSuccess: refresh,
+    }),
+    fetchSongRadio: useMutation({
+      mutationFn: async (v: { seedItemId: string; limit?: number }) =>
+        (await servers.client(MusicLibraryService, server!).getSongRadio({ seedItemId: v.seedItemId, limit: v.limit ?? 25 })).tracks,
+    }),
+    previewManage: useMutation({
+      mutationFn: (v: { itemIds: string[]; writeTags: boolean; organizeFiles: boolean }) =>
+        servers.client(MusicLibraryService, server!).previewLibraryManagement(v),
+    }),
+    applyManage: useMutation({
+      mutationFn: (planId: string) => servers.client(MusicLibraryService, server!).applyLibraryManagement({ planId }),
+      onSuccess: refresh,
+    }),
+    undoManage: useMutation({
+      mutationFn: (undoId: string) => servers.client(MusicLibraryService, server!).undoLibraryManagement({ undoId }),
+      onSuccess: refresh,
+    }),
+  };
+}
+
+/** Smart playlist creation, updating, Navidrome .nsp import, and evaluation. */
+export function useSmartPlaylistActions(server: ServerEntry | undefined) {
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  const refresh = () => {
+    if (server) void qc.invalidateQueries({ queryKey: serverKey(server.id, "playlists") });
+  };
+  return {
+    create: useMutation({
+      mutationFn: async (v: { name: string; rules: SmartRuleGroup }) =>
+        (await servers.client(SmartPlaylistService, server!).createSmartPlaylist(v)).playlist,
+      onSuccess: refresh,
+    }),
+    update: useMutation({
+      mutationFn: async (v: { id: string; name: string; rules: SmartRuleGroup }) =>
+        (await servers.client(SmartPlaylistService, server!).updateSmartPlaylist(v)).playlist,
+      onSuccess: refresh,
+    }),
+    importNsp: useMutation({
+      mutationFn: (v: { name: string; nspJson: string }) =>
+        servers.client(SmartPlaylistService, server!).importNavidromeSmartPlaylist(v),
+      onSuccess: refresh,
+    }),
+    evaluate: useMutation({
+      mutationFn: (v: { id?: string; rules?: SmartRuleGroup; limit?: number }) =>
+        servers.client(SmartPlaylistService, server!).evaluateSmartPlaylist({
+          id: v.id ?? "",
+          rules: v.rules,
+          limit: v.limit ?? 100,
+        }),
+    }),
+  };
+}
+
+/** Active discovery Flows for the caller. */
+export function useFlows(server: ServerEntry | undefined, enabled = true) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server ? serverKey(server.id, "music", "flows") : ["music", "flows", "none"],
+    queryFn: async () => (await servers.client(FlowService, server!).listFlows({})).flows,
+    enabled: !!server?.token && enabled,
+    staleTime: libraryStaleTime,
+  });
+}
+
+/** Flow lifecycle mutations: create, update, delete, rotate now, and promote track. */
+export function useFlowActions(server: ServerEntry | undefined) {
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  const refresh = () => {
+    if (server) {
+      void qc.invalidateQueries({ queryKey: serverKey(server.id, "music", "flows") });
+      void qc.invalidateQueries({ queryKey: serverKey(server.id, "playlists") });
+    }
+  };
+  return {
+    create: useMutation({
+      mutationFn: async (v: {
+        libraryId?: string;
+        name: string;
+        seedKind: string;
+        seedValue: string;
+        targetCount?: number;
+        rotateEveryHours?: number;
+        downloadBudgetMb?: number;
+      }) =>
+        (
+          await servers.client(FlowService, server!).createFlow({
+            libraryId: v.libraryId ?? "",
+            name: v.name,
+            seedKind: v.seedKind,
+            seedValue: v.seedValue,
+            targetCount: v.targetCount ?? 25,
+            rotateEveryHours: v.rotateEveryHours ?? 168,
+            downloadBudgetMb: v.downloadBudgetMb ?? 0,
+          })
+        ).flow,
+      onSuccess: refresh,
+    }),
+    update: useMutation({
+      mutationFn: async (v: {
+        id: string;
+        name: string;
+        seedKind: string;
+        seedValue: string;
+        targetCount: number;
+        rotateEveryHours: number;
+        downloadBudgetMb: number;
+        enabled: boolean;
+      }) => (await servers.client(FlowService, server!).updateFlow(v)).flow,
+      onSuccess: refresh,
+    }),
+    remove: useMutation({
+      mutationFn: (id: string) => servers.client(FlowService, server!).deleteFlow({ id }),
+      onSuccess: refresh,
+    }),
+    rotateNow: useMutation({
+      mutationFn: (id: string) => servers.client(FlowService, server!).rotateFlowNow({ id }),
+      onSuccess: refresh,
+    }),
+    promoteTrack: useMutation({
+      mutationFn: (v: { flowId: string; itemId: string }) => servers.client(FlowService, server!).promoteFlowTrack(v),
+      onSuccess: refresh,
+    }),
+  };
+}
+
+/** Listening statistics: total plays, listening time, top tracks, On Repeat, top artists, and recent plays. */
+export function useMusicStats(server: ServerEntry | undefined, days = 30, limit = 20, enabled = true) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server ? serverKey(server.id, "music", "stats", days, limit) : ["music", "stats", "none"],
+    queryFn: () => servers.client(MusicStatsService, server!).getMusicStats({ days, limit }),
+    enabled: !!server?.token && enabled,
+    staleTime: 60_000,
+  });
+}
+
+/** Acoustic taste profile and Sound Groups. */
+export function useTasteProfile(server: ServerEntry | undefined, enabled = true) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server ? serverKey(server.id, "music", "taste") : ["music", "taste", "none"],
+    queryFn: () => servers.client(MusicStatsService, server!).getTasteProfile({}),
+    enabled: !!server?.token && enabled,
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** Listening event recording, taste profile rebuild, and Spotify/CSV history import. */
+export function useMusicStatsActions(server: ServerEntry | undefined) {
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  return {
+    recordPlay: useMutation({
+      mutationFn: (v: { itemId: string; durationMs: number; completed: boolean; source?: string }) =>
+        servers.client(MusicStatsService, server!).recordPlayEvent({
+          itemId: v.itemId,
+          durationPlayed: durationFromMs(Math.max(0, Math.round(v.durationMs))),
+          completed: v.completed,
+          source: v.source ?? "web",
+        }),
+      onSuccess: () => {
+        if (server) void qc.invalidateQueries({ queryKey: serverKey(server.id, "music", "stats") });
+      },
+    }),
+    rebuildTaste: useMutation({
+      mutationFn: () => servers.client(MusicStatsService, server!).rebuildTasteProfile({}),
+      onSuccess: () => {
+        if (server) void qc.invalidateQueries({ queryKey: serverKey(server.id, "music", "taste") });
+      },
+    }),
+    importHistory: useMutation({
+      mutationFn: (v: { format: string; payload: Uint8Array }) =>
+        servers.client(MusicStatsService, server!).importListeningHistory(v),
+      onSuccess: () => {
+        if (server) void qc.invalidateQueries({ queryKey: serverKey(server.id, "music", "stats") });
+      },
+    }),
+  };
+}

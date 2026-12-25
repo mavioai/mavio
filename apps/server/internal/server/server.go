@@ -903,6 +903,7 @@ func newLibraryWorkers(ctx context.Context, log *slog.Logger, db core.Store, not
 		maker := &thumbnails.Maker{FFmpeg: ffmpeg}
 		jobs.Thumbnails = providers.Thumbnails{Maker: maker, Options: thumbnails.DefaultOptions()}
 		jobs.Loudness = providers.Loudness{Maker: maker}
+		jobs.AudioAnalyzer = providers.AudioAnalyzer{FFmpeg: ffmpeg}
 	}
 	if err := jobs.Schedule(ctx); err != nil {
 		log.ErrorContext(ctx, "schedule library scans", "err", err)

@@ -3,6 +3,7 @@
 // the shown sign-in and the user at its foot. Collapsed, it is a rail of
 // icons.
 import { useAdminServers, useDiscovery, useLibraries } from "@mavio/client-ts";
+import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
@@ -21,6 +22,7 @@ import { UserButton } from "./user-menu.tsx";
 /** The sidebar's panel, expanded or as a rail; onToggle expands or collapses it. */
 export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () => void }) {
   const libraries = useLibraries();
+  const hasMusic = libraries.some((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC));
   const several = libraries.length > 1;
   const discovers = !!useDiscovery(discoverLanguage).server;
   const shortcuts = useShortcutsShown();
@@ -61,6 +63,7 @@ export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () =
           <SearchBox shortcut={shortcuts ? shortcutLabel("search") : undefined} />
         )}
         <NavItem rail={rail} to="/" icon="home" label={t("nav.home")} exact link={link} />
+        {hasMusic && <NavItem rail={rail} to="/music" icon="music" label={t("music.title")} link={link} />}
         {discovers && <NavItem rail={rail} to="/discover" icon="discover" label={t("nav.discover")} link={link} />}
         {pinned.length > 0 &&
           (rail ? (
@@ -161,7 +164,7 @@ function NavItem({
   link,
 }: {
   rail: boolean;
-  to: "/" | "/discover" | "/search";
+  to: "/" | "/discover" | "/search" | "/music";
   icon: IconName;
   label: string;
   exact?: boolean;

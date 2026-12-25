@@ -1,0 +1,1487 @@
+package rpc
+
+import (
+	"context"
+	"encoding/csv"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+	"time"
+
+	"connectrpc.com/connect"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/durationpb"
+	"google.golang.org/protobuf/types/known/timestamppb"
+
+	acmusic "github.com/mavioai/mavio/libs/acquire/music"
+	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/library"
+	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
+	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1/libraryv1connect"
+	musicv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1"
+	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1/musicv1connect"
+	playbackv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/playback/v1"
+	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/playback/v1/playbackv1connect"
+)
+
+// ============================================================================
+// PlayQueueService
+// ============================================================================
+
+// PlayQueueService implements mavio.playback.v1.PlayQueueService.
+type PlayQueueService struct {
+	store core.Store
+}
+
+var _ playbackv1connect.PlayQueueServiceHandler = (*PlayQueueService)(nil)
+
+// NewPlayQueueService returns a PlayQueueService backed by store.
+func NewPlayQueueService(store core.Store) *PlayQueueService {
+	return &PlayQueueService{store: store}
+}
+
+func (s *PlayQueueService) GetPlayQueue(ctx context.Context, req *playbackv1.GetPlayQueueRequest) (*playbackv1.GetPlayQueueResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var q core.PlayQueue
+	if dev := strings.TrimSpace(req.GetDeviceId()); dev != "" {
+		q, err = s.store.PlayQueues().Get(ctx, p.User.ID, dev)
+	} else {
+		q, err = s.store.PlayQueues().GetLatest(ctx, p.User.ID)
+	}
+	if errors.Is(err, core.ErrNotFound) {
+		return &playbackv1.GetPlayQueueResponse{}, nil
+	}
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	pb, err := s.queueToProto(ctx, &p.User, q)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return playbackv1.GetPlayQueueResponse_builder{Queue: pb}.Build(), nil
+}
+
+func (s *PlayQueueService) SavePlayQueue(ctx context.Context, req *playbackv1.SavePlayQueueRequest) (*playbackv1.SavePlayQueueResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	ids := make([]core.ID, 0, len(req.GetItemIds()))
+	for _, raw := range req.GetItemIds() {
+		id, err := core.ParseID(raw)
+		if err != nil {
+			return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		}
+		ids = append(ids, id)
+	}
+	var pos time.Duration
+	if req.HasPosition() {
+		pos = req.GetPosition().AsDuration()
+	}
+	q := core.PlayQueue{
+		UserID:       p.User.ID,
+		DeviceID:     strings.TrimSpace(req.GetDeviceId()),
+		ItemIDs:      ids,
+		CurrentIndex: int(req.GetCurrentIndex()),
+		Position:     pos,
+		Shuffle:      req.GetShuffle(),
+		Repeat:       repeatFromProto(req.GetRepeatMode()),
+		UpdatedAt:    time.Now().UTC(),
+	}
+	if err := s.store.PlayQueues().Put(ctx, &q); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	pb, err := s.queueToProto(ctx, &p.User, q)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return playbackv1.SavePlayQueueResponse_builder{Queue: pb}.Build(), nil
+}
+
+func (s *PlayQueueService) ClearPlayQueue(ctx context.Context, req *playbackv1.ClearPlayQueueRequest) (*playbackv1.ClearPlayQueueResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.store.PlayQueues().Delete(ctx, p.User.ID, strings.TrimSpace(req.GetDeviceId())); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return &playbackv1.ClearPlayQueueResponse{}, nil
+}
+
+func (s *PlayQueueService) queueToProto(ctx context.Context, u *core.User, q core.PlayQueue) (*playbackv1.PlayQueue, error) {
+	var loaded []core.Item
+	for _, id := range q.ItemIDs {
+		if it, err := s.store.Items().Get(ctx, id); err == nil && u.CanAccess(&it) {
+			loaded = append(loaded, it)
+		}
+	}
+	pbItems, err := itemsToProto(ctx, s.store, loaded, u.IsAdmin(), u.ID)
+	if err != nil {
+		return nil, err
+	}
+	return playbackv1.PlayQueue_builder{
+		Id:           proto.String(q.ID.String()),
+		DeviceId:     proto.String(q.DeviceID),
+		ItemIds:      idStrings(q.ItemIDs),
+		Items:        pbItems,
+		CurrentIndex: proto.Int32(int32(q.CurrentIndex)),
+		Position:     durationpb.New(q.Position),
+		Shuffle:      proto.Bool(q.Shuffle),
+		RepeatMode:   repeatToProto(q.Repeat).Enum(),
+		UpdatedAt:    timestamppb.New(q.UpdatedAt),
+	}.Build(), nil
+}
+
+func repeatFromProto(m playbackv1.RepeatMode) core.RepeatMode {
+	switch m {
+	case playbackv1.RepeatMode_REPEAT_MODE_ALL:
+		return core.RepeatAll
+	case playbackv1.RepeatMode_REPEAT_MODE_ONE:
+		return core.RepeatOne
+	default:
+		return core.RepeatOff
+	}
+}
+
+func repeatToProto(m core.RepeatMode) playbackv1.RepeatMode {
+	switch m {
+	case core.RepeatAll:
+		return playbackv1.RepeatMode_REPEAT_MODE_ALL
+	case core.RepeatOne:
+		return playbackv1.RepeatMode_REPEAT_MODE_ONE
+	default:
+		return playbackv1.RepeatMode_REPEAT_MODE_OFF
+	}
+}
+
+// ============================================================================
+// SmartPlaylistService
+// ============================================================================
+
+// SmartPlaylistService implements mavio.library.v1.SmartPlaylistService.
+type SmartPlaylistService struct {
+	store core.Store
+}
+
+var _ libraryv1connect.SmartPlaylistServiceHandler = (*SmartPlaylistService)(nil)
+
+// NewSmartPlaylistService returns a SmartPlaylistService backed by store.
+func NewSmartPlaylistService(store core.Store) *SmartPlaylistService {
+	return &SmartPlaylistService{store: store}
+}
+
+func (s *SmartPlaylistService) CreateSmartPlaylist(ctx context.Context, req *libraryv1.CreateSmartPlaylistRequest) (*libraryv1.CreateSmartPlaylistResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	lib, err := library.CuratedLibrary(ctx, s.store, core.LibraryPlaylists)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	rules := smartRulesFromProto(req.GetRules())
+	pl := core.Item{
+		ID:           core.NewID(),
+		LibraryID:    lib.ID,
+		Kind:         core.KindPlaylist,
+		UserID:       p.User.ID,
+		Name:         req.GetName(),
+		PlaylistMode: core.PlaylistSmart,
+		SmartRules:   &rules,
+		DateAdded:    time.Now().UTC(),
+	}
+	if err := s.store.Items().Upsert(ctx, pl); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	out, err := itemsToProto(ctx, s.store, []core.Item{pl}, p.User.IsAdmin(), p.User.ID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return libraryv1.CreateSmartPlaylistResponse_builder{Playlist: out[0]}.Build(), nil
+}
+
+func (s *SmartPlaylistService) UpdateSmartPlaylist(ctx context.Context, req *libraryv1.UpdateSmartPlaylistRequest) (*libraryv1.UpdateSmartPlaylistResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	pl, err := curatedItem(ctx, s.store, &p.User, req.GetId(), core.KindPlaylist)
+	if err != nil {
+		return nil, err
+	}
+	rules := smartRulesFromProto(req.GetRules())
+	pl.Name = req.GetName()
+	pl.SortName = ""
+	pl.PlaylistMode = core.PlaylistSmart
+	pl.SmartRules = &rules
+	if err := s.store.Items().Upsert(ctx, pl); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	out, err := itemsToProto(ctx, s.store, []core.Item{pl}, p.User.IsAdmin(), p.User.ID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return libraryv1.UpdateSmartPlaylistResponse_builder{Playlist: out[0]}.Build(), nil
+}
+
+func (s *SmartPlaylistService) ImportNavidromeSmartPlaylist(ctx context.Context, req *libraryv1.ImportNavidromeSmartPlaylistRequest) (*libraryv1.ImportNavidromeSmartPlaylistResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rules, err := acmusic.ParseNavidromeNSP([]byte(req.GetNspJson()))
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+	lib, err := library.CuratedLibrary(ctx, s.store, core.LibraryPlaylists)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	pl := core.Item{
+		ID:           core.NewID(),
+		LibraryID:    lib.ID,
+		Kind:         core.KindPlaylist,
+		UserID:       p.User.ID,
+		Name:         req.GetName(),
+		PlaylistMode: core.PlaylistSmart,
+		SmartRules:   &rules,
+		DateAdded:    time.Now().UTC(),
+	}
+	if err := s.store.Items().Upsert(ctx, pl); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	out, err := itemsToProto(ctx, s.store, []core.Item{pl}, p.User.IsAdmin(), p.User.ID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return libraryv1.ImportNavidromeSmartPlaylistResponse_builder{
+		Playlist: out[0],
+		Rules:    smartRulesToProto(rules),
+	}.Build(), nil
+}
+
+func (s *SmartPlaylistService) EvaluateSmartPlaylist(ctx context.Context, req *libraryv1.EvaluateSmartPlaylistRequest) (*libraryv1.EvaluateSmartPlaylistResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var rules core.SmartRuleGroup
+	switch {
+	case req.HasRules():
+		rules = smartRulesFromProto(req.GetRules())
+	case req.GetId() != "":
+		pl, err := curatedItem(ctx, s.store, &p.User, req.GetId(), core.KindPlaylist)
+		if err != nil {
+			return nil, err
+		}
+		if pl.SmartRules != nil {
+			rules = *pl.SmartRules
+		}
+	default:
+		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("id or rules required"))
+	}
+	if req.GetLimit() > 0 && (rules.Limit == 0 || int(req.GetLimit()) < rules.Limit) {
+		rules.Limit = int(req.GetLimit())
+	}
+
+	page, err := s.store.Items().Query(ctx, core.ItemQuery{
+		Kinds: []core.ItemKind{core.KindTrack},
+		Limit: 1000,
+	})
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	ids := make([]core.ID, 0, len(page.Items))
+	byID := make(map[core.ID]core.Item, len(page.Items))
+	for _, it := range page.Items {
+		if !p.User.CanAccess(&it) || it.Temporary {
+			continue
+		}
+		ids = append(ids, it.ID)
+		byID[it.ID] = it
+	}
+	analyses, _ := s.store.AudioAnalyses().GetMany(ctx, ids)
+	udMap, _ := s.store.UserData().GetMany(ctx, p.User.ID, ids)
+
+	facts := make([]acmusic.SmartTrackFact, 0, len(ids))
+	for _, id := range ids {
+		it := byID[id]
+		f := acmusic.SmartTrackFact{Item: it}
+		if a, ok := analyses[id]; ok {
+			ac := a
+			f.Analysis = &ac
+		}
+		if ud, ok := udMap[id]; ok {
+			f.PlayCount = ud.PlayCount
+			f.Favorite = ud.Favorite
+			f.LastPlayed = ud.LastPlayedAt
+			if ud.Rating != nil {
+				f.Rating = *ud.Rating
+			}
+		}
+		facts = append(facts, f)
+	}
+	matchedIDs := acmusic.EvaluateSmartRules(rules, facts, time.Now().UTC())
+	matched := make([]core.Item, 0, len(matchedIDs))
+	for _, id := range matchedIDs {
+		if it, ok := byID[id]; ok {
+			matched = append(matched, it)
+		}
+	}
+	pbItems, err := itemsToProto(ctx, s.store, matched, p.User.IsAdmin(), p.User.ID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return libraryv1.EvaluateSmartPlaylistResponse_builder{
+		Items: pbItems,
+		Total: proto.Int32(int32(len(pbItems))),
+	}.Build(), nil
+}
+
+func smartRulesFromProto(in *libraryv1.SmartRuleGroup) core.SmartRuleGroup {
+	if in == nil {
+		return core.SmartRuleGroup{Match: "all"}
+	}
+	g := core.SmartRuleGroup{
+		Match:  in.GetMatch(),
+		SortBy: in.GetSortBy(),
+		Order:  in.GetOrder(),
+		Limit:  int(in.GetLimit()),
+	}
+	for _, r := range in.GetRules() {
+		g.Rules = append(g.Rules, core.SmartRule{
+			Field:    r.GetField(),
+			Operator: r.GetOperator(),
+			Value:    r.GetValue(),
+			Value2:   r.GetValue2(),
+		})
+	}
+	for _, sub := range in.GetGroups() {
+		g.Groups = append(g.Groups, smartRulesFromProto(sub))
+	}
+	return g
+}
+
+func smartRulesToProto(in core.SmartRuleGroup) *libraryv1.SmartRuleGroup {
+	rules := make([]*libraryv1.SmartRule, 0, len(in.Rules))
+	for _, r := range in.Rules {
+		rules = append(rules, libraryv1.SmartRule_builder{
+			Field:    proto.String(r.Field),
+			Operator: proto.String(r.Operator),
+			Value:    proto.String(r.Value),
+			Value2:   proto.String(r.Value2),
+		}.Build())
+	}
+	groups := make([]*libraryv1.SmartRuleGroup, 0, len(in.Groups))
+	for _, sub := range in.Groups {
+		groups = append(groups, smartRulesToProto(sub))
+	}
+	return libraryv1.SmartRuleGroup_builder{
+		Match:  proto.String(in.Match),
+		Rules:  rules,
+		Groups: groups,
+		SortBy: proto.String(in.SortBy),
+		Order:  proto.String(in.Order),
+		Limit:  proto.Int32(int32(in.Limit)),
+	}.Build()
+}
+
+// ============================================================================
+// MusicLibraryService
+// ============================================================================
+
+// MusicLibraryService implements mavio.music.v1.MusicLibraryService.
+type MusicLibraryService struct {
+	store   core.Store
+	manager *library.MusicManager
+}
+
+var _ musicv1connect.MusicLibraryServiceHandler = (*MusicLibraryService)(nil)
+
+// NewMusicLibraryService returns a MusicLibraryService backed by store.
+func NewMusicLibraryService(store core.Store) *MusicLibraryService {
+	return &MusicLibraryService{store: store, manager: library.NewMusicManager(store)}
+}
+
+func (s *MusicLibraryService) GetMyMusicLibrary(ctx context.Context, req *musicv1.GetMyMusicLibraryRequest) (*musicv1.GetMyMusicLibraryResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var kind core.ItemKind
+	if req.HasKind() && req.GetKind() != libraryv1.ItemKind_ITEM_KIND_UNSPECIFIED {
+		for k, v := range itemKinds {
+			if v == req.GetKind() {
+				kind = k
+				break
+			}
+		}
+	}
+	limit := int(req.GetLimit())
+	if limit <= 0 {
+		limit = 100
+	}
+	entries, total, err := s.store.UserLibrary().List(ctx, p.User.ID, kind, limit, int(req.GetOffset()))
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	var loaded []core.Item
+	indexMap := map[core.ID]core.Item{}
+	for _, e := range entries {
+		if it, err := s.store.Items().Get(ctx, e.ItemID); err == nil && p.User.CanAccess(&it) {
+			loaded = append(loaded, it)
+			indexMap[it.ID] = it
+		}
+	}
+	pbItems, err := itemsToProto(ctx, s.store, loaded, p.User.IsAdmin(), p.User.ID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	pbByID := make(map[string]*libraryv1.Item, len(pbItems))
+	for _, pi := range pbItems {
+		pbByID[pi.GetId()] = pi
+	}
+	out := make([]*musicv1.UserLibraryEntry, 0, len(entries))
+	for _, e := range entries {
+		itemPB := pbByID[e.ItemID.String()]
+		if itemPB == nil {
+			continue
+		}
+		out = append(out, musicv1.UserLibraryEntry_builder{
+			Id:      proto.String(e.ID.String()),
+			ItemId:  proto.String(e.ItemID.String()),
+			Item:    itemPB,
+			Pinned:  proto.Bool(e.Pinned),
+			AddedAt: timestamppb.New(e.AddedAt),
+		}.Build())
+	}
+	scope := musicv1.MusicLibraryScope_MUSIC_LIBRARY_SCOPE_SERVER
+	if p.User.MusicLibraryScope == core.MusicScopePersonal {
+		scope = musicv1.MusicLibraryScope_MUSIC_LIBRARY_SCOPE_PERSONAL
+	}
+	return musicv1.GetMyMusicLibraryResponse_builder{
+		Entries: out,
+		Total:   proto.Int32(int32(total)),
+		Scope:   scope.Enum(),
+	}.Build(), nil
+}
+
+func (s *MusicLibraryService) AddToMyMusicLibrary(ctx context.Context, req *musicv1.AddToMyMusicLibraryRequest) (*musicv1.AddToMyMusicLibraryResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	itemID, err := core.ParseID(req.GetItemId())
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+	it, err := s.store.Items().Get(ctx, itemID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	if !p.User.CanAccess(&it) {
+		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound)
+	}
+	entry := core.UserLibraryEntry{
+		UserID:  p.User.ID,
+		ItemID:  it.ID,
+		Kind:    it.Kind,
+		Pinned:  req.GetPinned(),
+		AddedAt: time.Now().UTC(),
+	}
+	if err := s.store.UserLibrary().Add(ctx, &entry); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	pbItems, err := itemsToProto(ctx, s.store, []core.Item{it}, p.User.IsAdmin(), p.User.ID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.AddToMyMusicLibraryResponse_builder{
+		Entry: musicv1.UserLibraryEntry_builder{
+			Id:      proto.String(entry.ID.String()),
+			ItemId:  proto.String(entry.ItemID.String()),
+			Item:    pbItems[0],
+			Pinned:  proto.Bool(entry.Pinned),
+			AddedAt: timestamppb.New(entry.AddedAt),
+		}.Build(),
+	}.Build(), nil
+}
+
+func (s *MusicLibraryService) RemoveFromMyMusicLibrary(ctx context.Context, req *musicv1.RemoveFromMyMusicLibraryRequest) (*musicv1.RemoveFromMyMusicLibraryResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	itemID, err := core.ParseID(req.GetItemId())
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+	if err := s.store.UserLibrary().Remove(ctx, p.User.ID, itemID); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return &musicv1.RemoveFromMyMusicLibraryResponse{}, nil
+}
+
+func (s *MusicLibraryService) SetMusicLibraryScope(ctx context.Context, req *musicv1.SetMusicLibraryScopeRequest) (*musicv1.SetMusicLibraryScopeResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	u, err := s.store.Users().Get(ctx, p.User.ID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	if req.GetScope() == musicv1.MusicLibraryScope_MUSIC_LIBRARY_SCOPE_PERSONAL {
+		u.MusicLibraryScope = core.MusicScopePersonal
+	} else {
+		u.MusicLibraryScope = core.MusicScopeServer
+	}
+	if err := s.store.Users().Update(ctx, &u); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.SetMusicLibraryScopeResponse_builder{Scope: req.GetScope().Enum()}.Build(), nil
+}
+
+func (s *MusicLibraryService) GetTrackAnalysis(ctx context.Context, req *musicv1.GetTrackAnalysisRequest) (*musicv1.GetTrackAnalysisResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	itemID, err := core.ParseID(req.GetItemId())
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+	it, err := s.store.Items().Get(ctx, itemID)
+	if err != nil || !p.User.CanAccess(&it) {
+		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound)
+	}
+	aa, err := s.store.AudioAnalyses().Get(ctx, itemID)
+	if errors.Is(err, core.ErrNotFound) {
+		return &musicv1.GetTrackAnalysisResponse{}, nil
+	}
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.GetTrackAnalysisResponse_builder{
+		Analysis: musicv1.TrackAnalysis_builder{
+			ItemId:         proto.String(aa.ItemID.String()),
+			LoudnessLufs:   proto.Float64(aa.LoudnessLUFS),
+			TruePeakDbtp:   proto.Float64(aa.TruePeakDBTP),
+			FadeIn:         durationpb.New(aa.FadeIn),
+			FadeOut:        durationpb.New(aa.FadeOut),
+			Bpm:            proto.Float64(aa.BPM),
+			BpmConfidence:  proto.Float64(aa.BPMConfidence),
+			MusicalKey:     proto.String(aa.Key),
+			KeyConfidence:  proto.Float64(aa.KeyConfidence),
+			Energy:         proto.Float64(aa.Energy),
+			Danceability:   proto.Float64(aa.Danceability),
+			Valence:        proto.Float64(aa.Valence),
+			Acousticness:   proto.Float64(aa.Acousticness),
+			WaveformPeaks:  aa.WaveformPeaks,
+			EmbeddingModel: proto.String(aa.EmbeddingModel),
+			AnalyzedAt:     timestamppb.New(aa.AnalyzedAt),
+		}.Build(),
+	}.Build(), nil
+}
+
+func (s *MusicLibraryService) FindSimilarByEar(ctx context.Context, req *musicv1.FindSimilarByEarRequest) (*musicv1.FindSimilarByEarResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	seedID, err := core.ParseID(req.GetSeedItemId())
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+	seed, err := s.store.AudioAnalyses().Get(ctx, seedID)
+	if errors.Is(err, core.ErrNotFound) {
+		return &musicv1.FindSimilarByEarResponse{}, nil
+	}
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	pool, err := s.store.AudioAnalyses().ListAll(ctx, core.NilID, 2000)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	limit := int(req.GetLimit())
+	if limit <= 0 {
+		limit = 20
+	}
+	ranked := acmusic.FindSimilarByEar(seed, pool, limit)
+	var items []core.Item
+	for _, r := range ranked {
+		if it, err := s.store.Items().Get(ctx, r.ItemID); err == nil && p.User.CanAccess(&it) {
+			items = append(items, it)
+		}
+	}
+	pbItems, err := itemsToProto(ctx, s.store, items, p.User.IsAdmin(), p.User.ID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	pbByID := make(map[string]*libraryv1.Item, len(pbItems))
+	for _, pi := range pbItems {
+		pbByID[pi.GetId()] = pi
+	}
+	out := make([]*musicv1.SimilarTrack, 0, len(ranked))
+	for _, r := range ranked {
+		if pi := pbByID[r.ItemID.String()]; pi != nil {
+			out = append(out, musicv1.SimilarTrack_builder{
+				Track:      pi,
+				Similarity: proto.Float64(r.Similarity),
+				Reason:     proto.String(r.Reason),
+			}.Build())
+		}
+	}
+	return musicv1.FindSimilarByEarResponse_builder{Tracks: out}.Build(), nil
+}
+
+func (s *MusicLibraryService) GetSongRadio(ctx context.Context, req *musicv1.GetSongRadioRequest) (*musicv1.GetSongRadioResponse, error) {
+	sim, err := s.FindSimilarByEar(ctx, musicv1.FindSimilarByEarRequest_builder{
+		SeedItemId: proto.String(req.GetSeedItemId()),
+		Limit:      proto.Int32(max(req.GetLimit(), 25)),
+	}.Build())
+	if err != nil {
+		return nil, err
+	}
+	tracks := make([]*libraryv1.Item, 0, len(sim.GetTracks()))
+	for _, st := range sim.GetTracks() {
+		tracks = append(tracks, st.GetTrack())
+	}
+	return musicv1.GetSongRadioResponse_builder{Tracks: tracks}.Build(), nil
+}
+
+func (s *MusicLibraryService) BridgeTwoSongs(ctx context.Context, req *musicv1.BridgeTwoSongsRequest) (*musicv1.BridgeTwoSongsResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	startID, err := core.ParseID(req.GetStartItemId())
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+	endID, err := core.ParseID(req.GetEndItemId())
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+	startA, err := s.store.AudioAnalyses().Get(ctx, startID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	endA, err := s.store.AudioAnalyses().Get(ctx, endID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	pool, err := s.store.AudioAnalyses().ListAll(ctx, core.NilID, 2000)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	artistOf := map[core.ID]string{}
+	itemCache := map[core.ID]core.Item{}
+	for _, a := range append(pool, startA, endA) {
+		if it, err := s.store.Items().Get(ctx, a.ItemID); err == nil && p.User.CanAccess(&it) {
+			itemCache[a.ItemID] = it
+			if len(it.Artists) > 0 {
+				artistOf[a.ItemID] = it.Artists[0]
+			}
+		}
+	}
+	steps := int(req.GetSteps())
+	if steps <= 0 {
+		steps = 6
+	}
+	ids := acmusic.BridgeTwoSongs(startA, endA, pool, artistOf, steps)
+	ordered := make([]core.Item, 0, len(ids))
+	for _, id := range ids {
+		if it, ok := itemCache[id]; ok {
+			ordered = append(ordered, it)
+		}
+	}
+	pbItems, err := itemsToProto(ctx, s.store, ordered, p.User.IsAdmin(), p.User.ID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.BridgeTwoSongsResponse_builder{Tracks: pbItems}.Build(), nil
+}
+
+func (s *MusicLibraryService) PreviewLibraryManagement(ctx context.Context, req *musicv1.PreviewLibraryManagementRequest) (*musicv1.PreviewLibraryManagementResponse, error) {
+	if _, err := admin(ctx); err != nil {
+		return nil, err
+	}
+	ids := make([]core.ID, 0, len(req.GetItemIds()))
+	for _, raw := range req.GetItemIds() {
+		id, err := core.ParseID(raw)
+		if err != nil {
+			return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		}
+		ids = append(ids, id)
+	}
+	plan, err := s.manager.Preview(ctx, ids, req.GetWriteTags(), req.GetOrganizeFiles())
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	diffs := make([]*musicv1.LibraryManagementItemDiff, 0, len(plan.Diffs))
+	for _, d := range plan.Diffs {
+		tds := make([]*musicv1.TagFieldDiff, 0, len(d.TagDiffs))
+		for _, td := range d.TagDiffs {
+			tds = append(tds, musicv1.TagFieldDiff_builder{
+				Field:  proto.String(td.Field),
+				Before: proto.String(td.Before),
+				After:  proto.String(td.After),
+			}.Build())
+		}
+		diffs = append(diffs, musicv1.LibraryManagementItemDiff_builder{
+			ItemId:   proto.String(d.ItemID.String()),
+			Path:     proto.String(d.Path),
+			NewPath:  proto.String(d.NewPath),
+			TagDiffs: tds,
+		}.Build())
+	}
+	return musicv1.PreviewLibraryManagementResponse_builder{
+		PlanId: proto.String(plan.ID),
+		Diffs:  diffs,
+	}.Build(), nil
+}
+
+func (s *MusicLibraryService) ApplyLibraryManagement(ctx context.Context, req *musicv1.ApplyLibraryManagementRequest) (*musicv1.ApplyLibraryManagementResponse, error) {
+	if _, err := admin(ctx); err != nil {
+		return nil, err
+	}
+	undoID, updated, err := s.manager.Apply(ctx, req.GetPlanId())
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.ApplyLibraryManagementResponse_builder{
+		UndoId:       proto.String(undoID),
+		UpdatedCount: proto.Int32(int32(updated)),
+	}.Build(), nil
+}
+
+func (s *MusicLibraryService) UndoLibraryManagement(ctx context.Context, req *musicv1.UndoLibraryManagementRequest) (*musicv1.UndoLibraryManagementResponse, error) {
+	if _, err := admin(ctx); err != nil {
+		return nil, err
+	}
+	restored, err := s.manager.Undo(ctx, req.GetUndoId())
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.UndoLibraryManagementResponse_builder{
+		RestoredCount: proto.Int32(int32(restored)),
+	}.Build(), nil
+}
+
+// ============================================================================
+// FlowService
+// ============================================================================
+
+// FlowService implements mavio.music.v1.FlowService.
+type FlowService struct {
+	store core.Store
+}
+
+var _ musicv1connect.FlowServiceHandler = (*FlowService)(nil)
+
+// NewFlowService returns a FlowService backed by store.
+func NewFlowService(store core.Store) *FlowService {
+	return &FlowService{store: store}
+}
+
+func (s *FlowService) ListFlows(ctx context.Context, _ *musicv1.ListFlowsRequest) (*musicv1.ListFlowsResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	flows, err := s.store.Flows().ListForUser(ctx, p.User.ID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	out := make([]*musicv1.Flow, len(flows))
+	for i, f := range flows {
+		out[i] = flowToProto(f)
+	}
+	return musicv1.ListFlowsResponse_builder{Flows: out}.Build(), nil
+}
+
+func (s *FlowService) CreateFlow(ctx context.Context, req *musicv1.CreateFlowRequest) (*musicv1.CreateFlowResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	plLib, err := library.CuratedLibrary(ctx, s.store, core.LibraryPlaylists)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	flowID := core.NewID()
+	plID := core.NewID()
+	var libID core.ID
+	if req.GetLibraryId() != "" {
+		if id, err := core.ParseID(req.GetLibraryId()); err == nil {
+			libID = id
+		}
+	}
+	target := int(req.GetTargetCount())
+	if target <= 0 {
+		target = 25
+	}
+	hours := int(req.GetRotateEveryHours())
+	if hours <= 0 {
+		hours = 24
+	}
+	now := time.Now().UTC()
+	next := now.Add(time.Duration(hours) * time.Hour)
+	pl := core.Item{
+		ID:           plID,
+		LibraryID:    plLib.ID,
+		Kind:         core.KindPlaylist,
+		UserID:       p.User.ID,
+		Name:         req.GetName(),
+		PlaylistMode: core.PlaylistFlow,
+		FlowID:       &flowID,
+		DateAdded:    now,
+	}
+	fc := core.FlowConfig{
+		ID:               flowID,
+		UserID:           p.User.ID,
+		LibraryID:        libID,
+		Name:             req.GetName(),
+		SeedKind:         core.FlowSeedKind(req.GetSeedKind()),
+		SeedValue:        req.GetSeedValue(),
+		TargetCount:      target,
+		RotateEveryHours: hours,
+		DownloadBudgetMB: int(req.GetDownloadBudgetMb()),
+		PlaylistID:       plID,
+		Enabled:          true,
+		NextRotateAt:     &next,
+		CreatedAt:        now,
+		UpdatedAt:        now,
+	}
+	err = s.store.InTx(ctx, func(tx core.Store) error {
+		if err := tx.Items().Upsert(ctx, pl); err != nil {
+			return err
+		}
+		return tx.Flows().Put(ctx, &fc)
+	})
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.CreateFlowResponse_builder{Flow: flowToProto(fc)}.Build(), nil
+}
+
+func (s *FlowService) UpdateFlow(ctx context.Context, req *musicv1.UpdateFlowRequest) (*musicv1.UpdateFlowResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	id, err := core.ParseID(req.GetId())
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+	fc, err := s.store.Flows().Get(ctx, id)
+	if err != nil || fc.UserID != p.User.ID {
+		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound)
+	}
+	fc.Name = req.GetName()
+	fc.SeedKind = core.FlowSeedKind(req.GetSeedKind())
+	fc.SeedValue = req.GetSeedValue()
+	if req.GetTargetCount() > 0 {
+		fc.TargetCount = int(req.GetTargetCount())
+	}
+	if req.GetRotateEveryHours() > 0 {
+		fc.RotateEveryHours = int(req.GetRotateEveryHours())
+	}
+	fc.DownloadBudgetMB = int(req.GetDownloadBudgetMb())
+	fc.Enabled = req.GetEnabled()
+	if err := s.store.Flows().Put(ctx, &fc); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.UpdateFlowResponse_builder{Flow: flowToProto(fc)}.Build(), nil
+}
+
+func (s *FlowService) DeleteFlow(ctx context.Context, req *musicv1.DeleteFlowRequest) (*musicv1.DeleteFlowResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	id, err := core.ParseID(req.GetId())
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+	fc, err := s.store.Flows().Get(ctx, id)
+	if err != nil || fc.UserID != p.User.ID {
+		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound)
+	}
+	if err := s.store.Flows().Delete(ctx, id); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	if !fc.PlaylistID.IsZero() {
+		_ = s.store.Items().Delete(ctx, fc.PlaylistID)
+	}
+	return &musicv1.DeleteFlowResponse{}, nil
+}
+
+func (s *FlowService) RotateFlowNow(ctx context.Context, req *musicv1.RotateFlowNowRequest) (*musicv1.RotateFlowNowResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	id, err := core.ParseID(req.GetId())
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+	fc, err := s.store.Flows().Get(ctx, id)
+	if err != nil || fc.UserID != p.User.ID {
+		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound)
+	}
+	q := core.ItemQuery{
+		Kinds: []core.ItemKind{core.KindTrack},
+		Limit: 500,
+	}
+	if !fc.LibraryID.IsZero() {
+		q.LibraryIDs = []core.ID{fc.LibraryID}
+	}
+	page, err := s.store.Items().Query(ctx, q)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	seedVal := strings.ToLower(strings.TrimSpace(fc.SeedValue))
+	var picked []core.Item
+	for _, it := range page.Items {
+		if !p.User.CanAccess(&it) {
+			continue
+		}
+		match := seedVal == ""
+		if !match {
+			switch fc.SeedKind {
+			case core.FlowSeedGenre:
+				for _, g := range it.Genres {
+					if strings.Contains(strings.ToLower(g), seedVal) {
+						match = true
+					}
+				}
+			case core.FlowSeedArtist:
+				for _, a := range append(it.Artists, it.AlbumArtists...) {
+					if strings.Contains(strings.ToLower(a), seedVal) {
+						match = true
+					}
+				}
+			default:
+				match = strings.Contains(strings.ToLower(it.Name+" "+it.Album), seedVal)
+			}
+		}
+		if match {
+			picked = append(picked, it)
+		}
+	}
+	if len(picked) == 0 {
+		picked = page.Items
+	}
+	target := fc.TargetCount
+	if target <= 0 {
+		target = 25
+	}
+	if len(picked) > target {
+		picked = picked[:target]
+	}
+
+	now := time.Now().UTC()
+	next := now.Add(time.Duration(max(fc.RotateEveryHours, 1)) * time.Hour)
+	fc.LastRotatedAt = &now
+	fc.NextRotateAt = &next
+	if err := s.store.Flows().Put(ctx, &fc); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	if !fc.PlaylistID.IsZero() {
+		links := make([]core.Link, len(picked))
+		for i, it := range picked {
+			links[i] = core.Link{ID: core.NewID(), ContainerID: fc.PlaylistID, ItemID: it.ID}
+		}
+		_ = s.store.Items().ReplaceLinks(ctx, fc.PlaylistID, links)
+	}
+	pbTracks, err := itemsToProto(ctx, s.store, picked, p.User.IsAdmin(), p.User.ID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.RotateFlowNowResponse_builder{
+		Flow:   flowToProto(fc),
+		Tracks: pbTracks,
+	}.Build(), nil
+}
+
+func (s *FlowService) PromoteFlowTrack(ctx context.Context, req *musicv1.PromoteFlowTrackRequest) (*musicv1.PromoteFlowTrackResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	itemID, err := core.ParseID(req.GetItemId())
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+	it, err := s.store.Items().Get(ctx, itemID)
+	if err != nil || !p.User.CanAccess(&it) {
+		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound)
+	}
+	it.Temporary = false
+	if err := s.store.Items().Upsert(ctx, it); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	entry := core.UserLibraryEntry{
+		UserID:  p.User.ID,
+		ItemID:  it.ID,
+		Kind:    it.Kind,
+		AddedAt: time.Now().UTC(),
+	}
+	_ = s.store.UserLibrary().Add(ctx, &entry)
+	pb, err := itemsToProto(ctx, s.store, []core.Item{it}, p.User.IsAdmin(), p.User.ID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.PromoteFlowTrackResponse_builder{Track: pb[0]}.Build(), nil
+}
+
+func flowToProto(f core.FlowConfig) *musicv1.Flow {
+	b := musicv1.Flow_builder{
+		Id:               proto.String(f.ID.String()),
+		Name:             proto.String(f.Name),
+		SeedKind:         proto.String(string(f.SeedKind)),
+		SeedValue:        proto.String(f.SeedValue),
+		TargetCount:      proto.Int32(int32(f.TargetCount)),
+		RotateEveryHours: proto.Int32(int32(f.RotateEveryHours)),
+		DownloadBudgetMb: proto.Int32(int32(f.DownloadBudgetMB)),
+		Enabled:          proto.Bool(f.Enabled),
+		CreatedAt:        timestamppb.New(f.CreatedAt),
+	}
+	if !f.LibraryID.IsZero() {
+		b.LibraryId = proto.String(f.LibraryID.String())
+	}
+	if !f.PlaylistID.IsZero() {
+		b.PlaylistId = proto.String(f.PlaylistID.String())
+	}
+	if f.LastRotatedAt != nil {
+		b.LastRotatedAt = timestamppb.New(*f.LastRotatedAt)
+	}
+	if f.NextRotateAt != nil {
+		b.NextRotateAt = timestamppb.New(*f.NextRotateAt)
+	}
+	return b.Build()
+}
+
+// ============================================================================
+// MusicStatsService
+// ============================================================================
+
+// MusicStatsService implements mavio.music.v1.MusicStatsService.
+type MusicStatsService struct {
+	store core.Store
+}
+
+var _ musicv1connect.MusicStatsServiceHandler = (*MusicStatsService)(nil)
+
+// NewMusicStatsService returns a MusicStatsService backed by store.
+func NewMusicStatsService(store core.Store) *MusicStatsService {
+	return &MusicStatsService{store: store}
+}
+
+func (s *MusicStatsService) RecordPlayEvent(ctx context.Context, req *musicv1.RecordPlayEventRequest) (*musicv1.RecordPlayEventResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	itemID, err := core.ParseID(req.GetItemId())
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+	it, err := s.store.Items().Get(ctx, itemID)
+	if err != nil || !p.User.CanAccess(&it) {
+		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound)
+	}
+	artist := ""
+	if len(it.Artists) > 0 {
+		artist = it.Artists[0]
+	} else if len(it.AlbumArtists) > 0 {
+		artist = it.AlbumArtists[0]
+	}
+	var durPlayed time.Duration
+	if req.HasDurationPlayed() {
+		durPlayed = req.GetDurationPlayed().AsDuration()
+	}
+	ev := core.PlayEvent{
+		UserID:         p.User.ID,
+		ItemID:         it.ID,
+		AlbumID:        it.ParentID,
+		ArtistName:     artist,
+		PlayedAt:       time.Now().UTC(),
+		DurationPlayed: durPlayed,
+		TrackDuration:  it.Runtime,
+		Completed:      req.GetCompleted(),
+		Source:         req.GetSource(),
+	}
+	if err := s.store.PlayEvents().Add(ctx, &ev); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.RecordPlayEventResponse_builder{EventId: proto.String(ev.ID.String())}.Build(), nil
+}
+
+func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetMusicStatsRequest) (*musicv1.GetMusicStatsResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	q := core.PlayEventQuery{UserID: p.User.ID, Limit: 5000}
+	if days := req.GetDays(); days > 0 {
+		since := time.Now().UTC().Add(-time.Duration(days) * 24 * time.Hour)
+		q.Since = &since
+	}
+	evs, _, err := s.store.PlayEvents().List(ctx, q)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	limit := int(req.GetLimit())
+	if limit <= 0 {
+		limit = 20
+	}
+
+	type agg struct {
+		count int
+		dur   time.Duration
+	}
+	trackAgg := map[core.ID]*agg{}
+	repeatAgg := map[core.ID]*agg{}
+	artistAgg := map[string]*agg{}
+	var totalDur time.Duration
+	repeatCutoff := time.Now().UTC().Add(-14 * 24 * time.Hour)
+	var recentIDs []core.ID
+	seenRecent := map[core.ID]bool{}
+
+	for _, ev := range evs {
+		totalDur += ev.DurationPlayed
+		if trackAgg[ev.ItemID] == nil {
+			trackAgg[ev.ItemID] = &agg{}
+		}
+		trackAgg[ev.ItemID].count++
+		trackAgg[ev.ItemID].dur += ev.DurationPlayed
+		if ev.PlayedAt.After(repeatCutoff) {
+			if repeatAgg[ev.ItemID] == nil {
+				repeatAgg[ev.ItemID] = &agg{}
+			}
+			repeatAgg[ev.ItemID].count++
+			repeatAgg[ev.ItemID].dur += ev.DurationPlayed
+		}
+		if ev.ArtistName != "" {
+			if artistAgg[ev.ArtistName] == nil {
+				artistAgg[ev.ArtistName] = &agg{}
+			}
+			artistAgg[ev.ArtistName].count++
+			artistAgg[ev.ArtistName].dur += ev.DurationPlayed
+		}
+		if !seenRecent[ev.ItemID] && len(recentIDs) < limit {
+			seenRecent[ev.ItemID] = true
+			recentIDs = append(recentIDs, ev.ItemID)
+		}
+	}
+
+	rankIDs := func(m map[core.ID]*agg) []core.ID {
+		ids := make([]core.ID, 0, len(m))
+		for id := range m {
+			ids = append(ids, id)
+		}
+		slices.SortFunc(ids, func(a, b core.ID) int { return m[b].count - m[a].count })
+		if len(ids) > limit {
+			ids = ids[:limit]
+		}
+		return ids
+	}
+
+	topIDs := rankIDs(trackAgg)
+	onRepeatIDs := rankIDs(repeatAgg)
+
+	allNeeded := map[core.ID]bool{}
+	for _, id := range append(append(topIDs, onRepeatIDs...), recentIDs...) {
+		allNeeded[id] = true
+	}
+	var loaded []core.Item
+	for id := range allNeeded {
+		if it, err := s.store.Items().Get(ctx, id); err == nil && p.User.CanAccess(&it) {
+			loaded = append(loaded, it)
+		}
+	}
+	pbItems, err := itemsToProto(ctx, s.store, loaded, p.User.IsAdmin(), p.User.ID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	pbByID := make(map[string]*libraryv1.Item, len(pbItems))
+	for _, pi := range pbItems {
+		pbByID[pi.GetId()] = pi
+	}
+
+	buildRanked := func(ids []core.ID, m map[core.ID]*agg) []*musicv1.RankedPlayItem {
+		out := make([]*musicv1.RankedPlayItem, 0, len(ids))
+		for _, id := range ids {
+			pi := pbByID[id.String()]
+			if pi == nil {
+				continue
+			}
+			a := m[id]
+			out = append(out, musicv1.RankedPlayItem_builder{
+				Item:          pi,
+				PlayCount:     proto.Int32(int32(a.count)),
+				TotalDuration: durationpb.New(a.dur),
+			}.Build())
+		}
+		return out
+	}
+
+	artistNames := make([]string, 0, len(artistAgg))
+	for name := range artistAgg {
+		artistNames = append(artistNames, name)
+	}
+	slices.SortFunc(artistNames, func(a, b string) int { return artistAgg[b].count - artistAgg[a].count })
+	if len(artistNames) > limit {
+		artistNames = artistNames[:limit]
+	}
+	topArtists := make([]*musicv1.RankedArtistPlay, 0, len(artistNames))
+	for _, name := range artistNames {
+		a := artistAgg[name]
+		topArtists = append(topArtists, musicv1.RankedArtistPlay_builder{
+			ArtistName:    proto.String(name),
+			PlayCount:     proto.Int32(int32(a.count)),
+			TotalDuration: durationpb.New(a.dur),
+		}.Build())
+	}
+
+	return musicv1.GetMusicStatsResponse_builder{
+		TotalPlays:         proto.Int32(int32(len(evs))),
+		TotalListeningTime: durationpb.New(totalDur),
+		TopTracks:          buildRanked(topIDs, trackAgg),
+		OnRepeat:           buildRanked(onRepeatIDs, repeatAgg),
+		TopArtists:         topArtists,
+		RecentPlays:        buildRanked(recentIDs, trackAgg),
+	}.Build(), nil
+}
+
+func (s *MusicStatsService) GetTasteProfile(ctx context.Context, _ *musicv1.GetTasteProfileRequest) (*musicv1.GetTasteProfileResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	tp, err := s.store.MusicTaste().Get(ctx, p.User.ID)
+	if errors.Is(err, core.ErrNotFound) {
+		rebuilt, rerr := s.rebuildTaste(ctx, &p.User)
+		if rerr != nil {
+			return nil, connectError(ctx, rerr)
+		}
+		tp = rebuilt
+	} else if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	groups, err := s.tasteGroupsToProto(ctx, &p.User, tp.Groups)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.GetTasteProfileResponse_builder{
+		TopGenres:  tp.TopGenres,
+		Groups:     groups,
+		ComputedAt: timestamppb.New(tp.ComputedAt),
+	}.Build(), nil
+}
+
+func (s *MusicStatsService) RebuildTasteProfile(ctx context.Context, _ *musicv1.RebuildTasteProfileRequest) (*musicv1.RebuildTasteProfileResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	tp, err := s.rebuildTaste(ctx, &p.User)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	groups, err := s.tasteGroupsToProto(ctx, &p.User, tp.Groups)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.RebuildTasteProfileResponse_builder{
+		TopGenres:  tp.TopGenres,
+		Groups:     groups,
+		ComputedAt: timestamppb.New(tp.ComputedAt),
+	}.Build(), nil
+}
+
+func (s *MusicStatsService) rebuildTaste(ctx context.Context, u *core.User) (core.MusicTasteProfile, error) {
+	analyses, err := s.store.AudioAnalyses().ListAll(ctx, core.NilID, 500)
+	if err != nil {
+		return core.MusicTasteProfile{}, err
+	}
+	items := map[core.ID]core.Item{}
+	genreCounts := map[string]int{}
+	for _, a := range analyses {
+		if it, err := s.store.Items().Get(ctx, a.ItemID); err == nil && u.CanAccess(&it) {
+			items[a.ItemID] = it
+			for _, g := range it.Genres {
+				genreCounts[g]++
+			}
+		}
+	}
+	groups := acmusic.ClusterTasteGroups(analyses, items)
+	topGenres := make([]string, 0, len(genreCounts))
+	for g := range genreCounts {
+		topGenres = append(topGenres, g)
+	}
+	slices.SortFunc(topGenres, func(a, b string) int { return genreCounts[b] - genreCounts[a] })
+	if len(topGenres) > 10 {
+		topGenres = topGenres[:10]
+	}
+	tp := core.MusicTasteProfile{
+		UserID:     u.ID,
+		TopGenres:  topGenres,
+		Groups:     groups,
+		ComputedAt: time.Now().UTC(),
+	}
+	if err := s.store.MusicTaste().Put(ctx, &tp); err != nil {
+		return core.MusicTasteProfile{}, err
+	}
+	return tp, nil
+}
+
+func (s *MusicStatsService) tasteGroupsToProto(ctx context.Context, u *core.User, groups []core.TasteGroup) ([]*musicv1.TasteGroup, error) {
+	out := make([]*musicv1.TasteGroup, 0, len(groups))
+	for _, g := range groups {
+		var loaded []core.Item
+		for _, id := range g.TrackIDs {
+			if len(loaded) >= 12 {
+				break
+			}
+			if it, err := s.store.Items().Get(ctx, id); err == nil && u.CanAccess(&it) {
+				loaded = append(loaded, it)
+			}
+		}
+		pbItems, err := itemsToProto(ctx, s.store, loaded, u.IsAdmin(), u.ID)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, musicv1.TasteGroup_builder{
+			Id:          proto.String(g.ID),
+			Name:        proto.String(g.Name),
+			Description: proto.String(g.Description),
+			SeedTags:    g.SeedTags,
+			Tracks:      pbItems,
+			MeanBpm:     proto.Float64(g.MeanBPM),
+			MeanEnergy:  proto.Float64(g.MeanEnergy),
+			MeanValence: proto.Float64(g.MeanValence),
+		}.Build())
+	}
+	return out, nil
+}
+
+func (s *MusicStatsService) ImportListeningHistory(ctx context.Context, req *musicv1.ImportListeningHistoryRequest) (*musicv1.ImportListeningHistoryResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	type rawPlay struct {
+		Artist   string
+		Track    string
+		PlayedAt time.Time
+		Dur      time.Duration
+	}
+	var parsed []rawPlay
+
+	switch strings.ToLower(strings.TrimSpace(req.GetFormat())) {
+	case "spotify_json":
+		var rows []struct {
+			EndTime    string `json:"endTime"`
+			TS         string `json:"ts"`
+			ArtistName string `json:"artistName"`
+			TrackName  string `json:"trackName"`
+			MasterArt  string `json:"master_metadata_album_artist_name"`
+			MasterTrk  string `json:"master_metadata_track_name"`
+			MSPlayed   int64  `json:"msPlayed"`
+			MSPlayed2  int64  `json:"ms_played"`
+		}
+		if err := json.Unmarshal(req.GetPayload(), &rows); err != nil {
+			return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		}
+		for _, r := range rows {
+			art := r.ArtistName
+			if art == "" {
+				art = r.MasterArt
+			}
+			trk := r.TrackName
+			if trk == "" {
+				trk = r.MasterTrk
+			}
+			ms := r.MSPlayed
+			if ms == 0 {
+				ms = r.MSPlayed2
+			}
+			at := time.Now().UTC()
+			if t, err := time.Parse(time.RFC3339, r.TS); err == nil {
+				at = t.UTC()
+			} else if t, err := time.Parse("2006-01-02 15:04", r.EndTime); err == nil {
+				at = t.UTC()
+			}
+			if trk != "" {
+				parsed = append(parsed, rawPlay{Artist: art, Track: trk, PlayedAt: at, Dur: time.Duration(ms) * time.Millisecond})
+			}
+		}
+	case "csv":
+		r := csv.NewReader(strings.NewReader(string(req.GetPayload())))
+		recs, err := r.ReadAll()
+		if err != nil {
+			return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		}
+		for i, row := range recs {
+			if i == 0 || len(row) < 2 {
+				continue
+			}
+			parsed = append(parsed, rawPlay{Artist: row[0], Track: row[1], PlayedAt: time.Now().UTC(), Dur: 3 * time.Minute})
+		}
+	default:
+		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("unsupported format %q", req.GetFormat()))
+	}
+
+	page, err := s.store.Items().Query(ctx, core.ItemQuery{Kinds: []core.ItemKind{core.KindTrack}, Limit: 1000})
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	index := map[string]core.Item{}
+	for _, it := range page.Items {
+		art := ""
+		if len(it.Artists) > 0 {
+			art = it.Artists[0]
+		}
+		k := acmusic.NormalizeText(art) + "|" + acmusic.NormalizeText(it.Name)
+		index[k] = it
+	}
+
+	imported, unmatched := 0, 0
+	for _, rp := range parsed {
+		k := acmusic.NormalizeText(rp.Artist) + "|" + acmusic.NormalizeText(rp.Track)
+		it, ok := index[k]
+		if !ok {
+			unmatched++
+			continue
+		}
+		ev := core.PlayEvent{
+			UserID:         p.User.ID,
+			ItemID:         it.ID,
+			AlbumID:        it.ParentID,
+			ArtistName:     rp.Artist,
+			PlayedAt:       rp.PlayedAt,
+			DurationPlayed: rp.Dur,
+			TrackDuration:  it.Runtime,
+			Completed:      true,
+			Source:         "import",
+		}
+		if err := s.store.PlayEvents().Add(ctx, &ev); err == nil {
+			imported++
+		}
+	}
+	return musicv1.ImportListeningHistoryResponse_builder{
+		ImportedCount:  proto.Int32(int32(imported)),
+		UnmatchedCount: proto.Int32(int32(unmatched)),
+	}.Build(), nil
+}

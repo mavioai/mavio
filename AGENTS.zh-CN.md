@@ -38,10 +38,10 @@ libs/plugin/          插件 SDK 与宿主运行时（对外发布）；TypeScri
 libs/core/            领域模型与端口接口，只依赖标准库
 libs/store/           ent + sqlc + Atlas，SQLite 与 PostgreSQL
 libs/naming/          文件名解析（纯函数）
-libs/metadata/        NFO、外部 ID、分级体系、元数据合并
+libs/metadata/        NFO、外部 ID、分级体系、元数据合并、CUE 整轨、TTML/YRC/QRC 歌词及无损音频标签读写（tagwasm/ 中为 Rust WASM lofty）
 libs/subtitle/        字幕解析与转换（纯函数）
-libs/imaging/         图片处理（无 CGO；imgdsp/ 中包含 Rust WASM SIMD128 缩放与锐化）
-libs/media/           probe / keyframes / hwaccel / decision / planner / supervisor（dsp/ 中包含 Rust WASM SIMD128 Silero VAD 与 FFT 字幕同步）
+libs/imaging/         图片处理（无 CGO；imgdsp/ 中包含 Rust WASM SIMD128 缩放、锐化与封面取色）
+libs/media/           probe / keyframes / hwaccel / decision / planner / supervisor（dsp/ 中包含 Rust WASM SIMD128 Silero VAD、FFT 字幕同步与音乐声学 DSP）
 libs/library/         扫描器、解析器链、任务调度
 libs/streaming/       HLS (fMP4/CMAF)
 libs/release/         release 标题解析（P15 起，纯函数）
@@ -55,6 +55,14 @@ plugins/ai/           AI 网关与智能体会话：基于 PiG 的 Go 子进程�
 plugins/speech/       基于 Pipego（内嵌 Rust WASM Silero VAD 与 SmartTurn v3.2）的语音会话，以及在 speaches 容器与零 CGO ONNX 上的字幕转写：Go 子进程插件（P29 起）
 plugins/solvers/      质询求解器，以容器依赖运行 FlareSolverr：Go 子进程插件（P31 起）
 plugins/scraper-jav/  跨站点的 JAV 元数据、列表与发现，提供 JAV 能力：Go 子进程插件（P34 起）
+plugins/lyrics/       多源逐字/同步歌词（LRCLIB）：WASM 插件（P38 起）
+plugins/music-discover/  全球音乐发现、榜单、新发行与 Scrobble（Apple Music RSS、ListenBrainz、Last.fm）：WASM 插件（P39 起）
+plugins/music-netease/   网易云音乐元数据、榜单、歌单、逐字歌词与用户级 Cookie 登录：WASM 插件（P39 起）
+plugins/music-qq/        QQ 音乐元数据、榜单、歌单、逐字歌词与用户级 Cookie 登录：WASM 插件（P39 起）
+plugins/music-youtube/   YouTube Music InnerTube 发现、yt-dlp 零落盘试听与可选兜底下载：Go 子进程插件（P39 起）
+plugins/music-sources/   音乐获取源（slskd 容器依赖、Tidarr、官方 30s 试听片段）：Go 子进程插件（P39 起）
+plugins/audio-analysis/  可选 MusiCNN 神经声学嵌入与相似度检索：Go 子进程插件（P41 起）
+plugins/subsonic/        可选 OpenSubsonic 兼容网关（/rest/*.view）：Go 子进程插件（P41 起）
 libs/intent/          助手的 Rust 语法：由 libs/client-rust 链接，并构建为 WASM（intent:wasm）供服务端使用（P29 起）
 apps/web/             Web UI（React + Vite），构建到 apps/server/internal/webui/dist，由服务端内嵌
 apps/website/         mavio.dev：账户、访问记录、Home、向服务端推送（Cloudflare Workers 上的 TanStack Start，自 P28 起）

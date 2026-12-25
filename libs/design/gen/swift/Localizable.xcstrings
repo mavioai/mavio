@@ -12331,6 +12331,24 @@
         }
       }
     },
+    "plugins.categoryMusic": {
+      "comment": "Category of plugins for music discovery, lyrics, sources, audio analysis, and Subsonic compatibility.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐"
+          }
+        }
+      }
+    },
     "plugins.installAdultTitle": {
       "comment": "Title of the confirmation of installing a plugin of adult content; name is the plugin's.",
       "extractionState": "manual",
@@ -52125,6 +52143,708 @@
           "stringUnit": {
             "state": "translated",
             "value": "放大"
+          }
+        }
+      }
+    },
+    "music.title": {
+      "comment": "Title of the Music workspace.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐"
+          }
+        }
+      }
+    },
+    "music.tabForYou": {
+      "comment": "Music workspace tab for personalized stats, taste groups, and flows.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For You"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为你推荐"
+          }
+        }
+      }
+    },
+    "music.tabLibrary": {
+      "comment": "Music workspace tab for browsing artists, albums, and tracks.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Library"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曲库"
+          }
+        }
+      }
+    },
+    "music.tabPlaylists": {
+      "comment": "Music workspace tab for manual playlists, smart playlists, and flows.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists & Flows"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌单与漫游"
+          }
+        }
+      }
+    },
+    "music.tabSonic": {
+      "comment": "Music workspace tab for sonic similarity and bridging two songs.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bridge & By Ear"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声学桥接"
+          }
+        }
+      }
+    },
+    "music.tabManage": {
+      "comment": "Music workspace tab for Picard-style library management and history import.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曲库整理"
+          }
+        }
+      }
+    },
+    "music.scopePersonal": {
+      "comment": "Personal music shelf scope.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Library"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的曲库"
+          }
+        }
+      }
+    },
+    "music.scopeServer": {
+      "comment": "Server-wide music library scope.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whole Server"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全服曲库"
+          }
+        }
+      }
+    },
+    "music.onRepeat": {
+      "comment": "Heading for frequently replayed tracks.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On Repeat"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单曲循环"
+          }
+        }
+      }
+    },
+    "music.recentlyPlayed": {
+      "comment": "Heading for recently played tracks.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recently Played"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近播放"
+          }
+        }
+      }
+    },
+    "music.topArtists": {
+      "comment": "Heading for top artists over the stats window.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top Artists"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常听艺人"
+          }
+        }
+      }
+    },
+    "music.tasteGroups": {
+      "comment": "Heading for acoustic taste clusters.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound Groups"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "听感分组"
+          }
+        }
+      }
+    },
+    "music.rebuildTaste": {
+      "comment": "Button to recompute taste profile clusters.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rebuild Profile"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重建口味画像"
+          }
+        }
+      }
+    },
+    "music.flows": {
+      "comment": "Heading for rotating discovery flows.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flows"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发现漫游 (Flows)"
+          }
+        }
+      }
+    },
+    "music.createFlow": {
+      "comment": "Button to create a discovery flow.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Flow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建漫游"
+          }
+        }
+      }
+    },
+    "music.rotateNow": {
+      "comment": "Button to trigger flow rotation immediately.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate Now"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即轮换"
+          }
+        }
+      }
+    },
+    "music.smartPlaylists": {
+      "comment": "Heading for rule-based smart playlists.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Playlists"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能歌单"
+          }
+        }
+      }
+    },
+    "music.createSmartPlaylist": {
+      "comment": "Button to create a smart playlist.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Smart Playlist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建智能歌单"
+          }
+        }
+      }
+    },
+    "music.importNsp": {
+      "comment": "Button to import a Navidrome .nsp smart playlist JSON.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import .nsp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入 .nsp"
+          }
+        }
+      }
+    },
+    "music.songRadio": {
+      "comment": "Action to start an endless radio queue seeded from a track.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Song Radio"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以此曲建电台"
+          }
+        }
+      }
+    },
+    "music.bridgeTitle": {
+      "comment": "Title for the geodesic transition playlist builder.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bridge Two Songs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "双曲过渡桥接"
+          }
+        }
+      }
+    },
+    "music.byEarTitle": {
+      "comment": "Title for acoustic similarity search.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find Similar By Ear"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按听感找相似"
+          }
+        }
+      }
+    },
+    "music.queue": {
+      "comment": "Heading for the active play queue drawer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up Next"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待播队列"
+          }
+        }
+      }
+    },
+    "music.lyrics": {
+      "comment": "Heading for synced lyrics panel.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyrics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌词"
+          }
+        }
+      }
+    },
+    "music.equalizer": {
+      "comment": "Heading for the Web Audio 10-band EQ and crossfade panel.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equalizer & Audio"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "均衡器与音效"
+          }
+        }
+      }
+    },
+    "music.loudnessNorm": {
+      "comment": "Toggle for EBU R128 loudness normalization.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loudness Normalization (-14 LUFS)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "响度均衡 (-14 LUFS)"
+          }
+        }
+      }
+    },
+    "music.crossfade": {
+      "comment": "Label for smart crossfade setting.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Crossfade"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能无缝淡入淡出"
+          }
+        }
+      }
+    },
+    "music.addToMyLibrary": {
+      "comment": "Action to pin/save an item into the user's personal music library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to My Library"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入我的曲库"
+          }
+        }
+      }
+    },
+    "music.removeFromMyLibrary": {
+      "comment": "Action to remove an item from the user's personal music library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In My Library"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在我的曲库"
+          }
+        }
+      }
+    },
+    "music.openFullPlayer": {
+      "comment": "Button to expand the mini player to full-screen mode.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full-Screen Listening"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全屏沉浸模式"
+          }
+        }
+      }
+    },
+    "music.collapsePlayer": {
+      "comment": "Button to collapse the mini player into a compact pill.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimize Player"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收起播放器"
+          }
+        }
+      }
+    },
+    "music.managePreview": {
+      "comment": "Button to dry-run Picard-style library management.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview Tag & Path Changes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预览标签与路径改动"
+          }
+        }
+      }
+    },
+    "music.manageApply": {
+      "comment": "Button to write previewed tag/path changes.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply Changes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用改动"
+          }
+        }
+      }
+    },
+    "music.manageUndo": {
+      "comment": "Button to revert the last applied library management batch.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo Last Apply"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销上次应用"
+          }
+        }
+      }
+    },
+    "music.importHistory": {
+      "comment": "Heading for importing Spotify JSON or CSV play history.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Listening History"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入听歌历史"
+          }
+        }
+      }
+    },
+    "music.noLyrics": {
+      "comment": "Empty state when a track has no lyrics.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No lyrics available for this track."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前曲目暂无歌词。"
+          }
+        }
+      }
+    },
+    "music.playAll": {
+      "comment": "Button to play all tracks in the list.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play All"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放全部"
+          }
+        }
+      }
+    },
+    "music.shuffleAll": {
+      "comment": "Button to shuffle and play all tracks.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shuffle"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "随机播放"
+          }
+        }
+      }
+    },
+    "music.playsCount": {
+      "comment": "Formatted play count.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ plays"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 次播放"
           }
         }
       }

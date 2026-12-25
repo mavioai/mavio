@@ -8,6 +8,7 @@ import { Link, Navigate, Outlet, useLocation, useNavigate } from "@tanstack/reac
 import { useEffect, useState } from "react";
 
 import { AssistantButton, AssistantProvider } from "../assistant/panel.tsx";
+import { MusicPlayerProvider } from "../music/music-context.tsx";
 import { useEventHub } from "../events.tsx";
 import { discoverLanguage, t } from "../i18n.ts";
 import { toggleFullScreen } from "../fullscreen.ts";
@@ -35,13 +36,15 @@ export function Shell() {
   return (
     <SyncPlayProvider>
       <AssistantProvider>
-        {/* The television's focus is kept by its own rules (focus.ts). */}
-        <PageTitle moveFocus={!tv} />
-        <Content />
-        <RemoteCommands />
-        {/* The television's is in its navigation bar (tv.tsx). */}
-        {!tv && <GroupIndicator />}
-        {tv && <TvKeyboard />}
+        <MusicPlayerProvider>
+          {/* The television's focus is kept by its own rules (focus.ts). */}
+          <PageTitle moveFocus={!tv} />
+          <Content />
+          <RemoteCommands />
+          {/* The television's is in its navigation bar (tv.tsx). */}
+          {!tv && <GroupIndicator />}
+          {tv && <TvKeyboard />}
+        </MusicPlayerProvider>
       </AssistantProvider>
     </SyncPlayProvider>
   );

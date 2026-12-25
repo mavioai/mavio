@@ -1373,6 +1373,8 @@
     <string name="plugins_category_speech">Speech</string>
     <!-- Category of plugins for adult content, such as JAV's metadata. -->
     <string name="plugins_category_adult">Adult Content</string>
+    <!-- Category of plugins for music discovery, lyrics, sources, audio analysis, and Subsonic compatibility. -->
+    <string name="plugins_category_music">Music</string>
     <!-- Title of the confirmation of installing a plugin of adult content; name is the plugin's. -->
     <string name="plugins_install_adult_title">Install %s\?</string>
     <!-- Message of the confirmation of installing a plugin of adult content. -->
@@ -5702,4 +5704,82 @@
     <string name="subtitle_style_smaller">Smaller</string>
     <!-- Player menu item making subtitles larger. -->
     <string name="subtitle_style_larger">Larger</string>
+    <!-- Title of the Music workspace. -->
+    <string name="music_title">Music</string>
+    <!-- Music workspace tab for personalized stats, taste groups, and flows. -->
+    <string name="music_tab_for_you">For You</string>
+    <!-- Music workspace tab for browsing artists, albums, and tracks. -->
+    <string name="music_tab_library">Library</string>
+    <!-- Music workspace tab for manual playlists, smart playlists, and flows. -->
+    <string name="music_tab_playlists">Playlists &amp; Flows</string>
+    <!-- Music workspace tab for sonic similarity and bridging two songs. -->
+    <string name="music_tab_sonic">Bridge &amp; By Ear</string>
+    <!-- Music workspace tab for Picard-style library management and history import. -->
+    <string name="music_tab_manage">Manage</string>
+    <!-- Personal music shelf scope. -->
+    <string name="music_scope_personal">My Library</string>
+    <!-- Server-wide music library scope. -->
+    <string name="music_scope_server">Whole Server</string>
+    <!-- Heading for frequently replayed tracks. -->
+    <string name="music_on_repeat">On Repeat</string>
+    <!-- Heading for recently played tracks. -->
+    <string name="music_recently_played">Recently Played</string>
+    <!-- Heading for top artists over the stats window. -->
+    <string name="music_top_artists">Top Artists</string>
+    <!-- Heading for acoustic taste clusters. -->
+    <string name="music_taste_groups">Sound Groups</string>
+    <!-- Button to recompute taste profile clusters. -->
+    <string name="music_rebuild_taste">Rebuild Profile</string>
+    <!-- Heading for rotating discovery flows. -->
+    <string name="music_flows">Flows</string>
+    <!-- Button to create a discovery flow. -->
+    <string name="music_create_flow">New Flow</string>
+    <!-- Button to trigger flow rotation immediately. -->
+    <string name="music_rotate_now">Rotate Now</string>
+    <!-- Heading for rule-based smart playlists. -->
+    <string name="music_smart_playlists">Smart Playlists</string>
+    <!-- Button to create a smart playlist. -->
+    <string name="music_create_smart_playlist">New Smart Playlist</string>
+    <!-- Button to import a Navidrome .nsp smart playlist JSON. -->
+    <string name="music_import_nsp">Import .nsp</string>
+    <!-- Action to start an endless radio queue seeded from a track. -->
+    <string name="music_song_radio">Song Radio</string>
+    <!-- Title for the geodesic transition playlist builder. -->
+    <string name="music_bridge_title">Bridge Two Songs</string>
+    <!-- Title for acoustic similarity search. -->
+    <string name="music_by_ear_title">Find Similar By Ear</string>
+    <!-- Heading for the active play queue drawer. -->
+    <string name="music_queue">Up Next</string>
+    <!-- Heading for synced lyrics panel. -->
+    <string name="music_lyrics">Lyrics</string>
+    <!-- Heading for the Web Audio 10-band EQ and crossfade panel. -->
+    <string name="music_equalizer">Equalizer &amp; Audio</string>
+    <!-- Toggle for EBU R128 loudness normalization. -->
+    <string name="music_loudness_norm">Loudness Normalization (-14 LUFS)</string>
+    <!-- Label for smart crossfade setting. -->
+    <string name="music_crossfade">Smart Crossfade</string>
+    <!-- Action to pin/save an item into the user's personal music library. -->
+    <string name="music_add_to_my_library">Add to My Library</string>
+    <!-- Action to remove an item from the user's personal music library. -->
+    <string name="music_remove_from_my_library">In My Library</string>
+    <!-- Button to expand the mini player to full-screen mode. -->
+    <string name="music_open_full_player">Full-Screen Listening</string>
+    <!-- Button to collapse the mini player into a compact pill. -->
+    <string name="music_collapse_player">Minimize Player</string>
+    <!-- Button to dry-run Picard-style library management. -->
+    <string name="music_manage_preview">Preview Tag &amp; Path Changes</string>
+    <!-- Button to write previewed tag/path changes. -->
+    <string name="music_manage_apply">Apply Changes</string>
+    <!-- Button to revert the last applied library management batch. -->
+    <string name="music_manage_undo">Undo Last Apply</string>
+    <!-- Heading for importing Spotify JSON or CSV play history. -->
+    <string name="music_import_history">Import Listening History</string>
+    <!-- Empty state when a track has no lyrics. -->
+    <string name="music_no_lyrics">No lyrics available for this track.</string>
+    <!-- Button to play all tracks in the list. -->
+    <string name="music_play_all">Play All</string>
+    <!-- Button to shuffle and play all tracks. -->
+    <string name="music_shuffle_all">Shuffle</string>
+    <!-- Formatted play count. -->
+    <string name="music_plays_count">%s plays</string>
 </resources>

@@ -64,6 +64,7 @@ const categories: Record<Category, { title: () => string; icon: IconName; color:
   [Category.AI]: { title: () => t("plugins.categoryAi"), icon: "plugins", color: "#AF52DE" },
   [Category.SPEECH]: { title: () => t("plugins.categorySpeech"), icon: "plugins", color: "#5856D6" },
   [Category.ADULT]: { title: () => t("plugins.categoryAdult"), icon: "lock", color: "#A2845E" },
+  [Category.MUSIC]: { title: () => t("plugins.categoryMusic"), icon: "music", color: "#FA2D48" },
 };
 
 /** A plugin as shown: what its catalog offers of it and what is installed, either or both. */

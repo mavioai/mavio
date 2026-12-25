@@ -38,10 +38,10 @@ libs/plugin/          Plugin SDK and host runtimes (published); TypeScript SDK i
 libs/core/            Domain model and port interfaces; standard library only
 libs/store/           ent + sqlc + Atlas, SQLite and PostgreSQL
 libs/naming/          File name parsing (pure functions)
-libs/metadata/        NFO, external IDs, rating systems, metadata merging
+libs/metadata/        NFO, external IDs, rating systems, metadata merging, CUE sheets, TTML/YRC/QRC lyrics, and lossless audio tag read/write (Rust WASM lofty in tagwasm/)
 libs/subtitle/        Subtitle parsing and conversion (pure functions)
-libs/imaging/         Image processing (no CGO; Rust WASM SIMD128 resize/sharpen in imgdsp/)
-libs/media/           probe / keyframes / hwaccel / decision / planner / supervisor (Rust WASM SIMD128 Silero VAD & FFT subsync in dsp/)
+libs/imaging/         Image processing (no CGO; Rust WASM SIMD128 resize/sharpen and cover palette extraction in imgdsp/)
+libs/media/           probe / keyframes / hwaccel / decision / planner / supervisor (Rust WASM SIMD128 Silero VAD, FFT subsync, and music DSP in dsp/)
 libs/library/         Scanner, resolver chain, job scheduling
 libs/streaming/       HLS (fMP4/CMAF)
 libs/release/         Release title parsing (from P15, pure functions)
@@ -55,6 +55,14 @@ plugins/ai/           AI gateway and agent sessions: a Go process plugin built o
 plugins/speech/       Voice sessions on Pipego (embedded Rust WASM Silero VAD & SmartTurn v3.2) and subtitle transcription on speaches + zero-CGO ONNX: a Go process plugin (from P29)
 plugins/solvers/      Challenge solvers, FlareSolverr as a container dependency: a Go process plugin (from P31)
 plugins/scraper-jav/  JAV metadata, lists and discovery across sites, providing the JAV capability: a Go process plugin (from P34)
+plugins/lyrics/       Multi-source synced lyrics (LRCLIB): a WASM plugin (from P38)
+plugins/music-discover/  Global music discovery, charts, fresh releases and scrobbling (Apple Music RSS, ListenBrainz, Last.fm): a WASM plugin (from P39)
+plugins/music-netease/   NetEase Cloud Music metadata, charts, playlists, word-timed lyrics and per-user Cookie config: a WASM plugin (from P39)
+plugins/music-qq/        QQ Music metadata, charts, playlists, word-timed lyrics and per-user Cookie config: a WASM plugin (from P39)
+plugins/music-youtube/   YouTube Music InnerTube discovery, zero-disk yt-dlp preview streaming and opt-in fallback download: a Go process plugin (from P39)
+plugins/music-sources/   Music acquisition sources (slskd container, Tidarr, official 30s previews): a Go process plugin (from P39)
+plugins/audio-analysis/  Optional MusiCNN neural acoustic embeddings and similarity search: a Go process plugin (from P41)
+plugins/subsonic/        Optional OpenSubsonic API gateway (/rest/*.view): a Go process plugin (from P41)
 libs/intent/          The assistant's grammar in Rust: linked by libs/client-rust, built as WASM (intent:wasm) for the server (from P29)
 apps/web/             Web UI (React + Vite), built into apps/server/internal/webui/dist and embedded by the server
 apps/website/         mavio.dev: accounts, access records, Homes, push to servers (TanStack Start on Cloudflare Workers, from P28)

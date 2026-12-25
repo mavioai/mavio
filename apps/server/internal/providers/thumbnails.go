@@ -7,6 +7,7 @@ import (
 
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/library"
+	"github.com/mavioai/mavio/libs/media/audioanalysis"
 	"github.com/mavioai/mavio/libs/media/keyframes"
 	"github.com/mavioai/mavio/libs/media/thumbnails"
 )
@@ -57,4 +58,35 @@ type Loudness struct {
 // Loudness measures a track's first audio stream, in LUFS.
 func (l Loudness) Loudness(ctx context.Context, f library.MediaFile) (float64, error) {
 	return l.Maker.Loudness(ctx, f.URL)
+}
+
+// AudioAnalyzer runs full in-core DSP analysis (EBU R128 loudness, fade
+// edges, BPM, key, energy/mood descriptors, waveform peaks, chroma
+// fingerprint) on tracks via ffmpeg + Rust/WASM dsp.
+type AudioAnalyzer struct {
+	FFmpeg string
+}
+
+// AnalyzeAudio decodes f (optionally sliced to [start, end]) and analyzes it.
+func (a AudioAnalyzer) AnalyzeAudio(ctx context.Context, f library.MediaFile, start, end time.Duration) (core.AudioAnalysis, error) {
+	res, err := audioanalysis.AnalyzeFile(ctx, a.FFmpeg, f.URL, start, end)
+	if err != nil {
+		return core.AudioAnalysis{}, err
+	}
+	return core.AudioAnalysis{
+		LoudnessLUFS:  res.LoudnessLUFS,
+		TruePeakDBTP:  res.TruePeakDBTP,
+		FadeIn:        res.FadeIn,
+		FadeOut:       res.FadeOut,
+		BPM:           res.BPM,
+		BPMConfidence: res.BPMConfidence,
+		Key:           res.Key,
+		KeyConfidence: res.KeyConfidence,
+		Energy:        res.Energy,
+		Danceability:  res.Danceability,
+		Valence:       res.Valence,
+		Acousticness:  res.Acousticness,
+		WaveformPeaks: res.WaveformPeaks,
+		Fingerprint:   res.Fingerprint,
+	}, nil
 }
