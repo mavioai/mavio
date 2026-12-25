@@ -39,11 +39,10 @@ flowchart TB
         RPC & HTTP --> Core --> DSP
     end
 
-    subgraph Plugins["第一方音乐插件（Go WASM / Go 进程 / 容器依赖）"]
-        P_MB["已有刮削器（音乐 metadataKinds）<br/>scraper-musicbrainz（镜像池） · scraper-theaudiodb · scraper-fanart（IMAGE_PROVIDER）"]
-        P_WASM["开放 WASM 插件（CATEGORY_MUSIC）<br/>lyrics（LRCLIB） · music-discover（ListenBrainz / Last.fm / Apple Music RSS / 演出 / Scrobble）"]
-        P_Plat["可选独立平台插件（Go 进程，CATEGORY_MUSIC）<br/>music-youtube · music-netease · music-qq<br/>（一平台一插件一登录/代理：发现 · 歌单 · 歌词 · 试听 · 元数据）"]
-        P_Proc["音源、声学与网关（Go 进程，CATEGORY_MUSIC）<br/>music-sources（slskd[容器] / deemix / Tidarr） · audio-analysis（purego ONNX） · subsonic"]
+    subgraph Plugins["第一方音乐插件（WASM 优先 / 必要时 Go 进程 / 容器依赖）"]
+        P_MB["已有 WASM 刮削器（音乐 metadataKinds）<br/>scraper-musicbrainz（镜像池） · scraper-theaudiodb · scraper-fanart（IMAGE_PROVIDER）"]
+        P_WASM["WASM 插件（CATEGORY_MUSIC，零常驻进程）<br/>lyrics（LRCLIB） · music-discover（ListenBrainz / Last.fm / Apple Music RSS / Scrobble）<br/>music-netease · music-qq（扫码/Cookie config_page · 元数据 · 发现 · 歌单 · 歌词）"]
+        P_Proc["Go 进程插件（CATEGORY_MUSIC，仅流式/任意地址/purego 刚需）<br/>music-youtube（yt-dlp 流式） · music-sources（slskd[容器] / deemix / Tidarr）<br/>audio-analysis（可选：purego ONNX） · subsonic（可选：FLAC 流式网关）"]
     end
 
     subgraph Cloud["mavio.dev"]
@@ -70,14 +69,14 @@ flowchart TB
 | `plugins/scraper-musicbrainz` | 升级现有 WASM 插件（`CATEGORY_METADATA`，音乐 `metadataKinds`） | 默认接入公共只读镜像池，支持切换官方服务、自建镜像或自定义静态目录，内置全局请求预算控制 |
 | `plugins/lyrics` | 新增 WASM 插件（`CATEGORY_MUSIC`，`LYRICS_PROVIDER`） | 开放、免登录同步/逐字歌词源（LRCLIB 及其他公开歌词源），按媒体库设置自动落盘 `.lrc` / `.elrc` |
 | `plugins/music-discover` | 新增 WASM 插件（`CATEGORY_MUSIC`，`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`GENRE_PROVIDER`、`EVENT_CONSUMER`） | 国际开放发现与 Scrobble：聚合 ListenBrainz 与 Last.fm（相似艺人、曲目热度、每周精选、新发行、历史冷启动及按用户 `track.played` Scrobble）、Apple Music RSS / iTunes 榜单及可选演出信息 |
-| `plugins/music-youtube` | 可选 Go 进程插件（`CATEGORY_MUSIC`，`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`LYRICS_PROVIDER`、`MEDIA_SOURCE_PROVIDER`、`HTTP_HANDLER`，可选兜底 `INDEXER_PROVIDER`/`DOWNLOAD_CLIENT_PROVIDER`） | YouTube Music 独立平台插件：InnerTube 榜单、搜索、单曲关联电台与公开歌单默认免登；提供歌词、`yt-dlp` 零落盘完整试听（以及默认关闭、按需开启的最低优先级冷门/Live 兜底下载）；统一管理可选代理、Google Cookie/OAuth 与 PO Token |
-| `plugins/music-netease` | 可选 Go 进程插件（`CATEGORY_MUSIC`，`METADATA_PROVIDER`、`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`LYRICS_PROVIDER`、`HTTP_HANDLER`，可选 `MEDIA_SOURCE_PROVIDER`） | 网易云音乐独立平台插件：默认自动游客态免登，自带 `config_page` 支持**二维码扫码 / Cookie 登录**（通过 `Mavio-User-Id` 同时支持管理员级抗风控凭据与每用户私人歌单同步）和可选代理；一站式提供中文元数据/别名、榜单、歌单同步、原生 `yrc` 逐字 + `tlyric` 翻译 + `romalrc` 罗马音歌词与可选试听 |
-| `plugins/music-qq` | 可选 Go 进程插件（`CATEGORY_MUSIC`，`METADATA_PROVIDER`、`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`LYRICS_PROVIDER`、`HTTP_HANDLER`，可选 `MEDIA_SOURCE_PROVIDER`） | QQ 音乐独立平台插件：默认公开接口免登，自带 `config_page` 支持**二维码扫码 / Cookie 登录**（管理员与每用户隔离）和可选代理；一站式提供中文元数据/别名、榜单、歌单同步、`.lrc`/`qrc` 逐字翻译歌词与可选试听 |
-| `plugins/music-sources` | 新增 Go 进程插件（`CATEGORY_MUSIC`，`INDEXER_PROVIDER`、`DOWNLOAD_CLIENT_PROVIDER`、`MEDIA_SOURCE_PROVIDER`） | 音乐专有下载与官方片段试听：对接 `slskd`（支持 `libs/containers` 托管容器）、`deemix`（含免登 30 秒 Deezer/iTunes 官方片段）、`Tidarr` 及用户自托管外部音乐下载服务适配 |
-| `plugins/audio-analysis` | 可选 Go 进程插件（`CATEGORY_MUSIC`，`EVENT_CONSUMER`、`TASK_RUNNER` + 宿主 API） | `CGO_ENABLED=0` Go 子进程插件，复用 `plugins/speech/ort.go` 模式通过 `purego` 按需加载 ONNX Runtime 运行本地 MusiCNN 声学嵌入模型，驱动 Song Radio、Bridge Two Songs、By Ear 与 Smart Repeat |
-| `plugins/subsonic` | 可选 Go 进程插件（`CATEGORY_MUSIC`，`HTTP_HANDLER` + 宿主 API） | 提供 OpenSubsonic 兼容 API，支持第三方音乐客户端与车载生态（与 `plugins/dlna` 对称） |
+| `plugins/music-netease` | 可选 WASM 插件（`CATEGORY_MUSIC`，`METADATA_PROVIDER`、`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`LYRICS_PROVIDER`、`HTTP_HANDLER`，可选 `MEDIA_SOURCE_PROVIDER`） | 网易云音乐独立平台插件（零常驻进程，固定 `http_hosts` + 宿主代理）：默认自动游客态免登，自带 `config_page` 支持**二维码扫码 / Cookie 登录**并持久化到 `/data`（通过 `Mavio-User-Id` 同时支持管理员级抗风控凭据与每用户私人歌单同步）；一站式提供中文元数据/别名、榜单、歌单同步、原生 `yrc` 逐字 + `tlyric` 翻译 + `romalrc` 罗马音歌词与试听直链 |
+| `plugins/music-qq` | 可选 WASM 插件（`CATEGORY_MUSIC`，`METADATA_PROVIDER`、`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`LYRICS_PROVIDER`、`HTTP_HANDLER`，可选 `MEDIA_SOURCE_PROVIDER`） | QQ 音乐独立平台插件（零常驻进程，固定 `http_hosts` + 宿主代理）：默认公开接口免登，自带 `config_page` 支持**二维码扫码 / Cookie 登录**并持久化到 `/data`（管理员与每用户隔离）；一站式提供中文元数据/别名、榜单、歌单同步、`.lrc`/`qrc` 逐字翻译歌词与试听直链 |
+| `plugins/music-youtube` | 可选 Go 进程插件（`CATEGORY_MUSIC`，`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`LYRICS_PROVIDER`、`MEDIA_SOURCE_PROVIDER`、`HTTP_HANDLER`，可选兜底 `INDEXER_PROVIDER`/`DOWNLOAD_CLIENT_PROVIDER`） | YouTube Music 独立平台插件（因需调用 `yt-dlp` 与音频流转发而采用进程运行时）：InnerTube 榜单、搜索、单曲关联电台与公开歌单默认免登；提供歌词、`yt-dlp` 零落盘完整试听（以及默认关闭、按需开启的最低优先级冷门/Live 兜底下载）；统一管理可选代理、Google Cookie/OAuth 与 PO Token |
+| `plugins/music-sources` | 新增 Go 进程插件（`CATEGORY_MUSIC`，`INDEXER_PROVIDER`、`DOWNLOAD_CLIENT_PROVIDER`、`MEDIA_SOURCE_PROVIDER`） | 音乐专有下载与官方片段试听（因需连接管理员自定义的任意服务地址而采用进程运行时）：对接 `slskd`（支持 `libs/containers` 托管容器）、`deemix`（含免登 30 秒 Deezer/iTunes 官方片段）、`Tidarr` 及用户自托管外部音乐下载服务适配 |
+| `plugins/audio-analysis` | 可选 Go 进程插件（`CATEGORY_MUSIC`，`EVENT_CONSUMER`、`TASK_RUNNER` + 宿主 API） | `CGO_ENABLED=0` Go 子进程插件（因需 `purego` 加载 ONNX Runtime 而采用进程运行时，复用 `plugins/speech/ort.go` 模式），运行本地 MusiCNN 声学嵌入模型，驱动 Song Radio、Bridge Two Songs、By Ear 与 Smart Repeat |
+| `plugins/subsonic` | 可选 Go 进程插件（`CATEGORY_MUSIC`，`HTTP_HANDLER` + 宿主 API） | 提供 OpenSubsonic 兼容 API（因需流式转发超过 WASM 16 MiB 缓冲上限的无损音频而采用进程运行时，与 `plugins/dlna` 对称） |
 
-> 单源元数据/图片刮削器沿用 `scraper-<source>` 前缀（`scraper-musicbrainz`、`scraper-theaudiodb`、`scraper-fanart`）并声明精确的音乐 `metadataKinds`。归入 `CATEGORY_MUSIC` 的独立音乐平台插件统一采用 `music-<platform>`（`music-youtube`、`music-netease`、`music-qq`），每个平台在自身插件内统一管理一次登录（扫码/Cookie）、代理与全套能力；通用能力插件采用高内聚的领域名词（`lyrics`、`music-discover`、`music-sources`、`audio-analysis`、`subsonic`）。
+> **WASM 优先原则**：凡是只依赖固定外部域名与 JSON/扫码页的音乐插件一律采用 `RUNTIME_WASM`（零常驻子进程）；仅在必须调用外部进程/流式音频代理（`music-youtube`）、连接管理员自定义任意主机地址（`music-sources`）、通过 `purego` 加载原生共享库（`audio-analysis`）或突破 WASM 16 MiB 流式响应限制（`subsonic`）时才使用进程插件。命名上，单源元数据/图片刮削器沿用 `scraper-<source>`，独立音乐平台插件采用 `music-<platform>`（`music-netease`、`music-qq`、`music-youtube`），通用能力插件采用领域名词（`lyrics`、`music-discover`、`music-sources`、`audio-analysis`、`subsonic`）。
 
 ---
 
@@ -127,6 +126,7 @@ flowchart TB
 
 ### 4.3 可选曲库整理与同名艺人治理
 * **Library Management（默认关闭）**：管理员可在媒体库设置中启用 Picard 风格整理，由 `libs/metadata/tagwasm`（`wazero` Rust `lofty`）保障跨格式无损标签写回。任何重命名、目录归档或标签写回操作均先生成完整的 Dry-Run 差异预览并要求确认，保留可撤销日志；对包含无法无损保真的特殊帧的文件自动拒绝写入并说明原因。
+* **插件零互调与服务端跨平台曲目归并**：遵循[插件平台 §8.12](plugins.zh-CN.md#812-资源获取提供者)，各音乐插件彼此不直接调用，均由服务端按能力槽位（`METADATA_PROVIDER`、`IMAGE_PROVIDER`、`LYRICS_PROVIDER`、`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`MEDIA_SOURCE_PROVIDER`、`INDEXER_PROVIDER`、`DOWNLOAD_CLIENT_PROVIDER`）编排聚合。为将任意平台（`music-netease`、`music-qq`、`music-youtube`、`music-discover`）发现的榜单或歌单曲目与本地曲库及下载源（`music-sources`、`indexers`）无缝对齐，服务端提供统一的曲目归并层：优先按 **`ISRC`** 精确对齐，无 ISRC 时按规范化 **`(主艺人别名集, 规范曲名, 专辑名, 时长 ±3s)`**（结合繁简归一）匹配，防止重复下载并让任意平台的发现条目平滑流向任意下载源。
 * **同名艺人合并与拆分**：扫描或刷新发现“同名但外部 ID 冲突”或“标签拼写差异导致的疑似同一艺人”时，写入 `MetadataCandidate` 队列，由管理员在元数据复核页对比证据后执行合并（沿用 P33 人物合并机制）或标记为不同艺人。
 
 ---
