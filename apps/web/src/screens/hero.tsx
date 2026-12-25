@@ -1,6 +1,7 @@
 // The hero at the top of Home (docs/clients.md §6.3): the latest films and
 // shows with backdrops, one after another, each with its facts, overview
 // and the buttons to play it and open its details.
+import { durationMs } from "@bufbuild/protobuf/wkt";
 import { artwork, type Section, type ServerEntry } from "@mavio/client-ts";
 import { ImageKind, type Item, ItemKind } from "@mavio/proto/mavio/library/v1/item_pb";
 import { HubKind } from "@mavio/proto/mavio/library/v1/library_pb";
@@ -10,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { usePrefs, useWidthClass } from "../prefs.ts";
-import { runtimeOf, yearOf } from "../ui.tsx";
+import { progressOf, runtimeOf, yearOf } from "../ui.tsx";
 import { sectionTitle } from "./home.tsx";
 
 /** A title the hero shows, and the line above it. */
@@ -78,6 +79,8 @@ export function Hero({ entries }: { entries: HeroEntry[] }) {
   const phone = width === "compact" && !tv;
   const facts = [yearOf(item), runtimeOf(item), ...item.genres.slice(0, 2)].filter(Boolean);
   const playable = item.kind !== ItemKind.SERIES;
+  const resumable = progressOf(item) !== undefined;
+  const position = item.userData?.position ? durationMs(item.userData.position) : 0;
   const frame = tv
     ? "h-[78vh]"
     : phone
@@ -155,6 +158,7 @@ export function Hero({ entries }: { entries: HeroEntry[] }) {
             <Link
               to="/s/$serverId/play/$itemId"
               params={{ serverId: server.id, itemId: item.id }}
+              search={{ start: resumable ? position : undefined }}
               data-tv-button
               // On a television white is focus's, so Play is glass until it has focus.
               className={`inline-flex cursor-default items-center justify-center gap-2 rounded-[10px] font-semibold type-headline ${
@@ -162,7 +166,7 @@ export function Hero({ entries }: { entries: HeroEntry[] }) {
               }`}
             >
               <Icon name="play" fill size={tv ? 28 : 20} />
-              {t("player.play")}
+              {t(resumable ? "item.resume" : "player.play")}
             </Link>
           ) : null}
           <Link
