@@ -20,7 +20,7 @@ This is the repository working guide for AI coding agents (and new developers). 
 | [docs/assistant.md](docs/assistant.md) | Assistant: the fast path's grammar, tools and client actions, the AI path with remote tools and code mode, conversations and memory, speech, the clients |
 | [docs/jav.md](docs/jav.md) | JAV: codes, scanning and grouping, the scraper-jav plugin, acquisition, adult isolation, and the general Studio, import list, review and variant capabilities it brings |
 | [docs/chinese.md](docs/chinese.md) | Chinese releases and metadata: Chinese release names, sites' descriptions and release groups, title rules, selecting the files of packs, library rules, Douban and Bangumi, MoviePilot as an upstream |
-| [docs/music.md](docs/music.md) | Music: domain, scanning and CUE, metadata and lyrics, discovery and Flows, acquisition, audio analysis and playback engine, dual-surface clients (main apps + dedicated Mavio Music UI), social and OpenSubsonic |
+| [docs/music.md](docs/music.md) | Music: domain, scanning and CUE, metadata and lyrics, discovery and Flows, acquisition, audio analysis and playback engine, integrated multi-platform clients, social and OpenSubsonic |
 | [docs/jellyfin-compat.md](docs/jellyfin-compat.md) | Evaluation of a Jellyfin API compatibility shim (not adopted) |
 
 ## Project Overview

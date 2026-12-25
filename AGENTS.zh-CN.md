@@ -20,7 +20,7 @@
 | [docs/assistant.zh-CN.md](docs/assistant.zh-CN.md) | 助手：快速路径的语法、工具与客户端动作、带远程工具与代码模式的 AI 路径、会话与记忆、语音、各客户端 |
 | [docs/jav.zh-CN.md](docs/jav.zh-CN.md) | JAV：番号、扫描与归组、scraper-jav 插件、获取、成人内容隔离，以及随之引入的 Studio、导入列表、复核与版本属性等通用能力 |
 | [docs/chinese.zh-CN.md](docs/chinese.zh-CN.md) | 中文资源与元数据：中文发布名、站点副标题与发布组、识别词、整包中选择文件、媒体库规则、豆瓣与 Bangumi、作为上游的 MoviePilot |
-| [docs/music.zh-CN.md](docs/music.zh-CN.md) | 音乐：领域与存储、扫描与 CUE、元数据与逐字歌词、发现与 Flows、音乐获取、声学分析与音频引擎、双形态客户端（主应用融合 + 独立 Mavio Music UI）、社交与 OpenSubsonic |
+| [docs/music.zh-CN.md](docs/music.zh-CN.md) | 音乐：领域与存储、扫描与 CUE、元数据与逐字歌词、发现与 Flows、音乐获取、声学分析与音频引擎、全端主应用融合、社交与 OpenSubsonic |
 | [docs/jellyfin-compat.zh-CN.md](docs/jellyfin-compat.zh-CN.md) | Jellyfin API 兼容垫片评估（未采用） |
 
 ## 项目概览

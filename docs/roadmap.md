@@ -56,11 +56,10 @@ flowchart TD
     P35["P35 JAV acquisition and follows<br/>JAV in libs/acquire, indexer definitions, naming, list providers and discovery"]
     P36["P36 JAV clients<br/>browsing and playback on Apple, Android and TV, privacy blurring"]
     P37["P37 Chinese releases and metadata<br/>Chinese release names, title rules, selecting files of packs, library rules, Douban and Bangumi"]
-    P38["P38 Music domain, scanning and core playback<br/>libs/music, CUE splitting, TTML/ELRC lyrics, mirror MusicBrainz, LoudnessEdges, queues and play events"]
-    P39["P39 Music discovery, Flows and acquisition<br/>music-discover, libs/acquire/music, music-sources, optional music-preview, Flows and smart playlists"]
-    P40["P40 Music in existing multi-platform apps<br/>music core, AudioEngine (gapless/crossfade/EQ), main-app music views, Mini Player and TV full-screen lyrics"]
-    P41["P41 Dedicated music UI (Mavio Music)<br/>Web /music PWA and thin native shells (ios-music, android-music, macos-music, desktop-music)"]
-    P42["P42 Sonic intelligence, social and open ecosystem<br/>audio-analysis (ONNX MusiCNN), Music Jam, mavio.dev Blends, assistant music tools, OpenSubsonic and scrobbler"]
+    P38["P38 Music domain, scanning and core playback<br/>naming/release/metadata(CUE, lofty WASM), media/dsp, imaging/imgdsp, mirror MusicBrainz, plugins/lyrics, queues and play events"]
+    P39["P39 Music discovery, Flows, scrobbling and acquisition<br/>music-discover, libs/acquire/music, music-sources (with previews), Flows and smart playlists"]
+    P40["P40 Integrated music across all clients<br/>music core, AudioEngine (gapless/crossfade/EQ), main-app music views, Mini Player, CarPlay/Android Auto and TV full-screen lyrics"]
+    P41["P41 Sonic intelligence, social and open ecosystem<br/>audio-analysis (purego ONNX MusiCNN), Music Jam, mavio.dev Blends, assistant music tools and OpenSubsonic"]
     P28["P28 Accounts<br/>mavio.dev and standalone modes, library access, managed users, user switching, Homes, friends, device-bound tokens; mavio.dev, relay, DNS and certificates"]
 
     P0 --> P1
@@ -130,11 +129,10 @@ flowchart TD
     P30 --> P39
     P38 --> P40
     P21 --> P40
+    P39 --> P41
     P40 --> P41
-    P39 --> P42
-    P40 --> P42
-    P28 --> P42
-    P29 --> P42
+    P28 --> P41
+    P29 --> P41
 ```
 
 | Phase | Theme | Status |
@@ -178,10 +176,9 @@ flowchart TD
 | P36 | JAV clients | In progress |
 | P37 | Chinese releases and metadata | ✅ Done |
 | P38 | Music domain, scanning and core playback | Not started |
-| P39 | Music discovery, Flows and acquisition | Not started |
-| P40 | Music in existing multi-platform apps | Not started |
-| P41 | Dedicated music UI (Mavio Music) | Not started |
-| P42 | Sonic intelligence, social and open ecosystem | Not started |
+| P39 | Music discovery, Flows, scrobbling and acquisition | Not started |
+| P40 | Integrated music across all clients | Not started |
+| P41 | Sonic intelligence, social and open ecosystem | Not started |
 
 ---
 
@@ -1341,52 +1338,40 @@ flowchart TD
 - [x] aMule ([Architecture §13.5](architecture.md#135-download-clients-pluginsdownload-clients)): a download client over aMule's External Connections protocol written in Go, with `ngosang/amule` as a container dependency publishing its peer port on TCP and UDP; and aMule's search of the eD2k servers and Kad as an indexer
 
 ### P38 Music Domain, Scanning and Core Playback
-**Scope**: [Music §2–§4, §6.1](music.md): pure-Go `libs/music` (release parsing, track scoring, CUE sheet parsing); music domain extensions (`ReleaseType`, `CueStart`/`CueEnd`, `AudioAnalysis` with `WaveformPeaks`, `UserLibraryEntry`, `PlayEvent`, `PlayQueue`, `PlaylistMode`), `CATEGORY_MUSIC` and dual-dialect migrations; TTML/ELRC word-timed lyrics and Rust WASM `lofty` lossless tag reading/writing in `libs/metadata`; `plugins/scraper-musicbrainz` mirror-pool upgrade with rate budgets; `plugins/lyrics` (multi-source lyrics, starting with LRCLIB); in-core `libs/media/dsp` SIMD128 audio DSP (EBU R128 loudness, `LoudnessEdges`, BPM/beats/key, Chromaprint, waveform peaks); `libs/imaging/imgdsp` server-side cover palette extraction; `mavio.music.v1` queue and play-event RPCs; direct audio play and adaptive Opus/AAC transcoding.
+**Scope**: [Music §2–§4, §6.1](music.md): extend existing libraries without adding a redundant top-level module — `libs/naming` (music folders/files), `libs/release` (music release/edition/quality parsing), `libs/metadata` (`.cue` sheet parsing, TTML/ELRC word-timed lyrics and `wazero` Rust `lofty` lossless tag reading/writing); music domain extensions (`ReleaseType`, `CueStart`/`CueEnd`, `AudioAnalysis` with `WaveformPeaks`, `UserLibraryEntry`, `PlayEvent`, `PlayQueue`, `PlaylistMode`), `CATEGORY_MUSIC` and dual-dialect migrations; `plugins/scraper-musicbrainz` mirror-pool upgrade with rate budgets; `plugins/lyrics` (multi-source lyrics, starting with LRCLIB); in-core `libs/media/dsp` SIMD128 audio DSP (EBU R128 loudness, `LoudnessEdges`, BPM/beats/key, Chromaprint, waveform peaks); `libs/imaging/imgdsp` server-side cover palette extraction; persistent queue RPCs in `mavio.playback.v1`, smart playlists in `mavio.library.v1`, and music-specific RPCs in `mavio.music.v1`; direct audio play and adaptive Opus/AAC transcoding.
 
 **Done when**: an end-to-end test scans a local and a cloud library containing standard albums and a single-file FLAC+CUE album, fetches metadata and word-timed lyrics, extracts loudness edges, BPM, Chromaprint and cover palettes in-core via WASM, persists a cross-device play queue and play events, and serves both direct play and bitrate-capped Opus transcoding on SQLite and PostgreSQL.
 
 **Progress**:
-- [ ] `libs/music`: release parsing, track/album candidate scoring, multi-encoding `.cue` parser
-- [ ] Domain, storage and contracts: music fields on `Item`/`MediaSource`, `AudioAnalysis`, `UserLibraryEntry`, `PlayEvent`, `PlayQueue`, `CATEGORY_MUSIC`, `mavio.music.v1`
-- [ ] `libs/metadata`: TTML word-timed lyrics with vocal/translation cues; `wazero` Rust `lofty` audio tag reading and lossless guarded writing
+- [ ] `libs/naming`, `libs/release` & `libs/metadata`: music path/release parsing, multi-encoding `.cue` parser, TTML word-timed lyrics with vocal/translation cues, and `wazero` Rust `lofty` lossless audio tag reading/writing
+- [ ] Domain, storage and contracts: music fields on `Item`/`MediaSource`, `AudioAnalysis`, `UserLibraryEntry`, `PlayEvent`, `PlayQueue`, `CATEGORY_MUSIC`, `playback.v1` queue RPCs, `library.v1` smart playlists, `mavio.music.v1`
 - [ ] `plugins/scraper-musicbrainz` mirror pool & budget; `plugins/lyrics` (multi-source, LRCLIB first)
 - [ ] `libs/media/dsp`, `libs/imaging/imgdsp` & `libs/library`: in-core loudness/`LoudnessEdges`/BPM/Chromaprint/waveform peaks, cover palette extraction, CUE virtual tracks, audio-only direct play and Opus/AAC transcoding, optional Library Management with dry-run & undo
 
-### P39 Music Discovery, Flows and Acquisition
-**Scope**: [Music §5](music.md): `plugins/music-discover` (ListenBrainz, Apple Music RSS / iTunes charts, optional shows); `libs/acquire/music` (audio quality profiles, scoring/review/quarantine state machine, Drop Imports, artist follows via `ImportList`); `plugins/music-sources` (`slskd` with optional container dependency, `deemix`, `Tidarr`) plus Prowlarr audio category `3000`; optional preview-only `plugins/music-preview` (`yt-dlp` / Deezer / iTunes previews, zero-disk); `Flows` rotating discovery playlists (`_flows/`), smart playlists (including `.nsp` import) and external playlist/history imports.
+### P39 Music Discovery, Flows, Scrobbling and Acquisition
+**Scope**: [Music §5](music.md): `plugins/music-discover` (ListenBrainz, Last.fm, Apple Music RSS / iTunes charts, optional shows, and per-user `track.played` scrobbling sharing one credential set); `libs/acquire/music` (audio quality profiles, candidate scoring/review/quarantine state machine, Drop Imports, artist follows via `ImportList`); `plugins/music-sources` (`slskd` with optional container dependency, `deemix`, `Tidarr`, plus built-in official clip previews and opt-in zero-disk `yt-dlp` previews via `MEDIA_SOURCE_PROVIDER`) and Prowlarr audio category `3000`; `Flows` rotating discovery playlists (`_flows/`), smart playlists (including `.nsp` import) and external playlist/history imports.
 
-**Done when**: following an artist or running a Flow discovers releases, scores candidates, verifies downloaded files, promotes favorited Flow tracks into the permanent library and upgrades a lossy track to FLAC automatically.
+**Done when**: following an artist or running a Flow discovers releases, scores candidates, verifies downloaded files, promotes favorited Flow tracks into the permanent library, upgrades a lossy track to FLAC automatically, and submits scrobbles on completed plays.
 
 **Progress**:
-- [ ] `plugins/music-discover`: ListenBrainz, charts, new releases, optional live shows
+- [ ] `plugins/music-discover`: ListenBrainz, Last.fm, charts, new releases, optional live shows and `track.played` scrobbling
 - [ ] `libs/acquire/music`: audio quality profiles, candidate scoring, review/quarantine, Drop Imports, artist follows
-- [ ] `plugins/music-sources` (`slskd` container, `deemix`, `Tidarr`) and optional preview-only `plugins/music-preview`
+- [ ] `plugins/music-sources`: `slskd` container, `deemix`, `Tidarr` and configurable zero-disk previews (`MEDIA_SOURCE_PROVIDER`)
 - [ ] Flows (`_flows/` rotation and promotion), smart playlists (`.nsp` import) and external playlist/history imports
 
-### P40 Music in Existing Multi-Platform Apps
-**Scope**: [Music §6.3, §7.1–§7.2](music.md): music core in `libs/client-rust` and `libs/client-ts` (persistent queue sync, smart pre-caching, offline downloads, ELRC/TTML lyrics); `libs/design` music tokens consuming server-computed cover palettes; cross-platform `AudioEngine` (true gapless, smart crossfade, EBU R128 loudness leveling, 10-band EQ); integrated music library views, persistent Mini Player and TV Listening Room full-screen lyrics across Web, Apple, Android and Desktop apps.
+### P40 Integrated Music Across All Clients
+**Scope**: [Music §6.3, §7](music.md): music core in `libs/client-rust` and `libs/client-ts` (persistent queue sync, smart pre-caching, offline downloads, ELRC/TTML lyrics); `libs/design` music tokens consuming server-computed cover palettes; cross-platform `AudioEngine` (true gapless, smart crossfade, EBU R128 loudness leveling, 10-band EQ); integrated music library views, persistent Mini Player, full-screen Listening Mode, CarPlay / Android Auto / Live Activity / widgets / menu bar & tray controls, and TV Listening Room full-screen lyrics across Web, Apple, Android and Desktop apps.
 
-**Done when**: all existing clients play gapless music across pages with Mini Player persistence, synced queues, word-timed lyrics and offline playback, and pause automatically when video starts.
+**Done when**: all existing clients play gapless music across pages with Mini Player persistence, synced queues, word-timed lyrics, offline playback and automotive/OS media controls, and pause automatically when video starts.
 
 **Progress**:
 - [ ] `libs/client-rust` & `libs/client-ts`: music state, queue sync, smart pre-cache, offline downloads, lyrics
 - [ ] `libs/design`: music tokens, server cover palette theming, music icons and component specs
 - [ ] Cross-platform `AudioEngine` (Apple `AVAudioEngine`, Android `Media3`, Desktop `libmpv`, Web Audio API)
-- [ ] Shared platform music UI modules (`music-ui-web`, `MavioMusic*`, `android/music-ui`, `desktop/internal/music`) integrated into existing apps and TV Listening Room
+- [ ] Integrated music views, persistent Mini Player, full-screen Listening Mode, CarPlay / Android Auto / Live Activity / widgets / tray controls, and TV Listening Room across Web, Apple, Android and Desktop
 
-### P41 Dedicated Music UI (Mavio Music)
-**Scope**: [Music §7.3](music.md): dedicated **Mavio Music** shells reusing the shared music UI modules — Web `/music` standalone PWA (and `music.mavio.dev`), thin native shells `apps/ios-music` (CarPlay, Live Activity, widgets, without video engines), `apps/android-music` (Android Auto, without video engines), `apps/macos-music` (menu bar popover) and `apps/desktop-music` (system tray mini player).
-
-**Done when**: Mavio Music installs and runs independently on Web, iOS, Android, macOS and Desktop with unified 4-destination navigation, automotive integration (CarPlay / Android Auto) and synced playback queues with the main apps.
-
-**Progress**:
-- [ ] Web `/music` standalone PWA & `music.mavio.dev` entry
-- [ ] `apps/ios-music` (CarPlay, Live Activity, widgets) & `apps/macos-music` (menu bar mini player)
-- [ ] `apps/android-music` (Android Auto)
-- [ ] `apps/desktop-music` (system tray mini player & exclusive audio output)
-
-### P42 Sonic Intelligence, Social and Open Ecosystem
-**Scope**: [Music §6.2, §8](music.md): optional `plugins/audio-analysis` (`CGO_ENABLED=0` Go process plugin with on-demand `purego` ONNX Runtime for MusiCNN neural embeddings: Song Radio, Bridge Two Songs, By Ear, optional Smart Repeat); `Music Jam` collaborative rooms on `internal/syncplay`; `mavio.dev` opt-in listening presence and Blends; music commands and AI tools in `libs/intent`, `plugins/speech` and `plugins/ai`; `plugins/subsonic` (OpenSubsonic API with `sonicSimilarity`, word-timed lyrics and shared queues) and `plugins/scrobbler` (ListenBrainz / Last.fm).
+### P41 Sonic Intelligence, Social and Open Ecosystem
+**Scope**: [Music §6.2, §8](music.md): optional `plugins/audio-analysis` (`CGO_ENABLED=0` Go process plugin with on-demand `purego` ONNX Runtime for MusiCNN neural embeddings: Song Radio, Bridge Two Songs, By Ear, optional Smart Repeat); `Music Jam` collaborative rooms on `internal/syncplay`; `mavio.dev` opt-in listening presence and Blends; music commands and AI tools in `libs/intent`, `plugins/speech` and `plugins/ai`; optional `plugins/subsonic` (OpenSubsonic API with `sonicSimilarity`, word-timed lyrics and shared queues).
 
 **Done when**: local neural acoustic analysis powers Song Radio and Bridge Two Songs, a Music Jam plays in sync with a guest code, voice/AI requests build playlists and Flows, and Symfonium/Feishin stream and sync queues through `plugins/subsonic`.
 
@@ -1395,7 +1380,7 @@ flowchart TD
 - [ ] `Music Jam` collaborative audio rooms
 - [ ] `mavio.dev` friend listening presence and Blend playlists
 - [ ] `libs/intent`, `plugins/speech` & `plugins/ai`: music fast-path grammars, voice commands and AI tools
-- [ ] `plugins/subsonic` (OpenSubsonic gateway) and `plugins/scrobbler` (ListenBrainz / Last.fm)
+- [ ] `plugins/subsonic` (OpenSubsonic gateway)
 
 ---
 
