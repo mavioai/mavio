@@ -474,7 +474,7 @@ func (a *forcedAligner) loadLocked() error {
 			letters[runes[0]] = v
 		}
 	}
-	sess, err := newORTSession(a.modelPath, a.libDir)
+	sess, err := newORTSession(a.modelPath, false, a.libDir)
 	if err != nil {
 		return err
 	}

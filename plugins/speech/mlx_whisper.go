@@ -475,6 +475,82 @@ func (e *mlxEngine) callWorkerLocked(ctx context.Context, pcm []byte, modelPath,
 	return resp.Language, resp.Segments, nil
 }
 
+// vadProbabilitiesLocked evaluates Silero VAD probabilities for every 32 ms
+// frame of pcm across parallel WASM sessions (each shard warmed with a 0.5 s
+// overlap prefix so the RNN hidden state matches serial evaluation).
+func (e *mlxEngine) vadProbabilitiesLocked(ctx context.Context, pcm []byte, nFrames int) ([]float64, error) {
+	winBytes := mlxVADWindowSamples * sttBytesPerSample
+	probs := make([]float64, nFrames)
+
+	workers := min(max(runtime.NumCPU(), 1), 8)
+	// Small clips (<256 frames / ~8 s) aren't worth spinning up extra WASM sessions.
+	if nFrames < 256 {
+		workers = 1
+	}
+	if workers > nFrames {
+		workers = nFrames
+	}
+	const warmupFrames = 16 // 512 ms RNN state warmup before shard start
+
+	var (
+		wg       sync.WaitGroup
+		errMu    sync.Mutex
+		firstErr error
+	)
+	setErr := func(err error) {
+		errMu.Lock()
+		if firstErr == nil {
+			firstErr = err
+		}
+		errMu.Unlock()
+	}
+
+	chunkFrames := (nFrames + workers - 1) / workers
+	for w := range workers {
+		startFrame := w * chunkFrames
+		if startFrame >= nFrames {
+			break
+		}
+		endFrame := min(nFrames, startFrame+chunkFrames)
+		wg.Add(1)
+		go func(sf, ef int) {
+			defer wg.Done()
+			sess, err := e.dspRT.NewSession(ctx)
+			if err != nil {
+				setErr(err)
+				return
+			}
+			defer sess.Close(ctx)
+			if err := sess.InitSileroVAD(ctx); err != nil {
+				setErr(err)
+				return
+			}
+			sess.ResetSileroVAD(ctx)
+			warmStart := max(0, sf-warmupFrames)
+			for i := warmStart; i < ef; i++ {
+				if err := ctx.Err(); err != nil {
+					setErr(err)
+					return
+				}
+				off := i * winBytes
+				prob, err := sess.VoiceConfidence(ctx, pcm[off:off+winBytes], sttRate)
+				if err != nil {
+					setErr(err)
+					return
+				}
+				if i >= sf {
+					probs[i] = prob
+				}
+			}
+		}(startFrame, endFrame)
+	}
+	wg.Wait()
+	if firstErr != nil {
+		return nil, firstErr
+	}
+	return probs, nil
+}
+
 // vadSpans runs Pipego's embedded Rust WASM Silero VAD on raw pcm (and optional
 // vocal-separated vadPCM) plus vocal-RMS fallback, returning merged speech
 // sample ranges [(startSample, endSample), ...] <= 28 s each.
@@ -486,14 +562,6 @@ func (e *mlxEngine) vadSpansLocked(ctx context.Context, pcm, vadPCM []byte) ([][
 		}
 		e.dspRT = rt
 	}
-	sess, err := e.dspRT.NewSession(ctx)
-	if err != nil {
-		return nil, err
-	}
-	defer sess.Close(ctx)
-	if err := sess.InitSileroVAD(ctx); err != nil {
-		return nil, err
-	}
 
 	nSamples := len(pcm) / sttBytesPerSample
 	winBytes := mlxVADWindowSamples * sttBytesPerSample
@@ -502,29 +570,17 @@ func (e *mlxEngine) vadSpansLocked(ctx context.Context, pcm, vadPCM []byte) ([][
 		return nil, nil
 	}
 
-	rawProbs := make([]float64, nFrames)
-	sess.ResetSileroVAD(ctx)
-	for i := range nFrames {
-		off := i * winBytes
-		prob, err := sess.VoiceConfidence(ctx, pcm[off:off+winBytes], sttRate)
-		if err != nil {
-			return nil, err
-		}
-		rawProbs[i] = prob
+	rawProbs, err := e.vadProbabilitiesLocked(ctx, pcm, nFrames)
+	if err != nil {
+		return nil, err
 	}
 
 	hasSep := len(vadPCM) == len(pcm) && len(vadPCM) > 0 && &vadPCM[0] != &pcm[0]
 	var sepProbs []float64
 	if hasSep {
-		sepProbs = make([]float64, nFrames)
-		sess.ResetSileroVAD(ctx)
-		for i := range nFrames {
-			off := i * winBytes
-			prob, err := sess.VoiceConfidence(ctx, vadPCM[off:off+winBytes], sttRate)
-			if err != nil {
-				return nil, err
-			}
-			sepProbs[i] = prob
+		sepProbs, err = e.vadProbabilitiesLocked(ctx, vadPCM, nFrames)
+		if err != nil {
+			return nil, err
 		}
 	}
 

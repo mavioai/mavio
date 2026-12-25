@@ -303,6 +303,69 @@ func istftMDX(fft *mdxFFT, spec []float32, window []float32) (left, right []floa
 	return outL[pad : pad+mdxChunkSize], outR[pad : pad+mdxChunkSize]
 }
 
+// istftMDXMono averages L/R complex spectrograms before the inverse FFT,
+// halving ISTFT work when the caller only needs mono vocals (since IFFT is linear).
+func istftMDXMono(fft *mdxFFT, spec []float32, window []float32) []float32 {
+	pad := mdxNFFT / 2
+	total := mdxChunkSize + 2*pad
+	out := make([]float32, total)
+	winSq := make([]float32, total)
+	plane := mdxDimF * mdxDimT
+
+	for t := range mdxDimT {
+		start := t * mdxHop
+		for i := range mdxNFFT {
+			winSq[start+i] += window[i] * window[i]
+		}
+	}
+
+	workers := min(max(runtime.NumCPU(), 1), 8)
+	parts := make([][]float32, workers)
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for w := range workers {
+		parts[w] = make([]float32, total)
+		go func(wIdx int) {
+			defer wg.Done()
+			inBuf := make([]complex128, mdxNFFT)
+			outBuf := make([]complex128, mdxNFFT)
+			dst := parts[wIdx]
+			for t := wIdx; t < mdxDimT; t += workers {
+				start := t * mdxHop
+				clear(inBuf)
+				for f := range mdxDimF {
+					idx := f*mdxDimT + t
+					re := 0.5 * (float64(spec[idx]) + float64(spec[2*plane+idx]))
+					im := 0.5 * (float64(spec[plane+idx]) + float64(spec[3*plane+idx]))
+					c := complex(re, im)
+					inBuf[f] = c
+					if f > 0 && f < mdxNFFT/2 {
+						inBuf[mdxNFFT-f] = cmplx.Conj(c)
+					}
+				}
+				fft.transform(inBuf, outBuf, true)
+				for i := range mdxNFFT {
+					dst[start+i] += float32(real(outBuf[i])) * window[i]
+				}
+			}
+		}(w)
+	}
+	wg.Wait()
+
+	for w := range workers {
+		p := parts[w]
+		for i := range total {
+			out[i] += p[i]
+		}
+	}
+	for i := range total {
+		if winSq[i] > 1e-8 {
+			out[i] /= winSq[i]
+		}
+	}
+	return out[pad : pad+mdxChunkSize]
+}
+
 // vocalSeparator runs MDX-Net Kim_Vocal_2.onnx via zero-CGO purego ONNX Runtime.
 type vocalSeparator struct {
 	modelPath string
@@ -380,7 +443,7 @@ func (v *vocalSeparator) separateStereo(left, right []float32) ([]float32, []flo
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	if v.sess == nil {
-		sess, err := newORTSession(v.modelPath, v.libDir)
+		sess, err := newORTSession(v.modelPath, true, v.libDir)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -433,10 +496,16 @@ func (v *vocalSeparator) separateStereo(left, right []float32) ([]float32, []flo
 		for i := range pred {
 			pred[i] *= mdxCompensate
 		}
-		sepL, sepR := istftMDX(v.fft, pred, v.window)
 		take := min(step, length-pos)
-		copy(outL[pos:pos+take], sepL[mdxMargin:mdxMargin+take])
-		copy(outR[pos:pos+take], sepR[mdxMargin:mdxMargin+take])
+		if isMono {
+			sep := istftMDXMono(v.fft, pred, v.window)
+			copy(outL[pos:pos+take], sep[mdxMargin:mdxMargin+take])
+			copy(outR[pos:pos+take], sep[mdxMargin:mdxMargin+take])
+		} else {
+			sepL, sepR := istftMDX(v.fft, pred, v.window)
+			copy(outL[pos:pos+take], sepL[mdxMargin:mdxMargin+take])
+			copy(outR[pos:pos+take], sepR[mdxMargin:mdxMargin+take])
+		}
 	}
 	return outL, outR, nil
 }

@@ -53,6 +53,19 @@ func TestSTFTMonoDeduplicationMatchesStereo(t *testing.T) {
 			t.Fatalf("spec[%d]: mono=%v stereo=%v", i, monoSpec[i], stereoSpec[i])
 		}
 	}
+
+	// Verify istftMDXMono matches 0.5*(L+R) from istftMDX.
+	outL, outR := istftMDX(fft, stereoSpec, win)
+	outMono := istftMDXMono(fft, stereoSpec, win)
+	if len(outMono) != len(outL) {
+		t.Fatalf("istft len mismatch: %d vs %d", len(outMono), len(outL))
+	}
+	for i := range outMono {
+		want := 0.5 * (outL[i] + outR[i])
+		if math.Abs(float64(outMono[i]-want)) > 1e-4 {
+			t.Fatalf("istft[%d]: mono=%v want=%v", i, outMono[i], want)
+		}
+	}
 }
 
 func TestSpeachesHasCachesPositiveHits(t *testing.T) {

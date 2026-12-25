@@ -24,6 +24,10 @@ const (
 	ortArenaAllocator        int32  = 0
 	ortMemTypeDefault        int32  = 0
 	onnxTensorElementFloat32 int32  = 1
+
+	// CoreML EP flags (coreml_provider_factory.h).
+	coremlFlagEnableOnSubgraph uint32 = 0x002
+	coremlFlagCreateMLProgram  uint32 = 0x010
 )
 
 // OrtApi struct slot indices (stable across ONNX Runtime v1.17+).
@@ -260,7 +264,7 @@ type ortSession struct {
 	outputName []byte
 }
 
-func newORTSession(modelPath string, searchDirs ...string) (*ortSession, error) {
+func newORTSession(modelPath string, useCoreML bool, searchDirs ...string) (*ortSession, error) {
 	api, err := loadORT(searchDirs...)
 	if err != nil {
 		return nil, err
@@ -280,20 +284,34 @@ func newORTSession(modelPath string, searchDirs ...string) (*ortSession, error) 
 	}
 	_ = api.check(api.setIntraOpNumThreads(opts, int32(threads)))
 
-	// Prefer CoreML (Apple Silicon GPU/ANE) on macOS, falling back to CPU if
-	// the model contains unsupported operators or CoreML initialization fails.
+	// When requested (static-shape FP32 models such as Kim_Vocal_2.onnx), prefer
+	// CoreML MLProgram (Apple Silicon GPU/ANE), falling back to legacy NeuralNetwork
+	// and then CPU. Dynamic-shape INT8 models (such as MMS model_int8.onnx) pass
+	// useCoreML=false because CoreML fragments them into >100 subgraphs and runs
+	// far slower than CPU INT8 NEON/AVX.
 	pathArg, keep := ortPathArg(modelPath)
 	var sess uintptr
-	if api.appendCoreML != nil {
-		var coremlOpts uintptr
-		if err := api.check(api.createSessionOptions(&coremlOpts)); err == nil {
+	if useCoreML && api.appendCoreML != nil {
+		for _, attempt := range []struct {
+			name  string
+			flags uint32
+		}{
+			{"MLProgram", coremlFlagCreateMLProgram | coremlFlagEnableOnSubgraph},
+			{"NeuralNetwork", 0},
+		} {
+			var coremlOpts uintptr
+			if err := api.check(api.createSessionOptions(&coremlOpts)); err != nil {
+				break
+			}
 			_ = api.check(api.setSessionGraphOptLevel(coremlOpts, ortEnableAll))
 			_ = api.check(api.setIntraOpNumThreads(coremlOpts, int32(threads)))
-			if epErr := api.check(api.appendCoreML(coremlOpts, 0)); epErr == nil {
+			if epErr := api.check(api.appendCoreML(coremlOpts, attempt.flags)); epErr == nil {
 				if cerr := api.check(api.createSession(api.env, pathArg, coremlOpts, &sess)); cerr == nil {
-					slog.Info("onnxruntime session enabled CoreML acceleration", "model", filepath.Base(modelPath))
+					slog.Info("onnxruntime session enabled CoreML acceleration", "model", filepath.Base(modelPath), "format", attempt.name)
+					api.releaseSessionOptions(coremlOpts)
+					break
 				} else {
-					slog.Warn("onnxruntime CoreML session failed, falling back to CPU", "model", filepath.Base(modelPath), "err", cerr)
+					slog.Warn("onnxruntime CoreML session failed, trying fallback", "model", filepath.Base(modelPath), "format", attempt.name, "err", cerr)
 					sess = 0
 				}
 			}

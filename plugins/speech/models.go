@@ -48,21 +48,33 @@ var (
 	vocalSeparatorModel = modelRef{kind: "vocal-separator"}
 )
 
-const ortReleaseVersion = "1.20.1"
+const (
+	ortReleaseVersion  = "1.32.0"
+	ortIntelMacVersion = "1.20.1" // v1.32 dropped osx-x86_64 prebuilt archives
+	ortVersionMarker   = ".ort-version"
+)
+
+func desiredORTVersion() string {
+	if runtime.GOOS == "darwin" && runtime.GOARCH == "amd64" {
+		return ortIntelMacVersion
+	}
+	return ortReleaseVersion
+}
 
 func ortArchiveURL() (string, error) {
-	base := fmt.Sprintf("https://github.com/microsoft/onnxruntime/releases/download/v%s/", ortReleaseVersion)
+	ver := desiredORTVersion()
+	base := fmt.Sprintf("https://github.com/microsoft/onnxruntime/releases/download/v%s/", ver)
 	switch runtime.GOOS + "/" + runtime.GOARCH {
 	case "darwin/arm64":
-		return base + fmt.Sprintf("onnxruntime-osx-arm64-%s.tgz", ortReleaseVersion), nil
+		return base + fmt.Sprintf("onnxruntime-osx-arm64-%s.tgz", ver), nil
 	case "darwin/amd64":
-		return base + fmt.Sprintf("onnxruntime-osx-x86_64-%s.tgz", ortReleaseVersion), nil
+		return base + fmt.Sprintf("onnxruntime-osx-x86_64-%s.tgz", ver), nil
 	case "linux/amd64":
-		return base + fmt.Sprintf("onnxruntime-linux-x64-%s.tgz", ortReleaseVersion), nil
+		return base + fmt.Sprintf("onnxruntime-linux-x64-%s.tgz", ver), nil
 	case "linux/arm64":
-		return base + fmt.Sprintf("onnxruntime-linux-aarch64-%s.tgz", ortReleaseVersion), nil
+		return base + fmt.Sprintf("onnxruntime-linux-aarch64-%s.tgz", ver), nil
 	case "windows/amd64":
-		return base + fmt.Sprintf("onnxruntime-win-x64-%s.zip", ortReleaseVersion), nil
+		return base + fmt.Sprintf("onnxruntime-win-x64-%s.zip", ver), nil
 	default:
 		return "", fmt.Errorf("no prebuilt onnxruntime for %s/%s", runtime.GOOS, runtime.GOARCH)
 	}
@@ -191,8 +203,17 @@ func (m *modelsStore) download(ctx context.Context, refs []modelRef, progress pr
 }
 
 func (m *modelsStore) ensureORT(ctx context.Context) error {
+	wantVer := desiredORTVersion()
+	if os.Getenv("ONNXRUNTIME_LIB_PATH") != "" {
+		if findORTLibrary(m.libDir) != "" {
+			return nil
+		}
+	}
+	markerPath := filepath.Join(m.libDir, ortVersionMarker)
 	if findORTLibrary(m.libDir) != "" {
-		return nil
+		if raw, err := os.ReadFile(markerPath); err == nil && strings.TrimSpace(string(raw)) == wantVer {
+			return nil
+		}
 	}
 	u, err := ortArchiveURL()
 	if err != nil {
@@ -203,13 +224,24 @@ func (m *modelsStore) ensureORT(ctx context.Context) error {
 	}
 	archive := filepath.Join(m.libDir, path.Base(u))
 	if err := m.fetchFile(ctx, u, archive, nil); err != nil {
+		// If an older library is already usable on disk, keep going rather than breaking offline runs.
+		if findORTLibrary(m.libDir) != "" {
+			return nil
+		}
 		return err
 	}
 	defer os.Remove(archive)
 	if strings.HasSuffix(u, ".zip") {
-		return extractORTZip(archive, m.libDir)
+		if err := extractORTZip(archive, m.libDir); err != nil {
+			return err
+		}
+	} else {
+		if err := extractORTTarGz(archive, m.libDir); err != nil {
+			return err
+		}
 	}
-	return extractORTTarGz(archive, m.libDir)
+	_ = os.WriteFile(markerPath, []byte(wantVer+"\n"), 0o644)
+	return nil
 }
 
 func (m *modelsStore) downloadOne(ctx context.Context, ref modelRef, progress progressFunc) error {
