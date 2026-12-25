@@ -2,8 +2,11 @@ package imaging
 
 import (
 	"image"
+	stdraw "image/draw"
 
 	"golang.org/x/image/draw"
+
+	"github.com/mavioai/mavio/libs/imaging/internal/imgwasm"
 )
 
 // The light 3×3 sharpening kernel applied after downscaling, in float32
@@ -24,6 +27,12 @@ func ResizeImage(img image.Image, width, height int) image.Image {
 	}
 	downscale := b.Dx() > width || b.Dy() > height
 	dst := image.NewRGBA(image.Rect(0, 0, width, height))
+
+	srcRGBA := toPackedRGBA(img)
+	if err := imgwasm.ResizeRGBA(srcRGBA.Pix, b.Dx(), b.Dy(), dst.Pix, width, height, downscale); err == nil {
+		return dst
+	}
+
 	scaler := draw.Interpolator(draw.CatmullRom)
 	if downscale {
 		scaler = draw.BiLinear
@@ -33,6 +42,18 @@ func ResizeImage(img image.Image, width, height int) image.Image {
 		Sharpen(dst)
 	}
 	return dst
+}
+
+// toPackedRGBA returns a packed *image.RGBA with Stride == Dx()*4, reusing img
+// directly when it already satisfies that layout.
+func toPackedRGBA(img image.Image) *image.RGBA {
+	b := img.Bounds()
+	if rgba, ok := img.(*image.RGBA); ok && rgba.Stride == b.Dx()*4 && rgba.Rect.Min == (image.Point{}) {
+		return rgba
+	}
+	out := image.NewRGBA(image.Rect(0, 0, b.Dx(), b.Dy()))
+	stdraw.Draw(out, out.Bounds(), img, b.Min, stdraw.Src)
+	return out
 }
 
 // Sharpen applies the light sharpening kernel to img in place: each channel
@@ -54,6 +75,11 @@ func Sharpen(img image.Image) {
 	w, h := r.Dx(), r.Dy()
 	if w == 0 || h == 0 {
 		return
+	}
+	if stride == w*4 && r.Min == (image.Point{}) {
+		if err := imgwasm.SharpenRGBA(pix, w, h); err == nil {
+			return
+		}
 	}
 	src := make([]uint8, len(pix))
 	copy(src, pix)

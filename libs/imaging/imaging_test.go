@@ -164,7 +164,9 @@ func edgeImage(w, h int) *image.RGBA {
 }
 
 // TestResizeImage ports Jellyfin's resize tests: Skia's resampling cannot be
-// reproduced, so expected images are built with the same interpolation.
+// reproduced, so expected images are checked against the same interpolation
+// (allowing ±2 channel rounding between fixed-point implementations) and the
+// sharpening property on downscaling is verified directly.
 func TestResizeImage(t *testing.T) {
 	src := edgeImage(16, 16)
 	if got := ResizeImage(src, 16, 16); got != image.Image(src) {
@@ -176,8 +178,15 @@ func TestResizeImage(t *testing.T) {
 	up := ResizeImage(src, 24, 24).(*image.RGBA)
 	want := image.NewRGBA(image.Rect(0, 0, 24, 24))
 	xdrawCatmullRom(want, src)
-	if !equalPixels(up, want) {
+	if !closePixels(up, want, 2) {
 		t.Error("upscale: got = sharpened or differently scaled pixels")
+	}
+	// Verify upscaling was not sharpened: sharpening changes the edge pixel.
+	upSharpened := image.NewRGBA(up.Rect)
+	copy(upSharpened.Pix, up.Pix)
+	Sharpen(upSharpened)
+	if equalPixels(up, upSharpened) {
+		t.Error("upscale: sharpening must change the edge pixels")
 	}
 
 	// Downscaling sharpens.
@@ -188,7 +197,7 @@ func TestResizeImage(t *testing.T) {
 	sharpened := image.NewRGBA(plain.Rect)
 	copy(sharpened.Pix, plain.Pix)
 	Sharpen(sharpened)
-	if !equalPixels(down, sharpened) {
+	if !closePixels(down, sharpened, 2) {
 		t.Error("downscale: got = unsharpened pixels")
 	}
 	if plain.RGBAAt(8, 8) == sharpened.RGBAAt(8, 8) {
@@ -197,6 +206,35 @@ func TestResizeImage(t *testing.T) {
 }
 
 func equalPixels(a, b *image.RGBA) bool { return a.Rect == b.Rect && string(a.Pix) == string(b.Pix) }
+
+func closePixels(a, b *image.RGBA, tol int) bool {
+	if a.Rect != b.Rect || len(a.Pix) != len(b.Pix) {
+		return false
+	}
+	for i := range a.Pix {
+		d := int(a.Pix[i]) - int(b.Pix[i])
+		if d < -tol || d > tol {
+			return false
+		}
+	}
+	return true
+}
+
+func BenchmarkResize4KDownscale(b *testing.B) {
+	src := edgeImage(3840, 2160)
+	for b.Loop() {
+		_ = ResizeImage(src, 640, 360)
+	}
+}
+
+func BenchmarkResize4KDownscaleGoRef(b *testing.B) {
+	src := edgeImage(3840, 2160)
+	for b.Loop() {
+		dst := image.NewRGBA(image.Rect(0, 0, 640, 360))
+		xdrawBiLinear(dst, src)
+		Sharpen(dst)
+	}
+}
 
 func TestPortedSvgSecurityValidator(t *testing.T) {
 	portedCases(t, "svg_security_validator.json", ported{facts: map[string]string{

@@ -66,13 +66,22 @@ func Align(ctx context.Context, ref Speech, cues []subtitle.Cue, opt Options) (R
 		best  Result
 		found bool
 	)
+	inst, err := subsyncPool.Acquire(ctx)
+	if err != nil {
+		return Result{}, err
+	}
+	defer subsyncPool.Release(inst)
+	refID := nextRefID.Add(1)
 	// try scores the subtitle at ratio, keeping it when it is the best yet
 	// and keep is set; ties keep the earlier, as ffsubsync's max.
 	try := func(ratio float64, keep bool) (float64, error) {
 		if err := ctx.Err(); err != nil {
 			return 0, err
 		}
-		offset, score, ok := correlate(ref, FromCues(cues, ratio)).best(maxOffset)
+		offset, score, ok, err := inst.CorrelateBest(ctx, refID, ref, FromCues(cues, ratio), maxOffset)
+		if err != nil {
+			return 0, err
+		}
 		if !ok {
 			return math.Inf(-1), nil
 		}

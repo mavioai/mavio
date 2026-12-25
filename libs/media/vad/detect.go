@@ -15,11 +15,9 @@ import (
 // Detector detects speech in one stream, window by window, keeping the
 // model's state between them as Silero's OnnxWrapper does.
 type Detector struct {
-	m       *Model
-	h, c    [hidden]float32
-	input   [contextSize + WindowSize]float32
-	feat    [hidden]float32
-	scratch [scratchSize]float32
+	m     *Model
+	h, c  [hidden]float32
+	input [contextSize + WindowSize]float32
 }
 
 // NewDetector returns a detector at the start of a stream.
@@ -40,10 +38,17 @@ func (d *Detector) Process(window []float32) (float32, error) {
 		return 0, fmt.Errorf("window of %d samples, want %d", len(window), WindowSize)
 	}
 	copy(d.input[contextSize:], window)
-	d.m.features(d.input[:], d.feat[:], d.scratch[:])
-	p := d.m.step(d.feat[:], &d.h, &d.c)
+	inst, err := d.m.pool.Acquire(context.Background())
+	if err != nil {
+		return 0, err
+	}
+	defer d.m.pool.Release(inst)
+	var prob [1]float32
+	if err := inst.VADProcessBlock(context.Background(), d.input[:], 1, &d.h, &d.c, prob[:]); err != nil {
+		return 0, err
+	}
 	copy(d.input[:contextSize], d.input[WindowSize:])
-	return p, nil
+	return prob[0], nil
 }
 
 // blockWindows is the number of windows Detect computes the features of at
@@ -63,8 +68,8 @@ func (m *Model) Detect(ctx context.Context, r io.Reader, workers int) ([]float32
 	// samples holds the context of the block's first window and the block.
 	samples := make([]float32, contextSize+blockWindows*WindowSize)
 	feats := make([]float32, blockWindows*hidden)
+	probs := make([]float32, blockWindows)
 	raw := make([]byte, blockWindows*WindowSize*2)
-	scratch := make([][scratchSize]float32, workers)
 	var h, c [hidden]float32
 	var out []float32
 	for {
@@ -86,31 +91,53 @@ func (m *Model) Detect(ctx context.Context, r io.Reader, workers int) ([]float32
 		}
 		clear(block[count : windows*WindowSize])
 
-		g, gctx := errgroup.WithContext(ctx)
-		per := (windows + workers - 1) / workers
-		for w := range workers {
-			lo, hi := w*per, min((w+1)*per, windows)
-			if lo >= hi {
-				break
+		if workers == 1 || windows <= 16 {
+			inst, err := m.pool.Acquire(ctx)
+			if err != nil {
+				return nil, err
 			}
-			g.Go(func() error {
-				for i := lo; i < hi; i++ {
-					if i%64 == 0 {
-						if err := gctx.Err(); err != nil {
-							return err
-						}
-					}
-					m.features(samples[i*WindowSize:i*WindowSize+contextSize+WindowSize], feats[i*hidden:(i+1)*hidden], scratch[w][:])
+			err = inst.VADProcessBlock(ctx, samples[:contextSize+windows*WindowSize], windows, &h, &c, probs[:windows])
+			m.pool.Release(inst)
+			if err != nil {
+				return nil, err
+			}
+		} else {
+			g, gctx := errgroup.WithContext(ctx)
+			per := (windows + workers - 1) / workers
+			for w := range workers {
+				lo, hi := w*per, min((w+1)*per, windows)
+				if lo >= hi {
+					break
 				}
-				return nil
-			})
+				g.Go(func() error {
+					inst, err := m.pool.Acquire(gctx)
+					if err != nil {
+						return err
+					}
+					defer m.pool.Release(inst)
+					nWin := hi - lo
+					return inst.VADFeaturesBatch(
+						gctx,
+						samples[lo*WindowSize:contextSize+hi*WindowSize],
+						nWin,
+						feats[lo*hidden:hi*hidden],
+					)
+				})
+			}
+			if err := g.Wait(); err != nil {
+				return nil, err
+			}
+			inst, err := m.pool.Acquire(ctx)
+			if err != nil {
+				return nil, err
+			}
+			err = inst.VADStepBatch(ctx, feats[:windows*hidden], windows, &h, &c, probs[:windows])
+			m.pool.Release(inst)
+			if err != nil {
+				return nil, err
+			}
 		}
-		if err := g.Wait(); err != nil {
-			return nil, err
-		}
-		for i := range windows {
-			out = append(out, m.step(feats[i*hidden:(i+1)*hidden], &h, &c))
-		}
+		out = append(out, probs[:windows]...)
 		if count < blockWindows*WindowSize {
 			return out, nil
 		}

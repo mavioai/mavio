@@ -1,9 +1,18 @@
 package subsync
 
 import (
+	"context"
 	"math"
 	"math/bits"
 	"math/cmplx"
+	"sync/atomic"
+
+	"github.com/mavioai/mavio/libs/media/internal/dspwasm"
+)
+
+var (
+	subsyncPool = dspwasm.NewPool(nil)
+	nextRefID   atomic.Uint64
 )
 
 // fft transforms x in place, whose length is a power of two; inverse runs
@@ -46,14 +55,20 @@ func fft(x []complex128, inverse bool) {
 // both mapped from [0, 1] to [-1, 1] and zero outside them, by offset of
 // the subtitle.
 type correlation struct {
-	c        []complex128
+	c        []float64
 	ref, sub int
 }
 
-// correlate computes the correlation of ref and sub with one forward and
-// one inverse transform: both go in one complex signal, ref in the real part
-// and sub in the imaginary one.
+// correlate computes the correlation of ref and sub via the Rust real-FFT WASM module.
 func correlate(ref, sub Speech) correlation {
+	inst, err := subsyncPool.Acquire(context.Background())
+	if err == nil {
+		out, cerr := inst.CorrelateFull(context.Background(), ref, sub)
+		subsyncPool.Release(inst)
+		if cerr == nil && len(out) > 0 {
+			return correlation{c: out, ref: len(ref), sub: len(sub)}
+		}
+	}
 	n := 1 << bits.Len(uint(len(ref)+len(sub)-1))
 	z := make([]complex128, n)
 	for i, v := range ref {
@@ -63,9 +78,6 @@ func correlate(ref, sub Speech) correlation {
 		z[i] += complex(0, 2*float64(v)-1)
 	}
 	fft(z, false)
-	// R = (Z[k] + conj(Z[-k]))/2, S = (Z[k] - conj(Z[-k]))/2i, and the
-	// correlation's transform is R × conj(S); pairs k and n-k are done
-	// together since each needs the other's input.
 	for k := 0; k <= n/2; k++ {
 		zk, zm := z[k], z[(n-k)%n]
 		r := (zk + cmplx.Conj(zm)) / 2
@@ -75,29 +87,16 @@ func correlate(ref, sub Speech) correlation {
 		z[k], z[(n-k)%n] = r*cmplx.Conj(s), rm*cmplx.Conj(sm)
 	}
 	fft(z, true)
-	return correlation{c: z, ref: len(ref), sub: len(sub)}
+	out := make([]float64, n)
+	for i, v := range z {
+		out[i] = real(v) / float64(n)
+	}
+	return correlation{c: out, ref: len(ref), sub: len(sub)}
 }
 
 // at returns the correlation when the subtitle is shifted by offset
 // samples: the sum over t of ref[t] × sub[t-offset].
 func (c correlation) at(offset int) float64 {
 	n := len(c.c)
-	return real(c.c[(offset%n+n)%n]) / float64(n)
-}
-
-// best returns the offset with the highest correlation within
-// (-maxOffset, maxOffset] (any offset when maxOffset is negative), the
-// largest offset among equals as ffsubsync's argmax picks.
-func (c correlation) best(maxOffset int) (offset int, score float64, ok bool) {
-	lo, hi := -(c.sub - 1), c.ref-1
-	if maxOffset >= 0 {
-		lo, hi = max(lo, -maxOffset+1), min(hi, maxOffset)
-	}
-	score = math.Inf(-1)
-	for o := hi; o >= lo; o-- {
-		if s := c.at(o); s > score {
-			offset, score, ok = o, s, true
-		}
-	}
-	return offset, score, ok
+	return c.c[(offset%n+n)%n]
 }
