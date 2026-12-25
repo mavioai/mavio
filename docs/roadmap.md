@@ -57,7 +57,7 @@ flowchart TD
     P36["P36 JAV clients<br/>browsing and playback on Apple, Android and TV, privacy blurring"]
     P37["P37 Chinese releases and metadata<br/>Chinese release names, title rules, selecting files of packs, library rules, Douban and Bangumi"]
     P38["P38 Music domain, scanning and core playback<br/>naming/release/metadata(CUE, lofty WASM), media/dsp, imaging/imgdsp, mirror MusicBrainz, plugins/lyrics, queues and play events"]
-    P39["P39 Music discovery, Flows, scrobbling and acquisition<br/>music-discover, libs/acquire/music, music-sources (with previews), Flows and smart playlists"]
+    P39["P39 Music discovery, Flows, scrobbling and acquisition<br/>music-discover, music-{youtube,netease,qq}, libs/acquire/music, music-sources, Flows and smart playlists"]
     P40["P40 Integrated music across all clients<br/>music core, AudioEngine (gapless/crossfade/EQ), main-app music views, Mini Player, CarPlay/Android Auto and TV full-screen lyrics"]
     P41["P41 Sonic intelligence, social and open ecosystem<br/>audio-analysis (purego ONNX MusiCNN), Music Jam, mavio.dev Blends, assistant music tools and OpenSubsonic"]
     P28["P28 Accounts<br/>mavio.dev and standalone modes, library access, managed users, user switching, Homes, friends, device-bound tokens; mavio.dev, relay, DNS and certificates"]
@@ -1349,14 +1349,15 @@ flowchart TD
 - [ ] `libs/media/dsp`, `libs/imaging/imgdsp` & `libs/library`: in-core loudness/`LoudnessEdges`/BPM/Chromaprint/waveform peaks, cover palette extraction, CUE virtual tracks, audio-only direct play and Opus/AAC transcoding, optional Library Management with dry-run & undo
 
 ### P39 Music Discovery, Flows, Scrobbling and Acquisition
-**Scope**: [Music §5](music.md): `plugins/music-discover` (ListenBrainz, Last.fm, Apple Music RSS / iTunes charts, optional shows, and per-user `track.played` scrobbling sharing one credential set); `libs/acquire/music` (audio quality profiles, candidate scoring/review/quarantine state machine, Drop Imports, artist follows via `ImportList`); `plugins/music-sources` (`slskd` with optional container dependency, `deemix`, `Tidarr`, plus built-in official clip previews and opt-in zero-disk `yt-dlp` previews via `MEDIA_SOURCE_PROVIDER`) and Prowlarr audio category `3000`; `Flows` rotating discovery playlists (`_flows/`), smart playlists (including `.nsp` import) and external playlist/history imports.
+**Scope**: [Music §5](music.md): `plugins/music-discover` (ListenBrainz, Last.fm, Apple Music RSS / iTunes charts, optional shows, and per-user `track.played` scrobbling); optional standalone platform plugins `plugins/music-youtube` (InnerTube discovery/radio/playlists, lyrics, zero-disk `yt-dlp` previews and opt-in fallback downloads with unified proxy/Cookie/PO Token), `plugins/music-netease` and `plugins/music-qq` (anonymous/public access by default + built-in QR/Cookie login in `config_page` for Chinese metadata, charts, playlist sync, word-timed bilingual lyrics and previews); `libs/acquire/music` (audio quality profiles, candidate scoring/review/quarantine state machine, Drop Imports, artist follows via `ImportList`); `plugins/music-sources` (`slskd` with optional container dependency, `deemix` with official 30s clips, `Tidarr` and external downloader adapters) plus Prowlarr audio category `3000`; `Flows` rotating discovery playlists (`_flows/`), smart playlists (including `.nsp` import) and external playlist/history imports.
 
 **Done when**: following an artist or running a Flow discovers releases, scores candidates, verifies downloaded files, promotes favorited Flow tracks into the permanent library, upgrades a lossy track to FLAC automatically, and submits scrobbles on completed plays.
 
 **Progress**:
-- [ ] `plugins/music-discover`: ListenBrainz, Last.fm, charts, new releases, optional live shows and `track.played` scrobbling
+- [ ] `plugins/music-discover`: ListenBrainz, Last.fm, Apple Music RSS / iTunes charts, new releases, optional live shows and `track.played` scrobbling
+- [ ] Standalone platform plugins: `plugins/music-youtube`, `plugins/music-netease` and `plugins/music-qq` (each with unified optional proxy & admin/per-user login `config_page`)
 - [ ] `libs/acquire/music`: audio quality profiles, candidate scoring, review/quarantine, Drop Imports, artist follows
-- [ ] `plugins/music-sources`: `slskd` container, `deemix`, `Tidarr` and configurable zero-disk previews (`MEDIA_SOURCE_PROVIDER`)
+- [ ] `plugins/music-sources`: `slskd` container, `deemix` (with official clip previews), `Tidarr` and external downloader adapters
 - [ ] Flows (`_flows/` rotation and promotion), smart playlists (`.nsp` import) and external playlist/history imports
 
 ### P40 Integrated Music Across All Clients

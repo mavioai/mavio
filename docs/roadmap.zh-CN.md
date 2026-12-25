@@ -57,7 +57,7 @@ flowchart TD
     P36["P36 JAV 客户端<br/>Apple、Android 与 TV 上的浏览与播放、隐私遮罩"]
     P37["P37 中文资源与元数据<br/>中文发布名、识别词、整包中选择文件、媒体库规则、豆瓣与 Bangumi"]
     P38["P38 音乐领域、扫描与基础播放<br/>naming/release/metadata（CUE、lofty WASM）、media/dsp、imaging/imgdsp、MusicBrainz 镜像池、plugins/lyrics、队列与流水"]
-    P39["P39 音乐发现、Flows、Scrobble 与获取<br/>music-discover、libs/acquire/music、music-sources（含试听）、Flows 与智能歌单"]
+    P39["P39 音乐发现、Flows、Scrobble 与获取<br/>music-discover、music-{youtube,netease,qq}、libs/acquire/music、music-sources、Flows 与智能歌单"]
     P40["P40 全端主应用音乐融合<br/>音乐核心、AudioEngine（Gapless/Crossfade/EQ）、主应用音乐视图、Mini Player、CarPlay/Android Auto 与客厅全屏歌词"]
     P41["P41 声学智能、社交与开放生态<br/>audio-analysis（purego ONNX MusiCNN）、Music Jam、mavio.dev Blend、助手音乐工具与 OpenSubsonic"]
     P28["P28 账户<br/>mavio.dev 模式与独立模式、媒体库访问、托管用户、用户切换、Home、好友、绑定设备的令牌；mavio.dev、中转、DNS 与证书"]
@@ -1349,14 +1349,15 @@ flowchart TD
 - [ ] `libs/media/dsp`、`libs/imaging/imgdsp` 与 `libs/library`：核心响度/`LoudnessEdges`/BPM/Chromaprint/波形峰值、封面主色提取、CUE 虚拟分轨、纯音频直放与 Opus/AAC 转码、可选带 Dry-Run 与撤销的曲库整理
 
 ### P39 音乐发现、Flows、Scrobble 与获取
-**范围**：[音乐 §5](music.zh-CN.md)：`plugins/music-discover`（ListenBrainz、Last.fm、Apple Music RSS / iTunes 榜单、可选演出，以及共用同一份凭据的按用户 `track.played` Scrobble）；`libs/acquire/music`（音频质量配置、打分/复核/隔离状态机、Drop Imports、基于 `ImportList` 的关注艺人）；`plugins/music-sources`（带可选容器依赖的 `slskd`、`deemix`、`Tidarr`，以及内置官方片段与可选开启零落盘 `yt-dlp` 试听的 `MEDIA_SOURCE_PROVIDER`）和 Prowlarr 音频分类 `3000`；Flows 轮换发现歌单（`_flows/`）、智能歌单（含 `.nsp` 导入）与外部歌单/听歌历史导入。
+**范围**：[音乐 §5](music.zh-CN.md)：`plugins/music-discover`（ListenBrainz、Last.fm、Apple Music RSS / iTunes 榜单、可选演出与按用户 `track.played` Scrobble）；可选独立平台插件 `plugins/music-youtube`（InnerTube 发现/电台/歌单、歌词、`yt-dlp` 零落盘试听与可选兜底下载，统一管理代理/Cookie/PO Token）、`plugins/music-netease` 与 `plugins/music-qq`（默认游客/公开接口免登 + 内置 `config_page` 扫码/Cookie 登录，覆盖中文元数据、榜单、歌单同步、逐字双语歌词与试听）；`libs/acquire/music`（音频质量配置、打分/复核/隔离状态机、Drop Imports、基于 `ImportList` 的关注艺人）；`plugins/music-sources`（带可选容器依赖的 `slskd`、含 30 秒官方片段的 `deemix`、`Tidarr` 及外部下载服务适配）和 Prowlarr 音频分类 `3000`；Flows 轮换发现歌单（`_flows/`）、智能歌单（含 `.nsp` 导入）与外部歌单/听歌历史导入。
 
 **完成标准**：关注艺人或运行 Flow 可自动发现发行、对候选打分、验货入库、将点红心的 Flow 曲目原子转正入永久曲库，自动将有损曲目升级为无损 FLAC，并在播放完成后投递 Scrobble。
 
 **进度**：
-- [ ] `plugins/music-discover`：ListenBrainz、Last.fm、榜单、新发行、可选演出与 `track.played` Scrobble
+- [ ] `plugins/music-discover`：ListenBrainz、Last.fm、Apple Music RSS / iTunes 榜单、新发行、可选演出与 `track.played` Scrobble
+- [ ] 独立平台插件：`plugins/music-youtube`、`plugins/music-netease` 与 `plugins/music-qq`（各插件统一管理可选代理及管理员/每用户登录 `config_page`）
 - [ ] `libs/acquire/music`：音频质量配置、候选打分、复核与隔离、Drop Imports、关注艺人
-- [ ] `plugins/music-sources`：`slskd` 容器、`deemix`、`Tidarr` 与可配置的零落盘试听（`MEDIA_SOURCE_PROVIDER`）
+- [ ] `plugins/music-sources`：`slskd` 容器、`deemix`（含官方片段试听）、`Tidarr` 与外部下载服务适配
 - [ ] Flows（`_flows/` 轮换与转正）、智能歌单（`.nsp` 导入）与外部歌单/历史导入
 
 ### P40 全端主应用音乐融合
