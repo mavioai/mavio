@@ -128,3 +128,56 @@ func TestVocalSeparatorCoreMLIntegration(t *testing.T) {
 	}
 	t.Logf("separated 12s audio in %v", time.Since(t0))
 }
+
+func TestMLXWhisperIntegration(t *testing.T) {
+	modelsDir := os.Getenv("MAVIO_SPEECH_MODELS")
+	pcmPath := os.Getenv("MAVIO_SPEECH_TEST_PCM")
+	if modelsDir == "" || pcmPath == "" {
+		t.Skip("set MAVIO_SPEECH_MODELS and MAVIO_SPEECH_TEST_PCM to run local MLX Whisper integration test")
+	}
+	eng := newMLXEngine(modelsDir, nil)
+	defer eng.close()
+	repoID := mlxModelOptions[0].value.(string)
+	if !eng.modelReady(repoID) {
+		t.Fatalf("MLX model %s not ready under %s", repoID, modelsDir)
+	}
+	f, err := os.Open(pcmPath)
+	if err != nil {
+		t.Fatalf("open pcm: %v", err)
+	}
+	defer f.Close()
+	// Read up to 60 seconds (starting at 10:00 if the file is long enough, else 0).
+	st, err := f.Stat()
+	if err != nil {
+		t.Fatalf("stat pcm: %v", err)
+	}
+	offsetBytes := int64(600 * sttRate * sttBytesPerSample)
+	if st.Size() <= offsetBytes {
+		offsetBytes = 0
+	}
+	pcm := make([]byte, 60*sttRate*sttBytesPerSample)
+	n, err := f.ReadAt(pcm, offsetBytes)
+	if err != nil && n == 0 {
+		t.Fatalf("read pcm: %v", err)
+	}
+	pcm = pcm[:n]
+
+	t0 := time.Now()
+	lang, segs, err := eng.transcribePCM(t.Context(), repoID, pcm, "ja", false, "", nil)
+	if err != nil {
+		t.Fatalf("transcribePCM (cold): %v", err)
+	}
+	t.Logf("MLX Whisper cold 60s: %v, lang=%q, segs=%d", time.Since(t0), lang, len(segs))
+	for i, s := range segs {
+		if i < 5 {
+			t.Logf("  [%.2f-%.2f] %s", s.start, s.end, s.text)
+		}
+	}
+
+	t1 := time.Now()
+	lang2, segs2, err := eng.transcribePCM(t.Context(), repoID, pcm, "ja", false, "", nil)
+	if err != nil {
+		t.Fatalf("transcribePCM (warm): %v", err)
+	}
+	t.Logf("MLX Whisper warm 60s: %v, lang=%q, segs=%d", time.Since(t1), lang2, len(segs2))
+}
