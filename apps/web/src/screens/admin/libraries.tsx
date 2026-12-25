@@ -77,6 +77,17 @@ const music = new Set([LibraryKind.MUSIC, LibraryKind.MIXED]);
 const movies = new Set([LibraryKind.MOVIES, LibraryKind.MIXED]);
 const shows = new Set([LibraryKind.SHOWS, LibraryKind.MIXED]);
 
+const libraryMediaKinds: Partial<Record<LibraryKind, MediaKind[]>> = {
+  [LibraryKind.MOVIES]: [MediaKind.MOVIE],
+  [LibraryKind.SHOWS]: [MediaKind.SERIES, MediaKind.SEASON, MediaKind.EPISODE],
+  [LibraryKind.MUSIC]: [MediaKind.MUSIC_ARTIST, MediaKind.MUSIC_ALBUM, MediaKind.TRACK],
+  [LibraryKind.MUSIC_VIDEOS]: [MediaKind.MUSIC_VIDEO],
+  [LibraryKind.HOME_VIDEOS]: [MediaKind.VIDEO],
+  [LibraryKind.BOOKS]: [MediaKind.BOOK, MediaKind.AUDIOBOOK],
+  [LibraryKind.PHOTOS]: [MediaKind.PHOTO_ALBUM, MediaKind.PHOTO],
+  [LibraryKind.JAV]: [MediaKind.JAV],
+};
+
 /** The libraries administrators manage: not those of collections and playlists. */
 const managed = (l: Library) => l.kind !== LibraryKind.COLLECTIONS && l.kind !== LibraryKind.PLAYLISTS;
 
@@ -378,13 +389,23 @@ function LibraryForm({ server, library }: { server: ServerEntry; library?: Libra
     </Row>
   );
   const k = kindOf(draft.kind);
-  // A metadata provider serves the kinds its manifest lists, or with none
-  // every kind but JAV, as the server asks them.
+  // Metadata and image providers serve the kinds their manifest lists, or
+  // with none every kind but JAV, as the server asks them.
+  const targetKinds = libraryMediaKinds[draft.kind];
   const javLibrary = draft.kind === LibraryKind.JAV;
-  const servesKind = (kinds: MediaKind[]) => (javLibrary ? kinds.includes(MediaKind.JAV) : kinds.length === 0 || kinds.some((k) => k !== MediaKind.JAV));
+  const servesKind = (kinds: MediaKind[]) => {
+    if (javLibrary) return kinds.includes(MediaKind.JAV);
+    if (kinds.length === 0) return true;
+    if (targetKinds) return kinds.some((mk) => targetKinds.includes(mk));
+    return kinds.some((mk) => mk !== MediaKind.JAV);
+  };
   const providersOf = (c: Capability) =>
     (plugins.data ?? [])
-      .filter((p) => p.manifest?.capabilities.includes(c) && (c !== Capability.METADATA_PROVIDER || servesKind(p.manifest.metadataKinds)))
+      .filter(
+        (p) =>
+          p.manifest?.capabilities.includes(c) &&
+          ((c !== Capability.METADATA_PROVIDER && c !== Capability.IMAGE_PROVIDER) || servesKind(p.manifest.metadataKinds)),
+      )
       .map((p) => ({ id: p.manifest?.id ?? "", name: p.manifest?.name || p.manifest?.id || "" }))
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const offered = library?.offeredHubs?.kinds ?? [];

@@ -9,6 +9,11 @@
   "runtime": "RUNTIME_WASM",
   "category": "CATEGORY_METADATA",
   "capabilities": ["CAPABILITY_METADATA_PROVIDER", "CAPABILITY_RATINGS_PROVIDER", "CAPABILITY_DISCOVERY_PROVIDER", "CAPABILITY_LIST_PROVIDER"],
+  "metadataKinds": [
+    "MEDIA_KIND_MOVIE",
+    "MEDIA_KIND_SERIES",
+    "MEDIA_KIND_SEASON"
+  ],
   "permissions": { "httpHosts": ["frodo.douban.com", "api.douban.com", "*.doubanio.com"] },
   "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}",
   "apiVersion": "1.0"

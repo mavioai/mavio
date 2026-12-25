@@ -9,6 +9,10 @@
   "runtime": "RUNTIME_WASM",
   "category": "CATEGORY_METADATA",
   "capabilities": ["CAPABILITY_METADATA_PROVIDER"],
+  "metadataKinds": [
+    "MEDIA_KIND_BOOK",
+    "MEDIA_KIND_AUDIOBOOK"
+  ],
   "permissions": { "httpHosts": ["openlibrary.org", "covers.openlibrary.org"] },
   "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}",
   "apiVersion": "1.0"

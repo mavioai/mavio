@@ -9,6 +9,12 @@
   "runtime": "RUNTIME_WASM",
   "category": "CATEGORY_METADATA",
   "capabilities": ["CAPABILITY_METADATA_PROVIDER", "CAPABILITY_EPISODE_LIST_PROVIDER", "CAPABILITY_DISCOVERY_PROVIDER", "CAPABILITY_SCENE_MAPPING_PROVIDER"],
+  "metadataKinds": [
+    "MEDIA_KIND_MOVIE",
+    "MEDIA_KIND_SERIES",
+    "MEDIA_KIND_SEASON",
+    "MEDIA_KIND_EPISODE"
+  ],
   "permissions": { "httpHosts": ["api.radarr.video", "skyhook.sonarr.tv", "services.sonarr.tv", "thexem.info"] },
   "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}",
   "apiVersion": "1.0"

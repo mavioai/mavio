@@ -43,12 +43,12 @@ func newTestPlugin(t *testing.T) *plugin {
 
 func urls(t *testing.T, p *plugin, l *pluginv1.Lookup) []string {
 	t.Helper()
-	resp, err := p.GetMetadata(t.Context(), pluginv1.GetMetadataRequest_builder{Lookup: l}.Build())
+	resp, err := p.GetImages(t.Context(), pluginv1.GetImagesRequest_builder{Lookup: l}.Build())
 	if err != nil {
 		t.Fatal(err)
 	}
 	var out []string
-	for _, img := range resp.GetMetadata().GetImages() {
+	for _, img := range resp.GetImages() {
 		out = append(out, img.GetKind().String()[len("IMAGE_KIND_"):]+" "+img.GetUrl())
 	}
 	return out

@@ -44,7 +44,7 @@ const defaultBaseURL = "https://webservice.fanart.tv/v3"
 func init() {
 	p := &plugin{baseURL: defaultBaseURL}
 	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewMetadataProviderServiceHandler(p))
+	guest.Handle(pluginv1connect.NewImageProviderServiceHandler(p))
 }
 
 // config is the plugin's configuration, as described by the manifest's
@@ -56,7 +56,7 @@ type config struct {
 
 var errUnconfigured = connect.NewError(connect.CodeFailedPrecondition, errors.New("no fanart.tv API key is configured"))
 
-// plugin implements the lifecycle and metadata provider services.
+// plugin implements the lifecycle and image provider services.
 type plugin struct {
 	baseURL string
 

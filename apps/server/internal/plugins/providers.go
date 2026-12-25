@@ -306,6 +306,9 @@ type imageProvider struct {
 func (p *imageProvider) Name() string { return p.id }
 
 func (p *imageProvider) Images(ctx context.Context, l library.Lookup) ([]metadata.RemoteImage, error) {
+	if !p.m.servesKind(p.id, l.Kind) {
+		return nil, nil
+	}
 	pl, ok := p.m.running(p.id)
 	if !ok || pl.Images() == nil {
 		return nil, nil

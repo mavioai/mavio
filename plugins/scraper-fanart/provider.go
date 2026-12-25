@@ -8,8 +8,6 @@ import (
 	"net/url"
 	"strconv"
 
-	"google.golang.org/protobuf/proto"
-
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 )
 
@@ -23,13 +21,9 @@ const (
 	keyMBAlbumArtist = "musicbrainz_album_artist"
 )
 
-// Search finds nothing: fanart.tv only has images of what other
-// providers identified.
-func (p *plugin) Search(context.Context, *pluginv1.SearchRequest) (*pluginv1.SearchResponse, error) {
-	return &pluginv1.SearchResponse{}, nil
-}
-
-func (p *plugin) GetMetadata(ctx context.Context, req *pluginv1.GetMetadataRequest) (*pluginv1.GetMetadataResponse, error) {
+// GetImages returns the artwork fanart.tv holds for an item identified by
+// external IDs from metadata providers.
+func (p *plugin) GetImages(ctx context.Context, req *pluginv1.GetImagesRequest) (*pluginv1.GetImagesResponse, error) {
 	c, err := p.client()
 	if err != nil {
 		return nil, err
@@ -68,11 +62,7 @@ func (p *plugin) GetMetadata(ctx context.Context, req *pluginv1.GetMetadataReque
 	if err != nil {
 		return nil, err
 	}
-	if len(images) == 0 {
-		return pluginv1.GetMetadataResponse_builder{Found: proto.Bool(false)}.Build(), nil
-	}
-	md := pluginv1.Metadata_builder{Images: images}.Build()
-	return pluginv1.GetMetadataResponse_builder{Found: proto.Bool(true), Metadata: md}.Build(), nil
+	return pluginv1.GetImagesResponse_builder{Images: images}.Build(), nil
 }
 
 func (p *plugin) entity(ctx context.Context, c *client, path string, kinds []field, lang string, keep func(fanartImage) bool) ([]*pluginv1.RemoteImage, error) {
