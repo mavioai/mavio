@@ -347,6 +347,9 @@ func (p *plugin) resolveDirectAudioURL(ctx context.Context, videoID string) (str
 }
 
 func (p *plugin) GetMediaSources(ctx context.Context, req *pluginv1.GetMediaSourcesRequest) (*pluginv1.GetMediaSourcesResponse, error) {
+	if kind := req.GetKind(); kind != pluginv1.MediaKind_MEDIA_KIND_UNSPECIFIED && kind != pluginv1.MediaKind_MEDIA_KIND_TRACK {
+		return &pluginv1.GetMediaSourcesResponse{}, nil
+	}
 	vid := req.GetExternalIds()["youtube"]
 	if vid == "" {
 		return &pluginv1.GetMediaSourcesResponse{}, nil

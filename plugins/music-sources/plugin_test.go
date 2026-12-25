@@ -35,10 +35,19 @@ func TestMusicSourcesPreviewsAndSlskd(t *testing.T) {
 	p.cfg.SlskdURL = srv.URL
 
 	ms, err := p.GetMediaSources(t.Context(), pluginv1.GetMediaSourcesRequest_builder{
+		Kind: pluginv1.MediaKind_MEDIA_KIND_TRACK.Enum(),
 		Name: proto.String("Jay Chou Qingtian"),
 	}.Build())
 	if err != nil || len(ms.GetSources()) != 2 {
-		t.Fatalf("GetMediaSources = %+v, err=%v", ms, err)
+		t.Fatalf("GetMediaSources(track) = %+v, err=%v", ms, err)
+	}
+	// Non-music kinds (e.g. movies) must be ignored immediately without network calls.
+	movieMS, err := p.GetMediaSources(t.Context(), pluginv1.GetMediaSourcesRequest_builder{
+		Kind: pluginv1.MediaKind_MEDIA_KIND_MOVIE.Enum(),
+		Name: proto.String("The Matrix"),
+	}.Build())
+	if err != nil || len(movieMS.GetSources()) != 0 {
+		t.Fatalf("GetMediaSources(movie) = %+v, err=%v; want empty", movieMS, err)
 	}
 	raw, err := p.searchSlskd(t.Context(), "Jay Chou FLAC")
 	if err != nil || len(raw) == 0 {

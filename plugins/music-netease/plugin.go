@@ -515,13 +515,10 @@ func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyric
 // ============================================================================
 
 func (p *plugin) GetMediaSources(ctx context.Context, req *pluginv1.GetMediaSourcesRequest) (*pluginv1.GetMediaSourcesResponse, error) {
-	id := req.GetExternalIds()["netease"]
-	if id == "" && req.GetName() != "" {
-		songs, err := p.searchSongs(ctx, req.GetName(), 1)
-		if err == nil && len(songs) > 0 {
-			id = strconv.FormatInt(songs[0].ID, 10)
-		}
+	if kind := req.GetKind(); kind != pluginv1.MediaKind_MEDIA_KIND_UNSPECIFIED && kind != pluginv1.MediaKind_MEDIA_KIND_TRACK {
+		return &pluginv1.GetMediaSourcesResponse{}, nil
 	}
+	id := req.GetExternalIds()["netease"]
 	if id == "" {
 		return &pluginv1.GetMediaSourcesResponse{}, nil
 	}

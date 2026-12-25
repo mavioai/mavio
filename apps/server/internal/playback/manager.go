@@ -334,6 +334,32 @@ func (m *Manager) sources(ctx context.Context, item core.Item) (sources []core.M
 	return sources, local, nil
 }
 
+// sourcesForStart loads local/cloud file sources first and only queries
+// remote MediaSourceProvider plugins when the item has no file sources or
+// the caller explicitly requested a source ID not found among its files.
+func (m *Manager) sourcesForStart(ctx context.Context, item core.Item, requested core.ID) (sources []core.MediaSource, local int, err error) {
+	sources, err = m.cfg.Store.MediaSources().ListForItem(ctx, item.ID)
+	if err != nil {
+		return nil, 0, err
+	}
+	local = len(sources)
+	if m.cfg.RemoteSources == nil {
+		return sources, local, nil
+	}
+	if local > 0 {
+		if requested.IsZero() {
+			return sources, local, nil
+		}
+		for i := range sources {
+			if sources[i].ID == requested {
+				return sources, local, nil
+			}
+		}
+	}
+	sources = append(sources, m.cfg.RemoteSources(ctx, item)...)
+	return sources, local, nil
+}
+
 // Sources returns the media sources a user may play an item from: its
 // files, then those read over HTTP, which number len(sources) - local.
 func (m *Manager) Sources(ctx context.Context, user *core.User, itemID core.ID) (sources []core.MediaSource, local int, err error) {
@@ -403,7 +429,7 @@ func (m *Manager) Start(ctx context.Context, r Request) (*Playback, error) {
 	if err != nil {
 		return nil, err
 	}
-	mediaSources, local, err := m.sources(ctx, item)
+	mediaSources, local, err := m.sourcesForStart(ctx, item, r.SourceID)
 	if err != nil {
 		return nil, err
 	}

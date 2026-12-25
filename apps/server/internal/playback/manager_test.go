@@ -528,14 +528,22 @@ func TestRemoteSource(t *testing.T) {
 			{Index: 1, Kind: core.StreamAudio, Codec: "aac", Channels: 2, SampleRate: 48000},
 		},
 	}
+	var remoteCalls int
 	e.m = NewManager(Config{Store: e.store, Dir: t.TempDir(), MetadataDir: t.TempDir(), RemoteSources: func(context.Context, core.Item) []core.MediaSource {
+		remoteCalls++
 		return []core.MediaSource{remote}
 	}})
-	// Local sources come first.
+	// Local sources come first and do not invoke RemoteSources on Start.
 	if p := e.start(t, Request{}); p.Remote() || p.Source().ID != e.source {
 		t.Errorf("got = %s (remote %v), want the local source %s", p.Source().ID, p.Remote(), e.source)
 	}
+	if remoteCalls != 0 {
+		t.Errorf("remoteCalls after local start = %d, want 0", remoteCalls)
+	}
 	p := e.start(t, Request{SourceID: remote.ID})
+	if remoteCalls != 1 {
+		t.Errorf("remoteCalls after remote start = %d, want 1", remoteCalls)
+	}
 	if !p.Remote() || p.Method != decision.DirectPlay || p.URL() != "media/"+p.ID+"/stream.mp4" {
 		t.Fatalf("got = %s %s (remote %v), want direct play of the remote source as stream.mp4", p.Method, p.URL(), p.Remote())
 	}

@@ -504,6 +504,9 @@ func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyric
 }
 
 func (p *plugin) GetMediaSources(ctx context.Context, req *pluginv1.GetMediaSourcesRequest) (*pluginv1.GetMediaSourcesResponse, error) {
+	if kind := req.GetKind(); kind != pluginv1.MediaKind_MEDIA_KIND_UNSPECIFIED && kind != pluginv1.MediaKind_MEDIA_KIND_TRACK {
+		return &pluginv1.GetMediaSourcesResponse{}, nil
+	}
 	mid := req.GetExternalIds()["qqmusic"]
 	if mid == "" {
 		return &pluginv1.GetMediaSourcesResponse{}, nil

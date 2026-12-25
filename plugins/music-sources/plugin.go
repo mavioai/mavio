@@ -101,6 +101,9 @@ func (p *plugin) Shutdown(context.Context, *pluginv1.ShutdownRequest) (*pluginv1
 }
 
 func (p *plugin) GetMediaSources(ctx context.Context, req *pluginv1.GetMediaSourcesRequest) (*pluginv1.GetMediaSourcesResponse, error) {
+	if kind := req.GetKind(); kind != pluginv1.MediaKind_MEDIA_KIND_UNSPECIFIED && kind != pluginv1.MediaKind_MEDIA_KIND_TRACK {
+		return &pluginv1.GetMediaSourcesResponse{}, nil
+	}
 	p.mu.RLock()
 	enabled := p.cfg.previewsEnabled()
 	p.mu.RUnlock()
