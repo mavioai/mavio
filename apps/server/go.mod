@@ -1,6 +1,6 @@
 module github.com/mavioai/mavio/apps/server
 
-go 1.27.3
+go 1.27.5
 
 require (
 	buf.build/go/protovalidate v1.4.0

@@ -1,6 +1,6 @@
 module github.com/mavioai/mavio/plugins/indexers
 
-go 1.27.3
+go 1.27.5
 
 require (
 	connectrpc.com/connect v1.21.0

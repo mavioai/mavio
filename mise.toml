@@ -1,11 +1,11 @@
 [tools]
-go = "1.27.3"
+go = "1.27.5"
 node = "26.11.1"
 pnpm = "12.11.2"
-# TypeScript process plugins (plugins/agent), compiled to executables.
+# TypeScript process plugins, compiled to executables.
 bun = "1.4.3"
-# Python process plugins (plugins/pipecat) and the Python plugin SDK, in the
-# uv workspace of the root pyproject.toml.
+# Python plugin SDK (libs/plugin/python) and third-party Python process
+# plugins, in the uv workspace of the root pyproject.toml.
 python = "3.14.8"
 uv = "0.13.1"
 buf = "1.73.0"
