@@ -275,6 +275,9 @@ func opusSampleRate(rate int) int {
 // file into a progressive stream written to output.
 func (p *Planner) ProgressiveAudioArgs(j *Job, output string) []string {
 	args := p.inputArgs(j)
+	if j.Duration > 0 {
+		args = append(args, "-t", formatTime(j.Duration))
+	}
 	args = append(args, "-threads", strconv.Itoa(p.Options.Threads), "-vn")
 	encoder := p.AudioEncoder(j)
 	if j.AudioBitrate > 0 && !slices.Contains(losslessAudioCodecs, strings.ToLower(j.AudioCodec)) {

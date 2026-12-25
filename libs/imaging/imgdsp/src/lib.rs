@@ -1,6 +1,8 @@
 //! SIMD-accelerated RGBA image resizing and 3x3 sharpening for Mavio's
 //! `libs/imaging` package, compiled to `wasm32-unknown-unknown` with `+simd128`.
 
+mod palette;
+
 use std::alloc::{Layout, alloc, dealloc};
 use std::cell::RefCell;
 use std::slice;
@@ -106,6 +108,36 @@ pub unsafe extern "C" fn img_resize_rgba(
 
     if sharpen != 0 {
         sharpen_rgba_slice(dst_bytes, dst_w as usize, dst_h as usize);
+    }
+    0
+}
+
+/// Extracts 6 cover-driven palette colors (dominant, vibrant, muted, dark_surface,
+/// light_surface, accent) as 18 RGB bytes into `out_rgb_ptr`.
+///
+/// # Safety
+/// `src_ptr` must hold `w * h * 4` bytes; `out_rgb_ptr` must hold at least 18 writable bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn img_extract_palette(
+    src_ptr: *const u8,
+    w: u32,
+    h: u32,
+    out_rgb_ptr: *mut u8,
+) -> i32 {
+    if src_ptr.is_null() || out_rgb_ptr.is_null() || w == 0 || h == 0 {
+        return -1;
+    }
+    let Some(len) = (w as usize)
+        .checked_mul(h as usize)
+        .and_then(|p| p.checked_mul(4))
+    else {
+        return -1;
+    };
+    let pix = unsafe { slice::from_raw_parts(src_ptr, len) };
+    let pal = palette::extract_palette_rgba(pix, w as usize, h as usize);
+    let out = unsafe { slice::from_raw_parts_mut(out_rgb_ptr, 18) };
+    for (i, rgb) in pal.iter().enumerate() {
+        out[i * 3..i * 3 + 3].copy_from_slice(rgb);
     }
     0
 }

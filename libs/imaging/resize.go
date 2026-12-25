@@ -26,10 +26,16 @@ func ResizeImage(img image.Image, width, height int) image.Image {
 		return img
 	}
 	downscale := b.Dx() > width || b.Dy() > height
+	wasOpaque := opaque(img)
 	dst := image.NewRGBA(image.Rect(0, 0, width, height))
 
 	srcRGBA := toPackedRGBA(img)
 	if err := imgwasm.ResizeRGBA(srcRGBA.Pix, b.Dx(), b.Dy(), dst.Pix, width, height, downscale); err == nil {
+		if wasOpaque {
+			for i := 3; i < len(dst.Pix); i += 4 {
+				dst.Pix[i] = 255
+			}
+		}
 		return dst
 	}
 
@@ -40,6 +46,11 @@ func ResizeImage(img image.Image, width, height int) image.Image {
 	scaler.Scale(dst, dst.Bounds(), img, b, draw.Src, nil)
 	if downscale {
 		Sharpen(dst)
+	}
+	if wasOpaque {
+		for i := 3; i < len(dst.Pix); i += 4 {
+			dst.Pix[i] = 255
+		}
 	}
 	return dst
 }

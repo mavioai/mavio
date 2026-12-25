@@ -94,6 +94,7 @@ type Instance struct {
 	fnVADProcBlock api.Function
 	fnSubBest      api.Function
 	fnSubFull      api.Function
+	fnAudioAnalyze api.Function
 
 	// Reusable scratch allocations inside linear memory.
 	bufSamples wasmBuf
@@ -158,6 +159,7 @@ func newInstance(ctx context.Context) (*Instance, error) {
 		fnVADProcBlock: mod.ExportedFunction("vad_process_block"),
 		fnSubBest:      mod.ExportedFunction("subsync_correlate_best"),
 		fnSubFull:      mod.ExportedFunction("subsync_correlate_full"),
+		fnAudioAnalyze: mod.ExportedFunction("audio_analyze_pcm"),
 	}
 	return inst, nil
 }
@@ -427,6 +429,89 @@ func (inst *Instance) CorrelateFull(ctx context.Context, ref, sub []float32) ([]
 	out := make([]float64, gotN)
 	for i := range out {
 		out[i] = math.Float64frombits(binary.LittleEndian.Uint64(raw[8*i:]))
+	}
+	return out, nil
+}
+
+// AudioAnalysisRaw mirrors the #[repr(C)] AudioAnalysisOutput in Rust dspwasm.
+type AudioAnalysisRaw struct {
+	LoudnessLUFS     float64
+	TruePeakDBTP     float64
+	FadeInMS         int64
+	FadeOutMS        int64
+	BPM              float64
+	BPMConfidence    float64
+	Energy           float64
+	Danceability     float64
+	Valence          float64
+	Acousticness     float64
+	KeyIndex         int32
+	IsMajor          int32
+	KeyConfidence    float64
+	DurationMS       int64
+	FingerprintCount uint32
+	WaveformPeaks    [128]uint8
+	Fingerprint      [64]uint32
+}
+
+// AudioAnalyzePCM runs in-core audio DSP analysis on interleaved float32 PCM samples.
+func (inst *Instance) AudioAnalyzePCM(ctx context.Context, samples []float32, channels, sampleRate int) (AudioAnalysisRaw, error) {
+	var out AudioAnalysisRaw
+	if len(samples) == 0 || channels <= 0 || sampleRate <= 0 {
+		return out, errors.New("dspwasm: invalid PCM parameters")
+	}
+	const structSize = 112 + 128 + 256 // 496 bytes
+	sBytes := uint32(len(samples) * 4)
+	sPtr, err := inst.ensure(ctx, &inst.bufSamples, sBytes)
+	if err != nil {
+		return out, err
+	}
+	oPtr, err := inst.ensure(ctx, &inst.bufOut, structSize)
+	if err != nil {
+		return out, err
+	}
+	mem := inst.mod.Memory()
+	if !mem.Write(sPtr, float32ToBytes(samples)) {
+		return out, errors.New("dspwasm: write PCM failed")
+	}
+	rc, err := inst.fnAudioAnalyze.Call(
+		ctx,
+		uint64(sPtr), uint64(len(samples)),
+		uint64(channels), uint64(sampleRate),
+		uint64(oPtr),
+	)
+	if err != nil {
+		return out, err
+	}
+	if int32(rc[0]) != 0 {
+		return out, fmt.Errorf("dspwasm: audio_analyze_pcm failed (%d)", int32(rc[0]))
+	}
+	raw, ok := mem.Read(oPtr, structSize)
+	if !ok {
+		return out, errors.New("dspwasm: read analysis result failed")
+	}
+	f64 := func(off int) float64 { return math.Float64frombits(binary.LittleEndian.Uint64(raw[off:])) }
+	i64 := func(off int) int64 { return int64(binary.LittleEndian.Uint64(raw[off:])) }
+	i32 := func(off int) int32 { return int32(binary.LittleEndian.Uint32(raw[off:])) }
+
+	out.LoudnessLUFS = f64(0)
+	out.TruePeakDBTP = f64(8)
+	out.FadeInMS = i64(16)
+	out.FadeOutMS = i64(24)
+	out.BPM = f64(32)
+	out.BPMConfidence = f64(40)
+	out.Energy = f64(48)
+	out.Danceability = f64(56)
+	out.Valence = f64(64)
+	out.Acousticness = f64(72)
+	out.KeyIndex = i32(80)
+	out.IsMajor = i32(84)
+	out.KeyConfidence = f64(88)
+	out.DurationMS = i64(96)
+	out.FingerprintCount = binary.LittleEndian.Uint32(raw[104:108])
+	copy(out.WaveformPeaks[:], raw[112:112+128])
+	for i := range out.Fingerprint {
+		out.Fingerprint[i] = binary.LittleEndian.Uint32(raw[240+4*i:])
 	}
 	return out, nil
 }

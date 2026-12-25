@@ -69,6 +69,7 @@ type instance struct {
 	fnDealloc api.Function
 	fnResize  api.Function
 	fnSharpen api.Function
+	fnPalette api.Function
 
 	bufSrc wasmBuf
 	bufDst wasmBuf
@@ -89,6 +90,7 @@ func newInstance(ctx context.Context) (*instance, error) {
 		fnDealloc: mod.ExportedFunction("img_dealloc"),
 		fnResize:  mod.ExportedFunction("img_resize_rgba"),
 		fnSharpen: mod.ExportedFunction("img_sharpen_rgba"),
+		fnPalette: mod.ExportedFunction("img_extract_palette"),
 	}, nil
 }
 
@@ -200,4 +202,45 @@ func SharpenRGBA(pix []byte, w, h int) error {
 	}
 	copy(pix[:pixLen], out)
 	return nil
+}
+
+// ExtractPaletteRGBA extracts six RGB triples (dominant, vibrant, muted,
+// dark_surface, light_surface, accent) from RGBA8 pixels.
+func ExtractPaletteRGBA(pix []byte, w, h int) ([6][3]uint8, error) {
+	var pal [6][3]uint8
+	ctx := context.Background()
+	inst, err := pool.acquire(ctx)
+	if err != nil {
+		return pal, err
+	}
+	defer pool.release(inst)
+
+	pixLen := uint32(w * h * 4)
+	srcPtr, err := inst.ensure(ctx, &inst.bufSrc, pixLen)
+	if err != nil {
+		return pal, err
+	}
+	dstPtr, err := inst.ensure(ctx, &inst.bufDst, 18)
+	if err != nil {
+		return pal, err
+	}
+	mem := inst.mod.Memory()
+	if !mem.Write(srcPtr, pix[:pixLen]) {
+		return pal, errors.New("imgwasm: write pixels failed")
+	}
+	rc, err := inst.fnPalette.Call(ctx, uint64(srcPtr), uint64(w), uint64(h), uint64(dstPtr))
+	if err != nil {
+		return pal, err
+	}
+	if int32(rc[0]) != 0 {
+		return pal, fmt.Errorf("imgwasm: img_extract_palette failed (%d)", int32(rc[0]))
+	}
+	out, ok := mem.Read(dstPtr, 18)
+	if !ok {
+		return pal, errors.New("imgwasm: read palette failed")
+	}
+	for i := range 6 {
+		pal[i] = [3]uint8{out[i*3], out[i*3+1], out[i*3+2]}
+	}
+	return pal, nil
 }

@@ -2,6 +2,7 @@
 //! `libs/media` package. Compiled to `wasm32-unknown-unknown` with `+simd128`
 //! and executed in-process on wazero with zero CGO.
 
+mod audio_analysis;
 mod subsync;
 mod vad;
 
@@ -248,4 +249,31 @@ pub unsafe extern "C" fn subsync_correlate_full(
             None => -1,
         }
     })
+}
+
+/// Runs EBU R128 loudness, fade-in/fade-out edges, BPM, key, energy/mood descriptors,
+/// 128-bin waveform peaks, and acoustic chroma subfingerprints on interleaved f32 PCM.
+/// Writes an `AudioAnalysisOutput` struct directly to `out_ptr`.
+/// Returns 0 on success, negative on error.
+///
+/// # Safety
+/// `samples_ptr` must hold `total_samples` f32 values; `out_ptr` must point to a valid
+/// writable `AudioAnalysisOutput` buffer.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn audio_analyze_pcm(
+    samples_ptr: *const f32,
+    total_samples: usize,
+    channels: u32,
+    sample_rate: u32,
+    out_ptr: *mut audio_analysis::AudioAnalysisOutput,
+) -> i32 {
+    if samples_ptr.is_null() || out_ptr.is_null() || total_samples == 0 || channels == 0 {
+        return -1;
+    }
+    let samples = unsafe { slice::from_raw_parts(samples_ptr, total_samples) };
+    let res = audio_analysis::analyze_pcm(samples, channels as usize, sample_rate);
+    unsafe {
+        *out_ptr = res;
+    }
+    0
 }

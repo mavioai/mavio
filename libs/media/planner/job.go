@@ -56,6 +56,9 @@ type Job struct {
 
 	// Start is the position to start at.
 	Start time.Duration
+	// Duration bounds the output length when positive (e.g. CUE single-file
+	// album virtual tracks sliced out of a parent image).
+	Duration time.Duration
 	// CopyTimestamps keeps the source timestamps.
 	CopyTimestamps bool
 

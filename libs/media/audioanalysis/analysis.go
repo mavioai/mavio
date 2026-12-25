@@ -1,0 +1,177 @@
+package audioanalysis
+
+import (
+	"bytes"
+	"context"
+	"encoding/base64"
+	"encoding/binary"
+	"fmt"
+	"io"
+	"math"
+	"os/exec"
+	"strconv"
+	"time"
+
+	"github.com/mavioai/mavio/libs/media/internal/dspwasm"
+)
+
+// Result holds the complete acoustic profile of a single track.
+type Result struct {
+	LoudnessLUFS  float64
+	TruePeakDBTP  float64
+	FadeIn        time.Duration
+	FadeOut       time.Duration
+	BPM           float64
+	BPMConfidence float64
+	Key           string
+	KeyConfidence float64
+	Energy        float64
+	Danceability  float64
+	Valence       float64
+	Acousticness  float64
+	WaveformPeaks []uint8
+	Fingerprint   string
+	Duration      time.Duration
+}
+
+var pitchNames = [12]string{"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"}
+
+var defaultPool = dspwasm.NewPool(nil)
+
+// AnalyzePCM runs DSP audio analysis on interleaved float32 PCM samples.
+func AnalyzePCM(ctx context.Context, samples []float32, channels, sampleRate int) (*Result, error) {
+	inst, err := defaultPool.Acquire(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("audioanalysis: acquire wasm: %w", err)
+	}
+	defer defaultPool.Release(inst)
+
+	raw, err := inst.AudioAnalyzePCM(ctx, samples, channels, sampleRate)
+	if err != nil {
+		return nil, fmt.Errorf("audioanalysis: analyze: %w", err)
+	}
+
+	keyName := ""
+	if raw.KeyIndex >= 0 && int(raw.KeyIndex) < len(pitchNames) {
+		mode := "minor"
+		if raw.IsMajor != 0 {
+			mode = "major"
+		}
+		keyName = pitchNames[raw.KeyIndex] + " " + mode
+	}
+
+	peaks := make([]uint8, len(raw.WaveformPeaks))
+	copy(peaks, raw.WaveformPeaks[:])
+
+	fp := ""
+	if raw.FingerprintCount > 0 {
+		n := min(int(raw.FingerprintCount), len(raw.Fingerprint))
+		buf := make([]byte, n*4)
+		for i := range n {
+			binary.LittleEndian.PutUint32(buf[i*4:], raw.Fingerprint[i])
+		}
+		fp = base64.RawURLEncoding.EncodeToString(buf)
+	}
+
+	return &Result{
+		LoudnessLUFS:  raw.LoudnessLUFS,
+		TruePeakDBTP:  raw.TruePeakDBTP,
+		FadeIn:        time.Duration(raw.FadeInMS) * time.Millisecond,
+		FadeOut:       time.Duration(raw.FadeOutMS) * time.Millisecond,
+		BPM:           raw.BPM,
+		BPMConfidence: raw.BPMConfidence,
+		Key:           keyName,
+		KeyConfidence: raw.KeyConfidence,
+		Energy:        raw.Energy,
+		Danceability:  raw.Danceability,
+		Valence:       raw.Valence,
+		Acousticness:  raw.Acousticness,
+		WaveformPeaks: peaks,
+		Fingerprint:   fp,
+		Duration:      time.Duration(raw.DurationMS) * time.Millisecond,
+	}, nil
+}
+
+// FingerprintSimilarity returns a normalized similarity in [0, 1] between two
+// base64url chroma subfingerprints produced by AnalyzePCM (1.0 = identical).
+func FingerprintSimilarity(a, b string) float64 {
+	if a == "" || b == "" {
+		return 0
+	}
+	ba, err1 := base64.RawURLEncoding.DecodeString(a)
+	bb, err2 := base64.RawURLEncoding.DecodeString(b)
+	if err1 != nil || err2 != nil || len(ba) < 4 || len(bb) < 4 {
+		return 0
+	}
+	n := min(len(ba), len(bb))
+	same := 0
+	total := n * 8
+	for i := range n {
+		diff := ba[i] ^ bb[i]
+		for bit := range 8 {
+			if diff&(1<<bit) == 0 {
+				same++
+			}
+		}
+	}
+	return float64(same) / float64(total)
+}
+
+// AnalyzeFile decodes filePath (optionally sliced to [start, end] for CUE
+// virtual tracks) via ffmpeg into 22050 Hz stereo float32 PCM and runs
+// AnalyzePCM.
+func AnalyzeFile(ctx context.Context, ffmpegPath, filePath string, start, end time.Duration) (*Result, error) {
+	if ffmpegPath == "" {
+		ffmpegPath = "ffmpeg"
+	}
+	const targetRate = 22050
+	const targetChannels = 2
+
+	args := []string{"-hide_banner", "-nostdin", "-loglevel", "error"}
+	if start > 0 {
+		args = append(args, "-ss", strconv.FormatFloat(start.Seconds(), 'f', 3, 64))
+	}
+	args = append(args, "-i", filePath)
+	if end > start {
+		args = append(args, "-t", strconv.FormatFloat((end-start).Seconds(), 'f', 3, 64))
+	}
+	// Cap analysis window at 12 minutes to bound memory on huge DJ mixes/single-file albums.
+	if end <= start {
+		args = append(args, "-t", "720")
+	}
+	args = append(args,
+		"-vn",
+		"-ac", strconv.Itoa(targetChannels),
+		"-ar", strconv.Itoa(targetRate),
+		"-f", "f32le",
+		"pipe:1",
+	)
+
+	cmd := exec.CommandContext(ctx, ffmpegPath, args...)
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		return nil, fmt.Errorf("audioanalysis: stdout pipe: %w", err)
+	}
+	if err := cmd.Start(); err != nil {
+		return nil, fmt.Errorf("audioanalysis: start ffmpeg: %w", err)
+	}
+	rawBytes, readErr := io.ReadAll(stdout)
+	waitErr := cmd.Wait()
+	if readErr != nil {
+		return nil, fmt.Errorf("audioanalysis: read pcm: %w", readErr)
+	}
+	if waitErr != nil {
+		return nil, fmt.Errorf("audioanalysis: ffmpeg failed (%s): %w", stderr.String(), waitErr)
+	}
+	nSamples := len(rawBytes) / 4
+	if nSamples == 0 {
+		return nil, fmt.Errorf("audioanalysis: no audio samples decoded from %q", filePath)
+	}
+	samples := make([]float32, nSamples)
+	for i := range nSamples {
+		samples[i] = math.Float32frombits(binary.LittleEndian.Uint32(rawBytes[i*4:]))
+	}
+	return AnalyzePCM(ctx, samples, targetChannels, targetRate)
+}
