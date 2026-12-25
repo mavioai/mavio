@@ -646,8 +646,19 @@ func defaultCatalog() *serviceCatalog {
 		},
 	}
 
-	trans := []serviceDef{
-		{
+	trans := make([]serviceDef, 0, 3)
+	if mlxWhisperSupported() {
+		trans = append(trans, serviceDef{
+			name:        mlxServiceName,
+			displayName: "Whisper (MLX)",
+			settings:    append(append([]settingField(nil), mlxSettings...), transcriberLanguagesSetting),
+			models:      func(s map[string]any) []modelRef { return []modelRef{mlxWhisperModel(strSetting(s, "model"))} },
+			languages:   transcriberLanguages,
+			quality:     func(s map[string]any) int { return mlxQuality[strSetting(s, "model")] },
+		})
+	}
+	trans = append(trans,
+		serviceDef{
 			name:        containerName,
 			displayName: "Speaches",
 			settings:    append(append([]settingField(nil), whisperSettings...), transcriberLanguagesSetting),
@@ -655,7 +666,7 @@ func defaultCatalog() *serviceCatalog {
 			languages:   transcriberLanguages,
 			quality:     func(s map[string]any) int { return whisperQuality[strSetting(s, "model")] },
 		},
-		{
+		serviceDef{
 			name:        "openai",
 			displayName: "OpenAI-compatible",
 			settings: append(append([]settingField(nil), openaiSettings...),
@@ -664,7 +675,7 @@ func defaultCatalog() *serviceCatalog {
 			),
 			languages: transcriberLanguages,
 		},
-	}
+	)
 
 	cat := &serviceCatalog{
 		recognition:   make(map[string]serviceDef, len(rec)),

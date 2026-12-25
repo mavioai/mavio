@@ -9,6 +9,7 @@ import (
 	"math/cmplx"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sync"
 )
 
@@ -189,28 +190,48 @@ func reflectPad(src []float32, pad int) []float32 {
 
 func stftMDX(fft *mdxFFT, left, right, window []float32) []float32 {
 	pad := mdxNFFT / 2
+	sameChannel := len(left) == len(right) && len(left) > 0 && &left[0] == &right[0]
 	padL := reflectPad(left, pad)
-	padR := reflectPad(right, pad)
+	var padR []float32
+	if !sameChannel {
+		padR = reflectPad(right, pad)
+	}
 	// Output shape: (1, 4, mdxDimF, mdxDimT)
 	plane := mdxDimF * mdxDimT
 	out := make([]float32, 4*plane)
-	inBuf := make([]complex128, mdxNFFT)
-	outBuf := make([]complex128, mdxNFFT)
 
-	for ch, padded := range [][]float32{padL, padR} {
+	channels := [][]float32{padL}
+	if !sameChannel {
+		channels = append(channels, padR)
+	}
+	workers := min(max(runtime.NumCPU(), 1), 8)
+	var wg sync.WaitGroup
+	for ch, padded := range channels {
 		reBase := (ch * 2) * plane
 		imBase := (ch*2 + 1) * plane
-		for t := range mdxDimT {
-			start := t * mdxHop
-			for i := range mdxNFFT {
-				inBuf[i] = complex(float64(padded[start+i]*window[i]), 0)
-			}
-			fft.transform(inBuf, outBuf, false)
-			for f := range mdxDimF {
-				out[reBase+f*mdxDimT+t] = float32(real(outBuf[f]))
-				out[imBase+f*mdxDimT+t] = float32(imag(outBuf[f]))
-			}
+		wg.Add(workers)
+		for w := range workers {
+			go func(wIdx int, src []float32, reOff, imOff int) {
+				defer wg.Done()
+				inBuf := make([]complex128, mdxNFFT)
+				outBuf := make([]complex128, mdxNFFT)
+				for t := wIdx; t < mdxDimT; t += workers {
+					start := t * mdxHop
+					for i := range mdxNFFT {
+						inBuf[i] = complex(float64(src[start+i]*window[i]), 0)
+					}
+					fft.transform(inBuf, outBuf, false)
+					for f := range mdxDimF {
+						out[reOff+f*mdxDimT+t] = float32(real(outBuf[f]))
+						out[imOff+f*mdxDimT+t] = float32(imag(outBuf[f]))
+					}
+				}
+			}(w, padded, reBase, imBase)
 		}
+		wg.Wait()
+	}
+	if sameChannel {
+		copy(out[2*plane:4*plane], out[0:2*plane])
 	}
 	return out
 }
@@ -223,29 +244,54 @@ func istftMDX(fft *mdxFFT, spec []float32, window []float32) (left, right []floa
 	winSq := make([]float32, total)
 	plane := mdxDimF * mdxDimT
 
-	inBuf := make([]complex128, mdxNFFT)
-	outBuf := make([]complex128, mdxNFFT)
-
 	for t := range mdxDimT {
 		start := t * mdxHop
 		for i := range mdxNFFT {
 			winSq[start+i] += window[i] * window[i]
 		}
-		for ch, dst := range [][]float32{outL, outR} {
-			reBase := (ch * 2) * plane
-			imBase := (ch*2 + 1) * plane
-			clear(inBuf)
-			for f := range mdxDimF {
-				c := complex(float64(spec[reBase+f*mdxDimT+t]), float64(spec[imBase+f*mdxDimT+t]))
-				inBuf[f] = c
-				if f > 0 && f < mdxNFFT/2 {
-					inBuf[mdxNFFT-f] = cmplx.Conj(c)
+	}
+
+	workers := min(max(runtime.NumCPU(), 1), 8)
+	partL := make([][]float32, workers)
+	partR := make([][]float32, workers)
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for w := range workers {
+		partL[w] = make([]float32, total)
+		partR[w] = make([]float32, total)
+		go func(wIdx int) {
+			defer wg.Done()
+			inBuf := make([]complex128, mdxNFFT)
+			outBuf := make([]complex128, mdxNFFT)
+			pL, pR := partL[wIdx], partR[wIdx]
+			for t := wIdx; t < mdxDimT; t += workers {
+				start := t * mdxHop
+				for ch, dst := range [][]float32{pL, pR} {
+					reBase := (ch * 2) * plane
+					imBase := (ch*2 + 1) * plane
+					clear(inBuf)
+					for f := range mdxDimF {
+						c := complex(float64(spec[reBase+f*mdxDimT+t]), float64(spec[imBase+f*mdxDimT+t]))
+						inBuf[f] = c
+						if f > 0 && f < mdxNFFT/2 {
+							inBuf[mdxNFFT-f] = cmplx.Conj(c)
+						}
+					}
+					fft.transform(inBuf, outBuf, true)
+					for i := range mdxNFFT {
+						dst[start+i] += float32(real(outBuf[i])) * window[i]
+					}
 				}
 			}
-			fft.transform(inBuf, outBuf, true)
-			for i := range mdxNFFT {
-				dst[start+i] += float32(real(outBuf[i])) * window[i]
-			}
+		}(w)
+	}
+	wg.Wait()
+
+	for w := range workers {
+		pL, pR := partL[w], partR[w]
+		for i := range total {
+			outL[i] += pL[i]
+			outR[i] += pR[i]
 		}
 	}
 	for i := range total {

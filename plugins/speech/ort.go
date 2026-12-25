@@ -6,6 +6,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -78,6 +79,7 @@ type ortAPI struct {
 	releaseValue                  func(val uintptr)
 	releaseTensorTypeAndShapeInfo func(info uintptr)
 	releaseSessionOptions         func(opts uintptr)
+	appendCoreML                  func(opts uintptr, flags uint32) uintptr
 
 	env     uintptr
 	memInfo uintptr
@@ -201,6 +203,14 @@ func loadORT(searchDirs ...string) (*ortAPI, error) {
 	purego.RegisterFunc(&api.releaseTensorTypeAndShapeInfo, slot(idxReleaseTensorTypeAndShapeInfo))
 	purego.RegisterFunc(&api.releaseSessionOptions, slot(idxReleaseSessionOptions))
 
+	// On macOS, optionally enable Apple CoreML (GPU/ANE) acceleration when
+	// libonnxruntime.dylib exports OrtSessionOptionsAppendExecutionProvider_CoreML.
+	if runtime.GOOS == "darwin" {
+		if fn, err := lookupCoreMLEP(handle); err == nil {
+			api.appendCoreML = fn
+		}
+	}
+
 	logID := []byte("mavio\x00")
 	if err := api.check(api.createEnv(ortLoggingLevelWarning, &logID[0], &api.env)); err != nil {
 		return nil, fmt.Errorf("OrtCreateEnv: %w", err)
@@ -262,21 +272,42 @@ func newORTSession(modelPath string, searchDirs ...string) (*ortSession, error) 
 	defer api.releaseSessionOptions(opts)
 	_ = api.check(api.setSessionGraphOptLevel(opts, ortEnableAll))
 	threads := runtime.NumCPU()
-	if threads > 4 {
-		threads = 4
+	if threads > 8 {
+		threads = 8
 	}
 	if threads < 1 {
 		threads = 1
 	}
 	_ = api.check(api.setIntraOpNumThreads(opts, int32(threads)))
 
+	// Prefer CoreML (Apple Silicon GPU/ANE) on macOS, falling back to CPU if
+	// the model contains unsupported operators or CoreML initialization fails.
 	pathArg, keep := ortPathArg(modelPath)
 	var sess uintptr
-	err = api.check(api.createSession(api.env, pathArg, opts, &sess))
-	runtime.KeepAlive(keep)
-	if err != nil {
-		return nil, fmt.Errorf("OrtCreateSession(%s): %w", modelPath, err)
+	if api.appendCoreML != nil {
+		var coremlOpts uintptr
+		if err := api.check(api.createSessionOptions(&coremlOpts)); err == nil {
+			_ = api.check(api.setSessionGraphOptLevel(coremlOpts, ortEnableAll))
+			_ = api.check(api.setIntraOpNumThreads(coremlOpts, int32(threads)))
+			if epErr := api.check(api.appendCoreML(coremlOpts, 0)); epErr == nil {
+				if cerr := api.check(api.createSession(api.env, pathArg, coremlOpts, &sess)); cerr == nil {
+					slog.Info("onnxruntime session enabled CoreML acceleration", "model", filepath.Base(modelPath))
+				} else {
+					slog.Warn("onnxruntime CoreML session failed, falling back to CPU", "model", filepath.Base(modelPath), "err", cerr)
+					sess = 0
+				}
+			}
+			api.releaseSessionOptions(coremlOpts)
+		}
 	}
+	if sess == 0 {
+		err = api.check(api.createSession(api.env, pathArg, opts, &sess))
+		runtime.KeepAlive(keep)
+		if err != nil {
+			return nil, fmt.Errorf("OrtCreateSession(%s): %w", modelPath, err)
+		}
+	}
+	runtime.KeepAlive(keep)
 
 	var inPtr, outPtr *byte
 	if err := api.check(api.sessionGetInputName(sess, 0, api.alloc, &inPtr)); err != nil {

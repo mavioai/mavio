@@ -505,10 +505,12 @@ func (p *pipecatPlugin) Health(_ context.Context, _ *pluginv1.HealthRequest) (*p
 }
 
 func (p *pipecatPlugin) Shutdown(_ context.Context, _ *pluginv1.ShutdownRequest) (*pluginv1.ShutdownResponse, error) {
+	p.speech.models.mlx.close()
 	return &pluginv1.ShutdownResponse{}, nil
 }
 
 func (p *pipecatPlugin) close(ctx context.Context) {
+	p.speech.models.mlx.close()
 	p.speech.models.aligner.release()
 	p.speech.models.vocalSeparator.release()
 	if p.runtimes != nil {

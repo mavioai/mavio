@@ -33,6 +33,7 @@ type speachesClient struct {
 	mu      sync.RWMutex
 	address string
 	state   string
+	hasAt   map[string]time.Time
 }
 
 func newSpeachesClient(hostHTTP *http.Client, address string, log *slog.Logger) *speachesClient {
@@ -48,6 +49,7 @@ func newSpeachesClient(hostHTTP *http.Client, address string, log *slog.Logger) 
 		httpClient: &http.Client{},
 		log:        log,
 		address:    strings.TrimRight(address, "/"),
+		hasAt:      make(map[string]time.Time),
 	}
 }
 
@@ -65,8 +67,12 @@ func (s *speachesClient) baseURL() (string, error) {
 }
 
 func (s *speachesClient) setAddress(address, state string) {
+	addr := strings.TrimRight(address, "/")
 	s.mu.Lock()
-	s.address = strings.TrimRight(address, "/")
+	if s.address != addr {
+		clear(s.hasAt)
+	}
+	s.address = addr
 	s.state = state
 	s.mu.Unlock()
 }
@@ -111,8 +117,15 @@ func escapeModelPath(model string) string {
 	return strings.Join(parts, "/")
 }
 
-// has reports whether model is downloaded in speaches.
+// has reports whether model is downloaded in speaches, caching positive hits
+// briefly to avoid flooding speaches during UI polling.
 func (s *speachesClient) has(ctx context.Context, model string) bool {
+	s.mu.RLock()
+	ts, ok := s.hasAt[model]
+	s.mu.RUnlock()
+	if ok && time.Since(ts) < 30*time.Second {
+		return true
+	}
 	u, err := s.modelURL(model)
 	if err != nil {
 		return false
@@ -128,7 +141,13 @@ func (s *speachesClient) has(ctx context.Context, model string) bool {
 		return false
 	}
 	_ = resp.Body.Close()
-	return resp.StatusCode == http.StatusOK
+	if resp.StatusCode == http.StatusOK {
+		s.mu.Lock()
+		s.hasAt[model] = time.Now()
+		s.mu.Unlock()
+		return true
+	}
+	return false
 }
 
 // download asks speaches to download model into its volume.
@@ -150,6 +169,9 @@ func (s *speachesClient) download(ctx context.Context, model string) error {
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, 200))
 		return fmt.Errorf("download %s: %d %s", model, resp.StatusCode, string(body))
 	}
+	s.mu.Lock()
+	s.hasAt[model] = time.Now()
+	s.mu.Unlock()
 	return nil
 }
 

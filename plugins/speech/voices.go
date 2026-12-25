@@ -244,10 +244,8 @@ var piperVoices = []piperVoiceEntry{
 	{"vi_VN-25hours_single-low", 60},
 	{"vi_VN-vais1000-medium", 60},
 	{"vi_VN-vivos-x_low", 27},
-	{"zh_CN-chaowen-medium", 60},
 	{"zh_CN-huayan-medium", 60},
 	{"zh_CN-huayan-x_low", 20},
-	{"zh_CN-xiao_ya-medium", 60},
 }
 
 var kokoroDefaultVoices = []string{

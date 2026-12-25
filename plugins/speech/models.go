@@ -39,8 +39,9 @@ func (m modelRef) String() string {
 	return m.kind + " " + m.name
 }
 
-func whisperModel(name string) modelRef  { return modelRef{kind: "whisper", name: name} }
-func speachesModel(name string) modelRef { return modelRef{kind: "speaches", name: name} }
+func whisperModel(name string) modelRef    { return modelRef{kind: "whisper", name: name} }
+func speachesModel(name string) modelRef   { return modelRef{kind: "speaches", name: name} }
+func mlxWhisperModel(name string) modelRef { return modelRef{kind: "mlx-whisper", name: name} }
 
 var (
 	alignerModel        = modelRef{kind: "aligner"}
@@ -77,6 +78,7 @@ type modelsStore struct {
 	root           string
 	libDir         string
 	speaches       *speachesClient
+	mlx            *mlxEngine
 	aligner        *forcedAligner
 	vocalSeparator *vocalSeparator
 	httpClient     *http.Client
@@ -98,6 +100,7 @@ func newModelsStore(root string, speaches *speachesClient, log *slog.Logger) *mo
 		root:           root,
 		libDir:         libDir,
 		speaches:       speaches,
+		mlx:            newMLXEngine(root, log),
 		aligner:        newForcedAligner(filepath.Join(root, "aligner"), libDir),
 		vocalSeparator: newVocalSeparator(filepath.Join(root, "vocal-separator"), libDir),
 		httpClient:     &http.Client{},
@@ -116,6 +119,8 @@ func (m *modelsStore) ready(ctx context.Context, ref modelRef) bool {
 	switch ref.kind {
 	case "whisper", "speaches":
 		return m.speaches.has(ctx, ref.name)
+	case "mlx-whisper":
+		return m.mlx.modelReady(ref.name)
 	case "aligner":
 		return m.aligner.ready()
 	case "vocal-separator":
@@ -212,6 +217,10 @@ func (m *modelsStore) downloadOne(ctx context.Context, ref modelRef, progress pr
 	switch ref.kind {
 	case "whisper", "speaches":
 		if err := m.speaches.download(ctx, ref.name); err != nil {
+			return err
+		}
+	case "mlx-whisper":
+		if err := m.mlx.download(ctx, ref.name); err != nil {
 			return err
 		}
 	case "aligner":

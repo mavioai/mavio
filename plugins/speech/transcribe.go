@@ -436,6 +436,13 @@ func (t *transcriptionService) TranscribeSpeech(ctx context.Context, req *plugin
 	if req.GetVocalSeparation() && len(pcm) > 0 {
 		vadPCM = t.separateVocals(ctx, pcm)
 	}
+	if eng.Service == mlxServiceName {
+		detected, segments, err := t.transcribeMLX(ctx, settings, pcm, lang, req.GetTranslate(), req.GetPrompt(), !req.GetTranslate(), vadPCM)
+		if err != nil {
+			return nil, err
+		}
+		return buildTranscribeResponse(detected, segments), nil
+	}
 	resolved, err := t.resolveSettings(ctx, eng, settings)
 	if err != nil {
 		return nil, err
@@ -444,7 +451,10 @@ func (t *transcriptionService) TranscribeSpeech(ctx context.Context, req *plugin
 	if err != nil {
 		return nil, err
 	}
+	return buildTranscribeResponse(detected, segments), nil
+}
 
+func buildTranscribeResponse(detected string, segments []timedSegment) *pluginv1.TranscribeSpeechResponse {
 	protoSegs := make([]*pluginv1.SpeechSegment, 0, len(segments))
 	for _, s := range segments {
 		if s.text == "" {
@@ -471,7 +481,53 @@ func (t *transcriptionService) TranscribeSpeech(ctx context.Context, req *plugin
 	return pluginv1.TranscribeSpeechResponse_builder{
 		Language: new(tagOf(detected)),
 		Segments: protoSegs,
-	}.Build(), nil
+	}.Build()
+}
+
+func (t *transcriptionService) transcribeMLX(ctx context.Context, settings map[string]any, pcm []byte, language string, translate bool, prompt string, align bool, vadPCM []byte) (string, []timedSegment, error) {
+	model := strSetting(settings, "model")
+	if !t.models.mlx.modelReady(model) {
+		return "", nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("the MLX Whisper model %s is not downloaded", model))
+	}
+	detected := ""
+	var out []timedSegment
+	totalBytes := max(len(pcm), 1)
+	for offset := 0; offset < totalBytes; offset += sttChunkBytes {
+		startSec := float64(offset) / (sttRate * sttBytesPerSample)
+		endOff := min(offset+sttChunkBytes, len(pcm))
+		chunk := pcm[offset:endOff]
+		var vadChunk []byte
+		if len(vadPCM) == len(pcm) && len(vadPCM) > 0 {
+			vadChunk = vadPCM[offset:endOff]
+		}
+		d, said, err := t.models.mlx.transcribePCM(ctx, model, chunk, language, translate, prompt, vadChunk)
+		if err != nil {
+			return "", nil, connect.NewError(connect.CodeUnavailable, err)
+		}
+		if detected == "" {
+			detected = d
+		}
+		if align && len(said) > 0 {
+			alignLang := language
+			if alignLang == "" {
+				alignLang = tagOf(detected)
+			}
+			said = t.alignSegments(chunk, said, alignLang)
+		}
+		for _, seg := range said {
+			words := make([]timedWord, len(seg.words))
+			for i, w := range seg.words {
+				words[i] = timedWord{start: startSec + w.start, end: startSec + w.end, text: w.text}
+			}
+			out = append(out, timedSegment{
+				start: startSec + seg.start,
+				end:   startSec + seg.end,
+				text:  seg.text,
+				words: words,
+			})
+		}
+	}
+	return detected, out, nil
 }
 
 func (t *transcriptionService) DetectSpeechLanguage(ctx context.Context, req *pluginv1.DetectSpeechLanguageRequest) (*pluginv1.DetectSpeechLanguageResponse, error) {
@@ -490,6 +546,19 @@ func (t *transcriptionService) DetectSpeechLanguage(ctx context.Context, req *pl
 	maxBytes := sttDetectSeconds * sttRate * sttBytesPerSample
 	if len(pcm) > maxBytes {
 		pcm = pcm[:maxBytes]
+	}
+	if eng.Service == mlxServiceName {
+		model := strSetting(settings, "model")
+		if !t.models.mlx.modelReady(model) {
+			return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("the MLX Whisper model %s is not downloaded", model))
+		}
+		detected, _, err := t.models.mlx.transcribePCM(ctx, model, pcm, "", false, "", nil)
+		if err != nil {
+			return nil, connect.NewError(connect.CodeUnavailable, err)
+		}
+		return pluginv1.DetectSpeechLanguageResponse_builder{
+			Language: new(tagOf(detected)),
+		}.Build(), nil
 	}
 	resolved, err := t.resolveSettings(ctx, eng, settings)
 	if err != nil {
@@ -560,6 +629,7 @@ func (t *transcriptionService) postTranscription(ctx context.Context, endpoint, 
 	model := strSetting(settings, "model")
 	_ = mw.WriteField("model", model)
 	_ = mw.WriteField("response_format", "verbose_json")
+	_ = mw.WriteField("stream", "false")
 	_ = mw.WriteField("timestamp_granularities[]", "segment")
 	if language != "" && !translate {
 		_ = mw.WriteField("language", language)
