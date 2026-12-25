@@ -44,7 +44,7 @@ plugins:
     strategy: all
     opt:
       - filter=services
-  # Python for the Python plugin SDK (libs/plugin/python) and plugins/pipecat:
+  # Python for the Python plugin SDK (libs/plugin/python):
   # protobuf's messages and their stubs, built into protoc, and
   # connect-python's services, in the package of gen/python.
   - protoc_builtin: python

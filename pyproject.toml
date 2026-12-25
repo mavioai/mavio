@@ -1,16 +1,8 @@
-# The uv workspace of the Python projects: process plugins written in Python
-# (plugins/pipecat), their SDK (libs/plugin/python) and the contracts' Python
-# messages (libs/proto/gen/python). It is virtual: the root is not a package.
+# The uv workspace of the Python projects: the Python plugin SDK
+# (libs/plugin/python) and the contracts' Python messages
+# (libs/proto/gen/python). It is virtual: the root is not a package.
 [tool.uv.workspace]
-members = ["libs/proto/gen/python", "libs/plugin/python", "plugins/pipecat"]
-
-[tool.uv]
-# Pipecat requires resampy, and numba for it, for a resampler the plugins
-# never use (they resample with soxr), numba's llvmlite alone 180 MB;
-# onnxruntime requires sympy for a shape-inference tool; and mlx-whisper
-# lists torch only for its offline conversion script (never imported during
-# transcribe), saving 132 MB on darwin-arm64.
-exclude-dependencies = ["resampy", "numba", "sympy", "torch"]
+members = ["libs/proto/gen/python", "libs/plugin/python"]
 
 [tool.ruff]
 line-length = 100
@@ -22,8 +14,6 @@ select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "RUF"]
 [tool.pyright]
 pythonVersion = "3.14"
 typeCheckingMode = "strict"
-# Pipecat's annotations leave type arguments out (asyncio.Task, dict).
-reportUnknownMemberType = false
 # The contracts' generated messages are checked as the workspace's source,
 # their stubs (.pyi) beside them.
 extraPaths = ["libs/proto/gen/python/src"]
@@ -31,4 +21,4 @@ extraPaths = ["libs/proto/gen/python/src"]
 exclude = ["**/node_modules", "**/__pycache__", "**/.*", "**/dist"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["mavio", "mavio_pipecat", "mavio_plugin"]
+known-first-party = ["mavio", "mavio_plugin"]

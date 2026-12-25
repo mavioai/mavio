@@ -22,7 +22,7 @@ func TestAssistantSettingsValidate(t *testing.T) {
 		{"retention", func(s *AssistantSettings) { s.RetentionDays = 0 }, false},
 		{"recognizer without plugin", func(s *AssistantSettings) { s.Speech = []AssistantSpeech{{Language: "en", Recognizer: "whisper"}} }, false},
 		{"speech", func(s *AssistantSettings) {
-			s.Speech = []AssistantSpeech{{Language: "en", Recognizer: "dev.mavio.pipecat/r1", Voice: "dev.mavio.pipecat/v1"}, {Language: "zh"}}
+			s.Speech = []AssistantSpeech{{Language: "en", Recognizer: "dev.mavio.speech/r1", Voice: "dev.mavio.speech/v1"}, {Language: "zh"}}
 		}, true},
 		{"voice without plugin", func(s *AssistantSettings) { s.Speech = []AssistantSpeech{{Language: "en", Voice: "alloy"}} }, false},
 		{"language twice", func(s *AssistantSettings) { s.Speech = []AssistantSpeech{{Language: "en"}, {Language: "EN"}} }, false},

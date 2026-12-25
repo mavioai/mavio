@@ -168,7 +168,7 @@ func TestSettingsRoundTrip(t *testing.T) {
 	want.Model = "ai/openai/gpt-5"
 	want.AIAccess = core.AssistantAccessSelected
 	want.AIUsers = []core.ID{core.NewID()}
-	want.Speech = []core.AssistantSpeech{{Language: "en", Recognizer: "dev.mavio.pipecat/r1", Voice: "dev.mavio.pipecat/v1"}, {Language: "zh"}}
+	want.Speech = []core.AssistantSpeech{{Language: "en", Recognizer: "dev.mavio.speech/r1", Voice: "dev.mavio.speech/v1"}, {Language: "zh"}}
 	want.CommitDelay = 0
 	got, err := settingsFromProto(settingsToProto(want))
 	if err != nil {

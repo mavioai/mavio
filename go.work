@@ -1,4 +1,4 @@
-go 1.27.3
+go 1.27.5
 
 use (
 	./apps/desktop
@@ -24,9 +24,11 @@ use (
 	./libs/store
 	./libs/streaming
 	./libs/subtitle
+	./plugins/ai
 	./plugins/dlna
 	./plugins/download-clients
 	./plugins/indexers
+	./plugins/speech
 	./plugins/ratings
 	./plugins/scraper-bangumi
 	./plugins/scraper-douban

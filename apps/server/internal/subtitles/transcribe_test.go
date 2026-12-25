@@ -111,7 +111,7 @@ func newTranscriber(f *fakeTranscriber, infos ...*pluginv1.TranscriberInfo) *tra
 	r := &Runtime{Transcribers: func(context.Context) []speech.Transcriber {
 		var out []speech.Transcriber
 		for _, info := range infos {
-			p := speech.Plugin{ID: "dev.mavio.pipecat", Client: f}
+			p := speech.Plugin{ID: "dev.mavio.speech", Client: f}
 			out = append(out, speech.Transcriber{ID: p.ID + "/" + info.GetId(), Plugin: p, Info: info})
 		}
 		return out
@@ -198,7 +198,7 @@ func TestTranscriptionSearch(t *testing.T) {
 			var got []string
 			for _, s := range resp.GetSubtitles() {
 				got = append(got, s.GetReleaseNames()...)
-				if s.GetProvider() != "dev.mavio.pipecat/whisper" || !slices.Equal(s.GetMatches(), []string{"series", "season", "episode"}) || s.GetFormat() != "srt" {
+				if s.GetProvider() != "dev.mavio.speech/whisper" || !slices.Equal(s.GetMatches(), []string{"series", "season", "episode"}) || s.GetFormat() != "srt" {
 					t.Errorf("subtitle = %v, want whisper's with an episode's matches", s)
 				}
 			}
@@ -246,22 +246,22 @@ func TestTranscriptionByLanguage(t *testing.T) {
 		{
 			name: "japanese", stream: "jpn",
 			want: []string{
-				"dev.mavio.pipecat/kotoba transcribe Japanese audio -> Japanese SRT",
-				"dev.mavio.pipecat/turbo translate Japanese audio -> English SRT",
+				"dev.mavio.speech/kotoba transcribe Japanese audio -> Japanese SRT",
+				"dev.mavio.speech/turbo translate Japanese audio -> English SRT",
 			},
 		},
 		{
 			name: "detected japanese", stream: "und", detect: "ja",
 			want: []string{
-				"dev.mavio.pipecat/kotoba transcribe Japanese audio -> Japanese SRT",
-				"dev.mavio.pipecat/turbo translate Japanese audio -> English SRT",
+				"dev.mavio.speech/kotoba transcribe Japanese audio -> Japanese SRT",
+				"dev.mavio.speech/turbo translate Japanese audio -> English SRT",
 			},
 		},
 		{
 			name: "french", stream: "fre",
 			want: []string{
-				"dev.mavio.pipecat/turbo transcribe French audio -> French SRT",
-				"dev.mavio.pipecat/turbo translate French audio -> English SRT",
+				"dev.mavio.speech/turbo transcribe French audio -> French SRT",
+				"dev.mavio.speech/turbo translate French audio -> English SRT",
 			},
 		},
 	} {
@@ -369,7 +369,7 @@ func TestTranscribeByHand(t *testing.T) {
 	if len(f.transcribed) != 1 || !strings.Contains(f.transcribed[0], "/subtitles/audio/") || !strings.Contains(f.transcribed[0], "?stream=0 en ") || len(f.detections) != 0 {
 		t.Errorf("transcribed = %q with %d detections, want the English audio", f.transcribed, len(f.detections))
 	}
-	if ev.Action != core.SubtitleManual || ev.Language.Language != "en" || ev.Provider != "transcription/dev.mavio.pipecat/whisper" {
+	if ev.Action != core.SubtitleManual || ev.Language.Language != "en" || ev.Provider != "transcription/dev.mavio.speech/whisper" {
 		t.Errorf("event = %+v, want an English transcription by whisper", ev)
 	}
 	if got := e.file(path.Base(ev.Path)); !strings.Contains(got, "Hi") {
@@ -392,8 +392,8 @@ func TestTranscribeByHand(t *testing.T) {
 	}.Build()
 	e.rt.Transcribers = newTranscriber(f, whisperInfo(), english).r.Transcribers
 	for _, c := range []struct{ transcriber, want string }{
-		{"", "transcription/dev.mavio.pipecat/english"},
-		{"transcription/dev.mavio.pipecat/whisper", "transcription/dev.mavio.pipecat/whisper"},
+		{"", "transcription/dev.mavio.speech/english"},
+		{"transcription/dev.mavio.speech/whisper", "transcription/dev.mavio.speech/whisper"},
 	} {
 		ev, err := e.rt.Transcribe(e.ctx, TranscribePayload{ItemID: e.movie.ID, Transcriber: c.transcriber})
 		if err != nil {
@@ -476,7 +476,7 @@ func TestTranscribeResumes(t *testing.T) {
 		t.Fatalf("work folders = %v, %v; want one", dirs, err)
 	}
 	w := &work{dir: filepath.Join(e.rt.WorkDir, dirs[0].Name())}
-	if names := dirNames(t, w.dir); !slices.Equal(names, []string{audioFile, progressFile, "speech.0000.f32", "transcription.en.dev.mavio.pipecat_whisper.000000.srt"}) {
+	if names := dirNames(t, w.dir); !slices.Equal(names, []string{audioFile, progressFile, "speech.0000.f32", "transcription.en.dev.mavio.speech_whisper.000000.srt"}) {
 		t.Errorf("work folder holds %v, want the first segment, its speech and transcription, and the progress", names)
 	}
 	// The failed transcription tells where it stopped, and what it
@@ -508,7 +508,7 @@ func TestTranscribeResumes(t *testing.T) {
 		t.Errorf("retry = %+v, %v; want the progress of the failed one", tr, err)
 	}
 	// A segment transcribed by an earlier attempt is not transcribed again.
-	if err := w.keepSegment("dev.mavio.pipecat/whisper", "en", 0, []subtitle.Cue{{Index: 1, Start: time.Second, End: 2 * time.Second, Text: "Kept"}}); err != nil {
+	if err := w.keepSegment("dev.mavio.speech/whisper", "en", 0, []subtitle.Cue{{Index: 1, Start: time.Second, End: 2 * time.Second, Text: "Kept"}}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -683,7 +683,7 @@ func TestTranscribeRetriesAndCancels(t *testing.T) {
 }
 
 func TestRetryFromStep(t *testing.T) {
-	segment := "transcription.ja.dev.mavio.pipecat_whisper.000000.srt"
+	segment := "transcription.ja.dev.mavio.speech_whisper.000000.srt"
 	at := time.Now()
 	done := TranscriptionStep{Started: &at, Finished: &at, Done: 1, Total: 1, Detail: "x"}
 	full := TranscriptionProgress{Audio: done, Language: done, Transcribe: done, Save: TranscriptionStep{Started: &at}}

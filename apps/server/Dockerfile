@@ -9,15 +9,11 @@
 # The server is cross-compiled on the build machine's own platform, so
 # multi-platform builds need no emulation.
 
-ARG GO_VERSION=1.27.3
+ARG GO_VERSION=1.27.5
 ARG NODE_VERSION=26.11.1
-ARG BUN_VERSION=1.4.3
 ARG RUST_VERSION=1.99.0
 ARG JELLYFIN_FFMPEG_VERSION=8.1.3-1
 ARG RCLONE_VERSION=1.75.2-mavio.7
-ARG UV_VERSION=0.13.1
-
-FROM --platform=$BUILDPLATFORM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
 
 # The assistant's grammar as WASM, which the web UI bundles and the server embeds;
 # rustup installs the toolchain libs/intent/rust-toolchain.toml pins.
@@ -42,29 +38,6 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
 	&& pnpm install --frozen-lockfile --filter @mavio/web... \
 	&& MAVIO_VERSION="$VERSION" pnpm --filter @mavio/web build
 
-# The agent plugin, a TypeScript process plugin compiled by Bun for the target platform.
-FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-trixie-slim AS agent
-ARG TARGETARCH BUN_VERSION
-WORKDIR /src
-COPY . .
-RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
-	npm install -g "$(node -p 'require("./package.json").packageManager')" "bun@${BUN_VERSION}" \
-	&& pnpm install --frozen-lockfile --filter @mavio/plugin-agent... \
-	&& cd plugins/agent && bun scripts/build.ts linux/$TARGETARCH \
-	&& mkdir -p /out/plugins && mv dist/plugin /out/plugins/agent
-
-# The pipecat plugin, a Python process plugin with python-build-standalone and its
-# dependencies' wheels for the target platform.
-FROM --platform=$BUILDPLATFORM golang:${GO_VERSION}-trixie AS pipecat
-ARG TARGETARCH
-WORKDIR /src
-COPY --from=uv /uv /usr/local/bin/uv
-COPY . .
-RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
-	--mount=type=cache,target=/root/.cache/uv \
-	cd tools/plugindist && go run ./cmd/plugindist -python ../../plugins/pipecat \
-	-platform linux/$TARGETARCH -folder /out/plugins/pipecat
-
 FROM --platform=$BUILDPLATFORM golang:${GO_VERSION}-trixie AS server
 ARG TARGETOS TARGETARCH VERSION
 WORKDIR /src
@@ -76,13 +49,23 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
 	-ldflags "-s -w ${VERSION:+-X github.com/mavioai/mavio/apps/server/internal/buildinfo.version=$VERSION}" \
 	-o /out/mavio ./cmd/mavio \
 	&& cd ../../plugins/dlna && mkdir -p /out/plugins/dlna && cp manifest.json /out/plugins/dlna/ \
+	&& cp -r locales /out/plugins/dlna/ \
 	&& CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w" -o /out/plugins/dlna/plugin . \
 	&& cd ../indexers && mkdir -p /out/plugins/indexers && cp manifest.json /out/plugins/indexers/ \
+	&& cp -r locales /out/plugins/indexers/ \
 	&& CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w" -o /out/plugins/indexers/plugin . \
 	&& cd ../download-clients && mkdir -p /out/plugins/download-clients && cp manifest.json /out/plugins/download-clients/ \
+	&& cp -r locales /out/plugins/download-clients/ \
 	&& CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w" -o /out/plugins/download-clients/plugin . \
 	&& cd ../subtitles && mkdir -p /out/plugins/subtitles && cp manifest.json /out/plugins/subtitles/ \
-	&& CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w" -o /out/plugins/subtitles/plugin .
+	&& cp -r locales /out/plugins/subtitles/ \
+	&& CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w" -o /out/plugins/subtitles/plugin . \
+	&& cd ../ai && mkdir -p /out/plugins/ai && cp manifest.json /out/plugins/ai/ \
+	&& cp -r locales /out/plugins/ai/ \
+	&& CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w" -o /out/plugins/ai/plugin . \
+	&& cd ../speech && mkdir -p /out/plugins/speech && cp manifest.json /out/plugins/speech/ \
+	&& cp -r locales /out/plugins/speech/ \
+	&& CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w" -o /out/plugins/speech/plugin .
 
 # Mavio's fork of rclone, the release mise.toml pins.
 FROM --platform=$BUILDPLATFORM debian:trixie-slim AS rclone
@@ -135,8 +118,6 @@ COPY --from=server /out/mavio /usr/local/bin/mavio
 COPY --from=rclone /out/rclone /usr/local/bin/rclone
 # The plugins the image ships, installed into ~/.mavio/plugins on the first start.
 COPY --from=server /out/plugins/ /usr/lib/mavio/plugins/
-COPY --from=agent /out/plugins/ /usr/lib/mavio/plugins/
-COPY --from=pipecat /out/plugins/ /usr/lib/mavio/plugins/
 USER mavio
 # Mavio's home is ~/.mavio, /home/mavio/.mavio, as outside a container: config.toml, the database,
 # plugins, chosen artwork, backups and, in cache/, images, compiled plugins and transcodes. Mount

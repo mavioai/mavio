@@ -101,7 +101,7 @@ func TestLoadPrecedence(t *testing.T) {
 	t.Setenv("MAVIO_ADDR", ":9100")
 	t.Setenv("MAVIO_ADVERTISE_ADDR", "192.168.1.10, fd00::10")
 	o, err := run(t, home, toml, "--addr", ":9200", "--cache-dir", "cache", "--plugin-catalog", "plugins/catalog.json",
-		"--plugin-dev", "plugins/smoke"+string(filepath.ListSeparator)+filepath.Join(elsewhere, "pipecat"))
+		"--plugin-dev", "plugins/smoke"+string(filepath.ListSeparator)+filepath.Join(elsewhere, "speech"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -124,7 +124,7 @@ func TestLoadPrecedence(t *testing.T) {
 	if !cfg.Dev {
 		t.Error("dev = false, want true from the file")
 	}
-	if want := []string{filepath.Join(work, "plugins", "smoke"), filepath.Join(elsewhere, "pipecat")}; !slices.Equal(cfg.PluginDev, want) {
+	if want := []string{filepath.Join(work, "plugins", "smoke"), filepath.Join(elsewhere, "speech")}; !slices.Equal(cfg.PluginDev, want) {
 		t.Errorf("plugin-dev = %q, want %q", cfg.PluginDev, want)
 	}
 	if want := []netip.Addr{netip.MustParseAddr("192.168.1.10"), netip.MustParseAddr("fd00::10")}; !slices.Equal(cfg.AdvertiseAddrs, want) {

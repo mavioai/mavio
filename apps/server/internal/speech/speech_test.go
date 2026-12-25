@@ -42,14 +42,14 @@ func TestTranscribers(t *testing.T) {
 	info := func(id string, enabled, ready bool) *pluginv1.TranscriberInfo {
 		return pluginv1.TranscriberInfo_builder{Id: &id, Enabled: &enabled, Ready: &ready}.Build()
 	}
-	p := Plugin{ID: "dev.mavio.pipecat", Client: fakePlugin{list: []*pluginv1.TranscriberInfo{
+	p := Plugin{ID: "dev.mavio.speech", Client: fakePlugin{list: []*pluginv1.TranscriberInfo{
 		info("t1", true, true), info("off", false, true), info("missing", true, false), info("t2", true, true),
 	}}}
 	var got []string
 	for _, tr := range Transcribers(t.Context(), []Plugin{p}, slog.Default()) {
 		got = append(got, tr.ID)
 	}
-	if want := []string{"dev.mavio.pipecat/t1", "dev.mavio.pipecat/t2"}; !slices.Equal(got, want) {
+	if want := []string{"dev.mavio.speech/t1", "dev.mavio.speech/t2"}; !slices.Equal(got, want) {
 		t.Errorf("Transcribers = %q, want = %q", got, want)
 	}
 }

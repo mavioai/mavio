@@ -1,11 +1,11 @@
-# The pipecat plugin's speaches, running Whisper, which the server reaches
-# as an external dependency at http://mavio-pipecat-speaches:8000; it
+# The speech plugin's speaches, running Whisper, Kokoro and Piper, which the
+# server reaches as an external dependency at http://mavio-speech-speaches:8000; it
 # downloads the models an administrator chooses into its volume. Add to
 # COMPOSE_FILE in .env. Follows the dependency's declaration in the
 # plugin's manifest, which the Compose command on the plugin's page shows.
 
 services:
-  mavio-pipecat-speaches:
+  mavio-speech-speaches:
     image: ghcr.io/speaches-ai/speaches:0.9.0-rc.3-cpu@sha256:2163775b6df5e451a71200e8f675fed68dbd8ab184fc604453d549e486f22fd2
     restart: unless-stopped
     environment:
@@ -14,9 +14,9 @@ services:
       STT_MODEL_TTL: "-1"
       WHISPER__COMPUTE_TYPE: int8
     volumes:
-      - mavio-pipecat-speaches-models:/home/ubuntu/.cache/huggingface/hub
+      - mavio-speech-speaches-models:/home/ubuntu/.cache/huggingface/hub
 
 volumes:
   # Named as the server names the volumes of the dependencies it runs.
-  mavio-pipecat-speaches-models:
-    name: mavio-pipecat-speaches-models
+  mavio-speech-speaches-models:
+    name: mavio-speech-speaches-models

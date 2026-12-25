@@ -159,9 +159,9 @@ func TestVoiceSessionRequests(t *testing.T) {
 	i := NewInterceptor(s, NewAccessTokens(make([]byte, 32))).VoiceSessions(func(token string) (VoiceSession, bool) {
 		switch token {
 		case "live":
-			return VoiceSession{Plugin: "dev.mavio.pipecat", Session: sess.ID}, true
+			return VoiceSession{Plugin: "dev.mavio.speech", Session: sess.ID}, true
 		case "signed-out":
-			return VoiceSession{Plugin: "dev.mavio.pipecat", Session: gone}, true
+			return VoiceSession{Plugin: "dev.mavio.speech", Session: gone}, true
 		}
 		return VoiceSession{}, false
 	})
@@ -172,11 +172,11 @@ func TestVoiceSessionRequests(t *testing.T) {
 		name, plugin, procedure, token string
 		want                           connect.Code
 	}{
-		{"ask", "dev.mavio.pipecat", ask, "live", 0},
-		{"another procedure", "dev.mavio.pipecat", "/mavio.library.v1.ItemService/GetItem", "live", connect.CodePermissionDenied},
+		{"ask", "dev.mavio.speech", ask, "live", 0},
+		{"another procedure", "dev.mavio.speech", "/mavio.library.v1.ItemService/GetItem", "live", connect.CodePermissionDenied},
 		{"another plugin", "org.example.p", ask, "live", connect.CodeUnauthenticated},
-		{"ended session", "dev.mavio.pipecat", ask, "ended", connect.CodeUnauthenticated},
-		{"signed-out device", "dev.mavio.pipecat", ask, "signed-out", connect.CodeUnauthenticated},
+		{"ended session", "dev.mavio.speech", ask, "ended", connect.CodeUnauthenticated},
+		{"signed-out device", "dev.mavio.speech", ask, "signed-out", connect.CodeUnauthenticated},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			h := http.Header{}

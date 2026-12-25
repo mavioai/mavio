@@ -164,7 +164,7 @@ func (f *fakeAI) AnswerAiLogin(_ context.Context, r *systemv1.AnswerAiLoginReque
 func fakeAssistantSettings() *assistantv1.AssistantSettings {
 	return assistantv1.AssistantSettings_builder{
 		Enabled: new(true), Model: new("ai/anthropic/claude-sonnet-5-5"), Memory: new(true),
-		Speech:       []*assistantv1.AssistantSpeech{assistantv1.AssistantSpeech_builder{Language: new("en"), Recognizer: new("pipecat/whisper")}.Build()},
+		Speech:       []*assistantv1.AssistantSpeech{assistantv1.AssistantSpeech_builder{Language: new("en"), Recognizer: new("speech/whisper")}.Build()},
 		LongestPause: durationpb.New(3 * time.Second),
 	}.Build()
 }
@@ -177,8 +177,8 @@ func (a *fakeAssistant) GetAssistantSettings(context.Context, *assistantv1.GetAs
 	}
 	return assistantv1.GetAssistantSettingsResponse_builder{
 		Settings:    proto.CloneOf(a.settings),
-		Recognizers: []*assistantv1.VoiceEngine{assistantv1.VoiceEngine_builder{Id: new("pipecat/whisper"), Name: new("Whisper"), Ready: new(true)}.Build()},
-		Voices:      []*assistantv1.VoiceEngine{assistantv1.VoiceEngine_builder{Id: new("pipecat/kokoro"), Name: new("Kokoro"), Ready: new(true)}.Build()},
+		Recognizers: []*assistantv1.VoiceEngine{assistantv1.VoiceEngine_builder{Id: new("speech/whisper"), Name: new("Whisper"), Ready: new(true)}.Build()},
+		Voices:      []*assistantv1.VoiceEngine{assistantv1.VoiceEngine_builder{Id: new("speech/kokoro"), Name: new("Kokoro"), Ready: new(true)}.Build()},
 	}.Build(), nil
 }
 

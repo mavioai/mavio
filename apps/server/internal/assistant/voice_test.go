@@ -81,7 +81,7 @@ func (f *fakeVoicePlugin) closedIDs() []string {
 
 func (f *fakeVoicePlugin) plugin() VoicePlugin {
 	return VoicePlugin{
-		ID: "dev.mavio.pipecat", Client: f,
+		ID: "dev.mavio.speech", Client: f,
 		Dial: func(ctx context.Context) (net.Conn, error) {
 			var d net.Dialer
 			return d.DialContext(ctx, "tcp", f.srv.Listener.Addr().String())
@@ -108,7 +108,7 @@ func (fakeConversations) GetAgentSession(_ context.Context, req *pluginv1.GetAge
 func newVoiceService(t *testing.T, f *fakeVoicePlugin) (*Service, *httptest.Server) {
 	set := core.DefaultAssistantSettings()
 	set.Hints = false
-	set.Speech = []core.AssistantSpeech{{Language: "en", Recognizer: "dev.mavio.pipecat/whisper-1", Voice: "other.plugin/v"}}
+	set.Speech = []core.AssistantSpeech{{Language: "en", Recognizer: "dev.mavio.speech/whisper-1", Voice: "other.plugin/v"}}
 	s := New(Config{
 		Settings:  func() core.AssistantSettings { return set },
 		SpeechDir: t.TempDir(),
@@ -169,7 +169,7 @@ func TestVoiceSessionRelays(t *testing.T) {
 		t.Errorf("context json = %s, want the client's context", open.GetContextJson())
 	}
 	v, ok := s.VoiceSession(open.GetSessionToken())
-	if !ok || v.Plugin != "dev.mavio.pipecat" || v.Session != signedIn.Session.ID {
+	if !ok || v.Plugin != "dev.mavio.speech" || v.Session != signedIn.Session.ID {
 		t.Errorf("VoiceSession(token) = %v, %v, want the plugin and the device", v, ok)
 	}
 
