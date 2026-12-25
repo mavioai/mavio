@@ -4,9 +4,12 @@ import (
 	"math"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"runtime"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 func TestMLXCatalogAndParseSegments(t *testing.T) {
@@ -86,4 +89,42 @@ func TestMLXVADSpansSilenceAndSpeech(t *testing.T) {
 	if len(spans) != 0 {
 		t.Fatalf("silence spans = %v, want empty", spans)
 	}
+}
+
+func TestWithoutIPv6CIDR(t *testing.T) {
+	in := "localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7,.local"
+	want := "localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,.local"
+	if got := withoutIPv6CIDR(in); got != want {
+		t.Fatalf("withoutIPv6CIDR(%q) = %q, want = %q", in, got, want)
+	}
+}
+
+func TestVocalSeparatorCoreMLIntegration(t *testing.T) {
+	modelsDir := os.Getenv("MAVIO_SPEECH_MODELS")
+	if modelsDir == "" {
+		t.Skip("set MAVIO_SPEECH_MODELS to run local ONNX/CoreML vocal separator integration test")
+	}
+	sep := newVocalSeparator(filepath.Join(modelsDir, "vocal-separator"), filepath.Join(modelsDir, "lib"))
+	if !sep.ready() {
+		t.Skip("vocal separator model or libonnxruntime not present")
+	}
+	defer sep.release()
+
+	// 12 seconds of 440 Hz sine wave at 16 kHz PCM16 (~2 MDX chunks).
+	n := 12 * vocalInRate
+	pcm := make([]byte, n*2)
+	for i := range n {
+		s := int16(12000 * math.Sin(2*math.Pi*440*float64(i)/vocalInRate))
+		pcm[2*i] = byte(s)
+		pcm[2*i+1] = byte(s >> 8)
+	}
+	t0 := time.Now()
+	out, err := sep.separate(pcm)
+	if err != nil {
+		t.Fatalf("separate: %v", err)
+	}
+	if len(out) != len(pcm) {
+		t.Fatalf("len(out) = %d, want = %d", len(out), len(pcm))
+	}
+	t.Logf("separated 12s audio in %v", time.Since(t0))
 }

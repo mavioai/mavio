@@ -387,13 +387,21 @@ func (v *vocalSeparator) separateStereo(left, right []float32) ([]float32, []flo
 		v.sess = sess
 	}
 
+	isMono := len(left) > 0 && len(right) == len(left) && &left[0] == &right[0]
 	chunkL := make([]float32, mdxChunkSize)
-	chunkR := make([]float32, mdxChunkSize)
+	var chunkR []float32
+	if isMono {
+		chunkR = chunkL
+	} else {
+		chunkR = make([]float32, mdxChunkSize)
+	}
 	shape := []int64{1, 4, mdxDimF, mdxDimT}
 
 	for pos := 0; pos < length; pos += step {
 		clear(chunkL)
-		clear(chunkR)
+		if !isMono {
+			clear(chunkR)
+		}
 		srcStart := pos - mdxMargin
 		srcEnd := srcStart + mdxChunkSize
 		validL := max(0, srcStart)
@@ -401,7 +409,9 @@ func (v *vocalSeparator) separateStereo(left, right []float32) ([]float32, []flo
 		dstL := validL - srcStart
 		if validR > validL {
 			copy(chunkL[dstL:], left[validL:validR])
-			copy(chunkR[dstL:], right[validL:validR])
+			if !isMono {
+				copy(chunkR[dstL:], right[validL:validR])
+			}
 		}
 		maxAbs := float32(0)
 		for _, s := range chunkL {

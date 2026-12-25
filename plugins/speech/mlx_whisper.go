@@ -18,6 +18,7 @@ import (
 	"io"
 	"log/slog"
 	"math"
+	"net/netip"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -241,19 +242,58 @@ func (e *mlxEngine) ensureVenv(ctx context.Context) error {
 	}
 	e.log.InfoContext(ctx, "creating mlx-whisper Python venv", "dir", e.venvDir)
 	venvCmd := exec.CommandContext(ctx, uvBin, "venv", "--clear", "--python", "3.12", e.venvDir)
+	venvCmd.Env = sanitizedPythonEnv(os.Environ())
 	if out, err := venvCmd.CombinedOutput(); err != nil {
 		// Fall back to system python3 if 3.12 isn't available.
 		fallback := exec.CommandContext(ctx, uvBin, "venv", "--clear", e.venvDir)
+		fallback.Env = sanitizedPythonEnv(os.Environ())
 		if out2, err2 := fallback.CombinedOutput(); err2 != nil {
 			return fmt.Errorf("uv venv failed: %w (%s / %s)", err2, string(out), string(out2))
 		}
 	}
 	e.log.InfoContext(ctx, "installing mlx-whisper into venv")
 	pipCmd := exec.CommandContext(ctx, uvBin, "pip", "install", "--python", py, "mlx-whisper", "numpy", "huggingface_hub")
+	pipCmd.Env = sanitizedPythonEnv(os.Environ())
 	if out, err := pipCmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("uv pip install mlx-whisper: %w: %s", err, string(out))
 	}
 	return nil
+}
+
+// withoutIPv6CIDR strips IPv6 CIDR blocks (such as fc00::/7) from a NO_PROXY
+// list; Python's httpx rejects them when building a client from the environment.
+func withoutIPv6CIDR(noProxy string) string {
+	parts := strings.Split(noProxy, ",")
+	kept := make([]string, 0, len(parts))
+	for _, raw := range parts {
+		h := strings.TrimSpace(raw)
+		if strings.Contains(h, "/") {
+			if p, err := netip.ParsePrefix(h); err == nil && p.Addr().Is6() {
+				continue
+			}
+		}
+		kept = append(kept, raw)
+	}
+	return strings.Join(kept, ",")
+}
+
+func sanitizedPythonEnv(base []string) []string {
+	out := make([]string, 0, len(base)+2)
+	for _, kv := range base {
+		k, v, ok := strings.Cut(kv, "=")
+		if !ok {
+			out = append(out, kv)
+			continue
+		}
+		switch k {
+		case "NO_PROXY", "no_proxy":
+			out = append(out, k+"="+withoutIPv6CIDR(v))
+		default:
+			out = append(out, kv)
+		}
+	}
+	out = append(out, "HF_HUB_DISABLE_TELEMETRY=1", "HF_HUB_ENABLE_HF_TRANSFER=0")
+	return out
 }
 
 func (e *mlxEngine) download(ctx context.Context, repoID string) error {
@@ -273,6 +313,7 @@ huggingface_hub.snapshot_download(repo_id=repo_id, local_dir=dest)
 (pathlib.Path(dest) / ".ready").write_text(repo_id)
 `
 	cmd := exec.CommandContext(ctx, e.pythonBin(), "-c", pyScript, repoID, dest)
+	cmd.Env = sanitizedPythonEnv(os.Environ())
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("download mlx model %s: %w: %s", repoID, err, string(out))
 	}
@@ -289,6 +330,7 @@ func (e *mlxEngine) startWorkerLocked(ctx context.Context) error {
 	}
 	// Detach worker lifecycle from a single request context; idle timer or close() stops it.
 	cmd := exec.Command(py, "-u", "-c", mlxWorkerScript)
+	cmd.Env = sanitizedPythonEnv(os.Environ())
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		return err
