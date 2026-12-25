@@ -24,35 +24,26 @@ import (
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1/userv1connect"
 )
 
-var agentSource = filepath.Join("..", "..", "..", "..", "plugins", "agent")
+var aiSource = filepath.Join("..", "..", "..", "..", "plugins", "ai")
 
-// agentBuild builds the agent plugin with Bun once per test binary, as its
-// releases are built.
-var agentBuild = sync.OnceValues(func() (string, error) {
-	dir, err := filepath.Abs(filepath.Join(smokeRoot, "agent"))
-	if err != nil {
-		return "", err
-	}
-	build := exec.Command("bun", "scripts/build.ts", "", dir)
-	build.Dir = agentSource
-	if msg, err := build.CombinedOutput(); err != nil {
-		return "", fmt.Errorf("build the agent plugin: %w\n%s", err, msg)
-	}
-	out := filepath.Join(dir, "plugin")
+// aiBuild builds the AI plugin once per test binary.
+var aiBuild = sync.OnceValues(func() (string, error) {
+	out := filepath.Join(smokeRoot, "ai")
 	if filepath.Separator == '\\' {
 		out += ".exe"
+	}
+	build := exec.Command("go", "build", "-o", out, ".")
+	build.Dir = aiSource
+	if msg, err := build.CombinedOutput(); err != nil {
+		return "", fmt.Errorf("build the ai plugin: %w\n%s", err, msg)
 	}
 	return out, nil
 })
 
-// installAgent installs the agent plugin into the plugin folder root,
-// skipping the test without Bun.
+// installAgent installs the AI plugin into the plugin folder root.
 func installAgent(t *testing.T, root string) {
 	t.Helper()
-	if _, err := exec.LookPath("bun"); err != nil {
-		t.Skip("integration test: bun not found on PATH")
-	}
-	installProcessPlugin(t, root, "agent", agentSource, agentBuild)
+	installProcessPlugin(t, root, "ai", aiSource, aiBuild)
 }
 
 // fakeOpenAI serves an OpenAI-compatible chat completions API whose answer
@@ -143,7 +134,7 @@ func TestAI(t *testing.T) {
 		return err == nil
 	})
 	if _, err := pluginAdmin.SetPluginConfig(ctx, systemv1.SetPluginConfigRequest_builder{
-		PluginId: new("dev.mavio.agent"), ConfigJson: new(agentConfig(openai.URL)),
+		PluginId: new("dev.mavio.ai"), ConfigJson: new(agentConfig(openai.URL)),
 	}.Build()); err != nil {
 		t.Fatalf("SetPluginConfig: %v", err)
 	}
@@ -152,8 +143,8 @@ func TestAI(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ListAiProviders: %v", err)
 	}
-	if list.GetPluginId() != "dev.mavio.agent" {
-		t.Errorf("plugin = %q, want dev.mavio.agent", list.GetPluginId())
+	if list.GetPluginId() != "dev.mavio.ai" {
+		t.Errorf("plugin = %q, want dev.mavio.ai", list.GetPluginId())
 	}
 	provider := func(id string) *pluginv1.AiProvider {
 		list, err := ai.ListAiProviders(ctx, &systemv1.ListAiProvidersRequest{})

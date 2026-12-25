@@ -173,8 +173,8 @@ func TestGateway(t *testing.T) {
 
 func TestGatewayEnv(t *testing.T) {
 	g := NewGateway(newService(t, nil), []byte("key"), nil, nil)
-	env := g.Env("dev.mavio.agent", "host.docker.internal:8686", "mavio-agent-db")
-	want := "http://dev.mavio.agent:" + g.Password("dev.mavio.agent") + "@host.docker.internal:8686"
+	env := g.Env("dev.mavio.ai", "host.docker.internal:8686", "mavio-agent-db")
+	want := "http://dev.mavio.ai:" + g.Password("dev.mavio.ai") + "@host.docker.internal:8686"
 	got := map[string]string{}
 	for _, kv := range env {
 		k, v, _ := strings.Cut(kv, "=")

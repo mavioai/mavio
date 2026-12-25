@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -130,10 +129,7 @@ func speechCues(s subsync.Speech, shift time.Duration) []subtitle.Cue {
 func TestSubtitleFlows(t *testing.T) {
 	t.Parallel()
 	speechWAV := fixtures.Require(t, "speech.wav")
-	if _, err := exec.LookPath("bun"); err != nil {
-		t.Skip("integration test: bun not found on PATH")
-	}
-	s := startAcquisition(t, seriesRoutes(t), true, subtitlesPlugin, processPlugin{name: "agent", source: agentSource, build: agentBuild})
+	s := startAcquisition(t, seriesRoutes(t), true, subtitlesPlugin, processPlugin{name: "ai", source: aiSource, build: aiBuild})
 	ctx := t.Context()
 	subs := s.subtitles
 
@@ -358,7 +354,7 @@ func TestSubtitleFlows(t *testing.T) {
 		return strings.ToUpper(last)
 	})
 	if _, err := s.pluginAdmin.SetPluginConfig(ctx, systemv1.SetPluginConfigRequest_builder{
-		PluginId: new("dev.mavio.agent"), ConfigJson: new(agentConfig(openai.URL)),
+		PluginId: new("dev.mavio.ai"), ConfigJson: new(agentConfig(openai.URL)),
 	}.Build()); err != nil {
 		t.Fatalf("SetPluginConfig: %v", err)
 	}

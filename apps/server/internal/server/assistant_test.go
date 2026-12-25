@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -373,11 +372,8 @@ func fakeModel(t *testing.T, answer func(modelRequest) (string, *modelCall)) *ht
 // remembered in the next conversation.
 func TestAssistantAI(t *testing.T) {
 	t.Parallel()
-	agent := processPlugin{name: "agent", source: agentSource, build: agentBuild}
-	if _, err := exec.LookPath("bun"); err != nil {
-		t.Skip("integration test: bun not found on PATH")
-	}
-	s := startAcquisition(t, assistantRoutes(t), false, agent)
+	aiPlugin := processPlugin{name: "ai", source: aiSource, build: aiBuild}
+	s := startAcquisition(t, assistantRoutes(t), false, aiPlugin)
 	ctx := t.Context()
 	a := s.assistant()
 
@@ -431,7 +427,7 @@ return await tools.request_title({ query: "The Matrix" });`)
 	// mode and memory.
 	waitFor(t, "the agent plugin started", func() bool {
 		_, err := s.pluginAdmin.SetPluginConfig(ctx, systemv1.SetPluginConfigRequest_builder{
-			PluginId:   new("dev.mavio.agent"),
+			PluginId:   new("dev.mavio.ai"),
 			ConfigJson: new(fmt.Sprintf(`{"providers":[{"id":"local","name":"Local","base_url":%q,"models":[{"id":"assistant","name":"Assistant"}]}]}`, model.URL+"/v1")),
 		}.Build())
 		return err == nil
@@ -471,7 +467,7 @@ return await tools.request_title({ query: "The Matrix" });`)
 	}
 	for _, enabled := range []bool{false, true} {
 		if _, err := s.pluginAdmin.SetPluginEnabled(ctx, systemv1.SetPluginEnabledRequest_builder{
-			PluginId: new("dev.mavio.agent"), Enabled: new(enabled),
+			PluginId: new("dev.mavio.ai"), Enabled: new(enabled),
 		}.Build()); err != nil {
 			t.Fatalf("SetPluginEnabled %v: %v", enabled, err)
 		}
