@@ -110,6 +110,7 @@ flowchart TB
 
 ### 4.1 元数据与限流预算
 * **镜像优先的 MusicBrainz 查询**：`plugins/scraper-musicbrainz` 默认连接公共只读镜像池，并允许管理员切换为官方 `musicbrainz.org`、自建 MusicBrainz 镜像或兼容的静态元数据服务。服务端对后台元数据和发现请求实施每日预算（随近 7 天活跃用户数动态封顶），交互式用户搜索始终优先于后台同步。
+* **应用级密钥默认免配置**：应用/项目级 API Key（`MAVIO_FANART_KEY`、`MAVIO_THEAUDIODB_KEY`、`MAVIO_ACOUSTID_KEY`、`MAVIO_LASTFM_KEY` / `MAVIO_LASTFM_SECRET`）沿用与 `MAVIO_TMDB_KEY` 相同的发布期注入机制（[开发指南 §7](development.zh-CN.md#7-发布与版本管理)）——源码不提交密钥，在官方发布构建时注入，使用户开箱即用无需申请开发者密钥，同时在插件设置中保留可选覆盖项。
 * **多插件协同补齐**：
   1. `scraper-musicbrainz`（`METADATA_PROVIDER`，`metadataKinds: [MUSIC_ARTIST, MUSIC_ALBUM, TRACK]`）负责权威曲目表、发行组、版本、厂牌、ISRC 与 Cover Art Archive 封面；
   2. `scraper-theaudiodb`（`METADATA_PROVIDER`，`metadataKinds: [MUSIC_ARTIST, MUSIC_ALBUM]`）补齐艺人简介与专辑评论，`scraper-fanart`（`IMAGE_PROVIDER`，`metadataKinds` 含 `MUSIC_ARTIST` 与 `MUSIC_ALBUM`）依据 MBID 补齐背景图、Logo 与光盘图——三者均通过 `metadataKinds` 与影视/图书/JAV 库自动隔离；
