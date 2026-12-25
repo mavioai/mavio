@@ -1,0 +1,29 @@
+[workspace]
+
+[package]
+name = "mavio-metadata-tagwasm"
+description = "Audio tag reader and lossless writer (lofty) compiled to WebAssembly for libs/metadata"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99"
+license = "GPL-3.0-only"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+lofty = "0.24"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

@@ -28,11 +28,16 @@ type LyricMetadata struct {
 }
 
 // LyricLine is a line of lyrics, with when it starts in synced lyrics and
-// the times of its words in enhanced (ELRC) ones.
+// the times of its words in enhanced (ELRC/TTML/YRC/QRC) ones.
 type LyricLine struct {
-	Text  string
-	Start *time.Duration
-	Cues  []LyricCue
+	Text         string
+	Start        *time.Duration
+	End          *time.Duration
+	Voice        string
+	Background   bool
+	Translation  string
+	Romanization string
+	Cues         []LyricCue
 }
 
 // LyricCue times part of a line: the UTF-16 code units from Position to
@@ -45,16 +50,21 @@ type LyricCue struct {
 }
 
 // LyricExtensions are the extensions of lyric files, preferred first.
-var LyricExtensions = []string{".elrc", ".lrc", ".txt"}
+var LyricExtensions = []string{".ttml", ".elrc", ".lrc", ".txt"}
 
-// ParseLyrics reads a lyric file: LRC and enhanced LRC as Jellyfin's
-// LrcLyricParser reads them, else, and for .txt files, one line per line
-// of text as its TxtLyricParser does. It reports false for other files
-// and for LRC files without lines.
+// ParseLyrics reads a lyric file: TTML (including Apple Music syllable-timed
+// TTML), LRC and enhanced LRC as Jellyfin's LrcLyricParser reads them, else,
+// and for .txt files, one line per line of text as its TxtLyricParser does. It
+// reports false for other files.
 func ParseLyrics(name, content string) (*Lyrics, bool) {
 	ext := strings.ToLower(path.Ext(name))
 	if !slices.Contains(LyricExtensions, ext) {
 		return nil, false
+	}
+	if ext == ".ttml" {
+		if l, ok := parseTTML(content); ok {
+			return l, true
+		}
 	}
 	if ext != ".txt" {
 		if l, ok := parseLRC(content); ok {

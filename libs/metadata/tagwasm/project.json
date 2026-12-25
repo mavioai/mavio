@@ -1,0 +1,15 @@
+{
+  "name": "tagwasm",
+  "targets": {
+    "wasm": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cargo build --locked --release --lib --target wasm32-unknown-unknown && node scripts/copy-wasm.mjs",
+        "cwd": "{projectRoot}"
+      },
+      "cache": true,
+      "inputs": ["rust"],
+      "outputs": ["{workspaceRoot}/libs/metadata/internal/tagwasm/tags.wasm"]
+    }
+  }
+}

@@ -1,0 +1,80 @@
+package metadata
+
+import (
+	"testing"
+	"time"
+)
+
+func TestParseTTMLSyllableAndDuet(t *testing.T) {
+	ttml := `<?xml version="1.0" encoding="UTF-8"?>
+<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttm="http://www.w3.org/ns/ttml#metadata">
+  <body>
+    <div>
+      <p begin="00:01.000" end="00:04.500" ttm:agent="v1">
+        <span begin="00:01.000" end="00:01.800">Hello </span>
+        <span begin="00:01.800" end="00:03.200">world</span>
+        <span ttm:role="x-bg" begin="00:03.200" end="00:04.500">(yeah)</span>
+        <span ttm:role="x-translation">你好世界</span>
+        <span ttm:role="x-roman">ni hao shi jie</span>
+      </p>
+      <p begin="00:05.000" end="00:07.000" ttm:agent="v2">Second voice</p>
+    </div>
+  </body>
+</tt>`
+	l, ok := ParseLyrics("track.ttml", ttml)
+	if !ok {
+		t.Fatal("ParseLyrics(.ttml) = false, want true")
+	}
+	if !l.Metadata.Synced || len(l.Lines) != 3 {
+		t.Fatalf("synced=%v len=%d, want true/3", l.Metadata.Synced, len(l.Lines))
+	}
+	main := l.Lines[0]
+	if main.Text != "Hello world" || main.Voice != "v1" || main.Translation != "你好世界" || main.Romanization != "ni hao shi jie" {
+		t.Errorf("main = %+v", main)
+	}
+	if len(main.Cues) != 2 || main.Cues[0].Position != 0 || main.Cues[0].EndPosition != 5 || main.Cues[1].Position != 6 || main.Cues[1].EndPosition != 11 {
+		t.Errorf("cues = %+v", main.Cues)
+	}
+	bg := l.Lines[1]
+	if !bg.Background || bg.Text != "(yeah)" || *bg.Start != 3200*time.Millisecond {
+		t.Errorf("bg = %+v", bg)
+	}
+	v2 := l.Lines[2]
+	if v2.Voice != "v2" || v2.Text != "Second voice" {
+		t.Errorf("v2 = %+v", v2)
+	}
+}
+
+func TestParseYRCAndMergeTranslations(t *testing.T) {
+	yrc := `{"t":0,"c":[{"tx":"作词: 方文山"}]}
+[12000,3000](12000,500,0)天(12500,500,0)青(13000,1000,0)色
+[16000,2500](16000,1000,0)等(17000,1500,0)烟雨`
+	l, ok := ParseYRC(yrc)
+	if !ok || len(l.Lines) != 2 {
+		t.Fatalf("ParseYRC = %v, %+v", ok, l)
+	}
+	if l.Lines[0].Text != "天青色" || len(l.Lines[0].Cues) != 3 {
+		t.Errorf("line0 = %+v", l.Lines[0])
+	}
+	if l.Lines[0].Cues[2].Start != 13*time.Second || *l.Lines[0].Cues[2].End != 14*time.Second {
+		t.Errorf("cue2 = %+v", l.Lines[0].Cues[2])
+	}
+	tlyric, _ := ParseLyrics("t.lrc", "[00:12.05]Sky blue\n[00:16.00]Waiting for rain\n")
+	merged := MergeLyricTranslations(l, tlyric, nil)
+	if merged.Lines[0].Translation != "Sky blue" || merged.Lines[1].Translation != "Waiting for rain" {
+		t.Errorf("merged translations = %+v", merged.Lines)
+	}
+}
+
+func TestParseQRC(t *testing.T) {
+	qrc := `<?xml version="1.0" encoding="utf-8"?>
+<QrcInfos><LyricInfo LyricCount="1"><Lyric_1 LyricType="1" LyricContent="[ti:晴天]
+[1000,2000]故事(1000,1000)的小黄花(2000,1000)"/></LyricInfo></QrcInfos>`
+	l, ok := ParseQRC(qrc)
+	if !ok || len(l.Lines) != 1 {
+		t.Fatalf("ParseQRC = %v, %+v", ok, l)
+	}
+	if l.Metadata.Title != "晴天" || l.Lines[0].Text != "故事的小黄花" || len(l.Lines[0].Cues) != 2 {
+		t.Errorf("qrc = %+v", l)
+	}
+}
