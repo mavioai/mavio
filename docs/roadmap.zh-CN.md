@@ -46,8 +46,8 @@ flowchart TD
     P24["P24 存储 I/O 效率<br/>存储类别、容器索引、关键帧 trickplay、字幕缓存"]
     P25["P25 存储后端与 rclone<br/>存储端口、libs/rclone、rcd、离线下载"]
     P26["P26 字幕获取<br/>libs/acquire/subtitles、plugins/subtitles，移植 Bazarr"]
-    P27["P27 AI 网关与字幕翻译<br/>plugins/agent，移植 Lingarr"]
-    P29["P29 助手<br/>libs/intent、AssistantService、plugins/pipecat、远程工具与记忆"]
+    P27["P27 AI 网关与字幕翻译<br/>plugins/ai，移植 Lingarr"]
+    P29["P29 助手<br/>libs/intent、AssistantService、plugins/speech、远程工具与记忆"]
     P30["P30 容器依赖<br/>libs/containers、引擎检测、插件的托管与外部依赖"]
     P31["P31 代理与质询求解<br/>服务端的代理、CHALLENGE_SOLVER、带 FlareSolverr 的 plugins/solvers"]
     P32["P32 多语言元数据<br/>按语言保存并按需获取的名称与简介，跟随客户端的语言"]
@@ -56,6 +56,11 @@ flowchart TD
     P35["P35 JAV 获取与关注<br/>libs/acquire 中的 JAV、索引器定义、命名、列表提供与发现"]
     P36["P36 JAV 客户端<br/>Apple、Android 与 TV 上的浏览与播放、隐私遮罩"]
     P37["P37 中文资源与元数据<br/>中文发布名、识别词、整包中选择文件、媒体库规则、豆瓣与 Bangumi"]
+    P38["P38 音乐领域、扫描与基础播放<br/>libs/music、CUE 分轨、TTML/ELRC 歌词、MusicBrainz 镜像池、LoudnessEdges、队列与流水"]
+    P39["P39 音乐发现、Flows 与获取<br/>music-discover、libs/acquire/music、music-sources、可选 music-preview、Flows 与智能歌单"]
+    P40["P40 原有各端 App 音乐融合<br/>音乐核心、AudioEngine（Gapless/Crossfade/EQ）、主应用音乐视图、Mini Player 与客厅全屏歌词"]
+    P41["P41 独立音乐 UI（Mavio Music）<br/>Web /music PWA 与各平台独立薄壳（ios-music、android-music、macos-music、desktop-music）"]
+    P42["P42 声学智能、社交与开放生态<br/>audio-analysis（ONNX MusiCNN）、Music Jam、mavio.dev Blend、助手音乐工具、OpenSubsonic 与 Scrobbler"]
     P28["P28 账户<br/>mavio.dev 模式与独立模式、媒体库访问、托管用户、用户切换、Home、好友、绑定设备的令牌；mavio.dev、中转、DNS 与证书"]
 
     P0 --> P1
@@ -117,6 +122,19 @@ flowchart TD
     P20 --> P37
     P31 --> P37
     P33 --> P37
+    P12 --> P38
+    P25 --> P38
+    P33 --> P38
+    P38 --> P39
+    P18 --> P39
+    P30 --> P39
+    P38 --> P40
+    P21 --> P40
+    P40 --> P41
+    P39 --> P42
+    P40 --> P42
+    P28 --> P42
+    P29 --> P42
 ```
 
 | 阶段 | 主题 | 状态 |
@@ -159,6 +177,11 @@ flowchart TD
 | P35 | JAV 获取与关注 | 进行中 |
 | P36 | JAV 客户端 | 进行中 |
 | P37 | 中文资源与元数据 | ✅ 完成 |
+| P38 | 音乐领域、扫描与基础播放 | 未开始 |
+| P39 | 音乐发现、Flows 与音乐获取 | 未开始 |
+| P40 | 原有各端 App 音乐融合 | 未开始 |
+| P41 | 独立音乐 UI（Mavio Music） | 未开始 |
+| P42 | 声学智能、社交与开放生态 | 未开始 |
 
 ---
 
@@ -1054,23 +1077,23 @@ flowchart TD
   - [x] Whisper 作为 `plugins/subtitles` 的提供者：音频从宿主 API 流式取得（`/subtitles/audio/{token}`，与视频对齐的 16 kHz PCM，仅限本地与网络存储），语言取自音频流标签或经识别，沿用 Bazarr 的映射与含义不明的代码
 
 ### P27 AI 网关与字幕翻译
-**范围**：移植 Lingarr：字幕由 AI 模型通过 `plugins/agent`（[插件 §8.15](plugins.zh-CN.md#815-ai-网关与智能体会话)，它持有所有 AI 凭据与会话）以及 Lingarr 支持的翻译服务翻译；Lingarr 的提示词、上下文行、批次、重试、断行、自动化与统计放在服务端；取代 P26 的翻译器（Google、Gemini、Lingarr）。
+**范围**：移植 Lingarr：字幕由 AI 模型通过 `plugins/ai`（[插件 §8.15](plugins.zh-CN.md#815-ai-网关与智能体会话)，它持有所有 AI 凭据与会话）以及 Lingarr 支持的翻译服务翻译；Lingarr 的提示词、上下文行、批次、重试、断行、自动化与统计放在服务端；取代 P26 的翻译器（Google、Gemini、Lingarr）。
 
 - `AI_GATEWAY` 与 `AGENT_SESSION`；没有 Unix 套接字时经回环 TCP 连接子进程插件；子进程插件的 TypeScript SDK（`libs/plugin/ts`）
-- 基于 pi-ai 与 pi-durable 的 `plugins/agent`：使用 API key 与 OAuth 登录（含订阅）的提供者、由配置添加的提供者、持久的会话
+- 基于 pi-ai 与 pi-durable 的 `plugins/ai`：使用 API key 与 OAuth 登录（含订阅）的提供者、由配置添加的提供者、持久的会话
 - 服务端的 AI 管理：提供者、模型、key，以及转给客户端的登录
 - 服务端中 Lingarr 的翻译：其提示词与上下文行、以 JSON 回答的批次、后备链、重试、断行、重叠修正、按媒体库的自动化、校对与统计，AI 翻译经由网关
 - `plugins/subtitles` 中的翻译服务：DeepL、LibreTranslate、Google、Bing、Microsoft 与 Yandex
 
-**完成标准**：Lingarr 移植的用例通过或附理由跳过；端到端测试经由构建出的 `plugins/agent`，用回环接口上伪造的 OpenAI 兼容 API 提供的模型翻译一集的字幕，并重试一个被限流的批次，再用伪造的翻译服务翻译。
+**完成标准**：Lingarr 移植的用例通过或附理由跳过；端到端测试经由构建出的 `plugins/ai`，用回环接口上伪造的 OpenAI 兼容 API 提供的模型翻译一集的字幕，并重试一个被限流的批次，再用伪造的翻译服务翻译。
 
 **进展**：
 - [x] 没有 Unix 套接字时（Windows）经回环 TCP 连接子进程插件
 - [x] `libs/proto` 中的 `AiGatewayService` 与 `AgentSessionService`
 - [x] 子进程插件的 TypeScript SDK（`libs/plugin/ts`）：握手、令牌校验、HTTP 路由、宿主的传输
-- [x] `plugins/agent`：pi-ai 的所有提供者，API key 与 OAuth 登录（以事件与提示转发），凭据存于其数据目录，自定义 OpenAI 兼容提供者，带输出 schema 的补全，存于 SQLite 且跨重启保留的会话；由 Bun 为所有平台构建并预置在容器镜像中
+- [x] `plugins/ai`：pi-ai 的所有提供者，API key 与 OAuth 登录（以事件与提示转发），凭据存于其数据目录，自定义 OpenAI 兼容提供者，带输出 schema 的补全，存于 SQLite 且跨重启保留的会话；由 Bun 为所有平台构建并预置在容器镜像中
 - [x] 服务端的 AI 管理（`AiProviderService`、`AiConversationService`）：提供者、模型、key 与登录转发给 AI 网关插件；使用 Bun 构建出的插件与伪造的 OpenAI 兼容 API 所提供的提供者的端到端测试
-- [x] 服务端中 Lingarr 的翻译：AI 模型（`ai/<提供商>/<模型>`）经由网关，逐条附带上下文或以 JSON 回答的批次翻译，以及插件翻译器，按语言匹配排成带后备的链；重试、断行、重叠修正、校验、校对（`ProofreadSubtitle`）、自动化（`subtitles.translate_wanted`）与基于译文记录的统计（`GetSubtitleTranslationStatistics`）；端到端测试通过构建的 `plugins/agent` 与假的 OpenAI 兼容 API 翻译一集的字幕，重试一次被限速的请求，然后校对
+- [x] 服务端中 Lingarr 的翻译：AI 模型（`ai/<提供商>/<模型>`）经由网关，逐条附带上下文或以 JSON 回答的批次翻译，以及插件翻译器，按语言匹配排成带后备的链；重试、断行、重叠修正、校验、校对（`ProofreadSubtitle`）、自动化（`subtitles.translate_wanted`）与基于译文记录的统计（`GetSubtitleTranslationStatistics`）；端到端测试通过构建的 `plugins/ai` 与假的 OpenAI 兼容 API 翻译一集的字幕，重试一次被限速的请求，然后校对
 - [x] `plugins/subtitles` 中的翻译服务（DeepL、LibreTranslate、Google、Bing、Microsoft、Yandex）及其语言；移除 P26 的翻译器（Google 翻译的手机页面、Gemini、Lingarr）
 - [x] 由 `tools/testport` 移植 Lingarr 的测试用例（翻译、语言匹配、自动化、SSA）：矢量绘图不再送去翻译，同一语言的其他地区不再匹配（pt-BR 不匹配 pt-PT），空回答不作为上下文，格式错误的批次会重试，听障字幕排在其他字幕之后作为来源，可读取没有层的对白行
 - [x] 端到端测试也经由 `plugins/subtitles` 用 LibreTranslate 翻译这一集的字幕，其服务器是回环接口上的伪造服务；Google、Bing、Microsoft 与 Yandex 的非官方端点已手动对照真实服务检查（2026-10-14）
@@ -1122,56 +1145,56 @@ flowchart TD
   - [x] UniFFI 绑定中的账户调用，以及 Apple、Android 应用的登录
 
 ### P29 助手
-**范围**：[助手](assistant.zh-CN.md)所述的助手：`libs/intent` 的语法及其各处运行；`AssistantService` 及工具、槽位解析、确认与客户端动作；`AGENT_SESSION` 中的远程工具、代码模式、滚动会话与记忆；`plugins/pipecat` 中的语音会话，它是基于 Pipecat 的 Python 子进程插件，提供 `VOICE_SESSION` 以及用于字幕的 `SPEECH_TO_TEXT`，由服务端凭会话令牌中继，可被引导与中止；各客户端，Web UI 最先。
+**范围**：[助手](assistant.zh-CN.md)所述的助手：`libs/intent` 的语法及其各处运行；`AssistantService` 及工具、槽位解析、确认与客户端动作；`AGENT_SESSION` 中的远程工具、代码模式、滚动会话与记忆；`plugins/speech` 中的语音会话，它是基于 Pipecat 的 Python 子进程插件，提供 `VOICE_SESSION` 以及用于字幕的 `SPEECH_TO_TEXT`，由服务端凭会话令牌中继，可被引导与中止；各客户端，Web UI 最先。
 
 - 快速路径：`libs/intent`、其语法、用例与 WASM 构建，由原生客户端与服务端运行
 - `AssistantService`、工具与客户端动作；助手设置
-- AI 路径：`plugins/agent` 中的远程工具、代码模式、会话与记忆
+- AI 路径：`plugins/ai` 中的远程工具、代码模式、会话与记忆
 - Python 插件：uv workspace、`tools/nx-uv`、`libs/proto/gen/python`、Python SDK `libs/plugin/python`、在 `tools/plugindist` 与容器镜像中以 python-build-standalone 打包
-- 语音：`plugins/pipecat` 及其管线、服务与模型，`StartVoiceSession`，中继与会话令牌，带暂缓效果的 `SteerAsk` 与 `AbortAsk`，`AGENT_SESSION` 中的引导与中止，保留的语音；由其转写器进行的字幕转写
+- 语音：`plugins/speech` 及其管线、服务与模型，`StartVoiceSession`，中继与会话令牌，带暂缓效果的 `SteerAsk` 与 `AbortAsk`，`AGENT_SESSION` 中的引导与中止，保留的语音；由其转写器进行的字幕转写
 - 各客户端的助手：先 Web UI，再 Apple、Android 与桌面应用
 
-**完成标准**：一个经由 API 的端到端测试：没有 AI 网关插件时，中英文请求暂停假设备、跳转并切换其字幕，播放以名称的同音字说出的作品，一个需要确认的请求以语音确认、另一个以语音取消；使用构建好的 `plugins/agent` 与回环接口上的假 OpenAI 兼容 API 提供的模型时，语法未匹配的请求经由代码模式以用户身份运行工具，重启插件时被中断的工具调用只运行一次，在一个会话中学到的记忆在下一个会话中被使用；经由构建好的 `plugins/pipecat` 的语音会话，在回环接口上使用假的识别与合成服务，把一段在句中停顿的录音当作一个被引导的请求，被打断打断并中止其运行，并保留回答的语音；其 faster-whisper 转写器以 tiny 模型转写一集的字幕；在 Web UI 中，一个说出的请求播放一部作品。
+**完成标准**：一个经由 API 的端到端测试：没有 AI 网关插件时，中英文请求暂停假设备、跳转并切换其字幕，播放以名称的同音字说出的作品，一个需要确认的请求以语音确认、另一个以语音取消；使用构建好的 `plugins/ai` 与回环接口上的假 OpenAI 兼容 API 提供的模型时，语法未匹配的请求经由代码模式以用户身份运行工具，重启插件时被中断的工具调用只运行一次，在一个会话中学到的记忆在下一个会话中被使用；经由构建好的 `plugins/speech` 的语音会话，在回环接口上使用假的识别与合成服务，把一段在句中停顿的录音当作一个被引导的请求，被打断打断并中止其运行，并保留回答的语音；其 faster-whisper 转写器以 tiny 模型转写一集的字幕；在 Web UI 中，一个说出的请求播放一部作品。
 
 **进展**：
 - [x] `libs/proto` 中的 `mavio.intent.v1`（`Intent`、`ParseIntentRequest`）与 `mavio.assistant.v1`（`AssistantService`）
 - [x] `libs/intent`：语法格式、规范化、中文（简体与繁体）、英文、日文、韩文、德文、法文与西班牙文的语法及其回复与示例、对话状态及其用例；WASM 构建（`intent:wasm`），由服务端在 wazero 上运行、由 `libs/client-ts` 运行，各自对照用例
 - [x] `apps/server` 中的 `AssistantService` 与工具：带拼音的槽位解析、客户端动作、经 `SendCommand` 控制其他设备、活动日志；服务端设置中的助手设置与可使用 AI 路径的用户（[领域模型](domain.zh-CN.md)）
-- [x] `AGENT_SESSION` 与 `plugins/agent` 中的远程工具：声明、`WatchAgentToolCalls`、`SubmitAgentToolResult`、服务端按 ID 记录的调用、`AddAgentMessages`
-- [x] `plugins/agent` 中的代码模式，由 `bun test` 测试
+- [x] `AGENT_SESSION` 与 `plugins/ai` 中的远程工具：声明、`WatchAgentToolCalls`、`SubmitAgentToolResult`、服务端按 ID 记录的调用、`AddAgentMessages`
+- [x] `plugins/ai` 中的代码模式，由 `bun test` 测试
 - [x] 在 macOS（arm64）构建好的 Bun 可执行文件中验证代码模式的 QuickJS 沙箱，由 `TestAssistantAI` 验证
 - [ ] 在 Linux 与 Windows 上同样验证
 - [x] 滚动会话与记忆：空闲时间与跨天、保留期、`EndAgentSession` 与整理、记忆 RPC 与 `recall`
-- [x] 第一条语音路径，已由下文的 `plugins/pipecat` 取代：`SPEECH_TO_TEXT` 与 `TEXT_TO_SPEECH`，带 whisper-asr-webservice 与 OpenAI 兼容 API 的 `plugins/voice`，以 Silero VAD 结束语音的 `StartListening`，`/assistant/speech` 与 `GetAssistantHints`，以及 Web UI 的 `SpeechRecognition`、`speechSynthesis` 与服务端语音
+- [x] 第一条语音路径，已由下文的 `plugins/speech` 取代：`SPEECH_TO_TEXT` 与 `TEXT_TO_SPEECH`，带 whisper-asr-webservice 与 OpenAI 兼容 API 的 `plugins/voice`，以 Silero VAD 结束语音的 `StartListening`，`/assistant/speech` 与 `GetAssistantHints`，以及 Web UI 的 `SpeechRecognition`、`speechSynthesis` 与服务端语音
 - [x] 字幕转写作为服务端基于识别器的来源：`SubtitleVideo` 的 `audio_url` 与 `audio_streams` 保留编号，`/subtitles/audio` 改为 `/speech/audio`，P26 的端到端测试随之迁移
 - [x] Web UI：面板、`AudioWorklet` 采集、“助手”设置以及 AI 设置中的助手部分
 - [x] **完成标准**中经由 API 的端到端测试：`TestAssistant`（快速路径、收听与转写）与 `TestAssistantAI`（代码模式、被重启中断的调用、记忆）
 - [ ] **完成标准**中 Web UI 的部分：一个说出的请求播放一部作品
 - [x] `read_subtitles`：读取条目字幕直到用户已看到的位置的工具
 - [ ] 决定 `request_title` 之外还有哪些工具需要确认
-- [ ] 先做 `plugins/pipecat` 的原型：经由服务端中继、使用 faster-whisper、Kokoro 与一个 OpenAI 兼容服务的一条管线，在中英文录音上测试 Smart Turn，引导与打断，Web UI 在 Chrome、Safari 与 Firefox 中的回声消除，以及包的大小与各平台的 wheel
+- [ ] 先做 `plugins/speech` 的原型：经由服务端中继、使用 faster-whisper、Kokoro 与一个 OpenAI 兼容服务的一条管线，在中英文录音上测试 Smart Turn，引导与打断，Web UI 在 Chrome、Safari 与 Firefox 中的回声消除，以及包的大小与各平台的 wheel
 - [x] uv workspace、`libs/proto` 的 Python 消息与 Python SDK：基于 Hypercorn 的 `serve`、`host_client`
 - [ ] 以 `tools/nx-uv` 取代 Python 项目的 `project.json`，并把 `internal/testplugin` 移植到 Python SDK 上
 - [x] `libs/proto` 中以 `VOICE_SESSION` 与 `SPEECH_TO_TEXT` 取代第一条语音路径的契约；删除 `plugins/voice` 及其 whisper 依赖
-- [x] `plugins/pipecat`：管线、协议的序列化器、Mavio 助手服务、内置的服务及其设置、模型下载、转写工作进程
+- [x] `plugins/speech`：管线、协议的序列化器、Mavio 助手服务、内置的服务及其设置、模型下载、转写工作进程
 - [x] 服务端：`StartVoiceSession`、中继与会话令牌（`Mavio-Voice-Session`，在 `SteerAsk` 与 `AbortAsk` 出现之前仅限 `Ask`）
 - [x] 服务端：带暂缓效果的 `SteerAsk` 与 `AbortAsk`、来自中继的保留语音
 - [x] 会话的轮次设置（最长停顿、提交延迟、空闲时间）放入助手设置，取代服务端的常量；管线在空闲时间后结束会话，支持 `push_to_talk` 与 `dictation` 模式；管线采用该语言的识别器与语音以及用户的提示
-- [x] `AGENT_SESSION` 与 `plugins/agent` 中的引导与中止，基于 pi-durable 的引导队列与会话中止
-- [x] 在 `tools/plugindist` 中为其 wheel 覆盖的平台打包 `plugins/pipecat`，并预置到容器镜像中
-- [ ] **完成标准**中语音的端到端测试：经由构建好的 `plugins/pipecat` 与伪造的服务，一段被引导的录音、插话中止运行、保留回答的语音；其 Whisper 转写器以伪造的 speaches 转写一集，以补回服务端测试随 `plugins/voice` 失去的转写覆盖；以及 AI 路径丢弃被引导运行所暂缓调用的测试
+- [x] `AGENT_SESSION` 与 `plugins/ai` 中的引导与中止，基于 pi-durable 的引导队列与会话中止
+- [x] 在 `tools/plugindist` 中为其 wheel 覆盖的平台打包 `plugins/speech`，并预置到容器镜像中
+- [ ] **完成标准**中语音的端到端测试：经由构建好的 `plugins/speech` 与伪造的服务，一段被引导的录音、插话中止运行、保留回答的语音；其 Whisper 转写器以伪造的 speaches 转写一集，以补回服务端测试随 `plugins/voice` 失去的转写覆盖；以及 AI 路径丢弃被引导运行所暂缓调用的测试
 - [x] 运行在 speaches 上的 Whisper，即带 CPU 与 CUDA 镜像的容器依赖 `speaches`，取代插件中的 faster-whisper；容器引擎的 GPU 经 CDI 或 NVIDIA runtime 提供
 - [x] 精简包：在 uv workspace 中排除 resampy、numba 与 sympy，去掉 pip 与 CPython 的测试（每个平台 265–340 MB）
 - [x] 识别出两个词后才算插话，而非一开始说话即算，每个中文或日文字算一个词，以免一声咳嗽中止回答
 - [x] 内置更多 Pipecat 服务：识别的 AssemblyAI、Soniox、Speechmatics 与 Google Cloud，朗读的 Piper、Soniox 与 Google Cloud；把用户的提示词传给 Cartesia 的 ink-2 模型（ElevenLabs 不接受提示词）。采用微软许可证的 Azure SDK 与需要 PyTorch 的 MLX Whisper 不予内置
 - [x] 以任务进度显示 `download-models` 的进度：`HostService.ReportTaskProgress`，按模型与 Kokoro 的字节数
-- [x] `plugins/pipecat` 在 Windows x64 上的包，带 Go 启动器；Intel 的 macOS 没有包（ONNX Runtime 没有其 wheel），Arm 的 Windows 也没有（loudness、sentencex 与 soxr 没有其 wheel）
+- [x] `plugins/speech` 在 Windows x64 上的包，带 Go 启动器；Intel 的 macOS 没有包（ONNX Runtime 没有其 wheel），Arm 的 Windows 也没有（loudness、sentencex 与 soxr 没有其 wheel）
 - [ ] 在 Windows 上运行 Windows 的包
 - [ ] 以后：在 WebSocket 之外加入 SmallWebRTC 作为传输，用于弱网，并为经由中转访问的服务端在 mavio.dev 上提供 TURN，在容器镜像中开放 UDP 端口
 - [ ] 以后：WebSocket 上回答的语音使用 Opus
 - [x] Web 播放器：助手的播放动作要求的多个条目的队列，播放器的下一个与上一个在其中移动（`apps/web/src/assistant/panel.tsx`、`apps/web/src/queue.ts`）
 - [ ] Web 播放器：把助手的字幕偏移动作交给播放器已有的字幕偏移；在播放器的快捷键中列出 V
-- [ ] Pipecat 缺少的中文服务：火山引擎与阿里云，作为 `plugins/pipecat` 的服务
+- [ ] Pipecat 缺少的中文服务：火山引擎与阿里云，作为 `plugins/speech` 的服务
 - [x] Mac、iPhone 与 iPad 应用：光球与卡片，页眉或侧边栏、电视导航栏与播放器控制栏中的助手按钮，Mac 上按住说话的按键，使用 `AVAudioEngine` 语音处理的语音会话，以及在其页面与播放器上执行的客户端动作
 - [x] Apple TV：助手按钮在连接到 Apple TV 的麦克风（iPhone、iPad 或耳机的麦克风）存在时开始语音会话，否则打开系统键盘供 Siri Remote 听写；页面与播放器上的光球与卡片，返回键关闭它们；在其页面与播放器上执行的客户端动作
 - [x] 与 Web UI 和 Mac 一致的 iPhone、iPad 与 Apple TV 应用助手设置，位于“本设备”中，针对所选服务器：记忆，每条可从其菜单中忘记（Apple TV 上为其行打开的菜单），可记住新的一条，确认后全部忘记；对话，每段可阅读，复制其消息（Apple TV 除外）、播放保留的语音，或删除；其模型与保留的语音共享于 `MavioCommon`
@@ -1317,6 +1340,63 @@ flowchart TD
 - [x] eD2k 文件链接（[架构 §13.1](architecture.zh-CN.md#131-组成)）：决策、延迟配置、屏蔽列表与历史中的 `ed2k` 协议；种子索引器（包括 Cardigann）给出的 ed2k 链接，以及抓取时在发布详情页上找到的 ed2k 链接；接收 ed2k 链接的云盘离线下载；各客户端的延迟配置
 - [x] aMule（[架构 §13.5](architecture.zh-CN.md#135-下载客户端pluginsdownload-clients)）：下载客户端，用 Go 实现 aMule 的 External Connections 协议，以 `ngosang/amule` 为容器依赖，在 TCP 与 UDP 上发布其对等端口；以及把 aMule 对 eD2k 服务器与 Kad 的搜索作为索引器
 
+### P38 音乐领域、扫描与基础播放
+**范围**：[音乐 §2–§4、§6.1](music.zh-CN.md)：纯 Go `libs/music`（发布名解析、曲目打分、CUE 整轨解析）；音乐领域扩展（`ReleaseType`、`CueStart`/`CueEnd`、含 `WaveformPeaks` 的 `AudioAnalysis`、`UserLibraryEntry`、`PlayEvent`、`PlayQueue`、`PlaylistMode`）、`CATEGORY_MUSIC` 与双方言迁移；`libs/metadata` 中的 TTML/ELRC 逐字歌词与 Rust WASM `lofty` 无损标签读写；`plugins/scraper-musicbrainz` 镜像池与请求预算升级；`plugins/lyrics`（多源歌词聚合，首发内置 LRCLIB）；核心内嵌 `libs/media/dsp` SIMD128 音频 DSP（EBU R128 响度、`LoudnessEdges`、BPM/节拍/调性、Chromaprint、波形峰值）；`libs/imaging/imgdsp` 服务端封面取色；`mavio.music.v1` 队列与听歌流水 RPC；音频直放与自适应 Opus/AAC 实时转码。
+
+**完成标准**：端到端测试在 SQLite 与 PostgreSQL 上均通过：扫描包含普通专辑与整轨 FLAC+CUE 的本地与云盘媒体库，拉取元数据与逐字歌词，在核心 WASM 中完成响度边界、BPM、Chromaprint 与封面色板提取，持久化跨设备播放队列与听歌流水，并完成直放与限码率 Opus 实时转码。
+
+**进度**：
+- [ ] `libs/music`：发布名解析、专辑/曲目候选打分、多编码 `.cue` 解析器
+- [ ] 领域、存储与契约：`Item`/`MediaSource` 音乐字段、`AudioAnalysis`、`UserLibraryEntry`、`PlayEvent`、`PlayQueue`、`CATEGORY_MUSIC`、`mavio.music.v1`
+- [ ] `libs/metadata`：带领唱/和声与翻译行的 TTML 逐字歌词；`wazero` Rust `lofty` 音频标签读取与无损保真写回
+- [ ] `plugins/scraper-musicbrainz` 镜像池与预算；`plugins/lyrics`（多源，首发 LRCLIB）
+- [ ] `libs/media/dsp`、`libs/imaging/imgdsp` 与 `libs/library`：核心响度/`LoudnessEdges`/BPM/Chromaprint/波形峰值、封面主色提取、CUE 虚拟分轨、纯音频直放与 Opus/AAC 转码、可选带 Dry-Run 与撤销的曲库整理
+
+### P39 音乐发现、Flows 与获取
+**范围**：[音乐 §5](music.zh-CN.md)：`plugins/music-discover`（ListenBrainz、Apple Music RSS / iTunes 榜单、可选演出）；`libs/acquire/music`（音频质量配置、打分/复核/隔离状态机、Drop Imports、基于 `ImportList` 的关注艺人）；`plugins/music-sources`（带可选容器依赖的 `slskd`、`deemix`、`Tidarr`）及 Prowlarr 音频分类 `3000`；可选纯试听 `plugins/music-preview`（`yt-dlp` / Deezer / iTunes 试听，零落盘）；Flows 轮换发现歌单（`_flows/`）、智能歌单（含 `.nsp` 导入）与外部歌单/听歌历史导入。
+
+**完成标准**：关注艺人或运行 Flow 可自动发现发行、对候选打分、验货入库、将点红心的 Flow 曲目原子转正入永久曲库，并自动将有损曲目升级为无损 FLAC。
+
+**进度**：
+- [ ] `plugins/music-discover`：ListenBrainz、榜单、新发行、可选演出
+- [ ] `libs/acquire/music`：音频质量配置、候选打分、复核与隔离、Drop Imports、关注艺人
+- [ ] `plugins/music-sources`（`slskd` 容器、`deemix`、`Tidarr`）与可选纯试听 `plugins/music-preview`
+- [ ] Flows（`_flows/` 轮换与转正）、智能歌单（`.nsp` 导入）与外部歌单/历史导入
+
+### P40 原有各端 App 音乐融合
+**范围**：[音乐 §6.3、§7.1–§7.2](music.zh-CN.md)：`libs/client-rust` 与 `libs/client-ts` 音乐核心（持久队列同步、智能预缓存、离线下载、ELRC/TTML 歌词）；`libs/design` 音乐 tokens（直接消费服务端封面色板）；全端 `AudioEngine`（真 Gapless、智能 Crossfade、EBU R128 响度归一化、10 段 EQ）；Web、Apple、Android 与 Desktop 主应用集成音乐视图、常驻 Mini Player 与电视端客厅全屏逐字歌词。
+
+**完成标准**：所有现有客户端可跨页面无缝后台播放音乐，具备同步队列、逐字歌词与离线播放，并在启动视频播放时自动暂停音频。
+
+**进度**：
+- [ ] `libs/client-rust` 与 `libs/client-ts`：音乐状态、队列同步、智能预缓存、离线下载、歌词
+- [ ] `libs/design`：音乐 tokens、服务端封面色板主题、音乐图标与组件规范
+- [ ] 全端 `AudioEngine`（Apple `AVAudioEngine`、Android `Media3`、Desktop `libmpv`、Web Audio API）
+- [ ] 平台共享音乐 UI 模块（`music-ui-web`、`MavioMusic*`、`android/music-ui`、`desktop/internal/music`）接入现有各端主应用与电视客厅模式
+
+### P41 独立音乐 UI（Mavio Music）
+**范围**：[音乐 §7.3](music.zh-CN.md)：复用共享音乐 UI 模块的独立 **Mavio Music** 壳体——Web `/music` 独立 PWA（及 `music.mavio.dev`）、原生薄壳应用 `apps/ios-music`（CarPlay、灵动岛/锁屏 Live Activity、小组件，不含视频引擎）、`apps/android-music`（Android Auto，不含视频引擎）、`apps/macos-music`（菜单栏迷你播放弹窗）与 `apps/desktop-music`（系统托盘迷你播放器）。
+
+**完成标准**：Mavio Music 在 Web、iOS、Android、macOS 与 Desktop 上均可独立安装运行，具备统一 4 目的地导航、车载适配（CarPlay / Android Auto），并与主应用实时共享播放队列。
+
+**进度**：
+- [ ] Web `/music` 独立 PWA 与 `music.mavio.dev` 入口
+- [ ] `apps/ios-music`（CarPlay、Live Activity、小组件）与 `apps/macos-music`（菜单栏迷你播放器）
+- [ ] `apps/android-music`（Android Auto）
+- [ ] `apps/desktop-music`（系统托盘迷你播放器与独占音频输出）
+
+### P42 声学智能、社交与开放生态
+**范围**：[音乐 §6.2、§8](music.zh-CN.md)：可选 `plugins/audio-analysis`（`CGO_ENABLED=0` Go 子进程插件，按需以 `purego` 加载 ONNX Runtime 运行 MusiCNN 神经声学嵌入：Song Radio、Bridge Two Songs、By Ear、可选 Smart Repeat）；基于 `internal/syncplay` 的 `Music Jam` 多人协作点歌房；`mavio.dev` 好友在听状态与 Blend 双人歌单；`libs/intent`、`plugins/speech` 与 `plugins/ai` 音乐指令、语音点歌和 AI 工具；`plugins/subsonic`（支持 `sonicSimilarity`、逐字歌词与共享队列的 OpenSubsonic API）与 `plugins/scrobbler`（ListenBrainz / Last.fm）。
+
+**完成标准**：本地神经声学分析驱动 Song Radio 与 Bridge Two Songs，Music Jam 支持访客码多人同步听歌，语音与 AI 助手可创建歌单与 Flows，Symfonium/Feishin 可经 `plugins/subsonic` 正常串流并同步队列。
+
+**进度**：
+- [ ] `plugins/audio-analysis`：零 CGO `purego` ONNX MusiCNN、Song Radio、Bridge Two Songs、By Ear、可选 Smart Repeat
+- [ ] `Music Jam` 多人协作音频房间
+- [ ] `mavio.dev` 好友在听与 Blend 双人歌单
+- [ ] `libs/intent`、`plugins/speech` 与 `plugins/ai`：音乐快速路径语法、语音指令与 AI 工具
+- [ ] `plugins/subsonic`（OpenSubsonic 兼容网关）与 `plugins/scrobbler`（ListenBrainz / Last.fm）
+
 ---
 
 ## 4. 风险与待决事项
@@ -1325,7 +1405,7 @@ flowchart TD
 | :--- | :--- | :--- |
 | wazero 解释器平台 | armv7 / riscv64 上 SQLite 与 WASM 编解码器性能退化 | P1 实测；必要时为这些平台启用纯 Go 兜底 build tag |
 | sqlc 双方言维护成本 | 热点查询需要两份 SQL | 坚持 ≤ 30 条预算；靠一致性测试兜底 |
-| 纯 Go 图像缩放性能 | 大图缩放可能过慢 | 大图改走 ffmpeg 缩放（[架构 §6.2](architecture.zh-CN.md#62-性能策略)） |
+| 图像缩放性能 | 纯 Go 缩放处理大图可能过慢 | 已解决：`libs/imaging/imgdsp` 以 Rust WASM SIMD128（`fast_image_resize` + 锐化，`wazero`）加速，4K 下采样提速超 3 倍（[架构 §6.2](architecture.zh-CN.md#62-性能策略)） |
 | SVG 栅格化 | 纯 Go 方案不完善 | P2 已决定：检查后原样下发，不做栅格化 |
 | 硬件测试覆盖 | 只有维护者自己的机器与 GitHub 托管 runner，其他厂商的编码器无法在实机上测试 | 真实转码测试在有硬件处运行、其余处跳过；其他厂商路径依赖移植的 EncodingHelper 用例 |
 | Go 模块拆分过细 | 依赖升级与 tidy 的摩擦 | 持续观察，必要时合并模块 |
@@ -1334,7 +1414,7 @@ flowchart TD
 | 剧集编号 | release 与文件按 TVDB 编号，TMDB 的元数据可能对同样的单集另行编号，动漫尤甚 | P15 与 P16 的显示顺序（TMDB episode groups）与单集 TVDB ID；P19 的 scene 映射与 XEM |
 | 索引器变动 | 站点会改变页面与 API | Cardigann 定义在运行时拉取；索引器插件从插件目录升级，无需发布服务端 |
 | 字幕站点变动 | Bazarr 的大多数提供者抓取的站点会改版、拦截机器人或关闭 | 提供者在 `plugins/subtitles` 中，从插件目录升级，无需发布服务端；录制的响应保证其解析器有测试覆盖 |
-| 同步所需的语音检测 | Silero VAD 是神经网络，纯 Go 实现每 32 ms 音频约 70 万次乘加，两小时的电影约需单核一分钟；ffsubsync 默认用 WebRTC 的 VAD 得出偏移量 | 卷积并行计算，只有 LSTM 按顺序，作为给播放让路的低优先级作业；在 P26 中于录制的样本上与 ffsubsync 的偏移量比较 |
+| 同步所需的语音检测 | 两小时电影的 Silero VAD 与 FFT 互相关计算量较大 | 已解决：`libs/media/dsp` 以 Rust WASM SIMD128（`wazero`）加速 Silero VAD 卷积与 `realfft` 互相关，并作为给播放让路的低优先级作业运行 |
 | 原生应用中的通行密钥 | 通行密钥属于某个 Web 来源的主机名；Web 界面可以使用，但 Apple 与 Android 应用只能使用列出了它们的域名的通行密钥（关联域、Digital Asset Links），而自托管服务端自己的主机名无法为商店中的应用这样做 | 在 P27 客户端登录时决定：例如在系统浏览器中通过服务端的 Web 界面用通行密钥登录 |
 | 电视直播、录像与频道 | Jellyfin 中体量很大的部分，Mavio 既未采纳也未排除；插件平台不包含它们的提供者类型，媒体库访问记录也没有相应字段 | P21 之前决定 |
 | 客户端许可证与应用商店 | 客户端将与仓库其余部分一样采用 GPL-3.0，其条款与 App Store 的条款冲突；以 LGPL 构建的 FFmpeg（Apple 平台上为 AetherEngine 的框架）还要求允许用户重新链接，而 Android 应用中按 GPL-3.0 构建的 libmpv 使其受 GPL-3.0 约束 | 首次在 App Store 发布前决定：为客户端另定许可证、要求贡献者协议，或不通过 App Store 分发 |
@@ -1344,10 +1424,10 @@ flowchart TD
 | Linux 上的 HDR | Linux 应用以 OpenGL 在 GTK 3 的 `GtkGLArea` 中绘制视频，后者只能呈现 SDR，因此 HDR 经色调映射输出 | MyGo 的 Linux 后端能呈现 HDR 表面时再评估 |
 | MyGo | `apps/desktop` 基于 MyGo 构建，该框架始于 2026 年 9 月，仍处于 0.x，主要由一位维护者开发。其发布版没有能把由其他渲染器绘制的原生表面放在其原生 UI 之下的元素，而播放器显示 mpv 的视频需要它（macOS 上的视图、Windows 上的子窗口、Linux 上的 `GtkGLArea`） | 视频元素已在分叉 `mavioai/mygo`（`v0.10.0-mavio` 分支）中于 macOS 上完成，固定到某一提交，并随 MyGo 的发布变基；贡献给上游；接下来是带 HDR10 的 Windows |
 | macOS 上的 mpv | mpv 的 macOS 输出不能嵌入宿主的视图；mavio-deps 中 Mavio 的补丁使之可行，并须跟随 mpv 对该代码的修改 | 每次更新 mpv 的固定版本时变基补丁；提交给 mpv |
-| Bun 可执行文件中的代码模式 | pi-durable 的代码模式在 quickjs-wasi（一个 WASM 模块）中运行脚本，它必须能在各平台 `plugins/agent` 的 Bun 可执行文件中加载 | 已由运行构建好的可执行文件的 `TestAssistantAI` 在 macOS（arm64）上验证；Linux 与 Windows 仍待验证；能加载之前，会话只直接提供工具 |
+| 代码模式沙箱跨平台 | 代码模式需在各平台稳定加载 QuickJS WASM 沙箱 | 已解决：`plugins/ai` 迁移至 Go（`PiG`），以 `wazero` 运行内嵌 QuickJS WASM（`CGO_ENABLED=0`，约 32 MB 单文件二进制），去除 Bun 依赖并经 `TestAssistantAI` 验证 |
 | 浏览器中的麦克风 | `getUserMedia` 只在安全页面可用，因此在局域网上通过普通 HTTP 访问的独立服务端无法在 Web UI 中录音 | 服务端的 HTTPS 地址（P28）；其他情况下打字输入 |
 | 识别作品名称 | 识别器会写错作品与人物的名称，中文常写成同音字 | 向接受提示的识别器提供提示；槽位解析中的拼音与容错匹配（P29） |
-| `plugins/pipecat` 的大小 | 带 Pipecat、PyAV、ONNX Runtime、Piper 与 Google Cloud 客户端的 Python 在每个平台上为 330–430 MB（不含模型）：Apple 芯片的 macOS 378 MB、Windows x64 334 MB、Linux arm64 405 MB、Linux x64 430 MB；Intel 的 macOS 与 Arm 的 Windows 缺少 wheel | Whisper 放在其容器中，排除 numba、sympy 与 resampy；为其 wheel 覆盖的每个平台各打一个包：Apple 芯片的 macOS、Linux x64 与 arm64、Windows x64；模型只在选用时下载 |
+| `plugins/speech` 的大小 | 原 Python + Pipecat + ONNX Runtime 打包后每平台达 330–430 MB | 已解决：迁移至基于 `Pipego` 的约 26 MB `CGO_ENABLED=0` Go 二进制（内置 Rust WASM Silero VAD 与 SmartTurn v3.2；Whisper/Kokoro/Piper 走 `speaches` 容器；强制对齐与人声分离按需经无 CGO `purego` 加载 ONNX Runtime） |
 | 浏览器中的回声消除 | 浏览器对页面经由 Web Audio 播放的声音的回声消除参差不齐，Firefox 最不可靠 | 由原型检查（P29）；不足之处改用按住说话 |
 | 容器引擎的 socket | 能访问 Docker 的 socket 即等于宿主机的 root，因此拥有它的服务端，以及它允许插件声明的内容中的任何漏洞，都具有同等权力 | 只有管理员才能把 socket 交给服务端；声明固定在清单中，安装时批准；不允许特权模式、宿主机命名空间、设备或绑定挂载；外部依赖不需要 socket（P30） |
 | 容器引擎之间的差异 | Docker、rootless Docker、Docker Desktop 与 Podman 的 socket、网络与 GPU 支持各不相同 | 至少 Engine API 1.41；测试在 Linux 上的 Docker 运行，其他手工检查（P30） |

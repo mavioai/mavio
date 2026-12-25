@@ -46,8 +46,8 @@ flowchart TD
     P24["P24 Storage I/O efficiency<br/>storage classes, container indexes, keyframe trickplay, subtitle caching"]
     P25["P25 Storage backends and rclone<br/>storage port, libs/rclone, rcd, offline downloads"]
     P26["P26 Subtitle acquisition<br/>libs/acquire/subtitles, plugins/subtitles, porting Bazarr"]
-    P27["P27 AI gateway and subtitle translation<br/>plugins/agent, porting Lingarr"]
-    P29["P29 Assistant<br/>libs/intent, AssistantService, plugins/pipecat, remote tools and memory"]
+    P27["P27 AI gateway and subtitle translation<br/>plugins/ai, porting Lingarr"]
+    P29["P29 Assistant<br/>libs/intent, AssistantService, plugins/speech, remote tools and memory"]
     P30["P30 Container dependencies<br/>libs/containers, engine detection, managed and external dependencies of plugins"]
     P31["P31 Proxies and challenge solving<br/>the server's proxies, CHALLENGE_SOLVER, plugins/solvers with FlareSolverr"]
     P32["P32 Metadata in several languages<br/>names and overviews per language fetched on demand, following clients' languages"]
@@ -56,6 +56,11 @@ flowchart TD
     P35["P35 JAV acquisition and follows<br/>JAV in libs/acquire, indexer definitions, naming, list providers and discovery"]
     P36["P36 JAV clients<br/>browsing and playback on Apple, Android and TV, privacy blurring"]
     P37["P37 Chinese releases and metadata<br/>Chinese release names, title rules, selecting files of packs, library rules, Douban and Bangumi"]
+    P38["P38 Music domain, scanning and core playback<br/>libs/music, CUE splitting, TTML/ELRC lyrics, mirror MusicBrainz, LoudnessEdges, queues and play events"]
+    P39["P39 Music discovery, Flows and acquisition<br/>music-discover, libs/acquire/music, music-sources, optional music-preview, Flows and smart playlists"]
+    P40["P40 Music in existing multi-platform apps<br/>music core, AudioEngine (gapless/crossfade/EQ), main-app music views, Mini Player and TV full-screen lyrics"]
+    P41["P41 Dedicated music UI (Mavio Music)<br/>Web /music PWA and thin native shells (ios-music, android-music, macos-music, desktop-music)"]
+    P42["P42 Sonic intelligence, social and open ecosystem<br/>audio-analysis (ONNX MusiCNN), Music Jam, mavio.dev Blends, assistant music tools, OpenSubsonic and scrobbler"]
     P28["P28 Accounts<br/>mavio.dev and standalone modes, library access, managed users, user switching, Homes, friends, device-bound tokens; mavio.dev, relay, DNS and certificates"]
 
     P0 --> P1
@@ -117,6 +122,19 @@ flowchart TD
     P20 --> P37
     P31 --> P37
     P33 --> P37
+    P12 --> P38
+    P25 --> P38
+    P33 --> P38
+    P38 --> P39
+    P18 --> P39
+    P30 --> P39
+    P38 --> P40
+    P21 --> P40
+    P40 --> P41
+    P39 --> P42
+    P40 --> P42
+    P28 --> P42
+    P29 --> P42
 ```
 
 | Phase | Theme | Status |
@@ -159,6 +177,11 @@ flowchart TD
 | P35 | JAV acquisition and follows | In progress |
 | P36 | JAV clients | In progress |
 | P37 | Chinese releases and metadata | ✅ Done |
+| P38 | Music domain, scanning and core playback | Not started |
+| P39 | Music discovery, Flows and acquisition | Not started |
+| P40 | Music in existing multi-platform apps | Not started |
+| P41 | Dedicated music UI (Mavio Music) | Not started |
+| P42 | Sonic intelligence, social and open ecosystem | Not started |
 
 ---
 
@@ -1054,23 +1077,23 @@ flowchart TD
   - [x] Whisper as a provider of `plugins/subtitles`: the audio streamed from the host API (`/subtitles/audio/{token}`, 16 kHz PCM aligned with the video, only on local and network storage), the language from the streams' tags or detected, Bazarr's mappings and ambiguous codes
 
 ### P27 AI Gateway and Subtitle Translation
-**Scope**: porting Lingarr: subtitles translated by AI models through `plugins/agent` ([Plugins §8.15](plugins.md#815-ai-gateway-and-agent-sessions)), which holds every AI credential and conversation, and by the translation services Lingarr supports; Lingarr's prompts, context lines, batches, retries, line splitting, automation and statistics in the server; the translators of P26 (Google, Gemini, Lingarr) replaced.
+**Scope**: porting Lingarr: subtitles translated by AI models through `plugins/ai` ([Plugins §8.15](plugins.md#815-ai-gateway-and-agent-sessions)), which holds every AI credential and conversation, and by the translation services Lingarr supports; Lingarr's prompts, context lines, batches, retries, line splitting, automation and statistics in the server; the translators of P26 (Google, Gemini, Lingarr) replaced.
 
 - `AI_GATEWAY` and `AGENT_SESSION`; process plugins reached over loopback TCP where Unix sockets are missing; the TypeScript SDK of process plugins (`libs/plugin/ts`)
-- `plugins/agent` on pi-ai and pi-durable: providers with API keys and OAuth logins, subscriptions included, providers added by configuration, durable sessions
+- `plugins/ai` on pi-ai and pi-durable: providers with API keys and OAuth logins, subscriptions included, providers added by configuration, durable sessions
 - The server's AI administration: providers, models, keys and logins relayed to clients
 - Lingarr's translation in the server: its prompts and context lines, batches answered as JSON, the fallback chain, retries, line splitting, overlap fixing, automation by library, proofreading and statistics, the AI's through the gateway
 - The translation services in `plugins/subtitles`: DeepL, LibreTranslate, Google, Bing, Microsoft and Yandex
 
-**Done when**: Lingarr's ported cases pass or are skipped with a reason; an end-to-end test translates an episode's subtitles with a model served by a fake OpenAI-compatible API on the loopback interface through the built `plugins/agent`, retrying a rate-limited batch, and with a fake translation service.
+**Done when**: Lingarr's ported cases pass or are skipped with a reason; an end-to-end test translates an episode's subtitles with a model served by a fake OpenAI-compatible API on the loopback interface through the built `plugins/ai`, retrying a rate-limited batch, and with a fake translation service.
 
 **Progress**:
 - [x] Process plugins over loopback TCP where Unix sockets are missing (Windows)
 - [x] `AiGatewayService` and `AgentSessionService` in `libs/proto`
 - [x] The TypeScript SDK of process plugins (`libs/plugin/ts`): handshake, token checks, HTTP routes, the host's transport
-- [x] `plugins/agent`: every provider of pi-ai, API keys and OAuth logins relayed as events and prompts, credentials in its data folder, custom OpenAI-compatible providers, completions with output schemas, sessions in SQLite surviving restarts; built by Bun for every platform and seeded in the container image
+- [x] `plugins/ai`: every provider of pi-ai, API keys and OAuth logins relayed as events and prompts, credentials in its data folder, custom OpenAI-compatible providers, completions with output schemas, sessions in SQLite surviving restarts; built by Bun for every platform and seeded in the container image
 - [x] The server's AI administration (`AiProviderService`, `AiConversationService`): providers, models, keys and logins forwarded to the AI gateway plugin; an end-to-end test with the plugin built by Bun and a provider served by a fake OpenAI-compatible API
-- [x] Lingarr's translation in the server: AI models (`ai/<provider>/<model>`) through the gateway, a cue at a time with context or in batches answered as JSON, and plugin translators, chained by language match with fallbacks; retries, line splitting, overlap fixing, validation, proofreading (`ProofreadSubtitle`), automation (`subtitles.translate_wanted`) and statistics (`GetSubtitleTranslationStatistics`) from the translations' records; the end-to-end test translates an episode's subtitles through the built `plugins/agent` with a fake OpenAI-compatible API, retrying a rate-limited request, then proofreads it
+- [x] Lingarr's translation in the server: AI models (`ai/<provider>/<model>`) through the gateway, a cue at a time with context or in batches answered as JSON, and plugin translators, chained by language match with fallbacks; retries, line splitting, overlap fixing, validation, proofreading (`ProofreadSubtitle`), automation (`subtitles.translate_wanted`) and statistics (`GetSubtitleTranslationStatistics`) from the translations' records; the end-to-end test translates an episode's subtitles through the built `plugins/ai` with a fake OpenAI-compatible API, retrying a rate-limited request, then proofreads it
 - [x] The translation services in `plugins/subtitles` (DeepL, LibreTranslate, Google, Bing, Microsoft, Yandex) with their languages; the translators of P26 (Google Translate's phone page, Gemini, Lingarr) removed
 - [x] Lingarr's test cases ported by `tools/testport` (translation, language matching, the automation, SSA): vector drawings left out of the text translated, a region's sibling no longer matching a language (pt-PT for pt-BR), empty answers not given as context, malformed batches retried, sources for the hearing impaired after others, dialogue lines without a layer read
 - [x] The end-to-end test also translating the episode's subtitles with LibreTranslate through `plugins/subtitles`, its server a fake on the loopback interface; the unofficial endpoints of Google, Bing, Microsoft and Yandex checked against the real services by hand (2026-10-14)
@@ -1122,56 +1145,56 @@ flowchart TD
   - [x] The account's calls in the UniFFI bindings, and the Apple and Android apps' sign-in
 
 ### P29 Assistant
-**Scope**: the assistant of [Assistant](assistant.md): the grammar of `libs/intent` on its hosts; `AssistantService` with the tools, slot resolution, confirmation and client actions; remote tools, code mode, rolling conversations and memory in `AGENT_SESSION`; voice sessions in `plugins/pipecat`, a Python process plugin on Pipecat providing `VOICE_SESSION` and, for subtitles, `SPEECH_TO_TEXT`, relayed by the server with session tokens, steered and aborted; the clients, the web UI first.
+**Scope**: the assistant of [Assistant](assistant.md): the grammar of `libs/intent` on its hosts; `AssistantService` with the tools, slot resolution, confirmation and client actions; remote tools, code mode, rolling conversations and memory in `AGENT_SESSION`; voice sessions in `plugins/speech`, a Python process plugin on Pipecat providing `VOICE_SESSION` and, for subtitles, `SPEECH_TO_TEXT`, relayed by the server with session tokens, steered and aborted; the clients, the web UI first.
 
 - The fast path: `libs/intent`, its grammars, cases and WASM build, run by the native clients and the server
 - `AssistantService`, the tools and the client actions; the assistant settings
-- The AI path: remote tools, code mode, conversations and memory in `plugins/agent`
+- The AI path: remote tools, code mode, conversations and memory in `plugins/ai`
 - Python plugins: the uv workspace, `tools/nx-uv`, `libs/proto/gen/python`, the Python SDK `libs/plugin/python`, packaging with python-build-standalone in `tools/plugindist` and the container image
-- Voice: `plugins/pipecat` with its pipeline, services and models, `StartVoiceSession`, the relay and session tokens, `SteerAsk` and `AbortAsk` with held effects, steering and aborting in `AGENT_SESSION`, kept speech; subtitle transcription by its transcribers
+- Voice: `plugins/speech` with its pipeline, services and models, `StartVoiceSession`, the relay and session tokens, `SteerAsk` and `AbortAsk` with held effects, steering and aborting in `AGENT_SESSION`, kept speech; subtitle transcription by its transcribers
 - The clients' assistant: the web UI, then the Apple, Android and desktop apps
 
-**Done when**: an end-to-end test through the API: with no AI gateway plugin, requests in Chinese and English pause, seek and switch the subtitles of a fake device, play a title named by a homophone of its name, and a request requiring confirmation is confirmed and another canceled by voice; with the built `plugins/agent` and a model served by a fake OpenAI-compatible API on the loopback interface, a request the grammar does not match runs tools as the user through code mode, a tool call interrupted by restarting the plugin is run once, and a memory learned in one conversation is used in the next; a voice session through the built `plugins/pipecat`, with fake recognition and synthesis services on the loopback interface, takes a recording paused mid-sentence as one steered request, is interrupted by barge-in with its run aborted, and keeps the answer's speech; its faster-whisper transcriber, on the tiny model, transcribes an episode's subtitles; in the web UI, a spoken request plays a title.
+**Done when**: an end-to-end test through the API: with no AI gateway plugin, requests in Chinese and English pause, seek and switch the subtitles of a fake device, play a title named by a homophone of its name, and a request requiring confirmation is confirmed and another canceled by voice; with the built `plugins/ai` and a model served by a fake OpenAI-compatible API on the loopback interface, a request the grammar does not match runs tools as the user through code mode, a tool call interrupted by restarting the plugin is run once, and a memory learned in one conversation is used in the next; a voice session through the built `plugins/speech`, with fake recognition and synthesis services on the loopback interface, takes a recording paused mid-sentence as one steered request, is interrupted by barge-in with its run aborted, and keeps the answer's speech; its faster-whisper transcriber, on the tiny model, transcribes an episode's subtitles; in the web UI, a spoken request plays a title.
 
 **Progress**:
 - [x] `mavio.intent.v1` (`Intent`, `ParseIntentRequest`) and `mavio.assistant.v1` (`AssistantService`) in `libs/proto`
 - [x] `libs/intent`: the grammar format, normalization, the grammars of Chinese (Simplified and Traditional), English, Japanese, Korean, German, French and Spanish with their replies and examples, the dialog state and their cases; the WASM build (`intent:wasm`), run by the server on wazero and by `libs/client-ts`, each against the cases
 - [x] `AssistantService` and the tools in `apps/server`: slot resolution with pinyin, client actions, other devices through `SendCommand`, the activity log; the assistant settings in the server settings and who may use the AI path ([Domain Model](domain.md))
-- [x] Remote tools in `AGENT_SESSION` and `plugins/agent`: declarations, `WatchAgentToolCalls`, `SubmitAgentToolResult`, the server's record of calls by ID, `AddAgentMessages`
-- [x] Code mode in `plugins/agent`, tested under `bun test`
+- [x] Remote tools in `AGENT_SESSION` and `plugins/ai`: declarations, `WatchAgentToolCalls`, `SubmitAgentToolResult`, the server's record of calls by ID, `AddAgentMessages`
+- [x] Code mode in `plugins/ai`, tested under `bun test`
 - [x] Code mode's QuickJS sandbox checked in the built Bun executable on macOS (arm64), by `TestAssistantAI`
 - [ ] The same on Linux and Windows
 - [x] Rolling conversations and memory: idle time and days, retention, `EndAgentSession` and consolidation, the memory RPCs and `recall`
-- [x] The first speech path, replaced by `plugins/pipecat` below: `SPEECH_TO_TEXT` and `TEXT_TO_SPEECH`, `plugins/voice` with whisper-asr-webservice and the OpenAI-compatible APIs, `StartListening` with Silero VAD ending utterances, `/assistant/speech` and `GetAssistantHints`, and the web UI's `SpeechRecognition`, `speechSynthesis` and server voices
+- [x] The first speech path, replaced by `plugins/speech` below: `SPEECH_TO_TEXT` and `TEXT_TO_SPEECH`, `plugins/voice` with whisper-asr-webservice and the OpenAI-compatible APIs, `StartListening` with Silero VAD ending utterances, `/assistant/speech` and `GetAssistantHints`, and the web UI's `SpeechRecognition`, `speechSynthesis` and server voices
 - [x] Subtitle transcription as the server's source over the recognizers: `audio_url` and `audio_streams` of `SubtitleVideo` reserved, `/subtitles/audio` replaced by `/speech/audio`, and P26's end-to-end test moved to it
 - [x] The web UI: the panel, capture by `AudioWorklet`, the Assistant settings and the assistant's part of the AI settings
 - [x] The end-to-end test of **Done when** through the API: `TestAssistant` (the fast path, listening and transcription) and `TestAssistantAI` (code mode, a call interrupted by a restart, memory)
 - [ ] The web UI's part of **Done when**: a spoken request plays a title
 - [x] `read_subtitles`, the tool reading an item's subtitle up to the position the user has reached
 - [ ] Deciding which tools require confirmation beyond `request_title`
-- [ ] A prototype of `plugins/pipecat` before the rest: one pipeline over the server's relay with faster-whisper, Kokoro and an OpenAI-compatible service, Smart Turn on Chinese and English recordings, steer and barge-in, the web UI's echo cancellation in Chrome, Safari and Firefox, and the package's size and wheels on each platform
+- [ ] A prototype of `plugins/speech` before the rest: one pipeline over the server's relay with faster-whisper, Kokoro and an OpenAI-compatible service, Smart Turn on Chinese and English recordings, steer and barge-in, the web UI's echo cancellation in Chrome, Safari and Firefox, and the package's size and wheels on each platform
 - [x] The uv workspace, the Python messages of `libs/proto` and the Python SDK: `serve` on Hypercorn, `host_client`
 - [ ] `tools/nx-uv` in place of the Python projects' `project.json`, and `internal/testplugin` ported to the Python SDK
 - [x] `VOICE_SESSION` and `SPEECH_TO_TEXT` in `libs/proto` in place of the first speech path's contracts; `plugins/voice` and its whisper dependency deleted
-- [x] `plugins/pipecat`: the pipeline, the protocol's serializer, the Mavio assistant service, the bundled services and their settings, model downloads, the transcription worker
+- [x] `plugins/speech`: the pipeline, the protocol's serializer, the Mavio assistant service, the bundled services and their settings, model downloads, the transcription worker
 - [x] The server: `StartVoiceSession`, the relay and session tokens (`Mavio-Voice-Session`, `Ask` alone until `SteerAsk` and `AbortAsk` exist)
 - [x] The server: `SteerAsk` and `AbortAsk` with held effects, kept speech from the relay
 - [x] The session's turn settings (longest pause, commit delay, idle time) in the assistant settings, in place of the server's constants; the session ending after the idle time, and the modes `push_to_talk` and `dictation`, in the pipeline; the recognizer and voice of the language and the user's hints taken by the pipeline
-- [x] Steering and aborting in `AGENT_SESSION` and `plugins/agent`, on pi-durable's steer queue and conversation aborts
-- [x] Packaging `plugins/pipecat` in `tools/plugindist` for the platforms its wheels cover, and seeding it in the container image
-- [ ] The end-to-end voice test of **Done when**, through the built `plugins/pipecat` with fake services: a steered recording, barge-in aborting the run and the answer's speech kept; its Whisper transcriber on an episode with a fake speaches, in place of the transcription coverage the server's tests lost with `plugins/voice`; and a test of the AI path dropping the held calls of a steered run
+- [x] Steering and aborting in `AGENT_SESSION` and `plugins/ai`, on pi-durable's steer queue and conversation aborts
+- [x] Packaging `plugins/speech` in `tools/plugindist` for the platforms its wheels cover, and seeding it in the container image
+- [ ] The end-to-end voice test of **Done when**, through the built `plugins/speech` with fake services: a steered recording, barge-in aborting the run and the answer's speech kept; its Whisper transcriber on an episode with a fake speaches, in place of the transcription coverage the server's tests lost with `plugins/voice`; and a test of the AI path dropping the held calls of a steered run
 - [x] Whisper on speaches, the container dependency `speaches` with its CPU and CUDA images, in place of faster-whisper in the plugin; the container engine's GPU given by CDI or the NVIDIA runtime
 - [x] Packages slimmed: resampy, numba and sympy excluded from the uv workspace, pip and CPython's tests left out (265–340 MB per platform)
 - [x] Barge-in once two words are recognized rather than at the start of speech, each Chinese or Japanese character a word, so that a cough does not abort the answer
 - [x] More of Pipecat's services bundled: AssemblyAI, Soniox, Speechmatics and Google Cloud recognizing, Piper, Soniox and Google Cloud speaking; the users' hints passed to Cartesia's ink-2 models (ElevenLabs takes none). Azure's SDK, under Microsoft's licence, and MLX Whisper, needing PyTorch, are not bundled
 - [x] The progress of `download-models` shown as a task's: `HostService.ReportTaskProgress`, by model and Kokoro's bytes
-- [x] The package of `plugins/pipecat` for Windows x64, with a Go launcher; none for macOS on Intel, which ONNX Runtime has no wheels for, or Windows on Arm, which loudness, sentencex and soxr have none for
+- [x] The package of `plugins/speech` for Windows x64, with a Go launcher; none for macOS on Intel, which ONNX Runtime has no wheels for, or Windows on Arm, which loudness, sentencex and soxr have none for
 - [ ] The Windows package run on Windows
 - [ ] Later: SmallWebRTC as a transport beside the WebSocket, for weak networks, with TURN on mavio.dev for servers reached through the relay and UDP ports in the container image
 - [ ] Later: Opus for the answer's speech on the WebSocket
 - [x] The web player: queues of several items, which the assistant's play actions ask for, the player's next and previous moving through them (`apps/web/src/assistant/panel.tsx`, `apps/web/src/queue.ts`)
 - [ ] The web player: the assistant's subtitle offset handed to the player's own; V listed with the player's shortcuts
-- [ ] Services Pipecat lacks for Chinese, Volcengine and Alibaba Cloud, as services of `plugins/pipecat`
+- [ ] Services Pipecat lacks for Chinese, Volcengine and Alibaba Cloud, as services of `plugins/speech`
 - [x] The Mac, iPhone and iPad apps: the orb and cards, the assistant button in the header or sidebar, the television bar and the player's controls, the Mac's key held to talk, voice sessions with `AVAudioEngine`'s voice processing, and the client actions on their screens and players
 - [x] Apple TV: the assistant button starting a voice session with a microphone connected to the Apple TV, an iPhone's, an iPad's or a headset's, else opening the system's keyboard for the Siri Remote's dictation; the orb and cards over the pages and the player, Back dismissing them; the client actions on its screens and player
 - [x] The iPhone and iPad and Apple TV apps' Assistant settings, as the web UI's and the Mac's, in This Device, for the server chosen: the memories, each forgotten from its menu (on Apple TV the one its row opens), a new one remembered, all forgotten after confirming; the conversations, each read with its messages copied (not on Apple TV) and their kept speech played, or deleted; the model and the kept speech shared in `MavioCommon`
@@ -1317,6 +1340,63 @@ flowchart TD
 - [x] eD2k file links ([Architecture §13.1](architecture.md#131-parts)): the protocol `ed2k` in decisions, delay profiles, blocklisting and the history; ed2k links of torrent indexers, Cardigann's among them, and those of release pages, found when grabbing; the cloud drives' offline downloads taking them; the clients' delay profiles
 - [x] aMule ([Architecture §13.5](architecture.md#135-download-clients-pluginsdownload-clients)): a download client over aMule's External Connections protocol written in Go, with `ngosang/amule` as a container dependency publishing its peer port on TCP and UDP; and aMule's search of the eD2k servers and Kad as an indexer
 
+### P38 Music Domain, Scanning and Core Playback
+**Scope**: [Music §2–§4, §6.1](music.md): pure-Go `libs/music` (release parsing, track scoring, CUE sheet parsing); music domain extensions (`ReleaseType`, `CueStart`/`CueEnd`, `AudioAnalysis` with `WaveformPeaks`, `UserLibraryEntry`, `PlayEvent`, `PlayQueue`, `PlaylistMode`), `CATEGORY_MUSIC` and dual-dialect migrations; TTML/ELRC word-timed lyrics and Rust WASM `lofty` lossless tag reading/writing in `libs/metadata`; `plugins/scraper-musicbrainz` mirror-pool upgrade with rate budgets; `plugins/lyrics` (multi-source lyrics, starting with LRCLIB); in-core `libs/media/dsp` SIMD128 audio DSP (EBU R128 loudness, `LoudnessEdges`, BPM/beats/key, Chromaprint, waveform peaks); `libs/imaging/imgdsp` server-side cover palette extraction; `mavio.music.v1` queue and play-event RPCs; direct audio play and adaptive Opus/AAC transcoding.
+
+**Done when**: an end-to-end test scans a local and a cloud library containing standard albums and a single-file FLAC+CUE album, fetches metadata and word-timed lyrics, extracts loudness edges, BPM, Chromaprint and cover palettes in-core via WASM, persists a cross-device play queue and play events, and serves both direct play and bitrate-capped Opus transcoding on SQLite and PostgreSQL.
+
+**Progress**:
+- [ ] `libs/music`: release parsing, track/album candidate scoring, multi-encoding `.cue` parser
+- [ ] Domain, storage and contracts: music fields on `Item`/`MediaSource`, `AudioAnalysis`, `UserLibraryEntry`, `PlayEvent`, `PlayQueue`, `CATEGORY_MUSIC`, `mavio.music.v1`
+- [ ] `libs/metadata`: TTML word-timed lyrics with vocal/translation cues; `wazero` Rust `lofty` audio tag reading and lossless guarded writing
+- [ ] `plugins/scraper-musicbrainz` mirror pool & budget; `plugins/lyrics` (multi-source, LRCLIB first)
+- [ ] `libs/media/dsp`, `libs/imaging/imgdsp` & `libs/library`: in-core loudness/`LoudnessEdges`/BPM/Chromaprint/waveform peaks, cover palette extraction, CUE virtual tracks, audio-only direct play and Opus/AAC transcoding, optional Library Management with dry-run & undo
+
+### P39 Music Discovery, Flows and Acquisition
+**Scope**: [Music §5](music.md): `plugins/music-discover` (ListenBrainz, Apple Music RSS / iTunes charts, optional shows); `libs/acquire/music` (audio quality profiles, scoring/review/quarantine state machine, Drop Imports, artist follows via `ImportList`); `plugins/music-sources` (`slskd` with optional container dependency, `deemix`, `Tidarr`) plus Prowlarr audio category `3000`; optional preview-only `plugins/music-preview` (`yt-dlp` / Deezer / iTunes previews, zero-disk); `Flows` rotating discovery playlists (`_flows/`), smart playlists (including `.nsp` import) and external playlist/history imports.
+
+**Done when**: following an artist or running a Flow discovers releases, scores candidates, verifies downloaded files, promotes favorited Flow tracks into the permanent library and upgrades a lossy track to FLAC automatically.
+
+**Progress**:
+- [ ] `plugins/music-discover`: ListenBrainz, charts, new releases, optional live shows
+- [ ] `libs/acquire/music`: audio quality profiles, candidate scoring, review/quarantine, Drop Imports, artist follows
+- [ ] `plugins/music-sources` (`slskd` container, `deemix`, `Tidarr`) and optional preview-only `plugins/music-preview`
+- [ ] Flows (`_flows/` rotation and promotion), smart playlists (`.nsp` import) and external playlist/history imports
+
+### P40 Music in Existing Multi-Platform Apps
+**Scope**: [Music §6.3, §7.1–§7.2](music.md): music core in `libs/client-rust` and `libs/client-ts` (persistent queue sync, smart pre-caching, offline downloads, ELRC/TTML lyrics); `libs/design` music tokens consuming server-computed cover palettes; cross-platform `AudioEngine` (true gapless, smart crossfade, EBU R128 loudness leveling, 10-band EQ); integrated music library views, persistent Mini Player and TV Listening Room full-screen lyrics across Web, Apple, Android and Desktop apps.
+
+**Done when**: all existing clients play gapless music across pages with Mini Player persistence, synced queues, word-timed lyrics and offline playback, and pause automatically when video starts.
+
+**Progress**:
+- [ ] `libs/client-rust` & `libs/client-ts`: music state, queue sync, smart pre-cache, offline downloads, lyrics
+- [ ] `libs/design`: music tokens, server cover palette theming, music icons and component specs
+- [ ] Cross-platform `AudioEngine` (Apple `AVAudioEngine`, Android `Media3`, Desktop `libmpv`, Web Audio API)
+- [ ] Shared platform music UI modules (`music-ui-web`, `MavioMusic*`, `android/music-ui`, `desktop/internal/music`) integrated into existing apps and TV Listening Room
+
+### P41 Dedicated Music UI (Mavio Music)
+**Scope**: [Music §7.3](music.md): dedicated **Mavio Music** shells reusing the shared music UI modules — Web `/music` standalone PWA (and `music.mavio.dev`), thin native shells `apps/ios-music` (CarPlay, Live Activity, widgets, without video engines), `apps/android-music` (Android Auto, without video engines), `apps/macos-music` (menu bar popover) and `apps/desktop-music` (system tray mini player).
+
+**Done when**: Mavio Music installs and runs independently on Web, iOS, Android, macOS and Desktop with unified 4-destination navigation, automotive integration (CarPlay / Android Auto) and synced playback queues with the main apps.
+
+**Progress**:
+- [ ] Web `/music` standalone PWA & `music.mavio.dev` entry
+- [ ] `apps/ios-music` (CarPlay, Live Activity, widgets) & `apps/macos-music` (menu bar mini player)
+- [ ] `apps/android-music` (Android Auto)
+- [ ] `apps/desktop-music` (system tray mini player & exclusive audio output)
+
+### P42 Sonic Intelligence, Social and Open Ecosystem
+**Scope**: [Music §6.2, §8](music.md): optional `plugins/audio-analysis` (`CGO_ENABLED=0` Go process plugin with on-demand `purego` ONNX Runtime for MusiCNN neural embeddings: Song Radio, Bridge Two Songs, By Ear, optional Smart Repeat); `Music Jam` collaborative rooms on `internal/syncplay`; `mavio.dev` opt-in listening presence and Blends; music commands and AI tools in `libs/intent`, `plugins/speech` and `plugins/ai`; `plugins/subsonic` (OpenSubsonic API with `sonicSimilarity`, word-timed lyrics and shared queues) and `plugins/scrobbler` (ListenBrainz / Last.fm).
+
+**Done when**: local neural acoustic analysis powers Song Radio and Bridge Two Songs, a Music Jam plays in sync with a guest code, voice/AI requests build playlists and Flows, and Symfonium/Feishin stream and sync queues through `plugins/subsonic`.
+
+**Progress**:
+- [ ] `plugins/audio-analysis`: zero-CGO `purego` ONNX MusiCNN, Song Radio, Bridge Two Songs, By Ear, optional Smart Repeat
+- [ ] `Music Jam` collaborative audio rooms
+- [ ] `mavio.dev` friend listening presence and Blend playlists
+- [ ] `libs/intent`, `plugins/speech` & `plugins/ai`: music fast-path grammars, voice commands and AI tools
+- [ ] `plugins/subsonic` (OpenSubsonic gateway) and `plugins/scrobbler` (ListenBrainz / Last.fm)
+
 ---
 
 ## 4. Risks and Open Items
@@ -1325,7 +1405,7 @@ flowchart TD
 | :--- | :--- | :--- |
 | Platforms on the wazero interpreter | SQLite and WASM codec performance degrades on armv7 / riscv64 | Measure in P1; enable pure-Go fallback build tags for those platforms if needed |
 | Cost of dual-dialect sqlc | Hot queries need two copies of the SQL | Keep the ≤ 30-query budget; rely on conformance tests |
-| Pure-Go image resizing performance | Large images may resize too slowly | Resize large images with ffmpeg ([Architecture §6.2](architecture.md#62-performance-strategy)) |
+| Image resizing performance | Large images may resize too slowly in pure Go | Resolved: `libs/imaging/imgdsp` runs `fast_image_resize` + SIMD128 sharpen in Rust WASM (`wazero`), >3× faster on 4K downscales ([Architecture §6.2](architecture.md#62-performance-strategy)) |
 | SVG rasterization | Pure-Go options are incomplete | Decided in P2: SVGs are checked and served as-is, not rasterized |
 | Hardware test coverage | Only the maintainers' machines and GitHub-hosted runners are available; other vendors' encoders are untested on real hardware | Real transcode tests run where the hardware exists and skip elsewhere; other vendor paths rely on the ported EncodingHelper cases |
 | Go modules split too finely | Friction in dependency upgrades and tidying | Keep watching; merge modules when needed |
@@ -1334,7 +1414,7 @@ flowchart TD
 | Series numbering | Releases and files follow TVDB's numbering, TMDB's metadata may number the same episodes otherwise, anime in particular | Display orders with TMDB episode groups and episode TVDB IDs in P15 and P16; scene mappings and XEM in P19 |
 | Indexer churn | Sites change their pages and APIs | Cardigann definitions are fetched at run time; the indexers plugin is upgraded from the catalog without a server release |
 | Subtitle site churn | Most of Bazarr's providers scrape sites that change their pages, block bots or close | The providers are in `plugins/subtitles`, upgraded from the catalog without a server release; recorded responses keep their parsers tested |
-| Speech detection for synchronization | Silero VAD, a neural network, costs about 0.7 million multiply-adds every 32 ms of audio in pure Go, about a minute of one core for a two-hour film; ffsubsync's offsets come from WebRTC's VAD by default | The convolutions run in parallel and only the LSTM in order, as a low-priority job yielding to playback; offsets compared with ffsubsync's on recorded samples in P26 |
+| Speech detection for synchronization | Silero VAD and FFT correlation for 2-hour films are CPU-intensive | Resolved: `libs/media/dsp` accelerates Silero VAD Conv1d and `realfft` cross-correlation with Rust WASM SIMD128 (`wazero`), running as a low-priority job yielding to playback |
 | Passkeys in the native apps | A passkey belongs to the host name of a web origin; the web UI uses it, but the Apple and Android apps can use passkeys only of domains that list them (associated domains, Digital Asset Links), which a self-hosted server's own host name cannot do for an app from a store | Decide with the clients' sign-in in P27: for example, signing in with a passkey through the server's web UI in the system browser |
 | Live TV, DVR and channels | Large parts of Jellyfin that Mavio has neither adopted nor ruled out; the plugin platform leaves out their provider types, and library access records have no field for them | Decide before P21 |
 | Client licensing and app stores | The clients would be GPL-3.0 like the rest of the repository, whose terms conflict with the App Store's; LGPL builds of FFmpeg (AetherEngine's frameworks on Apple platforms) also oblige letting users relink them, and the Android apps' libmpv, built as GPL-3.0, binds them to GPL-3.0 | Decide before the first App Store release: a separate license for the clients, a contributor agreement, or no App Store distribution |
@@ -1344,10 +1424,10 @@ flowchart TD
 | HDR on Linux | The Linux app draws video with OpenGL in a GTK 3 `GtkGLArea`, which presents SDR only, so HDR is tone mapped | Revisit when MyGo's Linux backend can present HDR surfaces |
 | MyGo | `apps/desktop` builds on MyGo, started in September 2026 and still in 0.x, mostly by one maintainer. Its release has no element that places a native surface drawn by another renderer under its native UI, which the player needs for mpv's video (a view on macOS, a child window on Windows, a `GtkGLArea` on Linux) | The video element, done on macOS in the fork `mavioai/mygo` (branch `v0.10.0-mavio`), pinned to a commit and rebased on MyGo's releases; contribute it upstream; Windows with HDR10 next |
 | mpv on macOS | mpv's macOS output cannot embed in a host's view; Mavio's patch in mavio-deps makes it, and must follow mpv's changes to that code | Rebase the patch with each mpv pin; offer it to mpv |
-| Code mode in the Bun executable | pi-durable's code mode runs scripts in quickjs-wasi, a WASM module, which must load inside `plugins/agent`'s Bun executable on every platform | Checked on macOS (arm64) by `TestAssistantAI`, which runs the built executable; Linux and Windows still to check; until it loads, conversations offer the tools directly only |
+| Code mode sandbox portability | Code mode runs scripts in QuickJS WASM on every target platform | Resolved: `plugins/ai` migrated to Go (`PiG`) with embedded QuickJS WASM on `wazero` (`CGO_ENABLED=0`), removing the Bun executable (~32 MB binary, verified by `TestAssistantAI`) |
 | Microphones in browsers | `getUserMedia` works only on secure pages, so a standalone server reached over plain HTTP on the local network cannot record in the web UI | Servers' HTTPS addresses (P28); typed requests elsewhere |
 | Recognizing titles | Recognizers misspell titles and names, Chinese ones as homophones | Hints to recognizers that take them; pinyin and tolerant matching in slot resolution (P29) |
-| The size of `plugins/pipecat` | Python with Pipecat, PyAV, ONNX Runtime, Piper and the Google Cloud clients weighs 330–430 MB per platform before models (378 MB on macOS on Apple silicon, 334 MB on Windows x64, 405 MB on Linux arm64, 430 MB on Linux x64), and macOS on Intel and Windows on Arm lack wheels | Whisper in its container, numba, sympy and resampy excluded; one package for each platform its wheels cover, macOS on Apple silicon, Linux x64 and arm64 and Windows x64; models downloaded only when chosen |
+| The size of `plugins/speech` | Previously weighed 330–430 MB per platform with Python + Pipecat + ONNX Runtime wheels | Resolved: migrated to a ~26 MB `CGO_ENABLED=0` Go binary on `Pipego` (embedded Rust WASM Silero VAD & SmartTurn v3.2; local Whisper/Kokoro/Piper on `speaches`; on-demand zero-CGO `purego` ONNX Runtime for forced alignment & vocal separation) |
 | Echo cancellation in browsers | Browsers cancel the echo of what a page plays through Web Audio unevenly, Firefox the least surely | Checked by the prototype (P29); push to talk where it falls short |
 | The container engine's socket | Access to Docker's socket is root on the host, so a server that has it, and any flaw in what it lets plugins declare, is as powerful | The server is given the socket only by an administrator; declarations are fixed in the manifest and approved on installation; no privileged mode, host namespaces, devices or bind mounts; external dependencies need no socket (P30) |
 | Container engines differ | Docker, rootless Docker, Docker Desktop and Podman differ in their sockets, networks and GPU support | Engine API 1.41 at least; the tests run on Docker on Linux, the others checked by hand (P30) |

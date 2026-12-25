@@ -115,7 +115,7 @@ manifest 在 `permissions.api` 中列出插件可以调用的服务：`<package>
 清单的 `metadata_kinds` 列出插件的元数据和图片服务的媒体类型；没有时，插件服务除 `MEDIA_KIND_JAV` 外的所有类型，其他类型的查找不会到达它。已安装并启用、为 `MEDIA_KIND_JAV` 提供 `METADATA_PROVIDER` 的插件就是 JAV 能力（[jav.zh-CN.md](jav.zh-CN.md) §5）。
 
 ### 8.1 图片提供者
-`ImageProviderService.GetImages` 针对一次查找返回远程图片（类型、URL、尺寸、语言、评分）。`MetadataService.ListRemoteImages` 把它们与元数据提供者的图片一起列出；刷新时按提供者顺序从中取得条目缺少的图片类型。
+`ImageProviderService.GetImages` 针对一次查找返回远程图片（类型、URL、尺寸、语言、评分）。`MetadataService.ListRemoteImages` 把它们与元数据提供者的图片一起列出；刷新时按提供者顺序从中取得条目缺少的图片类型。`scraper-fanart` 为电影、剧集、季、音乐艺人与专辑提供该能力，`scraper-jav` 为 JAV 作品提供该能力。
 
 ### 8.2 外部 ID
 manifest 在 `external_id_kinds` 中声明外部 ID 类型：键、显示名称、携带它的媒体类型（包括人物），以及可选的 URL 模板，例如 `https://trakt.tv/movies/{id}`。内置类型涵盖 TMDB、IMDb、TheTVDB、TVmaze、AniDB、AniList、aniSearch 与 MusicBrainz；已启动插件的类型排在其后，已列出的键不会被重新定义。`MetadataService.ListExternalIdKinds` 列出它们，可只列某一条目类型的；`ItemService.GetItem` 与 `GetPerson` 返回 `external_urls`，即条目或人物各 ID 的页面，ID 按路径段转义。
@@ -193,19 +193,19 @@ manifest 在 `external_id_kinds` 中声明外部 ID 类型：键、显示名称�
 * **不经回答而添加的消息**：`AddAgentMessages` 添加一条用户消息及其回答（由助手的快速路径产生），不询问模型。
 * **记忆**：以记忆键（服务端的用户 ID）创建的会话拥有插件的 `remember`、`forget` 与 `recall` 工具，其指令在预算内包含该键的记忆；`EndAgentSession` 结束会话，并启动一个后台任务把会话整理进该键的记忆。`ListAgentMemories`、`UpdateAgentMemory`、`DeleteAgentMemory` 与 `DeleteAgentMemories`（删除一个键的全部记忆）供服务端显示与管理它们。
 
-`plugins/agent` 以 Bun 编译的 TypeScript 子进程插件提供这两项能力，基于 [pi-ai](https://github.com/earendil-works/pi) 与 pi-durable：pi-ai 支持的所有提供商，带 API key、OAuth 登录（包括订阅登录；客户端提示风险并交由管理员决定）以及其配置添加的、由 OpenAI 兼容 API（如 Ollama 的）提供的提供商；凭据保存在其数据目录中（`credentials.json`，只有服务端的用户可读），会话保存在那里的 SQLite 数据库中，因此进行中的回答在重启后继续。pi-durable 永久保留对话的条目：插件记录已删除的会话（`deleted-sessions.json`），在下次启动、打开数据库之前删除它们的对话，连同它们拥有的对话及其文档。按 schema 的回答经由模型调用的工具给出，提供商支持时使用约束采样。远程工具是声明为可安全重放的 pi-durable 工具，它们把调用交给服务端，并在任务文档中等待结果；代码模式是 pi-durable 的代码模式扩展及其 QuickJS 沙箱；记忆是以记忆键为键的 pi-durable 文档族，`recall` 用 pi-durable 的 BM25 搜索检索它们，删除一个键的记忆会连同其会话的文档一起清除。
+`plugins/ai` 以基于 [PiG](https://github.com/Pi-in-Go/PiG)（`ai`、`durable`、`codemode`）的 `CGO_ENABLED=0` Go 子进程插件提供这两项能力：PiG 支持的所有提供商，带 API key、OAuth 登录（包括订阅登录；客户端提示风险并交由管理员决定）以及其配置添加的、由 OpenAI 兼容 API（如 Ollama 的）提供的提供商；凭据保存在其数据目录中（`credentials.json`，只有服务端的用户可读），会话保存在那里的纯 Go SQLite 数据库中，因此进行中的回答在重启后继续。PiG durable 永久保留对话的条目：插件记录已删除的会话（`deleted-sessions.json`），在下次启动、打开数据库之前删除它们的对话，连同它们拥有的对话及其文档。按 schema 的回答经由模型调用的工具给出，提供商支持时使用约束采样。远程工具是声明为可安全重放的 durable 工具，它们把调用交给服务端并等待结果；代码模式是 PiG 的代码模式扩展及其运行在 `wazero` 上的内嵌 QuickJS WASM 沙箱；记忆是以记忆键为键的 durable 文档族，`recall` 用 Okapi BM25 检索它们，删除一个键的记忆会连同其会话的文档一起清除。
 
 ### 8.16 语音会话与转写
 `VOICE_SESSION` 运行助手的语音会话（[助手 §8](assistant.zh-CN.md#8-语音)）。`VoiceSessionService.ListVoiceServices` 列出插件实现的识别与合成服务，每个都有名称、显示名称与设置，以及由它们配置出的识别器与语音，每个都有 ID、管理员给它的名称、所属服务、是否启用、语言（BCP 47）、是否接受提示以及是否就绪（对本地服务而言即其模型已下载）。`OpenVoiceSession` 准备一个会话——其 ID、用户的语言、模式、识别器与语音、提示、轮次设置以及会话令牌——并返回其 WebSocket 在插件 socket 上的路径，服务端连接该路径，转接客户端的 WebSocket（[助手 §8.6](assistant.zh-CN.md#86-协议)）；`CloseVoiceSession` 结束会话。该 WebSocket 位于插件 socket 上 `/plugins/{id}/` 不路由的保留路径之下（§5），因此只有服务端能访问它。会话令牌放在 `Mavio-Voice-Session` 头中，让插件可以在宿主 API 上以会话用户的身份、在其设备上调用 `AssistantService.Ask`、`SteerAsk` 与 `AbortAsk`，仅限该会话，直到会话结束，与插件的权限范围无关；插件无需 `act_as_users`。
 
 `SPEECH_TO_TEXT` 转写字幕（[架构 §14.5](architecture.zh-CN.md#145-翻译与转写)）。`SpeechToTextService.ListTranscribers` 列出插件实现的转写服务及其设置，以及由它们配置出的转写器及其 ID、名称、所属服务、是否启用与就绪、语言、模型的好坏（`quality`，从 1 起，0 为未知）、可接受的最长音频以及是否翻译为英语。`TranscribeSpeech` 把从宿主 API 的 URL（`/speech/audio/{token}`，与视频开头对齐的 16 kHz 单声道 16 位 PCM；参数 `stream` 选择音频流，`seconds` 只取开头若干秒）读取的音频转写为带时间的分段；可指定语言或检测语言，可转写或翻译为英语；可附带提示词——名字——由转写器作为前文交给 Whisper；去掉 Whisper 自己也存疑或很可能编造的分段，并在对齐模型下载后（翻译时除外）用强制对齐按词给每段计时、拆成句子。`DetectSpeechLanguage` 检测前 30 秒的语言。失败带有 Connect 错误码，与 AI 网关相同。
 
-`plugins/pipecat` 以基于 [Pipecat](https://github.com/pipecat-ai/pipecat) 的 Python 子进程插件提供这两项能力，用 Python SDK 构建（[架构 §7.4](architecture.zh-CN.md#74-插件-sdk-结构)）：
+`plugins/speech` 以基于 [Pipego](https://github.com/greatacademy/pipego) 的 `CGO_ENABLED=0` Go 子进程插件提供这两项能力，用 Go SDK 构建（[架构 §7.4](architecture.zh-CN.md#74-插件-sdk-结构)）：
 * **设置**：`recognizers`、`voices` 与 `transcribers`，每个都有服务端生成的 ID、从插件实现的服务中选取的服务（来源为 `voice-recognizers`、`voice-synthesizers` 与 `transcription-services` 的 `x-mavio-options`，列出这些服务）、管理员给它的名称、是否启用，以及其服务的设置——Mavio 对它的需要，如 key（机密项）、模型、音色、区域或地址——因此同一种服务可以配置多次，服务端以插件的 ID 加上各自的 ID 来命名它们。
-* **语音服务**是 Pipecat 的 STT 与 TTS 服务，即 Pipecat 团队维护、其依赖在插件发布的每个平台上都能以 wheel 安装且不需要 PyTorch 的那些服务（[助手 §8.7](assistant.zh-CN.md#87-识别与合成服务)）。
-* **Whisper** 运行在 speaches 上，即插件的容器依赖 `speaches`（§11）：使用其 CPU 镜像，或在容器引擎经 CDI 或 NVIDIA runtime 提供 NVIDIA GPU 时使用其 CUDA 镜像；其模型保存在容器的卷中，以 int8 量化运行；插件被配置时以及模型下载完成后，已启用识别器的模型会被加载进其内存，使会话的第一句话无需等待加载。其服务 `speaches` 的识别器或转写器只有在设置了该依赖后才能启用，容器未运行时未就绪；其地址变化时服务端会重新配置插件。其模型包括只转写日语的 kotoba-whisper。每个转写器都有设置 `languages`，即它所转写语言的 BCP 47 标签，为空表示任何语言或其模型的语言（kotoba-whisper 为日语）；`ListTranscribers` 报告它们，使服务端为每种语言选用其转写器。
-* **转写服务**直接调用 speaches 与 OpenAI 兼容的转写 API（请求 `verbose_json`），因为 Pipecat 的服务会丢弃分段的时间；一次一个视频。
-* **模型**：本地服务的模型由插件的 `download-models` 任务下载，Whisper 的经由 speaches 的模型 API，Kokoro 的与 Piper 的语音，Piper 拼音声音所需的 g2pW 模型与分词器，以及在启用了转写器时按词给转写计时的 MMS 强制对齐模型（`onnx-community/mms-300m-1130-forced-aligner-ONNX`，8 位量化，317 MB），经由管理员为插件指定的代理（§12.1）下载到数据目录（`models/`），并报告进度与正在下载的文件（§6）；缺少模型的配置会启动该任务（`StartTask`），插件不接受配置其尚未下载的模型；Whisper 模型在下载期间未就绪，尽管 speaches 从下载开始就会列出它。
+* **语音管线与服务**：Silero VAD（`pipego/dsp`）与 Smart Turn v3.2（`pipego/smartturn`）通过内嵌 Rust WASM（`wazero`）与纯 Go ONNX 零依赖运行；云端 STT 与 TTS 使用 Pipego 的原生 Go 提供商（`openai`、`deepgram`、`cartesia`、`elevenlabs`、`assemblyai`、`soniox`、`speechmatics`、`google`）（[助手 §8.7](assistant.zh-CN.md#87-识别与合成服务)）。
+* **speaches 上的本地语音**：Whisper STT、Kokoro TTS（`speaches-ai/Kokoro-82M-v1.0-ONNX`）与 Piper TTS（`speaches-ai/piper-<voice>`）运行在插件的容器依赖 `speaches`（§11）上：使用其 CPU 镜像，或在容器引擎经 CDI 或 NVIDIA runtime 提供 NVIDIA GPU 时使用其 CUDA 镜像；其模型保存在容器的卷中，以 int8 量化运行；插件被配置时以及模型下载完成后，已启用 Whisper 识别器的模型会被加载进其内存，使会话的第一句话无需等待加载。其模型包括只转写日语的 kotoba-whisper。每个转写器都有设置 `languages`，即它所转写语言的 BCP 47 标签，为空表示任何语言或其模型的语言（kotoba-whisper 为日语）；`ListTranscribers` 报告它们，使服务端为每种语言选用其转写器。
+* **转写与强制对齐**：转写服务直接调用 speaches 与 OpenAI 兼容的转写 API（请求 `verbose_json`），一次一个视频，带蒸馏模型 VAD 分批与轻声语音补采。可选 MDX-Net 人声分离（`Kim_Vocal_2.onnx`）与 MMS 强制对齐（`onnx-community/mms-300m-1130-forced-aligner-ONNX`，int8，317 MB）通过无 CGO 的 `purego` ONNX Runtime 加载器（`ort.go`）运行。
+* **模型**：本地服务的模型由插件的 `download-models` 任务下载——Whisper、Kokoro 与 Piper 经由 speaches 的模型 API，而在启用了转写器时，MMS 强制对齐模型（以及宿主机未安装时按需拉取对应平台的 ONNX Runtime 共享库）经由管理员为插件指定的代理（§12.1）下载到数据目录（`models/`），并报告进度与正在下载的文件（§6）；缺少模型的配置会启动该任务（`StartTask`）；Whisper 模型在下载期间未就绪。
 
 ### 8.17 质询求解器
 `CHALLENGE_SOLVER` 解答位于 Cloudflare 或 DDoS-Guard 之后的站点的质询（[架构 §17.2](architecture.zh-CN.md#172-质询求解器)）。`ChallengeSolverService.Solve` 接受 URL、方法（GET，或带表单正文及其内容类型的 POST）、求解时经由的代理与超时，返回通过质询的 cookie（名称、值、域、路径）、取得它们时的 user agent 以及解答它的求解器。其他插件从不直接调用它：它们以代理的 ID 调用 `HostService.SolveChallenge`，由服务端解析代理后依次交给就绪的求解插件；没有时答复 unavailable。由 `plugins/solvers` 以 FlareSolverr 提供（§12）。

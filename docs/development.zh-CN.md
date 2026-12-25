@@ -19,7 +19,7 @@
 | golangci-lint | Go 代码检查与格式检查 |
 | sqlc | 生成 `libs/store` 中的方言专属查询代码 |
 | protoc-gen-buffa、protoc-gen-buffa-packaging、protoc-gen-connect-rust | `libs/proto` 的 Rust 代码生成，取自其发布构建 |
-| python + uv | Python 子进程插件（`plugins/pipecat`）与 Python SDK（`libs/plugin/python`），位于根目录 `pyproject.toml` 的 uv workspace 中；uv 也获取与它们一起打包的 python-build-standalone 构建 |
+| python + uv | Python 插件 SDK（`libs/plugin/python`），位于根目录 `pyproject.toml` 的 uv workspace 中；打包第三方 Python 插件时 uv 亦用于获取 python-build-standalone 构建 |
 | java（Temurin）+ gradle | Android 各应用与 `libs/android` |
 | jellyfin-ffmpeg | 媒体管线、测试媒体生成与集成测试（`PATH` 上的 `ffmpeg` / `ffprobe`） |
 | rclone（mavioai/rclone） | rclone 远端上的媒体库及其集成测试（`PATH` 上的 `rclone`），取自 fork 的发布构建 |
@@ -72,13 +72,11 @@ Nx 只做编排与缓存：每个 Go 模块仍然可以独立地 `go build` / `g
 
 需要覆盖默认目标时，在 `go.mod` 旁放一个 `project.json`；例如 `plugins/scraper-tmdb/project.json` 把构建改为 `wasip1` WASM 模块。
 
-`tools/nx-cargo` 为每个 Cargo workspace 生成 `build`（`cargo build --locked --all-targets`）、`test`（`cargo test --locked`）、`bench`（`cargo bench --locked`，不缓存）与 `lint`（`cargo fmt --check` 与 `cargo clippy --locked --all-targets -- -D warnings`）。`libs/intent` 另有 `wasm`：把语法构建为 `wasm32-unknown-unknown`，并把模块复制到 `libs/intent/dist`（npm 包 `@mavio/intent`，由 `libs/client-ts` 的测试加载）与 `apps/server/internal/assistant/intent/dist`（由服务端嵌入）；两份都不提交入库，因此服务端的 `build` 以及 `libs/client-ts` 的 `test` 依赖它。
+`tools/nx-cargo` 为每个 Cargo workspace 生成 `build`（`cargo build --locked --all-targets`）、`test`（`cargo test --locked`）、`bench`（`cargo bench --locked`，不缓存）与 `lint`（`cargo fmt --check` 与 `cargo clippy --locked --all-targets -- -D warnings`）。`libs/intent` 另有 `wasm`：把语法构建为 `wasm32-unknown-unknown`，并把模块复制到 `libs/intent/dist`（npm 包 `@mavio/intent`，由 `libs/client-ts` 的测试加载）与 `apps/server/internal/assistant/intent/dist`（由服务端嵌入）；两份都不提交入库，因此服务端的 `build` 以及 `libs/client-ts` 的 `test` 依赖它。`libs/media/dsp`（`dsp`）与 `libs/imaging/imgdsp`（`imgdsp`）同样有 `wasm` 目标，用于构建提交入库的 SIMD128 `wasm32-unknown-unknown` 模块（`libs/media/internal/dspwasm/dsp.wasm` 与 `libs/imaging/internal/imgwasm/imgdsp.wasm`）。
 
 `package.json` 的脚本同样是目标：`libs/proto` 与 `libs/design` 有 `typecheck`（`tsc -p tsconfig.json`，TypeScript 7），`libs/design` 还有 `generate`（§4.4）。同时含 `go.mod` 与 `package.json` 的目录（如 `libs/design`）是一个项目，具有两者的目标。`libs/plugin` 也是如此：其 TypeScript SDK `@mavio/plugin` 有 `typecheck` 与 `test-ts`（Vitest），其 Go 的 `test` 依赖后者，因为名为 `test` 的脚本会取代推断出的目标。
 
-`plugins/agent` 是由 Bun（`mise.toml` 锁定的版本）运行的 TypeScript 子进程插件：它有 `typecheck`、`test`（`bun test`）、`build`（`bun build --compile`：为本平台生成一个可执行文件，与其清单一起放在 `dist/plugin` 中，即服务端可以启动的插件目录；`bun scripts/build.ts linux/arm64 <目录>` 构建其他平台的，放入另一个目录）。可执行文件自带 Bun 运行时，因此服务端无需为它安装任何东西；Bun 原样运行 `node:http2`、`node:sqlite` 与 npm 包。其依赖与 Web UI 的一样来自 pnpm workspace；没有任何东西需要其安装脚本的包在 `pnpm-workspace.yaml` 的 `allowBuilds` 中被拒绝。
-
-`tools/nx-uv` 为 uv workspace 的每个成员生成 `test`（`uv run --frozen pytest`）、`lint`（`ruff check`、`ruff format --check` 与 `pyright`）与 `tidy-check`（`uv lock --check`）；`plugins/pipecat` 另有 `build`，它在 `dist/plugin` 中为本平台组装插件目录——其清单、本地化文件、一个 python-build-standalone 的 CPython、由 `uv pip install --target` 按锁文件安装的依赖及其启动器——由 `tools/plugindist` 构建（`go run ./cmd/plugindist -python ../../plugins/pipecat [-platform linux/arm64] [-folder <目录>]`），也可为其他平台构建，因为 uv 能安装任何平台的 wheel（`--python-platform`，除项目在 `[tool.mavio] sdists` 中列出的无 wheel 纯 Python 包外，其余包均 `--only-binary`）；它为每个依赖都有 wheel 的平台打包，即 amd64 与 arm64 上的 Linux 和 arm64 上的 macOS，其他平台跳过（[架构 §12](architecture.zh-CN.md#12-分发)）。
+`plugins/ai` 与 `plugins/speech` 均为 Go 子进程插件（分别基于 PiG 与 Pipego 构建），由 `tools/nx-go` 与其他 Go 模块一同推断，以 `CGO_ENABLED=0` 交叉编译。`tools/nx-uv` 为 uv workspace 的每个成员（`libs/plugin/python`）生成 `test`（`uv run --frozen pytest`）、`lint`（`ruff check`、`ruff format --check` 与 `pyright`）与 `tidy-check`（`uv lock --check`）；`tools/plugindist` 仍保留面向第三方 Python 子进程插件的 `-python` 打包支持（[架构 §12](architecture.zh-CN.md#12-分发)）。
 
 `libs/client-rust/capi` 既是 Cargo workspace 的 crate，又是 Go 模块，即 C ABI 的 Go 绑定；作为位于 Cargo workspace 目录中的 Go 项目，它是 Nx 项目 `capi`，Nx 把其中的文件算作它自己的，因此 `client-rust` 的 Cargo 目标在输入中列出它的 Rust 源码（`libs/client-rust/project.json`）。其 `test` 在 `client-rust:build` 之后以 `CGO_ENABLED=0` 运行（与应用的构建方式一致），从 `target/debug` 加载该库；`generate` 为 `libs/client-rust/proto` 中 C ABI 的消息运行 `buf generate`，把 Go 写入 `gen/`、Rust 写入 `src/gen/`（均提交入库），`buf-lint` 检查这些消息。
 
@@ -130,14 +128,14 @@ pnpm nx graph                                      # 查看项目依赖图
 ## 3. Go 模块
 
 ### 3.1 约定
-* 每个 Go 库、应用、插件各有自己的 `go.mod`；模块路径为 `github.com/mavioai/mavio/<dir>`，例如 `github.com/mavioai/mavio/libs/media`。`go` 指令统一为 `1.27.3`。
+* 每个 Go 库、应用、插件各有自己的 `go.mod`；模块路径为 `github.com/mavioai/mavio/<dir>`，例如 `github.com/mavioai/mavio/libs/media`。`go` 指令统一为 `1.27.5`。
 * 仓库内模块之间的依赖同时写在 `go.work` 和各自 `go.mod` 的 `require` + 相对路径 `replace` 中：`go.work` 服务于 gopls 和跨模块开发，`replace` 保证 `GOWORK=off` 时 `go mod tidy` 和构建也能工作（`go mod tidy` 不读取 `go.work`）。`tidy-check` 目标据此校验每个模块的 `go.mod`。
 * 二进制工具由 mise 锁定版本；代码生成插件（`protoc-gen-go`、`protoc-gen-connect-go`，以及后续的 `sqlc`、`ent`）通过所在模块 go.mod 的 `tool` 指令锁定版本。
 * 若后续发现某些模块总是同步修改，应合并模块，避免过度拆分。
 
 ### 3.2 新增模块
 1. 创建目录，运行 `go mod init github.com/mavioai/mavio/<dir>`。
-2. 把 `go` 指令改为 `1.27.3`。
+2. 把 `go` 指令改为 `1.27.5`。
 3. 把目录加入 `go.work` 的 `use`。
 4. 添加带包注释的 `doc.go`。
 
@@ -258,13 +256,13 @@ CI 中的工具链同样来自 `mise.toml`（`jdx/mise-action`）；**media** �
 
 其余模块只在仓库内使用，不承诺对外 API 稳定。
 
-服务端的发布二进制用 `VERSION=v0.1.0 pnpm nx run server:dist` 构建；镜像在仓库根目录用 `docker buildx build -f apps/server/Dockerfile --build-arg VERSION=v0.1.0 --platform linux/amd64,linux/arm64 .` 构建。Dockerfile 锁定与 `mise.toml` 相同的 jellyfin-ffmpeg 版本，并记录其两个 Linux 便携版的 SHA-256 摘要；升级 jellyfin-ffmpeg 时需同时修改这两个文件，两处锁定不一致时一个测试（`apps/server/internal/buildinfo`）会失败。镜像在 `/usr/local/bin/rclone` 内置 `mise.toml` 锁定的 mavioai/rclone 发布版本的 Linux 构建，并按相同的 SHA-256 摘要校验，同一测试比对两处锁定。fork 的发布版本是其 `mavio` 分支上的标签 `v<rclone 版本>-mavio`，该分支在 rclone 发布版本之上只有一个提交；推送标签会运行 fork 的 `mavio release` 工作流，它不启用 cgo，为 Linux、macOS 与 Windows 的 amd64 和 arm64 交叉编译 rclone，并把 zip 与 `SHA256SUMS.txt` 附加到该标签的发布中。升级时需同时修改两个文件中的版本与摘要。镜像还会构建 DLNA、索引器、下载客户端、字幕与智能体插件，并将它们放在插件种子目录 `/usr/lib/mavio/plugins` 中；智能体插件用 `mise.toml` 锁定的 Bun 版本编译，同一测试比较二者。
+服务端的发布二进制用 `VERSION=v0.1.0 pnpm nx run server:dist` 构建；镜像在仓库根目录用 `docker buildx build -f apps/server/Dockerfile --build-arg VERSION=v0.1.0 --platform linux/amd64,linux/arm64 .` 构建。Dockerfile 锁定与 `mise.toml` 相同的 jellyfin-ffmpeg 版本，并记录其两个 Linux 便携版的 SHA-256 摘要；升级 jellyfin-ffmpeg 时需同时修改这两个文件，两处锁定不一致时一个测试（`apps/server/internal/buildinfo`）会失败。镜像在 `/usr/local/bin/rclone` 内置 `mise.toml` 锁定的 mavioai/rclone 发布版本的 Linux 构建，并按相同的 SHA-256 摘要校验，同一测试比对两处锁定。fork 的发布版本是其 `mavio` 分支上的标签 `v<rclone 版本>-mavio`，该分支在 rclone 发布版本之上只有一个提交；推送标签会运行 fork 的 `mavio release` 工作流，它不启用 cgo，为 Linux、macOS 与 Windows 的 amd64 和 arm64 交叉编译 rclone，并把 zip 与 `SHA256SUMS.txt` 附加到该标签的发布中。升级时需同时修改两个文件中的版本与摘要。镜像还会以 `CGO_ENABLED=0` 构建 DLNA、索引器、下载客户端、字幕、AI 与语音等 Go 插件，并将其连同清单与本地化文件放在插件种子目录 `/usr/lib/mavio/plugins` 中。
 
 发布一个版本即向 `main` 的提交推送其标签 `v<x.y.z>`（预发布版本为 `v<x.y.z>-<预发布>`）：Release 工作流（`.github/workflows/release.yml`）以该版本构建 `server:dist`，把其压缩包与 `SHA256SUMS.txt` 发布为该标签的 GitHub 发布版本，并把 linux/amd64 与 linux/arm64 的镜像推送到 `ghcr.io/mavioai/mavio`，标签为去掉 `v` 的版本，非预发布版本另加 `latest`。
 
 客户端的版本与服务端一致：构建时设置了 `MAVIO_VERSION`（`v0.1.0` 或 `0.1.0`）即为该发布版本，否则为 `0.0.0-` 加构建时所在提交的前 12 个字符，再否则为 `dev`。核心的 `build.rs` 设置核心的版本（`mavio_core::VERSION`），应用在自己的版本旁显示它；Android 应用的构建以同样方式设置其 `versionName`，`versionCode` 则由发布版本的 x.y.z 计算为 x×10000 + y×100 + z，否则为提交数。Apple 应用与 Top Shelf 扩展在其 Xcode 工程的 Version 构建阶段（`libs/apple/scripts/version.sh`）以同样方式处理：把构建出的 `Info.plist` 中 `MavioVersion` 设为该版本，`CFBundleVersion` 设为同样的数字，`CFBundleShortVersionString` 按 App Store 的要求设为发布版本的 x.y.z，否则为 0.0.0。Web UI 的 Vite 构建以同样方式定义其版本（`import.meta.env.MAVIO_VERSION`），桌面应用的版本则以 `-X main.version=$MAVIO_VERSION` 链接，否则取自 Go 构建信息记录的提交，`mygo build` 与 `mygo dev` 所用的 `go build` 会记录它。`MAVIO_VERSION` 是构建它们的 Nx 目标的输入，使发布版本不会取自缓存；Release 工作流为 `server:dist` 在 `VERSION` 旁设置它，Dockerfile 则由其 `VERSION` 参数为内嵌的 Web UI 设置它。
 
-第一方插件由 `tools/plugindist` 依据其清单打包：`plugins/` 中的每个插件按清单中的版本打成包含其 `manifest.json`、译文与可执行文件的目录 zip 包，进程插件每个服务端平台一个（Python 插件为其完整目录，含 python-build-standalone 的 CPython 及其依赖，限其依赖有 wheel 的平台，不含 pip、CPython 的测试、头文件与 Tk，也不含根 `pyproject.toml` 排除的包（`exclude-dependencies`：resampy、numba 与 sympy，Pipecat 依赖它们但内置服务从不导入）；在 Windows 上带 `plugin.exe`，即 plugindist 为每个插件构建的 Go 启动器，它以目录中的 Python 运行插件的控制台脚本），WASM 插件所有平台共用一个；并生成列出它们及其名称、简介及其译文、作者、主页、分类与 SHA-256 摘要的 `catalog.json`；缺少分类的插件使其失败。第一方插件翻译为客户端字符串所用的语言：`tools/plugindist` 的测试检查其配置 schema 的每个属性都有标题，且其 `locales/zh-Hans.json` 翻译了清单中的每个字符串。`pnpm nx run plugindist:dist` 把全部插件构建到 `tools/plugindist/dist/`，URL 相对于目录，与发布的形式一致；`-platforms` 限定平台。
+第一方插件由 `tools/plugindist` 依据其清单打包：`plugins/` 中的每个插件按清单中的版本打成包含其 `manifest.json`、译文与可执行文件的目录 zip 包，Go 进程插件每个服务端平台一个（以 `CGO_ENABLED=0` 覆盖 Linux、macOS 与 Windows 的 amd64 和 arm64；`tools/plugindist` 也支持用 python-build-standalone 打包第三方 Python 进程插件），WASM 插件所有平台共用一个；并生成列出它们及其名称、简介及其译文、作者、主页、分类与 SHA-256 摘要的 `catalog.json`；缺少分类的插件使其失败。第一方插件翻译为客户端字符串所用的语言：`tools/plugindist` 的测试检查其配置 schema 的每个属性都有标题，且其 `locales/zh-Hans.json` 翻译了清单中的每个字符串。`pnpm nx run plugindist:dist` 把全部插件构建到 `tools/plugindist/dist/`，URL 相对于目录，与发布的形式一致；`-platforms` 限定平台。
 
 官方插件目录是 mavioai/plugins 仓库最新发布版本的 `catalog.json`，也是服务端 `plugin-catalog` 设置的默认值；其发布版本包含 `plugindist:dist` 从 Mavio 某个发布版本的源码构建的包，在该版本发布后由 mavioai/plugins 的 Release 工作流发布，该工作流手动运行，参数为 Mavio 发布版本的标签（为空时取最新发布版本）。开发用服务端则用 `pnpm nx run plugindist:catalog` 为本平台把插件构建到各插件的 `dist/`，并写入 `plugins/catalog.json`（Git 忽略），其中的包是 file URL；以 `--plugin-catalog ../../plugins/catalog.json` 启动的服务端从中安装插件。
 
