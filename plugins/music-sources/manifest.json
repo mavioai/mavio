@@ -1,0 +1,32 @@
+{
+  "id": "dev.mavio.music-sources",
+  "name": "Music Sources & Previews",
+  "version": "0.1.0",
+  "description": "Music acquisition sources (slskd optional managed container, deemix, Tidarr, external downloaders) plus login-free 30-second official Deezer and iTunes track previews.",
+  "author": "Mavio",
+  "homepage": "https://github.com/mavioai/mavio",
+  "license": "GPL-3.0-only",
+  "runtime": "RUNTIME_PROCESS",
+  "category": "CATEGORY_MUSIC",
+  "capabilities": [
+    "CAPABILITY_MEDIA_SOURCE_PROVIDER",
+    "CAPABILITY_HTTP_HANDLER"
+  ],
+  "permissions": {
+    "httpHosts": ["api.deezer.com", "itunes.apple.com", "*.dzcdn.net", "*.mzstatic.com"]
+  },
+  "containers": [
+    {
+      "name": "slskd",
+      "description": "slskd Soulseek P2P music acquisition service (optional)",
+      "image": "slskd/slskd:0.22.3@sha256:c7447d6b1764985f9b1115c969f52687ce9a7c86cc2a22b30418ef90d4b22cac",
+      "port": 5030,
+      "healthPath": "/health",
+      "memoryMib": 512,
+      "hostAccess": false,
+      "direct": true
+    }
+  ],
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"slskd_url\":{\"title\":\"slskd URL\",\"type\":\"string\",\"format\":\"uri\",\"description\":\"Managed or external slskd URL\"},\"slskd_api_key\":{\"title\":\"slskd API Key\",\"type\":\"string\"},\"tidarr_url\":{\"title\":\"Tidarr URL\",\"type\":\"string\",\"format\":\"uri\"},\"tidarr_token\":{\"title\":\"Tidarr Token\",\"type\":\"string\"},\"enable_previews\":{\"title\":\"Enable 30s Previews\",\"type\":\"boolean\",\"default\":true,\"description\":\"Provide login-free 30-second official Deezer/iTunes preview clips\"}},\"additionalProperties\":false}",
+  "apiVersion": "1.0"
+}

@@ -14,6 +14,6 @@
     "MEDIA_KIND_MUSIC_ALBUM"
   ],
   "permissions": { "httpHosts": ["www.theaudiodb.com", "r2.theaudiodb.com"] },
-  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"api_key\":{\"title\":\"API key\",\"type\":\"string\",\"minLength\":1,\"description\":\"TheAudioDB API key\"}},\"required\":[\"api_key\"],\"additionalProperties\":false}",
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"api_key\":{\"title\":\"API key\",\"type\":\"string\",\"description\":\"Optional personal TheAudioDB API key (leave blank to use Mavio's built-in key)\"}},\"additionalProperties\":false}",
   "apiVersion": "1.0"
 }

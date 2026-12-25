@@ -1,0 +1,15 @@
+{
+  "id": "dev.mavio.lyrics",
+  "name": "LRCLIB Lyrics",
+  "version": "0.1.0",
+  "description": "Synced LRC and plain lyrics for music tracks from LRCLIB, zero configuration required.",
+  "author": "Mavio",
+  "homepage": "https://github.com/mavioai/mavio",
+  "license": "GPL-3.0-only",
+  "runtime": "RUNTIME_WASM",
+  "category": "CATEGORY_MUSIC",
+  "capabilities": ["CAPABILITY_LYRICS_PROVIDER"],
+  "permissions": { "httpHosts": ["lrclib.net"] },
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"base_url\":{\"title\":\"Base URL\",\"type\":\"string\",\"format\":\"uri\",\"description\":\"LRCLIB API server\",\"default\":\"https://lrclib.net\"}},\"additionalProperties\":false}",
+  "apiVersion": "1.0"
+}

@@ -1,0 +1,47 @@
+{
+  "id": "dev.mavio.music-netease",
+  "name": "NetEase Cloud Music",
+  "version": "0.1.0",
+  "description": "Chinese music metadata, charts, playlists, word-timed lyrics (YRC + translations) and previews from NetEase Cloud Music. Works anonymously; optional per-user QR/Cookie login unlocks personal playlists and full playback.",
+  "author": "Mavio",
+  "homepage": "https://github.com/mavioai/mavio",
+  "license": "GPL-3.0-only",
+  "runtime": "RUNTIME_WASM",
+  "category": "CATEGORY_MUSIC",
+  "capabilities": [
+    "CAPABILITY_METADATA_PROVIDER",
+    "CAPABILITY_DISCOVERY_PROVIDER",
+    "CAPABILITY_LIST_PROVIDER",
+    "CAPABILITY_LYRICS_PROVIDER",
+    "CAPABILITY_MEDIA_SOURCE_PROVIDER",
+    "CAPABILITY_HTTP_HANDLER"
+  ],
+  "metadataKinds": [
+    "MEDIA_KIND_MUSIC_ARTIST",
+    "MEDIA_KIND_MUSIC_ALBUM",
+    "MEDIA_KIND_TRACK"
+  ],
+  "configPage": "settings",
+  "externalIdKinds": [
+    {
+      "key": "netease",
+      "name": "NetEase Cloud Music",
+      "mediaKinds": [
+        "MEDIA_KIND_MUSIC_ARTIST",
+        "MEDIA_KIND_MUSIC_ALBUM",
+        "MEDIA_KIND_TRACK"
+      ],
+      "urlTemplate": "https://music.163.com/#/song?id={id}"
+    }
+  ],
+  "permissions": {
+    "httpHosts": [
+      "music.163.com",
+      "interface.music.163.com",
+      "interface3.music.163.com",
+      "*.music.126.net"
+    ]
+  },
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"api_base\":{\"title\":\"API Base URL\",\"type\":\"string\",\"format\":\"uri\",\"default\":\"https://music.163.com\",\"description\":\"NetEase Cloud Music API base URL\"},\"cookie\":{\"title\":\"Default Cookie (MUSIC_U)\",\"type\":\"string\",\"description\":\"Optional fallback cookie when no per-user cookie is saved\"},\"preferred_quality\":{\"title\":\"Preferred Audio Quality\",\"type\":\"string\",\"enum\":[\"standard\",\"higher\",\"exhigh\",\"lossless\",\"hires\"],\"default\":\"exhigh\"}},\"additionalProperties\":false}",
+  "apiVersion": "1.0"
+}

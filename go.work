@@ -25,10 +25,18 @@ use (
 	./libs/streaming
 	./libs/subtitle
 	./plugins/ai
+	./plugins/audio-analysis
 	./plugins/dlna
 	./plugins/download-clients
 	./plugins/indexers
+	./plugins/lyrics
+	./plugins/music-discover
+	./plugins/music-netease
+	./plugins/music-qq
+	./plugins/music-sources
+	./plugins/music-youtube
 	./plugins/speech
+	./plugins/subsonic
 	./plugins/ratings
 	./plugins/scraper-bangumi
 	./plugins/scraper-douban

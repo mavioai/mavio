@@ -1,0 +1,9 @@
+{
+  "YouTube Music": "YouTube Music",
+  "YouTube Music discovery, charts, playlist sync, zero-disk preview streaming via yt-dlp, and optional lowest-priority fallback downloads with unified proxy, Cookie and PO Token support.": "YouTube Music 发现、榜单、歌单同步、基于 yt-dlp 的零落盘试听流，以及可选最低优先级兜底下载，统一管理代理、Cookie 与 PO Token。",
+  "yt-dlp Binary Path": "yt-dlp 可执行文件路径",
+  "HTTP/SOCKS Proxy": "HTTP/SOCKS 代理",
+  "Netscape cookies.txt Content": "Netscape cookies.txt 内容",
+  "PO Token": "PO Token",
+  "Enable Fallback Download": "启用兜底下载"
+}

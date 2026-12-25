@@ -41,6 +41,10 @@ var shipped = func() *pluginv1.Manifest {
 // defaultBaseURL is fanart.tv's API v3.
 const defaultBaseURL = "https://webservice.fanart.tv/v3"
 
+// defaultAPIKey may be injected at release build time via -ldflags
+// "-X main.defaultAPIKey=...".
+var defaultAPIKey = ""
+
 func init() {
 	p := &plugin{baseURL: defaultBaseURL}
 	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
@@ -94,9 +98,14 @@ func (p *plugin) Shutdown(context.Context, *pluginv1.ShutdownRequest) (*pluginv1
 
 func (p *plugin) client() (*client, error) {
 	p.mu.RLock()
-	defer p.mu.RUnlock()
-	if p.cfg.APIKey == "" {
+	key := p.cfg.APIKey
+	clientKey := p.cfg.ClientKey
+	p.mu.RUnlock()
+	if key == "" {
+		key = defaultAPIKey
+	}
+	if key == "" {
 		return nil, errUnconfigured
 	}
-	return &client{http: guest.HTTPClient(), baseURL: p.baseURL, key: p.cfg.APIKey, clientKey: p.cfg.ClientKey}, nil
+	return &client{http: guest.HTTPClient(), baseURL: p.baseURL, key: key, clientKey: clientKey}, nil
 }

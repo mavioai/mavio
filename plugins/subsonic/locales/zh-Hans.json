@@ -1,0 +1,6 @@
+{
+  "OpenSubsonic API": "OpenSubsonic 协议网关",
+  "Exposes Mavio's music libraries via the OpenSubsonic HTTP API for third-party players (Symfonium, Feishin, Amperfy, Substreamer, Supersonic).": "通过 OpenSubsonic HTTP API 将 Mavio 音乐库暴露给第三方播放器（Symfonium、Feishin、Amperfy、Substreamer、Supersonic）。",
+  "Default User": "默认用户",
+  "Allow Transcoding": "允许转码"
+}

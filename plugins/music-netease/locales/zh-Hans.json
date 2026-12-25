@@ -1,0 +1,7 @@
+{
+  "NetEase Cloud Music": "网易云音乐",
+  "Chinese music metadata, charts, playlists, word-timed lyrics (YRC + translations) and previews from NetEase Cloud Music. Works anonymously; optional per-user QR/Cookie login unlocks personal playlists and full playback.": "网易云音乐华语元数据、榜单、歌单、逐字歌词（YRC 与翻译）及试听。默认匿名可用，可选每用户扫码或 Cookie 登录以同步个人歌单和完整试听。",
+  "API Base URL": "API 基础地址",
+  "Default Cookie (MUSIC_U)": "默认 Cookie (MUSIC_U)",
+  "Preferred Audio Quality": "首选音质"
+}

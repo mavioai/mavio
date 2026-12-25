@@ -1,0 +1,47 @@
+{
+  "id": "dev.mavio.music-qq",
+  "name": "QQ Music",
+  "version": "0.1.0",
+  "description": "Chinese music metadata, charts, playlists, synced lyrics and previews from QQ Music. Works anonymously; optional per-user Cookie login unlocks personal playlists and full playback.",
+  "author": "Mavio",
+  "homepage": "https://github.com/mavioai/mavio",
+  "license": "GPL-3.0-only",
+  "runtime": "RUNTIME_WASM",
+  "category": "CATEGORY_MUSIC",
+  "capabilities": [
+    "CAPABILITY_METADATA_PROVIDER",
+    "CAPABILITY_DISCOVERY_PROVIDER",
+    "CAPABILITY_LIST_PROVIDER",
+    "CAPABILITY_LYRICS_PROVIDER",
+    "CAPABILITY_MEDIA_SOURCE_PROVIDER",
+    "CAPABILITY_HTTP_HANDLER"
+  ],
+  "metadataKinds": [
+    "MEDIA_KIND_MUSIC_ARTIST",
+    "MEDIA_KIND_MUSIC_ALBUM",
+    "MEDIA_KIND_TRACK"
+  ],
+  "configPage": "settings",
+  "externalIdKinds": [
+    {
+      "key": "qqmusic",
+      "name": "QQ Music",
+      "mediaKinds": [
+        "MEDIA_KIND_MUSIC_ARTIST",
+        "MEDIA_KIND_MUSIC_ALBUM",
+        "MEDIA_KIND_TRACK"
+      ],
+      "urlTemplate": "https://y.qq.com/n/ryqq/songDetail/{id}"
+    }
+  ],
+  "permissions": {
+    "httpHosts": [
+      "u.y.qq.com",
+      "c.y.qq.com",
+      "y.gtimg.cn",
+      "*.stream.qqmusic.qq.com"
+    ]
+  },
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"api_base\":{\"title\":\"API Base URL\",\"type\":\"string\",\"format\":\"uri\",\"default\":\"https://u.y.qq.com\",\"description\":\"QQ Music musicu API base URL\"},\"lyric_base\":{\"title\":\"Lyrics API Base URL\",\"type\":\"string\",\"format\":\"uri\",\"default\":\"https://c.y.qq.com\",\"description\":\"QQ Music lyrics API base URL\"},\"cookie\":{\"title\":\"Default Cookie\",\"type\":\"string\",\"description\":\"Optional fallback cookie when no per-user cookie is saved\"}},\"additionalProperties\":false}",
+  "apiVersion": "1.0"
+}

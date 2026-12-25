@@ -15,6 +15,6 @@
     "MEDIA_KIND_TRACK"
   ],
   "permissions": { "httpHosts": ["musicbrainz.org", "coverartarchive.org"] },
-  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"base_url\":{\"title\":\"Base URL\",\"type\":\"string\",\"format\":\"uri\",\"description\":\"MusicBrainz server, for mirrors\",\"default\":\"https://musicbrainz.org\"},\"requests_per_second\":{\"title\":\"Requests per second\",\"type\":\"number\",\"exclusiveMinimum\":0,\"description\":\"At most 1 on musicbrainz.org\",\"default\":1}},\"additionalProperties\":false}",
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"base_url\":{\"title\":\"Base URL\",\"type\":\"string\",\"format\":\"uri\",\"description\":\"Primary MusicBrainz server or mirror\",\"default\":\"https://musicbrainz.org\"},\"mirror_urls\":{\"title\":\"Mirror URLs\",\"type\":\"array\",\"items\":{\"type\":\"string\",\"format\":\"uri\"},\"description\":\"Optional read-only mirror pool tried in order before falling back to Base URL\"},\"requests_per_second\":{\"title\":\"Requests per second\",\"type\":\"number\",\"exclusiveMinimum\":0,\"description\":\"At most 1 on musicbrainz.org\",\"default\":1}},\"additionalProperties\":false}",
   "apiVersion": "1.0"
 }

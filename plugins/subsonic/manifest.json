@@ -1,0 +1,25 @@
+{
+  "id": "dev.mavio.subsonic",
+  "name": "OpenSubsonic API",
+  "version": "0.1.0",
+  "description": "Exposes Mavio's music libraries via the OpenSubsonic HTTP API for third-party players (Symfonium, Feishin, Amperfy, Substreamer, Supersonic).",
+  "author": "Mavio",
+  "homepage": "https://github.com/mavioai/mavio",
+  "license": "GPL-3.0-only",
+  "runtime": "RUNTIME_PROCESS",
+  "category": "CATEGORY_MUSIC",
+  "capabilities": ["CAPABILITY_HTTP_HANDLER"],
+  "permissions": {
+    "api": [
+      "mavio.library.v1.LibraryService:read",
+      "mavio.library.v1.ItemService:read",
+      "mavio.library.v1.PlaylistService",
+      "mavio.playback.v1.PlayQueueService",
+      "mavio.music.v1.MusicLibraryService:read",
+      "mavio.music.v1.MusicStatsService"
+    ],
+    "actAsUsers": true
+  },
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"default_user\":{\"title\":\"Default User\",\"type\":\"string\",\"description\":\"Fallback Mavio username when Subsonic auth matches\"},\"enable_transcoding\":{\"title\":\"Allow Transcoding\",\"type\":\"boolean\",\"default\":true}},\"additionalProperties\":false}",
+  "apiVersion": "1.0"
+}

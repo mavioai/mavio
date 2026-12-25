@@ -1,0 +1,37 @@
+{
+  "id": "dev.mavio.music-youtube",
+  "name": "YouTube Music",
+  "version": "0.1.0",
+  "description": "YouTube Music discovery, charts, playlist sync, zero-disk preview streaming via yt-dlp, and optional lowest-priority fallback downloads with unified proxy, Cookie and PO Token support.",
+  "author": "Mavio",
+  "homepage": "https://github.com/mavioai/mavio",
+  "license": "GPL-3.0-only",
+  "runtime": "RUNTIME_PROCESS",
+  "category": "CATEGORY_MUSIC",
+  "capabilities": [
+    "CAPABILITY_METADATA_PROVIDER",
+    "CAPABILITY_DISCOVERY_PROVIDER",
+    "CAPABILITY_LIST_PROVIDER",
+    "CAPABILITY_MEDIA_SOURCE_PROVIDER",
+    "CAPABILITY_HTTP_HANDLER"
+  ],
+  "metadataKinds": [
+    "MEDIA_KIND_MUSIC_ARTIST",
+    "MEDIA_KIND_MUSIC_ALBUM",
+    "MEDIA_KIND_TRACK"
+  ],
+  "configPage": "settings",
+  "externalIdKinds": [
+    {
+      "key": "youtube",
+      "name": "YouTube Music",
+      "mediaKinds": ["MEDIA_KIND_MUSIC_ARTIST", "MEDIA_KIND_MUSIC_ALBUM", "MEDIA_KIND_TRACK"],
+      "urlTemplate": "https://music.youtube.com/watch?v={id}"
+    }
+  ],
+  "permissions": {
+    "httpHosts": ["music.youtube.com", "www.youtube.com", "i.ytimg.com"]
+  },
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"ytdlp_path\":{\"title\":\"yt-dlp Binary Path\",\"type\":\"string\",\"default\":\"yt-dlp\"},\"proxy\":{\"title\":\"HTTP/SOCKS Proxy\",\"type\":\"string\",\"description\":\"Optional proxy URL shared across InnerTube and yt-dlp\"},\"cookies_txt\":{\"title\":\"Netscape cookies.txt Content\",\"type\":\"string\",\"description\":\"Optional YouTube cookies for age-restricted or bot-checked tracks\"},\"po_token\":{\"title\":\"PO Token\",\"type\":\"string\",\"description\":\"Optional YouTube Proof-of-Origin token\"},\"enable_fallback_download\":{\"title\":\"Enable Fallback Download\",\"type\":\"boolean\",\"default\":false,\"description\":\"Opt-in lowest-priority download fallback when no lossless source is available\"}},\"additionalProperties\":false}",
+  "apiVersion": "1.0"
+}

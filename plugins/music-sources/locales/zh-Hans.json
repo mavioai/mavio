@@ -1,0 +1,9 @@
+{
+  "Music Sources & Previews": "音乐获取源与 30 秒试听",
+  "Music acquisition sources (slskd optional managed container, deemix, Tidarr, external downloaders) plus login-free 30-second official Deezer and iTunes track previews.": "音乐获取源（可选托管 slskd 容器、deemix、Tidarr 及外部下载器）以及免登录的 Deezer / iTunes 官方 30 秒试听。",
+  "slskd URL": "slskd 地址",
+  "slskd API Key": "slskd API 密钥",
+  "Tidarr URL": "Tidarr 地址",
+  "Tidarr Token": "Tidarr 令牌",
+  "Enable 30s Previews": "启用 30 秒试听"
+}

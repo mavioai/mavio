@@ -39,6 +39,10 @@ var shipped = func() *pluginv1.Manifest {
 // defaultBaseURL is TheAudioDB's API v1; the key is a path segment.
 const defaultBaseURL = "https://www.theaudiodb.com/api/v1/json"
 
+// defaultAPIKey may be injected at release build time via -ldflags
+// "-X main.defaultAPIKey=...".
+var defaultAPIKey = ""
+
 func init() {
 	p := &plugin{baseURL: defaultBaseURL}
 	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
@@ -91,9 +95,13 @@ func (p *plugin) Shutdown(context.Context, *pluginv1.ShutdownRequest) (*pluginv1
 
 func (p *plugin) client() (*client, error) {
 	p.mu.RLock()
-	defer p.mu.RUnlock()
-	if p.cfg.APIKey == "" {
+	key := p.cfg.APIKey
+	p.mu.RUnlock()
+	if key == "" {
+		key = defaultAPIKey
+	}
+	if key == "" {
 		return nil, errUnconfigured
 	}
-	return &client{http: guest.HTTPClient(), baseURL: p.baseURL, key: p.cfg.APIKey}, nil
+	return &client{http: guest.HTTPClient(), baseURL: p.baseURL, key: key}, nil
 }

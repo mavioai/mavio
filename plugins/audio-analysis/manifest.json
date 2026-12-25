@@ -1,0 +1,29 @@
+{
+  "id": "dev.mavio.audio-analysis",
+  "name": "Deep Audio Analysis (MusiCNN)",
+  "version": "0.1.0",
+  "description": "Optional zero-CGO neural audio embeddings (MusiCNN / ONNX) powering deep By Ear sonic similarity and Sound Groups beyond Mavio's built-in DSP features.",
+  "author": "Mavio",
+  "homepage": "https://github.com/mavioai/mavio",
+  "license": "GPL-3.0-only",
+  "runtime": "RUNTIME_PROCESS",
+  "category": "CATEGORY_MUSIC",
+  "capabilities": [
+    "CAPABILITY_TASK_RUNNER",
+    "CAPABILITY_EVENT_CONSUMER",
+    "CAPABILITY_HTTP_HANDLER"
+  ],
+  "tasks": [
+    {
+      "id": "analyze-embeddings",
+      "name": "Analyze track embeddings",
+      "description": "Compute neural sonic embeddings for analyzed music tracks"
+    }
+  ],
+  "permissions": {
+    "api": ["mavio.library.v1.ItemService:read", "mavio.music.v1.MusicLibraryService:read"],
+    "events": ["item.added"]
+  },
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"model_dir\":{\"title\":\"Model Directory\",\"type\":\"string\",\"description\":\"Directory storing MusiCNN ONNX weights\"},\"max_concurrency\":{\"title\":\"Max Concurrent Tracks\",\"type\":\"integer\",\"minimum\":1,\"maximum\":8,\"default\":2}},\"additionalProperties\":false}",
+  "apiVersion": "1.0"
+}

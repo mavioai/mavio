@@ -1,0 +1,27 @@
+{
+  "id": "dev.mavio.music-discover",
+  "name": "Music Discovery & Scrobbling",
+  "version": "0.1.0",
+  "description": "Music charts, new releases, recommendations and scrobbling via ListenBrainz, Apple Music RSS / iTunes Charts, and Last.fm.",
+  "author": "Mavio",
+  "homepage": "https://github.com/mavioai/mavio",
+  "license": "GPL-3.0-only",
+  "runtime": "RUNTIME_WASM",
+  "category": "CATEGORY_MUSIC",
+  "capabilities": [
+    "CAPABILITY_DISCOVERY_PROVIDER",
+    "CAPABILITY_LIST_PROVIDER",
+    "CAPABILITY_EVENT_CONSUMER"
+  ],
+  "permissions": {
+    "httpHosts": [
+      "api.listenbrainz.org",
+      "ws.audioscrobbler.com",
+      "rss.marketingtools.apple.com",
+      "itunes.apple.com"
+    ],
+    "events": ["playback.completed"]
+  },
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"region\":{\"title\":\"Chart Region\",\"type\":\"string\",\"default\":\"us\",\"description\":\"Two-letter country code for Apple Music / iTunes charts (e.g. us, cn, jp, gb)\"},\"listenbrainz_token\":{\"title\":\"ListenBrainz User Token\",\"type\":\"string\",\"description\":\"Optional personal token for scrobbling and personal recommendations\"},\"listenbrainz_user\":{\"title\":\"ListenBrainz Username\",\"type\":\"string\",\"description\":\"Optional username for personal Weekly Exploration and playlists\"},\"lastfm_api_key\":{\"title\":\"Last.fm API Key\",\"type\":\"string\",\"description\":\"Optional personal Last.fm API key override\"},\"lastfm_api_secret\":{\"title\":\"Last.fm Shared Secret\",\"type\":\"string\",\"description\":\"Optional personal Last.fm shared secret override\"},\"lastfm_session_key\":{\"title\":\"Last.fm Session Key\",\"type\":\"string\",\"description\":\"Optional Last.fm session key for scrobbling\"}},\"additionalProperties\":false}",
+  "apiVersion": "1.0"
+}

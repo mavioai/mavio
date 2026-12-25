@@ -53,8 +53,9 @@ func init() {
 // config is the plugin's configuration, as described by the manifest's
 // schema.
 type config struct {
-	BaseURL           string  `json:"base_url"`
-	RequestsPerSecond float64 `json:"requests_per_second"`
+	BaseURL           string   `json:"base_url"`
+	MirrorURLs        []string `json:"mirror_urls"`
+	RequestsPerSecond float64  `json:"requests_per_second"`
 }
 
 // plugin implements the lifecycle and metadata provider services.
@@ -62,8 +63,10 @@ type plugin struct {
 	coverArtURL string
 	limiter     *limiter
 
-	mu      sync.RWMutex
-	baseURL string
+	mu         sync.RWMutex
+	baseURL    string
+	mirrorURLs []string
+	mirrorIdx  uint64
 }
 
 func newPlugin(baseURL, coverArtURL string) *plugin {
@@ -89,6 +92,12 @@ func (p *plugin) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*
 	if p.baseURL == "" {
 		p.baseURL = defaultBaseURL
 	}
+	p.mirrorURLs = p.mirrorURLs[:0]
+	for _, u := range cfg.MirrorURLs {
+		if trimmed := strings.TrimSuffix(strings.TrimSpace(u), "/"); trimmed != "" {
+			p.mirrorURLs = append(p.mirrorURLs, trimmed)
+		}
+	}
 	p.mu.Unlock()
 	return &pluginv1.ConfigureResponse{}, nil
 }
@@ -102,9 +111,14 @@ func (p *plugin) Shutdown(context.Context, *pluginv1.ShutdownRequest) (*pluginv1
 }
 
 func (p *plugin) client() *client {
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-	return &client{http: guest.HTTPClient(), baseURL: p.baseURL, coverArtURL: p.coverArtURL, limiter: p.limiter}
+	p.mu.Lock()
+	base := p.baseURL
+	if len(p.mirrorURLs) > 0 {
+		base = p.mirrorURLs[p.mirrorIdx%uint64(len(p.mirrorURLs))]
+		p.mirrorIdx++
+	}
+	p.mu.Unlock()
+	return &client{http: guest.HTTPClient(), baseURL: base, coverArtURL: p.coverArtURL, limiter: p.limiter}
 }
 
 // limiter spaces requests by an interval.

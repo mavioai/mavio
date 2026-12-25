@@ -1,0 +1,10 @@
+{
+  "Music Discovery & Scrobbling": "音乐发现与听歌记录同步",
+  "Music charts, new releases, recommendations and scrobbling via ListenBrainz, Apple Music RSS / iTunes Charts, and Last.fm.": "通过 ListenBrainz、Apple Music RSS / iTunes 榜单与 Last.fm 提供音乐榜单、新碟发行、相似推荐及听歌记录同步。",
+  "Chart Region": "榜单地区",
+  "ListenBrainz User Token": "ListenBrainz 用户令牌",
+  "ListenBrainz Username": "ListenBrainz 用户名",
+  "Last.fm API Key": "Last.fm API 密钥",
+  "Last.fm Shared Secret": "Last.fm 共享密钥",
+  "Last.fm Session Key": "Last.fm 会话密钥"
+}
