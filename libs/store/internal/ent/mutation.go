@@ -14,6 +14,7 @@ import (
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/store/internal/ent/activity"
 	"github.com/mavioai/mavio/libs/store/internal/ent/apikey"
+	"github.com/mavioai/mavio/libs/store/internal/ent/audioanalysis"
 	"github.com/mavioai/mavio/libs/store/internal/ent/authsession"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blockedtitle"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blocklistentry"
@@ -26,6 +27,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/downloadpathmapping"
 	"github.com/mavioai/mavio/libs/store/internal/ent/episodestate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/extrafile"
+	"github.com/mavioai/mavio/libs/store/internal/ent/flowconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/folderstate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/genre"
 	"github.com/mavioai/mavio/libs/store/internal/ent/genrealias"
@@ -45,9 +47,12 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
 	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/musictasteprofile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
 	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
+	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
+	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/plugincontainer"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
@@ -70,6 +75,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
+	"github.com/mavioai/mavio/libs/store/internal/ent/userlibraryentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/wanted"
 )
 
@@ -84,6 +90,7 @@ const (
 	// Node types.
 	TypeAPIKey                    = "APIKey"
 	TypeActivity                  = "Activity"
+	TypeAudioAnalysis             = "AudioAnalysis"
 	TypeAuthSession               = "AuthSession"
 	TypeBlockedTitle              = "BlockedTitle"
 	TypeBlocklistEntry            = "BlocklistEntry"
@@ -96,6 +103,7 @@ const (
 	TypeDownloadPathMapping       = "DownloadPathMapping"
 	TypeEpisodeState              = "EpisodeState"
 	TypeExtraFile                 = "ExtraFile"
+	TypeFlowConfig                = "FlowConfig"
 	TypeFolderState               = "FolderState"
 	TypeGenre                     = "Genre"
 	TypeGenreAlias                = "GenreAlias"
@@ -115,9 +123,12 @@ const (
 	TypeMediaSegment              = "MediaSegment"
 	TypeMediaSource               = "MediaSource"
 	TypeMetadataCandidate         = "MetadataCandidate"
+	TypeMusicTasteProfile         = "MusicTasteProfile"
 	TypePendingRelease            = "PendingRelease"
 	TypePerson                    = "Person"
 	TypePersonAlias               = "PersonAlias"
+	TypePlayEvent                 = "PlayEvent"
+	TypePlayQueue                 = "PlayQueue"
 	TypePluginConfig              = "PluginConfig"
 	TypePluginContainer           = "PluginContainer"
 	TypeProxy                     = "Proxy"
@@ -139,6 +150,7 @@ const (
 	TypeTrickplay                 = "Trickplay"
 	TypeUser                      = "User"
 	TypeUserData                  = "UserData"
+	TypeUserLibraryEntry          = "UserLibraryEntry"
 	TypeWanted                    = "Wanted"
 )
 
@@ -1534,6 +1546,1728 @@ func (m *ActivityMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *ActivityMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Activity edge %s", name)
+}
+
+// AudioAnalysisMutation represents an operation that mutates the AudioAnalysis nodes in the graph.
+type AudioAnalysisMutation struct {
+	config
+	op                Op
+	typ               string
+	id                *int
+	loudness_lufs     *float64
+	addloudness_lufs  *float64
+	true_peak_dbtp    *float64
+	addtrue_peak_dbtp *float64
+	fade_in           *time.Duration
+	addfade_in        *time.Duration
+	fade_out          *time.Duration
+	addfade_out       *time.Duration
+	bpm               *float64
+	addbpm            *float64
+	bpm_confidence    *float64
+	addbpm_confidence *float64
+	musical_key       *string
+	key_confidence    *float64
+	addkey_confidence *float64
+	energy            *float64
+	addenergy         *float64
+	danceability      *float64
+	adddanceability   *float64
+	valence           *float64
+	addvalence        *float64
+	acousticness      *float64
+	addacousticness   *float64
+	waveform_peaks    *[]byte
+	fingerprint       *string
+	embedding         *[]float32
+	appendembedding   []float32
+	embedding_model   *string
+	analyzed_at       *time.Time
+	clearedFields     map[string]struct{}
+	item              *core.ID
+	cleareditem       bool
+	done              bool
+	oldValue          func(context.Context) (*AudioAnalysis, error)
+	predicates        []predicate.AudioAnalysis
+}
+
+var _ ent.Mutation = (*AudioAnalysisMutation)(nil)
+
+// audioanalysisOption allows management of the mutation configuration using functional options.
+type audioanalysisOption func(*AudioAnalysisMutation)
+
+// newAudioAnalysisMutation creates new mutation for the AudioAnalysis entity.
+func newAudioAnalysisMutation(c config, op Op, opts ...audioanalysisOption) *AudioAnalysisMutation {
+	m := &AudioAnalysisMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAudioAnalysis,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAudioAnalysisID sets the ID field of the mutation.
+func withAudioAnalysisID(id int) audioanalysisOption {
+	return func(m *AudioAnalysisMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AudioAnalysis
+		)
+		m.oldValue = func(ctx context.Context) (*AudioAnalysis, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AudioAnalysis.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAudioAnalysis sets the old AudioAnalysis of the mutation.
+func withAudioAnalysis(node *AudioAnalysis) audioanalysisOption {
+	return func(m *AudioAnalysisMutation) {
+		m.oldValue = func(context.Context) (*AudioAnalysis, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AudioAnalysisMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AudioAnalysisMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AudioAnalysisMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AudioAnalysisMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AudioAnalysis.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetItemID sets the "item_id" field.
+func (m *AudioAnalysisMutation) SetItemID(c core.ID) {
+	m.item = &c
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *AudioAnalysisMutation) ItemID() (r core.ID, exists bool) {
+	v := m.item
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldItemID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *AudioAnalysisMutation) ResetItemID() {
+	m.item = nil
+}
+
+// SetLoudnessLufs sets the "loudness_lufs" field.
+func (m *AudioAnalysisMutation) SetLoudnessLufs(f float64) {
+	m.loudness_lufs = &f
+	m.addloudness_lufs = nil
+}
+
+// LoudnessLufs returns the value of the "loudness_lufs" field in the mutation.
+func (m *AudioAnalysisMutation) LoudnessLufs() (r float64, exists bool) {
+	v := m.loudness_lufs
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLoudnessLufs returns the old "loudness_lufs" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldLoudnessLufs(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLoudnessLufs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLoudnessLufs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLoudnessLufs: %w", err)
+	}
+	return oldValue.LoudnessLufs, nil
+}
+
+// AddLoudnessLufs adds f to the "loudness_lufs" field.
+func (m *AudioAnalysisMutation) AddLoudnessLufs(f float64) {
+	if m.addloudness_lufs != nil {
+		*m.addloudness_lufs += f
+	} else {
+		m.addloudness_lufs = &f
+	}
+}
+
+// AddedLoudnessLufs returns the value that was added to the "loudness_lufs" field in this mutation.
+func (m *AudioAnalysisMutation) AddedLoudnessLufs() (r float64, exists bool) {
+	v := m.addloudness_lufs
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLoudnessLufs resets all changes to the "loudness_lufs" field.
+func (m *AudioAnalysisMutation) ResetLoudnessLufs() {
+	m.loudness_lufs = nil
+	m.addloudness_lufs = nil
+}
+
+// SetTruePeakDbtp sets the "true_peak_dbtp" field.
+func (m *AudioAnalysisMutation) SetTruePeakDbtp(f float64) {
+	m.true_peak_dbtp = &f
+	m.addtrue_peak_dbtp = nil
+}
+
+// TruePeakDbtp returns the value of the "true_peak_dbtp" field in the mutation.
+func (m *AudioAnalysisMutation) TruePeakDbtp() (r float64, exists bool) {
+	v := m.true_peak_dbtp
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTruePeakDbtp returns the old "true_peak_dbtp" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldTruePeakDbtp(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTruePeakDbtp is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTruePeakDbtp requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTruePeakDbtp: %w", err)
+	}
+	return oldValue.TruePeakDbtp, nil
+}
+
+// AddTruePeakDbtp adds f to the "true_peak_dbtp" field.
+func (m *AudioAnalysisMutation) AddTruePeakDbtp(f float64) {
+	if m.addtrue_peak_dbtp != nil {
+		*m.addtrue_peak_dbtp += f
+	} else {
+		m.addtrue_peak_dbtp = &f
+	}
+}
+
+// AddedTruePeakDbtp returns the value that was added to the "true_peak_dbtp" field in this mutation.
+func (m *AudioAnalysisMutation) AddedTruePeakDbtp() (r float64, exists bool) {
+	v := m.addtrue_peak_dbtp
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTruePeakDbtp resets all changes to the "true_peak_dbtp" field.
+func (m *AudioAnalysisMutation) ResetTruePeakDbtp() {
+	m.true_peak_dbtp = nil
+	m.addtrue_peak_dbtp = nil
+}
+
+// SetFadeIn sets the "fade_in" field.
+func (m *AudioAnalysisMutation) SetFadeIn(t time.Duration) {
+	m.fade_in = &t
+	m.addfade_in = nil
+}
+
+// FadeIn returns the value of the "fade_in" field in the mutation.
+func (m *AudioAnalysisMutation) FadeIn() (r time.Duration, exists bool) {
+	v := m.fade_in
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFadeIn returns the old "fade_in" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldFadeIn(ctx context.Context) (v time.Duration, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFadeIn is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFadeIn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFadeIn: %w", err)
+	}
+	return oldValue.FadeIn, nil
+}
+
+// AddFadeIn adds t to the "fade_in" field.
+func (m *AudioAnalysisMutation) AddFadeIn(t time.Duration) {
+	if m.addfade_in != nil {
+		*m.addfade_in += t
+	} else {
+		m.addfade_in = &t
+	}
+}
+
+// AddedFadeIn returns the value that was added to the "fade_in" field in this mutation.
+func (m *AudioAnalysisMutation) AddedFadeIn() (r time.Duration, exists bool) {
+	v := m.addfade_in
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFadeIn resets all changes to the "fade_in" field.
+func (m *AudioAnalysisMutation) ResetFadeIn() {
+	m.fade_in = nil
+	m.addfade_in = nil
+}
+
+// SetFadeOut sets the "fade_out" field.
+func (m *AudioAnalysisMutation) SetFadeOut(t time.Duration) {
+	m.fade_out = &t
+	m.addfade_out = nil
+}
+
+// FadeOut returns the value of the "fade_out" field in the mutation.
+func (m *AudioAnalysisMutation) FadeOut() (r time.Duration, exists bool) {
+	v := m.fade_out
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFadeOut returns the old "fade_out" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldFadeOut(ctx context.Context) (v time.Duration, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFadeOut is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFadeOut requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFadeOut: %w", err)
+	}
+	return oldValue.FadeOut, nil
+}
+
+// AddFadeOut adds t to the "fade_out" field.
+func (m *AudioAnalysisMutation) AddFadeOut(t time.Duration) {
+	if m.addfade_out != nil {
+		*m.addfade_out += t
+	} else {
+		m.addfade_out = &t
+	}
+}
+
+// AddedFadeOut returns the value that was added to the "fade_out" field in this mutation.
+func (m *AudioAnalysisMutation) AddedFadeOut() (r time.Duration, exists bool) {
+	v := m.addfade_out
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFadeOut resets all changes to the "fade_out" field.
+func (m *AudioAnalysisMutation) ResetFadeOut() {
+	m.fade_out = nil
+	m.addfade_out = nil
+}
+
+// SetBpm sets the "bpm" field.
+func (m *AudioAnalysisMutation) SetBpm(f float64) {
+	m.bpm = &f
+	m.addbpm = nil
+}
+
+// Bpm returns the value of the "bpm" field in the mutation.
+func (m *AudioAnalysisMutation) Bpm() (r float64, exists bool) {
+	v := m.bpm
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBpm returns the old "bpm" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldBpm(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBpm is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBpm requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBpm: %w", err)
+	}
+	return oldValue.Bpm, nil
+}
+
+// AddBpm adds f to the "bpm" field.
+func (m *AudioAnalysisMutation) AddBpm(f float64) {
+	if m.addbpm != nil {
+		*m.addbpm += f
+	} else {
+		m.addbpm = &f
+	}
+}
+
+// AddedBpm returns the value that was added to the "bpm" field in this mutation.
+func (m *AudioAnalysisMutation) AddedBpm() (r float64, exists bool) {
+	v := m.addbpm
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetBpm resets all changes to the "bpm" field.
+func (m *AudioAnalysisMutation) ResetBpm() {
+	m.bpm = nil
+	m.addbpm = nil
+}
+
+// SetBpmConfidence sets the "bpm_confidence" field.
+func (m *AudioAnalysisMutation) SetBpmConfidence(f float64) {
+	m.bpm_confidence = &f
+	m.addbpm_confidence = nil
+}
+
+// BpmConfidence returns the value of the "bpm_confidence" field in the mutation.
+func (m *AudioAnalysisMutation) BpmConfidence() (r float64, exists bool) {
+	v := m.bpm_confidence
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBpmConfidence returns the old "bpm_confidence" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldBpmConfidence(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBpmConfidence is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBpmConfidence requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBpmConfidence: %w", err)
+	}
+	return oldValue.BpmConfidence, nil
+}
+
+// AddBpmConfidence adds f to the "bpm_confidence" field.
+func (m *AudioAnalysisMutation) AddBpmConfidence(f float64) {
+	if m.addbpm_confidence != nil {
+		*m.addbpm_confidence += f
+	} else {
+		m.addbpm_confidence = &f
+	}
+}
+
+// AddedBpmConfidence returns the value that was added to the "bpm_confidence" field in this mutation.
+func (m *AudioAnalysisMutation) AddedBpmConfidence() (r float64, exists bool) {
+	v := m.addbpm_confidence
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetBpmConfidence resets all changes to the "bpm_confidence" field.
+func (m *AudioAnalysisMutation) ResetBpmConfidence() {
+	m.bpm_confidence = nil
+	m.addbpm_confidence = nil
+}
+
+// SetMusicalKey sets the "musical_key" field.
+func (m *AudioAnalysisMutation) SetMusicalKey(s string) {
+	m.musical_key = &s
+}
+
+// MusicalKey returns the value of the "musical_key" field in the mutation.
+func (m *AudioAnalysisMutation) MusicalKey() (r string, exists bool) {
+	v := m.musical_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMusicalKey returns the old "musical_key" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldMusicalKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMusicalKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMusicalKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMusicalKey: %w", err)
+	}
+	return oldValue.MusicalKey, nil
+}
+
+// ResetMusicalKey resets all changes to the "musical_key" field.
+func (m *AudioAnalysisMutation) ResetMusicalKey() {
+	m.musical_key = nil
+}
+
+// SetKeyConfidence sets the "key_confidence" field.
+func (m *AudioAnalysisMutation) SetKeyConfidence(f float64) {
+	m.key_confidence = &f
+	m.addkey_confidence = nil
+}
+
+// KeyConfidence returns the value of the "key_confidence" field in the mutation.
+func (m *AudioAnalysisMutation) KeyConfidence() (r float64, exists bool) {
+	v := m.key_confidence
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKeyConfidence returns the old "key_confidence" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldKeyConfidence(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKeyConfidence is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKeyConfidence requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKeyConfidence: %w", err)
+	}
+	return oldValue.KeyConfidence, nil
+}
+
+// AddKeyConfidence adds f to the "key_confidence" field.
+func (m *AudioAnalysisMutation) AddKeyConfidence(f float64) {
+	if m.addkey_confidence != nil {
+		*m.addkey_confidence += f
+	} else {
+		m.addkey_confidence = &f
+	}
+}
+
+// AddedKeyConfidence returns the value that was added to the "key_confidence" field in this mutation.
+func (m *AudioAnalysisMutation) AddedKeyConfidence() (r float64, exists bool) {
+	v := m.addkey_confidence
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetKeyConfidence resets all changes to the "key_confidence" field.
+func (m *AudioAnalysisMutation) ResetKeyConfidence() {
+	m.key_confidence = nil
+	m.addkey_confidence = nil
+}
+
+// SetEnergy sets the "energy" field.
+func (m *AudioAnalysisMutation) SetEnergy(f float64) {
+	m.energy = &f
+	m.addenergy = nil
+}
+
+// Energy returns the value of the "energy" field in the mutation.
+func (m *AudioAnalysisMutation) Energy() (r float64, exists bool) {
+	v := m.energy
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnergy returns the old "energy" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldEnergy(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnergy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnergy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnergy: %w", err)
+	}
+	return oldValue.Energy, nil
+}
+
+// AddEnergy adds f to the "energy" field.
+func (m *AudioAnalysisMutation) AddEnergy(f float64) {
+	if m.addenergy != nil {
+		*m.addenergy += f
+	} else {
+		m.addenergy = &f
+	}
+}
+
+// AddedEnergy returns the value that was added to the "energy" field in this mutation.
+func (m *AudioAnalysisMutation) AddedEnergy() (r float64, exists bool) {
+	v := m.addenergy
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetEnergy resets all changes to the "energy" field.
+func (m *AudioAnalysisMutation) ResetEnergy() {
+	m.energy = nil
+	m.addenergy = nil
+}
+
+// SetDanceability sets the "danceability" field.
+func (m *AudioAnalysisMutation) SetDanceability(f float64) {
+	m.danceability = &f
+	m.adddanceability = nil
+}
+
+// Danceability returns the value of the "danceability" field in the mutation.
+func (m *AudioAnalysisMutation) Danceability() (r float64, exists bool) {
+	v := m.danceability
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDanceability returns the old "danceability" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldDanceability(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDanceability is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDanceability requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDanceability: %w", err)
+	}
+	return oldValue.Danceability, nil
+}
+
+// AddDanceability adds f to the "danceability" field.
+func (m *AudioAnalysisMutation) AddDanceability(f float64) {
+	if m.adddanceability != nil {
+		*m.adddanceability += f
+	} else {
+		m.adddanceability = &f
+	}
+}
+
+// AddedDanceability returns the value that was added to the "danceability" field in this mutation.
+func (m *AudioAnalysisMutation) AddedDanceability() (r float64, exists bool) {
+	v := m.adddanceability
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDanceability resets all changes to the "danceability" field.
+func (m *AudioAnalysisMutation) ResetDanceability() {
+	m.danceability = nil
+	m.adddanceability = nil
+}
+
+// SetValence sets the "valence" field.
+func (m *AudioAnalysisMutation) SetValence(f float64) {
+	m.valence = &f
+	m.addvalence = nil
+}
+
+// Valence returns the value of the "valence" field in the mutation.
+func (m *AudioAnalysisMutation) Valence() (r float64, exists bool) {
+	v := m.valence
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldValence returns the old "valence" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldValence(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldValence is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldValence requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldValence: %w", err)
+	}
+	return oldValue.Valence, nil
+}
+
+// AddValence adds f to the "valence" field.
+func (m *AudioAnalysisMutation) AddValence(f float64) {
+	if m.addvalence != nil {
+		*m.addvalence += f
+	} else {
+		m.addvalence = &f
+	}
+}
+
+// AddedValence returns the value that was added to the "valence" field in this mutation.
+func (m *AudioAnalysisMutation) AddedValence() (r float64, exists bool) {
+	v := m.addvalence
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetValence resets all changes to the "valence" field.
+func (m *AudioAnalysisMutation) ResetValence() {
+	m.valence = nil
+	m.addvalence = nil
+}
+
+// SetAcousticness sets the "acousticness" field.
+func (m *AudioAnalysisMutation) SetAcousticness(f float64) {
+	m.acousticness = &f
+	m.addacousticness = nil
+}
+
+// Acousticness returns the value of the "acousticness" field in the mutation.
+func (m *AudioAnalysisMutation) Acousticness() (r float64, exists bool) {
+	v := m.acousticness
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAcousticness returns the old "acousticness" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldAcousticness(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAcousticness is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAcousticness requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAcousticness: %w", err)
+	}
+	return oldValue.Acousticness, nil
+}
+
+// AddAcousticness adds f to the "acousticness" field.
+func (m *AudioAnalysisMutation) AddAcousticness(f float64) {
+	if m.addacousticness != nil {
+		*m.addacousticness += f
+	} else {
+		m.addacousticness = &f
+	}
+}
+
+// AddedAcousticness returns the value that was added to the "acousticness" field in this mutation.
+func (m *AudioAnalysisMutation) AddedAcousticness() (r float64, exists bool) {
+	v := m.addacousticness
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAcousticness resets all changes to the "acousticness" field.
+func (m *AudioAnalysisMutation) ResetAcousticness() {
+	m.acousticness = nil
+	m.addacousticness = nil
+}
+
+// SetWaveformPeaks sets the "waveform_peaks" field.
+func (m *AudioAnalysisMutation) SetWaveformPeaks(b []byte) {
+	m.waveform_peaks = &b
+}
+
+// WaveformPeaks returns the value of the "waveform_peaks" field in the mutation.
+func (m *AudioAnalysisMutation) WaveformPeaks() (r []byte, exists bool) {
+	v := m.waveform_peaks
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWaveformPeaks returns the old "waveform_peaks" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldWaveformPeaks(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWaveformPeaks is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWaveformPeaks requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWaveformPeaks: %w", err)
+	}
+	return oldValue.WaveformPeaks, nil
+}
+
+// ClearWaveformPeaks clears the value of the "waveform_peaks" field.
+func (m *AudioAnalysisMutation) ClearWaveformPeaks() {
+	m.waveform_peaks = nil
+	m.clearedFields[audioanalysis.FieldWaveformPeaks] = struct{}{}
+}
+
+// WaveformPeaksCleared returns if the "waveform_peaks" field was cleared in this mutation.
+func (m *AudioAnalysisMutation) WaveformPeaksCleared() bool {
+	_, ok := m.clearedFields[audioanalysis.FieldWaveformPeaks]
+	return ok
+}
+
+// ResetWaveformPeaks resets all changes to the "waveform_peaks" field.
+func (m *AudioAnalysisMutation) ResetWaveformPeaks() {
+	m.waveform_peaks = nil
+	delete(m.clearedFields, audioanalysis.FieldWaveformPeaks)
+}
+
+// SetFingerprint sets the "fingerprint" field.
+func (m *AudioAnalysisMutation) SetFingerprint(s string) {
+	m.fingerprint = &s
+}
+
+// Fingerprint returns the value of the "fingerprint" field in the mutation.
+func (m *AudioAnalysisMutation) Fingerprint() (r string, exists bool) {
+	v := m.fingerprint
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFingerprint returns the old "fingerprint" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldFingerprint(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFingerprint is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFingerprint requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFingerprint: %w", err)
+	}
+	return oldValue.Fingerprint, nil
+}
+
+// ResetFingerprint resets all changes to the "fingerprint" field.
+func (m *AudioAnalysisMutation) ResetFingerprint() {
+	m.fingerprint = nil
+}
+
+// SetEmbedding sets the "embedding" field.
+func (m *AudioAnalysisMutation) SetEmbedding(f []float32) {
+	m.embedding = &f
+	m.appendembedding = nil
+}
+
+// Embedding returns the value of the "embedding" field in the mutation.
+func (m *AudioAnalysisMutation) Embedding() (r []float32, exists bool) {
+	v := m.embedding
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmbedding returns the old "embedding" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldEmbedding(ctx context.Context) (v []float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmbedding is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmbedding requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmbedding: %w", err)
+	}
+	return oldValue.Embedding, nil
+}
+
+// AppendEmbedding adds f to the "embedding" field.
+func (m *AudioAnalysisMutation) AppendEmbedding(f []float32) {
+	m.appendembedding = append(m.appendembedding, f...)
+}
+
+// AppendedEmbedding returns the list of values that were appended to the "embedding" field in this mutation.
+func (m *AudioAnalysisMutation) AppendedEmbedding() ([]float32, bool) {
+	if len(m.appendembedding) == 0 {
+		return nil, false
+	}
+	return m.appendembedding, true
+}
+
+// ClearEmbedding clears the value of the "embedding" field.
+func (m *AudioAnalysisMutation) ClearEmbedding() {
+	m.embedding = nil
+	m.appendembedding = nil
+	m.clearedFields[audioanalysis.FieldEmbedding] = struct{}{}
+}
+
+// EmbeddingCleared returns if the "embedding" field was cleared in this mutation.
+func (m *AudioAnalysisMutation) EmbeddingCleared() bool {
+	_, ok := m.clearedFields[audioanalysis.FieldEmbedding]
+	return ok
+}
+
+// ResetEmbedding resets all changes to the "embedding" field.
+func (m *AudioAnalysisMutation) ResetEmbedding() {
+	m.embedding = nil
+	m.appendembedding = nil
+	delete(m.clearedFields, audioanalysis.FieldEmbedding)
+}
+
+// SetEmbeddingModel sets the "embedding_model" field.
+func (m *AudioAnalysisMutation) SetEmbeddingModel(s string) {
+	m.embedding_model = &s
+}
+
+// EmbeddingModel returns the value of the "embedding_model" field in the mutation.
+func (m *AudioAnalysisMutation) EmbeddingModel() (r string, exists bool) {
+	v := m.embedding_model
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmbeddingModel returns the old "embedding_model" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldEmbeddingModel(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmbeddingModel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmbeddingModel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmbeddingModel: %w", err)
+	}
+	return oldValue.EmbeddingModel, nil
+}
+
+// ResetEmbeddingModel resets all changes to the "embedding_model" field.
+func (m *AudioAnalysisMutation) ResetEmbeddingModel() {
+	m.embedding_model = nil
+}
+
+// SetAnalyzedAt sets the "analyzed_at" field.
+func (m *AudioAnalysisMutation) SetAnalyzedAt(t time.Time) {
+	m.analyzed_at = &t
+}
+
+// AnalyzedAt returns the value of the "analyzed_at" field in the mutation.
+func (m *AudioAnalysisMutation) AnalyzedAt() (r time.Time, exists bool) {
+	v := m.analyzed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAnalyzedAt returns the old "analyzed_at" field's value of the AudioAnalysis entity.
+// If the AudioAnalysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AudioAnalysisMutation) OldAnalyzedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAnalyzedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAnalyzedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAnalyzedAt: %w", err)
+	}
+	return oldValue.AnalyzedAt, nil
+}
+
+// ResetAnalyzedAt resets all changes to the "analyzed_at" field.
+func (m *AudioAnalysisMutation) ResetAnalyzedAt() {
+	m.analyzed_at = nil
+}
+
+// ClearItem clears the "item" edge to the Item entity.
+func (m *AudioAnalysisMutation) ClearItem() {
+	m.cleareditem = true
+	m.clearedFields[audioanalysis.FieldItemID] = struct{}{}
+}
+
+// ItemCleared reports if the "item" edge to the Item entity was cleared.
+func (m *AudioAnalysisMutation) ItemCleared() bool {
+	return m.cleareditem
+}
+
+// ItemIDs returns the "item" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ItemID instead. It exists only for internal usage by the builders.
+func (m *AudioAnalysisMutation) ItemIDs() (ids []core.ID) {
+	if id := m.item; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetItem resets all changes to the "item" edge.
+func (m *AudioAnalysisMutation) ResetItem() {
+	m.item = nil
+	m.cleareditem = false
+}
+
+// Where appends a list predicates to the AudioAnalysisMutation builder.
+func (m *AudioAnalysisMutation) Where(ps ...predicate.AudioAnalysis) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AudioAnalysisMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AudioAnalysisMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AudioAnalysis, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AudioAnalysisMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AudioAnalysisMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AudioAnalysis).
+func (m *AudioAnalysisMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AudioAnalysisMutation) Fields() []string {
+	fields := make([]string, 0, 18)
+	if m.item != nil {
+		fields = append(fields, audioanalysis.FieldItemID)
+	}
+	if m.loudness_lufs != nil {
+		fields = append(fields, audioanalysis.FieldLoudnessLufs)
+	}
+	if m.true_peak_dbtp != nil {
+		fields = append(fields, audioanalysis.FieldTruePeakDbtp)
+	}
+	if m.fade_in != nil {
+		fields = append(fields, audioanalysis.FieldFadeIn)
+	}
+	if m.fade_out != nil {
+		fields = append(fields, audioanalysis.FieldFadeOut)
+	}
+	if m.bpm != nil {
+		fields = append(fields, audioanalysis.FieldBpm)
+	}
+	if m.bpm_confidence != nil {
+		fields = append(fields, audioanalysis.FieldBpmConfidence)
+	}
+	if m.musical_key != nil {
+		fields = append(fields, audioanalysis.FieldMusicalKey)
+	}
+	if m.key_confidence != nil {
+		fields = append(fields, audioanalysis.FieldKeyConfidence)
+	}
+	if m.energy != nil {
+		fields = append(fields, audioanalysis.FieldEnergy)
+	}
+	if m.danceability != nil {
+		fields = append(fields, audioanalysis.FieldDanceability)
+	}
+	if m.valence != nil {
+		fields = append(fields, audioanalysis.FieldValence)
+	}
+	if m.acousticness != nil {
+		fields = append(fields, audioanalysis.FieldAcousticness)
+	}
+	if m.waveform_peaks != nil {
+		fields = append(fields, audioanalysis.FieldWaveformPeaks)
+	}
+	if m.fingerprint != nil {
+		fields = append(fields, audioanalysis.FieldFingerprint)
+	}
+	if m.embedding != nil {
+		fields = append(fields, audioanalysis.FieldEmbedding)
+	}
+	if m.embedding_model != nil {
+		fields = append(fields, audioanalysis.FieldEmbeddingModel)
+	}
+	if m.analyzed_at != nil {
+		fields = append(fields, audioanalysis.FieldAnalyzedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AudioAnalysisMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case audioanalysis.FieldItemID:
+		return m.ItemID()
+	case audioanalysis.FieldLoudnessLufs:
+		return m.LoudnessLufs()
+	case audioanalysis.FieldTruePeakDbtp:
+		return m.TruePeakDbtp()
+	case audioanalysis.FieldFadeIn:
+		return m.FadeIn()
+	case audioanalysis.FieldFadeOut:
+		return m.FadeOut()
+	case audioanalysis.FieldBpm:
+		return m.Bpm()
+	case audioanalysis.FieldBpmConfidence:
+		return m.BpmConfidence()
+	case audioanalysis.FieldMusicalKey:
+		return m.MusicalKey()
+	case audioanalysis.FieldKeyConfidence:
+		return m.KeyConfidence()
+	case audioanalysis.FieldEnergy:
+		return m.Energy()
+	case audioanalysis.FieldDanceability:
+		return m.Danceability()
+	case audioanalysis.FieldValence:
+		return m.Valence()
+	case audioanalysis.FieldAcousticness:
+		return m.Acousticness()
+	case audioanalysis.FieldWaveformPeaks:
+		return m.WaveformPeaks()
+	case audioanalysis.FieldFingerprint:
+		return m.Fingerprint()
+	case audioanalysis.FieldEmbedding:
+		return m.Embedding()
+	case audioanalysis.FieldEmbeddingModel:
+		return m.EmbeddingModel()
+	case audioanalysis.FieldAnalyzedAt:
+		return m.AnalyzedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AudioAnalysisMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case audioanalysis.FieldItemID:
+		return m.OldItemID(ctx)
+	case audioanalysis.FieldLoudnessLufs:
+		return m.OldLoudnessLufs(ctx)
+	case audioanalysis.FieldTruePeakDbtp:
+		return m.OldTruePeakDbtp(ctx)
+	case audioanalysis.FieldFadeIn:
+		return m.OldFadeIn(ctx)
+	case audioanalysis.FieldFadeOut:
+		return m.OldFadeOut(ctx)
+	case audioanalysis.FieldBpm:
+		return m.OldBpm(ctx)
+	case audioanalysis.FieldBpmConfidence:
+		return m.OldBpmConfidence(ctx)
+	case audioanalysis.FieldMusicalKey:
+		return m.OldMusicalKey(ctx)
+	case audioanalysis.FieldKeyConfidence:
+		return m.OldKeyConfidence(ctx)
+	case audioanalysis.FieldEnergy:
+		return m.OldEnergy(ctx)
+	case audioanalysis.FieldDanceability:
+		return m.OldDanceability(ctx)
+	case audioanalysis.FieldValence:
+		return m.OldValence(ctx)
+	case audioanalysis.FieldAcousticness:
+		return m.OldAcousticness(ctx)
+	case audioanalysis.FieldWaveformPeaks:
+		return m.OldWaveformPeaks(ctx)
+	case audioanalysis.FieldFingerprint:
+		return m.OldFingerprint(ctx)
+	case audioanalysis.FieldEmbedding:
+		return m.OldEmbedding(ctx)
+	case audioanalysis.FieldEmbeddingModel:
+		return m.OldEmbeddingModel(ctx)
+	case audioanalysis.FieldAnalyzedAt:
+		return m.OldAnalyzedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown AudioAnalysis field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AudioAnalysisMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case audioanalysis.FieldItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case audioanalysis.FieldLoudnessLufs:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLoudnessLufs(v)
+		return nil
+	case audioanalysis.FieldTruePeakDbtp:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTruePeakDbtp(v)
+		return nil
+	case audioanalysis.FieldFadeIn:
+		v, ok := value.(time.Duration)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFadeIn(v)
+		return nil
+	case audioanalysis.FieldFadeOut:
+		v, ok := value.(time.Duration)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFadeOut(v)
+		return nil
+	case audioanalysis.FieldBpm:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBpm(v)
+		return nil
+	case audioanalysis.FieldBpmConfidence:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBpmConfidence(v)
+		return nil
+	case audioanalysis.FieldMusicalKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMusicalKey(v)
+		return nil
+	case audioanalysis.FieldKeyConfidence:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKeyConfidence(v)
+		return nil
+	case audioanalysis.FieldEnergy:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnergy(v)
+		return nil
+	case audioanalysis.FieldDanceability:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDanceability(v)
+		return nil
+	case audioanalysis.FieldValence:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetValence(v)
+		return nil
+	case audioanalysis.FieldAcousticness:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAcousticness(v)
+		return nil
+	case audioanalysis.FieldWaveformPeaks:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWaveformPeaks(v)
+		return nil
+	case audioanalysis.FieldFingerprint:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFingerprint(v)
+		return nil
+	case audioanalysis.FieldEmbedding:
+		v, ok := value.([]float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmbedding(v)
+		return nil
+	case audioanalysis.FieldEmbeddingModel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmbeddingModel(v)
+		return nil
+	case audioanalysis.FieldAnalyzedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAnalyzedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AudioAnalysis field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AudioAnalysisMutation) AddedFields() []string {
+	var fields []string
+	if m.addloudness_lufs != nil {
+		fields = append(fields, audioanalysis.FieldLoudnessLufs)
+	}
+	if m.addtrue_peak_dbtp != nil {
+		fields = append(fields, audioanalysis.FieldTruePeakDbtp)
+	}
+	if m.addfade_in != nil {
+		fields = append(fields, audioanalysis.FieldFadeIn)
+	}
+	if m.addfade_out != nil {
+		fields = append(fields, audioanalysis.FieldFadeOut)
+	}
+	if m.addbpm != nil {
+		fields = append(fields, audioanalysis.FieldBpm)
+	}
+	if m.addbpm_confidence != nil {
+		fields = append(fields, audioanalysis.FieldBpmConfidence)
+	}
+	if m.addkey_confidence != nil {
+		fields = append(fields, audioanalysis.FieldKeyConfidence)
+	}
+	if m.addenergy != nil {
+		fields = append(fields, audioanalysis.FieldEnergy)
+	}
+	if m.adddanceability != nil {
+		fields = append(fields, audioanalysis.FieldDanceability)
+	}
+	if m.addvalence != nil {
+		fields = append(fields, audioanalysis.FieldValence)
+	}
+	if m.addacousticness != nil {
+		fields = append(fields, audioanalysis.FieldAcousticness)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AudioAnalysisMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case audioanalysis.FieldLoudnessLufs:
+		return m.AddedLoudnessLufs()
+	case audioanalysis.FieldTruePeakDbtp:
+		return m.AddedTruePeakDbtp()
+	case audioanalysis.FieldFadeIn:
+		return m.AddedFadeIn()
+	case audioanalysis.FieldFadeOut:
+		return m.AddedFadeOut()
+	case audioanalysis.FieldBpm:
+		return m.AddedBpm()
+	case audioanalysis.FieldBpmConfidence:
+		return m.AddedBpmConfidence()
+	case audioanalysis.FieldKeyConfidence:
+		return m.AddedKeyConfidence()
+	case audioanalysis.FieldEnergy:
+		return m.AddedEnergy()
+	case audioanalysis.FieldDanceability:
+		return m.AddedDanceability()
+	case audioanalysis.FieldValence:
+		return m.AddedValence()
+	case audioanalysis.FieldAcousticness:
+		return m.AddedAcousticness()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AudioAnalysisMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case audioanalysis.FieldLoudnessLufs:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLoudnessLufs(v)
+		return nil
+	case audioanalysis.FieldTruePeakDbtp:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTruePeakDbtp(v)
+		return nil
+	case audioanalysis.FieldFadeIn:
+		v, ok := value.(time.Duration)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFadeIn(v)
+		return nil
+	case audioanalysis.FieldFadeOut:
+		v, ok := value.(time.Duration)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFadeOut(v)
+		return nil
+	case audioanalysis.FieldBpm:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBpm(v)
+		return nil
+	case audioanalysis.FieldBpmConfidence:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBpmConfidence(v)
+		return nil
+	case audioanalysis.FieldKeyConfidence:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddKeyConfidence(v)
+		return nil
+	case audioanalysis.FieldEnergy:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddEnergy(v)
+		return nil
+	case audioanalysis.FieldDanceability:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDanceability(v)
+		return nil
+	case audioanalysis.FieldValence:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddValence(v)
+		return nil
+	case audioanalysis.FieldAcousticness:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAcousticness(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AudioAnalysis numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AudioAnalysisMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(audioanalysis.FieldWaveformPeaks) {
+		fields = append(fields, audioanalysis.FieldWaveformPeaks)
+	}
+	if m.FieldCleared(audioanalysis.FieldEmbedding) {
+		fields = append(fields, audioanalysis.FieldEmbedding)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AudioAnalysisMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AudioAnalysisMutation) ClearField(name string) error {
+	switch name {
+	case audioanalysis.FieldWaveformPeaks:
+		m.ClearWaveformPeaks()
+		return nil
+	case audioanalysis.FieldEmbedding:
+		m.ClearEmbedding()
+		return nil
+	}
+	return fmt.Errorf("unknown AudioAnalysis nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AudioAnalysisMutation) ResetField(name string) error {
+	switch name {
+	case audioanalysis.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case audioanalysis.FieldLoudnessLufs:
+		m.ResetLoudnessLufs()
+		return nil
+	case audioanalysis.FieldTruePeakDbtp:
+		m.ResetTruePeakDbtp()
+		return nil
+	case audioanalysis.FieldFadeIn:
+		m.ResetFadeIn()
+		return nil
+	case audioanalysis.FieldFadeOut:
+		m.ResetFadeOut()
+		return nil
+	case audioanalysis.FieldBpm:
+		m.ResetBpm()
+		return nil
+	case audioanalysis.FieldBpmConfidence:
+		m.ResetBpmConfidence()
+		return nil
+	case audioanalysis.FieldMusicalKey:
+		m.ResetMusicalKey()
+		return nil
+	case audioanalysis.FieldKeyConfidence:
+		m.ResetKeyConfidence()
+		return nil
+	case audioanalysis.FieldEnergy:
+		m.ResetEnergy()
+		return nil
+	case audioanalysis.FieldDanceability:
+		m.ResetDanceability()
+		return nil
+	case audioanalysis.FieldValence:
+		m.ResetValence()
+		return nil
+	case audioanalysis.FieldAcousticness:
+		m.ResetAcousticness()
+		return nil
+	case audioanalysis.FieldWaveformPeaks:
+		m.ResetWaveformPeaks()
+		return nil
+	case audioanalysis.FieldFingerprint:
+		m.ResetFingerprint()
+		return nil
+	case audioanalysis.FieldEmbedding:
+		m.ResetEmbedding()
+		return nil
+	case audioanalysis.FieldEmbeddingModel:
+		m.ResetEmbeddingModel()
+		return nil
+	case audioanalysis.FieldAnalyzedAt:
+		m.ResetAnalyzedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown AudioAnalysis field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AudioAnalysisMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.item != nil {
+		edges = append(edges, audioanalysis.EdgeItem)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AudioAnalysisMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case audioanalysis.EdgeItem:
+		if id := m.item; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AudioAnalysisMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AudioAnalysisMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AudioAnalysisMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.cleareditem {
+		edges = append(edges, audioanalysis.EdgeItem)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AudioAnalysisMutation) EdgeCleared(name string) bool {
+	switch name {
+	case audioanalysis.EdgeItem:
+		return m.cleareditem
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AudioAnalysisMutation) ClearEdge(name string) error {
+	switch name {
+	case audioanalysis.EdgeItem:
+		m.ClearItem()
+		return nil
+	}
+	return fmt.Errorf("unknown AudioAnalysis unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AudioAnalysisMutation) ResetEdge(name string) error {
+	switch name {
+	case audioanalysis.EdgeItem:
+		m.ResetItem()
+		return nil
+	}
+	return fmt.Errorf("unknown AudioAnalysis edge %s", name)
 }
 
 // AuthSessionMutation represents an operation that mutates the AuthSession nodes in the graph.
@@ -11752,6 +13486,1275 @@ func (m *ExtraFileMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown ExtraFile edge %s", name)
 }
 
+// FlowConfigMutation represents an operation that mutates the FlowConfig nodes in the graph.
+type FlowConfigMutation struct {
+	config
+	op                    Op
+	typ                   string
+	id                    *core.ID
+	library_id            *core.ID
+	name                  *string
+	seed_kind             *string
+	seed_value            *string
+	target_count          *int
+	addtarget_count       *int
+	rotate_every_hours    *int
+	addrotate_every_hours *int
+	download_budget_mb    *int
+	adddownload_budget_mb *int
+	playlist_id           *core.ID
+	enabled               *bool
+	last_rotated_at       *time.Time
+	next_rotate_at        *time.Time
+	created_at            *time.Time
+	updated_at            *time.Time
+	clearedFields         map[string]struct{}
+	user                  *core.ID
+	cleareduser           bool
+	done                  bool
+	oldValue              func(context.Context) (*FlowConfig, error)
+	predicates            []predicate.FlowConfig
+}
+
+var _ ent.Mutation = (*FlowConfigMutation)(nil)
+
+// flowconfigOption allows management of the mutation configuration using functional options.
+type flowconfigOption func(*FlowConfigMutation)
+
+// newFlowConfigMutation creates new mutation for the FlowConfig entity.
+func newFlowConfigMutation(c config, op Op, opts ...flowconfigOption) *FlowConfigMutation {
+	m := &FlowConfigMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeFlowConfig,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withFlowConfigID sets the ID field of the mutation.
+func withFlowConfigID(id core.ID) flowconfigOption {
+	return func(m *FlowConfigMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *FlowConfig
+		)
+		m.oldValue = func(ctx context.Context) (*FlowConfig, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().FlowConfig.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withFlowConfig sets the old FlowConfig of the mutation.
+func withFlowConfig(node *FlowConfig) flowconfigOption {
+	return func(m *FlowConfigMutation) {
+		m.oldValue = func(context.Context) (*FlowConfig, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m FlowConfigMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m FlowConfigMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of FlowConfig entities.
+func (m *FlowConfigMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *FlowConfigMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *FlowConfigMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().FlowConfig.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *FlowConfigMutation) SetUserID(c core.ID) {
+	m.user = &c
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *FlowConfigMutation) UserID() (r core.ID, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the FlowConfig entity.
+// If the FlowConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FlowConfigMutation) OldUserID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *FlowConfigMutation) ResetUserID() {
+	m.user = nil
+}
+
+// SetLibraryID sets the "library_id" field.
+func (m *FlowConfigMutation) SetLibraryID(c core.ID) {
+	m.library_id = &c
+}
+
+// LibraryID returns the value of the "library_id" field in the mutation.
+func (m *FlowConfigMutation) LibraryID() (r core.ID, exists bool) {
+	v := m.library_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLibraryID returns the old "library_id" field's value of the FlowConfig entity.
+// If the FlowConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FlowConfigMutation) OldLibraryID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLibraryID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLibraryID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLibraryID: %w", err)
+	}
+	return oldValue.LibraryID, nil
+}
+
+// ClearLibraryID clears the value of the "library_id" field.
+func (m *FlowConfigMutation) ClearLibraryID() {
+	m.library_id = nil
+	m.clearedFields[flowconfig.FieldLibraryID] = struct{}{}
+}
+
+// LibraryIDCleared returns if the "library_id" field was cleared in this mutation.
+func (m *FlowConfigMutation) LibraryIDCleared() bool {
+	_, ok := m.clearedFields[flowconfig.FieldLibraryID]
+	return ok
+}
+
+// ResetLibraryID resets all changes to the "library_id" field.
+func (m *FlowConfigMutation) ResetLibraryID() {
+	m.library_id = nil
+	delete(m.clearedFields, flowconfig.FieldLibraryID)
+}
+
+// SetName sets the "name" field.
+func (m *FlowConfigMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *FlowConfigMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the FlowConfig entity.
+// If the FlowConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FlowConfigMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *FlowConfigMutation) ResetName() {
+	m.name = nil
+}
+
+// SetSeedKind sets the "seed_kind" field.
+func (m *FlowConfigMutation) SetSeedKind(s string) {
+	m.seed_kind = &s
+}
+
+// SeedKind returns the value of the "seed_kind" field in the mutation.
+func (m *FlowConfigMutation) SeedKind() (r string, exists bool) {
+	v := m.seed_kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSeedKind returns the old "seed_kind" field's value of the FlowConfig entity.
+// If the FlowConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FlowConfigMutation) OldSeedKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSeedKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSeedKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSeedKind: %w", err)
+	}
+	return oldValue.SeedKind, nil
+}
+
+// ResetSeedKind resets all changes to the "seed_kind" field.
+func (m *FlowConfigMutation) ResetSeedKind() {
+	m.seed_kind = nil
+}
+
+// SetSeedValue sets the "seed_value" field.
+func (m *FlowConfigMutation) SetSeedValue(s string) {
+	m.seed_value = &s
+}
+
+// SeedValue returns the value of the "seed_value" field in the mutation.
+func (m *FlowConfigMutation) SeedValue() (r string, exists bool) {
+	v := m.seed_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSeedValue returns the old "seed_value" field's value of the FlowConfig entity.
+// If the FlowConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FlowConfigMutation) OldSeedValue(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSeedValue is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSeedValue requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSeedValue: %w", err)
+	}
+	return oldValue.SeedValue, nil
+}
+
+// ResetSeedValue resets all changes to the "seed_value" field.
+func (m *FlowConfigMutation) ResetSeedValue() {
+	m.seed_value = nil
+}
+
+// SetTargetCount sets the "target_count" field.
+func (m *FlowConfigMutation) SetTargetCount(i int) {
+	m.target_count = &i
+	m.addtarget_count = nil
+}
+
+// TargetCount returns the value of the "target_count" field in the mutation.
+func (m *FlowConfigMutation) TargetCount() (r int, exists bool) {
+	v := m.target_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTargetCount returns the old "target_count" field's value of the FlowConfig entity.
+// If the FlowConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FlowConfigMutation) OldTargetCount(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTargetCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTargetCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTargetCount: %w", err)
+	}
+	return oldValue.TargetCount, nil
+}
+
+// AddTargetCount adds i to the "target_count" field.
+func (m *FlowConfigMutation) AddTargetCount(i int) {
+	if m.addtarget_count != nil {
+		*m.addtarget_count += i
+	} else {
+		m.addtarget_count = &i
+	}
+}
+
+// AddedTargetCount returns the value that was added to the "target_count" field in this mutation.
+func (m *FlowConfigMutation) AddedTargetCount() (r int, exists bool) {
+	v := m.addtarget_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTargetCount resets all changes to the "target_count" field.
+func (m *FlowConfigMutation) ResetTargetCount() {
+	m.target_count = nil
+	m.addtarget_count = nil
+}
+
+// SetRotateEveryHours sets the "rotate_every_hours" field.
+func (m *FlowConfigMutation) SetRotateEveryHours(i int) {
+	m.rotate_every_hours = &i
+	m.addrotate_every_hours = nil
+}
+
+// RotateEveryHours returns the value of the "rotate_every_hours" field in the mutation.
+func (m *FlowConfigMutation) RotateEveryHours() (r int, exists bool) {
+	v := m.rotate_every_hours
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRotateEveryHours returns the old "rotate_every_hours" field's value of the FlowConfig entity.
+// If the FlowConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FlowConfigMutation) OldRotateEveryHours(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRotateEveryHours is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRotateEveryHours requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRotateEveryHours: %w", err)
+	}
+	return oldValue.RotateEveryHours, nil
+}
+
+// AddRotateEveryHours adds i to the "rotate_every_hours" field.
+func (m *FlowConfigMutation) AddRotateEveryHours(i int) {
+	if m.addrotate_every_hours != nil {
+		*m.addrotate_every_hours += i
+	} else {
+		m.addrotate_every_hours = &i
+	}
+}
+
+// AddedRotateEveryHours returns the value that was added to the "rotate_every_hours" field in this mutation.
+func (m *FlowConfigMutation) AddedRotateEveryHours() (r int, exists bool) {
+	v := m.addrotate_every_hours
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRotateEveryHours resets all changes to the "rotate_every_hours" field.
+func (m *FlowConfigMutation) ResetRotateEveryHours() {
+	m.rotate_every_hours = nil
+	m.addrotate_every_hours = nil
+}
+
+// SetDownloadBudgetMB sets the "download_budget_mb" field.
+func (m *FlowConfigMutation) SetDownloadBudgetMB(i int) {
+	m.download_budget_mb = &i
+	m.adddownload_budget_mb = nil
+}
+
+// DownloadBudgetMB returns the value of the "download_budget_mb" field in the mutation.
+func (m *FlowConfigMutation) DownloadBudgetMB() (r int, exists bool) {
+	v := m.download_budget_mb
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDownloadBudgetMB returns the old "download_budget_mb" field's value of the FlowConfig entity.
+// If the FlowConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FlowConfigMutation) OldDownloadBudgetMB(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDownloadBudgetMB is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDownloadBudgetMB requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDownloadBudgetMB: %w", err)
+	}
+	return oldValue.DownloadBudgetMB, nil
+}
+
+// AddDownloadBudgetMB adds i to the "download_budget_mb" field.
+func (m *FlowConfigMutation) AddDownloadBudgetMB(i int) {
+	if m.adddownload_budget_mb != nil {
+		*m.adddownload_budget_mb += i
+	} else {
+		m.adddownload_budget_mb = &i
+	}
+}
+
+// AddedDownloadBudgetMB returns the value that was added to the "download_budget_mb" field in this mutation.
+func (m *FlowConfigMutation) AddedDownloadBudgetMB() (r int, exists bool) {
+	v := m.adddownload_budget_mb
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDownloadBudgetMB resets all changes to the "download_budget_mb" field.
+func (m *FlowConfigMutation) ResetDownloadBudgetMB() {
+	m.download_budget_mb = nil
+	m.adddownload_budget_mb = nil
+}
+
+// SetPlaylistID sets the "playlist_id" field.
+func (m *FlowConfigMutation) SetPlaylistID(c core.ID) {
+	m.playlist_id = &c
+}
+
+// PlaylistID returns the value of the "playlist_id" field in the mutation.
+func (m *FlowConfigMutation) PlaylistID() (r core.ID, exists bool) {
+	v := m.playlist_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlaylistID returns the old "playlist_id" field's value of the FlowConfig entity.
+// If the FlowConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FlowConfigMutation) OldPlaylistID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlaylistID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlaylistID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlaylistID: %w", err)
+	}
+	return oldValue.PlaylistID, nil
+}
+
+// ClearPlaylistID clears the value of the "playlist_id" field.
+func (m *FlowConfigMutation) ClearPlaylistID() {
+	m.playlist_id = nil
+	m.clearedFields[flowconfig.FieldPlaylistID] = struct{}{}
+}
+
+// PlaylistIDCleared returns if the "playlist_id" field was cleared in this mutation.
+func (m *FlowConfigMutation) PlaylistIDCleared() bool {
+	_, ok := m.clearedFields[flowconfig.FieldPlaylistID]
+	return ok
+}
+
+// ResetPlaylistID resets all changes to the "playlist_id" field.
+func (m *FlowConfigMutation) ResetPlaylistID() {
+	m.playlist_id = nil
+	delete(m.clearedFields, flowconfig.FieldPlaylistID)
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *FlowConfigMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *FlowConfigMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the FlowConfig entity.
+// If the FlowConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FlowConfigMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *FlowConfigMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetLastRotatedAt sets the "last_rotated_at" field.
+func (m *FlowConfigMutation) SetLastRotatedAt(t time.Time) {
+	m.last_rotated_at = &t
+}
+
+// LastRotatedAt returns the value of the "last_rotated_at" field in the mutation.
+func (m *FlowConfigMutation) LastRotatedAt() (r time.Time, exists bool) {
+	v := m.last_rotated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastRotatedAt returns the old "last_rotated_at" field's value of the FlowConfig entity.
+// If the FlowConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FlowConfigMutation) OldLastRotatedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastRotatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastRotatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastRotatedAt: %w", err)
+	}
+	return oldValue.LastRotatedAt, nil
+}
+
+// ClearLastRotatedAt clears the value of the "last_rotated_at" field.
+func (m *FlowConfigMutation) ClearLastRotatedAt() {
+	m.last_rotated_at = nil
+	m.clearedFields[flowconfig.FieldLastRotatedAt] = struct{}{}
+}
+
+// LastRotatedAtCleared returns if the "last_rotated_at" field was cleared in this mutation.
+func (m *FlowConfigMutation) LastRotatedAtCleared() bool {
+	_, ok := m.clearedFields[flowconfig.FieldLastRotatedAt]
+	return ok
+}
+
+// ResetLastRotatedAt resets all changes to the "last_rotated_at" field.
+func (m *FlowConfigMutation) ResetLastRotatedAt() {
+	m.last_rotated_at = nil
+	delete(m.clearedFields, flowconfig.FieldLastRotatedAt)
+}
+
+// SetNextRotateAt sets the "next_rotate_at" field.
+func (m *FlowConfigMutation) SetNextRotateAt(t time.Time) {
+	m.next_rotate_at = &t
+}
+
+// NextRotateAt returns the value of the "next_rotate_at" field in the mutation.
+func (m *FlowConfigMutation) NextRotateAt() (r time.Time, exists bool) {
+	v := m.next_rotate_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNextRotateAt returns the old "next_rotate_at" field's value of the FlowConfig entity.
+// If the FlowConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FlowConfigMutation) OldNextRotateAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNextRotateAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNextRotateAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNextRotateAt: %w", err)
+	}
+	return oldValue.NextRotateAt, nil
+}
+
+// ClearNextRotateAt clears the value of the "next_rotate_at" field.
+func (m *FlowConfigMutation) ClearNextRotateAt() {
+	m.next_rotate_at = nil
+	m.clearedFields[flowconfig.FieldNextRotateAt] = struct{}{}
+}
+
+// NextRotateAtCleared returns if the "next_rotate_at" field was cleared in this mutation.
+func (m *FlowConfigMutation) NextRotateAtCleared() bool {
+	_, ok := m.clearedFields[flowconfig.FieldNextRotateAt]
+	return ok
+}
+
+// ResetNextRotateAt resets all changes to the "next_rotate_at" field.
+func (m *FlowConfigMutation) ResetNextRotateAt() {
+	m.next_rotate_at = nil
+	delete(m.clearedFields, flowconfig.FieldNextRotateAt)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *FlowConfigMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *FlowConfigMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the FlowConfig entity.
+// If the FlowConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FlowConfigMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *FlowConfigMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *FlowConfigMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *FlowConfigMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the FlowConfig entity.
+// If the FlowConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FlowConfigMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *FlowConfigMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (m *FlowConfigMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[flowconfig.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *FlowConfigMutation) UserCleared() bool {
+	return m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *FlowConfigMutation) UserIDs() (ids []core.ID) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *FlowConfigMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
+// Where appends a list predicates to the FlowConfigMutation builder.
+func (m *FlowConfigMutation) Where(ps ...predicate.FlowConfig) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the FlowConfigMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *FlowConfigMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.FlowConfig, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *FlowConfigMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *FlowConfigMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (FlowConfig).
+func (m *FlowConfigMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *FlowConfigMutation) Fields() []string {
+	fields := make([]string, 0, 14)
+	if m.user != nil {
+		fields = append(fields, flowconfig.FieldUserID)
+	}
+	if m.library_id != nil {
+		fields = append(fields, flowconfig.FieldLibraryID)
+	}
+	if m.name != nil {
+		fields = append(fields, flowconfig.FieldName)
+	}
+	if m.seed_kind != nil {
+		fields = append(fields, flowconfig.FieldSeedKind)
+	}
+	if m.seed_value != nil {
+		fields = append(fields, flowconfig.FieldSeedValue)
+	}
+	if m.target_count != nil {
+		fields = append(fields, flowconfig.FieldTargetCount)
+	}
+	if m.rotate_every_hours != nil {
+		fields = append(fields, flowconfig.FieldRotateEveryHours)
+	}
+	if m.download_budget_mb != nil {
+		fields = append(fields, flowconfig.FieldDownloadBudgetMB)
+	}
+	if m.playlist_id != nil {
+		fields = append(fields, flowconfig.FieldPlaylistID)
+	}
+	if m.enabled != nil {
+		fields = append(fields, flowconfig.FieldEnabled)
+	}
+	if m.last_rotated_at != nil {
+		fields = append(fields, flowconfig.FieldLastRotatedAt)
+	}
+	if m.next_rotate_at != nil {
+		fields = append(fields, flowconfig.FieldNextRotateAt)
+	}
+	if m.created_at != nil {
+		fields = append(fields, flowconfig.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, flowconfig.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *FlowConfigMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case flowconfig.FieldUserID:
+		return m.UserID()
+	case flowconfig.FieldLibraryID:
+		return m.LibraryID()
+	case flowconfig.FieldName:
+		return m.Name()
+	case flowconfig.FieldSeedKind:
+		return m.SeedKind()
+	case flowconfig.FieldSeedValue:
+		return m.SeedValue()
+	case flowconfig.FieldTargetCount:
+		return m.TargetCount()
+	case flowconfig.FieldRotateEveryHours:
+		return m.RotateEveryHours()
+	case flowconfig.FieldDownloadBudgetMB:
+		return m.DownloadBudgetMB()
+	case flowconfig.FieldPlaylistID:
+		return m.PlaylistID()
+	case flowconfig.FieldEnabled:
+		return m.Enabled()
+	case flowconfig.FieldLastRotatedAt:
+		return m.LastRotatedAt()
+	case flowconfig.FieldNextRotateAt:
+		return m.NextRotateAt()
+	case flowconfig.FieldCreatedAt:
+		return m.CreatedAt()
+	case flowconfig.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *FlowConfigMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case flowconfig.FieldUserID:
+		return m.OldUserID(ctx)
+	case flowconfig.FieldLibraryID:
+		return m.OldLibraryID(ctx)
+	case flowconfig.FieldName:
+		return m.OldName(ctx)
+	case flowconfig.FieldSeedKind:
+		return m.OldSeedKind(ctx)
+	case flowconfig.FieldSeedValue:
+		return m.OldSeedValue(ctx)
+	case flowconfig.FieldTargetCount:
+		return m.OldTargetCount(ctx)
+	case flowconfig.FieldRotateEveryHours:
+		return m.OldRotateEveryHours(ctx)
+	case flowconfig.FieldDownloadBudgetMB:
+		return m.OldDownloadBudgetMB(ctx)
+	case flowconfig.FieldPlaylistID:
+		return m.OldPlaylistID(ctx)
+	case flowconfig.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case flowconfig.FieldLastRotatedAt:
+		return m.OldLastRotatedAt(ctx)
+	case flowconfig.FieldNextRotateAt:
+		return m.OldNextRotateAt(ctx)
+	case flowconfig.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case flowconfig.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown FlowConfig field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *FlowConfigMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case flowconfig.FieldUserID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case flowconfig.FieldLibraryID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLibraryID(v)
+		return nil
+	case flowconfig.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case flowconfig.FieldSeedKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSeedKind(v)
+		return nil
+	case flowconfig.FieldSeedValue:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSeedValue(v)
+		return nil
+	case flowconfig.FieldTargetCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTargetCount(v)
+		return nil
+	case flowconfig.FieldRotateEveryHours:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRotateEveryHours(v)
+		return nil
+	case flowconfig.FieldDownloadBudgetMB:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDownloadBudgetMB(v)
+		return nil
+	case flowconfig.FieldPlaylistID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlaylistID(v)
+		return nil
+	case flowconfig.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case flowconfig.FieldLastRotatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastRotatedAt(v)
+		return nil
+	case flowconfig.FieldNextRotateAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNextRotateAt(v)
+		return nil
+	case flowconfig.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case flowconfig.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown FlowConfig field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *FlowConfigMutation) AddedFields() []string {
+	var fields []string
+	if m.addtarget_count != nil {
+		fields = append(fields, flowconfig.FieldTargetCount)
+	}
+	if m.addrotate_every_hours != nil {
+		fields = append(fields, flowconfig.FieldRotateEveryHours)
+	}
+	if m.adddownload_budget_mb != nil {
+		fields = append(fields, flowconfig.FieldDownloadBudgetMB)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *FlowConfigMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case flowconfig.FieldTargetCount:
+		return m.AddedTargetCount()
+	case flowconfig.FieldRotateEveryHours:
+		return m.AddedRotateEveryHours()
+	case flowconfig.FieldDownloadBudgetMB:
+		return m.AddedDownloadBudgetMB()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *FlowConfigMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case flowconfig.FieldTargetCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTargetCount(v)
+		return nil
+	case flowconfig.FieldRotateEveryHours:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRotateEveryHours(v)
+		return nil
+	case flowconfig.FieldDownloadBudgetMB:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDownloadBudgetMB(v)
+		return nil
+	}
+	return fmt.Errorf("unknown FlowConfig numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *FlowConfigMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(flowconfig.FieldLibraryID) {
+		fields = append(fields, flowconfig.FieldLibraryID)
+	}
+	if m.FieldCleared(flowconfig.FieldPlaylistID) {
+		fields = append(fields, flowconfig.FieldPlaylistID)
+	}
+	if m.FieldCleared(flowconfig.FieldLastRotatedAt) {
+		fields = append(fields, flowconfig.FieldLastRotatedAt)
+	}
+	if m.FieldCleared(flowconfig.FieldNextRotateAt) {
+		fields = append(fields, flowconfig.FieldNextRotateAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *FlowConfigMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *FlowConfigMutation) ClearField(name string) error {
+	switch name {
+	case flowconfig.FieldLibraryID:
+		m.ClearLibraryID()
+		return nil
+	case flowconfig.FieldPlaylistID:
+		m.ClearPlaylistID()
+		return nil
+	case flowconfig.FieldLastRotatedAt:
+		m.ClearLastRotatedAt()
+		return nil
+	case flowconfig.FieldNextRotateAt:
+		m.ClearNextRotateAt()
+		return nil
+	}
+	return fmt.Errorf("unknown FlowConfig nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *FlowConfigMutation) ResetField(name string) error {
+	switch name {
+	case flowconfig.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case flowconfig.FieldLibraryID:
+		m.ResetLibraryID()
+		return nil
+	case flowconfig.FieldName:
+		m.ResetName()
+		return nil
+	case flowconfig.FieldSeedKind:
+		m.ResetSeedKind()
+		return nil
+	case flowconfig.FieldSeedValue:
+		m.ResetSeedValue()
+		return nil
+	case flowconfig.FieldTargetCount:
+		m.ResetTargetCount()
+		return nil
+	case flowconfig.FieldRotateEveryHours:
+		m.ResetRotateEveryHours()
+		return nil
+	case flowconfig.FieldDownloadBudgetMB:
+		m.ResetDownloadBudgetMB()
+		return nil
+	case flowconfig.FieldPlaylistID:
+		m.ResetPlaylistID()
+		return nil
+	case flowconfig.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case flowconfig.FieldLastRotatedAt:
+		m.ResetLastRotatedAt()
+		return nil
+	case flowconfig.FieldNextRotateAt:
+		m.ResetNextRotateAt()
+		return nil
+	case flowconfig.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case flowconfig.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown FlowConfig field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *FlowConfigMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.user != nil {
+		edges = append(edges, flowconfig.EdgeUser)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *FlowConfigMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case flowconfig.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *FlowConfigMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *FlowConfigMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *FlowConfigMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.cleareduser {
+		edges = append(edges, flowconfig.EdgeUser)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *FlowConfigMutation) EdgeCleared(name string) bool {
+	switch name {
+	case flowconfig.EdgeUser:
+		return m.cleareduser
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *FlowConfigMutation) ClearEdge(name string) error {
+	switch name {
+	case flowconfig.EdgeUser:
+		m.ClearUser()
+		return nil
+	}
+	return fmt.Errorf("unknown FlowConfig unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *FlowConfigMutation) ResetEdge(name string) error {
+	switch name {
+	case flowconfig.EdgeUser:
+		m.ResetUser()
+		return nil
+	}
+	return fmt.Errorf("unknown FlowConfig edge %s", name)
+}
+
 // FolderStateMutation represents an operation that mutates the FolderState nodes in the graph.
 type FolderStateMutation struct {
 	config
@@ -19644,6 +22647,19 @@ type ItemMutation struct {
 	aspect_ratio                    *string
 	video_3d_format                 *string
 	album                           *string
+	release_type                    *string
+	release_edition                 *string
+	catalog_number                  *string
+	disc_subtitle                   *string
+	isrc                            *string
+	audio_fingerprint               *string
+	popularity                      *float64
+	addpopularity                   *float64
+	temporary                       *bool
+	palette                         **core.CoverPalette
+	playlist_mode                   *string
+	smart_rules                     **core.SmartRuleGroup
+	flow_id                         *core.ID
 	series_status                   *string
 	air_days                        *[]int
 	appendair_days                  []int
@@ -19774,6 +22790,11 @@ type ItemMutation struct {
 	clearedsubtitle_search_attempts bool
 	subtitle_wanted                 *core.ID
 	clearedsubtitle_wanted          bool
+	audio_analysis                  *int
+	clearedaudio_analysis           bool
+	user_library_entries            map[core.ID]struct{}
+	removeduser_library_entries     map[core.ID]struct{}
+	cleareduser_library_entries     bool
 	done                            bool
 	oldValue                        func(context.Context) (*Item, error)
 	predicates                      []predicate.Item
@@ -21537,6 +24558,497 @@ func (m *ItemMutation) OldAlbum(ctx context.Context) (v string, err error) {
 // ResetAlbum resets all changes to the "album" field.
 func (m *ItemMutation) ResetAlbum() {
 	m.album = nil
+}
+
+// SetReleaseType sets the "release_type" field.
+func (m *ItemMutation) SetReleaseType(s string) {
+	m.release_type = &s
+}
+
+// ReleaseType returns the value of the "release_type" field in the mutation.
+func (m *ItemMutation) ReleaseType() (r string, exists bool) {
+	v := m.release_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReleaseType returns the old "release_type" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldReleaseType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReleaseType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReleaseType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReleaseType: %w", err)
+	}
+	return oldValue.ReleaseType, nil
+}
+
+// ResetReleaseType resets all changes to the "release_type" field.
+func (m *ItemMutation) ResetReleaseType() {
+	m.release_type = nil
+}
+
+// SetReleaseEdition sets the "release_edition" field.
+func (m *ItemMutation) SetReleaseEdition(s string) {
+	m.release_edition = &s
+}
+
+// ReleaseEdition returns the value of the "release_edition" field in the mutation.
+func (m *ItemMutation) ReleaseEdition() (r string, exists bool) {
+	v := m.release_edition
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReleaseEdition returns the old "release_edition" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldReleaseEdition(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReleaseEdition is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReleaseEdition requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReleaseEdition: %w", err)
+	}
+	return oldValue.ReleaseEdition, nil
+}
+
+// ResetReleaseEdition resets all changes to the "release_edition" field.
+func (m *ItemMutation) ResetReleaseEdition() {
+	m.release_edition = nil
+}
+
+// SetCatalogNumber sets the "catalog_number" field.
+func (m *ItemMutation) SetCatalogNumber(s string) {
+	m.catalog_number = &s
+}
+
+// CatalogNumber returns the value of the "catalog_number" field in the mutation.
+func (m *ItemMutation) CatalogNumber() (r string, exists bool) {
+	v := m.catalog_number
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCatalogNumber returns the old "catalog_number" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldCatalogNumber(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCatalogNumber is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCatalogNumber requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCatalogNumber: %w", err)
+	}
+	return oldValue.CatalogNumber, nil
+}
+
+// ResetCatalogNumber resets all changes to the "catalog_number" field.
+func (m *ItemMutation) ResetCatalogNumber() {
+	m.catalog_number = nil
+}
+
+// SetDiscSubtitle sets the "disc_subtitle" field.
+func (m *ItemMutation) SetDiscSubtitle(s string) {
+	m.disc_subtitle = &s
+}
+
+// DiscSubtitle returns the value of the "disc_subtitle" field in the mutation.
+func (m *ItemMutation) DiscSubtitle() (r string, exists bool) {
+	v := m.disc_subtitle
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDiscSubtitle returns the old "disc_subtitle" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldDiscSubtitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDiscSubtitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDiscSubtitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDiscSubtitle: %w", err)
+	}
+	return oldValue.DiscSubtitle, nil
+}
+
+// ResetDiscSubtitle resets all changes to the "disc_subtitle" field.
+func (m *ItemMutation) ResetDiscSubtitle() {
+	m.disc_subtitle = nil
+}
+
+// SetIsrc sets the "isrc" field.
+func (m *ItemMutation) SetIsrc(s string) {
+	m.isrc = &s
+}
+
+// Isrc returns the value of the "isrc" field in the mutation.
+func (m *ItemMutation) Isrc() (r string, exists bool) {
+	v := m.isrc
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsrc returns the old "isrc" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldIsrc(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsrc is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsrc requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsrc: %w", err)
+	}
+	return oldValue.Isrc, nil
+}
+
+// ResetIsrc resets all changes to the "isrc" field.
+func (m *ItemMutation) ResetIsrc() {
+	m.isrc = nil
+}
+
+// SetAudioFingerprint sets the "audio_fingerprint" field.
+func (m *ItemMutation) SetAudioFingerprint(s string) {
+	m.audio_fingerprint = &s
+}
+
+// AudioFingerprint returns the value of the "audio_fingerprint" field in the mutation.
+func (m *ItemMutation) AudioFingerprint() (r string, exists bool) {
+	v := m.audio_fingerprint
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAudioFingerprint returns the old "audio_fingerprint" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldAudioFingerprint(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAudioFingerprint is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAudioFingerprint requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAudioFingerprint: %w", err)
+	}
+	return oldValue.AudioFingerprint, nil
+}
+
+// ResetAudioFingerprint resets all changes to the "audio_fingerprint" field.
+func (m *ItemMutation) ResetAudioFingerprint() {
+	m.audio_fingerprint = nil
+}
+
+// SetPopularity sets the "popularity" field.
+func (m *ItemMutation) SetPopularity(f float64) {
+	m.popularity = &f
+	m.addpopularity = nil
+}
+
+// Popularity returns the value of the "popularity" field in the mutation.
+func (m *ItemMutation) Popularity() (r float64, exists bool) {
+	v := m.popularity
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPopularity returns the old "popularity" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldPopularity(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPopularity is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPopularity requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPopularity: %w", err)
+	}
+	return oldValue.Popularity, nil
+}
+
+// AddPopularity adds f to the "popularity" field.
+func (m *ItemMutation) AddPopularity(f float64) {
+	if m.addpopularity != nil {
+		*m.addpopularity += f
+	} else {
+		m.addpopularity = &f
+	}
+}
+
+// AddedPopularity returns the value that was added to the "popularity" field in this mutation.
+func (m *ItemMutation) AddedPopularity() (r float64, exists bool) {
+	v := m.addpopularity
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPopularity resets all changes to the "popularity" field.
+func (m *ItemMutation) ResetPopularity() {
+	m.popularity = nil
+	m.addpopularity = nil
+}
+
+// SetTemporary sets the "temporary" field.
+func (m *ItemMutation) SetTemporary(b bool) {
+	m.temporary = &b
+}
+
+// Temporary returns the value of the "temporary" field in the mutation.
+func (m *ItemMutation) Temporary() (r bool, exists bool) {
+	v := m.temporary
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTemporary returns the old "temporary" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldTemporary(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTemporary is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTemporary requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTemporary: %w", err)
+	}
+	return oldValue.Temporary, nil
+}
+
+// ResetTemporary resets all changes to the "temporary" field.
+func (m *ItemMutation) ResetTemporary() {
+	m.temporary = nil
+}
+
+// SetPalette sets the "palette" field.
+func (m *ItemMutation) SetPalette(cp *core.CoverPalette) {
+	m.palette = &cp
+}
+
+// Palette returns the value of the "palette" field in the mutation.
+func (m *ItemMutation) Palette() (r *core.CoverPalette, exists bool) {
+	v := m.palette
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPalette returns the old "palette" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldPalette(ctx context.Context) (v *core.CoverPalette, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPalette is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPalette requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPalette: %w", err)
+	}
+	return oldValue.Palette, nil
+}
+
+// ClearPalette clears the value of the "palette" field.
+func (m *ItemMutation) ClearPalette() {
+	m.palette = nil
+	m.clearedFields[item.FieldPalette] = struct{}{}
+}
+
+// PaletteCleared returns if the "palette" field was cleared in this mutation.
+func (m *ItemMutation) PaletteCleared() bool {
+	_, ok := m.clearedFields[item.FieldPalette]
+	return ok
+}
+
+// ResetPalette resets all changes to the "palette" field.
+func (m *ItemMutation) ResetPalette() {
+	m.palette = nil
+	delete(m.clearedFields, item.FieldPalette)
+}
+
+// SetPlaylistMode sets the "playlist_mode" field.
+func (m *ItemMutation) SetPlaylistMode(s string) {
+	m.playlist_mode = &s
+}
+
+// PlaylistMode returns the value of the "playlist_mode" field in the mutation.
+func (m *ItemMutation) PlaylistMode() (r string, exists bool) {
+	v := m.playlist_mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlaylistMode returns the old "playlist_mode" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldPlaylistMode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlaylistMode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlaylistMode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlaylistMode: %w", err)
+	}
+	return oldValue.PlaylistMode, nil
+}
+
+// ResetPlaylistMode resets all changes to the "playlist_mode" field.
+func (m *ItemMutation) ResetPlaylistMode() {
+	m.playlist_mode = nil
+}
+
+// SetSmartRules sets the "smart_rules" field.
+func (m *ItemMutation) SetSmartRules(crg *core.SmartRuleGroup) {
+	m.smart_rules = &crg
+}
+
+// SmartRules returns the value of the "smart_rules" field in the mutation.
+func (m *ItemMutation) SmartRules() (r *core.SmartRuleGroup, exists bool) {
+	v := m.smart_rules
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSmartRules returns the old "smart_rules" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldSmartRules(ctx context.Context) (v *core.SmartRuleGroup, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSmartRules is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSmartRules requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSmartRules: %w", err)
+	}
+	return oldValue.SmartRules, nil
+}
+
+// ClearSmartRules clears the value of the "smart_rules" field.
+func (m *ItemMutation) ClearSmartRules() {
+	m.smart_rules = nil
+	m.clearedFields[item.FieldSmartRules] = struct{}{}
+}
+
+// SmartRulesCleared returns if the "smart_rules" field was cleared in this mutation.
+func (m *ItemMutation) SmartRulesCleared() bool {
+	_, ok := m.clearedFields[item.FieldSmartRules]
+	return ok
+}
+
+// ResetSmartRules resets all changes to the "smart_rules" field.
+func (m *ItemMutation) ResetSmartRules() {
+	m.smart_rules = nil
+	delete(m.clearedFields, item.FieldSmartRules)
+}
+
+// SetFlowID sets the "flow_id" field.
+func (m *ItemMutation) SetFlowID(c core.ID) {
+	m.flow_id = &c
+}
+
+// FlowID returns the value of the "flow_id" field in the mutation.
+func (m *ItemMutation) FlowID() (r core.ID, exists bool) {
+	v := m.flow_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFlowID returns the old "flow_id" field's value of the Item entity.
+// If the Item object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ItemMutation) OldFlowID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFlowID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFlowID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFlowID: %w", err)
+	}
+	return oldValue.FlowID, nil
+}
+
+// ClearFlowID clears the value of the "flow_id" field.
+func (m *ItemMutation) ClearFlowID() {
+	m.flow_id = nil
+	m.clearedFields[item.FieldFlowID] = struct{}{}
+}
+
+// FlowIDCleared returns if the "flow_id" field was cleared in this mutation.
+func (m *ItemMutation) FlowIDCleared() bool {
+	_, ok := m.clearedFields[item.FieldFlowID]
+	return ok
+}
+
+// ResetFlowID resets all changes to the "flow_id" field.
+func (m *ItemMutation) ResetFlowID() {
+	m.flow_id = nil
+	delete(m.clearedFields, item.FieldFlowID)
 }
 
 // SetSeriesStatus sets the "series_status" field.
@@ -24701,6 +28213,99 @@ func (m *ItemMutation) ResetSubtitleWanted() {
 	m.clearedsubtitle_wanted = false
 }
 
+// SetAudioAnalysisID sets the "audio_analysis" edge to the AudioAnalysis entity by id.
+func (m *ItemMutation) SetAudioAnalysisID(id int) {
+	m.audio_analysis = &id
+}
+
+// ClearAudioAnalysis clears the "audio_analysis" edge to the AudioAnalysis entity.
+func (m *ItemMutation) ClearAudioAnalysis() {
+	m.clearedaudio_analysis = true
+}
+
+// AudioAnalysisCleared reports if the "audio_analysis" edge to the AudioAnalysis entity was cleared.
+func (m *ItemMutation) AudioAnalysisCleared() bool {
+	return m.clearedaudio_analysis
+}
+
+// AudioAnalysisID returns the "audio_analysis" edge ID in the mutation.
+func (m *ItemMutation) AudioAnalysisID() (id int, exists bool) {
+	if m.audio_analysis != nil {
+		return *m.audio_analysis, true
+	}
+	return
+}
+
+// AudioAnalysisIDs returns the "audio_analysis" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AudioAnalysisID instead. It exists only for internal usage by the builders.
+func (m *ItemMutation) AudioAnalysisIDs() (ids []int) {
+	if id := m.audio_analysis; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAudioAnalysis resets all changes to the "audio_analysis" edge.
+func (m *ItemMutation) ResetAudioAnalysis() {
+	m.audio_analysis = nil
+	m.clearedaudio_analysis = false
+}
+
+// AddUserLibraryEntryIDs adds the "user_library_entries" edge to the UserLibraryEntry entity by ids.
+func (m *ItemMutation) AddUserLibraryEntryIDs(ids ...core.ID) {
+	if m.user_library_entries == nil {
+		m.user_library_entries = make(map[core.ID]struct{})
+	}
+	for i := range ids {
+		m.user_library_entries[ids[i]] = struct{}{}
+	}
+}
+
+// ClearUserLibraryEntries clears the "user_library_entries" edge to the UserLibraryEntry entity.
+func (m *ItemMutation) ClearUserLibraryEntries() {
+	m.cleareduser_library_entries = true
+}
+
+// UserLibraryEntriesCleared reports if the "user_library_entries" edge to the UserLibraryEntry entity was cleared.
+func (m *ItemMutation) UserLibraryEntriesCleared() bool {
+	return m.cleareduser_library_entries
+}
+
+// RemoveUserLibraryEntryIDs removes the "user_library_entries" edge to the UserLibraryEntry entity by IDs.
+func (m *ItemMutation) RemoveUserLibraryEntryIDs(ids ...core.ID) {
+	if m.removeduser_library_entries == nil {
+		m.removeduser_library_entries = make(map[core.ID]struct{})
+	}
+	for i := range ids {
+		delete(m.user_library_entries, ids[i])
+		m.removeduser_library_entries[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedUserLibraryEntries returns the removed IDs of the "user_library_entries" edge to the UserLibraryEntry entity.
+func (m *ItemMutation) RemovedUserLibraryEntriesIDs() (ids []core.ID) {
+	for id := range m.removeduser_library_entries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// UserLibraryEntriesIDs returns the "user_library_entries" edge IDs in the mutation.
+func (m *ItemMutation) UserLibraryEntriesIDs() (ids []core.ID) {
+	for id := range m.user_library_entries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetUserLibraryEntries resets all changes to the "user_library_entries" edge.
+func (m *ItemMutation) ResetUserLibraryEntries() {
+	m.user_library_entries = nil
+	m.cleareduser_library_entries = false
+	m.removeduser_library_entries = nil
+}
+
 // Where appends a list predicates to the ItemMutation builder.
 func (m *ItemMutation) Where(ps ...predicate.Item) {
 	m.predicates = append(m.predicates, ps...)
@@ -24735,7 +28340,7 @@ func (m *ItemMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ItemMutation) Fields() []string {
-	fields := make([]string, 0, 70)
+	fields := make([]string, 0, 82)
 	if m.library != nil {
 		fields = append(fields, item.FieldLibraryID)
 	}
@@ -24843,6 +28448,42 @@ func (m *ItemMutation) Fields() []string {
 	}
 	if m.album != nil {
 		fields = append(fields, item.FieldAlbum)
+	}
+	if m.release_type != nil {
+		fields = append(fields, item.FieldReleaseType)
+	}
+	if m.release_edition != nil {
+		fields = append(fields, item.FieldReleaseEdition)
+	}
+	if m.catalog_number != nil {
+		fields = append(fields, item.FieldCatalogNumber)
+	}
+	if m.disc_subtitle != nil {
+		fields = append(fields, item.FieldDiscSubtitle)
+	}
+	if m.isrc != nil {
+		fields = append(fields, item.FieldIsrc)
+	}
+	if m.audio_fingerprint != nil {
+		fields = append(fields, item.FieldAudioFingerprint)
+	}
+	if m.popularity != nil {
+		fields = append(fields, item.FieldPopularity)
+	}
+	if m.temporary != nil {
+		fields = append(fields, item.FieldTemporary)
+	}
+	if m.palette != nil {
+		fields = append(fields, item.FieldPalette)
+	}
+	if m.playlist_mode != nil {
+		fields = append(fields, item.FieldPlaylistMode)
+	}
+	if m.smart_rules != nil {
+		fields = append(fields, item.FieldSmartRules)
+	}
+	if m.flow_id != nil {
+		fields = append(fields, item.FieldFlowID)
 	}
 	if m.series_status != nil {
 		fields = append(fields, item.FieldSeriesStatus)
@@ -25026,6 +28667,30 @@ func (m *ItemMutation) Field(name string) (ent.Value, bool) {
 		return m.Video3dFormat()
 	case item.FieldAlbum:
 		return m.Album()
+	case item.FieldReleaseType:
+		return m.ReleaseType()
+	case item.FieldReleaseEdition:
+		return m.ReleaseEdition()
+	case item.FieldCatalogNumber:
+		return m.CatalogNumber()
+	case item.FieldDiscSubtitle:
+		return m.DiscSubtitle()
+	case item.FieldIsrc:
+		return m.Isrc()
+	case item.FieldAudioFingerprint:
+		return m.AudioFingerprint()
+	case item.FieldPopularity:
+		return m.Popularity()
+	case item.FieldTemporary:
+		return m.Temporary()
+	case item.FieldPalette:
+		return m.Palette()
+	case item.FieldPlaylistMode:
+		return m.PlaylistMode()
+	case item.FieldSmartRules:
+		return m.SmartRules()
+	case item.FieldFlowID:
+		return m.FlowID()
 	case item.FieldSeriesStatus:
 		return m.SeriesStatus()
 	case item.FieldAirDays:
@@ -25175,6 +28840,30 @@ func (m *ItemMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldVideo3dFormat(ctx)
 	case item.FieldAlbum:
 		return m.OldAlbum(ctx)
+	case item.FieldReleaseType:
+		return m.OldReleaseType(ctx)
+	case item.FieldReleaseEdition:
+		return m.OldReleaseEdition(ctx)
+	case item.FieldCatalogNumber:
+		return m.OldCatalogNumber(ctx)
+	case item.FieldDiscSubtitle:
+		return m.OldDiscSubtitle(ctx)
+	case item.FieldIsrc:
+		return m.OldIsrc(ctx)
+	case item.FieldAudioFingerprint:
+		return m.OldAudioFingerprint(ctx)
+	case item.FieldPopularity:
+		return m.OldPopularity(ctx)
+	case item.FieldTemporary:
+		return m.OldTemporary(ctx)
+	case item.FieldPalette:
+		return m.OldPalette(ctx)
+	case item.FieldPlaylistMode:
+		return m.OldPlaylistMode(ctx)
+	case item.FieldSmartRules:
+		return m.OldSmartRules(ctx)
+	case item.FieldFlowID:
+		return m.OldFlowID(ctx)
 	case item.FieldSeriesStatus:
 		return m.OldSeriesStatus(ctx)
 	case item.FieldAirDays:
@@ -25504,6 +29193,90 @@ func (m *ItemMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAlbum(v)
 		return nil
+	case item.FieldReleaseType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReleaseType(v)
+		return nil
+	case item.FieldReleaseEdition:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReleaseEdition(v)
+		return nil
+	case item.FieldCatalogNumber:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCatalogNumber(v)
+		return nil
+	case item.FieldDiscSubtitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDiscSubtitle(v)
+		return nil
+	case item.FieldIsrc:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsrc(v)
+		return nil
+	case item.FieldAudioFingerprint:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAudioFingerprint(v)
+		return nil
+	case item.FieldPopularity:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPopularity(v)
+		return nil
+	case item.FieldTemporary:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTemporary(v)
+		return nil
+	case item.FieldPalette:
+		v, ok := value.(*core.CoverPalette)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPalette(v)
+		return nil
+	case item.FieldPlaylistMode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlaylistMode(v)
+		return nil
+	case item.FieldSmartRules:
+		v, ok := value.(*core.SmartRuleGroup)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSmartRules(v)
+		return nil
+	case item.FieldFlowID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFlowID(v)
+		return nil
 	case item.FieldSeriesStatus:
 		v, ok := value.(string)
 		if !ok {
@@ -25777,6 +29550,9 @@ func (m *ItemMutation) AddedFields() []string {
 	if m.addcritic_rating != nil {
 		fields = append(fields, item.FieldCriticRating)
 	}
+	if m.addpopularity != nil {
+		fields = append(fields, item.FieldPopularity)
+	}
 	if m.addairs_before_season_number != nil {
 		fields = append(fields, item.FieldAirsBeforeSeasonNumber)
 	}
@@ -25824,6 +29600,8 @@ func (m *ItemMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedCommunityRating()
 	case item.FieldCriticRating:
 		return m.AddedCriticRating()
+	case item.FieldPopularity:
+		return m.AddedPopularity()
 	case item.FieldAirsBeforeSeasonNumber:
 		return m.AddedAirsBeforeSeasonNumber()
 	case item.FieldAirsAfterSeasonNumber:
@@ -25909,6 +29687,13 @@ func (m *ItemMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddCriticRating(v)
+		return nil
+	case item.FieldPopularity:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPopularity(v)
 		return nil
 	case item.FieldAirsBeforeSeasonNumber:
 		v, ok := value.(int)
@@ -25999,6 +29784,15 @@ func (m *ItemMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(item.FieldRemoteTrailers) {
 		fields = append(fields, item.FieldRemoteTrailers)
+	}
+	if m.FieldCleared(item.FieldPalette) {
+		fields = append(fields, item.FieldPalette)
+	}
+	if m.FieldCleared(item.FieldSmartRules) {
+		fields = append(fields, item.FieldSmartRules)
+	}
+	if m.FieldCleared(item.FieldFlowID) {
+		fields = append(fields, item.FieldFlowID)
 	}
 	if m.FieldCleared(item.FieldAirDays) {
 		fields = append(fields, item.FieldAirDays)
@@ -26094,6 +29888,15 @@ func (m *ItemMutation) ClearField(name string) error {
 		return nil
 	case item.FieldRemoteTrailers:
 		m.ClearRemoteTrailers()
+		return nil
+	case item.FieldPalette:
+		m.ClearPalette()
+		return nil
+	case item.FieldSmartRules:
+		m.ClearSmartRules()
+		return nil
+	case item.FieldFlowID:
+		m.ClearFlowID()
 		return nil
 	case item.FieldAirDays:
 		m.ClearAirDays()
@@ -26259,6 +30062,42 @@ func (m *ItemMutation) ResetField(name string) error {
 	case item.FieldAlbum:
 		m.ResetAlbum()
 		return nil
+	case item.FieldReleaseType:
+		m.ResetReleaseType()
+		return nil
+	case item.FieldReleaseEdition:
+		m.ResetReleaseEdition()
+		return nil
+	case item.FieldCatalogNumber:
+		m.ResetCatalogNumber()
+		return nil
+	case item.FieldDiscSubtitle:
+		m.ResetDiscSubtitle()
+		return nil
+	case item.FieldIsrc:
+		m.ResetIsrc()
+		return nil
+	case item.FieldAudioFingerprint:
+		m.ResetAudioFingerprint()
+		return nil
+	case item.FieldPopularity:
+		m.ResetPopularity()
+		return nil
+	case item.FieldTemporary:
+		m.ResetTemporary()
+		return nil
+	case item.FieldPalette:
+		m.ResetPalette()
+		return nil
+	case item.FieldPlaylistMode:
+		m.ResetPlaylistMode()
+		return nil
+	case item.FieldSmartRules:
+		m.ResetSmartRules()
+		return nil
+	case item.FieldFlowID:
+		m.ResetFlowID()
+		return nil
 	case item.FieldSeriesStatus:
 		m.ResetSeriesStatus()
 		return nil
@@ -26367,7 +30206,7 @@ func (m *ItemMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *ItemMutation) AddedEdges() []string {
-	edges := make([]string, 0, 31)
+	edges := make([]string, 0, 33)
 	if m.library != nil {
 		edges = append(edges, item.EdgeLibrary)
 	}
@@ -26460,6 +30299,12 @@ func (m *ItemMutation) AddedEdges() []string {
 	}
 	if m.subtitle_wanted != nil {
 		edges = append(edges, item.EdgeSubtitleWanted)
+	}
+	if m.audio_analysis != nil {
+		edges = append(edges, item.EdgeAudioAnalysis)
+	}
+	if m.user_library_entries != nil {
+		edges = append(edges, item.EdgeUserLibraryEntries)
 	}
 	return edges
 }
@@ -26640,13 +30485,23 @@ func (m *ItemMutation) AddedIDs(name string) []ent.Value {
 		if id := m.subtitle_wanted; id != nil {
 			return []ent.Value{*id}
 		}
+	case item.EdgeAudioAnalysis:
+		if id := m.audio_analysis; id != nil {
+			return []ent.Value{*id}
+		}
+	case item.EdgeUserLibraryEntries:
+		ids := make([]ent.Value, 0, len(m.user_library_entries))
+		for id := range m.user_library_entries {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *ItemMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 31)
+	edges := make([]string, 0, 33)
 	if m.removedchildren != nil {
 		edges = append(edges, item.EdgeChildren)
 	}
@@ -26718,6 +30573,9 @@ func (m *ItemMutation) RemovedEdges() []string {
 	}
 	if m.removedsubtitle_search_attempts != nil {
 		edges = append(edges, item.EdgeSubtitleSearchAttempts)
+	}
+	if m.removeduser_library_entries != nil {
+		edges = append(edges, item.EdgeUserLibraryEntries)
 	}
 	return edges
 }
@@ -26870,13 +30728,19 @@ func (m *ItemMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case item.EdgeUserLibraryEntries:
+		ids := make([]ent.Value, 0, len(m.removeduser_library_entries))
+		for id := range m.removeduser_library_entries {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *ItemMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 31)
+	edges := make([]string, 0, 33)
 	if m.clearedlibrary {
 		edges = append(edges, item.EdgeLibrary)
 	}
@@ -26970,6 +30834,12 @@ func (m *ItemMutation) ClearedEdges() []string {
 	if m.clearedsubtitle_wanted {
 		edges = append(edges, item.EdgeSubtitleWanted)
 	}
+	if m.clearedaudio_analysis {
+		edges = append(edges, item.EdgeAudioAnalysis)
+	}
+	if m.cleareduser_library_entries {
+		edges = append(edges, item.EdgeUserLibraryEntries)
+	}
 	return edges
 }
 
@@ -27039,6 +30909,10 @@ func (m *ItemMutation) EdgeCleared(name string) bool {
 		return m.clearedsubtitle_search_attempts
 	case item.EdgeSubtitleWanted:
 		return m.clearedsubtitle_wanted
+	case item.EdgeAudioAnalysis:
+		return m.clearedaudio_analysis
+	case item.EdgeUserLibraryEntries:
+		return m.cleareduser_library_entries
 	}
 	return false
 }
@@ -27067,6 +30941,9 @@ func (m *ItemMutation) ClearEdge(name string) error {
 		return nil
 	case item.EdgeSubtitleWanted:
 		m.ClearSubtitleWanted()
+		return nil
+	case item.EdgeAudioAnalysis:
+		m.ClearAudioAnalysis()
 		return nil
 	}
 	return fmt.Errorf("unknown Item unique edge %s", name)
@@ -27168,6 +31045,12 @@ func (m *ItemMutation) ResetEdge(name string) error {
 		return nil
 	case item.EdgeSubtitleWanted:
 		m.ResetSubtitleWanted()
+		return nil
+	case item.EdgeAudioAnalysis:
+		m.ResetAudioAnalysis()
+		return nil
+	case item.EdgeUserLibraryEntries:
+		m.ResetUserLibraryEntries()
 		return nil
 	}
 	return fmt.Errorf("unknown Item edge %s", name)
@@ -34223,6 +38106,10 @@ type MediaSourceMutation struct {
 	modified          *time.Time
 	duration          *time.Duration
 	addduration       *time.Duration
+	cue_start         *time.Duration
+	addcue_start      *time.Duration
+	cue_end           *time.Duration
+	addcue_end        *time.Duration
 	bitrate           *int64
 	addbitrate        *int64
 	streams           *[]core.MediaStream
@@ -34915,6 +38802,118 @@ func (m *MediaSourceMutation) ResetDuration() {
 	m.addduration = nil
 }
 
+// SetCueStart sets the "cue_start" field.
+func (m *MediaSourceMutation) SetCueStart(t time.Duration) {
+	m.cue_start = &t
+	m.addcue_start = nil
+}
+
+// CueStart returns the value of the "cue_start" field in the mutation.
+func (m *MediaSourceMutation) CueStart() (r time.Duration, exists bool) {
+	v := m.cue_start
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCueStart returns the old "cue_start" field's value of the MediaSource entity.
+// If the MediaSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MediaSourceMutation) OldCueStart(ctx context.Context) (v time.Duration, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCueStart is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCueStart requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCueStart: %w", err)
+	}
+	return oldValue.CueStart, nil
+}
+
+// AddCueStart adds t to the "cue_start" field.
+func (m *MediaSourceMutation) AddCueStart(t time.Duration) {
+	if m.addcue_start != nil {
+		*m.addcue_start += t
+	} else {
+		m.addcue_start = &t
+	}
+}
+
+// AddedCueStart returns the value that was added to the "cue_start" field in this mutation.
+func (m *MediaSourceMutation) AddedCueStart() (r time.Duration, exists bool) {
+	v := m.addcue_start
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCueStart resets all changes to the "cue_start" field.
+func (m *MediaSourceMutation) ResetCueStart() {
+	m.cue_start = nil
+	m.addcue_start = nil
+}
+
+// SetCueEnd sets the "cue_end" field.
+func (m *MediaSourceMutation) SetCueEnd(t time.Duration) {
+	m.cue_end = &t
+	m.addcue_end = nil
+}
+
+// CueEnd returns the value of the "cue_end" field in the mutation.
+func (m *MediaSourceMutation) CueEnd() (r time.Duration, exists bool) {
+	v := m.cue_end
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCueEnd returns the old "cue_end" field's value of the MediaSource entity.
+// If the MediaSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MediaSourceMutation) OldCueEnd(ctx context.Context) (v time.Duration, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCueEnd is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCueEnd requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCueEnd: %w", err)
+	}
+	return oldValue.CueEnd, nil
+}
+
+// AddCueEnd adds t to the "cue_end" field.
+func (m *MediaSourceMutation) AddCueEnd(t time.Duration) {
+	if m.addcue_end != nil {
+		*m.addcue_end += t
+	} else {
+		m.addcue_end = &t
+	}
+}
+
+// AddedCueEnd returns the value that was added to the "cue_end" field in this mutation.
+func (m *MediaSourceMutation) AddedCueEnd() (r time.Duration, exists bool) {
+	v := m.addcue_end
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCueEnd resets all changes to the "cue_end" field.
+func (m *MediaSourceMutation) ResetCueEnd() {
+	m.cue_end = nil
+	m.addcue_end = nil
+}
+
 // SetBitrate sets the "bitrate" field.
 func (m *MediaSourceMutation) SetBitrate(i int64) {
 	m.bitrate = &i
@@ -35312,7 +39311,7 @@ func (m *MediaSourceMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MediaSourceMutation) Fields() []string {
-	fields := make([]string, 0, 19)
+	fields := make([]string, 0, 21)
 	if m.item != nil {
 		fields = append(fields, mediasource.FieldItemID)
 	}
@@ -35351,6 +39350,12 @@ func (m *MediaSourceMutation) Fields() []string {
 	}
 	if m.duration != nil {
 		fields = append(fields, mediasource.FieldDuration)
+	}
+	if m.cue_start != nil {
+		fields = append(fields, mediasource.FieldCueStart)
+	}
+	if m.cue_end != nil {
+		fields = append(fields, mediasource.FieldCueEnd)
 	}
 	if m.bitrate != nil {
 		fields = append(fields, mediasource.FieldBitrate)
@@ -35404,6 +39409,10 @@ func (m *MediaSourceMutation) Field(name string) (ent.Value, bool) {
 		return m.Modified()
 	case mediasource.FieldDuration:
 		return m.Duration()
+	case mediasource.FieldCueStart:
+		return m.CueStart()
+	case mediasource.FieldCueEnd:
+		return m.CueEnd()
 	case mediasource.FieldBitrate:
 		return m.Bitrate()
 	case mediasource.FieldStreams:
@@ -35451,6 +39460,10 @@ func (m *MediaSourceMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldModified(ctx)
 	case mediasource.FieldDuration:
 		return m.OldDuration(ctx)
+	case mediasource.FieldCueStart:
+		return m.OldCueStart(ctx)
+	case mediasource.FieldCueEnd:
+		return m.OldCueEnd(ctx)
 	case mediasource.FieldBitrate:
 		return m.OldBitrate(ctx)
 	case mediasource.FieldStreams:
@@ -35563,6 +39576,20 @@ func (m *MediaSourceMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetDuration(v)
 		return nil
+	case mediasource.FieldCueStart:
+		v, ok := value.(time.Duration)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCueStart(v)
+		return nil
+	case mediasource.FieldCueEnd:
+		v, ok := value.(time.Duration)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCueEnd(v)
+		return nil
 	case mediasource.FieldBitrate:
 		v, ok := value.(int64)
 		if !ok {
@@ -35622,6 +39649,12 @@ func (m *MediaSourceMutation) AddedFields() []string {
 	if m.addduration != nil {
 		fields = append(fields, mediasource.FieldDuration)
 	}
+	if m.addcue_start != nil {
+		fields = append(fields, mediasource.FieldCueStart)
+	}
+	if m.addcue_end != nil {
+		fields = append(fields, mediasource.FieldCueEnd)
+	}
 	if m.addbitrate != nil {
 		fields = append(fields, mediasource.FieldBitrate)
 	}
@@ -35639,6 +39672,10 @@ func (m *MediaSourceMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedSize()
 	case mediasource.FieldDuration:
 		return m.AddedDuration()
+	case mediasource.FieldCueStart:
+		return m.AddedCueStart()
+	case mediasource.FieldCueEnd:
+		return m.AddedCueEnd()
 	case mediasource.FieldBitrate:
 		return m.AddedBitrate()
 	}
@@ -35670,6 +39707,20 @@ func (m *MediaSourceMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddDuration(v)
+		return nil
+	case mediasource.FieldCueStart:
+		v, ok := value.(time.Duration)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCueStart(v)
+		return nil
+	case mediasource.FieldCueEnd:
+		v, ok := value.(time.Duration)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCueEnd(v)
 		return nil
 	case mediasource.FieldBitrate:
 		v, ok := value.(int64)
@@ -35782,6 +39833,12 @@ func (m *MediaSourceMutation) ResetField(name string) error {
 		return nil
 	case mediasource.FieldDuration:
 		m.ResetDuration()
+		return nil
+	case mediasource.FieldCueStart:
+		m.ResetCueStart()
+		return nil
+	case mediasource.FieldCueEnd:
+		m.ResetCueEnd()
 		return nil
 	case mediasource.FieldBitrate:
 		m.ResetBitrate()
@@ -36716,6 +40773,623 @@ func (m *MetadataCandidateMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown MetadataCandidate edge %s", name)
+}
+
+// MusicTasteProfileMutation represents an operation that mutates the MusicTasteProfile nodes in the graph.
+type MusicTasteProfileMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int
+	top_genres       *[]string
+	appendtop_genres []string
+	groups           *[]core.TasteGroup
+	appendgroups     []core.TasteGroup
+	computed_at      *time.Time
+	clearedFields    map[string]struct{}
+	user             *core.ID
+	cleareduser      bool
+	done             bool
+	oldValue         func(context.Context) (*MusicTasteProfile, error)
+	predicates       []predicate.MusicTasteProfile
+}
+
+var _ ent.Mutation = (*MusicTasteProfileMutation)(nil)
+
+// musictasteprofileOption allows management of the mutation configuration using functional options.
+type musictasteprofileOption func(*MusicTasteProfileMutation)
+
+// newMusicTasteProfileMutation creates new mutation for the MusicTasteProfile entity.
+func newMusicTasteProfileMutation(c config, op Op, opts ...musictasteprofileOption) *MusicTasteProfileMutation {
+	m := &MusicTasteProfileMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMusicTasteProfile,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMusicTasteProfileID sets the ID field of the mutation.
+func withMusicTasteProfileID(id int) musictasteprofileOption {
+	return func(m *MusicTasteProfileMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MusicTasteProfile
+		)
+		m.oldValue = func(ctx context.Context) (*MusicTasteProfile, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MusicTasteProfile.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMusicTasteProfile sets the old MusicTasteProfile of the mutation.
+func withMusicTasteProfile(node *MusicTasteProfile) musictasteprofileOption {
+	return func(m *MusicTasteProfileMutation) {
+		m.oldValue = func(context.Context) (*MusicTasteProfile, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MusicTasteProfileMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MusicTasteProfileMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MusicTasteProfileMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MusicTasteProfileMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MusicTasteProfile.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *MusicTasteProfileMutation) SetUserID(c core.ID) {
+	m.user = &c
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *MusicTasteProfileMutation) UserID() (r core.ID, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the MusicTasteProfile entity.
+// If the MusicTasteProfile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MusicTasteProfileMutation) OldUserID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *MusicTasteProfileMutation) ResetUserID() {
+	m.user = nil
+}
+
+// SetTopGenres sets the "top_genres" field.
+func (m *MusicTasteProfileMutation) SetTopGenres(s []string) {
+	m.top_genres = &s
+	m.appendtop_genres = nil
+}
+
+// TopGenres returns the value of the "top_genres" field in the mutation.
+func (m *MusicTasteProfileMutation) TopGenres() (r []string, exists bool) {
+	v := m.top_genres
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTopGenres returns the old "top_genres" field's value of the MusicTasteProfile entity.
+// If the MusicTasteProfile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MusicTasteProfileMutation) OldTopGenres(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTopGenres is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTopGenres requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTopGenres: %w", err)
+	}
+	return oldValue.TopGenres, nil
+}
+
+// AppendTopGenres adds s to the "top_genres" field.
+func (m *MusicTasteProfileMutation) AppendTopGenres(s []string) {
+	m.appendtop_genres = append(m.appendtop_genres, s...)
+}
+
+// AppendedTopGenres returns the list of values that were appended to the "top_genres" field in this mutation.
+func (m *MusicTasteProfileMutation) AppendedTopGenres() ([]string, bool) {
+	if len(m.appendtop_genres) == 0 {
+		return nil, false
+	}
+	return m.appendtop_genres, true
+}
+
+// ClearTopGenres clears the value of the "top_genres" field.
+func (m *MusicTasteProfileMutation) ClearTopGenres() {
+	m.top_genres = nil
+	m.appendtop_genres = nil
+	m.clearedFields[musictasteprofile.FieldTopGenres] = struct{}{}
+}
+
+// TopGenresCleared returns if the "top_genres" field was cleared in this mutation.
+func (m *MusicTasteProfileMutation) TopGenresCleared() bool {
+	_, ok := m.clearedFields[musictasteprofile.FieldTopGenres]
+	return ok
+}
+
+// ResetTopGenres resets all changes to the "top_genres" field.
+func (m *MusicTasteProfileMutation) ResetTopGenres() {
+	m.top_genres = nil
+	m.appendtop_genres = nil
+	delete(m.clearedFields, musictasteprofile.FieldTopGenres)
+}
+
+// SetGroups sets the "groups" field.
+func (m *MusicTasteProfileMutation) SetGroups(cg []core.TasteGroup) {
+	m.groups = &cg
+	m.appendgroups = nil
+}
+
+// Groups returns the value of the "groups" field in the mutation.
+func (m *MusicTasteProfileMutation) Groups() (r []core.TasteGroup, exists bool) {
+	v := m.groups
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGroups returns the old "groups" field's value of the MusicTasteProfile entity.
+// If the MusicTasteProfile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MusicTasteProfileMutation) OldGroups(ctx context.Context) (v []core.TasteGroup, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGroups is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGroups requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGroups: %w", err)
+	}
+	return oldValue.Groups, nil
+}
+
+// AppendGroups adds cg to the "groups" field.
+func (m *MusicTasteProfileMutation) AppendGroups(cg []core.TasteGroup) {
+	m.appendgroups = append(m.appendgroups, cg...)
+}
+
+// AppendedGroups returns the list of values that were appended to the "groups" field in this mutation.
+func (m *MusicTasteProfileMutation) AppendedGroups() ([]core.TasteGroup, bool) {
+	if len(m.appendgroups) == 0 {
+		return nil, false
+	}
+	return m.appendgroups, true
+}
+
+// ClearGroups clears the value of the "groups" field.
+func (m *MusicTasteProfileMutation) ClearGroups() {
+	m.groups = nil
+	m.appendgroups = nil
+	m.clearedFields[musictasteprofile.FieldGroups] = struct{}{}
+}
+
+// GroupsCleared returns if the "groups" field was cleared in this mutation.
+func (m *MusicTasteProfileMutation) GroupsCleared() bool {
+	_, ok := m.clearedFields[musictasteprofile.FieldGroups]
+	return ok
+}
+
+// ResetGroups resets all changes to the "groups" field.
+func (m *MusicTasteProfileMutation) ResetGroups() {
+	m.groups = nil
+	m.appendgroups = nil
+	delete(m.clearedFields, musictasteprofile.FieldGroups)
+}
+
+// SetComputedAt sets the "computed_at" field.
+func (m *MusicTasteProfileMutation) SetComputedAt(t time.Time) {
+	m.computed_at = &t
+}
+
+// ComputedAt returns the value of the "computed_at" field in the mutation.
+func (m *MusicTasteProfileMutation) ComputedAt() (r time.Time, exists bool) {
+	v := m.computed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldComputedAt returns the old "computed_at" field's value of the MusicTasteProfile entity.
+// If the MusicTasteProfile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MusicTasteProfileMutation) OldComputedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldComputedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldComputedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldComputedAt: %w", err)
+	}
+	return oldValue.ComputedAt, nil
+}
+
+// ResetComputedAt resets all changes to the "computed_at" field.
+func (m *MusicTasteProfileMutation) ResetComputedAt() {
+	m.computed_at = nil
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (m *MusicTasteProfileMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[musictasteprofile.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *MusicTasteProfileMutation) UserCleared() bool {
+	return m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *MusicTasteProfileMutation) UserIDs() (ids []core.ID) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *MusicTasteProfileMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
+// Where appends a list predicates to the MusicTasteProfileMutation builder.
+func (m *MusicTasteProfileMutation) Where(ps ...predicate.MusicTasteProfile) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MusicTasteProfileMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MusicTasteProfileMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MusicTasteProfile, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MusicTasteProfileMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MusicTasteProfileMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MusicTasteProfile).
+func (m *MusicTasteProfileMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MusicTasteProfileMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.user != nil {
+		fields = append(fields, musictasteprofile.FieldUserID)
+	}
+	if m.top_genres != nil {
+		fields = append(fields, musictasteprofile.FieldTopGenres)
+	}
+	if m.groups != nil {
+		fields = append(fields, musictasteprofile.FieldGroups)
+	}
+	if m.computed_at != nil {
+		fields = append(fields, musictasteprofile.FieldComputedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MusicTasteProfileMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case musictasteprofile.FieldUserID:
+		return m.UserID()
+	case musictasteprofile.FieldTopGenres:
+		return m.TopGenres()
+	case musictasteprofile.FieldGroups:
+		return m.Groups()
+	case musictasteprofile.FieldComputedAt:
+		return m.ComputedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MusicTasteProfileMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case musictasteprofile.FieldUserID:
+		return m.OldUserID(ctx)
+	case musictasteprofile.FieldTopGenres:
+		return m.OldTopGenres(ctx)
+	case musictasteprofile.FieldGroups:
+		return m.OldGroups(ctx)
+	case musictasteprofile.FieldComputedAt:
+		return m.OldComputedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown MusicTasteProfile field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MusicTasteProfileMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case musictasteprofile.FieldUserID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case musictasteprofile.FieldTopGenres:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTopGenres(v)
+		return nil
+	case musictasteprofile.FieldGroups:
+		v, ok := value.([]core.TasteGroup)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGroups(v)
+		return nil
+	case musictasteprofile.FieldComputedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetComputedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MusicTasteProfile field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MusicTasteProfileMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MusicTasteProfileMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MusicTasteProfileMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown MusicTasteProfile numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MusicTasteProfileMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(musictasteprofile.FieldTopGenres) {
+		fields = append(fields, musictasteprofile.FieldTopGenres)
+	}
+	if m.FieldCleared(musictasteprofile.FieldGroups) {
+		fields = append(fields, musictasteprofile.FieldGroups)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MusicTasteProfileMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MusicTasteProfileMutation) ClearField(name string) error {
+	switch name {
+	case musictasteprofile.FieldTopGenres:
+		m.ClearTopGenres()
+		return nil
+	case musictasteprofile.FieldGroups:
+		m.ClearGroups()
+		return nil
+	}
+	return fmt.Errorf("unknown MusicTasteProfile nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MusicTasteProfileMutation) ResetField(name string) error {
+	switch name {
+	case musictasteprofile.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case musictasteprofile.FieldTopGenres:
+		m.ResetTopGenres()
+		return nil
+	case musictasteprofile.FieldGroups:
+		m.ResetGroups()
+		return nil
+	case musictasteprofile.FieldComputedAt:
+		m.ResetComputedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown MusicTasteProfile field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MusicTasteProfileMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.user != nil {
+		edges = append(edges, musictasteprofile.EdgeUser)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MusicTasteProfileMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case musictasteprofile.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MusicTasteProfileMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MusicTasteProfileMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MusicTasteProfileMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.cleareduser {
+		edges = append(edges, musictasteprofile.EdgeUser)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MusicTasteProfileMutation) EdgeCleared(name string) bool {
+	switch name {
+	case musictasteprofile.EdgeUser:
+		return m.cleareduser
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MusicTasteProfileMutation) ClearEdge(name string) error {
+	switch name {
+	case musictasteprofile.EdgeUser:
+		m.ClearUser()
+		return nil
+	}
+	return fmt.Errorf("unknown MusicTasteProfile unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MusicTasteProfileMutation) ResetEdge(name string) error {
+	switch name {
+	case musictasteprofile.EdgeUser:
+		m.ResetUser()
+		return nil
+	}
+	return fmt.Errorf("unknown MusicTasteProfile edge %s", name)
 }
 
 // PendingReleaseMutation represents an operation that mutates the PendingRelease nodes in the graph.
@@ -39415,6 +44089,1841 @@ func (m *PersonAliasMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown PersonAlias edge %s", name)
+}
+
+// PlayEventMutation represents an operation that mutates the PlayEvent nodes in the graph.
+type PlayEventMutation struct {
+	config
+	op                 Op
+	typ                string
+	id                 *core.ID
+	item_id            *core.ID
+	album_id           *core.ID
+	artist_name        *string
+	played_at          *time.Time
+	duration_played    *time.Duration
+	addduration_played *time.Duration
+	track_duration     *time.Duration
+	addtrack_duration  *time.Duration
+	completed          *bool
+	source             *string
+	scrobbled          *bool
+	clearedFields      map[string]struct{}
+	user               *core.ID
+	cleareduser        bool
+	done               bool
+	oldValue           func(context.Context) (*PlayEvent, error)
+	predicates         []predicate.PlayEvent
+}
+
+var _ ent.Mutation = (*PlayEventMutation)(nil)
+
+// playeventOption allows management of the mutation configuration using functional options.
+type playeventOption func(*PlayEventMutation)
+
+// newPlayEventMutation creates new mutation for the PlayEvent entity.
+func newPlayEventMutation(c config, op Op, opts ...playeventOption) *PlayEventMutation {
+	m := &PlayEventMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePlayEvent,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPlayEventID sets the ID field of the mutation.
+func withPlayEventID(id core.ID) playeventOption {
+	return func(m *PlayEventMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PlayEvent
+		)
+		m.oldValue = func(ctx context.Context) (*PlayEvent, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PlayEvent.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPlayEvent sets the old PlayEvent of the mutation.
+func withPlayEvent(node *PlayEvent) playeventOption {
+	return func(m *PlayEventMutation) {
+		m.oldValue = func(context.Context) (*PlayEvent, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PlayEventMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PlayEventMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PlayEvent entities.
+func (m *PlayEventMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PlayEventMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PlayEventMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PlayEvent.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *PlayEventMutation) SetUserID(c core.ID) {
+	m.user = &c
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *PlayEventMutation) UserID() (r core.ID, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldUserID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *PlayEventMutation) ResetUserID() {
+	m.user = nil
+}
+
+// SetItemID sets the "item_id" field.
+func (m *PlayEventMutation) SetItemID(c core.ID) {
+	m.item_id = &c
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *PlayEventMutation) ItemID() (r core.ID, exists bool) {
+	v := m.item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldItemID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *PlayEventMutation) ResetItemID() {
+	m.item_id = nil
+}
+
+// SetAlbumID sets the "album_id" field.
+func (m *PlayEventMutation) SetAlbumID(c core.ID) {
+	m.album_id = &c
+}
+
+// AlbumID returns the value of the "album_id" field in the mutation.
+func (m *PlayEventMutation) AlbumID() (r core.ID, exists bool) {
+	v := m.album_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAlbumID returns the old "album_id" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldAlbumID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAlbumID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAlbumID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAlbumID: %w", err)
+	}
+	return oldValue.AlbumID, nil
+}
+
+// ClearAlbumID clears the value of the "album_id" field.
+func (m *PlayEventMutation) ClearAlbumID() {
+	m.album_id = nil
+	m.clearedFields[playevent.FieldAlbumID] = struct{}{}
+}
+
+// AlbumIDCleared returns if the "album_id" field was cleared in this mutation.
+func (m *PlayEventMutation) AlbumIDCleared() bool {
+	_, ok := m.clearedFields[playevent.FieldAlbumID]
+	return ok
+}
+
+// ResetAlbumID resets all changes to the "album_id" field.
+func (m *PlayEventMutation) ResetAlbumID() {
+	m.album_id = nil
+	delete(m.clearedFields, playevent.FieldAlbumID)
+}
+
+// SetArtistName sets the "artist_name" field.
+func (m *PlayEventMutation) SetArtistName(s string) {
+	m.artist_name = &s
+}
+
+// ArtistName returns the value of the "artist_name" field in the mutation.
+func (m *PlayEventMutation) ArtistName() (r string, exists bool) {
+	v := m.artist_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldArtistName returns the old "artist_name" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldArtistName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldArtistName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldArtistName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldArtistName: %w", err)
+	}
+	return oldValue.ArtistName, nil
+}
+
+// ResetArtistName resets all changes to the "artist_name" field.
+func (m *PlayEventMutation) ResetArtistName() {
+	m.artist_name = nil
+}
+
+// SetPlayedAt sets the "played_at" field.
+func (m *PlayEventMutation) SetPlayedAt(t time.Time) {
+	m.played_at = &t
+}
+
+// PlayedAt returns the value of the "played_at" field in the mutation.
+func (m *PlayEventMutation) PlayedAt() (r time.Time, exists bool) {
+	v := m.played_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlayedAt returns the old "played_at" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldPlayedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlayedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlayedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlayedAt: %w", err)
+	}
+	return oldValue.PlayedAt, nil
+}
+
+// ResetPlayedAt resets all changes to the "played_at" field.
+func (m *PlayEventMutation) ResetPlayedAt() {
+	m.played_at = nil
+}
+
+// SetDurationPlayed sets the "duration_played" field.
+func (m *PlayEventMutation) SetDurationPlayed(t time.Duration) {
+	m.duration_played = &t
+	m.addduration_played = nil
+}
+
+// DurationPlayed returns the value of the "duration_played" field in the mutation.
+func (m *PlayEventMutation) DurationPlayed() (r time.Duration, exists bool) {
+	v := m.duration_played
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDurationPlayed returns the old "duration_played" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldDurationPlayed(ctx context.Context) (v time.Duration, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDurationPlayed is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDurationPlayed requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDurationPlayed: %w", err)
+	}
+	return oldValue.DurationPlayed, nil
+}
+
+// AddDurationPlayed adds t to the "duration_played" field.
+func (m *PlayEventMutation) AddDurationPlayed(t time.Duration) {
+	if m.addduration_played != nil {
+		*m.addduration_played += t
+	} else {
+		m.addduration_played = &t
+	}
+}
+
+// AddedDurationPlayed returns the value that was added to the "duration_played" field in this mutation.
+func (m *PlayEventMutation) AddedDurationPlayed() (r time.Duration, exists bool) {
+	v := m.addduration_played
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDurationPlayed resets all changes to the "duration_played" field.
+func (m *PlayEventMutation) ResetDurationPlayed() {
+	m.duration_played = nil
+	m.addduration_played = nil
+}
+
+// SetTrackDuration sets the "track_duration" field.
+func (m *PlayEventMutation) SetTrackDuration(t time.Duration) {
+	m.track_duration = &t
+	m.addtrack_duration = nil
+}
+
+// TrackDuration returns the value of the "track_duration" field in the mutation.
+func (m *PlayEventMutation) TrackDuration() (r time.Duration, exists bool) {
+	v := m.track_duration
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTrackDuration returns the old "track_duration" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldTrackDuration(ctx context.Context) (v time.Duration, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTrackDuration is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTrackDuration requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTrackDuration: %w", err)
+	}
+	return oldValue.TrackDuration, nil
+}
+
+// AddTrackDuration adds t to the "track_duration" field.
+func (m *PlayEventMutation) AddTrackDuration(t time.Duration) {
+	if m.addtrack_duration != nil {
+		*m.addtrack_duration += t
+	} else {
+		m.addtrack_duration = &t
+	}
+}
+
+// AddedTrackDuration returns the value that was added to the "track_duration" field in this mutation.
+func (m *PlayEventMutation) AddedTrackDuration() (r time.Duration, exists bool) {
+	v := m.addtrack_duration
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTrackDuration resets all changes to the "track_duration" field.
+func (m *PlayEventMutation) ResetTrackDuration() {
+	m.track_duration = nil
+	m.addtrack_duration = nil
+}
+
+// SetCompleted sets the "completed" field.
+func (m *PlayEventMutation) SetCompleted(b bool) {
+	m.completed = &b
+}
+
+// Completed returns the value of the "completed" field in the mutation.
+func (m *PlayEventMutation) Completed() (r bool, exists bool) {
+	v := m.completed
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCompleted returns the old "completed" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldCompleted(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCompleted is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCompleted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCompleted: %w", err)
+	}
+	return oldValue.Completed, nil
+}
+
+// ResetCompleted resets all changes to the "completed" field.
+func (m *PlayEventMutation) ResetCompleted() {
+	m.completed = nil
+}
+
+// SetSource sets the "source" field.
+func (m *PlayEventMutation) SetSource(s string) {
+	m.source = &s
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *PlayEventMutation) Source() (r string, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldSource(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *PlayEventMutation) ResetSource() {
+	m.source = nil
+}
+
+// SetScrobbled sets the "scrobbled" field.
+func (m *PlayEventMutation) SetScrobbled(b bool) {
+	m.scrobbled = &b
+}
+
+// Scrobbled returns the value of the "scrobbled" field in the mutation.
+func (m *PlayEventMutation) Scrobbled() (r bool, exists bool) {
+	v := m.scrobbled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldScrobbled returns the old "scrobbled" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldScrobbled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldScrobbled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldScrobbled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldScrobbled: %w", err)
+	}
+	return oldValue.Scrobbled, nil
+}
+
+// ResetScrobbled resets all changes to the "scrobbled" field.
+func (m *PlayEventMutation) ResetScrobbled() {
+	m.scrobbled = nil
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (m *PlayEventMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[playevent.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *PlayEventMutation) UserCleared() bool {
+	return m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *PlayEventMutation) UserIDs() (ids []core.ID) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *PlayEventMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
+// Where appends a list predicates to the PlayEventMutation builder.
+func (m *PlayEventMutation) Where(ps ...predicate.PlayEvent) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PlayEventMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PlayEventMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PlayEvent, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PlayEventMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PlayEventMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PlayEvent).
+func (m *PlayEventMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PlayEventMutation) Fields() []string {
+	fields := make([]string, 0, 10)
+	if m.user != nil {
+		fields = append(fields, playevent.FieldUserID)
+	}
+	if m.item_id != nil {
+		fields = append(fields, playevent.FieldItemID)
+	}
+	if m.album_id != nil {
+		fields = append(fields, playevent.FieldAlbumID)
+	}
+	if m.artist_name != nil {
+		fields = append(fields, playevent.FieldArtistName)
+	}
+	if m.played_at != nil {
+		fields = append(fields, playevent.FieldPlayedAt)
+	}
+	if m.duration_played != nil {
+		fields = append(fields, playevent.FieldDurationPlayed)
+	}
+	if m.track_duration != nil {
+		fields = append(fields, playevent.FieldTrackDuration)
+	}
+	if m.completed != nil {
+		fields = append(fields, playevent.FieldCompleted)
+	}
+	if m.source != nil {
+		fields = append(fields, playevent.FieldSource)
+	}
+	if m.scrobbled != nil {
+		fields = append(fields, playevent.FieldScrobbled)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PlayEventMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case playevent.FieldUserID:
+		return m.UserID()
+	case playevent.FieldItemID:
+		return m.ItemID()
+	case playevent.FieldAlbumID:
+		return m.AlbumID()
+	case playevent.FieldArtistName:
+		return m.ArtistName()
+	case playevent.FieldPlayedAt:
+		return m.PlayedAt()
+	case playevent.FieldDurationPlayed:
+		return m.DurationPlayed()
+	case playevent.FieldTrackDuration:
+		return m.TrackDuration()
+	case playevent.FieldCompleted:
+		return m.Completed()
+	case playevent.FieldSource:
+		return m.Source()
+	case playevent.FieldScrobbled:
+		return m.Scrobbled()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PlayEventMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case playevent.FieldUserID:
+		return m.OldUserID(ctx)
+	case playevent.FieldItemID:
+		return m.OldItemID(ctx)
+	case playevent.FieldAlbumID:
+		return m.OldAlbumID(ctx)
+	case playevent.FieldArtistName:
+		return m.OldArtistName(ctx)
+	case playevent.FieldPlayedAt:
+		return m.OldPlayedAt(ctx)
+	case playevent.FieldDurationPlayed:
+		return m.OldDurationPlayed(ctx)
+	case playevent.FieldTrackDuration:
+		return m.OldTrackDuration(ctx)
+	case playevent.FieldCompleted:
+		return m.OldCompleted(ctx)
+	case playevent.FieldSource:
+		return m.OldSource(ctx)
+	case playevent.FieldScrobbled:
+		return m.OldScrobbled(ctx)
+	}
+	return nil, fmt.Errorf("unknown PlayEvent field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PlayEventMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case playevent.FieldUserID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case playevent.FieldItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case playevent.FieldAlbumID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAlbumID(v)
+		return nil
+	case playevent.FieldArtistName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetArtistName(v)
+		return nil
+	case playevent.FieldPlayedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlayedAt(v)
+		return nil
+	case playevent.FieldDurationPlayed:
+		v, ok := value.(time.Duration)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDurationPlayed(v)
+		return nil
+	case playevent.FieldTrackDuration:
+		v, ok := value.(time.Duration)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTrackDuration(v)
+		return nil
+	case playevent.FieldCompleted:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCompleted(v)
+		return nil
+	case playevent.FieldSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case playevent.FieldScrobbled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetScrobbled(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PlayEvent field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PlayEventMutation) AddedFields() []string {
+	var fields []string
+	if m.addduration_played != nil {
+		fields = append(fields, playevent.FieldDurationPlayed)
+	}
+	if m.addtrack_duration != nil {
+		fields = append(fields, playevent.FieldTrackDuration)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PlayEventMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case playevent.FieldDurationPlayed:
+		return m.AddedDurationPlayed()
+	case playevent.FieldTrackDuration:
+		return m.AddedTrackDuration()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PlayEventMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case playevent.FieldDurationPlayed:
+		v, ok := value.(time.Duration)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDurationPlayed(v)
+		return nil
+	case playevent.FieldTrackDuration:
+		v, ok := value.(time.Duration)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTrackDuration(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PlayEvent numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PlayEventMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(playevent.FieldAlbumID) {
+		fields = append(fields, playevent.FieldAlbumID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PlayEventMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PlayEventMutation) ClearField(name string) error {
+	switch name {
+	case playevent.FieldAlbumID:
+		m.ClearAlbumID()
+		return nil
+	}
+	return fmt.Errorf("unknown PlayEvent nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PlayEventMutation) ResetField(name string) error {
+	switch name {
+	case playevent.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case playevent.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case playevent.FieldAlbumID:
+		m.ResetAlbumID()
+		return nil
+	case playevent.FieldArtistName:
+		m.ResetArtistName()
+		return nil
+	case playevent.FieldPlayedAt:
+		m.ResetPlayedAt()
+		return nil
+	case playevent.FieldDurationPlayed:
+		m.ResetDurationPlayed()
+		return nil
+	case playevent.FieldTrackDuration:
+		m.ResetTrackDuration()
+		return nil
+	case playevent.FieldCompleted:
+		m.ResetCompleted()
+		return nil
+	case playevent.FieldSource:
+		m.ResetSource()
+		return nil
+	case playevent.FieldScrobbled:
+		m.ResetScrobbled()
+		return nil
+	}
+	return fmt.Errorf("unknown PlayEvent field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PlayEventMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.user != nil {
+		edges = append(edges, playevent.EdgeUser)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PlayEventMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case playevent.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PlayEventMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PlayEventMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PlayEventMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.cleareduser {
+		edges = append(edges, playevent.EdgeUser)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PlayEventMutation) EdgeCleared(name string) bool {
+	switch name {
+	case playevent.EdgeUser:
+		return m.cleareduser
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PlayEventMutation) ClearEdge(name string) error {
+	switch name {
+	case playevent.EdgeUser:
+		m.ClearUser()
+		return nil
+	}
+	return fmt.Errorf("unknown PlayEvent unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PlayEventMutation) ResetEdge(name string) error {
+	switch name {
+	case playevent.EdgeUser:
+		m.ResetUser()
+		return nil
+	}
+	return fmt.Errorf("unknown PlayEvent edge %s", name)
+}
+
+// PlayQueueMutation represents an operation that mutates the PlayQueue nodes in the graph.
+type PlayQueueMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *core.ID
+	device_id        *string
+	item_ids         *[]core.ID
+	appenditem_ids   []core.ID
+	current_index    *int
+	addcurrent_index *int
+	position         *time.Duration
+	addposition      *time.Duration
+	shuffle          *bool
+	repeat_mode      *string
+	updated_at       *time.Time
+	clearedFields    map[string]struct{}
+	user             *core.ID
+	cleareduser      bool
+	done             bool
+	oldValue         func(context.Context) (*PlayQueue, error)
+	predicates       []predicate.PlayQueue
+}
+
+var _ ent.Mutation = (*PlayQueueMutation)(nil)
+
+// playqueueOption allows management of the mutation configuration using functional options.
+type playqueueOption func(*PlayQueueMutation)
+
+// newPlayQueueMutation creates new mutation for the PlayQueue entity.
+func newPlayQueueMutation(c config, op Op, opts ...playqueueOption) *PlayQueueMutation {
+	m := &PlayQueueMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePlayQueue,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPlayQueueID sets the ID field of the mutation.
+func withPlayQueueID(id core.ID) playqueueOption {
+	return func(m *PlayQueueMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PlayQueue
+		)
+		m.oldValue = func(ctx context.Context) (*PlayQueue, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PlayQueue.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPlayQueue sets the old PlayQueue of the mutation.
+func withPlayQueue(node *PlayQueue) playqueueOption {
+	return func(m *PlayQueueMutation) {
+		m.oldValue = func(context.Context) (*PlayQueue, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PlayQueueMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PlayQueueMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PlayQueue entities.
+func (m *PlayQueueMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PlayQueueMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PlayQueueMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PlayQueue.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *PlayQueueMutation) SetUserID(c core.ID) {
+	m.user = &c
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *PlayQueueMutation) UserID() (r core.ID, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the PlayQueue entity.
+// If the PlayQueue object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayQueueMutation) OldUserID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *PlayQueueMutation) ResetUserID() {
+	m.user = nil
+}
+
+// SetDeviceID sets the "device_id" field.
+func (m *PlayQueueMutation) SetDeviceID(s string) {
+	m.device_id = &s
+}
+
+// DeviceID returns the value of the "device_id" field in the mutation.
+func (m *PlayQueueMutation) DeviceID() (r string, exists bool) {
+	v := m.device_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeviceID returns the old "device_id" field's value of the PlayQueue entity.
+// If the PlayQueue object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayQueueMutation) OldDeviceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeviceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeviceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeviceID: %w", err)
+	}
+	return oldValue.DeviceID, nil
+}
+
+// ResetDeviceID resets all changes to the "device_id" field.
+func (m *PlayQueueMutation) ResetDeviceID() {
+	m.device_id = nil
+}
+
+// SetItemIds sets the "item_ids" field.
+func (m *PlayQueueMutation) SetItemIds(c []core.ID) {
+	m.item_ids = &c
+	m.appenditem_ids = nil
+}
+
+// ItemIds returns the value of the "item_ids" field in the mutation.
+func (m *PlayQueueMutation) ItemIds() (r []core.ID, exists bool) {
+	v := m.item_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemIds returns the old "item_ids" field's value of the PlayQueue entity.
+// If the PlayQueue object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayQueueMutation) OldItemIds(ctx context.Context) (v []core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemIds: %w", err)
+	}
+	return oldValue.ItemIds, nil
+}
+
+// AppendItemIds adds c to the "item_ids" field.
+func (m *PlayQueueMutation) AppendItemIds(c []core.ID) {
+	m.appenditem_ids = append(m.appenditem_ids, c...)
+}
+
+// AppendedItemIds returns the list of values that were appended to the "item_ids" field in this mutation.
+func (m *PlayQueueMutation) AppendedItemIds() ([]core.ID, bool) {
+	if len(m.appenditem_ids) == 0 {
+		return nil, false
+	}
+	return m.appenditem_ids, true
+}
+
+// ClearItemIds clears the value of the "item_ids" field.
+func (m *PlayQueueMutation) ClearItemIds() {
+	m.item_ids = nil
+	m.appenditem_ids = nil
+	m.clearedFields[playqueue.FieldItemIds] = struct{}{}
+}
+
+// ItemIdsCleared returns if the "item_ids" field was cleared in this mutation.
+func (m *PlayQueueMutation) ItemIdsCleared() bool {
+	_, ok := m.clearedFields[playqueue.FieldItemIds]
+	return ok
+}
+
+// ResetItemIds resets all changes to the "item_ids" field.
+func (m *PlayQueueMutation) ResetItemIds() {
+	m.item_ids = nil
+	m.appenditem_ids = nil
+	delete(m.clearedFields, playqueue.FieldItemIds)
+}
+
+// SetCurrentIndex sets the "current_index" field.
+func (m *PlayQueueMutation) SetCurrentIndex(i int) {
+	m.current_index = &i
+	m.addcurrent_index = nil
+}
+
+// CurrentIndex returns the value of the "current_index" field in the mutation.
+func (m *PlayQueueMutation) CurrentIndex() (r int, exists bool) {
+	v := m.current_index
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCurrentIndex returns the old "current_index" field's value of the PlayQueue entity.
+// If the PlayQueue object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayQueueMutation) OldCurrentIndex(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCurrentIndex is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCurrentIndex requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCurrentIndex: %w", err)
+	}
+	return oldValue.CurrentIndex, nil
+}
+
+// AddCurrentIndex adds i to the "current_index" field.
+func (m *PlayQueueMutation) AddCurrentIndex(i int) {
+	if m.addcurrent_index != nil {
+		*m.addcurrent_index += i
+	} else {
+		m.addcurrent_index = &i
+	}
+}
+
+// AddedCurrentIndex returns the value that was added to the "current_index" field in this mutation.
+func (m *PlayQueueMutation) AddedCurrentIndex() (r int, exists bool) {
+	v := m.addcurrent_index
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCurrentIndex resets all changes to the "current_index" field.
+func (m *PlayQueueMutation) ResetCurrentIndex() {
+	m.current_index = nil
+	m.addcurrent_index = nil
+}
+
+// SetPosition sets the "position" field.
+func (m *PlayQueueMutation) SetPosition(t time.Duration) {
+	m.position = &t
+	m.addposition = nil
+}
+
+// Position returns the value of the "position" field in the mutation.
+func (m *PlayQueueMutation) Position() (r time.Duration, exists bool) {
+	v := m.position
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPosition returns the old "position" field's value of the PlayQueue entity.
+// If the PlayQueue object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayQueueMutation) OldPosition(ctx context.Context) (v time.Duration, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPosition is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPosition requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPosition: %w", err)
+	}
+	return oldValue.Position, nil
+}
+
+// AddPosition adds t to the "position" field.
+func (m *PlayQueueMutation) AddPosition(t time.Duration) {
+	if m.addposition != nil {
+		*m.addposition += t
+	} else {
+		m.addposition = &t
+	}
+}
+
+// AddedPosition returns the value that was added to the "position" field in this mutation.
+func (m *PlayQueueMutation) AddedPosition() (r time.Duration, exists bool) {
+	v := m.addposition
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPosition resets all changes to the "position" field.
+func (m *PlayQueueMutation) ResetPosition() {
+	m.position = nil
+	m.addposition = nil
+}
+
+// SetShuffle sets the "shuffle" field.
+func (m *PlayQueueMutation) SetShuffle(b bool) {
+	m.shuffle = &b
+}
+
+// Shuffle returns the value of the "shuffle" field in the mutation.
+func (m *PlayQueueMutation) Shuffle() (r bool, exists bool) {
+	v := m.shuffle
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldShuffle returns the old "shuffle" field's value of the PlayQueue entity.
+// If the PlayQueue object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayQueueMutation) OldShuffle(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldShuffle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldShuffle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldShuffle: %w", err)
+	}
+	return oldValue.Shuffle, nil
+}
+
+// ResetShuffle resets all changes to the "shuffle" field.
+func (m *PlayQueueMutation) ResetShuffle() {
+	m.shuffle = nil
+}
+
+// SetRepeatMode sets the "repeat_mode" field.
+func (m *PlayQueueMutation) SetRepeatMode(s string) {
+	m.repeat_mode = &s
+}
+
+// RepeatMode returns the value of the "repeat_mode" field in the mutation.
+func (m *PlayQueueMutation) RepeatMode() (r string, exists bool) {
+	v := m.repeat_mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRepeatMode returns the old "repeat_mode" field's value of the PlayQueue entity.
+// If the PlayQueue object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayQueueMutation) OldRepeatMode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRepeatMode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRepeatMode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRepeatMode: %w", err)
+	}
+	return oldValue.RepeatMode, nil
+}
+
+// ResetRepeatMode resets all changes to the "repeat_mode" field.
+func (m *PlayQueueMutation) ResetRepeatMode() {
+	m.repeat_mode = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PlayQueueMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PlayQueueMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PlayQueue entity.
+// If the PlayQueue object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayQueueMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PlayQueueMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (m *PlayQueueMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[playqueue.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *PlayQueueMutation) UserCleared() bool {
+	return m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *PlayQueueMutation) UserIDs() (ids []core.ID) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *PlayQueueMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
+// Where appends a list predicates to the PlayQueueMutation builder.
+func (m *PlayQueueMutation) Where(ps ...predicate.PlayQueue) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PlayQueueMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PlayQueueMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PlayQueue, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PlayQueueMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PlayQueueMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PlayQueue).
+func (m *PlayQueueMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PlayQueueMutation) Fields() []string {
+	fields := make([]string, 0, 8)
+	if m.user != nil {
+		fields = append(fields, playqueue.FieldUserID)
+	}
+	if m.device_id != nil {
+		fields = append(fields, playqueue.FieldDeviceID)
+	}
+	if m.item_ids != nil {
+		fields = append(fields, playqueue.FieldItemIds)
+	}
+	if m.current_index != nil {
+		fields = append(fields, playqueue.FieldCurrentIndex)
+	}
+	if m.position != nil {
+		fields = append(fields, playqueue.FieldPosition)
+	}
+	if m.shuffle != nil {
+		fields = append(fields, playqueue.FieldShuffle)
+	}
+	if m.repeat_mode != nil {
+		fields = append(fields, playqueue.FieldRepeatMode)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, playqueue.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PlayQueueMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case playqueue.FieldUserID:
+		return m.UserID()
+	case playqueue.FieldDeviceID:
+		return m.DeviceID()
+	case playqueue.FieldItemIds:
+		return m.ItemIds()
+	case playqueue.FieldCurrentIndex:
+		return m.CurrentIndex()
+	case playqueue.FieldPosition:
+		return m.Position()
+	case playqueue.FieldShuffle:
+		return m.Shuffle()
+	case playqueue.FieldRepeatMode:
+		return m.RepeatMode()
+	case playqueue.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PlayQueueMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case playqueue.FieldUserID:
+		return m.OldUserID(ctx)
+	case playqueue.FieldDeviceID:
+		return m.OldDeviceID(ctx)
+	case playqueue.FieldItemIds:
+		return m.OldItemIds(ctx)
+	case playqueue.FieldCurrentIndex:
+		return m.OldCurrentIndex(ctx)
+	case playqueue.FieldPosition:
+		return m.OldPosition(ctx)
+	case playqueue.FieldShuffle:
+		return m.OldShuffle(ctx)
+	case playqueue.FieldRepeatMode:
+		return m.OldRepeatMode(ctx)
+	case playqueue.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PlayQueue field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PlayQueueMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case playqueue.FieldUserID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case playqueue.FieldDeviceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeviceID(v)
+		return nil
+	case playqueue.FieldItemIds:
+		v, ok := value.([]core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemIds(v)
+		return nil
+	case playqueue.FieldCurrentIndex:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCurrentIndex(v)
+		return nil
+	case playqueue.FieldPosition:
+		v, ok := value.(time.Duration)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPosition(v)
+		return nil
+	case playqueue.FieldShuffle:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetShuffle(v)
+		return nil
+	case playqueue.FieldRepeatMode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRepeatMode(v)
+		return nil
+	case playqueue.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PlayQueue field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PlayQueueMutation) AddedFields() []string {
+	var fields []string
+	if m.addcurrent_index != nil {
+		fields = append(fields, playqueue.FieldCurrentIndex)
+	}
+	if m.addposition != nil {
+		fields = append(fields, playqueue.FieldPosition)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PlayQueueMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case playqueue.FieldCurrentIndex:
+		return m.AddedCurrentIndex()
+	case playqueue.FieldPosition:
+		return m.AddedPosition()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PlayQueueMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case playqueue.FieldCurrentIndex:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCurrentIndex(v)
+		return nil
+	case playqueue.FieldPosition:
+		v, ok := value.(time.Duration)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPosition(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PlayQueue numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PlayQueueMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(playqueue.FieldItemIds) {
+		fields = append(fields, playqueue.FieldItemIds)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PlayQueueMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PlayQueueMutation) ClearField(name string) error {
+	switch name {
+	case playqueue.FieldItemIds:
+		m.ClearItemIds()
+		return nil
+	}
+	return fmt.Errorf("unknown PlayQueue nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PlayQueueMutation) ResetField(name string) error {
+	switch name {
+	case playqueue.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case playqueue.FieldDeviceID:
+		m.ResetDeviceID()
+		return nil
+	case playqueue.FieldItemIds:
+		m.ResetItemIds()
+		return nil
+	case playqueue.FieldCurrentIndex:
+		m.ResetCurrentIndex()
+		return nil
+	case playqueue.FieldPosition:
+		m.ResetPosition()
+		return nil
+	case playqueue.FieldShuffle:
+		m.ResetShuffle()
+		return nil
+	case playqueue.FieldRepeatMode:
+		m.ResetRepeatMode()
+		return nil
+	case playqueue.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PlayQueue field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PlayQueueMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.user != nil {
+		edges = append(edges, playqueue.EdgeUser)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PlayQueueMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case playqueue.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PlayQueueMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PlayQueueMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PlayQueueMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.cleareduser {
+		edges = append(edges, playqueue.EdgeUser)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PlayQueueMutation) EdgeCleared(name string) bool {
+	switch name {
+	case playqueue.EdgeUser:
+		return m.cleareduser
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PlayQueueMutation) ClearEdge(name string) error {
+	switch name {
+	case playqueue.EdgeUser:
+		m.ClearUser()
+		return nil
+	}
+	return fmt.Errorf("unknown PlayQueue unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PlayQueueMutation) ResetEdge(name string) error {
+	switch name {
+	case playqueue.EdgeUser:
+		m.ResetUser()
+		return nil
+	}
+	return fmt.Errorf("unknown PlayQueue edge %s", name)
 }
 
 // PluginConfigMutation represents an operation that mutates the PluginConfig nodes in the graph.
@@ -55027,61 +61536,76 @@ func (m *TrickplayMutation) ResetEdge(name string) error {
 // UserMutation represents an operation that mutates the User nodes in the graph.
 type UserMutation struct {
 	config
-	op                         Op
-	typ                        string
-	id                         *core.ID
-	name                       *string
-	name_key                   *string
-	kind                       *core.UserKind
-	auth_provider              *string
-	account_id                 *string
-	restriction                *core.RestrictionProfile
-	disabled                   *bool
-	access                     *core.LibraryAccess
-	policy                     *core.UserPolicy
-	preferences                *core.PlaybackPreferences
-	home                       *core.HomeLayout
-	created_at                 *time.Time
-	last_login_at              *time.Time
-	display_name               *string
-	adult_placement            *core.AdultPlacement
-	clearedFields              map[string]struct{}
-	user_data                  map[int]struct{}
-	removeduser_data           map[int]struct{}
-	cleareduser_data           bool
-	auth_sessions              map[core.ID]struct{}
-	removedauth_sessions       map[core.ID]struct{}
-	clearedauth_sessions       bool
-	credentials                map[core.ID]struct{}
-	removedcredentials         map[core.ID]struct{}
-	clearedcredentials         bool
-	playlists                  map[core.ID]struct{}
-	removedplaylists           map[core.ID]struct{}
-	clearedplaylists           bool
-	display_preferences        map[core.ID]struct{}
-	removeddisplay_preferences map[core.ID]struct{}
-	cleareddisplay_preferences bool
-	api_keys                   map[core.ID]struct{}
-	removedapi_keys            map[core.ID]struct{}
-	clearedapi_keys            bool
-	invitations                map[core.ID]struct{}
-	removedinvitations         map[core.ID]struct{}
-	clearedinvitations         bool
-	requests                   map[core.ID]struct{}
-	removedrequests            map[core.ID]struct{}
-	clearedrequests            bool
-	issues                     map[core.ID]struct{}
-	removedissues              map[core.ID]struct{}
-	clearedissues              bool
-	issue_comments             map[core.ID]struct{}
-	removedissue_comments      map[core.ID]struct{}
-	clearedissue_comments      bool
-	blocked_titles             map[core.ID]struct{}
-	removedblocked_titles      map[core.ID]struct{}
-	clearedblocked_titles      bool
-	done                       bool
-	oldValue                   func(context.Context) (*User, error)
-	predicates                 []predicate.User
+	op                           Op
+	typ                          string
+	id                           *core.ID
+	name                         *string
+	name_key                     *string
+	kind                         *core.UserKind
+	auth_provider                *string
+	account_id                   *string
+	restriction                  *core.RestrictionProfile
+	disabled                     *bool
+	access                       *core.LibraryAccess
+	policy                       *core.UserPolicy
+	preferences                  *core.PlaybackPreferences
+	home                         *core.HomeLayout
+	created_at                   *time.Time
+	last_login_at                *time.Time
+	display_name                 *string
+	adult_placement              *core.AdultPlacement
+	music_library_scope          *core.MusicLibraryScope
+	clearedFields                map[string]struct{}
+	user_data                    map[int]struct{}
+	removeduser_data             map[int]struct{}
+	cleareduser_data             bool
+	auth_sessions                map[core.ID]struct{}
+	removedauth_sessions         map[core.ID]struct{}
+	clearedauth_sessions         bool
+	credentials                  map[core.ID]struct{}
+	removedcredentials           map[core.ID]struct{}
+	clearedcredentials           bool
+	playlists                    map[core.ID]struct{}
+	removedplaylists             map[core.ID]struct{}
+	clearedplaylists             bool
+	display_preferences          map[core.ID]struct{}
+	removeddisplay_preferences   map[core.ID]struct{}
+	cleareddisplay_preferences   bool
+	api_keys                     map[core.ID]struct{}
+	removedapi_keys              map[core.ID]struct{}
+	clearedapi_keys              bool
+	invitations                  map[core.ID]struct{}
+	removedinvitations           map[core.ID]struct{}
+	clearedinvitations           bool
+	requests                     map[core.ID]struct{}
+	removedrequests              map[core.ID]struct{}
+	clearedrequests              bool
+	issues                       map[core.ID]struct{}
+	removedissues                map[core.ID]struct{}
+	clearedissues                bool
+	issue_comments               map[core.ID]struct{}
+	removedissue_comments        map[core.ID]struct{}
+	clearedissue_comments        bool
+	blocked_titles               map[core.ID]struct{}
+	removedblocked_titles        map[core.ID]struct{}
+	clearedblocked_titles        bool
+	music_library_entries        map[core.ID]struct{}
+	removedmusic_library_entries map[core.ID]struct{}
+	clearedmusic_library_entries bool
+	play_events                  map[core.ID]struct{}
+	removedplay_events           map[core.ID]struct{}
+	clearedplay_events           bool
+	play_queues                  map[core.ID]struct{}
+	removedplay_queues           map[core.ID]struct{}
+	clearedplay_queues           bool
+	flows                        map[core.ID]struct{}
+	removedflows                 map[core.ID]struct{}
+	clearedflows                 bool
+	music_taste                  *int
+	clearedmusic_taste           bool
+	done                         bool
+	oldValue                     func(context.Context) (*User, error)
+	predicates                   []predicate.User
 }
 
 var _ ent.Mutation = (*UserMutation)(nil)
@@ -55780,6 +62304,42 @@ func (m *UserMutation) ResetAdultPlacement() {
 	m.adult_placement = nil
 }
 
+// SetMusicLibraryScope sets the "music_library_scope" field.
+func (m *UserMutation) SetMusicLibraryScope(cls core.MusicLibraryScope) {
+	m.music_library_scope = &cls
+}
+
+// MusicLibraryScope returns the value of the "music_library_scope" field in the mutation.
+func (m *UserMutation) MusicLibraryScope() (r core.MusicLibraryScope, exists bool) {
+	v := m.music_library_scope
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMusicLibraryScope returns the old "music_library_scope" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldMusicLibraryScope(ctx context.Context) (v core.MusicLibraryScope, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMusicLibraryScope is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMusicLibraryScope requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMusicLibraryScope: %w", err)
+	}
+	return oldValue.MusicLibraryScope, nil
+}
+
+// ResetMusicLibraryScope resets all changes to the "music_library_scope" field.
+func (m *UserMutation) ResetMusicLibraryScope() {
+	m.music_library_scope = nil
+}
+
 // AddUserDatumIDs adds the "user_data" edge to the UserData entity by ids.
 func (m *UserMutation) AddUserDatumIDs(ids ...int) {
 	if m.user_data == nil {
@@ -56374,6 +62934,261 @@ func (m *UserMutation) ResetBlockedTitles() {
 	m.removedblocked_titles = nil
 }
 
+// AddMusicLibraryEntryIDs adds the "music_library_entries" edge to the UserLibraryEntry entity by ids.
+func (m *UserMutation) AddMusicLibraryEntryIDs(ids ...core.ID) {
+	if m.music_library_entries == nil {
+		m.music_library_entries = make(map[core.ID]struct{})
+	}
+	for i := range ids {
+		m.music_library_entries[ids[i]] = struct{}{}
+	}
+}
+
+// ClearMusicLibraryEntries clears the "music_library_entries" edge to the UserLibraryEntry entity.
+func (m *UserMutation) ClearMusicLibraryEntries() {
+	m.clearedmusic_library_entries = true
+}
+
+// MusicLibraryEntriesCleared reports if the "music_library_entries" edge to the UserLibraryEntry entity was cleared.
+func (m *UserMutation) MusicLibraryEntriesCleared() bool {
+	return m.clearedmusic_library_entries
+}
+
+// RemoveMusicLibraryEntryIDs removes the "music_library_entries" edge to the UserLibraryEntry entity by IDs.
+func (m *UserMutation) RemoveMusicLibraryEntryIDs(ids ...core.ID) {
+	if m.removedmusic_library_entries == nil {
+		m.removedmusic_library_entries = make(map[core.ID]struct{})
+	}
+	for i := range ids {
+		delete(m.music_library_entries, ids[i])
+		m.removedmusic_library_entries[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedMusicLibraryEntries returns the removed IDs of the "music_library_entries" edge to the UserLibraryEntry entity.
+func (m *UserMutation) RemovedMusicLibraryEntriesIDs() (ids []core.ID) {
+	for id := range m.removedmusic_library_entries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// MusicLibraryEntriesIDs returns the "music_library_entries" edge IDs in the mutation.
+func (m *UserMutation) MusicLibraryEntriesIDs() (ids []core.ID) {
+	for id := range m.music_library_entries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetMusicLibraryEntries resets all changes to the "music_library_entries" edge.
+func (m *UserMutation) ResetMusicLibraryEntries() {
+	m.music_library_entries = nil
+	m.clearedmusic_library_entries = false
+	m.removedmusic_library_entries = nil
+}
+
+// AddPlayEventIDs adds the "play_events" edge to the PlayEvent entity by ids.
+func (m *UserMutation) AddPlayEventIDs(ids ...core.ID) {
+	if m.play_events == nil {
+		m.play_events = make(map[core.ID]struct{})
+	}
+	for i := range ids {
+		m.play_events[ids[i]] = struct{}{}
+	}
+}
+
+// ClearPlayEvents clears the "play_events" edge to the PlayEvent entity.
+func (m *UserMutation) ClearPlayEvents() {
+	m.clearedplay_events = true
+}
+
+// PlayEventsCleared reports if the "play_events" edge to the PlayEvent entity was cleared.
+func (m *UserMutation) PlayEventsCleared() bool {
+	return m.clearedplay_events
+}
+
+// RemovePlayEventIDs removes the "play_events" edge to the PlayEvent entity by IDs.
+func (m *UserMutation) RemovePlayEventIDs(ids ...core.ID) {
+	if m.removedplay_events == nil {
+		m.removedplay_events = make(map[core.ID]struct{})
+	}
+	for i := range ids {
+		delete(m.play_events, ids[i])
+		m.removedplay_events[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedPlayEvents returns the removed IDs of the "play_events" edge to the PlayEvent entity.
+func (m *UserMutation) RemovedPlayEventsIDs() (ids []core.ID) {
+	for id := range m.removedplay_events {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// PlayEventsIDs returns the "play_events" edge IDs in the mutation.
+func (m *UserMutation) PlayEventsIDs() (ids []core.ID) {
+	for id := range m.play_events {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetPlayEvents resets all changes to the "play_events" edge.
+func (m *UserMutation) ResetPlayEvents() {
+	m.play_events = nil
+	m.clearedplay_events = false
+	m.removedplay_events = nil
+}
+
+// AddPlayQueueIDs adds the "play_queues" edge to the PlayQueue entity by ids.
+func (m *UserMutation) AddPlayQueueIDs(ids ...core.ID) {
+	if m.play_queues == nil {
+		m.play_queues = make(map[core.ID]struct{})
+	}
+	for i := range ids {
+		m.play_queues[ids[i]] = struct{}{}
+	}
+}
+
+// ClearPlayQueues clears the "play_queues" edge to the PlayQueue entity.
+func (m *UserMutation) ClearPlayQueues() {
+	m.clearedplay_queues = true
+}
+
+// PlayQueuesCleared reports if the "play_queues" edge to the PlayQueue entity was cleared.
+func (m *UserMutation) PlayQueuesCleared() bool {
+	return m.clearedplay_queues
+}
+
+// RemovePlayQueueIDs removes the "play_queues" edge to the PlayQueue entity by IDs.
+func (m *UserMutation) RemovePlayQueueIDs(ids ...core.ID) {
+	if m.removedplay_queues == nil {
+		m.removedplay_queues = make(map[core.ID]struct{})
+	}
+	for i := range ids {
+		delete(m.play_queues, ids[i])
+		m.removedplay_queues[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedPlayQueues returns the removed IDs of the "play_queues" edge to the PlayQueue entity.
+func (m *UserMutation) RemovedPlayQueuesIDs() (ids []core.ID) {
+	for id := range m.removedplay_queues {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// PlayQueuesIDs returns the "play_queues" edge IDs in the mutation.
+func (m *UserMutation) PlayQueuesIDs() (ids []core.ID) {
+	for id := range m.play_queues {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetPlayQueues resets all changes to the "play_queues" edge.
+func (m *UserMutation) ResetPlayQueues() {
+	m.play_queues = nil
+	m.clearedplay_queues = false
+	m.removedplay_queues = nil
+}
+
+// AddFlowIDs adds the "flows" edge to the FlowConfig entity by ids.
+func (m *UserMutation) AddFlowIDs(ids ...core.ID) {
+	if m.flows == nil {
+		m.flows = make(map[core.ID]struct{})
+	}
+	for i := range ids {
+		m.flows[ids[i]] = struct{}{}
+	}
+}
+
+// ClearFlows clears the "flows" edge to the FlowConfig entity.
+func (m *UserMutation) ClearFlows() {
+	m.clearedflows = true
+}
+
+// FlowsCleared reports if the "flows" edge to the FlowConfig entity was cleared.
+func (m *UserMutation) FlowsCleared() bool {
+	return m.clearedflows
+}
+
+// RemoveFlowIDs removes the "flows" edge to the FlowConfig entity by IDs.
+func (m *UserMutation) RemoveFlowIDs(ids ...core.ID) {
+	if m.removedflows == nil {
+		m.removedflows = make(map[core.ID]struct{})
+	}
+	for i := range ids {
+		delete(m.flows, ids[i])
+		m.removedflows[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedFlows returns the removed IDs of the "flows" edge to the FlowConfig entity.
+func (m *UserMutation) RemovedFlowsIDs() (ids []core.ID) {
+	for id := range m.removedflows {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// FlowsIDs returns the "flows" edge IDs in the mutation.
+func (m *UserMutation) FlowsIDs() (ids []core.ID) {
+	for id := range m.flows {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetFlows resets all changes to the "flows" edge.
+func (m *UserMutation) ResetFlows() {
+	m.flows = nil
+	m.clearedflows = false
+	m.removedflows = nil
+}
+
+// SetMusicTasteID sets the "music_taste" edge to the MusicTasteProfile entity by id.
+func (m *UserMutation) SetMusicTasteID(id int) {
+	m.music_taste = &id
+}
+
+// ClearMusicTaste clears the "music_taste" edge to the MusicTasteProfile entity.
+func (m *UserMutation) ClearMusicTaste() {
+	m.clearedmusic_taste = true
+}
+
+// MusicTasteCleared reports if the "music_taste" edge to the MusicTasteProfile entity was cleared.
+func (m *UserMutation) MusicTasteCleared() bool {
+	return m.clearedmusic_taste
+}
+
+// MusicTasteID returns the "music_taste" edge ID in the mutation.
+func (m *UserMutation) MusicTasteID() (id int, exists bool) {
+	if m.music_taste != nil {
+		return *m.music_taste, true
+	}
+	return
+}
+
+// MusicTasteIDs returns the "music_taste" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// MusicTasteID instead. It exists only for internal usage by the builders.
+func (m *UserMutation) MusicTasteIDs() (ids []int) {
+	if id := m.music_taste; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetMusicTaste resets all changes to the "music_taste" edge.
+func (m *UserMutation) ResetMusicTaste() {
+	m.music_taste = nil
+	m.clearedmusic_taste = false
+}
+
 // Where appends a list predicates to the UserMutation builder.
 func (m *UserMutation) Where(ps ...predicate.User) {
 	m.predicates = append(m.predicates, ps...)
@@ -56408,7 +63223,7 @@ func (m *UserMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 15)
+	fields := make([]string, 0, 16)
 	if m.name != nil {
 		fields = append(fields, user.FieldName)
 	}
@@ -56454,6 +63269,9 @@ func (m *UserMutation) Fields() []string {
 	if m.adult_placement != nil {
 		fields = append(fields, user.FieldAdultPlacement)
 	}
+	if m.music_library_scope != nil {
+		fields = append(fields, user.FieldMusicLibraryScope)
+	}
 	return fields
 }
 
@@ -56492,6 +63310,8 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.DisplayName()
 	case user.FieldAdultPlacement:
 		return m.AdultPlacement()
+	case user.FieldMusicLibraryScope:
+		return m.MusicLibraryScope()
 	}
 	return nil, false
 }
@@ -56531,6 +63351,8 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldDisplayName(ctx)
 	case user.FieldAdultPlacement:
 		return m.OldAdultPlacement(ctx)
+	case user.FieldMusicLibraryScope:
+		return m.OldMusicLibraryScope(ctx)
 	}
 	return nil, fmt.Errorf("unknown User field %s", name)
 }
@@ -56644,6 +63466,13 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAdultPlacement(v)
+		return nil
+	case user.FieldMusicLibraryScope:
+		v, ok := value.(core.MusicLibraryScope)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMusicLibraryScope(v)
 		return nil
 	}
 	return fmt.Errorf("unknown User field %s", name)
@@ -56766,13 +63595,16 @@ func (m *UserMutation) ResetField(name string) error {
 	case user.FieldAdultPlacement:
 		m.ResetAdultPlacement()
 		return nil
+	case user.FieldMusicLibraryScope:
+		m.ResetMusicLibraryScope()
+		return nil
 	}
 	return fmt.Errorf("unknown User field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *UserMutation) AddedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 16)
 	if m.user_data != nil {
 		edges = append(edges, user.EdgeUserData)
 	}
@@ -56805,6 +63637,21 @@ func (m *UserMutation) AddedEdges() []string {
 	}
 	if m.blocked_titles != nil {
 		edges = append(edges, user.EdgeBlockedTitles)
+	}
+	if m.music_library_entries != nil {
+		edges = append(edges, user.EdgeMusicLibraryEntries)
+	}
+	if m.play_events != nil {
+		edges = append(edges, user.EdgePlayEvents)
+	}
+	if m.play_queues != nil {
+		edges = append(edges, user.EdgePlayQueues)
+	}
+	if m.flows != nil {
+		edges = append(edges, user.EdgeFlows)
+	}
+	if m.music_taste != nil {
+		edges = append(edges, user.EdgeMusicTaste)
 	}
 	return edges
 }
@@ -56879,13 +63726,41 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case user.EdgeMusicLibraryEntries:
+		ids := make([]ent.Value, 0, len(m.music_library_entries))
+		for id := range m.music_library_entries {
+			ids = append(ids, id)
+		}
+		return ids
+	case user.EdgePlayEvents:
+		ids := make([]ent.Value, 0, len(m.play_events))
+		for id := range m.play_events {
+			ids = append(ids, id)
+		}
+		return ids
+	case user.EdgePlayQueues:
+		ids := make([]ent.Value, 0, len(m.play_queues))
+		for id := range m.play_queues {
+			ids = append(ids, id)
+		}
+		return ids
+	case user.EdgeFlows:
+		ids := make([]ent.Value, 0, len(m.flows))
+		for id := range m.flows {
+			ids = append(ids, id)
+		}
+		return ids
+	case user.EdgeMusicTaste:
+		if id := m.music_taste; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *UserMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 16)
 	if m.removeduser_data != nil {
 		edges = append(edges, user.EdgeUserData)
 	}
@@ -56918,6 +63793,18 @@ func (m *UserMutation) RemovedEdges() []string {
 	}
 	if m.removedblocked_titles != nil {
 		edges = append(edges, user.EdgeBlockedTitles)
+	}
+	if m.removedmusic_library_entries != nil {
+		edges = append(edges, user.EdgeMusicLibraryEntries)
+	}
+	if m.removedplay_events != nil {
+		edges = append(edges, user.EdgePlayEvents)
+	}
+	if m.removedplay_queues != nil {
+		edges = append(edges, user.EdgePlayQueues)
+	}
+	if m.removedflows != nil {
+		edges = append(edges, user.EdgeFlows)
 	}
 	return edges
 }
@@ -56992,13 +63879,37 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case user.EdgeMusicLibraryEntries:
+		ids := make([]ent.Value, 0, len(m.removedmusic_library_entries))
+		for id := range m.removedmusic_library_entries {
+			ids = append(ids, id)
+		}
+		return ids
+	case user.EdgePlayEvents:
+		ids := make([]ent.Value, 0, len(m.removedplay_events))
+		for id := range m.removedplay_events {
+			ids = append(ids, id)
+		}
+		return ids
+	case user.EdgePlayQueues:
+		ids := make([]ent.Value, 0, len(m.removedplay_queues))
+		for id := range m.removedplay_queues {
+			ids = append(ids, id)
+		}
+		return ids
+	case user.EdgeFlows:
+		ids := make([]ent.Value, 0, len(m.removedflows))
+		for id := range m.removedflows {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *UserMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 16)
 	if m.cleareduser_data {
 		edges = append(edges, user.EdgeUserData)
 	}
@@ -57032,6 +63943,21 @@ func (m *UserMutation) ClearedEdges() []string {
 	if m.clearedblocked_titles {
 		edges = append(edges, user.EdgeBlockedTitles)
 	}
+	if m.clearedmusic_library_entries {
+		edges = append(edges, user.EdgeMusicLibraryEntries)
+	}
+	if m.clearedplay_events {
+		edges = append(edges, user.EdgePlayEvents)
+	}
+	if m.clearedplay_queues {
+		edges = append(edges, user.EdgePlayQueues)
+	}
+	if m.clearedflows {
+		edges = append(edges, user.EdgeFlows)
+	}
+	if m.clearedmusic_taste {
+		edges = append(edges, user.EdgeMusicTaste)
+	}
 	return edges
 }
 
@@ -57061,6 +63987,16 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 		return m.clearedissue_comments
 	case user.EdgeBlockedTitles:
 		return m.clearedblocked_titles
+	case user.EdgeMusicLibraryEntries:
+		return m.clearedmusic_library_entries
+	case user.EdgePlayEvents:
+		return m.clearedplay_events
+	case user.EdgePlayQueues:
+		return m.clearedplay_queues
+	case user.EdgeFlows:
+		return m.clearedflows
+	case user.EdgeMusicTaste:
+		return m.clearedmusic_taste
 	}
 	return false
 }
@@ -57069,6 +64005,9 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *UserMutation) ClearEdge(name string) error {
 	switch name {
+	case user.EdgeMusicTaste:
+		m.ClearMusicTaste()
+		return nil
 	}
 	return fmt.Errorf("unknown User unique edge %s", name)
 }
@@ -57109,6 +64048,21 @@ func (m *UserMutation) ResetEdge(name string) error {
 		return nil
 	case user.EdgeBlockedTitles:
 		m.ResetBlockedTitles()
+		return nil
+	case user.EdgeMusicLibraryEntries:
+		m.ResetMusicLibraryEntries()
+		return nil
+	case user.EdgePlayEvents:
+		m.ResetPlayEvents()
+		return nil
+	case user.EdgePlayQueues:
+		m.ResetPlayQueues()
+		return nil
+	case user.EdgeFlows:
+		m.ResetFlows()
+		return nil
+	case user.EdgeMusicTaste:
+		m.ResetMusicTaste()
 		return nil
 	}
 	return fmt.Errorf("unknown User edge %s", name)
@@ -58435,6 +65389,654 @@ func (m *UserDataMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown UserData edge %s", name)
+}
+
+// UserLibraryEntryMutation represents an operation that mutates the UserLibraryEntry nodes in the graph.
+type UserLibraryEntryMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	kind          *string
+	pinned        *bool
+	added_at      *time.Time
+	clearedFields map[string]struct{}
+	user          *core.ID
+	cleareduser   bool
+	item          *core.ID
+	cleareditem   bool
+	done          bool
+	oldValue      func(context.Context) (*UserLibraryEntry, error)
+	predicates    []predicate.UserLibraryEntry
+}
+
+var _ ent.Mutation = (*UserLibraryEntryMutation)(nil)
+
+// userlibraryentryOption allows management of the mutation configuration using functional options.
+type userlibraryentryOption func(*UserLibraryEntryMutation)
+
+// newUserLibraryEntryMutation creates new mutation for the UserLibraryEntry entity.
+func newUserLibraryEntryMutation(c config, op Op, opts ...userlibraryentryOption) *UserLibraryEntryMutation {
+	m := &UserLibraryEntryMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeUserLibraryEntry,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withUserLibraryEntryID sets the ID field of the mutation.
+func withUserLibraryEntryID(id core.ID) userlibraryentryOption {
+	return func(m *UserLibraryEntryMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *UserLibraryEntry
+		)
+		m.oldValue = func(ctx context.Context) (*UserLibraryEntry, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().UserLibraryEntry.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withUserLibraryEntry sets the old UserLibraryEntry of the mutation.
+func withUserLibraryEntry(node *UserLibraryEntry) userlibraryentryOption {
+	return func(m *UserLibraryEntryMutation) {
+		m.oldValue = func(context.Context) (*UserLibraryEntry, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m UserLibraryEntryMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m UserLibraryEntryMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of UserLibraryEntry entities.
+func (m *UserLibraryEntryMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *UserLibraryEntryMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *UserLibraryEntryMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().UserLibraryEntry.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *UserLibraryEntryMutation) SetUserID(c core.ID) {
+	m.user = &c
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *UserLibraryEntryMutation) UserID() (r core.ID, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the UserLibraryEntry entity.
+// If the UserLibraryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserLibraryEntryMutation) OldUserID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *UserLibraryEntryMutation) ResetUserID() {
+	m.user = nil
+}
+
+// SetItemID sets the "item_id" field.
+func (m *UserLibraryEntryMutation) SetItemID(c core.ID) {
+	m.item = &c
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *UserLibraryEntryMutation) ItemID() (r core.ID, exists bool) {
+	v := m.item
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the UserLibraryEntry entity.
+// If the UserLibraryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserLibraryEntryMutation) OldItemID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *UserLibraryEntryMutation) ResetItemID() {
+	m.item = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *UserLibraryEntryMutation) SetKind(s string) {
+	m.kind = &s
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *UserLibraryEntryMutation) Kind() (r string, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the UserLibraryEntry entity.
+// If the UserLibraryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserLibraryEntryMutation) OldKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *UserLibraryEntryMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetPinned sets the "pinned" field.
+func (m *UserLibraryEntryMutation) SetPinned(b bool) {
+	m.pinned = &b
+}
+
+// Pinned returns the value of the "pinned" field in the mutation.
+func (m *UserLibraryEntryMutation) Pinned() (r bool, exists bool) {
+	v := m.pinned
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPinned returns the old "pinned" field's value of the UserLibraryEntry entity.
+// If the UserLibraryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserLibraryEntryMutation) OldPinned(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPinned is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPinned requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPinned: %w", err)
+	}
+	return oldValue.Pinned, nil
+}
+
+// ResetPinned resets all changes to the "pinned" field.
+func (m *UserLibraryEntryMutation) ResetPinned() {
+	m.pinned = nil
+}
+
+// SetAddedAt sets the "added_at" field.
+func (m *UserLibraryEntryMutation) SetAddedAt(t time.Time) {
+	m.added_at = &t
+}
+
+// AddedAt returns the value of the "added_at" field in the mutation.
+func (m *UserLibraryEntryMutation) AddedAt() (r time.Time, exists bool) {
+	v := m.added_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAddedAt returns the old "added_at" field's value of the UserLibraryEntry entity.
+// If the UserLibraryEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserLibraryEntryMutation) OldAddedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAddedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAddedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAddedAt: %w", err)
+	}
+	return oldValue.AddedAt, nil
+}
+
+// ResetAddedAt resets all changes to the "added_at" field.
+func (m *UserLibraryEntryMutation) ResetAddedAt() {
+	m.added_at = nil
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (m *UserLibraryEntryMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[userlibraryentry.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *UserLibraryEntryMutation) UserCleared() bool {
+	return m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *UserLibraryEntryMutation) UserIDs() (ids []core.ID) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *UserLibraryEntryMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
+// ClearItem clears the "item" edge to the Item entity.
+func (m *UserLibraryEntryMutation) ClearItem() {
+	m.cleareditem = true
+	m.clearedFields[userlibraryentry.FieldItemID] = struct{}{}
+}
+
+// ItemCleared reports if the "item" edge to the Item entity was cleared.
+func (m *UserLibraryEntryMutation) ItemCleared() bool {
+	return m.cleareditem
+}
+
+// ItemIDs returns the "item" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ItemID instead. It exists only for internal usage by the builders.
+func (m *UserLibraryEntryMutation) ItemIDs() (ids []core.ID) {
+	if id := m.item; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetItem resets all changes to the "item" edge.
+func (m *UserLibraryEntryMutation) ResetItem() {
+	m.item = nil
+	m.cleareditem = false
+}
+
+// Where appends a list predicates to the UserLibraryEntryMutation builder.
+func (m *UserLibraryEntryMutation) Where(ps ...predicate.UserLibraryEntry) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the UserLibraryEntryMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *UserLibraryEntryMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.UserLibraryEntry, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *UserLibraryEntryMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *UserLibraryEntryMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (UserLibraryEntry).
+func (m *UserLibraryEntryMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *UserLibraryEntryMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.user != nil {
+		fields = append(fields, userlibraryentry.FieldUserID)
+	}
+	if m.item != nil {
+		fields = append(fields, userlibraryentry.FieldItemID)
+	}
+	if m.kind != nil {
+		fields = append(fields, userlibraryentry.FieldKind)
+	}
+	if m.pinned != nil {
+		fields = append(fields, userlibraryentry.FieldPinned)
+	}
+	if m.added_at != nil {
+		fields = append(fields, userlibraryentry.FieldAddedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *UserLibraryEntryMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case userlibraryentry.FieldUserID:
+		return m.UserID()
+	case userlibraryentry.FieldItemID:
+		return m.ItemID()
+	case userlibraryentry.FieldKind:
+		return m.Kind()
+	case userlibraryentry.FieldPinned:
+		return m.Pinned()
+	case userlibraryentry.FieldAddedAt:
+		return m.AddedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *UserLibraryEntryMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case userlibraryentry.FieldUserID:
+		return m.OldUserID(ctx)
+	case userlibraryentry.FieldItemID:
+		return m.OldItemID(ctx)
+	case userlibraryentry.FieldKind:
+		return m.OldKind(ctx)
+	case userlibraryentry.FieldPinned:
+		return m.OldPinned(ctx)
+	case userlibraryentry.FieldAddedAt:
+		return m.OldAddedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown UserLibraryEntry field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UserLibraryEntryMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case userlibraryentry.FieldUserID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case userlibraryentry.FieldItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case userlibraryentry.FieldKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case userlibraryentry.FieldPinned:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPinned(v)
+		return nil
+	case userlibraryentry.FieldAddedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAddedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UserLibraryEntry field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *UserLibraryEntryMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *UserLibraryEntryMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UserLibraryEntryMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown UserLibraryEntry numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *UserLibraryEntryMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *UserLibraryEntryMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *UserLibraryEntryMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown UserLibraryEntry nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *UserLibraryEntryMutation) ResetField(name string) error {
+	switch name {
+	case userlibraryentry.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case userlibraryentry.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case userlibraryentry.FieldKind:
+		m.ResetKind()
+		return nil
+	case userlibraryentry.FieldPinned:
+		m.ResetPinned()
+		return nil
+	case userlibraryentry.FieldAddedAt:
+		m.ResetAddedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown UserLibraryEntry field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *UserLibraryEntryMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.user != nil {
+		edges = append(edges, userlibraryentry.EdgeUser)
+	}
+	if m.item != nil {
+		edges = append(edges, userlibraryentry.EdgeItem)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *UserLibraryEntryMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case userlibraryentry.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	case userlibraryentry.EdgeItem:
+		if id := m.item; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *UserLibraryEntryMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *UserLibraryEntryMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *UserLibraryEntryMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.cleareduser {
+		edges = append(edges, userlibraryentry.EdgeUser)
+	}
+	if m.cleareditem {
+		edges = append(edges, userlibraryentry.EdgeItem)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *UserLibraryEntryMutation) EdgeCleared(name string) bool {
+	switch name {
+	case userlibraryentry.EdgeUser:
+		return m.cleareduser
+	case userlibraryentry.EdgeItem:
+		return m.cleareditem
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *UserLibraryEntryMutation) ClearEdge(name string) error {
+	switch name {
+	case userlibraryentry.EdgeUser:
+		m.ClearUser()
+		return nil
+	case userlibraryentry.EdgeItem:
+		m.ClearItem()
+		return nil
+	}
+	return fmt.Errorf("unknown UserLibraryEntry unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *UserLibraryEntryMutation) ResetEdge(name string) error {
+	switch name {
+	case userlibraryentry.EdgeUser:
+		m.ResetUser()
+		return nil
+	case userlibraryentry.EdgeItem:
+		m.ResetItem()
+		return nil
+	}
+	return fmt.Errorf("unknown UserLibraryEntry edge %s", name)
 }
 
 // WantedMutation represents an operation that mutates the Wanted nodes in the graph.

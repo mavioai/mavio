@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/store/internal/ent/audioanalysis"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blocklistentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/credit"
 	"github.com/mavioai/mavio/libs/store/internal/ent/download"
@@ -39,6 +40,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
+	"github.com/mavioai/mavio/libs/store/internal/ent/userlibraryentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/wanted"
 )
 
@@ -486,6 +488,158 @@ func (_c *ItemCreate) SetAlbum(v string) *ItemCreate {
 func (_c *ItemCreate) SetNillableAlbum(v *string) *ItemCreate {
 	if v != nil {
 		_c.SetAlbum(*v)
+	}
+	return _c
+}
+
+// SetReleaseType sets the "release_type" field.
+func (_c *ItemCreate) SetReleaseType(v string) *ItemCreate {
+	_c.mutation.SetReleaseType(v)
+	return _c
+}
+
+// SetNillableReleaseType sets the "release_type" field if the given value is not nil.
+func (_c *ItemCreate) SetNillableReleaseType(v *string) *ItemCreate {
+	if v != nil {
+		_c.SetReleaseType(*v)
+	}
+	return _c
+}
+
+// SetReleaseEdition sets the "release_edition" field.
+func (_c *ItemCreate) SetReleaseEdition(v string) *ItemCreate {
+	_c.mutation.SetReleaseEdition(v)
+	return _c
+}
+
+// SetNillableReleaseEdition sets the "release_edition" field if the given value is not nil.
+func (_c *ItemCreate) SetNillableReleaseEdition(v *string) *ItemCreate {
+	if v != nil {
+		_c.SetReleaseEdition(*v)
+	}
+	return _c
+}
+
+// SetCatalogNumber sets the "catalog_number" field.
+func (_c *ItemCreate) SetCatalogNumber(v string) *ItemCreate {
+	_c.mutation.SetCatalogNumber(v)
+	return _c
+}
+
+// SetNillableCatalogNumber sets the "catalog_number" field if the given value is not nil.
+func (_c *ItemCreate) SetNillableCatalogNumber(v *string) *ItemCreate {
+	if v != nil {
+		_c.SetCatalogNumber(*v)
+	}
+	return _c
+}
+
+// SetDiscSubtitle sets the "disc_subtitle" field.
+func (_c *ItemCreate) SetDiscSubtitle(v string) *ItemCreate {
+	_c.mutation.SetDiscSubtitle(v)
+	return _c
+}
+
+// SetNillableDiscSubtitle sets the "disc_subtitle" field if the given value is not nil.
+func (_c *ItemCreate) SetNillableDiscSubtitle(v *string) *ItemCreate {
+	if v != nil {
+		_c.SetDiscSubtitle(*v)
+	}
+	return _c
+}
+
+// SetIsrc sets the "isrc" field.
+func (_c *ItemCreate) SetIsrc(v string) *ItemCreate {
+	_c.mutation.SetIsrc(v)
+	return _c
+}
+
+// SetNillableIsrc sets the "isrc" field if the given value is not nil.
+func (_c *ItemCreate) SetNillableIsrc(v *string) *ItemCreate {
+	if v != nil {
+		_c.SetIsrc(*v)
+	}
+	return _c
+}
+
+// SetAudioFingerprint sets the "audio_fingerprint" field.
+func (_c *ItemCreate) SetAudioFingerprint(v string) *ItemCreate {
+	_c.mutation.SetAudioFingerprint(v)
+	return _c
+}
+
+// SetNillableAudioFingerprint sets the "audio_fingerprint" field if the given value is not nil.
+func (_c *ItemCreate) SetNillableAudioFingerprint(v *string) *ItemCreate {
+	if v != nil {
+		_c.SetAudioFingerprint(*v)
+	}
+	return _c
+}
+
+// SetPopularity sets the "popularity" field.
+func (_c *ItemCreate) SetPopularity(v float64) *ItemCreate {
+	_c.mutation.SetPopularity(v)
+	return _c
+}
+
+// SetNillablePopularity sets the "popularity" field if the given value is not nil.
+func (_c *ItemCreate) SetNillablePopularity(v *float64) *ItemCreate {
+	if v != nil {
+		_c.SetPopularity(*v)
+	}
+	return _c
+}
+
+// SetTemporary sets the "temporary" field.
+func (_c *ItemCreate) SetTemporary(v bool) *ItemCreate {
+	_c.mutation.SetTemporary(v)
+	return _c
+}
+
+// SetNillableTemporary sets the "temporary" field if the given value is not nil.
+func (_c *ItemCreate) SetNillableTemporary(v *bool) *ItemCreate {
+	if v != nil {
+		_c.SetTemporary(*v)
+	}
+	return _c
+}
+
+// SetPalette sets the "palette" field.
+func (_c *ItemCreate) SetPalette(v *core.CoverPalette) *ItemCreate {
+	_c.mutation.SetPalette(v)
+	return _c
+}
+
+// SetPlaylistMode sets the "playlist_mode" field.
+func (_c *ItemCreate) SetPlaylistMode(v string) *ItemCreate {
+	_c.mutation.SetPlaylistMode(v)
+	return _c
+}
+
+// SetNillablePlaylistMode sets the "playlist_mode" field if the given value is not nil.
+func (_c *ItemCreate) SetNillablePlaylistMode(v *string) *ItemCreate {
+	if v != nil {
+		_c.SetPlaylistMode(*v)
+	}
+	return _c
+}
+
+// SetSmartRules sets the "smart_rules" field.
+func (_c *ItemCreate) SetSmartRules(v *core.SmartRuleGroup) *ItemCreate {
+	_c.mutation.SetSmartRules(v)
+	return _c
+}
+
+// SetFlowID sets the "flow_id" field.
+func (_c *ItemCreate) SetFlowID(v core.ID) *ItemCreate {
+	_c.mutation.SetFlowID(v)
+	return _c
+}
+
+// SetNillableFlowID sets the "flow_id" field if the given value is not nil.
+func (_c *ItemCreate) SetNillableFlowID(v *core.ID) *ItemCreate {
+	if v != nil {
+		_c.SetFlowID(*v)
 	}
 	return _c
 }
@@ -1377,6 +1531,40 @@ func (_c *ItemCreate) SetSubtitleWanted(v *SubtitleWanted) *ItemCreate {
 	return _c.SetSubtitleWantedID(v.ID)
 }
 
+// SetAudioAnalysisID sets the "audio_analysis" edge to the AudioAnalysis entity by ID.
+func (_c *ItemCreate) SetAudioAnalysisID(id int) *ItemCreate {
+	_c.mutation.SetAudioAnalysisID(id)
+	return _c
+}
+
+// SetNillableAudioAnalysisID sets the "audio_analysis" edge to the AudioAnalysis entity by ID if the given value is not nil.
+func (_c *ItemCreate) SetNillableAudioAnalysisID(id *int) *ItemCreate {
+	if id != nil {
+		_c = _c.SetAudioAnalysisID(*id)
+	}
+	return _c
+}
+
+// SetAudioAnalysis sets the "audio_analysis" edge to the AudioAnalysis entity.
+func (_c *ItemCreate) SetAudioAnalysis(v *AudioAnalysis) *ItemCreate {
+	return _c.SetAudioAnalysisID(v.ID)
+}
+
+// AddUserLibraryEntryIDs adds the "user_library_entries" edge to the UserLibraryEntry entity by IDs.
+func (_c *ItemCreate) AddUserLibraryEntryIDs(ids ...core.ID) *ItemCreate {
+	_c.mutation.AddUserLibraryEntryIDs(ids...)
+	return _c
+}
+
+// AddUserLibraryEntries adds the "user_library_entries" edges to the UserLibraryEntry entity.
+func (_c *ItemCreate) AddUserLibraryEntries(v ...*UserLibraryEntry) *ItemCreate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddUserLibraryEntryIDs(ids...)
+}
+
 // Mutation returns the ItemMutation object of the builder.
 func (_c *ItemCreate) Mutation() *ItemMutation {
 	return _c.mutation
@@ -1491,6 +1679,42 @@ func (_c *ItemCreate) defaults() {
 	if _, ok := _c.mutation.Album(); !ok {
 		v := item.DefaultAlbum
 		_c.mutation.SetAlbum(v)
+	}
+	if _, ok := _c.mutation.ReleaseType(); !ok {
+		v := item.DefaultReleaseType
+		_c.mutation.SetReleaseType(v)
+	}
+	if _, ok := _c.mutation.ReleaseEdition(); !ok {
+		v := item.DefaultReleaseEdition
+		_c.mutation.SetReleaseEdition(v)
+	}
+	if _, ok := _c.mutation.CatalogNumber(); !ok {
+		v := item.DefaultCatalogNumber
+		_c.mutation.SetCatalogNumber(v)
+	}
+	if _, ok := _c.mutation.DiscSubtitle(); !ok {
+		v := item.DefaultDiscSubtitle
+		_c.mutation.SetDiscSubtitle(v)
+	}
+	if _, ok := _c.mutation.Isrc(); !ok {
+		v := item.DefaultIsrc
+		_c.mutation.SetIsrc(v)
+	}
+	if _, ok := _c.mutation.AudioFingerprint(); !ok {
+		v := item.DefaultAudioFingerprint
+		_c.mutation.SetAudioFingerprint(v)
+	}
+	if _, ok := _c.mutation.Popularity(); !ok {
+		v := item.DefaultPopularity
+		_c.mutation.SetPopularity(v)
+	}
+	if _, ok := _c.mutation.Temporary(); !ok {
+		v := item.DefaultTemporary
+		_c.mutation.SetTemporary(v)
+	}
+	if _, ok := _c.mutation.PlaylistMode(); !ok {
+		v := item.DefaultPlaylistMode
+		_c.mutation.SetPlaylistMode(v)
 	}
 	if _, ok := _c.mutation.SeriesStatus(); !ok {
 		v := item.DefaultSeriesStatus
@@ -1642,6 +1866,33 @@ func (_c *ItemCreate) check() error {
 	}
 	if _, ok := _c.mutation.Album(); !ok {
 		return &ValidationError{Name: "album", err: errors.New(`ent: missing required field "Item.album"`)}
+	}
+	if _, ok := _c.mutation.ReleaseType(); !ok {
+		return &ValidationError{Name: "release_type", err: errors.New(`ent: missing required field "Item.release_type"`)}
+	}
+	if _, ok := _c.mutation.ReleaseEdition(); !ok {
+		return &ValidationError{Name: "release_edition", err: errors.New(`ent: missing required field "Item.release_edition"`)}
+	}
+	if _, ok := _c.mutation.CatalogNumber(); !ok {
+		return &ValidationError{Name: "catalog_number", err: errors.New(`ent: missing required field "Item.catalog_number"`)}
+	}
+	if _, ok := _c.mutation.DiscSubtitle(); !ok {
+		return &ValidationError{Name: "disc_subtitle", err: errors.New(`ent: missing required field "Item.disc_subtitle"`)}
+	}
+	if _, ok := _c.mutation.Isrc(); !ok {
+		return &ValidationError{Name: "isrc", err: errors.New(`ent: missing required field "Item.isrc"`)}
+	}
+	if _, ok := _c.mutation.AudioFingerprint(); !ok {
+		return &ValidationError{Name: "audio_fingerprint", err: errors.New(`ent: missing required field "Item.audio_fingerprint"`)}
+	}
+	if _, ok := _c.mutation.Popularity(); !ok {
+		return &ValidationError{Name: "popularity", err: errors.New(`ent: missing required field "Item.popularity"`)}
+	}
+	if _, ok := _c.mutation.Temporary(); !ok {
+		return &ValidationError{Name: "temporary", err: errors.New(`ent: missing required field "Item.temporary"`)}
+	}
+	if _, ok := _c.mutation.PlaylistMode(); !ok {
+		return &ValidationError{Name: "playlist_mode", err: errors.New(`ent: missing required field "Item.playlist_mode"`)}
 	}
 	if _, ok := _c.mutation.SeriesStatus(); !ok {
 		return &ValidationError{Name: "series_status", err: errors.New(`ent: missing required field "Item.series_status"`)}
@@ -1871,6 +2122,54 @@ func (_c *ItemCreate) createSpec() (*Item, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Album(); ok {
 		_spec.SetField(item.FieldAlbum, field.TypeString, value)
 		_node.Album = value
+	}
+	if value, ok := _c.mutation.ReleaseType(); ok {
+		_spec.SetField(item.FieldReleaseType, field.TypeString, value)
+		_node.ReleaseType = value
+	}
+	if value, ok := _c.mutation.ReleaseEdition(); ok {
+		_spec.SetField(item.FieldReleaseEdition, field.TypeString, value)
+		_node.ReleaseEdition = value
+	}
+	if value, ok := _c.mutation.CatalogNumber(); ok {
+		_spec.SetField(item.FieldCatalogNumber, field.TypeString, value)
+		_node.CatalogNumber = value
+	}
+	if value, ok := _c.mutation.DiscSubtitle(); ok {
+		_spec.SetField(item.FieldDiscSubtitle, field.TypeString, value)
+		_node.DiscSubtitle = value
+	}
+	if value, ok := _c.mutation.Isrc(); ok {
+		_spec.SetField(item.FieldIsrc, field.TypeString, value)
+		_node.Isrc = value
+	}
+	if value, ok := _c.mutation.AudioFingerprint(); ok {
+		_spec.SetField(item.FieldAudioFingerprint, field.TypeString, value)
+		_node.AudioFingerprint = value
+	}
+	if value, ok := _c.mutation.Popularity(); ok {
+		_spec.SetField(item.FieldPopularity, field.TypeFloat64, value)
+		_node.Popularity = value
+	}
+	if value, ok := _c.mutation.Temporary(); ok {
+		_spec.SetField(item.FieldTemporary, field.TypeBool, value)
+		_node.Temporary = value
+	}
+	if value, ok := _c.mutation.Palette(); ok {
+		_spec.SetField(item.FieldPalette, field.TypeJSON, value)
+		_node.Palette = value
+	}
+	if value, ok := _c.mutation.PlaylistMode(); ok {
+		_spec.SetField(item.FieldPlaylistMode, field.TypeString, value)
+		_node.PlaylistMode = value
+	}
+	if value, ok := _c.mutation.SmartRules(); ok {
+		_spec.SetField(item.FieldSmartRules, field.TypeJSON, value)
+		_node.SmartRules = value
+	}
+	if value, ok := _c.mutation.FlowID(); ok {
+		_spec.SetField(item.FieldFlowID, field.TypeUUID, value)
+		_node.FlowID = &value
 	}
 	if value, ok := _c.mutation.SeriesStatus(); ok {
 		_spec.SetField(item.FieldSeriesStatus, field.TypeString, value)
@@ -2500,6 +2799,38 @@ func (_c *ItemCreate) createSpec() (*Item, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.AudioAnalysisIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   item.AudioAnalysisTable,
+			Columns: []string{item.AudioAnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(audioanalysis.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.UserLibraryEntriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.UserLibraryEntriesTable,
+			Columns: []string{item.UserLibraryEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userlibraryentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	return _node, _spec
 }
 
@@ -3101,6 +3432,174 @@ func (u *ItemUpsert) SetAlbum(v string) *ItemUpsert {
 // UpdateAlbum sets the "album" field to the value that was provided on create.
 func (u *ItemUpsert) UpdateAlbum() *ItemUpsert {
 	u.SetExcluded(item.FieldAlbum)
+	return u
+}
+
+// SetReleaseType sets the "release_type" field.
+func (u *ItemUpsert) SetReleaseType(v string) *ItemUpsert {
+	u.Set(item.FieldReleaseType, v)
+	return u
+}
+
+// UpdateReleaseType sets the "release_type" field to the value that was provided on create.
+func (u *ItemUpsert) UpdateReleaseType() *ItemUpsert {
+	u.SetExcluded(item.FieldReleaseType)
+	return u
+}
+
+// SetReleaseEdition sets the "release_edition" field.
+func (u *ItemUpsert) SetReleaseEdition(v string) *ItemUpsert {
+	u.Set(item.FieldReleaseEdition, v)
+	return u
+}
+
+// UpdateReleaseEdition sets the "release_edition" field to the value that was provided on create.
+func (u *ItemUpsert) UpdateReleaseEdition() *ItemUpsert {
+	u.SetExcluded(item.FieldReleaseEdition)
+	return u
+}
+
+// SetCatalogNumber sets the "catalog_number" field.
+func (u *ItemUpsert) SetCatalogNumber(v string) *ItemUpsert {
+	u.Set(item.FieldCatalogNumber, v)
+	return u
+}
+
+// UpdateCatalogNumber sets the "catalog_number" field to the value that was provided on create.
+func (u *ItemUpsert) UpdateCatalogNumber() *ItemUpsert {
+	u.SetExcluded(item.FieldCatalogNumber)
+	return u
+}
+
+// SetDiscSubtitle sets the "disc_subtitle" field.
+func (u *ItemUpsert) SetDiscSubtitle(v string) *ItemUpsert {
+	u.Set(item.FieldDiscSubtitle, v)
+	return u
+}
+
+// UpdateDiscSubtitle sets the "disc_subtitle" field to the value that was provided on create.
+func (u *ItemUpsert) UpdateDiscSubtitle() *ItemUpsert {
+	u.SetExcluded(item.FieldDiscSubtitle)
+	return u
+}
+
+// SetIsrc sets the "isrc" field.
+func (u *ItemUpsert) SetIsrc(v string) *ItemUpsert {
+	u.Set(item.FieldIsrc, v)
+	return u
+}
+
+// UpdateIsrc sets the "isrc" field to the value that was provided on create.
+func (u *ItemUpsert) UpdateIsrc() *ItemUpsert {
+	u.SetExcluded(item.FieldIsrc)
+	return u
+}
+
+// SetAudioFingerprint sets the "audio_fingerprint" field.
+func (u *ItemUpsert) SetAudioFingerprint(v string) *ItemUpsert {
+	u.Set(item.FieldAudioFingerprint, v)
+	return u
+}
+
+// UpdateAudioFingerprint sets the "audio_fingerprint" field to the value that was provided on create.
+func (u *ItemUpsert) UpdateAudioFingerprint() *ItemUpsert {
+	u.SetExcluded(item.FieldAudioFingerprint)
+	return u
+}
+
+// SetPopularity sets the "popularity" field.
+func (u *ItemUpsert) SetPopularity(v float64) *ItemUpsert {
+	u.Set(item.FieldPopularity, v)
+	return u
+}
+
+// UpdatePopularity sets the "popularity" field to the value that was provided on create.
+func (u *ItemUpsert) UpdatePopularity() *ItemUpsert {
+	u.SetExcluded(item.FieldPopularity)
+	return u
+}
+
+// AddPopularity adds v to the "popularity" field.
+func (u *ItemUpsert) AddPopularity(v float64) *ItemUpsert {
+	u.Add(item.FieldPopularity, v)
+	return u
+}
+
+// SetTemporary sets the "temporary" field.
+func (u *ItemUpsert) SetTemporary(v bool) *ItemUpsert {
+	u.Set(item.FieldTemporary, v)
+	return u
+}
+
+// UpdateTemporary sets the "temporary" field to the value that was provided on create.
+func (u *ItemUpsert) UpdateTemporary() *ItemUpsert {
+	u.SetExcluded(item.FieldTemporary)
+	return u
+}
+
+// SetPalette sets the "palette" field.
+func (u *ItemUpsert) SetPalette(v *core.CoverPalette) *ItemUpsert {
+	u.Set(item.FieldPalette, v)
+	return u
+}
+
+// UpdatePalette sets the "palette" field to the value that was provided on create.
+func (u *ItemUpsert) UpdatePalette() *ItemUpsert {
+	u.SetExcluded(item.FieldPalette)
+	return u
+}
+
+// ClearPalette clears the value of the "palette" field.
+func (u *ItemUpsert) ClearPalette() *ItemUpsert {
+	u.SetNull(item.FieldPalette)
+	return u
+}
+
+// SetPlaylistMode sets the "playlist_mode" field.
+func (u *ItemUpsert) SetPlaylistMode(v string) *ItemUpsert {
+	u.Set(item.FieldPlaylistMode, v)
+	return u
+}
+
+// UpdatePlaylistMode sets the "playlist_mode" field to the value that was provided on create.
+func (u *ItemUpsert) UpdatePlaylistMode() *ItemUpsert {
+	u.SetExcluded(item.FieldPlaylistMode)
+	return u
+}
+
+// SetSmartRules sets the "smart_rules" field.
+func (u *ItemUpsert) SetSmartRules(v *core.SmartRuleGroup) *ItemUpsert {
+	u.Set(item.FieldSmartRules, v)
+	return u
+}
+
+// UpdateSmartRules sets the "smart_rules" field to the value that was provided on create.
+func (u *ItemUpsert) UpdateSmartRules() *ItemUpsert {
+	u.SetExcluded(item.FieldSmartRules)
+	return u
+}
+
+// ClearSmartRules clears the value of the "smart_rules" field.
+func (u *ItemUpsert) ClearSmartRules() *ItemUpsert {
+	u.SetNull(item.FieldSmartRules)
+	return u
+}
+
+// SetFlowID sets the "flow_id" field.
+func (u *ItemUpsert) SetFlowID(v core.ID) *ItemUpsert {
+	u.Set(item.FieldFlowID, v)
+	return u
+}
+
+// UpdateFlowID sets the "flow_id" field to the value that was provided on create.
+func (u *ItemUpsert) UpdateFlowID() *ItemUpsert {
+	u.SetExcluded(item.FieldFlowID)
+	return u
+}
+
+// ClearFlowID clears the value of the "flow_id" field.
+func (u *ItemUpsert) ClearFlowID() *ItemUpsert {
+	u.SetNull(item.FieldFlowID)
 	return u
 }
 
@@ -4339,6 +4838,202 @@ func (u *ItemUpsertOne) SetAlbum(v string) *ItemUpsertOne {
 func (u *ItemUpsertOne) UpdateAlbum() *ItemUpsertOne {
 	return u.Update(func(s *ItemUpsert) {
 		s.UpdateAlbum()
+	})
+}
+
+// SetReleaseType sets the "release_type" field.
+func (u *ItemUpsertOne) SetReleaseType(v string) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetReleaseType(v)
+	})
+}
+
+// UpdateReleaseType sets the "release_type" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdateReleaseType() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateReleaseType()
+	})
+}
+
+// SetReleaseEdition sets the "release_edition" field.
+func (u *ItemUpsertOne) SetReleaseEdition(v string) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetReleaseEdition(v)
+	})
+}
+
+// UpdateReleaseEdition sets the "release_edition" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdateReleaseEdition() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateReleaseEdition()
+	})
+}
+
+// SetCatalogNumber sets the "catalog_number" field.
+func (u *ItemUpsertOne) SetCatalogNumber(v string) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetCatalogNumber(v)
+	})
+}
+
+// UpdateCatalogNumber sets the "catalog_number" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdateCatalogNumber() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateCatalogNumber()
+	})
+}
+
+// SetDiscSubtitle sets the "disc_subtitle" field.
+func (u *ItemUpsertOne) SetDiscSubtitle(v string) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetDiscSubtitle(v)
+	})
+}
+
+// UpdateDiscSubtitle sets the "disc_subtitle" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdateDiscSubtitle() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateDiscSubtitle()
+	})
+}
+
+// SetIsrc sets the "isrc" field.
+func (u *ItemUpsertOne) SetIsrc(v string) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetIsrc(v)
+	})
+}
+
+// UpdateIsrc sets the "isrc" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdateIsrc() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateIsrc()
+	})
+}
+
+// SetAudioFingerprint sets the "audio_fingerprint" field.
+func (u *ItemUpsertOne) SetAudioFingerprint(v string) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetAudioFingerprint(v)
+	})
+}
+
+// UpdateAudioFingerprint sets the "audio_fingerprint" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdateAudioFingerprint() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateAudioFingerprint()
+	})
+}
+
+// SetPopularity sets the "popularity" field.
+func (u *ItemUpsertOne) SetPopularity(v float64) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetPopularity(v)
+	})
+}
+
+// AddPopularity adds v to the "popularity" field.
+func (u *ItemUpsertOne) AddPopularity(v float64) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.AddPopularity(v)
+	})
+}
+
+// UpdatePopularity sets the "popularity" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdatePopularity() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdatePopularity()
+	})
+}
+
+// SetTemporary sets the "temporary" field.
+func (u *ItemUpsertOne) SetTemporary(v bool) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetTemporary(v)
+	})
+}
+
+// UpdateTemporary sets the "temporary" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdateTemporary() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateTemporary()
+	})
+}
+
+// SetPalette sets the "palette" field.
+func (u *ItemUpsertOne) SetPalette(v *core.CoverPalette) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetPalette(v)
+	})
+}
+
+// UpdatePalette sets the "palette" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdatePalette() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdatePalette()
+	})
+}
+
+// ClearPalette clears the value of the "palette" field.
+func (u *ItemUpsertOne) ClearPalette() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.ClearPalette()
+	})
+}
+
+// SetPlaylistMode sets the "playlist_mode" field.
+func (u *ItemUpsertOne) SetPlaylistMode(v string) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetPlaylistMode(v)
+	})
+}
+
+// UpdatePlaylistMode sets the "playlist_mode" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdatePlaylistMode() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdatePlaylistMode()
+	})
+}
+
+// SetSmartRules sets the "smart_rules" field.
+func (u *ItemUpsertOne) SetSmartRules(v *core.SmartRuleGroup) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetSmartRules(v)
+	})
+}
+
+// UpdateSmartRules sets the "smart_rules" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdateSmartRules() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateSmartRules()
+	})
+}
+
+// ClearSmartRules clears the value of the "smart_rules" field.
+func (u *ItemUpsertOne) ClearSmartRules() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.ClearSmartRules()
+	})
+}
+
+// SetFlowID sets the "flow_id" field.
+func (u *ItemUpsertOne) SetFlowID(v core.ID) *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetFlowID(v)
+	})
+}
+
+// UpdateFlowID sets the "flow_id" field to the value that was provided on create.
+func (u *ItemUpsertOne) UpdateFlowID() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateFlowID()
+	})
+}
+
+// ClearFlowID clears the value of the "flow_id" field.
+func (u *ItemUpsertOne) ClearFlowID() *ItemUpsertOne {
+	return u.Update(func(s *ItemUpsert) {
+		s.ClearFlowID()
 	})
 }
 
@@ -5835,6 +6530,202 @@ func (u *ItemUpsertBulk) SetAlbum(v string) *ItemUpsertBulk {
 func (u *ItemUpsertBulk) UpdateAlbum() *ItemUpsertBulk {
 	return u.Update(func(s *ItemUpsert) {
 		s.UpdateAlbum()
+	})
+}
+
+// SetReleaseType sets the "release_type" field.
+func (u *ItemUpsertBulk) SetReleaseType(v string) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetReleaseType(v)
+	})
+}
+
+// UpdateReleaseType sets the "release_type" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdateReleaseType() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateReleaseType()
+	})
+}
+
+// SetReleaseEdition sets the "release_edition" field.
+func (u *ItemUpsertBulk) SetReleaseEdition(v string) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetReleaseEdition(v)
+	})
+}
+
+// UpdateReleaseEdition sets the "release_edition" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdateReleaseEdition() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateReleaseEdition()
+	})
+}
+
+// SetCatalogNumber sets the "catalog_number" field.
+func (u *ItemUpsertBulk) SetCatalogNumber(v string) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetCatalogNumber(v)
+	})
+}
+
+// UpdateCatalogNumber sets the "catalog_number" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdateCatalogNumber() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateCatalogNumber()
+	})
+}
+
+// SetDiscSubtitle sets the "disc_subtitle" field.
+func (u *ItemUpsertBulk) SetDiscSubtitle(v string) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetDiscSubtitle(v)
+	})
+}
+
+// UpdateDiscSubtitle sets the "disc_subtitle" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdateDiscSubtitle() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateDiscSubtitle()
+	})
+}
+
+// SetIsrc sets the "isrc" field.
+func (u *ItemUpsertBulk) SetIsrc(v string) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetIsrc(v)
+	})
+}
+
+// UpdateIsrc sets the "isrc" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdateIsrc() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateIsrc()
+	})
+}
+
+// SetAudioFingerprint sets the "audio_fingerprint" field.
+func (u *ItemUpsertBulk) SetAudioFingerprint(v string) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetAudioFingerprint(v)
+	})
+}
+
+// UpdateAudioFingerprint sets the "audio_fingerprint" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdateAudioFingerprint() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateAudioFingerprint()
+	})
+}
+
+// SetPopularity sets the "popularity" field.
+func (u *ItemUpsertBulk) SetPopularity(v float64) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetPopularity(v)
+	})
+}
+
+// AddPopularity adds v to the "popularity" field.
+func (u *ItemUpsertBulk) AddPopularity(v float64) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.AddPopularity(v)
+	})
+}
+
+// UpdatePopularity sets the "popularity" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdatePopularity() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdatePopularity()
+	})
+}
+
+// SetTemporary sets the "temporary" field.
+func (u *ItemUpsertBulk) SetTemporary(v bool) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetTemporary(v)
+	})
+}
+
+// UpdateTemporary sets the "temporary" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdateTemporary() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateTemporary()
+	})
+}
+
+// SetPalette sets the "palette" field.
+func (u *ItemUpsertBulk) SetPalette(v *core.CoverPalette) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetPalette(v)
+	})
+}
+
+// UpdatePalette sets the "palette" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdatePalette() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdatePalette()
+	})
+}
+
+// ClearPalette clears the value of the "palette" field.
+func (u *ItemUpsertBulk) ClearPalette() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.ClearPalette()
+	})
+}
+
+// SetPlaylistMode sets the "playlist_mode" field.
+func (u *ItemUpsertBulk) SetPlaylistMode(v string) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetPlaylistMode(v)
+	})
+}
+
+// UpdatePlaylistMode sets the "playlist_mode" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdatePlaylistMode() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdatePlaylistMode()
+	})
+}
+
+// SetSmartRules sets the "smart_rules" field.
+func (u *ItemUpsertBulk) SetSmartRules(v *core.SmartRuleGroup) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetSmartRules(v)
+	})
+}
+
+// UpdateSmartRules sets the "smart_rules" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdateSmartRules() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateSmartRules()
+	})
+}
+
+// ClearSmartRules clears the value of the "smart_rules" field.
+func (u *ItemUpsertBulk) ClearSmartRules() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.ClearSmartRules()
+	})
+}
+
+// SetFlowID sets the "flow_id" field.
+func (u *ItemUpsertBulk) SetFlowID(v core.ID) *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.SetFlowID(v)
+	})
+}
+
+// UpdateFlowID sets the "flow_id" field to the value that was provided on create.
+func (u *ItemUpsertBulk) UpdateFlowID() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.UpdateFlowID()
+	})
+}
+
+// ClearFlowID clears the value of the "flow_id" field.
+func (u *ItemUpsertBulk) ClearFlowID() *ItemUpsertBulk {
+	return u.Update(func(s *ItemUpsert) {
+		s.ClearFlowID()
 	})
 }
 

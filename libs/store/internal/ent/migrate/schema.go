@@ -57,6 +57,42 @@ var (
 			},
 		},
 	}
+	// AudioAnalysesColumns holds the columns for the "audio_analyses" table.
+	AudioAnalysesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "loudness_lufs", Type: field.TypeFloat64, Default: -18},
+		{Name: "true_peak_dbtp", Type: field.TypeFloat64, Default: -1},
+		{Name: "fade_in", Type: field.TypeInt64, Default: 0},
+		{Name: "fade_out", Type: field.TypeInt64, Default: 0},
+		{Name: "bpm", Type: field.TypeFloat64, Default: 0},
+		{Name: "bpm_confidence", Type: field.TypeFloat64, Default: 0},
+		{Name: "musical_key", Type: field.TypeString, Default: ""},
+		{Name: "key_confidence", Type: field.TypeFloat64, Default: 0},
+		{Name: "energy", Type: field.TypeFloat64, Default: 0},
+		{Name: "danceability", Type: field.TypeFloat64, Default: 0},
+		{Name: "valence", Type: field.TypeFloat64, Default: 0},
+		{Name: "acousticness", Type: field.TypeFloat64, Default: 0},
+		{Name: "waveform_peaks", Type: field.TypeBytes, Nullable: true},
+		{Name: "fingerprint", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "embedding", Type: field.TypeJSON, Nullable: true},
+		{Name: "embedding_model", Type: field.TypeString, Default: ""},
+		{Name: "analyzed_at", Type: field.TypeTime},
+		{Name: "item_id", Type: field.TypeUUID, Unique: true},
+	}
+	// AudioAnalysesTable holds the schema information for the "audio_analyses" table.
+	AudioAnalysesTable = &schema.Table{
+		Name:       "audio_analyses",
+		Columns:    AudioAnalysesColumns,
+		PrimaryKey: []*schema.Column{AudioAnalysesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "audio_analyses_items_audio_analysis",
+				Columns:    []*schema.Column{AudioAnalysesColumns[18]},
+				RefColumns: []*schema.Column{ItemsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// AuthSessionsColumns holds the columns for the "auth_sessions" table.
 	AuthSessionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -472,6 +508,50 @@ var (
 			},
 		},
 	}
+	// FlowConfigsColumns holds the columns for the "flow_configs" table.
+	FlowConfigsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "library_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "name", Type: field.TypeString},
+		{Name: "seed_kind", Type: field.TypeString},
+		{Name: "seed_value", Type: field.TypeString, Default: ""},
+		{Name: "target_count", Type: field.TypeInt, Default: 25},
+		{Name: "rotate_every_hours", Type: field.TypeInt, Default: 24},
+		{Name: "download_budget_mb", Type: field.TypeInt, Default: 500},
+		{Name: "playlist_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "last_rotated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "next_rotate_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "user_id", Type: field.TypeUUID},
+	}
+	// FlowConfigsTable holds the schema information for the "flow_configs" table.
+	FlowConfigsTable = &schema.Table{
+		Name:       "flow_configs",
+		Columns:    FlowConfigsColumns,
+		PrimaryKey: []*schema.Column{FlowConfigsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "flow_configs_users_flows",
+				Columns:    []*schema.Column{FlowConfigsColumns[14]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "flowconfig_user_id_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{FlowConfigsColumns[14], FlowConfigsColumns[12]},
+			},
+			{
+				Name:    "flowconfig_enabled_next_rotate_at",
+				Unique:  false,
+				Columns: []*schema.Column{FlowConfigsColumns[9], FlowConfigsColumns[11]},
+			},
+		},
+	}
 	// FolderStatesColumns holds the columns for the "folder_states" table.
 	FolderStatesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -862,6 +942,18 @@ var (
 		{Name: "aspect_ratio", Type: field.TypeString, Default: ""},
 		{Name: "video_3d_format", Type: field.TypeString, Default: ""},
 		{Name: "album", Type: field.TypeString, Default: ""},
+		{Name: "release_type", Type: field.TypeString, Default: ""},
+		{Name: "release_edition", Type: field.TypeString, Default: ""},
+		{Name: "catalog_number", Type: field.TypeString, Default: ""},
+		{Name: "disc_subtitle", Type: field.TypeString, Default: ""},
+		{Name: "isrc", Type: field.TypeString, Default: ""},
+		{Name: "audio_fingerprint", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "popularity", Type: field.TypeFloat64, Default: 0},
+		{Name: "temporary", Type: field.TypeBool, Default: false},
+		{Name: "palette", Type: field.TypeJSON, Nullable: true},
+		{Name: "playlist_mode", Type: field.TypeString, Default: ""},
+		{Name: "smart_rules", Type: field.TypeJSON, Nullable: true},
+		{Name: "flow_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "series_status", Type: field.TypeString, Default: ""},
 		{Name: "air_days", Type: field.TypeJSON, Nullable: true},
 		{Name: "air_time", Type: field.TypeString, Default: ""},
@@ -907,25 +999,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "items_items_children",
-				Columns:    []*schema.Column{ItemsColumns[67]},
+				Columns:    []*schema.Column{ItemsColumns[79]},
 				RefColumns: []*schema.Column{ItemsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "items_items_extras",
-				Columns:    []*schema.Column{ItemsColumns[68]},
+				Columns:    []*schema.Column{ItemsColumns[80]},
 				RefColumns: []*schema.Column{ItemsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "items_libraries_items",
-				Columns:    []*schema.Column{ItemsColumns[69]},
+				Columns:    []*schema.Column{ItemsColumns[81]},
 				RefColumns: []*schema.Column{LibrariesColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "items_users_playlists",
-				Columns:    []*schema.Column{ItemsColumns[70]},
+				Columns:    []*schema.Column{ItemsColumns[82]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -934,7 +1026,7 @@ var (
 			{
 				Name:    "item_library_id_path",
 				Unique:  true,
-				Columns: []*schema.Column{ItemsColumns[69], ItemsColumns[12]},
+				Columns: []*schema.Column{ItemsColumns[81], ItemsColumns[12]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "path <> ''",
 				},
@@ -942,32 +1034,32 @@ var (
 			{
 				Name:    "item_parent_id_sort_key",
 				Unique:  false,
-				Columns: []*schema.Column{ItemsColumns[67], ItemsColumns[4]},
+				Columns: []*schema.Column{ItemsColumns[79], ItemsColumns[4]},
 			},
 			{
 				Name:    "item_library_id_kind_sort_key",
 				Unique:  false,
-				Columns: []*schema.Column{ItemsColumns[69], ItemsColumns[1], ItemsColumns[4]},
+				Columns: []*schema.Column{ItemsColumns[81], ItemsColumns[1], ItemsColumns[4]},
 			},
 			{
 				Name:    "item_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{ItemsColumns[68]},
+				Columns: []*schema.Column{ItemsColumns[80]},
 			},
 			{
 				Name:    "item_date_added",
 				Unique:  false,
-				Columns: []*schema.Column{ItemsColumns[48]},
+				Columns: []*schema.Column{ItemsColumns[60]},
 			},
 			{
 				Name:    "item_library_id_scan_generation",
 				Unique:  false,
-				Columns: []*schema.Column{ItemsColumns[69], ItemsColumns[51]},
+				Columns: []*schema.Column{ItemsColumns[81], ItemsColumns[63]},
 			},
 			{
 				Name:    "item_library_id_code_key",
 				Unique:  true,
-				Columns: []*schema.Column{ItemsColumns[69], ItemsColumns[64]},
+				Columns: []*schema.Column{ItemsColumns[81], ItemsColumns[76]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "code_key <> ''",
 				},
@@ -1251,6 +1343,8 @@ var (
 		{Name: "size", Type: field.TypeInt64, Default: 0},
 		{Name: "modified", Type: field.TypeTime, Nullable: true},
 		{Name: "duration", Type: field.TypeInt64, Default: 0},
+		{Name: "cue_start", Type: field.TypeInt64, Default: 0},
+		{Name: "cue_end", Type: field.TypeInt64, Default: 0},
 		{Name: "bitrate", Type: field.TypeInt64, Default: 0},
 		{Name: "streams", Type: field.TypeJSON, Nullable: true},
 		{Name: "chapters", Type: field.TypeJSON, Nullable: true},
@@ -1267,7 +1361,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "media_sources_items_media_sources",
-				Columns:    []*schema.Column{MediaSourcesColumns[19]},
+				Columns:    []*schema.Column{MediaSourcesColumns[21]},
 				RefColumns: []*schema.Column{ItemsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -1276,7 +1370,7 @@ var (
 			{
 				Name:    "mediasource_item_id_ord",
 				Unique:  true,
-				Columns: []*schema.Column{MediaSourcesColumns[19], MediaSourcesColumns[1]},
+				Columns: []*schema.Column{MediaSourcesColumns[21], MediaSourcesColumns[1]},
 			},
 		},
 	}
@@ -1315,6 +1409,28 @@ var (
 				Name:    "metadatacandidate_status_created_at",
 				Unique:  false,
 				Columns: []*schema.Column{MetadataCandidatesColumns[5], MetadataCandidatesColumns[7]},
+			},
+		},
+	}
+	// MusicTasteProfilesColumns holds the columns for the "music_taste_profiles" table.
+	MusicTasteProfilesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "top_genres", Type: field.TypeJSON, Nullable: true},
+		{Name: "groups", Type: field.TypeJSON, Nullable: true},
+		{Name: "computed_at", Type: field.TypeTime},
+		{Name: "user_id", Type: field.TypeUUID, Unique: true},
+	}
+	// MusicTasteProfilesTable holds the schema information for the "music_taste_profiles" table.
+	MusicTasteProfilesTable = &schema.Table{
+		Name:       "music_taste_profiles",
+		Columns:    MusicTasteProfilesColumns,
+		PrimaryKey: []*schema.Column{MusicTasteProfilesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "music_taste_profiles_users_music_taste",
+				Columns:    []*schema.Column{MusicTasteProfilesColumns[4]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.Cascade,
 			},
 		},
 	}
@@ -1412,6 +1528,84 @@ var (
 				Name:    "personalias_person_id_ord",
 				Unique:  false,
 				Columns: []*schema.Column{PersonAliasesColumns[5], PersonAliasesColumns[4]},
+			},
+		},
+	}
+	// PlayEventsColumns holds the columns for the "play_events" table.
+	PlayEventsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "item_id", Type: field.TypeUUID},
+		{Name: "album_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "artist_name", Type: field.TypeString, Default: ""},
+		{Name: "played_at", Type: field.TypeTime},
+		{Name: "duration_played", Type: field.TypeInt64, Default: 0},
+		{Name: "track_duration", Type: field.TypeInt64, Default: 0},
+		{Name: "completed", Type: field.TypeBool, Default: false},
+		{Name: "source", Type: field.TypeString, Default: "library"},
+		{Name: "scrobbled", Type: field.TypeBool, Default: false},
+		{Name: "user_id", Type: field.TypeUUID},
+	}
+	// PlayEventsTable holds the schema information for the "play_events" table.
+	PlayEventsTable = &schema.Table{
+		Name:       "play_events",
+		Columns:    PlayEventsColumns,
+		PrimaryKey: []*schema.Column{PlayEventsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "play_events_users_play_events",
+				Columns:    []*schema.Column{PlayEventsColumns[10]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "playevent_user_id_played_at",
+				Unique:  false,
+				Columns: []*schema.Column{PlayEventsColumns[10], PlayEventsColumns[4]},
+			},
+			{
+				Name:    "playevent_user_id_item_id_played_at",
+				Unique:  false,
+				Columns: []*schema.Column{PlayEventsColumns[10], PlayEventsColumns[1], PlayEventsColumns[4]},
+			},
+		},
+	}
+	// PlayQueuesColumns holds the columns for the "play_queues" table.
+	PlayQueuesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "device_id", Type: field.TypeString, Default: ""},
+		{Name: "item_ids", Type: field.TypeJSON, Nullable: true},
+		{Name: "current_index", Type: field.TypeInt, Default: 0},
+		{Name: "position", Type: field.TypeInt64, Default: 0},
+		{Name: "shuffle", Type: field.TypeBool, Default: false},
+		{Name: "repeat_mode", Type: field.TypeString, Default: ""},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "user_id", Type: field.TypeUUID},
+	}
+	// PlayQueuesTable holds the schema information for the "play_queues" table.
+	PlayQueuesTable = &schema.Table{
+		Name:       "play_queues",
+		Columns:    PlayQueuesColumns,
+		PrimaryKey: []*schema.Column{PlayQueuesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "play_queues_users_play_queues",
+				Columns:    []*schema.Column{PlayQueuesColumns[8]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "playqueue_user_id_device_id",
+				Unique:  true,
+				Columns: []*schema.Column{PlayQueuesColumns[8], PlayQueuesColumns[1]},
+			},
+			{
+				Name:    "playqueue_user_id_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{PlayQueuesColumns[8], PlayQueuesColumns[7]},
 			},
 		},
 	}
@@ -1986,6 +2180,7 @@ var (
 		{Name: "last_login_at", Type: field.TypeTime, Nullable: true},
 		{Name: "display_name", Type: field.TypeString, Default: ""},
 		{Name: "adult_placement", Type: field.TypeString, Default: ""},
+		{Name: "music_library_scope", Type: field.TypeString, Default: ""},
 	}
 	// UsersTable holds the schema information for the "users" table.
 	UsersTable = &schema.Table{
@@ -2046,6 +2241,47 @@ var (
 			},
 		},
 	}
+	// UserLibraryEntriesColumns holds the columns for the "user_library_entries" table.
+	UserLibraryEntriesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "kind", Type: field.TypeString},
+		{Name: "pinned", Type: field.TypeBool, Default: false},
+		{Name: "added_at", Type: field.TypeTime},
+		{Name: "item_id", Type: field.TypeUUID},
+		{Name: "user_id", Type: field.TypeUUID},
+	}
+	// UserLibraryEntriesTable holds the schema information for the "user_library_entries" table.
+	UserLibraryEntriesTable = &schema.Table{
+		Name:       "user_library_entries",
+		Columns:    UserLibraryEntriesColumns,
+		PrimaryKey: []*schema.Column{UserLibraryEntriesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "user_library_entries_items_user_library_entries",
+				Columns:    []*schema.Column{UserLibraryEntriesColumns[4]},
+				RefColumns: []*schema.Column{ItemsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "user_library_entries_users_music_library_entries",
+				Columns:    []*schema.Column{UserLibraryEntriesColumns[5]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "userlibraryentry_user_id_item_id",
+				Unique:  true,
+				Columns: []*schema.Column{UserLibraryEntriesColumns[5], UserLibraryEntriesColumns[4]},
+			},
+			{
+				Name:    "userlibraryentry_user_id_kind_added_at",
+				Unique:  false,
+				Columns: []*schema.Column{UserLibraryEntriesColumns[5], UserLibraryEntriesColumns[1], UserLibraryEntriesColumns[3]},
+			},
+		},
+	}
 	// WantedColumns holds the columns for the "wanted" table.
 	WantedColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -2083,6 +2319,7 @@ var (
 	Tables = []*schema.Table{
 		APIKeysTable,
 		ActivitiesTable,
+		AudioAnalysesTable,
 		AuthSessionsTable,
 		BlockedTitlesTable,
 		BlocklistTable,
@@ -2095,6 +2332,7 @@ var (
 		DownloadPathMappingsTable,
 		EpisodeStatesTable,
 		ExtraFilesTable,
+		FlowConfigsTable,
 		FolderStatesTable,
 		GenresTable,
 		GenreAliasesTable,
@@ -2114,9 +2352,12 @@ var (
 		MediaSegmentsTable,
 		MediaSourcesTable,
 		MetadataCandidatesTable,
+		MusicTasteProfilesTable,
 		PendingReleasesTable,
 		PeopleTable,
 		PersonAliasesTable,
+		PlayEventsTable,
+		PlayQueuesTable,
 		PluginConfigsTable,
 		PluginContainersTable,
 		ProxiesTable,
@@ -2138,6 +2379,7 @@ var (
 		TrickplayTable,
 		UsersTable,
 		UserDataTable,
+		UserLibraryEntriesTable,
 		WantedTable,
 	}
 )
@@ -2149,6 +2391,10 @@ func init() {
 	}
 	ActivitiesTable.Annotation = &entsql.Annotation{
 		Table: "activities",
+	}
+	AudioAnalysesTable.ForeignKeys[0].RefTable = ItemsTable
+	AudioAnalysesTable.Annotation = &entsql.Annotation{
+		Table: "audio_analyses",
 	}
 	AuthSessionsTable.ForeignKeys[0].RefTable = UsersTable
 	AuthSessionsTable.Annotation = &entsql.Annotation{
@@ -2195,6 +2441,10 @@ func init() {
 	ExtraFilesTable.ForeignKeys[0].RefTable = ItemsTable
 	ExtraFilesTable.Annotation = &entsql.Annotation{
 		Table: "extra_files",
+	}
+	FlowConfigsTable.ForeignKeys[0].RefTable = UsersTable
+	FlowConfigsTable.Annotation = &entsql.Annotation{
+		Table: "flow_configs",
 	}
 	FolderStatesTable.ForeignKeys[0].RefTable = LibrariesTable
 	FolderStatesTable.Annotation = &entsql.Annotation{
@@ -2277,6 +2527,10 @@ func init() {
 	MetadataCandidatesTable.Annotation = &entsql.Annotation{
 		Table: "metadata_candidates",
 	}
+	MusicTasteProfilesTable.ForeignKeys[0].RefTable = UsersTable
+	MusicTasteProfilesTable.Annotation = &entsql.Annotation{
+		Table: "music_taste_profiles",
+	}
 	PendingReleasesTable.ForeignKeys[0].RefTable = ItemsTable
 	PendingReleasesTable.Annotation = &entsql.Annotation{
 		Table: "pending_releases",
@@ -2287,6 +2541,14 @@ func init() {
 	PersonAliasesTable.ForeignKeys[0].RefTable = PeopleTable
 	PersonAliasesTable.Annotation = &entsql.Annotation{
 		Table: "person_aliases",
+	}
+	PlayEventsTable.ForeignKeys[0].RefTable = UsersTable
+	PlayEventsTable.Annotation = &entsql.Annotation{
+		Table: "play_events",
+	}
+	PlayQueuesTable.ForeignKeys[0].RefTable = UsersTable
+	PlayQueuesTable.Annotation = &entsql.Annotation{
+		Table: "play_queues",
 	}
 	PluginConfigsTable.Annotation = &entsql.Annotation{
 		Table: "plugin_configs",
@@ -2363,6 +2625,11 @@ func init() {
 	UserDataTable.ForeignKeys[1].RefTable = UsersTable
 	UserDataTable.Annotation = &entsql.Annotation{
 		Table: "user_data",
+	}
+	UserLibraryEntriesTable.ForeignKeys[0].RefTable = ItemsTable
+	UserLibraryEntriesTable.ForeignKeys[1].RefTable = UsersTable
+	UserLibraryEntriesTable.Annotation = &entsql.Annotation{
+		Table: "user_library_entries",
 	}
 	WantedTable.ForeignKeys[0].RefTable = ItemsTable
 	WantedTable.ForeignKeys[1].RefTable = QualityProfilesTable

@@ -46,6 +46,9 @@ func (User) Fields() []ent.Field {
 		// adult_placement is where the adult content the user may see
 		// appears; empty is separate.
 		field.String("adult_placement").GoType(core.AdultPlacement("")).Default(""),
+		// music_library_scope controls whether Music Library defaults to
+		// the personal shelf or whole server catalog.
+		field.String("music_library_scope").GoType(core.MusicLibraryScope("")).Default(""),
 	}
 }
 
@@ -71,6 +74,11 @@ func (User) Edges() []ent.Edge {
 		edge.To("issues", Issue.Type).Annotations(cascade()),
 		edge.To("issue_comments", IssueComment.Type).Annotations(cascade()),
 		edge.To("blocked_titles", BlockedTitle.Type).Annotations(entsql.Annotation{OnDelete: entsql.SetNull}),
+		edge.To("music_library_entries", UserLibraryEntry.Type).Annotations(cascade()),
+		edge.To("play_events", PlayEvent.Type).Annotations(cascade()),
+		edge.To("play_queues", PlayQueue.Type).Annotations(cascade()),
+		edge.To("flows", FlowConfig.Type).Annotations(cascade()),
+		edge.To("music_taste", MusicTasteProfile.Type).Annotations(cascade()).Unique(),
 	}
 }
 

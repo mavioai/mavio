@@ -23,6 +23,8 @@ const _ = connect.IsAtLeastVersion1_13_0
 const (
 	// PlaybackServiceName is the fully-qualified name of the PlaybackService service.
 	PlaybackServiceName = "mavio.playback.v1.PlaybackService"
+	// PlayQueueServiceName is the fully-qualified name of the PlayQueueService service.
+	PlayQueueServiceName = "mavio.playback.v1.PlayQueueService"
 )
 
 // These constants are the fully-qualified names of the RPCs defined in this package. They're
@@ -57,6 +59,15 @@ const (
 	// PlaybackServiceUpdateTranscodingSettingsProcedure is the fully-qualified name of the
 	// PlaybackService's UpdateTranscodingSettings RPC.
 	PlaybackServiceUpdateTranscodingSettingsProcedure = "/mavio.playback.v1.PlaybackService/UpdateTranscodingSettings"
+	// PlayQueueServiceGetPlayQueueProcedure is the fully-qualified name of the PlayQueueService's
+	// GetPlayQueue RPC.
+	PlayQueueServiceGetPlayQueueProcedure = "/mavio.playback.v1.PlayQueueService/GetPlayQueue"
+	// PlayQueueServiceSavePlayQueueProcedure is the fully-qualified name of the PlayQueueService's
+	// SavePlayQueue RPC.
+	PlayQueueServiceSavePlayQueueProcedure = "/mavio.playback.v1.PlayQueueService/SavePlayQueue"
+	// PlayQueueServiceClearPlayQueueProcedure is the fully-qualified name of the PlayQueueService's
+	// ClearPlayQueue RPC.
+	PlayQueueServiceClearPlayQueueProcedure = "/mavio.playback.v1.PlayQueueService/ClearPlayQueue"
 )
 
 // PlaybackServiceClient is a client for the mavio.playback.v1.PlaybackService service.
@@ -395,4 +406,140 @@ func (UnimplementedPlaybackServiceHandler) GetTranscodingSettings(context.Contex
 
 func (UnimplementedPlaybackServiceHandler) UpdateTranscodingSettings(context.Context, *v1.UpdateTranscodingSettingsRequest) (*v1.UpdateTranscodingSettingsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.playback.v1.PlaybackService.UpdateTranscodingSettings is not implemented"))
+}
+
+// PlayQueueServiceClient is a client for the mavio.playback.v1.PlayQueueService service.
+type PlayQueueServiceClient interface {
+	GetPlayQueue(context.Context, *v1.GetPlayQueueRequest) (*v1.GetPlayQueueResponse, error)
+	SavePlayQueue(context.Context, *v1.SavePlayQueueRequest) (*v1.SavePlayQueueResponse, error)
+	ClearPlayQueue(context.Context, *v1.ClearPlayQueueRequest) (*v1.ClearPlayQueueResponse, error)
+}
+
+// NewPlayQueueServiceClient constructs a client for the mavio.playback.v1.PlayQueueService service.
+// By default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped
+// responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
+// connect.WithGRPC() or connect.WithGRPCWeb() options.
+//
+// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
+// http://api.acme.com or https://acme.com/grpc).
+func NewPlayQueueServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) PlayQueueServiceClient {
+	baseURL = strings.TrimRight(baseURL, "/")
+	playQueueServiceMethods := v1.File_mavio_playback_v1_playback_proto.Services().ByName("PlayQueueService").Methods()
+	return &playQueueServiceClient{
+		getPlayQueue: connect.NewClient[v1.GetPlayQueueRequest, v1.GetPlayQueueResponse](
+			httpClient,
+			baseURL+PlayQueueServiceGetPlayQueueProcedure,
+			connect.WithSchema(playQueueServiceMethods.ByName("GetPlayQueue")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
+		savePlayQueue: connect.NewClient[v1.SavePlayQueueRequest, v1.SavePlayQueueResponse](
+			httpClient,
+			baseURL+PlayQueueServiceSavePlayQueueProcedure,
+			connect.WithSchema(playQueueServiceMethods.ByName("SavePlayQueue")),
+			connect.WithClientOptions(opts...),
+		),
+		clearPlayQueue: connect.NewClient[v1.ClearPlayQueueRequest, v1.ClearPlayQueueResponse](
+			httpClient,
+			baseURL+PlayQueueServiceClearPlayQueueProcedure,
+			connect.WithSchema(playQueueServiceMethods.ByName("ClearPlayQueue")),
+			connect.WithClientOptions(opts...),
+		),
+	}
+}
+
+// playQueueServiceClient implements PlayQueueServiceClient.
+type playQueueServiceClient struct {
+	getPlayQueue   *connect.Client[v1.GetPlayQueueRequest, v1.GetPlayQueueResponse]
+	savePlayQueue  *connect.Client[v1.SavePlayQueueRequest, v1.SavePlayQueueResponse]
+	clearPlayQueue *connect.Client[v1.ClearPlayQueueRequest, v1.ClearPlayQueueResponse]
+}
+
+// GetPlayQueue calls mavio.playback.v1.PlayQueueService.GetPlayQueue.
+func (c *playQueueServiceClient) GetPlayQueue(ctx context.Context, req *v1.GetPlayQueueRequest) (*v1.GetPlayQueueResponse, error) {
+	response, err := c.getPlayQueue.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// SavePlayQueue calls mavio.playback.v1.PlayQueueService.SavePlayQueue.
+func (c *playQueueServiceClient) SavePlayQueue(ctx context.Context, req *v1.SavePlayQueueRequest) (*v1.SavePlayQueueResponse, error) {
+	response, err := c.savePlayQueue.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ClearPlayQueue calls mavio.playback.v1.PlayQueueService.ClearPlayQueue.
+func (c *playQueueServiceClient) ClearPlayQueue(ctx context.Context, req *v1.ClearPlayQueueRequest) (*v1.ClearPlayQueueResponse, error) {
+	response, err := c.clearPlayQueue.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// PlayQueueServiceHandler is an implementation of the mavio.playback.v1.PlayQueueService service.
+type PlayQueueServiceHandler interface {
+	GetPlayQueue(context.Context, *v1.GetPlayQueueRequest) (*v1.GetPlayQueueResponse, error)
+	SavePlayQueue(context.Context, *v1.SavePlayQueueRequest) (*v1.SavePlayQueueResponse, error)
+	ClearPlayQueue(context.Context, *v1.ClearPlayQueueRequest) (*v1.ClearPlayQueueResponse, error)
+}
+
+// NewPlayQueueServiceHandler builds an HTTP handler from the service implementation. It returns the
+// path on which to mount the handler and the handler itself.
+//
+// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
+// and JSON codecs. They also support gzip compression.
+func NewPlayQueueServiceHandler(svc PlayQueueServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
+	playQueueServiceMethods := v1.File_mavio_playback_v1_playback_proto.Services().ByName("PlayQueueService").Methods()
+	playQueueServiceGetPlayQueueHandler := connect.NewUnaryHandlerSimple(
+		PlayQueueServiceGetPlayQueueProcedure,
+		svc.GetPlayQueue,
+		connect.WithSchema(playQueueServiceMethods.ByName("GetPlayQueue")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
+	playQueueServiceSavePlayQueueHandler := connect.NewUnaryHandlerSimple(
+		PlayQueueServiceSavePlayQueueProcedure,
+		svc.SavePlayQueue,
+		connect.WithSchema(playQueueServiceMethods.ByName("SavePlayQueue")),
+		connect.WithHandlerOptions(opts...),
+	)
+	playQueueServiceClearPlayQueueHandler := connect.NewUnaryHandlerSimple(
+		PlayQueueServiceClearPlayQueueProcedure,
+		svc.ClearPlayQueue,
+		connect.WithSchema(playQueueServiceMethods.ByName("ClearPlayQueue")),
+		connect.WithHandlerOptions(opts...),
+	)
+	return "/mavio.playback.v1.PlayQueueService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case PlayQueueServiceGetPlayQueueProcedure:
+			playQueueServiceGetPlayQueueHandler.ServeHTTP(w, r)
+		case PlayQueueServiceSavePlayQueueProcedure:
+			playQueueServiceSavePlayQueueHandler.ServeHTTP(w, r)
+		case PlayQueueServiceClearPlayQueueProcedure:
+			playQueueServiceClearPlayQueueHandler.ServeHTTP(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	})
+}
+
+// UnimplementedPlayQueueServiceHandler returns CodeUnimplemented from all methods.
+type UnimplementedPlayQueueServiceHandler struct{}
+
+func (UnimplementedPlayQueueServiceHandler) GetPlayQueue(context.Context, *v1.GetPlayQueueRequest) (*v1.GetPlayQueueResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.playback.v1.PlayQueueService.GetPlayQueue is not implemented"))
+}
+
+func (UnimplementedPlayQueueServiceHandler) SavePlayQueue(context.Context, *v1.SavePlayQueueRequest) (*v1.SavePlayQueueResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.playback.v1.PlayQueueService.SavePlayQueue is not implemented"))
+}
+
+func (UnimplementedPlayQueueServiceHandler) ClearPlayQueue(context.Context, *v1.ClearPlayQueueRequest) (*v1.ClearPlayQueueResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.playback.v1.PlayQueueService.ClearPlayQueue is not implemented"))
 }

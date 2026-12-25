@@ -18,13 +18,18 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/blockedtitle"
 	"github.com/mavioai/mavio/libs/store/internal/ent/credential"
 	"github.com/mavioai/mavio/libs/store/internal/ent/displaypreferences"
+	"github.com/mavioai/mavio/libs/store/internal/ent/flowconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/invitation"
 	"github.com/mavioai/mavio/libs/store/internal/ent/issue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/issuecomment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/item"
+	"github.com/mavioai/mavio/libs/store/internal/ent/musictasteprofile"
+	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
+	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/request"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
+	"github.com/mavioai/mavio/libs/store/internal/ent/userlibraryentry"
 )
 
 // UserCreate is the builder for creating a User entity.
@@ -201,6 +206,20 @@ func (_c *UserCreate) SetAdultPlacement(v core.AdultPlacement) *UserCreate {
 func (_c *UserCreate) SetNillableAdultPlacement(v *core.AdultPlacement) *UserCreate {
 	if v != nil {
 		_c.SetAdultPlacement(*v)
+	}
+	return _c
+}
+
+// SetMusicLibraryScope sets the "music_library_scope" field.
+func (_c *UserCreate) SetMusicLibraryScope(v core.MusicLibraryScope) *UserCreate {
+	_c.mutation.SetMusicLibraryScope(v)
+	return _c
+}
+
+// SetNillableMusicLibraryScope sets the "music_library_scope" field if the given value is not nil.
+func (_c *UserCreate) SetNillableMusicLibraryScope(v *core.MusicLibraryScope) *UserCreate {
+	if v != nil {
+		_c.SetMusicLibraryScope(*v)
 	}
 	return _c
 }
@@ -384,6 +403,85 @@ func (_c *UserCreate) AddBlockedTitles(v ...*BlockedTitle) *UserCreate {
 	return _c.AddBlockedTitleIDs(ids...)
 }
 
+// AddMusicLibraryEntryIDs adds the "music_library_entries" edge to the UserLibraryEntry entity by IDs.
+func (_c *UserCreate) AddMusicLibraryEntryIDs(ids ...core.ID) *UserCreate {
+	_c.mutation.AddMusicLibraryEntryIDs(ids...)
+	return _c
+}
+
+// AddMusicLibraryEntries adds the "music_library_entries" edges to the UserLibraryEntry entity.
+func (_c *UserCreate) AddMusicLibraryEntries(v ...*UserLibraryEntry) *UserCreate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddMusicLibraryEntryIDs(ids...)
+}
+
+// AddPlayEventIDs adds the "play_events" edge to the PlayEvent entity by IDs.
+func (_c *UserCreate) AddPlayEventIDs(ids ...core.ID) *UserCreate {
+	_c.mutation.AddPlayEventIDs(ids...)
+	return _c
+}
+
+// AddPlayEvents adds the "play_events" edges to the PlayEvent entity.
+func (_c *UserCreate) AddPlayEvents(v ...*PlayEvent) *UserCreate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddPlayEventIDs(ids...)
+}
+
+// AddPlayQueueIDs adds the "play_queues" edge to the PlayQueue entity by IDs.
+func (_c *UserCreate) AddPlayQueueIDs(ids ...core.ID) *UserCreate {
+	_c.mutation.AddPlayQueueIDs(ids...)
+	return _c
+}
+
+// AddPlayQueues adds the "play_queues" edges to the PlayQueue entity.
+func (_c *UserCreate) AddPlayQueues(v ...*PlayQueue) *UserCreate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddPlayQueueIDs(ids...)
+}
+
+// AddFlowIDs adds the "flows" edge to the FlowConfig entity by IDs.
+func (_c *UserCreate) AddFlowIDs(ids ...core.ID) *UserCreate {
+	_c.mutation.AddFlowIDs(ids...)
+	return _c
+}
+
+// AddFlows adds the "flows" edges to the FlowConfig entity.
+func (_c *UserCreate) AddFlows(v ...*FlowConfig) *UserCreate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddFlowIDs(ids...)
+}
+
+// SetMusicTasteID sets the "music_taste" edge to the MusicTasteProfile entity by ID.
+func (_c *UserCreate) SetMusicTasteID(id int) *UserCreate {
+	_c.mutation.SetMusicTasteID(id)
+	return _c
+}
+
+// SetNillableMusicTasteID sets the "music_taste" edge to the MusicTasteProfile entity by ID if the given value is not nil.
+func (_c *UserCreate) SetNillableMusicTasteID(id *int) *UserCreate {
+	if id != nil {
+		_c = _c.SetMusicTasteID(*id)
+	}
+	return _c
+}
+
+// SetMusicTaste sets the "music_taste" edge to the MusicTasteProfile entity.
+func (_c *UserCreate) SetMusicTaste(v *MusicTasteProfile) *UserCreate {
+	return _c.SetMusicTasteID(v.ID)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (_c *UserCreate) Mutation() *UserMutation {
 	return _c.mutation
@@ -443,6 +541,10 @@ func (_c *UserCreate) defaults() {
 		v := user.DefaultAdultPlacement
 		_c.mutation.SetAdultPlacement(v)
 	}
+	if _, ok := _c.mutation.MusicLibraryScope(); !ok {
+		v := user.DefaultMusicLibraryScope
+		_c.mutation.SetMusicLibraryScope(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := user.DefaultID()
 		_c.mutation.SetID(v)
@@ -493,6 +595,9 @@ func (_c *UserCreate) check() error {
 	}
 	if _, ok := _c.mutation.AdultPlacement(); !ok {
 		return &ValidationError{Name: "adult_placement", err: errors.New(`ent: missing required field "User.adult_placement"`)}
+	}
+	if _, ok := _c.mutation.MusicLibraryScope(); !ok {
+		return &ValidationError{Name: "music_library_scope", err: errors.New(`ent: missing required field "User.music_library_scope"`)}
 	}
 	return nil
 }
@@ -589,6 +694,10 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.AdultPlacement(); ok {
 		_spec.SetField(user.FieldAdultPlacement, field.TypeString, value)
 		_node.AdultPlacement = value
+	}
+	if value, ok := _c.mutation.MusicLibraryScope(); ok {
+		_spec.SetField(user.FieldMusicLibraryScope, field.TypeString, value)
+		_node.MusicLibraryScope = value
 	}
 	if nodes := _c.mutation.UserDataIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -759,6 +868,86 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(blockedtitle.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.MusicLibraryEntriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.MusicLibraryEntriesTable,
+			Columns: []string{user.MusicLibraryEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userlibraryentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.PlayEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.PlayEventsTable,
+			Columns: []string{user.PlayEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(playevent.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.PlayQueuesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.PlayQueuesTable,
+			Columns: []string{user.PlayQueuesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(playqueue.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.FlowsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.FlowsTable,
+			Columns: []string{user.FlowsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(flowconfig.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.MusicTasteIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   user.MusicTasteTable,
+			Columns: []string{user.MusicTasteColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(musictasteprofile.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -1007,6 +1196,18 @@ func (u *UserUpsert) SetAdultPlacement(v core.AdultPlacement) *UserUpsert {
 // UpdateAdultPlacement sets the "adult_placement" field to the value that was provided on create.
 func (u *UserUpsert) UpdateAdultPlacement() *UserUpsert {
 	u.SetExcluded(user.FieldAdultPlacement)
+	return u
+}
+
+// SetMusicLibraryScope sets the "music_library_scope" field.
+func (u *UserUpsert) SetMusicLibraryScope(v core.MusicLibraryScope) *UserUpsert {
+	u.Set(user.FieldMusicLibraryScope, v)
+	return u
+}
+
+// UpdateMusicLibraryScope sets the "music_library_scope" field to the value that was provided on create.
+func (u *UserUpsert) UpdateMusicLibraryScope() *UserUpsert {
+	u.SetExcluded(user.FieldMusicLibraryScope)
 	return u
 }
 
@@ -1282,6 +1483,20 @@ func (u *UserUpsertOne) SetAdultPlacement(v core.AdultPlacement) *UserUpsertOne 
 func (u *UserUpsertOne) UpdateAdultPlacement() *UserUpsertOne {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateAdultPlacement()
+	})
+}
+
+// SetMusicLibraryScope sets the "music_library_scope" field.
+func (u *UserUpsertOne) SetMusicLibraryScope(v core.MusicLibraryScope) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetMusicLibraryScope(v)
+	})
+}
+
+// UpdateMusicLibraryScope sets the "music_library_scope" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdateMusicLibraryScope() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateMusicLibraryScope()
 	})
 }
 
@@ -1724,6 +1939,20 @@ func (u *UserUpsertBulk) SetAdultPlacement(v core.AdultPlacement) *UserUpsertBul
 func (u *UserUpsertBulk) UpdateAdultPlacement() *UserUpsertBulk {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateAdultPlacement()
+	})
+}
+
+// SetMusicLibraryScope sets the "music_library_scope" field.
+func (u *UserUpsertBulk) SetMusicLibraryScope(v core.MusicLibraryScope) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetMusicLibraryScope(v)
+	})
+}
+
+// UpdateMusicLibraryScope sets the "music_library_scope" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdateMusicLibraryScope() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateMusicLibraryScope()
 	})
 }
 

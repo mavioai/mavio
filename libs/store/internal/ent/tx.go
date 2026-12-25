@@ -16,6 +16,8 @@ type Tx struct {
 	APIKey *APIKeyClient
 	// Activity is the client for interacting with the Activity builders.
 	Activity *ActivityClient
+	// AudioAnalysis is the client for interacting with the AudioAnalysis builders.
+	AudioAnalysis *AudioAnalysisClient
 	// AuthSession is the client for interacting with the AuthSession builders.
 	AuthSession *AuthSessionClient
 	// BlockedTitle is the client for interacting with the BlockedTitle builders.
@@ -40,6 +42,8 @@ type Tx struct {
 	EpisodeState *EpisodeStateClient
 	// ExtraFile is the client for interacting with the ExtraFile builders.
 	ExtraFile *ExtraFileClient
+	// FlowConfig is the client for interacting with the FlowConfig builders.
+	FlowConfig *FlowConfigClient
 	// FolderState is the client for interacting with the FolderState builders.
 	FolderState *FolderStateClient
 	// Genre is the client for interacting with the Genre builders.
@@ -78,12 +82,18 @@ type Tx struct {
 	MediaSource *MediaSourceClient
 	// MetadataCandidate is the client for interacting with the MetadataCandidate builders.
 	MetadataCandidate *MetadataCandidateClient
+	// MusicTasteProfile is the client for interacting with the MusicTasteProfile builders.
+	MusicTasteProfile *MusicTasteProfileClient
 	// PendingRelease is the client for interacting with the PendingRelease builders.
 	PendingRelease *PendingReleaseClient
 	// Person is the client for interacting with the Person builders.
 	Person *PersonClient
 	// PersonAlias is the client for interacting with the PersonAlias builders.
 	PersonAlias *PersonAliasClient
+	// PlayEvent is the client for interacting with the PlayEvent builders.
+	PlayEvent *PlayEventClient
+	// PlayQueue is the client for interacting with the PlayQueue builders.
+	PlayQueue *PlayQueueClient
 	// PluginConfig is the client for interacting with the PluginConfig builders.
 	PluginConfig *PluginConfigClient
 	// PluginContainer is the client for interacting with the PluginContainer builders.
@@ -126,6 +136,8 @@ type Tx struct {
 	User *UserClient
 	// UserData is the client for interacting with the UserData builders.
 	UserData *UserDataClient
+	// UserLibraryEntry is the client for interacting with the UserLibraryEntry builders.
+	UserLibraryEntry *UserLibraryEntryClient
 	// Wanted is the client for interacting with the Wanted builders.
 	Wanted *WantedClient
 
@@ -261,6 +273,7 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.APIKey = NewAPIKeyClient(tx.config)
 	tx.Activity = NewActivityClient(tx.config)
+	tx.AudioAnalysis = NewAudioAnalysisClient(tx.config)
 	tx.AuthSession = NewAuthSessionClient(tx.config)
 	tx.BlockedTitle = NewBlockedTitleClient(tx.config)
 	tx.BlocklistEntry = NewBlocklistEntryClient(tx.config)
@@ -273,6 +286,7 @@ func (tx *Tx) init() {
 	tx.DownloadPathMapping = NewDownloadPathMappingClient(tx.config)
 	tx.EpisodeState = NewEpisodeStateClient(tx.config)
 	tx.ExtraFile = NewExtraFileClient(tx.config)
+	tx.FlowConfig = NewFlowConfigClient(tx.config)
 	tx.FolderState = NewFolderStateClient(tx.config)
 	tx.Genre = NewGenreClient(tx.config)
 	tx.GenreAlias = NewGenreAliasClient(tx.config)
@@ -292,9 +306,12 @@ func (tx *Tx) init() {
 	tx.MediaSegment = NewMediaSegmentClient(tx.config)
 	tx.MediaSource = NewMediaSourceClient(tx.config)
 	tx.MetadataCandidate = NewMetadataCandidateClient(tx.config)
+	tx.MusicTasteProfile = NewMusicTasteProfileClient(tx.config)
 	tx.PendingRelease = NewPendingReleaseClient(tx.config)
 	tx.Person = NewPersonClient(tx.config)
 	tx.PersonAlias = NewPersonAliasClient(tx.config)
+	tx.PlayEvent = NewPlayEventClient(tx.config)
+	tx.PlayQueue = NewPlayQueueClient(tx.config)
 	tx.PluginConfig = NewPluginConfigClient(tx.config)
 	tx.PluginContainer = NewPluginContainerClient(tx.config)
 	tx.Proxy = NewProxyClient(tx.config)
@@ -316,6 +333,7 @@ func (tx *Tx) init() {
 	tx.Trickplay = NewTrickplayClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.UserData = NewUserDataClient(tx.config)
+	tx.UserLibraryEntry = NewUserLibraryEntryClient(tx.config)
 	tx.Wanted = NewWantedClient(tx.config)
 }
 

@@ -18,35 +18,45 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/blockedtitle"
 	"github.com/mavioai/mavio/libs/store/internal/ent/credential"
 	"github.com/mavioai/mavio/libs/store/internal/ent/displaypreferences"
+	"github.com/mavioai/mavio/libs/store/internal/ent/flowconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/invitation"
 	"github.com/mavioai/mavio/libs/store/internal/ent/issue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/issuecomment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/item"
+	"github.com/mavioai/mavio/libs/store/internal/ent/musictasteprofile"
+	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
+	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/request"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
+	"github.com/mavioai/mavio/libs/store/internal/ent/userlibraryentry"
 )
 
 // UserQuery is the builder for querying User entities.
 type UserQuery struct {
 	config
-	ctx                    *QueryContext
-	order                  []user.OrderOption
-	inters                 []Interceptor
-	predicates             []predicate.User
-	withUserData           *UserDataQuery
-	withAuthSessions       *AuthSessionQuery
-	withCredentials        *CredentialQuery
-	withPlaylists          *ItemQuery
-	withDisplayPreferences *DisplayPreferencesQuery
-	withAPIKeys            *APIKeyQuery
-	withInvitations        *InvitationQuery
-	withRequests           *RequestQuery
-	withIssues             *IssueQuery
-	withIssueComments      *IssueCommentQuery
-	withBlockedTitles      *BlockedTitleQuery
-	modifiers              []func(*sql.Selector)
+	ctx                     *QueryContext
+	order                   []user.OrderOption
+	inters                  []Interceptor
+	predicates              []predicate.User
+	withUserData            *UserDataQuery
+	withAuthSessions        *AuthSessionQuery
+	withCredentials         *CredentialQuery
+	withPlaylists           *ItemQuery
+	withDisplayPreferences  *DisplayPreferencesQuery
+	withAPIKeys             *APIKeyQuery
+	withInvitations         *InvitationQuery
+	withRequests            *RequestQuery
+	withIssues              *IssueQuery
+	withIssueComments       *IssueCommentQuery
+	withBlockedTitles       *BlockedTitleQuery
+	withMusicLibraryEntries *UserLibraryEntryQuery
+	withPlayEvents          *PlayEventQuery
+	withPlayQueues          *PlayQueueQuery
+	withFlows               *FlowConfigQuery
+	withMusicTaste          *MusicTasteProfileQuery
+	modifiers               []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -325,6 +335,116 @@ func (_q *UserQuery) QueryBlockedTitles() *BlockedTitleQuery {
 	return query
 }
 
+// QueryMusicLibraryEntries chains the current query on the "music_library_entries" edge.
+func (_q *UserQuery) QueryMusicLibraryEntries() *UserLibraryEntryQuery {
+	query := (&UserLibraryEntryClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, selector),
+			sqlgraph.To(userlibraryentry.Table, userlibraryentry.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.MusicLibraryEntriesTable, user.MusicLibraryEntriesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryPlayEvents chains the current query on the "play_events" edge.
+func (_q *UserQuery) QueryPlayEvents() *PlayEventQuery {
+	query := (&PlayEventClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, selector),
+			sqlgraph.To(playevent.Table, playevent.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.PlayEventsTable, user.PlayEventsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryPlayQueues chains the current query on the "play_queues" edge.
+func (_q *UserQuery) QueryPlayQueues() *PlayQueueQuery {
+	query := (&PlayQueueClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, selector),
+			sqlgraph.To(playqueue.Table, playqueue.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.PlayQueuesTable, user.PlayQueuesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryFlows chains the current query on the "flows" edge.
+func (_q *UserQuery) QueryFlows() *FlowConfigQuery {
+	query := (&FlowConfigClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, selector),
+			sqlgraph.To(flowconfig.Table, flowconfig.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.FlowsTable, user.FlowsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryMusicTaste chains the current query on the "music_taste" edge.
+func (_q *UserQuery) QueryMusicTaste() *MusicTasteProfileQuery {
+	query := (&MusicTasteProfileClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, selector),
+			sqlgraph.To(musictasteprofile.Table, musictasteprofile.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, user.MusicTasteTable, user.MusicTasteColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // First returns the first User entity from the query.
 // Returns a *NotFoundError when no User was found.
 func (_q *UserQuery) First(ctx context.Context) (*User, error) {
@@ -512,22 +632,27 @@ func (_q *UserQuery) Clone() *UserQuery {
 		return nil
 	}
 	return &UserQuery{
-		config:                 _q.config,
-		ctx:                    _q.ctx.Clone(),
-		order:                  append([]user.OrderOption{}, _q.order...),
-		inters:                 append([]Interceptor{}, _q.inters...),
-		predicates:             append([]predicate.User{}, _q.predicates...),
-		withUserData:           _q.withUserData.Clone(),
-		withAuthSessions:       _q.withAuthSessions.Clone(),
-		withCredentials:        _q.withCredentials.Clone(),
-		withPlaylists:          _q.withPlaylists.Clone(),
-		withDisplayPreferences: _q.withDisplayPreferences.Clone(),
-		withAPIKeys:            _q.withAPIKeys.Clone(),
-		withInvitations:        _q.withInvitations.Clone(),
-		withRequests:           _q.withRequests.Clone(),
-		withIssues:             _q.withIssues.Clone(),
-		withIssueComments:      _q.withIssueComments.Clone(),
-		withBlockedTitles:      _q.withBlockedTitles.Clone(),
+		config:                  _q.config,
+		ctx:                     _q.ctx.Clone(),
+		order:                   append([]user.OrderOption{}, _q.order...),
+		inters:                  append([]Interceptor{}, _q.inters...),
+		predicates:              append([]predicate.User{}, _q.predicates...),
+		withUserData:            _q.withUserData.Clone(),
+		withAuthSessions:        _q.withAuthSessions.Clone(),
+		withCredentials:         _q.withCredentials.Clone(),
+		withPlaylists:           _q.withPlaylists.Clone(),
+		withDisplayPreferences:  _q.withDisplayPreferences.Clone(),
+		withAPIKeys:             _q.withAPIKeys.Clone(),
+		withInvitations:         _q.withInvitations.Clone(),
+		withRequests:            _q.withRequests.Clone(),
+		withIssues:              _q.withIssues.Clone(),
+		withIssueComments:       _q.withIssueComments.Clone(),
+		withBlockedTitles:       _q.withBlockedTitles.Clone(),
+		withMusicLibraryEntries: _q.withMusicLibraryEntries.Clone(),
+		withPlayEvents:          _q.withPlayEvents.Clone(),
+		withPlayQueues:          _q.withPlayQueues.Clone(),
+		withFlows:               _q.withFlows.Clone(),
+		withMusicTaste:          _q.withMusicTaste.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -656,6 +781,61 @@ func (_q *UserQuery) WithBlockedTitles(opts ...func(*BlockedTitleQuery)) *UserQu
 	return _q
 }
 
+// WithMusicLibraryEntries tells the query-builder to eager-load the nodes that are connected to
+// the "music_library_entries" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *UserQuery) WithMusicLibraryEntries(opts ...func(*UserLibraryEntryQuery)) *UserQuery {
+	query := (&UserLibraryEntryClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withMusicLibraryEntries = query
+	return _q
+}
+
+// WithPlayEvents tells the query-builder to eager-load the nodes that are connected to
+// the "play_events" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *UserQuery) WithPlayEvents(opts ...func(*PlayEventQuery)) *UserQuery {
+	query := (&PlayEventClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withPlayEvents = query
+	return _q
+}
+
+// WithPlayQueues tells the query-builder to eager-load the nodes that are connected to
+// the "play_queues" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *UserQuery) WithPlayQueues(opts ...func(*PlayQueueQuery)) *UserQuery {
+	query := (&PlayQueueClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withPlayQueues = query
+	return _q
+}
+
+// WithFlows tells the query-builder to eager-load the nodes that are connected to
+// the "flows" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *UserQuery) WithFlows(opts ...func(*FlowConfigQuery)) *UserQuery {
+	query := (&FlowConfigClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withFlows = query
+	return _q
+}
+
+// WithMusicTaste tells the query-builder to eager-load the nodes that are connected to
+// the "music_taste" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *UserQuery) WithMusicTaste(opts ...func(*MusicTasteProfileQuery)) *UserQuery {
+	query := (&MusicTasteProfileClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withMusicTaste = query
+	return _q
+}
+
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
 //
@@ -734,7 +914,7 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 	var (
 		nodes       = []*User{}
 		_spec       = _q.querySpec()
-		loadedTypes = [11]bool{
+		loadedTypes = [16]bool{
 			_q.withUserData != nil,
 			_q.withAuthSessions != nil,
 			_q.withCredentials != nil,
@@ -746,6 +926,11 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 			_q.withIssues != nil,
 			_q.withIssueComments != nil,
 			_q.withBlockedTitles != nil,
+			_q.withMusicLibraryEntries != nil,
+			_q.withPlayEvents != nil,
+			_q.withPlayQueues != nil,
+			_q.withFlows != nil,
+			_q.withMusicTaste != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -845,6 +1030,42 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 		if err := _q.loadBlockedTitles(ctx, query, nodes,
 			func(n *User) { n.Edges.BlockedTitles = []*BlockedTitle{} },
 			func(n *User, e *BlockedTitle) { n.Edges.BlockedTitles = append(n.Edges.BlockedTitles, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withMusicLibraryEntries; query != nil {
+		if err := _q.loadMusicLibraryEntries(ctx, query, nodes,
+			func(n *User) { n.Edges.MusicLibraryEntries = []*UserLibraryEntry{} },
+			func(n *User, e *UserLibraryEntry) {
+				n.Edges.MusicLibraryEntries = append(n.Edges.MusicLibraryEntries, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withPlayEvents; query != nil {
+		if err := _q.loadPlayEvents(ctx, query, nodes,
+			func(n *User) { n.Edges.PlayEvents = []*PlayEvent{} },
+			func(n *User, e *PlayEvent) { n.Edges.PlayEvents = append(n.Edges.PlayEvents, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withPlayQueues; query != nil {
+		if err := _q.loadPlayQueues(ctx, query, nodes,
+			func(n *User) { n.Edges.PlayQueues = []*PlayQueue{} },
+			func(n *User, e *PlayQueue) { n.Edges.PlayQueues = append(n.Edges.PlayQueues, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withFlows; query != nil {
+		if err := _q.loadFlows(ctx, query, nodes,
+			func(n *User) { n.Edges.Flows = []*FlowConfig{} },
+			func(n *User, e *FlowConfig) { n.Edges.Flows = append(n.Edges.Flows, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withMusicTaste; query != nil {
+		if err := _q.loadMusicTaste(ctx, query, nodes, nil,
+			func(n *User, e *MusicTasteProfile) { n.Edges.MusicTaste = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -1185,6 +1406,153 @@ func (_q *UserQuery) loadBlockedTitles(ctx context.Context, query *BlockedTitleQ
 		node, ok := nodeids[*fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "user_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *UserQuery) loadMusicLibraryEntries(ctx context.Context, query *UserLibraryEntryQuery, nodes []*User, init func(*User), assign func(*User, *UserLibraryEntry)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[core.ID]*User)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(userlibraryentry.FieldUserID)
+	}
+	query.Where(predicate.UserLibraryEntry(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(user.MusicLibraryEntriesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.UserID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "user_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *UserQuery) loadPlayEvents(ctx context.Context, query *PlayEventQuery, nodes []*User, init func(*User), assign func(*User, *PlayEvent)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[core.ID]*User)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(playevent.FieldUserID)
+	}
+	query.Where(predicate.PlayEvent(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(user.PlayEventsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.UserID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "user_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *UserQuery) loadPlayQueues(ctx context.Context, query *PlayQueueQuery, nodes []*User, init func(*User), assign func(*User, *PlayQueue)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[core.ID]*User)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(playqueue.FieldUserID)
+	}
+	query.Where(predicate.PlayQueue(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(user.PlayQueuesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.UserID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "user_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *UserQuery) loadFlows(ctx context.Context, query *FlowConfigQuery, nodes []*User, init func(*User), assign func(*User, *FlowConfig)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[core.ID]*User)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(flowconfig.FieldUserID)
+	}
+	query.Where(predicate.FlowConfig(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(user.FlowsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.UserID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "user_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *UserQuery) loadMusicTaste(ctx context.Context, query *MusicTasteProfileQuery, nodes []*User, init func(*User), assign func(*User, *MusicTasteProfile)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[core.ID]*User)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(musictasteprofile.FieldUserID)
+	}
+	query.Where(predicate.MusicTasteProfile(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(user.MusicTasteColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.UserID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "user_id" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}

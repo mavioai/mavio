@@ -2,6 +2,7 @@ import datetime
 
 from buf.validate import validate_pb2 as _validate_pb2
 from google.protobuf import duration_pb2 as _duration_pb2
+from google.protobuf import timestamp_pb2 as _timestamp_pb2
 from mavio.library.v1 import item_pb2 as _item_pb2
 from mavio.library.v1 import media_pb2 as _media_pb2
 from google.protobuf.internal import containers as _containers
@@ -135,6 +136,13 @@ class HardwareAcceleration(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     HARDWARE_ACCELERATION_AUTO: _ClassVar[HardwareAcceleration]
     HARDWARE_ACCELERATION_NONE: _ClassVar[HardwareAcceleration]
     HARDWARE_ACCELERATION_VIDEOTOOLBOX: _ClassVar[HardwareAcceleration]
+
+class RepeatMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    REPEAT_MODE_UNSPECIFIED: _ClassVar[RepeatMode]
+    REPEAT_MODE_OFF: _ClassVar[RepeatMode]
+    REPEAT_MODE_ALL: _ClassVar[RepeatMode]
+    REPEAT_MODE_ONE: _ClassVar[RepeatMode]
 MEDIA_KIND_UNSPECIFIED: MediaKind
 MEDIA_KIND_AUDIO: MediaKind
 MEDIA_KIND_VIDEO: MediaKind
@@ -225,6 +233,10 @@ HARDWARE_ACCELERATION_UNSPECIFIED: HardwareAcceleration
 HARDWARE_ACCELERATION_AUTO: HardwareAcceleration
 HARDWARE_ACCELERATION_NONE: HardwareAcceleration
 HARDWARE_ACCELERATION_VIDEOTOOLBOX: HardwareAcceleration
+REPEAT_MODE_UNSPECIFIED: RepeatMode
+REPEAT_MODE_OFF: RepeatMode
+REPEAT_MODE_ALL: RepeatMode
+REPEAT_MODE_ONE: RepeatMode
 
 class ClientCapabilities(_message.Message):
     __slots__ = ("name", "max_streaming_bitrate", "max_static_bitrate", "music_streaming_transcoding_bitrate", "max_static_music_bitrate", "direct_play", "transcoding", "containers", "codecs", "subtitles")
@@ -557,3 +569,69 @@ class UpdateTranscodingSettingsResponse(_message.Message):
     SETTINGS_FIELD_NUMBER: _ClassVar[int]
     settings: TranscodingSettings
     def __init__(self, settings: _Optional[_Union[TranscodingSettings, _Mapping]] = ...) -> None: ...
+
+class PlayQueue(_message.Message):
+    __slots__ = ("id", "device_id", "item_ids", "items", "current_index", "position", "shuffle", "repeat_mode", "updated_at")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    DEVICE_ID_FIELD_NUMBER: _ClassVar[int]
+    ITEM_IDS_FIELD_NUMBER: _ClassVar[int]
+    ITEMS_FIELD_NUMBER: _ClassVar[int]
+    CURRENT_INDEX_FIELD_NUMBER: _ClassVar[int]
+    POSITION_FIELD_NUMBER: _ClassVar[int]
+    SHUFFLE_FIELD_NUMBER: _ClassVar[int]
+    REPEAT_MODE_FIELD_NUMBER: _ClassVar[int]
+    UPDATED_AT_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    device_id: str
+    item_ids: _containers.RepeatedScalarFieldContainer[str]
+    items: _containers.RepeatedCompositeFieldContainer[_item_pb2.Item]
+    current_index: int
+    position: _duration_pb2.Duration
+    shuffle: bool
+    repeat_mode: RepeatMode
+    updated_at: _timestamp_pb2.Timestamp
+    def __init__(self, id: _Optional[str] = ..., device_id: _Optional[str] = ..., item_ids: _Optional[_Iterable[str]] = ..., items: _Optional[_Iterable[_Union[_item_pb2.Item, _Mapping]]] = ..., current_index: _Optional[int] = ..., position: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., shuffle: _Optional[bool] = ..., repeat_mode: _Optional[_Union[RepeatMode, str]] = ..., updated_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class GetPlayQueueRequest(_message.Message):
+    __slots__ = ("device_id",)
+    DEVICE_ID_FIELD_NUMBER: _ClassVar[int]
+    device_id: str
+    def __init__(self, device_id: _Optional[str] = ...) -> None: ...
+
+class GetPlayQueueResponse(_message.Message):
+    __slots__ = ("queue",)
+    QUEUE_FIELD_NUMBER: _ClassVar[int]
+    queue: PlayQueue
+    def __init__(self, queue: _Optional[_Union[PlayQueue, _Mapping]] = ...) -> None: ...
+
+class SavePlayQueueRequest(_message.Message):
+    __slots__ = ("device_id", "item_ids", "current_index", "position", "shuffle", "repeat_mode")
+    DEVICE_ID_FIELD_NUMBER: _ClassVar[int]
+    ITEM_IDS_FIELD_NUMBER: _ClassVar[int]
+    CURRENT_INDEX_FIELD_NUMBER: _ClassVar[int]
+    POSITION_FIELD_NUMBER: _ClassVar[int]
+    SHUFFLE_FIELD_NUMBER: _ClassVar[int]
+    REPEAT_MODE_FIELD_NUMBER: _ClassVar[int]
+    device_id: str
+    item_ids: _containers.RepeatedScalarFieldContainer[str]
+    current_index: int
+    position: _duration_pb2.Duration
+    shuffle: bool
+    repeat_mode: RepeatMode
+    def __init__(self, device_id: _Optional[str] = ..., item_ids: _Optional[_Iterable[str]] = ..., current_index: _Optional[int] = ..., position: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., shuffle: _Optional[bool] = ..., repeat_mode: _Optional[_Union[RepeatMode, str]] = ...) -> None: ...
+
+class SavePlayQueueResponse(_message.Message):
+    __slots__ = ("queue",)
+    QUEUE_FIELD_NUMBER: _ClassVar[int]
+    queue: PlayQueue
+    def __init__(self, queue: _Optional[_Union[PlayQueue, _Mapping]] = ...) -> None: ...
+
+class ClearPlayQueueRequest(_message.Message):
+    __slots__ = ("device_id",)
+    DEVICE_ID_FIELD_NUMBER: _ClassVar[int]
+    device_id: str
+    def __init__(self, device_id: _Optional[str] = ...) -> None: ...
+
+class ClearPlayQueueResponse(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...

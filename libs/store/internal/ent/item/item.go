@@ -87,6 +87,30 @@ const (
 	FieldVideo3dFormat = "video_3d_format"
 	// FieldAlbum holds the string denoting the album field in the database.
 	FieldAlbum = "album"
+	// FieldReleaseType holds the string denoting the release_type field in the database.
+	FieldReleaseType = "release_type"
+	// FieldReleaseEdition holds the string denoting the release_edition field in the database.
+	FieldReleaseEdition = "release_edition"
+	// FieldCatalogNumber holds the string denoting the catalog_number field in the database.
+	FieldCatalogNumber = "catalog_number"
+	// FieldDiscSubtitle holds the string denoting the disc_subtitle field in the database.
+	FieldDiscSubtitle = "disc_subtitle"
+	// FieldIsrc holds the string denoting the isrc field in the database.
+	FieldIsrc = "isrc"
+	// FieldAudioFingerprint holds the string denoting the audio_fingerprint field in the database.
+	FieldAudioFingerprint = "audio_fingerprint"
+	// FieldPopularity holds the string denoting the popularity field in the database.
+	FieldPopularity = "popularity"
+	// FieldTemporary holds the string denoting the temporary field in the database.
+	FieldTemporary = "temporary"
+	// FieldPalette holds the string denoting the palette field in the database.
+	FieldPalette = "palette"
+	// FieldPlaylistMode holds the string denoting the playlist_mode field in the database.
+	FieldPlaylistMode = "playlist_mode"
+	// FieldSmartRules holds the string denoting the smart_rules field in the database.
+	FieldSmartRules = "smart_rules"
+	// FieldFlowID holds the string denoting the flow_id field in the database.
+	FieldFlowID = "flow_id"
 	// FieldSeriesStatus holds the string denoting the series_status field in the database.
 	FieldSeriesStatus = "series_status"
 	// FieldAirDays holds the string denoting the air_days field in the database.
@@ -217,6 +241,10 @@ const (
 	EdgeSubtitleSearchAttempts = "subtitle_search_attempts"
 	// EdgeSubtitleWanted holds the string denoting the subtitle_wanted edge name in mutations.
 	EdgeSubtitleWanted = "subtitle_wanted"
+	// EdgeAudioAnalysis holds the string denoting the audio_analysis edge name in mutations.
+	EdgeAudioAnalysis = "audio_analysis"
+	// EdgeUserLibraryEntries holds the string denoting the user_library_entries edge name in mutations.
+	EdgeUserLibraryEntries = "user_library_entries"
 	// Table holds the table name of the item in the database.
 	Table = "items"
 	// LibraryTable is the table that holds the library relation/edge.
@@ -424,6 +452,20 @@ const (
 	SubtitleWantedInverseTable = "subtitle_wanted"
 	// SubtitleWantedColumn is the table column denoting the subtitle_wanted relation/edge.
 	SubtitleWantedColumn = "item_id"
+	// AudioAnalysisTable is the table that holds the audio_analysis relation/edge.
+	AudioAnalysisTable = "audio_analyses"
+	// AudioAnalysisInverseTable is the table name for the AudioAnalysis entity.
+	// It exists in this package in order to avoid circular dependency with the "audioanalysis" package.
+	AudioAnalysisInverseTable = "audio_analyses"
+	// AudioAnalysisColumn is the table column denoting the audio_analysis relation/edge.
+	AudioAnalysisColumn = "item_id"
+	// UserLibraryEntriesTable is the table that holds the user_library_entries relation/edge.
+	UserLibraryEntriesTable = "user_library_entries"
+	// UserLibraryEntriesInverseTable is the table name for the UserLibraryEntry entity.
+	// It exists in this package in order to avoid circular dependency with the "userlibraryentry" package.
+	UserLibraryEntriesInverseTable = "user_library_entries"
+	// UserLibraryEntriesColumn is the table column denoting the user_library_entries relation/edge.
+	UserLibraryEntriesColumn = "item_id"
 )
 
 // Columns holds all SQL columns for item fields.
@@ -465,6 +507,18 @@ var Columns = []string{
 	FieldAspectRatio,
 	FieldVideo3dFormat,
 	FieldAlbum,
+	FieldReleaseType,
+	FieldReleaseEdition,
+	FieldCatalogNumber,
+	FieldDiscSubtitle,
+	FieldIsrc,
+	FieldAudioFingerprint,
+	FieldPopularity,
+	FieldTemporary,
+	FieldPalette,
+	FieldPlaylistMode,
+	FieldSmartRules,
+	FieldFlowID,
 	FieldSeriesStatus,
 	FieldAirDays,
 	FieldAirTime,
@@ -552,6 +606,24 @@ var (
 	DefaultVideo3dFormat string
 	// DefaultAlbum holds the default value on creation for the "album" field.
 	DefaultAlbum string
+	// DefaultReleaseType holds the default value on creation for the "release_type" field.
+	DefaultReleaseType string
+	// DefaultReleaseEdition holds the default value on creation for the "release_edition" field.
+	DefaultReleaseEdition string
+	// DefaultCatalogNumber holds the default value on creation for the "catalog_number" field.
+	DefaultCatalogNumber string
+	// DefaultDiscSubtitle holds the default value on creation for the "disc_subtitle" field.
+	DefaultDiscSubtitle string
+	// DefaultIsrc holds the default value on creation for the "isrc" field.
+	DefaultIsrc string
+	// DefaultAudioFingerprint holds the default value on creation for the "audio_fingerprint" field.
+	DefaultAudioFingerprint string
+	// DefaultPopularity holds the default value on creation for the "popularity" field.
+	DefaultPopularity float64
+	// DefaultTemporary holds the default value on creation for the "temporary" field.
+	DefaultTemporary bool
+	// DefaultPlaylistMode holds the default value on creation for the "playlist_mode" field.
+	DefaultPlaylistMode string
 	// DefaultSeriesStatus holds the default value on creation for the "series_status" field.
 	DefaultSeriesStatus string
 	// DefaultAirTime holds the default value on creation for the "air_time" field.
@@ -761,6 +833,56 @@ func ByVideo3dFormat(opts ...sql.OrderTermOption) OrderOption {
 // ByAlbum orders the results by the album field.
 func ByAlbum(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAlbum, opts...).ToFunc()
+}
+
+// ByReleaseType orders the results by the release_type field.
+func ByReleaseType(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReleaseType, opts...).ToFunc()
+}
+
+// ByReleaseEdition orders the results by the release_edition field.
+func ByReleaseEdition(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReleaseEdition, opts...).ToFunc()
+}
+
+// ByCatalogNumber orders the results by the catalog_number field.
+func ByCatalogNumber(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCatalogNumber, opts...).ToFunc()
+}
+
+// ByDiscSubtitle orders the results by the disc_subtitle field.
+func ByDiscSubtitle(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDiscSubtitle, opts...).ToFunc()
+}
+
+// ByIsrc orders the results by the isrc field.
+func ByIsrc(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldIsrc, opts...).ToFunc()
+}
+
+// ByAudioFingerprint orders the results by the audio_fingerprint field.
+func ByAudioFingerprint(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAudioFingerprint, opts...).ToFunc()
+}
+
+// ByPopularity orders the results by the popularity field.
+func ByPopularity(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPopularity, opts...).ToFunc()
+}
+
+// ByTemporary orders the results by the temporary field.
+func ByTemporary(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTemporary, opts...).ToFunc()
+}
+
+// ByPlaylistMode orders the results by the playlist_mode field.
+func ByPlaylistMode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPlaylistMode, opts...).ToFunc()
+}
+
+// ByFlowID orders the results by the flow_id field.
+func ByFlowID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldFlowID, opts...).ToFunc()
 }
 
 // BySeriesStatus orders the results by the series_status field.
@@ -1297,6 +1419,27 @@ func BySubtitleWantedField(field string, opts ...sql.OrderTermOption) OrderOptio
 		sqlgraph.OrderByNeighborTerms(s, newSubtitleWantedStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByAudioAnalysisField orders the results by audio_analysis field.
+func ByAudioAnalysisField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAudioAnalysisStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByUserLibraryEntriesCount orders the results by user_library_entries count.
+func ByUserLibraryEntriesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newUserLibraryEntriesStep(), opts...)
+	}
+}
+
+// ByUserLibraryEntries orders the results by user_library_entries terms.
+func ByUserLibraryEntries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newUserLibraryEntriesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newLibraryStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -1512,5 +1655,19 @@ func newSubtitleWantedStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(SubtitleWantedInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2O, false, SubtitleWantedTable, SubtitleWantedColumn),
+	)
+}
+func newAudioAnalysisStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AudioAnalysisInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, AudioAnalysisTable, AudioAnalysisColumn),
+	)
+}
+func newUserLibraryEntriesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(UserLibraryEntriesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, UserLibraryEntriesTable, UserLibraryEntriesColumn),
 	)
 }

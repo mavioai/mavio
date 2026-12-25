@@ -269,21 +269,24 @@ const (
 	// Adult content, such as JAV's metadata: installing a plugin of this
 	// category is confirmed first.
 	Category_CATEGORY_ADULT Category = 9
+	// Music metadata, lyrics, discovery, audio analysis, sources and OpenSubsonic.
+	Category_CATEGORY_MUSIC Category = 10
 )
 
 // Enum value maps for Category.
 var (
 	Category_name = map[int32]string{
-		0: "CATEGORY_UNSPECIFIED",
-		1: "CATEGORY_METADATA",
-		2: "CATEGORY_SUBTITLES",
-		3: "CATEGORY_DOWNLOADS",
-		4: "CATEGORY_AUTHENTICATION",
-		5: "CATEGORY_NOTIFICATIONS",
-		6: "CATEGORY_DEVICES",
-		7: "CATEGORY_AI",
-		8: "CATEGORY_SPEECH",
-		9: "CATEGORY_ADULT",
+		0:  "CATEGORY_UNSPECIFIED",
+		1:  "CATEGORY_METADATA",
+		2:  "CATEGORY_SUBTITLES",
+		3:  "CATEGORY_DOWNLOADS",
+		4:  "CATEGORY_AUTHENTICATION",
+		5:  "CATEGORY_NOTIFICATIONS",
+		6:  "CATEGORY_DEVICES",
+		7:  "CATEGORY_AI",
+		8:  "CATEGORY_SPEECH",
+		9:  "CATEGORY_ADULT",
+		10: "CATEGORY_MUSIC",
 	}
 	Category_value = map[string]int32{
 		"CATEGORY_UNSPECIFIED":    0,
@@ -296,6 +299,7 @@ var (
 		"CATEGORY_AI":             7,
 		"CATEGORY_SPEECH":         8,
 		"CATEGORY_ADULT":          9,
+		"CATEGORY_MUSIC":          10,
 	}
 )
 
@@ -1776,7 +1780,7 @@ const file_mavio_plugin_v1_plugin_proto_rawDesc = "" +
 	"\x1bCAPABILITY_CHALLENGE_SOLVER\x10\x1f\x12\x1c\n" +
 	"\x18CAPABILITY_VOICE_SESSION\x10 \x12\x1c\n" +
 	"\x18CAPABILITY_LIST_PROVIDER\x10!\x12\x1d\n" +
-	"\x19CAPABILITY_GENRE_PROVIDER\x10\"\"\x04\b\x1e\x10\x1e*\x19CAPABILITY_TEXT_TO_SPEECH*\xf4\x01\n" +
+	"\x19CAPABILITY_GENRE_PROVIDER\x10\"\"\x04\b\x1e\x10\x1e*\x19CAPABILITY_TEXT_TO_SPEECH*\x88\x02\n" +
 	"\bCategory\x12\x18\n" +
 	"\x14CATEGORY_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11CATEGORY_METADATA\x10\x01\x12\x16\n" +
@@ -1787,7 +1791,9 @@ const file_mavio_plugin_v1_plugin_proto_rawDesc = "" +
 	"\x10CATEGORY_DEVICES\x10\x06\x12\x0f\n" +
 	"\vCATEGORY_AI\x10\a\x12\x13\n" +
 	"\x0fCATEGORY_SPEECH\x10\b\x12\x12\n" +
-	"\x0eCATEGORY_ADULT\x10\t2\xda\x02\n" +
+	"\x0eCATEGORY_ADULT\x10\t\x12\x12\n" +
+	"\x0eCATEGORY_MUSIC\x10\n" +
+	"2\xda\x02\n" +
 	"\rPluginService\x12T\n" +
 	"\bDescribe\x12 .mavio.plugin.v1.DescribeRequest\x1a!.mavio.plugin.v1.DescribeResponse\"\x03\x90\x02\x01\x12R\n" +
 	"\tConfigure\x12!.mavio.plugin.v1.ConfigureRequest\x1a\".mavio.plugin.v1.ConfigureResponse\x12N\n" +

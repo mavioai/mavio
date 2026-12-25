@@ -78,6 +78,18 @@ func (Item) Fields() []ent.Field {
 		field.String("aspect_ratio").Default(""),
 		field.String("video_3d_format").Default(""),
 		field.String("album").Default(""),
+		field.String("release_type").Default(""),
+		field.String("release_edition").Default(""),
+		field.String("catalog_number").Default(""),
+		field.String("disc_subtitle").Default(""),
+		field.String("isrc").Default(""),
+		field.Text("audio_fingerprint").Default(""),
+		field.Float("popularity").Default(0),
+		field.Bool("temporary").Default(false),
+		field.JSON("palette", &core.CoverPalette{}).Optional(),
+		field.String("playlist_mode").Default(""),
+		field.JSON("smart_rules", &core.SmartRuleGroup{}).Optional(),
+		field.UUID("flow_id", core.ID{}).Optional().Nillable(),
 		field.String("series_status").Default(""),
 		// air_days are time.Weekday values.
 		field.JSON("air_days", []int{}).Optional(),
@@ -161,6 +173,8 @@ func (Item) Edges() []ent.Edge {
 		edge.To("subtitle_blocklist", SubtitleBlocklistEntry.Type).Annotations(cascade()),
 		edge.To("subtitle_search_attempts", SubtitleSearchAttempt.Type).Annotations(cascade()),
 		edge.To("subtitle_wanted", SubtitleWanted.Type).Annotations(cascade()).Unique(),
+		edge.To("audio_analysis", AudioAnalysis.Type).Annotations(cascade()).Unique(),
+		edge.To("user_library_entries", UserLibraryEntry.Type).Annotations(cascade()),
 	}
 }
 

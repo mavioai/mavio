@@ -136,6 +136,8 @@ enum Category {
   // Adult content, such as JAV's metadata: installing a plugin of this
   // category is confirmed first.
   CATEGORY_ADULT = 9;
+  // Music metadata, lyrics, discovery, audio analysis, sources and OpenSubsonic.
+  CATEGORY_MUSIC = 10;
 }
 
 // Manifest describes a plugin. It is shipped alongside the plugin

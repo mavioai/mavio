@@ -191,6 +191,15 @@ const (
 	ProviderMusicBrainzAlbum        Provider = "musicbrainz_album"
 	ProviderMusicBrainzReleaseGroup Provider = "musicbrainz_release_group"
 	ProviderMusicBrainzTrack        Provider = "musicbrainz_track"
+	// Music external identifiers across metadata, fingerprinting and platforms.
+	ProviderISRC           Provider = "isrc"
+	ProviderAcoustID       Provider = "acoustid"
+	ProviderDiscogsRelease Provider = "discogs_release"
+	ProviderDeezer         Provider = "deezer_id"
+	ProviderSpotify        Provider = "spotify_id"
+	ProviderNetEase        Provider = "netease"
+	ProviderQQMusic        Provider = "qqmusic"
+	ProviderYouTube        Provider = "youtube"
 )
 
 // Video3DFormat is the stereoscopic layout of a 3D video.
@@ -355,9 +364,25 @@ type Item struct {
 	Video3DFormat Video3DFormat
 
 	// Music.
-	Artists      []string
-	AlbumArtists []string
-	Album        string // tracks and music videos
+	Artists          []string
+	AlbumArtists     []string
+	Album            string // tracks and music videos
+	ReleaseType      string // album, ep, single, live, compilation, soundtrack
+	ReleaseEdition   string // e.g. "Deluxe Edition", "2020 Remaster"
+	CatalogNumber    string
+	DiscSubtitle     string
+	ISRC             string
+	AudioFingerprint string
+	Popularity       float64 // 0–100
+	// Temporary marks ephemeral tracks managed by a rotating Flow; excluded
+	// from library stats and regular search until promoted to the library.
+	Temporary bool
+	// Palette holds cover-driven theme colors extracted from primary artwork.
+	Palette *CoverPalette
+	// PlaylistMode, SmartRules and FlowID configure smart and Flow playlists.
+	PlaylistMode PlaylistMode
+	SmartRules   *SmartRuleGroup
+	FlowID       *ID
 
 	// Series.
 	SeriesStatus SeriesStatus
@@ -446,6 +471,8 @@ func (it *Item) Validate() error {
 		return fmt.Errorf("%w: item %s has unknown JAV system %q", ErrInvalid, it.ID, it.JAVSystem)
 	case !it.SeriesType.Valid():
 		return fmt.Errorf("%w: item %s has unknown series type %q", ErrInvalid, it.ID, it.SeriesType)
+	case !it.PlaylistMode.Valid():
+		return fmt.Errorf("%w: item %s has unknown playlist mode %q", ErrInvalid, it.ID, it.PlaylistMode)
 	case it.Virtual && !virtualKinds[it.Kind]:
 		return fmt.Errorf("%w: %s %s cannot be virtual", ErrInvalid, it.Kind, it.ID)
 	case it.Virtual && (it.Path != "" || it.Extra != ""):
@@ -465,7 +492,10 @@ func (it *Item) Validate() error {
 }
 
 // virtualKinds are the kinds of items that can be virtual.
-var virtualKinds = map[ItemKind]bool{KindMovie: true, KindSeries: true, KindSeason: true, KindEpisode: true, KindJAV: true}
+var virtualKinds = map[ItemKind]bool{
+	KindMovie: true, KindSeries: true, KindSeason: true, KindEpisode: true, KindJAV: true,
+	KindMusicArtist: true, KindMusicAlbum: true, KindTrack: true,
+}
 
 // Link is an entry of a collection or playlist: an item at a position.
 // A playlist may hold an item several times, each entry with its own ID.

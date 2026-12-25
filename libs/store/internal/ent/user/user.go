@@ -45,6 +45,8 @@ const (
 	FieldDisplayName = "display_name"
 	// FieldAdultPlacement holds the string denoting the adult_placement field in the database.
 	FieldAdultPlacement = "adult_placement"
+	// FieldMusicLibraryScope holds the string denoting the music_library_scope field in the database.
+	FieldMusicLibraryScope = "music_library_scope"
 	// EdgeUserData holds the string denoting the user_data edge name in mutations.
 	EdgeUserData = "user_data"
 	// EdgeAuthSessions holds the string denoting the auth_sessions edge name in mutations.
@@ -67,6 +69,16 @@ const (
 	EdgeIssueComments = "issue_comments"
 	// EdgeBlockedTitles holds the string denoting the blocked_titles edge name in mutations.
 	EdgeBlockedTitles = "blocked_titles"
+	// EdgeMusicLibraryEntries holds the string denoting the music_library_entries edge name in mutations.
+	EdgeMusicLibraryEntries = "music_library_entries"
+	// EdgePlayEvents holds the string denoting the play_events edge name in mutations.
+	EdgePlayEvents = "play_events"
+	// EdgePlayQueues holds the string denoting the play_queues edge name in mutations.
+	EdgePlayQueues = "play_queues"
+	// EdgeFlows holds the string denoting the flows edge name in mutations.
+	EdgeFlows = "flows"
+	// EdgeMusicTaste holds the string denoting the music_taste edge name in mutations.
+	EdgeMusicTaste = "music_taste"
 	// Table holds the table name of the user in the database.
 	Table = "users"
 	// UserDataTable is the table that holds the user_data relation/edge.
@@ -146,6 +158,41 @@ const (
 	BlockedTitlesInverseTable = "blocked_titles"
 	// BlockedTitlesColumn is the table column denoting the blocked_titles relation/edge.
 	BlockedTitlesColumn = "user_id"
+	// MusicLibraryEntriesTable is the table that holds the music_library_entries relation/edge.
+	MusicLibraryEntriesTable = "user_library_entries"
+	// MusicLibraryEntriesInverseTable is the table name for the UserLibraryEntry entity.
+	// It exists in this package in order to avoid circular dependency with the "userlibraryentry" package.
+	MusicLibraryEntriesInverseTable = "user_library_entries"
+	// MusicLibraryEntriesColumn is the table column denoting the music_library_entries relation/edge.
+	MusicLibraryEntriesColumn = "user_id"
+	// PlayEventsTable is the table that holds the play_events relation/edge.
+	PlayEventsTable = "play_events"
+	// PlayEventsInverseTable is the table name for the PlayEvent entity.
+	// It exists in this package in order to avoid circular dependency with the "playevent" package.
+	PlayEventsInverseTable = "play_events"
+	// PlayEventsColumn is the table column denoting the play_events relation/edge.
+	PlayEventsColumn = "user_id"
+	// PlayQueuesTable is the table that holds the play_queues relation/edge.
+	PlayQueuesTable = "play_queues"
+	// PlayQueuesInverseTable is the table name for the PlayQueue entity.
+	// It exists in this package in order to avoid circular dependency with the "playqueue" package.
+	PlayQueuesInverseTable = "play_queues"
+	// PlayQueuesColumn is the table column denoting the play_queues relation/edge.
+	PlayQueuesColumn = "user_id"
+	// FlowsTable is the table that holds the flows relation/edge.
+	FlowsTable = "flow_configs"
+	// FlowsInverseTable is the table name for the FlowConfig entity.
+	// It exists in this package in order to avoid circular dependency with the "flowconfig" package.
+	FlowsInverseTable = "flow_configs"
+	// FlowsColumn is the table column denoting the flows relation/edge.
+	FlowsColumn = "user_id"
+	// MusicTasteTable is the table that holds the music_taste relation/edge.
+	MusicTasteTable = "music_taste_profiles"
+	// MusicTasteInverseTable is the table name for the MusicTasteProfile entity.
+	// It exists in this package in order to avoid circular dependency with the "musictasteprofile" package.
+	MusicTasteInverseTable = "music_taste_profiles"
+	// MusicTasteColumn is the table column denoting the music_taste relation/edge.
+	MusicTasteColumn = "user_id"
 )
 
 // Columns holds all SQL columns for user fields.
@@ -166,6 +213,7 @@ var Columns = []string{
 	FieldLastLoginAt,
 	FieldDisplayName,
 	FieldAdultPlacement,
+	FieldMusicLibraryScope,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -193,6 +241,8 @@ var (
 	DefaultDisplayName string
 	// DefaultAdultPlacement holds the default value on creation for the "adult_placement" field.
 	DefaultAdultPlacement core.AdultPlacement
+	// DefaultMusicLibraryScope holds the default value on creation for the "music_library_scope" field.
+	DefaultMusicLibraryScope core.MusicLibraryScope
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() core.ID
 )
@@ -258,6 +308,11 @@ func ByDisplayName(opts ...sql.OrderTermOption) OrderOption {
 // ByAdultPlacement orders the results by the adult_placement field.
 func ByAdultPlacement(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAdultPlacement, opts...).ToFunc()
+}
+
+// ByMusicLibraryScope orders the results by the music_library_scope field.
+func ByMusicLibraryScope(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMusicLibraryScope, opts...).ToFunc()
 }
 
 // ByUserDataCount orders the results by user_data count.
@@ -413,6 +468,69 @@ func ByBlockedTitles(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newBlockedTitlesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByMusicLibraryEntriesCount orders the results by music_library_entries count.
+func ByMusicLibraryEntriesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newMusicLibraryEntriesStep(), opts...)
+	}
+}
+
+// ByMusicLibraryEntries orders the results by music_library_entries terms.
+func ByMusicLibraryEntries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newMusicLibraryEntriesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByPlayEventsCount orders the results by play_events count.
+func ByPlayEventsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newPlayEventsStep(), opts...)
+	}
+}
+
+// ByPlayEvents orders the results by play_events terms.
+func ByPlayEvents(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newPlayEventsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByPlayQueuesCount orders the results by play_queues count.
+func ByPlayQueuesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newPlayQueuesStep(), opts...)
+	}
+}
+
+// ByPlayQueues orders the results by play_queues terms.
+func ByPlayQueues(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newPlayQueuesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByFlowsCount orders the results by flows count.
+func ByFlowsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newFlowsStep(), opts...)
+	}
+}
+
+// ByFlows orders the results by flows terms.
+func ByFlows(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newFlowsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByMusicTasteField orders the results by music_taste field.
+func ByMusicTasteField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newMusicTasteStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newUserDataStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -488,5 +606,40 @@ func newBlockedTitlesStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(BlockedTitlesInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, BlockedTitlesTable, BlockedTitlesColumn),
+	)
+}
+func newMusicLibraryEntriesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(MusicLibraryEntriesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, MusicLibraryEntriesTable, MusicLibraryEntriesColumn),
+	)
+}
+func newPlayEventsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(PlayEventsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, PlayEventsTable, PlayEventsColumn),
+	)
+}
+func newPlayQueuesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(PlayQueuesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, PlayQueuesTable, PlayQueuesColumn),
+	)
+}
+func newFlowsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(FlowsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, FlowsTable, FlowsColumn),
+	)
+}
+func newMusicTasteStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(MusicTasteInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, MusicTasteTable, MusicTasteColumn),
 	)
 }

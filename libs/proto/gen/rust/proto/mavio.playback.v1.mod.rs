@@ -125,3 +125,31 @@ pub use self::__buffa::view::UpdateTranscodingSettingsRequestOwnedView;
 pub use self::__buffa::view::UpdateTranscodingSettingsResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::UpdateTranscodingSettingsResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::PlayQueueView;
+#[doc(inline)]
+pub use self::__buffa::view::PlayQueueOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetPlayQueueRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetPlayQueueRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetPlayQueueResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetPlayQueueResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SavePlayQueueRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::SavePlayQueueRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SavePlayQueueResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::SavePlayQueueResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ClearPlayQueueRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ClearPlayQueueRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ClearPlayQueueResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ClearPlayQueueResponseOwnedView;

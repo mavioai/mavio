@@ -307,6 +307,129 @@ class PlaybackServiceClient(ConnectClient):
         )
 
 
+
+class PlayQueueService(Protocol):
+    async def get_play_queue(self, request: mavio_dot_playback_dot_v1_dot_playback__pb2.GetPlayQueueRequest, ctx: RequestContext) -> mavio_dot_playback_dot_v1_dot_playback__pb2.GetPlayQueueResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def save_play_queue(self, request: mavio_dot_playback_dot_v1_dot_playback__pb2.SavePlayQueueRequest, ctx: RequestContext) -> mavio_dot_playback_dot_v1_dot_playback__pb2.SavePlayQueueResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def clear_play_queue(self, request: mavio_dot_playback_dot_v1_dot_playback__pb2.ClearPlayQueueRequest, ctx: RequestContext) -> mavio_dot_playback_dot_v1_dot_playback__pb2.ClearPlayQueueResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+
+class PlayQueueServiceASGIApplication(ConnectASGIApplication[PlayQueueService]):
+    def __init__(self, service: PlayQueueService | AsyncGenerator[PlayQueueService], *, interceptors: Iterable[Interceptor]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
+        super().__init__(
+            service=service,
+            endpoints=lambda svc: {
+                "/mavio.playback.v1.PlayQueueService/GetPlayQueue": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetPlayQueue",
+                        service_name="mavio.playback.v1.PlayQueueService",
+                        input=mavio_dot_playback_dot_v1_dot_playback__pb2.GetPlayQueueRequest,
+                        output=mavio_dot_playback_dot_v1_dot_playback__pb2.GetPlayQueueResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.get_play_queue,
+                ),
+                "/mavio.playback.v1.PlayQueueService/SavePlayQueue": Endpoint.unary(
+                    method=MethodInfo(
+                        name="SavePlayQueue",
+                        service_name="mavio.playback.v1.PlayQueueService",
+                        input=mavio_dot_playback_dot_v1_dot_playback__pb2.SavePlayQueueRequest,
+                        output=mavio_dot_playback_dot_v1_dot_playback__pb2.SavePlayQueueResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.save_play_queue,
+                ),
+                "/mavio.playback.v1.PlayQueueService/ClearPlayQueue": Endpoint.unary(
+                    method=MethodInfo(
+                        name="ClearPlayQueue",
+                        service_name="mavio.playback.v1.PlayQueueService",
+                        input=mavio_dot_playback_dot_v1_dot_playback__pb2.ClearPlayQueueRequest,
+                        output=mavio_dot_playback_dot_v1_dot_playback__pb2.ClearPlayQueueResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.clear_play_queue,
+                ),
+            },
+            interceptors=interceptors,
+            read_max_bytes=read_max_bytes,
+            compressions=compressions,
+        )
+
+    @property
+    def path(self) -> str:
+        """Returns the URL path to mount the application to when serving multiple applications."""
+        return "/mavio.playback.v1.PlayQueueService"
+
+
+class PlayQueueServiceClient(ConnectClient):
+    async def get_play_queue(
+        self,
+        request: mavio_dot_playback_dot_v1_dot_playback__pb2.GetPlayQueueRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_playback_dot_v1_dot_playback__pb2.GetPlayQueueResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetPlayQueue",
+                service_name="mavio.playback.v1.PlayQueueService",
+                input=mavio_dot_playback_dot_v1_dot_playback__pb2.GetPlayQueueRequest,
+                output=mavio_dot_playback_dot_v1_dot_playback__pb2.GetPlayQueueResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def save_play_queue(
+        self,
+        request: mavio_dot_playback_dot_v1_dot_playback__pb2.SavePlayQueueRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_playback_dot_v1_dot_playback__pb2.SavePlayQueueResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SavePlayQueue",
+                service_name="mavio.playback.v1.PlayQueueService",
+                input=mavio_dot_playback_dot_v1_dot_playback__pb2.SavePlayQueueRequest,
+                output=mavio_dot_playback_dot_v1_dot_playback__pb2.SavePlayQueueResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def clear_play_queue(
+        self,
+        request: mavio_dot_playback_dot_v1_dot_playback__pb2.ClearPlayQueueRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_playback_dot_v1_dot_playback__pb2.ClearPlayQueueResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ClearPlayQueue",
+                service_name="mavio.playback.v1.PlayQueueService",
+                input=mavio_dot_playback_dot_v1_dot_playback__pb2.ClearPlayQueueRequest,
+                output=mavio_dot_playback_dot_v1_dot_playback__pb2.ClearPlayQueueResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+
 class PlaybackServiceSync(Protocol):
     def start_playback(self, request: mavio_dot_playback_dot_v1_dot_playback__pb2.StartPlaybackRequest, ctx: RequestContext) -> mavio_dot_playback_dot_v1_dot_playback__pb2.StartPlaybackResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
@@ -584,6 +707,124 @@ class PlaybackServiceClientSync(ConnectClientSync):
                 input=mavio_dot_playback_dot_v1_dot_playback__pb2.UpdateTranscodingSettingsRequest,
                 output=mavio_dot_playback_dot_v1_dot_playback__pb2.UpdateTranscodingSettingsResponse,
                 idempotency_level=IdempotencyLevel.IDEMPOTENT,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+class PlayQueueServiceSync(Protocol):
+    def get_play_queue(self, request: mavio_dot_playback_dot_v1_dot_playback__pb2.GetPlayQueueRequest, ctx: RequestContext) -> mavio_dot_playback_dot_v1_dot_playback__pb2.GetPlayQueueResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def save_play_queue(self, request: mavio_dot_playback_dot_v1_dot_playback__pb2.SavePlayQueueRequest, ctx: RequestContext) -> mavio_dot_playback_dot_v1_dot_playback__pb2.SavePlayQueueResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def clear_play_queue(self, request: mavio_dot_playback_dot_v1_dot_playback__pb2.ClearPlayQueueRequest, ctx: RequestContext) -> mavio_dot_playback_dot_v1_dot_playback__pb2.ClearPlayQueueResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+
+class PlayQueueServiceWSGIApplication(ConnectWSGIApplication):
+    def __init__(self, service: PlayQueueServiceSync, interceptors: Iterable[InterceptorSync]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
+        super().__init__(
+            endpoints={
+                "/mavio.playback.v1.PlayQueueService/GetPlayQueue": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetPlayQueue",
+                        service_name="mavio.playback.v1.PlayQueueService",
+                        input=mavio_dot_playback_dot_v1_dot_playback__pb2.GetPlayQueueRequest,
+                        output=mavio_dot_playback_dot_v1_dot_playback__pb2.GetPlayQueueResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.get_play_queue,
+                ),
+                "/mavio.playback.v1.PlayQueueService/SavePlayQueue": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="SavePlayQueue",
+                        service_name="mavio.playback.v1.PlayQueueService",
+                        input=mavio_dot_playback_dot_v1_dot_playback__pb2.SavePlayQueueRequest,
+                        output=mavio_dot_playback_dot_v1_dot_playback__pb2.SavePlayQueueResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.save_play_queue,
+                ),
+                "/mavio.playback.v1.PlayQueueService/ClearPlayQueue": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="ClearPlayQueue",
+                        service_name="mavio.playback.v1.PlayQueueService",
+                        input=mavio_dot_playback_dot_v1_dot_playback__pb2.ClearPlayQueueRequest,
+                        output=mavio_dot_playback_dot_v1_dot_playback__pb2.ClearPlayQueueResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.clear_play_queue,
+                ),
+            },
+            interceptors=interceptors,
+            read_max_bytes=read_max_bytes,
+            compressions=compressions,
+        )
+
+    @property
+    def path(self) -> str:
+        """Returns the URL path to mount the application to when serving multiple applications."""
+        return "/mavio.playback.v1.PlayQueueService"
+
+
+class PlayQueueServiceClientSync(ConnectClientSync):
+    def get_play_queue(
+        self,
+        request: mavio_dot_playback_dot_v1_dot_playback__pb2.GetPlayQueueRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_playback_dot_v1_dot_playback__pb2.GetPlayQueueResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetPlayQueue",
+                service_name="mavio.playback.v1.PlayQueueService",
+                input=mavio_dot_playback_dot_v1_dot_playback__pb2.GetPlayQueueRequest,
+                output=mavio_dot_playback_dot_v1_dot_playback__pb2.GetPlayQueueResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def save_play_queue(
+        self,
+        request: mavio_dot_playback_dot_v1_dot_playback__pb2.SavePlayQueueRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_playback_dot_v1_dot_playback__pb2.SavePlayQueueResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SavePlayQueue",
+                service_name="mavio.playback.v1.PlayQueueService",
+                input=mavio_dot_playback_dot_v1_dot_playback__pb2.SavePlayQueueRequest,
+                output=mavio_dot_playback_dot_v1_dot_playback__pb2.SavePlayQueueResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def clear_play_queue(
+        self,
+        request: mavio_dot_playback_dot_v1_dot_playback__pb2.ClearPlayQueueRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_playback_dot_v1_dot_playback__pb2.ClearPlayQueueResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ClearPlayQueue",
+                service_name="mavio.playback.v1.PlayQueueService",
+                input=mavio_dot_playback_dot_v1_dot_playback__pb2.ClearPlayQueueRequest,
+                output=mavio_dot_playback_dot_v1_dot_playback__pb2.ClearPlayQueueResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,
             timeout_ms=timeout_ms,

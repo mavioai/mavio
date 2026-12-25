@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/store/internal/ent/audioanalysis"
 	"github.com/mavioai/mavio/libs/store/internal/ent/item"
 	"github.com/mavioai/mavio/libs/store/internal/ent/library"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleprofileassignment"
@@ -96,6 +97,30 @@ type Item struct {
 	Video3dFormat string `json:"video_3d_format,omitempty"`
 	// Album holds the value of the "album" field.
 	Album string `json:"album,omitempty"`
+	// ReleaseType holds the value of the "release_type" field.
+	ReleaseType string `json:"release_type,omitempty"`
+	// ReleaseEdition holds the value of the "release_edition" field.
+	ReleaseEdition string `json:"release_edition,omitempty"`
+	// CatalogNumber holds the value of the "catalog_number" field.
+	CatalogNumber string `json:"catalog_number,omitempty"`
+	// DiscSubtitle holds the value of the "disc_subtitle" field.
+	DiscSubtitle string `json:"disc_subtitle,omitempty"`
+	// Isrc holds the value of the "isrc" field.
+	Isrc string `json:"isrc,omitempty"`
+	// AudioFingerprint holds the value of the "audio_fingerprint" field.
+	AudioFingerprint string `json:"audio_fingerprint,omitempty"`
+	// Popularity holds the value of the "popularity" field.
+	Popularity float64 `json:"popularity,omitempty"`
+	// Temporary holds the value of the "temporary" field.
+	Temporary bool `json:"temporary,omitempty"`
+	// Palette holds the value of the "palette" field.
+	Palette *core.CoverPalette `json:"palette,omitempty"`
+	// PlaylistMode holds the value of the "playlist_mode" field.
+	PlaylistMode string `json:"playlist_mode,omitempty"`
+	// SmartRules holds the value of the "smart_rules" field.
+	SmartRules *core.SmartRuleGroup `json:"smart_rules,omitempty"`
+	// FlowID holds the value of the "flow_id" field.
+	FlowID *core.ID `json:"flow_id,omitempty"`
 	// SeriesStatus holds the value of the "series_status" field.
 	SeriesStatus string `json:"series_status,omitempty"`
 	// AirDays holds the value of the "air_days" field.
@@ -234,9 +259,13 @@ type ItemEdges struct {
 	SubtitleSearchAttempts []*SubtitleSearchAttempt `json:"subtitle_search_attempts,omitempty"`
 	// SubtitleWanted holds the value of the subtitle_wanted edge.
 	SubtitleWanted *SubtitleWanted `json:"subtitle_wanted,omitempty"`
+	// AudioAnalysis holds the value of the audio_analysis edge.
+	AudioAnalysis *AudioAnalysis `json:"audio_analysis,omitempty"`
+	// UserLibraryEntries holds the value of the user_library_entries edge.
+	UserLibraryEntries []*UserLibraryEntry `json:"user_library_entries,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [31]bool
+	loadedTypes [33]bool
 }
 
 // LibraryOrErr returns the Library value or an error if the edge
@@ -532,24 +561,44 @@ func (e ItemEdges) SubtitleWantedOrErr() (*SubtitleWanted, error) {
 	return nil, &NotLoadedError{edge: "subtitle_wanted"}
 }
 
+// AudioAnalysisOrErr returns the AudioAnalysis value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e ItemEdges) AudioAnalysisOrErr() (*AudioAnalysis, error) {
+	if e.AudioAnalysis != nil {
+		return e.AudioAnalysis, nil
+	} else if e.loadedTypes[31] {
+		return nil, &NotFoundError{label: audioanalysis.Label}
+	}
+	return nil, &NotLoadedError{edge: "audio_analysis"}
+}
+
+// UserLibraryEntriesOrErr returns the UserLibraryEntries value or an error if the edge
+// was not loaded in eager-loading.
+func (e ItemEdges) UserLibraryEntriesOrErr() ([]*UserLibraryEntry, error) {
+	if e.loadedTypes[32] {
+		return e.UserLibraryEntries, nil
+	}
+	return nil, &NotLoadedError{edge: "user_library_entries"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Item) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case item.FieldParentID, item.FieldOwnerID, item.FieldUserID:
+		case item.FieldParentID, item.FieldFlowID, item.FieldOwnerID, item.FieldUserID:
 			values[i] = &sql.NullScanner{S: new(core.ID)}
-		case item.FieldExternalIds, item.FieldProductionLocations, item.FieldRemoteTrailers, item.FieldAirDays, item.FieldLockedFields, item.FieldAlternativeTitles, item.FieldTranslatedTitles:
+		case item.FieldExternalIds, item.FieldProductionLocations, item.FieldRemoteTrailers, item.FieldPalette, item.FieldSmartRules, item.FieldAirDays, item.FieldLockedFields, item.FieldAlternativeTitles, item.FieldTranslatedTitles:
 			values[i] = new([]byte)
 		case item.FieldID, item.FieldLibraryID:
 			values[i] = new(core.ID)
-		case item.FieldLocked, item.FieldVirtual, item.FieldMonitored, item.FieldAdult:
+		case item.FieldTemporary, item.FieldLocked, item.FieldVirtual, item.FieldMonitored, item.FieldAdult:
 			values[i] = new(sql.NullBool)
-		case item.FieldCommunityRating, item.FieldCriticRating, item.FieldLoudness:
+		case item.FieldCommunityRating, item.FieldCriticRating, item.FieldPopularity, item.FieldLoudness:
 			values[i] = new(sql.NullFloat64)
 		case item.FieldIndexNumber, item.FieldParentIndexNumber, item.FieldIndexNumberEnd, item.FieldProductionYear, item.FieldRuntime, item.FieldParentalRating, item.FieldInheritedRating, item.FieldAirsBeforeSeasonNumber, item.FieldAirsAfterSeasonNumber, item.FieldAirsBeforeEpisodeNumber, item.FieldScanGeneration, item.FieldAbsoluteNumber, item.FieldSecondaryYear:
 			values[i] = new(sql.NullInt64)
-		case item.FieldKind, item.FieldName, item.FieldSortName, item.FieldSortKey, item.FieldOriginalTitle, item.FieldSearchKey, item.FieldOriginalKey, item.FieldPinyinKey, item.FieldInitialsKey, item.FieldOverview, item.FieldTagline, item.FieldPath, item.FieldOfficialRating, item.FieldCustomRating, item.FieldTagKeys, item.FieldInheritedTags, item.FieldCollectionName, item.FieldAspectRatio, item.FieldVideo3dFormat, item.FieldAlbum, item.FieldSeriesStatus, item.FieldAirTime, item.FieldDisplayOrder, item.FieldMetadataLanguage, item.FieldMetadataCountry, item.FieldExtra, item.FieldSeriesType, item.FieldOriginalLanguage, item.FieldCode, item.FieldCodeKey, item.FieldJavSystem:
+		case item.FieldKind, item.FieldName, item.FieldSortName, item.FieldSortKey, item.FieldOriginalTitle, item.FieldSearchKey, item.FieldOriginalKey, item.FieldPinyinKey, item.FieldInitialsKey, item.FieldOverview, item.FieldTagline, item.FieldPath, item.FieldOfficialRating, item.FieldCustomRating, item.FieldTagKeys, item.FieldInheritedTags, item.FieldCollectionName, item.FieldAspectRatio, item.FieldVideo3dFormat, item.FieldAlbum, item.FieldReleaseType, item.FieldReleaseEdition, item.FieldCatalogNumber, item.FieldDiscSubtitle, item.FieldIsrc, item.FieldAudioFingerprint, item.FieldPlaylistMode, item.FieldSeriesStatus, item.FieldAirTime, item.FieldDisplayOrder, item.FieldMetadataLanguage, item.FieldMetadataCountry, item.FieldExtra, item.FieldSeriesType, item.FieldOriginalLanguage, item.FieldCode, item.FieldCodeKey, item.FieldJavSystem:
 			values[i] = new(sql.NullString)
 		case item.FieldPremiereDate, item.FieldEndDate, item.FieldDateAdded, item.FieldFileModified, item.FieldMetadataRefreshedAt, item.FieldMissingSince, item.FieldDigitalReleaseDate, item.FieldPhysicalReleaseDate:
 			values[i] = new(sql.NullTime)
@@ -803,6 +852,83 @@ func (_m *Item) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field album", values[i])
 			} else if value.Valid {
 				_m.Album = value.String
+			}
+		case item.FieldReleaseType:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field release_type", values[i])
+			} else if value.Valid {
+				_m.ReleaseType = value.String
+			}
+		case item.FieldReleaseEdition:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field release_edition", values[i])
+			} else if value.Valid {
+				_m.ReleaseEdition = value.String
+			}
+		case item.FieldCatalogNumber:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field catalog_number", values[i])
+			} else if value.Valid {
+				_m.CatalogNumber = value.String
+			}
+		case item.FieldDiscSubtitle:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field disc_subtitle", values[i])
+			} else if value.Valid {
+				_m.DiscSubtitle = value.String
+			}
+		case item.FieldIsrc:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field isrc", values[i])
+			} else if value.Valid {
+				_m.Isrc = value.String
+			}
+		case item.FieldAudioFingerprint:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field audio_fingerprint", values[i])
+			} else if value.Valid {
+				_m.AudioFingerprint = value.String
+			}
+		case item.FieldPopularity:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field popularity", values[i])
+			} else if value.Valid {
+				_m.Popularity = value.Float64
+			}
+		case item.FieldTemporary:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field temporary", values[i])
+			} else if value.Valid {
+				_m.Temporary = value.Bool
+			}
+		case item.FieldPalette:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field palette", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Palette); err != nil {
+					return fmt.Errorf("unmarshal field palette: %w", err)
+				}
+			}
+		case item.FieldPlaylistMode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field playlist_mode", values[i])
+			} else if value.Valid {
+				_m.PlaylistMode = value.String
+			}
+		case item.FieldSmartRules:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field smart_rules", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.SmartRules); err != nil {
+					return fmt.Errorf("unmarshal field smart_rules: %w", err)
+				}
+			}
+		case item.FieldFlowID:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field flow_id", values[i])
+			} else if value.Valid {
+				_m.FlowID = new(core.ID)
+				*_m.FlowID = *value.S.(*core.ID)
 			}
 		case item.FieldSeriesStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -1196,6 +1322,16 @@ func (_m *Item) QuerySubtitleWanted() *SubtitleWantedQuery {
 	return NewItemClient(_m.config).QuerySubtitleWanted(_m)
 }
 
+// QueryAudioAnalysis queries the "audio_analysis" edge of the Item entity.
+func (_m *Item) QueryAudioAnalysis() *AudioAnalysisQuery {
+	return NewItemClient(_m.config).QueryAudioAnalysis(_m)
+}
+
+// QueryUserLibraryEntries queries the "user_library_entries" edge of the Item entity.
+func (_m *Item) QueryUserLibraryEntries() *UserLibraryEntryQuery {
+	return NewItemClient(_m.config).QueryUserLibraryEntries(_m)
+}
+
 // Update returns a builder for updating this Item.
 // Note that you need to call Item.Unwrap() before calling this method if this Item
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -1342,6 +1478,44 @@ func (_m *Item) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("album=")
 	builder.WriteString(_m.Album)
+	builder.WriteString(", ")
+	builder.WriteString("release_type=")
+	builder.WriteString(_m.ReleaseType)
+	builder.WriteString(", ")
+	builder.WriteString("release_edition=")
+	builder.WriteString(_m.ReleaseEdition)
+	builder.WriteString(", ")
+	builder.WriteString("catalog_number=")
+	builder.WriteString(_m.CatalogNumber)
+	builder.WriteString(", ")
+	builder.WriteString("disc_subtitle=")
+	builder.WriteString(_m.DiscSubtitle)
+	builder.WriteString(", ")
+	builder.WriteString("isrc=")
+	builder.WriteString(_m.Isrc)
+	builder.WriteString(", ")
+	builder.WriteString("audio_fingerprint=")
+	builder.WriteString(_m.AudioFingerprint)
+	builder.WriteString(", ")
+	builder.WriteString("popularity=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Popularity))
+	builder.WriteString(", ")
+	builder.WriteString("temporary=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Temporary))
+	builder.WriteString(", ")
+	builder.WriteString("palette=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Palette))
+	builder.WriteString(", ")
+	builder.WriteString("playlist_mode=")
+	builder.WriteString(_m.PlaylistMode)
+	builder.WriteString(", ")
+	builder.WriteString("smart_rules=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SmartRules))
+	builder.WriteString(", ")
+	if v := _m.FlowID; v != nil {
+		builder.WriteString("flow_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("series_status=")
 	builder.WriteString(_m.SeriesStatus)

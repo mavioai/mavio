@@ -129,3 +129,95 @@ class MovePlaylistEntryRequest(_message.Message):
 class MovePlaylistEntryResponse(_message.Message):
     __slots__ = ()
     def __init__(self) -> None: ...
+
+class SmartRule(_message.Message):
+    __slots__ = ("field", "operator", "value", "value2")
+    FIELD_FIELD_NUMBER: _ClassVar[int]
+    OPERATOR_FIELD_NUMBER: _ClassVar[int]
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    VALUE2_FIELD_NUMBER: _ClassVar[int]
+    field: str
+    operator: str
+    value: str
+    value2: str
+    def __init__(self, field: _Optional[str] = ..., operator: _Optional[str] = ..., value: _Optional[str] = ..., value2: _Optional[str] = ...) -> None: ...
+
+class SmartRuleGroup(_message.Message):
+    __slots__ = ("match", "rules", "groups", "sort_by", "order", "limit")
+    MATCH_FIELD_NUMBER: _ClassVar[int]
+    RULES_FIELD_NUMBER: _ClassVar[int]
+    GROUPS_FIELD_NUMBER: _ClassVar[int]
+    SORT_BY_FIELD_NUMBER: _ClassVar[int]
+    ORDER_FIELD_NUMBER: _ClassVar[int]
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    match: str
+    rules: _containers.RepeatedCompositeFieldContainer[SmartRule]
+    groups: _containers.RepeatedCompositeFieldContainer[SmartRuleGroup]
+    sort_by: str
+    order: str
+    limit: int
+    def __init__(self, match: _Optional[str] = ..., rules: _Optional[_Iterable[_Union[SmartRule, _Mapping]]] = ..., groups: _Optional[_Iterable[_Union[SmartRuleGroup, _Mapping]]] = ..., sort_by: _Optional[str] = ..., order: _Optional[str] = ..., limit: _Optional[int] = ...) -> None: ...
+
+class CreateSmartPlaylistRequest(_message.Message):
+    __slots__ = ("name", "rules")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    RULES_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    rules: SmartRuleGroup
+    def __init__(self, name: _Optional[str] = ..., rules: _Optional[_Union[SmartRuleGroup, _Mapping]] = ...) -> None: ...
+
+class CreateSmartPlaylistResponse(_message.Message):
+    __slots__ = ("playlist",)
+    PLAYLIST_FIELD_NUMBER: _ClassVar[int]
+    playlist: _item_pb2.Item
+    def __init__(self, playlist: _Optional[_Union[_item_pb2.Item, _Mapping]] = ...) -> None: ...
+
+class UpdateSmartPlaylistRequest(_message.Message):
+    __slots__ = ("id", "name", "rules")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    RULES_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    name: str
+    rules: SmartRuleGroup
+    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., rules: _Optional[_Union[SmartRuleGroup, _Mapping]] = ...) -> None: ...
+
+class UpdateSmartPlaylistResponse(_message.Message):
+    __slots__ = ("playlist",)
+    PLAYLIST_FIELD_NUMBER: _ClassVar[int]
+    playlist: _item_pb2.Item
+    def __init__(self, playlist: _Optional[_Union[_item_pb2.Item, _Mapping]] = ...) -> None: ...
+
+class ImportNavidromeSmartPlaylistRequest(_message.Message):
+    __slots__ = ("name", "nsp_json")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    NSP_JSON_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    nsp_json: str
+    def __init__(self, name: _Optional[str] = ..., nsp_json: _Optional[str] = ...) -> None: ...
+
+class ImportNavidromeSmartPlaylistResponse(_message.Message):
+    __slots__ = ("playlist", "rules")
+    PLAYLIST_FIELD_NUMBER: _ClassVar[int]
+    RULES_FIELD_NUMBER: _ClassVar[int]
+    playlist: _item_pb2.Item
+    rules: SmartRuleGroup
+    def __init__(self, playlist: _Optional[_Union[_item_pb2.Item, _Mapping]] = ..., rules: _Optional[_Union[SmartRuleGroup, _Mapping]] = ...) -> None: ...
+
+class EvaluateSmartPlaylistRequest(_message.Message):
+    __slots__ = ("id", "rules", "limit")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    RULES_FIELD_NUMBER: _ClassVar[int]
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    rules: SmartRuleGroup
+    limit: int
+    def __init__(self, id: _Optional[str] = ..., rules: _Optional[_Union[SmartRuleGroup, _Mapping]] = ..., limit: _Optional[int] = ...) -> None: ...
+
+class EvaluateSmartPlaylistResponse(_message.Message):
+    __slots__ = ("items", "total")
+    ITEMS_FIELD_NUMBER: _ClassVar[int]
+    TOTAL_FIELD_NUMBER: _ClassVar[int]
+    items: _containers.RepeatedCompositeFieldContainer[_item_pb2.Item]
+    total: int
+    def __init__(self, items: _Optional[_Iterable[_Union[_item_pb2.Item, _Mapping]]] = ..., total: _Optional[int] = ...) -> None: ...

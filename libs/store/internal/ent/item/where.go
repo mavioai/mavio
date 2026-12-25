@@ -222,6 +222,56 @@ func Album(v string) predicate.Item {
 	return predicate.Item(sql.FieldEQ(FieldAlbum, v))
 }
 
+// ReleaseType applies equality check predicate on the "release_type" field. It's identical to ReleaseTypeEQ.
+func ReleaseType(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldReleaseType, v))
+}
+
+// ReleaseEdition applies equality check predicate on the "release_edition" field. It's identical to ReleaseEditionEQ.
+func ReleaseEdition(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldReleaseEdition, v))
+}
+
+// CatalogNumber applies equality check predicate on the "catalog_number" field. It's identical to CatalogNumberEQ.
+func CatalogNumber(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldCatalogNumber, v))
+}
+
+// DiscSubtitle applies equality check predicate on the "disc_subtitle" field. It's identical to DiscSubtitleEQ.
+func DiscSubtitle(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldDiscSubtitle, v))
+}
+
+// Isrc applies equality check predicate on the "isrc" field. It's identical to IsrcEQ.
+func Isrc(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldIsrc, v))
+}
+
+// AudioFingerprint applies equality check predicate on the "audio_fingerprint" field. It's identical to AudioFingerprintEQ.
+func AudioFingerprint(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldAudioFingerprint, v))
+}
+
+// Popularity applies equality check predicate on the "popularity" field. It's identical to PopularityEQ.
+func Popularity(v float64) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldPopularity, v))
+}
+
+// Temporary applies equality check predicate on the "temporary" field. It's identical to TemporaryEQ.
+func Temporary(v bool) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldTemporary, v))
+}
+
+// PlaylistMode applies equality check predicate on the "playlist_mode" field. It's identical to PlaylistModeEQ.
+func PlaylistMode(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldPlaylistMode, v))
+}
+
+// FlowID applies equality check predicate on the "flow_id" field. It's identical to FlowIDEQ.
+func FlowID(v core.ID) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldFlowID, v))
+}
+
 // SeriesStatus applies equality check predicate on the "series_status" field. It's identical to SeriesStatusEQ.
 func SeriesStatus(v string) predicate.Item {
 	return predicate.Item(sql.FieldEQ(FieldSeriesStatus, v))
@@ -2274,6 +2324,581 @@ func AlbumEqualFold(v string) predicate.Item {
 // AlbumContainsFold applies the ContainsFold predicate on the "album" field.
 func AlbumContainsFold(v string) predicate.Item {
 	return predicate.Item(sql.FieldContainsFold(FieldAlbum, v))
+}
+
+// ReleaseTypeEQ applies the EQ predicate on the "release_type" field.
+func ReleaseTypeEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldReleaseType, v))
+}
+
+// ReleaseTypeNEQ applies the NEQ predicate on the "release_type" field.
+func ReleaseTypeNEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldNEQ(FieldReleaseType, v))
+}
+
+// ReleaseTypeIn applies the In predicate on the "release_type" field.
+func ReleaseTypeIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldIn(FieldReleaseType, vs...))
+}
+
+// ReleaseTypeNotIn applies the NotIn predicate on the "release_type" field.
+func ReleaseTypeNotIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldNotIn(FieldReleaseType, vs...))
+}
+
+// ReleaseTypeGT applies the GT predicate on the "release_type" field.
+func ReleaseTypeGT(v string) predicate.Item {
+	return predicate.Item(sql.FieldGT(FieldReleaseType, v))
+}
+
+// ReleaseTypeGTE applies the GTE predicate on the "release_type" field.
+func ReleaseTypeGTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldGTE(FieldReleaseType, v))
+}
+
+// ReleaseTypeLT applies the LT predicate on the "release_type" field.
+func ReleaseTypeLT(v string) predicate.Item {
+	return predicate.Item(sql.FieldLT(FieldReleaseType, v))
+}
+
+// ReleaseTypeLTE applies the LTE predicate on the "release_type" field.
+func ReleaseTypeLTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldLTE(FieldReleaseType, v))
+}
+
+// ReleaseTypeContains applies the Contains predicate on the "release_type" field.
+func ReleaseTypeContains(v string) predicate.Item {
+	return predicate.Item(sql.FieldContains(FieldReleaseType, v))
+}
+
+// ReleaseTypeHasPrefix applies the HasPrefix predicate on the "release_type" field.
+func ReleaseTypeHasPrefix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasPrefix(FieldReleaseType, v))
+}
+
+// ReleaseTypeHasSuffix applies the HasSuffix predicate on the "release_type" field.
+func ReleaseTypeHasSuffix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasSuffix(FieldReleaseType, v))
+}
+
+// ReleaseTypeEqualFold applies the EqualFold predicate on the "release_type" field.
+func ReleaseTypeEqualFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldEqualFold(FieldReleaseType, v))
+}
+
+// ReleaseTypeContainsFold applies the ContainsFold predicate on the "release_type" field.
+func ReleaseTypeContainsFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldContainsFold(FieldReleaseType, v))
+}
+
+// ReleaseEditionEQ applies the EQ predicate on the "release_edition" field.
+func ReleaseEditionEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldReleaseEdition, v))
+}
+
+// ReleaseEditionNEQ applies the NEQ predicate on the "release_edition" field.
+func ReleaseEditionNEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldNEQ(FieldReleaseEdition, v))
+}
+
+// ReleaseEditionIn applies the In predicate on the "release_edition" field.
+func ReleaseEditionIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldIn(FieldReleaseEdition, vs...))
+}
+
+// ReleaseEditionNotIn applies the NotIn predicate on the "release_edition" field.
+func ReleaseEditionNotIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldNotIn(FieldReleaseEdition, vs...))
+}
+
+// ReleaseEditionGT applies the GT predicate on the "release_edition" field.
+func ReleaseEditionGT(v string) predicate.Item {
+	return predicate.Item(sql.FieldGT(FieldReleaseEdition, v))
+}
+
+// ReleaseEditionGTE applies the GTE predicate on the "release_edition" field.
+func ReleaseEditionGTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldGTE(FieldReleaseEdition, v))
+}
+
+// ReleaseEditionLT applies the LT predicate on the "release_edition" field.
+func ReleaseEditionLT(v string) predicate.Item {
+	return predicate.Item(sql.FieldLT(FieldReleaseEdition, v))
+}
+
+// ReleaseEditionLTE applies the LTE predicate on the "release_edition" field.
+func ReleaseEditionLTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldLTE(FieldReleaseEdition, v))
+}
+
+// ReleaseEditionContains applies the Contains predicate on the "release_edition" field.
+func ReleaseEditionContains(v string) predicate.Item {
+	return predicate.Item(sql.FieldContains(FieldReleaseEdition, v))
+}
+
+// ReleaseEditionHasPrefix applies the HasPrefix predicate on the "release_edition" field.
+func ReleaseEditionHasPrefix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasPrefix(FieldReleaseEdition, v))
+}
+
+// ReleaseEditionHasSuffix applies the HasSuffix predicate on the "release_edition" field.
+func ReleaseEditionHasSuffix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasSuffix(FieldReleaseEdition, v))
+}
+
+// ReleaseEditionEqualFold applies the EqualFold predicate on the "release_edition" field.
+func ReleaseEditionEqualFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldEqualFold(FieldReleaseEdition, v))
+}
+
+// ReleaseEditionContainsFold applies the ContainsFold predicate on the "release_edition" field.
+func ReleaseEditionContainsFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldContainsFold(FieldReleaseEdition, v))
+}
+
+// CatalogNumberEQ applies the EQ predicate on the "catalog_number" field.
+func CatalogNumberEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldCatalogNumber, v))
+}
+
+// CatalogNumberNEQ applies the NEQ predicate on the "catalog_number" field.
+func CatalogNumberNEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldNEQ(FieldCatalogNumber, v))
+}
+
+// CatalogNumberIn applies the In predicate on the "catalog_number" field.
+func CatalogNumberIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldIn(FieldCatalogNumber, vs...))
+}
+
+// CatalogNumberNotIn applies the NotIn predicate on the "catalog_number" field.
+func CatalogNumberNotIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldNotIn(FieldCatalogNumber, vs...))
+}
+
+// CatalogNumberGT applies the GT predicate on the "catalog_number" field.
+func CatalogNumberGT(v string) predicate.Item {
+	return predicate.Item(sql.FieldGT(FieldCatalogNumber, v))
+}
+
+// CatalogNumberGTE applies the GTE predicate on the "catalog_number" field.
+func CatalogNumberGTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldGTE(FieldCatalogNumber, v))
+}
+
+// CatalogNumberLT applies the LT predicate on the "catalog_number" field.
+func CatalogNumberLT(v string) predicate.Item {
+	return predicate.Item(sql.FieldLT(FieldCatalogNumber, v))
+}
+
+// CatalogNumberLTE applies the LTE predicate on the "catalog_number" field.
+func CatalogNumberLTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldLTE(FieldCatalogNumber, v))
+}
+
+// CatalogNumberContains applies the Contains predicate on the "catalog_number" field.
+func CatalogNumberContains(v string) predicate.Item {
+	return predicate.Item(sql.FieldContains(FieldCatalogNumber, v))
+}
+
+// CatalogNumberHasPrefix applies the HasPrefix predicate on the "catalog_number" field.
+func CatalogNumberHasPrefix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasPrefix(FieldCatalogNumber, v))
+}
+
+// CatalogNumberHasSuffix applies the HasSuffix predicate on the "catalog_number" field.
+func CatalogNumberHasSuffix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasSuffix(FieldCatalogNumber, v))
+}
+
+// CatalogNumberEqualFold applies the EqualFold predicate on the "catalog_number" field.
+func CatalogNumberEqualFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldEqualFold(FieldCatalogNumber, v))
+}
+
+// CatalogNumberContainsFold applies the ContainsFold predicate on the "catalog_number" field.
+func CatalogNumberContainsFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldContainsFold(FieldCatalogNumber, v))
+}
+
+// DiscSubtitleEQ applies the EQ predicate on the "disc_subtitle" field.
+func DiscSubtitleEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldDiscSubtitle, v))
+}
+
+// DiscSubtitleNEQ applies the NEQ predicate on the "disc_subtitle" field.
+func DiscSubtitleNEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldNEQ(FieldDiscSubtitle, v))
+}
+
+// DiscSubtitleIn applies the In predicate on the "disc_subtitle" field.
+func DiscSubtitleIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldIn(FieldDiscSubtitle, vs...))
+}
+
+// DiscSubtitleNotIn applies the NotIn predicate on the "disc_subtitle" field.
+func DiscSubtitleNotIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldNotIn(FieldDiscSubtitle, vs...))
+}
+
+// DiscSubtitleGT applies the GT predicate on the "disc_subtitle" field.
+func DiscSubtitleGT(v string) predicate.Item {
+	return predicate.Item(sql.FieldGT(FieldDiscSubtitle, v))
+}
+
+// DiscSubtitleGTE applies the GTE predicate on the "disc_subtitle" field.
+func DiscSubtitleGTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldGTE(FieldDiscSubtitle, v))
+}
+
+// DiscSubtitleLT applies the LT predicate on the "disc_subtitle" field.
+func DiscSubtitleLT(v string) predicate.Item {
+	return predicate.Item(sql.FieldLT(FieldDiscSubtitle, v))
+}
+
+// DiscSubtitleLTE applies the LTE predicate on the "disc_subtitle" field.
+func DiscSubtitleLTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldLTE(FieldDiscSubtitle, v))
+}
+
+// DiscSubtitleContains applies the Contains predicate on the "disc_subtitle" field.
+func DiscSubtitleContains(v string) predicate.Item {
+	return predicate.Item(sql.FieldContains(FieldDiscSubtitle, v))
+}
+
+// DiscSubtitleHasPrefix applies the HasPrefix predicate on the "disc_subtitle" field.
+func DiscSubtitleHasPrefix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasPrefix(FieldDiscSubtitle, v))
+}
+
+// DiscSubtitleHasSuffix applies the HasSuffix predicate on the "disc_subtitle" field.
+func DiscSubtitleHasSuffix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasSuffix(FieldDiscSubtitle, v))
+}
+
+// DiscSubtitleEqualFold applies the EqualFold predicate on the "disc_subtitle" field.
+func DiscSubtitleEqualFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldEqualFold(FieldDiscSubtitle, v))
+}
+
+// DiscSubtitleContainsFold applies the ContainsFold predicate on the "disc_subtitle" field.
+func DiscSubtitleContainsFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldContainsFold(FieldDiscSubtitle, v))
+}
+
+// IsrcEQ applies the EQ predicate on the "isrc" field.
+func IsrcEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldIsrc, v))
+}
+
+// IsrcNEQ applies the NEQ predicate on the "isrc" field.
+func IsrcNEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldNEQ(FieldIsrc, v))
+}
+
+// IsrcIn applies the In predicate on the "isrc" field.
+func IsrcIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldIn(FieldIsrc, vs...))
+}
+
+// IsrcNotIn applies the NotIn predicate on the "isrc" field.
+func IsrcNotIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldNotIn(FieldIsrc, vs...))
+}
+
+// IsrcGT applies the GT predicate on the "isrc" field.
+func IsrcGT(v string) predicate.Item {
+	return predicate.Item(sql.FieldGT(FieldIsrc, v))
+}
+
+// IsrcGTE applies the GTE predicate on the "isrc" field.
+func IsrcGTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldGTE(FieldIsrc, v))
+}
+
+// IsrcLT applies the LT predicate on the "isrc" field.
+func IsrcLT(v string) predicate.Item {
+	return predicate.Item(sql.FieldLT(FieldIsrc, v))
+}
+
+// IsrcLTE applies the LTE predicate on the "isrc" field.
+func IsrcLTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldLTE(FieldIsrc, v))
+}
+
+// IsrcContains applies the Contains predicate on the "isrc" field.
+func IsrcContains(v string) predicate.Item {
+	return predicate.Item(sql.FieldContains(FieldIsrc, v))
+}
+
+// IsrcHasPrefix applies the HasPrefix predicate on the "isrc" field.
+func IsrcHasPrefix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasPrefix(FieldIsrc, v))
+}
+
+// IsrcHasSuffix applies the HasSuffix predicate on the "isrc" field.
+func IsrcHasSuffix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasSuffix(FieldIsrc, v))
+}
+
+// IsrcEqualFold applies the EqualFold predicate on the "isrc" field.
+func IsrcEqualFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldEqualFold(FieldIsrc, v))
+}
+
+// IsrcContainsFold applies the ContainsFold predicate on the "isrc" field.
+func IsrcContainsFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldContainsFold(FieldIsrc, v))
+}
+
+// AudioFingerprintEQ applies the EQ predicate on the "audio_fingerprint" field.
+func AudioFingerprintEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldAudioFingerprint, v))
+}
+
+// AudioFingerprintNEQ applies the NEQ predicate on the "audio_fingerprint" field.
+func AudioFingerprintNEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldNEQ(FieldAudioFingerprint, v))
+}
+
+// AudioFingerprintIn applies the In predicate on the "audio_fingerprint" field.
+func AudioFingerprintIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldIn(FieldAudioFingerprint, vs...))
+}
+
+// AudioFingerprintNotIn applies the NotIn predicate on the "audio_fingerprint" field.
+func AudioFingerprintNotIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldNotIn(FieldAudioFingerprint, vs...))
+}
+
+// AudioFingerprintGT applies the GT predicate on the "audio_fingerprint" field.
+func AudioFingerprintGT(v string) predicate.Item {
+	return predicate.Item(sql.FieldGT(FieldAudioFingerprint, v))
+}
+
+// AudioFingerprintGTE applies the GTE predicate on the "audio_fingerprint" field.
+func AudioFingerprintGTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldGTE(FieldAudioFingerprint, v))
+}
+
+// AudioFingerprintLT applies the LT predicate on the "audio_fingerprint" field.
+func AudioFingerprintLT(v string) predicate.Item {
+	return predicate.Item(sql.FieldLT(FieldAudioFingerprint, v))
+}
+
+// AudioFingerprintLTE applies the LTE predicate on the "audio_fingerprint" field.
+func AudioFingerprintLTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldLTE(FieldAudioFingerprint, v))
+}
+
+// AudioFingerprintContains applies the Contains predicate on the "audio_fingerprint" field.
+func AudioFingerprintContains(v string) predicate.Item {
+	return predicate.Item(sql.FieldContains(FieldAudioFingerprint, v))
+}
+
+// AudioFingerprintHasPrefix applies the HasPrefix predicate on the "audio_fingerprint" field.
+func AudioFingerprintHasPrefix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasPrefix(FieldAudioFingerprint, v))
+}
+
+// AudioFingerprintHasSuffix applies the HasSuffix predicate on the "audio_fingerprint" field.
+func AudioFingerprintHasSuffix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasSuffix(FieldAudioFingerprint, v))
+}
+
+// AudioFingerprintEqualFold applies the EqualFold predicate on the "audio_fingerprint" field.
+func AudioFingerprintEqualFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldEqualFold(FieldAudioFingerprint, v))
+}
+
+// AudioFingerprintContainsFold applies the ContainsFold predicate on the "audio_fingerprint" field.
+func AudioFingerprintContainsFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldContainsFold(FieldAudioFingerprint, v))
+}
+
+// PopularityEQ applies the EQ predicate on the "popularity" field.
+func PopularityEQ(v float64) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldPopularity, v))
+}
+
+// PopularityNEQ applies the NEQ predicate on the "popularity" field.
+func PopularityNEQ(v float64) predicate.Item {
+	return predicate.Item(sql.FieldNEQ(FieldPopularity, v))
+}
+
+// PopularityIn applies the In predicate on the "popularity" field.
+func PopularityIn(vs ...float64) predicate.Item {
+	return predicate.Item(sql.FieldIn(FieldPopularity, vs...))
+}
+
+// PopularityNotIn applies the NotIn predicate on the "popularity" field.
+func PopularityNotIn(vs ...float64) predicate.Item {
+	return predicate.Item(sql.FieldNotIn(FieldPopularity, vs...))
+}
+
+// PopularityGT applies the GT predicate on the "popularity" field.
+func PopularityGT(v float64) predicate.Item {
+	return predicate.Item(sql.FieldGT(FieldPopularity, v))
+}
+
+// PopularityGTE applies the GTE predicate on the "popularity" field.
+func PopularityGTE(v float64) predicate.Item {
+	return predicate.Item(sql.FieldGTE(FieldPopularity, v))
+}
+
+// PopularityLT applies the LT predicate on the "popularity" field.
+func PopularityLT(v float64) predicate.Item {
+	return predicate.Item(sql.FieldLT(FieldPopularity, v))
+}
+
+// PopularityLTE applies the LTE predicate on the "popularity" field.
+func PopularityLTE(v float64) predicate.Item {
+	return predicate.Item(sql.FieldLTE(FieldPopularity, v))
+}
+
+// TemporaryEQ applies the EQ predicate on the "temporary" field.
+func TemporaryEQ(v bool) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldTemporary, v))
+}
+
+// TemporaryNEQ applies the NEQ predicate on the "temporary" field.
+func TemporaryNEQ(v bool) predicate.Item {
+	return predicate.Item(sql.FieldNEQ(FieldTemporary, v))
+}
+
+// PaletteIsNil applies the IsNil predicate on the "palette" field.
+func PaletteIsNil() predicate.Item {
+	return predicate.Item(sql.FieldIsNull(FieldPalette))
+}
+
+// PaletteNotNil applies the NotNil predicate on the "palette" field.
+func PaletteNotNil() predicate.Item {
+	return predicate.Item(sql.FieldNotNull(FieldPalette))
+}
+
+// PlaylistModeEQ applies the EQ predicate on the "playlist_mode" field.
+func PlaylistModeEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldPlaylistMode, v))
+}
+
+// PlaylistModeNEQ applies the NEQ predicate on the "playlist_mode" field.
+func PlaylistModeNEQ(v string) predicate.Item {
+	return predicate.Item(sql.FieldNEQ(FieldPlaylistMode, v))
+}
+
+// PlaylistModeIn applies the In predicate on the "playlist_mode" field.
+func PlaylistModeIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldIn(FieldPlaylistMode, vs...))
+}
+
+// PlaylistModeNotIn applies the NotIn predicate on the "playlist_mode" field.
+func PlaylistModeNotIn(vs ...string) predicate.Item {
+	return predicate.Item(sql.FieldNotIn(FieldPlaylistMode, vs...))
+}
+
+// PlaylistModeGT applies the GT predicate on the "playlist_mode" field.
+func PlaylistModeGT(v string) predicate.Item {
+	return predicate.Item(sql.FieldGT(FieldPlaylistMode, v))
+}
+
+// PlaylistModeGTE applies the GTE predicate on the "playlist_mode" field.
+func PlaylistModeGTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldGTE(FieldPlaylistMode, v))
+}
+
+// PlaylistModeLT applies the LT predicate on the "playlist_mode" field.
+func PlaylistModeLT(v string) predicate.Item {
+	return predicate.Item(sql.FieldLT(FieldPlaylistMode, v))
+}
+
+// PlaylistModeLTE applies the LTE predicate on the "playlist_mode" field.
+func PlaylistModeLTE(v string) predicate.Item {
+	return predicate.Item(sql.FieldLTE(FieldPlaylistMode, v))
+}
+
+// PlaylistModeContains applies the Contains predicate on the "playlist_mode" field.
+func PlaylistModeContains(v string) predicate.Item {
+	return predicate.Item(sql.FieldContains(FieldPlaylistMode, v))
+}
+
+// PlaylistModeHasPrefix applies the HasPrefix predicate on the "playlist_mode" field.
+func PlaylistModeHasPrefix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasPrefix(FieldPlaylistMode, v))
+}
+
+// PlaylistModeHasSuffix applies the HasSuffix predicate on the "playlist_mode" field.
+func PlaylistModeHasSuffix(v string) predicate.Item {
+	return predicate.Item(sql.FieldHasSuffix(FieldPlaylistMode, v))
+}
+
+// PlaylistModeEqualFold applies the EqualFold predicate on the "playlist_mode" field.
+func PlaylistModeEqualFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldEqualFold(FieldPlaylistMode, v))
+}
+
+// PlaylistModeContainsFold applies the ContainsFold predicate on the "playlist_mode" field.
+func PlaylistModeContainsFold(v string) predicate.Item {
+	return predicate.Item(sql.FieldContainsFold(FieldPlaylistMode, v))
+}
+
+// SmartRulesIsNil applies the IsNil predicate on the "smart_rules" field.
+func SmartRulesIsNil() predicate.Item {
+	return predicate.Item(sql.FieldIsNull(FieldSmartRules))
+}
+
+// SmartRulesNotNil applies the NotNil predicate on the "smart_rules" field.
+func SmartRulesNotNil() predicate.Item {
+	return predicate.Item(sql.FieldNotNull(FieldSmartRules))
+}
+
+// FlowIDEQ applies the EQ predicate on the "flow_id" field.
+func FlowIDEQ(v core.ID) predicate.Item {
+	return predicate.Item(sql.FieldEQ(FieldFlowID, v))
+}
+
+// FlowIDNEQ applies the NEQ predicate on the "flow_id" field.
+func FlowIDNEQ(v core.ID) predicate.Item {
+	return predicate.Item(sql.FieldNEQ(FieldFlowID, v))
+}
+
+// FlowIDIn applies the In predicate on the "flow_id" field.
+func FlowIDIn(vs ...core.ID) predicate.Item {
+	return predicate.Item(sql.FieldIn(FieldFlowID, vs...))
+}
+
+// FlowIDNotIn applies the NotIn predicate on the "flow_id" field.
+func FlowIDNotIn(vs ...core.ID) predicate.Item {
+	return predicate.Item(sql.FieldNotIn(FieldFlowID, vs...))
+}
+
+// FlowIDGT applies the GT predicate on the "flow_id" field.
+func FlowIDGT(v core.ID) predicate.Item {
+	return predicate.Item(sql.FieldGT(FieldFlowID, v))
+}
+
+// FlowIDGTE applies the GTE predicate on the "flow_id" field.
+func FlowIDGTE(v core.ID) predicate.Item {
+	return predicate.Item(sql.FieldGTE(FieldFlowID, v))
+}
+
+// FlowIDLT applies the LT predicate on the "flow_id" field.
+func FlowIDLT(v core.ID) predicate.Item {
+	return predicate.Item(sql.FieldLT(FieldFlowID, v))
+}
+
+// FlowIDLTE applies the LTE predicate on the "flow_id" field.
+func FlowIDLTE(v core.ID) predicate.Item {
+	return predicate.Item(sql.FieldLTE(FieldFlowID, v))
+}
+
+// FlowIDIsNil applies the IsNil predicate on the "flow_id" field.
+func FlowIDIsNil() predicate.Item {
+	return predicate.Item(sql.FieldIsNull(FieldFlowID))
+}
+
+// FlowIDNotNil applies the NotNil predicate on the "flow_id" field.
+func FlowIDNotNil() predicate.Item {
+	return predicate.Item(sql.FieldNotNull(FieldFlowID))
 }
 
 // SeriesStatusEQ applies the EQ predicate on the "series_status" field.
@@ -4456,6 +5081,52 @@ func HasSubtitleWanted() predicate.Item {
 func HasSubtitleWantedWith(preds ...predicate.SubtitleWanted) predicate.Item {
 	return predicate.Item(func(s *sql.Selector) {
 		step := newSubtitleWantedStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAudioAnalysis applies the HasEdge predicate on the "audio_analysis" edge.
+func HasAudioAnalysis() predicate.Item {
+	return predicate.Item(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, AudioAnalysisTable, AudioAnalysisColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAudioAnalysisWith applies the HasEdge predicate on the "audio_analysis" edge with a given conditions (other predicates).
+func HasAudioAnalysisWith(preds ...predicate.AudioAnalysis) predicate.Item {
+	return predicate.Item(func(s *sql.Selector) {
+		step := newAudioAnalysisStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasUserLibraryEntries applies the HasEdge predicate on the "user_library_entries" edge.
+func HasUserLibraryEntries() predicate.Item {
+	return predicate.Item(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, UserLibraryEntriesTable, UserLibraryEntriesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasUserLibraryEntriesWith applies the HasEdge predicate on the "user_library_entries" edge with a given conditions (other predicates).
+func HasUserLibraryEntriesWith(preds ...predicate.UserLibraryEntry) predicate.Item {
+	return predicate.Item(func(s *sql.Selector) {
+		step := newUserLibraryEntriesStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -33,6 +33,18 @@ func (f ActivityFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityMutation", m)
 }
 
+// The AudioAnalysisFunc type is an adapter to allow the use of ordinary
+// function as AudioAnalysis mutator.
+type AudioAnalysisFunc func(context.Context, *ent.AudioAnalysisMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AudioAnalysisFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AudioAnalysisMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AudioAnalysisMutation", m)
+}
+
 // The AuthSessionFunc type is an adapter to allow the use of ordinary
 // function as AuthSession mutator.
 type AuthSessionFunc func(context.Context, *ent.AuthSessionMutation) (ent.Value, error)
@@ -175,6 +187,18 @@ func (f ExtraFileFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, e
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ExtraFileMutation", m)
+}
+
+// The FlowConfigFunc type is an adapter to allow the use of ordinary
+// function as FlowConfig mutator.
+type FlowConfigFunc func(context.Context, *ent.FlowConfigMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f FlowConfigFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.FlowConfigMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.FlowConfigMutation", m)
 }
 
 // The FolderStateFunc type is an adapter to allow the use of ordinary
@@ -405,6 +429,18 @@ func (f MetadataCandidateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MetadataCandidateMutation", m)
 }
 
+// The MusicTasteProfileFunc type is an adapter to allow the use of ordinary
+// function as MusicTasteProfile mutator.
+type MusicTasteProfileFunc func(context.Context, *ent.MusicTasteProfileMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MusicTasteProfileFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MusicTasteProfileMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MusicTasteProfileMutation", m)
+}
+
 // The PendingReleaseFunc type is an adapter to allow the use of ordinary
 // function as PendingRelease mutator.
 type PendingReleaseFunc func(context.Context, *ent.PendingReleaseMutation) (ent.Value, error)
@@ -439,6 +475,30 @@ func (f PersonAliasFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PersonAliasMutation", m)
+}
+
+// The PlayEventFunc type is an adapter to allow the use of ordinary
+// function as PlayEvent mutator.
+type PlayEventFunc func(context.Context, *ent.PlayEventMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PlayEventFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PlayEventMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PlayEventMutation", m)
+}
+
+// The PlayQueueFunc type is an adapter to allow the use of ordinary
+// function as PlayQueue mutator.
+type PlayQueueFunc func(context.Context, *ent.PlayQueueMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PlayQueueFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PlayQueueMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PlayQueueMutation", m)
 }
 
 // The PluginConfigFunc type is an adapter to allow the use of ordinary
@@ -691,6 +751,18 @@ func (f UserDataFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserDataMutation", m)
+}
+
+// The UserLibraryEntryFunc type is an adapter to allow the use of ordinary
+// function as UserLibraryEntry mutator.
+type UserLibraryEntryFunc func(context.Context, *ent.UserLibraryEntryMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f UserLibraryEntryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.UserLibraryEntryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserLibraryEntryMutation", m)
 }
 
 // The WantedFunc type is an adapter to allow the use of ordinary

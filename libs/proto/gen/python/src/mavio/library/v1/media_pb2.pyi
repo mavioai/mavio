@@ -44,7 +44,7 @@ VIDEO_RANGE_HLG: VideoRange
 VIDEO_RANGE_DOLBY_VISION: VideoRange
 
 class MediaSource(_message.Message):
-    __slots__ = ("id", "item_id", "path", "name", "container", "size_bytes", "duration", "bitrate", "streams", "chapters", "probe_time", "remote")
+    __slots__ = ("id", "item_id", "path", "name", "container", "size_bytes", "duration", "bitrate", "streams", "chapters", "probe_time", "remote", "cue_start", "cue_end")
     ID_FIELD_NUMBER: _ClassVar[int]
     ITEM_ID_FIELD_NUMBER: _ClassVar[int]
     PATH_FIELD_NUMBER: _ClassVar[int]
@@ -57,6 +57,8 @@ class MediaSource(_message.Message):
     CHAPTERS_FIELD_NUMBER: _ClassVar[int]
     PROBE_TIME_FIELD_NUMBER: _ClassVar[int]
     REMOTE_FIELD_NUMBER: _ClassVar[int]
+    CUE_START_FIELD_NUMBER: _ClassVar[int]
+    CUE_END_FIELD_NUMBER: _ClassVar[int]
     id: str
     item_id: str
     path: str
@@ -69,7 +71,9 @@ class MediaSource(_message.Message):
     chapters: _containers.RepeatedCompositeFieldContainer[Chapter]
     probe_time: _timestamp_pb2.Timestamp
     remote: bool
-    def __init__(self, id: _Optional[str] = ..., item_id: _Optional[str] = ..., path: _Optional[str] = ..., name: _Optional[str] = ..., container: _Optional[str] = ..., size_bytes: _Optional[int] = ..., duration: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., bitrate: _Optional[int] = ..., streams: _Optional[_Iterable[_Union[MediaStream, _Mapping]]] = ..., chapters: _Optional[_Iterable[_Union[Chapter, _Mapping]]] = ..., probe_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., remote: _Optional[bool] = ...) -> None: ...
+    cue_start: _duration_pb2.Duration
+    cue_end: _duration_pb2.Duration
+    def __init__(self, id: _Optional[str] = ..., item_id: _Optional[str] = ..., path: _Optional[str] = ..., name: _Optional[str] = ..., container: _Optional[str] = ..., size_bytes: _Optional[int] = ..., duration: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., bitrate: _Optional[int] = ..., streams: _Optional[_Iterable[_Union[MediaStream, _Mapping]]] = ..., chapters: _Optional[_Iterable[_Union[Chapter, _Mapping]]] = ..., probe_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., remote: _Optional[bool] = ..., cue_start: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., cue_end: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ...) -> None: ...
 
 class DolbyVision(_message.Message):
     __slots__ = ("profile", "level", "bl_compatibility_id", "rpu_present", "el_present", "bl_present")

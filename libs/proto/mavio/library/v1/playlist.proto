@@ -161,3 +161,97 @@ message MovePlaylistEntryRequest {
 }
 
 message MovePlaylistEntryResponse {}
+
+// SmartPlaylistService manages rule-driven dynamic playlists (including
+// Navidrome .nsp imports).
+service SmartPlaylistService {
+  rpc CreateSmartPlaylist(CreateSmartPlaylistRequest) returns (CreateSmartPlaylistResponse);
+  rpc UpdateSmartPlaylist(UpdateSmartPlaylistRequest) returns (UpdateSmartPlaylistResponse);
+  rpc ImportNavidromeSmartPlaylist(ImportNavidromeSmartPlaylistRequest) returns (ImportNavidromeSmartPlaylistResponse);
+  rpc EvaluateSmartPlaylist(EvaluateSmartPlaylistRequest) returns (EvaluateSmartPlaylistResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+message SmartRule {
+  string field = 1 [(buf.validate.field).required = true];
+  string operator = 2 [(buf.validate.field).required = true];
+  string value = 3;
+  string value2 = 4;
+}
+
+message SmartRuleGroup {
+  // "all" (AND) or "any" (OR).
+  string match = 1 [(buf.validate.field).required = true];
+  repeated SmartRule rules = 2;
+  repeated SmartRuleGroup groups = 3;
+  string sort_by = 4;
+  string order = 5;
+  int32 limit = 6 [(buf.validate.field).int32.gte = 0];
+}
+
+message CreateSmartPlaylistRequest {
+  string name = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 200
+    }
+  ];
+  SmartRuleGroup rules = 2 [(buf.validate.field).required = true];
+}
+
+message CreateSmartPlaylistResponse {
+  Item playlist = 1;
+}
+
+message UpdateSmartPlaylistRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string name = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 200
+    }
+  ];
+  SmartRuleGroup rules = 3 [(buf.validate.field).required = true];
+}
+
+message UpdateSmartPlaylistResponse {
+  Item playlist = 1;
+}
+
+message ImportNavidromeSmartPlaylistRequest {
+  string name = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 200
+    }
+  ];
+  // Raw JSON text of a Navidrome .nsp file.
+  string nsp_json = 2 [(buf.validate.field).required = true];
+}
+
+message ImportNavidromeSmartPlaylistResponse {
+  Item playlist = 1;
+  SmartRuleGroup rules = 2;
+}
+
+message EvaluateSmartPlaylistRequest {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+  // Optional unsaved rule group for live preview in the editor.
+  SmartRuleGroup rules = 2;
+  int32 limit = 3 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 1000
+  }];
+}
+
+message EvaluateSmartPlaylistResponse {
+  repeated Item items = 1;
+  int32 total = 2;
+}

@@ -229,6 +229,18 @@ pub struct MediaSource {
     ///
     /// Field 12: `remote`
     pub remote: ::core::option::Option<bool>,
+    /// Time slice within a single-file CUE album image; unset for standalone files.
+    ///
+    /// Field 13: `cue_start`
+    pub cue_start: ::buffa::MessageField<
+        ::buffa_types::google::protobuf::Duration,
+        ::buffa::Inline<::buffa_types::google::protobuf::Duration>,
+    >,
+    /// Field 14: `cue_end`
+    pub cue_end: ::buffa::MessageField<
+        ::buffa_types::google::protobuf::Duration,
+        ::buffa::Inline<::buffa_types::google::protobuf::Duration>,
+    >,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -247,6 +259,8 @@ impl ::core::fmt::Debug for MediaSource {
             .field("chapters", &self.chapters)
             .field("probe_time", &self.probe_time)
             .field("remote", &self.remote)
+            .field("cue_start", &self.cue_start)
+            .field("cue_end", &self.cue_end)
             .finish()
     }
 }
@@ -403,6 +417,22 @@ impl ::buffa::Message for MediaSource {
         if self.remote.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if self.cue_start.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.cue_start.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.cue_end.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.cue_end.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -468,6 +498,22 @@ impl ::buffa::Message for MediaSource {
         }
         if let Some(v) = self.remote {
             ::buffa::types::put_bool_field(12u32, v, buf);
+        }
+        if self.cue_start.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                13u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.cue_start.write_to(__cache, buf);
+        }
+        if self.cue_end.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                14u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.cue_end.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -607,6 +653,28 @@ impl ::buffa::Message for MediaSource {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            13u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.cue_start.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            14u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.cue_end.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -627,6 +695,8 @@ impl ::buffa::Message for MediaSource {
         self.chapters.clear();
         self.probe_time = ::buffa::MessageField::none();
         self.remote = ::core::option::Option::None;
+        self.cue_start = ::buffa::MessageField::none();
+        self.cue_end = ::buffa::MessageField::none();
         self.__buffa_unknown_fields.clear();
     }
 }

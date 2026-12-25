@@ -117,6 +117,18 @@ func Duration(v time.Duration) predicate.MediaSource {
 	return predicate.MediaSource(sql.FieldEQ(FieldDuration, vc))
 }
 
+// CueStart applies equality check predicate on the "cue_start" field. It's identical to CueStartEQ.
+func CueStart(v time.Duration) predicate.MediaSource {
+	vc := int64(v)
+	return predicate.MediaSource(sql.FieldEQ(FieldCueStart, vc))
+}
+
+// CueEnd applies equality check predicate on the "cue_end" field. It's identical to CueEndEQ.
+func CueEnd(v time.Duration) predicate.MediaSource {
+	vc := int64(v)
+	return predicate.MediaSource(sql.FieldEQ(FieldCueEnd, vc))
+}
+
 // Bitrate applies equality check predicate on the "bitrate" field. It's identical to BitrateEQ.
 func Bitrate(v int64) predicate.MediaSource {
 	return predicate.MediaSource(sql.FieldEQ(FieldBitrate, v))
@@ -799,6 +811,114 @@ func DurationLT(v time.Duration) predicate.MediaSource {
 func DurationLTE(v time.Duration) predicate.MediaSource {
 	vc := int64(v)
 	return predicate.MediaSource(sql.FieldLTE(FieldDuration, vc))
+}
+
+// CueStartEQ applies the EQ predicate on the "cue_start" field.
+func CueStartEQ(v time.Duration) predicate.MediaSource {
+	vc := int64(v)
+	return predicate.MediaSource(sql.FieldEQ(FieldCueStart, vc))
+}
+
+// CueStartNEQ applies the NEQ predicate on the "cue_start" field.
+func CueStartNEQ(v time.Duration) predicate.MediaSource {
+	vc := int64(v)
+	return predicate.MediaSource(sql.FieldNEQ(FieldCueStart, vc))
+}
+
+// CueStartIn applies the In predicate on the "cue_start" field.
+func CueStartIn(vs ...time.Duration) predicate.MediaSource {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = int64(vs[i])
+	}
+	return predicate.MediaSource(sql.FieldIn(FieldCueStart, v...))
+}
+
+// CueStartNotIn applies the NotIn predicate on the "cue_start" field.
+func CueStartNotIn(vs ...time.Duration) predicate.MediaSource {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = int64(vs[i])
+	}
+	return predicate.MediaSource(sql.FieldNotIn(FieldCueStart, v...))
+}
+
+// CueStartGT applies the GT predicate on the "cue_start" field.
+func CueStartGT(v time.Duration) predicate.MediaSource {
+	vc := int64(v)
+	return predicate.MediaSource(sql.FieldGT(FieldCueStart, vc))
+}
+
+// CueStartGTE applies the GTE predicate on the "cue_start" field.
+func CueStartGTE(v time.Duration) predicate.MediaSource {
+	vc := int64(v)
+	return predicate.MediaSource(sql.FieldGTE(FieldCueStart, vc))
+}
+
+// CueStartLT applies the LT predicate on the "cue_start" field.
+func CueStartLT(v time.Duration) predicate.MediaSource {
+	vc := int64(v)
+	return predicate.MediaSource(sql.FieldLT(FieldCueStart, vc))
+}
+
+// CueStartLTE applies the LTE predicate on the "cue_start" field.
+func CueStartLTE(v time.Duration) predicate.MediaSource {
+	vc := int64(v)
+	return predicate.MediaSource(sql.FieldLTE(FieldCueStart, vc))
+}
+
+// CueEndEQ applies the EQ predicate on the "cue_end" field.
+func CueEndEQ(v time.Duration) predicate.MediaSource {
+	vc := int64(v)
+	return predicate.MediaSource(sql.FieldEQ(FieldCueEnd, vc))
+}
+
+// CueEndNEQ applies the NEQ predicate on the "cue_end" field.
+func CueEndNEQ(v time.Duration) predicate.MediaSource {
+	vc := int64(v)
+	return predicate.MediaSource(sql.FieldNEQ(FieldCueEnd, vc))
+}
+
+// CueEndIn applies the In predicate on the "cue_end" field.
+func CueEndIn(vs ...time.Duration) predicate.MediaSource {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = int64(vs[i])
+	}
+	return predicate.MediaSource(sql.FieldIn(FieldCueEnd, v...))
+}
+
+// CueEndNotIn applies the NotIn predicate on the "cue_end" field.
+func CueEndNotIn(vs ...time.Duration) predicate.MediaSource {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = int64(vs[i])
+	}
+	return predicate.MediaSource(sql.FieldNotIn(FieldCueEnd, v...))
+}
+
+// CueEndGT applies the GT predicate on the "cue_end" field.
+func CueEndGT(v time.Duration) predicate.MediaSource {
+	vc := int64(v)
+	return predicate.MediaSource(sql.FieldGT(FieldCueEnd, vc))
+}
+
+// CueEndGTE applies the GTE predicate on the "cue_end" field.
+func CueEndGTE(v time.Duration) predicate.MediaSource {
+	vc := int64(v)
+	return predicate.MediaSource(sql.FieldGTE(FieldCueEnd, vc))
+}
+
+// CueEndLT applies the LT predicate on the "cue_end" field.
+func CueEndLT(v time.Duration) predicate.MediaSource {
+	vc := int64(v)
+	return predicate.MediaSource(sql.FieldLT(FieldCueEnd, vc))
+}
+
+// CueEndLTE applies the LTE predicate on the "cue_end" field.
+func CueEndLTE(v time.Duration) predicate.MediaSource {
+	vc := int64(v)
+	return predicate.MediaSource(sql.FieldLTE(FieldCueEnd, vc))
 }
 
 // BitrateEQ applies the EQ predicate on the "bitrate" field.

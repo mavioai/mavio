@@ -212,6 +212,28 @@ pub struct ItemView<'a> {
         'a,
         ::buffa::EnumValue<super::super::StudioKind>,
     >,
+    /// Music release metadata and cover-driven palette.
+    ///
+    /// Field 63: `release_type`
+    pub release_type: ::core::option::Option<&'a str>,
+    /// Field 64: `release_edition`
+    pub release_edition: ::core::option::Option<&'a str>,
+    /// Field 65: `catalog_number`
+    pub catalog_number: ::core::option::Option<&'a str>,
+    /// Field 66: `disc_subtitle`
+    pub disc_subtitle: ::core::option::Option<&'a str>,
+    /// Field 67: `isrc`
+    pub isrc: ::core::option::Option<&'a str>,
+    /// Field 68: `popularity`
+    pub popularity: ::core::option::Option<f64>,
+    /// Field 69: `temporary`
+    pub temporary: ::core::option::Option<bool>,
+    /// Field 70: `palette`
+    pub palette: ::buffa::MessageFieldView<
+        super::super::__buffa::view::CoverPaletteView<'a>,
+    >,
+    /// Field 71: `playlist_mode`
+    pub playlist_mode: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for ItemView<'a> {
@@ -690,6 +712,83 @@ impl<'a> ::buffa::MessageView<'a> for ItemView<'a> {
                 )?;
                 view.adult = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            63u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.release_type = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            64u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.release_edition = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            65u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.catalog_number = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            66u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.disc_subtitle = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            67u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.isrc = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            68u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Fixed64,
+                )?;
+                view.popularity = Some(::buffa::types::decode_double(&mut cur)?);
+            }
+            69u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.temporary = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
+            70u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                match view.palette.as_mut() {
+                    Some(existing) => {
+                        ::buffa::MessageView::merge_into_view(existing, sub, __sub_ctx)?
+                    }
+                    None => {
+                        view.palette = ::buffa::MessageFieldView::set(
+                            <super::super::__buffa::view::CoverPaletteView as ::buffa::MessageView>::decode_view_ctx(
+                                sub,
+                                __sub_ctx,
+                            )?,
+                        );
+                    }
+                }
+            }
+            71u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.playlist_mode = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             21u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -1087,6 +1186,23 @@ impl<'a> ::buffa::MessageView<'a> for ItemView<'a> {
             jav_system: self.jav_system,
             adult: self.adult,
             studio_kinds: self.studio_kinds.to_vec(),
+            release_type: self.release_type.map(|s| s.to_string()),
+            release_edition: self.release_edition.map(|s| s.to_string()),
+            catalog_number: self.catalog_number.map(|s| s.to_string()),
+            disc_subtitle: self.disc_subtitle.map(|s| s.to_string()),
+            isrc: self.isrc.map(|s| s.to_string()),
+            popularity: self.popularity,
+            temporary: self.temporary,
+            palette: match self.palette.as_option() {
+                Some(v) => {
+                    ::buffa::MessageField::<
+                        super::super::CoverPalette,
+                        ::buffa::Inline<super::super::CoverPalette>,
+                    >::some(v.to_owned_from_source(__buffa_src)?)
+                }
+                None => ::buffa::MessageField::none(),
+            },
+            playlist_mode: self.playlist_mode.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -1341,6 +1457,38 @@ impl<'a> ::buffa::ViewEncode<'a> for ItemView<'a> {
                 .map(|v| ::buffa::types::int32_encoded_len(v.to_i32()) as u64)
                 .sum::<u64>();
             size += 2u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
+        }
+        if let Some(ref v) = self.release_type {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.release_edition {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.catalog_number {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.disc_subtitle {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.isrc {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if self.popularity.is_some() {
+            size += 2u64 + ::buffa::types::FIXED64_ENCODED_LEN as u64;
+        }
+        if self.temporary.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if self.palette.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.palette.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if let Some(ref v) = self.playlist_mode {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
@@ -1618,6 +1766,38 @@ impl<'a> ::buffa::ViewEncode<'a> for ItemView<'a> {
             for v in &self.studio_kinds {
                 ::buffa::types::encode_int32(v.to_i32(), buf);
             }
+        }
+        if let Some(ref v) = self.release_type {
+            ::buffa::types::put_string_field(63u32, v, buf);
+        }
+        if let Some(ref v) = self.release_edition {
+            ::buffa::types::put_string_field(64u32, v, buf);
+        }
+        if let Some(ref v) = self.catalog_number {
+            ::buffa::types::put_string_field(65u32, v, buf);
+        }
+        if let Some(ref v) = self.disc_subtitle {
+            ::buffa::types::put_string_field(66u32, v, buf);
+        }
+        if let Some(ref v) = self.isrc {
+            ::buffa::types::put_string_field(67u32, v, buf);
+        }
+        if let Some(v) = self.popularity {
+            ::buffa::types::put_double_field(68u32, v, buf);
+        }
+        if let Some(v) = self.temporary {
+            ::buffa::types::put_bool_field(69u32, v, buf);
+        }
+        if self.palette.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                70u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.palette.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.playlist_mode {
+            ::buffa::types::put_string_field(71u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -2118,6 +2298,55 @@ impl ItemOwnedView {
     ) -> &::buffa::RepeatedView<'_, ::buffa::EnumValue<super::super::StudioKind>> {
         &self.0.reborrow().studio_kinds
     }
+    /// Music release metadata and cover-driven palette.
+    ///
+    /// Field 63: `release_type`
+    #[must_use]
+    pub fn release_type(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().release_type
+    }
+    /// Field 64: `release_edition`
+    #[must_use]
+    pub fn release_edition(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().release_edition
+    }
+    /// Field 65: `catalog_number`
+    #[must_use]
+    pub fn catalog_number(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().catalog_number
+    }
+    /// Field 66: `disc_subtitle`
+    #[must_use]
+    pub fn disc_subtitle(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().disc_subtitle
+    }
+    /// Field 67: `isrc`
+    #[must_use]
+    pub fn isrc(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().isrc
+    }
+    /// Field 68: `popularity`
+    #[must_use]
+    pub fn popularity(&self) -> ::core::option::Option<f64> {
+        self.0.reborrow().popularity
+    }
+    /// Field 69: `temporary`
+    #[must_use]
+    pub fn temporary(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().temporary
+    }
+    /// Field 70: `palette`
+    #[must_use]
+    pub fn palette(
+        &self,
+    ) -> &::buffa::MessageFieldView<super::super::__buffa::view::CoverPaletteView<'_>> {
+        &self.0.reborrow().palette
+    }
+    /// Field 71: `playlist_mode`
+    #[must_use]
+    pub fn playlist_mode(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().playlist_mode
+    }
 }
 impl ::core::convert::From<::buffa::OwnedView<ItemView<'static>>> for ItemOwnedView {
     fn from(inner: ::buffa::OwnedView<ItemView<'static>>) -> Self {
@@ -2137,6 +2366,325 @@ impl ::core::convert::AsRef<::buffa::OwnedView<ItemView<'static>>> for ItemOwned
 impl ::buffa::HasMessageView for super::super::Item {
     type View<'a> = ItemView<'a>;
     type ViewHandle = ItemOwnedView;
+}
+/// CoverPalette holds cover-driven theme colors extracted from artwork.
+#[derive(Clone, Debug, Default)]
+pub struct CoverPaletteView<'a> {
+    /// Field 1: `dominant`
+    pub dominant: ::core::option::Option<&'a str>,
+    /// Field 2: `vibrant`
+    pub vibrant: ::core::option::Option<&'a str>,
+    /// Field 3: `muted`
+    pub muted: ::core::option::Option<&'a str>,
+    /// Field 4: `dark_surface`
+    pub dark_surface: ::core::option::Option<&'a str>,
+    /// Field 5: `light_surface`
+    pub light_surface: ::core::option::Option<&'a str>,
+    /// Field 6: `accent`
+    pub accent: ::core::option::Option<&'a str>,
+    pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+}
+impl<'a> ::buffa::MessageView<'a> for CoverPaletteView<'a> {
+    type Owned = super::super::CoverPalette;
+    fn decode_view(buf: &'a [u8]) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        let __limit = ::core::cell::Cell::new(::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT);
+        let __elem = ::core::cell::Cell::new(::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT);
+        <Self as ::buffa::MessageView>::decode_view_ctx(
+            buf,
+            ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                .with_element_memory(&__elem),
+        )
+    }
+    fn decode_view_with_ctx(
+        buf: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+    }
+    #[inline]
+    fn merge_view_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        cur: &'a [u8],
+        before_tag: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+        let _ = ctx;
+        #[allow(unused_variables)]
+        let view = self;
+        let mut cur = cur;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.dominant = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.vibrant = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.muted = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.dark_surface = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.light_surface = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.accent = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                let span_len = before_tag.len() - cur.len();
+                view.__buffa_unknown_fields.push_record(before_tag, span_len, ctx)?;
+            }
+        }
+        ::core::result::Result::Ok(cur)
+    }
+    fn to_owned_message(
+        &self,
+    ) -> ::core::result::Result<super::super::CoverPalette, ::buffa::DecodeError> {
+        self.to_owned_from_source(None)
+    }
+    #[allow(clippy::useless_conversion, clippy::needless_update)]
+    fn to_owned_from_source(
+        &self,
+        __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+    ) -> ::core::result::Result<super::super::CoverPalette, ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::alloc::string::ToString as _;
+        let _ = __buffa_src;
+        ::core::result::Result::Ok(super::super::CoverPalette {
+            dominant: self.dominant.map(|s| s.to_string()),
+            vibrant: self.vibrant.map(|s| s.to_string()),
+            muted: self.muted.map(|s| s.to_string()),
+            dark_surface: self.dark_surface.map(|s| s.to_string()),
+            light_surface: self.light_surface.map(|s| s.to_string()),
+            accent: self.accent.map(|s| s.to_string()),
+            __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
+            ..::core::default::Default::default()
+        })
+    }
+}
+impl<'a> ::buffa::ViewEncode<'a> for CoverPaletteView<'a> {
+    #[allow(clippy::needless_borrow, clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.dominant {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.vibrant {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.muted {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.dark_surface {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.light_surface {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.accent {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    #[allow(clippy::needless_borrow)]
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.dominant {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.vibrant {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.muted {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(ref v) = self.dark_surface {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.light_surface {
+            ::buffa::types::put_string_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.accent {
+            ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+}
+impl<'a> ::buffa::MessageName for CoverPaletteView<'a> {
+    const PACKAGE: &'static str = "mavio.library.v1";
+    const NAME: &'static str = "CoverPalette";
+    const FULL_NAME: &'static str = "mavio.library.v1.CoverPalette";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.library.v1.CoverPalette";
+}
+::buffa::impl_default_view_instance!(CoverPaletteView);
+::buffa::impl_view_reborrow!(CoverPaletteView);
+/** Self-contained, `'static` owned view of a `CoverPalette` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`CoverPaletteView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`CoverPaletteView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+#[derive(Clone, Debug)]
+pub struct CoverPaletteOwnedView(::buffa::OwnedView<CoverPaletteView<'static>>);
+impl CoverPaletteOwnedView {
+    /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+    ///
+    /// The view borrows directly from the buffer's data; the buffer is
+    /// retained inside the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+    /// protobuf data.
+    pub fn decode(
+        bytes: ::buffa::bytes::Bytes,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            CoverPaletteOwnedView(::buffa::OwnedView::decode(bytes)?),
+        )
+    }
+    /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+    /// max message size).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+    /// exceeds the configured limits.
+    pub fn decode_with_options(
+        bytes: ::buffa::bytes::Bytes,
+        opts: &::buffa::DecodeOptions,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            CoverPaletteOwnedView(::buffa::OwnedView::decode_with_options(bytes, opts)?),
+        )
+    }
+    /// Build from an owned message via an encode → decode round-trip.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+    /// message's encoded size exceeds the 2 GiB protobuf limit, or
+    /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+    /// somehow invalid (should not happen for well-formed messages).
+    pub fn from_owned(
+        msg: &super::super::CoverPalette,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            CoverPaletteOwnedView(::buffa::OwnedView::from_owned(msg)?),
+        )
+    }
+    /// Borrow the full [`CoverPaletteView`] with its lifetime tied to `&self`.
+    #[must_use]
+    pub fn view(&self) -> &CoverPaletteView<'_> {
+        self.0.reborrow()
+    }
+    /// Convert to the owned message type.
+    ///
+    /// Infallible: this type's constructors wire-decode their
+    /// buffer, and a view produced by wire decoding always
+    /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+    /// whose contract also governs handles converted from a raw
+    /// [`::buffa::OwnedView`].
+    #[must_use]
+    pub fn to_owned_message(&self) -> super::super::CoverPalette {
+        self.0.to_owned_message()
+    }
+    /// The underlying bytes buffer.
+    #[must_use]
+    pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+        self.0.bytes()
+    }
+    /// Consume the handle, returning the underlying bytes buffer.
+    #[must_use]
+    pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+        self.0.into_bytes()
+    }
+    /// Field 1: `dominant`
+    #[must_use]
+    pub fn dominant(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().dominant
+    }
+    /// Field 2: `vibrant`
+    #[must_use]
+    pub fn vibrant(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().vibrant
+    }
+    /// Field 3: `muted`
+    #[must_use]
+    pub fn muted(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().muted
+    }
+    /// Field 4: `dark_surface`
+    #[must_use]
+    pub fn dark_surface(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().dark_surface
+    }
+    /// Field 5: `light_surface`
+    #[must_use]
+    pub fn light_surface(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().light_surface
+    }
+    /// Field 6: `accent`
+    #[must_use]
+    pub fn accent(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().accent
+    }
+}
+impl ::core::convert::From<::buffa::OwnedView<CoverPaletteView<'static>>>
+for CoverPaletteOwnedView {
+    fn from(inner: ::buffa::OwnedView<CoverPaletteView<'static>>) -> Self {
+        CoverPaletteOwnedView(inner)
+    }
+}
+impl ::core::convert::From<CoverPaletteOwnedView>
+for ::buffa::OwnedView<CoverPaletteView<'static>> {
+    fn from(wrapper: CoverPaletteOwnedView) -> Self {
+        wrapper.0
+    }
+}
+impl ::core::convert::AsRef<::buffa::OwnedView<CoverPaletteView<'static>>>
+for CoverPaletteOwnedView {
+    fn as_ref(&self) -> &::buffa::OwnedView<CoverPaletteView<'static>> {
+        &self.0
+    }
+}
+impl ::buffa::HasMessageView for super::super::CoverPalette {
+    type View<'a> = CoverPaletteView<'a>;
+    type ViewHandle = CoverPaletteOwnedView;
 }
 /// ExternalUrl is the page of an item or person on an external site.
 #[derive(Clone, Debug, Default)]

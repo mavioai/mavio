@@ -14126,6 +14126,38 @@
         "title": "ConvertPinyinResponse",
         "additionalProperties": false
       },
+      "mavio.library.v1.CoverPalette": {
+        "type": "object",
+        "properties": {
+          "dominant": {
+            "type": "string",
+            "title": "dominant"
+          },
+          "vibrant": {
+            "type": "string",
+            "title": "vibrant"
+          },
+          "muted": {
+            "type": "string",
+            "title": "muted"
+          },
+          "darkSurface": {
+            "type": "string",
+            "title": "dark_surface"
+          },
+          "lightSurface": {
+            "type": "string",
+            "title": "light_surface"
+          },
+          "accent": {
+            "type": "string",
+            "title": "accent"
+          }
+        },
+        "title": "CoverPalette",
+        "additionalProperties": false,
+        "description": "CoverPalette holds cover-driven theme colors extracted from artwork."
+      },
       "mavio.library.v1.CreateCollectionRequest": {
         "type": "object",
         "properties": {
@@ -14237,6 +14269,46 @@
           }
         },
         "title": "CreatePlaylistResponse",
+        "additionalProperties": false
+      },
+      "mavio.library.v1.CreateSmartPlaylistRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "name",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "rules": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.library.v1.SmartRuleGroup"
+              }
+            ],
+            "title": "rules"
+          }
+        },
+        "title": "CreateSmartPlaylistRequest",
+        "required": [
+          "name",
+          "rules"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.library.v1.CreateSmartPlaylistResponse": {
+        "type": "object",
+        "properties": {
+          "playlist": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.library.v1.Item"
+              }
+            ],
+            "title": "playlist"
+          }
+        },
+        "title": "CreateSmartPlaylistResponse",
         "additionalProperties": false
       },
       "mavio.library.v1.Credit": {
@@ -14510,6 +14582,53 @@
       "mavio.library.v1.DownloadRemoteLyricsResponse": {
         "type": "object",
         "title": "DownloadRemoteLyricsResponse",
+        "additionalProperties": false
+      },
+      "mavio.library.v1.EvaluateSmartPlaylistRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "id",
+            "format": "uuid"
+          },
+          "rules": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.library.v1.SmartRuleGroup"
+              }
+            ],
+            "title": "rules",
+            "description": "Optional unsaved rule group for live preview in the editor."
+          },
+          "limit": {
+            "type": "integer",
+            "title": "limit",
+            "maximum": 1000,
+            "minimum": 0,
+            "format": "int32"
+          }
+        },
+        "title": "EvaluateSmartPlaylistRequest",
+        "additionalProperties": false
+      },
+      "mavio.library.v1.EvaluateSmartPlaylistResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.library.v1.Item"
+            },
+            "title": "items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "total",
+            "format": "int32"
+          }
+        },
+        "title": "EvaluateSmartPlaylistResponse",
         "additionalProperties": false
       },
       "mavio.library.v1.ExternalIdKind": {
@@ -15072,6 +15191,51 @@
           "IMAGE_KIND_SCREENSHOT"
         ]
       },
+      "mavio.library.v1.ImportNavidromeSmartPlaylistRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "name",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "nspJson": {
+            "type": "string",
+            "title": "nsp_json",
+            "description": "Raw JSON text of a Navidrome .nsp file."
+          }
+        },
+        "title": "ImportNavidromeSmartPlaylistRequest",
+        "required": [
+          "name",
+          "nspJson"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.library.v1.ImportNavidromeSmartPlaylistResponse": {
+        "type": "object",
+        "properties": {
+          "playlist": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.library.v1.Item"
+              }
+            ],
+            "title": "playlist"
+          },
+          "rules": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.library.v1.SmartRuleGroup"
+              }
+            ],
+            "title": "rules"
+          }
+        },
+        "title": "ImportNavidromeSmartPlaylistResponse",
+        "additionalProperties": false
+      },
       "mavio.library.v1.Item": {
         "type": "object",
         "properties": {
@@ -15446,6 +15610,48 @@
             },
             "title": "studio_kinds",
             "description": "The kinds of the studios of studio_ids, in order: a JAV work names\n its maker and its label apart. Set by GetItem."
+          },
+          "releaseType": {
+            "type": "string",
+            "title": "release_type",
+            "description": "Music release metadata and cover-driven palette."
+          },
+          "releaseEdition": {
+            "type": "string",
+            "title": "release_edition"
+          },
+          "catalogNumber": {
+            "type": "string",
+            "title": "catalog_number"
+          },
+          "discSubtitle": {
+            "type": "string",
+            "title": "disc_subtitle"
+          },
+          "isrc": {
+            "type": "string",
+            "title": "isrc"
+          },
+          "popularity": {
+            "type": "number",
+            "title": "popularity",
+            "format": "double"
+          },
+          "temporary": {
+            "type": "boolean",
+            "title": "temporary"
+          },
+          "palette": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.library.v1.CoverPalette"
+              }
+            ],
+            "title": "palette"
+          },
+          "playlistMode": {
+            "type": "string",
+            "title": "playlist_mode"
           }
         },
         "title": "Item",
@@ -17023,6 +17229,23 @@
             "type": "boolean",
             "title": "remote",
             "description": "Read over HTTP from where a media source provider plugin says, not\n from a file; its path is the URL."
+          },
+          "cueStart": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Duration"
+              }
+            ],
+            "title": "cue_start",
+            "description": "Time slice within a single-file CUE album image; unset for standalone files."
+          },
+          "cueEnd": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Duration"
+              }
+            ],
+            "title": "cue_end"
           }
         },
         "title": "MediaSource",
@@ -18244,6 +18467,76 @@
         "title": "SetItemImageResponse",
         "additionalProperties": false
       },
+      "mavio.library.v1.SmartRule": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "field"
+          },
+          "operator": {
+            "type": "string",
+            "title": "operator"
+          },
+          "value": {
+            "type": "string",
+            "title": "value"
+          },
+          "value2": {
+            "type": "string",
+            "title": "value2"
+          }
+        },
+        "title": "SmartRule",
+        "required": [
+          "field",
+          "operator"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.library.v1.SmartRuleGroup": {
+        "type": "object",
+        "properties": {
+          "match": {
+            "type": "string",
+            "title": "match",
+            "description": "\"all\" (AND) or \"any\" (OR)."
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.library.v1.SmartRule"
+            },
+            "title": "rules"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.library.v1.SmartRuleGroup"
+            },
+            "title": "groups"
+          },
+          "sortBy": {
+            "type": "string",
+            "title": "sort_by"
+          },
+          "order": {
+            "type": "string",
+            "title": "order"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "limit",
+            "minimum": 0,
+            "format": "int32"
+          }
+        },
+        "title": "SmartRuleGroup",
+        "required": [
+          "match"
+        ],
+        "additionalProperties": false
+      },
       "mavio.library.v1.SortField": {
         "type": "string",
         "title": "SortField",
@@ -18723,6 +19016,52 @@
         "title": "UpdatePlaylistResponse",
         "additionalProperties": false
       },
+      "mavio.library.v1.UpdateSmartPlaylistRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "id",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "title": "name",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "rules": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.library.v1.SmartRuleGroup"
+              }
+            ],
+            "title": "rules"
+          }
+        },
+        "title": "UpdateSmartPlaylistRequest",
+        "required": [
+          "id",
+          "name",
+          "rules"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.library.v1.UpdateSmartPlaylistResponse": {
+        "type": "object",
+        "properties": {
+          "playlist": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.library.v1.Item"
+              }
+            ],
+            "title": "playlist"
+          }
+        },
+        "title": "UpdateSmartPlaylistResponse",
+        "additionalProperties": false
+      },
       "mavio.library.v1.UpdateStudioRequest": {
         "type": "object",
         "properties": {
@@ -18855,6 +19194,22 @@
         "title": "Attachment",
         "additionalProperties": false,
         "description": "Attachment is a file attached to a media source, such as a font."
+      },
+      "mavio.playback.v1.ClearPlayQueueRequest": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "title": "device_id"
+          }
+        },
+        "title": "ClearPlayQueueRequest",
+        "additionalProperties": false
+      },
+      "mavio.playback.v1.ClearPlayQueueResponse": {
+        "type": "object",
+        "title": "ClearPlayQueueResponse",
+        "additionalProperties": false
       },
       "mavio.playback.v1.ClientCapabilities": {
         "type": "object",
@@ -19149,6 +19504,33 @@
         "additionalProperties": false,
         "description": "DirectPlayProfile is a combination of container and codecs the client\n plays as is."
       },
+      "mavio.playback.v1.GetPlayQueueRequest": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "title": "device_id",
+            "description": "Optional device ID; empty returns the user's most recently updated queue."
+          }
+        },
+        "title": "GetPlayQueueRequest",
+        "additionalProperties": false
+      },
+      "mavio.playback.v1.GetPlayQueueResponse": {
+        "type": "object",
+        "properties": {
+          "queue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.playback.v1.PlayQueue"
+              }
+            ],
+            "title": "queue"
+          }
+        },
+        "title": "GetPlayQueueResponse",
+        "additionalProperties": false
+      },
       "mavio.playback.v1.GetTranscodingSettingsRequest": {
         "type": "object",
         "title": "GetTranscodingSettingsRequest",
@@ -19281,6 +19663,68 @@
         ],
         "description": "PlayMethod is how a media source is played."
       },
+      "mavio.playback.v1.PlayQueue": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "id"
+          },
+          "deviceId": {
+            "type": "string",
+            "title": "device_id"
+          },
+          "itemIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "item_ids"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.library.v1.Item"
+            },
+            "title": "items"
+          },
+          "currentIndex": {
+            "type": "integer",
+            "title": "current_index",
+            "format": "int32"
+          },
+          "position": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Duration"
+              }
+            ],
+            "title": "position"
+          },
+          "shuffle": {
+            "type": "boolean",
+            "title": "shuffle"
+          },
+          "repeatMode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.playback.v1.RepeatMode"
+              }
+            ],
+            "title": "repeat_mode"
+          },
+          "updatedAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Timestamp"
+              }
+            ],
+            "title": "updated_at"
+          }
+        },
+        "title": "PlayQueue",
+        "additionalProperties": false
+      },
       "mavio.playback.v1.Property": {
         "type": "string",
         "title": "Property",
@@ -19322,6 +19766,16 @@
         ],
         "description": "Protocol is how transcoded media is delivered."
       },
+      "mavio.playback.v1.RepeatMode": {
+        "type": "string",
+        "title": "RepeatMode",
+        "enum": [
+          "REPEAT_MODE_UNSPECIFIED",
+          "REPEAT_MODE_OFF",
+          "REPEAT_MODE_ALL",
+          "REPEAT_MODE_ONE"
+        ]
+      },
       "mavio.playback.v1.ReportProgressRequest": {
         "type": "object",
         "properties": {
@@ -19353,6 +19807,67 @@
       "mavio.playback.v1.ReportProgressResponse": {
         "type": "object",
         "title": "ReportProgressResponse",
+        "additionalProperties": false
+      },
+      "mavio.playback.v1.SavePlayQueueRequest": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "title": "device_id"
+          },
+          "itemIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "title": "item_ids"
+          },
+          "currentIndex": {
+            "type": "integer",
+            "title": "current_index",
+            "minimum": 0,
+            "format": "int32"
+          },
+          "position": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Duration"
+              }
+            ],
+            "title": "position",
+            "description": "duration.gte = 0s\n"
+          },
+          "shuffle": {
+            "type": "boolean",
+            "title": "shuffle"
+          },
+          "repeatMode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.playback.v1.RepeatMode"
+              }
+            ],
+            "title": "repeat_mode"
+          }
+        },
+        "title": "SavePlayQueueRequest",
+        "additionalProperties": false
+      },
+      "mavio.playback.v1.SavePlayQueueResponse": {
+        "type": "object",
+        "properties": {
+          "queue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/mavio.playback.v1.PlayQueue"
+              }
+            ],
+            "title": "queue"
+          }
+        },
+        "title": "SavePlayQueueResponse",
         "additionalProperties": false
       },
       "mavio.playback.v1.SeekInfo": {
@@ -20615,7 +21130,8 @@
           "CATEGORY_DEVICES",
           "CATEGORY_AI",
           "CATEGORY_SPEECH",
-          "CATEGORY_ADULT"
+          "CATEGORY_ADULT",
+          "CATEGORY_MUSIC"
         ],
         "description": "Category is what a plugin is for, by which clients group plugins."
       },
@@ -28450,6 +28966,10 @@
       "description": "PlaylistService manages the caller's playlists: ordered lists of media\n items in which an item may appear several times, each entry with its own\n ID. Playlists are items of the playlists library that only their owner\n sees; ItemService.GetItem returns them and ListItems with their ID as\n parent_id lists their items once each."
     },
     {
+      "name": "SmartPlaylistService",
+      "description": "SmartPlaylistService manages rule-driven dynamic playlists (including\n Navidrome .nsp imports)."
+    },
+    {
       "name": "MetadataReviewService",
       "description": "MetadataReviewService lists the values refreshes did not take, and\n accepts or rejects them. Administrators only."
     },
@@ -28460,6 +28980,10 @@
     {
       "name": "PlaybackService",
       "description": "PlaybackService decides how a client plays an item and tracks the\n playback. All methods act for the calling user, but for the\n transcoding settings, which administrators keep."
+    },
+    {
+      "name": "PlayQueueService",
+      "description": "PlayQueueService persists and syncs a user's playback queue across devices."
     },
     {
       "name": "SyncPlayService",
@@ -28879,14 +29403,14 @@
         }
       }
     },
-    "/mavio.hub.v1.HubService/UpdateHomeLayout": {
+    "/mavio.library.v1.CollectionService/AddToCollection": {
       "post": {
         "tags": [
-          "HubService"
+          "CollectionService"
         ],
-        "summary": "UpdateHomeLayout",
-        "description": "UpdateHomeLayout replaces the calling user's choice of Home's\n libraries and hidden hubs. Libraries the user may not access fail\n with INVALID_ARGUMENT.",
-        "operationId": "mavio.hub.v1.HubService.UpdateHomeLayout",
+        "summary": "AddToCollection",
+        "description": "AddToCollection appends items not yet in the collection.",
+        "operationId": "mavio.library.v1.CollectionService.AddToCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -28911,7 +29435,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.hub.v1.UpdateHomeLayoutRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.AddToCollectionRequest"
               }
             }
           },
@@ -28933,7 +29457,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.hub.v1.UpdateHomeLayoutResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.AddToCollectionResponse"
                 }
               }
             }
@@ -28941,14 +29465,14 @@
         }
       }
     },
-    "/mavio.session.v1.SyncPlayService/JoinGroup": {
+    "/mavio.acquisition.v1.ImportListService/FetchImportListPage": {
       "post": {
         "tags": [
-          "SyncPlayService"
+          "ImportListService"
         ],
-        "summary": "JoinGroup",
-        "description": "JoinGroup adds the calling device to a group, leaving its earlier one.",
-        "operationId": "mavio.session.v1.SyncPlayService.JoinGroup",
+        "summary": "FetchImportListPage",
+        "description": "FetchImportListPage fetches a page of a plugin's list live, as the\n discovery pages show it, never storing it; a JAV work's entry tells\n whether a library has it, it is wanted or blocklisted.",
+        "operationId": "mavio.acquisition.v1.ImportListService.FetchImportListPage",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -28973,7 +29497,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.session.v1.JoinGroupRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.FetchImportListPageRequest"
               }
             }
           },
@@ -28995,7 +29519,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.session.v1.JoinGroupResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.FetchImportListPageResponse"
                 }
               }
             }
@@ -30362,14 +30886,13 @@
         }
       }
     },
-    "/mavio.acquisition.v1.ImportListService/FetchImportListPage": {
+    "/mavio.library.v1.GenreService/ListGenres": {
       "post": {
         "tags": [
-          "ImportListService"
+          "GenreService"
         ],
-        "summary": "FetchImportListPage",
-        "description": "FetchImportListPage fetches a page of a plugin's list live, as the\n discovery pages show it, never storing it; a JAV work's entry tells\n whether a library has it, it is wanted or blocklisted.",
-        "operationId": "mavio.acquisition.v1.ImportListService.FetchImportListPage",
+        "summary": "ListGenres",
+        "operationId": "mavio.library.v1.GenreService.ListGenres",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -30394,7 +30917,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.FetchImportListPageRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.ListGenresRequest"
               }
             }
           },
@@ -30416,7 +30939,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.FetchImportListPageResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.ListGenresResponse"
                 }
               }
             }
@@ -31351,14 +31874,13 @@
         }
       }
     },
-    "/mavio.acquisition.v1.LibraryRuleService/ReorderLibraryRules": {
+    "/mavio.library.v1.CollectionService/UpdateCollection": {
       "post": {
         "tags": [
-          "LibraryRuleService"
+          "CollectionService"
         ],
-        "summary": "ReorderLibraryRules",
-        "description": "ReorderLibraryRules orders every rule of a kind.",
-        "operationId": "mavio.acquisition.v1.LibraryRuleService.ReorderLibraryRules",
+        "summary": "UpdateCollection",
+        "operationId": "mavio.library.v1.CollectionService.UpdateCollection",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -31383,7 +31905,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.ReorderLibraryRulesRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionRequest"
               }
             }
           },
@@ -31405,7 +31927,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.ReorderLibraryRulesResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionResponse"
                 }
               }
             }
@@ -34688,13 +35210,13 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/DeleteCollection": {
+    "/mavio.acquisition.v1.SubtitleService/ListSubtitleBlocklist": {
       "post": {
         "tags": [
-          "CollectionService"
+          "SubtitleService"
         ],
-        "summary": "DeleteCollection",
-        "operationId": "mavio.library.v1.CollectionService.DeleteCollection",
+        "summary": "ListSubtitleBlocklist",
+        "operationId": "mavio.acquisition.v1.SubtitleService.ListSubtitleBlocklist",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -34719,7 +35241,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.ListSubtitleBlocklistRequest"
               }
             }
           },
@@ -34741,7 +35263,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListSubtitleBlocklistResponse"
                 }
               }
             }
@@ -36728,14 +37250,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.WantedService/SyncRSS": {
+    "/mavio.library.v1.GenreService/UpdateGenre": {
       "post": {
         "tags": [
-          "WantedService"
+          "GenreService"
         ],
-        "summary": "SyncRSS",
-        "description": "SyncRSS queues an RSS sync: the indexers' recent releases are checked\n against every monitored movie and episode.",
-        "operationId": "mavio.acquisition.v1.WantedService.SyncRSS",
+        "summary": "UpdateGenre",
+        "description": "UpdateGenre replaces a genre's names and aliases.",
+        "operationId": "mavio.library.v1.GenreService.UpdateGenre",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -36760,7 +37282,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.SyncRSSRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.UpdateGenreRequest"
               }
             }
           },
@@ -36782,7 +37304,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.SyncRSSResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.UpdateGenreResponse"
                 }
               }
             }
@@ -39271,14 +39793,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.DiscoverService/FindJAV": {
+    "/mavio.hub.v1.HubService/UpdateHomeLayout": {
       "post": {
         "tags": [
-          "DiscoverService"
+          "HubService"
         ],
-        "summary": "FindJAV",
-        "description": "FindJAV finds a JAV work by its code through the plugins giving JAV's\n metadata, for a search whose text is a code, marked with whether a\n library has it, it is wanted or blocklisted. It finds nothing for\n other text, and for a caller who does not see adult content.",
-        "operationId": "mavio.acquisition.v1.DiscoverService.FindJAV",
+        "summary": "UpdateHomeLayout",
+        "description": "UpdateHomeLayout replaces the calling user's choice of Home's\n libraries and hidden hubs. Libraries the user may not access fail\n with INVALID_ARGUMENT.",
+        "operationId": "mavio.hub.v1.HubService.UpdateHomeLayout",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -39303,7 +39825,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.FindJAVRequest"
+                "$ref": "#/components/schemas/mavio.hub.v1.UpdateHomeLayoutRequest"
               }
             }
           },
@@ -39325,7 +39847,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.FindJAVResponse"
+                  "$ref": "#/components/schemas/mavio.hub.v1.UpdateHomeLayoutResponse"
                 }
               }
             }
@@ -39518,13 +40040,14 @@
         }
       }
     },
-    "/mavio.library.v1.PlaylistService/UpdatePlaylist": {
+    "/mavio.acquisition.v1.DiscoverService/FindJAV": {
       "post": {
         "tags": [
-          "PlaylistService"
+          "DiscoverService"
         ],
-        "summary": "UpdatePlaylist",
-        "operationId": "mavio.library.v1.PlaylistService.UpdatePlaylist",
+        "summary": "FindJAV",
+        "description": "FindJAV finds a JAV work by its code through the plugins giving JAV's\n metadata, for a search whose text is a code, marked with whether a\n library has it, it is wanted or blocklisted. It finds nothing for\n other text, and for a caller who does not see adult content.",
+        "operationId": "mavio.acquisition.v1.DiscoverService.FindJAV",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -39549,7 +40072,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.UpdatePlaylistRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.FindJAVRequest"
               }
             }
           },
@@ -39571,7 +40094,252 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.UpdatePlaylistResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.FindJAVResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.library.v1.CollectionService/CreateCollection": {
+      "post": {
+        "tags": [
+          "CollectionService"
+        ],
+        "summary": "CreateCollection",
+        "operationId": "mavio.library.v1.CollectionService.CreateCollection",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.library.v1.CreateCollectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.library.v1.CreateCollectionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.library.v1.CollectionService/DeleteCollection": {
+      "post": {
+        "tags": [
+          "CollectionService"
+        ],
+        "summary": "DeleteCollection",
+        "operationId": "mavio.library.v1.CollectionService.DeleteCollection",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.library.v1.DeleteCollectionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.library.v1.CollectionService/RemoveFromCollection": {
+      "post": {
+        "tags": [
+          "CollectionService"
+        ],
+        "summary": "RemoveFromCollection",
+        "operationId": "mavio.library.v1.CollectionService.RemoveFromCollection",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.acquisition.v1.LibraryRuleService/ReorderLibraryRules": {
+      "post": {
+        "tags": [
+          "LibraryRuleService"
+        ],
+        "summary": "ReorderLibraryRules",
+        "description": "ReorderLibraryRules orders every rule of a kind.",
+        "operationId": "mavio.acquisition.v1.LibraryRuleService.ReorderLibraryRules",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.ReorderLibraryRulesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.ReorderLibraryRulesResponse"
                 }
               }
             }
@@ -39641,13 +40409,14 @@
         }
       }
     },
-    "/mavio.acquisition.v1.SubtitleService/ListSubtitleBlocklist": {
+    "/mavio.acquisition.v1.WantedService/SyncRSS": {
       "post": {
         "tags": [
-          "SubtitleService"
+          "WantedService"
         ],
-        "summary": "ListSubtitleBlocklist",
-        "operationId": "mavio.acquisition.v1.SubtitleService.ListSubtitleBlocklist",
+        "summary": "SyncRSS",
+        "description": "SyncRSS queues an RSS sync: the indexers' recent releases are checked\n against every monitored movie and episode.",
+        "operationId": "mavio.acquisition.v1.WantedService.SyncRSS",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -39672,7 +40441,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.ListSubtitleBlocklistRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SyncRSSRequest"
               }
             }
           },
@@ -39694,252 +40463,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListSubtitleBlocklistResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/mavio.library.v1.CollectionService/RemoveFromCollection": {
-      "post": {
-        "tags": [
-          "CollectionService"
-        ],
-        "summary": "RemoveFromCollection",
-        "operationId": "mavio.library.v1.CollectionService.RemoveFromCollection",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "description": "Define the version of the Connect protocol",
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            },
-            "example": 1
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "description": "Define the timeout, in ms",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            },
-            "example": 1000
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.RemoveFromCollectionResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/mavio.library.v1.CollectionService/UpdateCollection": {
-      "post": {
-        "tags": [
-          "CollectionService"
-        ],
-        "summary": "UpdateCollection",
-        "operationId": "mavio.library.v1.CollectionService.UpdateCollection",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "description": "Define the version of the Connect protocol",
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            },
-            "example": 1
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "description": "Define the timeout, in ms",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            },
-            "example": 1000
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.UpdateCollectionResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/mavio.library.v1.GenreService/ListGenres": {
-      "post": {
-        "tags": [
-          "GenreService"
-        ],
-        "summary": "ListGenres",
-        "operationId": "mavio.library.v1.GenreService.ListGenres",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "description": "Define the version of the Connect protocol",
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            },
-            "example": 1
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "description": "Define the timeout, in ms",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            },
-            "example": 1000
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.ListGenresRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.ListGenresResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/mavio.library.v1.GenreService/UpdateGenre": {
-      "post": {
-        "tags": [
-          "GenreService"
-        ],
-        "summary": "UpdateGenre",
-        "description": "UpdateGenre replaces a genre's names and aliases.",
-        "operationId": "mavio.library.v1.GenreService.UpdateGenre",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "description": "Define the version of the Connect protocol",
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            },
-            "example": 1
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "description": "Define the timeout, in ms",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            },
-            "example": 1000
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.UpdateGenreRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.UpdateGenreResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.SyncRSSResponse"
                 }
               }
             }
@@ -42415,14 +42939,13 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/AddToCollection": {
+    "/mavio.library.v1.PlaylistService/UpdatePlaylist": {
       "post": {
         "tags": [
-          "CollectionService"
+          "PlaylistService"
         ],
-        "summary": "AddToCollection",
-        "description": "AddToCollection appends items not yet in the collection.",
-        "operationId": "mavio.library.v1.CollectionService.AddToCollection",
+        "summary": "UpdatePlaylist",
+        "operationId": "mavio.library.v1.PlaylistService.UpdatePlaylist",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -42447,7 +42970,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.AddToCollectionRequest"
+                "$ref": "#/components/schemas/mavio.library.v1.UpdatePlaylistRequest"
               }
             }
           },
@@ -42469,7 +42992,251 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.AddToCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.UpdatePlaylistResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.library.v1.SmartPlaylistService/CreateSmartPlaylist": {
+      "post": {
+        "tags": [
+          "SmartPlaylistService"
+        ],
+        "summary": "CreateSmartPlaylist",
+        "operationId": "mavio.library.v1.SmartPlaylistService.CreateSmartPlaylist",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.library.v1.CreateSmartPlaylistRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.library.v1.CreateSmartPlaylistResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.library.v1.SmartPlaylistService/EvaluateSmartPlaylist": {
+      "post": {
+        "tags": [
+          "SmartPlaylistService"
+        ],
+        "summary": "EvaluateSmartPlaylist",
+        "operationId": "mavio.library.v1.SmartPlaylistService.EvaluateSmartPlaylist",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.library.v1.EvaluateSmartPlaylistRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.library.v1.EvaluateSmartPlaylistResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.library.v1.SmartPlaylistService/ImportNavidromeSmartPlaylist": {
+      "post": {
+        "tags": [
+          "SmartPlaylistService"
+        ],
+        "summary": "ImportNavidromeSmartPlaylist",
+        "operationId": "mavio.library.v1.SmartPlaylistService.ImportNavidromeSmartPlaylist",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.library.v1.ImportNavidromeSmartPlaylistRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.library.v1.ImportNavidromeSmartPlaylistResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.library.v1.SmartPlaylistService/UpdateSmartPlaylist": {
+      "post": {
+        "tags": [
+          "SmartPlaylistService"
+        ],
+        "summary": "UpdateSmartPlaylist",
+        "operationId": "mavio.library.v1.SmartPlaylistService.UpdateSmartPlaylist",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.library.v1.UpdateSmartPlaylistRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.library.v1.UpdateSmartPlaylistResponse"
                 }
               }
             }
@@ -42778,6 +43545,189 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.library.v1.UpdateStudioResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.playback.v1.PlayQueueService/ClearPlayQueue": {
+      "post": {
+        "tags": [
+          "PlayQueueService"
+        ],
+        "summary": "ClearPlayQueue",
+        "operationId": "mavio.playback.v1.PlayQueueService.ClearPlayQueue",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.playback.v1.ClearPlayQueueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.playback.v1.ClearPlayQueueResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.playback.v1.PlayQueueService/GetPlayQueue": {
+      "post": {
+        "tags": [
+          "PlayQueueService"
+        ],
+        "summary": "GetPlayQueue",
+        "operationId": "mavio.playback.v1.PlayQueueService.GetPlayQueue",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.playback.v1.GetPlayQueueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.playback.v1.GetPlayQueueResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mavio.playback.v1.PlayQueueService/SavePlayQueue": {
+      "post": {
+        "tags": [
+          "PlayQueueService"
+        ],
+        "summary": "SavePlayQueue",
+        "operationId": "mavio.playback.v1.PlayQueueService.SavePlayQueue",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.playback.v1.SavePlayQueueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.playback.v1.SavePlayQueueResponse"
                 }
               }
             }
@@ -43654,13 +44604,14 @@
         }
       }
     },
-    "/mavio.library.v1.CollectionService/CreateCollection": {
+    "/mavio.session.v1.SyncPlayService/JoinGroup": {
       "post": {
         "tags": [
-          "CollectionService"
+          "SyncPlayService"
         ],
-        "summary": "CreateCollection",
-        "operationId": "mavio.library.v1.CollectionService.CreateCollection",
+        "summary": "JoinGroup",
+        "description": "JoinGroup adds the calling device to a group, leaving its earlier one.",
+        "operationId": "mavio.session.v1.SyncPlayService.JoinGroup",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
@@ -43685,7 +44636,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.CreateCollectionRequest"
+                "$ref": "#/components/schemas/mavio.session.v1.JoinGroupRequest"
               }
             }
           },
@@ -43707,7 +44658,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.CreateCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.session.v1.JoinGroupResponse"
                 }
               }
             }

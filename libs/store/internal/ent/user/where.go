@@ -114,6 +114,12 @@ func AdultPlacement(v core.AdultPlacement) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldAdultPlacement, vc))
 }
 
+// MusicLibraryScope applies equality check predicate on the "music_library_scope" field. It's identical to MusicLibraryScopeEQ.
+func MusicLibraryScope(v core.MusicLibraryScope) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldEQ(FieldMusicLibraryScope, vc))
+}
+
 // NameEQ applies the EQ predicate on the "name" field.
 func NameEQ(v string) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldName, v))
@@ -821,6 +827,90 @@ func AdultPlacementContainsFold(v core.AdultPlacement) predicate.User {
 	return predicate.User(sql.FieldContainsFold(FieldAdultPlacement, vc))
 }
 
+// MusicLibraryScopeEQ applies the EQ predicate on the "music_library_scope" field.
+func MusicLibraryScopeEQ(v core.MusicLibraryScope) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldEQ(FieldMusicLibraryScope, vc))
+}
+
+// MusicLibraryScopeNEQ applies the NEQ predicate on the "music_library_scope" field.
+func MusicLibraryScopeNEQ(v core.MusicLibraryScope) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldNEQ(FieldMusicLibraryScope, vc))
+}
+
+// MusicLibraryScopeIn applies the In predicate on the "music_library_scope" field.
+func MusicLibraryScopeIn(vs ...core.MusicLibraryScope) predicate.User {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.User(sql.FieldIn(FieldMusicLibraryScope, v...))
+}
+
+// MusicLibraryScopeNotIn applies the NotIn predicate on the "music_library_scope" field.
+func MusicLibraryScopeNotIn(vs ...core.MusicLibraryScope) predicate.User {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.User(sql.FieldNotIn(FieldMusicLibraryScope, v...))
+}
+
+// MusicLibraryScopeGT applies the GT predicate on the "music_library_scope" field.
+func MusicLibraryScopeGT(v core.MusicLibraryScope) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldGT(FieldMusicLibraryScope, vc))
+}
+
+// MusicLibraryScopeGTE applies the GTE predicate on the "music_library_scope" field.
+func MusicLibraryScopeGTE(v core.MusicLibraryScope) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldGTE(FieldMusicLibraryScope, vc))
+}
+
+// MusicLibraryScopeLT applies the LT predicate on the "music_library_scope" field.
+func MusicLibraryScopeLT(v core.MusicLibraryScope) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldLT(FieldMusicLibraryScope, vc))
+}
+
+// MusicLibraryScopeLTE applies the LTE predicate on the "music_library_scope" field.
+func MusicLibraryScopeLTE(v core.MusicLibraryScope) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldLTE(FieldMusicLibraryScope, vc))
+}
+
+// MusicLibraryScopeContains applies the Contains predicate on the "music_library_scope" field.
+func MusicLibraryScopeContains(v core.MusicLibraryScope) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldContains(FieldMusicLibraryScope, vc))
+}
+
+// MusicLibraryScopeHasPrefix applies the HasPrefix predicate on the "music_library_scope" field.
+func MusicLibraryScopeHasPrefix(v core.MusicLibraryScope) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldHasPrefix(FieldMusicLibraryScope, vc))
+}
+
+// MusicLibraryScopeHasSuffix applies the HasSuffix predicate on the "music_library_scope" field.
+func MusicLibraryScopeHasSuffix(v core.MusicLibraryScope) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldHasSuffix(FieldMusicLibraryScope, vc))
+}
+
+// MusicLibraryScopeEqualFold applies the EqualFold predicate on the "music_library_scope" field.
+func MusicLibraryScopeEqualFold(v core.MusicLibraryScope) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldEqualFold(FieldMusicLibraryScope, vc))
+}
+
+// MusicLibraryScopeContainsFold applies the ContainsFold predicate on the "music_library_scope" field.
+func MusicLibraryScopeContainsFold(v core.MusicLibraryScope) predicate.User {
+	vc := string(v)
+	return predicate.User(sql.FieldContainsFold(FieldMusicLibraryScope, vc))
+}
+
 // HasUserData applies the HasEdge predicate on the "user_data" edge.
 func HasUserData() predicate.User {
 	return predicate.User(func(s *sql.Selector) {
@@ -1066,6 +1156,121 @@ func HasBlockedTitles() predicate.User {
 func HasBlockedTitlesWith(preds ...predicate.BlockedTitle) predicate.User {
 	return predicate.User(func(s *sql.Selector) {
 		step := newBlockedTitlesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasMusicLibraryEntries applies the HasEdge predicate on the "music_library_entries" edge.
+func HasMusicLibraryEntries() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, MusicLibraryEntriesTable, MusicLibraryEntriesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasMusicLibraryEntriesWith applies the HasEdge predicate on the "music_library_entries" edge with a given conditions (other predicates).
+func HasMusicLibraryEntriesWith(preds ...predicate.UserLibraryEntry) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newMusicLibraryEntriesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasPlayEvents applies the HasEdge predicate on the "play_events" edge.
+func HasPlayEvents() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, PlayEventsTable, PlayEventsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasPlayEventsWith applies the HasEdge predicate on the "play_events" edge with a given conditions (other predicates).
+func HasPlayEventsWith(preds ...predicate.PlayEvent) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newPlayEventsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasPlayQueues applies the HasEdge predicate on the "play_queues" edge.
+func HasPlayQueues() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, PlayQueuesTable, PlayQueuesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasPlayQueuesWith applies the HasEdge predicate on the "play_queues" edge with a given conditions (other predicates).
+func HasPlayQueuesWith(preds ...predicate.PlayQueue) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newPlayQueuesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasFlows applies the HasEdge predicate on the "flows" edge.
+func HasFlows() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, FlowsTable, FlowsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasFlowsWith applies the HasEdge predicate on the "flows" edge with a given conditions (other predicates).
+func HasFlowsWith(preds ...predicate.FlowConfig) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newFlowsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasMusicTaste applies the HasEdge predicate on the "music_taste" edge.
+func HasMusicTaste() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, MusicTasteTable, MusicTasteColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasMusicTasteWith applies the HasEdge predicate on the "music_taste" edge with a given conditions (other predicates).
+func HasMusicTasteWith(preds ...predicate.MusicTasteProfile) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newMusicTasteStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

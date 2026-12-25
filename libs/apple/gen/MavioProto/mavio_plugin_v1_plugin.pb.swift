@@ -326,6 +326,9 @@ public nonisolated enum Mavio_Plugin_V1_Category: SwiftProtobuf.Enum, Swift.Case
   /// Adult content, such as JAV's metadata: installing a plugin of this
   /// category is confirmed first.
   case adult // = 9
+
+  /// Music metadata, lyrics, discovery, audio analysis, sources and OpenSubsonic.
+  case music // = 10
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -344,6 +347,7 @@ public nonisolated enum Mavio_Plugin_V1_Category: SwiftProtobuf.Enum, Swift.Case
     case 7: self = .ai
     case 8: self = .speech
     case 9: self = .adult
+    case 10: self = .music
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -360,6 +364,7 @@ public nonisolated enum Mavio_Plugin_V1_Category: SwiftProtobuf.Enum, Swift.Case
     case .ai: return 7
     case .speech: return 8
     case .adult: return 9
+    case .music: return 10
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -376,6 +381,7 @@ public nonisolated enum Mavio_Plugin_V1_Category: SwiftProtobuf.Enum, Swift.Case
     .ai,
     .speech,
     .adult,
+    .music,
   ]
 
 }
@@ -792,7 +798,7 @@ nonisolated extension Mavio_Plugin_V1_Capability: SwiftProtobuf._ProtoNameProvid
 }
 
 nonisolated extension Mavio_Plugin_V1_Category: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0CATEGORY_UNSPECIFIED\0\u{1}CATEGORY_METADATA\0\u{1}CATEGORY_SUBTITLES\0\u{1}CATEGORY_DOWNLOADS\0\u{1}CATEGORY_AUTHENTICATION\0\u{1}CATEGORY_NOTIFICATIONS\0\u{1}CATEGORY_DEVICES\0\u{1}CATEGORY_AI\0\u{1}CATEGORY_SPEECH\0\u{1}CATEGORY_ADULT\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0CATEGORY_UNSPECIFIED\0\u{1}CATEGORY_METADATA\0\u{1}CATEGORY_SUBTITLES\0\u{1}CATEGORY_DOWNLOADS\0\u{1}CATEGORY_AUTHENTICATION\0\u{1}CATEGORY_NOTIFICATIONS\0\u{1}CATEGORY_DEVICES\0\u{1}CATEGORY_AI\0\u{1}CATEGORY_SPEECH\0\u{1}CATEGORY_ADULT\0\u{1}CATEGORY_MUSIC\0")
 }
 
 nonisolated extension Mavio_Plugin_V1_Manifest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {

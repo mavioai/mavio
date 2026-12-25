@@ -74,6 +74,10 @@ pub use self::__buffa::view::ItemView;
 #[doc(inline)]
 pub use self::__buffa::view::ItemOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::CoverPaletteView;
+#[doc(inline)]
+pub use self::__buffa::view::CoverPaletteOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::ExternalUrlView;
 #[doc(inline)]
 pub use self::__buffa::view::ExternalUrlOwnedView;
@@ -553,6 +557,46 @@ pub use self::__buffa::view::MovePlaylistEntryRequestOwnedView;
 pub use self::__buffa::view::MovePlaylistEntryResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::MovePlaylistEntryResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SmartRuleView;
+#[doc(inline)]
+pub use self::__buffa::view::SmartRuleOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SmartRuleGroupView;
+#[doc(inline)]
+pub use self::__buffa::view::SmartRuleGroupOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateSmartPlaylistRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateSmartPlaylistRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateSmartPlaylistResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateSmartPlaylistResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateSmartPlaylistRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateSmartPlaylistRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateSmartPlaylistResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateSmartPlaylistResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ImportNavidromeSmartPlaylistRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ImportNavidromeSmartPlaylistRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ImportNavidromeSmartPlaylistResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ImportNavidromeSmartPlaylistResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::EvaluateSmartPlaylistRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::EvaluateSmartPlaylistRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::EvaluateSmartPlaylistResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::EvaluateSmartPlaylistResponseOwnedView;
 #[doc(inline)]
 pub use self::__buffa::view::MetadataCandidateView;
 #[doc(inline)]

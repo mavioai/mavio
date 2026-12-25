@@ -1,0 +1,271 @@
+package core
+
+import (
+	"fmt"
+	"slices"
+	"time"
+)
+
+// CoverPalette stores cover-driven theme colors extracted from artwork.
+type CoverPalette struct {
+	Dominant     string `json:"dominant,omitempty"`
+	Vibrant      string `json:"vibrant,omitempty"`
+	Muted        string `json:"muted,omitempty"`
+	DarkSurface  string `json:"dark_surface,omitempty"`
+	LightSurface string `json:"light_surface,omitempty"`
+	Accent       string `json:"accent,omitempty"`
+}
+
+// MusicLibraryScope controls whether a user's default Music Library view shows
+// their personal shelf or the entire shared server catalog.
+type MusicLibraryScope string
+
+// Music library scopes.
+const (
+	MusicScopeServer   MusicLibraryScope = ""
+	MusicScopePersonal MusicLibraryScope = "personal"
+)
+
+// Valid reports whether s is a known music library scope.
+func (s MusicLibraryScope) Valid() bool {
+	return s == MusicScopeServer || s == MusicScopePersonal
+}
+
+// PlaylistMode distinguishes manual playlists, rule-driven smart playlists, and
+// managed rotating Flows.
+type PlaylistMode string
+
+// Playlist modes.
+const (
+	PlaylistManual PlaylistMode = ""
+	PlaylistSmart  PlaylistMode = "smart"
+	PlaylistFlow   PlaylistMode = "flow"
+)
+
+// Valid reports whether m is a known playlist mode.
+func (m PlaylistMode) Valid() bool {
+	return m == PlaylistManual || m == PlaylistSmart || m == PlaylistFlow
+}
+
+// SmartRule is a single predicate in a smart playlist rule tree (compatible
+// with Aurral smart playlists and Navidrome .nsp files).
+type SmartRule struct {
+	// Field names the track attribute, e.g. "genre", "artist", "album",
+	// "year", "bpm", "energy", "valence", "danceability", "acousticness",
+	// "play_count", "rating", "favorite", "last_played_days", "date_added_days",
+	// "format", "lossless", "key", "duration_sec".
+	Field string `json:"field"`
+	// Operator: "is", "is_not", "contains", "not_contains", "starts_with",
+	// "gt", "gte", "lt", "lte", "in_range", "in_last_days", "not_in_last_days".
+	Operator string `json:"operator"`
+	// Value is the comparison scalar or lower bound (as string/number/bool).
+	Value string `json:"value"`
+	// Value2 is the optional upper bound for "in_range".
+	Value2 string `json:"value2,omitempty"`
+}
+
+// SmartRuleGroup combines rules and nested groups with "all" (AND) or "any" (OR).
+type SmartRuleGroup struct {
+	Match  string           `json:"match"` // "all" or "any"
+	Rules  []SmartRule      `json:"rules,omitempty"`
+	Groups []SmartRuleGroup `json:"groups,omitempty"`
+	SortBy string           `json:"sort_by,omitempty"`
+	Order  string           `json:"order,omitempty"` // "asc" or "desc"
+	Limit  int              `json:"limit,omitempty"`
+}
+
+// AudioAnalysis holds acoustic features extracted from a track by the in-core
+// DSP WASM analyzer and (optionally) neural embeddings from audio-analysis.
+type AudioAnalysis struct {
+	ItemID         ID
+	LoudnessLUFS   float64
+	TruePeakDBTP   float64
+	FadeIn         time.Duration
+	FadeOut        time.Duration
+	BPM            float64
+	BPMConfidence  float64
+	Key            string
+	KeyConfidence  float64
+	Energy         float64
+	Danceability   float64
+	Valence        float64
+	Acousticness   float64
+	WaveformPeaks  []uint8
+	Fingerprint    string
+	Embedding      []float32
+	EmbeddingModel string
+	AnalyzedAt     time.Time
+}
+
+// Validate checks AudioAnalysis invariants.
+func (a *AudioAnalysis) Validate() error {
+	if a.ItemID.IsZero() {
+		return fmt.Errorf("%w: audio analysis requires item ID", ErrInvalid)
+	}
+	if a.BPM < 0 || a.FadeIn < 0 || a.FadeOut < 0 {
+		return fmt.Errorf("%w: audio analysis %s has negative BPM or fade timestamp", ErrInvalid, a.ItemID)
+	}
+	return nil
+}
+
+// UserLibraryEntry records an artist, album, or track saved to a user's
+// personal music shelf without duplicating media files on disk.
+type UserLibraryEntry struct {
+	ID      ID
+	UserID  ID
+	ItemID  ID
+	Kind    ItemKind
+	Pinned  bool
+	AddedAt time.Time
+}
+
+// Validate checks UserLibraryEntry invariants.
+func (e *UserLibraryEntry) Validate() error {
+	switch {
+	case e.ID.IsZero() || e.UserID.IsZero() || e.ItemID.IsZero():
+		return fmt.Errorf("%w: user library entry requires ID, user ID and item ID", ErrInvalid)
+	case !slices.Contains([]ItemKind{KindMusicArtist, KindMusicAlbum, KindTrack}, e.Kind):
+		return fmt.Errorf("%w: user library entry %s has unsupported kind %q", ErrInvalid, e.ID, e.Kind)
+	}
+	return nil
+}
+
+// PlayEvent is an append-only listening record powering 30-day top plays,
+// On Repeat, Year in Review, Taste Groups, and external scrobbling.
+type PlayEvent struct {
+	ID             ID
+	UserID         ID
+	ItemID         ID
+	AlbumID        ID
+	ArtistName     string
+	PlayedAt       time.Time
+	DurationPlayed time.Duration
+	TrackDuration  time.Duration
+	Completed      bool
+	Source         string // "library", "flow", "radio", "jam", "subsonic"
+	Scrobbled      bool
+}
+
+// Validate checks PlayEvent invariants.
+func (e *PlayEvent) Validate() error {
+	if e.ID.IsZero() || e.UserID.IsZero() || e.ItemID.IsZero() {
+		return fmt.Errorf("%w: play event requires ID, user ID and item ID", ErrInvalid)
+	}
+	if e.DurationPlayed < 0 || e.TrackDuration < 0 {
+		return fmt.Errorf("%w: play event %s has negative duration", ErrInvalid, e.ID)
+	}
+	return nil
+}
+
+// RepeatMode is a queue's repeat behavior.
+type RepeatMode string
+
+// Repeat modes.
+const (
+	RepeatOff RepeatMode = ""
+	RepeatAll RepeatMode = "all"
+	RepeatOne RepeatMode = "one"
+)
+
+// Valid reports whether r is a known repeat mode.
+func (r RepeatMode) Valid() bool {
+	return r == RepeatOff || r == RepeatAll || r == RepeatOne
+}
+
+// PlayQueue is a user's persistent cross-device playback queue.
+type PlayQueue struct {
+	ID           ID
+	UserID       ID
+	DeviceID     string
+	ItemIDs      []ID
+	CurrentIndex int
+	Position     time.Duration
+	Shuffle      bool
+	Repeat       RepeatMode
+	UpdatedAt    time.Time
+}
+
+// Validate checks PlayQueue invariants.
+func (q *PlayQueue) Validate() error {
+	if q.ID.IsZero() || q.UserID.IsZero() {
+		return fmt.Errorf("%w: play queue requires ID and user ID", ErrInvalid)
+	}
+	if q.CurrentIndex < 0 || q.Position < 0 {
+		return fmt.Errorf("%w: play queue %s has negative index or position", ErrInvalid, q.ID)
+	}
+	if !q.Repeat.Valid() {
+		return fmt.Errorf("%w: play queue %s has unknown repeat mode %q", ErrInvalid, q.ID, q.Repeat)
+	}
+	return nil
+}
+
+// FlowSeedKind describes what seeds a managed rotating Flow playlist.
+type FlowSeedKind string
+
+// Flow seed kinds.
+const (
+	FlowSeedArtist FlowSeedKind = "artist"
+	FlowSeedGenre  FlowSeedKind = "genre"
+	FlowSeedMood   FlowSeedKind = "mood"
+	FlowSeedTaste  FlowSeedKind = "taste"
+	FlowSeedTrack  FlowSeedKind = "track"
+)
+
+// Valid reports whether k is a known flow seed kind.
+func (k FlowSeedKind) Valid() bool {
+	return slices.Contains([]FlowSeedKind{FlowSeedArtist, FlowSeedGenre, FlowSeedMood, FlowSeedTaste, FlowSeedTrack}, k)
+}
+
+// FlowConfig configures a managed rotating music discovery playlist (Flow).
+type FlowConfig struct {
+	ID               ID
+	UserID           ID
+	LibraryID        ID
+	Name             string
+	SeedKind         FlowSeedKind
+	SeedValue        string
+	TargetCount      int
+	RotateEveryHours int
+	DownloadBudgetMB int
+	PlaylistID       ID
+	Enabled          bool
+	LastRotatedAt    *time.Time
+	NextRotateAt     *time.Time
+	CreatedAt        time.Time
+	UpdatedAt        time.Time
+}
+
+// Validate checks FlowConfig invariants.
+func (f *FlowConfig) Validate() error {
+	switch {
+	case f.ID.IsZero() || f.UserID.IsZero():
+		return fmt.Errorf("%w: flow requires ID and user ID", ErrInvalid)
+	case f.Name == "":
+		return fmt.Errorf("%w: flow %s has no name", ErrInvalid, f.ID)
+	case !f.SeedKind.Valid():
+		return fmt.Errorf("%w: flow %s has unknown seed kind %q", ErrInvalid, f.ID, f.SeedKind)
+	case f.TargetCount < 0 || f.RotateEveryHours < 0 || f.DownloadBudgetMB < 0:
+		return fmt.Errorf("%w: flow %s has negative limits", ErrInvalid, f.ID)
+	}
+	return nil
+}
+
+// TasteGroup is one automatically clustered Sound Group in a user's taste profile.
+type TasteGroup struct {
+	ID          string   `json:"id"`
+	Name        string   `json:"name"`
+	Description string   `json:"description,omitempty"`
+	SeedTags    []string `json:"seed_tags,omitempty"`
+	TrackIDs    []ID     `json:"track_ids,omitempty"`
+	MeanBPM     float64  `json:"mean_bpm,omitempty"`
+	MeanEnergy  float64  `json:"mean_energy,omitempty"`
+	MeanValence float64  `json:"mean_valence,omitempty"`
+}
+
+// MusicTasteProfile caches a user's computed listening taste & Sound Groups.
+type MusicTasteProfile struct {
+	UserID     ID
+	TopGenres  []string
+	Groups     []TasteGroup
+	ComputedAt time.Time
+}

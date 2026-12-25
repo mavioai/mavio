@@ -31,6 +31,10 @@ type MediaSource struct {
 	// scan whether the file changed.
 	Modified time.Time
 	Duration time.Duration
+	// CueStart and CueEnd mark a track's time slice inside a single-file
+	// CUE album image; both are zero for standalone files.
+	CueStart time.Duration
+	CueEnd   time.Duration
 	Bitrate  int64 // bits per second, whole file
 	Streams  []MediaStream
 	Chapters []Chapter

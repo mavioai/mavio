@@ -12,6 +12,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	unsafe "unsafe"
 )
@@ -702,6 +703,53 @@ func (HardwareAcceleration) Type() protoreflect.EnumType {
 }
 
 func (x HardwareAcceleration) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+type RepeatMode int32
+
+const (
+	RepeatMode_REPEAT_MODE_UNSPECIFIED RepeatMode = 0
+	RepeatMode_REPEAT_MODE_OFF         RepeatMode = 1
+	RepeatMode_REPEAT_MODE_ALL         RepeatMode = 2
+	RepeatMode_REPEAT_MODE_ONE         RepeatMode = 3
+)
+
+// Enum value maps for RepeatMode.
+var (
+	RepeatMode_name = map[int32]string{
+		0: "REPEAT_MODE_UNSPECIFIED",
+		1: "REPEAT_MODE_OFF",
+		2: "REPEAT_MODE_ALL",
+		3: "REPEAT_MODE_ONE",
+	}
+	RepeatMode_value = map[string]int32{
+		"REPEAT_MODE_UNSPECIFIED": 0,
+		"REPEAT_MODE_OFF":         1,
+		"REPEAT_MODE_ALL":         2,
+		"REPEAT_MODE_ONE":         3,
+	}
+)
+
+func (x RepeatMode) Enum() *RepeatMode {
+	p := new(RepeatMode)
+	*p = x
+	return p
+}
+
+func (x RepeatMode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (RepeatMode) Descriptor() protoreflect.EnumDescriptor {
+	return file_mavio_playback_v1_playback_proto_enumTypes[11].Descriptor()
+}
+
+func (RepeatMode) Type() protoreflect.EnumType {
+	return &file_mavio_playback_v1_playback_proto_enumTypes[11]
+}
+
+func (x RepeatMode) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
@@ -5255,11 +5303,839 @@ func (b0 UpdateTranscodingSettingsResponse_builder) Build() *UpdateTranscodingSe
 	return m0
 }
 
+type PlayQueue struct {
+	state                   protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id           *string                `protobuf:"bytes,1,opt,name=id"`
+	xxx_hidden_DeviceId     *string                `protobuf:"bytes,2,opt,name=device_id,json=deviceId"`
+	xxx_hidden_ItemIds      []string               `protobuf:"bytes,3,rep,name=item_ids,json=itemIds"`
+	xxx_hidden_Items        *[]*v1.Item            `protobuf:"bytes,4,rep,name=items"`
+	xxx_hidden_CurrentIndex int32                  `protobuf:"varint,5,opt,name=current_index,json=currentIndex"`
+	xxx_hidden_Position     *durationpb.Duration   `protobuf:"bytes,6,opt,name=position"`
+	xxx_hidden_Shuffle      bool                   `protobuf:"varint,7,opt,name=shuffle"`
+	xxx_hidden_RepeatMode   RepeatMode             `protobuf:"varint,8,opt,name=repeat_mode,json=repeatMode,enum=mavio.playback.v1.RepeatMode"`
+	xxx_hidden_UpdatedAt    *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt"`
+	XXX_raceDetectHookData  protoimpl.RaceDetectHookData
+	XXX_presence            [1]uint32
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *PlayQueue) Reset() {
+	*x = PlayQueue{}
+	mi := &file_mavio_playback_v1_playback_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlayQueue) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlayQueue) ProtoMessage() {}
+
+func (x *PlayQueue) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_playback_v1_playback_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *PlayQueue) GetId() string {
+	if x != nil {
+		if x.xxx_hidden_Id != nil {
+			return *x.xxx_hidden_Id
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PlayQueue) GetDeviceId() string {
+	if x != nil {
+		if x.xxx_hidden_DeviceId != nil {
+			return *x.xxx_hidden_DeviceId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PlayQueue) GetItemIds() []string {
+	if x != nil {
+		return x.xxx_hidden_ItemIds
+	}
+	return nil
+}
+
+func (x *PlayQueue) GetItems() []*v1.Item {
+	if x != nil {
+		if x.xxx_hidden_Items != nil {
+			return *x.xxx_hidden_Items
+		}
+	}
+	return nil
+}
+
+func (x *PlayQueue) GetCurrentIndex() int32 {
+	if x != nil {
+		return x.xxx_hidden_CurrentIndex
+	}
+	return 0
+}
+
+func (x *PlayQueue) GetPosition() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_Position
+	}
+	return nil
+}
+
+func (x *PlayQueue) GetShuffle() bool {
+	if x != nil {
+		return x.xxx_hidden_Shuffle
+	}
+	return false
+}
+
+func (x *PlayQueue) GetRepeatMode() RepeatMode {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 7) {
+			return x.xxx_hidden_RepeatMode
+		}
+	}
+	return RepeatMode_REPEAT_MODE_UNSPECIFIED
+}
+
+func (x *PlayQueue) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_UpdatedAt
+	}
+	return nil
+}
+
+func (x *PlayQueue) SetId(v string) {
+	x.xxx_hidden_Id = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 9)
+}
+
+func (x *PlayQueue) SetDeviceId(v string) {
+	x.xxx_hidden_DeviceId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 9)
+}
+
+func (x *PlayQueue) SetItemIds(v []string) {
+	x.xxx_hidden_ItemIds = v
+}
+
+func (x *PlayQueue) SetItems(v []*v1.Item) {
+	x.xxx_hidden_Items = &v
+}
+
+func (x *PlayQueue) SetCurrentIndex(v int32) {
+	x.xxx_hidden_CurrentIndex = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 9)
+}
+
+func (x *PlayQueue) SetPosition(v *durationpb.Duration) {
+	x.xxx_hidden_Position = v
+}
+
+func (x *PlayQueue) SetShuffle(v bool) {
+	x.xxx_hidden_Shuffle = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 9)
+}
+
+func (x *PlayQueue) SetRepeatMode(v RepeatMode) {
+	x.xxx_hidden_RepeatMode = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 9)
+}
+
+func (x *PlayQueue) SetUpdatedAt(v *timestamppb.Timestamp) {
+	x.xxx_hidden_UpdatedAt = v
+}
+
+func (x *PlayQueue) HasId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *PlayQueue) HasDeviceId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *PlayQueue) HasCurrentIndex() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *PlayQueue) HasPosition() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Position != nil
+}
+
+func (x *PlayQueue) HasShuffle() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *PlayQueue) HasRepeatMode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
+func (x *PlayQueue) HasUpdatedAt() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_UpdatedAt != nil
+}
+
+func (x *PlayQueue) ClearId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Id = nil
+}
+
+func (x *PlayQueue) ClearDeviceId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_DeviceId = nil
+}
+
+func (x *PlayQueue) ClearCurrentIndex() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_CurrentIndex = 0
+}
+
+func (x *PlayQueue) ClearPosition() {
+	x.xxx_hidden_Position = nil
+}
+
+func (x *PlayQueue) ClearShuffle() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_Shuffle = false
+}
+
+func (x *PlayQueue) ClearRepeatMode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_RepeatMode = RepeatMode_REPEAT_MODE_UNSPECIFIED
+}
+
+func (x *PlayQueue) ClearUpdatedAt() {
+	x.xxx_hidden_UpdatedAt = nil
+}
+
+type PlayQueue_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Id           *string
+	DeviceId     *string
+	ItemIds      []string
+	Items        []*v1.Item
+	CurrentIndex *int32
+	Position     *durationpb.Duration
+	Shuffle      *bool
+	RepeatMode   *RepeatMode
+	UpdatedAt    *timestamppb.Timestamp
+}
+
+func (b0 PlayQueue_builder) Build() *PlayQueue {
+	m0 := &PlayQueue{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Id != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 9)
+		x.xxx_hidden_Id = b.Id
+	}
+	if b.DeviceId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 9)
+		x.xxx_hidden_DeviceId = b.DeviceId
+	}
+	x.xxx_hidden_ItemIds = b.ItemIds
+	x.xxx_hidden_Items = &b.Items
+	if b.CurrentIndex != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 9)
+		x.xxx_hidden_CurrentIndex = *b.CurrentIndex
+	}
+	x.xxx_hidden_Position = b.Position
+	if b.Shuffle != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 9)
+		x.xxx_hidden_Shuffle = *b.Shuffle
+	}
+	if b.RepeatMode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 9)
+		x.xxx_hidden_RepeatMode = *b.RepeatMode
+	}
+	x.xxx_hidden_UpdatedAt = b.UpdatedAt
+	return m0
+}
+
+type GetPlayQueueRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_DeviceId    *string                `protobuf:"bytes,1,opt,name=device_id,json=deviceId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *GetPlayQueueRequest) Reset() {
+	*x = GetPlayQueueRequest{}
+	mi := &file_mavio_playback_v1_playback_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPlayQueueRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPlayQueueRequest) ProtoMessage() {}
+
+func (x *GetPlayQueueRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_playback_v1_playback_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetPlayQueueRequest) GetDeviceId() string {
+	if x != nil {
+		if x.xxx_hidden_DeviceId != nil {
+			return *x.xxx_hidden_DeviceId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetPlayQueueRequest) SetDeviceId(v string) {
+	x.xxx_hidden_DeviceId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *GetPlayQueueRequest) HasDeviceId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GetPlayQueueRequest) ClearDeviceId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_DeviceId = nil
+}
+
+type GetPlayQueueRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Optional device ID; empty returns the user's most recently updated queue.
+	DeviceId *string
+}
+
+func (b0 GetPlayQueueRequest_builder) Build() *GetPlayQueueRequest {
+	m0 := &GetPlayQueueRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.DeviceId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_DeviceId = b.DeviceId
+	}
+	return m0
+}
+
+type GetPlayQueueResponse struct {
+	state            protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Queue *PlayQueue             `protobuf:"bytes,1,opt,name=queue"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *GetPlayQueueResponse) Reset() {
+	*x = GetPlayQueueResponse{}
+	mi := &file_mavio_playback_v1_playback_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPlayQueueResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPlayQueueResponse) ProtoMessage() {}
+
+func (x *GetPlayQueueResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_playback_v1_playback_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetPlayQueueResponse) GetQueue() *PlayQueue {
+	if x != nil {
+		return x.xxx_hidden_Queue
+	}
+	return nil
+}
+
+func (x *GetPlayQueueResponse) SetQueue(v *PlayQueue) {
+	x.xxx_hidden_Queue = v
+}
+
+func (x *GetPlayQueueResponse) HasQueue() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Queue != nil
+}
+
+func (x *GetPlayQueueResponse) ClearQueue() {
+	x.xxx_hidden_Queue = nil
+}
+
+type GetPlayQueueResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Queue *PlayQueue
+}
+
+func (b0 GetPlayQueueResponse_builder) Build() *GetPlayQueueResponse {
+	m0 := &GetPlayQueueResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Queue = b.Queue
+	return m0
+}
+
+type SavePlayQueueRequest struct {
+	state                   protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_DeviceId     *string                `protobuf:"bytes,1,opt,name=device_id,json=deviceId"`
+	xxx_hidden_ItemIds      []string               `protobuf:"bytes,2,rep,name=item_ids,json=itemIds"`
+	xxx_hidden_CurrentIndex int32                  `protobuf:"varint,3,opt,name=current_index,json=currentIndex"`
+	xxx_hidden_Position     *durationpb.Duration   `protobuf:"bytes,4,opt,name=position"`
+	xxx_hidden_Shuffle      bool                   `protobuf:"varint,5,opt,name=shuffle"`
+	xxx_hidden_RepeatMode   RepeatMode             `protobuf:"varint,6,opt,name=repeat_mode,json=repeatMode,enum=mavio.playback.v1.RepeatMode"`
+	XXX_raceDetectHookData  protoimpl.RaceDetectHookData
+	XXX_presence            [1]uint32
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *SavePlayQueueRequest) Reset() {
+	*x = SavePlayQueueRequest{}
+	mi := &file_mavio_playback_v1_playback_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SavePlayQueueRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SavePlayQueueRequest) ProtoMessage() {}
+
+func (x *SavePlayQueueRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_playback_v1_playback_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SavePlayQueueRequest) GetDeviceId() string {
+	if x != nil {
+		if x.xxx_hidden_DeviceId != nil {
+			return *x.xxx_hidden_DeviceId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SavePlayQueueRequest) GetItemIds() []string {
+	if x != nil {
+		return x.xxx_hidden_ItemIds
+	}
+	return nil
+}
+
+func (x *SavePlayQueueRequest) GetCurrentIndex() int32 {
+	if x != nil {
+		return x.xxx_hidden_CurrentIndex
+	}
+	return 0
+}
+
+func (x *SavePlayQueueRequest) GetPosition() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_Position
+	}
+	return nil
+}
+
+func (x *SavePlayQueueRequest) GetShuffle() bool {
+	if x != nil {
+		return x.xxx_hidden_Shuffle
+	}
+	return false
+}
+
+func (x *SavePlayQueueRequest) GetRepeatMode() RepeatMode {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 5) {
+			return x.xxx_hidden_RepeatMode
+		}
+	}
+	return RepeatMode_REPEAT_MODE_UNSPECIFIED
+}
+
+func (x *SavePlayQueueRequest) SetDeviceId(v string) {
+	x.xxx_hidden_DeviceId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
+}
+
+func (x *SavePlayQueueRequest) SetItemIds(v []string) {
+	x.xxx_hidden_ItemIds = v
+}
+
+func (x *SavePlayQueueRequest) SetCurrentIndex(v int32) {
+	x.xxx_hidden_CurrentIndex = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
+}
+
+func (x *SavePlayQueueRequest) SetPosition(v *durationpb.Duration) {
+	x.xxx_hidden_Position = v
+}
+
+func (x *SavePlayQueueRequest) SetShuffle(v bool) {
+	x.xxx_hidden_Shuffle = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+}
+
+func (x *SavePlayQueueRequest) SetRepeatMode(v RepeatMode) {
+	x.xxx_hidden_RepeatMode = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
+}
+
+func (x *SavePlayQueueRequest) HasDeviceId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *SavePlayQueueRequest) HasCurrentIndex() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *SavePlayQueueRequest) HasPosition() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Position != nil
+}
+
+func (x *SavePlayQueueRequest) HasShuffle() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *SavePlayQueueRequest) HasRepeatMode() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *SavePlayQueueRequest) ClearDeviceId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_DeviceId = nil
+}
+
+func (x *SavePlayQueueRequest) ClearCurrentIndex() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_CurrentIndex = 0
+}
+
+func (x *SavePlayQueueRequest) ClearPosition() {
+	x.xxx_hidden_Position = nil
+}
+
+func (x *SavePlayQueueRequest) ClearShuffle() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Shuffle = false
+}
+
+func (x *SavePlayQueueRequest) ClearRepeatMode() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_RepeatMode = RepeatMode_REPEAT_MODE_UNSPECIFIED
+}
+
+type SavePlayQueueRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	DeviceId     *string
+	ItemIds      []string
+	CurrentIndex *int32
+	Position     *durationpb.Duration
+	Shuffle      *bool
+	RepeatMode   *RepeatMode
+}
+
+func (b0 SavePlayQueueRequest_builder) Build() *SavePlayQueueRequest {
+	m0 := &SavePlayQueueRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.DeviceId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
+		x.xxx_hidden_DeviceId = b.DeviceId
+	}
+	x.xxx_hidden_ItemIds = b.ItemIds
+	if b.CurrentIndex != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
+		x.xxx_hidden_CurrentIndex = *b.CurrentIndex
+	}
+	x.xxx_hidden_Position = b.Position
+	if b.Shuffle != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		x.xxx_hidden_Shuffle = *b.Shuffle
+	}
+	if b.RepeatMode != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		x.xxx_hidden_RepeatMode = *b.RepeatMode
+	}
+	return m0
+}
+
+type SavePlayQueueResponse struct {
+	state            protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Queue *PlayQueue             `protobuf:"bytes,1,opt,name=queue"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *SavePlayQueueResponse) Reset() {
+	*x = SavePlayQueueResponse{}
+	mi := &file_mavio_playback_v1_playback_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SavePlayQueueResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SavePlayQueueResponse) ProtoMessage() {}
+
+func (x *SavePlayQueueResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_playback_v1_playback_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SavePlayQueueResponse) GetQueue() *PlayQueue {
+	if x != nil {
+		return x.xxx_hidden_Queue
+	}
+	return nil
+}
+
+func (x *SavePlayQueueResponse) SetQueue(v *PlayQueue) {
+	x.xxx_hidden_Queue = v
+}
+
+func (x *SavePlayQueueResponse) HasQueue() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Queue != nil
+}
+
+func (x *SavePlayQueueResponse) ClearQueue() {
+	x.xxx_hidden_Queue = nil
+}
+
+type SavePlayQueueResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Queue *PlayQueue
+}
+
+func (b0 SavePlayQueueResponse_builder) Build() *SavePlayQueueResponse {
+	m0 := &SavePlayQueueResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Queue = b.Queue
+	return m0
+}
+
+type ClearPlayQueueRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_DeviceId    *string                `protobuf:"bytes,1,opt,name=device_id,json=deviceId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ClearPlayQueueRequest) Reset() {
+	*x = ClearPlayQueueRequest{}
+	mi := &file_mavio_playback_v1_playback_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClearPlayQueueRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClearPlayQueueRequest) ProtoMessage() {}
+
+func (x *ClearPlayQueueRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_playback_v1_playback_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ClearPlayQueueRequest) GetDeviceId() string {
+	if x != nil {
+		if x.xxx_hidden_DeviceId != nil {
+			return *x.xxx_hidden_DeviceId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ClearPlayQueueRequest) SetDeviceId(v string) {
+	x.xxx_hidden_DeviceId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *ClearPlayQueueRequest) HasDeviceId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ClearPlayQueueRequest) ClearDeviceId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_DeviceId = nil
+}
+
+type ClearPlayQueueRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	DeviceId *string
+}
+
+func (b0 ClearPlayQueueRequest_builder) Build() *ClearPlayQueueRequest {
+	m0 := &ClearPlayQueueRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.DeviceId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_DeviceId = b.DeviceId
+	}
+	return m0
+}
+
+type ClearPlayQueueResponse struct {
+	state         protoimpl.MessageState `protogen:"opaque.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClearPlayQueueResponse) Reset() {
+	*x = ClearPlayQueueResponse{}
+	mi := &file_mavio_playback_v1_playback_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClearPlayQueueResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClearPlayQueueResponse) ProtoMessage() {}
+
+func (x *ClearPlayQueueResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_playback_v1_playback_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+type ClearPlayQueueResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+}
+
+func (b0 ClearPlayQueueResponse_builder) Build() *ClearPlayQueueResponse {
+	m0 := &ClearPlayQueueResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	return m0
+}
+
 var File_mavio_playback_v1_playback_proto protoreflect.FileDescriptor
 
 const file_mavio_playback_v1_playback_proto_rawDesc = "" +
 	"\n" +
-	" mavio/playback/v1/playback.proto\x12\x11mavio.playback.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1cmavio/library/v1/media.proto\"\xc1\x05\n" +
+	" mavio/playback/v1/playback.proto\x12\x11mavio.playback.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1cmavio/library/v1/media.proto\"\xc1\x05\n" +
 	"\x12ClientCapabilities\x12\x1b\n" +
 	"\x04name\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18@R\x04name\x12;\n" +
 	"\x15max_streaming_bitrate\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02(\x00R\x13maxStreamingBitrate\x125\n" +
@@ -5434,7 +6310,37 @@ const file_mavio_playback_v1_playback_proto_rawDesc = "" +
 	" UpdateTranscodingSettingsRequest\x12J\n" +
 	"\bsettings\x18\x01 \x01(\v2&.mavio.playback.v1.TranscodingSettingsB\x06\xbaH\x03\xc8\x01\x01R\bsettings\"g\n" +
 	"!UpdateTranscodingSettingsResponse\x12B\n" +
-	"\bsettings\x18\x01 \x01(\v2&.mavio.playback.v1.TranscodingSettingsR\bsettings*i\n" +
+	"\bsettings\x18\x01 \x01(\v2&.mavio.playback.v1.TranscodingSettingsR\bsettings\"\xf2\x02\n" +
+	"\tPlayQueue\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12\x19\n" +
+	"\bitem_ids\x18\x03 \x03(\tR\aitemIds\x12,\n" +
+	"\x05items\x18\x04 \x03(\v2\x16.mavio.library.v1.ItemR\x05items\x12#\n" +
+	"\rcurrent_index\x18\x05 \x01(\x05R\fcurrentIndex\x125\n" +
+	"\bposition\x18\x06 \x01(\v2\x19.google.protobuf.DurationR\bposition\x12\x18\n" +
+	"\ashuffle\x18\a \x01(\bR\ashuffle\x12>\n" +
+	"\vrepeat_mode\x18\b \x01(\x0e2\x1d.mavio.playback.v1.RepeatModeR\n" +
+	"repeatMode\x129\n" +
+	"\n" +
+	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"2\n" +
+	"\x13GetPlayQueueRequest\x12\x1b\n" +
+	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\"J\n" +
+	"\x14GetPlayQueueResponse\x122\n" +
+	"\x05queue\x18\x01 \x01(\v2\x1c.mavio.playback.v1.PlayQueueR\x05queue\"\xa6\x02\n" +
+	"\x14SavePlayQueueRequest\x12\x1b\n" +
+	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\x12(\n" +
+	"\bitem_ids\x18\x02 \x03(\tB\r\xbaH\n" +
+	"\x92\x01\a\"\x05r\x03\xb0\x01\x01R\aitemIds\x12,\n" +
+	"\rcurrent_index\x18\x03 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\fcurrentIndex\x12?\n" +
+	"\bposition\x18\x04 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x022\x00R\bposition\x12\x18\n" +
+	"\ashuffle\x18\x05 \x01(\bR\ashuffle\x12>\n" +
+	"\vrepeat_mode\x18\x06 \x01(\x0e2\x1d.mavio.playback.v1.RepeatModeR\n" +
+	"repeatMode\"K\n" +
+	"\x15SavePlayQueueResponse\x122\n" +
+	"\x05queue\x18\x01 \x01(\v2\x1c.mavio.playback.v1.PlayQueueR\x05queue\"4\n" +
+	"\x15ClearPlayQueueRequest\x12\x1b\n" +
+	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\"\x18\n" +
+	"\x16ClearPlayQueueResponse*i\n" +
 	"\tMediaKind\x12\x1a\n" +
 	"\x16MEDIA_KIND_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10MEDIA_KIND_AUDIO\x10\x01\x12\x14\n" +
@@ -5538,7 +6444,13 @@ const file_mavio_playback_v1_playback_proto_rawDesc = "" +
 	"!HARDWARE_ACCELERATION_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aHARDWARE_ACCELERATION_AUTO\x10\x01\x12\x1e\n" +
 	"\x1aHARDWARE_ACCELERATION_NONE\x10\x02\x12&\n" +
-	"\"HARDWARE_ACCELERATION_VIDEOTOOLBOX\x10\x032\xaa\a\n" +
+	"\"HARDWARE_ACCELERATION_VIDEOTOOLBOX\x10\x03*h\n" +
+	"\n" +
+	"RepeatMode\x12\x1b\n" +
+	"\x17REPEAT_MODE_UNSPECIFIED\x10\x00\x12\x13\n" +
+	"\x0fREPEAT_MODE_OFF\x10\x01\x12\x13\n" +
+	"\x0fREPEAT_MODE_ALL\x10\x02\x12\x13\n" +
+	"\x0fREPEAT_MODE_ONE\x10\x032\xaa\a\n" +
 	"\x0fPlaybackService\x12b\n" +
 	"\rStartPlayback\x12'.mavio.playback.v1.StartPlaybackRequest\x1a(.mavio.playback.v1.StartPlaybackResponse\x12e\n" +
 	"\x0eReportProgress\x12(.mavio.playback.v1.ReportProgressRequest\x1a).mavio.playback.v1.ReportProgressResponse\x12_\n" +
@@ -5548,11 +6460,15 @@ const file_mavio_playback_v1_playback_proto_rawDesc = "" +
 	"ListIntros\x12$.mavio.playback.v1.ListIntrosRequest\x1a%.mavio.playback.v1.ListIntrosResponse\"\x03\x90\x02\x01\x12p\n" +
 	"\x10ListMediaSources\x12*.mavio.playback.v1.ListMediaSourcesRequest\x1a+.mavio.playback.v1.ListMediaSourcesResponse\"\x03\x90\x02\x01\x12\x82\x01\n" +
 	"\x16GetTranscodingSettings\x120.mavio.playback.v1.GetTranscodingSettingsRequest\x1a1.mavio.playback.v1.GetTranscodingSettingsResponse\"\x03\x90\x02\x01\x12\x8b\x01\n" +
-	"\x19UpdateTranscodingSettings\x123.mavio.playback.v1.UpdateTranscodingSettingsRequest\x1a4.mavio.playback.v1.UpdateTranscodingSettingsResponse\"\x03\x90\x02\x02B\xd5\x01\n" +
+	"\x19UpdateTranscodingSettings\x123.mavio.playback.v1.UpdateTranscodingSettingsRequest\x1a4.mavio.playback.v1.UpdateTranscodingSettingsResponse\"\x03\x90\x02\x022\xc3\x02\n" +
+	"\x10PlayQueueService\x12d\n" +
+	"\fGetPlayQueue\x12&.mavio.playback.v1.GetPlayQueueRequest\x1a'.mavio.playback.v1.GetPlayQueueResponse\"\x03\x90\x02\x01\x12b\n" +
+	"\rSavePlayQueue\x12'.mavio.playback.v1.SavePlayQueueRequest\x1a(.mavio.playback.v1.SavePlayQueueResponse\x12e\n" +
+	"\x0eClearPlayQueue\x12(.mavio.playback.v1.ClearPlayQueueRequest\x1a).mavio.playback.v1.ClearPlayQueueResponseB\xd5\x01\n" +
 	"\x15com.mavio.playback.v1B\rPlaybackProtoP\x01ZGgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/playback/v1;playbackv1\xa2\x02\x03MPX\xaa\x02\x11Mavio.Playback.V1\xca\x02\x11Mavio\\Playback\\V1\xe2\x02\x1dMavio\\Playback\\V1\\GPBMetadata\xea\x02\x13Mavio::Playback::V1b\beditionsp\xe8\a"
 
-var file_mavio_playback_v1_playback_proto_enumTypes = make([]protoimpl.EnumInfo, 11)
-var file_mavio_playback_v1_playback_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
+var file_mavio_playback_v1_playback_proto_enumTypes = make([]protoimpl.EnumInfo, 12)
+var file_mavio_playback_v1_playback_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
 var file_mavio_playback_v1_playback_proto_goTypes = []any{
 	(MediaKind)(0),                            // 0: mavio.playback.v1.MediaKind
 	(Context)(0),                              // 1: mavio.playback.v1.Context
@@ -5565,94 +6481,117 @@ var file_mavio_playback_v1_playback_proto_goTypes = []any{
 	(PlayMethod)(0),                           // 8: mavio.playback.v1.PlayMethod
 	(TranscodeReason)(0),                      // 9: mavio.playback.v1.TranscodeReason
 	(HardwareAcceleration)(0),                 // 10: mavio.playback.v1.HardwareAcceleration
-	(*ClientCapabilities)(nil),                // 11: mavio.playback.v1.ClientCapabilities
-	(*DirectPlayProfile)(nil),                 // 12: mavio.playback.v1.DirectPlayProfile
-	(*TranscodingProfile)(nil),                // 13: mavio.playback.v1.TranscodingProfile
-	(*ContainerProfile)(nil),                  // 14: mavio.playback.v1.ContainerProfile
-	(*CodecProfile)(nil),                      // 15: mavio.playback.v1.CodecProfile
-	(*SubtitleProfile)(nil),                   // 16: mavio.playback.v1.SubtitleProfile
-	(*Condition)(nil),                         // 17: mavio.playback.v1.Condition
-	(*SubtitleTrack)(nil),                     // 18: mavio.playback.v1.SubtitleTrack
-	(*StartPlaybackRequest)(nil),              // 19: mavio.playback.v1.StartPlaybackRequest
-	(*StartPlaybackResponse)(nil),             // 20: mavio.playback.v1.StartPlaybackResponse
-	(*Attachment)(nil),                        // 21: mavio.playback.v1.Attachment
-	(*ReportProgressRequest)(nil),             // 22: mavio.playback.v1.ReportProgressRequest
-	(*ReportProgressResponse)(nil),            // 23: mavio.playback.v1.ReportProgressResponse
-	(*StopPlaybackRequest)(nil),               // 24: mavio.playback.v1.StopPlaybackRequest
-	(*StopPlaybackResponse)(nil),              // 25: mavio.playback.v1.StopPlaybackResponse
-	(*SelectSecondarySubtitleRequest)(nil),    // 26: mavio.playback.v1.SelectSecondarySubtitleRequest
-	(*SelectSecondarySubtitleResponse)(nil),   // 27: mavio.playback.v1.SelectSecondarySubtitleResponse
-	(*ListIntrosRequest)(nil),                 // 28: mavio.playback.v1.ListIntrosRequest
-	(*ListIntrosResponse)(nil),                // 29: mavio.playback.v1.ListIntrosResponse
-	(*ListMediaSourcesRequest)(nil),           // 30: mavio.playback.v1.ListMediaSourcesRequest
-	(*ListMediaSourcesResponse)(nil),          // 31: mavio.playback.v1.ListMediaSourcesResponse
-	(*TranscodingSettings)(nil),               // 32: mavio.playback.v1.TranscodingSettings
-	(*GetTranscodingSettingsRequest)(nil),     // 33: mavio.playback.v1.GetTranscodingSettingsRequest
-	(*GetTranscodingSettingsResponse)(nil),    // 34: mavio.playback.v1.GetTranscodingSettingsResponse
-	(*UpdateTranscodingSettingsRequest)(nil),  // 35: mavio.playback.v1.UpdateTranscodingSettingsRequest
-	(*UpdateTranscodingSettingsResponse)(nil), // 36: mavio.playback.v1.UpdateTranscodingSettingsResponse
-	(*durationpb.Duration)(nil),               // 37: google.protobuf.Duration
-	(*v1.Item)(nil),                           // 38: mavio.library.v1.Item
-	(*v1.MediaSource)(nil),                    // 39: mavio.library.v1.MediaSource
+	(RepeatMode)(0),                           // 11: mavio.playback.v1.RepeatMode
+	(*ClientCapabilities)(nil),                // 12: mavio.playback.v1.ClientCapabilities
+	(*DirectPlayProfile)(nil),                 // 13: mavio.playback.v1.DirectPlayProfile
+	(*TranscodingProfile)(nil),                // 14: mavio.playback.v1.TranscodingProfile
+	(*ContainerProfile)(nil),                  // 15: mavio.playback.v1.ContainerProfile
+	(*CodecProfile)(nil),                      // 16: mavio.playback.v1.CodecProfile
+	(*SubtitleProfile)(nil),                   // 17: mavio.playback.v1.SubtitleProfile
+	(*Condition)(nil),                         // 18: mavio.playback.v1.Condition
+	(*SubtitleTrack)(nil),                     // 19: mavio.playback.v1.SubtitleTrack
+	(*StartPlaybackRequest)(nil),              // 20: mavio.playback.v1.StartPlaybackRequest
+	(*StartPlaybackResponse)(nil),             // 21: mavio.playback.v1.StartPlaybackResponse
+	(*Attachment)(nil),                        // 22: mavio.playback.v1.Attachment
+	(*ReportProgressRequest)(nil),             // 23: mavio.playback.v1.ReportProgressRequest
+	(*ReportProgressResponse)(nil),            // 24: mavio.playback.v1.ReportProgressResponse
+	(*StopPlaybackRequest)(nil),               // 25: mavio.playback.v1.StopPlaybackRequest
+	(*StopPlaybackResponse)(nil),              // 26: mavio.playback.v1.StopPlaybackResponse
+	(*SelectSecondarySubtitleRequest)(nil),    // 27: mavio.playback.v1.SelectSecondarySubtitleRequest
+	(*SelectSecondarySubtitleResponse)(nil),   // 28: mavio.playback.v1.SelectSecondarySubtitleResponse
+	(*ListIntrosRequest)(nil),                 // 29: mavio.playback.v1.ListIntrosRequest
+	(*ListIntrosResponse)(nil),                // 30: mavio.playback.v1.ListIntrosResponse
+	(*ListMediaSourcesRequest)(nil),           // 31: mavio.playback.v1.ListMediaSourcesRequest
+	(*ListMediaSourcesResponse)(nil),          // 32: mavio.playback.v1.ListMediaSourcesResponse
+	(*TranscodingSettings)(nil),               // 33: mavio.playback.v1.TranscodingSettings
+	(*GetTranscodingSettingsRequest)(nil),     // 34: mavio.playback.v1.GetTranscodingSettingsRequest
+	(*GetTranscodingSettingsResponse)(nil),    // 35: mavio.playback.v1.GetTranscodingSettingsResponse
+	(*UpdateTranscodingSettingsRequest)(nil),  // 36: mavio.playback.v1.UpdateTranscodingSettingsRequest
+	(*UpdateTranscodingSettingsResponse)(nil), // 37: mavio.playback.v1.UpdateTranscodingSettingsResponse
+	(*PlayQueue)(nil),                         // 38: mavio.playback.v1.PlayQueue
+	(*GetPlayQueueRequest)(nil),               // 39: mavio.playback.v1.GetPlayQueueRequest
+	(*GetPlayQueueResponse)(nil),              // 40: mavio.playback.v1.GetPlayQueueResponse
+	(*SavePlayQueueRequest)(nil),              // 41: mavio.playback.v1.SavePlayQueueRequest
+	(*SavePlayQueueResponse)(nil),             // 42: mavio.playback.v1.SavePlayQueueResponse
+	(*ClearPlayQueueRequest)(nil),             // 43: mavio.playback.v1.ClearPlayQueueRequest
+	(*ClearPlayQueueResponse)(nil),            // 44: mavio.playback.v1.ClearPlayQueueResponse
+	(*durationpb.Duration)(nil),               // 45: google.protobuf.Duration
+	(*v1.Item)(nil),                           // 46: mavio.library.v1.Item
+	(*v1.MediaSource)(nil),                    // 47: mavio.library.v1.MediaSource
+	(*timestamppb.Timestamp)(nil),             // 48: google.protobuf.Timestamp
 }
 var file_mavio_playback_v1_playback_proto_depIdxs = []int32{
-	12, // 0: mavio.playback.v1.ClientCapabilities.direct_play:type_name -> mavio.playback.v1.DirectPlayProfile
-	13, // 1: mavio.playback.v1.ClientCapabilities.transcoding:type_name -> mavio.playback.v1.TranscodingProfile
-	14, // 2: mavio.playback.v1.ClientCapabilities.containers:type_name -> mavio.playback.v1.ContainerProfile
-	15, // 3: mavio.playback.v1.ClientCapabilities.codecs:type_name -> mavio.playback.v1.CodecProfile
-	16, // 4: mavio.playback.v1.ClientCapabilities.subtitles:type_name -> mavio.playback.v1.SubtitleProfile
+	13, // 0: mavio.playback.v1.ClientCapabilities.direct_play:type_name -> mavio.playback.v1.DirectPlayProfile
+	14, // 1: mavio.playback.v1.ClientCapabilities.transcoding:type_name -> mavio.playback.v1.TranscodingProfile
+	15, // 2: mavio.playback.v1.ClientCapabilities.containers:type_name -> mavio.playback.v1.ContainerProfile
+	16, // 3: mavio.playback.v1.ClientCapabilities.codecs:type_name -> mavio.playback.v1.CodecProfile
+	17, // 4: mavio.playback.v1.ClientCapabilities.subtitles:type_name -> mavio.playback.v1.SubtitleProfile
 	0,  // 5: mavio.playback.v1.DirectPlayProfile.kind:type_name -> mavio.playback.v1.MediaKind
 	0,  // 6: mavio.playback.v1.TranscodingProfile.kind:type_name -> mavio.playback.v1.MediaKind
 	1,  // 7: mavio.playback.v1.TranscodingProfile.context:type_name -> mavio.playback.v1.Context
 	2,  // 8: mavio.playback.v1.TranscodingProfile.protocol:type_name -> mavio.playback.v1.Protocol
 	3,  // 9: mavio.playback.v1.TranscodingProfile.seek_info:type_name -> mavio.playback.v1.SeekInfo
-	17, // 10: mavio.playback.v1.TranscodingProfile.conditions:type_name -> mavio.playback.v1.Condition
+	18, // 10: mavio.playback.v1.TranscodingProfile.conditions:type_name -> mavio.playback.v1.Condition
 	0,  // 11: mavio.playback.v1.ContainerProfile.kind:type_name -> mavio.playback.v1.MediaKind
-	17, // 12: mavio.playback.v1.ContainerProfile.conditions:type_name -> mavio.playback.v1.Condition
+	18, // 12: mavio.playback.v1.ContainerProfile.conditions:type_name -> mavio.playback.v1.Condition
 	5,  // 13: mavio.playback.v1.CodecProfile.kind:type_name -> mavio.playback.v1.CodecKind
-	17, // 14: mavio.playback.v1.CodecProfile.conditions:type_name -> mavio.playback.v1.Condition
-	17, // 15: mavio.playback.v1.CodecProfile.apply_conditions:type_name -> mavio.playback.v1.Condition
+	18, // 14: mavio.playback.v1.CodecProfile.conditions:type_name -> mavio.playback.v1.Condition
+	18, // 15: mavio.playback.v1.CodecProfile.apply_conditions:type_name -> mavio.playback.v1.Condition
 	4,  // 16: mavio.playback.v1.SubtitleProfile.method:type_name -> mavio.playback.v1.SubtitleMethod
 	6,  // 17: mavio.playback.v1.Condition.property:type_name -> mavio.playback.v1.Property
 	7,  // 18: mavio.playback.v1.Condition.op:type_name -> mavio.playback.v1.Op
 	4,  // 19: mavio.playback.v1.SubtitleTrack.method:type_name -> mavio.playback.v1.SubtitleMethod
-	11, // 20: mavio.playback.v1.StartPlaybackRequest.capabilities:type_name -> mavio.playback.v1.ClientCapabilities
-	37, // 21: mavio.playback.v1.StartPlaybackRequest.start_position:type_name -> google.protobuf.Duration
+	12, // 20: mavio.playback.v1.StartPlaybackRequest.capabilities:type_name -> mavio.playback.v1.ClientCapabilities
+	45, // 21: mavio.playback.v1.StartPlaybackRequest.start_position:type_name -> google.protobuf.Duration
 	8,  // 22: mavio.playback.v1.StartPlaybackResponse.method:type_name -> mavio.playback.v1.PlayMethod
 	9,  // 23: mavio.playback.v1.StartPlaybackResponse.transcode_reasons:type_name -> mavio.playback.v1.TranscodeReason
-	18, // 24: mavio.playback.v1.StartPlaybackResponse.subtitles:type_name -> mavio.playback.v1.SubtitleTrack
-	21, // 25: mavio.playback.v1.StartPlaybackResponse.attachments:type_name -> mavio.playback.v1.Attachment
-	37, // 26: mavio.playback.v1.StartPlaybackResponse.start_position:type_name -> google.protobuf.Duration
-	37, // 27: mavio.playback.v1.ReportProgressRequest.position:type_name -> google.protobuf.Duration
-	37, // 28: mavio.playback.v1.StopPlaybackRequest.position:type_name -> google.protobuf.Duration
-	38, // 29: mavio.playback.v1.ListIntrosResponse.items:type_name -> mavio.library.v1.Item
-	39, // 30: mavio.playback.v1.ListMediaSourcesResponse.media_sources:type_name -> mavio.library.v1.MediaSource
+	19, // 24: mavio.playback.v1.StartPlaybackResponse.subtitles:type_name -> mavio.playback.v1.SubtitleTrack
+	22, // 25: mavio.playback.v1.StartPlaybackResponse.attachments:type_name -> mavio.playback.v1.Attachment
+	45, // 26: mavio.playback.v1.StartPlaybackResponse.start_position:type_name -> google.protobuf.Duration
+	45, // 27: mavio.playback.v1.ReportProgressRequest.position:type_name -> google.protobuf.Duration
+	45, // 28: mavio.playback.v1.StopPlaybackRequest.position:type_name -> google.protobuf.Duration
+	46, // 29: mavio.playback.v1.ListIntrosResponse.items:type_name -> mavio.library.v1.Item
+	47, // 30: mavio.playback.v1.ListMediaSourcesResponse.media_sources:type_name -> mavio.library.v1.MediaSource
 	10, // 31: mavio.playback.v1.TranscodingSettings.hardware_acceleration:type_name -> mavio.playback.v1.HardwareAcceleration
-	32, // 32: mavio.playback.v1.GetTranscodingSettingsResponse.settings:type_name -> mavio.playback.v1.TranscodingSettings
+	33, // 32: mavio.playback.v1.GetTranscodingSettingsResponse.settings:type_name -> mavio.playback.v1.TranscodingSettings
 	10, // 33: mavio.playback.v1.GetTranscodingSettingsResponse.available_hardware_accelerations:type_name -> mavio.playback.v1.HardwareAcceleration
-	32, // 34: mavio.playback.v1.UpdateTranscodingSettingsRequest.settings:type_name -> mavio.playback.v1.TranscodingSettings
-	32, // 35: mavio.playback.v1.UpdateTranscodingSettingsResponse.settings:type_name -> mavio.playback.v1.TranscodingSettings
-	19, // 36: mavio.playback.v1.PlaybackService.StartPlayback:input_type -> mavio.playback.v1.StartPlaybackRequest
-	22, // 37: mavio.playback.v1.PlaybackService.ReportProgress:input_type -> mavio.playback.v1.ReportProgressRequest
-	24, // 38: mavio.playback.v1.PlaybackService.StopPlayback:input_type -> mavio.playback.v1.StopPlaybackRequest
-	26, // 39: mavio.playback.v1.PlaybackService.SelectSecondarySubtitle:input_type -> mavio.playback.v1.SelectSecondarySubtitleRequest
-	28, // 40: mavio.playback.v1.PlaybackService.ListIntros:input_type -> mavio.playback.v1.ListIntrosRequest
-	30, // 41: mavio.playback.v1.PlaybackService.ListMediaSources:input_type -> mavio.playback.v1.ListMediaSourcesRequest
-	33, // 42: mavio.playback.v1.PlaybackService.GetTranscodingSettings:input_type -> mavio.playback.v1.GetTranscodingSettingsRequest
-	35, // 43: mavio.playback.v1.PlaybackService.UpdateTranscodingSettings:input_type -> mavio.playback.v1.UpdateTranscodingSettingsRequest
-	20, // 44: mavio.playback.v1.PlaybackService.StartPlayback:output_type -> mavio.playback.v1.StartPlaybackResponse
-	23, // 45: mavio.playback.v1.PlaybackService.ReportProgress:output_type -> mavio.playback.v1.ReportProgressResponse
-	25, // 46: mavio.playback.v1.PlaybackService.StopPlayback:output_type -> mavio.playback.v1.StopPlaybackResponse
-	27, // 47: mavio.playback.v1.PlaybackService.SelectSecondarySubtitle:output_type -> mavio.playback.v1.SelectSecondarySubtitleResponse
-	29, // 48: mavio.playback.v1.PlaybackService.ListIntros:output_type -> mavio.playback.v1.ListIntrosResponse
-	31, // 49: mavio.playback.v1.PlaybackService.ListMediaSources:output_type -> mavio.playback.v1.ListMediaSourcesResponse
-	34, // 50: mavio.playback.v1.PlaybackService.GetTranscodingSettings:output_type -> mavio.playback.v1.GetTranscodingSettingsResponse
-	36, // 51: mavio.playback.v1.PlaybackService.UpdateTranscodingSettings:output_type -> mavio.playback.v1.UpdateTranscodingSettingsResponse
-	44, // [44:52] is the sub-list for method output_type
-	36, // [36:44] is the sub-list for method input_type
-	36, // [36:36] is the sub-list for extension type_name
-	36, // [36:36] is the sub-list for extension extendee
-	0,  // [0:36] is the sub-list for field type_name
+	33, // 34: mavio.playback.v1.UpdateTranscodingSettingsRequest.settings:type_name -> mavio.playback.v1.TranscodingSettings
+	33, // 35: mavio.playback.v1.UpdateTranscodingSettingsResponse.settings:type_name -> mavio.playback.v1.TranscodingSettings
+	46, // 36: mavio.playback.v1.PlayQueue.items:type_name -> mavio.library.v1.Item
+	45, // 37: mavio.playback.v1.PlayQueue.position:type_name -> google.protobuf.Duration
+	11, // 38: mavio.playback.v1.PlayQueue.repeat_mode:type_name -> mavio.playback.v1.RepeatMode
+	48, // 39: mavio.playback.v1.PlayQueue.updated_at:type_name -> google.protobuf.Timestamp
+	38, // 40: mavio.playback.v1.GetPlayQueueResponse.queue:type_name -> mavio.playback.v1.PlayQueue
+	45, // 41: mavio.playback.v1.SavePlayQueueRequest.position:type_name -> google.protobuf.Duration
+	11, // 42: mavio.playback.v1.SavePlayQueueRequest.repeat_mode:type_name -> mavio.playback.v1.RepeatMode
+	38, // 43: mavio.playback.v1.SavePlayQueueResponse.queue:type_name -> mavio.playback.v1.PlayQueue
+	20, // 44: mavio.playback.v1.PlaybackService.StartPlayback:input_type -> mavio.playback.v1.StartPlaybackRequest
+	23, // 45: mavio.playback.v1.PlaybackService.ReportProgress:input_type -> mavio.playback.v1.ReportProgressRequest
+	25, // 46: mavio.playback.v1.PlaybackService.StopPlayback:input_type -> mavio.playback.v1.StopPlaybackRequest
+	27, // 47: mavio.playback.v1.PlaybackService.SelectSecondarySubtitle:input_type -> mavio.playback.v1.SelectSecondarySubtitleRequest
+	29, // 48: mavio.playback.v1.PlaybackService.ListIntros:input_type -> mavio.playback.v1.ListIntrosRequest
+	31, // 49: mavio.playback.v1.PlaybackService.ListMediaSources:input_type -> mavio.playback.v1.ListMediaSourcesRequest
+	34, // 50: mavio.playback.v1.PlaybackService.GetTranscodingSettings:input_type -> mavio.playback.v1.GetTranscodingSettingsRequest
+	36, // 51: mavio.playback.v1.PlaybackService.UpdateTranscodingSettings:input_type -> mavio.playback.v1.UpdateTranscodingSettingsRequest
+	39, // 52: mavio.playback.v1.PlayQueueService.GetPlayQueue:input_type -> mavio.playback.v1.GetPlayQueueRequest
+	41, // 53: mavio.playback.v1.PlayQueueService.SavePlayQueue:input_type -> mavio.playback.v1.SavePlayQueueRequest
+	43, // 54: mavio.playback.v1.PlayQueueService.ClearPlayQueue:input_type -> mavio.playback.v1.ClearPlayQueueRequest
+	21, // 55: mavio.playback.v1.PlaybackService.StartPlayback:output_type -> mavio.playback.v1.StartPlaybackResponse
+	24, // 56: mavio.playback.v1.PlaybackService.ReportProgress:output_type -> mavio.playback.v1.ReportProgressResponse
+	26, // 57: mavio.playback.v1.PlaybackService.StopPlayback:output_type -> mavio.playback.v1.StopPlaybackResponse
+	28, // 58: mavio.playback.v1.PlaybackService.SelectSecondarySubtitle:output_type -> mavio.playback.v1.SelectSecondarySubtitleResponse
+	30, // 59: mavio.playback.v1.PlaybackService.ListIntros:output_type -> mavio.playback.v1.ListIntrosResponse
+	32, // 60: mavio.playback.v1.PlaybackService.ListMediaSources:output_type -> mavio.playback.v1.ListMediaSourcesResponse
+	35, // 61: mavio.playback.v1.PlaybackService.GetTranscodingSettings:output_type -> mavio.playback.v1.GetTranscodingSettingsResponse
+	37, // 62: mavio.playback.v1.PlaybackService.UpdateTranscodingSettings:output_type -> mavio.playback.v1.UpdateTranscodingSettingsResponse
+	40, // 63: mavio.playback.v1.PlayQueueService.GetPlayQueue:output_type -> mavio.playback.v1.GetPlayQueueResponse
+	42, // 64: mavio.playback.v1.PlayQueueService.SavePlayQueue:output_type -> mavio.playback.v1.SavePlayQueueResponse
+	44, // 65: mavio.playback.v1.PlayQueueService.ClearPlayQueue:output_type -> mavio.playback.v1.ClearPlayQueueResponse
+	55, // [55:66] is the sub-list for method output_type
+	44, // [44:55] is the sub-list for method input_type
+	44, // [44:44] is the sub-list for extension type_name
+	44, // [44:44] is the sub-list for extension extendee
+	0,  // [0:44] is the sub-list for field type_name
 }
 
 func init() { file_mavio_playback_v1_playback_proto_init() }
@@ -5665,10 +6604,10 @@ func file_mavio_playback_v1_playback_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_playback_v1_playback_proto_rawDesc), len(file_mavio_playback_v1_playback_proto_rawDesc)),
-			NumEnums:      11,
-			NumMessages:   26,
+			NumEnums:      12,
+			NumMessages:   33,
 			NumExtensions: 0,
-			NumServices:   1,
+			NumServices:   2,
 		},
 		GoTypes:           file_mavio_playback_v1_playback_proto_goTypes,
 		DependencyIndexes: file_mavio_playback_v1_playback_proto_depIdxs,

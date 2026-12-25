@@ -57,6 +57,8 @@ func (r mediaSources) Replace(ctx context.Context, itemID core.ID, sources []cor
 				SetContainer(m.Container).
 				SetSize(m.Size).
 				SetDuration(m.Duration).
+				SetCueStart(m.CueStart).
+				SetCueEnd(m.CueEnd).
 				SetBitrate(m.Bitrate).
 				SetStreams(m.Streams).
 				SetChapters(m.Chapters).
@@ -81,6 +83,8 @@ func toMediaSource(m *ent.MediaSource) core.MediaSource {
 		Container: m.Container,
 		Size:      m.Size,
 		Duration:  m.Duration,
+		CueStart:  m.CueStart,
+		CueEnd:    m.CueEnd,
 		Bitrate:   m.Bitrate,
 		Streams:   m.Streams,
 		Chapters:  m.Chapters,

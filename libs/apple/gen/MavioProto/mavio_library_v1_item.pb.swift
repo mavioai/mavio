@@ -1448,11 +1448,165 @@ public nonisolated struct Mavio_Library_V1_Item: @unchecked Sendable {
     set {_uniqueStorage()._studioKinds = newValue}
   }
 
+  /// Music release metadata and cover-driven palette.
+  public var releaseType: String {
+    get {_storage._releaseType ?? String()}
+    set {_uniqueStorage()._releaseType = newValue}
+  }
+  /// Returns true if `releaseType` has been explicitly set.
+  public var hasReleaseType: Bool {_storage._releaseType != nil}
+  /// Clears the value of `releaseType`. Subsequent reads from it will return its default value.
+  public mutating func clearReleaseType() {_uniqueStorage()._releaseType = nil}
+
+  public var releaseEdition: String {
+    get {_storage._releaseEdition ?? String()}
+    set {_uniqueStorage()._releaseEdition = newValue}
+  }
+  /// Returns true if `releaseEdition` has been explicitly set.
+  public var hasReleaseEdition: Bool {_storage._releaseEdition != nil}
+  /// Clears the value of `releaseEdition`. Subsequent reads from it will return its default value.
+  public mutating func clearReleaseEdition() {_uniqueStorage()._releaseEdition = nil}
+
+  public var catalogNumber: String {
+    get {_storage._catalogNumber ?? String()}
+    set {_uniqueStorage()._catalogNumber = newValue}
+  }
+  /// Returns true if `catalogNumber` has been explicitly set.
+  public var hasCatalogNumber: Bool {_storage._catalogNumber != nil}
+  /// Clears the value of `catalogNumber`. Subsequent reads from it will return its default value.
+  public mutating func clearCatalogNumber() {_uniqueStorage()._catalogNumber = nil}
+
+  public var discSubtitle: String {
+    get {_storage._discSubtitle ?? String()}
+    set {_uniqueStorage()._discSubtitle = newValue}
+  }
+  /// Returns true if `discSubtitle` has been explicitly set.
+  public var hasDiscSubtitle: Bool {_storage._discSubtitle != nil}
+  /// Clears the value of `discSubtitle`. Subsequent reads from it will return its default value.
+  public mutating func clearDiscSubtitle() {_uniqueStorage()._discSubtitle = nil}
+
+  public var isrc: String {
+    get {_storage._isrc ?? String()}
+    set {_uniqueStorage()._isrc = newValue}
+  }
+  /// Returns true if `isrc` has been explicitly set.
+  public var hasIsrc: Bool {_storage._isrc != nil}
+  /// Clears the value of `isrc`. Subsequent reads from it will return its default value.
+  public mutating func clearIsrc() {_uniqueStorage()._isrc = nil}
+
+  public var popularity: Double {
+    get {_storage._popularity ?? 0}
+    set {_uniqueStorage()._popularity = newValue}
+  }
+  /// Returns true if `popularity` has been explicitly set.
+  public var hasPopularity: Bool {_storage._popularity != nil}
+  /// Clears the value of `popularity`. Subsequent reads from it will return its default value.
+  public mutating func clearPopularity() {_uniqueStorage()._popularity = nil}
+
+  public var temporary: Bool {
+    get {_storage._temporary ?? false}
+    set {_uniqueStorage()._temporary = newValue}
+  }
+  /// Returns true if `temporary` has been explicitly set.
+  public var hasTemporary: Bool {_storage._temporary != nil}
+  /// Clears the value of `temporary`. Subsequent reads from it will return its default value.
+  public mutating func clearTemporary() {_uniqueStorage()._temporary = nil}
+
+  public var palette: Mavio_Library_V1_CoverPalette {
+    get {_storage._palette ?? Mavio_Library_V1_CoverPalette()}
+    set {_uniqueStorage()._palette = newValue}
+  }
+  /// Returns true if `palette` has been explicitly set.
+  public var hasPalette: Bool {_storage._palette != nil}
+  /// Clears the value of `palette`. Subsequent reads from it will return its default value.
+  public mutating func clearPalette() {_uniqueStorage()._palette = nil}
+
+  public var playlistMode: String {
+    get {_storage._playlistMode ?? String()}
+    set {_uniqueStorage()._playlistMode = newValue}
+  }
+  /// Returns true if `playlistMode` has been explicitly set.
+  public var hasPlaylistMode: Bool {_storage._playlistMode != nil}
+  /// Clears the value of `playlistMode`. Subsequent reads from it will return its default value.
+  public mutating func clearPlaylistMode() {_uniqueStorage()._playlistMode = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
   fileprivate var _storage = _StorageClass.defaultInstance
+}
+
+/// CoverPalette holds cover-driven theme colors extracted from artwork.
+public nonisolated struct Mavio_Library_V1_CoverPalette: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var dominant: String {
+    get {_dominant ?? String()}
+    set {_dominant = newValue}
+  }
+  /// Returns true if `dominant` has been explicitly set.
+  public var hasDominant: Bool {self._dominant != nil}
+  /// Clears the value of `dominant`. Subsequent reads from it will return its default value.
+  public mutating func clearDominant() {self._dominant = nil}
+
+  public var vibrant: String {
+    get {_vibrant ?? String()}
+    set {_vibrant = newValue}
+  }
+  /// Returns true if `vibrant` has been explicitly set.
+  public var hasVibrant: Bool {self._vibrant != nil}
+  /// Clears the value of `vibrant`. Subsequent reads from it will return its default value.
+  public mutating func clearVibrant() {self._vibrant = nil}
+
+  public var muted: String {
+    get {_muted ?? String()}
+    set {_muted = newValue}
+  }
+  /// Returns true if `muted` has been explicitly set.
+  public var hasMuted: Bool {self._muted != nil}
+  /// Clears the value of `muted`. Subsequent reads from it will return its default value.
+  public mutating func clearMuted() {self._muted = nil}
+
+  public var darkSurface: String {
+    get {_darkSurface ?? String()}
+    set {_darkSurface = newValue}
+  }
+  /// Returns true if `darkSurface` has been explicitly set.
+  public var hasDarkSurface: Bool {self._darkSurface != nil}
+  /// Clears the value of `darkSurface`. Subsequent reads from it will return its default value.
+  public mutating func clearDarkSurface() {self._darkSurface = nil}
+
+  public var lightSurface: String {
+    get {_lightSurface ?? String()}
+    set {_lightSurface = newValue}
+  }
+  /// Returns true if `lightSurface` has been explicitly set.
+  public var hasLightSurface: Bool {self._lightSurface != nil}
+  /// Clears the value of `lightSurface`. Subsequent reads from it will return its default value.
+  public mutating func clearLightSurface() {self._lightSurface = nil}
+
+  public var accent: String {
+    get {_accent ?? String()}
+    set {_accent = newValue}
+  }
+  /// Returns true if `accent` has been explicitly set.
+  public var hasAccent: Bool {self._accent != nil}
+  /// Clears the value of `accent`. Subsequent reads from it will return its default value.
+  public mutating func clearAccent() {self._accent = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _dominant: String? = nil
+  fileprivate var _vibrant: String? = nil
+  fileprivate var _muted: String? = nil
+  fileprivate var _darkSurface: String? = nil
+  fileprivate var _lightSurface: String? = nil
+  fileprivate var _accent: String? = nil
 }
 
 /// ExternalUrl is the page of an item or person on an external site.
@@ -3166,7 +3320,7 @@ nonisolated extension Mavio_Library_V1_SegmentKind: SwiftProtobuf._ProtoNameProv
 
 nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Item"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{3}library_id\0\u{3}parent_id\0\u{1}kind\0\u{1}name\0\u{3}sort_name\0\u{3}original_title\0\u{1}overview\0\u{1}tagline\0\u{1}path\0\u{3}index_number\0\u{3}parent_index_number\0\u{3}index_number_end\0\u{3}production_year\0\u{3}premiere_date\0\u{3}end_date\0\u{1}runtime\0\u{3}official_rating\0\u{3}community_rating\0\u{3}critic_rating\0\u{1}genres\0\u{1}tags\0\u{1}studios\0\u{3}external_ids\0\u{1}artists\0\u{3}album_artists\0\u{3}series_status\0\u{1}extra\0\u{3}owner_id\0\u{3}date_added\0\u{1}images\0\u{3}series_id\0\u{3}series_name\0\u{3}season_id\0\u{3}season_name\0\u{3}album_id\0\u{3}album_name\0\u{1}locked\0\u{3}locked_fields\0\u{3}custom_rating\0\u{3}production_locations\0\u{3}collection_name\0\u{3}normalization_gain\0\u{3}external_urls\0\u{1}virtual\0\u{1}monitored\0\u{3}series_type\0\u{3}display_order\0\u{3}absolute_number\0\u{3}user_data\0\u{3}original_language\0\u{3}digital_release_date\0\u{3}physical_release_date\0\u{3}remote_trailers\0\u{3}metadata_language\0\u{3}metadata_country\0\u{3}studio_ids\0\u{3}genre_keys\0\u{1}code\0\u{3}jav_system\0\u{1}adult\0\u{3}studio_kinds\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{3}library_id\0\u{3}parent_id\0\u{1}kind\0\u{1}name\0\u{3}sort_name\0\u{3}original_title\0\u{1}overview\0\u{1}tagline\0\u{1}path\0\u{3}index_number\0\u{3}parent_index_number\0\u{3}index_number_end\0\u{3}production_year\0\u{3}premiere_date\0\u{3}end_date\0\u{1}runtime\0\u{3}official_rating\0\u{3}community_rating\0\u{3}critic_rating\0\u{1}genres\0\u{1}tags\0\u{1}studios\0\u{3}external_ids\0\u{1}artists\0\u{3}album_artists\0\u{3}series_status\0\u{1}extra\0\u{3}owner_id\0\u{3}date_added\0\u{1}images\0\u{3}series_id\0\u{3}series_name\0\u{3}season_id\0\u{3}season_name\0\u{3}album_id\0\u{3}album_name\0\u{1}locked\0\u{3}locked_fields\0\u{3}custom_rating\0\u{3}production_locations\0\u{3}collection_name\0\u{3}normalization_gain\0\u{3}external_urls\0\u{1}virtual\0\u{1}monitored\0\u{3}series_type\0\u{3}display_order\0\u{3}absolute_number\0\u{3}user_data\0\u{3}original_language\0\u{3}digital_release_date\0\u{3}physical_release_date\0\u{3}remote_trailers\0\u{3}metadata_language\0\u{3}metadata_country\0\u{3}studio_ids\0\u{3}genre_keys\0\u{1}code\0\u{3}jav_system\0\u{1}adult\0\u{3}studio_kinds\0\u{3}release_type\0\u{3}release_edition\0\u{3}catalog_number\0\u{3}disc_subtitle\0\u{1}isrc\0\u{1}popularity\0\u{1}temporary\0\u{1}palette\0\u{3}playlist_mode\0")
 
   fileprivate class _StorageClass {
     var _id: String? = nil
@@ -3231,6 +3385,15 @@ nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobu
     var _javSystem: Mavio_Library_V1_JavSystem? = nil
     var _adult: Bool? = nil
     var _studioKinds: [Mavio_Library_V1_StudioKind] = []
+    var _releaseType: String? = nil
+    var _releaseEdition: String? = nil
+    var _catalogNumber: String? = nil
+    var _discSubtitle: String? = nil
+    var _isrc: String? = nil
+    var _popularity: Double? = nil
+    var _temporary: Bool? = nil
+    var _palette: Mavio_Library_V1_CoverPalette? = nil
+    var _playlistMode: String? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -3303,6 +3466,15 @@ nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobu
       _javSystem = source._javSystem
       _adult = source._adult
       _studioKinds = source._studioKinds
+      _releaseType = source._releaseType
+      _releaseEdition = source._releaseEdition
+      _catalogNumber = source._catalogNumber
+      _discSubtitle = source._discSubtitle
+      _isrc = source._isrc
+      _popularity = source._popularity
+      _temporary = source._temporary
+      _palette = source._palette
+      _playlistMode = source._playlistMode
     }
   }
 
@@ -3383,6 +3555,15 @@ nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobu
         case 60: try { try decoder.decodeSingularEnumField(value: &_storage._javSystem) }()
         case 61: try { try decoder.decodeSingularBoolField(value: &_storage._adult) }()
         case 62: try { try decoder.decodeRepeatedEnumField(value: &_storage._studioKinds) }()
+        case 63: try { try decoder.decodeSingularStringField(value: &_storage._releaseType) }()
+        case 64: try { try decoder.decodeSingularStringField(value: &_storage._releaseEdition) }()
+        case 65: try { try decoder.decodeSingularStringField(value: &_storage._catalogNumber) }()
+        case 66: try { try decoder.decodeSingularStringField(value: &_storage._discSubtitle) }()
+        case 67: try { try decoder.decodeSingularStringField(value: &_storage._isrc) }()
+        case 68: try { try decoder.decodeSingularDoubleField(value: &_storage._popularity) }()
+        case 69: try { try decoder.decodeSingularBoolField(value: &_storage._temporary) }()
+        case 70: try { try decoder.decodeSingularMessageField(value: &_storage._palette) }()
+        case 71: try { try decoder.decodeSingularStringField(value: &_storage._playlistMode) }()
         default: break
         }
       }
@@ -3581,6 +3762,33 @@ nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobu
       if !_storage._studioKinds.isEmpty {
         try visitor.visitPackedEnumField(value: _storage._studioKinds, fieldNumber: 62)
       }
+      try { if let v = _storage._releaseType {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 63)
+      } }()
+      try { if let v = _storage._releaseEdition {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 64)
+      } }()
+      try { if let v = _storage._catalogNumber {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 65)
+      } }()
+      try { if let v = _storage._discSubtitle {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 66)
+      } }()
+      try { if let v = _storage._isrc {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 67)
+      } }()
+      try { if let v = _storage._popularity {
+        try visitor.visitSingularDoubleField(value: v, fieldNumber: 68)
+      } }()
+      try { if let v = _storage._temporary {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 69)
+      } }()
+      try { if let v = _storage._palette {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 70)
+      } }()
+      try { if let v = _storage._playlistMode {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 71)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -3652,10 +3860,78 @@ nonisolated extension Mavio_Library_V1_Item: SwiftProtobuf.Message, SwiftProtobu
         if _storage._javSystem != rhs_storage._javSystem {return false}
         if _storage._adult != rhs_storage._adult {return false}
         if _storage._studioKinds != rhs_storage._studioKinds {return false}
+        if _storage._releaseType != rhs_storage._releaseType {return false}
+        if _storage._releaseEdition != rhs_storage._releaseEdition {return false}
+        if _storage._catalogNumber != rhs_storage._catalogNumber {return false}
+        if _storage._discSubtitle != rhs_storage._discSubtitle {return false}
+        if _storage._isrc != rhs_storage._isrc {return false}
+        if _storage._popularity != rhs_storage._popularity {return false}
+        if _storage._temporary != rhs_storage._temporary {return false}
+        if _storage._palette != rhs_storage._palette {return false}
+        if _storage._playlistMode != rhs_storage._playlistMode {return false}
         return true
       }
       if !storagesAreEqual {return false}
     }
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Library_V1_CoverPalette: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".CoverPalette"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}dominant\0\u{1}vibrant\0\u{1}muted\0\u{3}dark_surface\0\u{3}light_surface\0\u{1}accent\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._dominant) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._vibrant) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self._muted) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self._darkSurface) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self._lightSurface) }()
+      case 6: try { try decoder.decodeSingularStringField(value: &self._accent) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._dominant {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._vibrant {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._muted {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._darkSurface {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._lightSurface {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 5)
+    } }()
+    try { if let v = self._accent {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 6)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Library_V1_CoverPalette, rhs: Mavio_Library_V1_CoverPalette) -> Bool {
+    if lhs._dominant != rhs._dominant {return false}
+    if lhs._vibrant != rhs._vibrant {return false}
+    if lhs._muted != rhs._muted {return false}
+    if lhs._darkSurface != rhs._darkSurface {return false}
+    if lhs._lightSurface != rhs._lightSurface {return false}
+    if lhs._accent != rhs._accent {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

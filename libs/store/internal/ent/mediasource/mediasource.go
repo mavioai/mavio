@@ -41,6 +41,10 @@ const (
 	FieldModified = "modified"
 	// FieldDuration holds the string denoting the duration field in the database.
 	FieldDuration = "duration"
+	// FieldCueStart holds the string denoting the cue_start field in the database.
+	FieldCueStart = "cue_start"
+	// FieldCueEnd holds the string denoting the cue_end field in the database.
+	FieldCueEnd = "cue_end"
 	// FieldBitrate holds the string denoting the bitrate field in the database.
 	FieldBitrate = "bitrate"
 	// FieldStreams holds the string denoting the streams field in the database.
@@ -82,6 +86,8 @@ var Columns = []string{
 	FieldSize,
 	FieldModified,
 	FieldDuration,
+	FieldCueStart,
+	FieldCueEnd,
 	FieldBitrate,
 	FieldStreams,
 	FieldChapters,
@@ -117,6 +123,10 @@ var (
 	DefaultSize int64
 	// DefaultDuration holds the default value on creation for the "duration" field.
 	DefaultDuration time.Duration
+	// DefaultCueStart holds the default value on creation for the "cue_start" field.
+	DefaultCueStart time.Duration
+	// DefaultCueEnd holds the default value on creation for the "cue_end" field.
+	DefaultCueEnd time.Duration
 	// DefaultBitrate holds the default value on creation for the "bitrate" field.
 	DefaultBitrate int64
 	// DefaultFileHash holds the default value on creation for the "file_hash" field.
@@ -191,6 +201,16 @@ func ByModified(opts ...sql.OrderTermOption) OrderOption {
 // ByDuration orders the results by the duration field.
 func ByDuration(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDuration, opts...).ToFunc()
+}
+
+// ByCueStart orders the results by the cue_start field.
+func ByCueStart(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCueStart, opts...).ToFunc()
+}
+
+// ByCueEnd orders the results by the cue_end field.
+func ByCueEnd(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCueEnd, opts...).ToFunc()
 }
 
 // ByBitrate orders the results by the bitrate field.

@@ -505,6 +505,8 @@ pub enum Category {
     /// Adult content, such as JAV's metadata: installing a plugin of this
     /// category is confirmed first.
     CATEGORY_ADULT = 9i32,
+    /// Music metadata, lyrics, discovery, audio analysis, sources and OpenSubsonic.
+    CATEGORY_MUSIC = 10i32,
 }
 impl Category {
     ///Idiomatic alias for [`Self::CATEGORY_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -537,6 +539,9 @@ impl Category {
     ///Idiomatic alias for [`Self::CATEGORY_ADULT`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const Adult: Self = Self::CATEGORY_ADULT;
+    ///Idiomatic alias for [`Self::CATEGORY_MUSIC`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Music: Self = Self::CATEGORY_MUSIC;
 }
 impl ::core::default::Default for Category {
     fn default() -> Self {
@@ -556,6 +561,7 @@ impl ::buffa::Enumeration for Category {
             7i32 => ::core::option::Option::Some(Self::CATEGORY_AI),
             8i32 => ::core::option::Option::Some(Self::CATEGORY_SPEECH),
             9i32 => ::core::option::Option::Some(Self::CATEGORY_ADULT),
+            10i32 => ::core::option::Option::Some(Self::CATEGORY_MUSIC),
             _ => ::core::option::Option::None,
         }
     }
@@ -574,6 +580,7 @@ impl ::buffa::Enumeration for Category {
             Self::CATEGORY_AI => "CATEGORY_AI",
             Self::CATEGORY_SPEECH => "CATEGORY_SPEECH",
             Self::CATEGORY_ADULT => "CATEGORY_ADULT",
+            Self::CATEGORY_MUSIC => "CATEGORY_MUSIC",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -598,6 +605,7 @@ impl ::buffa::Enumeration for Category {
             "CATEGORY_AI" => ::core::option::Option::Some(Self::CATEGORY_AI),
             "CATEGORY_SPEECH" => ::core::option::Option::Some(Self::CATEGORY_SPEECH),
             "CATEGORY_ADULT" => ::core::option::Option::Some(Self::CATEGORY_ADULT),
+            "CATEGORY_MUSIC" => ::core::option::Option::Some(Self::CATEGORY_MUSIC),
             _ => ::core::option::Option::None,
         }
     }
@@ -613,6 +621,7 @@ impl ::buffa::Enumeration for Category {
             Self::CATEGORY_AI,
             Self::CATEGORY_SPEECH,
             Self::CATEGORY_ADULT,
+            Self::CATEGORY_MUSIC,
         ]
     }
 }

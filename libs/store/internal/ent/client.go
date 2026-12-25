@@ -18,6 +18,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/mavioai/mavio/libs/store/internal/ent/activity"
 	"github.com/mavioai/mavio/libs/store/internal/ent/apikey"
+	"github.com/mavioai/mavio/libs/store/internal/ent/audioanalysis"
 	"github.com/mavioai/mavio/libs/store/internal/ent/authsession"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blockedtitle"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blocklistentry"
@@ -30,6 +31,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/downloadpathmapping"
 	"github.com/mavioai/mavio/libs/store/internal/ent/episodestate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/extrafile"
+	"github.com/mavioai/mavio/libs/store/internal/ent/flowconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/folderstate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/genre"
 	"github.com/mavioai/mavio/libs/store/internal/ent/genrealias"
@@ -49,9 +51,12 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
 	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/musictasteprofile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
 	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
+	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
+	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/plugincontainer"
 	"github.com/mavioai/mavio/libs/store/internal/ent/proxy"
@@ -73,6 +78,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
+	"github.com/mavioai/mavio/libs/store/internal/ent/userlibraryentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/wanted"
 )
 
@@ -85,6 +91,8 @@ type Client struct {
 	APIKey *APIKeyClient
 	// Activity is the client for interacting with the Activity builders.
 	Activity *ActivityClient
+	// AudioAnalysis is the client for interacting with the AudioAnalysis builders.
+	AudioAnalysis *AudioAnalysisClient
 	// AuthSession is the client for interacting with the AuthSession builders.
 	AuthSession *AuthSessionClient
 	// BlockedTitle is the client for interacting with the BlockedTitle builders.
@@ -109,6 +117,8 @@ type Client struct {
 	EpisodeState *EpisodeStateClient
 	// ExtraFile is the client for interacting with the ExtraFile builders.
 	ExtraFile *ExtraFileClient
+	// FlowConfig is the client for interacting with the FlowConfig builders.
+	FlowConfig *FlowConfigClient
 	// FolderState is the client for interacting with the FolderState builders.
 	FolderState *FolderStateClient
 	// Genre is the client for interacting with the Genre builders.
@@ -147,12 +157,18 @@ type Client struct {
 	MediaSource *MediaSourceClient
 	// MetadataCandidate is the client for interacting with the MetadataCandidate builders.
 	MetadataCandidate *MetadataCandidateClient
+	// MusicTasteProfile is the client for interacting with the MusicTasteProfile builders.
+	MusicTasteProfile *MusicTasteProfileClient
 	// PendingRelease is the client for interacting with the PendingRelease builders.
 	PendingRelease *PendingReleaseClient
 	// Person is the client for interacting with the Person builders.
 	Person *PersonClient
 	// PersonAlias is the client for interacting with the PersonAlias builders.
 	PersonAlias *PersonAliasClient
+	// PlayEvent is the client for interacting with the PlayEvent builders.
+	PlayEvent *PlayEventClient
+	// PlayQueue is the client for interacting with the PlayQueue builders.
+	PlayQueue *PlayQueueClient
 	// PluginConfig is the client for interacting with the PluginConfig builders.
 	PluginConfig *PluginConfigClient
 	// PluginContainer is the client for interacting with the PluginContainer builders.
@@ -195,6 +211,8 @@ type Client struct {
 	User *UserClient
 	// UserData is the client for interacting with the UserData builders.
 	UserData *UserDataClient
+	// UserLibraryEntry is the client for interacting with the UserLibraryEntry builders.
+	UserLibraryEntry *UserLibraryEntryClient
 	// Wanted is the client for interacting with the Wanted builders.
 	Wanted *WantedClient
 }
@@ -210,6 +228,7 @@ func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.APIKey = NewAPIKeyClient(c.config)
 	c.Activity = NewActivityClient(c.config)
+	c.AudioAnalysis = NewAudioAnalysisClient(c.config)
 	c.AuthSession = NewAuthSessionClient(c.config)
 	c.BlockedTitle = NewBlockedTitleClient(c.config)
 	c.BlocklistEntry = NewBlocklistEntryClient(c.config)
@@ -222,6 +241,7 @@ func (c *Client) init() {
 	c.DownloadPathMapping = NewDownloadPathMappingClient(c.config)
 	c.EpisodeState = NewEpisodeStateClient(c.config)
 	c.ExtraFile = NewExtraFileClient(c.config)
+	c.FlowConfig = NewFlowConfigClient(c.config)
 	c.FolderState = NewFolderStateClient(c.config)
 	c.Genre = NewGenreClient(c.config)
 	c.GenreAlias = NewGenreAliasClient(c.config)
@@ -241,9 +261,12 @@ func (c *Client) init() {
 	c.MediaSegment = NewMediaSegmentClient(c.config)
 	c.MediaSource = NewMediaSourceClient(c.config)
 	c.MetadataCandidate = NewMetadataCandidateClient(c.config)
+	c.MusicTasteProfile = NewMusicTasteProfileClient(c.config)
 	c.PendingRelease = NewPendingReleaseClient(c.config)
 	c.Person = NewPersonClient(c.config)
 	c.PersonAlias = NewPersonAliasClient(c.config)
+	c.PlayEvent = NewPlayEventClient(c.config)
+	c.PlayQueue = NewPlayQueueClient(c.config)
 	c.PluginConfig = NewPluginConfigClient(c.config)
 	c.PluginContainer = NewPluginContainerClient(c.config)
 	c.Proxy = NewProxyClient(c.config)
@@ -265,6 +288,7 @@ func (c *Client) init() {
 	c.Trickplay = NewTrickplayClient(c.config)
 	c.User = NewUserClient(c.config)
 	c.UserData = NewUserDataClient(c.config)
+	c.UserLibraryEntry = NewUserLibraryEntryClient(c.config)
 	c.Wanted = NewWantedClient(c.config)
 }
 
@@ -360,6 +384,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		config:                    cfg,
 		APIKey:                    NewAPIKeyClient(cfg),
 		Activity:                  NewActivityClient(cfg),
+		AudioAnalysis:             NewAudioAnalysisClient(cfg),
 		AuthSession:               NewAuthSessionClient(cfg),
 		BlockedTitle:              NewBlockedTitleClient(cfg),
 		BlocklistEntry:            NewBlocklistEntryClient(cfg),
@@ -372,6 +397,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		DownloadPathMapping:       NewDownloadPathMappingClient(cfg),
 		EpisodeState:              NewEpisodeStateClient(cfg),
 		ExtraFile:                 NewExtraFileClient(cfg),
+		FlowConfig:                NewFlowConfigClient(cfg),
 		FolderState:               NewFolderStateClient(cfg),
 		Genre:                     NewGenreClient(cfg),
 		GenreAlias:                NewGenreAliasClient(cfg),
@@ -391,9 +417,12 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		MediaSegment:              NewMediaSegmentClient(cfg),
 		MediaSource:               NewMediaSourceClient(cfg),
 		MetadataCandidate:         NewMetadataCandidateClient(cfg),
+		MusicTasteProfile:         NewMusicTasteProfileClient(cfg),
 		PendingRelease:            NewPendingReleaseClient(cfg),
 		Person:                    NewPersonClient(cfg),
 		PersonAlias:               NewPersonAliasClient(cfg),
+		PlayEvent:                 NewPlayEventClient(cfg),
+		PlayQueue:                 NewPlayQueueClient(cfg),
 		PluginConfig:              NewPluginConfigClient(cfg),
 		PluginContainer:           NewPluginContainerClient(cfg),
 		Proxy:                     NewProxyClient(cfg),
@@ -415,6 +444,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Trickplay:                 NewTrickplayClient(cfg),
 		User:                      NewUserClient(cfg),
 		UserData:                  NewUserDataClient(cfg),
+		UserLibraryEntry:          NewUserLibraryEntryClient(cfg),
 		Wanted:                    NewWantedClient(cfg),
 	}, nil
 }
@@ -437,6 +467,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		config:                    cfg,
 		APIKey:                    NewAPIKeyClient(cfg),
 		Activity:                  NewActivityClient(cfg),
+		AudioAnalysis:             NewAudioAnalysisClient(cfg),
 		AuthSession:               NewAuthSessionClient(cfg),
 		BlockedTitle:              NewBlockedTitleClient(cfg),
 		BlocklistEntry:            NewBlocklistEntryClient(cfg),
@@ -449,6 +480,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		DownloadPathMapping:       NewDownloadPathMappingClient(cfg),
 		EpisodeState:              NewEpisodeStateClient(cfg),
 		ExtraFile:                 NewExtraFileClient(cfg),
+		FlowConfig:                NewFlowConfigClient(cfg),
 		FolderState:               NewFolderStateClient(cfg),
 		Genre:                     NewGenreClient(cfg),
 		GenreAlias:                NewGenreAliasClient(cfg),
@@ -468,9 +500,12 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		MediaSegment:              NewMediaSegmentClient(cfg),
 		MediaSource:               NewMediaSourceClient(cfg),
 		MetadataCandidate:         NewMetadataCandidateClient(cfg),
+		MusicTasteProfile:         NewMusicTasteProfileClient(cfg),
 		PendingRelease:            NewPendingReleaseClient(cfg),
 		Person:                    NewPersonClient(cfg),
 		PersonAlias:               NewPersonAliasClient(cfg),
+		PlayEvent:                 NewPlayEventClient(cfg),
+		PlayQueue:                 NewPlayQueueClient(cfg),
 		PluginConfig:              NewPluginConfigClient(cfg),
 		PluginContainer:           NewPluginContainerClient(cfg),
 		Proxy:                     NewProxyClient(cfg),
@@ -492,6 +527,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Trickplay:                 NewTrickplayClient(cfg),
 		User:                      NewUserClient(cfg),
 		UserData:                  NewUserDataClient(cfg),
+		UserLibraryEntry:          NewUserLibraryEntryClient(cfg),
 		Wanted:                    NewWantedClient(cfg),
 	}, nil
 }
@@ -522,18 +558,20 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.APIKey, c.Activity, c.AuthSession, c.BlockedTitle, c.BlocklistEntry,
-		c.Credential, c.Credit, c.CustomFormat, c.DelayProfile, c.DisplayPreferences,
-		c.Download, c.DownloadPathMapping, c.EpisodeState, c.ExtraFile, c.FolderState,
-		c.Genre, c.GenreAlias, c.HistoryEvent, c.Image, c.ImportList, c.Invitation,
-		c.Issue, c.IssueComment, c.Item, c.ItemLink, c.ItemLocalization, c.ItemValue,
-		c.Job, c.Library, c.LibraryRule, c.MediaSegment, c.MediaSource,
-		c.MetadataCandidate, c.PendingRelease, c.Person, c.PersonAlias, c.PluginConfig,
-		c.PluginContainer, c.Proxy, c.QualityDefinition, c.QualityProfile,
-		c.ReleaseProfile, c.Request, c.Setting, c.StorageJob, c.Studio, c.StudioName,
-		c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent, c.SubtitleProfile,
-		c.SubtitleProfileAssignment, c.SubtitleSearchAttempt, c.SubtitleWanted,
-		c.TitleRule, c.Trickplay, c.User, c.UserData, c.Wanted,
+		c.APIKey, c.Activity, c.AudioAnalysis, c.AuthSession, c.BlockedTitle,
+		c.BlocklistEntry, c.Credential, c.Credit, c.CustomFormat, c.DelayProfile,
+		c.DisplayPreferences, c.Download, c.DownloadPathMapping, c.EpisodeState,
+		c.ExtraFile, c.FlowConfig, c.FolderState, c.Genre, c.GenreAlias,
+		c.HistoryEvent, c.Image, c.ImportList, c.Invitation, c.Issue, c.IssueComment,
+		c.Item, c.ItemLink, c.ItemLocalization, c.ItemValue, c.Job, c.Library,
+		c.LibraryRule, c.MediaSegment, c.MediaSource, c.MetadataCandidate,
+		c.MusicTasteProfile, c.PendingRelease, c.Person, c.PersonAlias, c.PlayEvent,
+		c.PlayQueue, c.PluginConfig, c.PluginContainer, c.Proxy, c.QualityDefinition,
+		c.QualityProfile, c.ReleaseProfile, c.Request, c.Setting, c.StorageJob,
+		c.Studio, c.StudioName, c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent,
+		c.SubtitleProfile, c.SubtitleProfileAssignment, c.SubtitleSearchAttempt,
+		c.SubtitleWanted, c.TitleRule, c.Trickplay, c.User, c.UserData,
+		c.UserLibraryEntry, c.Wanted,
 	} {
 		n.Use(hooks...)
 	}
@@ -543,18 +581,20 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.APIKey, c.Activity, c.AuthSession, c.BlockedTitle, c.BlocklistEntry,
-		c.Credential, c.Credit, c.CustomFormat, c.DelayProfile, c.DisplayPreferences,
-		c.Download, c.DownloadPathMapping, c.EpisodeState, c.ExtraFile, c.FolderState,
-		c.Genre, c.GenreAlias, c.HistoryEvent, c.Image, c.ImportList, c.Invitation,
-		c.Issue, c.IssueComment, c.Item, c.ItemLink, c.ItemLocalization, c.ItemValue,
-		c.Job, c.Library, c.LibraryRule, c.MediaSegment, c.MediaSource,
-		c.MetadataCandidate, c.PendingRelease, c.Person, c.PersonAlias, c.PluginConfig,
-		c.PluginContainer, c.Proxy, c.QualityDefinition, c.QualityProfile,
-		c.ReleaseProfile, c.Request, c.Setting, c.StorageJob, c.Studio, c.StudioName,
-		c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent, c.SubtitleProfile,
-		c.SubtitleProfileAssignment, c.SubtitleSearchAttempt, c.SubtitleWanted,
-		c.TitleRule, c.Trickplay, c.User, c.UserData, c.Wanted,
+		c.APIKey, c.Activity, c.AudioAnalysis, c.AuthSession, c.BlockedTitle,
+		c.BlocklistEntry, c.Credential, c.Credit, c.CustomFormat, c.DelayProfile,
+		c.DisplayPreferences, c.Download, c.DownloadPathMapping, c.EpisodeState,
+		c.ExtraFile, c.FlowConfig, c.FolderState, c.Genre, c.GenreAlias,
+		c.HistoryEvent, c.Image, c.ImportList, c.Invitation, c.Issue, c.IssueComment,
+		c.Item, c.ItemLink, c.ItemLocalization, c.ItemValue, c.Job, c.Library,
+		c.LibraryRule, c.MediaSegment, c.MediaSource, c.MetadataCandidate,
+		c.MusicTasteProfile, c.PendingRelease, c.Person, c.PersonAlias, c.PlayEvent,
+		c.PlayQueue, c.PluginConfig, c.PluginContainer, c.Proxy, c.QualityDefinition,
+		c.QualityProfile, c.ReleaseProfile, c.Request, c.Setting, c.StorageJob,
+		c.Studio, c.StudioName, c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent,
+		c.SubtitleProfile, c.SubtitleProfileAssignment, c.SubtitleSearchAttempt,
+		c.SubtitleWanted, c.TitleRule, c.Trickplay, c.User, c.UserData,
+		c.UserLibraryEntry, c.Wanted,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -567,6 +607,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.APIKey.mutate(ctx, m)
 	case *ActivityMutation:
 		return c.Activity.mutate(ctx, m)
+	case *AudioAnalysisMutation:
+		return c.AudioAnalysis.mutate(ctx, m)
 	case *AuthSessionMutation:
 		return c.AuthSession.mutate(ctx, m)
 	case *BlockedTitleMutation:
@@ -591,6 +633,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.EpisodeState.mutate(ctx, m)
 	case *ExtraFileMutation:
 		return c.ExtraFile.mutate(ctx, m)
+	case *FlowConfigMutation:
+		return c.FlowConfig.mutate(ctx, m)
 	case *FolderStateMutation:
 		return c.FolderState.mutate(ctx, m)
 	case *GenreMutation:
@@ -629,12 +673,18 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.MediaSource.mutate(ctx, m)
 	case *MetadataCandidateMutation:
 		return c.MetadataCandidate.mutate(ctx, m)
+	case *MusicTasteProfileMutation:
+		return c.MusicTasteProfile.mutate(ctx, m)
 	case *PendingReleaseMutation:
 		return c.PendingRelease.mutate(ctx, m)
 	case *PersonMutation:
 		return c.Person.mutate(ctx, m)
 	case *PersonAliasMutation:
 		return c.PersonAlias.mutate(ctx, m)
+	case *PlayEventMutation:
+		return c.PlayEvent.mutate(ctx, m)
+	case *PlayQueueMutation:
+		return c.PlayQueue.mutate(ctx, m)
 	case *PluginConfigMutation:
 		return c.PluginConfig.mutate(ctx, m)
 	case *PluginContainerMutation:
@@ -677,6 +727,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.User.mutate(ctx, m)
 	case *UserDataMutation:
 		return c.UserData.mutate(ctx, m)
+	case *UserLibraryEntryMutation:
+		return c.UserLibraryEntry.mutate(ctx, m)
 	case *WantedMutation:
 		return c.Wanted.mutate(ctx, m)
 	default:
@@ -963,6 +1015,155 @@ func (c *ActivityClient) mutate(ctx context.Context, m *ActivityMutation) (Value
 		return (&ActivityDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Activity mutation op: %q", m.Op())
+	}
+}
+
+// AudioAnalysisClient is a client for the AudioAnalysis schema.
+type AudioAnalysisClient struct {
+	config
+}
+
+// NewAudioAnalysisClient returns a client for the AudioAnalysis from the given config.
+func NewAudioAnalysisClient(c config) *AudioAnalysisClient {
+	return &AudioAnalysisClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `audioanalysis.Hooks(f(g(h())))`.
+func (c *AudioAnalysisClient) Use(hooks ...Hook) {
+	c.hooks.AudioAnalysis = append(c.hooks.AudioAnalysis, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `audioanalysis.Intercept(f(g(h())))`.
+func (c *AudioAnalysisClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AudioAnalysis = append(c.inters.AudioAnalysis, interceptors...)
+}
+
+// Create returns a builder for creating a AudioAnalysis entity.
+func (c *AudioAnalysisClient) Create() *AudioAnalysisCreate {
+	mutation := newAudioAnalysisMutation(c.config, OpCreate)
+	return &AudioAnalysisCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AudioAnalysis entities.
+func (c *AudioAnalysisClient) CreateBulk(builders ...*AudioAnalysisCreate) *AudioAnalysisCreateBulk {
+	return &AudioAnalysisCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AudioAnalysisClient) MapCreateBulk(slice any, setFunc func(*AudioAnalysisCreate, int)) *AudioAnalysisCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AudioAnalysisCreateBulk{err: fmt.Errorf("calling to AudioAnalysisClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AudioAnalysisCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AudioAnalysisCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AudioAnalysis.
+func (c *AudioAnalysisClient) Update() *AudioAnalysisUpdate {
+	mutation := newAudioAnalysisMutation(c.config, OpUpdate)
+	return &AudioAnalysisUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AudioAnalysisClient) UpdateOne(_m *AudioAnalysis) *AudioAnalysisUpdateOne {
+	mutation := newAudioAnalysisMutation(c.config, OpUpdateOne, withAudioAnalysis(_m))
+	return &AudioAnalysisUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AudioAnalysisClient) UpdateOneID(id int) *AudioAnalysisUpdateOne {
+	mutation := newAudioAnalysisMutation(c.config, OpUpdateOne, withAudioAnalysisID(id))
+	return &AudioAnalysisUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AudioAnalysis.
+func (c *AudioAnalysisClient) Delete() *AudioAnalysisDelete {
+	mutation := newAudioAnalysisMutation(c.config, OpDelete)
+	return &AudioAnalysisDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AudioAnalysisClient) DeleteOne(_m *AudioAnalysis) *AudioAnalysisDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AudioAnalysisClient) DeleteOneID(id int) *AudioAnalysisDeleteOne {
+	builder := c.Delete().Where(audioanalysis.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AudioAnalysisDeleteOne{builder}
+}
+
+// Query returns a query builder for AudioAnalysis.
+func (c *AudioAnalysisClient) Query() *AudioAnalysisQuery {
+	return &AudioAnalysisQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAudioAnalysis},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AudioAnalysis entity by its id.
+func (c *AudioAnalysisClient) Get(ctx context.Context, id int) (*AudioAnalysis, error) {
+	return c.Query().Where(audioanalysis.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AudioAnalysisClient) GetX(ctx context.Context, id int) *AudioAnalysis {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryItem queries the item edge of a AudioAnalysis.
+func (c *AudioAnalysisClient) QueryItem(_m *AudioAnalysis) *ItemQuery {
+	query := (&ItemClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(audioanalysis.Table, audioanalysis.FieldID, id),
+			sqlgraph.To(item.Table, item.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, audioanalysis.ItemTable, audioanalysis.ItemColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *AudioAnalysisClient) Hooks() []Hook {
+	return c.hooks.AudioAnalysis
+}
+
+// Interceptors returns the client interceptors.
+func (c *AudioAnalysisClient) Interceptors() []Interceptor {
+	return c.inters.AudioAnalysis
+}
+
+func (c *AudioAnalysisClient) mutate(ctx context.Context, m *AudioAnalysisMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AudioAnalysisCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AudioAnalysisUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AudioAnalysisUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AudioAnalysisDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AudioAnalysis mutation op: %q", m.Op())
 	}
 }
 
@@ -2719,6 +2920,155 @@ func (c *ExtraFileClient) mutate(ctx context.Context, m *ExtraFileMutation) (Val
 		return (&ExtraFileDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown ExtraFile mutation op: %q", m.Op())
+	}
+}
+
+// FlowConfigClient is a client for the FlowConfig schema.
+type FlowConfigClient struct {
+	config
+}
+
+// NewFlowConfigClient returns a client for the FlowConfig from the given config.
+func NewFlowConfigClient(c config) *FlowConfigClient {
+	return &FlowConfigClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `flowconfig.Hooks(f(g(h())))`.
+func (c *FlowConfigClient) Use(hooks ...Hook) {
+	c.hooks.FlowConfig = append(c.hooks.FlowConfig, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `flowconfig.Intercept(f(g(h())))`.
+func (c *FlowConfigClient) Intercept(interceptors ...Interceptor) {
+	c.inters.FlowConfig = append(c.inters.FlowConfig, interceptors...)
+}
+
+// Create returns a builder for creating a FlowConfig entity.
+func (c *FlowConfigClient) Create() *FlowConfigCreate {
+	mutation := newFlowConfigMutation(c.config, OpCreate)
+	return &FlowConfigCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of FlowConfig entities.
+func (c *FlowConfigClient) CreateBulk(builders ...*FlowConfigCreate) *FlowConfigCreateBulk {
+	return &FlowConfigCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *FlowConfigClient) MapCreateBulk(slice any, setFunc func(*FlowConfigCreate, int)) *FlowConfigCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &FlowConfigCreateBulk{err: fmt.Errorf("calling to FlowConfigClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*FlowConfigCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &FlowConfigCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for FlowConfig.
+func (c *FlowConfigClient) Update() *FlowConfigUpdate {
+	mutation := newFlowConfigMutation(c.config, OpUpdate)
+	return &FlowConfigUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *FlowConfigClient) UpdateOne(_m *FlowConfig) *FlowConfigUpdateOne {
+	mutation := newFlowConfigMutation(c.config, OpUpdateOne, withFlowConfig(_m))
+	return &FlowConfigUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *FlowConfigClient) UpdateOneID(id core.ID) *FlowConfigUpdateOne {
+	mutation := newFlowConfigMutation(c.config, OpUpdateOne, withFlowConfigID(id))
+	return &FlowConfigUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for FlowConfig.
+func (c *FlowConfigClient) Delete() *FlowConfigDelete {
+	mutation := newFlowConfigMutation(c.config, OpDelete)
+	return &FlowConfigDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *FlowConfigClient) DeleteOne(_m *FlowConfig) *FlowConfigDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *FlowConfigClient) DeleteOneID(id core.ID) *FlowConfigDeleteOne {
+	builder := c.Delete().Where(flowconfig.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &FlowConfigDeleteOne{builder}
+}
+
+// Query returns a query builder for FlowConfig.
+func (c *FlowConfigClient) Query() *FlowConfigQuery {
+	return &FlowConfigQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeFlowConfig},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a FlowConfig entity by its id.
+func (c *FlowConfigClient) Get(ctx context.Context, id core.ID) (*FlowConfig, error) {
+	return c.Query().Where(flowconfig.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *FlowConfigClient) GetX(ctx context.Context, id core.ID) *FlowConfig {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUser queries the user edge of a FlowConfig.
+func (c *FlowConfigClient) QueryUser(_m *FlowConfig) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(flowconfig.Table, flowconfig.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, flowconfig.UserTable, flowconfig.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *FlowConfigClient) Hooks() []Hook {
+	return c.hooks.FlowConfig
+}
+
+// Interceptors returns the client interceptors.
+func (c *FlowConfigClient) Interceptors() []Interceptor {
+	return c.inters.FlowConfig
+}
+
+func (c *FlowConfigClient) mutate(ctx context.Context, m *FlowConfigMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&FlowConfigCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&FlowConfigUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&FlowConfigUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&FlowConfigDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown FlowConfig mutation op: %q", m.Op())
 	}
 }
 
@@ -4747,6 +5097,38 @@ func (c *ItemClient) QuerySubtitleWanted(_m *Item) *SubtitleWantedQuery {
 	return query
 }
 
+// QueryAudioAnalysis queries the audio_analysis edge of a Item.
+func (c *ItemClient) QueryAudioAnalysis(_m *Item) *AudioAnalysisQuery {
+	query := (&AudioAnalysisClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(item.Table, item.FieldID, id),
+			sqlgraph.To(audioanalysis.Table, audioanalysis.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, item.AudioAnalysisTable, item.AudioAnalysisColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryUserLibraryEntries queries the user_library_entries edge of a Item.
+func (c *ItemClient) QueryUserLibraryEntries(_m *Item) *UserLibraryEntryQuery {
+	query := (&UserLibraryEntryClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(item.Table, item.FieldID, id),
+			sqlgraph.To(userlibraryentry.Table, userlibraryentry.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, item.UserLibraryEntriesTable, item.UserLibraryEntriesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *ItemClient) Hooks() []Hook {
 	return c.hooks.Item
@@ -6177,6 +6559,155 @@ func (c *MetadataCandidateClient) mutate(ctx context.Context, m *MetadataCandida
 	}
 }
 
+// MusicTasteProfileClient is a client for the MusicTasteProfile schema.
+type MusicTasteProfileClient struct {
+	config
+}
+
+// NewMusicTasteProfileClient returns a client for the MusicTasteProfile from the given config.
+func NewMusicTasteProfileClient(c config) *MusicTasteProfileClient {
+	return &MusicTasteProfileClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `musictasteprofile.Hooks(f(g(h())))`.
+func (c *MusicTasteProfileClient) Use(hooks ...Hook) {
+	c.hooks.MusicTasteProfile = append(c.hooks.MusicTasteProfile, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `musictasteprofile.Intercept(f(g(h())))`.
+func (c *MusicTasteProfileClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MusicTasteProfile = append(c.inters.MusicTasteProfile, interceptors...)
+}
+
+// Create returns a builder for creating a MusicTasteProfile entity.
+func (c *MusicTasteProfileClient) Create() *MusicTasteProfileCreate {
+	mutation := newMusicTasteProfileMutation(c.config, OpCreate)
+	return &MusicTasteProfileCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MusicTasteProfile entities.
+func (c *MusicTasteProfileClient) CreateBulk(builders ...*MusicTasteProfileCreate) *MusicTasteProfileCreateBulk {
+	return &MusicTasteProfileCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MusicTasteProfileClient) MapCreateBulk(slice any, setFunc func(*MusicTasteProfileCreate, int)) *MusicTasteProfileCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MusicTasteProfileCreateBulk{err: fmt.Errorf("calling to MusicTasteProfileClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MusicTasteProfileCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MusicTasteProfileCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MusicTasteProfile.
+func (c *MusicTasteProfileClient) Update() *MusicTasteProfileUpdate {
+	mutation := newMusicTasteProfileMutation(c.config, OpUpdate)
+	return &MusicTasteProfileUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MusicTasteProfileClient) UpdateOne(_m *MusicTasteProfile) *MusicTasteProfileUpdateOne {
+	mutation := newMusicTasteProfileMutation(c.config, OpUpdateOne, withMusicTasteProfile(_m))
+	return &MusicTasteProfileUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MusicTasteProfileClient) UpdateOneID(id int) *MusicTasteProfileUpdateOne {
+	mutation := newMusicTasteProfileMutation(c.config, OpUpdateOne, withMusicTasteProfileID(id))
+	return &MusicTasteProfileUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MusicTasteProfile.
+func (c *MusicTasteProfileClient) Delete() *MusicTasteProfileDelete {
+	mutation := newMusicTasteProfileMutation(c.config, OpDelete)
+	return &MusicTasteProfileDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MusicTasteProfileClient) DeleteOne(_m *MusicTasteProfile) *MusicTasteProfileDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MusicTasteProfileClient) DeleteOneID(id int) *MusicTasteProfileDeleteOne {
+	builder := c.Delete().Where(musictasteprofile.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MusicTasteProfileDeleteOne{builder}
+}
+
+// Query returns a query builder for MusicTasteProfile.
+func (c *MusicTasteProfileClient) Query() *MusicTasteProfileQuery {
+	return &MusicTasteProfileQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMusicTasteProfile},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MusicTasteProfile entity by its id.
+func (c *MusicTasteProfileClient) Get(ctx context.Context, id int) (*MusicTasteProfile, error) {
+	return c.Query().Where(musictasteprofile.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MusicTasteProfileClient) GetX(ctx context.Context, id int) *MusicTasteProfile {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUser queries the user edge of a MusicTasteProfile.
+func (c *MusicTasteProfileClient) QueryUser(_m *MusicTasteProfile) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(musictasteprofile.Table, musictasteprofile.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, musictasteprofile.UserTable, musictasteprofile.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *MusicTasteProfileClient) Hooks() []Hook {
+	return c.hooks.MusicTasteProfile
+}
+
+// Interceptors returns the client interceptors.
+func (c *MusicTasteProfileClient) Interceptors() []Interceptor {
+	return c.inters.MusicTasteProfile
+}
+
+func (c *MusicTasteProfileClient) mutate(ctx context.Context, m *MusicTasteProfileMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MusicTasteProfileCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MusicTasteProfileUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MusicTasteProfileUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MusicTasteProfileDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MusicTasteProfile mutation op: %q", m.Op())
+	}
+}
+
 // PendingReleaseClient is a client for the PendingRelease schema.
 type PendingReleaseClient struct {
 	config
@@ -6653,6 +7184,304 @@ func (c *PersonAliasClient) mutate(ctx context.Context, m *PersonAliasMutation) 
 		return (&PersonAliasDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown PersonAlias mutation op: %q", m.Op())
+	}
+}
+
+// PlayEventClient is a client for the PlayEvent schema.
+type PlayEventClient struct {
+	config
+}
+
+// NewPlayEventClient returns a client for the PlayEvent from the given config.
+func NewPlayEventClient(c config) *PlayEventClient {
+	return &PlayEventClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `playevent.Hooks(f(g(h())))`.
+func (c *PlayEventClient) Use(hooks ...Hook) {
+	c.hooks.PlayEvent = append(c.hooks.PlayEvent, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `playevent.Intercept(f(g(h())))`.
+func (c *PlayEventClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PlayEvent = append(c.inters.PlayEvent, interceptors...)
+}
+
+// Create returns a builder for creating a PlayEvent entity.
+func (c *PlayEventClient) Create() *PlayEventCreate {
+	mutation := newPlayEventMutation(c.config, OpCreate)
+	return &PlayEventCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PlayEvent entities.
+func (c *PlayEventClient) CreateBulk(builders ...*PlayEventCreate) *PlayEventCreateBulk {
+	return &PlayEventCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PlayEventClient) MapCreateBulk(slice any, setFunc func(*PlayEventCreate, int)) *PlayEventCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PlayEventCreateBulk{err: fmt.Errorf("calling to PlayEventClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PlayEventCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PlayEventCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PlayEvent.
+func (c *PlayEventClient) Update() *PlayEventUpdate {
+	mutation := newPlayEventMutation(c.config, OpUpdate)
+	return &PlayEventUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PlayEventClient) UpdateOne(_m *PlayEvent) *PlayEventUpdateOne {
+	mutation := newPlayEventMutation(c.config, OpUpdateOne, withPlayEvent(_m))
+	return &PlayEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PlayEventClient) UpdateOneID(id core.ID) *PlayEventUpdateOne {
+	mutation := newPlayEventMutation(c.config, OpUpdateOne, withPlayEventID(id))
+	return &PlayEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PlayEvent.
+func (c *PlayEventClient) Delete() *PlayEventDelete {
+	mutation := newPlayEventMutation(c.config, OpDelete)
+	return &PlayEventDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PlayEventClient) DeleteOne(_m *PlayEvent) *PlayEventDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PlayEventClient) DeleteOneID(id core.ID) *PlayEventDeleteOne {
+	builder := c.Delete().Where(playevent.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PlayEventDeleteOne{builder}
+}
+
+// Query returns a query builder for PlayEvent.
+func (c *PlayEventClient) Query() *PlayEventQuery {
+	return &PlayEventQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePlayEvent},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PlayEvent entity by its id.
+func (c *PlayEventClient) Get(ctx context.Context, id core.ID) (*PlayEvent, error) {
+	return c.Query().Where(playevent.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PlayEventClient) GetX(ctx context.Context, id core.ID) *PlayEvent {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUser queries the user edge of a PlayEvent.
+func (c *PlayEventClient) QueryUser(_m *PlayEvent) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(playevent.Table, playevent.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, playevent.UserTable, playevent.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *PlayEventClient) Hooks() []Hook {
+	return c.hooks.PlayEvent
+}
+
+// Interceptors returns the client interceptors.
+func (c *PlayEventClient) Interceptors() []Interceptor {
+	return c.inters.PlayEvent
+}
+
+func (c *PlayEventClient) mutate(ctx context.Context, m *PlayEventMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PlayEventCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PlayEventUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PlayEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PlayEventDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PlayEvent mutation op: %q", m.Op())
+	}
+}
+
+// PlayQueueClient is a client for the PlayQueue schema.
+type PlayQueueClient struct {
+	config
+}
+
+// NewPlayQueueClient returns a client for the PlayQueue from the given config.
+func NewPlayQueueClient(c config) *PlayQueueClient {
+	return &PlayQueueClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `playqueue.Hooks(f(g(h())))`.
+func (c *PlayQueueClient) Use(hooks ...Hook) {
+	c.hooks.PlayQueue = append(c.hooks.PlayQueue, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `playqueue.Intercept(f(g(h())))`.
+func (c *PlayQueueClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PlayQueue = append(c.inters.PlayQueue, interceptors...)
+}
+
+// Create returns a builder for creating a PlayQueue entity.
+func (c *PlayQueueClient) Create() *PlayQueueCreate {
+	mutation := newPlayQueueMutation(c.config, OpCreate)
+	return &PlayQueueCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PlayQueue entities.
+func (c *PlayQueueClient) CreateBulk(builders ...*PlayQueueCreate) *PlayQueueCreateBulk {
+	return &PlayQueueCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PlayQueueClient) MapCreateBulk(slice any, setFunc func(*PlayQueueCreate, int)) *PlayQueueCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PlayQueueCreateBulk{err: fmt.Errorf("calling to PlayQueueClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PlayQueueCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PlayQueueCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PlayQueue.
+func (c *PlayQueueClient) Update() *PlayQueueUpdate {
+	mutation := newPlayQueueMutation(c.config, OpUpdate)
+	return &PlayQueueUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PlayQueueClient) UpdateOne(_m *PlayQueue) *PlayQueueUpdateOne {
+	mutation := newPlayQueueMutation(c.config, OpUpdateOne, withPlayQueue(_m))
+	return &PlayQueueUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PlayQueueClient) UpdateOneID(id core.ID) *PlayQueueUpdateOne {
+	mutation := newPlayQueueMutation(c.config, OpUpdateOne, withPlayQueueID(id))
+	return &PlayQueueUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PlayQueue.
+func (c *PlayQueueClient) Delete() *PlayQueueDelete {
+	mutation := newPlayQueueMutation(c.config, OpDelete)
+	return &PlayQueueDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PlayQueueClient) DeleteOne(_m *PlayQueue) *PlayQueueDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PlayQueueClient) DeleteOneID(id core.ID) *PlayQueueDeleteOne {
+	builder := c.Delete().Where(playqueue.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PlayQueueDeleteOne{builder}
+}
+
+// Query returns a query builder for PlayQueue.
+func (c *PlayQueueClient) Query() *PlayQueueQuery {
+	return &PlayQueueQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePlayQueue},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PlayQueue entity by its id.
+func (c *PlayQueueClient) Get(ctx context.Context, id core.ID) (*PlayQueue, error) {
+	return c.Query().Where(playqueue.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PlayQueueClient) GetX(ctx context.Context, id core.ID) *PlayQueue {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUser queries the user edge of a PlayQueue.
+func (c *PlayQueueClient) QueryUser(_m *PlayQueue) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(playqueue.Table, playqueue.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, playqueue.UserTable, playqueue.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *PlayQueueClient) Hooks() []Hook {
+	return c.hooks.PlayQueue
+}
+
+// Interceptors returns the client interceptors.
+func (c *PlayQueueClient) Interceptors() []Interceptor {
+	return c.inters.PlayQueue
+}
+
+func (c *PlayQueueClient) mutate(ctx context.Context, m *PlayQueueMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PlayQueueCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PlayQueueUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PlayQueueUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PlayQueueDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PlayQueue mutation op: %q", m.Op())
 	}
 }
 
@@ -9707,6 +10536,86 @@ func (c *UserClient) QueryBlockedTitles(_m *User) *BlockedTitleQuery {
 	return query
 }
 
+// QueryMusicLibraryEntries queries the music_library_entries edge of a User.
+func (c *UserClient) QueryMusicLibraryEntries(_m *User) *UserLibraryEntryQuery {
+	query := (&UserLibraryEntryClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(userlibraryentry.Table, userlibraryentry.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.MusicLibraryEntriesTable, user.MusicLibraryEntriesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryPlayEvents queries the play_events edge of a User.
+func (c *UserClient) QueryPlayEvents(_m *User) *PlayEventQuery {
+	query := (&PlayEventClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(playevent.Table, playevent.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.PlayEventsTable, user.PlayEventsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryPlayQueues queries the play_queues edge of a User.
+func (c *UserClient) QueryPlayQueues(_m *User) *PlayQueueQuery {
+	query := (&PlayQueueClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(playqueue.Table, playqueue.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.PlayQueuesTable, user.PlayQueuesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryFlows queries the flows edge of a User.
+func (c *UserClient) QueryFlows(_m *User) *FlowConfigQuery {
+	query := (&FlowConfigClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(flowconfig.Table, flowconfig.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.FlowsTable, user.FlowsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryMusicTaste queries the music_taste edge of a User.
+func (c *UserClient) QueryMusicTaste(_m *User) *MusicTasteProfileQuery {
+	query := (&MusicTasteProfileClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(musictasteprofile.Table, musictasteprofile.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, user.MusicTasteTable, user.MusicTasteColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *UserClient) Hooks() []Hook {
 	return c.hooks.User
@@ -9897,6 +10806,171 @@ func (c *UserDataClient) mutate(ctx context.Context, m *UserDataMutation) (Value
 	}
 }
 
+// UserLibraryEntryClient is a client for the UserLibraryEntry schema.
+type UserLibraryEntryClient struct {
+	config
+}
+
+// NewUserLibraryEntryClient returns a client for the UserLibraryEntry from the given config.
+func NewUserLibraryEntryClient(c config) *UserLibraryEntryClient {
+	return &UserLibraryEntryClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `userlibraryentry.Hooks(f(g(h())))`.
+func (c *UserLibraryEntryClient) Use(hooks ...Hook) {
+	c.hooks.UserLibraryEntry = append(c.hooks.UserLibraryEntry, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `userlibraryentry.Intercept(f(g(h())))`.
+func (c *UserLibraryEntryClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UserLibraryEntry = append(c.inters.UserLibraryEntry, interceptors...)
+}
+
+// Create returns a builder for creating a UserLibraryEntry entity.
+func (c *UserLibraryEntryClient) Create() *UserLibraryEntryCreate {
+	mutation := newUserLibraryEntryMutation(c.config, OpCreate)
+	return &UserLibraryEntryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of UserLibraryEntry entities.
+func (c *UserLibraryEntryClient) CreateBulk(builders ...*UserLibraryEntryCreate) *UserLibraryEntryCreateBulk {
+	return &UserLibraryEntryCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UserLibraryEntryClient) MapCreateBulk(slice any, setFunc func(*UserLibraryEntryCreate, int)) *UserLibraryEntryCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UserLibraryEntryCreateBulk{err: fmt.Errorf("calling to UserLibraryEntryClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UserLibraryEntryCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UserLibraryEntryCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for UserLibraryEntry.
+func (c *UserLibraryEntryClient) Update() *UserLibraryEntryUpdate {
+	mutation := newUserLibraryEntryMutation(c.config, OpUpdate)
+	return &UserLibraryEntryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UserLibraryEntryClient) UpdateOne(_m *UserLibraryEntry) *UserLibraryEntryUpdateOne {
+	mutation := newUserLibraryEntryMutation(c.config, OpUpdateOne, withUserLibraryEntry(_m))
+	return &UserLibraryEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UserLibraryEntryClient) UpdateOneID(id core.ID) *UserLibraryEntryUpdateOne {
+	mutation := newUserLibraryEntryMutation(c.config, OpUpdateOne, withUserLibraryEntryID(id))
+	return &UserLibraryEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for UserLibraryEntry.
+func (c *UserLibraryEntryClient) Delete() *UserLibraryEntryDelete {
+	mutation := newUserLibraryEntryMutation(c.config, OpDelete)
+	return &UserLibraryEntryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UserLibraryEntryClient) DeleteOne(_m *UserLibraryEntry) *UserLibraryEntryDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UserLibraryEntryClient) DeleteOneID(id core.ID) *UserLibraryEntryDeleteOne {
+	builder := c.Delete().Where(userlibraryentry.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &UserLibraryEntryDeleteOne{builder}
+}
+
+// Query returns a query builder for UserLibraryEntry.
+func (c *UserLibraryEntryClient) Query() *UserLibraryEntryQuery {
+	return &UserLibraryEntryQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUserLibraryEntry},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a UserLibraryEntry entity by its id.
+func (c *UserLibraryEntryClient) Get(ctx context.Context, id core.ID) (*UserLibraryEntry, error) {
+	return c.Query().Where(userlibraryentry.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UserLibraryEntryClient) GetX(ctx context.Context, id core.ID) *UserLibraryEntry {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUser queries the user edge of a UserLibraryEntry.
+func (c *UserLibraryEntryClient) QueryUser(_m *UserLibraryEntry) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(userlibraryentry.Table, userlibraryentry.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, userlibraryentry.UserTable, userlibraryentry.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryItem queries the item edge of a UserLibraryEntry.
+func (c *UserLibraryEntryClient) QueryItem(_m *UserLibraryEntry) *ItemQuery {
+	query := (&ItemClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(userlibraryentry.Table, userlibraryentry.FieldID, id),
+			sqlgraph.To(item.Table, item.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, userlibraryentry.ItemTable, userlibraryentry.ItemColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *UserLibraryEntryClient) Hooks() []Hook {
+	return c.hooks.UserLibraryEntry
+}
+
+// Interceptors returns the client interceptors.
+func (c *UserLibraryEntryClient) Interceptors() []Interceptor {
+	return c.inters.UserLibraryEntry
+}
+
+func (c *UserLibraryEntryClient) mutate(ctx context.Context, m *UserLibraryEntryMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UserLibraryEntryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UserLibraryEntryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UserLibraryEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UserLibraryEntryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown UserLibraryEntry mutation op: %q", m.Op())
+	}
+}
+
 // WantedClient is a client for the Wanted schema.
 type WantedClient struct {
 	config
@@ -10065,29 +11139,31 @@ func (c *WantedClient) mutate(ctx context.Context, m *WantedMutation) (Value, er
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		APIKey, Activity, AuthSession, BlockedTitle, BlocklistEntry, Credential, Credit,
-		CustomFormat, DelayProfile, DisplayPreferences, Download, DownloadPathMapping,
-		EpisodeState, ExtraFile, FolderState, Genre, GenreAlias, HistoryEvent, Image,
-		ImportList, Invitation, Issue, IssueComment, Item, ItemLink, ItemLocalization,
-		ItemValue, Job, Library, LibraryRule, MediaSegment, MediaSource,
-		MetadataCandidate, PendingRelease, Person, PersonAlias, PluginConfig,
+		APIKey, Activity, AudioAnalysis, AuthSession, BlockedTitle, BlocklistEntry,
+		Credential, Credit, CustomFormat, DelayProfile, DisplayPreferences, Download,
+		DownloadPathMapping, EpisodeState, ExtraFile, FlowConfig, FolderState, Genre,
+		GenreAlias, HistoryEvent, Image, ImportList, Invitation, Issue, IssueComment,
+		Item, ItemLink, ItemLocalization, ItemValue, Job, Library, LibraryRule,
+		MediaSegment, MediaSource, MetadataCandidate, MusicTasteProfile,
+		PendingRelease, Person, PersonAlias, PlayEvent, PlayQueue, PluginConfig,
 		PluginContainer, Proxy, QualityDefinition, QualityProfile, ReleaseProfile,
 		Request, Setting, StorageJob, Studio, StudioName, SubtitleBlocklistEntry,
 		SubtitleHistoryEvent, SubtitleProfile, SubtitleProfileAssignment,
 		SubtitleSearchAttempt, SubtitleWanted, TitleRule, Trickplay, User, UserData,
-		Wanted []ent.Hook
+		UserLibraryEntry, Wanted []ent.Hook
 	}
 	inters struct {
-		APIKey, Activity, AuthSession, BlockedTitle, BlocklistEntry, Credential, Credit,
-		CustomFormat, DelayProfile, DisplayPreferences, Download, DownloadPathMapping,
-		EpisodeState, ExtraFile, FolderState, Genre, GenreAlias, HistoryEvent, Image,
-		ImportList, Invitation, Issue, IssueComment, Item, ItemLink, ItemLocalization,
-		ItemValue, Job, Library, LibraryRule, MediaSegment, MediaSource,
-		MetadataCandidate, PendingRelease, Person, PersonAlias, PluginConfig,
+		APIKey, Activity, AudioAnalysis, AuthSession, BlockedTitle, BlocklistEntry,
+		Credential, Credit, CustomFormat, DelayProfile, DisplayPreferences, Download,
+		DownloadPathMapping, EpisodeState, ExtraFile, FlowConfig, FolderState, Genre,
+		GenreAlias, HistoryEvent, Image, ImportList, Invitation, Issue, IssueComment,
+		Item, ItemLink, ItemLocalization, ItemValue, Job, Library, LibraryRule,
+		MediaSegment, MediaSource, MetadataCandidate, MusicTasteProfile,
+		PendingRelease, Person, PersonAlias, PlayEvent, PlayQueue, PluginConfig,
 		PluginContainer, Proxy, QualityDefinition, QualityProfile, ReleaseProfile,
 		Request, Setting, StorageJob, Studio, StudioName, SubtitleBlocklistEntry,
 		SubtitleHistoryEvent, SubtitleProfile, SubtitleProfileAssignment,
 		SubtitleSearchAttempt, SubtitleWanted, TitleRule, Trickplay, User, UserData,
-		Wanted []ent.Interceptor
+		UserLibraryEntry, Wanted []ent.Interceptor
 	}
 )

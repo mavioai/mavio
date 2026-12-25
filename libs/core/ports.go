@@ -63,6 +63,12 @@ type Store interface {
 	Genres() GenreRepository
 	ImportLists() ImportListRepository
 	MetadataCandidates() MetadataCandidateRepository
+	AudioAnalyses() AudioAnalysisRepository
+	UserLibrary() UserLibraryRepository
+	PlayEvents() PlayEventRepository
+	PlayQueues() PlayQueueRepository
+	Flows() FlowRepository
+	MusicTaste() MusicTasteRepository
 
 	// InTx runs fn in a transaction. The Store passed to fn is bound to the
 	// transaction; fn's error rolls it back.
@@ -427,4 +433,63 @@ type MediaSegmentRepository interface {
 	List(ctx context.Context, itemID ID) ([]MediaSegment, error)
 	// Replace sets an item's segments, removing any others.
 	Replace(ctx context.Context, itemID ID, segments []MediaSegment) error
+}
+
+// AudioAnalysisRepository stores per-track acoustic analysis results.
+type AudioAnalysisRepository interface {
+	Get(ctx context.Context, itemID ID) (AudioAnalysis, error)
+	GetMany(ctx context.Context, itemIDs []ID) (map[ID]AudioAnalysis, error)
+	Put(ctx context.Context, a *AudioAnalysis) error
+	// ListAll returns all analyzed tracks in the given library (or all libraries when NilID).
+	ListAll(ctx context.Context, libraryID ID, limit int) ([]AudioAnalysis, error)
+	Delete(ctx context.Context, itemID ID) error
+}
+
+// UserLibraryRepository stores users' personal music library shelves.
+type UserLibraryRepository interface {
+	Add(ctx context.Context, entry *UserLibraryEntry) error
+	Remove(ctx context.Context, userID, itemID ID) error
+	Has(ctx context.Context, userID, itemID ID) (bool, error)
+	List(ctx context.Context, userID ID, kind ItemKind, limit, offset int) ([]UserLibraryEntry, int, error)
+	SetPinned(ctx context.Context, userID, itemID ID, pinned bool) error
+}
+
+// PlayEventQuery filters play history events.
+type PlayEventQuery struct {
+	UserID ID
+	ItemID ID
+	Since  *time.Time
+	Until  *time.Time
+	Limit  int
+	Offset int
+}
+
+// PlayEventRepository stores append-only listening events.
+type PlayEventRepository interface {
+	Add(ctx context.Context, ev *PlayEvent) error
+	List(ctx context.Context, q PlayEventQuery) ([]PlayEvent, int, error)
+	MarkScrobbled(ctx context.Context, ids ...ID) error
+}
+
+// PlayQueueRepository stores users' persistent cross-device playback queues.
+type PlayQueueRepository interface {
+	Get(ctx context.Context, userID ID, deviceID string) (PlayQueue, error)
+	GetLatest(ctx context.Context, userID ID) (PlayQueue, error)
+	Put(ctx context.Context, q *PlayQueue) error
+	Delete(ctx context.Context, userID ID, deviceID string) error
+}
+
+// FlowRepository stores managed rotating discovery Flow configurations.
+type FlowRepository interface {
+	Get(ctx context.Context, id ID) (FlowConfig, error)
+	ListForUser(ctx context.Context, userID ID) ([]FlowConfig, error)
+	ListDue(ctx context.Context, now time.Time) ([]FlowConfig, error)
+	Put(ctx context.Context, f *FlowConfig) error
+	Delete(ctx context.Context, id ID) error
+}
+
+// MusicTasteRepository stores users' computed Sound Groups & taste profiles.
+type MusicTasteRepository interface {
+	Get(ctx context.Context, userID ID) (MusicTasteProfile, error)
+	Put(ctx context.Context, p *MusicTasteProfile) error
 }

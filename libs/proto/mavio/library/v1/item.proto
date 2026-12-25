@@ -351,6 +351,26 @@ message Item {
   // The kinds of the studios of studio_ids, in order: a JAV work names
   // its maker and its label apart. Set by GetItem.
   repeated StudioKind studio_kinds = 62;
+  // Music release metadata and cover-driven palette.
+  string release_type = 63;
+  string release_edition = 64;
+  string catalog_number = 65;
+  string disc_subtitle = 66;
+  string isrc = 67;
+  double popularity = 68;
+  bool temporary = 69;
+  CoverPalette palette = 70;
+  string playlist_mode = 71;
+}
+
+// CoverPalette holds cover-driven theme colors extracted from artwork.
+message CoverPalette {
+  string dominant = 1;
+  string vibrant = 2;
+  string muted = 3;
+  string dark_surface = 4;
+  string light_surface = 5;
+  string accent = 6;
 }
 
 // ExternalUrl is the page of an item or person on an external site.

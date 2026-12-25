@@ -12,6 +12,9 @@ type APIKey func(*sql.Selector)
 // Activity is the predicate function for activity builders.
 type Activity func(*sql.Selector)
 
+// AudioAnalysis is the predicate function for audioanalysis builders.
+type AudioAnalysis func(*sql.Selector)
+
 // AuthSession is the predicate function for authsession builders.
 type AuthSession func(*sql.Selector)
 
@@ -47,6 +50,9 @@ type EpisodeState func(*sql.Selector)
 
 // ExtraFile is the predicate function for extrafile builders.
 type ExtraFile func(*sql.Selector)
+
+// FlowConfig is the predicate function for flowconfig builders.
+type FlowConfig func(*sql.Selector)
 
 // FolderState is the predicate function for folderstate builders.
 type FolderState func(*sql.Selector)
@@ -105,6 +111,9 @@ type MediaSource func(*sql.Selector)
 // MetadataCandidate is the predicate function for metadatacandidate builders.
 type MetadataCandidate func(*sql.Selector)
 
+// MusicTasteProfile is the predicate function for musictasteprofile builders.
+type MusicTasteProfile func(*sql.Selector)
+
 // PendingRelease is the predicate function for pendingrelease builders.
 type PendingRelease func(*sql.Selector)
 
@@ -113,6 +122,12 @@ type Person func(*sql.Selector)
 
 // PersonAlias is the predicate function for personalias builders.
 type PersonAlias func(*sql.Selector)
+
+// PlayEvent is the predicate function for playevent builders.
+type PlayEvent func(*sql.Selector)
+
+// PlayQueue is the predicate function for playqueue builders.
+type PlayQueue func(*sql.Selector)
 
 // PluginConfig is the predicate function for pluginconfig builders.
 type PluginConfig func(*sql.Selector)
@@ -176,6 +191,9 @@ type User func(*sql.Selector)
 
 // UserData is the predicate function for userdata builders.
 type UserData func(*sql.Selector)
+
+// UserLibraryEntry is the predicate function for userlibraryentry builders.
+type UserLibraryEntry func(*sql.Selector)
 
 // Wanted is the predicate function for wanted builders.
 type Wanted func(*sql.Selector)

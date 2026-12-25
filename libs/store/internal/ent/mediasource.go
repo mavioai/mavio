@@ -46,6 +46,10 @@ type MediaSource struct {
 	Modified *time.Time `json:"modified,omitempty"`
 	// Duration holds the value of the "duration" field.
 	Duration time.Duration `json:"duration,omitempty"`
+	// CueStart holds the value of the "cue_start" field.
+	CueStart time.Duration `json:"cue_start,omitempty"`
+	// CueEnd holds the value of the "cue_end" field.
+	CueEnd time.Duration `json:"cue_end,omitempty"`
 	// Bitrate holds the value of the "bitrate" field.
 	Bitrate int64 `json:"bitrate,omitempty"`
 	// Streams holds the value of the "streams" field.
@@ -93,7 +97,7 @@ func (*MediaSource) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case mediasource.FieldID, mediasource.FieldItemID:
 			values[i] = new(core.ID)
-		case mediasource.FieldOrd, mediasource.FieldSize, mediasource.FieldDuration, mediasource.FieldBitrate:
+		case mediasource.FieldOrd, mediasource.FieldSize, mediasource.FieldDuration, mediasource.FieldCueStart, mediasource.FieldCueEnd, mediasource.FieldBitrate:
 			values[i] = new(sql.NullInt64)
 		case mediasource.FieldPath, mediasource.FieldDisc, mediasource.FieldName, mediasource.FieldEdition, mediasource.FieldHardSubLanguage, mediasource.FieldUncensored, mediasource.FieldContainer, mediasource.FieldFileHash:
 			values[i] = new(sql.NullString)
@@ -200,6 +204,18 @@ func (_m *MediaSource) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field duration", values[i])
 			} else if value.Valid {
 				_m.Duration = time.Duration(value.Int64)
+			}
+		case mediasource.FieldCueStart:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field cue_start", values[i])
+			} else if value.Valid {
+				_m.CueStart = time.Duration(value.Int64)
+			}
+		case mediasource.FieldCueEnd:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field cue_end", values[i])
+			} else if value.Valid {
+				_m.CueEnd = time.Duration(value.Int64)
 			}
 		case mediasource.FieldBitrate:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -325,6 +341,12 @@ func (_m *MediaSource) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("duration=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Duration))
+	builder.WriteString(", ")
+	builder.WriteString("cue_start=")
+	builder.WriteString(fmt.Sprintf("%v", _m.CueStart))
+	builder.WriteString(", ")
+	builder.WriteString("cue_end=")
+	builder.WriteString(fmt.Sprintf("%v", _m.CueEnd))
 	builder.WriteString(", ")
 	builder.WriteString("bitrate=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Bitrate))

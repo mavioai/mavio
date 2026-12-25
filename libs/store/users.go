@@ -73,6 +73,7 @@ func (r users) Create(ctx context.Context, u *core.User) error {
 		SetPreferences(u.Preferences).
 		SetHome(u.Home).
 		SetAdultPlacement(u.AdultPlacement).
+		SetMusicLibraryScope(u.MusicLibraryScope).
 		SetCreatedAt(orNow(u.CreatedAt)).
 		SetNillableLastLoginAt(u.LastLoginAt).
 		Save(ctx)
@@ -99,7 +100,8 @@ func (r users) Update(ctx context.Context, u *core.User) error {
 		SetPolicy(u.Policy).
 		SetPreferences(u.Preferences).
 		SetHome(u.Home).
-		SetAdultPlacement(u.AdultPlacement)
+		SetAdultPlacement(u.AdultPlacement).
+		SetMusicLibraryScope(u.MusicLibraryScope)
 	if id := accountID(u); id != nil {
 		update.SetAccountID(*id)
 	} else {
@@ -132,20 +134,21 @@ func accountID(u *core.User) *string {
 
 func toUser(u *ent.User) core.User {
 	out := core.User{
-		ID:             u.ID,
-		Name:           u.Name,
-		DisplayName:    u.DisplayName,
-		Kind:           u.Kind,
-		AuthProvider:   u.AuthProvider,
-		Restriction:    u.Restriction,
-		Disabled:       u.Disabled,
-		Access:         u.Access,
-		Policy:         u.Policy,
-		Preferences:    u.Preferences,
-		Home:           u.Home,
-		CreatedAt:      u.CreatedAt.UTC(),
-		AdultPlacement: u.AdultPlacement,
-		LastLoginAt:    utcPtr(u.LastLoginAt),
+		ID:                u.ID,
+		Name:              u.Name,
+		DisplayName:       u.DisplayName,
+		Kind:              u.Kind,
+		AuthProvider:      u.AuthProvider,
+		Restriction:       u.Restriction,
+		Disabled:          u.Disabled,
+		Access:            u.Access,
+		Policy:            u.Policy,
+		Preferences:       u.Preferences,
+		Home:              u.Home,
+		CreatedAt:         u.CreatedAt.UTC(),
+		AdultPlacement:    u.AdultPlacement,
+		MusicLibraryScope: u.MusicLibraryScope,
+		LastLoginAt:       utcPtr(u.LastLoginAt),
 	}
 	if u.AccountID != nil {
 		out.AccountID = *u.AccountID

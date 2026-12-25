@@ -209,6 +209,24 @@ func (s *Store) Jobs() core.JobQueue { return jobs{s} }
 // Scans returns the scan state repository.
 func (s *Store) Scans() core.ScanRepository { return scans{s} }
 
+// AudioAnalyses returns the audio analysis repository.
+func (s *Store) AudioAnalyses() core.AudioAnalysisRepository { return audioAnalyses{s} }
+
+// UserLibrary returns the personal music library repository.
+func (s *Store) UserLibrary() core.UserLibraryRepository { return userLibraryRepo{s} }
+
+// PlayEvents returns the listening history repository.
+func (s *Store) PlayEvents() core.PlayEventRepository { return playEventsRepo{s} }
+
+// PlayQueues returns the persistent play queue repository.
+func (s *Store) PlayQueues() core.PlayQueueRepository { return playQueuesRepo{s} }
+
+// Flows returns the Flow configuration repository.
+func (s *Store) Flows() core.FlowRepository { return flowsRepo{s} }
+
+// MusicTaste returns the user music taste profile repository.
+func (s *Store) MusicTaste() core.MusicTasteRepository { return musicTasteRepo{s} }
+
 // writeTx runs fn in a transaction, reusing the current one if any.
 func (s *Store) writeTx(ctx context.Context, fn func(tx *Store) error) error {
 	return s.InTx(ctx, func(tx core.Store) error { return fn(tx.(*Store)) })

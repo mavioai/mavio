@@ -465,3 +465,14 @@ erDiagram
 
 ### 14.3 设置
 `SubtitleSettings` 是服务端设置的一部分，即 Bazarr 的通用设置与同步设置，默认值同 Bazarr（`DefaultSubtitleSettings`）：单集与电影字幕的最低分（满分的百分比，90 与 70）；是否用文件来源的发布名描述视频；内嵌字幕流是否算作已有（被忽略时 PGS、VobSub 或 ASS 不算）；UTF-8 转换；下载后应用的 `Mods`；听障后缀（`hi`、`cc` 或 `sdh`）；不带语言的文件名（`SingleLanguage`）；字幕保存的 `Folder`（`current`，视频旁；`relative`，视频所在目录下的某个目录，以单个目录名指定；`metadata`，服务器元数据目录中该条目的目录）以及 `relative` 的 `CustomFolder`；升级（是否升级、每隔 `UpgradeInterval`、针对最近 `UpgradeDays`（0–30）天的字幕、是否包括手动下载的）；自适应搜索（首次失败后 `AdaptiveDelay`，之后每 `AdaptiveDelta` 一次；三周与一周）；单集与电影想要字幕的搜索间隔（至少一小时，0 为从不）；没有语言的音频流与内嵌字幕流的语言；是否跳过哈希；`LanguageEquals`（某语言的字幕算作另一语言）；电影与剧集是否按标签取得档案以及 `NoProfileTags`；以及 `Sync`：是否同步下载的字幕、仅在低于单集与电影阈值时还是总是同步、即使有其他字幕可作参照也对照音频、对照原始语言的音频流、排除的提供者与语言、最大偏移（60 秒）、帧率修正、黄金分割搜索，以及修正帧率时应用的质量界限（最低分、最大偏移 30 秒、缩放偏差 0.1）；以及 `Translation`，即 Lingarr 的设置，默认值同 Lingarr：翻译未指定翻译器时使用的 `Translator`（`<插件>/<翻译器>` 或 AI 模型 `ai/<提供商>/<模型>`，为空时用第一个已启用的插件翻译器）与依次尝试的 `FallbackTranslators`；译文记录时的 `DefaultScore`（满分的百分比，50）；AI 的系统与用户提示 `Prompt`、`UserPrompt` 及校对的提示（`ProofreadPrompt`、`ProofreadUserPrompt`），含 `{sourceLanguage}`、`{lineToTranslate}` 等占位符；字幕条前后的上下文条数（`ContextBefore`、`ContextAfter`，0–50，各 2）及其是否附带译文（`TranslatedContext`）；AI 模型是否一次翻译一批（`Batch`，开启）字幕条，至多 `MaxBatchSize` 条（50；0 为整个字幕），并按 `Concurrency` 段并发执行（1–4，默认 4）；语言是否以代码而非英文名称表示（`LanguageCodes`）；被限速或不可用的请求的最大重试次数 `MaxRetries`（5），间隔 `RetryDelay`（1 秒）每次乘以 `RetryMultiplier`（2）；请求超时 `RequestTimeout`（5 分钟）；`StripFormatting`、`PreserveLineBreaks`、`FixOverlaps`；译文的 `Validation`（是否校验、最大文件大小 1 MiB、字幕条长度 2–500 字符与时长 500 毫秒–10 秒）；以及 `Automation`（是否启用，每隔至少一小时的 `Interval`（24 小时），从 `SourceLanguages` 中语言的字幕为至多 `MaxPerRun`（10）部电影与单集翻译缺少的字幕，仅限文件早于 `MovieAge` 与 `EpisodeAge` 的）。
+
+## 15. 音乐
+
+音乐在现有 `Item`、`MediaSource` 与 `User` 上扩展音乐属性（`Item` 上增加 `ReleaseType`、`CatalogNumber`、`RecordLabel`、`ISRC`、`Explicit`、`Palette` / `CoverPalette`、`PlaylistMode`、`SmartRules`；`MediaSource` 上增加 `CueStart`/`CueEnd`；`User` 上增加 `MusicLibraryScope`），并引入 6 个专用音乐实体与仓储端口（[音乐 §2](music.zh-CN.md)）：
+
+* `AudioAnalysis`：按 `ItemID` 索引的单曲声学画像——ITU-R BS.1770-4 `LoudnessLUFS` 与 `TruePeakDBTP`、`FadeIn`/`FadeOut` 淡入淡出点、`BPM`/`BPMConfidence`、`MusicalKey`/`KeyConfidence`、`Energy`/`Danceability`/`Valence`/`Acousticness`、128 点 `WaveformPeaks`、声学指纹 `Fingerprint` 与可选神经嵌入 `Embedding`（`EmbeddingModel`）。
+* `UserLibraryEntry`：按用户隔离的个人音乐书架（“我的曲库”），绑定 `(UserID, ItemID)` 与 `Pinned`/`AddedAt`。
+* `PlayEvent`：不可变听歌流水，记录 `(UserID, ItemID, PlayedAt)`、`DurationPlayed`、`Completed` 与 `Source`，支撑统计、On Repeat 与 Scrobble。
+* `PlayQueue`：服务端持久化的跨设备播放队列，按 `(UserID, DeviceID)` 存储有序 `ItemIDs`、`CurrentIndex`、`Position`、`Shuffle` 与 `RepeatMode`（`off`、`all`、`one`）。
+* `FlowConfig`：按用户配置的轮换发现漫游（Flow），包含 `SeedKind`、`SeedValue`、`TargetCount`、`RotateEveryHours`、`DownloadBudgetMB`、`PlaylistID`、`Enabled`、`LastRotatedAt`、`NextRotateAt`。
+* `MusicTasteProfile`：按用户计算的声学口味画像（`TopGenres` 与多个 `TasteGroup` 听感分组，含 `MeanBPM`/`MeanEnergy`/`MeanValence` 与代表曲目 `TrackIDs`）。

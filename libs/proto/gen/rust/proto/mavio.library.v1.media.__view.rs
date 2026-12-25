@@ -47,6 +47,16 @@ pub struct MediaSourceView<'a> {
     ///
     /// Field 12: `remote`
     pub remote: ::core::option::Option<bool>,
+    /// Time slice within a single-file CUE album image; unset for standalone files.
+    ///
+    /// Field 13: `cue_start`
+    pub cue_start: ::buffa::MessageFieldView<
+        ::buffa_types::google::protobuf::__buffa::view::DurationView<'a>,
+    >,
+    /// Field 14: `cue_end`
+    pub cue_end: ::buffa::MessageFieldView<
+        ::buffa_types::google::protobuf::__buffa::view::DurationView<'a>,
+    >,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for MediaSourceView<'a> {
@@ -177,6 +187,48 @@ impl<'a> ::buffa::MessageView<'a> for MediaSourceView<'a> {
                 )?;
                 view.remote = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            13u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                match view.cue_start.as_mut() {
+                    Some(existing) => {
+                        ::buffa::MessageView::merge_into_view(existing, sub, __sub_ctx)?
+                    }
+                    None => {
+                        view.cue_start = ::buffa::MessageFieldView::set(
+                            <::buffa_types::google::protobuf::__buffa::view::DurationView as ::buffa::MessageView>::decode_view_ctx(
+                                sub,
+                                __sub_ctx,
+                            )?,
+                        );
+                    }
+                }
+            }
+            14u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                match view.cue_end.as_mut() {
+                    Some(existing) => {
+                        ::buffa::MessageView::merge_into_view(existing, sub, __sub_ctx)?
+                    }
+                    None => {
+                        view.cue_end = ::buffa::MessageFieldView::set(
+                            <::buffa_types::google::protobuf::__buffa::view::DurationView as ::buffa::MessageView>::decode_view_ctx(
+                                sub,
+                                __sub_ctx,
+                            )?,
+                        );
+                    }
+                }
+            }
             9u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -273,6 +325,24 @@ impl<'a> ::buffa::MessageView<'a> for MediaSourceView<'a> {
                 None => ::buffa::MessageField::none(),
             },
             remote: self.remote,
+            cue_start: match self.cue_start.as_option() {
+                Some(v) => {
+                    ::buffa::MessageField::<
+                        ::buffa_types::google::protobuf::Duration,
+                        ::buffa::Inline<::buffa_types::google::protobuf::Duration>,
+                    >::some(v.to_owned_from_source(__buffa_src)?)
+                }
+                None => ::buffa::MessageField::none(),
+            },
+            cue_end: match self.cue_end.as_option() {
+                Some(v) => {
+                    ::buffa::MessageField::<
+                        ::buffa_types::google::protobuf::Duration,
+                        ::buffa::Inline<::buffa_types::google::protobuf::Duration>,
+                    >::some(v.to_owned_from_source(__buffa_src)?)
+                }
+                None => ::buffa::MessageField::none(),
+            },
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -340,6 +410,22 @@ impl<'a> ::buffa::ViewEncode<'a> for MediaSourceView<'a> {
         if self.remote.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if self.cue_start.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.cue_start.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.cue_end.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.cue_end.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -406,6 +492,22 @@ impl<'a> ::buffa::ViewEncode<'a> for MediaSourceView<'a> {
         }
         if let Some(v) = self.remote {
             ::buffa::types::put_bool_field(12u32, v, buf);
+        }
+        if self.cue_start.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                13u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.cue_start.write_to(__cache, buf);
+        }
+        if self.cue_end.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                14u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.cue_end.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -578,6 +680,26 @@ impl MediaSourceOwnedView {
     #[must_use]
     pub fn remote(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().remote
+    }
+    /// Time slice within a single-file CUE album image; unset for standalone files.
+    ///
+    /// Field 13: `cue_start`
+    #[must_use]
+    pub fn cue_start(
+        &self,
+    ) -> &::buffa::MessageFieldView<
+        ::buffa_types::google::protobuf::__buffa::view::DurationView<'_>,
+    > {
+        &self.0.reborrow().cue_start
+    }
+    /// Field 14: `cue_end`
+    #[must_use]
+    pub fn cue_end(
+        &self,
+    ) -> &::buffa::MessageFieldView<
+        ::buffa_types::google::protobuf::__buffa::view::DurationView<'_>,
+    > {
+        &self.0.reborrow().cue_end
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<MediaSourceView<'static>>>

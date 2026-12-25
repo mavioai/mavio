@@ -125,124 +125,140 @@ public nonisolated enum Mavio_Library_V1_VideoRange: SwiftProtobuf.Enum, Swift.C
 }
 
 /// MediaSource is one playable version of an item.
-public nonisolated struct Mavio_Library_V1_MediaSource: Sendable {
+public nonisolated struct Mavio_Library_V1_MediaSource: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
   public var id: String {
-    get {_id ?? String()}
-    set {_id = newValue}
+    get {_storage._id ?? String()}
+    set {_uniqueStorage()._id = newValue}
   }
   /// Returns true if `id` has been explicitly set.
-  public var hasID: Bool {self._id != nil}
+  public var hasID: Bool {_storage._id != nil}
   /// Clears the value of `id`. Subsequent reads from it will return its default value.
-  public mutating func clearID() {self._id = nil}
+  public mutating func clearID() {_uniqueStorage()._id = nil}
 
   public var itemID: String {
-    get {_itemID ?? String()}
-    set {_itemID = newValue}
+    get {_storage._itemID ?? String()}
+    set {_uniqueStorage()._itemID = newValue}
   }
   /// Returns true if `itemID` has been explicitly set.
-  public var hasItemID: Bool {self._itemID != nil}
+  public var hasItemID: Bool {_storage._itemID != nil}
   /// Clears the value of `itemID`. Subsequent reads from it will return its default value.
-  public mutating func clearItemID() {self._itemID = nil}
+  public mutating func clearItemID() {_uniqueStorage()._itemID = nil}
 
   public var path: String {
-    get {_path ?? String()}
-    set {_path = newValue}
+    get {_storage._path ?? String()}
+    set {_uniqueStorage()._path = newValue}
   }
   /// Returns true if `path` has been explicitly set.
-  public var hasPath: Bool {self._path != nil}
+  public var hasPath: Bool {_storage._path != nil}
   /// Clears the value of `path`. Subsequent reads from it will return its default value.
-  public mutating func clearPath() {self._path = nil}
+  public mutating func clearPath() {_uniqueStorage()._path = nil}
 
   /// Distinguishes versions of the same item, e.g. "4K HDR".
   public var name: String {
-    get {_name ?? String()}
-    set {_name = newValue}
+    get {_storage._name ?? String()}
+    set {_uniqueStorage()._name = newValue}
   }
   /// Returns true if `name` has been explicitly set.
-  public var hasName: Bool {self._name != nil}
+  public var hasName: Bool {_storage._name != nil}
   /// Clears the value of `name`. Subsequent reads from it will return its default value.
-  public mutating func clearName() {self._name = nil}
+  public mutating func clearName() {_uniqueStorage()._name = nil}
 
   /// ffprobe format name, e.g. "matroska,webm".
   public var container: String {
-    get {_container ?? String()}
-    set {_container = newValue}
+    get {_storage._container ?? String()}
+    set {_uniqueStorage()._container = newValue}
   }
   /// Returns true if `container` has been explicitly set.
-  public var hasContainer: Bool {self._container != nil}
+  public var hasContainer: Bool {_storage._container != nil}
   /// Clears the value of `container`. Subsequent reads from it will return its default value.
-  public mutating func clearContainer() {self._container = nil}
+  public mutating func clearContainer() {_uniqueStorage()._container = nil}
 
   public var sizeBytes: Int64 {
-    get {_sizeBytes ?? 0}
-    set {_sizeBytes = newValue}
+    get {_storage._sizeBytes ?? 0}
+    set {_uniqueStorage()._sizeBytes = newValue}
   }
   /// Returns true if `sizeBytes` has been explicitly set.
-  public var hasSizeBytes: Bool {self._sizeBytes != nil}
+  public var hasSizeBytes: Bool {_storage._sizeBytes != nil}
   /// Clears the value of `sizeBytes`. Subsequent reads from it will return its default value.
-  public mutating func clearSizeBytes() {self._sizeBytes = nil}
+  public mutating func clearSizeBytes() {_uniqueStorage()._sizeBytes = nil}
 
   public var duration: SwiftProtobuf.Google_Protobuf_Duration {
-    get {_duration ?? SwiftProtobuf.Google_Protobuf_Duration()}
-    set {_duration = newValue}
+    get {_storage._duration ?? SwiftProtobuf.Google_Protobuf_Duration()}
+    set {_uniqueStorage()._duration = newValue}
   }
   /// Returns true if `duration` has been explicitly set.
-  public var hasDuration: Bool {self._duration != nil}
+  public var hasDuration: Bool {_storage._duration != nil}
   /// Clears the value of `duration`. Subsequent reads from it will return its default value.
-  public mutating func clearDuration() {self._duration = nil}
+  public mutating func clearDuration() {_uniqueStorage()._duration = nil}
 
   /// Bits per second, whole file.
   public var bitrate: Int64 {
-    get {_bitrate ?? 0}
-    set {_bitrate = newValue}
+    get {_storage._bitrate ?? 0}
+    set {_uniqueStorage()._bitrate = newValue}
   }
   /// Returns true if `bitrate` has been explicitly set.
-  public var hasBitrate: Bool {self._bitrate != nil}
+  public var hasBitrate: Bool {_storage._bitrate != nil}
   /// Clears the value of `bitrate`. Subsequent reads from it will return its default value.
-  public mutating func clearBitrate() {self._bitrate = nil}
+  public mutating func clearBitrate() {_uniqueStorage()._bitrate = nil}
 
-  public var streams: [Mavio_Library_V1_MediaStream] = []
+  public var streams: [Mavio_Library_V1_MediaStream] {
+    get {_storage._streams}
+    set {_uniqueStorage()._streams = newValue}
+  }
 
-  public var chapters: [Mavio_Library_V1_Chapter] = []
+  public var chapters: [Mavio_Library_V1_Chapter] {
+    get {_storage._chapters}
+    set {_uniqueStorage()._chapters = newValue}
+  }
 
   public var probeTime: SwiftProtobuf.Google_Protobuf_Timestamp {
-    get {_probeTime ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
-    set {_probeTime = newValue}
+    get {_storage._probeTime ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_uniqueStorage()._probeTime = newValue}
   }
   /// Returns true if `probeTime` has been explicitly set.
-  public var hasProbeTime: Bool {self._probeTime != nil}
+  public var hasProbeTime: Bool {_storage._probeTime != nil}
   /// Clears the value of `probeTime`. Subsequent reads from it will return its default value.
-  public mutating func clearProbeTime() {self._probeTime = nil}
+  public mutating func clearProbeTime() {_uniqueStorage()._probeTime = nil}
 
   /// Read over HTTP from where a media source provider plugin says, not
   /// from a file; its path is the URL.
   public var remote: Bool {
-    get {_remote ?? false}
-    set {_remote = newValue}
+    get {_storage._remote ?? false}
+    set {_uniqueStorage()._remote = newValue}
   }
   /// Returns true if `remote` has been explicitly set.
-  public var hasRemote: Bool {self._remote != nil}
+  public var hasRemote: Bool {_storage._remote != nil}
   /// Clears the value of `remote`. Subsequent reads from it will return its default value.
-  public mutating func clearRemote() {self._remote = nil}
+  public mutating func clearRemote() {_uniqueStorage()._remote = nil}
+
+  /// Time slice within a single-file CUE album image; unset for standalone files.
+  public var cueStart: SwiftProtobuf.Google_Protobuf_Duration {
+    get {_storage._cueStart ?? SwiftProtobuf.Google_Protobuf_Duration()}
+    set {_uniqueStorage()._cueStart = newValue}
+  }
+  /// Returns true if `cueStart` has been explicitly set.
+  public var hasCueStart: Bool {_storage._cueStart != nil}
+  /// Clears the value of `cueStart`. Subsequent reads from it will return its default value.
+  public mutating func clearCueStart() {_uniqueStorage()._cueStart = nil}
+
+  public var cueEnd: SwiftProtobuf.Google_Protobuf_Duration {
+    get {_storage._cueEnd ?? SwiftProtobuf.Google_Protobuf_Duration()}
+    set {_uniqueStorage()._cueEnd = newValue}
+  }
+  /// Returns true if `cueEnd` has been explicitly set.
+  public var hasCueEnd: Bool {_storage._cueEnd != nil}
+  /// Clears the value of `cueEnd`. Subsequent reads from it will return its default value.
+  public mutating func clearCueEnd() {_uniqueStorage()._cueEnd = nil}
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
-  fileprivate var _id: String? = nil
-  fileprivate var _itemID: String? = nil
-  fileprivate var _path: String? = nil
-  fileprivate var _name: String? = nil
-  fileprivate var _container: String? = nil
-  fileprivate var _sizeBytes: Int64? = nil
-  fileprivate var _duration: SwiftProtobuf.Google_Protobuf_Duration? = nil
-  fileprivate var _bitrate: Int64? = nil
-  fileprivate var _probeTime: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
-  fileprivate var _remote: Bool? = nil
+  fileprivate var _storage = _StorageClass.defaultInstance
 }
 
 /// DolbyVision is a Dolby Vision configuration record.
@@ -721,88 +737,160 @@ nonisolated extension Mavio_Library_V1_VideoRange: SwiftProtobuf._ProtoNameProvi
 
 nonisolated extension Mavio_Library_V1_MediaSource: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".MediaSource"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{3}item_id\0\u{1}path\0\u{1}name\0\u{1}container\0\u{3}size_bytes\0\u{1}duration\0\u{1}bitrate\0\u{1}streams\0\u{1}chapters\0\u{3}probe_time\0\u{1}remote\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{3}item_id\0\u{1}path\0\u{1}name\0\u{1}container\0\u{3}size_bytes\0\u{1}duration\0\u{1}bitrate\0\u{1}streams\0\u{1}chapters\0\u{3}probe_time\0\u{1}remote\0\u{3}cue_start\0\u{3}cue_end\0")
+
+  fileprivate class _StorageClass {
+    var _id: String? = nil
+    var _itemID: String? = nil
+    var _path: String? = nil
+    var _name: String? = nil
+    var _container: String? = nil
+    var _sizeBytes: Int64? = nil
+    var _duration: SwiftProtobuf.Google_Protobuf_Duration? = nil
+    var _bitrate: Int64? = nil
+    var _streams: [Mavio_Library_V1_MediaStream] = []
+    var _chapters: [Mavio_Library_V1_Chapter] = []
+    var _probeTime: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+    var _remote: Bool? = nil
+    var _cueStart: SwiftProtobuf.Google_Protobuf_Duration? = nil
+    var _cueEnd: SwiftProtobuf.Google_Protobuf_Duration? = nil
+
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _id = source._id
+      _itemID = source._itemID
+      _path = source._path
+      _name = source._name
+      _container = source._container
+      _sizeBytes = source._sizeBytes
+      _duration = source._duration
+      _bitrate = source._bitrate
+      _streams = source._streams
+      _chapters = source._chapters
+      _probeTime = source._probeTime
+      _remote = source._remote
+      _cueStart = source._cueStart
+      _cueEnd = source._cueEnd
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
-    while let fieldNumber = try decoder.nextFieldNumber() {
-      // The use of inline closures is to circumvent an issue where the compiler
-      // allocates stack space for every case branch when no optimizations are
-      // enabled. https://github.com/apple/swift-protobuf/issues/1034
-      switch fieldNumber {
-      case 1: try { try decoder.decodeSingularStringField(value: &self._id) }()
-      case 2: try { try decoder.decodeSingularStringField(value: &self._itemID) }()
-      case 3: try { try decoder.decodeSingularStringField(value: &self._path) }()
-      case 4: try { try decoder.decodeSingularStringField(value: &self._name) }()
-      case 5: try { try decoder.decodeSingularStringField(value: &self._container) }()
-      case 6: try { try decoder.decodeSingularInt64Field(value: &self._sizeBytes) }()
-      case 7: try { try decoder.decodeSingularMessageField(value: &self._duration) }()
-      case 8: try { try decoder.decodeSingularInt64Field(value: &self._bitrate) }()
-      case 9: try { try decoder.decodeRepeatedMessageField(value: &self.streams) }()
-      case 10: try { try decoder.decodeRepeatedMessageField(value: &self.chapters) }()
-      case 11: try { try decoder.decodeSingularMessageField(value: &self._probeTime) }()
-      case 12: try { try decoder.decodeSingularBoolField(value: &self._remote) }()
-      default: break
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeSingularStringField(value: &_storage._id) }()
+        case 2: try { try decoder.decodeSingularStringField(value: &_storage._itemID) }()
+        case 3: try { try decoder.decodeSingularStringField(value: &_storage._path) }()
+        case 4: try { try decoder.decodeSingularStringField(value: &_storage._name) }()
+        case 5: try { try decoder.decodeSingularStringField(value: &_storage._container) }()
+        case 6: try { try decoder.decodeSingularInt64Field(value: &_storage._sizeBytes) }()
+        case 7: try { try decoder.decodeSingularMessageField(value: &_storage._duration) }()
+        case 8: try { try decoder.decodeSingularInt64Field(value: &_storage._bitrate) }()
+        case 9: try { try decoder.decodeRepeatedMessageField(value: &_storage._streams) }()
+        case 10: try { try decoder.decodeRepeatedMessageField(value: &_storage._chapters) }()
+        case 11: try { try decoder.decodeSingularMessageField(value: &_storage._probeTime) }()
+        case 12: try { try decoder.decodeSingularBoolField(value: &_storage._remote) }()
+        case 13: try { try decoder.decodeSingularMessageField(value: &_storage._cueStart) }()
+        case 14: try { try decoder.decodeSingularMessageField(value: &_storage._cueEnd) }()
+        default: break
+        }
       }
     }
   }
 
   public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
-    // The use of inline closures is to circumvent an issue where the compiler
-    // allocates stack space for every if/case branch local when no optimizations
-    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
-    // https://github.com/apple/swift-protobuf/issues/1182
-    try { if let v = self._id {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
-    } }()
-    try { if let v = self._itemID {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
-    } }()
-    try { if let v = self._path {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
-    } }()
-    try { if let v = self._name {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
-    } }()
-    try { if let v = self._container {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 5)
-    } }()
-    try { if let v = self._sizeBytes {
-      try visitor.visitSingularInt64Field(value: v, fieldNumber: 6)
-    } }()
-    try { if let v = self._duration {
-      try visitor.visitSingularMessageField(value: v, fieldNumber: 7)
-    } }()
-    try { if let v = self._bitrate {
-      try visitor.visitSingularInt64Field(value: v, fieldNumber: 8)
-    } }()
-    if !self.streams.isEmpty {
-      try visitor.visitRepeatedMessageField(value: self.streams, fieldNumber: 9)
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      try { if let v = _storage._id {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+      } }()
+      try { if let v = _storage._itemID {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+      } }()
+      try { if let v = _storage._path {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+      } }()
+      try { if let v = _storage._name {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+      } }()
+      try { if let v = _storage._container {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 5)
+      } }()
+      try { if let v = _storage._sizeBytes {
+        try visitor.visitSingularInt64Field(value: v, fieldNumber: 6)
+      } }()
+      try { if let v = _storage._duration {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 7)
+      } }()
+      try { if let v = _storage._bitrate {
+        try visitor.visitSingularInt64Field(value: v, fieldNumber: 8)
+      } }()
+      if !_storage._streams.isEmpty {
+        try visitor.visitRepeatedMessageField(value: _storage._streams, fieldNumber: 9)
+      }
+      if !_storage._chapters.isEmpty {
+        try visitor.visitRepeatedMessageField(value: _storage._chapters, fieldNumber: 10)
+      }
+      try { if let v = _storage._probeTime {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 11)
+      } }()
+      try { if let v = _storage._remote {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 12)
+      } }()
+      try { if let v = _storage._cueStart {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 13)
+      } }()
+      try { if let v = _storage._cueEnd {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 14)
+      } }()
     }
-    if !self.chapters.isEmpty {
-      try visitor.visitRepeatedMessageField(value: self.chapters, fieldNumber: 10)
-    }
-    try { if let v = self._probeTime {
-      try visitor.visitSingularMessageField(value: v, fieldNumber: 11)
-    } }()
-    try { if let v = self._remote {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 12)
-    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Mavio_Library_V1_MediaSource, rhs: Mavio_Library_V1_MediaSource) -> Bool {
-    if lhs._id != rhs._id {return false}
-    if lhs._itemID != rhs._itemID {return false}
-    if lhs._path != rhs._path {return false}
-    if lhs._name != rhs._name {return false}
-    if lhs._container != rhs._container {return false}
-    if lhs._sizeBytes != rhs._sizeBytes {return false}
-    if lhs._duration != rhs._duration {return false}
-    if lhs._bitrate != rhs._bitrate {return false}
-    if lhs.streams != rhs.streams {return false}
-    if lhs.chapters != rhs.chapters {return false}
-    if lhs._probeTime != rhs._probeTime {return false}
-    if lhs._remote != rhs._remote {return false}
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._id != rhs_storage._id {return false}
+        if _storage._itemID != rhs_storage._itemID {return false}
+        if _storage._path != rhs_storage._path {return false}
+        if _storage._name != rhs_storage._name {return false}
+        if _storage._container != rhs_storage._container {return false}
+        if _storage._sizeBytes != rhs_storage._sizeBytes {return false}
+        if _storage._duration != rhs_storage._duration {return false}
+        if _storage._bitrate != rhs_storage._bitrate {return false}
+        if _storage._streams != rhs_storage._streams {return false}
+        if _storage._chapters != rhs_storage._chapters {return false}
+        if _storage._probeTime != rhs_storage._probeTime {return false}
+        if _storage._remote != rhs_storage._remote {return false}
+        if _storage._cueStart != rhs_storage._cueStart {return false}
+        if _storage._cueEnd != rhs_storage._cueEnd {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

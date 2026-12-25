@@ -10,6 +10,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/activity"
 	"github.com/mavioai/mavio/libs/store/internal/ent/apikey"
+	"github.com/mavioai/mavio/libs/store/internal/ent/audioanalysis"
 	"github.com/mavioai/mavio/libs/store/internal/ent/authsession"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blockedtitle"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blocklistentry"
@@ -22,6 +23,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/downloadpathmapping"
 	"github.com/mavioai/mavio/libs/store/internal/ent/episodestate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/extrafile"
+	"github.com/mavioai/mavio/libs/store/internal/ent/flowconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/folderstate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/genre"
 	"github.com/mavioai/mavio/libs/store/internal/ent/genrealias"
@@ -41,9 +43,12 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
 	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/musictasteprofile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
 	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
+	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
+	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/plugincontainer"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
@@ -66,6 +71,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
+	"github.com/mavioai/mavio/libs/store/internal/ent/userlibraryentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/wanted"
 )
 
@@ -177,6 +183,33 @@ func (f TraverseActivity) Traverse(ctx context.Context, q ent.Query) error {
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *ent.ActivityQuery", q)
+}
+
+// The AudioAnalysisFunc type is an adapter to allow the use of ordinary function as a Querier.
+type AudioAnalysisFunc func(context.Context, *ent.AudioAnalysisQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f AudioAnalysisFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.AudioAnalysisQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.AudioAnalysisQuery", q)
+}
+
+// The TraverseAudioAnalysis type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseAudioAnalysis func(context.Context, *ent.AudioAnalysisQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseAudioAnalysis) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseAudioAnalysis) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.AudioAnalysisQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.AudioAnalysisQuery", q)
 }
 
 // The AuthSessionFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -501,6 +534,33 @@ func (f TraverseExtraFile) Traverse(ctx context.Context, q ent.Query) error {
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *ent.ExtraFileQuery", q)
+}
+
+// The FlowConfigFunc type is an adapter to allow the use of ordinary function as a Querier.
+type FlowConfigFunc func(context.Context, *ent.FlowConfigQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f FlowConfigFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.FlowConfigQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.FlowConfigQuery", q)
+}
+
+// The TraverseFlowConfig type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseFlowConfig func(context.Context, *ent.FlowConfigQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseFlowConfig) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseFlowConfig) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.FlowConfigQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.FlowConfigQuery", q)
 }
 
 // The FolderStateFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -1016,6 +1076,33 @@ func (f TraverseMetadataCandidate) Traverse(ctx context.Context, q ent.Query) er
 	return fmt.Errorf("unexpected query type %T. expect *ent.MetadataCandidateQuery", q)
 }
 
+// The MusicTasteProfileFunc type is an adapter to allow the use of ordinary function as a Querier.
+type MusicTasteProfileFunc func(context.Context, *ent.MusicTasteProfileQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f MusicTasteProfileFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.MusicTasteProfileQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.MusicTasteProfileQuery", q)
+}
+
+// The TraverseMusicTasteProfile type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseMusicTasteProfile func(context.Context, *ent.MusicTasteProfileQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseMusicTasteProfile) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseMusicTasteProfile) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MusicTasteProfileQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.MusicTasteProfileQuery", q)
+}
+
 // The PendingReleaseFunc type is an adapter to allow the use of ordinary function as a Querier.
 type PendingReleaseFunc func(context.Context, *ent.PendingReleaseQuery) (ent.Value, error)
 
@@ -1095,6 +1182,60 @@ func (f TraversePersonAlias) Traverse(ctx context.Context, q ent.Query) error {
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *ent.PersonAliasQuery", q)
+}
+
+// The PlayEventFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PlayEventFunc func(context.Context, *ent.PlayEventQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PlayEventFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PlayEventQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PlayEventQuery", q)
+}
+
+// The TraversePlayEvent type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePlayEvent func(context.Context, *ent.PlayEventQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePlayEvent) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePlayEvent) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PlayEventQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PlayEventQuery", q)
+}
+
+// The PlayQueueFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PlayQueueFunc func(context.Context, *ent.PlayQueueQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PlayQueueFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PlayQueueQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PlayQueueQuery", q)
+}
+
+// The TraversePlayQueue type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePlayQueue func(context.Context, *ent.PlayQueueQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePlayQueue) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePlayQueue) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PlayQueueQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PlayQueueQuery", q)
 }
 
 // The PluginConfigFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -1664,6 +1805,33 @@ func (f TraverseUserData) Traverse(ctx context.Context, q ent.Query) error {
 	return fmt.Errorf("unexpected query type %T. expect *ent.UserDataQuery", q)
 }
 
+// The UserLibraryEntryFunc type is an adapter to allow the use of ordinary function as a Querier.
+type UserLibraryEntryFunc func(context.Context, *ent.UserLibraryEntryQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f UserLibraryEntryFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.UserLibraryEntryQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.UserLibraryEntryQuery", q)
+}
+
+// The TraverseUserLibraryEntry type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseUserLibraryEntry func(context.Context, *ent.UserLibraryEntryQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseUserLibraryEntry) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseUserLibraryEntry) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.UserLibraryEntryQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.UserLibraryEntryQuery", q)
+}
+
 // The WantedFunc type is an adapter to allow the use of ordinary function as a Querier.
 type WantedFunc func(context.Context, *ent.WantedQuery) (ent.Value, error)
 
@@ -1698,6 +1866,8 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.APIKeyQuery, predicate.APIKey, apikey.OrderOption]{typ: ent.TypeAPIKey, tq: q}, nil
 	case *ent.ActivityQuery:
 		return &query[*ent.ActivityQuery, predicate.Activity, activity.OrderOption]{typ: ent.TypeActivity, tq: q}, nil
+	case *ent.AudioAnalysisQuery:
+		return &query[*ent.AudioAnalysisQuery, predicate.AudioAnalysis, audioanalysis.OrderOption]{typ: ent.TypeAudioAnalysis, tq: q}, nil
 	case *ent.AuthSessionQuery:
 		return &query[*ent.AuthSessionQuery, predicate.AuthSession, authsession.OrderOption]{typ: ent.TypeAuthSession, tq: q}, nil
 	case *ent.BlockedTitleQuery:
@@ -1722,6 +1892,8 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.EpisodeStateQuery, predicate.EpisodeState, episodestate.OrderOption]{typ: ent.TypeEpisodeState, tq: q}, nil
 	case *ent.ExtraFileQuery:
 		return &query[*ent.ExtraFileQuery, predicate.ExtraFile, extrafile.OrderOption]{typ: ent.TypeExtraFile, tq: q}, nil
+	case *ent.FlowConfigQuery:
+		return &query[*ent.FlowConfigQuery, predicate.FlowConfig, flowconfig.OrderOption]{typ: ent.TypeFlowConfig, tq: q}, nil
 	case *ent.FolderStateQuery:
 		return &query[*ent.FolderStateQuery, predicate.FolderState, folderstate.OrderOption]{typ: ent.TypeFolderState, tq: q}, nil
 	case *ent.GenreQuery:
@@ -1760,12 +1932,18 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.MediaSourceQuery, predicate.MediaSource, mediasource.OrderOption]{typ: ent.TypeMediaSource, tq: q}, nil
 	case *ent.MetadataCandidateQuery:
 		return &query[*ent.MetadataCandidateQuery, predicate.MetadataCandidate, metadatacandidate.OrderOption]{typ: ent.TypeMetadataCandidate, tq: q}, nil
+	case *ent.MusicTasteProfileQuery:
+		return &query[*ent.MusicTasteProfileQuery, predicate.MusicTasteProfile, musictasteprofile.OrderOption]{typ: ent.TypeMusicTasteProfile, tq: q}, nil
 	case *ent.PendingReleaseQuery:
 		return &query[*ent.PendingReleaseQuery, predicate.PendingRelease, pendingrelease.OrderOption]{typ: ent.TypePendingRelease, tq: q}, nil
 	case *ent.PersonQuery:
 		return &query[*ent.PersonQuery, predicate.Person, person.OrderOption]{typ: ent.TypePerson, tq: q}, nil
 	case *ent.PersonAliasQuery:
 		return &query[*ent.PersonAliasQuery, predicate.PersonAlias, personalias.OrderOption]{typ: ent.TypePersonAlias, tq: q}, nil
+	case *ent.PlayEventQuery:
+		return &query[*ent.PlayEventQuery, predicate.PlayEvent, playevent.OrderOption]{typ: ent.TypePlayEvent, tq: q}, nil
+	case *ent.PlayQueueQuery:
+		return &query[*ent.PlayQueueQuery, predicate.PlayQueue, playqueue.OrderOption]{typ: ent.TypePlayQueue, tq: q}, nil
 	case *ent.PluginConfigQuery:
 		return &query[*ent.PluginConfigQuery, predicate.PluginConfig, pluginconfig.OrderOption]{typ: ent.TypePluginConfig, tq: q}, nil
 	case *ent.PluginContainerQuery:
@@ -1808,6 +1986,8 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.UserQuery, predicate.User, user.OrderOption]{typ: ent.TypeUser, tq: q}, nil
 	case *ent.UserDataQuery:
 		return &query[*ent.UserDataQuery, predicate.UserData, userdata.OrderOption]{typ: ent.TypeUserData, tq: q}, nil
+	case *ent.UserLibraryEntryQuery:
+		return &query[*ent.UserLibraryEntryQuery, predicate.UserLibraryEntry, userlibraryentry.OrderOption]{typ: ent.TypeUserLibraryEntry, tq: q}, nil
 	case *ent.WantedQuery:
 		return &query[*ent.WantedQuery, predicate.Wanted, wanted.OrderOption]{typ: ent.TypeWanted, tq: q}, nil
 	default:

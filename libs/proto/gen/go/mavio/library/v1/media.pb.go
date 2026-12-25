@@ -146,6 +146,8 @@ type MediaSource struct {
 	xxx_hidden_Chapters    *[]*Chapter            `protobuf:"bytes,10,rep,name=chapters"`
 	xxx_hidden_ProbeTime   *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=probe_time,json=probeTime"`
 	xxx_hidden_Remote      bool                   `protobuf:"varint,12,opt,name=remote"`
+	xxx_hidden_CueStart    *durationpb.Duration   `protobuf:"bytes,13,opt,name=cue_start,json=cueStart"`
+	xxx_hidden_CueEnd      *durationpb.Duration   `protobuf:"bytes,14,opt,name=cue_end,json=cueEnd"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -280,34 +282,48 @@ func (x *MediaSource) GetRemote() bool {
 	return false
 }
 
+func (x *MediaSource) GetCueStart() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_CueStart
+	}
+	return nil
+}
+
+func (x *MediaSource) GetCueEnd() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_CueEnd
+	}
+	return nil
+}
+
 func (x *MediaSource) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 14)
 }
 
 func (x *MediaSource) SetItemId(v string) {
 	x.xxx_hidden_ItemId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 14)
 }
 
 func (x *MediaSource) SetPath(v string) {
 	x.xxx_hidden_Path = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 14)
 }
 
 func (x *MediaSource) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 14)
 }
 
 func (x *MediaSource) SetContainer(v string) {
 	x.xxx_hidden_Container = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 14)
 }
 
 func (x *MediaSource) SetSizeBytes(v int64) {
 	x.xxx_hidden_SizeBytes = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 14)
 }
 
 func (x *MediaSource) SetDuration(v *durationpb.Duration) {
@@ -316,7 +332,7 @@ func (x *MediaSource) SetDuration(v *durationpb.Duration) {
 
 func (x *MediaSource) SetBitrate(v int64) {
 	x.xxx_hidden_Bitrate = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 14)
 }
 
 func (x *MediaSource) SetStreams(v []*MediaStream) {
@@ -333,7 +349,15 @@ func (x *MediaSource) SetProbeTime(v *timestamppb.Timestamp) {
 
 func (x *MediaSource) SetRemote(v bool) {
 	x.xxx_hidden_Remote = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 14)
+}
+
+func (x *MediaSource) SetCueStart(v *durationpb.Duration) {
+	x.xxx_hidden_CueStart = v
+}
+
+func (x *MediaSource) SetCueEnd(v *durationpb.Duration) {
+	x.xxx_hidden_CueEnd = v
 }
 
 func (x *MediaSource) HasId() bool {
@@ -406,6 +430,20 @@ func (x *MediaSource) HasRemote() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
 }
 
+func (x *MediaSource) HasCueStart() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_CueStart != nil
+}
+
+func (x *MediaSource) HasCueEnd() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_CueEnd != nil
+}
+
 func (x *MediaSource) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -454,6 +492,14 @@ func (x *MediaSource) ClearRemote() {
 	x.xxx_hidden_Remote = false
 }
 
+func (x *MediaSource) ClearCueStart() {
+	x.xxx_hidden_CueStart = nil
+}
+
+func (x *MediaSource) ClearCueEnd() {
+	x.xxx_hidden_CueEnd = nil
+}
+
 type MediaSource_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -474,6 +520,9 @@ type MediaSource_builder struct {
 	// Read over HTTP from where a media source provider plugin says, not
 	// from a file; its path is the URL.
 	Remote *bool
+	// Time slice within a single-file CUE album image; unset for standalone files.
+	CueStart *durationpb.Duration
+	CueEnd   *durationpb.Duration
 }
 
 func (b0 MediaSource_builder) Build() *MediaSource {
@@ -481,41 +530,43 @@ func (b0 MediaSource_builder) Build() *MediaSource {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 14)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.ItemId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 14)
 		x.xxx_hidden_ItemId = b.ItemId
 	}
 	if b.Path != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 14)
 		x.xxx_hidden_Path = b.Path
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 14)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Container != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 14)
 		x.xxx_hidden_Container = b.Container
 	}
 	if b.SizeBytes != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 14)
 		x.xxx_hidden_SizeBytes = *b.SizeBytes
 	}
 	x.xxx_hidden_Duration = b.Duration
 	if b.Bitrate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 14)
 		x.xxx_hidden_Bitrate = *b.Bitrate
 	}
 	x.xxx_hidden_Streams = &b.Streams
 	x.xxx_hidden_Chapters = &b.Chapters
 	x.xxx_hidden_ProbeTime = b.ProbeTime
 	if b.Remote != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 14)
 		x.xxx_hidden_Remote = *b.Remote
 	}
+	x.xxx_hidden_CueStart = b.CueStart
+	x.xxx_hidden_CueEnd = b.CueEnd
 	return m0
 }
 
@@ -2037,7 +2088,7 @@ var File_mavio_library_v1_media_proto protoreflect.FileDescriptor
 
 const file_mavio_library_v1_media_proto_rawDesc = "" +
 	"\n" +
-	"\x1cmavio/library/v1/media.proto\x12\x10mavio.library.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xaf\x03\n" +
+	"\x1cmavio/library/v1/media.proto\x12\x10mavio.library.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9b\x04\n" +
 	"\vMediaSource\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\aitem_id\x18\x02 \x01(\tR\x06itemId\x12\x12\n" +
@@ -2053,7 +2104,9 @@ const file_mavio_library_v1_media_proto_rawDesc = "" +
 	" \x03(\v2\x19.mavio.library.v1.ChapterR\bchapters\x129\n" +
 	"\n" +
 	"probe_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tprobeTime\x12\x16\n" +
-	"\x06remote\x18\f \x01(\bR\x06remote\"\xcc\x01\n" +
+	"\x06remote\x18\f \x01(\bR\x06remote\x126\n" +
+	"\tcue_start\x18\r \x01(\v2\x19.google.protobuf.DurationR\bcueStart\x122\n" +
+	"\acue_end\x18\x0e \x01(\v2\x19.google.protobuf.DurationR\x06cueEnd\"\xcc\x01\n" +
 	"\vDolbyVision\x12\x18\n" +
 	"\aprofile\x18\x01 \x01(\x05R\aprofile\x12\x14\n" +
 	"\x05level\x18\x02 \x01(\x05R\x05level\x12.\n" +
@@ -2150,17 +2203,19 @@ var file_mavio_library_v1_media_proto_depIdxs = []int32{
 	5,  // 1: mavio.library.v1.MediaSource.streams:type_name -> mavio.library.v1.MediaStream
 	6,  // 2: mavio.library.v1.MediaSource.chapters:type_name -> mavio.library.v1.Chapter
 	8,  // 3: mavio.library.v1.MediaSource.probe_time:type_name -> google.protobuf.Timestamp
-	0,  // 4: mavio.library.v1.MediaStream.kind:type_name -> mavio.library.v1.StreamKind
-	4,  // 5: mavio.library.v1.MediaStream.frame_rate:type_name -> mavio.library.v1.Rational
-	1,  // 6: mavio.library.v1.MediaStream.range:type_name -> mavio.library.v1.VideoRange
-	3,  // 7: mavio.library.v1.MediaStream.dolby_vision:type_name -> mavio.library.v1.DolbyVision
-	4,  // 8: mavio.library.v1.MediaStream.sample_aspect_ratio:type_name -> mavio.library.v1.Rational
-	7,  // 9: mavio.library.v1.Chapter.start:type_name -> google.protobuf.Duration
-	10, // [10:10] is the sub-list for method output_type
-	10, // [10:10] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	7,  // 4: mavio.library.v1.MediaSource.cue_start:type_name -> google.protobuf.Duration
+	7,  // 5: mavio.library.v1.MediaSource.cue_end:type_name -> google.protobuf.Duration
+	0,  // 6: mavio.library.v1.MediaStream.kind:type_name -> mavio.library.v1.StreamKind
+	4,  // 7: mavio.library.v1.MediaStream.frame_rate:type_name -> mavio.library.v1.Rational
+	1,  // 8: mavio.library.v1.MediaStream.range:type_name -> mavio.library.v1.VideoRange
+	3,  // 9: mavio.library.v1.MediaStream.dolby_vision:type_name -> mavio.library.v1.DolbyVision
+	4,  // 10: mavio.library.v1.MediaStream.sample_aspect_ratio:type_name -> mavio.library.v1.Rational
+	7,  // 11: mavio.library.v1.Chapter.start:type_name -> google.protobuf.Duration
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_mavio_library_v1_media_proto_init() }

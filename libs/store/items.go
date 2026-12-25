@@ -199,6 +199,9 @@ var optionalColumns = []struct {
 	{func(it *core.Item) bool { return it.OwnerID.IsZero() }, item.OwnerIDNotNil(), (*ent.ItemUpdate).ClearOwnerID},
 	{func(it *core.Item) bool { return it.UserID.IsZero() }, item.UserIDNotNil(), (*ent.ItemUpdate).ClearUserID},
 	{func(it *core.Item) bool { return it.Loudness == nil }, item.LoudnessNotNil(), (*ent.ItemUpdate).ClearLoudness},
+	{func(it *core.Item) bool { return it.Palette == nil }, item.PaletteNotNil(), (*ent.ItemUpdate).ClearPalette},
+	{func(it *core.Item) bool { return it.SmartRules == nil }, item.SmartRulesNotNil(), (*ent.ItemUpdate).ClearSmartRules},
+	{func(it *core.Item) bool { return it.FlowID == nil || it.FlowID.IsZero() }, item.FlowIDNotNil(), (*ent.ItemUpdate).ClearFlowID},
 }
 
 // clearUnset sets the optional columns the items leave unset to NULL: an
@@ -904,6 +907,16 @@ func itemCreate(c *ent.Client, it core.Item) *ent.ItemCreate {
 		SetAspectRatio(it.AspectRatio).
 		SetVideo3dFormat(string(it.Video3DFormat)).
 		SetAlbum(it.Album).
+		SetReleaseType(it.ReleaseType).
+		SetReleaseEdition(it.ReleaseEdition).
+		SetCatalogNumber(it.CatalogNumber).
+		SetDiscSubtitle(it.DiscSubtitle).
+		SetIsrc(it.ISRC).
+		SetAudioFingerprint(it.AudioFingerprint).
+		SetPopularity(it.Popularity).
+		SetTemporary(it.Temporary).
+		SetPlaylistMode(string(it.PlaylistMode)).
+		SetNillableFlowID(it.FlowID).
 		SetSeriesStatus(string(it.SeriesStatus)).
 		SetAirDays(fromWeekdays(it.AirDays)).
 		SetAirTime(it.AirTime).
@@ -931,6 +944,12 @@ func itemCreate(c *ent.Client, it core.Item) *ent.ItemCreate {
 	}
 	if !it.UserID.IsZero() {
 		create.SetUserID(it.UserID)
+	}
+	if it.Palette != nil {
+		create.SetPalette(it.Palette)
+	}
+	if it.SmartRules != nil {
+		create.SetSmartRules(it.SmartRules)
 	}
 	return create
 }
@@ -1000,6 +1019,18 @@ func toItem(e *ent.Item) core.Item {
 		AspectRatio:             e.AspectRatio,
 		Video3DFormat:           core.Video3DFormat(e.Video3dFormat),
 		Album:                   e.Album,
+		ReleaseType:             e.ReleaseType,
+		ReleaseEdition:          e.ReleaseEdition,
+		CatalogNumber:           e.CatalogNumber,
+		DiscSubtitle:            e.DiscSubtitle,
+		ISRC:                    e.Isrc,
+		AudioFingerprint:        e.AudioFingerprint,
+		Popularity:              e.Popularity,
+		Temporary:               e.Temporary,
+		Palette:                 e.Palette,
+		PlaylistMode:            core.PlaylistMode(e.PlaylistMode),
+		SmartRules:              e.SmartRules,
+		FlowID:                  e.FlowID,
 		SeriesStatus:            core.SeriesStatus(e.SeriesStatus),
 		AirDays:                 toWeekdays(e.AirDays),
 		AirTime:                 e.AirTime,

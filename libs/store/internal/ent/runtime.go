@@ -8,6 +8,7 @@ import (
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/store/internal/ent/activity"
 	"github.com/mavioai/mavio/libs/store/internal/ent/apikey"
+	"github.com/mavioai/mavio/libs/store/internal/ent/audioanalysis"
 	"github.com/mavioai/mavio/libs/store/internal/ent/authsession"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blockedtitle"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blocklistentry"
@@ -20,6 +21,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/downloadpathmapping"
 	"github.com/mavioai/mavio/libs/store/internal/ent/episodestate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/extrafile"
+	"github.com/mavioai/mavio/libs/store/internal/ent/flowconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/folderstate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/genre"
 	"github.com/mavioai/mavio/libs/store/internal/ent/genrealias"
@@ -39,9 +41,12 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
 	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/musictasteprofile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
 	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
+	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
+	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/plugincontainer"
 	"github.com/mavioai/mavio/libs/store/internal/ent/proxy"
@@ -63,6 +68,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
+	"github.com/mavioai/mavio/libs/store/internal/ent/userlibraryentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/wanted"
 )
 
@@ -94,6 +100,68 @@ func init() {
 	activityDescID := activityFields[0].Descriptor()
 	// activity.DefaultID holds the default value on creation for the id field.
 	activity.DefaultID = activityDescID.Default.(func() core.ID)
+	audioanalysisFields := schema.AudioAnalysis{}.Fields()
+	_ = audioanalysisFields
+	// audioanalysisDescLoudnessLufs is the schema descriptor for loudness_lufs field.
+	audioanalysisDescLoudnessLufs := audioanalysisFields[1].Descriptor()
+	// audioanalysis.DefaultLoudnessLufs holds the default value on creation for the loudness_lufs field.
+	audioanalysis.DefaultLoudnessLufs = audioanalysisDescLoudnessLufs.Default.(float64)
+	// audioanalysisDescTruePeakDbtp is the schema descriptor for true_peak_dbtp field.
+	audioanalysisDescTruePeakDbtp := audioanalysisFields[2].Descriptor()
+	// audioanalysis.DefaultTruePeakDbtp holds the default value on creation for the true_peak_dbtp field.
+	audioanalysis.DefaultTruePeakDbtp = audioanalysisDescTruePeakDbtp.Default.(float64)
+	// audioanalysisDescFadeIn is the schema descriptor for fade_in field.
+	audioanalysisDescFadeIn := audioanalysisFields[3].Descriptor()
+	// audioanalysis.DefaultFadeIn holds the default value on creation for the fade_in field.
+	audioanalysis.DefaultFadeIn = time.Duration(audioanalysisDescFadeIn.Default.(int64))
+	// audioanalysisDescFadeOut is the schema descriptor for fade_out field.
+	audioanalysisDescFadeOut := audioanalysisFields[4].Descriptor()
+	// audioanalysis.DefaultFadeOut holds the default value on creation for the fade_out field.
+	audioanalysis.DefaultFadeOut = time.Duration(audioanalysisDescFadeOut.Default.(int64))
+	// audioanalysisDescBpm is the schema descriptor for bpm field.
+	audioanalysisDescBpm := audioanalysisFields[5].Descriptor()
+	// audioanalysis.DefaultBpm holds the default value on creation for the bpm field.
+	audioanalysis.DefaultBpm = audioanalysisDescBpm.Default.(float64)
+	// audioanalysisDescBpmConfidence is the schema descriptor for bpm_confidence field.
+	audioanalysisDescBpmConfidence := audioanalysisFields[6].Descriptor()
+	// audioanalysis.DefaultBpmConfidence holds the default value on creation for the bpm_confidence field.
+	audioanalysis.DefaultBpmConfidence = audioanalysisDescBpmConfidence.Default.(float64)
+	// audioanalysisDescMusicalKey is the schema descriptor for musical_key field.
+	audioanalysisDescMusicalKey := audioanalysisFields[7].Descriptor()
+	// audioanalysis.DefaultMusicalKey holds the default value on creation for the musical_key field.
+	audioanalysis.DefaultMusicalKey = audioanalysisDescMusicalKey.Default.(string)
+	// audioanalysisDescKeyConfidence is the schema descriptor for key_confidence field.
+	audioanalysisDescKeyConfidence := audioanalysisFields[8].Descriptor()
+	// audioanalysis.DefaultKeyConfidence holds the default value on creation for the key_confidence field.
+	audioanalysis.DefaultKeyConfidence = audioanalysisDescKeyConfidence.Default.(float64)
+	// audioanalysisDescEnergy is the schema descriptor for energy field.
+	audioanalysisDescEnergy := audioanalysisFields[9].Descriptor()
+	// audioanalysis.DefaultEnergy holds the default value on creation for the energy field.
+	audioanalysis.DefaultEnergy = audioanalysisDescEnergy.Default.(float64)
+	// audioanalysisDescDanceability is the schema descriptor for danceability field.
+	audioanalysisDescDanceability := audioanalysisFields[10].Descriptor()
+	// audioanalysis.DefaultDanceability holds the default value on creation for the danceability field.
+	audioanalysis.DefaultDanceability = audioanalysisDescDanceability.Default.(float64)
+	// audioanalysisDescValence is the schema descriptor for valence field.
+	audioanalysisDescValence := audioanalysisFields[11].Descriptor()
+	// audioanalysis.DefaultValence holds the default value on creation for the valence field.
+	audioanalysis.DefaultValence = audioanalysisDescValence.Default.(float64)
+	// audioanalysisDescAcousticness is the schema descriptor for acousticness field.
+	audioanalysisDescAcousticness := audioanalysisFields[12].Descriptor()
+	// audioanalysis.DefaultAcousticness holds the default value on creation for the acousticness field.
+	audioanalysis.DefaultAcousticness = audioanalysisDescAcousticness.Default.(float64)
+	// audioanalysisDescFingerprint is the schema descriptor for fingerprint field.
+	audioanalysisDescFingerprint := audioanalysisFields[14].Descriptor()
+	// audioanalysis.DefaultFingerprint holds the default value on creation for the fingerprint field.
+	audioanalysis.DefaultFingerprint = audioanalysisDescFingerprint.Default.(string)
+	// audioanalysisDescEmbeddingModel is the schema descriptor for embedding_model field.
+	audioanalysisDescEmbeddingModel := audioanalysisFields[16].Descriptor()
+	// audioanalysis.DefaultEmbeddingModel holds the default value on creation for the embedding_model field.
+	audioanalysis.DefaultEmbeddingModel = audioanalysisDescEmbeddingModel.Default.(string)
+	// audioanalysisDescAnalyzedAt is the schema descriptor for analyzed_at field.
+	audioanalysisDescAnalyzedAt := audioanalysisFields[17].Descriptor()
+	// audioanalysis.DefaultAnalyzedAt holds the default value on creation for the analyzed_at field.
+	audioanalysis.DefaultAnalyzedAt = audioanalysisDescAnalyzedAt.Default.(func() time.Time)
 	authsessionFields := schema.AuthSession{}.Fields()
 	_ = authsessionFields
 	// authsessionDescDeviceName is the schema descriptor for device_name field.
@@ -306,6 +374,42 @@ func init() {
 	extrafileDescID := extrafileFields[0].Descriptor()
 	// extrafile.DefaultID holds the default value on creation for the id field.
 	extrafile.DefaultID = extrafileDescID.Default.(func() core.ID)
+	flowconfigFields := schema.FlowConfig{}.Fields()
+	_ = flowconfigFields
+	// flowconfigDescSeedValue is the schema descriptor for seed_value field.
+	flowconfigDescSeedValue := flowconfigFields[5].Descriptor()
+	// flowconfig.DefaultSeedValue holds the default value on creation for the seed_value field.
+	flowconfig.DefaultSeedValue = flowconfigDescSeedValue.Default.(string)
+	// flowconfigDescTargetCount is the schema descriptor for target_count field.
+	flowconfigDescTargetCount := flowconfigFields[6].Descriptor()
+	// flowconfig.DefaultTargetCount holds the default value on creation for the target_count field.
+	flowconfig.DefaultTargetCount = flowconfigDescTargetCount.Default.(int)
+	// flowconfigDescRotateEveryHours is the schema descriptor for rotate_every_hours field.
+	flowconfigDescRotateEveryHours := flowconfigFields[7].Descriptor()
+	// flowconfig.DefaultRotateEveryHours holds the default value on creation for the rotate_every_hours field.
+	flowconfig.DefaultRotateEveryHours = flowconfigDescRotateEveryHours.Default.(int)
+	// flowconfigDescDownloadBudgetMB is the schema descriptor for download_budget_mb field.
+	flowconfigDescDownloadBudgetMB := flowconfigFields[8].Descriptor()
+	// flowconfig.DefaultDownloadBudgetMB holds the default value on creation for the download_budget_mb field.
+	flowconfig.DefaultDownloadBudgetMB = flowconfigDescDownloadBudgetMB.Default.(int)
+	// flowconfigDescEnabled is the schema descriptor for enabled field.
+	flowconfigDescEnabled := flowconfigFields[10].Descriptor()
+	// flowconfig.DefaultEnabled holds the default value on creation for the enabled field.
+	flowconfig.DefaultEnabled = flowconfigDescEnabled.Default.(bool)
+	// flowconfigDescCreatedAt is the schema descriptor for created_at field.
+	flowconfigDescCreatedAt := flowconfigFields[13].Descriptor()
+	// flowconfig.DefaultCreatedAt holds the default value on creation for the created_at field.
+	flowconfig.DefaultCreatedAt = flowconfigDescCreatedAt.Default.(func() time.Time)
+	// flowconfigDescUpdatedAt is the schema descriptor for updated_at field.
+	flowconfigDescUpdatedAt := flowconfigFields[14].Descriptor()
+	// flowconfig.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	flowconfig.DefaultUpdatedAt = flowconfigDescUpdatedAt.Default.(func() time.Time)
+	// flowconfig.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	flowconfig.UpdateDefaultUpdatedAt = flowconfigDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// flowconfigDescID is the schema descriptor for id field.
+	flowconfigDescID := flowconfigFields[0].Descriptor()
+	// flowconfig.DefaultID holds the default value on creation for the id field.
+	flowconfig.DefaultID = flowconfigDescID.Default.(func() core.ID)
 	folderstateFields := schema.FolderState{}.Fields()
 	_ = folderstateFields
 	// folderstateDescModTime is the schema descriptor for mod_time field.
@@ -522,72 +626,108 @@ func init() {
 	itemDescAlbum := itemFields[36].Descriptor()
 	// item.DefaultAlbum holds the default value on creation for the album field.
 	item.DefaultAlbum = itemDescAlbum.Default.(string)
+	// itemDescReleaseType is the schema descriptor for release_type field.
+	itemDescReleaseType := itemFields[37].Descriptor()
+	// item.DefaultReleaseType holds the default value on creation for the release_type field.
+	item.DefaultReleaseType = itemDescReleaseType.Default.(string)
+	// itemDescReleaseEdition is the schema descriptor for release_edition field.
+	itemDescReleaseEdition := itemFields[38].Descriptor()
+	// item.DefaultReleaseEdition holds the default value on creation for the release_edition field.
+	item.DefaultReleaseEdition = itemDescReleaseEdition.Default.(string)
+	// itemDescCatalogNumber is the schema descriptor for catalog_number field.
+	itemDescCatalogNumber := itemFields[39].Descriptor()
+	// item.DefaultCatalogNumber holds the default value on creation for the catalog_number field.
+	item.DefaultCatalogNumber = itemDescCatalogNumber.Default.(string)
+	// itemDescDiscSubtitle is the schema descriptor for disc_subtitle field.
+	itemDescDiscSubtitle := itemFields[40].Descriptor()
+	// item.DefaultDiscSubtitle holds the default value on creation for the disc_subtitle field.
+	item.DefaultDiscSubtitle = itemDescDiscSubtitle.Default.(string)
+	// itemDescIsrc is the schema descriptor for isrc field.
+	itemDescIsrc := itemFields[41].Descriptor()
+	// item.DefaultIsrc holds the default value on creation for the isrc field.
+	item.DefaultIsrc = itemDescIsrc.Default.(string)
+	// itemDescAudioFingerprint is the schema descriptor for audio_fingerprint field.
+	itemDescAudioFingerprint := itemFields[42].Descriptor()
+	// item.DefaultAudioFingerprint holds the default value on creation for the audio_fingerprint field.
+	item.DefaultAudioFingerprint = itemDescAudioFingerprint.Default.(string)
+	// itemDescPopularity is the schema descriptor for popularity field.
+	itemDescPopularity := itemFields[43].Descriptor()
+	// item.DefaultPopularity holds the default value on creation for the popularity field.
+	item.DefaultPopularity = itemDescPopularity.Default.(float64)
+	// itemDescTemporary is the schema descriptor for temporary field.
+	itemDescTemporary := itemFields[44].Descriptor()
+	// item.DefaultTemporary holds the default value on creation for the temporary field.
+	item.DefaultTemporary = itemDescTemporary.Default.(bool)
+	// itemDescPlaylistMode is the schema descriptor for playlist_mode field.
+	itemDescPlaylistMode := itemFields[46].Descriptor()
+	// item.DefaultPlaylistMode holds the default value on creation for the playlist_mode field.
+	item.DefaultPlaylistMode = itemDescPlaylistMode.Default.(string)
 	// itemDescSeriesStatus is the schema descriptor for series_status field.
-	itemDescSeriesStatus := itemFields[37].Descriptor()
+	itemDescSeriesStatus := itemFields[49].Descriptor()
 	// item.DefaultSeriesStatus holds the default value on creation for the series_status field.
 	item.DefaultSeriesStatus = itemDescSeriesStatus.Default.(string)
 	// itemDescAirTime is the schema descriptor for air_time field.
-	itemDescAirTime := itemFields[39].Descriptor()
+	itemDescAirTime := itemFields[51].Descriptor()
 	// item.DefaultAirTime holds the default value on creation for the air_time field.
 	item.DefaultAirTime = itemDescAirTime.Default.(string)
 	// itemDescDisplayOrder is the schema descriptor for display_order field.
-	itemDescDisplayOrder := itemFields[40].Descriptor()
+	itemDescDisplayOrder := itemFields[52].Descriptor()
 	// item.DefaultDisplayOrder holds the default value on creation for the display_order field.
 	item.DefaultDisplayOrder = itemDescDisplayOrder.Default.(string)
 	// itemDescMetadataLanguage is the schema descriptor for metadata_language field.
-	itemDescMetadataLanguage := itemFields[44].Descriptor()
+	itemDescMetadataLanguage := itemFields[56].Descriptor()
 	// item.DefaultMetadataLanguage holds the default value on creation for the metadata_language field.
 	item.DefaultMetadataLanguage = itemDescMetadataLanguage.Default.(string)
 	// itemDescMetadataCountry is the schema descriptor for metadata_country field.
-	itemDescMetadataCountry := itemFields[45].Descriptor()
+	itemDescMetadataCountry := itemFields[57].Descriptor()
 	// item.DefaultMetadataCountry holds the default value on creation for the metadata_country field.
 	item.DefaultMetadataCountry = itemDescMetadataCountry.Default.(string)
 	// itemDescLocked is the schema descriptor for locked field.
-	itemDescLocked := itemFields[46].Descriptor()
+	itemDescLocked := itemFields[58].Descriptor()
 	// item.DefaultLocked holds the default value on creation for the locked field.
 	item.DefaultLocked = itemDescLocked.Default.(bool)
 	// itemDescExtra is the schema descriptor for extra field.
-	itemDescExtra := itemFields[49].Descriptor()
+	itemDescExtra := itemFields[61].Descriptor()
 	// item.DefaultExtra holds the default value on creation for the extra field.
 	item.DefaultExtra = itemDescExtra.Default.(string)
 	// itemDescScanGeneration is the schema descriptor for scan_generation field.
-	itemDescScanGeneration := itemFields[55].Descriptor()
+	itemDescScanGeneration := itemFields[67].Descriptor()
 	// item.DefaultScanGeneration holds the default value on creation for the scan_generation field.
 	item.DefaultScanGeneration = itemDescScanGeneration.Default.(int64)
 	// itemDescVirtual is the schema descriptor for virtual field.
-	itemDescVirtual := itemFields[57].Descriptor()
+	itemDescVirtual := itemFields[69].Descriptor()
 	// item.DefaultVirtual holds the default value on creation for the virtual field.
 	item.DefaultVirtual = itemDescVirtual.Default.(bool)
 	// itemDescMonitored is the schema descriptor for monitored field.
-	itemDescMonitored := itemFields[58].Descriptor()
+	itemDescMonitored := itemFields[70].Descriptor()
 	// item.DefaultMonitored holds the default value on creation for the monitored field.
 	item.DefaultMonitored = itemDescMonitored.Default.(bool)
 	// itemDescSeriesType is the schema descriptor for series_type field.
-	itemDescSeriesType := itemFields[59].Descriptor()
+	itemDescSeriesType := itemFields[71].Descriptor()
 	// item.DefaultSeriesType holds the default value on creation for the series_type field.
 	item.DefaultSeriesType = itemDescSeriesType.Default.(string)
 	// itemDescOriginalLanguage is the schema descriptor for original_language field.
-	itemDescOriginalLanguage := itemFields[61].Descriptor()
+	itemDescOriginalLanguage := itemFields[73].Descriptor()
 	// item.DefaultOriginalLanguage holds the default value on creation for the original_language field.
 	item.DefaultOriginalLanguage = itemDescOriginalLanguage.Default.(string)
 	// itemDescSecondaryYear is the schema descriptor for secondary_year field.
-	itemDescSecondaryYear := itemFields[66].Descriptor()
+	itemDescSecondaryYear := itemFields[78].Descriptor()
 	// item.DefaultSecondaryYear holds the default value on creation for the secondary_year field.
 	item.DefaultSecondaryYear = itemDescSecondaryYear.Default.(int)
 	// itemDescCode is the schema descriptor for code field.
-	itemDescCode := itemFields[67].Descriptor()
+	itemDescCode := itemFields[79].Descriptor()
 	// item.DefaultCode holds the default value on creation for the code field.
 	item.DefaultCode = itemDescCode.Default.(string)
 	// itemDescCodeKey is the schema descriptor for code_key field.
-	itemDescCodeKey := itemFields[68].Descriptor()
+	itemDescCodeKey := itemFields[80].Descriptor()
 	// item.DefaultCodeKey holds the default value on creation for the code_key field.
 	item.DefaultCodeKey = itemDescCodeKey.Default.(string)
 	// itemDescJavSystem is the schema descriptor for jav_system field.
-	itemDescJavSystem := itemFields[69].Descriptor()
+	itemDescJavSystem := itemFields[81].Descriptor()
 	// item.DefaultJavSystem holds the default value on creation for the jav_system field.
 	item.DefaultJavSystem = itemDescJavSystem.Default.(string)
 	// itemDescAdult is the schema descriptor for adult field.
-	itemDescAdult := itemFields[70].Descriptor()
+	itemDescAdult := itemFields[82].Descriptor()
 	// item.DefaultAdult holds the default value on creation for the adult field.
 	item.DefaultAdult = itemDescAdult.Default.(bool)
 	// itemDescID is the schema descriptor for id field.
@@ -804,12 +944,20 @@ func init() {
 	mediasourceDescDuration := mediasourceFields[13].Descriptor()
 	// mediasource.DefaultDuration holds the default value on creation for the duration field.
 	mediasource.DefaultDuration = time.Duration(mediasourceDescDuration.Default.(int64))
+	// mediasourceDescCueStart is the schema descriptor for cue_start field.
+	mediasourceDescCueStart := mediasourceFields[14].Descriptor()
+	// mediasource.DefaultCueStart holds the default value on creation for the cue_start field.
+	mediasource.DefaultCueStart = time.Duration(mediasourceDescCueStart.Default.(int64))
+	// mediasourceDescCueEnd is the schema descriptor for cue_end field.
+	mediasourceDescCueEnd := mediasourceFields[15].Descriptor()
+	// mediasource.DefaultCueEnd holds the default value on creation for the cue_end field.
+	mediasource.DefaultCueEnd = time.Duration(mediasourceDescCueEnd.Default.(int64))
 	// mediasourceDescBitrate is the schema descriptor for bitrate field.
-	mediasourceDescBitrate := mediasourceFields[14].Descriptor()
+	mediasourceDescBitrate := mediasourceFields[16].Descriptor()
 	// mediasource.DefaultBitrate holds the default value on creation for the bitrate field.
 	mediasource.DefaultBitrate = mediasourceDescBitrate.Default.(int64)
 	// mediasourceDescFileHash is the schema descriptor for file_hash field.
-	mediasourceDescFileHash := mediasourceFields[19].Descriptor()
+	mediasourceDescFileHash := mediasourceFields[21].Descriptor()
 	// mediasource.DefaultFileHash holds the default value on creation for the file_hash field.
 	mediasource.DefaultFileHash = mediasourceDescFileHash.Default.(string)
 	// mediasourceDescID is the schema descriptor for id field.
@@ -826,6 +974,12 @@ func init() {
 	metadatacandidateDescID := metadatacandidateFields[0].Descriptor()
 	// metadatacandidate.DefaultID holds the default value on creation for the id field.
 	metadatacandidate.DefaultID = metadatacandidateDescID.Default.(func() core.ID)
+	musictasteprofileFields := schema.MusicTasteProfile{}.Fields()
+	_ = musictasteprofileFields
+	// musictasteprofileDescComputedAt is the schema descriptor for computed_at field.
+	musictasteprofileDescComputedAt := musictasteprofileFields[3].Descriptor()
+	// musictasteprofile.DefaultComputedAt holds the default value on creation for the computed_at field.
+	musictasteprofile.DefaultComputedAt = musictasteprofileDescComputedAt.Default.(func() time.Time)
 	pendingreleaseFields := schema.PendingRelease{}.Fields()
 	_ = pendingreleaseFields
 	// pendingreleaseDescTitle is the schema descriptor for title field.
@@ -884,6 +1038,72 @@ func init() {
 	personaliasDescLanguage := personaliasFields[3].Descriptor()
 	// personalias.DefaultLanguage holds the default value on creation for the language field.
 	personalias.DefaultLanguage = personaliasDescLanguage.Default.(string)
+	playeventFields := schema.PlayEvent{}.Fields()
+	_ = playeventFields
+	// playeventDescArtistName is the schema descriptor for artist_name field.
+	playeventDescArtistName := playeventFields[4].Descriptor()
+	// playevent.DefaultArtistName holds the default value on creation for the artist_name field.
+	playevent.DefaultArtistName = playeventDescArtistName.Default.(string)
+	// playeventDescPlayedAt is the schema descriptor for played_at field.
+	playeventDescPlayedAt := playeventFields[5].Descriptor()
+	// playevent.DefaultPlayedAt holds the default value on creation for the played_at field.
+	playevent.DefaultPlayedAt = playeventDescPlayedAt.Default.(func() time.Time)
+	// playeventDescDurationPlayed is the schema descriptor for duration_played field.
+	playeventDescDurationPlayed := playeventFields[6].Descriptor()
+	// playevent.DefaultDurationPlayed holds the default value on creation for the duration_played field.
+	playevent.DefaultDurationPlayed = time.Duration(playeventDescDurationPlayed.Default.(int64))
+	// playeventDescTrackDuration is the schema descriptor for track_duration field.
+	playeventDescTrackDuration := playeventFields[7].Descriptor()
+	// playevent.DefaultTrackDuration holds the default value on creation for the track_duration field.
+	playevent.DefaultTrackDuration = time.Duration(playeventDescTrackDuration.Default.(int64))
+	// playeventDescCompleted is the schema descriptor for completed field.
+	playeventDescCompleted := playeventFields[8].Descriptor()
+	// playevent.DefaultCompleted holds the default value on creation for the completed field.
+	playevent.DefaultCompleted = playeventDescCompleted.Default.(bool)
+	// playeventDescSource is the schema descriptor for source field.
+	playeventDescSource := playeventFields[9].Descriptor()
+	// playevent.DefaultSource holds the default value on creation for the source field.
+	playevent.DefaultSource = playeventDescSource.Default.(string)
+	// playeventDescScrobbled is the schema descriptor for scrobbled field.
+	playeventDescScrobbled := playeventFields[10].Descriptor()
+	// playevent.DefaultScrobbled holds the default value on creation for the scrobbled field.
+	playevent.DefaultScrobbled = playeventDescScrobbled.Default.(bool)
+	// playeventDescID is the schema descriptor for id field.
+	playeventDescID := playeventFields[0].Descriptor()
+	// playevent.DefaultID holds the default value on creation for the id field.
+	playevent.DefaultID = playeventDescID.Default.(func() core.ID)
+	playqueueFields := schema.PlayQueue{}.Fields()
+	_ = playqueueFields
+	// playqueueDescDeviceID is the schema descriptor for device_id field.
+	playqueueDescDeviceID := playqueueFields[2].Descriptor()
+	// playqueue.DefaultDeviceID holds the default value on creation for the device_id field.
+	playqueue.DefaultDeviceID = playqueueDescDeviceID.Default.(string)
+	// playqueueDescCurrentIndex is the schema descriptor for current_index field.
+	playqueueDescCurrentIndex := playqueueFields[4].Descriptor()
+	// playqueue.DefaultCurrentIndex holds the default value on creation for the current_index field.
+	playqueue.DefaultCurrentIndex = playqueueDescCurrentIndex.Default.(int)
+	// playqueueDescPosition is the schema descriptor for position field.
+	playqueueDescPosition := playqueueFields[5].Descriptor()
+	// playqueue.DefaultPosition holds the default value on creation for the position field.
+	playqueue.DefaultPosition = time.Duration(playqueueDescPosition.Default.(int64))
+	// playqueueDescShuffle is the schema descriptor for shuffle field.
+	playqueueDescShuffle := playqueueFields[6].Descriptor()
+	// playqueue.DefaultShuffle holds the default value on creation for the shuffle field.
+	playqueue.DefaultShuffle = playqueueDescShuffle.Default.(bool)
+	// playqueueDescRepeatMode is the schema descriptor for repeat_mode field.
+	playqueueDescRepeatMode := playqueueFields[7].Descriptor()
+	// playqueue.DefaultRepeatMode holds the default value on creation for the repeat_mode field.
+	playqueue.DefaultRepeatMode = playqueueDescRepeatMode.Default.(string)
+	// playqueueDescUpdatedAt is the schema descriptor for updated_at field.
+	playqueueDescUpdatedAt := playqueueFields[8].Descriptor()
+	// playqueue.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	playqueue.DefaultUpdatedAt = playqueueDescUpdatedAt.Default.(func() time.Time)
+	// playqueue.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	playqueue.UpdateDefaultUpdatedAt = playqueueDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// playqueueDescID is the schema descriptor for id field.
+	playqueueDescID := playqueueFields[0].Descriptor()
+	// playqueue.DefaultID holds the default value on creation for the id field.
+	playqueue.DefaultID = playqueueDescID.Default.(func() core.ID)
 	pluginconfigFields := schema.PluginConfig{}.Fields()
 	_ = pluginconfigFields
 	// pluginconfigDescUpdatedAt is the schema descriptor for updated_at field.
@@ -1234,6 +1454,10 @@ func init() {
 	userDescAdultPlacement := userFields[15].Descriptor()
 	// user.DefaultAdultPlacement holds the default value on creation for the adult_placement field.
 	user.DefaultAdultPlacement = core.AdultPlacement(userDescAdultPlacement.Default.(string))
+	// userDescMusicLibraryScope is the schema descriptor for music_library_scope field.
+	userDescMusicLibraryScope := userFields[16].Descriptor()
+	// user.DefaultMusicLibraryScope holds the default value on creation for the music_library_scope field.
+	user.DefaultMusicLibraryScope = core.MusicLibraryScope(userDescMusicLibraryScope.Default.(string))
 	// userDescID is the schema descriptor for id field.
 	userDescID := userFields[0].Descriptor()
 	// user.DefaultID holds the default value on creation for the id field.
@@ -1262,6 +1486,20 @@ func init() {
 	userdata.DefaultUpdatedAt = userdataDescUpdatedAt.Default.(func() time.Time)
 	// userdata.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	userdata.UpdateDefaultUpdatedAt = userdataDescUpdatedAt.UpdateDefault.(func() time.Time)
+	userlibraryentryFields := schema.UserLibraryEntry{}.Fields()
+	_ = userlibraryentryFields
+	// userlibraryentryDescPinned is the schema descriptor for pinned field.
+	userlibraryentryDescPinned := userlibraryentryFields[4].Descriptor()
+	// userlibraryentry.DefaultPinned holds the default value on creation for the pinned field.
+	userlibraryentry.DefaultPinned = userlibraryentryDescPinned.Default.(bool)
+	// userlibraryentryDescAddedAt is the schema descriptor for added_at field.
+	userlibraryentryDescAddedAt := userlibraryentryFields[5].Descriptor()
+	// userlibraryentry.DefaultAddedAt holds the default value on creation for the added_at field.
+	userlibraryentry.DefaultAddedAt = userlibraryentryDescAddedAt.Default.(func() time.Time)
+	// userlibraryentryDescID is the schema descriptor for id field.
+	userlibraryentryDescID := userlibraryentryFields[0].Descriptor()
+	// userlibraryentry.DefaultID holds the default value on creation for the id field.
+	userlibraryentry.DefaultID = userlibraryentryDescID.Default.(func() core.ID)
 	wantedFields := schema.Wanted{}.Fields()
 	_ = wantedFields
 	// wantedDescMinimumAvailability is the schema descriptor for minimum_availability field.

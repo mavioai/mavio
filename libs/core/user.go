@@ -34,8 +34,11 @@ type User struct {
 	// AdultPlacement is where the adult content the user may see appears
 	// (docs/jav.md §10).
 	AdultPlacement AdultPlacement
-	CreatedAt      time.Time
-	LastLoginAt    *time.Time
+	// MusicLibraryScope controls whether the user's Music Library defaults
+	// to their personal shelf or the whole server catalog.
+	MusicLibraryScope MusicLibraryScope
+	CreatedAt         time.Time
+	LastLoginAt       *time.Time
 	// NoAdult hides adult content from the user whatever its access,
 	// administrators included; the server sets it while no plugin provides
 	// JAV metadata and while the device's session hides adult content. It
@@ -83,6 +86,8 @@ func (u *User) Validate() error {
 		return fmt.Errorf("%w: user %q has a restriction profile but is not managed", ErrInvalid, u.Name)
 	case !u.AdultPlacement.Valid():
 		return fmt.Errorf("%w: user %q has unknown adult placement %q", ErrInvalid, u.Name, u.AdultPlacement)
+	case !u.MusicLibraryScope.Valid():
+		return fmt.Errorf("%w: user %q has unknown music library scope %q", ErrInvalid, u.Name, u.MusicLibraryScope)
 	case !u.Preferences.SubtitleMode.Valid():
 		return fmt.Errorf("%w: user %q has unknown subtitle mode %q", ErrInvalid, u.Name, u.Preferences.SubtitleMode)
 	case u.Preferences.validateAppearances() != nil:

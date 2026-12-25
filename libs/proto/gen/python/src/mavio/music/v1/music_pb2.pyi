@@ -1,0 +1,515 @@
+import datetime
+
+from buf.validate import validate_pb2 as _validate_pb2
+from google.protobuf import duration_pb2 as _duration_pb2
+from google.protobuf import timestamp_pb2 as _timestamp_pb2
+from mavio.library.v1 import item_pb2 as _item_pb2
+from google.protobuf.internal import containers as _containers
+from google.protobuf.internal import enum_type_wrapper as _enum_type_wrapper
+from google.protobuf import descriptor as _descriptor
+from google.protobuf import message as _message
+from collections.abc import Iterable as _Iterable, Mapping as _Mapping
+from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
+
+DESCRIPTOR: _descriptor.FileDescriptor
+
+class MusicLibraryScope(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    MUSIC_LIBRARY_SCOPE_UNSPECIFIED: _ClassVar[MusicLibraryScope]
+    MUSIC_LIBRARY_SCOPE_SERVER: _ClassVar[MusicLibraryScope]
+    MUSIC_LIBRARY_SCOPE_PERSONAL: _ClassVar[MusicLibraryScope]
+MUSIC_LIBRARY_SCOPE_UNSPECIFIED: MusicLibraryScope
+MUSIC_LIBRARY_SCOPE_SERVER: MusicLibraryScope
+MUSIC_LIBRARY_SCOPE_PERSONAL: MusicLibraryScope
+
+class UserLibraryEntry(_message.Message):
+    __slots__ = ("id", "item_id", "item", "pinned", "added_at")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    ITEM_FIELD_NUMBER: _ClassVar[int]
+    PINNED_FIELD_NUMBER: _ClassVar[int]
+    ADDED_AT_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    item_id: str
+    item: _item_pb2.Item
+    pinned: bool
+    added_at: _timestamp_pb2.Timestamp
+    def __init__(self, id: _Optional[str] = ..., item_id: _Optional[str] = ..., item: _Optional[_Union[_item_pb2.Item, _Mapping]] = ..., pinned: _Optional[bool] = ..., added_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class GetMyMusicLibraryRequest(_message.Message):
+    __slots__ = ("kind", "limit", "offset")
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    OFFSET_FIELD_NUMBER: _ClassVar[int]
+    kind: _item_pb2.ItemKind
+    limit: int
+    offset: int
+    def __init__(self, kind: _Optional[_Union[_item_pb2.ItemKind, str]] = ..., limit: _Optional[int] = ..., offset: _Optional[int] = ...) -> None: ...
+
+class GetMyMusicLibraryResponse(_message.Message):
+    __slots__ = ("entries", "total", "scope")
+    ENTRIES_FIELD_NUMBER: _ClassVar[int]
+    TOTAL_FIELD_NUMBER: _ClassVar[int]
+    SCOPE_FIELD_NUMBER: _ClassVar[int]
+    entries: _containers.RepeatedCompositeFieldContainer[UserLibraryEntry]
+    total: int
+    scope: MusicLibraryScope
+    def __init__(self, entries: _Optional[_Iterable[_Union[UserLibraryEntry, _Mapping]]] = ..., total: _Optional[int] = ..., scope: _Optional[_Union[MusicLibraryScope, str]] = ...) -> None: ...
+
+class AddToMyMusicLibraryRequest(_message.Message):
+    __slots__ = ("item_id", "pinned")
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    PINNED_FIELD_NUMBER: _ClassVar[int]
+    item_id: str
+    pinned: bool
+    def __init__(self, item_id: _Optional[str] = ..., pinned: _Optional[bool] = ...) -> None: ...
+
+class AddToMyMusicLibraryResponse(_message.Message):
+    __slots__ = ("entry",)
+    ENTRY_FIELD_NUMBER: _ClassVar[int]
+    entry: UserLibraryEntry
+    def __init__(self, entry: _Optional[_Union[UserLibraryEntry, _Mapping]] = ...) -> None: ...
+
+class RemoveFromMyMusicLibraryRequest(_message.Message):
+    __slots__ = ("item_id",)
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    item_id: str
+    def __init__(self, item_id: _Optional[str] = ...) -> None: ...
+
+class RemoveFromMyMusicLibraryResponse(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class SetMusicLibraryScopeRequest(_message.Message):
+    __slots__ = ("scope",)
+    SCOPE_FIELD_NUMBER: _ClassVar[int]
+    scope: MusicLibraryScope
+    def __init__(self, scope: _Optional[_Union[MusicLibraryScope, str]] = ...) -> None: ...
+
+class SetMusicLibraryScopeResponse(_message.Message):
+    __slots__ = ("scope",)
+    SCOPE_FIELD_NUMBER: _ClassVar[int]
+    scope: MusicLibraryScope
+    def __init__(self, scope: _Optional[_Union[MusicLibraryScope, str]] = ...) -> None: ...
+
+class TrackAnalysis(_message.Message):
+    __slots__ = ("item_id", "loudness_lufs", "true_peak_dbtp", "fade_in", "fade_out", "bpm", "bpm_confidence", "musical_key", "key_confidence", "energy", "danceability", "valence", "acousticness", "waveform_peaks", "embedding_model", "analyzed_at")
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    LOUDNESS_LUFS_FIELD_NUMBER: _ClassVar[int]
+    TRUE_PEAK_DBTP_FIELD_NUMBER: _ClassVar[int]
+    FADE_IN_FIELD_NUMBER: _ClassVar[int]
+    FADE_OUT_FIELD_NUMBER: _ClassVar[int]
+    BPM_FIELD_NUMBER: _ClassVar[int]
+    BPM_CONFIDENCE_FIELD_NUMBER: _ClassVar[int]
+    MUSICAL_KEY_FIELD_NUMBER: _ClassVar[int]
+    KEY_CONFIDENCE_FIELD_NUMBER: _ClassVar[int]
+    ENERGY_FIELD_NUMBER: _ClassVar[int]
+    DANCEABILITY_FIELD_NUMBER: _ClassVar[int]
+    VALENCE_FIELD_NUMBER: _ClassVar[int]
+    ACOUSTICNESS_FIELD_NUMBER: _ClassVar[int]
+    WAVEFORM_PEAKS_FIELD_NUMBER: _ClassVar[int]
+    EMBEDDING_MODEL_FIELD_NUMBER: _ClassVar[int]
+    ANALYZED_AT_FIELD_NUMBER: _ClassVar[int]
+    item_id: str
+    loudness_lufs: float
+    true_peak_dbtp: float
+    fade_in: _duration_pb2.Duration
+    fade_out: _duration_pb2.Duration
+    bpm: float
+    bpm_confidence: float
+    musical_key: str
+    key_confidence: float
+    energy: float
+    danceability: float
+    valence: float
+    acousticness: float
+    waveform_peaks: bytes
+    embedding_model: str
+    analyzed_at: _timestamp_pb2.Timestamp
+    def __init__(self, item_id: _Optional[str] = ..., loudness_lufs: _Optional[float] = ..., true_peak_dbtp: _Optional[float] = ..., fade_in: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., fade_out: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., bpm: _Optional[float] = ..., bpm_confidence: _Optional[float] = ..., musical_key: _Optional[str] = ..., key_confidence: _Optional[float] = ..., energy: _Optional[float] = ..., danceability: _Optional[float] = ..., valence: _Optional[float] = ..., acousticness: _Optional[float] = ..., waveform_peaks: _Optional[bytes] = ..., embedding_model: _Optional[str] = ..., analyzed_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class GetTrackAnalysisRequest(_message.Message):
+    __slots__ = ("item_id",)
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    item_id: str
+    def __init__(self, item_id: _Optional[str] = ...) -> None: ...
+
+class GetTrackAnalysisResponse(_message.Message):
+    __slots__ = ("analysis",)
+    ANALYSIS_FIELD_NUMBER: _ClassVar[int]
+    analysis: TrackAnalysis
+    def __init__(self, analysis: _Optional[_Union[TrackAnalysis, _Mapping]] = ...) -> None: ...
+
+class GetSongRadioRequest(_message.Message):
+    __slots__ = ("seed_item_id", "limit")
+    SEED_ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    seed_item_id: str
+    limit: int
+    def __init__(self, seed_item_id: _Optional[str] = ..., limit: _Optional[int] = ...) -> None: ...
+
+class GetSongRadioResponse(_message.Message):
+    __slots__ = ("tracks",)
+    TRACKS_FIELD_NUMBER: _ClassVar[int]
+    tracks: _containers.RepeatedCompositeFieldContainer[_item_pb2.Item]
+    def __init__(self, tracks: _Optional[_Iterable[_Union[_item_pb2.Item, _Mapping]]] = ...) -> None: ...
+
+class BridgeTwoSongsRequest(_message.Message):
+    __slots__ = ("start_item_id", "end_item_id", "steps")
+    START_ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    END_ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    STEPS_FIELD_NUMBER: _ClassVar[int]
+    start_item_id: str
+    end_item_id: str
+    steps: int
+    def __init__(self, start_item_id: _Optional[str] = ..., end_item_id: _Optional[str] = ..., steps: _Optional[int] = ...) -> None: ...
+
+class BridgeTwoSongsResponse(_message.Message):
+    __slots__ = ("tracks",)
+    TRACKS_FIELD_NUMBER: _ClassVar[int]
+    tracks: _containers.RepeatedCompositeFieldContainer[_item_pb2.Item]
+    def __init__(self, tracks: _Optional[_Iterable[_Union[_item_pb2.Item, _Mapping]]] = ...) -> None: ...
+
+class FindSimilarByEarRequest(_message.Message):
+    __slots__ = ("seed_item_id", "limit")
+    SEED_ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    seed_item_id: str
+    limit: int
+    def __init__(self, seed_item_id: _Optional[str] = ..., limit: _Optional[int] = ...) -> None: ...
+
+class SimilarTrack(_message.Message):
+    __slots__ = ("track", "similarity", "reason")
+    TRACK_FIELD_NUMBER: _ClassVar[int]
+    SIMILARITY_FIELD_NUMBER: _ClassVar[int]
+    REASON_FIELD_NUMBER: _ClassVar[int]
+    track: _item_pb2.Item
+    similarity: float
+    reason: str
+    def __init__(self, track: _Optional[_Union[_item_pb2.Item, _Mapping]] = ..., similarity: _Optional[float] = ..., reason: _Optional[str] = ...) -> None: ...
+
+class FindSimilarByEarResponse(_message.Message):
+    __slots__ = ("tracks",)
+    TRACKS_FIELD_NUMBER: _ClassVar[int]
+    tracks: _containers.RepeatedCompositeFieldContainer[SimilarTrack]
+    def __init__(self, tracks: _Optional[_Iterable[_Union[SimilarTrack, _Mapping]]] = ...) -> None: ...
+
+class TagFieldDiff(_message.Message):
+    __slots__ = ("field", "before", "after")
+    FIELD_FIELD_NUMBER: _ClassVar[int]
+    BEFORE_FIELD_NUMBER: _ClassVar[int]
+    AFTER_FIELD_NUMBER: _ClassVar[int]
+    field: str
+    before: str
+    after: str
+    def __init__(self, field: _Optional[str] = ..., before: _Optional[str] = ..., after: _Optional[str] = ...) -> None: ...
+
+class LibraryManagementItemDiff(_message.Message):
+    __slots__ = ("item_id", "path", "new_path", "tag_diffs")
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    PATH_FIELD_NUMBER: _ClassVar[int]
+    NEW_PATH_FIELD_NUMBER: _ClassVar[int]
+    TAG_DIFFS_FIELD_NUMBER: _ClassVar[int]
+    item_id: str
+    path: str
+    new_path: str
+    tag_diffs: _containers.RepeatedCompositeFieldContainer[TagFieldDiff]
+    def __init__(self, item_id: _Optional[str] = ..., path: _Optional[str] = ..., new_path: _Optional[str] = ..., tag_diffs: _Optional[_Iterable[_Union[TagFieldDiff, _Mapping]]] = ...) -> None: ...
+
+class PreviewLibraryManagementRequest(_message.Message):
+    __slots__ = ("item_ids", "write_tags", "organize_files")
+    ITEM_IDS_FIELD_NUMBER: _ClassVar[int]
+    WRITE_TAGS_FIELD_NUMBER: _ClassVar[int]
+    ORGANIZE_FILES_FIELD_NUMBER: _ClassVar[int]
+    item_ids: _containers.RepeatedScalarFieldContainer[str]
+    write_tags: bool
+    organize_files: bool
+    def __init__(self, item_ids: _Optional[_Iterable[str]] = ..., write_tags: _Optional[bool] = ..., organize_files: _Optional[bool] = ...) -> None: ...
+
+class PreviewLibraryManagementResponse(_message.Message):
+    __slots__ = ("plan_id", "diffs")
+    PLAN_ID_FIELD_NUMBER: _ClassVar[int]
+    DIFFS_FIELD_NUMBER: _ClassVar[int]
+    plan_id: str
+    diffs: _containers.RepeatedCompositeFieldContainer[LibraryManagementItemDiff]
+    def __init__(self, plan_id: _Optional[str] = ..., diffs: _Optional[_Iterable[_Union[LibraryManagementItemDiff, _Mapping]]] = ...) -> None: ...
+
+class ApplyLibraryManagementRequest(_message.Message):
+    __slots__ = ("plan_id",)
+    PLAN_ID_FIELD_NUMBER: _ClassVar[int]
+    plan_id: str
+    def __init__(self, plan_id: _Optional[str] = ...) -> None: ...
+
+class ApplyLibraryManagementResponse(_message.Message):
+    __slots__ = ("undo_id", "updated_count")
+    UNDO_ID_FIELD_NUMBER: _ClassVar[int]
+    UPDATED_COUNT_FIELD_NUMBER: _ClassVar[int]
+    undo_id: str
+    updated_count: int
+    def __init__(self, undo_id: _Optional[str] = ..., updated_count: _Optional[int] = ...) -> None: ...
+
+class UndoLibraryManagementRequest(_message.Message):
+    __slots__ = ("undo_id",)
+    UNDO_ID_FIELD_NUMBER: _ClassVar[int]
+    undo_id: str
+    def __init__(self, undo_id: _Optional[str] = ...) -> None: ...
+
+class UndoLibraryManagementResponse(_message.Message):
+    __slots__ = ("restored_count",)
+    RESTORED_COUNT_FIELD_NUMBER: _ClassVar[int]
+    restored_count: int
+    def __init__(self, restored_count: _Optional[int] = ...) -> None: ...
+
+class Flow(_message.Message):
+    __slots__ = ("id", "library_id", "name", "seed_kind", "seed_value", "target_count", "rotate_every_hours", "download_budget_mb", "playlist_id", "enabled", "last_rotated_at", "next_rotate_at", "created_at")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    LIBRARY_ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    SEED_KIND_FIELD_NUMBER: _ClassVar[int]
+    SEED_VALUE_FIELD_NUMBER: _ClassVar[int]
+    TARGET_COUNT_FIELD_NUMBER: _ClassVar[int]
+    ROTATE_EVERY_HOURS_FIELD_NUMBER: _ClassVar[int]
+    DOWNLOAD_BUDGET_MB_FIELD_NUMBER: _ClassVar[int]
+    PLAYLIST_ID_FIELD_NUMBER: _ClassVar[int]
+    ENABLED_FIELD_NUMBER: _ClassVar[int]
+    LAST_ROTATED_AT_FIELD_NUMBER: _ClassVar[int]
+    NEXT_ROTATE_AT_FIELD_NUMBER: _ClassVar[int]
+    CREATED_AT_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    library_id: str
+    name: str
+    seed_kind: str
+    seed_value: str
+    target_count: int
+    rotate_every_hours: int
+    download_budget_mb: int
+    playlist_id: str
+    enabled: bool
+    last_rotated_at: _timestamp_pb2.Timestamp
+    next_rotate_at: _timestamp_pb2.Timestamp
+    created_at: _timestamp_pb2.Timestamp
+    def __init__(self, id: _Optional[str] = ..., library_id: _Optional[str] = ..., name: _Optional[str] = ..., seed_kind: _Optional[str] = ..., seed_value: _Optional[str] = ..., target_count: _Optional[int] = ..., rotate_every_hours: _Optional[int] = ..., download_budget_mb: _Optional[int] = ..., playlist_id: _Optional[str] = ..., enabled: _Optional[bool] = ..., last_rotated_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., next_rotate_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class ListFlowsRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class ListFlowsResponse(_message.Message):
+    __slots__ = ("flows",)
+    FLOWS_FIELD_NUMBER: _ClassVar[int]
+    flows: _containers.RepeatedCompositeFieldContainer[Flow]
+    def __init__(self, flows: _Optional[_Iterable[_Union[Flow, _Mapping]]] = ...) -> None: ...
+
+class CreateFlowRequest(_message.Message):
+    __slots__ = ("library_id", "name", "seed_kind", "seed_value", "target_count", "rotate_every_hours", "download_budget_mb")
+    LIBRARY_ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    SEED_KIND_FIELD_NUMBER: _ClassVar[int]
+    SEED_VALUE_FIELD_NUMBER: _ClassVar[int]
+    TARGET_COUNT_FIELD_NUMBER: _ClassVar[int]
+    ROTATE_EVERY_HOURS_FIELD_NUMBER: _ClassVar[int]
+    DOWNLOAD_BUDGET_MB_FIELD_NUMBER: _ClassVar[int]
+    library_id: str
+    name: str
+    seed_kind: str
+    seed_value: str
+    target_count: int
+    rotate_every_hours: int
+    download_budget_mb: int
+    def __init__(self, library_id: _Optional[str] = ..., name: _Optional[str] = ..., seed_kind: _Optional[str] = ..., seed_value: _Optional[str] = ..., target_count: _Optional[int] = ..., rotate_every_hours: _Optional[int] = ..., download_budget_mb: _Optional[int] = ...) -> None: ...
+
+class CreateFlowResponse(_message.Message):
+    __slots__ = ("flow",)
+    FLOW_FIELD_NUMBER: _ClassVar[int]
+    flow: Flow
+    def __init__(self, flow: _Optional[_Union[Flow, _Mapping]] = ...) -> None: ...
+
+class UpdateFlowRequest(_message.Message):
+    __slots__ = ("id", "name", "seed_kind", "seed_value", "target_count", "rotate_every_hours", "download_budget_mb", "enabled")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    SEED_KIND_FIELD_NUMBER: _ClassVar[int]
+    SEED_VALUE_FIELD_NUMBER: _ClassVar[int]
+    TARGET_COUNT_FIELD_NUMBER: _ClassVar[int]
+    ROTATE_EVERY_HOURS_FIELD_NUMBER: _ClassVar[int]
+    DOWNLOAD_BUDGET_MB_FIELD_NUMBER: _ClassVar[int]
+    ENABLED_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    name: str
+    seed_kind: str
+    seed_value: str
+    target_count: int
+    rotate_every_hours: int
+    download_budget_mb: int
+    enabled: bool
+    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., seed_kind: _Optional[str] = ..., seed_value: _Optional[str] = ..., target_count: _Optional[int] = ..., rotate_every_hours: _Optional[int] = ..., download_budget_mb: _Optional[int] = ..., enabled: _Optional[bool] = ...) -> None: ...
+
+class UpdateFlowResponse(_message.Message):
+    __slots__ = ("flow",)
+    FLOW_FIELD_NUMBER: _ClassVar[int]
+    flow: Flow
+    def __init__(self, flow: _Optional[_Union[Flow, _Mapping]] = ...) -> None: ...
+
+class DeleteFlowRequest(_message.Message):
+    __slots__ = ("id",)
+    ID_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    def __init__(self, id: _Optional[str] = ...) -> None: ...
+
+class DeleteFlowResponse(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class RotateFlowNowRequest(_message.Message):
+    __slots__ = ("id",)
+    ID_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    def __init__(self, id: _Optional[str] = ...) -> None: ...
+
+class RotateFlowNowResponse(_message.Message):
+    __slots__ = ("flow", "tracks")
+    FLOW_FIELD_NUMBER: _ClassVar[int]
+    TRACKS_FIELD_NUMBER: _ClassVar[int]
+    flow: Flow
+    tracks: _containers.RepeatedCompositeFieldContainer[_item_pb2.Item]
+    def __init__(self, flow: _Optional[_Union[Flow, _Mapping]] = ..., tracks: _Optional[_Iterable[_Union[_item_pb2.Item, _Mapping]]] = ...) -> None: ...
+
+class PromoteFlowTrackRequest(_message.Message):
+    __slots__ = ("flow_id", "item_id")
+    FLOW_ID_FIELD_NUMBER: _ClassVar[int]
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    flow_id: str
+    item_id: str
+    def __init__(self, flow_id: _Optional[str] = ..., item_id: _Optional[str] = ...) -> None: ...
+
+class PromoteFlowTrackResponse(_message.Message):
+    __slots__ = ("track",)
+    TRACK_FIELD_NUMBER: _ClassVar[int]
+    track: _item_pb2.Item
+    def __init__(self, track: _Optional[_Union[_item_pb2.Item, _Mapping]] = ...) -> None: ...
+
+class RecordPlayEventRequest(_message.Message):
+    __slots__ = ("item_id", "duration_played", "completed", "source")
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    DURATION_PLAYED_FIELD_NUMBER: _ClassVar[int]
+    COMPLETED_FIELD_NUMBER: _ClassVar[int]
+    SOURCE_FIELD_NUMBER: _ClassVar[int]
+    item_id: str
+    duration_played: _duration_pb2.Duration
+    completed: bool
+    source: str
+    def __init__(self, item_id: _Optional[str] = ..., duration_played: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., completed: _Optional[bool] = ..., source: _Optional[str] = ...) -> None: ...
+
+class RecordPlayEventResponse(_message.Message):
+    __slots__ = ("event_id",)
+    EVENT_ID_FIELD_NUMBER: _ClassVar[int]
+    event_id: str
+    def __init__(self, event_id: _Optional[str] = ...) -> None: ...
+
+class RankedPlayItem(_message.Message):
+    __slots__ = ("item", "play_count", "total_duration")
+    ITEM_FIELD_NUMBER: _ClassVar[int]
+    PLAY_COUNT_FIELD_NUMBER: _ClassVar[int]
+    TOTAL_DURATION_FIELD_NUMBER: _ClassVar[int]
+    item: _item_pb2.Item
+    play_count: int
+    total_duration: _duration_pb2.Duration
+    def __init__(self, item: _Optional[_Union[_item_pb2.Item, _Mapping]] = ..., play_count: _Optional[int] = ..., total_duration: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ...) -> None: ...
+
+class RankedArtistPlay(_message.Message):
+    __slots__ = ("artist_name", "play_count", "total_duration")
+    ARTIST_NAME_FIELD_NUMBER: _ClassVar[int]
+    PLAY_COUNT_FIELD_NUMBER: _ClassVar[int]
+    TOTAL_DURATION_FIELD_NUMBER: _ClassVar[int]
+    artist_name: str
+    play_count: int
+    total_duration: _duration_pb2.Duration
+    def __init__(self, artist_name: _Optional[str] = ..., play_count: _Optional[int] = ..., total_duration: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ...) -> None: ...
+
+class GetMusicStatsRequest(_message.Message):
+    __slots__ = ("days", "limit")
+    DAYS_FIELD_NUMBER: _ClassVar[int]
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    days: int
+    limit: int
+    def __init__(self, days: _Optional[int] = ..., limit: _Optional[int] = ...) -> None: ...
+
+class GetMusicStatsResponse(_message.Message):
+    __slots__ = ("total_plays", "total_listening_time", "top_tracks", "on_repeat", "top_artists", "recent_plays")
+    TOTAL_PLAYS_FIELD_NUMBER: _ClassVar[int]
+    TOTAL_LISTENING_TIME_FIELD_NUMBER: _ClassVar[int]
+    TOP_TRACKS_FIELD_NUMBER: _ClassVar[int]
+    ON_REPEAT_FIELD_NUMBER: _ClassVar[int]
+    TOP_ARTISTS_FIELD_NUMBER: _ClassVar[int]
+    RECENT_PLAYS_FIELD_NUMBER: _ClassVar[int]
+    total_plays: int
+    total_listening_time: _duration_pb2.Duration
+    top_tracks: _containers.RepeatedCompositeFieldContainer[RankedPlayItem]
+    on_repeat: _containers.RepeatedCompositeFieldContainer[RankedPlayItem]
+    top_artists: _containers.RepeatedCompositeFieldContainer[RankedArtistPlay]
+    recent_plays: _containers.RepeatedCompositeFieldContainer[RankedPlayItem]
+    def __init__(self, total_plays: _Optional[int] = ..., total_listening_time: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., top_tracks: _Optional[_Iterable[_Union[RankedPlayItem, _Mapping]]] = ..., on_repeat: _Optional[_Iterable[_Union[RankedPlayItem, _Mapping]]] = ..., top_artists: _Optional[_Iterable[_Union[RankedArtistPlay, _Mapping]]] = ..., recent_plays: _Optional[_Iterable[_Union[RankedPlayItem, _Mapping]]] = ...) -> None: ...
+
+class TasteGroup(_message.Message):
+    __slots__ = ("id", "name", "description", "seed_tags", "tracks", "mean_bpm", "mean_energy", "mean_valence")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
+    SEED_TAGS_FIELD_NUMBER: _ClassVar[int]
+    TRACKS_FIELD_NUMBER: _ClassVar[int]
+    MEAN_BPM_FIELD_NUMBER: _ClassVar[int]
+    MEAN_ENERGY_FIELD_NUMBER: _ClassVar[int]
+    MEAN_VALENCE_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    name: str
+    description: str
+    seed_tags: _containers.RepeatedScalarFieldContainer[str]
+    tracks: _containers.RepeatedCompositeFieldContainer[_item_pb2.Item]
+    mean_bpm: float
+    mean_energy: float
+    mean_valence: float
+    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., description: _Optional[str] = ..., seed_tags: _Optional[_Iterable[str]] = ..., tracks: _Optional[_Iterable[_Union[_item_pb2.Item, _Mapping]]] = ..., mean_bpm: _Optional[float] = ..., mean_energy: _Optional[float] = ..., mean_valence: _Optional[float] = ...) -> None: ...
+
+class GetTasteProfileRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class GetTasteProfileResponse(_message.Message):
+    __slots__ = ("top_genres", "groups", "computed_at")
+    TOP_GENRES_FIELD_NUMBER: _ClassVar[int]
+    GROUPS_FIELD_NUMBER: _ClassVar[int]
+    COMPUTED_AT_FIELD_NUMBER: _ClassVar[int]
+    top_genres: _containers.RepeatedScalarFieldContainer[str]
+    groups: _containers.RepeatedCompositeFieldContainer[TasteGroup]
+    computed_at: _timestamp_pb2.Timestamp
+    def __init__(self, top_genres: _Optional[_Iterable[str]] = ..., groups: _Optional[_Iterable[_Union[TasteGroup, _Mapping]]] = ..., computed_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class RebuildTasteProfileRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class RebuildTasteProfileResponse(_message.Message):
+    __slots__ = ("top_genres", "groups", "computed_at")
+    TOP_GENRES_FIELD_NUMBER: _ClassVar[int]
+    GROUPS_FIELD_NUMBER: _ClassVar[int]
+    COMPUTED_AT_FIELD_NUMBER: _ClassVar[int]
+    top_genres: _containers.RepeatedScalarFieldContainer[str]
+    groups: _containers.RepeatedCompositeFieldContainer[TasteGroup]
+    computed_at: _timestamp_pb2.Timestamp
+    def __init__(self, top_genres: _Optional[_Iterable[str]] = ..., groups: _Optional[_Iterable[_Union[TasteGroup, _Mapping]]] = ..., computed_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class ImportListeningHistoryRequest(_message.Message):
+    __slots__ = ("format", "payload")
+    FORMAT_FIELD_NUMBER: _ClassVar[int]
+    PAYLOAD_FIELD_NUMBER: _ClassVar[int]
+    format: str
+    payload: bytes
+    def __init__(self, format: _Optional[str] = ..., payload: _Optional[bytes] = ...) -> None: ...
+
+class ImportListeningHistoryResponse(_message.Message):
+    __slots__ = ("imported_count", "unmatched_count")
+    IMPORTED_COUNT_FIELD_NUMBER: _ClassVar[int]
+    UNMATCHED_COUNT_FIELD_NUMBER: _ClassVar[int]
+    imported_count: int
+    unmatched_count: int
+    def __init__(self, imported_count: _Optional[int] = ..., unmatched_count: _Optional[int] = ...) -> None: ...

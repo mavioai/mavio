@@ -1,0 +1,447 @@
+edition = "2023";
+
+package mavio.music.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "mavio/library/v1/item.proto";
+
+// MusicLibraryService provides music-specific library features: per-user
+// personal shelves, track audio analysis, Song Radio, Bridge Two Songs,
+// Find Similar By Ear, Drop Imports, and opt-in Picard-style tag management.
+service MusicLibraryService {
+  rpc GetMyMusicLibrary(GetMyMusicLibraryRequest) returns (GetMyMusicLibraryResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc AddToMyMusicLibrary(AddToMyMusicLibraryRequest) returns (AddToMyMusicLibraryResponse);
+  rpc RemoveFromMyMusicLibrary(RemoveFromMyMusicLibraryRequest) returns (RemoveFromMyMusicLibraryResponse);
+  rpc SetMusicLibraryScope(SetMusicLibraryScopeRequest) returns (SetMusicLibraryScopeResponse);
+  rpc GetTrackAnalysis(GetTrackAnalysisRequest) returns (GetTrackAnalysisResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetSongRadio(GetSongRadioRequest) returns (GetSongRadioResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc BridgeTwoSongs(BridgeTwoSongsRequest) returns (BridgeTwoSongsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc FindSimilarByEar(FindSimilarByEarRequest) returns (FindSimilarByEarResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc PreviewLibraryManagement(PreviewLibraryManagementRequest) returns (PreviewLibraryManagementResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc ApplyLibraryManagement(ApplyLibraryManagementRequest) returns (ApplyLibraryManagementResponse);
+  rpc UndoLibraryManagement(UndoLibraryManagementRequest) returns (UndoLibraryManagementResponse);
+}
+
+// FlowService manages rotating music discovery playlists (Flows).
+service FlowService {
+  rpc ListFlows(ListFlowsRequest) returns (ListFlowsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc CreateFlow(CreateFlowRequest) returns (CreateFlowResponse);
+  rpc UpdateFlow(UpdateFlowRequest) returns (UpdateFlowResponse);
+  rpc DeleteFlow(DeleteFlowRequest) returns (DeleteFlowResponse);
+  rpc RotateFlowNow(RotateFlowNowRequest) returns (RotateFlowNowResponse);
+  rpc PromoteFlowTrack(PromoteFlowTrackRequest) returns (PromoteFlowTrackResponse);
+}
+
+// MusicStatsService records listening history and computes personal stats,
+// On Repeat, Year in Review, and clustered Taste Groups.
+service MusicStatsService {
+  rpc RecordPlayEvent(RecordPlayEventRequest) returns (RecordPlayEventResponse);
+  rpc GetMusicStats(GetMusicStatsRequest) returns (GetMusicStatsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetTasteProfile(GetTasteProfileRequest) returns (GetTasteProfileResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc RebuildTasteProfile(RebuildTasteProfileRequest) returns (RebuildTasteProfileResponse);
+  rpc ImportListeningHistory(ImportListeningHistoryRequest) returns (ImportListeningHistoryResponse);
+}
+
+enum MusicLibraryScope {
+  MUSIC_LIBRARY_SCOPE_UNSPECIFIED = 0;
+  MUSIC_LIBRARY_SCOPE_SERVER = 1;
+  MUSIC_LIBRARY_SCOPE_PERSONAL = 2;
+}
+
+message UserLibraryEntry {
+  string id = 1;
+  string item_id = 2;
+  mavio.library.v1.Item item = 3;
+  bool pinned = 4;
+  google.protobuf.Timestamp added_at = 5;
+}
+
+message GetMyMusicLibraryRequest {
+  // Optional item kind filter: music_artist, music_album, or track.
+  mavio.library.v1.ItemKind kind = 1;
+  int32 limit = 2 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 500
+  }];
+  int32 offset = 3 [(buf.validate.field).int32.gte = 0];
+}
+
+message GetMyMusicLibraryResponse {
+  repeated UserLibraryEntry entries = 1;
+  int32 total = 2;
+  MusicLibraryScope scope = 3;
+}
+
+message AddToMyMusicLibraryRequest {
+  string item_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  bool pinned = 2;
+}
+
+message AddToMyMusicLibraryResponse {
+  UserLibraryEntry entry = 1;
+}
+
+message RemoveFromMyMusicLibraryRequest {
+  string item_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message RemoveFromMyMusicLibraryResponse {}
+
+message SetMusicLibraryScopeRequest {
+  MusicLibraryScope scope = 1 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+}
+
+message SetMusicLibraryScopeResponse {
+  MusicLibraryScope scope = 1;
+}
+
+message TrackAnalysis {
+  string item_id = 1;
+  double loudness_lufs = 2;
+  double true_peak_dbtp = 3;
+  google.protobuf.Duration fade_in = 4;
+  google.protobuf.Duration fade_out = 5;
+  double bpm = 6;
+  double bpm_confidence = 7;
+  string musical_key = 8;
+  double key_confidence = 9;
+  double energy = 10;
+  double danceability = 11;
+  double valence = 12;
+  double acousticness = 13;
+  bytes waveform_peaks = 14;
+  string embedding_model = 15;
+  google.protobuf.Timestamp analyzed_at = 16;
+}
+
+message GetTrackAnalysisRequest {
+  string item_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message GetTrackAnalysisResponse {
+  TrackAnalysis analysis = 1;
+}
+
+message GetSongRadioRequest {
+  string seed_item_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  int32 limit = 2 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+}
+
+message GetSongRadioResponse {
+  repeated mavio.library.v1.Item tracks = 1;
+}
+
+message BridgeTwoSongsRequest {
+  string start_item_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string end_item_id = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  int32 steps = 3 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 30
+  }];
+}
+
+message BridgeTwoSongsResponse {
+  repeated mavio.library.v1.Item tracks = 1;
+}
+
+message FindSimilarByEarRequest {
+  string seed_item_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  int32 limit = 2 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+}
+
+message SimilarTrack {
+  mavio.library.v1.Item track = 1;
+  double similarity = 2;
+  string reason = 3;
+}
+
+message FindSimilarByEarResponse {
+  repeated SimilarTrack tracks = 1;
+}
+
+message TagFieldDiff {
+  string field = 1;
+  string before = 2;
+  string after = 3;
+}
+
+message LibraryManagementItemDiff {
+  string item_id = 1;
+  string path = 2;
+  string new_path = 3;
+  repeated TagFieldDiff tag_diffs = 4;
+}
+
+message PreviewLibraryManagementRequest {
+  repeated string item_ids = 1 [(buf.validate.field).repeated = {
+    min_items: 1
+    items: {
+      string: {uuid: true}
+    }
+  }];
+  bool write_tags = 2;
+  bool organize_files = 3;
+}
+
+message PreviewLibraryManagementResponse {
+  string plan_id = 1;
+  repeated LibraryManagementItemDiff diffs = 2;
+}
+
+message ApplyLibraryManagementRequest {
+  string plan_id = 1 [(buf.validate.field).required = true];
+}
+
+message ApplyLibraryManagementResponse {
+  string undo_id = 1;
+  int32 updated_count = 2;
+}
+
+message UndoLibraryManagementRequest {
+  string undo_id = 1 [(buf.validate.field).required = true];
+}
+
+message UndoLibraryManagementResponse {
+  int32 restored_count = 1;
+}
+
+message Flow {
+  string id = 1;
+  string library_id = 2;
+  string name = 3;
+  // "artist", "genre", "mood", "taste", or "track".
+  string seed_kind = 4;
+  string seed_value = 5;
+  int32 target_count = 6;
+  int32 rotate_every_hours = 7;
+  int32 download_budget_mb = 8;
+  string playlist_id = 9;
+  bool enabled = 10;
+  google.protobuf.Timestamp last_rotated_at = 11;
+  google.protobuf.Timestamp next_rotate_at = 12;
+  google.protobuf.Timestamp created_at = 13;
+}
+
+message ListFlowsRequest {}
+
+message ListFlowsResponse {
+  repeated Flow flows = 1;
+}
+
+message CreateFlowRequest {
+  string library_id = 1 [(buf.validate.field).string.uuid = true];
+  string name = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 200
+    }
+  ];
+  string seed_kind = 3 [(buf.validate.field).required = true];
+  string seed_value = 4;
+  int32 target_count = 5 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+  int32 rotate_every_hours = 6 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 720
+  }];
+  int32 download_budget_mb = 7 [(buf.validate.field).int32.gte = 0];
+}
+
+message CreateFlowResponse {
+  Flow flow = 1;
+}
+
+message UpdateFlowRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string name = 2 [(buf.validate.field).required = true];
+  string seed_kind = 3 [(buf.validate.field).required = true];
+  string seed_value = 4;
+  int32 target_count = 5 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+  int32 rotate_every_hours = 6 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 720
+  }];
+  int32 download_budget_mb = 7 [(buf.validate.field).int32.gte = 0];
+  bool enabled = 8;
+}
+
+message UpdateFlowResponse {
+  Flow flow = 1;
+}
+
+message DeleteFlowRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message DeleteFlowResponse {}
+
+message RotateFlowNowRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message RotateFlowNowResponse {
+  Flow flow = 1;
+  repeated mavio.library.v1.Item tracks = 2;
+}
+
+message PromoteFlowTrackRequest {
+  string flow_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string item_id = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message PromoteFlowTrackResponse {
+  mavio.library.v1.Item track = 1;
+}
+
+message RecordPlayEventRequest {
+  string item_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  google.protobuf.Duration duration_played = 2 [(buf.validate.field).duration.gte = {}];
+  bool completed = 3;
+  string source = 4;
+}
+
+message RecordPlayEventResponse {
+  string event_id = 1;
+}
+
+message RankedPlayItem {
+  mavio.library.v1.Item item = 1;
+  int32 play_count = 2;
+  google.protobuf.Duration total_duration = 3;
+}
+
+message RankedArtistPlay {
+  string artist_name = 1;
+  int32 play_count = 2;
+  google.protobuf.Duration total_duration = 3;
+}
+
+message GetMusicStatsRequest {
+  // Window in days (e.g. 30 for recent top plays, 365 for Year in Review; 0 = all time).
+  int32 days = 1 [(buf.validate.field).int32.gte = 0];
+  int32 limit = 2 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+}
+
+message GetMusicStatsResponse {
+  int32 total_plays = 1;
+  google.protobuf.Duration total_listening_time = 2;
+  repeated RankedPlayItem top_tracks = 3;
+  repeated RankedPlayItem on_repeat = 4;
+  repeated RankedArtistPlay top_artists = 5;
+  repeated RankedPlayItem recent_plays = 6;
+}
+
+message TasteGroup {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  repeated string seed_tags = 4;
+  repeated mavio.library.v1.Item tracks = 5;
+  double mean_bpm = 6;
+  double mean_energy = 7;
+  double mean_valence = 8;
+}
+
+message GetTasteProfileRequest {}
+
+message GetTasteProfileResponse {
+  repeated string top_genres = 1;
+  repeated TasteGroup groups = 2;
+  google.protobuf.Timestamp computed_at = 3;
+}
+
+message RebuildTasteProfileRequest {}
+
+message RebuildTasteProfileResponse {
+  repeated string top_genres = 1;
+  repeated TasteGroup groups = 2;
+  google.protobuf.Timestamp computed_at = 3;
+}
+
+message ImportListeningHistoryRequest {
+  // "spotify_json", "listenbrainz_json", or "csv".
+  string format = 1 [(buf.validate.field).required = true];
+  bytes payload = 2 [(buf.validate.field).required = true];
+}
+
+message ImportListeningHistoryResponse {
+  int32 imported_count = 1;
+  int32 unmatched_count = 2;
+}

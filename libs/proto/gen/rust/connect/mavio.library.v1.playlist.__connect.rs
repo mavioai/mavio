@@ -74,6 +74,54 @@ pub type OwnedMovePlaylistEntryResponseView = ::buffa::view::OwnedView<
         'static,
     >,
 >;
+///Shorthand for `OwnedView<CreateSmartPlaylistRequestView<'static>>`.
+pub type OwnedCreateSmartPlaylistRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::CreateSmartPlaylistRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<CreateSmartPlaylistResponseView<'static>>`.
+pub type OwnedCreateSmartPlaylistResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::CreateSmartPlaylistResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<UpdateSmartPlaylistRequestView<'static>>`.
+pub type OwnedUpdateSmartPlaylistRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::UpdateSmartPlaylistRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<UpdateSmartPlaylistResponseView<'static>>`.
+pub type OwnedUpdateSmartPlaylistResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::UpdateSmartPlaylistResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<ImportNavidromeSmartPlaylistRequestView<'static>>`.
+pub type OwnedImportNavidromeSmartPlaylistRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::ImportNavidromeSmartPlaylistRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<ImportNavidromeSmartPlaylistResponseView<'static>>`.
+pub type OwnedImportNavidromeSmartPlaylistResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::ImportNavidromeSmartPlaylistResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<EvaluateSmartPlaylistRequestView<'static>>`.
+pub type OwnedEvaluateSmartPlaylistRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::EvaluateSmartPlaylistRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<EvaluateSmartPlaylistResponseView<'static>>`.
+pub type OwnedEvaluateSmartPlaylistResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::EvaluateSmartPlaylistResponseView<
+        'static,
+    >,
+>;
 impl ::connectrpc::Encodable<crate::proto::mavio::library::v1::ListPlaylistsResponse>
 for crate::proto::mavio::library::v1::__buffa::view::ListPlaylistsResponseView<'_> {
     fn encode(
@@ -338,6 +386,174 @@ for crate::proto::mavio::library::v1::__buffa::view::MovePlaylistEntryResponseVi
 impl ::connectrpc::Encodable<crate::proto::mavio::library::v1::MovePlaylistEntryResponse>
 for ::buffa::view::OwnedView<
     crate::proto::mavio::library::v1::__buffa::view::MovePlaylistEntryResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::library::v1::CreateSmartPlaylistResponse,
+>
+for crate::proto::mavio::library::v1::__buffa::view::CreateSmartPlaylistResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::library::v1::CreateSmartPlaylistResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::CreateSmartPlaylistResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::library::v1::UpdateSmartPlaylistResponse,
+>
+for crate::proto::mavio::library::v1::__buffa::view::UpdateSmartPlaylistResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::library::v1::UpdateSmartPlaylistResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::UpdateSmartPlaylistResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::library::v1::ImportNavidromeSmartPlaylistResponse,
+>
+for crate::proto::mavio::library::v1::__buffa::view::ImportNavidromeSmartPlaylistResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::library::v1::ImportNavidromeSmartPlaylistResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::ImportNavidromeSmartPlaylistResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::library::v1::EvaluateSmartPlaylistResponse,
+>
+for crate::proto::mavio::library::v1::__buffa::view::EvaluateSmartPlaylistResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::library::v1::EvaluateSmartPlaylistResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::library::v1::__buffa::view::EvaluateSmartPlaylistResponseView<
         'static,
     >,
 > {
@@ -1692,6 +1908,823 @@ where
                 &self.transport,
                 &self.config,
                 PLAYLIST_SERVICE_MOVE_PLAYLIST_ENTRY_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+}
+/// Full service name for this service.
+pub const SMART_PLAYLIST_SERVICE_SERVICE_NAME: &str = "mavio.library.v1.SmartPlaylistService";
+/// Static [`Spec`](::connectrpc::Spec) for the `CreateSmartPlaylist` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const SMART_PLAYLIST_SERVICE_CREATE_SMART_PLAYLIST_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.library.v1.SmartPlaylistService/CreateSmartPlaylist",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `UpdateSmartPlaylist` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const SMART_PLAYLIST_SERVICE_UPDATE_SMART_PLAYLIST_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.library.v1.SmartPlaylistService/UpdateSmartPlaylist",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `ImportNavidromeSmartPlaylist` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const SMART_PLAYLIST_SERVICE_IMPORT_NAVIDROME_SMART_PLAYLIST_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.library.v1.SmartPlaylistService/ImportNavidromeSmartPlaylist",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `EvaluateSmartPlaylist` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const SMART_PLAYLIST_SERVICE_EVALUATE_SMART_PLAYLIST_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.library.v1.SmartPlaylistService/EvaluateSmartPlaylist",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// SmartPlaylistService manages rule-driven dynamic playlists (including
+/// Navidrome .nsp imports).
+///
+/// # Implementing handlers
+///
+/// Implement methods with plain `async fn`; the returned future satisfies
+/// the `Send` bound automatically.
+///
+/// **Unary and server-streaming requests** arrive as
+/// [`ServiceRequest<'_, Req>`](::connectrpc::ServiceRequest): a zero-copy
+/// view of the request plus its body, valid for the duration of the call.
+/// Fields are read directly (`request.name` is a `&str` into the decoded
+/// buffer) and the borrow may be held across `.await` points. Anything
+/// that must outlive the call — `tokio::spawn`, channels, server state,
+/// or data captured by a returned response stream — takes owned data:
+/// call `request.to_owned_message()` (or copy the specific fields)
+/// first.
+///
+/// **Client-streaming and bidi requests** arrive as
+/// [`InboundStream<Req>`](::connectrpc::InboundStream) — a
+/// `ServiceStream` of [`StreamMessage`](::connectrpc::StreamMessage)s.
+/// Each item owns its decoded buffer and is `Send + 'static`, so items
+/// can be buffered or moved into spawned tasks; read fields zero-copy
+/// through the generated accessor methods (`item.name()`) or `.view()`,
+/// convert with `.to_owned_message()`, or yield an item back unchanged —
+/// `StreamMessage<M>` implements `Encodable<M>`.
+///
+/// Request types resolved through `extern_path` (e.g. well-known types
+/// from another crate) use the same wrappers; the crate that owns the
+/// type must be generated with buffa ≥ 0.9.0 and views enabled so the
+/// backing `HasMessageView` impl exists.
+///
+/// The `impl Encodable<Out>` return bound accepts the owned `Out`, the
+/// generated `OutView<'_>` / `OwnedOutView`,
+/// [`MaybeBorrowed`](::connectrpc::MaybeBorrowed), or
+/// [`PreEncoded`](::connectrpc::PreEncoded) for handlers that encode a
+/// non-`'static` view internally and pass the bytes across the handler
+/// boundary. View bodies are not emitted for output types mapped via
+/// `extern_path` (the impl would be an orphan); return owned for
+/// WKT/extern outputs.
+///
+/// Server-streaming and bidi-streaming methods return
+/// `ServiceStream<impl Encodable<Out> + Send + use<Self>>`. The
+/// `use<Self>` precise-capturing clause excludes `&self`'s lifetime and
+/// the request's lifetime (unary methods use `use<'a, Self>` and may
+/// borrow from `&self`), so stream items must be `'static` and cannot
+/// borrow from the request. To stream view-encoded data, encode each
+/// item inside the stream body and yield
+/// [`PreEncoded`](::connectrpc::PreEncoded) — see its `# Streaming
+/// example` doc.
+#[allow(clippy::type_complexity)]
+pub trait SmartPlaylistService: Send + Sync + 'static {
+    /// Handle the CreateSmartPlaylist RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn create_smart_playlist<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::library::v1::CreateSmartPlaylistRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::library::v1::CreateSmartPlaylistResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the UpdateSmartPlaylist RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn update_smart_playlist<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::library::v1::UpdateSmartPlaylistRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::library::v1::UpdateSmartPlaylistResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the ImportNavidromeSmartPlaylist RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn import_navidrome_smart_playlist<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::library::v1::ImportNavidromeSmartPlaylistRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::library::v1::ImportNavidromeSmartPlaylistResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the EvaluateSmartPlaylist RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn evaluate_smart_playlist<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::library::v1::EvaluateSmartPlaylistRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::library::v1::EvaluateSmartPlaylistResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+}
+/// Extension trait for registering a service implementation with a Router.
+///
+/// This trait is automatically implemented for all types that implement the service trait.
+/// Prefer [`Router::add_service`](::connectrpc::Router::add_service) for
+/// top-down registration; `register` remains available for compatibility
+/// and cases where the service-first call shape is more convenient.
+///
+/// # Example
+///
+/// ```rust,ignore
+/// use std::sync::Arc;
+///
+/// let service = Arc::new(MyServiceImpl);
+/// let router = service.register(Router::new());
+/// ```
+pub trait SmartPlaylistServiceExt: SmartPlaylistService {
+    /// Register this service implementation with a Router.
+    ///
+    /// Takes ownership of the `Arc<Self>` and returns a new Router with
+    /// this service's methods registered.
+    fn register(
+        self: ::std::sync::Arc<Self>,
+        router: ::connectrpc::Router,
+    ) -> ::connectrpc::Router;
+}
+impl<S: SmartPlaylistService> SmartPlaylistServiceExt for S {
+    fn register(
+        self: ::std::sync::Arc<Self>,
+        router: ::connectrpc::Router,
+    ) -> ::connectrpc::Router {
+        router
+            .route_view(
+                SMART_PLAYLIST_SERVICE_SERVICE_NAME,
+                "CreateSmartPlaylist",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::library::v1::__buffa::view::CreateSmartPlaylistRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::library::v1::CreateSmartPlaylistRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.create_smart_playlist(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::library::v1::CreateSmartPlaylistResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(SMART_PLAYLIST_SERVICE_CREATE_SMART_PLAYLIST_SPEC)
+            .route_view(
+                SMART_PLAYLIST_SERVICE_SERVICE_NAME,
+                "UpdateSmartPlaylist",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::library::v1::__buffa::view::UpdateSmartPlaylistRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::library::v1::UpdateSmartPlaylistRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.update_smart_playlist(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::library::v1::UpdateSmartPlaylistResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(SMART_PLAYLIST_SERVICE_UPDATE_SMART_PLAYLIST_SPEC)
+            .route_view(
+                SMART_PLAYLIST_SERVICE_SERVICE_NAME,
+                "ImportNavidromeSmartPlaylist",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::library::v1::__buffa::view::ImportNavidromeSmartPlaylistRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::library::v1::ImportNavidromeSmartPlaylistRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.import_navidrome_smart_playlist(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::library::v1::ImportNavidromeSmartPlaylistResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(SMART_PLAYLIST_SERVICE_IMPORT_NAVIDROME_SMART_PLAYLIST_SPEC)
+            .route_view_idempotent(
+                SMART_PLAYLIST_SERVICE_SERVICE_NAME,
+                "EvaluateSmartPlaylist",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::library::v1::__buffa::view::EvaluateSmartPlaylistRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::library::v1::EvaluateSmartPlaylistRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.evaluate_smart_playlist(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::library::v1::EvaluateSmartPlaylistResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(SMART_PLAYLIST_SERVICE_EVALUATE_SMART_PLAYLIST_SPEC)
+    }
+}
+/// Type-inference marker used by [`Router::add_service`](::connectrpc::Router::add_service).
+#[doc(hidden)]
+pub struct SmartPlaylistServiceRegisterMarker;
+impl<
+    S: SmartPlaylistService,
+> ::connectrpc::ServiceRegister<SmartPlaylistServiceRegisterMarker>
+for ::std::sync::Arc<S> {
+    fn register_service(self, router: ::connectrpc::Router) -> ::connectrpc::Router {
+        <S as SmartPlaylistServiceExt>::register(self, router)
+    }
+}
+/// Monomorphic dispatcher for `SmartPlaylistService`.
+///
+/// Unlike `.register(Router)` which type-erases each method into an `Arc<dyn ErasedHandler>` stored in a `HashMap`, this struct dispatches via a compile-time `match` on method name: no vtable, no hash lookup.
+///
+/// # Example
+///
+/// ```rust,ignore
+/// use connectrpc::ConnectRpcService;
+///
+/// let server = SmartPlaylistServiceServer::new(MyImpl);
+/// let service = ConnectRpcService::new(server);
+/// // hand `service` to axum/hyper as a fallback_service
+/// ```
+pub struct SmartPlaylistServiceServer<T> {
+    inner: ::std::sync::Arc<T>,
+}
+impl<T: SmartPlaylistService> SmartPlaylistServiceServer<T> {
+    /// Wrap a service implementation in a monomorphic dispatcher.
+    pub fn new(service: T) -> Self {
+        Self {
+            inner: ::std::sync::Arc::new(service),
+        }
+    }
+    /// Wrap an already-`Arc`'d service implementation.
+    pub fn from_arc(inner: ::std::sync::Arc<T>) -> Self {
+        Self { inner }
+    }
+}
+impl<T> Clone for SmartPlaylistServiceServer<T> {
+    fn clone(&self) -> Self {
+        Self {
+            inner: ::std::sync::Arc::clone(&self.inner),
+        }
+    }
+}
+impl<T: SmartPlaylistService> ::connectrpc::Dispatcher
+for SmartPlaylistServiceServer<T> {
+    #[inline]
+    fn lookup(
+        &self,
+        path: &str,
+    ) -> Option<::connectrpc::dispatcher::codegen::MethodDescriptor> {
+        let method = path.strip_prefix("mavio.library.v1.SmartPlaylistService/")?;
+        match method {
+            "CreateSmartPlaylist" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(SMART_PLAYLIST_SERVICE_CREATE_SMART_PLAYLIST_SPEC),
+                )
+            }
+            "UpdateSmartPlaylist" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(SMART_PLAYLIST_SERVICE_UPDATE_SMART_PLAYLIST_SPEC),
+                )
+            }
+            "ImportNavidromeSmartPlaylist" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(
+                            SMART_PLAYLIST_SERVICE_IMPORT_NAVIDROME_SMART_PLAYLIST_SPEC,
+                        ),
+                )
+            }
+            "EvaluateSmartPlaylist" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(SMART_PLAYLIST_SERVICE_EVALUATE_SMART_PLAYLIST_SPEC),
+                )
+            }
+            _ => None,
+        }
+    }
+    fn call_unary(
+        &self,
+        path: &str,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::Payload,
+        format: ::connectrpc::CodecFormat,
+    ) -> ::connectrpc::dispatcher::codegen::UnaryResult {
+        let Some(method) = path.strip_prefix("mavio.library.v1.SmartPlaylistService/")
+        else {
+            return ::connectrpc::dispatcher::codegen::unimplemented_unary(path);
+        };
+        let _ = (&ctx, &request, &format);
+        match method {
+            "CreateSmartPlaylist" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::library::v1::CreateSmartPlaylistRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::library::v1::__buffa::view::CreateSmartPlaylistRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::library::v1::CreateSmartPlaylistRequest,
+                    >::from_parts(&req, &body);
+                    svc.create_smart_playlist(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::library::v1::CreateSmartPlaylistResponse,
+                        >(format)
+                })
+            }
+            "UpdateSmartPlaylist" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::library::v1::UpdateSmartPlaylistRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::library::v1::__buffa::view::UpdateSmartPlaylistRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::library::v1::UpdateSmartPlaylistRequest,
+                    >::from_parts(&req, &body);
+                    svc.update_smart_playlist(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::library::v1::UpdateSmartPlaylistResponse,
+                        >(format)
+                })
+            }
+            "ImportNavidromeSmartPlaylist" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::library::v1::ImportNavidromeSmartPlaylistRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::library::v1::__buffa::view::ImportNavidromeSmartPlaylistRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::library::v1::ImportNavidromeSmartPlaylistRequest,
+                    >::from_parts(&req, &body);
+                    svc.import_navidrome_smart_playlist(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::library::v1::ImportNavidromeSmartPlaylistResponse,
+                        >(format)
+                })
+            }
+            "EvaluateSmartPlaylist" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::library::v1::EvaluateSmartPlaylistRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::library::v1::__buffa::view::EvaluateSmartPlaylistRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::library::v1::EvaluateSmartPlaylistRequest,
+                    >::from_parts(&req, &body);
+                    svc.evaluate_smart_playlist(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::library::v1::EvaluateSmartPlaylistResponse,
+                        >(format)
+                })
+            }
+            _ => ::connectrpc::dispatcher::codegen::unimplemented_unary(path),
+        }
+    }
+    fn call_server_streaming(
+        &self,
+        path: &str,
+        ctx: ::connectrpc::RequestContext,
+        request: ::buffa::bytes::Bytes,
+        format: ::connectrpc::CodecFormat,
+    ) -> ::connectrpc::dispatcher::codegen::StreamingResult {
+        let Some(method) = path.strip_prefix("mavio.library.v1.SmartPlaylistService/")
+        else {
+            return ::connectrpc::dispatcher::codegen::unimplemented_streaming(path);
+        };
+        let _ = (&ctx, &request, &format);
+        match method {
+            _ => ::connectrpc::dispatcher::codegen::unimplemented_streaming(path),
+        }
+    }
+    fn call_client_streaming(
+        &self,
+        path: &str,
+        ctx: ::connectrpc::RequestContext,
+        requests: ::connectrpc::dispatcher::codegen::RequestStream,
+        format: ::connectrpc::CodecFormat,
+    ) -> ::connectrpc::dispatcher::codegen::UnaryResult {
+        let Some(method) = path.strip_prefix("mavio.library.v1.SmartPlaylistService/")
+        else {
+            return ::connectrpc::dispatcher::codegen::unimplemented_unary(path);
+        };
+        let _ = (&ctx, &requests, &format);
+        match method {
+            _ => ::connectrpc::dispatcher::codegen::unimplemented_unary(path),
+        }
+    }
+    fn call_bidi_streaming(
+        &self,
+        path: &str,
+        ctx: ::connectrpc::RequestContext,
+        requests: ::connectrpc::dispatcher::codegen::RequestStream,
+        format: ::connectrpc::CodecFormat,
+    ) -> ::connectrpc::dispatcher::codegen::StreamingResult {
+        let Some(method) = path.strip_prefix("mavio.library.v1.SmartPlaylistService/")
+        else {
+            return ::connectrpc::dispatcher::codegen::unimplemented_streaming(path);
+        };
+        let _ = (&ctx, &requests, &format);
+        match method {
+            _ => ::connectrpc::dispatcher::codegen::unimplemented_streaming(path),
+        }
+    }
+}
+/// Client for this service.
+///
+/// Generic over `T: ClientTransport`. For **gRPC** (HTTP/2), use
+/// `Http2Connection` — it has honest `poll_ready` and composes with
+/// `tower::balance` for multi-connection load balancing. For **Connect
+/// over HTTP/1.1** (or unknown protocol), use `HttpClient`.
+///
+/// # Example (gRPC / HTTP/2)
+///
+/// ```rust,ignore
+/// use connectrpc::client::{Http2Connection, ClientConfig};
+/// use connectrpc::Protocol;
+///
+/// let uri: http::Uri = "http://localhost:8080".parse()?;
+/// let conn = Http2Connection::connect_plaintext(uri.clone()).await?.shared(1024);
+/// let config = ClientConfig::new(uri).with_protocol(Protocol::Grpc);
+///
+/// let client = SmartPlaylistServiceClient::new(conn, config);
+/// let response = client.create_smart_playlist(request).await?;
+/// ```
+///
+/// # Example (Connect / HTTP/1.1 or ALPN)
+///
+/// ```rust,ignore
+/// use connectrpc::client::{HttpClient, ClientConfig};
+///
+/// let http = HttpClient::plaintext();  // cleartext http:// only
+/// let config = ClientConfig::new("http://localhost:8080".parse()?);
+///
+/// let client = SmartPlaylistServiceClient::new(http, config);
+/// let response = client.create_smart_playlist(request).await?;
+/// ```
+///
+/// # Working with the response
+///
+/// Unary calls return [`UnaryResponse<OwnedView<FooView>>`](::connectrpc::client::UnaryResponse).
+/// [`view()`](::connectrpc::client::UnaryResponse::view) borrows the response
+/// message, so field access is zero-copy:
+///
+/// ```rust,ignore
+/// let resp = client.create_smart_playlist(request).await?;
+/// let name: &str = resp.view().name;  // borrow into the response buffer
+/// ```
+///
+/// If you need the owned struct (e.g. to store or pass by value), use
+/// [`into_owned()`](::connectrpc::client::UnaryResponse::into_owned):
+///
+/// ```rust,ignore
+/// let owned = client.create_smart_playlist(request).await?.into_owned();
+/// ```
+///
+/// [`into_view()`](::connectrpc::client::UnaryResponse::into_view) keeps the
+/// zero-copy decoded body (an `OwnedView`) without copying; field access on it
+/// goes through `.reborrow()`. Streaming responses yield one
+/// [`StreamMessage`](::connectrpc::StreamMessage) per received message from
+/// `.message().await` — read fields zero-copy through the generated accessor
+/// methods (`msg.name()`) or `.view()`, or convert with `.to_owned_message()`.
+#[derive(Clone)]
+pub struct SmartPlaylistServiceClient<T> {
+    transport: T,
+    config: ::connectrpc::client::ClientConfig,
+}
+impl<T> SmartPlaylistServiceClient<T>
+where
+    T: ::connectrpc::client::ClientTransport,
+    <T::ResponseBody as ::connectrpc::http_body::Body>::Error: ::std::fmt::Display,
+{
+    /// Create a new client with the given transport and configuration.
+    pub fn new(transport: T, config: ::connectrpc::client::ClientConfig) -> Self {
+        Self { transport, config }
+    }
+    /// Get the client configuration.
+    pub fn config(&self) -> &::connectrpc::client::ClientConfig {
+        &self.config
+    }
+    /// Get a mutable reference to the client configuration.
+    pub fn config_mut(&mut self) -> &mut ::connectrpc::client::ClientConfig {
+        &mut self.config
+    }
+    /// Call the CreateSmartPlaylist RPC. Sends a request to /mavio.library.v1.SmartPlaylistService/CreateSmartPlaylist.
+    pub async fn create_smart_playlist(
+        &self,
+        request: crate::proto::mavio::library::v1::CreateSmartPlaylistRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::library::v1::__buffa::view::CreateSmartPlaylistResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.create_smart_playlist_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the CreateSmartPlaylist RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn create_smart_playlist_with_options(
+        &self,
+        request: crate::proto::mavio::library::v1::CreateSmartPlaylistRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::library::v1::__buffa::view::CreateSmartPlaylistResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                SMART_PLAYLIST_SERVICE_CREATE_SMART_PLAYLIST_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the UpdateSmartPlaylist RPC. Sends a request to /mavio.library.v1.SmartPlaylistService/UpdateSmartPlaylist.
+    pub async fn update_smart_playlist(
+        &self,
+        request: crate::proto::mavio::library::v1::UpdateSmartPlaylistRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::library::v1::__buffa::view::UpdateSmartPlaylistResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.update_smart_playlist_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the UpdateSmartPlaylist RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn update_smart_playlist_with_options(
+        &self,
+        request: crate::proto::mavio::library::v1::UpdateSmartPlaylistRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::library::v1::__buffa::view::UpdateSmartPlaylistResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                SMART_PLAYLIST_SERVICE_UPDATE_SMART_PLAYLIST_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the ImportNavidromeSmartPlaylist RPC. Sends a request to /mavio.library.v1.SmartPlaylistService/ImportNavidromeSmartPlaylist.
+    pub async fn import_navidrome_smart_playlist(
+        &self,
+        request: crate::proto::mavio::library::v1::ImportNavidromeSmartPlaylistRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::library::v1::__buffa::view::ImportNavidromeSmartPlaylistResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.import_navidrome_smart_playlist_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the ImportNavidromeSmartPlaylist RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn import_navidrome_smart_playlist_with_options(
+        &self,
+        request: crate::proto::mavio::library::v1::ImportNavidromeSmartPlaylistRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::library::v1::__buffa::view::ImportNavidromeSmartPlaylistResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                SMART_PLAYLIST_SERVICE_IMPORT_NAVIDROME_SMART_PLAYLIST_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the EvaluateSmartPlaylist RPC. Sends a request to /mavio.library.v1.SmartPlaylistService/EvaluateSmartPlaylist.
+    pub async fn evaluate_smart_playlist(
+        &self,
+        request: crate::proto::mavio::library::v1::EvaluateSmartPlaylistRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::library::v1::__buffa::view::EvaluateSmartPlaylistResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.evaluate_smart_playlist_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the EvaluateSmartPlaylist RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn evaluate_smart_playlist_with_options(
+        &self,
+        request: crate::proto::mavio::library::v1::EvaluateSmartPlaylistRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::library::v1::__buffa::view::EvaluateSmartPlaylistResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                SMART_PLAYLIST_SERVICE_EVALUATE_SMART_PLAYLIST_SPEC
                     .with_origin(::connectrpc::SpecOrigin::Client),
                 request,
                 options,

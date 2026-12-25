@@ -23,6 +23,8 @@ const _ = connect.IsAtLeastVersion1_13_0
 const (
 	// PlaylistServiceName is the fully-qualified name of the PlaylistService service.
 	PlaylistServiceName = "mavio.library.v1.PlaylistService"
+	// SmartPlaylistServiceName is the fully-qualified name of the SmartPlaylistService service.
+	SmartPlaylistServiceName = "mavio.library.v1.SmartPlaylistService"
 )
 
 // These constants are the fully-qualified names of the RPCs defined in this package. They're
@@ -57,6 +59,18 @@ const (
 	// PlaylistServiceMovePlaylistEntryProcedure is the fully-qualified name of the PlaylistService's
 	// MovePlaylistEntry RPC.
 	PlaylistServiceMovePlaylistEntryProcedure = "/mavio.library.v1.PlaylistService/MovePlaylistEntry"
+	// SmartPlaylistServiceCreateSmartPlaylistProcedure is the fully-qualified name of the
+	// SmartPlaylistService's CreateSmartPlaylist RPC.
+	SmartPlaylistServiceCreateSmartPlaylistProcedure = "/mavio.library.v1.SmartPlaylistService/CreateSmartPlaylist"
+	// SmartPlaylistServiceUpdateSmartPlaylistProcedure is the fully-qualified name of the
+	// SmartPlaylistService's UpdateSmartPlaylist RPC.
+	SmartPlaylistServiceUpdateSmartPlaylistProcedure = "/mavio.library.v1.SmartPlaylistService/UpdateSmartPlaylist"
+	// SmartPlaylistServiceImportNavidromeSmartPlaylistProcedure is the fully-qualified name of the
+	// SmartPlaylistService's ImportNavidromeSmartPlaylist RPC.
+	SmartPlaylistServiceImportNavidromeSmartPlaylistProcedure = "/mavio.library.v1.SmartPlaylistService/ImportNavidromeSmartPlaylist"
+	// SmartPlaylistServiceEvaluateSmartPlaylistProcedure is the fully-qualified name of the
+	// SmartPlaylistService's EvaluateSmartPlaylist RPC.
+	SmartPlaylistServiceEvaluateSmartPlaylistProcedure = "/mavio.library.v1.SmartPlaylistService/EvaluateSmartPlaylist"
 )
 
 // PlaylistServiceClient is a client for the mavio.library.v1.PlaylistService service.
@@ -355,4 +369,172 @@ func (UnimplementedPlaylistServiceHandler) RemoveFromPlaylist(context.Context, *
 
 func (UnimplementedPlaylistServiceHandler) MovePlaylistEntry(context.Context, *v1.MovePlaylistEntryRequest) (*v1.MovePlaylistEntryResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.PlaylistService.MovePlaylistEntry is not implemented"))
+}
+
+// SmartPlaylistServiceClient is a client for the mavio.library.v1.SmartPlaylistService service.
+type SmartPlaylistServiceClient interface {
+	CreateSmartPlaylist(context.Context, *v1.CreateSmartPlaylistRequest) (*v1.CreateSmartPlaylistResponse, error)
+	UpdateSmartPlaylist(context.Context, *v1.UpdateSmartPlaylistRequest) (*v1.UpdateSmartPlaylistResponse, error)
+	ImportNavidromeSmartPlaylist(context.Context, *v1.ImportNavidromeSmartPlaylistRequest) (*v1.ImportNavidromeSmartPlaylistResponse, error)
+	EvaluateSmartPlaylist(context.Context, *v1.EvaluateSmartPlaylistRequest) (*v1.EvaluateSmartPlaylistResponse, error)
+}
+
+// NewSmartPlaylistServiceClient constructs a client for the mavio.library.v1.SmartPlaylistService
+// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
+// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
+// the connect.WithGRPC() or connect.WithGRPCWeb() options.
+//
+// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
+// http://api.acme.com or https://acme.com/grpc).
+func NewSmartPlaylistServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) SmartPlaylistServiceClient {
+	baseURL = strings.TrimRight(baseURL, "/")
+	smartPlaylistServiceMethods := v1.File_mavio_library_v1_playlist_proto.Services().ByName("SmartPlaylistService").Methods()
+	return &smartPlaylistServiceClient{
+		createSmartPlaylist: connect.NewClient[v1.CreateSmartPlaylistRequest, v1.CreateSmartPlaylistResponse](
+			httpClient,
+			baseURL+SmartPlaylistServiceCreateSmartPlaylistProcedure,
+			connect.WithSchema(smartPlaylistServiceMethods.ByName("CreateSmartPlaylist")),
+			connect.WithClientOptions(opts...),
+		),
+		updateSmartPlaylist: connect.NewClient[v1.UpdateSmartPlaylistRequest, v1.UpdateSmartPlaylistResponse](
+			httpClient,
+			baseURL+SmartPlaylistServiceUpdateSmartPlaylistProcedure,
+			connect.WithSchema(smartPlaylistServiceMethods.ByName("UpdateSmartPlaylist")),
+			connect.WithClientOptions(opts...),
+		),
+		importNavidromeSmartPlaylist: connect.NewClient[v1.ImportNavidromeSmartPlaylistRequest, v1.ImportNavidromeSmartPlaylistResponse](
+			httpClient,
+			baseURL+SmartPlaylistServiceImportNavidromeSmartPlaylistProcedure,
+			connect.WithSchema(smartPlaylistServiceMethods.ByName("ImportNavidromeSmartPlaylist")),
+			connect.WithClientOptions(opts...),
+		),
+		evaluateSmartPlaylist: connect.NewClient[v1.EvaluateSmartPlaylistRequest, v1.EvaluateSmartPlaylistResponse](
+			httpClient,
+			baseURL+SmartPlaylistServiceEvaluateSmartPlaylistProcedure,
+			connect.WithSchema(smartPlaylistServiceMethods.ByName("EvaluateSmartPlaylist")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
+	}
+}
+
+// smartPlaylistServiceClient implements SmartPlaylistServiceClient.
+type smartPlaylistServiceClient struct {
+	createSmartPlaylist          *connect.Client[v1.CreateSmartPlaylistRequest, v1.CreateSmartPlaylistResponse]
+	updateSmartPlaylist          *connect.Client[v1.UpdateSmartPlaylistRequest, v1.UpdateSmartPlaylistResponse]
+	importNavidromeSmartPlaylist *connect.Client[v1.ImportNavidromeSmartPlaylistRequest, v1.ImportNavidromeSmartPlaylistResponse]
+	evaluateSmartPlaylist        *connect.Client[v1.EvaluateSmartPlaylistRequest, v1.EvaluateSmartPlaylistResponse]
+}
+
+// CreateSmartPlaylist calls mavio.library.v1.SmartPlaylistService.CreateSmartPlaylist.
+func (c *smartPlaylistServiceClient) CreateSmartPlaylist(ctx context.Context, req *v1.CreateSmartPlaylistRequest) (*v1.CreateSmartPlaylistResponse, error) {
+	response, err := c.createSmartPlaylist.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// UpdateSmartPlaylist calls mavio.library.v1.SmartPlaylistService.UpdateSmartPlaylist.
+func (c *smartPlaylistServiceClient) UpdateSmartPlaylist(ctx context.Context, req *v1.UpdateSmartPlaylistRequest) (*v1.UpdateSmartPlaylistResponse, error) {
+	response, err := c.updateSmartPlaylist.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ImportNavidromeSmartPlaylist calls
+// mavio.library.v1.SmartPlaylistService.ImportNavidromeSmartPlaylist.
+func (c *smartPlaylistServiceClient) ImportNavidromeSmartPlaylist(ctx context.Context, req *v1.ImportNavidromeSmartPlaylistRequest) (*v1.ImportNavidromeSmartPlaylistResponse, error) {
+	response, err := c.importNavidromeSmartPlaylist.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// EvaluateSmartPlaylist calls mavio.library.v1.SmartPlaylistService.EvaluateSmartPlaylist.
+func (c *smartPlaylistServiceClient) EvaluateSmartPlaylist(ctx context.Context, req *v1.EvaluateSmartPlaylistRequest) (*v1.EvaluateSmartPlaylistResponse, error) {
+	response, err := c.evaluateSmartPlaylist.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// SmartPlaylistServiceHandler is an implementation of the mavio.library.v1.SmartPlaylistService
+// service.
+type SmartPlaylistServiceHandler interface {
+	CreateSmartPlaylist(context.Context, *v1.CreateSmartPlaylistRequest) (*v1.CreateSmartPlaylistResponse, error)
+	UpdateSmartPlaylist(context.Context, *v1.UpdateSmartPlaylistRequest) (*v1.UpdateSmartPlaylistResponse, error)
+	ImportNavidromeSmartPlaylist(context.Context, *v1.ImportNavidromeSmartPlaylistRequest) (*v1.ImportNavidromeSmartPlaylistResponse, error)
+	EvaluateSmartPlaylist(context.Context, *v1.EvaluateSmartPlaylistRequest) (*v1.EvaluateSmartPlaylistResponse, error)
+}
+
+// NewSmartPlaylistServiceHandler builds an HTTP handler from the service implementation. It returns
+// the path on which to mount the handler and the handler itself.
+//
+// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
+// and JSON codecs. They also support gzip compression.
+func NewSmartPlaylistServiceHandler(svc SmartPlaylistServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
+	smartPlaylistServiceMethods := v1.File_mavio_library_v1_playlist_proto.Services().ByName("SmartPlaylistService").Methods()
+	smartPlaylistServiceCreateSmartPlaylistHandler := connect.NewUnaryHandlerSimple(
+		SmartPlaylistServiceCreateSmartPlaylistProcedure,
+		svc.CreateSmartPlaylist,
+		connect.WithSchema(smartPlaylistServiceMethods.ByName("CreateSmartPlaylist")),
+		connect.WithHandlerOptions(opts...),
+	)
+	smartPlaylistServiceUpdateSmartPlaylistHandler := connect.NewUnaryHandlerSimple(
+		SmartPlaylistServiceUpdateSmartPlaylistProcedure,
+		svc.UpdateSmartPlaylist,
+		connect.WithSchema(smartPlaylistServiceMethods.ByName("UpdateSmartPlaylist")),
+		connect.WithHandlerOptions(opts...),
+	)
+	smartPlaylistServiceImportNavidromeSmartPlaylistHandler := connect.NewUnaryHandlerSimple(
+		SmartPlaylistServiceImportNavidromeSmartPlaylistProcedure,
+		svc.ImportNavidromeSmartPlaylist,
+		connect.WithSchema(smartPlaylistServiceMethods.ByName("ImportNavidromeSmartPlaylist")),
+		connect.WithHandlerOptions(opts...),
+	)
+	smartPlaylistServiceEvaluateSmartPlaylistHandler := connect.NewUnaryHandlerSimple(
+		SmartPlaylistServiceEvaluateSmartPlaylistProcedure,
+		svc.EvaluateSmartPlaylist,
+		connect.WithSchema(smartPlaylistServiceMethods.ByName("EvaluateSmartPlaylist")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
+	return "/mavio.library.v1.SmartPlaylistService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case SmartPlaylistServiceCreateSmartPlaylistProcedure:
+			smartPlaylistServiceCreateSmartPlaylistHandler.ServeHTTP(w, r)
+		case SmartPlaylistServiceUpdateSmartPlaylistProcedure:
+			smartPlaylistServiceUpdateSmartPlaylistHandler.ServeHTTP(w, r)
+		case SmartPlaylistServiceImportNavidromeSmartPlaylistProcedure:
+			smartPlaylistServiceImportNavidromeSmartPlaylistHandler.ServeHTTP(w, r)
+		case SmartPlaylistServiceEvaluateSmartPlaylistProcedure:
+			smartPlaylistServiceEvaluateSmartPlaylistHandler.ServeHTTP(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	})
+}
+
+// UnimplementedSmartPlaylistServiceHandler returns CodeUnimplemented from all methods.
+type UnimplementedSmartPlaylistServiceHandler struct{}
+
+func (UnimplementedSmartPlaylistServiceHandler) CreateSmartPlaylist(context.Context, *v1.CreateSmartPlaylistRequest) (*v1.CreateSmartPlaylistResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.SmartPlaylistService.CreateSmartPlaylist is not implemented"))
+}
+
+func (UnimplementedSmartPlaylistServiceHandler) UpdateSmartPlaylist(context.Context, *v1.UpdateSmartPlaylistRequest) (*v1.UpdateSmartPlaylistResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.SmartPlaylistService.UpdateSmartPlaylist is not implemented"))
+}
+
+func (UnimplementedSmartPlaylistServiceHandler) ImportNavidromeSmartPlaylist(context.Context, *v1.ImportNavidromeSmartPlaylistRequest) (*v1.ImportNavidromeSmartPlaylistResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.SmartPlaylistService.ImportNavidromeSmartPlaylist is not implemented"))
+}
+
+func (UnimplementedSmartPlaylistServiceHandler) EvaluateSmartPlaylist(context.Context, *v1.EvaluateSmartPlaylistRequest) (*v1.EvaluateSmartPlaylistResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.SmartPlaylistService.EvaluateSmartPlaylist is not implemented"))
 }

@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/store/internal/ent/audioanalysis"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blocklistentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/credit"
 	"github.com/mavioai/mavio/libs/store/internal/ent/download"
@@ -40,6 +41,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
+	"github.com/mavioai/mavio/libs/store/internal/ent/userlibraryentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/wanted"
 )
 
@@ -675,6 +677,183 @@ func (_u *ItemUpdate) SetNillableAlbum(v *string) *ItemUpdate {
 	if v != nil {
 		_u.SetAlbum(*v)
 	}
+	return _u
+}
+
+// SetReleaseType sets the "release_type" field.
+func (_u *ItemUpdate) SetReleaseType(v string) *ItemUpdate {
+	_u.mutation.SetReleaseType(v)
+	return _u
+}
+
+// SetNillableReleaseType sets the "release_type" field if the given value is not nil.
+func (_u *ItemUpdate) SetNillableReleaseType(v *string) *ItemUpdate {
+	if v != nil {
+		_u.SetReleaseType(*v)
+	}
+	return _u
+}
+
+// SetReleaseEdition sets the "release_edition" field.
+func (_u *ItemUpdate) SetReleaseEdition(v string) *ItemUpdate {
+	_u.mutation.SetReleaseEdition(v)
+	return _u
+}
+
+// SetNillableReleaseEdition sets the "release_edition" field if the given value is not nil.
+func (_u *ItemUpdate) SetNillableReleaseEdition(v *string) *ItemUpdate {
+	if v != nil {
+		_u.SetReleaseEdition(*v)
+	}
+	return _u
+}
+
+// SetCatalogNumber sets the "catalog_number" field.
+func (_u *ItemUpdate) SetCatalogNumber(v string) *ItemUpdate {
+	_u.mutation.SetCatalogNumber(v)
+	return _u
+}
+
+// SetNillableCatalogNumber sets the "catalog_number" field if the given value is not nil.
+func (_u *ItemUpdate) SetNillableCatalogNumber(v *string) *ItemUpdate {
+	if v != nil {
+		_u.SetCatalogNumber(*v)
+	}
+	return _u
+}
+
+// SetDiscSubtitle sets the "disc_subtitle" field.
+func (_u *ItemUpdate) SetDiscSubtitle(v string) *ItemUpdate {
+	_u.mutation.SetDiscSubtitle(v)
+	return _u
+}
+
+// SetNillableDiscSubtitle sets the "disc_subtitle" field if the given value is not nil.
+func (_u *ItemUpdate) SetNillableDiscSubtitle(v *string) *ItemUpdate {
+	if v != nil {
+		_u.SetDiscSubtitle(*v)
+	}
+	return _u
+}
+
+// SetIsrc sets the "isrc" field.
+func (_u *ItemUpdate) SetIsrc(v string) *ItemUpdate {
+	_u.mutation.SetIsrc(v)
+	return _u
+}
+
+// SetNillableIsrc sets the "isrc" field if the given value is not nil.
+func (_u *ItemUpdate) SetNillableIsrc(v *string) *ItemUpdate {
+	if v != nil {
+		_u.SetIsrc(*v)
+	}
+	return _u
+}
+
+// SetAudioFingerprint sets the "audio_fingerprint" field.
+func (_u *ItemUpdate) SetAudioFingerprint(v string) *ItemUpdate {
+	_u.mutation.SetAudioFingerprint(v)
+	return _u
+}
+
+// SetNillableAudioFingerprint sets the "audio_fingerprint" field if the given value is not nil.
+func (_u *ItemUpdate) SetNillableAudioFingerprint(v *string) *ItemUpdate {
+	if v != nil {
+		_u.SetAudioFingerprint(*v)
+	}
+	return _u
+}
+
+// SetPopularity sets the "popularity" field.
+func (_u *ItemUpdate) SetPopularity(v float64) *ItemUpdate {
+	_u.mutation.ResetPopularity()
+	_u.mutation.SetPopularity(v)
+	return _u
+}
+
+// SetNillablePopularity sets the "popularity" field if the given value is not nil.
+func (_u *ItemUpdate) SetNillablePopularity(v *float64) *ItemUpdate {
+	if v != nil {
+		_u.SetPopularity(*v)
+	}
+	return _u
+}
+
+// AddPopularity adds value to the "popularity" field.
+func (_u *ItemUpdate) AddPopularity(v float64) *ItemUpdate {
+	_u.mutation.AddPopularity(v)
+	return _u
+}
+
+// SetTemporary sets the "temporary" field.
+func (_u *ItemUpdate) SetTemporary(v bool) *ItemUpdate {
+	_u.mutation.SetTemporary(v)
+	return _u
+}
+
+// SetNillableTemporary sets the "temporary" field if the given value is not nil.
+func (_u *ItemUpdate) SetNillableTemporary(v *bool) *ItemUpdate {
+	if v != nil {
+		_u.SetTemporary(*v)
+	}
+	return _u
+}
+
+// SetPalette sets the "palette" field.
+func (_u *ItemUpdate) SetPalette(v *core.CoverPalette) *ItemUpdate {
+	_u.mutation.SetPalette(v)
+	return _u
+}
+
+// ClearPalette clears the value of the "palette" field.
+func (_u *ItemUpdate) ClearPalette() *ItemUpdate {
+	_u.mutation.ClearPalette()
+	return _u
+}
+
+// SetPlaylistMode sets the "playlist_mode" field.
+func (_u *ItemUpdate) SetPlaylistMode(v string) *ItemUpdate {
+	_u.mutation.SetPlaylistMode(v)
+	return _u
+}
+
+// SetNillablePlaylistMode sets the "playlist_mode" field if the given value is not nil.
+func (_u *ItemUpdate) SetNillablePlaylistMode(v *string) *ItemUpdate {
+	if v != nil {
+		_u.SetPlaylistMode(*v)
+	}
+	return _u
+}
+
+// SetSmartRules sets the "smart_rules" field.
+func (_u *ItemUpdate) SetSmartRules(v *core.SmartRuleGroup) *ItemUpdate {
+	_u.mutation.SetSmartRules(v)
+	return _u
+}
+
+// ClearSmartRules clears the value of the "smart_rules" field.
+func (_u *ItemUpdate) ClearSmartRules() *ItemUpdate {
+	_u.mutation.ClearSmartRules()
+	return _u
+}
+
+// SetFlowID sets the "flow_id" field.
+func (_u *ItemUpdate) SetFlowID(v core.ID) *ItemUpdate {
+	_u.mutation.SetFlowID(v)
+	return _u
+}
+
+// SetNillableFlowID sets the "flow_id" field if the given value is not nil.
+func (_u *ItemUpdate) SetNillableFlowID(v *core.ID) *ItemUpdate {
+	if v != nil {
+		_u.SetFlowID(*v)
+	}
+	return _u
+}
+
+// ClearFlowID clears the value of the "flow_id" field.
+func (_u *ItemUpdate) ClearFlowID() *ItemUpdate {
+	_u.mutation.ClearFlowID()
 	return _u
 }
 
@@ -1728,6 +1907,40 @@ func (_u *ItemUpdate) SetSubtitleWanted(v *SubtitleWanted) *ItemUpdate {
 	return _u.SetSubtitleWantedID(v.ID)
 }
 
+// SetAudioAnalysisID sets the "audio_analysis" edge to the AudioAnalysis entity by ID.
+func (_u *ItemUpdate) SetAudioAnalysisID(id int) *ItemUpdate {
+	_u.mutation.SetAudioAnalysisID(id)
+	return _u
+}
+
+// SetNillableAudioAnalysisID sets the "audio_analysis" edge to the AudioAnalysis entity by ID if the given value is not nil.
+func (_u *ItemUpdate) SetNillableAudioAnalysisID(id *int) *ItemUpdate {
+	if id != nil {
+		_u = _u.SetAudioAnalysisID(*id)
+	}
+	return _u
+}
+
+// SetAudioAnalysis sets the "audio_analysis" edge to the AudioAnalysis entity.
+func (_u *ItemUpdate) SetAudioAnalysis(v *AudioAnalysis) *ItemUpdate {
+	return _u.SetAudioAnalysisID(v.ID)
+}
+
+// AddUserLibraryEntryIDs adds the "user_library_entries" edge to the UserLibraryEntry entity by IDs.
+func (_u *ItemUpdate) AddUserLibraryEntryIDs(ids ...core.ID) *ItemUpdate {
+	_u.mutation.AddUserLibraryEntryIDs(ids...)
+	return _u
+}
+
+// AddUserLibraryEntries adds the "user_library_entries" edges to the UserLibraryEntry entity.
+func (_u *ItemUpdate) AddUserLibraryEntries(v ...*UserLibraryEntry) *ItemUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddUserLibraryEntryIDs(ids...)
+}
+
 // Mutation returns the ItemMutation object of the builder.
 func (_u *ItemUpdate) Mutation() *ItemMutation {
 	return _u.mutation
@@ -2279,6 +2492,33 @@ func (_u *ItemUpdate) ClearSubtitleWanted() *ItemUpdate {
 	return _u
 }
 
+// ClearAudioAnalysis clears the "audio_analysis" edge to the AudioAnalysis entity.
+func (_u *ItemUpdate) ClearAudioAnalysis() *ItemUpdate {
+	_u.mutation.ClearAudioAnalysis()
+	return _u
+}
+
+// ClearUserLibraryEntries clears all "user_library_entries" edges to the UserLibraryEntry entity.
+func (_u *ItemUpdate) ClearUserLibraryEntries() *ItemUpdate {
+	_u.mutation.ClearUserLibraryEntries()
+	return _u
+}
+
+// RemoveUserLibraryEntryIDs removes the "user_library_entries" edge to UserLibraryEntry entities by IDs.
+func (_u *ItemUpdate) RemoveUserLibraryEntryIDs(ids ...core.ID) *ItemUpdate {
+	_u.mutation.RemoveUserLibraryEntryIDs(ids...)
+	return _u
+}
+
+// RemoveUserLibraryEntries removes "user_library_entries" edges to UserLibraryEntry entities.
+func (_u *ItemUpdate) RemoveUserLibraryEntries(v ...*UserLibraryEntry) *ItemUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveUserLibraryEntryIDs(ids...)
+}
+
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *ItemUpdate) Save(ctx context.Context) (int, error) {
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
@@ -2500,6 +2740,54 @@ func (_u *ItemUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Album(); ok {
 		_spec.SetField(item.FieldAlbum, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ReleaseType(); ok {
+		_spec.SetField(item.FieldReleaseType, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ReleaseEdition(); ok {
+		_spec.SetField(item.FieldReleaseEdition, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.CatalogNumber(); ok {
+		_spec.SetField(item.FieldCatalogNumber, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.DiscSubtitle(); ok {
+		_spec.SetField(item.FieldDiscSubtitle, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Isrc(); ok {
+		_spec.SetField(item.FieldIsrc, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.AudioFingerprint(); ok {
+		_spec.SetField(item.FieldAudioFingerprint, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Popularity(); ok {
+		_spec.SetField(item.FieldPopularity, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedPopularity(); ok {
+		_spec.AddField(item.FieldPopularity, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.Temporary(); ok {
+		_spec.SetField(item.FieldTemporary, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.Palette(); ok {
+		_spec.SetField(item.FieldPalette, field.TypeJSON, value)
+	}
+	if _u.mutation.PaletteCleared() {
+		_spec.ClearField(item.FieldPalette, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.PlaylistMode(); ok {
+		_spec.SetField(item.FieldPlaylistMode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.SmartRules(); ok {
+		_spec.SetField(item.FieldSmartRules, field.TypeJSON, value)
+	}
+	if _u.mutation.SmartRulesCleared() {
+		_spec.ClearField(item.FieldSmartRules, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.FlowID(); ok {
+		_spec.SetField(item.FieldFlowID, field.TypeUUID, value)
+	}
+	if _u.mutation.FlowIDCleared() {
+		_spec.ClearField(item.FieldFlowID, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.SeriesStatus(); ok {
 		_spec.SetField(item.FieldSeriesStatus, field.TypeString, value)
@@ -3963,6 +4251,80 @@ func (_u *ItemUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.AudioAnalysisCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   item.AudioAnalysisTable,
+			Columns: []string{item.AudioAnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(audioanalysis.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AudioAnalysisIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   item.AudioAnalysisTable,
+			Columns: []string{item.AudioAnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(audioanalysis.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.UserLibraryEntriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.UserLibraryEntriesTable,
+			Columns: []string{item.UserLibraryEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userlibraryentry.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedUserLibraryEntriesIDs(); len(nodes) > 0 && !_u.mutation.UserLibraryEntriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.UserLibraryEntriesTable,
+			Columns: []string{item.UserLibraryEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userlibraryentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.UserLibraryEntriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.UserLibraryEntriesTable,
+			Columns: []string{item.UserLibraryEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userlibraryentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -4603,6 +4965,183 @@ func (_u *ItemUpdateOne) SetNillableAlbum(v *string) *ItemUpdateOne {
 	if v != nil {
 		_u.SetAlbum(*v)
 	}
+	return _u
+}
+
+// SetReleaseType sets the "release_type" field.
+func (_u *ItemUpdateOne) SetReleaseType(v string) *ItemUpdateOne {
+	_u.mutation.SetReleaseType(v)
+	return _u
+}
+
+// SetNillableReleaseType sets the "release_type" field if the given value is not nil.
+func (_u *ItemUpdateOne) SetNillableReleaseType(v *string) *ItemUpdateOne {
+	if v != nil {
+		_u.SetReleaseType(*v)
+	}
+	return _u
+}
+
+// SetReleaseEdition sets the "release_edition" field.
+func (_u *ItemUpdateOne) SetReleaseEdition(v string) *ItemUpdateOne {
+	_u.mutation.SetReleaseEdition(v)
+	return _u
+}
+
+// SetNillableReleaseEdition sets the "release_edition" field if the given value is not nil.
+func (_u *ItemUpdateOne) SetNillableReleaseEdition(v *string) *ItemUpdateOne {
+	if v != nil {
+		_u.SetReleaseEdition(*v)
+	}
+	return _u
+}
+
+// SetCatalogNumber sets the "catalog_number" field.
+func (_u *ItemUpdateOne) SetCatalogNumber(v string) *ItemUpdateOne {
+	_u.mutation.SetCatalogNumber(v)
+	return _u
+}
+
+// SetNillableCatalogNumber sets the "catalog_number" field if the given value is not nil.
+func (_u *ItemUpdateOne) SetNillableCatalogNumber(v *string) *ItemUpdateOne {
+	if v != nil {
+		_u.SetCatalogNumber(*v)
+	}
+	return _u
+}
+
+// SetDiscSubtitle sets the "disc_subtitle" field.
+func (_u *ItemUpdateOne) SetDiscSubtitle(v string) *ItemUpdateOne {
+	_u.mutation.SetDiscSubtitle(v)
+	return _u
+}
+
+// SetNillableDiscSubtitle sets the "disc_subtitle" field if the given value is not nil.
+func (_u *ItemUpdateOne) SetNillableDiscSubtitle(v *string) *ItemUpdateOne {
+	if v != nil {
+		_u.SetDiscSubtitle(*v)
+	}
+	return _u
+}
+
+// SetIsrc sets the "isrc" field.
+func (_u *ItemUpdateOne) SetIsrc(v string) *ItemUpdateOne {
+	_u.mutation.SetIsrc(v)
+	return _u
+}
+
+// SetNillableIsrc sets the "isrc" field if the given value is not nil.
+func (_u *ItemUpdateOne) SetNillableIsrc(v *string) *ItemUpdateOne {
+	if v != nil {
+		_u.SetIsrc(*v)
+	}
+	return _u
+}
+
+// SetAudioFingerprint sets the "audio_fingerprint" field.
+func (_u *ItemUpdateOne) SetAudioFingerprint(v string) *ItemUpdateOne {
+	_u.mutation.SetAudioFingerprint(v)
+	return _u
+}
+
+// SetNillableAudioFingerprint sets the "audio_fingerprint" field if the given value is not nil.
+func (_u *ItemUpdateOne) SetNillableAudioFingerprint(v *string) *ItemUpdateOne {
+	if v != nil {
+		_u.SetAudioFingerprint(*v)
+	}
+	return _u
+}
+
+// SetPopularity sets the "popularity" field.
+func (_u *ItemUpdateOne) SetPopularity(v float64) *ItemUpdateOne {
+	_u.mutation.ResetPopularity()
+	_u.mutation.SetPopularity(v)
+	return _u
+}
+
+// SetNillablePopularity sets the "popularity" field if the given value is not nil.
+func (_u *ItemUpdateOne) SetNillablePopularity(v *float64) *ItemUpdateOne {
+	if v != nil {
+		_u.SetPopularity(*v)
+	}
+	return _u
+}
+
+// AddPopularity adds value to the "popularity" field.
+func (_u *ItemUpdateOne) AddPopularity(v float64) *ItemUpdateOne {
+	_u.mutation.AddPopularity(v)
+	return _u
+}
+
+// SetTemporary sets the "temporary" field.
+func (_u *ItemUpdateOne) SetTemporary(v bool) *ItemUpdateOne {
+	_u.mutation.SetTemporary(v)
+	return _u
+}
+
+// SetNillableTemporary sets the "temporary" field if the given value is not nil.
+func (_u *ItemUpdateOne) SetNillableTemporary(v *bool) *ItemUpdateOne {
+	if v != nil {
+		_u.SetTemporary(*v)
+	}
+	return _u
+}
+
+// SetPalette sets the "palette" field.
+func (_u *ItemUpdateOne) SetPalette(v *core.CoverPalette) *ItemUpdateOne {
+	_u.mutation.SetPalette(v)
+	return _u
+}
+
+// ClearPalette clears the value of the "palette" field.
+func (_u *ItemUpdateOne) ClearPalette() *ItemUpdateOne {
+	_u.mutation.ClearPalette()
+	return _u
+}
+
+// SetPlaylistMode sets the "playlist_mode" field.
+func (_u *ItemUpdateOne) SetPlaylistMode(v string) *ItemUpdateOne {
+	_u.mutation.SetPlaylistMode(v)
+	return _u
+}
+
+// SetNillablePlaylistMode sets the "playlist_mode" field if the given value is not nil.
+func (_u *ItemUpdateOne) SetNillablePlaylistMode(v *string) *ItemUpdateOne {
+	if v != nil {
+		_u.SetPlaylistMode(*v)
+	}
+	return _u
+}
+
+// SetSmartRules sets the "smart_rules" field.
+func (_u *ItemUpdateOne) SetSmartRules(v *core.SmartRuleGroup) *ItemUpdateOne {
+	_u.mutation.SetSmartRules(v)
+	return _u
+}
+
+// ClearSmartRules clears the value of the "smart_rules" field.
+func (_u *ItemUpdateOne) ClearSmartRules() *ItemUpdateOne {
+	_u.mutation.ClearSmartRules()
+	return _u
+}
+
+// SetFlowID sets the "flow_id" field.
+func (_u *ItemUpdateOne) SetFlowID(v core.ID) *ItemUpdateOne {
+	_u.mutation.SetFlowID(v)
+	return _u
+}
+
+// SetNillableFlowID sets the "flow_id" field if the given value is not nil.
+func (_u *ItemUpdateOne) SetNillableFlowID(v *core.ID) *ItemUpdateOne {
+	if v != nil {
+		_u.SetFlowID(*v)
+	}
+	return _u
+}
+
+// ClearFlowID clears the value of the "flow_id" field.
+func (_u *ItemUpdateOne) ClearFlowID() *ItemUpdateOne {
+	_u.mutation.ClearFlowID()
 	return _u
 }
 
@@ -5656,6 +6195,40 @@ func (_u *ItemUpdateOne) SetSubtitleWanted(v *SubtitleWanted) *ItemUpdateOne {
 	return _u.SetSubtitleWantedID(v.ID)
 }
 
+// SetAudioAnalysisID sets the "audio_analysis" edge to the AudioAnalysis entity by ID.
+func (_u *ItemUpdateOne) SetAudioAnalysisID(id int) *ItemUpdateOne {
+	_u.mutation.SetAudioAnalysisID(id)
+	return _u
+}
+
+// SetNillableAudioAnalysisID sets the "audio_analysis" edge to the AudioAnalysis entity by ID if the given value is not nil.
+func (_u *ItemUpdateOne) SetNillableAudioAnalysisID(id *int) *ItemUpdateOne {
+	if id != nil {
+		_u = _u.SetAudioAnalysisID(*id)
+	}
+	return _u
+}
+
+// SetAudioAnalysis sets the "audio_analysis" edge to the AudioAnalysis entity.
+func (_u *ItemUpdateOne) SetAudioAnalysis(v *AudioAnalysis) *ItemUpdateOne {
+	return _u.SetAudioAnalysisID(v.ID)
+}
+
+// AddUserLibraryEntryIDs adds the "user_library_entries" edge to the UserLibraryEntry entity by IDs.
+func (_u *ItemUpdateOne) AddUserLibraryEntryIDs(ids ...core.ID) *ItemUpdateOne {
+	_u.mutation.AddUserLibraryEntryIDs(ids...)
+	return _u
+}
+
+// AddUserLibraryEntries adds the "user_library_entries" edges to the UserLibraryEntry entity.
+func (_u *ItemUpdateOne) AddUserLibraryEntries(v ...*UserLibraryEntry) *ItemUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddUserLibraryEntryIDs(ids...)
+}
+
 // Mutation returns the ItemMutation object of the builder.
 func (_u *ItemUpdateOne) Mutation() *ItemMutation {
 	return _u.mutation
@@ -6207,6 +6780,33 @@ func (_u *ItemUpdateOne) ClearSubtitleWanted() *ItemUpdateOne {
 	return _u
 }
 
+// ClearAudioAnalysis clears the "audio_analysis" edge to the AudioAnalysis entity.
+func (_u *ItemUpdateOne) ClearAudioAnalysis() *ItemUpdateOne {
+	_u.mutation.ClearAudioAnalysis()
+	return _u
+}
+
+// ClearUserLibraryEntries clears all "user_library_entries" edges to the UserLibraryEntry entity.
+func (_u *ItemUpdateOne) ClearUserLibraryEntries() *ItemUpdateOne {
+	_u.mutation.ClearUserLibraryEntries()
+	return _u
+}
+
+// RemoveUserLibraryEntryIDs removes the "user_library_entries" edge to UserLibraryEntry entities by IDs.
+func (_u *ItemUpdateOne) RemoveUserLibraryEntryIDs(ids ...core.ID) *ItemUpdateOne {
+	_u.mutation.RemoveUserLibraryEntryIDs(ids...)
+	return _u
+}
+
+// RemoveUserLibraryEntries removes "user_library_entries" edges to UserLibraryEntry entities.
+func (_u *ItemUpdateOne) RemoveUserLibraryEntries(v ...*UserLibraryEntry) *ItemUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveUserLibraryEntryIDs(ids...)
+}
+
 // Where appends a list predicates to the ItemUpdate builder.
 func (_u *ItemUpdateOne) Where(ps ...predicate.Item) *ItemUpdateOne {
 	_u.mutation.Where(ps...)
@@ -6458,6 +7058,54 @@ func (_u *ItemUpdateOne) sqlSave(ctx context.Context) (_node *Item, err error) {
 	}
 	if value, ok := _u.mutation.Album(); ok {
 		_spec.SetField(item.FieldAlbum, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ReleaseType(); ok {
+		_spec.SetField(item.FieldReleaseType, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ReleaseEdition(); ok {
+		_spec.SetField(item.FieldReleaseEdition, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.CatalogNumber(); ok {
+		_spec.SetField(item.FieldCatalogNumber, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.DiscSubtitle(); ok {
+		_spec.SetField(item.FieldDiscSubtitle, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Isrc(); ok {
+		_spec.SetField(item.FieldIsrc, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.AudioFingerprint(); ok {
+		_spec.SetField(item.FieldAudioFingerprint, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Popularity(); ok {
+		_spec.SetField(item.FieldPopularity, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedPopularity(); ok {
+		_spec.AddField(item.FieldPopularity, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.Temporary(); ok {
+		_spec.SetField(item.FieldTemporary, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.Palette(); ok {
+		_spec.SetField(item.FieldPalette, field.TypeJSON, value)
+	}
+	if _u.mutation.PaletteCleared() {
+		_spec.ClearField(item.FieldPalette, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.PlaylistMode(); ok {
+		_spec.SetField(item.FieldPlaylistMode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.SmartRules(); ok {
+		_spec.SetField(item.FieldSmartRules, field.TypeJSON, value)
+	}
+	if _u.mutation.SmartRulesCleared() {
+		_spec.ClearField(item.FieldSmartRules, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.FlowID(); ok {
+		_spec.SetField(item.FieldFlowID, field.TypeUUID, value)
+	}
+	if _u.mutation.FlowIDCleared() {
+		_spec.ClearField(item.FieldFlowID, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.SeriesStatus(); ok {
 		_spec.SetField(item.FieldSeriesStatus, field.TypeString, value)
@@ -7914,6 +8562,80 @@ func (_u *ItemUpdateOne) sqlSave(ctx context.Context) (_node *Item, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(subtitlewanted.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AudioAnalysisCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   item.AudioAnalysisTable,
+			Columns: []string{item.AudioAnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(audioanalysis.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AudioAnalysisIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   item.AudioAnalysisTable,
+			Columns: []string{item.AudioAnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(audioanalysis.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.UserLibraryEntriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.UserLibraryEntriesTable,
+			Columns: []string{item.UserLibraryEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userlibraryentry.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedUserLibraryEntriesIDs(); len(nodes) > 0 && !_u.mutation.UserLibraryEntriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.UserLibraryEntriesTable,
+			Columns: []string{item.UserLibraryEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userlibraryentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.UserLibraryEntriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.UserLibraryEntriesTable,
+			Columns: []string{item.UserLibraryEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userlibraryentry.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

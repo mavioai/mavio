@@ -245,6 +245,48 @@ func (_u *MediaSourceUpdate) AddDuration(v time.Duration) *MediaSourceUpdate {
 	return _u
 }
 
+// SetCueStart sets the "cue_start" field.
+func (_u *MediaSourceUpdate) SetCueStart(v time.Duration) *MediaSourceUpdate {
+	_u.mutation.ResetCueStart()
+	_u.mutation.SetCueStart(v)
+	return _u
+}
+
+// SetNillableCueStart sets the "cue_start" field if the given value is not nil.
+func (_u *MediaSourceUpdate) SetNillableCueStart(v *time.Duration) *MediaSourceUpdate {
+	if v != nil {
+		_u.SetCueStart(*v)
+	}
+	return _u
+}
+
+// AddCueStart adds value to the "cue_start" field.
+func (_u *MediaSourceUpdate) AddCueStart(v time.Duration) *MediaSourceUpdate {
+	_u.mutation.AddCueStart(v)
+	return _u
+}
+
+// SetCueEnd sets the "cue_end" field.
+func (_u *MediaSourceUpdate) SetCueEnd(v time.Duration) *MediaSourceUpdate {
+	_u.mutation.ResetCueEnd()
+	_u.mutation.SetCueEnd(v)
+	return _u
+}
+
+// SetNillableCueEnd sets the "cue_end" field if the given value is not nil.
+func (_u *MediaSourceUpdate) SetNillableCueEnd(v *time.Duration) *MediaSourceUpdate {
+	if v != nil {
+		_u.SetCueEnd(*v)
+	}
+	return _u
+}
+
+// AddCueEnd adds value to the "cue_end" field.
+func (_u *MediaSourceUpdate) AddCueEnd(v time.Duration) *MediaSourceUpdate {
+	_u.mutation.AddCueEnd(v)
+	return _u
+}
+
 // SetBitrate sets the "bitrate" field.
 func (_u *MediaSourceUpdate) SetBitrate(v int64) *MediaSourceUpdate {
 	_u.mutation.ResetBitrate()
@@ -478,6 +520,18 @@ func (_u *MediaSourceUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if value, ok := _u.mutation.AddedDuration(); ok {
 		_spec.AddField(mediasource.FieldDuration, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.CueStart(); ok {
+		_spec.SetField(mediasource.FieldCueStart, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedCueStart(); ok {
+		_spec.AddField(mediasource.FieldCueStart, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.CueEnd(); ok {
+		_spec.SetField(mediasource.FieldCueEnd, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedCueEnd(); ok {
+		_spec.AddField(mediasource.FieldCueEnd, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Bitrate(); ok {
 		_spec.SetField(mediasource.FieldBitrate, field.TypeInt64, value)
@@ -791,6 +845,48 @@ func (_u *MediaSourceUpdateOne) AddDuration(v time.Duration) *MediaSourceUpdateO
 	return _u
 }
 
+// SetCueStart sets the "cue_start" field.
+func (_u *MediaSourceUpdateOne) SetCueStart(v time.Duration) *MediaSourceUpdateOne {
+	_u.mutation.ResetCueStart()
+	_u.mutation.SetCueStart(v)
+	return _u
+}
+
+// SetNillableCueStart sets the "cue_start" field if the given value is not nil.
+func (_u *MediaSourceUpdateOne) SetNillableCueStart(v *time.Duration) *MediaSourceUpdateOne {
+	if v != nil {
+		_u.SetCueStart(*v)
+	}
+	return _u
+}
+
+// AddCueStart adds value to the "cue_start" field.
+func (_u *MediaSourceUpdateOne) AddCueStart(v time.Duration) *MediaSourceUpdateOne {
+	_u.mutation.AddCueStart(v)
+	return _u
+}
+
+// SetCueEnd sets the "cue_end" field.
+func (_u *MediaSourceUpdateOne) SetCueEnd(v time.Duration) *MediaSourceUpdateOne {
+	_u.mutation.ResetCueEnd()
+	_u.mutation.SetCueEnd(v)
+	return _u
+}
+
+// SetNillableCueEnd sets the "cue_end" field if the given value is not nil.
+func (_u *MediaSourceUpdateOne) SetNillableCueEnd(v *time.Duration) *MediaSourceUpdateOne {
+	if v != nil {
+		_u.SetCueEnd(*v)
+	}
+	return _u
+}
+
+// AddCueEnd adds value to the "cue_end" field.
+func (_u *MediaSourceUpdateOne) AddCueEnd(v time.Duration) *MediaSourceUpdateOne {
+	_u.mutation.AddCueEnd(v)
+	return _u
+}
+
 // SetBitrate sets the "bitrate" field.
 func (_u *MediaSourceUpdateOne) SetBitrate(v int64) *MediaSourceUpdateOne {
 	_u.mutation.ResetBitrate()
@@ -1054,6 +1150,18 @@ func (_u *MediaSourceUpdateOne) sqlSave(ctx context.Context) (_node *MediaSource
 	}
 	if value, ok := _u.mutation.AddedDuration(); ok {
 		_spec.AddField(mediasource.FieldDuration, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.CueStart(); ok {
+		_spec.SetField(mediasource.FieldCueStart, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedCueStart(); ok {
+		_spec.AddField(mediasource.FieldCueStart, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.CueEnd(); ok {
+		_spec.SetField(mediasource.FieldCueEnd, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedCueEnd(); ok {
+		_spec.AddField(mediasource.FieldCueEnd, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Bitrate(); ok {
 		_spec.SetField(mediasource.FieldBitrate, field.TypeInt64, value)

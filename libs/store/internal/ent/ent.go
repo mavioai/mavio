@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/mavioai/mavio/libs/store/internal/ent/activity"
 	"github.com/mavioai/mavio/libs/store/internal/ent/apikey"
+	"github.com/mavioai/mavio/libs/store/internal/ent/audioanalysis"
 	"github.com/mavioai/mavio/libs/store/internal/ent/authsession"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blockedtitle"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blocklistentry"
@@ -26,6 +27,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/downloadpathmapping"
 	"github.com/mavioai/mavio/libs/store/internal/ent/episodestate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/extrafile"
+	"github.com/mavioai/mavio/libs/store/internal/ent/flowconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/folderstate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/genre"
 	"github.com/mavioai/mavio/libs/store/internal/ent/genrealias"
@@ -45,9 +47,12 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
 	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/musictasteprofile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
 	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
+	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
+	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/plugincontainer"
 	"github.com/mavioai/mavio/libs/store/internal/ent/proxy"
@@ -69,6 +74,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
+	"github.com/mavioai/mavio/libs/store/internal/ent/userlibraryentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/wanted"
 )
 
@@ -132,6 +138,7 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			apikey.Table:                    apikey.ValidColumn,
 			activity.Table:                  activity.ValidColumn,
+			audioanalysis.Table:             audioanalysis.ValidColumn,
 			authsession.Table:               authsession.ValidColumn,
 			blockedtitle.Table:              blockedtitle.ValidColumn,
 			blocklistentry.Table:            blocklistentry.ValidColumn,
@@ -144,6 +151,7 @@ func checkColumn(t, c string) error {
 			downloadpathmapping.Table:       downloadpathmapping.ValidColumn,
 			episodestate.Table:              episodestate.ValidColumn,
 			extrafile.Table:                 extrafile.ValidColumn,
+			flowconfig.Table:                flowconfig.ValidColumn,
 			folderstate.Table:               folderstate.ValidColumn,
 			genre.Table:                     genre.ValidColumn,
 			genrealias.Table:                genrealias.ValidColumn,
@@ -163,9 +171,12 @@ func checkColumn(t, c string) error {
 			mediasegment.Table:              mediasegment.ValidColumn,
 			mediasource.Table:               mediasource.ValidColumn,
 			metadatacandidate.Table:         metadatacandidate.ValidColumn,
+			musictasteprofile.Table:         musictasteprofile.ValidColumn,
 			pendingrelease.Table:            pendingrelease.ValidColumn,
 			person.Table:                    person.ValidColumn,
 			personalias.Table:               personalias.ValidColumn,
+			playevent.Table:                 playevent.ValidColumn,
+			playqueue.Table:                 playqueue.ValidColumn,
 			pluginconfig.Table:              pluginconfig.ValidColumn,
 			plugincontainer.Table:           plugincontainer.ValidColumn,
 			proxy.Table:                     proxy.ValidColumn,
@@ -187,6 +198,7 @@ func checkColumn(t, c string) error {
 			trickplay.Table:                 trickplay.ValidColumn,
 			user.Table:                      user.ValidColumn,
 			userdata.Table:                  userdata.ValidColumn,
+			userlibraryentry.Table:          userlibraryentry.ValidColumn,
 			wanted.Table:                    wanted.ValidColumn,
 		})
 	})

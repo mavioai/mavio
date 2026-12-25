@@ -1838,6 +1838,26 @@ pub struct Item {
     ///
     /// Field 62: `studio_kinds`
     pub studio_kinds: ::buffa::alloc::vec::Vec<::buffa::EnumValue<StudioKind>>,
+    /// Music release metadata and cover-driven palette.
+    ///
+    /// Field 63: `release_type`
+    pub release_type: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 64: `release_edition`
+    pub release_edition: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 65: `catalog_number`
+    pub catalog_number: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 66: `disc_subtitle`
+    pub disc_subtitle: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 67: `isrc`
+    pub isrc: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 68: `popularity`
+    pub popularity: ::core::option::Option<f64>,
+    /// Field 69: `temporary`
+    pub temporary: ::core::option::Option<bool>,
+    /// Field 70: `palette`
+    pub palette: ::buffa::MessageField<CoverPalette, ::buffa::Inline<CoverPalette>>,
+    /// Field 71: `playlist_mode`
+    pub playlist_mode: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -1906,6 +1926,15 @@ impl ::core::fmt::Debug for Item {
             .field("jav_system", &self.jav_system)
             .field("adult", &self.adult)
             .field("studio_kinds", &self.studio_kinds)
+            .field("release_type", &self.release_type)
+            .field("release_edition", &self.release_edition)
+            .field("catalog_number", &self.catalog_number)
+            .field("disc_subtitle", &self.disc_subtitle)
+            .field("isrc", &self.isrc)
+            .field("popularity", &self.popularity)
+            .field("temporary", &self.temporary)
+            .field("palette", &self.palette)
+            .field("playlist_mode", &self.playlist_mode)
             .finish()
     }
 }
@@ -2285,6 +2314,80 @@ impl Item {
         self.adult = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::release_type`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_release_type(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.release_type = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::release_edition`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_release_edition(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.release_edition = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::catalog_number`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_catalog_number(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.catalog_number = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::disc_subtitle`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_disc_subtitle(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.disc_subtitle = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::isrc`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_isrc(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.isrc = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::popularity`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_popularity(mut self, value: f64) -> Self {
+        self.popularity = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::temporary`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_temporary(mut self, value: bool) -> Self {
+        self.temporary = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::playlist_mode`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_playlist_mode(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.playlist_mode = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(Item);
 impl ::buffa::MessageName for Item {
@@ -2550,6 +2653,38 @@ impl ::buffa::Message for Item {
                 .sum::<u64>();
             size += 2u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
         }
+        if let Some(ref v) = self.release_type {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.release_edition {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.catalog_number {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.disc_subtitle {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.isrc {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if self.popularity.is_some() {
+            size += 2u64 + ::buffa::types::FIXED64_ENCODED_LEN as u64;
+        }
+        if self.temporary.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if self.palette.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.palette.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if let Some(ref v) = self.playlist_mode {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -2808,6 +2943,38 @@ impl ::buffa::Message for Item {
             for v in &self.studio_kinds {
                 ::buffa::types::encode_int32(v.to_i32(), buf);
             }
+        }
+        if let Some(ref v) = self.release_type {
+            ::buffa::types::put_string_field(63u32, v, buf);
+        }
+        if let Some(ref v) = self.release_edition {
+            ::buffa::types::put_string_field(64u32, v, buf);
+        }
+        if let Some(ref v) = self.catalog_number {
+            ::buffa::types::put_string_field(65u32, v, buf);
+        }
+        if let Some(ref v) = self.disc_subtitle {
+            ::buffa::types::put_string_field(66u32, v, buf);
+        }
+        if let Some(ref v) = self.isrc {
+            ::buffa::types::put_string_field(67u32, v, buf);
+        }
+        if let Some(v) = self.popularity {
+            ::buffa::types::put_double_field(68u32, v, buf);
+        }
+        if let Some(v) = self.temporary {
+            ::buffa::types::put_bool_field(69u32, v, buf);
+        }
+        if self.palette.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                70u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.palette.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.playlist_mode {
+            ::buffa::types::put_string_field(71u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -3537,6 +3704,105 @@ impl ::buffa::Message for Item {
                     );
                 }
             }
+            63u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .release_type
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            64u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .release_edition
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            65u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .catalog_number
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            66u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .disc_subtitle
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            67u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.isrc.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            68u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Fixed64,
+                )?;
+                self.popularity = ::core::option::Option::Some(
+                    ::buffa::types::decode_double(buf)?,
+                );
+            }
+            69u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.temporary = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
+            70u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.palette.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            71u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .playlist_mode
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -3607,11 +3873,290 @@ impl ::buffa::Message for Item {
         self.jav_system = ::core::option::Option::None;
         self.adult = ::core::option::Option::None;
         self.studio_kinds.clear();
+        self.release_type = ::core::option::Option::None;
+        self.release_edition = ::core::option::Option::None;
+        self.catalog_number = ::core::option::Option::None;
+        self.disc_subtitle = ::core::option::Option::None;
+        self.isrc = ::core::option::Option::None;
+        self.popularity = ::core::option::Option::None;
+        self.temporary = ::core::option::Option::None;
+        self.palette = ::buffa::MessageField::none();
+        self.playlist_mode = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
 impl ::buffa::ExtensionSet for Item {
     const PROTO_FQN: &'static str = "mavio.library.v1.Item";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// CoverPalette holds cover-driven theme colors extracted from artwork.
+#[derive(Clone, PartialEq, Default)]
+pub struct CoverPalette {
+    /// Field 1: `dominant`
+    pub dominant: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 2: `vibrant`
+    pub vibrant: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 3: `muted`
+    pub muted: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 4: `dark_surface`
+    pub dark_surface: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 5: `light_surface`
+    pub light_surface: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 6: `accent`
+    pub accent: ::core::option::Option<::buffa::alloc::string::String>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for CoverPalette {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("CoverPalette")
+            .field("dominant", &self.dominant)
+            .field("vibrant", &self.vibrant)
+            .field("muted", &self.muted)
+            .field("dark_surface", &self.dark_surface)
+            .field("light_surface", &self.light_surface)
+            .field("accent", &self.accent)
+            .finish()
+    }
+}
+impl CoverPalette {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.library.v1.CoverPalette";
+}
+impl CoverPalette {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::dominant`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_dominant(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.dominant = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::vibrant`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_vibrant(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.vibrant = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::muted`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_muted(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.muted = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::dark_surface`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_dark_surface(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.dark_surface = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::light_surface`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_light_surface(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.light_surface = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::accent`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_accent(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.accent = Some(value.into());
+        self
+    }
+}
+::buffa::impl_default_instance!(CoverPalette);
+impl ::buffa::MessageName for CoverPalette {
+    const PACKAGE: &'static str = "mavio.library.v1";
+    const NAME: &'static str = "CoverPalette";
+    const FULL_NAME: &'static str = "mavio.library.v1.CoverPalette";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.library.v1.CoverPalette";
+}
+impl ::buffa::Message for CoverPalette {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.dominant {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.vibrant {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.muted {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.dark_surface {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.light_surface {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.accent {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.dominant {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.vibrant {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.muted {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(ref v) = self.dark_surface {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.light_surface {
+            ::buffa::types::put_string_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.accent {
+            ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .dominant
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.vibrant.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.muted.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .dark_surface
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .light_surface
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.accent.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.dominant = ::core::option::Option::None;
+        self.vibrant = ::core::option::Option::None;
+        self.muted = ::core::option::Option::None;
+        self.dark_surface = ::core::option::Option::None;
+        self.light_surface = ::core::option::Option::None;
+        self.accent = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for CoverPalette {
+    const PROTO_FQN: &'static str = "mavio.library.v1.CoverPalette";
     fn unknown_fields(&self) -> &::buffa::UnknownFields {
         &self.__buffa_unknown_fields
     }

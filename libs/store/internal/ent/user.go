@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/store/internal/ent/musictasteprofile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 )
 
@@ -49,6 +50,8 @@ type User struct {
 	DisplayName string `json:"display_name,omitempty"`
 	// AdultPlacement holds the value of the "adult_placement" field.
 	AdultPlacement core.AdultPlacement `json:"adult_placement,omitempty"`
+	// MusicLibraryScope holds the value of the "music_library_scope" field.
+	MusicLibraryScope core.MusicLibraryScope `json:"music_library_scope,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the UserQuery when eager-loading is set.
 	Edges        UserEdges `json:"edges"`
@@ -79,9 +82,19 @@ type UserEdges struct {
 	IssueComments []*IssueComment `json:"issue_comments,omitempty"`
 	// BlockedTitles holds the value of the blocked_titles edge.
 	BlockedTitles []*BlockedTitle `json:"blocked_titles,omitempty"`
+	// MusicLibraryEntries holds the value of the music_library_entries edge.
+	MusicLibraryEntries []*UserLibraryEntry `json:"music_library_entries,omitempty"`
+	// PlayEvents holds the value of the play_events edge.
+	PlayEvents []*PlayEvent `json:"play_events,omitempty"`
+	// PlayQueues holds the value of the play_queues edge.
+	PlayQueues []*PlayQueue `json:"play_queues,omitempty"`
+	// Flows holds the value of the flows edge.
+	Flows []*FlowConfig `json:"flows,omitempty"`
+	// MusicTaste holds the value of the music_taste edge.
+	MusicTaste *MusicTasteProfile `json:"music_taste,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [11]bool
+	loadedTypes [16]bool
 }
 
 // UserDataOrErr returns the UserData value or an error if the edge
@@ -183,6 +196,53 @@ func (e UserEdges) BlockedTitlesOrErr() ([]*BlockedTitle, error) {
 	return nil, &NotLoadedError{edge: "blocked_titles"}
 }
 
+// MusicLibraryEntriesOrErr returns the MusicLibraryEntries value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) MusicLibraryEntriesOrErr() ([]*UserLibraryEntry, error) {
+	if e.loadedTypes[11] {
+		return e.MusicLibraryEntries, nil
+	}
+	return nil, &NotLoadedError{edge: "music_library_entries"}
+}
+
+// PlayEventsOrErr returns the PlayEvents value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) PlayEventsOrErr() ([]*PlayEvent, error) {
+	if e.loadedTypes[12] {
+		return e.PlayEvents, nil
+	}
+	return nil, &NotLoadedError{edge: "play_events"}
+}
+
+// PlayQueuesOrErr returns the PlayQueues value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) PlayQueuesOrErr() ([]*PlayQueue, error) {
+	if e.loadedTypes[13] {
+		return e.PlayQueues, nil
+	}
+	return nil, &NotLoadedError{edge: "play_queues"}
+}
+
+// FlowsOrErr returns the Flows value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) FlowsOrErr() ([]*FlowConfig, error) {
+	if e.loadedTypes[14] {
+		return e.Flows, nil
+	}
+	return nil, &NotLoadedError{edge: "flows"}
+}
+
+// MusicTasteOrErr returns the MusicTaste value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e UserEdges) MusicTasteOrErr() (*MusicTasteProfile, error) {
+	if e.MusicTaste != nil {
+		return e.MusicTaste, nil
+	} else if e.loadedTypes[15] {
+		return nil, &NotFoundError{label: musictasteprofile.Label}
+	}
+	return nil, &NotLoadedError{edge: "music_taste"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*User) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -194,7 +254,7 @@ func (*User) scanValues(columns []string) ([]any, error) {
 			values[i] = new(core.ID)
 		case user.FieldDisabled:
 			values[i] = new(sql.NullBool)
-		case user.FieldName, user.FieldNameKey, user.FieldKind, user.FieldAuthProvider, user.FieldAccountID, user.FieldRestriction, user.FieldDisplayName, user.FieldAdultPlacement:
+		case user.FieldName, user.FieldNameKey, user.FieldKind, user.FieldAuthProvider, user.FieldAccountID, user.FieldRestriction, user.FieldDisplayName, user.FieldAdultPlacement, user.FieldMusicLibraryScope:
 			values[i] = new(sql.NullString)
 		case user.FieldCreatedAt, user.FieldLastLoginAt:
 			values[i] = new(sql.NullTime)
@@ -319,6 +379,12 @@ func (_m *User) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.AdultPlacement = core.AdultPlacement(value.String)
 			}
+		case user.FieldMusicLibraryScope:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field music_library_scope", values[i])
+			} else if value.Valid {
+				_m.MusicLibraryScope = core.MusicLibraryScope(value.String)
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -385,6 +451,31 @@ func (_m *User) QueryIssueComments() *IssueCommentQuery {
 // QueryBlockedTitles queries the "blocked_titles" edge of the User entity.
 func (_m *User) QueryBlockedTitles() *BlockedTitleQuery {
 	return NewUserClient(_m.config).QueryBlockedTitles(_m)
+}
+
+// QueryMusicLibraryEntries queries the "music_library_entries" edge of the User entity.
+func (_m *User) QueryMusicLibraryEntries() *UserLibraryEntryQuery {
+	return NewUserClient(_m.config).QueryMusicLibraryEntries(_m)
+}
+
+// QueryPlayEvents queries the "play_events" edge of the User entity.
+func (_m *User) QueryPlayEvents() *PlayEventQuery {
+	return NewUserClient(_m.config).QueryPlayEvents(_m)
+}
+
+// QueryPlayQueues queries the "play_queues" edge of the User entity.
+func (_m *User) QueryPlayQueues() *PlayQueueQuery {
+	return NewUserClient(_m.config).QueryPlayQueues(_m)
+}
+
+// QueryFlows queries the "flows" edge of the User entity.
+func (_m *User) QueryFlows() *FlowConfigQuery {
+	return NewUserClient(_m.config).QueryFlows(_m)
+}
+
+// QueryMusicTaste queries the "music_taste" edge of the User entity.
+func (_m *User) QueryMusicTaste() *MusicTasteProfileQuery {
+	return NewUserClient(_m.config).QueryMusicTaste(_m)
 }
 
 // Update returns a builder for updating this User.
@@ -458,6 +549,9 @@ func (_m *User) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("adult_placement=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AdultPlacement))
+	builder.WriteString(", ")
+	builder.WriteString("music_library_scope=")
+	builder.WriteString(fmt.Sprintf("%v", _m.MusicLibraryScope))
 	builder.WriteByte(')')
 	return builder.String()
 }

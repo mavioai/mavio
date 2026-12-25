@@ -24,6 +24,9 @@ message MediaSource {
   // Read over HTTP from where a media source provider plugin says, not
   // from a file; its path is the URL.
   bool remote = 12;
+  // Time slice within a single-file CUE album image; unset for standalone files.
+  google.protobuf.Duration cue_start = 13;
+  google.protobuf.Duration cue_end = 14;
 }
 
 enum StreamKind {

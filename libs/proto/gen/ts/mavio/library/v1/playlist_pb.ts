@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file mavio/library/v1/playlist.proto.
  */
 export const file_mavio_library_v1_playlist: GenFile = /*@__PURE__*/
-  fileDesc("Ch9tYXZpby9saWJyYXJ5L3YxL3BsYXlsaXN0LnByb3RvEhBtYXZpby5saWJyYXJ5LnYxIkEKDVBsYXlsaXN0RW50cnkSCgoCaWQYASABKAkSJAoEaXRlbRgCIAEoCzIWLm1hdmlvLmxpYnJhcnkudjEuSXRlbSJKChRMaXN0UGxheWxpc3RzUmVxdWVzdBIZCgVsaW1pdBgBIAEoBUIKukgHGgUY6AcoABIXCgZvZmZzZXQYAiABKAVCB7pIBBoCKAAiUQoVTGlzdFBsYXlsaXN0c1Jlc3BvbnNlEikKCXBsYXlsaXN0cxgBIAMoCzIWLm1hdmlvLmxpYnJhcnkudjEuSXRlbRINCgV0b3RhbBgCIAEoBSJpChpMaXN0UGxheWxpc3RFbnRyaWVzUmVxdWVzdBIXCgJpZBgBIAEoCUILukgIyAEBcgOwAQESGQoFbGltaXQYAiABKAVCCrpIBxoFGOgHKAASFwoGb2Zmc2V0GAMgASgFQge6SAQaAigAIl4KG0xpc3RQbGF5bGlzdEVudHJpZXNSZXNwb25zZRIwCgdlbnRyaWVzGAEgAygLMh8ubWF2aW8ubGlicmFyeS52MS5QbGF5bGlzdEVudHJ5Eg0KBXRvdGFsGAIgASgFIlUKFUNyZWF0ZVBsYXlsaXN0UmVxdWVzdBIbCgRuYW1lGAEgASgJQg26SArIAQFyBRABGMgBEh8KCGl0ZW1faWRzGAIgAygJQg26SAqSAQciBXIDsAEBIkIKFkNyZWF0ZVBsYXlsaXN0UmVzcG9uc2USKAoIcGxheWxpc3QYASABKAsyFi5tYXZpby5saWJyYXJ5LnYxLkl0ZW0iTQoVVXBkYXRlUGxheWxpc3RSZXF1ZXN0EhcKAmlkGAEgASgJQgu6SAjIAQFyA7ABARIbCgRuYW1lGAIgASgJQg26SArIAQFyBRABGMgBIkIKFlVwZGF0ZVBsYXlsaXN0UmVzcG9uc2USKAoIcGxheWxpc3QYASABKAsyFi5tYXZpby5saWJyYXJ5LnYxLkl0ZW0iMAoVRGVsZXRlUGxheWxpc3RSZXF1ZXN0EhcKAmlkGAEgASgJQgu6SAjIAQFyA7ABASIYChZEZWxldGVQbGF5bGlzdFJlc3BvbnNlIm0KFEFkZFRvUGxheWxpc3RSZXF1ZXN0EhcKAmlkGAEgASgJQgu6SAjIAQFyA7ABARIhCghpdGVtX2lkcxgCIAMoCUIPukgMkgEJCAEiBXIDsAEBEhkKCHBvc2l0aW9uGAMgASgFQge6SAQaAigAIioKFUFkZFRvUGxheWxpc3RSZXNwb25zZRIRCgllbnRyeV9pZHMYASADKAkiWAoZUmVtb3ZlRnJvbVBsYXlsaXN0UmVxdWVzdBIXCgJpZBgBIAEoCUILukgIyAEBcgOwAQESIgoJZW50cnlfaWRzGAIgAygJQg+6SAySAQkIASIFcgOwAQEiHAoaUmVtb3ZlRnJvbVBsYXlsaXN0UmVzcG9uc2UibQoYTW92ZVBsYXlsaXN0RW50cnlSZXF1ZXN0EhcKAmlkGAEgASgJQgu6SAjIAQFyA7ABARIdCghlbnRyeV9pZBgCIAEoCUILukgIyAEBcgOwAQESGQoIcG9zaXRpb24YAyABKAVCB7pIBBoCKAAiGwoZTW92ZVBsYXlsaXN0RW50cnlSZXNwb25zZTLhBgoPUGxheWxpc3RTZXJ2aWNlEmUKDUxpc3RQbGF5bGlzdHMSJi5tYXZpby5saWJyYXJ5LnYxLkxpc3RQbGF5bGlzdHNSZXF1ZXN0GicubWF2aW8ubGlicmFyeS52MS5MaXN0UGxheWxpc3RzUmVzcG9uc2UiA5ACARJ3ChNMaXN0UGxheWxpc3RFbnRyaWVzEiwubWF2aW8ubGlicmFyeS52MS5MaXN0UGxheWxpc3RFbnRyaWVzUmVxdWVzdBotLm1hdmlvLmxpYnJhcnkudjEuTGlzdFBsYXlsaXN0RW50cmllc1Jlc3BvbnNlIgOQAgESYwoOQ3JlYXRlUGxheWxpc3QSJy5tYXZpby5saWJyYXJ5LnYxLkNyZWF0ZVBsYXlsaXN0UmVxdWVzdBooLm1hdmlvLmxpYnJhcnkudjEuQ3JlYXRlUGxheWxpc3RSZXNwb25zZRJjCg5VcGRhdGVQbGF5bGlzdBInLm1hdmlvLmxpYnJhcnkudjEuVXBkYXRlUGxheWxpc3RSZXF1ZXN0GigubWF2aW8ubGlicmFyeS52MS5VcGRhdGVQbGF5bGlzdFJlc3BvbnNlEmMKDkRlbGV0ZVBsYXlsaXN0EicubWF2aW8ubGlicmFyeS52MS5EZWxldGVQbGF5bGlzdFJlcXVlc3QaKC5tYXZpby5saWJyYXJ5LnYxLkRlbGV0ZVBsYXlsaXN0UmVzcG9uc2USYAoNQWRkVG9QbGF5bGlzdBImLm1hdmlvLmxpYnJhcnkudjEuQWRkVG9QbGF5bGlzdFJlcXVlc3QaJy5tYXZpby5saWJyYXJ5LnYxLkFkZFRvUGxheWxpc3RSZXNwb25zZRJvChJSZW1vdmVGcm9tUGxheWxpc3QSKy5tYXZpby5saWJyYXJ5LnYxLlJlbW92ZUZyb21QbGF5bGlzdFJlcXVlc3QaLC5tYXZpby5saWJyYXJ5LnYxLlJlbW92ZUZyb21QbGF5bGlzdFJlc3BvbnNlEmwKEU1vdmVQbGF5bGlzdEVudHJ5EioubWF2aW8ubGlicmFyeS52MS5Nb3ZlUGxheWxpc3RFbnRyeVJlcXVlc3QaKy5tYXZpby5saWJyYXJ5LnYxLk1vdmVQbGF5bGlzdEVudHJ5UmVzcG9uc2VCzgEKFGNvbS5tYXZpby5saWJyYXJ5LnYxQg1QbGF5bGlzdFByb3RvUAFaRWdpdGh1Yi5jb20vbWF2aW9haS9tYXZpby9saWJzL3Byb3RvL2dlbi9nby9tYXZpby9saWJyYXJ5L3YxO2xpYnJhcnl2MaICA01MWKoCEE1hdmlvLkxpYnJhcnkuVjHKAhBNYXZpb1xMaWJyYXJ5XFYx4gIcTWF2aW9cTGlicmFyeVxWMVxHUEJNZXRhZGF0YeoCEk1hdmlvOjpMaWJyYXJ5OjpWMWIIZWRpdGlvbnNw6Ac", [file_buf_validate_validate, file_mavio_library_v1_item]);
+  fileDesc("Ch9tYXZpby9saWJyYXJ5L3YxL3BsYXlsaXN0LnByb3RvEhBtYXZpby5saWJyYXJ5LnYxIkEKDVBsYXlsaXN0RW50cnkSCgoCaWQYASABKAkSJAoEaXRlbRgCIAEoCzIWLm1hdmlvLmxpYnJhcnkudjEuSXRlbSJKChRMaXN0UGxheWxpc3RzUmVxdWVzdBIZCgVsaW1pdBgBIAEoBUIKukgHGgUY6AcoABIXCgZvZmZzZXQYAiABKAVCB7pIBBoCKAAiUQoVTGlzdFBsYXlsaXN0c1Jlc3BvbnNlEikKCXBsYXlsaXN0cxgBIAMoCzIWLm1hdmlvLmxpYnJhcnkudjEuSXRlbRINCgV0b3RhbBgCIAEoBSJpChpMaXN0UGxheWxpc3RFbnRyaWVzUmVxdWVzdBIXCgJpZBgBIAEoCUILukgIyAEBcgOwAQESGQoFbGltaXQYAiABKAVCCrpIBxoFGOgHKAASFwoGb2Zmc2V0GAMgASgFQge6SAQaAigAIl4KG0xpc3RQbGF5bGlzdEVudHJpZXNSZXNwb25zZRIwCgdlbnRyaWVzGAEgAygLMh8ubWF2aW8ubGlicmFyeS52MS5QbGF5bGlzdEVudHJ5Eg0KBXRvdGFsGAIgASgFIlUKFUNyZWF0ZVBsYXlsaXN0UmVxdWVzdBIbCgRuYW1lGAEgASgJQg26SArIAQFyBRABGMgBEh8KCGl0ZW1faWRzGAIgAygJQg26SAqSAQciBXIDsAEBIkIKFkNyZWF0ZVBsYXlsaXN0UmVzcG9uc2USKAoIcGxheWxpc3QYASABKAsyFi5tYXZpby5saWJyYXJ5LnYxLkl0ZW0iTQoVVXBkYXRlUGxheWxpc3RSZXF1ZXN0EhcKAmlkGAEgASgJQgu6SAjIAQFyA7ABARIbCgRuYW1lGAIgASgJQg26SArIAQFyBRABGMgBIkIKFlVwZGF0ZVBsYXlsaXN0UmVzcG9uc2USKAoIcGxheWxpc3QYASABKAsyFi5tYXZpby5saWJyYXJ5LnYxLkl0ZW0iMAoVRGVsZXRlUGxheWxpc3RSZXF1ZXN0EhcKAmlkGAEgASgJQgu6SAjIAQFyA7ABASIYChZEZWxldGVQbGF5bGlzdFJlc3BvbnNlIm0KFEFkZFRvUGxheWxpc3RSZXF1ZXN0EhcKAmlkGAEgASgJQgu6SAjIAQFyA7ABARIhCghpdGVtX2lkcxgCIAMoCUIPukgMkgEJCAEiBXIDsAEBEhkKCHBvc2l0aW9uGAMgASgFQge6SAQaAigAIioKFUFkZFRvUGxheWxpc3RSZXNwb25zZRIRCgllbnRyeV9pZHMYASADKAkiWAoZUmVtb3ZlRnJvbVBsYXlsaXN0UmVxdWVzdBIXCgJpZBgBIAEoCUILukgIyAEBcgOwAQESIgoJZW50cnlfaWRzGAIgAygJQg+6SAySAQkIASIFcgOwAQEiHAoaUmVtb3ZlRnJvbVBsYXlsaXN0UmVzcG9uc2UibQoYTW92ZVBsYXlsaXN0RW50cnlSZXF1ZXN0EhcKAmlkGAEgASgJQgu6SAjIAQFyA7ABARIdCghlbnRyeV9pZBgCIAEoCUILukgIyAEBcgOwAQESGQoIcG9zaXRpb24YAyABKAVCB7pIBBoCKAAiGwoZTW92ZVBsYXlsaXN0RW50cnlSZXNwb25zZSJbCglTbWFydFJ1bGUSFQoFZmllbGQYASABKAlCBrpIA8gBARIYCghvcGVyYXRvchgCIAEoCUIGukgDyAEBEg0KBXZhbHVlGAMgASgJEg4KBnZhbHVlMhgEIAEoCSK9AQoOU21hcnRSdWxlR3JvdXASFQoFbWF0Y2gYASABKAlCBrpIA8gBARIqCgVydWxlcxgCIAMoCzIbLm1hdmlvLmxpYnJhcnkudjEuU21hcnRSdWxlEjAKBmdyb3VwcxgDIAMoCzIgLm1hdmlvLmxpYnJhcnkudjEuU21hcnRSdWxlR3JvdXASDwoHc29ydF9ieRgEIAEoCRINCgVvcmRlchgFIAEoCRIWCgVsaW1pdBgGIAEoBUIHukgEGgIoACJyChpDcmVhdGVTbWFydFBsYXlsaXN0UmVxdWVzdBIbCgRuYW1lGAEgASgJQg26SArIAQFyBRABGMgBEjcKBXJ1bGVzGAIgASgLMiAubWF2aW8ubGlicmFyeS52MS5TbWFydFJ1bGVHcm91cEIGukgDyAEBIkcKG0NyZWF0ZVNtYXJ0UGxheWxpc3RSZXNwb25zZRIoCghwbGF5bGlzdBgBIAEoCzIWLm1hdmlvLmxpYnJhcnkudjEuSXRlbSKLAQoaVXBkYXRlU21hcnRQbGF5bGlzdFJlcXVlc3QSFwoCaWQYASABKAlCC7pICMgBAXIDsAEBEhsKBG5hbWUYAiABKAlCDbpICsgBAXIFEAEYyAESNwoFcnVsZXMYAyABKAsyIC5tYXZpby5saWJyYXJ5LnYxLlNtYXJ0UnVsZUdyb3VwQga6SAPIAQEiRwobVXBkYXRlU21hcnRQbGF5bGlzdFJlc3BvbnNlEigKCHBsYXlsaXN0GAEgASgLMhYubWF2aW8ubGlicmFyeS52MS5JdGVtIlwKI0ltcG9ydE5hdmlkcm9tZVNtYXJ0UGxheWxpc3RSZXF1ZXN0EhsKBG5hbWUYASABKAlCDbpICsgBAXIFEAEYyAESGAoIbnNwX2pzb24YAiABKAlCBrpIA8gBASKBAQokSW1wb3J0TmF2aWRyb21lU21hcnRQbGF5bGlzdFJlc3BvbnNlEigKCHBsYXlsaXN0GAEgASgLMhYubWF2aW8ubGlicmFyeS52MS5JdGVtEi8KBXJ1bGVzGAIgASgLMiAubWF2aW8ubGlicmFyeS52MS5TbWFydFJ1bGVHcm91cCKAAQocRXZhbHVhdGVTbWFydFBsYXlsaXN0UmVxdWVzdBIUCgJpZBgBIAEoCUIIukgFcgOwAQESLwoFcnVsZXMYAiABKAsyIC5tYXZpby5saWJyYXJ5LnYxLlNtYXJ0UnVsZUdyb3VwEhkKBWxpbWl0GAMgASgFQgq6SAcaBRjoBygAIlUKHUV2YWx1YXRlU21hcnRQbGF5bGlzdFJlc3BvbnNlEiUKBWl0ZW1zGAEgAygLMhYubWF2aW8ubGlicmFyeS52MS5JdGVtEg0KBXRvdGFsGAIgASgFMuEGCg9QbGF5bGlzdFNlcnZpY2USZQoNTGlzdFBsYXlsaXN0cxImLm1hdmlvLmxpYnJhcnkudjEuTGlzdFBsYXlsaXN0c1JlcXVlc3QaJy5tYXZpby5saWJyYXJ5LnYxLkxpc3RQbGF5bGlzdHNSZXNwb25zZSIDkAIBEncKE0xpc3RQbGF5bGlzdEVudHJpZXMSLC5tYXZpby5saWJyYXJ5LnYxLkxpc3RQbGF5bGlzdEVudHJpZXNSZXF1ZXN0Gi0ubWF2aW8ubGlicmFyeS52MS5MaXN0UGxheWxpc3RFbnRyaWVzUmVzcG9uc2UiA5ACARJjCg5DcmVhdGVQbGF5bGlzdBInLm1hdmlvLmxpYnJhcnkudjEuQ3JlYXRlUGxheWxpc3RSZXF1ZXN0GigubWF2aW8ubGlicmFyeS52MS5DcmVhdGVQbGF5bGlzdFJlc3BvbnNlEmMKDlVwZGF0ZVBsYXlsaXN0EicubWF2aW8ubGlicmFyeS52MS5VcGRhdGVQbGF5bGlzdFJlcXVlc3QaKC5tYXZpby5saWJyYXJ5LnYxLlVwZGF0ZVBsYXlsaXN0UmVzcG9uc2USYwoORGVsZXRlUGxheWxpc3QSJy5tYXZpby5saWJyYXJ5LnYxLkRlbGV0ZVBsYXlsaXN0UmVxdWVzdBooLm1hdmlvLmxpYnJhcnkudjEuRGVsZXRlUGxheWxpc3RSZXNwb25zZRJgCg1BZGRUb1BsYXlsaXN0EiYubWF2aW8ubGlicmFyeS52MS5BZGRUb1BsYXlsaXN0UmVxdWVzdBonLm1hdmlvLmxpYnJhcnkudjEuQWRkVG9QbGF5bGlzdFJlc3BvbnNlEm8KElJlbW92ZUZyb21QbGF5bGlzdBIrLm1hdmlvLmxpYnJhcnkudjEuUmVtb3ZlRnJvbVBsYXlsaXN0UmVxdWVzdBosLm1hdmlvLmxpYnJhcnkudjEuUmVtb3ZlRnJvbVBsYXlsaXN0UmVzcG9uc2USbAoRTW92ZVBsYXlsaXN0RW50cnkSKi5tYXZpby5saWJyYXJ5LnYxLk1vdmVQbGF5bGlzdEVudHJ5UmVxdWVzdBorLm1hdmlvLmxpYnJhcnkudjEuTW92ZVBsYXlsaXN0RW50cnlSZXNwb25zZTKNBAoUU21hcnRQbGF5bGlzdFNlcnZpY2UScgoTQ3JlYXRlU21hcnRQbGF5bGlzdBIsLm1hdmlvLmxpYnJhcnkudjEuQ3JlYXRlU21hcnRQbGF5bGlzdFJlcXVlc3QaLS5tYXZpby5saWJyYXJ5LnYxLkNyZWF0ZVNtYXJ0UGxheWxpc3RSZXNwb25zZRJyChNVcGRhdGVTbWFydFBsYXlsaXN0EiwubWF2aW8ubGlicmFyeS52MS5VcGRhdGVTbWFydFBsYXlsaXN0UmVxdWVzdBotLm1hdmlvLmxpYnJhcnkudjEuVXBkYXRlU21hcnRQbGF5bGlzdFJlc3BvbnNlEo0BChxJbXBvcnROYXZpZHJvbWVTbWFydFBsYXlsaXN0EjUubWF2aW8ubGlicmFyeS52MS5JbXBvcnROYXZpZHJvbWVTbWFydFBsYXlsaXN0UmVxdWVzdBo2Lm1hdmlvLmxpYnJhcnkudjEuSW1wb3J0TmF2aWRyb21lU21hcnRQbGF5bGlzdFJlc3BvbnNlEn0KFUV2YWx1YXRlU21hcnRQbGF5bGlzdBIuLm1hdmlvLmxpYnJhcnkudjEuRXZhbHVhdGVTbWFydFBsYXlsaXN0UmVxdWVzdBovLm1hdmlvLmxpYnJhcnkudjEuRXZhbHVhdGVTbWFydFBsYXlsaXN0UmVzcG9uc2UiA5ACAULOAQoUY29tLm1hdmlvLmxpYnJhcnkudjFCDVBsYXlsaXN0UHJvdG9QAVpFZ2l0aHViLmNvbS9tYXZpb2FpL21hdmlvL2xpYnMvcHJvdG8vZ2VuL2dvL21hdmlvL2xpYnJhcnkvdjE7bGlicmFyeXYxogIDTUxYqgIQTWF2aW8uTGlicmFyeS5WMcoCEE1hdmlvXExpYnJhcnlcVjHiAhxNYXZpb1xMaWJyYXJ5XFYxXEdQQk1ldGFkYXRh6gISTWF2aW86OkxpYnJhcnk6OlYxYghlZGl0aW9uc3DoBw", [file_buf_validate_validate, file_mavio_library_v1_item]);
 
 /**
  * PlaylistEntry is an item at a position of a playlist.
@@ -374,6 +374,262 @@ export const MovePlaylistEntryResponseSchema: GenMessage<MovePlaylistEntryRespon
   messageDesc(file_mavio_library_v1_playlist, 16);
 
 /**
+ * @generated from message mavio.library.v1.SmartRule
+ */
+export type SmartRule = Message<"mavio.library.v1.SmartRule"> & {
+  /**
+   * @generated from field: string field = 1;
+   */
+  field: string;
+
+  /**
+   * @generated from field: string operator = 2;
+   */
+  operator: string;
+
+  /**
+   * @generated from field: string value = 3;
+   */
+  value: string;
+
+  /**
+   * @generated from field: string value2 = 4;
+   */
+  value2: string;
+};
+
+/**
+ * Describes the message mavio.library.v1.SmartRule.
+ * Use `create(SmartRuleSchema)` to create a new message.
+ */
+export const SmartRuleSchema: GenMessage<SmartRule> = /*@__PURE__*/
+  messageDesc(file_mavio_library_v1_playlist, 17);
+
+/**
+ * @generated from message mavio.library.v1.SmartRuleGroup
+ */
+export type SmartRuleGroup = Message<"mavio.library.v1.SmartRuleGroup"> & {
+  /**
+   * "all" (AND) or "any" (OR).
+   *
+   * @generated from field: string match = 1;
+   */
+  match: string;
+
+  /**
+   * @generated from field: repeated mavio.library.v1.SmartRule rules = 2;
+   */
+  rules: SmartRule[];
+
+  /**
+   * @generated from field: repeated mavio.library.v1.SmartRuleGroup groups = 3;
+   */
+  groups: SmartRuleGroup[];
+
+  /**
+   * @generated from field: string sort_by = 4;
+   */
+  sortBy: string;
+
+  /**
+   * @generated from field: string order = 5;
+   */
+  order: string;
+
+  /**
+   * @generated from field: int32 limit = 6;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message mavio.library.v1.SmartRuleGroup.
+ * Use `create(SmartRuleGroupSchema)` to create a new message.
+ */
+export const SmartRuleGroupSchema: GenMessage<SmartRuleGroup> = /*@__PURE__*/
+  messageDesc(file_mavio_library_v1_playlist, 18);
+
+/**
+ * @generated from message mavio.library.v1.CreateSmartPlaylistRequest
+ */
+export type CreateSmartPlaylistRequest = Message<"mavio.library.v1.CreateSmartPlaylistRequest"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: mavio.library.v1.SmartRuleGroup rules = 2;
+   */
+  rules?: SmartRuleGroup | undefined;
+};
+
+/**
+ * Describes the message mavio.library.v1.CreateSmartPlaylistRequest.
+ * Use `create(CreateSmartPlaylistRequestSchema)` to create a new message.
+ */
+export const CreateSmartPlaylistRequestSchema: GenMessage<CreateSmartPlaylistRequest> = /*@__PURE__*/
+  messageDesc(file_mavio_library_v1_playlist, 19);
+
+/**
+ * @generated from message mavio.library.v1.CreateSmartPlaylistResponse
+ */
+export type CreateSmartPlaylistResponse = Message<"mavio.library.v1.CreateSmartPlaylistResponse"> & {
+  /**
+   * @generated from field: mavio.library.v1.Item playlist = 1;
+   */
+  playlist?: Item | undefined;
+};
+
+/**
+ * Describes the message mavio.library.v1.CreateSmartPlaylistResponse.
+ * Use `create(CreateSmartPlaylistResponseSchema)` to create a new message.
+ */
+export const CreateSmartPlaylistResponseSchema: GenMessage<CreateSmartPlaylistResponse> = /*@__PURE__*/
+  messageDesc(file_mavio_library_v1_playlist, 20);
+
+/**
+ * @generated from message mavio.library.v1.UpdateSmartPlaylistRequest
+ */
+export type UpdateSmartPlaylistRequest = Message<"mavio.library.v1.UpdateSmartPlaylistRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: mavio.library.v1.SmartRuleGroup rules = 3;
+   */
+  rules?: SmartRuleGroup | undefined;
+};
+
+/**
+ * Describes the message mavio.library.v1.UpdateSmartPlaylistRequest.
+ * Use `create(UpdateSmartPlaylistRequestSchema)` to create a new message.
+ */
+export const UpdateSmartPlaylistRequestSchema: GenMessage<UpdateSmartPlaylistRequest> = /*@__PURE__*/
+  messageDesc(file_mavio_library_v1_playlist, 21);
+
+/**
+ * @generated from message mavio.library.v1.UpdateSmartPlaylistResponse
+ */
+export type UpdateSmartPlaylistResponse = Message<"mavio.library.v1.UpdateSmartPlaylistResponse"> & {
+  /**
+   * @generated from field: mavio.library.v1.Item playlist = 1;
+   */
+  playlist?: Item | undefined;
+};
+
+/**
+ * Describes the message mavio.library.v1.UpdateSmartPlaylistResponse.
+ * Use `create(UpdateSmartPlaylistResponseSchema)` to create a new message.
+ */
+export const UpdateSmartPlaylistResponseSchema: GenMessage<UpdateSmartPlaylistResponse> = /*@__PURE__*/
+  messageDesc(file_mavio_library_v1_playlist, 22);
+
+/**
+ * @generated from message mavio.library.v1.ImportNavidromeSmartPlaylistRequest
+ */
+export type ImportNavidromeSmartPlaylistRequest = Message<"mavio.library.v1.ImportNavidromeSmartPlaylistRequest"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Raw JSON text of a Navidrome .nsp file.
+   *
+   * @generated from field: string nsp_json = 2;
+   */
+  nspJson: string;
+};
+
+/**
+ * Describes the message mavio.library.v1.ImportNavidromeSmartPlaylistRequest.
+ * Use `create(ImportNavidromeSmartPlaylistRequestSchema)` to create a new message.
+ */
+export const ImportNavidromeSmartPlaylistRequestSchema: GenMessage<ImportNavidromeSmartPlaylistRequest> = /*@__PURE__*/
+  messageDesc(file_mavio_library_v1_playlist, 23);
+
+/**
+ * @generated from message mavio.library.v1.ImportNavidromeSmartPlaylistResponse
+ */
+export type ImportNavidromeSmartPlaylistResponse = Message<"mavio.library.v1.ImportNavidromeSmartPlaylistResponse"> & {
+  /**
+   * @generated from field: mavio.library.v1.Item playlist = 1;
+   */
+  playlist?: Item | undefined;
+
+  /**
+   * @generated from field: mavio.library.v1.SmartRuleGroup rules = 2;
+   */
+  rules?: SmartRuleGroup | undefined;
+};
+
+/**
+ * Describes the message mavio.library.v1.ImportNavidromeSmartPlaylistResponse.
+ * Use `create(ImportNavidromeSmartPlaylistResponseSchema)` to create a new message.
+ */
+export const ImportNavidromeSmartPlaylistResponseSchema: GenMessage<ImportNavidromeSmartPlaylistResponse> = /*@__PURE__*/
+  messageDesc(file_mavio_library_v1_playlist, 24);
+
+/**
+ * @generated from message mavio.library.v1.EvaluateSmartPlaylistRequest
+ */
+export type EvaluateSmartPlaylistRequest = Message<"mavio.library.v1.EvaluateSmartPlaylistRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * Optional unsaved rule group for live preview in the editor.
+   *
+   * @generated from field: mavio.library.v1.SmartRuleGroup rules = 2;
+   */
+  rules?: SmartRuleGroup | undefined;
+
+  /**
+   * @generated from field: int32 limit = 3;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message mavio.library.v1.EvaluateSmartPlaylistRequest.
+ * Use `create(EvaluateSmartPlaylistRequestSchema)` to create a new message.
+ */
+export const EvaluateSmartPlaylistRequestSchema: GenMessage<EvaluateSmartPlaylistRequest> = /*@__PURE__*/
+  messageDesc(file_mavio_library_v1_playlist, 25);
+
+/**
+ * @generated from message mavio.library.v1.EvaluateSmartPlaylistResponse
+ */
+export type EvaluateSmartPlaylistResponse = Message<"mavio.library.v1.EvaluateSmartPlaylistResponse"> & {
+  /**
+   * @generated from field: repeated mavio.library.v1.Item items = 1;
+   */
+  items: Item[];
+
+  /**
+   * @generated from field: int32 total = 2;
+   */
+  total: number;
+};
+
+/**
+ * Describes the message mavio.library.v1.EvaluateSmartPlaylistResponse.
+ * Use `create(EvaluateSmartPlaylistResponseSchema)` to create a new message.
+ */
+export const EvaluateSmartPlaylistResponseSchema: GenMessage<EvaluateSmartPlaylistResponse> = /*@__PURE__*/
+  messageDesc(file_mavio_library_v1_playlist, 26);
+
+/**
  * PlaylistService manages the caller's playlists: ordered lists of media
  * items in which an item may appear several times, each entry with its own
  * ID. Playlists are items of the playlists library that only their owner
@@ -457,4 +713,46 @@ export const PlaylistService: GenService<{
   },
 }> = /*@__PURE__*/
   serviceDesc(file_mavio_library_v1_playlist, 0);
+
+/**
+ * SmartPlaylistService manages rule-driven dynamic playlists (including
+ * Navidrome .nsp imports).
+ *
+ * @generated from service mavio.library.v1.SmartPlaylistService
+ */
+export const SmartPlaylistService: GenService<{
+  /**
+   * @generated from rpc mavio.library.v1.SmartPlaylistService.CreateSmartPlaylist
+   */
+  createSmartPlaylist: {
+    methodKind: "unary";
+    input: typeof CreateSmartPlaylistRequestSchema;
+    output: typeof CreateSmartPlaylistResponseSchema;
+  },
+  /**
+   * @generated from rpc mavio.library.v1.SmartPlaylistService.UpdateSmartPlaylist
+   */
+  updateSmartPlaylist: {
+    methodKind: "unary";
+    input: typeof UpdateSmartPlaylistRequestSchema;
+    output: typeof UpdateSmartPlaylistResponseSchema;
+  },
+  /**
+   * @generated from rpc mavio.library.v1.SmartPlaylistService.ImportNavidromeSmartPlaylist
+   */
+  importNavidromeSmartPlaylist: {
+    methodKind: "unary";
+    input: typeof ImportNavidromeSmartPlaylistRequestSchema;
+    output: typeof ImportNavidromeSmartPlaylistResponseSchema;
+  },
+  /**
+   * @generated from rpc mavio.library.v1.SmartPlaylistService.EvaluateSmartPlaylist
+   */
+  evaluateSmartPlaylist: {
+    methodKind: "unary";
+    input: typeof EvaluateSmartPlaylistRequestSchema;
+    output: typeof EvaluateSmartPlaylistResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_mavio_library_v1_playlist, 1);
 

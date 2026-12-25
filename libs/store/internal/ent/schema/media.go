@@ -39,6 +39,8 @@ func (MediaSource) Fields() []ent.Field {
 		field.Int64("size").Default(0),
 		field.Time("modified").Optional().Nillable(),
 		field.Int64("duration").GoType(time.Duration(0)).Default(0),
+		field.Int64("cue_start").GoType(time.Duration(0)).Default(0),
+		field.Int64("cue_end").GoType(time.Duration(0)).Default(0),
 		field.Int64("bitrate").Default(0),
 		field.JSON("streams", []core.MediaStream{}).Optional(),
 		field.JSON("chapters", []core.Chapter{}).Optional(),

@@ -4,6 +4,7 @@ package mavio.playback.v1;
 
 import "buf/validate/validate.proto";
 import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
 import "mavio/library/v1/item.proto";
 import "mavio/library/v1/media.proto";
 
@@ -559,3 +560,59 @@ message UpdateTranscodingSettingsRequest {
 message UpdateTranscodingSettingsResponse {
   TranscodingSettings settings = 1;
 }
+
+// PlayQueueService persists and syncs a user's playback queue across devices.
+service PlayQueueService {
+  rpc GetPlayQueue(GetPlayQueueRequest) returns (GetPlayQueueResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc SavePlayQueue(SavePlayQueueRequest) returns (SavePlayQueueResponse);
+  rpc ClearPlayQueue(ClearPlayQueueRequest) returns (ClearPlayQueueResponse);
+}
+
+enum RepeatMode {
+  REPEAT_MODE_UNSPECIFIED = 0;
+  REPEAT_MODE_OFF = 1;
+  REPEAT_MODE_ALL = 2;
+  REPEAT_MODE_ONE = 3;
+}
+
+message PlayQueue {
+  string id = 1;
+  string device_id = 2;
+  repeated string item_ids = 3;
+  repeated mavio.library.v1.Item items = 4;
+  int32 current_index = 5;
+  google.protobuf.Duration position = 6;
+  bool shuffle = 7;
+  RepeatMode repeat_mode = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message GetPlayQueueRequest {
+  // Optional device ID; empty returns the user's most recently updated queue.
+  string device_id = 1;
+}
+
+message GetPlayQueueResponse {
+  PlayQueue queue = 1;
+}
+
+message SavePlayQueueRequest {
+  string device_id = 1;
+  repeated string item_ids = 2 [(buf.validate.field).repeated.items.string.uuid = true];
+  int32 current_index = 3 [(buf.validate.field).int32.gte = 0];
+  google.protobuf.Duration position = 4 [(buf.validate.field).duration.gte = {}];
+  bool shuffle = 5;
+  RepeatMode repeat_mode = 6;
+}
+
+message SavePlayQueueResponse {
+  PlayQueue queue = 1;
+}
+
+message ClearPlayQueueRequest {
+  string device_id = 1;
+}
+
+message ClearPlayQueueResponse {}

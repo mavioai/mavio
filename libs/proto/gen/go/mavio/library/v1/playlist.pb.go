@@ -1515,6 +1515,1195 @@ func (b0 MovePlaylistEntryResponse_builder) Build() *MovePlaylistEntryResponse {
 	return m0
 }
 
+type SmartRule struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Field       *string                `protobuf:"bytes,1,opt,name=field"`
+	xxx_hidden_Operator    *string                `protobuf:"bytes,2,opt,name=operator"`
+	xxx_hidden_Value       *string                `protobuf:"bytes,3,opt,name=value"`
+	xxx_hidden_Value2      *string                `protobuf:"bytes,4,opt,name=value2"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *SmartRule) Reset() {
+	*x = SmartRule{}
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SmartRule) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SmartRule) ProtoMessage() {}
+
+func (x *SmartRule) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SmartRule) GetField() string {
+	if x != nil {
+		if x.xxx_hidden_Field != nil {
+			return *x.xxx_hidden_Field
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SmartRule) GetOperator() string {
+	if x != nil {
+		if x.xxx_hidden_Operator != nil {
+			return *x.xxx_hidden_Operator
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SmartRule) GetValue() string {
+	if x != nil {
+		if x.xxx_hidden_Value != nil {
+			return *x.xxx_hidden_Value
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SmartRule) GetValue2() string {
+	if x != nil {
+		if x.xxx_hidden_Value2 != nil {
+			return *x.xxx_hidden_Value2
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SmartRule) SetField(v string) {
+	x.xxx_hidden_Field = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+}
+
+func (x *SmartRule) SetOperator(v string) {
+	x.xxx_hidden_Operator = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *SmartRule) SetValue(v string) {
+	x.xxx_hidden_Value = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *SmartRule) SetValue2(v string) {
+	x.xxx_hidden_Value2 = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *SmartRule) HasField() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *SmartRule) HasOperator() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *SmartRule) HasValue() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *SmartRule) HasValue2() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *SmartRule) ClearField() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Field = nil
+}
+
+func (x *SmartRule) ClearOperator() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Operator = nil
+}
+
+func (x *SmartRule) ClearValue() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Value = nil
+}
+
+func (x *SmartRule) ClearValue2() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Value2 = nil
+}
+
+type SmartRule_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Field    *string
+	Operator *string
+	Value    *string
+	Value2   *string
+}
+
+func (b0 SmartRule_builder) Build() *SmartRule {
+	m0 := &SmartRule{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Field != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		x.xxx_hidden_Field = b.Field
+	}
+	if b.Operator != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		x.xxx_hidden_Operator = b.Operator
+	}
+	if b.Value != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_Value = b.Value
+	}
+	if b.Value2 != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_Value2 = b.Value2
+	}
+	return m0
+}
+
+type SmartRuleGroup struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Match       *string                `protobuf:"bytes,1,opt,name=match"`
+	xxx_hidden_Rules       *[]*SmartRule          `protobuf:"bytes,2,rep,name=rules"`
+	xxx_hidden_Groups      *[]*SmartRuleGroup     `protobuf:"bytes,3,rep,name=groups"`
+	xxx_hidden_SortBy      *string                `protobuf:"bytes,4,opt,name=sort_by,json=sortBy"`
+	xxx_hidden_Order       *string                `protobuf:"bytes,5,opt,name=order"`
+	xxx_hidden_Limit       int32                  `protobuf:"varint,6,opt,name=limit"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *SmartRuleGroup) Reset() {
+	*x = SmartRuleGroup{}
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SmartRuleGroup) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SmartRuleGroup) ProtoMessage() {}
+
+func (x *SmartRuleGroup) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *SmartRuleGroup) GetMatch() string {
+	if x != nil {
+		if x.xxx_hidden_Match != nil {
+			return *x.xxx_hidden_Match
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SmartRuleGroup) GetRules() []*SmartRule {
+	if x != nil {
+		if x.xxx_hidden_Rules != nil {
+			return *x.xxx_hidden_Rules
+		}
+	}
+	return nil
+}
+
+func (x *SmartRuleGroup) GetGroups() []*SmartRuleGroup {
+	if x != nil {
+		if x.xxx_hidden_Groups != nil {
+			return *x.xxx_hidden_Groups
+		}
+	}
+	return nil
+}
+
+func (x *SmartRuleGroup) GetSortBy() string {
+	if x != nil {
+		if x.xxx_hidden_SortBy != nil {
+			return *x.xxx_hidden_SortBy
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SmartRuleGroup) GetOrder() string {
+	if x != nil {
+		if x.xxx_hidden_Order != nil {
+			return *x.xxx_hidden_Order
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *SmartRuleGroup) GetLimit() int32 {
+	if x != nil {
+		return x.xxx_hidden_Limit
+	}
+	return 0
+}
+
+func (x *SmartRuleGroup) SetMatch(v string) {
+	x.xxx_hidden_Match = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
+}
+
+func (x *SmartRuleGroup) SetRules(v []*SmartRule) {
+	x.xxx_hidden_Rules = &v
+}
+
+func (x *SmartRuleGroup) SetGroups(v []*SmartRuleGroup) {
+	x.xxx_hidden_Groups = &v
+}
+
+func (x *SmartRuleGroup) SetSortBy(v string) {
+	x.xxx_hidden_SortBy = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+}
+
+func (x *SmartRuleGroup) SetOrder(v string) {
+	x.xxx_hidden_Order = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+}
+
+func (x *SmartRuleGroup) SetLimit(v int32) {
+	x.xxx_hidden_Limit = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
+}
+
+func (x *SmartRuleGroup) HasMatch() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *SmartRuleGroup) HasSortBy() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *SmartRuleGroup) HasOrder() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *SmartRuleGroup) HasLimit() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *SmartRuleGroup) ClearMatch() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Match = nil
+}
+
+func (x *SmartRuleGroup) ClearSortBy() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_SortBy = nil
+}
+
+func (x *SmartRuleGroup) ClearOrder() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Order = nil
+}
+
+func (x *SmartRuleGroup) ClearLimit() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_Limit = 0
+}
+
+type SmartRuleGroup_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// "all" (AND) or "any" (OR).
+	Match  *string
+	Rules  []*SmartRule
+	Groups []*SmartRuleGroup
+	SortBy *string
+	Order  *string
+	Limit  *int32
+}
+
+func (b0 SmartRuleGroup_builder) Build() *SmartRuleGroup {
+	m0 := &SmartRuleGroup{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Match != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
+		x.xxx_hidden_Match = b.Match
+	}
+	x.xxx_hidden_Rules = &b.Rules
+	x.xxx_hidden_Groups = &b.Groups
+	if b.SortBy != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
+		x.xxx_hidden_SortBy = b.SortBy
+	}
+	if b.Order != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		x.xxx_hidden_Order = b.Order
+	}
+	if b.Limit != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		x.xxx_hidden_Limit = *b.Limit
+	}
+	return m0
+}
+
+type CreateSmartPlaylistRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Name        *string                `protobuf:"bytes,1,opt,name=name"`
+	xxx_hidden_Rules       *SmartRuleGroup        `protobuf:"bytes,2,opt,name=rules"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *CreateSmartPlaylistRequest) Reset() {
+	*x = CreateSmartPlaylistRequest{}
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateSmartPlaylistRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateSmartPlaylistRequest) ProtoMessage() {}
+
+func (x *CreateSmartPlaylistRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *CreateSmartPlaylistRequest) GetName() string {
+	if x != nil {
+		if x.xxx_hidden_Name != nil {
+			return *x.xxx_hidden_Name
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *CreateSmartPlaylistRequest) GetRules() *SmartRuleGroup {
+	if x != nil {
+		return x.xxx_hidden_Rules
+	}
+	return nil
+}
+
+func (x *CreateSmartPlaylistRequest) SetName(v string) {
+	x.xxx_hidden_Name = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *CreateSmartPlaylistRequest) SetRules(v *SmartRuleGroup) {
+	x.xxx_hidden_Rules = v
+}
+
+func (x *CreateSmartPlaylistRequest) HasName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *CreateSmartPlaylistRequest) HasRules() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Rules != nil
+}
+
+func (x *CreateSmartPlaylistRequest) ClearName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Name = nil
+}
+
+func (x *CreateSmartPlaylistRequest) ClearRules() {
+	x.xxx_hidden_Rules = nil
+}
+
+type CreateSmartPlaylistRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Name  *string
+	Rules *SmartRuleGroup
+}
+
+func (b0 CreateSmartPlaylistRequest_builder) Build() *CreateSmartPlaylistRequest {
+	m0 := &CreateSmartPlaylistRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Name != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_Name = b.Name
+	}
+	x.xxx_hidden_Rules = b.Rules
+	return m0
+}
+
+type CreateSmartPlaylistResponse struct {
+	state               protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Playlist *Item                  `protobuf:"bytes,1,opt,name=playlist"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *CreateSmartPlaylistResponse) Reset() {
+	*x = CreateSmartPlaylistResponse{}
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateSmartPlaylistResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateSmartPlaylistResponse) ProtoMessage() {}
+
+func (x *CreateSmartPlaylistResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *CreateSmartPlaylistResponse) GetPlaylist() *Item {
+	if x != nil {
+		return x.xxx_hidden_Playlist
+	}
+	return nil
+}
+
+func (x *CreateSmartPlaylistResponse) SetPlaylist(v *Item) {
+	x.xxx_hidden_Playlist = v
+}
+
+func (x *CreateSmartPlaylistResponse) HasPlaylist() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Playlist != nil
+}
+
+func (x *CreateSmartPlaylistResponse) ClearPlaylist() {
+	x.xxx_hidden_Playlist = nil
+}
+
+type CreateSmartPlaylistResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Playlist *Item
+}
+
+func (b0 CreateSmartPlaylistResponse_builder) Build() *CreateSmartPlaylistResponse {
+	m0 := &CreateSmartPlaylistResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Playlist = b.Playlist
+	return m0
+}
+
+type UpdateSmartPlaylistRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id          *string                `protobuf:"bytes,1,opt,name=id"`
+	xxx_hidden_Name        *string                `protobuf:"bytes,2,opt,name=name"`
+	xxx_hidden_Rules       *SmartRuleGroup        `protobuf:"bytes,3,opt,name=rules"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *UpdateSmartPlaylistRequest) Reset() {
+	*x = UpdateSmartPlaylistRequest{}
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateSmartPlaylistRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateSmartPlaylistRequest) ProtoMessage() {}
+
+func (x *UpdateSmartPlaylistRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdateSmartPlaylistRequest) GetId() string {
+	if x != nil {
+		if x.xxx_hidden_Id != nil {
+			return *x.xxx_hidden_Id
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UpdateSmartPlaylistRequest) GetName() string {
+	if x != nil {
+		if x.xxx_hidden_Name != nil {
+			return *x.xxx_hidden_Name
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UpdateSmartPlaylistRequest) GetRules() *SmartRuleGroup {
+	if x != nil {
+		return x.xxx_hidden_Rules
+	}
+	return nil
+}
+
+func (x *UpdateSmartPlaylistRequest) SetId(v string) {
+	x.xxx_hidden_Id = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+}
+
+func (x *UpdateSmartPlaylistRequest) SetName(v string) {
+	x.xxx_hidden_Name = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *UpdateSmartPlaylistRequest) SetRules(v *SmartRuleGroup) {
+	x.xxx_hidden_Rules = v
+}
+
+func (x *UpdateSmartPlaylistRequest) HasId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *UpdateSmartPlaylistRequest) HasName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *UpdateSmartPlaylistRequest) HasRules() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Rules != nil
+}
+
+func (x *UpdateSmartPlaylistRequest) ClearId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Id = nil
+}
+
+func (x *UpdateSmartPlaylistRequest) ClearName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Name = nil
+}
+
+func (x *UpdateSmartPlaylistRequest) ClearRules() {
+	x.xxx_hidden_Rules = nil
+}
+
+type UpdateSmartPlaylistRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Id    *string
+	Name  *string
+	Rules *SmartRuleGroup
+}
+
+func (b0 UpdateSmartPlaylistRequest_builder) Build() *UpdateSmartPlaylistRequest {
+	m0 := &UpdateSmartPlaylistRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Id != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		x.xxx_hidden_Id = b.Id
+	}
+	if b.Name != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		x.xxx_hidden_Name = b.Name
+	}
+	x.xxx_hidden_Rules = b.Rules
+	return m0
+}
+
+type UpdateSmartPlaylistResponse struct {
+	state               protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Playlist *Item                  `protobuf:"bytes,1,opt,name=playlist"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *UpdateSmartPlaylistResponse) Reset() {
+	*x = UpdateSmartPlaylistResponse{}
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateSmartPlaylistResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateSmartPlaylistResponse) ProtoMessage() {}
+
+func (x *UpdateSmartPlaylistResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdateSmartPlaylistResponse) GetPlaylist() *Item {
+	if x != nil {
+		return x.xxx_hidden_Playlist
+	}
+	return nil
+}
+
+func (x *UpdateSmartPlaylistResponse) SetPlaylist(v *Item) {
+	x.xxx_hidden_Playlist = v
+}
+
+func (x *UpdateSmartPlaylistResponse) HasPlaylist() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Playlist != nil
+}
+
+func (x *UpdateSmartPlaylistResponse) ClearPlaylist() {
+	x.xxx_hidden_Playlist = nil
+}
+
+type UpdateSmartPlaylistResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Playlist *Item
+}
+
+func (b0 UpdateSmartPlaylistResponse_builder) Build() *UpdateSmartPlaylistResponse {
+	m0 := &UpdateSmartPlaylistResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Playlist = b.Playlist
+	return m0
+}
+
+type ImportNavidromeSmartPlaylistRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Name        *string                `protobuf:"bytes,1,opt,name=name"`
+	xxx_hidden_NspJson     *string                `protobuf:"bytes,2,opt,name=nsp_json,json=nspJson"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ImportNavidromeSmartPlaylistRequest) Reset() {
+	*x = ImportNavidromeSmartPlaylistRequest{}
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImportNavidromeSmartPlaylistRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImportNavidromeSmartPlaylistRequest) ProtoMessage() {}
+
+func (x *ImportNavidromeSmartPlaylistRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ImportNavidromeSmartPlaylistRequest) GetName() string {
+	if x != nil {
+		if x.xxx_hidden_Name != nil {
+			return *x.xxx_hidden_Name
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ImportNavidromeSmartPlaylistRequest) GetNspJson() string {
+	if x != nil {
+		if x.xxx_hidden_NspJson != nil {
+			return *x.xxx_hidden_NspJson
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ImportNavidromeSmartPlaylistRequest) SetName(v string) {
+	x.xxx_hidden_Name = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *ImportNavidromeSmartPlaylistRequest) SetNspJson(v string) {
+	x.xxx_hidden_NspJson = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *ImportNavidromeSmartPlaylistRequest) HasName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ImportNavidromeSmartPlaylistRequest) HasNspJson() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ImportNavidromeSmartPlaylistRequest) ClearName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Name = nil
+}
+
+func (x *ImportNavidromeSmartPlaylistRequest) ClearNspJson() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_NspJson = nil
+}
+
+type ImportNavidromeSmartPlaylistRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Name *string
+	// Raw JSON text of a Navidrome .nsp file.
+	NspJson *string
+}
+
+func (b0 ImportNavidromeSmartPlaylistRequest_builder) Build() *ImportNavidromeSmartPlaylistRequest {
+	m0 := &ImportNavidromeSmartPlaylistRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Name != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_Name = b.Name
+	}
+	if b.NspJson != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_NspJson = b.NspJson
+	}
+	return m0
+}
+
+type ImportNavidromeSmartPlaylistResponse struct {
+	state               protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Playlist *Item                  `protobuf:"bytes,1,opt,name=playlist"`
+	xxx_hidden_Rules    *SmartRuleGroup        `protobuf:"bytes,2,opt,name=rules"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *ImportNavidromeSmartPlaylistResponse) Reset() {
+	*x = ImportNavidromeSmartPlaylistResponse{}
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImportNavidromeSmartPlaylistResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImportNavidromeSmartPlaylistResponse) ProtoMessage() {}
+
+func (x *ImportNavidromeSmartPlaylistResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ImportNavidromeSmartPlaylistResponse) GetPlaylist() *Item {
+	if x != nil {
+		return x.xxx_hidden_Playlist
+	}
+	return nil
+}
+
+func (x *ImportNavidromeSmartPlaylistResponse) GetRules() *SmartRuleGroup {
+	if x != nil {
+		return x.xxx_hidden_Rules
+	}
+	return nil
+}
+
+func (x *ImportNavidromeSmartPlaylistResponse) SetPlaylist(v *Item) {
+	x.xxx_hidden_Playlist = v
+}
+
+func (x *ImportNavidromeSmartPlaylistResponse) SetRules(v *SmartRuleGroup) {
+	x.xxx_hidden_Rules = v
+}
+
+func (x *ImportNavidromeSmartPlaylistResponse) HasPlaylist() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Playlist != nil
+}
+
+func (x *ImportNavidromeSmartPlaylistResponse) HasRules() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Rules != nil
+}
+
+func (x *ImportNavidromeSmartPlaylistResponse) ClearPlaylist() {
+	x.xxx_hidden_Playlist = nil
+}
+
+func (x *ImportNavidromeSmartPlaylistResponse) ClearRules() {
+	x.xxx_hidden_Rules = nil
+}
+
+type ImportNavidromeSmartPlaylistResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Playlist *Item
+	Rules    *SmartRuleGroup
+}
+
+func (b0 ImportNavidromeSmartPlaylistResponse_builder) Build() *ImportNavidromeSmartPlaylistResponse {
+	m0 := &ImportNavidromeSmartPlaylistResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Playlist = b.Playlist
+	x.xxx_hidden_Rules = b.Rules
+	return m0
+}
+
+type EvaluateSmartPlaylistRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id          *string                `protobuf:"bytes,1,opt,name=id"`
+	xxx_hidden_Rules       *SmartRuleGroup        `protobuf:"bytes,2,opt,name=rules"`
+	xxx_hidden_Limit       int32                  `protobuf:"varint,3,opt,name=limit"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *EvaluateSmartPlaylistRequest) Reset() {
+	*x = EvaluateSmartPlaylistRequest{}
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluateSmartPlaylistRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluateSmartPlaylistRequest) ProtoMessage() {}
+
+func (x *EvaluateSmartPlaylistRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *EvaluateSmartPlaylistRequest) GetId() string {
+	if x != nil {
+		if x.xxx_hidden_Id != nil {
+			return *x.xxx_hidden_Id
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *EvaluateSmartPlaylistRequest) GetRules() *SmartRuleGroup {
+	if x != nil {
+		return x.xxx_hidden_Rules
+	}
+	return nil
+}
+
+func (x *EvaluateSmartPlaylistRequest) GetLimit() int32 {
+	if x != nil {
+		return x.xxx_hidden_Limit
+	}
+	return 0
+}
+
+func (x *EvaluateSmartPlaylistRequest) SetId(v string) {
+	x.xxx_hidden_Id = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+}
+
+func (x *EvaluateSmartPlaylistRequest) SetRules(v *SmartRuleGroup) {
+	x.xxx_hidden_Rules = v
+}
+
+func (x *EvaluateSmartPlaylistRequest) SetLimit(v int32) {
+	x.xxx_hidden_Limit = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+}
+
+func (x *EvaluateSmartPlaylistRequest) HasId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *EvaluateSmartPlaylistRequest) HasRules() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Rules != nil
+}
+
+func (x *EvaluateSmartPlaylistRequest) HasLimit() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *EvaluateSmartPlaylistRequest) ClearId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Id = nil
+}
+
+func (x *EvaluateSmartPlaylistRequest) ClearRules() {
+	x.xxx_hidden_Rules = nil
+}
+
+func (x *EvaluateSmartPlaylistRequest) ClearLimit() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Limit = 0
+}
+
+type EvaluateSmartPlaylistRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Id *string
+	// Optional unsaved rule group for live preview in the editor.
+	Rules *SmartRuleGroup
+	Limit *int32
+}
+
+func (b0 EvaluateSmartPlaylistRequest_builder) Build() *EvaluateSmartPlaylistRequest {
+	m0 := &EvaluateSmartPlaylistRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Id != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		x.xxx_hidden_Id = b.Id
+	}
+	x.xxx_hidden_Rules = b.Rules
+	if b.Limit != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_Limit = *b.Limit
+	}
+	return m0
+}
+
+type EvaluateSmartPlaylistResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Items       *[]*Item               `protobuf:"bytes,1,rep,name=items"`
+	xxx_hidden_Total       int32                  `protobuf:"varint,2,opt,name=total"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *EvaluateSmartPlaylistResponse) Reset() {
+	*x = EvaluateSmartPlaylistResponse{}
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluateSmartPlaylistResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluateSmartPlaylistResponse) ProtoMessage() {}
+
+func (x *EvaluateSmartPlaylistResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_library_v1_playlist_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *EvaluateSmartPlaylistResponse) GetItems() []*Item {
+	if x != nil {
+		if x.xxx_hidden_Items != nil {
+			return *x.xxx_hidden_Items
+		}
+	}
+	return nil
+}
+
+func (x *EvaluateSmartPlaylistResponse) GetTotal() int32 {
+	if x != nil {
+		return x.xxx_hidden_Total
+	}
+	return 0
+}
+
+func (x *EvaluateSmartPlaylistResponse) SetItems(v []*Item) {
+	x.xxx_hidden_Items = &v
+}
+
+func (x *EvaluateSmartPlaylistResponse) SetTotal(v int32) {
+	x.xxx_hidden_Total = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *EvaluateSmartPlaylistResponse) HasTotal() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *EvaluateSmartPlaylistResponse) ClearTotal() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Total = 0
+}
+
+type EvaluateSmartPlaylistResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Items []*Item
+	Total *int32
+}
+
+func (b0 EvaluateSmartPlaylistResponse_builder) Build() *EvaluateSmartPlaylistResponse {
+	m0 := &EvaluateSmartPlaylistResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Items = &b.Items
+	if b.Total != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_Total = *b.Total
+	}
+	return m0
+}
+
 var File_mavio_library_v1_playlist_proto protoreflect.FileDescriptor
 
 const file_mavio_library_v1_playlist_proto_rawDesc = "" +
@@ -1568,7 +2757,47 @@ const file_mavio_library_v1_playlist_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x02id\x12&\n" +
 	"\bentry_id\x18\x02 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\aentryId\x12#\n" +
 	"\bposition\x18\x03 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\bposition\"\x1b\n" +
-	"\x19MovePlaylistEntryResponse2\xe1\x06\n" +
+	"\x19MovePlaylistEntryResponse\"{\n" +
+	"\tSmartRule\x12\x1c\n" +
+	"\x05field\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x05field\x12\"\n" +
+	"\boperator\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\boperator\x12\x14\n" +
+	"\x05value\x18\x03 \x01(\tR\x05value\x12\x16\n" +
+	"\x06value2\x18\x04 \x01(\tR\x06value2\"\xe9\x01\n" +
+	"\x0eSmartRuleGroup\x12\x1c\n" +
+	"\x05match\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x05match\x121\n" +
+	"\x05rules\x18\x02 \x03(\v2\x1b.mavio.library.v1.SmartRuleR\x05rules\x128\n" +
+	"\x06groups\x18\x03 \x03(\v2 .mavio.library.v1.SmartRuleGroupR\x06groups\x12\x17\n" +
+	"\asort_by\x18\x04 \x01(\tR\x06sortBy\x12\x14\n" +
+	"\x05order\x18\x05 \x01(\tR\x05order\x12\x1d\n" +
+	"\x05limit\x18\x06 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x05limit\"\x7f\n" +
+	"\x1aCreateSmartPlaylistRequest\x12!\n" +
+	"\x04name\x18\x01 \x01(\tB\r\xbaH\n" +
+	"\xc8\x01\x01r\x05\x10\x01\x18\xc8\x01R\x04name\x12>\n" +
+	"\x05rules\x18\x02 \x01(\v2 .mavio.library.v1.SmartRuleGroupB\x06\xbaH\x03\xc8\x01\x01R\x05rules\"Q\n" +
+	"\x1bCreateSmartPlaylistResponse\x122\n" +
+	"\bplaylist\x18\x01 \x01(\v2\x16.mavio.library.v1.ItemR\bplaylist\"\x9c\x01\n" +
+	"\x1aUpdateSmartPlaylistRequest\x12\x1b\n" +
+	"\x02id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x02id\x12!\n" +
+	"\x04name\x18\x02 \x01(\tB\r\xbaH\n" +
+	"\xc8\x01\x01r\x05\x10\x01\x18\xc8\x01R\x04name\x12>\n" +
+	"\x05rules\x18\x03 \x01(\v2 .mavio.library.v1.SmartRuleGroupB\x06\xbaH\x03\xc8\x01\x01R\x05rules\"Q\n" +
+	"\x1bUpdateSmartPlaylistResponse\x122\n" +
+	"\bplaylist\x18\x01 \x01(\v2\x16.mavio.library.v1.ItemR\bplaylist\"k\n" +
+	"#ImportNavidromeSmartPlaylistRequest\x12!\n" +
+	"\x04name\x18\x01 \x01(\tB\r\xbaH\n" +
+	"\xc8\x01\x01r\x05\x10\x01\x18\xc8\x01R\x04name\x12!\n" +
+	"\bnsp_json\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\anspJson\"\x92\x01\n" +
+	"$ImportNavidromeSmartPlaylistResponse\x122\n" +
+	"\bplaylist\x18\x01 \x01(\v2\x16.mavio.library.v1.ItemR\bplaylist\x126\n" +
+	"\x05rules\x18\x02 \x01(\v2 .mavio.library.v1.SmartRuleGroupR\x05rules\"\x92\x01\n" +
+	"\x1cEvaluateSmartPlaylistRequest\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x02id\x126\n" +
+	"\x05rules\x18\x02 \x01(\v2 .mavio.library.v1.SmartRuleGroupR\x05rules\x12 \n" +
+	"\x05limit\x18\x03 \x01(\x05B\n" +
+	"\xbaH\a\x1a\x05\x18\xe8\a(\x00R\x05limit\"c\n" +
+	"\x1dEvaluateSmartPlaylistResponse\x12,\n" +
+	"\x05items\x18\x01 \x03(\v2\x16.mavio.library.v1.ItemR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total2\xe1\x06\n" +
 	"\x0fPlaylistService\x12e\n" +
 	"\rListPlaylists\x12&.mavio.library.v1.ListPlaylistsRequest\x1a'.mavio.library.v1.ListPlaylistsResponse\"\x03\x90\x02\x01\x12w\n" +
 	"\x13ListPlaylistEntries\x12,.mavio.library.v1.ListPlaylistEntriesRequest\x1a-.mavio.library.v1.ListPlaylistEntriesResponse\"\x03\x90\x02\x01\x12c\n" +
@@ -1577,57 +2806,90 @@ const file_mavio_library_v1_playlist_proto_rawDesc = "" +
 	"\x0eDeletePlaylist\x12'.mavio.library.v1.DeletePlaylistRequest\x1a(.mavio.library.v1.DeletePlaylistResponse\x12`\n" +
 	"\rAddToPlaylist\x12&.mavio.library.v1.AddToPlaylistRequest\x1a'.mavio.library.v1.AddToPlaylistResponse\x12o\n" +
 	"\x12RemoveFromPlaylist\x12+.mavio.library.v1.RemoveFromPlaylistRequest\x1a,.mavio.library.v1.RemoveFromPlaylistResponse\x12l\n" +
-	"\x11MovePlaylistEntry\x12*.mavio.library.v1.MovePlaylistEntryRequest\x1a+.mavio.library.v1.MovePlaylistEntryResponseB\xce\x01\n" +
+	"\x11MovePlaylistEntry\x12*.mavio.library.v1.MovePlaylistEntryRequest\x1a+.mavio.library.v1.MovePlaylistEntryResponse2\x8d\x04\n" +
+	"\x14SmartPlaylistService\x12r\n" +
+	"\x13CreateSmartPlaylist\x12,.mavio.library.v1.CreateSmartPlaylistRequest\x1a-.mavio.library.v1.CreateSmartPlaylistResponse\x12r\n" +
+	"\x13UpdateSmartPlaylist\x12,.mavio.library.v1.UpdateSmartPlaylistRequest\x1a-.mavio.library.v1.UpdateSmartPlaylistResponse\x12\x8d\x01\n" +
+	"\x1cImportNavidromeSmartPlaylist\x125.mavio.library.v1.ImportNavidromeSmartPlaylistRequest\x1a6.mavio.library.v1.ImportNavidromeSmartPlaylistResponse\x12}\n" +
+	"\x15EvaluateSmartPlaylist\x12..mavio.library.v1.EvaluateSmartPlaylistRequest\x1a/.mavio.library.v1.EvaluateSmartPlaylistResponse\"\x03\x90\x02\x01B\xce\x01\n" +
 	"\x14com.mavio.library.v1B\rPlaylistProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\beditionsp\xe8\a"
 
-var file_mavio_library_v1_playlist_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_mavio_library_v1_playlist_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_mavio_library_v1_playlist_proto_goTypes = []any{
-	(*PlaylistEntry)(nil),               // 0: mavio.library.v1.PlaylistEntry
-	(*ListPlaylistsRequest)(nil),        // 1: mavio.library.v1.ListPlaylistsRequest
-	(*ListPlaylistsResponse)(nil),       // 2: mavio.library.v1.ListPlaylistsResponse
-	(*ListPlaylistEntriesRequest)(nil),  // 3: mavio.library.v1.ListPlaylistEntriesRequest
-	(*ListPlaylistEntriesResponse)(nil), // 4: mavio.library.v1.ListPlaylistEntriesResponse
-	(*CreatePlaylistRequest)(nil),       // 5: mavio.library.v1.CreatePlaylistRequest
-	(*CreatePlaylistResponse)(nil),      // 6: mavio.library.v1.CreatePlaylistResponse
-	(*UpdatePlaylistRequest)(nil),       // 7: mavio.library.v1.UpdatePlaylistRequest
-	(*UpdatePlaylistResponse)(nil),      // 8: mavio.library.v1.UpdatePlaylistResponse
-	(*DeletePlaylistRequest)(nil),       // 9: mavio.library.v1.DeletePlaylistRequest
-	(*DeletePlaylistResponse)(nil),      // 10: mavio.library.v1.DeletePlaylistResponse
-	(*AddToPlaylistRequest)(nil),        // 11: mavio.library.v1.AddToPlaylistRequest
-	(*AddToPlaylistResponse)(nil),       // 12: mavio.library.v1.AddToPlaylistResponse
-	(*RemoveFromPlaylistRequest)(nil),   // 13: mavio.library.v1.RemoveFromPlaylistRequest
-	(*RemoveFromPlaylistResponse)(nil),  // 14: mavio.library.v1.RemoveFromPlaylistResponse
-	(*MovePlaylistEntryRequest)(nil),    // 15: mavio.library.v1.MovePlaylistEntryRequest
-	(*MovePlaylistEntryResponse)(nil),   // 16: mavio.library.v1.MovePlaylistEntryResponse
-	(*Item)(nil),                        // 17: mavio.library.v1.Item
+	(*PlaylistEntry)(nil),                        // 0: mavio.library.v1.PlaylistEntry
+	(*ListPlaylistsRequest)(nil),                 // 1: mavio.library.v1.ListPlaylistsRequest
+	(*ListPlaylistsResponse)(nil),                // 2: mavio.library.v1.ListPlaylistsResponse
+	(*ListPlaylistEntriesRequest)(nil),           // 3: mavio.library.v1.ListPlaylistEntriesRequest
+	(*ListPlaylistEntriesResponse)(nil),          // 4: mavio.library.v1.ListPlaylistEntriesResponse
+	(*CreatePlaylistRequest)(nil),                // 5: mavio.library.v1.CreatePlaylistRequest
+	(*CreatePlaylistResponse)(nil),               // 6: mavio.library.v1.CreatePlaylistResponse
+	(*UpdatePlaylistRequest)(nil),                // 7: mavio.library.v1.UpdatePlaylistRequest
+	(*UpdatePlaylistResponse)(nil),               // 8: mavio.library.v1.UpdatePlaylistResponse
+	(*DeletePlaylistRequest)(nil),                // 9: mavio.library.v1.DeletePlaylistRequest
+	(*DeletePlaylistResponse)(nil),               // 10: mavio.library.v1.DeletePlaylistResponse
+	(*AddToPlaylistRequest)(nil),                 // 11: mavio.library.v1.AddToPlaylistRequest
+	(*AddToPlaylistResponse)(nil),                // 12: mavio.library.v1.AddToPlaylistResponse
+	(*RemoveFromPlaylistRequest)(nil),            // 13: mavio.library.v1.RemoveFromPlaylistRequest
+	(*RemoveFromPlaylistResponse)(nil),           // 14: mavio.library.v1.RemoveFromPlaylistResponse
+	(*MovePlaylistEntryRequest)(nil),             // 15: mavio.library.v1.MovePlaylistEntryRequest
+	(*MovePlaylistEntryResponse)(nil),            // 16: mavio.library.v1.MovePlaylistEntryResponse
+	(*SmartRule)(nil),                            // 17: mavio.library.v1.SmartRule
+	(*SmartRuleGroup)(nil),                       // 18: mavio.library.v1.SmartRuleGroup
+	(*CreateSmartPlaylistRequest)(nil),           // 19: mavio.library.v1.CreateSmartPlaylistRequest
+	(*CreateSmartPlaylistResponse)(nil),          // 20: mavio.library.v1.CreateSmartPlaylistResponse
+	(*UpdateSmartPlaylistRequest)(nil),           // 21: mavio.library.v1.UpdateSmartPlaylistRequest
+	(*UpdateSmartPlaylistResponse)(nil),          // 22: mavio.library.v1.UpdateSmartPlaylistResponse
+	(*ImportNavidromeSmartPlaylistRequest)(nil),  // 23: mavio.library.v1.ImportNavidromeSmartPlaylistRequest
+	(*ImportNavidromeSmartPlaylistResponse)(nil), // 24: mavio.library.v1.ImportNavidromeSmartPlaylistResponse
+	(*EvaluateSmartPlaylistRequest)(nil),         // 25: mavio.library.v1.EvaluateSmartPlaylistRequest
+	(*EvaluateSmartPlaylistResponse)(nil),        // 26: mavio.library.v1.EvaluateSmartPlaylistResponse
+	(*Item)(nil),                                 // 27: mavio.library.v1.Item
 }
 var file_mavio_library_v1_playlist_proto_depIdxs = []int32{
-	17, // 0: mavio.library.v1.PlaylistEntry.item:type_name -> mavio.library.v1.Item
-	17, // 1: mavio.library.v1.ListPlaylistsResponse.playlists:type_name -> mavio.library.v1.Item
+	27, // 0: mavio.library.v1.PlaylistEntry.item:type_name -> mavio.library.v1.Item
+	27, // 1: mavio.library.v1.ListPlaylistsResponse.playlists:type_name -> mavio.library.v1.Item
 	0,  // 2: mavio.library.v1.ListPlaylistEntriesResponse.entries:type_name -> mavio.library.v1.PlaylistEntry
-	17, // 3: mavio.library.v1.CreatePlaylistResponse.playlist:type_name -> mavio.library.v1.Item
-	17, // 4: mavio.library.v1.UpdatePlaylistResponse.playlist:type_name -> mavio.library.v1.Item
-	1,  // 5: mavio.library.v1.PlaylistService.ListPlaylists:input_type -> mavio.library.v1.ListPlaylistsRequest
-	3,  // 6: mavio.library.v1.PlaylistService.ListPlaylistEntries:input_type -> mavio.library.v1.ListPlaylistEntriesRequest
-	5,  // 7: mavio.library.v1.PlaylistService.CreatePlaylist:input_type -> mavio.library.v1.CreatePlaylistRequest
-	7,  // 8: mavio.library.v1.PlaylistService.UpdatePlaylist:input_type -> mavio.library.v1.UpdatePlaylistRequest
-	9,  // 9: mavio.library.v1.PlaylistService.DeletePlaylist:input_type -> mavio.library.v1.DeletePlaylistRequest
-	11, // 10: mavio.library.v1.PlaylistService.AddToPlaylist:input_type -> mavio.library.v1.AddToPlaylistRequest
-	13, // 11: mavio.library.v1.PlaylistService.RemoveFromPlaylist:input_type -> mavio.library.v1.RemoveFromPlaylistRequest
-	15, // 12: mavio.library.v1.PlaylistService.MovePlaylistEntry:input_type -> mavio.library.v1.MovePlaylistEntryRequest
-	2,  // 13: mavio.library.v1.PlaylistService.ListPlaylists:output_type -> mavio.library.v1.ListPlaylistsResponse
-	4,  // 14: mavio.library.v1.PlaylistService.ListPlaylistEntries:output_type -> mavio.library.v1.ListPlaylistEntriesResponse
-	6,  // 15: mavio.library.v1.PlaylistService.CreatePlaylist:output_type -> mavio.library.v1.CreatePlaylistResponse
-	8,  // 16: mavio.library.v1.PlaylistService.UpdatePlaylist:output_type -> mavio.library.v1.UpdatePlaylistResponse
-	10, // 17: mavio.library.v1.PlaylistService.DeletePlaylist:output_type -> mavio.library.v1.DeletePlaylistResponse
-	12, // 18: mavio.library.v1.PlaylistService.AddToPlaylist:output_type -> mavio.library.v1.AddToPlaylistResponse
-	14, // 19: mavio.library.v1.PlaylistService.RemoveFromPlaylist:output_type -> mavio.library.v1.RemoveFromPlaylistResponse
-	16, // 20: mavio.library.v1.PlaylistService.MovePlaylistEntry:output_type -> mavio.library.v1.MovePlaylistEntryResponse
-	13, // [13:21] is the sub-list for method output_type
-	5,  // [5:13] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+	27, // 3: mavio.library.v1.CreatePlaylistResponse.playlist:type_name -> mavio.library.v1.Item
+	27, // 4: mavio.library.v1.UpdatePlaylistResponse.playlist:type_name -> mavio.library.v1.Item
+	17, // 5: mavio.library.v1.SmartRuleGroup.rules:type_name -> mavio.library.v1.SmartRule
+	18, // 6: mavio.library.v1.SmartRuleGroup.groups:type_name -> mavio.library.v1.SmartRuleGroup
+	18, // 7: mavio.library.v1.CreateSmartPlaylistRequest.rules:type_name -> mavio.library.v1.SmartRuleGroup
+	27, // 8: mavio.library.v1.CreateSmartPlaylistResponse.playlist:type_name -> mavio.library.v1.Item
+	18, // 9: mavio.library.v1.UpdateSmartPlaylistRequest.rules:type_name -> mavio.library.v1.SmartRuleGroup
+	27, // 10: mavio.library.v1.UpdateSmartPlaylistResponse.playlist:type_name -> mavio.library.v1.Item
+	27, // 11: mavio.library.v1.ImportNavidromeSmartPlaylistResponse.playlist:type_name -> mavio.library.v1.Item
+	18, // 12: mavio.library.v1.ImportNavidromeSmartPlaylistResponse.rules:type_name -> mavio.library.v1.SmartRuleGroup
+	18, // 13: mavio.library.v1.EvaluateSmartPlaylistRequest.rules:type_name -> mavio.library.v1.SmartRuleGroup
+	27, // 14: mavio.library.v1.EvaluateSmartPlaylistResponse.items:type_name -> mavio.library.v1.Item
+	1,  // 15: mavio.library.v1.PlaylistService.ListPlaylists:input_type -> mavio.library.v1.ListPlaylistsRequest
+	3,  // 16: mavio.library.v1.PlaylistService.ListPlaylistEntries:input_type -> mavio.library.v1.ListPlaylistEntriesRequest
+	5,  // 17: mavio.library.v1.PlaylistService.CreatePlaylist:input_type -> mavio.library.v1.CreatePlaylistRequest
+	7,  // 18: mavio.library.v1.PlaylistService.UpdatePlaylist:input_type -> mavio.library.v1.UpdatePlaylistRequest
+	9,  // 19: mavio.library.v1.PlaylistService.DeletePlaylist:input_type -> mavio.library.v1.DeletePlaylistRequest
+	11, // 20: mavio.library.v1.PlaylistService.AddToPlaylist:input_type -> mavio.library.v1.AddToPlaylistRequest
+	13, // 21: mavio.library.v1.PlaylistService.RemoveFromPlaylist:input_type -> mavio.library.v1.RemoveFromPlaylistRequest
+	15, // 22: mavio.library.v1.PlaylistService.MovePlaylistEntry:input_type -> mavio.library.v1.MovePlaylistEntryRequest
+	19, // 23: mavio.library.v1.SmartPlaylistService.CreateSmartPlaylist:input_type -> mavio.library.v1.CreateSmartPlaylistRequest
+	21, // 24: mavio.library.v1.SmartPlaylistService.UpdateSmartPlaylist:input_type -> mavio.library.v1.UpdateSmartPlaylistRequest
+	23, // 25: mavio.library.v1.SmartPlaylistService.ImportNavidromeSmartPlaylist:input_type -> mavio.library.v1.ImportNavidromeSmartPlaylistRequest
+	25, // 26: mavio.library.v1.SmartPlaylistService.EvaluateSmartPlaylist:input_type -> mavio.library.v1.EvaluateSmartPlaylistRequest
+	2,  // 27: mavio.library.v1.PlaylistService.ListPlaylists:output_type -> mavio.library.v1.ListPlaylistsResponse
+	4,  // 28: mavio.library.v1.PlaylistService.ListPlaylistEntries:output_type -> mavio.library.v1.ListPlaylistEntriesResponse
+	6,  // 29: mavio.library.v1.PlaylistService.CreatePlaylist:output_type -> mavio.library.v1.CreatePlaylistResponse
+	8,  // 30: mavio.library.v1.PlaylistService.UpdatePlaylist:output_type -> mavio.library.v1.UpdatePlaylistResponse
+	10, // 31: mavio.library.v1.PlaylistService.DeletePlaylist:output_type -> mavio.library.v1.DeletePlaylistResponse
+	12, // 32: mavio.library.v1.PlaylistService.AddToPlaylist:output_type -> mavio.library.v1.AddToPlaylistResponse
+	14, // 33: mavio.library.v1.PlaylistService.RemoveFromPlaylist:output_type -> mavio.library.v1.RemoveFromPlaylistResponse
+	16, // 34: mavio.library.v1.PlaylistService.MovePlaylistEntry:output_type -> mavio.library.v1.MovePlaylistEntryResponse
+	20, // 35: mavio.library.v1.SmartPlaylistService.CreateSmartPlaylist:output_type -> mavio.library.v1.CreateSmartPlaylistResponse
+	22, // 36: mavio.library.v1.SmartPlaylistService.UpdateSmartPlaylist:output_type -> mavio.library.v1.UpdateSmartPlaylistResponse
+	24, // 37: mavio.library.v1.SmartPlaylistService.ImportNavidromeSmartPlaylist:output_type -> mavio.library.v1.ImportNavidromeSmartPlaylistResponse
+	26, // 38: mavio.library.v1.SmartPlaylistService.EvaluateSmartPlaylist:output_type -> mavio.library.v1.EvaluateSmartPlaylistResponse
+	27, // [27:39] is the sub-list for method output_type
+	15, // [15:27] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_mavio_library_v1_playlist_proto_init() }
@@ -1642,9 +2904,9 @@ func file_mavio_library_v1_playlist_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_library_v1_playlist_proto_rawDesc), len(file_mavio_library_v1_playlist_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   17,
+			NumMessages:   27,
 			NumExtensions: 0,
-			NumServices:   1,
+			NumServices:   2,
 		},
 		GoTypes:           file_mavio_library_v1_playlist_proto_goTypes,
 		DependencyIndexes: file_mavio_library_v1_playlist_proto_depIdxs,

@@ -305,6 +305,162 @@ class PlaylistServiceClient(ConnectClient):
         )
 
 
+
+class SmartPlaylistService(Protocol):
+    async def create_smart_playlist(self, request: mavio_dot_library_dot_v1_dot_playlist__pb2.CreateSmartPlaylistRequest, ctx: RequestContext) -> mavio_dot_library_dot_v1_dot_playlist__pb2.CreateSmartPlaylistResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def update_smart_playlist(self, request: mavio_dot_library_dot_v1_dot_playlist__pb2.UpdateSmartPlaylistRequest, ctx: RequestContext) -> mavio_dot_library_dot_v1_dot_playlist__pb2.UpdateSmartPlaylistResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def import_navidrome_smart_playlist(self, request: mavio_dot_library_dot_v1_dot_playlist__pb2.ImportNavidromeSmartPlaylistRequest, ctx: RequestContext) -> mavio_dot_library_dot_v1_dot_playlist__pb2.ImportNavidromeSmartPlaylistResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def evaluate_smart_playlist(self, request: mavio_dot_library_dot_v1_dot_playlist__pb2.EvaluateSmartPlaylistRequest, ctx: RequestContext) -> mavio_dot_library_dot_v1_dot_playlist__pb2.EvaluateSmartPlaylistResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+
+class SmartPlaylistServiceASGIApplication(ConnectASGIApplication[SmartPlaylistService]):
+    def __init__(self, service: SmartPlaylistService | AsyncGenerator[SmartPlaylistService], *, interceptors: Iterable[Interceptor]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
+        super().__init__(
+            service=service,
+            endpoints=lambda svc: {
+                "/mavio.library.v1.SmartPlaylistService/CreateSmartPlaylist": Endpoint.unary(
+                    method=MethodInfo(
+                        name="CreateSmartPlaylist",
+                        service_name="mavio.library.v1.SmartPlaylistService",
+                        input=mavio_dot_library_dot_v1_dot_playlist__pb2.CreateSmartPlaylistRequest,
+                        output=mavio_dot_library_dot_v1_dot_playlist__pb2.CreateSmartPlaylistResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.create_smart_playlist,
+                ),
+                "/mavio.library.v1.SmartPlaylistService/UpdateSmartPlaylist": Endpoint.unary(
+                    method=MethodInfo(
+                        name="UpdateSmartPlaylist",
+                        service_name="mavio.library.v1.SmartPlaylistService",
+                        input=mavio_dot_library_dot_v1_dot_playlist__pb2.UpdateSmartPlaylistRequest,
+                        output=mavio_dot_library_dot_v1_dot_playlist__pb2.UpdateSmartPlaylistResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.update_smart_playlist,
+                ),
+                "/mavio.library.v1.SmartPlaylistService/ImportNavidromeSmartPlaylist": Endpoint.unary(
+                    method=MethodInfo(
+                        name="ImportNavidromeSmartPlaylist",
+                        service_name="mavio.library.v1.SmartPlaylistService",
+                        input=mavio_dot_library_dot_v1_dot_playlist__pb2.ImportNavidromeSmartPlaylistRequest,
+                        output=mavio_dot_library_dot_v1_dot_playlist__pb2.ImportNavidromeSmartPlaylistResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.import_navidrome_smart_playlist,
+                ),
+                "/mavio.library.v1.SmartPlaylistService/EvaluateSmartPlaylist": Endpoint.unary(
+                    method=MethodInfo(
+                        name="EvaluateSmartPlaylist",
+                        service_name="mavio.library.v1.SmartPlaylistService",
+                        input=mavio_dot_library_dot_v1_dot_playlist__pb2.EvaluateSmartPlaylistRequest,
+                        output=mavio_dot_library_dot_v1_dot_playlist__pb2.EvaluateSmartPlaylistResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.evaluate_smart_playlist,
+                ),
+            },
+            interceptors=interceptors,
+            read_max_bytes=read_max_bytes,
+            compressions=compressions,
+        )
+
+    @property
+    def path(self) -> str:
+        """Returns the URL path to mount the application to when serving multiple applications."""
+        return "/mavio.library.v1.SmartPlaylistService"
+
+
+class SmartPlaylistServiceClient(ConnectClient):
+    async def create_smart_playlist(
+        self,
+        request: mavio_dot_library_dot_v1_dot_playlist__pb2.CreateSmartPlaylistRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_library_dot_v1_dot_playlist__pb2.CreateSmartPlaylistResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="CreateSmartPlaylist",
+                service_name="mavio.library.v1.SmartPlaylistService",
+                input=mavio_dot_library_dot_v1_dot_playlist__pb2.CreateSmartPlaylistRequest,
+                output=mavio_dot_library_dot_v1_dot_playlist__pb2.CreateSmartPlaylistResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def update_smart_playlist(
+        self,
+        request: mavio_dot_library_dot_v1_dot_playlist__pb2.UpdateSmartPlaylistRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_library_dot_v1_dot_playlist__pb2.UpdateSmartPlaylistResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="UpdateSmartPlaylist",
+                service_name="mavio.library.v1.SmartPlaylistService",
+                input=mavio_dot_library_dot_v1_dot_playlist__pb2.UpdateSmartPlaylistRequest,
+                output=mavio_dot_library_dot_v1_dot_playlist__pb2.UpdateSmartPlaylistResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def import_navidrome_smart_playlist(
+        self,
+        request: mavio_dot_library_dot_v1_dot_playlist__pb2.ImportNavidromeSmartPlaylistRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_library_dot_v1_dot_playlist__pb2.ImportNavidromeSmartPlaylistResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ImportNavidromeSmartPlaylist",
+                service_name="mavio.library.v1.SmartPlaylistService",
+                input=mavio_dot_library_dot_v1_dot_playlist__pb2.ImportNavidromeSmartPlaylistRequest,
+                output=mavio_dot_library_dot_v1_dot_playlist__pb2.ImportNavidromeSmartPlaylistResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def evaluate_smart_playlist(
+        self,
+        request: mavio_dot_library_dot_v1_dot_playlist__pb2.EvaluateSmartPlaylistRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_library_dot_v1_dot_playlist__pb2.EvaluateSmartPlaylistResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="EvaluateSmartPlaylist",
+                service_name="mavio.library.v1.SmartPlaylistService",
+                input=mavio_dot_library_dot_v1_dot_playlist__pb2.EvaluateSmartPlaylistRequest,
+                output=mavio_dot_library_dot_v1_dot_playlist__pb2.EvaluateSmartPlaylistResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+
 class PlaylistServiceSync(Protocol):
     def list_playlists(self, request: mavio_dot_library_dot_v1_dot_playlist__pb2.ListPlaylistsRequest, ctx: RequestContext) -> mavio_dot_library_dot_v1_dot_playlist__pb2.ListPlaylistsResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
@@ -583,4 +739,154 @@ class PlaylistServiceClientSync(ConnectClientSync):
             ),
             headers=headers,
             timeout_ms=timeout_ms,
+        )
+
+class SmartPlaylistServiceSync(Protocol):
+    def create_smart_playlist(self, request: mavio_dot_library_dot_v1_dot_playlist__pb2.CreateSmartPlaylistRequest, ctx: RequestContext) -> mavio_dot_library_dot_v1_dot_playlist__pb2.CreateSmartPlaylistResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def update_smart_playlist(self, request: mavio_dot_library_dot_v1_dot_playlist__pb2.UpdateSmartPlaylistRequest, ctx: RequestContext) -> mavio_dot_library_dot_v1_dot_playlist__pb2.UpdateSmartPlaylistResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def import_navidrome_smart_playlist(self, request: mavio_dot_library_dot_v1_dot_playlist__pb2.ImportNavidromeSmartPlaylistRequest, ctx: RequestContext) -> mavio_dot_library_dot_v1_dot_playlist__pb2.ImportNavidromeSmartPlaylistResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def evaluate_smart_playlist(self, request: mavio_dot_library_dot_v1_dot_playlist__pb2.EvaluateSmartPlaylistRequest, ctx: RequestContext) -> mavio_dot_library_dot_v1_dot_playlist__pb2.EvaluateSmartPlaylistResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+
+class SmartPlaylistServiceWSGIApplication(ConnectWSGIApplication):
+    def __init__(self, service: SmartPlaylistServiceSync, interceptors: Iterable[InterceptorSync]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
+        super().__init__(
+            endpoints={
+                "/mavio.library.v1.SmartPlaylistService/CreateSmartPlaylist": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="CreateSmartPlaylist",
+                        service_name="mavio.library.v1.SmartPlaylistService",
+                        input=mavio_dot_library_dot_v1_dot_playlist__pb2.CreateSmartPlaylistRequest,
+                        output=mavio_dot_library_dot_v1_dot_playlist__pb2.CreateSmartPlaylistResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.create_smart_playlist,
+                ),
+                "/mavio.library.v1.SmartPlaylistService/UpdateSmartPlaylist": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="UpdateSmartPlaylist",
+                        service_name="mavio.library.v1.SmartPlaylistService",
+                        input=mavio_dot_library_dot_v1_dot_playlist__pb2.UpdateSmartPlaylistRequest,
+                        output=mavio_dot_library_dot_v1_dot_playlist__pb2.UpdateSmartPlaylistResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.update_smart_playlist,
+                ),
+                "/mavio.library.v1.SmartPlaylistService/ImportNavidromeSmartPlaylist": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="ImportNavidromeSmartPlaylist",
+                        service_name="mavio.library.v1.SmartPlaylistService",
+                        input=mavio_dot_library_dot_v1_dot_playlist__pb2.ImportNavidromeSmartPlaylistRequest,
+                        output=mavio_dot_library_dot_v1_dot_playlist__pb2.ImportNavidromeSmartPlaylistResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.import_navidrome_smart_playlist,
+                ),
+                "/mavio.library.v1.SmartPlaylistService/EvaluateSmartPlaylist": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="EvaluateSmartPlaylist",
+                        service_name="mavio.library.v1.SmartPlaylistService",
+                        input=mavio_dot_library_dot_v1_dot_playlist__pb2.EvaluateSmartPlaylistRequest,
+                        output=mavio_dot_library_dot_v1_dot_playlist__pb2.EvaluateSmartPlaylistResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.evaluate_smart_playlist,
+                ),
+            },
+            interceptors=interceptors,
+            read_max_bytes=read_max_bytes,
+            compressions=compressions,
+        )
+
+    @property
+    def path(self) -> str:
+        """Returns the URL path to mount the application to when serving multiple applications."""
+        return "/mavio.library.v1.SmartPlaylistService"
+
+
+class SmartPlaylistServiceClientSync(ConnectClientSync):
+    def create_smart_playlist(
+        self,
+        request: mavio_dot_library_dot_v1_dot_playlist__pb2.CreateSmartPlaylistRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_library_dot_v1_dot_playlist__pb2.CreateSmartPlaylistResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="CreateSmartPlaylist",
+                service_name="mavio.library.v1.SmartPlaylistService",
+                input=mavio_dot_library_dot_v1_dot_playlist__pb2.CreateSmartPlaylistRequest,
+                output=mavio_dot_library_dot_v1_dot_playlist__pb2.CreateSmartPlaylistResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def update_smart_playlist(
+        self,
+        request: mavio_dot_library_dot_v1_dot_playlist__pb2.UpdateSmartPlaylistRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_library_dot_v1_dot_playlist__pb2.UpdateSmartPlaylistResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="UpdateSmartPlaylist",
+                service_name="mavio.library.v1.SmartPlaylistService",
+                input=mavio_dot_library_dot_v1_dot_playlist__pb2.UpdateSmartPlaylistRequest,
+                output=mavio_dot_library_dot_v1_dot_playlist__pb2.UpdateSmartPlaylistResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def import_navidrome_smart_playlist(
+        self,
+        request: mavio_dot_library_dot_v1_dot_playlist__pb2.ImportNavidromeSmartPlaylistRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_library_dot_v1_dot_playlist__pb2.ImportNavidromeSmartPlaylistResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ImportNavidromeSmartPlaylist",
+                service_name="mavio.library.v1.SmartPlaylistService",
+                input=mavio_dot_library_dot_v1_dot_playlist__pb2.ImportNavidromeSmartPlaylistRequest,
+                output=mavio_dot_library_dot_v1_dot_playlist__pb2.ImportNavidromeSmartPlaylistResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def evaluate_smart_playlist(
+        self,
+        request: mavio_dot_library_dot_v1_dot_playlist__pb2.EvaluateSmartPlaylistRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_library_dot_v1_dot_playlist__pb2.EvaluateSmartPlaylistResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="EvaluateSmartPlaylist",
+                service_name="mavio.library.v1.SmartPlaylistService",
+                input=mavio_dot_library_dot_v1_dot_playlist__pb2.EvaluateSmartPlaylistRequest,
+                output=mavio_dot_library_dot_v1_dot_playlist__pb2.EvaluateSmartPlaylistResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
         )

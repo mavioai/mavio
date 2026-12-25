@@ -17,14 +17,19 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/blockedtitle"
 	"github.com/mavioai/mavio/libs/store/internal/ent/credential"
 	"github.com/mavioai/mavio/libs/store/internal/ent/displaypreferences"
+	"github.com/mavioai/mavio/libs/store/internal/ent/flowconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/invitation"
 	"github.com/mavioai/mavio/libs/store/internal/ent/issue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/issuecomment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/item"
+	"github.com/mavioai/mavio/libs/store/internal/ent/musictasteprofile"
+	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
+	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/request"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
+	"github.com/mavioai/mavio/libs/store/internal/ent/userlibraryentry"
 )
 
 // UserUpdate is the builder for updating User entities.
@@ -261,6 +266,20 @@ func (_u *UserUpdate) SetNillableAdultPlacement(v *core.AdultPlacement) *UserUpd
 	return _u
 }
 
+// SetMusicLibraryScope sets the "music_library_scope" field.
+func (_u *UserUpdate) SetMusicLibraryScope(v core.MusicLibraryScope) *UserUpdate {
+	_u.mutation.SetMusicLibraryScope(v)
+	return _u
+}
+
+// SetNillableMusicLibraryScope sets the "music_library_scope" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableMusicLibraryScope(v *core.MusicLibraryScope) *UserUpdate {
+	if v != nil {
+		_u.SetMusicLibraryScope(*v)
+	}
+	return _u
+}
+
 // AddUserDatumIDs adds the "user_data" edge to the UserData entity by IDs.
 func (_u *UserUpdate) AddUserDatumIDs(ids ...int) *UserUpdate {
 	_u.mutation.AddUserDatumIDs(ids...)
@@ -424,6 +443,85 @@ func (_u *UserUpdate) AddBlockedTitles(v ...*BlockedTitle) *UserUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddBlockedTitleIDs(ids...)
+}
+
+// AddMusicLibraryEntryIDs adds the "music_library_entries" edge to the UserLibraryEntry entity by IDs.
+func (_u *UserUpdate) AddMusicLibraryEntryIDs(ids ...core.ID) *UserUpdate {
+	_u.mutation.AddMusicLibraryEntryIDs(ids...)
+	return _u
+}
+
+// AddMusicLibraryEntries adds the "music_library_entries" edges to the UserLibraryEntry entity.
+func (_u *UserUpdate) AddMusicLibraryEntries(v ...*UserLibraryEntry) *UserUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddMusicLibraryEntryIDs(ids...)
+}
+
+// AddPlayEventIDs adds the "play_events" edge to the PlayEvent entity by IDs.
+func (_u *UserUpdate) AddPlayEventIDs(ids ...core.ID) *UserUpdate {
+	_u.mutation.AddPlayEventIDs(ids...)
+	return _u
+}
+
+// AddPlayEvents adds the "play_events" edges to the PlayEvent entity.
+func (_u *UserUpdate) AddPlayEvents(v ...*PlayEvent) *UserUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddPlayEventIDs(ids...)
+}
+
+// AddPlayQueueIDs adds the "play_queues" edge to the PlayQueue entity by IDs.
+func (_u *UserUpdate) AddPlayQueueIDs(ids ...core.ID) *UserUpdate {
+	_u.mutation.AddPlayQueueIDs(ids...)
+	return _u
+}
+
+// AddPlayQueues adds the "play_queues" edges to the PlayQueue entity.
+func (_u *UserUpdate) AddPlayQueues(v ...*PlayQueue) *UserUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddPlayQueueIDs(ids...)
+}
+
+// AddFlowIDs adds the "flows" edge to the FlowConfig entity by IDs.
+func (_u *UserUpdate) AddFlowIDs(ids ...core.ID) *UserUpdate {
+	_u.mutation.AddFlowIDs(ids...)
+	return _u
+}
+
+// AddFlows adds the "flows" edges to the FlowConfig entity.
+func (_u *UserUpdate) AddFlows(v ...*FlowConfig) *UserUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddFlowIDs(ids...)
+}
+
+// SetMusicTasteID sets the "music_taste" edge to the MusicTasteProfile entity by ID.
+func (_u *UserUpdate) SetMusicTasteID(id int) *UserUpdate {
+	_u.mutation.SetMusicTasteID(id)
+	return _u
+}
+
+// SetNillableMusicTasteID sets the "music_taste" edge to the MusicTasteProfile entity by ID if the given value is not nil.
+func (_u *UserUpdate) SetNillableMusicTasteID(id *int) *UserUpdate {
+	if id != nil {
+		_u = _u.SetMusicTasteID(*id)
+	}
+	return _u
+}
+
+// SetMusicTaste sets the "music_taste" edge to the MusicTasteProfile entity.
+func (_u *UserUpdate) SetMusicTaste(v *MusicTasteProfile) *UserUpdate {
+	return _u.SetMusicTasteID(v.ID)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -662,6 +760,96 @@ func (_u *UserUpdate) RemoveBlockedTitles(v ...*BlockedTitle) *UserUpdate {
 	return _u.RemoveBlockedTitleIDs(ids...)
 }
 
+// ClearMusicLibraryEntries clears all "music_library_entries" edges to the UserLibraryEntry entity.
+func (_u *UserUpdate) ClearMusicLibraryEntries() *UserUpdate {
+	_u.mutation.ClearMusicLibraryEntries()
+	return _u
+}
+
+// RemoveMusicLibraryEntryIDs removes the "music_library_entries" edge to UserLibraryEntry entities by IDs.
+func (_u *UserUpdate) RemoveMusicLibraryEntryIDs(ids ...core.ID) *UserUpdate {
+	_u.mutation.RemoveMusicLibraryEntryIDs(ids...)
+	return _u
+}
+
+// RemoveMusicLibraryEntries removes "music_library_entries" edges to UserLibraryEntry entities.
+func (_u *UserUpdate) RemoveMusicLibraryEntries(v ...*UserLibraryEntry) *UserUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveMusicLibraryEntryIDs(ids...)
+}
+
+// ClearPlayEvents clears all "play_events" edges to the PlayEvent entity.
+func (_u *UserUpdate) ClearPlayEvents() *UserUpdate {
+	_u.mutation.ClearPlayEvents()
+	return _u
+}
+
+// RemovePlayEventIDs removes the "play_events" edge to PlayEvent entities by IDs.
+func (_u *UserUpdate) RemovePlayEventIDs(ids ...core.ID) *UserUpdate {
+	_u.mutation.RemovePlayEventIDs(ids...)
+	return _u
+}
+
+// RemovePlayEvents removes "play_events" edges to PlayEvent entities.
+func (_u *UserUpdate) RemovePlayEvents(v ...*PlayEvent) *UserUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemovePlayEventIDs(ids...)
+}
+
+// ClearPlayQueues clears all "play_queues" edges to the PlayQueue entity.
+func (_u *UserUpdate) ClearPlayQueues() *UserUpdate {
+	_u.mutation.ClearPlayQueues()
+	return _u
+}
+
+// RemovePlayQueueIDs removes the "play_queues" edge to PlayQueue entities by IDs.
+func (_u *UserUpdate) RemovePlayQueueIDs(ids ...core.ID) *UserUpdate {
+	_u.mutation.RemovePlayQueueIDs(ids...)
+	return _u
+}
+
+// RemovePlayQueues removes "play_queues" edges to PlayQueue entities.
+func (_u *UserUpdate) RemovePlayQueues(v ...*PlayQueue) *UserUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemovePlayQueueIDs(ids...)
+}
+
+// ClearFlows clears all "flows" edges to the FlowConfig entity.
+func (_u *UserUpdate) ClearFlows() *UserUpdate {
+	_u.mutation.ClearFlows()
+	return _u
+}
+
+// RemoveFlowIDs removes the "flows" edge to FlowConfig entities by IDs.
+func (_u *UserUpdate) RemoveFlowIDs(ids ...core.ID) *UserUpdate {
+	_u.mutation.RemoveFlowIDs(ids...)
+	return _u
+}
+
+// RemoveFlows removes "flows" edges to FlowConfig entities.
+func (_u *UserUpdate) RemoveFlows(v ...*FlowConfig) *UserUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveFlowIDs(ids...)
+}
+
+// ClearMusicTaste clears the "music_taste" edge to the MusicTasteProfile entity.
+func (_u *UserUpdate) ClearMusicTaste() *UserUpdate {
+	_u.mutation.ClearMusicTaste()
+	return _u
+}
+
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *UserUpdate) Save(ctx context.Context) (int, error) {
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
@@ -775,6 +963,9 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.AdultPlacement(); ok {
 		_spec.SetField(user.FieldAdultPlacement, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.MusicLibraryScope(); ok {
+		_spec.SetField(user.FieldMusicLibraryScope, field.TypeString, value)
 	}
 	if _u.mutation.UserDataCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1264,6 +1455,215 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(blockedtitle.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.MusicLibraryEntriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.MusicLibraryEntriesTable,
+			Columns: []string{user.MusicLibraryEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userlibraryentry.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedMusicLibraryEntriesIDs(); len(nodes) > 0 && !_u.mutation.MusicLibraryEntriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.MusicLibraryEntriesTable,
+			Columns: []string{user.MusicLibraryEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userlibraryentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MusicLibraryEntriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.MusicLibraryEntriesTable,
+			Columns: []string{user.MusicLibraryEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userlibraryentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.PlayEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.PlayEventsTable,
+			Columns: []string{user.PlayEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(playevent.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedPlayEventsIDs(); len(nodes) > 0 && !_u.mutation.PlayEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.PlayEventsTable,
+			Columns: []string{user.PlayEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(playevent.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PlayEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.PlayEventsTable,
+			Columns: []string{user.PlayEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(playevent.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.PlayQueuesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.PlayQueuesTable,
+			Columns: []string{user.PlayQueuesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(playqueue.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedPlayQueuesIDs(); len(nodes) > 0 && !_u.mutation.PlayQueuesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.PlayQueuesTable,
+			Columns: []string{user.PlayQueuesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(playqueue.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PlayQueuesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.PlayQueuesTable,
+			Columns: []string{user.PlayQueuesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(playqueue.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.FlowsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.FlowsTable,
+			Columns: []string{user.FlowsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(flowconfig.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedFlowsIDs(); len(nodes) > 0 && !_u.mutation.FlowsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.FlowsTable,
+			Columns: []string{user.FlowsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(flowconfig.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.FlowsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.FlowsTable,
+			Columns: []string{user.FlowsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(flowconfig.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.MusicTasteCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   user.MusicTasteTable,
+			Columns: []string{user.MusicTasteColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(musictasteprofile.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MusicTasteIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   user.MusicTasteTable,
+			Columns: []string{user.MusicTasteColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(musictasteprofile.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -1513,6 +1913,20 @@ func (_u *UserUpdateOne) SetNillableAdultPlacement(v *core.AdultPlacement) *User
 	return _u
 }
 
+// SetMusicLibraryScope sets the "music_library_scope" field.
+func (_u *UserUpdateOne) SetMusicLibraryScope(v core.MusicLibraryScope) *UserUpdateOne {
+	_u.mutation.SetMusicLibraryScope(v)
+	return _u
+}
+
+// SetNillableMusicLibraryScope sets the "music_library_scope" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableMusicLibraryScope(v *core.MusicLibraryScope) *UserUpdateOne {
+	if v != nil {
+		_u.SetMusicLibraryScope(*v)
+	}
+	return _u
+}
+
 // AddUserDatumIDs adds the "user_data" edge to the UserData entity by IDs.
 func (_u *UserUpdateOne) AddUserDatumIDs(ids ...int) *UserUpdateOne {
 	_u.mutation.AddUserDatumIDs(ids...)
@@ -1676,6 +2090,85 @@ func (_u *UserUpdateOne) AddBlockedTitles(v ...*BlockedTitle) *UserUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.AddBlockedTitleIDs(ids...)
+}
+
+// AddMusicLibraryEntryIDs adds the "music_library_entries" edge to the UserLibraryEntry entity by IDs.
+func (_u *UserUpdateOne) AddMusicLibraryEntryIDs(ids ...core.ID) *UserUpdateOne {
+	_u.mutation.AddMusicLibraryEntryIDs(ids...)
+	return _u
+}
+
+// AddMusicLibraryEntries adds the "music_library_entries" edges to the UserLibraryEntry entity.
+func (_u *UserUpdateOne) AddMusicLibraryEntries(v ...*UserLibraryEntry) *UserUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddMusicLibraryEntryIDs(ids...)
+}
+
+// AddPlayEventIDs adds the "play_events" edge to the PlayEvent entity by IDs.
+func (_u *UserUpdateOne) AddPlayEventIDs(ids ...core.ID) *UserUpdateOne {
+	_u.mutation.AddPlayEventIDs(ids...)
+	return _u
+}
+
+// AddPlayEvents adds the "play_events" edges to the PlayEvent entity.
+func (_u *UserUpdateOne) AddPlayEvents(v ...*PlayEvent) *UserUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddPlayEventIDs(ids...)
+}
+
+// AddPlayQueueIDs adds the "play_queues" edge to the PlayQueue entity by IDs.
+func (_u *UserUpdateOne) AddPlayQueueIDs(ids ...core.ID) *UserUpdateOne {
+	_u.mutation.AddPlayQueueIDs(ids...)
+	return _u
+}
+
+// AddPlayQueues adds the "play_queues" edges to the PlayQueue entity.
+func (_u *UserUpdateOne) AddPlayQueues(v ...*PlayQueue) *UserUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddPlayQueueIDs(ids...)
+}
+
+// AddFlowIDs adds the "flows" edge to the FlowConfig entity by IDs.
+func (_u *UserUpdateOne) AddFlowIDs(ids ...core.ID) *UserUpdateOne {
+	_u.mutation.AddFlowIDs(ids...)
+	return _u
+}
+
+// AddFlows adds the "flows" edges to the FlowConfig entity.
+func (_u *UserUpdateOne) AddFlows(v ...*FlowConfig) *UserUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddFlowIDs(ids...)
+}
+
+// SetMusicTasteID sets the "music_taste" edge to the MusicTasteProfile entity by ID.
+func (_u *UserUpdateOne) SetMusicTasteID(id int) *UserUpdateOne {
+	_u.mutation.SetMusicTasteID(id)
+	return _u
+}
+
+// SetNillableMusicTasteID sets the "music_taste" edge to the MusicTasteProfile entity by ID if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableMusicTasteID(id *int) *UserUpdateOne {
+	if id != nil {
+		_u = _u.SetMusicTasteID(*id)
+	}
+	return _u
+}
+
+// SetMusicTaste sets the "music_taste" edge to the MusicTasteProfile entity.
+func (_u *UserUpdateOne) SetMusicTaste(v *MusicTasteProfile) *UserUpdateOne {
+	return _u.SetMusicTasteID(v.ID)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -1914,6 +2407,96 @@ func (_u *UserUpdateOne) RemoveBlockedTitles(v ...*BlockedTitle) *UserUpdateOne 
 	return _u.RemoveBlockedTitleIDs(ids...)
 }
 
+// ClearMusicLibraryEntries clears all "music_library_entries" edges to the UserLibraryEntry entity.
+func (_u *UserUpdateOne) ClearMusicLibraryEntries() *UserUpdateOne {
+	_u.mutation.ClearMusicLibraryEntries()
+	return _u
+}
+
+// RemoveMusicLibraryEntryIDs removes the "music_library_entries" edge to UserLibraryEntry entities by IDs.
+func (_u *UserUpdateOne) RemoveMusicLibraryEntryIDs(ids ...core.ID) *UserUpdateOne {
+	_u.mutation.RemoveMusicLibraryEntryIDs(ids...)
+	return _u
+}
+
+// RemoveMusicLibraryEntries removes "music_library_entries" edges to UserLibraryEntry entities.
+func (_u *UserUpdateOne) RemoveMusicLibraryEntries(v ...*UserLibraryEntry) *UserUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveMusicLibraryEntryIDs(ids...)
+}
+
+// ClearPlayEvents clears all "play_events" edges to the PlayEvent entity.
+func (_u *UserUpdateOne) ClearPlayEvents() *UserUpdateOne {
+	_u.mutation.ClearPlayEvents()
+	return _u
+}
+
+// RemovePlayEventIDs removes the "play_events" edge to PlayEvent entities by IDs.
+func (_u *UserUpdateOne) RemovePlayEventIDs(ids ...core.ID) *UserUpdateOne {
+	_u.mutation.RemovePlayEventIDs(ids...)
+	return _u
+}
+
+// RemovePlayEvents removes "play_events" edges to PlayEvent entities.
+func (_u *UserUpdateOne) RemovePlayEvents(v ...*PlayEvent) *UserUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemovePlayEventIDs(ids...)
+}
+
+// ClearPlayQueues clears all "play_queues" edges to the PlayQueue entity.
+func (_u *UserUpdateOne) ClearPlayQueues() *UserUpdateOne {
+	_u.mutation.ClearPlayQueues()
+	return _u
+}
+
+// RemovePlayQueueIDs removes the "play_queues" edge to PlayQueue entities by IDs.
+func (_u *UserUpdateOne) RemovePlayQueueIDs(ids ...core.ID) *UserUpdateOne {
+	_u.mutation.RemovePlayQueueIDs(ids...)
+	return _u
+}
+
+// RemovePlayQueues removes "play_queues" edges to PlayQueue entities.
+func (_u *UserUpdateOne) RemovePlayQueues(v ...*PlayQueue) *UserUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemovePlayQueueIDs(ids...)
+}
+
+// ClearFlows clears all "flows" edges to the FlowConfig entity.
+func (_u *UserUpdateOne) ClearFlows() *UserUpdateOne {
+	_u.mutation.ClearFlows()
+	return _u
+}
+
+// RemoveFlowIDs removes the "flows" edge to FlowConfig entities by IDs.
+func (_u *UserUpdateOne) RemoveFlowIDs(ids ...core.ID) *UserUpdateOne {
+	_u.mutation.RemoveFlowIDs(ids...)
+	return _u
+}
+
+// RemoveFlows removes "flows" edges to FlowConfig entities.
+func (_u *UserUpdateOne) RemoveFlows(v ...*FlowConfig) *UserUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveFlowIDs(ids...)
+}
+
+// ClearMusicTaste clears the "music_taste" edge to the MusicTasteProfile entity.
+func (_u *UserUpdateOne) ClearMusicTaste() *UserUpdateOne {
+	_u.mutation.ClearMusicTaste()
+	return _u
+}
+
 // Where appends a list predicates to the UserUpdate builder.
 func (_u *UserUpdateOne) Where(ps ...predicate.User) *UserUpdateOne {
 	_u.mutation.Where(ps...)
@@ -2057,6 +2640,9 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	}
 	if value, ok := _u.mutation.AdultPlacement(); ok {
 		_spec.SetField(user.FieldAdultPlacement, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.MusicLibraryScope(); ok {
+		_spec.SetField(user.FieldMusicLibraryScope, field.TypeString, value)
 	}
 	if _u.mutation.UserDataCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -2546,6 +3132,215 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(blockedtitle.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.MusicLibraryEntriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.MusicLibraryEntriesTable,
+			Columns: []string{user.MusicLibraryEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userlibraryentry.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedMusicLibraryEntriesIDs(); len(nodes) > 0 && !_u.mutation.MusicLibraryEntriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.MusicLibraryEntriesTable,
+			Columns: []string{user.MusicLibraryEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userlibraryentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MusicLibraryEntriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.MusicLibraryEntriesTable,
+			Columns: []string{user.MusicLibraryEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userlibraryentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.PlayEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.PlayEventsTable,
+			Columns: []string{user.PlayEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(playevent.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedPlayEventsIDs(); len(nodes) > 0 && !_u.mutation.PlayEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.PlayEventsTable,
+			Columns: []string{user.PlayEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(playevent.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PlayEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.PlayEventsTable,
+			Columns: []string{user.PlayEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(playevent.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.PlayQueuesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.PlayQueuesTable,
+			Columns: []string{user.PlayQueuesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(playqueue.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedPlayQueuesIDs(); len(nodes) > 0 && !_u.mutation.PlayQueuesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.PlayQueuesTable,
+			Columns: []string{user.PlayQueuesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(playqueue.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PlayQueuesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.PlayQueuesTable,
+			Columns: []string{user.PlayQueuesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(playqueue.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.FlowsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.FlowsTable,
+			Columns: []string{user.FlowsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(flowconfig.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedFlowsIDs(); len(nodes) > 0 && !_u.mutation.FlowsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.FlowsTable,
+			Columns: []string{user.FlowsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(flowconfig.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.FlowsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.FlowsTable,
+			Columns: []string{user.FlowsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(flowconfig.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.MusicTasteCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   user.MusicTasteTable,
+			Columns: []string{user.MusicTasteColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(musictasteprofile.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MusicTasteIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   user.MusicTasteTable,
+			Columns: []string{user.MusicTasteColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(musictasteprofile.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

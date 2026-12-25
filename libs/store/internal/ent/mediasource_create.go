@@ -175,6 +175,34 @@ func (_c *MediaSourceCreate) SetNillableDuration(v *time.Duration) *MediaSourceC
 	return _c
 }
 
+// SetCueStart sets the "cue_start" field.
+func (_c *MediaSourceCreate) SetCueStart(v time.Duration) *MediaSourceCreate {
+	_c.mutation.SetCueStart(v)
+	return _c
+}
+
+// SetNillableCueStart sets the "cue_start" field if the given value is not nil.
+func (_c *MediaSourceCreate) SetNillableCueStart(v *time.Duration) *MediaSourceCreate {
+	if v != nil {
+		_c.SetCueStart(*v)
+	}
+	return _c
+}
+
+// SetCueEnd sets the "cue_end" field.
+func (_c *MediaSourceCreate) SetCueEnd(v time.Duration) *MediaSourceCreate {
+	_c.mutation.SetCueEnd(v)
+	return _c
+}
+
+// SetNillableCueEnd sets the "cue_end" field if the given value is not nil.
+func (_c *MediaSourceCreate) SetNillableCueEnd(v *time.Duration) *MediaSourceCreate {
+	if v != nil {
+		_c.SetCueEnd(*v)
+	}
+	return _c
+}
+
 // SetBitrate sets the "bitrate" field.
 func (_c *MediaSourceCreate) SetBitrate(v int64) *MediaSourceCreate {
 	_c.mutation.SetBitrate(v)
@@ -321,6 +349,14 @@ func (_c *MediaSourceCreate) defaults() {
 		v := mediasource.DefaultDuration
 		_c.mutation.SetDuration(v)
 	}
+	if _, ok := _c.mutation.CueStart(); !ok {
+		v := mediasource.DefaultCueStart
+		_c.mutation.SetCueStart(v)
+	}
+	if _, ok := _c.mutation.CueEnd(); !ok {
+		v := mediasource.DefaultCueEnd
+		_c.mutation.SetCueEnd(v)
+	}
 	if _, ok := _c.mutation.Bitrate(); !ok {
 		v := mediasource.DefaultBitrate
 		_c.mutation.SetBitrate(v)
@@ -369,6 +405,12 @@ func (_c *MediaSourceCreate) check() error {
 	}
 	if _, ok := _c.mutation.Duration(); !ok {
 		return &ValidationError{Name: "duration", err: errors.New(`ent: missing required field "MediaSource.duration"`)}
+	}
+	if _, ok := _c.mutation.CueStart(); !ok {
+		return &ValidationError{Name: "cue_start", err: errors.New(`ent: missing required field "MediaSource.cue_start"`)}
+	}
+	if _, ok := _c.mutation.CueEnd(); !ok {
+		return &ValidationError{Name: "cue_end", err: errors.New(`ent: missing required field "MediaSource.cue_end"`)}
 	}
 	if _, ok := _c.mutation.Bitrate(); !ok {
 		return &ValidationError{Name: "bitrate", err: errors.New(`ent: missing required field "MediaSource.bitrate"`)}
@@ -462,6 +504,14 @@ func (_c *MediaSourceCreate) createSpec() (*MediaSource, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Duration(); ok {
 		_spec.SetField(mediasource.FieldDuration, field.TypeInt64, value)
 		_node.Duration = value
+	}
+	if value, ok := _c.mutation.CueStart(); ok {
+		_spec.SetField(mediasource.FieldCueStart, field.TypeInt64, value)
+		_node.CueStart = value
+	}
+	if value, ok := _c.mutation.CueEnd(); ok {
+		_spec.SetField(mediasource.FieldCueEnd, field.TypeInt64, value)
+		_node.CueEnd = value
 	}
 	if value, ok := _c.mutation.Bitrate(); ok {
 		_spec.SetField(mediasource.FieldBitrate, field.TypeInt64, value)
@@ -739,6 +789,42 @@ func (u *MediaSourceUpsert) UpdateDuration() *MediaSourceUpsert {
 // AddDuration adds v to the "duration" field.
 func (u *MediaSourceUpsert) AddDuration(v time.Duration) *MediaSourceUpsert {
 	u.Add(mediasource.FieldDuration, v)
+	return u
+}
+
+// SetCueStart sets the "cue_start" field.
+func (u *MediaSourceUpsert) SetCueStart(v time.Duration) *MediaSourceUpsert {
+	u.Set(mediasource.FieldCueStart, v)
+	return u
+}
+
+// UpdateCueStart sets the "cue_start" field to the value that was provided on create.
+func (u *MediaSourceUpsert) UpdateCueStart() *MediaSourceUpsert {
+	u.SetExcluded(mediasource.FieldCueStart)
+	return u
+}
+
+// AddCueStart adds v to the "cue_start" field.
+func (u *MediaSourceUpsert) AddCueStart(v time.Duration) *MediaSourceUpsert {
+	u.Add(mediasource.FieldCueStart, v)
+	return u
+}
+
+// SetCueEnd sets the "cue_end" field.
+func (u *MediaSourceUpsert) SetCueEnd(v time.Duration) *MediaSourceUpsert {
+	u.Set(mediasource.FieldCueEnd, v)
+	return u
+}
+
+// UpdateCueEnd sets the "cue_end" field to the value that was provided on create.
+func (u *MediaSourceUpsert) UpdateCueEnd() *MediaSourceUpsert {
+	u.SetExcluded(mediasource.FieldCueEnd)
+	return u
+}
+
+// AddCueEnd adds v to the "cue_end" field.
+func (u *MediaSourceUpsert) AddCueEnd(v time.Duration) *MediaSourceUpsert {
+	u.Add(mediasource.FieldCueEnd, v)
 	return u
 }
 
@@ -1106,6 +1192,48 @@ func (u *MediaSourceUpsertOne) AddDuration(v time.Duration) *MediaSourceUpsertOn
 func (u *MediaSourceUpsertOne) UpdateDuration() *MediaSourceUpsertOne {
 	return u.Update(func(s *MediaSourceUpsert) {
 		s.UpdateDuration()
+	})
+}
+
+// SetCueStart sets the "cue_start" field.
+func (u *MediaSourceUpsertOne) SetCueStart(v time.Duration) *MediaSourceUpsertOne {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.SetCueStart(v)
+	})
+}
+
+// AddCueStart adds v to the "cue_start" field.
+func (u *MediaSourceUpsertOne) AddCueStart(v time.Duration) *MediaSourceUpsertOne {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.AddCueStart(v)
+	})
+}
+
+// UpdateCueStart sets the "cue_start" field to the value that was provided on create.
+func (u *MediaSourceUpsertOne) UpdateCueStart() *MediaSourceUpsertOne {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.UpdateCueStart()
+	})
+}
+
+// SetCueEnd sets the "cue_end" field.
+func (u *MediaSourceUpsertOne) SetCueEnd(v time.Duration) *MediaSourceUpsertOne {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.SetCueEnd(v)
+	})
+}
+
+// AddCueEnd adds v to the "cue_end" field.
+func (u *MediaSourceUpsertOne) AddCueEnd(v time.Duration) *MediaSourceUpsertOne {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.AddCueEnd(v)
+	})
+}
+
+// UpdateCueEnd sets the "cue_end" field to the value that was provided on create.
+func (u *MediaSourceUpsertOne) UpdateCueEnd() *MediaSourceUpsertOne {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.UpdateCueEnd()
 	})
 }
 
@@ -1657,6 +1785,48 @@ func (u *MediaSourceUpsertBulk) AddDuration(v time.Duration) *MediaSourceUpsertB
 func (u *MediaSourceUpsertBulk) UpdateDuration() *MediaSourceUpsertBulk {
 	return u.Update(func(s *MediaSourceUpsert) {
 		s.UpdateDuration()
+	})
+}
+
+// SetCueStart sets the "cue_start" field.
+func (u *MediaSourceUpsertBulk) SetCueStart(v time.Duration) *MediaSourceUpsertBulk {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.SetCueStart(v)
+	})
+}
+
+// AddCueStart adds v to the "cue_start" field.
+func (u *MediaSourceUpsertBulk) AddCueStart(v time.Duration) *MediaSourceUpsertBulk {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.AddCueStart(v)
+	})
+}
+
+// UpdateCueStart sets the "cue_start" field to the value that was provided on create.
+func (u *MediaSourceUpsertBulk) UpdateCueStart() *MediaSourceUpsertBulk {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.UpdateCueStart()
+	})
+}
+
+// SetCueEnd sets the "cue_end" field.
+func (u *MediaSourceUpsertBulk) SetCueEnd(v time.Duration) *MediaSourceUpsertBulk {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.SetCueEnd(v)
+	})
+}
+
+// AddCueEnd adds v to the "cue_end" field.
+func (u *MediaSourceUpsertBulk) AddCueEnd(v time.Duration) *MediaSourceUpsertBulk {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.AddCueEnd(v)
+	})
+}
+
+// UpdateCueEnd sets the "cue_end" field to the value that was provided on create.
+func (u *MediaSourceUpsertBulk) UpdateCueEnd() *MediaSourceUpsertBulk {
+	return u.Update(func(s *MediaSourceUpsert) {
+		s.UpdateCueEnd()
 	})
 }
 
