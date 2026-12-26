@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
+import { usePrefs } from "../prefs.ts";
 import { Artwork } from "../ui.tsx";
 import { EQ_BANDS, EQ_PRESETS } from "./audio-engine.ts";
 import { useMusicPlayer } from "./music-context.tsx";
@@ -226,6 +227,7 @@ export function DrawerLyrics({
   large?: boolean;
 }) {
   const { server, current } = useMusicPlayer();
+  const mp = usePrefs().music;
   const q = useLyrics(server!, current?.id ?? "", !!server && !!current);
   const activeRef = useRef<HTMLButtonElement>(null);
 
@@ -243,13 +245,25 @@ export function DrawerLyrics({
     return <div className="flex flex-1 items-center justify-center p-6 text-center type-callout opacity-70">{t("music.noLyrics")}</div>;
   }
 
+  const sizeClass = large
+    ? mp.lyricsSize === "small"
+      ? "text-base leading-snug"
+      : mp.lyricsSize === "large"
+        ? "text-2xl leading-snug"
+        : "text-xl leading-snug"
+    : mp.lyricsSize === "small"
+      ? "type-footnote"
+      : mp.lyricsSize === "large"
+        ? "text-lg leading-snug"
+        : "type-body";
+
   return (
     <div className="flex-1 space-y-3 overflow-y-auto px-5 py-6">
       {lines.map((line, i) => {
         const isActive = i === activeIdx;
         const startMs = line.start ? durationMs(line.start) : undefined;
         const sungLen = isActive ? lyricSungLength(line, positionMs) : 0;
-        const hasCues = isActive && line.cues.length > 0;
+        const hasCues = mp.karaokeHighlight && isActive && line.cues.length > 0;
         const ext = line as { translation?: string; romanization?: string };
         return (
           <button
@@ -258,9 +272,7 @@ export function DrawerLyrics({
             type="button"
             disabled={startMs === undefined}
             onClick={() => startMs !== undefined && onSeek(startMs)}
-            className={`block w-full text-left transition-all ${
-              large ? "text-xl leading-snug" : "type-body"
-            } ${
+            className={`block w-full text-left transition-all ${sizeClass} ${
               isActive
                 ? "scale-[1.01] font-bold opacity-100"
                 : i < activeIdx
@@ -278,12 +290,12 @@ export function DrawerLyrics({
                 line.text || "♪"
               )}
             </div>
-            {ext.translation && (
+            {mp.showTranslation && ext.translation && (
               <div className={`${large ? "mt-1 text-sm" : "mt-0.5 text-xs"} font-normal opacity-75`}>
                 {ext.translation}
               </div>
             )}
-            {ext.romanization && (
+            {mp.showRomanization && ext.romanization && (
               <div className={`${large ? "text-xs" : "text-[11px]"} font-normal opacity-55`}>
                 {ext.romanization}
               </div>

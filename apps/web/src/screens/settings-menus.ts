@@ -29,17 +29,18 @@ export function menuOf(section: string): MenuId | undefined {
  * The pages of the sections kept in the address under the section's own
  * key, as ?acquisition=qualities: those of Acquisition and of Subtitles.
  */
-export const sectionPages: Readonly<Record<"acquisition" | "subtitles", readonly string[]>> = {
+export const sectionPages: Readonly<Record<"acquisition" | "subtitles" | "music", readonly string[]>> = {
   acquisition: ["profile", "qualities", "formats", "format", "delays", "releases", "client", "options", "requests", "blocklist", "lists", "titleRules", "libraryRules"],
   subtitles: ["profile", "settings", "sync", "translation", "transcriptions", "transcription"],
+  music: ["accounts", "audio", "lyrics", "taste", "history", "plugins", "manage"],
 };
 
 /**
  * Whether the address names a page of a section that does not exist, as
  * ?acquisition=nothing: the address names only pages that do.
  */
-export function namesNoPage(section: string, search: { acquisition?: string; subtitles?: string }): boolean {
-  if (section !== "acquisition" && section !== "subtitles") return false;
+export function namesNoPage(section: string, search: { acquisition?: string; subtitles?: string; music?: string }): boolean {
+  if (section !== "acquisition" && section !== "subtitles" && section !== "music") return false;
   const page = search[section];
   return page !== undefined && !sectionPages[section].includes(page);
 }

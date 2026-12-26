@@ -10711,26 +10711,62 @@
         }
       }
     },
-    "settings.musicAccounts": {
-      "comment": "Settings section for linking external music service accounts.",
+    "settings.music": {
+      "comment": "Settings section for music accounts, playback, lyrics, taste and server management.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Music Accounts"
+            "value": "Music"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "音乐账号"
+            "value": "音乐"
+          }
+        }
+      }
+    },
+    "settings.musicMessage": {
+      "comment": "Explanation under the Music settings title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music accounts, audio quality, equalizer, lyrics, taste profile and server tools."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理音乐账号、音质与均衡器、歌词显示、品味画像及服务器曲库工具。"
+          }
+        }
+      }
+    },
+    "settings.musicAccounts": {
+      "comment": "Sub-page title for linking external music service accounts.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "External Accounts & Services"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外部账号与服务"
           }
         }
       }
     },
     "settings.musicAccountsMessage": {
-      "comment": "Explanation under the Music Accounts title.",
+      "comment": "Explanation under the External Accounts & Services title.",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -10743,6 +10779,996 @@
           "stringUnit": {
             "state": "translated",
             "value": "绑定网易云音乐、QQ 音乐、YouTube Music、ListenBrainz 与 Last.fm，以同步个人歌单、解锁完整试听和听歌记录同步。所有凭据均在服务端加密存储。"
+          }
+        }
+      }
+    },
+    "musicSettings.quickGroup": {
+      "comment": "Top group in Music settings for quick switches.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening Preferences"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常用听歌设置"
+          }
+        }
+      }
+    },
+    "musicSettings.personalGroup": {
+      "comment": "Group of personal music settings sub-pages.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal & Playback"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "个人与播放"
+          }
+        }
+      }
+    },
+    "musicSettings.serverGroup": {
+      "comment": "Admin-only group in Music settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server Management"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务器管理"
+          }
+        }
+      }
+    },
+    "musicSettings.libraryScope": {
+      "comment": "Label for switching between Whole Server and My Library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default Library View"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认曲库视角"
+          }
+        }
+      }
+    },
+    "musicSettings.libraryScopeDetail": {
+      "comment": "Helper text for Default Library View.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved to your account across devices."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "随你的账号跨设备同步。"
+          }
+        }
+      }
+    },
+    "musicSettings.scopeServer": {
+      "comment": "Option to show the entire server music catalog.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whole Server"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全服曲库"
+          }
+        }
+      }
+    },
+    "musicSettings.scopePersonal": {
+      "comment": "Option to show only albums and tracks added to the user's personal shelf.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Library"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的曲库"
+          }
+        }
+      }
+    },
+    "musicSettings.loudness": {
+      "comment": "Switch label for EBU R128 loudness leveling.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loudness Normalization (EBU R128)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "响度归一化（EBU R128）"
+          }
+        }
+      }
+    },
+    "musicSettings.loudnessDetail": {
+      "comment": "Helper text for loudness normalization.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep track volume consistent using server-analyzed LUFS measurements. Applies to this device."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依据服务端分析的 LUFS 数据保持曲目音量一致，仅作用于本设备。"
+          }
+        }
+      }
+    },
+    "musicSettings.crossfade": {
+      "comment": "Label for crossfade duration between tracks.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Crossfade"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能淡入淡出（Crossfade）"
+          }
+        }
+      }
+    },
+    "musicSettings.crossfadeOff": {
+      "comment": "Crossfade disabled label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
+          }
+        }
+      }
+    },
+    "musicSettings.autoplayRadio": {
+      "comment": "Switch label for continuing playback with Song Radio when the queue ends.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoplay Song Radio"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "队尾自动续播（Song Radio）"
+          }
+        }
+      }
+    },
+    "musicSettings.autoplayRadioDetail": {
+      "comment": "Helper text for Autoplay Song Radio.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatically queue acoustically similar tracks when your queue finishes. Applies to this device."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放队列播完时自动续播听感相近的曲目，仅作用于本设备。"
+          }
+        }
+      }
+    },
+    "musicSettings.audioTitle": {
+      "comment": "Sub-page title for audio quality and 10-band EQ.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio Quality & Equalizer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音质与均衡器"
+          }
+        }
+      }
+    },
+    "musicSettings.audioMessage": {
+      "comment": "Sub-page description for Audio Quality & Equalizer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streaming quality, loudness leveling, crossfade and 10-band equalizer. Saved on this device."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "串流音质上限、响度归一化、淡入淡出与 10 段均衡器，保存在本设备。"
+          }
+        }
+      }
+    },
+    "musicSettings.audioQuality": {
+      "comment": "Label for music streaming quality selector.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio Streaming Quality"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频串流音质"
+          }
+        }
+      }
+    },
+    "musicSettings.qualityOriginal": {
+      "comment": "Highest audio quality option.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original (Lossless)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原始无损（直放）"
+          }
+        }
+      }
+    },
+    "musicSettings.qualityHigh": {
+      "comment": "High audio quality option.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High (320 kbps)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高品质（320 kbps）"
+          }
+        }
+      }
+    },
+    "musicSettings.qualityMedium": {
+      "comment": "Medium audio quality option.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard (192 kbps)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标准（192 kbps）"
+          }
+        }
+      }
+    },
+    "musicSettings.qualityLow": {
+      "comment": "Low audio quality option.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data Saver (128 kbps)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "省流量（128 kbps）"
+          }
+        }
+      }
+    },
+    "musicSettings.miniPlayerStyle": {
+      "comment": "Label for default Mini Player layout.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mini Player Style"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "迷你播放器形态"
+          }
+        }
+      }
+    },
+    "musicSettings.miniPlayerBar": {
+      "comment": "Full-width bottom bar mini player style.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bottom Bar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "底部通栏"
+          }
+        }
+      }
+    },
+    "musicSettings.miniPlayerPill": {
+      "comment": "Compact floating pill mini player style.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Floating Pill"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "悬浮胶囊"
+          }
+        }
+      }
+    },
+    "musicSettings.eqGroup": {
+      "comment": "Group title for 10-band equalizer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10-Band Equalizer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 段均衡器"
+          }
+        }
+      }
+    },
+    "musicSettings.eqPreset": {
+      "comment": "Label for EQ preset selector.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preset"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预设"
+          }
+        }
+      }
+    },
+    "musicSettings.eqReset": {
+      "comment": "Button to reset all EQ bands to 0 dB.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Flat"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复平直"
+          }
+        }
+      }
+    },
+    "musicSettings.lyricsTitle": {
+      "comment": "Sub-page title for lyrics and visual display preferences.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyrics & Display"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌词与显示"
+          }
+        }
+      }
+    },
+    "musicSettings.lyricsMessage": {
+      "comment": "Sub-page description for Lyrics & Display.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configure karaoke highlighting, translations, font size and cover backdrops for this device."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配置本设备的逐字高亮、翻译/罗马音显示、字号与封面流光背景。"
+          }
+        }
+      }
+    },
+    "musicSettings.karaoke": {
+      "comment": "Switch label for karaoke word-timed lyrics highlighting.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Word-by-Word Highlight"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逐字卡拉 OK 高亮"
+          }
+        }
+      }
+    },
+    "musicSettings.karaokeDetail": {
+      "comment": "Helper text for word-by-word lyrics highlight.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlight each word as it is sung when YRC, TTML or ELRC word cues are available."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌词包含 YRC、TTML 或 ELRC 逐字时间轴时按演唱进度高亮。"
+          }
+        }
+      }
+    },
+    "musicSettings.showTranslation": {
+      "comment": "Switch label for bilingual translation line.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Translated Lyrics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示双语翻译行"
+          }
+        }
+      }
+    },
+    "musicSettings.showRomanization": {
+      "comment": "Switch label for romanized pronunciation line.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Romanization"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示罗马音"
+          }
+        }
+      }
+    },
+    "musicSettings.lyricsSize": {
+      "comment": "Label for lyrics font size.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyrics Text Size"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌词字号"
+          }
+        }
+      }
+    },
+    "musicSettings.sizeSmall": {
+      "comment": "Small font size option.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小"
+          }
+        }
+      }
+    },
+    "musicSettings.sizeMedium": {
+      "comment": "Standard font size option.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标准"
+          }
+        }
+      }
+    },
+    "musicSettings.sizeLarge": {
+      "comment": "Large font size option.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大"
+          }
+        }
+      }
+    },
+    "musicSettings.coverBackdrop": {
+      "comment": "Switch label for cover-palette fluid backdrop.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dynamic Cover Backdrop"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封面流光背景"
+          }
+        }
+      }
+    },
+    "musicSettings.coverBackdropDetail": {
+      "comment": "Helper text for dynamic cover backdrop.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tint full-screen Listening Mode using colors extracted from the current album cover."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全屏听歌模式采用当前专辑封面提取的主色渐变背景。"
+          }
+        }
+      }
+    },
+    "musicSettings.tasteTitle": {
+      "comment": "Sub-page title for music taste profile and Sound Groups.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discovery & Taste"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发现品味与曲库"
+          }
+        }
+      }
+    },
+    "musicSettings.tasteMessage": {
+      "comment": "Sub-page description for Discovery & Taste.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your computed listening genres, Sound Groups and personalized library scope."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看服务端计算的常听流派、品味分组与默认曲库视角。"
+          }
+        }
+      }
+    },
+    "musicSettings.rebuildTaste": {
+      "comment": "Button to recompute music taste groups.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rebuild Taste Profile"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重建品味画像"
+          }
+        }
+      }
+    },
+    "musicSettings.topGenres": {
+      "comment": "Group title for user's top genres.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top Genres"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常听流派"
+          }
+        }
+      }
+    },
+    "musicSettings.soundGroups": {
+      "comment": "Group title for clustered Sound Groups.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound Groups"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "品味分组（Sound Groups）"
+          }
+        }
+      }
+    },
+    "musicSettings.historyTitle": {
+      "comment": "Sub-page title for listening history import and scrobbling.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening History & Import"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "听歌记录与历史导入"
+          }
+        }
+      }
+    },
+    "musicSettings.historyMessage": {
+      "comment": "Sub-page description for Listening History & Import.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import past listening history from Spotify, ListenBrainz or CSV to warm up recommendations immediately."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入 Spotify、ListenBrainz 或 CSV 听歌历史，立即冷启动个性化推荐。"
+          }
+        }
+      }
+    },
+    "musicSettings.historyFormat": {
+      "comment": "Label for history import file format.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Format"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入格式"
+          }
+        }
+      }
+    },
+    "musicSettings.historyImportSuccess": {
+      "comment": "Result summary after importing listening history.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported %1$@ plays (%2$@ unmatched)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已导入 %1$@ 条播放记录（未匹配 %2$@ 条）。"
+          }
+        }
+      }
+    },
+    "musicSettings.scrobbleHint": {
+      "comment": "Footer explaining personal scrobbling.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobbling runs automatically for your account whenever ListenBrainz or Last.fm is linked in External Accounts."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「外部账号与服务」中绑定 ListenBrainz 或 Last.fm 后，播放完曲目会自动同步听歌记录。"
+          }
+        }
+      }
+    },
+    "musicSettings.pluginsTitle": {
+      "comment": "Admin sub-page title for installed music plugins and containers.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music Plugins & Containers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐插件与容器状态"
+          }
+        }
+      }
+    },
+    "musicSettings.pluginsMessage": {
+      "comment": "Admin sub-page description for Music Plugins & Containers.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status of music metadata, lyrics, discovery, streaming and acquisition plugins and their container dependencies."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "集中查看音乐元数据、歌词、发现、试听、获取插件及其关联容器的运行状态。"
+          }
+        }
+      }
+    },
+    "musicSettings.containersGroup": {
+      "comment": "Group title for music plugin containers such as bgutil-pot and slskd.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music Containers"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐辅助容器"
+          }
+        }
+      }
+    },
+    "musicSettings.openPlugins": {
+      "comment": "Link to full Plugins management.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage in Plugins"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前往插件管理"
+          }
+        }
+      }
+    },
+    "musicSettings.manageTitle": {
+      "comment": "Admin sub-page title for Picard-style tag writing and file organization.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Library Management & Tag Writing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曲库整理与标签写回"
+          }
+        }
+      }
+    },
+    "musicSettings.manageMessage": {
+      "comment": "Admin sub-page description for Library Management & Tag Writing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music libraries are read-only by default. Preview every tag and path change with dry-run before applying, with one-click undo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐媒体库默认只读保护。任何标签写回与路径整理均先执行 Dry-Run 差异预览并支持一键撤销。"
+          }
+        }
+      }
+    },
+    "musicSettings.openSettings": {
+      "comment": "Shortcut button in Music screen header to open Music settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music Settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐设置"
           }
         }
       }

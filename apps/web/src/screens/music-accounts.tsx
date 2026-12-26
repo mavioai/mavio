@@ -16,7 +16,7 @@ import {
   AccountStatus,
 } from "@mavio/proto/mavio/plugin/v1/account_link_pb";
 import type { LinkedAccount, LinkedAccountLoginState } from "@mavio/proto/mavio/user/v1/account_link_pb";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { Confirm, Sheet } from "../controls/dialog.tsx";
 import { Switch } from "../controls/inputs.tsx";
@@ -27,13 +27,21 @@ import { QRCodeOf } from "../qr.tsx";
 import { Avatar, Button, Group, Row } from "../ui.tsx";
 import { Page } from "./admin/common.tsx";
 
-/** Settings section for linking external music accounts (visible to all signed-in users). */
-export function MusicAccountsSection({ server, admin }: { server: ServerEntry; admin: boolean }) {
+/** External music accounts sub-page (visible to all signed-in users). */
+export function MusicAccountsSection({
+  server,
+  admin,
+  back,
+}: {
+  server: ServerEntry;
+  admin: boolean;
+  back?: ReactNode;
+}) {
   const accounts = useLinkedAccounts(server, "music");
   const list = accounts.data ?? [];
 
   return (
-    <Page title={t("settings.musicAccounts")} message={t("settings.musicAccountsMessage")}>
+    <Page title={t("settings.musicAccounts")} message={t("settings.musicAccountsMessage")} back={back}>
       {accounts.isError && <p className="type-callout text-danger">{errorMessage(accounts.error)}</p>}
       {accounts.isSuccess && list.length === 0 && (
         <Group>

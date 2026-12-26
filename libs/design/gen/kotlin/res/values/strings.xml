@@ -1193,10 +1193,124 @@
     <string name="settings_devices">Devices</string>
     <!-- Explanation under the Devices title. -->
     <string name="settings_devices_message">The devices signed in to this server as you.</string>
-    <!-- Settings section for linking external music service accounts. -->
-    <string name="settings_music_accounts">Music Accounts</string>
-    <!-- Explanation under the Music Accounts title. -->
+    <!-- Settings section for music accounts, playback, lyrics, taste and server management. -->
+    <string name="settings_music">Music</string>
+    <!-- Explanation under the Music settings title. -->
+    <string name="settings_music_message">Music accounts, audio quality, equalizer, lyrics, taste profile and server tools.</string>
+    <!-- Sub-page title for linking external music service accounts. -->
+    <string name="settings_music_accounts">External Accounts &amp; Services</string>
+    <!-- Explanation under the External Accounts & Services title. -->
     <string name="settings_music_accounts_message">Connect NetEase Cloud Music, QQ Music, YouTube Music, ListenBrainz and Last.fm for personal playlists, full playback and scrobbling. All credentials are encrypted on the server.</string>
+    <!-- Top group in Music settings for quick switches. -->
+    <string name="music_settings_quick_group">Listening Preferences</string>
+    <!-- Group of personal music settings sub-pages. -->
+    <string name="music_settings_personal_group">Personal &amp; Playback</string>
+    <!-- Admin-only group in Music settings. -->
+    <string name="music_settings_server_group">Server Management</string>
+    <!-- Label for switching between Whole Server and My Library. -->
+    <string name="music_settings_library_scope">Default Library View</string>
+    <!-- Helper text for Default Library View. -->
+    <string name="music_settings_library_scope_detail">Saved to your account across devices.</string>
+    <!-- Option to show the entire server music catalog. -->
+    <string name="music_settings_scope_server">Whole Server</string>
+    <!-- Option to show only albums and tracks added to the user's personal shelf. -->
+    <string name="music_settings_scope_personal">My Library</string>
+    <!-- Switch label for EBU R128 loudness leveling. -->
+    <string name="music_settings_loudness">Loudness Normalization (EBU R128)</string>
+    <!-- Helper text for loudness normalization. -->
+    <string name="music_settings_loudness_detail">Keep track volume consistent using server-analyzed LUFS measurements. Applies to this device.</string>
+    <!-- Label for crossfade duration between tracks. -->
+    <string name="music_settings_crossfade">Smart Crossfade</string>
+    <!-- Crossfade disabled label. -->
+    <string name="music_settings_crossfade_off">Off</string>
+    <!-- Switch label for continuing playback with Song Radio when the queue ends. -->
+    <string name="music_settings_autoplay_radio">Autoplay Song Radio</string>
+    <!-- Helper text for Autoplay Song Radio. -->
+    <string name="music_settings_autoplay_radio_detail">Automatically queue acoustically similar tracks when your queue finishes. Applies to this device.</string>
+    <!-- Sub-page title for audio quality and 10-band EQ. -->
+    <string name="music_settings_audio_title">Audio Quality &amp; Equalizer</string>
+    <!-- Sub-page description for Audio Quality & Equalizer. -->
+    <string name="music_settings_audio_message">Streaming quality, loudness leveling, crossfade and 10-band equalizer. Saved on this device.</string>
+    <!-- Label for music streaming quality selector. -->
+    <string name="music_settings_audio_quality">Audio Streaming Quality</string>
+    <!-- Highest audio quality option. -->
+    <string name="music_settings_quality_original">Original (Lossless)</string>
+    <!-- High audio quality option. -->
+    <string name="music_settings_quality_high">High (320 kbps)</string>
+    <!-- Medium audio quality option. -->
+    <string name="music_settings_quality_medium">Standard (192 kbps)</string>
+    <!-- Low audio quality option. -->
+    <string name="music_settings_quality_low">Data Saver (128 kbps)</string>
+    <!-- Label for default Mini Player layout. -->
+    <string name="music_settings_mini_player_style">Mini Player Style</string>
+    <!-- Full-width bottom bar mini player style. -->
+    <string name="music_settings_mini_player_bar">Bottom Bar</string>
+    <!-- Compact floating pill mini player style. -->
+    <string name="music_settings_mini_player_pill">Floating Pill</string>
+    <!-- Group title for 10-band equalizer. -->
+    <string name="music_settings_eq_group">10-Band Equalizer</string>
+    <!-- Label for EQ preset selector. -->
+    <string name="music_settings_eq_preset">Preset</string>
+    <!-- Button to reset all EQ bands to 0 dB. -->
+    <string name="music_settings_eq_reset">Reset Flat</string>
+    <!-- Sub-page title for lyrics and visual display preferences. -->
+    <string name="music_settings_lyrics_title">Lyrics &amp; Display</string>
+    <!-- Sub-page description for Lyrics & Display. -->
+    <string name="music_settings_lyrics_message">Configure karaoke highlighting, translations, font size and cover backdrops for this device.</string>
+    <!-- Switch label for karaoke word-timed lyrics highlighting. -->
+    <string name="music_settings_karaoke">Word-by-Word Highlight</string>
+    <!-- Helper text for word-by-word lyrics highlight. -->
+    <string name="music_settings_karaoke_detail">Highlight each word as it is sung when YRC, TTML or ELRC word cues are available.</string>
+    <!-- Switch label for bilingual translation line. -->
+    <string name="music_settings_show_translation">Show Translated Lyrics</string>
+    <!-- Switch label for romanized pronunciation line. -->
+    <string name="music_settings_show_romanization">Show Romanization</string>
+    <!-- Label for lyrics font size. -->
+    <string name="music_settings_lyrics_size">Lyrics Text Size</string>
+    <!-- Small font size option. -->
+    <string name="music_settings_size_small">Small</string>
+    <!-- Standard font size option. -->
+    <string name="music_settings_size_medium">Standard</string>
+    <!-- Large font size option. -->
+    <string name="music_settings_size_large">Large</string>
+    <!-- Switch label for cover-palette fluid backdrop. -->
+    <string name="music_settings_cover_backdrop">Dynamic Cover Backdrop</string>
+    <!-- Helper text for dynamic cover backdrop. -->
+    <string name="music_settings_cover_backdrop_detail">Tint full-screen Listening Mode using colors extracted from the current album cover.</string>
+    <!-- Sub-page title for music taste profile and Sound Groups. -->
+    <string name="music_settings_taste_title">Discovery &amp; Taste</string>
+    <!-- Sub-page description for Discovery & Taste. -->
+    <string name="music_settings_taste_message">Your computed listening genres, Sound Groups and personalized library scope.</string>
+    <!-- Button to recompute music taste groups. -->
+    <string name="music_settings_rebuild_taste">Rebuild Taste Profile</string>
+    <!-- Group title for user's top genres. -->
+    <string name="music_settings_top_genres">Top Genres</string>
+    <!-- Group title for clustered Sound Groups. -->
+    <string name="music_settings_sound_groups">Sound Groups</string>
+    <!-- Sub-page title for listening history import and scrobbling. -->
+    <string name="music_settings_history_title">Listening History &amp; Import</string>
+    <!-- Sub-page description for Listening History & Import. -->
+    <string name="music_settings_history_message">Import past listening history from Spotify, ListenBrainz or CSV to warm up recommendations immediately.</string>
+    <!-- Label for history import file format. -->
+    <string name="music_settings_history_format">Import Format</string>
+    <!-- Result summary after importing listening history. -->
+    <string name="music_settings_history_import_success">Imported %1$s plays (%2$s unmatched).</string>
+    <!-- Footer explaining personal scrobbling. -->
+    <string name="music_settings_scrobble_hint">Scrobbling runs automatically for your account whenever ListenBrainz or Last.fm is linked in External Accounts.</string>
+    <!-- Admin sub-page title for installed music plugins and containers. -->
+    <string name="music_settings_plugins_title">Music Plugins &amp; Containers</string>
+    <!-- Admin sub-page description for Music Plugins & Containers. -->
+    <string name="music_settings_plugins_message">Status of music metadata, lyrics, discovery, streaming and acquisition plugins and their container dependencies.</string>
+    <!-- Group title for music plugin containers such as bgutil-pot and slskd. -->
+    <string name="music_settings_containers_group">Music Containers</string>
+    <!-- Link to full Plugins management. -->
+    <string name="music_settings_open_plugins">Manage in Plugins</string>
+    <!-- Admin sub-page title for Picard-style tag writing and file organization. -->
+    <string name="music_settings_manage_title">Library Management &amp; Tag Writing</string>
+    <!-- Admin sub-page description for Library Management & Tag Writing. -->
+    <string name="music_settings_manage_message">Music libraries are read-only by default. Preview every tag and path change with dry-run before applying, with one-click undo.</string>
+    <!-- Shortcut button in Music screen header to open Music settings. -->
+    <string name="music_settings_open_settings">Music Settings</string>
     <!-- Empty state when no music plugins with account linking are running. -->
     <string name="music_accounts_empty">No music account plugins are currently running. Install NetEase Cloud Music, QQ Music, YouTube Music or Music Discovery in Plugins.</string>
     <!-- Button to start linking a personal account. -->

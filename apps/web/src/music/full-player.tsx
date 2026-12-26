@@ -14,6 +14,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
+import { usePrefs } from "../prefs.ts";
 import { Artwork } from "../ui.tsx";
 import { useMusicPlayer } from "./music-context.tsx";
 import { DrawerLyrics } from "./queue-drawer.tsx";
@@ -45,6 +46,7 @@ export function FullPlayer() {
   } = useMusicPlayer();
 
   const [rightTab, setRightTab] = useState<"lyrics" | "queue" | "similar">("lyrics");
+  const coverBackdrop = usePrefs().music.coverBackdrop;
   const libActions = useMusicLibraryActions(server);
   const similar = useFindSimilarByEar(server, current?.id, 15, rightTab === "similar" && !!current);
 
@@ -87,7 +89,7 @@ export function FullPlayer() {
 
   const cover = artwork(server, current, ImageKind.PRIMARY, 800);
   const artists = (current.artists.length ? current.artists : current.albumArtists).join(", ");
-  const palette = current.palette;
+  const palette = coverBackdrop ? current.palette : undefined;
   const bgStart = palette?.darkSurface || "#13151d";
   const bgMid = palette?.dominant || "#1f2436";
   const accent = palette?.accent || "#fa2d48";

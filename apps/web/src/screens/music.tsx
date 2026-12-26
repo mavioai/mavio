@@ -1,7 +1,7 @@
-// Integrated Music Workspace (docs/music.md §6.1):
+// Integrated Music Workspace (docs/music.md §7.2):
 // For You (stats, On Repeat, Sound Groups, Flows), Library (My Library vs Whole Server,
 // high-density track table), Playlists & Flows (Smart Playlists + .nsp import + Flows),
-// Bridge Two Songs & Find Similar By Ear, and Admin Library Management / History Import.
+// and Bridge Two Songs & Find Similar By Ear.
 import { create } from "@bufbuild/protobuf";
 import { durationMs } from "@bufbuild/protobuf/wkt";
 import {
@@ -9,7 +9,6 @@ import {
   errorMessage,
   formatTrackTime,
   type ServerEntry,
-  useAdminServers,
   useBridgeTwoSongs,
   useFindSimilarByEar,
   useFlowActions,
@@ -39,7 +38,7 @@ import { useMusicPlayer } from "../music/music-context.tsx";
 import { Artwork, Button, Group, ItemCard, Loading, minutesText, Row, StatusView } from "../ui.tsx";
 import { input } from "../controls/styles.ts";
 
-type MusicTab = "forYou" | "library" | "playlists" | "sonic" | "manage";
+type MusicTab = "forYou" | "library" | "playlists" | "sonic";
 
 export function MusicScreen() {
   const allLibraries = useLibraries();
@@ -55,7 +54,6 @@ export function MusicScreen() {
   const [selectedServerId, setSelectedServerId] = useState<string>("");
   const activeEntry = musicServers.find((m) => m.server.id === selectedServerId) ?? musicServers[0];
   const [tab, setTab] = useState<MusicTab>("forYou");
-  const adminServers = useAdminServers();
 
   if (musicServers.length === 0) {
     return <StatusView icon="music" title={t("music.title")} message={t("state.empty")} />;
@@ -63,7 +61,6 @@ export function MusicScreen() {
 
   const server = activeEntry!.server;
   const libraryIds = activeEntry!.libraryIds;
-  const isAdmin = adminServers.some((s) => s.id === server.id);
   const linkedAccounts = useLinkedAccounts(server, "music");
   const linkedCount = (linkedAccounts.data ?? []).filter(
     (a) => a.status === 2 || a.status === 3 || a.usingSharedFallback,
@@ -75,7 +72,6 @@ export function MusicScreen() {
     { id: "library", label: t("music.tabLibrary") },
     { id: "playlists", label: t("music.tabPlaylists") },
     { id: "sonic", label: t("music.tabSonic") },
-    ...(isAdmin ? [{ id: "manage" as const, label: t("music.tabManage") }] : []),
   ];
 
   return (
@@ -101,20 +97,20 @@ export function MusicScreen() {
           ))}
         </div>
         <div className="ms-auto flex items-center gap-2">
-          {totalLinkable > 0 && (
-            <Link
-              to="/settings/$section"
-              params={{ section: "music-accounts" }}
-              search={{ server: server.id }}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-md bg-fill px-3 type-callout font-medium text-on-background transition hover:bg-fill-selected"
-            >
-              <Icon name="profile" size={15} />
-              <span>{t("musicAccounts.manageLink")}</span>
+          <Link
+            to="/settings/$section"
+            params={{ section: "music" }}
+            search={{ server: server.id }}
+            className="inline-flex min-h-8 items-center gap-1.5 rounded-md bg-fill px-3 type-callout font-medium text-on-background transition hover:bg-fill-selected"
+          >
+            <Icon name="settings" size={15} />
+            <span>{t("musicSettings.openSettings")}</span>
+            {totalLinkable > 0 && (
               <span className="rounded-full bg-surface-overlay px-1.5 py-0.5 type-caption2 text-text-secondary">
                 {linkedCount}/{totalLinkable}
               </span>
-            </Link>
-          )}
+            )}
+          </Link>
           {musicServers.length > 1 && (
             <select
               value={server.id}
@@ -136,7 +132,6 @@ export function MusicScreen() {
       {tab === "library" && <LibraryTab server={server} libraryIds={libraryIds} />}
       {tab === "playlists" && <PlaylistsAndFlowsTab server={server} defaultLibraryId={libraryIds[0] ?? ""} />}
       {tab === "sonic" && <SonicTab server={server} libraryIds={libraryIds} />}
-      {tab === "manage" && isAdmin && <ManageTab server={server} libraryIds={libraryIds} />}
     </div>
   );
 }
@@ -875,165 +870,6 @@ function SonicTab({ server, libraryIds }: { server: ServerEntry; libraryIds: str
                   })}
                 </div>
               </div>
-            )}
-          </div>
-        </Group>
-      </section>
-    </div>
-  );
-}
-
-function ManageTab({ server, libraryIds }: { server: ServerEntry; libraryIds: string[] }) {
-  const tracksQuery = useServerMusicItems(server, libraryIds, ItemKind.TRACK, 200);
-  const tracks = tracksQuery.data ?? [];
-  const libActions = useMusicLibraryActions(server);
-  const statsActions = useMusicStatsActions(server);
-
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [writeTags, setWriteTags] = useState(true);
-  const [organizeFiles, setOrganizeFiles] = useState(false);
-  const [lastUndoId, setLastUndoId] = useState<string>();
-
-  const [historyFormat, setHistoryFormat] = useState("spotify_json");
-  const [historyText, setHistoryText] = useState("");
-
-  const toggle = (id: string) =>
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-
-  return (
-    <div className="grid gap-8 lg:grid-cols-2">
-      {/* Picard-style Opt-In Library Management */}
-      <section className="flex flex-col gap-4">
-        <h2 className="type-title3">{t("music.tabManage")}</h2>
-        <Group>
-          <div className="flex flex-col gap-3 p-4">
-            <div className="flex flex-wrap gap-4 type-callout">
-              <label className="flex items-center gap-2">
-                <input type="checkbox" checked={writeTags} onChange={(e) => setWriteTags(e.target.checked)} />
-                Write audio tags
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" checked={organizeFiles} onChange={(e) => setOrganizeFiles(e.target.checked)} />
-                Organize file paths
-              </label>
-            </div>
-
-            <div className="max-h-56 overflow-y-auto rounded-lg border border-border">
-              {tracks.map((tr) => (
-                <label key={tr.id} className="flex cursor-pointer items-center gap-2.5 px-3 py-1.5 hover:bg-fill">
-                  <input type="checkbox" checked={selected.has(tr.id)} onChange={() => toggle(tr.id)} />
-                  <span className="truncate type-callout">{tr.name}</span>
-                  <span className="ms-auto truncate type-caption text-text-secondary">{tr.artists[0] ?? ""}</span>
-                </label>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <Button
-                disabled={selected.size === 0 || libActions.previewManage.isPending}
-                onClick={() =>
-                  libActions.previewManage.mutate({
-                    itemIds: [...selected],
-                    writeTags,
-                    organizeFiles,
-                  })
-                }
-              >
-                {t("music.managePreview")} ({selected.size})
-              </Button>
-              {libActions.previewManage.data?.planId && (
-                <Button
-                  variant="secondary"
-                  disabled={libActions.applyManage.isPending}
-                  onClick={() =>
-                    libActions.applyManage.mutate(libActions.previewManage.data!.planId, {
-                      onSuccess: (res) => setLastUndoId(res.undoId),
-                    })
-                  }
-                >
-                  {t("music.manageApply")}
-                </Button>
-              )}
-              {lastUndoId && (
-                <Button
-                  variant="secondary"
-                  className="text-danger"
-                  disabled={libActions.undoManage.isPending}
-                  onClick={() => libActions.undoManage.mutate(lastUndoId, { onSuccess: () => setLastUndoId(undefined) })}
-                >
-                  {t("music.manageUndo")}
-                </Button>
-              )}
-            </div>
-
-            {libActions.previewManage.data && (
-              <div className="flex flex-col gap-2 rounded-lg bg-fill/50 p-3 type-footnote">
-                <div className="font-semibold">
-                  Dry-run Preview ({libActions.previewManage.data.diffs.length} items)
-                </div>
-                {libActions.previewManage.data.diffs.map((d) => (
-                  <div key={d.itemId} className="rounded bg-surface p-2">
-                    <div className="font-mono text-xs text-text-secondary">{d.path}</div>
-                    {d.newPath && d.newPath !== d.path && (
-                      <div className="font-mono text-xs text-accent-text">→ {d.newPath}</div>
-                    )}
-                    {d.tagDiffs.map((td, idx) => (
-                      <div key={idx} className="text-xs">
-                        <strong>{td.field}</strong>: {td.before || "(empty)"} → {td.after}
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </Group>
-      </section>
-
-      {/* Listening History Import */}
-      <section className="flex flex-col gap-4">
-        <h2 className="type-title3">{t("music.importHistory")}</h2>
-        <Group>
-          <div className="flex flex-col gap-3 p-4">
-            <select className={input} value={historyFormat} onChange={(e) => setHistoryFormat(e.target.value)}>
-              <option value="spotify_json">Spotify StreamingHistory JSON</option>
-              <option value="csv">CSV (artist,track,played_at,ms_played)</option>
-            </select>
-            <textarea
-              rows={7}
-              className={`${input} font-mono text-xs`}
-              placeholder={
-                historyFormat === "spotify_json"
-                  ? '[{"artistName":"Artist","trackName":"Song","endTime":"2026-01-01 12:00","msPlayed":180000}]'
-                  : "artist,track,played_at,ms_played\nArtist,Song,2026-01-01T12:00:00Z,180000"
-              }
-              value={historyText}
-              onChange={(e) => setHistoryText(e.target.value)}
-            />
-            <Button
-              disabled={!historyText.trim() || statsActions.importHistory.isPending}
-              onClick={() =>
-                statsActions.importHistory.mutate({
-                  format: historyFormat,
-                  payload: new TextEncoder().encode(historyText),
-                })
-              }
-            >
-              {t("music.importHistory")}
-            </Button>
-            {statsActions.importHistory.data && (
-              <p className="type-callout text-[#34C759]">
-                Imported {statsActions.importHistory.data.importedCount} plays (unmatched:{" "}
-                {statsActions.importHistory.data.unmatchedCount})
-              </p>
-            )}
-            {statsActions.importHistory.isError && (
-              <p className="type-callout text-danger">{errorMessage(statsActions.importHistory.error)}</p>
             )}
           </div>
         </Group>

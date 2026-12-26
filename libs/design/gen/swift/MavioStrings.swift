@@ -1917,11 +1917,184 @@ public enum MavioStrings {
     /// Explanation under the Devices title.
     public static var settingsDevicesMessage: String { NSLocalizedString("settings.devicesMessage", bundle: .module, comment: "") }
 
-    /// Settings section for linking external music service accounts.
+    /// Settings section for music accounts, playback, lyrics, taste and server management.
+    public static var settingsMusic: String { NSLocalizedString("settings.music", bundle: .module, comment: "") }
+
+    /// Explanation under the Music settings title.
+    public static var settingsMusicMessage: String { NSLocalizedString("settings.musicMessage", bundle: .module, comment: "") }
+
+    /// Sub-page title for linking external music service accounts.
     public static var settingsMusicAccounts: String { NSLocalizedString("settings.musicAccounts", bundle: .module, comment: "") }
 
-    /// Explanation under the Music Accounts title.
+    /// Explanation under the External Accounts & Services title.
     public static var settingsMusicAccountsMessage: String { NSLocalizedString("settings.musicAccountsMessage", bundle: .module, comment: "") }
+
+    /// Top group in Music settings for quick switches.
+    public static var musicSettingsQuickGroup: String { NSLocalizedString("musicSettings.quickGroup", bundle: .module, comment: "") }
+
+    /// Group of personal music settings sub-pages.
+    public static var musicSettingsPersonalGroup: String { NSLocalizedString("musicSettings.personalGroup", bundle: .module, comment: "") }
+
+    /// Admin-only group in Music settings.
+    public static var musicSettingsServerGroup: String { NSLocalizedString("musicSettings.serverGroup", bundle: .module, comment: "") }
+
+    /// Label for switching between Whole Server and My Library.
+    public static var musicSettingsLibraryScope: String { NSLocalizedString("musicSettings.libraryScope", bundle: .module, comment: "") }
+
+    /// Helper text for Default Library View.
+    public static var musicSettingsLibraryScopeDetail: String { NSLocalizedString("musicSettings.libraryScopeDetail", bundle: .module, comment: "") }
+
+    /// Option to show the entire server music catalog.
+    public static var musicSettingsScopeServer: String { NSLocalizedString("musicSettings.scopeServer", bundle: .module, comment: "") }
+
+    /// Option to show only albums and tracks added to the user's personal shelf.
+    public static var musicSettingsScopePersonal: String { NSLocalizedString("musicSettings.scopePersonal", bundle: .module, comment: "") }
+
+    /// Switch label for EBU R128 loudness leveling.
+    public static var musicSettingsLoudness: String { NSLocalizedString("musicSettings.loudness", bundle: .module, comment: "") }
+
+    /// Helper text for loudness normalization.
+    public static var musicSettingsLoudnessDetail: String { NSLocalizedString("musicSettings.loudnessDetail", bundle: .module, comment: "") }
+
+    /// Label for crossfade duration between tracks.
+    public static var musicSettingsCrossfade: String { NSLocalizedString("musicSettings.crossfade", bundle: .module, comment: "") }
+
+    /// Crossfade disabled label.
+    public static var musicSettingsCrossfadeOff: String { NSLocalizedString("musicSettings.crossfadeOff", bundle: .module, comment: "") }
+
+    /// Switch label for continuing playback with Song Radio when the queue ends.
+    public static var musicSettingsAutoplayRadio: String { NSLocalizedString("musicSettings.autoplayRadio", bundle: .module, comment: "") }
+
+    /// Helper text for Autoplay Song Radio.
+    public static var musicSettingsAutoplayRadioDetail: String { NSLocalizedString("musicSettings.autoplayRadioDetail", bundle: .module, comment: "") }
+
+    /// Sub-page title for audio quality and 10-band EQ.
+    public static var musicSettingsAudioTitle: String { NSLocalizedString("musicSettings.audioTitle", bundle: .module, comment: "") }
+
+    /// Sub-page description for Audio Quality & Equalizer.
+    public static var musicSettingsAudioMessage: String { NSLocalizedString("musicSettings.audioMessage", bundle: .module, comment: "") }
+
+    /// Label for music streaming quality selector.
+    public static var musicSettingsAudioQuality: String { NSLocalizedString("musicSettings.audioQuality", bundle: .module, comment: "") }
+
+    /// Highest audio quality option.
+    public static var musicSettingsQualityOriginal: String { NSLocalizedString("musicSettings.qualityOriginal", bundle: .module, comment: "") }
+
+    /// High audio quality option.
+    public static var musicSettingsQualityHigh: String { NSLocalizedString("musicSettings.qualityHigh", bundle: .module, comment: "") }
+
+    /// Medium audio quality option.
+    public static var musicSettingsQualityMedium: String { NSLocalizedString("musicSettings.qualityMedium", bundle: .module, comment: "") }
+
+    /// Low audio quality option.
+    public static var musicSettingsQualityLow: String { NSLocalizedString("musicSettings.qualityLow", bundle: .module, comment: "") }
+
+    /// Label for default Mini Player layout.
+    public static var musicSettingsMiniPlayerStyle: String { NSLocalizedString("musicSettings.miniPlayerStyle", bundle: .module, comment: "") }
+
+    /// Full-width bottom bar mini player style.
+    public static var musicSettingsMiniPlayerBar: String { NSLocalizedString("musicSettings.miniPlayerBar", bundle: .module, comment: "") }
+
+    /// Compact floating pill mini player style.
+    public static var musicSettingsMiniPlayerPill: String { NSLocalizedString("musicSettings.miniPlayerPill", bundle: .module, comment: "") }
+
+    /// Group title for 10-band equalizer.
+    public static var musicSettingsEqGroup: String { NSLocalizedString("musicSettings.eqGroup", bundle: .module, comment: "") }
+
+    /// Label for EQ preset selector.
+    public static var musicSettingsEqPreset: String { NSLocalizedString("musicSettings.eqPreset", bundle: .module, comment: "") }
+
+    /// Button to reset all EQ bands to 0 dB.
+    public static var musicSettingsEqReset: String { NSLocalizedString("musicSettings.eqReset", bundle: .module, comment: "") }
+
+    /// Sub-page title for lyrics and visual display preferences.
+    public static var musicSettingsLyricsTitle: String { NSLocalizedString("musicSettings.lyricsTitle", bundle: .module, comment: "") }
+
+    /// Sub-page description for Lyrics & Display.
+    public static var musicSettingsLyricsMessage: String { NSLocalizedString("musicSettings.lyricsMessage", bundle: .module, comment: "") }
+
+    /// Switch label for karaoke word-timed lyrics highlighting.
+    public static var musicSettingsKaraoke: String { NSLocalizedString("musicSettings.karaoke", bundle: .module, comment: "") }
+
+    /// Helper text for word-by-word lyrics highlight.
+    public static var musicSettingsKaraokeDetail: String { NSLocalizedString("musicSettings.karaokeDetail", bundle: .module, comment: "") }
+
+    /// Switch label for bilingual translation line.
+    public static var musicSettingsShowTranslation: String { NSLocalizedString("musicSettings.showTranslation", bundle: .module, comment: "") }
+
+    /// Switch label for romanized pronunciation line.
+    public static var musicSettingsShowRomanization: String { NSLocalizedString("musicSettings.showRomanization", bundle: .module, comment: "") }
+
+    /// Label for lyrics font size.
+    public static var musicSettingsLyricsSize: String { NSLocalizedString("musicSettings.lyricsSize", bundle: .module, comment: "") }
+
+    /// Small font size option.
+    public static var musicSettingsSizeSmall: String { NSLocalizedString("musicSettings.sizeSmall", bundle: .module, comment: "") }
+
+    /// Standard font size option.
+    public static var musicSettingsSizeMedium: String { NSLocalizedString("musicSettings.sizeMedium", bundle: .module, comment: "") }
+
+    /// Large font size option.
+    public static var musicSettingsSizeLarge: String { NSLocalizedString("musicSettings.sizeLarge", bundle: .module, comment: "") }
+
+    /// Switch label for cover-palette fluid backdrop.
+    public static var musicSettingsCoverBackdrop: String { NSLocalizedString("musicSettings.coverBackdrop", bundle: .module, comment: "") }
+
+    /// Helper text for dynamic cover backdrop.
+    public static var musicSettingsCoverBackdropDetail: String { NSLocalizedString("musicSettings.coverBackdropDetail", bundle: .module, comment: "") }
+
+    /// Sub-page title for music taste profile and Sound Groups.
+    public static var musicSettingsTasteTitle: String { NSLocalizedString("musicSettings.tasteTitle", bundle: .module, comment: "") }
+
+    /// Sub-page description for Discovery & Taste.
+    public static var musicSettingsTasteMessage: String { NSLocalizedString("musicSettings.tasteMessage", bundle: .module, comment: "") }
+
+    /// Button to recompute music taste groups.
+    public static var musicSettingsRebuildTaste: String { NSLocalizedString("musicSettings.rebuildTaste", bundle: .module, comment: "") }
+
+    /// Group title for user's top genres.
+    public static var musicSettingsTopGenres: String { NSLocalizedString("musicSettings.topGenres", bundle: .module, comment: "") }
+
+    /// Group title for clustered Sound Groups.
+    public static var musicSettingsSoundGroups: String { NSLocalizedString("musicSettings.soundGroups", bundle: .module, comment: "") }
+
+    /// Sub-page title for listening history import and scrobbling.
+    public static var musicSettingsHistoryTitle: String { NSLocalizedString("musicSettings.historyTitle", bundle: .module, comment: "") }
+
+    /// Sub-page description for Listening History & Import.
+    public static var musicSettingsHistoryMessage: String { NSLocalizedString("musicSettings.historyMessage", bundle: .module, comment: "") }
+
+    /// Label for history import file format.
+    public static var musicSettingsHistoryFormat: String { NSLocalizedString("musicSettings.historyFormat", bundle: .module, comment: "") }
+
+    /// Result summary after importing listening history.
+    public static func musicSettingsHistoryImportSuccess(imported: String, unmatched: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("musicSettings.historyImportSuccess", bundle: .module, comment: ""), imported, unmatched)
+    }
+
+    /// Footer explaining personal scrobbling.
+    public static var musicSettingsScrobbleHint: String { NSLocalizedString("musicSettings.scrobbleHint", bundle: .module, comment: "") }
+
+    /// Admin sub-page title for installed music plugins and containers.
+    public static var musicSettingsPluginsTitle: String { NSLocalizedString("musicSettings.pluginsTitle", bundle: .module, comment: "") }
+
+    /// Admin sub-page description for Music Plugins & Containers.
+    public static var musicSettingsPluginsMessage: String { NSLocalizedString("musicSettings.pluginsMessage", bundle: .module, comment: "") }
+
+    /// Group title for music plugin containers such as bgutil-pot and slskd.
+    public static var musicSettingsContainersGroup: String { NSLocalizedString("musicSettings.containersGroup", bundle: .module, comment: "") }
+
+    /// Link to full Plugins management.
+    public static var musicSettingsOpenPlugins: String { NSLocalizedString("musicSettings.openPlugins", bundle: .module, comment: "") }
+
+    /// Admin sub-page title for Picard-style tag writing and file organization.
+    public static var musicSettingsManageTitle: String { NSLocalizedString("musicSettings.manageTitle", bundle: .module, comment: "") }
+
+    /// Admin sub-page description for Library Management & Tag Writing.
+    public static var musicSettingsManageMessage: String { NSLocalizedString("musicSettings.manageMessage", bundle: .module, comment: "") }
+
+    /// Shortcut button in Music screen header to open Music settings.
+    public static var musicSettingsOpenSettings: String { NSLocalizedString("musicSettings.openSettings", bundle: .module, comment: "") }
 
     /// Empty state when no music plugins with account linking are running.
     public static var musicAccountsEmpty: String { NSLocalizedString("musicAccounts.empty", bundle: .module, comment: "") }

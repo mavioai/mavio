@@ -16,6 +16,57 @@ export type Appearance = "system" | "light" | "dark";
 /** The highest bitrate streamed to this browser, by name. */
 export type Quality = "original" | "auto" | "1080p" | "720p" | "480p";
 
+/** The highest audio streaming quality for music playback on this device. */
+export type AudioQuality = "original" | "high" | "medium" | "low";
+
+/** Font size of synced music lyrics on this device. */
+export type LyricsSize = "small" | "medium" | "large";
+
+/** Music playback, equalizer, lyrics and visual preferences stored on this device. */
+export interface MusicPrefs {
+  audioQuality: AudioQuality;
+  loudnessNorm: boolean;
+  crossfadeSec: number;
+  autoplayRadio: boolean;
+  eqPreset: string;
+  eqGains: number[];
+  miniPlayerStyle: "bar" | "pill";
+  karaokeHighlight: boolean;
+  showTranslation: boolean;
+  showRomanization: boolean;
+  lyricsSize: LyricsSize;
+  coverBackdrop: boolean;
+}
+
+export const defaultMusicPrefs: MusicPrefs = {
+  audioQuality: "original",
+  loudnessNorm: true,
+  crossfadeSec: 2,
+  autoplayRadio: true,
+  eqPreset: "flat",
+  eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  miniPlayerStyle: "bar",
+  karaokeHighlight: true,
+  showTranslation: true,
+  showRomanization: true,
+  lyricsSize: "medium",
+  coverBackdrop: true,
+};
+
+/** Audio bitrate cap (bits/s) for a MusicPrefs.audioQuality selection. */
+export function audioQualityBitrate(q: AudioQuality): number {
+  switch (q) {
+    case "high":
+      return 320_000;
+    case "medium":
+      return 192_000;
+    case "low":
+      return 128_000;
+    default:
+      return 200_000_000;
+  }
+}
+
 /** The bitrate each quality allows, in bits per second; Auto's from a server on the internet. */
 export const qualityBitrates: Record<Quality, number> = {
   original: 200_000_000,
@@ -70,14 +121,21 @@ export interface Prefs {
   pinned: string[];
   /** The subtitle style this browser keeps for itself, in place of the account's; undefined for the account's. */
   subtitleLook?: Look;
+  /** Music playback, EQ, lyrics and display preferences for this device. */
+  music: MusicPrefs;
 }
 
 const key = prefsKey;
-const defaults: Prefs = { appearance: "system", language: "system", tv: false, sidebar: true, quality: "auto", autoplayNext: true, volume: 1, tvKeyboard: "letters", pinned: [] };
+const defaults: Prefs = { appearance: "system", language: "system", tv: false, sidebar: true, quality: "auto", autoplayNext: true, volume: 1, tvKeyboard: "letters", pinned: [], music: defaultMusicPrefs };
 
 function read(): Prefs {
   try {
-    return { ...defaults, ...(JSON.parse(localStorage.getItem(key) ?? "{}") as Partial<Prefs>) };
+    const raw = JSON.parse(localStorage.getItem(key) ?? "{}") as Partial<Prefs>;
+    return {
+      ...defaults,
+      ...raw,
+      music: { ...defaultMusicPrefs, ...(raw.music ?? {}) },
+    };
   } catch {
     return defaults;
   }
@@ -114,6 +172,11 @@ export function setPrefs(change: Partial<Prefs>) {
   }
   applyTheme();
   for (const l of listeners) l();
+}
+
+/** Updates one or more music preferences for this device. */
+export function setMusicPrefs(change: Partial<MusicPrefs>) {
+  setPrefs({ music: { ...current.music, ...change } });
 }
 
 /** The narrowest and widest the sidebars are dragged to, in pixels. */

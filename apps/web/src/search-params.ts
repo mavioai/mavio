@@ -29,6 +29,8 @@ export interface SettingsSearch {
   acquisition?: string;
   /** Subtitles: the page shown, and the profile on it. */
   subtitles?: string;
+  /** Music: the sub-page shown (accounts, audio, lyrics, taste, history, plugins, manage). */
+  music?: string;
   /** The profile, format or other object a page shows; in Plugins, the object of the configuration's lists opened, by its id, as an indexer. */
   id?: string;
   /** AI: the conversation shown. */
@@ -59,6 +61,7 @@ export function settingsSearch(s: Record<string, unknown>): SettingsSearch {
     remote: str(s.remote),
     acquisition: str(s.acquisition),
     subtitles: str(s.subtitles),
+    music: str(s.music),
     id: str(s.id),
     conversation: str(s.conversation),
     view: choice(s.view),

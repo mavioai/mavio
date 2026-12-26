@@ -4,6 +4,7 @@
 import { durationMs } from "@bufbuild/protobuf/wkt";
 import {
   artwork,
+  capabilities,
   Playback,
   type ServerEntry,
   useServersStore,
@@ -15,6 +16,7 @@ import { PlayQueueService, RepeatMode } from "@mavio/proto/mavio/playback/v1/pla
 import { useLocation } from "@tanstack/react-router";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
+import { audioQualityBitrate, prefs, setMusicPrefs, usePrefs } from "../prefs.ts";
 import { EQ_PRESETS, MusicAudioEngine } from "./audio-engine.ts";
 import { FullPlayer } from "./full-player.tsx";
 import { MiniPlayer } from "./mini-player.tsx";
@@ -79,6 +81,7 @@ export function useMusicPlayer(): MusicPlayerValue {
 export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const servers = useServersStore();
   const { pathname } = useLocation();
+  const musicPrefs = usePrefs().music;
   const [server, setServer] = useState<ServerEntry>();
   const [queue, setQueue] = useState<Item[]>([]);
   const [index, setIndex] = useState(-1);
@@ -89,13 +92,14 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const [repeat, setRepeat] = useState<RepeatMode>(RepeatMode.OFF);
   const [volume, setVolumeState] = useState(0.9);
   const [muted, setMutedState] = useState(false);
-  const [loudnessNorm, setLoudnessNormState] = useState(true);
-  const [crossfadeSec, setCrossfadeSec] = useState(2);
-  const [eqPreset, setEqPreset] = useState("flat");
-  const [eqGains, setEqGains] = useState<number[]>(() => [...EQ_PRESETS.flat.gains]);
-  const [viewMode, setViewMode] = useState<PlayerViewMode>("bar");
+  const [viewMode, setViewMode] = useState<PlayerViewMode>(() => prefs().music.miniPlayerStyle);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("none");
   const [error, setError] = useState<string>();
+
+  const loudnessNorm = musicPrefs.loudnessNorm;
+  const crossfadeSec = musicPrefs.crossfadeSec;
+  const eqPreset = musicPrefs.eqPreset;
+  const eqGains = musicPrefs.eqGains;
 
   const current = index >= 0 && index < queue.length ? queue[index] : undefined;
   const analysisQuery = useTrackAnalysis(server, current?.id, !!current);
@@ -146,6 +150,15 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => () => engine.dispose(), [engine]);
+
+  // Keep live AudioEngine synchronized with persisted MusicPrefs (changed in Settings or EQ drawer).
+  useEffect(() => {
+    engine.setLoudnessEnabled(musicPrefs.loudnessNorm);
+  }, [engine, musicPrefs.loudnessNorm]);
+
+  useEffect(() => {
+    engine.setEqGains(musicPrefs.eqGains);
+  }, [engine, musicPrefs.eqGains]);
 
   // Persist play queue to server when queue/index/mode changes.
   const persistQueue = useCallback(
@@ -203,7 +216,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           servers,
           srv,
           track.id,
-          { mediaSourceId: source?.id },
+          { mediaSourceId: source?.id, capabilities: capabilities(undefined, audioQualityBitrate(prefs().music.audioQuality)) },
           () => ({ positionMs: stateRef.current.positionMs, paused: !stateRef.current.playing }),
         );
         if (seq !== loadSeqRef.current) {
@@ -254,13 +267,34 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (nextIdx === st.index) nextIdx = (st.index + 1) % st.queue.length;
     } else if (nextIdx >= st.queue.length) {
       if (st.repeat === RepeatMode.ALL) nextIdx = 0;
-      else {
+      else if (prefs().music.autoplayRadio && st.queue[st.index]) {
+        const seed = st.queue[st.index]!;
+        void servers
+          .client(MusicLibraryService, st.server)
+          .getSongRadio({ seedItemId: seed.id, limit: 15 })
+          .then((resp) => {
+            const seen = new Set(st.queue.map((t) => t.id));
+            const fresh = resp.tracks.filter((t) => !seen.has(t.id));
+            if (fresh.length === 0) {
+              engine.pause();
+              return;
+            }
+            const nextQueue = [...st.queue, ...fresh];
+            const target = st.queue.length;
+            setQueue(nextQueue);
+            setIndex(target);
+            persistQueue(st.server, nextQueue, target, st.shuffle, st.repeat, 0);
+            void loadAndPlay(st.server!, nextQueue[target]!, st.crossfadeSec);
+          })
+          .catch(() => engine.pause());
+        return;
+      } else {
         engine.pause();
         return;
       }
     }
     jumpTo(nextIdx);
-  }, [engine, jumpTo]);
+  }, [engine, jumpTo, loadAndPlay, persistQueue, servers]);
 
   const prev = useCallback(() => {
     const st = stateRef.current;
@@ -386,32 +420,33 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
 
   const setLoudnessNorm = useCallback(
     (on: boolean) => {
-      setLoudnessNormState(on);
+      setMusicPrefs({ loudnessNorm: on });
       engine.setLoudnessEnabled(on);
     },
     [engine],
   );
 
+  const setCrossfadeSec = useCallback((sec: number) => {
+    setMusicPrefs({ crossfadeSec: sec });
+  }, []);
+
   const selectEqPreset = useCallback(
     (preset: string) => {
       const def = EQ_PRESETS[preset];
       if (!def) return;
-      setEqPreset(preset);
-      setEqGains([...def.gains]);
-      engine.setEqGains(def.gains);
+      const gains = [...def.gains];
+      setMusicPrefs({ eqPreset: preset, eqGains: gains });
+      engine.setEqGains(gains);
     },
     [engine],
   );
 
   const setEqBand = useCallback(
     (bandIndex: number, gainDb: number) => {
-      setEqPreset("custom");
-      setEqGains((prev) => {
-        const next = [...prev];
-        next[bandIndex] = gainDb;
-        engine.setEqGains(next);
-        return next;
-      });
+      const next = [...prefs().music.eqGains];
+      next[bandIndex] = gainDb;
+      setMusicPrefs({ eqPreset: "custom", eqGains: next });
+      engine.setEqGains(next);
     },
     [engine],
   );
