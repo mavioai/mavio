@@ -173,15 +173,15 @@ func leftOut(enabled bool, failure string, until *timestamppb.Timestamp) string 
 }
 
 func (a *App) profileService(id string) acquisitionv1connect.ProfileServiceClient {
-	return acquisitionv1connect.NewProfileServiceClient(a.connectHTTP(), serverURL(id))
+	return acquisitionv1connect.NewProfileServiceClient(a.connectClient(id))
 }
 
 func (a *App) releaseService(id string) acquisitionv1connect.ReleaseServiceClient {
-	return acquisitionv1connect.NewReleaseServiceClient(a.connectHTTP(), serverURL(id))
+	return acquisitionv1connect.NewReleaseServiceClient(a.connectClient(id))
 }
 
 func (a *App) downloadService(id string) acquisitionv1connect.DownloadServiceClient {
-	return acquisitionv1connect.NewDownloadServiceClient(a.connectHTTP(), serverURL(id))
+	return acquisitionv1connect.NewDownloadServiceClient(a.connectClient(id))
 }
 
 // acquisitionPath returns the path of a page of the settings' Acquisition,

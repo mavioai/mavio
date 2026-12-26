@@ -7,7 +7,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	storagev1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/storage/v1"
 )
@@ -73,7 +73,7 @@ func (s *fakeStorage) UpdateRemote(_ context.Context, r *storagev1.UpdateRemoteR
 	defer s.f.mu.Unlock()
 	i := slices.IndexFunc(s.f.remotes, func(x *storagev1.Remote) bool { return x.GetName() == r.GetName() })
 	if i < 0 {
-		return nil, connect.NewError(connect.CodeNotFound, nil)
+		return nil, connect.NewError(connect.CodeNotFound, "")
 	}
 	params := maps.Clone(s.f.remotes[i].GetParameters())
 	if params == nil {

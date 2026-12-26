@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -40,7 +40,7 @@ func newFakeIssues(user string) *fakeIssues {
 func (s *fakeIssues) find(id string) (*acquisitionv1.Issue, error) {
 	i := slices.IndexFunc(s.issues, func(x *acquisitionv1.Issue) bool { return x.GetId() == id })
 	if i < 0 {
-		return nil, connect.NewError(connect.CodeNotFound, nil)
+		return nil, connect.NewError(connect.CodeNotFound, "")
 	}
 	return s.issues[i], nil
 }

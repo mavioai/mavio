@@ -67,19 +67,19 @@ type adminState struct {
 }
 
 func (a *App) systemService(id string) systemv1connect.SystemServiceClient {
-	return systemv1connect.NewSystemServiceClient(a.connectHTTP(), serverURL(id))
+	return systemv1connect.NewSystemServiceClient(a.connectClient(id))
 }
 
 func (a *App) taskService(id string) systemv1connect.TaskServiceClient {
-	return systemv1connect.NewTaskServiceClient(a.connectHTTP(), serverURL(id))
+	return systemv1connect.NewTaskServiceClient(a.connectClient(id))
 }
 
 func (a *App) activityService(id string) systemv1connect.ActivityServiceClient {
-	return systemv1connect.NewActivityServiceClient(a.connectHTTP(), serverURL(id))
+	return systemv1connect.NewActivityServiceClient(a.connectClient(id))
 }
 
 func (a *App) libraryService(id string) libraryv1connect.LibraryServiceClient {
-	return libraryv1connect.NewLibraryServiceClient(a.connectHTTP(), serverURL(id))
+	return libraryv1connect.NewLibraryServiceClient(a.connectClient(id))
 }
 
 // fromNow tells how long ago, or how soon, a time is, as the web UI's

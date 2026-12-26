@@ -4,13 +4,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/http/httptest"
 	"slices"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -49,18 +49,20 @@ type fakeSessions struct {
 
 // apiHandler returns the fake server's Connect handlers.
 func (f *fakeCore) apiHandler() http.Handler {
-	mux := http.NewServeMux()
+	s := connect.NewServer()
 	api := &fakeAPI{f: f}
-	mux.Handle(libraryv1connect.NewItemServiceHandler(api))
-	mux.Handle(userv1connect.NewUserServiceHandler(&fakeUsers{f: f}))
-	mux.Handle(sessionv1connect.NewSessionServiceHandler(&fakeSessions{f: f}))
-	f.handleAdmin(mux)
-	f.handleDiscover(mux)
-	f.handleLists(mux)
-	f.handleMetadata(mux)
-	f.handleJAV(mux)
+	libraryv1connect.RegisterItemServiceHandler(s, api)
+	userv1connect.RegisterUserServiceHandler(s, &fakeUsers{f: f})
+	sessionv1connect.RegisterSessionServiceHandler(s, &fakeSessions{f: f})
+	f.handleAdmin(s)
+	f.handleDiscover(s)
+	f.handleLists(s)
+	f.handleMetadata(s)
+	f.handleJAV(s)
 	f.assistant = &fakeAssistant{f: f}
-	mux.Handle(assistantv1connect.NewAssistantServiceHandler(f.assistant))
+	assistantv1connect.RegisterAssistantServiceHandler(s, f.assistant)
+	mux := http.NewServeMux()
+	connecthttp.Mount(mux, s)
 	f.users = fakeUserList()
 	f.prefs = userv1.PlaybackPreferences_builder{
 		AudioLanguages: []string{"jpn", "eng"}, SubtitleLanguages: []string{"eng"},
@@ -187,7 +189,7 @@ func (api *fakeAPI) credit(id string, kind libraryv1.CreditKind, role string, or
 
 func (api *fakeAPI) GetItem(_ context.Context, r *libraryv1.GetItemRequest) (*libraryv1.GetItemResponse, error) {
 	if _, ok := api.f.s.Items[r.GetId()]; !ok {
-		return nil, connect.NewError(connect.CodeNotFound, nil)
+		return nil, connect.NewError(connect.CodeNotFound, "")
 	}
 	it := api.item(r.GetId())
 	it.SetStudios([]string{"Northlight Pictures"})
@@ -233,7 +235,7 @@ func (api *fakeAPI) GetItem(_ context.Context, r *libraryv1.GetItemRequest) (*li
 func (api *fakeAPI) GetPerson(_ context.Context, r *libraryv1.GetPersonRequest) (*libraryv1.GetPersonResponse, error) {
 	p := api.person(r.GetId())
 	if p == nil {
-		return nil, connect.NewError(connect.CodeNotFound, nil)
+		return nil, connect.NewError(connect.CodeNotFound, "")
 	}
 	return libraryv1.GetPersonResponse_builder{Person: p}.Build(), nil
 }
@@ -241,7 +243,7 @@ func (api *fakeAPI) GetPerson(_ context.Context, r *libraryv1.GetPersonRequest) 
 func (api *fakeAPI) ListItems(_ context.Context, r *libraryv1.ListItemsRequest) (*libraryv1.ListItemsResponse, error) {
 	// As the server's query (core.ItemQuery.Validate).
 	if r.GetRecursive() && r.GetParentId() == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("invalid: recursive query without a parent"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "invalid: recursive query without a parent")
 	}
 	var items []*libraryv1.Item
 	switch {

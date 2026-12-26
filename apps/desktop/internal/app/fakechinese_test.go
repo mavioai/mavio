@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
@@ -62,7 +62,7 @@ func (f *fakeRules) CreateTitleRule(_ context.Context, r *acquisitionv1.CreateTi
 	defer f.mu.Unlock()
 	x := proto.CloneOf(r.GetRule())
 	if x.HasId() {
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("a new rule has no ID"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "a new rule has no ID")
 	}
 	x.SetId(f.id())
 	x.SetKind(acquisitionv1.TitleRuleKind_TITLE_RULE_KIND_REPLACE)
@@ -75,7 +75,7 @@ func (f *fakeRules) UpdateTitleRule(_ context.Context, r *acquisitionv1.UpdateTi
 	defer f.mu.Unlock()
 	i := slices.IndexFunc(f.titles, func(x *acquisitionv1.TitleRule) bool { return x.GetId() == r.GetRule().GetId() })
 	if i < 0 {
-		return nil, connect.NewError(connect.CodeNotFound, nil)
+		return nil, connect.NewError(connect.CodeNotFound, "")
 	}
 	f.titles[i] = proto.CloneOf(r.GetRule())
 	return acquisitionv1.UpdateTitleRuleResponse_builder{Rule: f.titles[i]}.Build(), nil
@@ -123,7 +123,7 @@ func (f *fakeRules) CreateLibraryRule(_ context.Context, r *acquisitionv1.Create
 	defer f.mu.Unlock()
 	x := proto.CloneOf(r.GetRule())
 	if x.HasId() || x.HasQualityProfileId() && x.GetQualityProfileId() == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("a field set empty"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "a field set empty")
 	}
 	x.SetId(f.id())
 	f.library = append(f.library, x)
@@ -135,7 +135,7 @@ func (f *fakeRules) UpdateLibraryRule(_ context.Context, r *acquisitionv1.Update
 	defer f.mu.Unlock()
 	i := slices.IndexFunc(f.library, func(x *acquisitionv1.LibraryRule) bool { return x.GetId() == r.GetRule().GetId() })
 	if i < 0 {
-		return nil, connect.NewError(connect.CodeNotFound, nil)
+		return nil, connect.NewError(connect.CodeNotFound, "")
 	}
 	f.library[i] = proto.CloneOf(r.GetRule())
 	return acquisitionv1.UpdateLibraryRuleResponse_builder{Rule: f.library[i]}.Build(), nil

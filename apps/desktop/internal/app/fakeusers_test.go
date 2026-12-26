@@ -5,7 +5,7 @@ import (
 	"slices"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	systemv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1"
@@ -43,7 +43,7 @@ func (u *fakeUsers) ListUsers(context.Context, *userv1.ListUsersRequest) (*userv
 func (u *fakeUsers) find(id string) (*userv1.User, error) {
 	i := slices.IndexFunc(u.f.users, func(x *userv1.User) bool { return x.GetId() == id })
 	if i < 0 {
-		return nil, connect.NewError(connect.CodeNotFound, nil)
+		return nil, connect.NewError(connect.CodeNotFound, "")
 	}
 	return u.f.users[i], nil
 }

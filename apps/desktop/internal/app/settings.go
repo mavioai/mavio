@@ -26,12 +26,12 @@ import (
 
 // userService returns the UserService client of the server with id.
 func (a *App) userService(id string) userv1connect.UserServiceClient {
-	return userv1connect.NewUserServiceClient(a.connectHTTP(), serverURL(id))
+	return userv1connect.NewUserServiceClient(a.connectClient(id))
 }
 
 // sessionService returns the SessionService client of the server with id.
 func (a *App) sessionService(id string) sessionv1connect.SessionServiceClient {
-	return sessionv1connect.NewSessionServiceClient(a.connectHTTP(), serverURL(id))
+	return sessionv1connect.NewSessionServiceClient(a.connectClient(id))
 }
 
 // settingsSection is a section of the settings, as the web UI's.

@@ -2,9 +2,10 @@ package app
 
 import (
 	"context"
-	"net/http"
 	"slices"
 	"time"
+
+	"connectrpc.com/connect/v2"
 
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -44,20 +45,20 @@ type fakeLibraries struct {
 }
 
 // handleAdmin adds the handlers of the server's administration to mux.
-func (f *fakeCore) handleAdmin(mux *http.ServeMux) {
-	mux.Handle(systemv1connect.NewSystemServiceHandler(&fakeSystem{f: f}))
-	mux.Handle(systemv1connect.NewTaskServiceHandler(&fakeTasks{f: f}))
-	mux.Handle(systemv1connect.NewActivityServiceHandler(&fakeActivity{f: f}))
-	mux.Handle(libraryv1connect.NewLibraryServiceHandler(&fakeLibraries{f: f}))
-	mux.Handle(storagev1connect.NewStorageServiceHandler(&fakeStorage{f: f}))
-	mux.Handle(systemv1connect.NewPluginManagementServiceHandler(&fakePlugins{f: f}))
-	mux.Handle(authv1connect.NewAuthServiceHandler(&fakeAuth{f: f}))
-	mux.Handle(systemv1connect.NewProxyServiceHandler(&fakeProxies{f: f}))
-	mux.Handle(playbackv1connect.NewPlaybackServiceHandler(&fakePlayback{f: f}))
+func (f *fakeCore) handleAdmin(s *connect.Server) {
+	systemv1connect.RegisterSystemServiceHandler(s, &fakeSystem{f: f})
+	systemv1connect.RegisterTaskServiceHandler(s, &fakeTasks{f: f})
+	systemv1connect.RegisterActivityServiceHandler(s, &fakeActivity{f: f})
+	libraryv1connect.RegisterLibraryServiceHandler(s, &fakeLibraries{f: f})
+	storagev1connect.RegisterStorageServiceHandler(s, &fakeStorage{f: f})
+	systemv1connect.RegisterPluginManagementServiceHandler(s, &fakePlugins{f: f})
+	authv1connect.RegisterAuthServiceHandler(s, &fakeAuth{f: f})
+	systemv1connect.RegisterProxyServiceHandler(s, &fakeProxies{f: f})
+	playbackv1connect.RegisterPlaybackServiceHandler(s, &fakePlayback{f: f})
 	f.backups = newFakeBackups()
 	f.plugins = newFakePluginState()
-	mux.Handle(systemv1connect.NewBackupServiceHandler(f.backups))
-	f.handleAcquisition(mux)
+	systemv1connect.RegisterBackupServiceHandler(s, f.backups)
+	f.handleAcquisition(s)
 	f.libraries = fakeLibraryList()
 	f.general, f.transcoding = fakeGeneralSettings(), fakeTranscodingSettings()
 	f.apiKeys = fakeApiKeyList()

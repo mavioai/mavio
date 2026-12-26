@@ -11,7 +11,6 @@ import (
 	"strings"
 	"sync"
 
-	"connectrpc.com/connect"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/libs/client-rust/capi"
@@ -65,7 +64,7 @@ func (a *fakeAssistant) voiceRequests() []*assistantv1.StartVoiceSessionRequest 
 	return append([]*assistantv1.StartVoiceSessionRequest(nil), a.voices...)
 }
 
-func (a *fakeAssistant) Ask(_ context.Context, req *assistantv1.AskRequest, stream *connect.ServerStream[assistantv1.AskResponse]) error {
+func (a *fakeAssistant) Ask(_ context.Context, req *assistantv1.AskRequest, stream assistantv1connect.AssistantServiceAskServerStream) error {
 	a.mu.Lock()
 	a.asks = append(a.asks, req)
 	a.mu.Unlock()

@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"io"
 	"math"
 	"slices"
 	"strconv"
@@ -112,7 +113,7 @@ type toolLine struct {
 }
 
 func (a *App) assistantService(id string) assistantv1connect.AssistantServiceClient {
-	return assistantv1connect.NewAssistantServiceClient(a.connectHTTP(), serverURL(id))
+	return assistantv1connect.NewAssistantServiceClient(a.connectClient(id))
 }
 
 // assistantServer returns the server the assistant asks: the page's, else
@@ -397,11 +398,16 @@ func (a *App) askServer(ctx context.Context, run int, server string, req *assist
 	}
 	stream, err := a.assistantService(server).Ask(ctx, req)
 	if err == nil {
-		for stream.Receive() {
-			ev := stream.Msg()
+		for {
+			ev, rerr := stream.Receive()
+			if rerr != nil {
+				if !errors.Is(rerr, io.EOF) {
+					err = rerr
+				}
+				break
+			}
 			update(func() { a.assistantEvent(server, ev) })
 		}
-		err = stream.Err()
 		_ = stream.Close()
 	}
 	if errors.Is(err, context.Canceled) {

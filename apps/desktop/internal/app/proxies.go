@@ -75,7 +75,7 @@ func proxyAddress(p *systemv1.Proxy) string {
 }
 
 func (a *App) proxyService(id string) systemv1connect.ProxyServiceClient {
-	return systemv1connect.NewProxyServiceClient(a.connectHTTP(), serverURL(id))
+	return systemv1connect.NewProxyServiceClient(a.connectClient(id))
 }
 
 // proxies loads the proxies of the server chosen: the system proxy, then

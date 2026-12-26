@@ -2,6 +2,8 @@ package app
 
 import (
 	"context"
+	"errors"
+	"io"
 	"net/url"
 	"regexp"
 	"slices"
@@ -9,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
@@ -488,14 +490,19 @@ func (a *App) streamReleases(ctx context.Context, server, id string, part func(*
 	stream, err := a.releaseService(server).StreamSearchReleases(ctx, acquisitionv1.StreamSearchReleasesRequest_builder{Search: search}.Build())
 	var last *acquisitionv1.StreamSearchReleasesResponse
 	if err == nil {
-		for stream.Receive() {
-			m := stream.Msg()
+		for {
+			m, rerr := stream.Receive()
+			if rerr != nil {
+				if !errors.Is(rerr, io.EOF) {
+					err = rerr
+				}
+				break
+			}
 			last = m
 			if m.GetWaiting() > 0 {
 				a.opts.Update(func() { part(m) })
 			}
 		}
-		err = stream.Err()
 		_ = stream.Close()
 	}
 	if err == nil || last != nil || ctx.Err() != nil {

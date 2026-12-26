@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
 
@@ -99,7 +99,7 @@ func (f *fakeAI) SetAiApiKey(_ context.Context, r *systemv1.SetAiApiKeyRequest) 
 	defer f.mu.Unlock()
 	p := f.provider(r.GetProvider())
 	if p == nil {
-		return nil, connect.NewError(connect.CodeNotFound, nil)
+		return nil, connect.NewError(connect.CodeNotFound, "")
 	}
 	f.keys[p.GetId()] = r.GetKey()
 	p.SetCredential(pluginv1.AiCredential_AI_CREDENTIAL_API_KEY)
@@ -124,7 +124,7 @@ func (f *fakeAI) StartAiLogin(context.Context, *systemv1.StartAiLoginRequest) (*
 
 // WatchAiLogin shows the login's page and asks for its code, and once
 // answered succeeds.
-func (f *fakeAI) WatchAiLogin(ctx context.Context, _ *systemv1.WatchAiLoginRequest, stream *connect.ServerStream[systemv1.WatchAiLoginResponse]) error {
+func (f *fakeAI) WatchAiLogin(ctx context.Context, _ *systemv1.WatchAiLoginRequest, stream systemv1connect.AiProviderServiceWatchAiLoginServerStream) error {
 	events := []*pluginv1.AiLoginEvent{pluginv1.AiLoginEvent_builder{Url: pluginv1.AiLoginUrl_builder{
 		Url: new("https://auth.example.test/authorize?client_id=mavio"), Instructions: new("Sign in on the page."),
 	}.Build()}.Build()}
@@ -140,7 +140,7 @@ func (f *fakeAI) WatchAiLogin(ctx context.Context, _ *systemv1.WatchAiLoginReque
 		return ctx.Err()
 	case <-f.answered:
 	case <-time.After(30 * time.Second):
-		return connect.NewError(connect.CodeDeadlineExceeded, nil)
+		return connect.NewError(connect.CodeDeadlineExceeded, "")
 	}
 	return stream.Send(systemv1.WatchAiLoginResponse_builder{State: new(pluginv1.AiLoginState_AI_LOGIN_STATE_SUCCEEDED), Events: events}.Build())
 }

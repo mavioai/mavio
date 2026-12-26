@@ -11,7 +11,7 @@ import (
 
 // itemService returns the ItemService client of the server with id.
 func (a *App) itemService(id string) libraryv1connect.ItemServiceClient {
-	return libraryv1connect.NewItemServiceClient(a.connectHTTP(), serverURL(id))
+	return libraryv1connect.NewItemServiceClient(a.connectClient(id))
 }
 
 // imageOf returns an item's or person's first image of a kind that has a

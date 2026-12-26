@@ -57,7 +57,7 @@ var issueTypes = []struct {
 }
 
 func (a *App) issueService(id string) acquisitionv1connect.IssueServiceClient {
-	return acquisitionv1connect.NewIssueServiceClient(a.connectHTTP(), serverURL(id))
+	return acquisitionv1connect.NewIssueServiceClient(a.connectClient(id))
 }
 
 // reportable reports whether problems are reported with items of a kind.

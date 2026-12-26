@@ -2,13 +2,12 @@ package app
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"slices"
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -62,7 +61,7 @@ func (f *fakeConversations) GetAiConversation(_ context.Context, r *systemv1.Get
 			return systemv1.GetAiConversationResponse_builder{Conversation: s, Messages: slices.Clone(f.messages[s.GetId()])}.Build(), nil
 		}
 	}
-	return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("conversation %s", r.GetId()))
+	return nil, connect.Errorf(connect.CodeNotFound, "conversation %s", r.GetId())
 }
 
 func (f *fakeConversations) CreateAiConversation(_ context.Context, r *systemv1.CreateAiConversationRequest) (*systemv1.CreateAiConversationResponse, error) {
@@ -78,7 +77,7 @@ func (f *fakeConversations) CreateAiConversation(_ context.Context, r *systemv1.
 	return systemv1.CreateAiConversationResponse_builder{Conversation: s}.Build(), nil
 }
 
-func (f *fakeConversations) SendAiMessage(_ context.Context, r *systemv1.SendAiMessageRequest, stream *connect.ServerStream[systemv1.SendAiMessageResponse]) error {
+func (f *fakeConversations) SendAiMessage(_ context.Context, r *systemv1.SendAiMessageRequest, stream systemv1connect.AiConversationServiceSendAiMessageServerStream) error {
 	f.mu.Lock()
 	fail := f.fail
 	f.mu.Unlock()
@@ -88,7 +87,7 @@ func (f *fakeConversations) SendAiMessage(_ context.Context, r *systemv1.SendAiM
 		f.messages[r.GetConversationId()] = append(f.messages[r.GetConversationId()], pluginv1.AgentMessage_builder{
 			Role: new(pluginv1.AiRole_AI_ROLE_USER), Text: new(r.GetText()), Time: timestamppb.Now(), Error: &fail,
 		}.Build())
-		return connect.NewError(connect.CodeUnavailable, errors.New(fail))
+		return connect.NewError(connect.CodeUnavailable, fail)
 	}
 	answer := "You said: " + r.GetText()
 	for _, part := range []string{"You said:", answer} {

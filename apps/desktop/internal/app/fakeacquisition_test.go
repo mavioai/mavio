@@ -3,12 +3,11 @@ package app
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"slices"
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -40,7 +39,7 @@ type fakeIndexers struct {
 }
 
 // handleAcquisition adds the handlers of acquisition's settings to mux.
-func (f *fakeCore) handleAcquisition(mux *http.ServeMux) {
+func (f *fakeCore) handleAcquisition(s *connect.Server) {
 	q := func(quality int32, title string, lo, hi float64) *acquisitionv1.QualityDefinition {
 		return acquisitionv1.QualityDefinition_builder{Quality: &quality, Title: &title, MinSize: &lo, MaxSize: &hi, PreferredSize: new(hi / 2)}.Build()
 	}
@@ -71,23 +70,23 @@ func (f *fakeCore) handleAcquisition(mux *http.ServeMux) {
 			MinimumFreeSpace: new(int32(100)), RecycleBin: new(""), RecycleBinCleanupDays: new(int32(7)),
 		}.Build(),
 	}
-	mux.Handle(acquisitionv1connect.NewProfileServiceHandler(f.acq))
+	acquisitionv1connect.RegisterProfileServiceHandler(s, f.acq)
 	f.acq.rules = newFakeRules()
-	mux.Handle(acquisitionv1connect.NewTitleRuleServiceHandler(f.acq.rules))
-	mux.Handle(acquisitionv1connect.NewLibraryRuleServiceHandler(f.acq.rules))
-	mux.Handle(acquisitionv1connect.NewReleaseServiceHandler(fakeIndexers{}))
+	acquisitionv1connect.RegisterTitleRuleServiceHandler(s, f.acq.rules)
+	acquisitionv1connect.RegisterLibraryRuleServiceHandler(s, f.acq.rules)
+	acquisitionv1connect.RegisterReleaseServiceHandler(s, fakeIndexers{})
 	f.downloads = newFakeDownloads()
-	mux.Handle(acquisitionv1connect.NewDownloadServiceHandler(f.downloads))
+	acquisitionv1connect.RegisterDownloadServiceHandler(s, f.downloads)
 	f.subtitles = newFakeSubtitles()
-	mux.Handle(acquisitionv1connect.NewSubtitleServiceHandler(f.subtitles))
+	acquisitionv1connect.RegisterSubtitleServiceHandler(s, f.subtitles)
 	f.ai = newFakeAI()
-	mux.Handle(systemv1connect.NewAiProviderServiceHandler(f.ai))
+	systemv1connect.RegisterAiProviderServiceHandler(s, f.ai)
 	f.convs = newFakeConversations()
-	mux.Handle(systemv1connect.NewAiConversationServiceHandler(f.convs))
+	systemv1connect.RegisterAiConversationServiceHandler(s, f.convs)
 	f.issues = newFakeIssues(f.record().GetUserId())
-	mux.Handle(acquisitionv1connect.NewIssueServiceHandler(f.issues))
+	acquisitionv1connect.RegisterIssueServiceHandler(s, f.issues)
 	f.wanted = newFakeWanted()
-	mux.Handle(acquisitionv1connect.NewWantedServiceHandler(f.wanted))
+	acquisitionv1connect.RegisterWantedServiceHandler(s, f.wanted)
 }
 
 // SearchReleases answers with Nyaa's releases and Broken's failure, or,
@@ -189,7 +188,7 @@ func (s *fakeAcquisition) UpdateQualityProfile(_ context.Context, r *acquisition
 	defer s.mu.Unlock()
 	p := r.GetProfile()
 	if !replaceByID(s.profiles, p, (*acquisitionv1.QualityProfile).GetId) {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no profile %q", p.GetId()))
+		return nil, connect.Errorf(connect.CodeNotFound, "no profile %q", p.GetId())
 	}
 	return acquisitionv1.UpdateQualityProfileResponse_builder{Profile: p}.Build(), nil
 }
@@ -407,7 +406,7 @@ func (s *fakeWanted) GetWanted(_ context.Context, r *acquisitionv1.GetWantedRequ
 			return acquisitionv1.GetWantedResponse_builder{Wanted: m.GetWanted()}.Build(), nil
 		}
 	}
-	return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("%q is not wanted", r.GetItemId()))
+	return nil, connect.Errorf(connect.CodeNotFound, "%q is not wanted", r.GetItemId())
 }
 
 func (s *fakeWanted) UpdateWanted(_ context.Context, r *acquisitionv1.UpdateWantedRequest) (*acquisitionv1.UpdateWantedResponse, error) {

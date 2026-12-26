@@ -55,11 +55,11 @@ type moreState struct {
 }
 
 func (a *App) playlistService(id string) libraryv1connect.PlaylistServiceClient {
-	return libraryv1connect.NewPlaylistServiceClient(a.connectHTTP(), serverURL(id))
+	return libraryv1connect.NewPlaylistServiceClient(a.connectClient(id))
 }
 
 func (a *App) collectionService(id string) libraryv1connect.CollectionServiceClient {
-	return libraryv1connect.NewCollectionServiceClient(a.connectHTTP(), serverURL(id))
+	return libraryv1connect.NewCollectionServiceClient(a.connectClient(id))
 }
 
 // deletable reports whether an administrator can permanently delete an item

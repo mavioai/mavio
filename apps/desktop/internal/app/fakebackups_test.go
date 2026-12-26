@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	systemv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1"
@@ -50,7 +50,7 @@ func (s *fakeBackups) DeleteBackup(_ context.Context, r *systemv1.DeleteBackupRe
 	defer s.mu.Unlock()
 	i := slices.IndexFunc(s.backups, func(b *systemv1.Backup) bool { return b.GetName() == r.GetName() })
 	if i < 0 {
-		return nil, connect.NewError(connect.CodeNotFound, nil)
+		return nil, connect.NewError(connect.CodeNotFound, "")
 	}
 	s.backups = slices.Delete(s.backups, i, i+1)
 	return &systemv1.DeleteBackupResponse{}, nil

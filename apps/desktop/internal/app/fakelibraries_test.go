@@ -4,7 +4,7 @@ import (
 	"context"
 	"slices"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 	storagev1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/storage/v1"
@@ -59,7 +59,7 @@ func (l *fakeLibraries) UpdateLibrary(_ context.Context, r *libraryv1.UpdateLibr
 	defer l.f.mu.Unlock()
 	i := slices.IndexFunc(l.f.libraries, func(x *libraryv1.Library) bool { return x.GetId() == r.GetId() })
 	if i < 0 {
-		return nil, connect.NewError(connect.CodeNotFound, nil)
+		return nil, connect.NewError(connect.CodeNotFound, "")
 	}
 	l.f.libraries[i] = libraryOf(r.GetId(), r.GetSpec())
 	return libraryv1.UpdateLibraryResponse_builder{Library: l.f.libraries[i]}.Build(), nil

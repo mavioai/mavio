@@ -12,7 +12,8 @@ import (
 	"strings"
 	"sync"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 
 	"github.com/mavioai/mavio/libs/client-rust/capi"
 	capiv1 "github.com/mavioai/mavio/libs/client-rust/capi/gen/mavio/capi/v1"
@@ -61,8 +62,13 @@ func serverURL(id string) string { return "http://" + id + ".server" }
 
 // connectHTTP returns the HTTP client of the Connect clients, through the
 // core.
-func (a *App) connectHTTP() connect.HTTPClient {
+func (a *App) connectHTTP() connecthttp.HTTPClient {
 	return &http.Client{Transport: coreTransport{a.opts.Core, &a.bases}}
+}
+
+// connectClient returns a Connect v2 client targeting server id through the core.
+func (a *App) connectClient(id string) *connect.Client {
+	return connect.NewClient(connecthttp.NewTransport(a.connectHTTP(), serverURL(id)))
 }
 
 // serverURLOf resolves a path of a response of a server, such as an

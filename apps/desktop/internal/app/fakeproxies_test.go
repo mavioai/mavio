@@ -6,7 +6,7 @@ import (
 	"slices"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
 
@@ -57,7 +57,7 @@ func (s *fakeProxies) UpdateProxy(_ context.Context, r *systemv1.UpdateProxyRequ
 	defer s.f.mu.Unlock()
 	i := slices.IndexFunc(s.f.proxies, func(p *systemv1.Proxy) bool { return p.GetId() == r.GetProxy().GetId() })
 	if i < 0 {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no proxy %q", r.GetProxy().GetId()))
+		return nil, connect.Errorf(connect.CodeNotFound, "no proxy %q", r.GetProxy().GetId())
 	}
 	p := proto.CloneOf(r.GetProxy())
 	p.SetHasPassword(p.GetPassword() != "" || s.f.proxies[i].GetHasPassword() && !r.GetClearPassword())

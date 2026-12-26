@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"google.golang.org/protobuf/proto"
@@ -62,11 +62,11 @@ var extraSubtitleLanguages = []string{"pt-BR", "zh-Hans", "zh-Hant"}
 const subtitleCutoffAny = 65535
 
 func (a *App) subtitleService(id string) acquisitionv1connect.SubtitleServiceClient {
-	return acquisitionv1connect.NewSubtitleServiceClient(a.connectHTTP(), serverURL(id))
+	return acquisitionv1connect.NewSubtitleServiceClient(a.connectClient(id))
 }
 
 func (a *App) aiProviderService(id string) systemv1connect.AiProviderServiceClient {
-	return systemv1connect.NewAiProviderServiceClient(a.connectHTTP(), serverURL(id))
+	return systemv1connect.NewAiProviderServiceClient(a.connectClient(id))
 }
 
 // subtitlesPath returns the path of a page of the settings' Subtitles: the

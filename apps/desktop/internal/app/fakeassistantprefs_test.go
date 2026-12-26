@@ -6,7 +6,7 @@ import (
 	"slices"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	assistantv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/assistant/v1"
@@ -75,7 +75,7 @@ func (a *fakeAssistant) GetAssistantConversation(_ context.Context, r *assistant
 			}}.Build(), nil
 		}
 	}
-	return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("conversation %s", r.GetId()))
+	return nil, connect.Errorf(connect.CodeNotFound, "conversation %s", r.GetId())
 }
 
 func (a *fakeAssistant) DeleteAssistantConversation(_ context.Context, r *assistantv1.DeleteAssistantConversationRequest) (*assistantv1.DeleteAssistantConversationResponse, error) {

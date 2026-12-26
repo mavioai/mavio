@@ -2,7 +2,9 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"math"
 	"net/url"
 	"slices"
@@ -10,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"google.golang.org/protobuf/proto"
@@ -357,16 +359,21 @@ func (a *App) startLogin(provider string) {
 		}
 		stream, err := s.WatchAiLogin(ctx, systemv1.WatchAiLoginRequest_builder{LoginId: &id}.Build())
 		if err == nil {
-			for stream.Receive() {
-				m := stream.Msg()
+			for {
+				m, rerr := stream.Receive()
+				if rerr != nil {
+					if !errors.Is(rerr, io.EOF) {
+						err = rerr
+					}
+					break
+				}
 				a.opts.Update(func() {
 					if mine() {
 						st.login.state = m
 					}
 				})
 			}
-			err = stream.Err()
-			stream.Close()
+			_ = stream.Close()
 		}
 		a.opts.Update(func() {
 			if ctx.Err() != nil {

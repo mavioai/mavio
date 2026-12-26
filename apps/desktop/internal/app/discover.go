@@ -73,11 +73,11 @@ type requestList struct {
 }
 
 func (a *App) discoverService(id string) acquisitionv1connect.DiscoverServiceClient {
-	return acquisitionv1connect.NewDiscoverServiceClient(a.connectHTTP(), serverURL(id))
+	return acquisitionv1connect.NewDiscoverServiceClient(a.connectClient(id))
 }
 
 func (a *App) requestService(id string) acquisitionv1connect.RequestServiceClient {
-	return acquisitionv1connect.NewRequestServiceClient(a.connectHTTP(), serverURL(id))
+	return acquisitionv1connect.NewRequestServiceClient(a.connectClient(id))
 }
 
 // discoverLanguage is the language titles are discovered in: the app's,

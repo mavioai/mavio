@@ -167,7 +167,7 @@ type filtersState struct {
 }
 
 func (a *App) localizationService(id string) systemv1connect.LocalizationServiceClient {
-	return systemv1connect.NewLocalizationServiceClient(a.connectHTTP(), serverURL(id))
+	return systemv1connect.NewLocalizationServiceClient(a.connectClient(id))
 }
 
 // defaultRegion is the country of the streaming services until another is

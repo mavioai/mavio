@@ -2,7 +2,8 @@ package app
 
 import (
 	"context"
-	"net/http"
+
+	"connectrpc.com/connect/v2"
 
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1/libraryv1connect"
@@ -23,10 +24,10 @@ type fakeList struct {
 	items    []string
 }
 
-func (f *fakeCore) handleLists(mux *http.ServeMux) {
+func (f *fakeCore) handleLists(s *connect.Server) {
 	l := &fakeLists{f: f}
-	mux.Handle(libraryv1connect.NewPlaylistServiceHandler(l))
-	mux.Handle(libraryv1connect.NewCollectionServiceHandler(l))
+	libraryv1connect.RegisterPlaylistServiceHandler(s, l)
+	libraryv1connect.RegisterCollectionServiceHandler(s, l)
 	f.playlists = []*fakeList{{id: "night-drives", name: "Night Drives"}}
 	f.collections = map[string]*fakeList{
 		"orbit-collection": {id: "orbit-collection", name: "The Orbit Collection"},

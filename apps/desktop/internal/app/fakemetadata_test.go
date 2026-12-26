@@ -2,7 +2,8 @@ package app
 
 import (
 	"context"
-	"net/http"
+
+	"connectrpc.com/connect/v2"
 
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1/libraryv1connect"
@@ -23,8 +24,8 @@ type metadataCalls struct {
 	images     []*libraryv1.SetItemImageRequest
 }
 
-func (f *fakeCore) handleMetadata(mux *http.ServeMux) {
-	mux.Handle(libraryv1connect.NewMetadataServiceHandler(&fakeMetadata{f: f}))
+func (f *fakeCore) handleMetadata(s *connect.Server) {
+	libraryv1connect.RegisterMetadataServiceHandler(s, &fakeMetadata{f: f})
 }
 
 func (m *fakeMetadata) ListExternalIdKinds(context.Context, *libraryv1.ListExternalIdKindsRequest) (*libraryv1.ListExternalIdKindsResponse, error) {

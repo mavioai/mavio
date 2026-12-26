@@ -41,7 +41,7 @@ var (
 const wantedPage = 50
 
 func (a *App) wantedService(id string) acquisitionv1connect.WantedServiceClient {
-	return acquisitionv1connect.NewWantedServiceClient(a.connectHTTP(), serverURL(id))
+	return acquisitionv1connect.NewWantedServiceClient(a.connectClient(id))
 }
 
 // episodeCode returns an episode's numbers, as "S01E02".

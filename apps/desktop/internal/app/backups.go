@@ -26,7 +26,7 @@ type backupsState struct {
 }
 
 func (a *App) backupService(id string) systemv1connect.BackupServiceClient {
-	return systemv1connect.NewBackupServiceClient(a.connectHTTP(), serverURL(id))
+	return systemv1connect.NewBackupServiceClient(a.connectClient(id))
 }
 
 // backupsSection builds the server's backups, as the web UI's: making

@@ -24,11 +24,11 @@ import (
 // quality profile of a movie or series added by a request or by hand.
 
 func (a *App) titleRuleService(id string) acquisitionv1connect.TitleRuleServiceClient {
-	return acquisitionv1connect.NewTitleRuleServiceClient(a.connectHTTP(), serverURL(id))
+	return acquisitionv1connect.NewTitleRuleServiceClient(a.connectClient(id))
 }
 
 func (a *App) libraryRuleService(id string) acquisitionv1connect.LibraryRuleServiceClient {
-	return acquisitionv1connect.NewLibraryRuleServiceClient(a.connectHTTP(), serverURL(id))
+	return acquisitionv1connect.NewLibraryRuleServiceClient(a.connectClient(id))
 }
 
 // titleRulesState is the state of title rules, every title's or an item's:

@@ -164,15 +164,15 @@ func (a *App) newKeyDialog(busy bool, create func()) {
 }
 
 func (a *App) authService(id string) authv1connect.AuthServiceClient {
-	return authv1connect.NewAuthServiceClient(a.connectHTTP(), serverURL(id))
+	return authv1connect.NewAuthServiceClient(a.connectClient(id))
 }
 
 func (a *App) pluginService(id string) systemv1connect.PluginManagementServiceClient {
-	return systemv1connect.NewPluginManagementServiceClient(a.connectHTTP(), serverURL(id))
+	return systemv1connect.NewPluginManagementServiceClient(a.connectClient(id))
 }
 
 func (a *App) playbackService(id string) playbackv1connect.PlaybackServiceClient {
-	return playbackv1connect.NewPlaybackServiceClient(a.connectHTTP(), serverURL(id))
+	return playbackv1connect.NewPlaybackServiceClient(a.connectClient(id))
 }
 
 // generalSettings loads the general settings of the server chosen.

@@ -57,7 +57,7 @@ type metadataForm struct {
 }
 
 func (a *App) metadataService(id string) libraryv1connect.MetadataServiceClient {
-	return libraryv1connect.NewMetadataServiceClient(a.connectHTTP(), serverURL(id))
+	return libraryv1connect.NewMetadataServiceClient(a.connectClient(id))
 }
 
 // identifiable reports whether the providers identify an item of a kind.

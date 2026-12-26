@@ -17,7 +17,7 @@ import (
 
 // javService returns the JAVService client of the server with id.
 func (a *App) javService(id string) javv1connect.JAVServiceClient {
-	return javv1connect.NewJAVServiceClient(a.connectHTTP(), serverURL(id))
+	return javv1connect.NewJAVServiceClient(a.connectClient(id))
 }
 
 // adultState is the state of the Adult Content section and of the

@@ -2,10 +2,9 @@ package app
 
 import (
 	"context"
-	"errors"
 	"slices"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -94,7 +93,7 @@ func (s *fakePlugins) InstallPlugin(_ context.Context, r *systemv1.InstallPlugin
 		s.f.plugins.installed = append(s.f.plugins.installed, p)
 		return systemv1.InstallPluginResponse_builder{Plugin: proto.CloneOf(p)}.Build(), nil
 	}
-	return nil, connect.NewError(connect.CodeNotFound, errors.New("no such plugin"))
+	return nil, connect.NewError(connect.CodeNotFound, "no such plugin")
 }
 
 func (s *fakePlugins) UninstallPlugin(_ context.Context, r *systemv1.UninstallPluginRequest) (*systemv1.UninstallPluginResponse, error) {

@@ -2,11 +2,9 @@ package app
 
 import (
 	"context"
-	"errors"
-	"net/http"
 	"slices"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	javv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/jav/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/jav/v1/javv1connect"
@@ -26,9 +24,9 @@ type fakeJAV struct {
 	placements []javv1.AdultPlacement
 }
 
-func (f *fakeCore) handleJAV(mux *http.ServeMux) {
+func (f *fakeCore) handleJAV(s *connect.Server) {
 	f.jav = &fakeJAV{f: f}
-	mux.Handle(javv1connect.NewJAVServiceHandler(f.jav))
+	javv1connect.RegisterJAVServiceHandler(s, f.jav)
 }
 
 // session returns the session of id, or this device's when id is empty.
@@ -65,18 +63,18 @@ func (j *fakeJAV) SetDeviceHidden(_ context.Context, r *javv1.SetDeviceHiddenReq
 	j.f.mu.Lock()
 	defer j.f.mu.Unlock()
 	if !j.available {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("JAV is not available"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "JAV is not available")
 	}
 	s := j.session(r.GetSessionId())
 	if s == nil {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("no such session"))
+		return nil, connect.NewError(connect.CodeNotFound, "no such session")
 	}
 	admin := !j.f.notAdmin
 	switch {
 	case !r.GetHidden() && !admin:
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("only an administrator shows adult content again"))
+		return nil, connect.NewError(connect.CodePermissionDenied, "only an administrator shows adult content again")
 	case r.HasSessionId() && !s.GetCurrent() && !admin:
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("not your device"))
+		return nil, connect.NewError(connect.CodePermissionDenied, "not your device")
 	}
 	s.SetHideAdult(r.GetHidden())
 	return &javv1.SetDeviceHiddenResponse{}, nil

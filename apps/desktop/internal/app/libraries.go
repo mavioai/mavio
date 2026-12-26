@@ -120,7 +120,7 @@ var storageClasses = []struct {
 }
 
 func (a *App) storageService(id string) storagev1connect.StorageServiceClient {
-	return storagev1connect.NewStorageServiceClient(a.connectHTTP(), serverURL(id))
+	return storagev1connect.NewStorageServiceClient(a.connectClient(id))
 }
 
 func librariesPath(library string) string {

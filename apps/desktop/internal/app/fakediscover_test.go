@@ -3,9 +3,10 @@ package app
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"slices"
 	"strings"
+
+	"connectrpc.com/connect/v2"
 
 	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1/acquisitionv1connect"
@@ -27,10 +28,10 @@ type fakeRequests struct {
 	f *fakeCore
 }
 
-func (f *fakeCore) handleDiscover(mux *http.ServeMux) {
-	mux.Handle(acquisitionv1connect.NewDiscoverServiceHandler(&fakeDiscover{f: f}))
-	mux.Handle(acquisitionv1connect.NewRequestServiceHandler(&fakeRequests{f: f}))
-	mux.Handle(systemv1connect.NewLocalizationServiceHandler(fakeLocalization{}))
+func (f *fakeCore) handleDiscover(s *connect.Server) {
+	acquisitionv1connect.RegisterDiscoverServiceHandler(s, &fakeDiscover{f: f})
+	acquisitionv1connect.RegisterRequestServiceHandler(s, &fakeRequests{f: f})
+	systemv1connect.RegisterLocalizationServiceHandler(s, fakeLocalization{})
 }
 
 var (

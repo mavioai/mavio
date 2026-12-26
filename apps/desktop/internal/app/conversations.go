@@ -3,7 +3,9 @@ package app
 import (
 	"context"
 	"crypto/rand"
+	"errors"
 	"fmt"
+	"io"
 	"math"
 	"net/url"
 	"strconv"
@@ -58,7 +60,7 @@ type aiExchange struct {
 }
 
 func (a *App) aiConversationService(id string) systemv1connect.AiConversationServiceClient {
-	return systemv1connect.NewAiConversationServiceClient(a.connectHTTP(), serverURL(id))
+	return systemv1connect.NewAiConversationServiceClient(a.connectClient(id))
 }
 
 func conversationPath(id string) string {
@@ -281,8 +283,15 @@ func (a *App) sendAiMessage(conversation, text string) {
 			ConversationId: &conversation, Text: &text, RequestId: &ex.request,
 		}.Build())
 		if err == nil {
-			for stream.Receive() {
-				if m := stream.Msg(); m.HasText() {
+			for {
+				m, rerr := stream.Receive()
+				if rerr != nil {
+					if !errors.Is(rerr, io.EOF) {
+						err = rerr
+					}
+					break
+				}
+				if m.HasText() {
 					answer := m.GetText()
 					a.opts.Update(func() {
 						if mine() {
@@ -291,8 +300,7 @@ func (a *App) sendAiMessage(conversation, text string) {
 					})
 				}
 			}
-			err = stream.Err()
-			stream.Close()
+			_ = stream.Close()
 		}
 		a.opts.Update(func() {
 			st.reload++
