@@ -135,6 +135,16 @@ func Open(ctx context.Context, path string, m *pluginv1.Manifest, opts Options) 
 	}
 	if opts.FetchClient == nil {
 		opts.FetchClient = &http.Client{Timeout: 30 * time.Second}
+	} else {
+		fc := *opts.FetchClient
+		opts.FetchClient = &fc
+	}
+	// Never follow redirects on the host: http_fetch implements the guest's
+	// http.RoundTripper, so redirects must be returned to the guest's http.Client
+	// (honoring CheckRedirect, preserving Set-Cookie/Location on 302s, and
+	// enforcing manifest.AllowsHost on every redirect hop).
+	opts.FetchClient.CheckRedirect = func(*http.Request, []*http.Request) error {
+		return http.ErrUseLastResponse
 	}
 	if opts.Logger == nil {
 		opts.Logger = slog.Default()

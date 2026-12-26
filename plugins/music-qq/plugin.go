@@ -66,6 +66,7 @@ type plugin struct {
 	cfg        config
 	httpClient *http.Client
 	qqLoginEP  string
+	qqGraphEP  string
 	wxOpenEP   string
 	wxLpEP     string
 }

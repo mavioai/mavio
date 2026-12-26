@@ -23,8 +23,10 @@ import (
 
 const (
 	defaultQQPtloginBase = "https://ssl.ptlogin2.qq.com"
+	defaultQQGraphBase   = "https://graph.qq.com"
 	defaultWXOpenBase    = "https://open.weixin.qq.com"
 	defaultWXLpBase      = "https://long.open.weixin.qq.com"
+	qqBrowserUA          = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 )
 
 type qqCredential struct {
@@ -47,6 +49,13 @@ func (p *plugin) ptloginBase() string {
 		return p.qqLoginEP
 	}
 	return defaultQQPtloginBase
+}
+
+func (p *plugin) qqGraphBase() string {
+	if p.qqGraphEP != "" {
+		return p.qqGraphEP
+	}
+	return defaultQQGraphBase
 }
 
 func (p *plugin) wxOpenBase() string {
@@ -98,6 +107,7 @@ var (
 	wxUUIDRE   = regexp.MustCompile(`/connect/qrcode/([A-Za-z0-9_-]+)`)
 	wxErrRE    = regexp.MustCompile(`window\.wx_errcode\s*=\s*(\d+)`)
 	wxCodeRE   = regexp.MustCompile(`window\.wx_code\s*=\s*['"]([^'"]*)['"]`)
+	qqCodeRE   = regexp.MustCompile(`[?&]code=([A-Za-z0-9_-]+)`)
 	qqCookieKV = regexp.MustCompile(`([A-Za-z0-9_]+)=([^;\r\n]+)`)
 )
 
@@ -476,6 +486,7 @@ func (p *plugin) StartAccountLogin(ctx context.Context, req *pluginv1.StartAccou
 			return nil, err
 		}
 		httpReq.Header.Set("Referer", "https://xui.ptlogin2.qq.com/")
+		httpReq.Header.Set("User-Agent", qqBrowserUA)
 		resp, err := p.client().Do(httpReq)
 		if err != nil {
 			return nil, connect.Errorf(connect.CodeUnavailable, "fetch QQ QR code: %v", err).WithCause(err)
@@ -594,6 +605,7 @@ func (p *plugin) PollAccountLogin(ctx context.Context, req *pluginv1.PollAccount
 		}
 		httpReq.Header.Set("Cookie", "qrsig="+st.QRSig)
 		httpReq.Header.Set("Referer", "https://xui.ptlogin2.qq.com/")
+		httpReq.Header.Set("User-Agent", qqBrowserUA)
 		resp, err := p.client().Do(httpReq)
 		if err != nil {
 			return nil, connect.Errorf(connect.CodeUnavailable, "poll QQ QR: %v", err).WithCause(err)
@@ -639,7 +651,7 @@ func (p *plugin) PollAccountLogin(ctx context.Context, req *pluginv1.PollAccount
 				}.Build(),
 			}.Build(), nil
 		case "0":
-			cred, err := p.finishQQRedirect(ctx, redirectURL, resp.Cookies())
+			res, err := p.finishQQRedirect(ctx, redirectURL, resp.Cookies())
 			if err != nil {
 				return pluginv1.PollAccountLoginResponse_builder{
 					Step: pluginv1.AccountLoginStep_builder{
@@ -648,14 +660,37 @@ func (p *plugin) PollAccountLogin(ctx context.Context, req *pluginv1.PollAccount
 					}.Build(),
 				}.Build(), nil
 			}
-			prof, ok, _ := p.fetchQQProfile(ctx, cred)
+			prof, ok, _ := p.fetchQQProfile(ctx, res.Cred)
 			if !ok {
-				if nick == "" {
-					nick = "QQ User"
+				name := res.Nick
+				if name == "" {
+					name = nick
 				}
-				prof = pluginv1.AccountProfile_builder{AccountId: proto.String(cred.UIN), DisplayName: proto.String(nick)}.Build()
+				if name == "" {
+					name = "QQ User"
+				}
+				prof = pluginv1.AccountProfile_builder{
+					AccountId:   proto.String(res.Cred.UIN),
+					DisplayName: proto.String(name),
+					AvatarUrl:   proto.String(res.Logo),
+				}.Build()
+			} else {
+				if prof.GetDisplayName() == "" {
+					if res.Nick != "" {
+						prof.SetDisplayName(res.Nick)
+					} else if nick != "" {
+						prof.SetDisplayName(nick)
+					}
+				}
+				if prof.GetAvatarUrl() == "" && res.Logo != "" {
+					prof.SetAvatarUrl(res.Logo)
+				}
 			}
-			credRaw, _ := json.Marshal(cred)
+			expires := 7 * 24 * time.Hour
+			if res.ExpiresIn > 0 {
+				expires = time.Duration(res.ExpiresIn) * time.Second
+			}
+			credRaw, _ := json.Marshal(res.Cred)
 			return pluginv1.PollAccountLoginResponse_builder{
 				Step: pluginv1.AccountLoginStep_builder{
 					Status:  pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_SUCCEEDED.Enum(),
@@ -664,7 +699,7 @@ func (p *plugin) PollAccountLogin(ctx context.Context, req *pluginv1.PollAccount
 						CredentialJson: proto.String(string(credRaw)),
 						Profile:        prof,
 						Renewable:      proto.Bool(true),
-						ExpiresAt:      timestamppb.New(time.Now().Add(7 * 24 * time.Hour)),
+						ExpiresAt:      timestamppb.New(time.Now().Add(expires)),
 					}.Build(),
 				}.Build(),
 			}.Build(), nil
@@ -832,31 +867,37 @@ func (p *plugin) PollAccountLogin(ctx context.Context, req *pluginv1.PollAccount
 	}
 }
 
-func (p *plugin) finishQQRedirect(ctx context.Context, redirectURL string, initial []*http.Cookie) (qqCredential, error) {
+func (p *plugin) finishQQRedirect(ctx context.Context, redirectURL string, initial []*http.Cookie) (qqLoginExchangeResult, error) {
 	jar := map[string]string{}
 	for _, c := range initial {
 		if c.Value != "" {
 			jar[c.Name] = c.Value
 		}
 	}
+	noFollow := &http.Client{
+		Transport: p.client().Transport,
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
 	if redirectURL != "" {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, redirectURL, nil)
-		if err == nil {
-			noFollow := &http.Client{
-				Transport: p.client().Transport,
-				CheckRedirect: func(*http.Request, []*http.Request) error {
-					return http.ErrUseLastResponse
-				},
-			}
-			if resp, err := noFollow.Do(req); err == nil {
-				for _, c := range resp.Cookies() {
-					if c.Value != "" {
-						jar[c.Name] = c.Value
-					}
-				}
-				_ = resp.Body.Close()
+		if err != nil {
+			return qqLoginExchangeResult{}, fmt.Errorf("build QQ check_sig request: %w", err)
+		}
+		req.Header.Set("User-Agent", qqBrowserUA)
+		req.Header.Set("Referer", "https://xui.ptlogin2.qq.com/")
+		resp, err := noFollow.Do(req)
+		if err != nil {
+			return qqLoginExchangeResult{}, fmt.Errorf("QQ check_sig request failed: %w", err)
+		}
+		for _, c := range resp.Cookies() {
+			if c.Value != "" {
+				jar[c.Name] = c.Value
 			}
 		}
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
+		_ = resp.Body.Close()
 	}
 	var pairs []string
 	for k, v := range jar {
@@ -866,6 +907,10 @@ func (p *plugin) finishQQRedirect(ctx context.Context, redirectURL string, initi
 	// Real QQ ptqrlogin check_sig sets p_skey on graph.qq.com; complete the OAuth2
 	// authorize -> QQConnectLogin.LoginServer.QQLogin exchange to obtain qm_keyst.
 	if pSkey := jar["p_skey"]; pSkey != "" && jar["qm_keyst"] == "" && jar["qqmusic_key"] == "" {
+		now := time.Now()
+		ui := fmt.Sprintf("%08X-%04X-4%03X-A%03X-%012X",
+			uint32(now.Unix()), uint16(now.Nanosecond()>>16), uint16(now.Nanosecond()&0xfff),
+			uint16(now.UnixMilli()&0xfff), uint64(now.UnixNano())&0xffffffffffff)
 		form := url.Values{
 			"response_type": {"code"},
 			"client_id":     {"100497308"},
@@ -876,40 +921,48 @@ func (p *plugin) finishQQRedirect(ctx context.Context, redirectURL string, initi
 			"from_ptlogin":  {"1"},
 			"src":           {"1"},
 			"update_auth":   {"1"},
-			"openapi":       {"80901010"},
+			"openapi":       {"1010"},
 			"g_tk":          {strconv.FormatInt(qqGTK(pSkey), 10)},
-			"auth_time":     {strconv.FormatInt(time.Now().UnixMilli(), 10)},
-			"ui":            {strconv.FormatInt(time.Now().UnixNano(), 16)},
+			"auth_time":     {strconv.FormatInt(now.UnixMilli(), 10)},
+			"ui":            {ui},
 		}
-		if authReq, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://graph.qq.com/oauth2.0/authorize", strings.NewReader(form.Encode())); err == nil {
-			authReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-			authReq.Header.Set("Cookie", cookieHeader)
-			authReq.Header.Set("Referer", "https://graph.qq.com/oauth2.0/show?which=Login&display=pc&response_type=code&client_id=100497308&redirect_uri=https%3A%2F%2Fy.qq.com%2Fportal%2Fwx_redirect.html%3Flogin_type%3D1%26surl%3Dhttps%3A%2F%2Fy.qq.com%2F")
-			noFollow := &http.Client{
-				Transport: p.client().Transport,
-				CheckRedirect: func(*http.Request, []*http.Request) error {
-					return http.ErrUseLastResponse
-				},
-			}
-			if authResp, err := noFollow.Do(authReq); err == nil {
-				loc := authResp.Header.Get("Location")
-				_ = authResp.Body.Close()
-				if u, err := url.Parse(loc); err == nil {
-					if code := u.Query().Get("code"); code != "" {
-						if res, err := p.exchangeQQOAuthCode(ctx, code); err == nil {
-							return res.Cred, nil
-						}
-					}
-				}
+		authReq, err := http.NewRequestWithContext(ctx, http.MethodPost, p.qqGraphBase()+"/oauth2.0/authorize", strings.NewReader(form.Encode()))
+		if err != nil {
+			return qqLoginExchangeResult{}, fmt.Errorf("build QQ OAuth authorize request: %w", err)
+		}
+		authReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		authReq.Header.Set("Cookie", cookieHeader)
+		authReq.Header.Set("Origin", "https://graph.qq.com")
+		authReq.Header.Set("Referer", "https://graph.qq.com/oauth2.0/show?which=Login&display=pc&response_type=code&client_id=100497308&redirect_uri=https%3A%2F%2Fy.qq.com%2Fportal%2Fwx_redirect.html%3Flogin_type%3D1%26surl%3Dhttps%3A%2F%2Fy.qq.com%2F")
+		authReq.Header.Set("User-Agent", qqBrowserUA)
+		authResp, err := noFollow.Do(authReq)
+		if err != nil {
+			return qqLoginExchangeResult{}, fmt.Errorf("QQ OAuth authorize failed: %w", err)
+		}
+		loc := authResp.Header.Get("Location")
+		body, _ := io.ReadAll(io.LimitReader(authResp.Body, 64<<10))
+		_ = authResp.Body.Close()
+
+		var code string
+		if u, err := url.Parse(loc); err == nil {
+			code = u.Query().Get("code")
+		}
+		if code == "" {
+			if m := qqCodeRE.FindSubmatch(body); len(m) == 2 {
+				code = string(m[1])
 			}
 		}
+		if code == "" {
+			return qqLoginExchangeResult{}, fmt.Errorf("QQ OAuth authorize did not return an authorization code (status %d)", authResp.StatusCode)
+		}
+		return p.exchangeQQOAuthCode(ctx, code)
 	}
 	cred := parseQQCookieInput(cookieHeader)
 	cred.LoginType = "qq"
 	if cred.Cookie == "" {
-		return qqCredential{}, fmt.Errorf("QQ login returned no session cookies")
+		return qqLoginExchangeResult{}, fmt.Errorf("QQ login returned no session cookies")
 	}
-	return cred, nil
+	return qqLoginExchangeResult{Cred: cred}, nil
 }
 
 func (p *plugin) AnswerAccountLogin(ctx context.Context, req *pluginv1.AnswerAccountLoginRequest) (*pluginv1.AnswerAccountLoginResponse, error) {
