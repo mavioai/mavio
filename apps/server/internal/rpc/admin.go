@@ -3,7 +3,6 @@ package rpc
 import (
 	"cmp"
 	"context"
-	"fmt"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -12,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/mavioai/mavio/libs/core"
@@ -83,12 +82,12 @@ func (s *SystemService) ListDirectory(ctx context.Context, req *systemv1.ListDir
 		return systemv1.ListDirectoryResponse_builder{Entries: entries}.Build(), nil
 	}
 	if !filepath.IsAbs(dir) {
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("path %q is not absolute", dir))
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "path %q is not absolute", dir)
 	}
 	dir = filepath.Clean(dir)
 	list, err := os.ReadDir(dir)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("folder %s: %w", dir, err))
+		return nil, connect.Errorf(connect.CodeNotFound, "folder %s: %v", dir, err).WithCause(err)
 	}
 	var entries []*systemv1.DirectoryEntry
 	for _, e := range list {

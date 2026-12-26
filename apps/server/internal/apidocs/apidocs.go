@@ -1,9 +1,12 @@
 package apidocs
 
 import (
+	"bytes"
+	"compress/gzip"
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 
@@ -13,9 +16,13 @@ import (
 //go:embed index.html
 var index []byte
 
-// Handler serves GET /api/spec.json, the OpenAPI document of version with
-// the public procedures, such as "/mavio.auth.v1.AuthService/Login",
-// marked as taking no token, and GET /api, the API reference.
+//go:embed scalar.js.gz
+var scalarGzip []byte
+
+// Handler serves GET /api/spec.json (the OpenAPI 3.1 document of version
+// with public procedures marked as taking no token), GET /api/scalar.js
+// (the embedded Scalar UI bundle for offline LAN use), and GET /api (the
+// interactive API reference).
 func Handler(version string, public []string) (http.Handler, error) {
 	spec, err := Spec(version, public)
 	if err != nil {
@@ -25,6 +32,23 @@ func Handler(version string, public []string) (http.Handler, error) {
 	mux.HandleFunc("GET /api/spec.json", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write(spec)
+	})
+	mux.HandleFunc("GET /api/scalar.js", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+		w.Header().Set("Vary", "Accept-Encoding")
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+			w.Header().Set("Content-Encoding", "gzip")
+			_, _ = w.Write(scalarGzip)
+			return
+		}
+		gr, err := gzip.NewReader(bytes.NewReader(scalarGzip))
+		if err != nil {
+			http.Error(w, "scalar bundle unavailable", http.StatusInternalServerError)
+			return
+		}
+		defer gr.Close()
+		_, _ = io.Copy(w, gr)
 	})
 	reference := func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -36,8 +60,7 @@ func Handler(version string, public []string) (http.Handler, error) {
 }
 
 // Spec returns the OpenAPI document of version, with public procedures
-// marked as taking no token and the streaming procedures it cannot
-// describe left out.
+// marked as taking no token and any empty path items removed.
 func Spec(version string, public []string) ([]byte, error) {
 	var doc map[string]any
 	if err := json.Unmarshal(openapi.Spec, &doc); err != nil {
@@ -47,21 +70,28 @@ func Spec(version string, public []string) ([]byte, error) {
 		info["version"] = version
 	}
 	paths, _ := doc["paths"].(map[string]any)
+	opsByID := map[string]map[string]any{}
 	for path, item := range paths {
-		if ops, ok := item.(map[string]any); ok && len(ops) == 0 {
+		ops, ok := item.(map[string]any)
+		if !ok || len(ops) == 0 {
 			delete(paths, path)
+			continue
+		}
+		for method, v := range ops {
+			if op, ok := v.(map[string]any); ok && method == strings.ToLower(method) {
+				if id, _ := op["operationId"].(string); id != "" {
+					opsByID[id] = op
+				}
+			}
 		}
 	}
 	for _, procedure := range public {
-		item, ok := paths[procedure].(map[string]any)
+		opID := strings.ReplaceAll(strings.TrimPrefix(procedure, "/"), "/", ".")
+		op, ok := opsByID[opID]
 		if !ok {
 			return nil, fmt.Errorf("openapi document: no public procedure %s", procedure)
 		}
-		for method, op := range item {
-			if op, ok := op.(map[string]any); ok && method == strings.ToLower(method) {
-				op["security"] = []any{}
-			}
-		}
+		op["security"] = []any{}
 	}
 	return json.Marshal(doc)
 }

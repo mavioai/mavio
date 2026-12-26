@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/server"
 	authv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/auth/v1"
@@ -97,14 +97,14 @@ func TestBrowsing(t *testing.T) {
 		}
 	})
 	url := "http://" + ln.Addr().String()
-	first, err := authv1connect.NewAuthServiceClient(http.DefaultClient, url).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
+	first, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url)).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"), Device: device("e2e"),
 	}.Build())
 	if err != nil {
 		t.Fatalf("CreateFirstUser: %v", err)
 	}
 	token := withToken(first.GetAccessToken())
-	libraries := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, url, token)
+	libraries := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, url, token))
 	libs := map[string]string{}
 	for name, spec := range map[string]struct {
 		kind libraryv1.LibraryKind
@@ -120,7 +120,7 @@ func TestBrowsing(t *testing.T) {
 	}
 
 	// Wait for the scans and the refreshes reading the NFO files.
-	items := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, token)
+	items := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, token))
 	list := func(c libraryv1connect.ItemServiceClient, b libraryv1.ListItemsRequest_builder) []*libraryv1.Item {
 		t.Helper()
 		resp, err := c.ListItems(ctx, b.Build())
@@ -197,7 +197,7 @@ func TestBrowsing(t *testing.T) {
 		ParentId: new(lost.GetId()), Recursive: new(true), Kinds: kinds(episode),
 		Sort: []*libraryv1.SortSpec{libraryv1.SortSpec_builder{Field: new(libraryv1.SortField_SORT_FIELD_INDEX)}.Build()},
 	})
-	data2 := userv1connect.NewUserDataServiceClient(http.DefaultClient, url, token)
+	data2 := userv1connect.NewUserDataServiceClient(rpcClient(http.DefaultClient, url, token))
 	if _, err := data2.UpdateUserData(ctx, userv1.UpdateUserDataRequest_builder{ItemId: new(lostEpisodes[0].GetId()), Played: new(true)}.Build()); err != nil {
 		t.Fatal(err)
 	}
@@ -208,20 +208,20 @@ func TestBrowsing(t *testing.T) {
 
 	// A user allowed content rated up to PG sees the PG film and the
 	// TV-Y series, not the R film or the episodes of the TV-14 series.
-	users := userv1connect.NewUserServiceClient(http.DefaultClient, url, token)
+	users := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, token))
 	if _, err := users.CreateUser(ctx, userv1.CreateUserRequest_builder{
 		Name: new("kid"), Password: new("pw"), Policy: userv1.UserPolicy_builder{AllLibraries: new(true), MaxParentalRating: new(int32(10))}.Build(),
 	}.Build()); err != nil {
 		t.Fatal(err)
 	}
-	signedIn, err := authv1connect.NewAuthServiceClient(http.DefaultClient, url).Login(ctx, authv1.LoginRequest_builder{
+	signedIn, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url)).Login(ctx, authv1.LoginRequest_builder{
 		Name: new("kid"), Password: new("pw"), Device: device("tablet"),
 	}.Build())
 	if err != nil {
 		t.Fatal(err)
 	}
 	kidToken := withToken(signedIn.GetAccessToken())
-	kid := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, kidToken)
+	kid := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, kidToken))
 	if got := names(list(kid, libraryv1.ListItemsRequest_builder{Kinds: kinds(movie, series), Sort: byName})); !slices.Equal(got, []string{"Bluey", "Up"}) {
 		t.Errorf("kid's films and series = %q", got)
 	}
@@ -241,7 +241,7 @@ func TestBrowsing(t *testing.T) {
 
 	// The kid's playlist of Bluey holds its episodes; Lost cannot be added.
 	bluey := list(kid, libraryv1.ListItemsRequest_builder{Kinds: kinds(series)})[0]
-	playlists := libraryv1connect.NewPlaylistServiceClient(http.DefaultClient, url, kidToken)
+	playlists := libraryv1connect.NewPlaylistServiceClient(rpcClient(http.DefaultClient, url, kidToken))
 	pl, err := playlists.CreatePlaylist(ctx, libraryv1.CreatePlaylistRequest_builder{Name: new("Bluey"), ItemIds: []string{bluey.GetId()}}.Build())
 	if err != nil {
 		t.Fatal(err)

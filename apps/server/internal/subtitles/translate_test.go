@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/libs/core"
@@ -52,7 +52,7 @@ func (f *fakeTranslator) TranslateSubtitleLines(_ context.Context, req *pluginv1
 	defer f.mu.Unlock()
 	f.requests = append(f.requests, req)
 	if f.fail != nil && *f.fail {
-		return nil, connect.NewError(connect.CodeInternal, errors.New("translator broken"))
+		return nil, connect.NewError(connect.CodeInternal, "translator broken")
 	}
 	var out []string
 	for _, l := range req.GetLines() {

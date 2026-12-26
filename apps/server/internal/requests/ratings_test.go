@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/libs/core"
@@ -36,7 +36,7 @@ func (f *fakeRatings) GetRatings(_ context.Context, req *pluginv1.GetRatingsRequ
 	case f.fail:
 		return nil, errors.New("down")
 	case f.source == pluginv1.RatingSource_RATING_SOURCE_UNSPECIFIED:
-		return nil, connect.NewError(connect.CodeUnimplemented, errors.New("no ratings"))
+		return nil, connect.NewError(connect.CodeUnimplemented, "no ratings")
 	}
 	return pluginv1.GetRatingsResponse_builder{Ratings: []*pluginv1.Rating{pluginv1.Rating_builder{
 		Source: f.source.Enum(), Score: proto.Float64(7),

@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/libs/core"
@@ -50,20 +50,24 @@ func TestHostAPI(t *testing.T) {
 		}
 		return connect.CodeOf(err)
 	}
-	asUser := func(name string) connect.ClientOption {
-		return connect.WithInterceptors(connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
-			return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-				req.Header().Set(auth.UserHeader, name)
-				return next(ctx, req)
+	asUser := func(name string) connect.ClientInterceptor {
+		return func(next connect.ClientFunc) connect.ClientFunc {
+			return func(ctx context.Context, spec connect.Spec) (connect.ClientStream, error) {
+				ci, ok := connect.CallInfoForClientContext(ctx)
+				if !ok {
+					ctx, ci = connect.NewClientContext(ctx)
+				}
+				ci.RequestHeader().Set(auth.UserHeader, name)
+				return next(ctx, spec)
 			}
-		}))
+		}
 	}
-	libraries := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, plugin.URL)
-	users := userv1connect.NewUserServiceClient(http.DefaultClient, plugin.URL)
+	libraries := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, plugin.URL))
+	users := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, plugin.URL))
 	// A token the plugin sends is ignored: it still acts as itself.
-	usersWithToken := userv1connect.NewUserServiceClient(http.DefaultClient, plugin.URL, withToken(adminToken))
-	userData := userv1connect.NewUserDataServiceClient(http.DefaultClient, plugin.URL)
-	asAdmin := userv1connect.NewUserDataServiceClient(http.DefaultClient, plugin.URL, asUser("ADMIN"))
+	usersWithToken := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, plugin.URL, withToken(adminToken)))
+	userData := userv1connect.NewUserDataServiceClient(rpcClient(http.DefaultClient, plugin.URL))
+	asAdmin := userv1connect.NewUserDataServiceClient(rpcClient(http.DefaultClient, plugin.URL, asUser("ADMIN")))
 	itemIDs := &userv1.GetUserDataRequest{}
 	itemIDs.SetItemIds([]string{core.NewID().String()})
 
@@ -78,7 +82,7 @@ func TestHostAPI(t *testing.T) {
 			return err
 		}, connect.CodePermissionDenied},
 		{"service out of scope", func() error {
-			_, err := libraryv1connect.NewItemServiceClient(http.DefaultClient, plugin.URL).ListItems(ctx, &libraryv1.ListItemsRequest{})
+			_, err := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, plugin.URL)).ListItems(ctx, &libraryv1.ListItemsRequest{})
 			return err
 		}, connect.CodePermissionDenied},
 		{"administration as itself", func() error { _, err := users.ListUsers(ctx, &userv1.ListUsersRequest{}); return err }, 0},
@@ -89,7 +93,7 @@ func TestHostAPI(t *testing.T) {
 		}, connect.CodeFailedPrecondition},
 		{"own state as a user", func() error { _, err := asAdmin.GetUserData(ctx, itemIDs); return err }, 0},
 		{"unknown user", func() error {
-			_, err := userv1connect.NewUserDataServiceClient(http.DefaultClient, plugin.URL, asUser("nobody")).GetUserData(ctx, itemIDs)
+			_, err := userv1connect.NewUserDataServiceClient(rpcClient(http.DefaultClient, plugin.URL, asUser("nobody"))).GetUserData(ctx, itemIDs)
 			return err
 		}, connect.CodeUnauthenticated},
 	}
@@ -98,7 +102,7 @@ func TestHostAPI(t *testing.T) {
 			t.Errorf("%s: code %v, want %v", c.name, got, c.want)
 		}
 	}
-	me, err := userv1connect.NewUserServiceClient(http.DefaultClient, plugin.URL, asUser("admin")).GetCurrentUser(ctx, &userv1.GetCurrentUserRequest{})
+	me, err := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, plugin.URL, asUser("admin"))).GetCurrentUser(ctx, &userv1.GetCurrentUserRequest{})
 	if err != nil || me.GetUser().GetName() != "admin" {
 		t.Errorf("GetCurrentUser as admin = %v, %v", me, err)
 	}

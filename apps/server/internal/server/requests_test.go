@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/server"
 	"github.com/mavioai/mavio/libs/acquire"
@@ -145,7 +145,7 @@ func TestRequests(t *testing.T) {
 		TranscodeDir: t.TempDir(), CacheDir: t.TempDir(), MetadataDir: t.TempDir(),
 		PluginDir: pluginDir, PluginDataDir: t.TempDir(), PluginFetch: &http.Client{Transport: fake},
 	})
-	auth := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.url)
+	auth := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.url))
 	first, err := auth.CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"), Device: device("e2e"),
 	}.Build())
@@ -153,19 +153,19 @@ func TestRequests(t *testing.T) {
 		t.Fatalf("CreateFirstUser: %v", err)
 	}
 	token := withToken(first.GetAccessToken())
-	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(http.DefaultClient, srv.url, token)
-	tasks := systemv1connect.NewTaskServiceClient(http.DefaultClient, srv.url, token)
-	activity := systemv1connect.NewActivityServiceClient(http.DefaultClient, srv.url, token)
-	users := userv1connect.NewUserServiceClient(http.DefaultClient, srv.url, token)
-	libraries := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, srv.url, token)
-	items := libraryv1connect.NewItemServiceClient(http.DefaultClient, srv.url, token)
-	playback := playbackv1connect.NewPlaybackServiceClient(http.DefaultClient, srv.url, token)
-	profiles := acquisitionv1connect.NewProfileServiceClient(http.DefaultClient, srv.url, token)
-	wanted := acquisitionv1connect.NewWantedServiceClient(http.DefaultClient, srv.url, token)
-	downloads := acquisitionv1connect.NewDownloadServiceClient(http.DefaultClient, srv.url, token)
-	releases := acquisitionv1connect.NewReleaseServiceClient(http.DefaultClient, srv.url, token)
-	adminRequests := acquisitionv1connect.NewRequestServiceClient(http.DefaultClient, srv.url, token)
-	adminIssues := acquisitionv1connect.NewIssueServiceClient(http.DefaultClient, srv.url, token)
+	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	tasks := systemv1connect.NewTaskServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	activity := systemv1connect.NewActivityServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	users := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	libraries := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	items := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	playback := playbackv1connect.NewPlaybackServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	profiles := acquisitionv1connect.NewProfileServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	wanted := acquisitionv1connect.NewWantedServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	downloads := acquisitionv1connect.NewDownloadServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	releases := acquisitionv1connect.NewReleaseServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	adminRequests := acquisitionv1connect.NewRequestServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	adminIssues := acquisitionv1connect.NewIssueServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 
 	// 1. The administrator sets acquisition up: libraries of movies and
 	// shows, a quality profile of each kind, the indexer and SABnzbd; RSS
@@ -284,11 +284,11 @@ func TestRequests(t *testing.T) {
 		t.Fatalf("Login: %v", err)
 	}
 	kidToken := withToken(signedIn.GetAccessToken())
-	discover := acquisitionv1connect.NewDiscoverServiceClient(http.DefaultClient, srv.url, kidToken)
-	kidRequests := acquisitionv1connect.NewRequestServiceClient(http.DefaultClient, srv.url, kidToken)
-	kidIssues := acquisitionv1connect.NewIssueServiceClient(http.DefaultClient, srv.url, kidToken)
-	kidActivity := systemv1connect.NewActivityServiceClient(http.DefaultClient, srv.url, kidToken)
-	kidPlayback := playbackv1connect.NewPlaybackServiceClient(http.DefaultClient, srv.url, kidToken)
+	discover := acquisitionv1connect.NewDiscoverServiceClient(rpcClient(http.DefaultClient, srv.url, kidToken))
+	kidRequests := acquisitionv1connect.NewRequestServiceClient(rpcClient(http.DefaultClient, srv.url, kidToken))
+	kidIssues := acquisitionv1connect.NewIssueServiceClient(rpcClient(http.DefaultClient, srv.url, kidToken))
+	kidActivity := systemv1connect.NewActivityServiceClient(rpcClient(http.DefaultClient, srv.url, kidToken))
+	kidPlayback := playbackv1connect.NewPlaybackServiceClient(rpcClient(http.DefaultClient, srv.url, kidToken))
 
 	// 3. The user finds the films trending and the series popular.
 	catalogs, err := discover.ListCatalogs(ctx, &acquisitionv1.ListCatalogsRequest{})

@@ -242,16 +242,16 @@ func testAcquisitionSources(t *testing.T, ffmpeg, ffprobe string, mode tmdbMode)
 		TranscodeDir: t.TempDir(), CacheDir: t.TempDir(), MetadataDir: t.TempDir(),
 		PluginDir: installScrapers(t), PluginFetch: &http.Client{Transport: fake},
 	})
-	first, err := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.url).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
+	first, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.url)).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"), Device: device("e2e"),
 	}.Build())
 	if err != nil {
 		t.Fatalf("CreateFirstUser: %v", err)
 	}
 	token := withToken(first.GetAccessToken())
-	libraries := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, srv.url, token)
-	items := libraryv1connect.NewItemServiceClient(http.DefaultClient, srv.url, token)
-	meta := libraryv1connect.NewMetadataServiceClient(http.DefaultClient, srv.url, token)
+	libraries := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	items := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	meta := libraryv1connect.NewMetadataServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	for _, spec := range []*libraryv1.LibrarySpec{
 		libraryv1.LibrarySpec_builder{Name: new("Movies"), Kind: new(libraryv1.LibraryKind_LIBRARY_KIND_MOVIES), Paths: []string{movies}}.Build(),
 		libraryv1.LibrarySpec_builder{Name: new("Shows"), Kind: new(libraryv1.LibraryKind_LIBRARY_KIND_SHOWS), Paths: []string{shows}}.Build(),

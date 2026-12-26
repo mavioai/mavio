@@ -3,11 +3,10 @@ package rpc
 import (
 	"context"
 	"errors"
-	"fmt"
 	"slices"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/apps/server/internal/auth"
@@ -22,7 +21,7 @@ func switcher(ctx context.Context) (auth.Principal, error) {
 		return p, err
 	}
 	if !p.Session.CanSwitch(&p.User) {
-		return p, connect.NewError(connect.CodePermissionDenied, errors.New("only the administrator's devices switch users"))
+		return p, connect.NewError(connect.CodePermissionDenied, "only the administrator's devices switch users")
 	}
 	return p, nil
 }
@@ -75,7 +74,7 @@ func (s *AuthService) SwitchUser(ctx context.Context, req *authv1.SwitchUserRequ
 		return nil, connectError(ctx, err)
 	}
 	if target.Disabled {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New(target.Name+" is disabled"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, target.Name+" is disabled")
 	}
 	if target.ID != p.User.ID {
 		if err := s.checkPIN(ctx, &target, req.GetPin()); err != nil {
@@ -110,16 +109,15 @@ func (s *AuthService) checkPIN(ctx context.Context, u *core.User, pin string) er
 	case err != nil:
 		return connectError(ctx, err)
 	case pin == "":
-		return connect.NewError(connect.CodeFailedPrecondition, errors.New(u.Name+"'s PIN is required"))
+		return connect.NewError(connect.CodeFailedPrecondition, u.Name+"'s PIN is required")
 	}
 	key := "pin:" + u.ID.String()
 	if wait := s.throttle.Wait(key); wait > 0 {
-		return connect.NewError(connect.CodeResourceExhausted,
-			fmt.Errorf("too many wrong PINs; try again in %s", wait.Round(time.Second)))
+		return connect.Errorf(connect.CodeResourceExhausted, "too many wrong PINs; try again in %s", wait.Round(time.Second))
 	}
 	if ok, _, err := auth.VerifyPassword(stored.Data, pin); err != nil || !ok {
 		s.throttle.Fail(key)
-		return connect.NewError(connect.CodePermissionDenied, errors.New("wrong PIN"))
+		return connect.NewError(connect.CodePermissionDenied, "wrong PIN")
 	}
 	s.throttle.Succeed(key)
 	return nil

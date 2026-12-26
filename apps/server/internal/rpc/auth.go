@@ -3,14 +3,13 @@ package rpc
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net"
 	"strings"
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/mavioai/mavio/apps/server/internal/activity"
@@ -220,10 +219,10 @@ func (s *AuthService) LoginWithQuickConnect(ctx context.Context, req *authv1.Log
 func (s *AuthService) StartRefresh(ctx context.Context, req *authv1.StartRefreshRequest) (*authv1.StartRefreshResponse, error) {
 	id, err := core.ParseID(req.GetSessionId())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	if _, err := s.store.AuthSessions().Get(ctx, id); errors.Is(err, core.ErrNotFound) {
-		return nil, connect.NewError(connect.CodeUnauthenticated, errors.New("no such session"))
+		return nil, connect.NewError(connect.CodeUnauthenticated, "no such session")
 	} else if err != nil {
 		return nil, connectError(ctx, err)
 	}
@@ -235,10 +234,10 @@ func (s *AuthService) StartRefresh(ctx context.Context, req *authv1.StartRefresh
 // its nonce, while the session's user is enabled and the session has not
 // been idle for too long.
 func (s *AuthService) RefreshSession(ctx context.Context, req *authv1.RefreshSessionRequest) (*authv1.RefreshSessionResponse, error) {
-	failed := connect.NewError(connect.CodeUnauthenticated, errors.New("the session cannot be refreshed; sign in again"))
+	failed := connect.NewError(connect.CodeUnauthenticated, "the session cannot be refreshed; sign in again")
 	id, err := core.ParseID(req.GetSessionId())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	if !s.nonces.Redeem(id, req.GetNonce()) {
 		return nil, failed
@@ -327,7 +326,7 @@ func (s *AuthService) CreateFirstUser(ctx context.Context, req *authv1.CreateFir
 			return err
 		}
 		if accounts.Mode != core.AccountModeUnset {
-			return connect.NewError(connect.CodeFailedPrecondition, errors.New("the server is already set up"))
+			return connect.NewError(connect.CodeFailedPrecondition, "the server is already set up")
 		}
 		if err := tx.Settings().PutAccounts(ctx, &core.AccountSettings{Mode: core.AccountModeStandalone}); err != nil {
 			return err
@@ -387,8 +386,8 @@ func (s *AuthService) Login(ctx context.Context, req *authv1.LoginRequest) (*aut
 // whether or not a user has it, and the caller's address.
 func signInKeys(ctx context.Context, name string) []string {
 	keys := []string{"user:" + strings.ToLower(name)}
-	if info, ok := connect.CallInfoForHandlerContext(ctx); ok {
-		if host, _, err := net.SplitHostPort(info.Peer().Addr); err == nil {
+	if info, ok := connect.CallInfoForServerContext(ctx); ok {
+		if host, _, err := net.SplitHostPort(info.PeerAddr); err == nil {
 			keys = append(keys, "addr:"+host)
 		}
 	}
@@ -398,14 +397,13 @@ func signInKeys(ctx context.Context, name string) []string {
 // throttled fails while any of keys is locked out.
 func (s *AuthService) throttled(keys []string) error {
 	if wait := s.throttle.Wait(keys...); wait > 0 {
-		return connect.NewError(connect.CodeResourceExhausted,
-			fmt.Errorf("too many failed sign-ins; try again in %s", wait.Round(time.Second)))
+		return connect.Errorf(connect.CodeResourceExhausted, "too many failed sign-ins; try again in %s", wait.Round(time.Second))
 	}
 	return nil
 }
 
 func (s *AuthService) login(ctx context.Context, req *authv1.LoginRequest) (*authv1.LoginResponse, error) {
-	failed := connect.NewError(connect.CodeUnauthenticated, errors.New("wrong user name or password"))
+	failed := connect.NewError(connect.CodeUnauthenticated, "wrong user name or password")
 	user, err := s.store.Users().GetByName(ctx, req.GetName())
 	if errors.Is(err, core.ErrNotFound) {
 		auth.SpendPasswordCheck(req.GetPassword())
@@ -463,7 +461,7 @@ func (s *AuthService) login(ctx context.Context, req *authv1.LoginRequest) (*aut
 	case err != nil:
 		return nil, connectError(ctx, err)
 	case req.GetTotpCode() == "":
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("a TOTP code is required"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "a TOTP code is required")
 	case s.TOTP == nil:
 		return nil, loginFailed("TOTP is unavailable")
 	default:
@@ -505,7 +503,7 @@ func (s *AuthService) StartPasskeySignIn(ctx context.Context, _ *authv1.StartPas
 		return nil, err
 	}
 	if s.Passkeys == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("passkeys are unavailable"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "passkeys are unavailable")
 	}
 	rp, err := requestRelyingParty(ctx)
 	if err != nil {
@@ -525,13 +523,13 @@ func (s *AuthService) FinishPasskeySignIn(ctx context.Context, req *authv1.Finis
 		return nil, err
 	}
 	if s.Passkeys == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("passkeys are unavailable"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "passkeys are unavailable")
 	}
 	keys := signInKeys(ctx, "")[1:]
 	if err := s.throttled(keys); err != nil {
 		return nil, err
 	}
-	failed := connect.NewError(connect.CodeUnauthenticated, errors.New("passkey not accepted"))
+	failed := connect.NewError(connect.CodeUnauthenticated, "passkey not accepted")
 	user, cred, err := s.Passkeys.FinishSignIn(req.GetCeremonyId(), []byte(req.GetCredentialJson()), func(id core.ID) (core.User, []core.Credential, error) {
 		u, err := s.store.Users().Get(ctx, id)
 		if err != nil {
@@ -575,7 +573,7 @@ func (s *AuthService) FinishPasskeySignIn(ctx context.Context, req *authv1.Finis
 // requestRelyingParty returns the relying party of the request's origin.
 func requestRelyingParty(ctx context.Context) (auth.RelyingParty, error) {
 	var origin string
-	if info, ok := connect.CallInfoForHandlerContext(ctx); ok {
+	if info, ok := connect.CallInfoForServerContext(ctx); ok {
 		origin = info.RequestHeader().Get("Origin")
 	}
 	return auth.RelyingPartyOf(origin)
@@ -656,7 +654,7 @@ func (s *AuthService) Logout(ctx context.Context, _ *authv1.LogoutRequest) (*aut
 func principal(ctx context.Context) (auth.Principal, error) {
 	p, ok := auth.FromContext(ctx)
 	if !ok {
-		return auth.Principal{}, connect.NewError(connect.CodeUnauthenticated, errors.New("not signed in"))
+		return auth.Principal{}, connect.NewError(connect.CodeUnauthenticated, "not signed in")
 	}
 	return p, nil
 }
@@ -746,7 +744,7 @@ func (s *AuthService) ForgotPassword(ctx context.Context, req *authv1.ForgotPass
 		pluginID = s.ResetPlugin()
 	}
 	if pluginID == "" || s.StartReset == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("passwords cannot be reset; ask an administrator"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "passwords cannot be reset; ask an administrator")
 	}
 	expires := s.now().Add(auth.ResetTimeout)
 	resp := authv1.ForgotPasswordResponse_builder{ExpireTime: timestamppb.New(expires)}.Build()
@@ -788,7 +786,7 @@ func (s *AuthService) ResetPassword(ctx context.Context, req *authv1.ResetPasswo
 	if err := standaloneOnly(ctx, s.store); err != nil {
 		return nil, err
 	}
-	failed := connect.NewError(connect.CodeUnauthenticated, errors.New("wrong user name or PIN"))
+	failed := connect.NewError(connect.CodeUnauthenticated, "wrong user name or PIN")
 	user, err := s.store.Users().GetByName(ctx, req.GetName())
 	if errors.Is(err, core.ErrNotFound) {
 		auth.SpendPasswordCheck(req.GetPin())

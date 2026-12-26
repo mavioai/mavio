@@ -74,14 +74,14 @@ var config struct {
 }
 
 func init() {
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(lifecycle{}))
-	guest.Handle(pluginv1connect.NewMetadataProviderServiceHandler(provider{}))
-	guest.Handle(pluginv1connect.NewAuthProviderServiceHandler(authProvider{}))
-	guest.Handle(pluginv1connect.NewNotifierServiceHandler(notifier{}))
-	guest.Handle(pluginv1connect.NewMediaSegmentProviderServiceHandler(segments{}))
-	guest.Handle(pluginv1connect.NewTaskRunnerServiceHandler(tasks{}))
-	guest.Handle(pluginv1connect.NewEventConsumerServiceHandler(consumer{}))
-	guest.Handle(pluginv1connect.NewDeviceControllerServiceHandler(devices{}))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), lifecycle{})
+	pluginv1connect.RegisterMetadataProviderServiceHandler(guest.Server(), provider{})
+	pluginv1connect.RegisterAuthProviderServiceHandler(guest.Server(), authProvider{})
+	pluginv1connect.RegisterNotifierServiceHandler(guest.Server(), notifier{})
+	pluginv1connect.RegisterMediaSegmentProviderServiceHandler(guest.Server(), segments{})
+	pluginv1connect.RegisterTaskRunnerServiceHandler(guest.Server(), tasks{})
+	pluginv1connect.RegisterEventConsumerServiceHandler(guest.Server(), consumer{})
+	pluginv1connect.RegisterDeviceControllerServiceHandler(guest.Server(), devices{})
 	routes := http.NewServeMux()
 	// whoami answers with who the host says the caller is, and whether the
 	// caller's Authorization header came through.
@@ -105,14 +105,14 @@ func init() {
 				},
 			}.Build())
 		}
-		host := pluginv1connect.NewHostServiceClient(guest.HostClient(), guest.HostURL)
+		host := pluginv1connect.NewHostServiceClient(guest.HostConnectClient())
 		if _, err := host.SetDevices(r.Context(), pluginv1.SetDevicesRequest_builder{Devices: list}.Build()); err != nil {
 			http.Error(w, err.Error(), http.StatusBadGateway)
 		}
 	})
 	// server answers with how the host says the server is reached.
 	routes.HandleFunc("GET /server", func(w http.ResponseWriter, r *http.Request) {
-		host := pluginv1connect.NewHostServiceClient(guest.HostClient(), guest.HostURL)
+		host := pluginv1connect.NewHostServiceClient(guest.HostConnectClient())
 		info, err := host.GetServerInfo(r.Context(), &pluginv1.GetServerInfoRequest{})
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadGateway)
@@ -140,7 +140,7 @@ func (devices) SendCommand(ctx context.Context, req *pluginv1.SendCommandRequest
 	client := &http.Client{Transport: headers{
 		guest.UserHeader: req.GetUserName(), guest.DeviceHeader: req.GetDeviceId(),
 	}}
-	playbacks := playbackv1connect.NewPlaybackServiceClient(client, guest.HostURL)
+	playbacks := playbackv1connect.NewPlaybackServiceClient(guest.ConnectClient(client, guest.HostURL))
 	_, err := playbacks.StartPlayback(ctx, playbackv1.StartPlaybackRequest_builder{
 		ItemId: proto.String(play.GetItemIds()[0]), Capabilities: &playbackv1.ClientCapabilities{},
 	}.Build())

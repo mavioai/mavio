@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
@@ -34,19 +34,19 @@ func TestListItemsSortsInCallersLanguage(t *testing.T) {
 			}
 		}
 	}
-	url := testHandlers(t, func(opts connect.HandlerOption) (string, http.Handler) {
-		return libraryv1connect.NewItemServiceHandler(NewItemService(db), opts)
+	url := testHandlers(t, func(s *connect.Server) {
+		libraryv1connect.RegisterItemServiceHandler(s, NewItemService(db))
 	})
 	byName := []*libraryv1.SortSpec{libraryv1.SortSpec_builder{Field: new(libraryv1.SortField_SORT_FIELD_NAME)}.Build()}
 	for _, tc := range []struct {
 		name string
-		opts []connect.ClientOption
+		opts []connect.ClientInterceptor
 		want []string
 	}{
-		{"in English", []connect.ClientOption{as("admin")}, []string{"Alien", "Spirited Away", "Up"}},
-		{"in Chinese", []connect.ClientOption{as("admin"), inChinese()}, []string{"千与千寻", "Up", "异形"}},
+		{"in English", []connect.ClientInterceptor{as("admin")}, []string{"Alien", "Spirited Away", "Up"}},
+		{"in Chinese", []connect.ClientInterceptor{as("admin"), inChinese()}, []string{"千与千寻", "Up", "异形"}},
 	} {
-		c := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, tc.opts...)
+		c := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, tc.opts...))
 		res, err := c.ListItems(ctx, libraryv1.ListItemsRequest_builder{LibraryIds: []string{lib.ID.String()}, Sort: byName}.Build())
 		if err != nil {
 			t.Fatalf("ListItems %s: %v", tc.name, err)

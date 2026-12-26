@@ -7,7 +7,7 @@ import (
 	"slices"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -35,7 +35,7 @@ func NewEventService(hub *events.Hub) *EventService { return &EventService{hub: 
 
 // Subscribe streams the calling device's events until it disconnects or
 // a newer stream replaces this one.
-func (s *EventService) Subscribe(ctx context.Context, _ *sessionv1.SubscribeRequest, stream *connect.ServerStream[sessionv1.SubscribeResponse]) error {
+func (s *EventService) Subscribe(ctx context.Context, _ *sessionv1.SubscribeRequest, stream sessionv1connect.EventServiceSubscribeServerStream) error {
 	p, err := principal(ctx)
 	if err != nil {
 		return err
@@ -106,7 +106,7 @@ func (s *SessionService) ListSessions(ctx context.Context, req *sessionv1.ListSe
 	users := []core.User{p.User}
 	if req.GetAllUsers() {
 		if !p.User.IsAdmin() {
-			return nil, connect.NewError(connect.CodePermissionDenied, errors.New("administrator required"))
+			return nil, connect.NewError(connect.CodePermissionDenied, "administrator required")
 		}
 		if users, err = s.store.Users().List(ctx); err != nil {
 			return nil, connectError(ctx, err)
@@ -203,7 +203,7 @@ func (s *SessionService) RevokeSession(ctx context.Context, req *sessionv1.Revok
 		err = core.ErrNotFound
 	}
 	if errors.Is(err, core.ErrNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("no such session"))
+		return nil, connect.NewError(connect.CodeNotFound, "no such session")
 	}
 	if err != nil {
 		return nil, connectError(ctx, err)
@@ -224,24 +224,24 @@ func (s *SessionService) SendCommand(ctx context.Context, req *sessionv1.SendCom
 	if s.Devices != nil && s.Devices.IsDevice(target) {
 		if err := s.Devices.SendCommand(ctx, target, p.User, commandToPlugin(req.GetCommand())); err != nil {
 			if code := connect.CodeOf(err); code != connect.CodeUnknown {
-				return nil, connect.NewError(code, err)
+				return nil, connect.NewError(code, err.Error()).WithCause(err)
 			}
-			return nil, connect.NewError(connect.CodeUnavailable, err)
+			return nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 		}
 		return &sessionv1.SendCommandResponse{}, nil
 	}
 	u, online := s.hub.SessionUser(target)
 	switch {
 	case online && u.ID != p.User.ID && !p.User.IsAdmin():
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("no such session"))
+		return nil, connect.NewError(connect.CodeNotFound, "no such session")
 	case !online:
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("the device is offline"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "the device is offline")
 	}
 	e := sessionv1.Event_builder{Command: sessionv1.CommandReceived_builder{
 		FromSessionId: new(p.Session.ID.String()), FromUserName: &p.User.Name, Command: req.GetCommand(),
 	}.Build()}.Build()
 	if !s.hub.ToSession(target, e) {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("the device is offline"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "the device is offline")
 	}
 	return &sessionv1.SendCommandResponse{}, nil
 }

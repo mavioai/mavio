@@ -5,7 +5,7 @@ import (
 	"context"
 	"errors"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/mavioai/mavio/apps/server/internal/cloud"
@@ -19,7 +19,7 @@ func (s *AuthService) SignInWithAssertion(ctx context.Context, req *authv1.SignI
 	// A sign-in claiming the server completes the claim first.
 	if s.SignIn != nil {
 		if err := s.SignIn.Complete(ctx); err != nil {
-			return nil, connect.NewError(connect.CodeUnavailable, err)
+			return nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 		}
 	}
 	mavioDev, err := inMavioDevMode(ctx, s.store)
@@ -27,16 +27,18 @@ func (s *AuthService) SignInWithAssertion(ctx context.Context, req *authv1.SignI
 		return nil, connectError(ctx, err)
 	}
 	if !mavioDev || s.Assertions == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("the server is not in mavio.dev mode"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "the server is not in mavio.dev mode")
 	}
-	failed := func(err error) error { return connect.NewError(connect.CodeUnauthenticated, err) }
+	failed := func(err error) error {
+		return connect.NewError(connect.CodeUnauthenticated, err.Error()).WithCause(err)
+	}
 	a, err := s.Assertions.Verify(ctx, req.GetAssertion(), req.GetSignature())
 	switch {
 	case errors.Is(err, cloud.ErrInvalidAssertion):
 		return nil, failed(err)
 	case err != nil:
 		// New sign-ins wait while mavio.dev cannot be reached.
-		return nil, connect.NewError(connect.CodeUnavailable, err)
+		return nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 	case !bytes.Equal(a.DeviceKey, req.GetDevice().GetPublicKey()):
 		return nil, failed(errors.New("the assertion is for another device"))
 	}

@@ -8,7 +8,8 @@ import (
 	"sync"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/libs/core"
@@ -60,35 +61,45 @@ func TestJAVAdultSwitches(t *testing.T) {
 	}
 	// Requests carry their session's ID; the user and the device's switch
 	// are those the store holds, as the auth interceptor resolves them.
-	authn := connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
-		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-			sess, err := db.AuthSessions().Get(ctx, core.MustParseID(req.Header().Get("Session")))
+	authn := func(next connect.ServerFunc) connect.ServerFunc {
+		return func(ctx context.Context, spec connect.Spec, stream connect.ServerStream) error {
+			var sessID string
+			if ci, ok := connect.CallInfoForServerContext(ctx); ok {
+				sessID = ci.RequestHeader().Get("Session")
+			}
+			sess, err := db.AuthSessions().Get(ctx, core.MustParseID(sessID))
 			if err != nil {
-				return nil, connect.NewError(connect.CodeUnauthenticated, err)
+				return connect.NewError(connect.CodeUnauthenticated, err.Error()).WithCause(err)
 			}
 			u, err := db.Users().Get(ctx, sess.UserID)
 			if err != nil {
-				return nil, err
+				return err
 			}
 			u.NoAdult = !available || sess.HideAdult
-			return next(auth.WithPrincipal(ctx, auth.Principal{User: u, Session: sess}), req)
+			return next(auth.WithPrincipal(ctx, auth.Principal{User: u, Session: sess}), spec, stream)
 		}
-	})
+	}
 	validate, err := NewValidateInterceptor()
 	if err != nil {
 		t.Fatal(err)
 	}
+	cs := connect.NewServer(authn, validate)
+	javv1connect.RegisterJAVServiceHandler(cs, svc)
 	mux := http.NewServeMux()
-	mux.Handle(javv1connect.NewJAVServiceHandler(svc, connect.WithInterceptors(authn, validate)))
+	connecthttp.Mount(mux, cs)
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 	client := func(sess core.AuthSession) javv1connect.JAVServiceClient {
-		return javv1connect.NewJAVServiceClient(http.DefaultClient, srv.URL, connect.WithInterceptors(connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
-			return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-				req.Header().Set("Session", sess.ID.String())
-				return next(ctx, req)
+		return javv1connect.NewJAVServiceClient(rpcClient(http.DefaultClient, srv.URL, func(next connect.ClientFunc) connect.ClientFunc {
+			return func(ctx context.Context, spec connect.Spec) (connect.ClientStream, error) {
+				ci, ok := connect.CallInfoForClientContext(ctx)
+				if !ok {
+					ctx, ci = connect.NewClientContext(ctx)
+				}
+				ci.RequestHeader().Set("Session", sess.ID.String())
+				return next(ctx, spec)
 			}
-		})))
+		}))
 	}
 	state := func(sess core.AuthSession) *javv1.GetStateResponse {
 		t.Helper()

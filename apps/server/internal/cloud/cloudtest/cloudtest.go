@@ -10,7 +10,6 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -18,7 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"golang.org/x/net/websocket"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -77,8 +77,11 @@ func New(t testing.TB) *Server {
 	s := &Server{key: key, codes: map[string]*cloudv1.Account{}, requests: map[string]*authorizationRequest{}, servers: map[string]*server{}}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api"+cloud.JWKSPath, s.jwks)
-	path, h := cloudv1connect.NewServerServiceHandler(s)
-	mux.Handle("/api"+path, http.StripPrefix("/api", h))
+	cs := connect.NewServer()
+	cloudv1connect.RegisterServerServiceHandler(cs, s)
+	rpcMux := http.NewServeMux()
+	connecthttp.Mount(rpcMux, cs)
+	mux.Handle("/api/"+cloudv1connect.ServerServiceName+"/", http.StripPrefix("/api", rpcMux))
 	mux.Handle("/api"+cloud.NoticesPath, websocket.Server{Handshake: s.handshake, Handler: s.notices})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		token, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
@@ -341,7 +344,7 @@ func (s *Server) CreateAuthorizationRequest(ctx context.Context, req *cloudv1.Cr
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if _, ok := s.servers[id]; !ok && !req.GetClaim() {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("the server is not claimed"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "the server is not claimed")
 	}
 	requestID := rand.Text()
 	s.requests[requestID] = &authorizationRequest{serverID: id, key: req.GetPublicKey(), request: req}
@@ -365,16 +368,16 @@ func (s *Server) ClaimServer(ctx context.Context, req *cloudv1.ClaimServerReques
 	if r := req.GetAuthorizationRequest(); r != "" {
 		cr, ok := s.requests[r]
 		if !ok || cr.serverID != id || !cr.request.GetClaim() {
-			return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("unknown authorization request"))
+			return nil, connect.NewError(connect.CodeInvalidArgument, "unknown authorization request")
 		}
 		if cr.account == nil {
-			return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("the authorization request is not approved yet"))
+			return nil, connect.NewError(connect.CodeFailedPrecondition, "the authorization request is not approved yet")
 		}
 		account = cr.account
 	} else {
 		var ok bool
 		if account, ok = s.codes[req.GetClaimCode()]; !ok {
-			return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("unknown claim code"))
+			return nil, connect.NewError(connect.CodeInvalidArgument, "unknown claim code")
 		}
 		delete(s.codes, req.GetClaimCode())
 	}
@@ -454,7 +457,7 @@ func (s *Server) claimed(ctx context.Context) (*server, error) {
 	srv := s.servers[header.KeyID]
 	s.mu.Unlock()
 	if srv == nil {
-		return nil, connect.NewError(connect.CodeUnauthenticated, errors.New("unknown server"))
+		return nil, connect.NewError(connect.CodeUnauthenticated, "unknown server")
 	}
 	if _, err := s.verify(ctx, srv.key); err != nil {
 		return nil, err
@@ -476,13 +479,13 @@ func (s *Server) verify(ctx context.Context, key ed25519.PublicKey) (string, err
 	now := time.Now().Unix()
 	switch {
 	case err != nil || len(key) != ed25519.PublicKeySize || !ed25519.Verify(key, []byte(token[:i]), raw):
-		return "", connect.NewError(connect.CodeUnauthenticated, errors.New("bad signature"))
+		return "", connect.NewError(connect.CodeUnauthenticated, "bad signature")
 	case header.Algorithm != "EdDSA" || header.KeyID != id || claims.Issuer != id || claims.Subject != id:
-		return "", connect.NewError(connect.CodeUnauthenticated, errors.New("token of another server"))
+		return "", connect.NewError(connect.CodeUnauthenticated, "token of another server")
 	case claims.Audience != s.URL:
-		return "", connect.NewError(connect.CodeUnauthenticated, errors.New("token for another audience"))
+		return "", connect.NewError(connect.CodeUnauthenticated, "token for another audience")
 	case claims.ExpiresAt < now || claims.ExpiresAt-claims.IssuedAt > int64(cloud.TokenLifetime/time.Second) || claims.ID == "":
-		return "", connect.NewError(connect.CodeUnauthenticated, errors.New("expired token"))
+		return "", connect.NewError(connect.CodeUnauthenticated, "expired token")
 	}
 	return id, nil
 }
@@ -495,7 +498,7 @@ func parse(ctx context.Context) (cloud.Header, cloud.Claims, error) {
 	token, _ := ctx.Value(tokenKey{}).(string)
 	parts := strings.Split(token, ".")
 	if len(parts) != 3 {
-		return header, claims, connect.NewError(connect.CodeUnauthenticated, errors.New("no token"))
+		return header, claims, connect.NewError(connect.CodeUnauthenticated, "no token")
 	}
 	for i, v := range []any{&header, &claims} {
 		raw, err := base64.RawURLEncoding.DecodeString(parts[i])
@@ -503,7 +506,7 @@ func parse(ctx context.Context) (cloud.Header, cloud.Claims, error) {
 			err = json.Unmarshal(raw, v)
 		}
 		if err != nil {
-			return header, claims, connect.NewError(connect.CodeUnauthenticated, err)
+			return header, claims, connect.NewError(connect.CodeUnauthenticated, err.Error()).WithCause(err)
 		}
 	}
 	return header, claims, nil

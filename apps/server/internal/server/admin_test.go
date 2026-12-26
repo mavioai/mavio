@@ -21,7 +21,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/apps/server/internal/server"
@@ -164,7 +164,7 @@ func TestAdministration(t *testing.T) {
 		Database: "sqlite:" + filepath.Join(t.TempDir(), "mavio.db"), FFmpeg: ffmpeg, FFprobe: ffprobe,
 		TranscodeDir: t.TempDir(), CacheDir: t.TempDir(), MetadataDir: t.TempDir(), PluginDir: pluginDir, BackupDir: backupDir,
 	})
-	first, err := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.url).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
+	first, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.url)).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"),
 		Device: device("e2e"),
 	}.Build())
@@ -172,8 +172,8 @@ func TestAdministration(t *testing.T) {
 		t.Fatalf("CreateFirstUser: %v", err)
 	}
 	token := withToken(first.GetAccessToken())
-	system := systemv1connect.NewSystemServiceClient(http.DefaultClient, srv.url, token)
-	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(http.DefaultClient, srv.url, token)
+	system := systemv1connect.NewSystemServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 
 	// Settings: a plugin catalog and another transcode folder.
 	if _, err := pluginAdmin.UpdatePluginCatalogs(ctx, systemv1.UpdatePluginCatalogsRequest_builder{Urls: []string{catalogURL}}.Build()); err != nil {
@@ -182,7 +182,7 @@ func TestAdministration(t *testing.T) {
 	if got, err := pluginAdmin.GetPluginCatalogs(ctx, &systemv1.GetPluginCatalogsRequest{}); err != nil || !slices.Equal(got.GetUrls(), []string{catalogURL}) {
 		t.Errorf("plugin catalogs after the update = %v, %v", got, err)
 	}
-	transcoding := playbackv1connect.NewPlaybackServiceClient(http.DefaultClient, srv.url, token)
+	transcoding := playbackv1connect.NewPlaybackServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	got, err := transcoding.GetTranscodingSettings(ctx, &playbackv1.GetTranscodingSettingsRequest{})
 	if err != nil {
 		t.Fatalf("GetTranscodingSettings: %v", err)
@@ -241,13 +241,13 @@ func TestAdministration(t *testing.T) {
 
 	// The film is scraped by the upgraded plugin's configuration, then
 	// transcoded into the new folder.
-	libraries := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, srv.url, token)
+	libraries := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	if _, err := libraries.CreateLibrary(ctx, libraryv1.CreateLibraryRequest_builder{
 		Spec: libraryv1.LibrarySpec_builder{Name: new("Films"), Kind: new(libraryv1.LibraryKind_LIBRARY_KIND_MOVIES), Paths: []string{media}}.Build(),
 	}.Build()); err != nil {
 		t.Fatalf("CreateLibrary: %v", err)
 	}
-	items := libraryv1connect.NewItemServiceClient(http.DefaultClient, srv.url, token)
+	items := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	var movie *libraryv1.Item
 	for deadline := time.Now().Add(time.Minute); movie == nil; time.Sleep(100 * time.Millisecond) {
 		if time.Now().After(deadline) {
@@ -261,7 +261,7 @@ func TestAdministration(t *testing.T) {
 			movie = list.GetItems()[0]
 		}
 	}
-	playback := playbackv1connect.NewPlaybackServiceClient(http.DefaultClient, srv.url, token)
+	playback := playbackv1connect.NewPlaybackServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	video := playbackv1.MediaKind_MEDIA_KIND_VIDEO
 	var resp *playbackv1.StartPlaybackResponse
 	for deadline := time.Now().Add(time.Minute); ; time.Sleep(200 * time.Millisecond) {
@@ -306,7 +306,7 @@ func TestAdministration(t *testing.T) {
 	}
 
 	// The activity log recorded the changes.
-	activities, err := systemv1connect.NewActivityServiceClient(http.DefaultClient, srv.url, token).ListActivities(ctx, &systemv1.ListActivitiesRequest{})
+	activities, err := systemv1connect.NewActivityServiceClient(rpcClient(http.DefaultClient, srv.url, token)).ListActivities(ctx, &systemv1.ListActivitiesRequest{})
 	if err != nil {
 		t.Fatalf("ListActivities: %v", err)
 	}
@@ -319,13 +319,13 @@ func TestAdministration(t *testing.T) {
 			t.Errorf("activities lack %s: %v", want, types)
 		}
 	}
-	tasks, err := systemv1connect.NewTaskServiceClient(http.DefaultClient, srv.url, token).ListTasks(ctx, &systemv1.ListTasksRequest{})
+	tasks, err := systemv1connect.NewTaskServiceClient(rpcClient(http.DefaultClient, srv.url, token)).ListTasks(ctx, &systemv1.ListTasksRequest{})
 	if err != nil || len(tasks.GetTasks()) != 14 || tasks.GetTasks()[0].GetLastRun() == nil {
 		t.Errorf("ListTasks = %v, %v", tasks, err)
 	}
 
 	// A backup, downloaded, restores into a new server.
-	backups := systemv1connect.NewBackupServiceClient(http.DefaultClient, srv.url, token)
+	backups := systemv1connect.NewBackupServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	made, err := backups.CreateBackup(ctx, &systemv1.CreateBackupRequest{})
 	if err != nil {
 		t.Fatalf("CreateBackup: %v", err)
@@ -351,7 +351,7 @@ func TestAdministration(t *testing.T) {
 		Database: "sqlite:" + filepath.Join(t.TempDir(), "restored.db"), FFmpeg: ffmpeg, FFprobe: ffprobe,
 		TranscodeDir: t.TempDir(), CacheDir: t.TempDir(), MetadataDir: t.TempDir(), PluginDir: t.TempDir(), Restore: file,
 	})
-	login, err := authv1connect.NewAuthServiceClient(http.DefaultClient, restored.url).Login(ctx, authv1.LoginRequest_builder{
+	login, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, restored.url)).Login(ctx, authv1.LoginRequest_builder{
 		Name: new("admin"), Password: new("secret"),
 		Device: device("e2e-2"),
 	}.Build())
@@ -359,11 +359,11 @@ func TestAdministration(t *testing.T) {
 		t.Fatalf("Login to the restored server: %v", err)
 	}
 	token = withToken(login.GetAccessToken())
-	libs, err := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, restored.url, token).ListLibraries(ctx, &libraryv1.ListLibrariesRequest{})
+	libs, err := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, restored.url, token)).ListLibraries(ctx, &libraryv1.ListLibrariesRequest{})
 	if err != nil || len(libs.GetLibraries()) != 1 || libs.GetLibraries()[0].GetName() != "Films" {
 		t.Errorf("restored libraries = %v, %v", libs, err)
 	}
-	restoredSet, err := playbackv1connect.NewPlaybackServiceClient(http.DefaultClient, restored.url, token).GetTranscodingSettings(ctx, &playbackv1.GetTranscodingSettingsRequest{})
+	restoredSet, err := playbackv1connect.NewPlaybackServiceClient(rpcClient(http.DefaultClient, restored.url, token)).GetTranscodingSettings(ctx, &playbackv1.GetTranscodingSettingsRequest{})
 	if err != nil || restoredSet.GetSettings().GetEncoderPreset() != "ultrafast" {
 		t.Errorf("restored settings = %v, %v", restoredSet, err)
 	}

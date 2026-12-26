@@ -3,11 +3,10 @@ package rpc
 import (
 	"context"
 	"errors"
-	"fmt"
 	"slices"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/mavioai/mavio/libs/core"
@@ -134,7 +133,7 @@ func (s *MetadataService) UpdateItem(ctx context.Context, req *libraryv1.UpdateI
 	paths := req.GetUpdateMask().GetPaths()
 	for _, p := range paths {
 		if _, ok := itemSetters[p]; !ok {
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("unknown field %q in the update mask", p))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "unknown field %q in the update mask", p)
 		}
 	}
 	if paths, err = s.updateLocalized(ctx, it, md, paths); err != nil {
@@ -420,7 +419,7 @@ func (s *MetadataService) SetItemImage(ctx context.Context, req *libraryv1.SetIt
 	data := req.GetData()
 	if req.HasUrl() {
 		if data, err = s.fetch(ctx, req.GetUrl()); err != nil {
-			return nil, connect.NewError(connect.CodeFailedPrecondition, err)
+			return nil, connect.NewError(connect.CodeFailedPrecondition, err.Error()).WithCause(err)
 		}
 	}
 	img, err := s.refresher.SetImage(ctx, lib, it.ID, imageKindsFromProto[req.GetKind()], data)
@@ -485,7 +484,7 @@ func (s *MetadataService) GetRemoteLyrics(ctx context.Context, req *libraryv1.Ge
 		return nil, err
 	}
 	if s.Lyrics == nil {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("lyrics provider %s: %w", req.GetProvider(), core.ErrNotFound))
+		return nil, connect.Errorf(connect.CodeNotFound, "lyrics provider %s: %v", req.GetProvider(), core.ErrNotFound)
 	}
 	it, err := s.store.Items().Get(ctx, core.MustParseID(req.GetItemId()))
 	if err != nil {
@@ -508,7 +507,7 @@ func (s *MetadataService) DownloadRemoteLyrics(ctx context.Context, req *library
 	if _, err := admin(ctx); err != nil {
 		return nil, err
 	}
-	notFound := connect.NewError(connect.CodeNotFound, fmt.Errorf("lyrics provider %s: %w", req.GetProvider(), core.ErrNotFound))
+	notFound := connect.Errorf(connect.CodeNotFound, "lyrics provider %s: %v", req.GetProvider(), core.ErrNotFound)
 	if s.Lyrics == nil {
 		return nil, notFound
 	}

@@ -9,11 +9,12 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/libs/core"
 	assistantv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/assistant/v1"
+	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/assistant/v1/assistantv1connect"
 	intentv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/intent/v1"
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 )
@@ -90,7 +91,7 @@ func (t *turn) emit(r *assistantv1.AskResponse) {
 }
 
 // Ask carries a request out.
-func (s *Service) Ask(ctx context.Context, req *assistantv1.AskRequest, stream *connect.ServerStream[assistantv1.AskResponse]) error {
+func (s *Service) Ask(ctx context.Context, req *assistantv1.AskRequest, stream assistantv1connect.AssistantServiceAskServerStream) error {
 	p, set, err := s.caller(ctx)
 	if err != nil {
 		return err

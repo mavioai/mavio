@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/libs/core"
@@ -37,7 +37,7 @@ func deviceKey(id string) ed25519.PrivateKey {
 // returns its token.
 func signUp(t *testing.T, url string) string {
 	t.Helper()
-	resp, err := authv1connect.NewAuthServiceClient(http.DefaultClient, url).CreateFirstUser(t.Context(),
+	resp, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url)).CreateFirstUser(t.Context(),
 		authv1.CreateFirstUserRequest_builder{Name: new("admin"), Password: new("secret"), Device: device("setup")}.Build())
 	if err != nil {
 		t.Fatalf("CreateFirstUser: %v", err)
@@ -48,7 +48,7 @@ func signUp(t *testing.T, url string) string {
 func TestAuthFlow(t *testing.T) {
 	ctx := t.Context()
 	url := newServer(t)
-	public := authv1connect.NewAuthServiceClient(http.DefaultClient, url)
+	public := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url))
 	wantCode := func(what string, err error, want connect.Code) {
 		t.Helper()
 		if got := connect.CodeOf(err); err == nil || got != want {
@@ -96,7 +96,7 @@ func TestAuthFlow(t *testing.T) {
 		t.Errorf("Login = %v", phone)
 	}
 	sessions := func(token string) sessionv1connect.SessionServiceClient {
-		return sessionv1connect.NewSessionServiceClient(http.DefaultClient, url, withToken(token))
+		return sessionv1connect.NewSessionServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 	}
 	phoneSessions, setupSessions := sessions(phone.GetAccessToken()), sessions(first.GetAccessToken())
 
@@ -119,7 +119,7 @@ func TestAuthFlow(t *testing.T) {
 	}
 	_, err = phoneSessions.ListSessions(ctx, &sessionv1.ListSessionsRequest{})
 	wantCode("replaced token", err, connect.CodeUnauthenticated)
-	asPhone := authv1connect.NewAuthServiceClient(http.DefaultClient, url, withToken(again.GetAccessToken()))
+	asPhone := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url, withToken(again.GetAccessToken())))
 	phoneSessions = sessions(again.GetAccessToken())
 
 	_, err = phoneSessions.RevokeSession(ctx, sessionv1.RevokeSessionRequest_builder{Id: new("01890a5d-ac96-774b-bcce-b302099a8057")}.Build())
@@ -143,8 +143,8 @@ func TestQuickConnect(t *testing.T) {
 	ctx := t.Context()
 	url := newServer(t)
 	token := signUp(t, url)
-	anon := authv1connect.NewAuthServiceClient(http.DefaultClient, url)
-	signedIn := authv1connect.NewAuthServiceClient(http.DefaultClient, url, withToken(token))
+	anon := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url))
+	signedIn := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 
 	// The TV starts without credentials and shows the code.
 	started, err := anon.StartQuickConnect(ctx, authv1.StartQuickConnectRequest_builder{Device: device("tv")}.Build())
@@ -174,7 +174,7 @@ func TestQuickConnect(t *testing.T) {
 	if err != nil || login.GetUser().GetName() != "admin" || login.GetSession().GetDevice().GetId() != "tv" {
 		t.Fatalf("LoginWithQuickConnect = %v, %v", login, err)
 	}
-	me, err := userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(login.GetAccessToken())).
+	me, err := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(login.GetAccessToken()))).
 		GetCurrentUser(ctx, &userv1.GetCurrentUserRequest{})
 	if err != nil || me.GetUser().GetName() != "admin" {
 		t.Errorf("TV's user = %v, %v", me, err)
@@ -186,7 +186,7 @@ func TestQuickConnect(t *testing.T) {
 func TestRefreshSession(t *testing.T) {
 	ctx := t.Context()
 	url, s := startServer(t, nil)
-	public := authv1connect.NewAuthServiceClient(http.DefaultClient, url)
+	public := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url))
 	first, err := public.CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"), Device: device("setup"),
 	}.Build())
@@ -213,7 +213,7 @@ func TestRefreshSession(t *testing.T) {
 	if err != nil {
 		t.Fatalf("RefreshSession: %v", err)
 	}
-	asSetup := sessionv1connect.NewSessionServiceClient(http.DefaultClient, url, withToken(got.GetAccessToken()))
+	asSetup := sessionv1connect.NewSessionServiceClient(rpcClient(http.DefaultClient, url, withToken(got.GetAccessToken())))
 	if _, err := asSetup.ListSessions(ctx, &sessionv1.ListSessionsRequest{}); err != nil {
 		t.Errorf("ListSessions with the refreshed token: %v", err)
 	}

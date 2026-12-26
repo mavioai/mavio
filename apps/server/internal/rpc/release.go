@@ -7,8 +7,6 @@ import (
 	"strings"
 	"unicode"
 
-	"connectrpc.com/connect"
-
 	"github.com/mavioai/mavio/apps/server/internal/acquisition"
 	"github.com/mavioai/mavio/apps/server/internal/releases"
 	"github.com/mavioai/mavio/libs/core"
@@ -83,7 +81,7 @@ func (s *ReleaseService) SearchReleases(ctx context.Context, req *acquisitionv1.
 
 // StreamSearchReleases searches as SearchReleases does, answering each
 // time an indexer has answered with all that was found so far.
-func (s *ReleaseService) StreamSearchReleases(ctx context.Context, req *acquisitionv1.StreamSearchReleasesRequest, stream *connect.ServerStream[acquisitionv1.StreamSearchReleasesResponse]) error {
+func (s *ReleaseService) StreamSearchReleases(ctx context.Context, req *acquisitionv1.StreamSearchReleasesRequest, stream acquisitionv1connect.ReleaseServiceStreamSearchReleasesServerStream) error {
 	if _, err := admin(ctx); err != nil {
 		return err
 	}

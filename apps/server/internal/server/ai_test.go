@@ -2,6 +2,7 @@ package server_test
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -12,7 +13,7 @@ import (
 	"sync"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/server"
 	authv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/auth/v1"
@@ -120,15 +121,15 @@ func TestAI(t *testing.T) {
 		Database: "sqlite:" + filepath.Join(t.TempDir(), "mavio.db"), TranscodeDir: t.TempDir(), CacheDir: t.TempDir(),
 		MetadataDir: filepath.ToSlash(t.TempDir()), PluginDir: pluginDir, PluginDataDir: t.TempDir(),
 	})
-	first, err := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.url).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
+	first, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.url)).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"), Device: device("e2e"),
 	}.Build())
 	if err != nil {
 		t.Fatalf("CreateFirstUser: %v", err)
 	}
 	token := withToken(first.GetAccessToken())
-	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(http.DefaultClient, srv.url, token)
-	ai := systemv1connect.NewAiProviderServiceClient(http.DefaultClient, srv.url, token)
+	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	ai := systemv1connect.NewAiProviderServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	waitFor(t, "the agent plugin started", func() bool {
 		_, err := ai.ListAiProviders(ctx, &systemv1.ListAiProvidersRequest{})
 		return err == nil
@@ -203,20 +204,36 @@ func TestAI(t *testing.T) {
 	}
 	defer func() { _ = watch.Close() }()
 	var last *systemv1.WatchAiLoginResponse
-	for last.GetPrompt() == nil && watch.Receive() {
-		last = watch.Msg()
+	var watchErr error
+	for last.GetPrompt() == nil {
+		msg, err := watch.Receive()
+		if err != nil {
+			if !errors.Is(err, io.EOF) {
+				watchErr = err
+			}
+			break
+		}
+		last = msg
 	}
 	if last.GetPrompt() == nil {
-		t.Fatalf("WatchAiLogin ended without a prompt: %v", watch.Err())
+		t.Fatalf("WatchAiLogin ended without a prompt: %v", watchErr)
 	}
 	if _, err := ai.CancelAiLogin(ctx, systemv1.CancelAiLoginRequest_builder{LoginId: new(login.GetLoginId())}.Build()); err != nil {
 		t.Fatalf("CancelAiLogin: %v", err)
 	}
-	for watch.Receive() {
-		last = watch.Msg()
+	var endErr error
+	for {
+		msg, err := watch.Receive()
+		if err != nil {
+			if !errors.Is(err, io.EOF) {
+				endErr = err
+			}
+			break
+		}
+		last = msg
 	}
-	if err := watch.Err(); err != nil || last.GetState() != pluginv1.AiLoginState_AI_LOGIN_STATE_CANCELED {
-		t.Errorf("WatchAiLogin ended with %v, %v; want canceled", last.GetState(), err)
+	if endErr != nil || last.GetState() != pluginv1.AiLoginState_AI_LOGIN_STATE_CANCELED {
+		t.Errorf("WatchAiLogin ended with %v, %v; want canceled", last.GetState(), endErr)
 	}
 	if state, err := ai.GetAiLogin(ctx, systemv1.GetAiLoginRequest_builder{LoginId: new(login.GetLoginId())}.Build()); err != nil ||
 		state.GetState() != pluginv1.AiLoginState_AI_LOGIN_STATE_CANCELED {
@@ -224,17 +241,17 @@ func TestAI(t *testing.T) {
 	}
 
 	// Others may not.
-	users := userv1connect.NewUserServiceClient(http.DefaultClient, srv.url, token)
+	users := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	if _, err := users.CreateUser(ctx, userv1.CreateUserRequest_builder{Name: new("guest"), Password: new("guest")}.Build()); err != nil {
 		t.Fatalf("CreateUser: %v", err)
 	}
-	guest, err := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.url).Login(ctx, authv1.LoginRequest_builder{
+	guest, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.url)).Login(ctx, authv1.LoginRequest_builder{
 		Name: new("guest"), Password: new("guest"), Device: device("guest"),
 	}.Build())
 	if err != nil {
 		t.Fatalf("Login: %v", err)
 	}
-	asGuest := systemv1connect.NewAiProviderServiceClient(http.DefaultClient, srv.url, withToken(guest.GetAccessToken()))
+	asGuest := systemv1connect.NewAiProviderServiceClient(rpcClient(http.DefaultClient, srv.url, withToken(guest.GetAccessToken())))
 	if _, err := asGuest.ListAiProviders(ctx, &systemv1.ListAiProvidersRequest{}); connect.CodeOf(err) != connect.CodePermissionDenied {
 		t.Errorf("ListAiProviders as a guest = %v, want permission denied", err)
 	}

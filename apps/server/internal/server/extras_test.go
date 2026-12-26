@@ -89,7 +89,7 @@ func TestMediaExtras(t *testing.T) {
 		TranscodeDir: t.TempDir(), CacheDir: t.TempDir(), MetadataDir: t.TempDir(),
 		PluginDir: installPlugin(t, "CAPABILITY_METADATA_PROVIDER", "CAPABILITY_SEGMENT_PROVIDER"),
 	})
-	first, err := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.url).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
+	first, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.url)).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"),
 		Device: device("e2e"),
 	}.Build())
@@ -97,12 +97,12 @@ func TestMediaExtras(t *testing.T) {
 		t.Fatalf("CreateFirstUser: %v", err)
 	}
 	token := withToken(first.GetAccessToken())
-	if _, err := systemv1connect.NewPluginManagementServiceClient(http.DefaultClient, srv.url, token).SetPluginConfig(ctx, systemv1.SetPluginConfigRequest_builder{
+	if _, err := systemv1connect.NewPluginManagementServiceClient(rpcClient(http.DefaultClient, srv.url, token)).SetPluginConfig(ctx, systemv1.SetPluginConfigRequest_builder{
 		PluginId: new("dev.mavio.smoke"), ConfigJson: new(`{"api_key":"secret"}`),
 	}.Build()); err != nil {
 		t.Fatalf("SetPluginConfig: %v", err)
 	}
-	libraries := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, srv.url, token)
+	libraries := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	for _, spec := range []*libraryv1.LibrarySpec{
 		libraryv1.LibrarySpec_builder{
 			Name: new("Films"), Kind: new(libraryv1.LibraryKind_LIBRARY_KIND_MOVIES), Paths: []string{films},
@@ -116,7 +116,7 @@ func TestMediaExtras(t *testing.T) {
 			t.Fatalf("CreateLibrary: %v", err)
 		}
 	}
-	items := libraryv1connect.NewItemServiceClient(http.DefaultClient, srv.url, token)
+	items := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	find := func(kind libraryv1.ItemKind) string {
 		t.Helper()
 		for deadline := time.Now().Add(time.Minute); ; time.Sleep(100 * time.Millisecond) {
@@ -180,7 +180,7 @@ func TestMediaExtras(t *testing.T) {
 
 	// A download that has to be transcoded comes as one progressive file
 	// that plays, and the font comes with it.
-	playback := playbackv1connect.NewPlaybackServiceClient(http.DefaultClient, srv.url, token)
+	playback := playbackv1connect.NewPlaybackServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	video := playbackv1.MediaKind_MEDIA_KIND_VIDEO
 	dl, err := playback.StartPlayback(ctx, playbackv1.StartPlaybackRequest_builder{
 		ItemId: &movie, Download: new(true),

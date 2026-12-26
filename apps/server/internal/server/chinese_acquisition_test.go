@@ -276,7 +276,7 @@ func TestChineseAcquisition(t *testing.T) {
 	// rule shifts every number from the first 第 to 集, which would make
 	// 第二季 第47集 第负四十四季 第1集, as MoviePilot does (the golden
 	// words-a2f3ea8807 of libs/release/testdata/chinese/rules).
-	titleRules := acquisitionv1connect.NewTitleRuleServiceClient(http.DefaultClient, s.url, s.token)
+	titleRules := acquisitionv1connect.NewTitleRuleServiceClient(rpcClient(http.DefaultClient, s.url, s.token))
 	const offset = "第 <> 集 >> EP-46"
 	rule, err := titleRules.CreateTitleRule(ctx, acquisitionv1.CreateTitleRuleRequest_builder{
 		Rule: acquisitionv1.TitleRule_builder{Line: new(offset), Enabled: new(true), ItemId: new(seriesID)}.Build(),
@@ -348,7 +348,7 @@ func TestChineseAcquisition(t *testing.T) {
 		settings.SetSeriesQualityProfileId(profile)
 		settings.SetSeasonFolder(true)
 	})
-	libraryRules := acquisitionv1connect.NewLibraryRuleServiceClient(http.DefaultClient, s.url, s.token)
+	libraryRules := acquisitionv1connect.NewLibraryRuleServiceClient(rpcClient(http.DefaultClient, s.url, s.token))
 	created, err := libraryRules.CreateLibraryRule(ctx, acquisitionv1.CreateLibraryRuleRequest_builder{
 		Rule: acquisitionv1.LibraryRule_builder{
 			Name: new("华语剧集"), Kind: new(libraryv1.ItemKind_ITEM_KIND_SERIES), Enabled: new(true),

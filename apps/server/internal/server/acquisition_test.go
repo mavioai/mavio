@@ -476,22 +476,22 @@ func TestAcquisition(t *testing.T) {
 		TranscodeDir: t.TempDir(), CacheDir: t.TempDir(), MetadataDir: t.TempDir(),
 		PluginDir: pluginDir, PluginDataDir: t.TempDir(), PluginFetch: &http.Client{Transport: fake},
 	})
-	first, err := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.url).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
+	first, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.url)).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"), Device: device("e2e"),
 	}.Build())
 	if err != nil {
 		t.Fatalf("CreateFirstUser: %v", err)
 	}
 	token := withToken(first.GetAccessToken())
-	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(http.DefaultClient, srv.url, token)
-	tasks := systemv1connect.NewTaskServiceClient(http.DefaultClient, srv.url, token)
-	libraries := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, srv.url, token)
-	items := libraryv1connect.NewItemServiceClient(http.DefaultClient, srv.url, token)
-	playback := playbackv1connect.NewPlaybackServiceClient(http.DefaultClient, srv.url, token)
-	profiles := acquisitionv1connect.NewProfileServiceClient(http.DefaultClient, srv.url, token)
-	wanted := acquisitionv1connect.NewWantedServiceClient(http.DefaultClient, srv.url, token)
-	downloads := acquisitionv1connect.NewDownloadServiceClient(http.DefaultClient, srv.url, token)
-	releases := acquisitionv1connect.NewReleaseServiceClient(http.DefaultClient, srv.url, token)
+	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	tasks := systemv1connect.NewTaskServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	libraries := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	items := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	playback := playbackv1connect.NewPlaybackServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	profiles := acquisitionv1connect.NewProfileServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	wanted := acquisitionv1connect.NewWantedServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	downloads := acquisitionv1connect.NewDownloadServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	releases := acquisitionv1connect.NewReleaseServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 
 	// The administrator sets acquisition up: a recycle bin, renaming
 	// movies; RSS syncs only when asked, so that none runs between the

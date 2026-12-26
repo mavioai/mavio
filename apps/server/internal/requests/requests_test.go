@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/acquisition"
 	"github.com/mavioai/mavio/libs/core"
@@ -740,7 +740,7 @@ type fakeDiscovery struct {
 
 func (f *fakeDiscovery) SearchTitles(_ context.Context, req *pluginv1.SearchTitlesRequest) (*pluginv1.SearchTitlesResponse, error) {
 	if f.noSearch {
-		return nil, connect.NewError(connect.CodeUnimplemented, errors.New("no search"))
+		return nil, connect.NewError(connect.CodeUnimplemented, "no search")
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -752,7 +752,7 @@ func (f *fakeDiscovery) SearchTitles(_ context.Context, req *pluginv1.SearchTitl
 // first.
 func (f *fakeDiscovery) GetPerson(_ context.Context, req *pluginv1.GetPersonRequest) (*pluginv1.GetPersonResponse, error) {
 	if f.noSearch {
-		return nil, connect.NewError(connect.CodeUnimplemented, errors.New("no people"))
+		return nil, connect.NewError(connect.CodeUnimplemented, "no people")
 	}
 	if req.GetExternalIds()["tmdb"] != "7" {
 		return pluginv1.GetPersonResponse_builder{Found: new(false)}.Build(), nil
@@ -770,7 +770,7 @@ func (f *fakeDiscovery) GetPerson(_ context.Context, req *pluginv1.GetPersonRequ
 // GetCollection tells of collection 5, of the titles.
 func (f *fakeDiscovery) GetCollection(_ context.Context, req *pluginv1.GetCollectionRequest) (*pluginv1.GetCollectionResponse, error) {
 	if f.noSearch {
-		return nil, connect.NewError(connect.CodeUnimplemented, errors.New("no collections"))
+		return nil, connect.NewError(connect.CodeUnimplemented, "no collections")
 	}
 	if req.GetExternalIds()["tmdb_collection"] != "5" {
 		return pluginv1.GetCollectionResponse_builder{Found: new(false)}.Build(), nil

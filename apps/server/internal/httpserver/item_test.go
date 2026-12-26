@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
@@ -99,7 +99,7 @@ func TestItemService(t *testing.T) {
 	url, s := startServer(t, nil)
 	c := seedCatalog(t, s)
 	token := signUp(t, url)
-	asAdmin := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, withToken(token))
+	asAdmin := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 
 	got, err := asAdmin.GetItem(ctx, libraryv1.GetItemRequest_builder{Id: new(c.alien.ID.String())}.Build())
 	if err != nil {
@@ -162,7 +162,7 @@ func TestItemService(t *testing.T) {
 	wantCode(t, "top level within a parent", err, connect.CodeInvalidArgument)
 
 	// Per-user filters.
-	data := userv1connect.NewUserDataServiceClient(http.DefaultClient, url, withToken(token))
+	data := userv1connect.NewUserDataServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 	if _, err := data.UpdateUserData(ctx, userv1.UpdateUserDataRequest_builder{ItemId: new(c.up.ID.String()), Played: new(true)}.Build()); err != nil {
 		t.Fatal(err)
 	}
@@ -194,7 +194,7 @@ func TestItemService(t *testing.T) {
 	}
 
 	// A user limited to shows rated up to 12 sees neither film library nor paths.
-	users := userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(token))
+	users := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 	if _, err := users.CreateUser(ctx, userv1.CreateUserRequest_builder{
 		Name: new("kid"), Password: new("pw"),
 		Policy: userv1.UserPolicy_builder{LibraryIds: []string{c.shows.ID.String()}, MaxParentalRating: new(int32(12))}.Build(),
@@ -202,7 +202,7 @@ func TestItemService(t *testing.T) {
 		t.Fatal(err)
 	}
 	kidToken := login(t, url, "kid", "pw", "tablet")
-	asKid := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, withToken(kidToken))
+	asKid := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, withToken(kidToken)))
 	// The series is rated above the kid's limit.
 	series := []libraryv1.ItemKind{libraryv1.ItemKind_ITEM_KIND_SERIES}
 	if got := list(asKid, libraryv1.ListItemsRequest_builder{Kinds: series}); len(got.GetItems()) != 0 {
@@ -232,8 +232,8 @@ func TestItemService(t *testing.T) {
 	}
 	// Only administrators look for lyrics; without lyrics providers there
 	// are none.
-	kidMetadata := libraryv1connect.NewMetadataServiceClient(http.DefaultClient, url, withToken(kidToken))
-	metadata := libraryv1connect.NewMetadataServiceClient(http.DefaultClient, url, withToken(token))
+	kidMetadata := libraryv1connect.NewMetadataServiceClient(rpcClient(http.DefaultClient, url, withToken(kidToken)))
+	metadata := libraryv1connect.NewMetadataServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 	_, err = kidMetadata.SearchRemoteLyrics(ctx, libraryv1.SearchRemoteLyricsRequest_builder{ItemId: new(c.pilot.ID.String())}.Build())
 	wantCode(t, "kid searches lyrics", err, connect.CodePermissionDenied)
 	if got, err := metadata.SearchRemoteLyrics(ctx, libraryv1.SearchRemoteLyricsRequest_builder{ItemId: new(c.pilot.ID.String())}.Build()); err != nil || len(got.GetLyrics()) != 0 {
@@ -254,11 +254,11 @@ func TestItemService(t *testing.T) {
 
 	// Without intro providers nothing plays first; items the kid may not
 	// see have no intros either.
-	playbacks := playbackv1connect.NewPlaybackServiceClient(http.DefaultClient, url, withToken(token))
+	playbacks := playbackv1connect.NewPlaybackServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 	if got, err := playbacks.ListIntros(ctx, playbackv1.ListIntrosRequest_builder{ItemId: new(c.alien.ID.String())}.Build()); err != nil || len(got.GetItems()) != 0 {
 		t.Errorf("ListIntros = %v, %v", got, err)
 	}
-	kidPlaybacks := playbackv1connect.NewPlaybackServiceClient(http.DefaultClient, url, withToken(login(t, url, "kid", "pw", "phone")))
+	kidPlaybacks := playbackv1connect.NewPlaybackServiceClient(rpcClient(http.DefaultClient, url, withToken(login(t, url, "kid", "pw", "phone"))))
 	_, err = kidPlaybacks.ListIntros(ctx, playbackv1.ListIntrosRequest_builder{ItemId: new(c.alien.ID.String())}.Build())
 	wantCode(t, "kid lists intros of a film", err, connect.CodeNotFound)
 
@@ -278,13 +278,13 @@ func TestItemService(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	asNoSitcoms := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, withToken(login(t, url, "nositcoms", "pw", "tablet")))
+	asNoSitcoms := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, withToken(login(t, url, "nositcoms", "pw", "tablet"))))
 	if got := names(list(asNoSitcoms, libraryv1.ListItemsRequest_builder{Kinds: episodes}).GetItems()); len(got) != 0 {
 		t.Errorf("episodes without sitcoms = %q", got)
 	}
 	_, err = asNoSitcoms.GetItem(ctx, libraryv1.GetItemRequest_builder{Id: new(c.pilot.ID.String())}.Build())
 	wantCode(t, "get an episode of a blocked series", err, connect.CodeNotFound)
-	asFamily := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, withToken(login(t, url, "family", "pw", "tablet")))
+	asFamily := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, withToken(login(t, url, "family", "pw", "tablet"))))
 	if got := names(list(asFamily, libraryv1.ListItemsRequest_builder{TopLevel: new(true), Sort: byName}).GetItems()); !slices.Equal(got, []string{"Up"}) {
 		t.Errorf("family's items = %q, want Up", got)
 	}

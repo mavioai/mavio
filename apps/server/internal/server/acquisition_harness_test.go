@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/server"
 	"github.com/mavioai/mavio/libs/acquire"
@@ -38,7 +38,7 @@ type acquisitionServer struct {
 	fake            *fakeServices
 	adminID         string
 	// token authenticates the administrator on the device e2e.
-	token      connect.ClientOption
+	token      connect.ClientInterceptor
 	recycleBin string
 
 	auth        authv1connect.AuthServiceClient
@@ -118,7 +118,7 @@ func startAcquisition(t *testing.T, routes map[string]string, processPlugins boo
 		TranscodeDir: t.TempDir(), CacheDir: t.TempDir(), MetadataDir: t.TempDir(),
 		PluginDir: pluginDir, PluginDataDir: t.TempDir(), PluginFetch: &http.Client{Transport: fake},
 	})
-	auth := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.url)
+	auth := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.url))
 	first, err := auth.CreateFirstUser(t.Context(), authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"), Device: device("e2e"),
 	}.Build())
@@ -129,20 +129,20 @@ func startAcquisition(t *testing.T, routes map[string]string, processPlugins boo
 	s := &acquisitionServer{
 		t: t, url: srv.url, ffmpeg: ffmpeg, ffprobe: ffprobe, fake: fake, adminID: first.GetUser().GetId(), recycleBin: t.TempDir(), token: token,
 		auth:        auth,
-		system:      systemv1connect.NewSystemServiceClient(http.DefaultClient, srv.url, token),
-		pluginAdmin: systemv1connect.NewPluginManagementServiceClient(http.DefaultClient, srv.url, token),
-		tasks:       systemv1connect.NewTaskServiceClient(http.DefaultClient, srv.url, token),
-		activity:    systemv1connect.NewActivityServiceClient(http.DefaultClient, srv.url, token),
-		users:       userv1connect.NewUserServiceClient(http.DefaultClient, srv.url, token),
-		libraries:   libraryv1connect.NewLibraryServiceClient(http.DefaultClient, srv.url, token),
-		items:       libraryv1connect.NewItemServiceClient(http.DefaultClient, srv.url, token),
-		playback:    playbackv1connect.NewPlaybackServiceClient(http.DefaultClient, srv.url, token),
-		profiles:    acquisitionv1connect.NewProfileServiceClient(http.DefaultClient, srv.url, token),
-		wanted:      acquisitionv1connect.NewWantedServiceClient(http.DefaultClient, srv.url, token),
-		downloads:   acquisitionv1connect.NewDownloadServiceClient(http.DefaultClient, srv.url, token),
-		releases:    acquisitionv1connect.NewReleaseServiceClient(http.DefaultClient, srv.url, token),
-		requests:    acquisitionv1connect.NewRequestServiceClient(http.DefaultClient, srv.url, token),
-		subtitles:   acquisitionv1connect.NewSubtitleServiceClient(http.DefaultClient, srv.url, token),
+		system:      systemv1connect.NewSystemServiceClient(rpcClient(http.DefaultClient, srv.url, token)),
+		pluginAdmin: systemv1connect.NewPluginManagementServiceClient(rpcClient(http.DefaultClient, srv.url, token)),
+		tasks:       systemv1connect.NewTaskServiceClient(rpcClient(http.DefaultClient, srv.url, token)),
+		activity:    systemv1connect.NewActivityServiceClient(rpcClient(http.DefaultClient, srv.url, token)),
+		users:       userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, srv.url, token)),
+		libraries:   libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, srv.url, token)),
+		items:       libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, srv.url, token)),
+		playback:    playbackv1connect.NewPlaybackServiceClient(rpcClient(http.DefaultClient, srv.url, token)),
+		profiles:    acquisitionv1connect.NewProfileServiceClient(rpcClient(http.DefaultClient, srv.url, token)),
+		wanted:      acquisitionv1connect.NewWantedServiceClient(rpcClient(http.DefaultClient, srv.url, token)),
+		downloads:   acquisitionv1connect.NewDownloadServiceClient(rpcClient(http.DefaultClient, srv.url, token)),
+		releases:    acquisitionv1connect.NewReleaseServiceClient(rpcClient(http.DefaultClient, srv.url, token)),
+		requests:    acquisitionv1connect.NewRequestServiceClient(rpcClient(http.DefaultClient, srv.url, token)),
+		subtitles:   acquisitionv1connect.NewSubtitleServiceClient(rpcClient(http.DefaultClient, srv.url, token)),
 	}
 	s.acquisitionSettings(func(acq *acquisitionv1.AcquisitionSettings) {
 		acq.SetRecycleBin(s.recycleBin)
@@ -424,7 +424,7 @@ func (s *acquisitionServer) addSeries(libraryID, profileID string, tvdbID int, t
 
 // user creates a user of a policy, signs them in, and returns their ID
 // and the option authenticating their calls.
-func (s *acquisitionServer) user(name string, policy *userv1.UserPolicy) (string, connect.ClientOption) {
+func (s *acquisitionServer) user(name string, policy *userv1.UserPolicy) (string, connect.ClientInterceptor) {
 	s.t.Helper()
 	ctx := s.t.Context()
 	created, err := s.users.CreateUser(ctx, userv1.CreateUserRequest_builder{Name: new(name), Password: new("pw"), Policy: policy}.Build())

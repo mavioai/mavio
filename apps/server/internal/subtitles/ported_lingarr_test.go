@@ -15,7 +15,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"golang.org/x/text/language"
 
 	"github.com/mavioai/mavio/libs/core"
@@ -504,7 +504,7 @@ func lingarrRetry(t *testing.T, args map[string]json.RawMessage, batch, exhauste
 	ai, err := translateItems(t, s, "es", func(_ context.Context, req *pluginv1.CompleteAiRequest) (string, error) {
 		attempts++
 		if exhausted || attempts == 1 {
-			return "", connect.NewError(code, errors.New(status.Symbol))
+			return "", connect.NewError(code, status.Symbol)
 		}
 		if batch {
 			return `{"translations":[{"position":1,"line":"Hola"}]}`, nil
@@ -562,7 +562,7 @@ func TestLingarrRequestEnd(t *testing.T) {
 	s.RequestTimeout = 10 * time.Millisecond
 	ai, err := translateItems(t, s, "es", func(ctx context.Context, _ *pluginv1.CompleteAiRequest) (string, error) {
 		<-ctx.Done()
-		return "", connect.NewError(connect.CodeDeadlineExceeded, ctx.Err())
+		return "", connect.NewError(connect.CodeDeadlineExceeded, ctx.Err().Error())
 	}, cue(1, "Hello"))
 	if connect.CodeOf(err) != connect.CodeDeadlineExceeded || len(ai.requests) != 1 {
 		t.Errorf("translation timing out = %v after %d requests, want deadline exceeded after 1", err, len(ai.requests))
@@ -625,7 +625,7 @@ func TestLingarrMalformedBatch(t *testing.T) {
 	}
 
 	ai, err = translateItems(t, s, "es", func(context.Context, *pluginv1.CompleteAiRequest) (string, error) {
-		return "", connect.NewError(connect.CodeFailedPrecondition, errors.New("bad request"))
+		return "", connect.NewError(connect.CodeFailedPrecondition, "bad request")
 	}, cue(1, "Hello"))
 	if connect.CodeOf(err) != connect.CodeFailedPrecondition || len(ai.requests) != 1 {
 		t.Errorf("translation refused = %v after %d requests, want failed precondition after 1", err, len(ai.requests))

@@ -3,10 +3,9 @@ package rpc
 import (
 	"context"
 	"errors"
-	"net/http"
 	"strings"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"golang.org/x/text/language"
 
 	"github.com/mavioai/mavio/libs/core"
@@ -20,10 +19,10 @@ func callerLocale(ctx context.Context) string {
 	return matchLocale(wantedLanguages(ctx))
 }
 
-// localeOf returns the locale of the strings that best matches the
-// languages of an Accept-Language header.
-func localeOf(header http.Header) string {
-	tags, _, err := language.ParseAcceptLanguage(header.Get("Accept-Language"))
+// localeOf returns the locale of the strings that best matches an
+// Accept-Language header value.
+func localeOf(acceptLanguage string) string {
+	tags, _, err := language.ParseAcceptLanguage(acceptLanguage)
 	if err != nil {
 		return design.SourceLocale
 	}
@@ -94,33 +93,19 @@ func errorTexts(locale string, errs []error) []string {
 // NewTextInterceptor gives the errors handlers return the messages people
 // read in the caller's language, where an error the strings explain is
 // in their chain (core.ExplainedError); the code and details stay.
-func NewTextInterceptor() connect.Interceptor { return textInterceptor{} }
-
-type textInterceptor struct{}
-
-// WrapUnary implements connect.Interceptor.
-func (textInterceptor) WrapUnary(next connect.UnaryFunc) connect.UnaryFunc {
-	return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-		res, err := next(ctx, req)
-		if err != nil && !req.Spec().IsClient {
-			err = withText(localeOf(req.Header()), err)
+func NewTextInterceptor() connect.ServerInterceptor {
+	return func(next connect.ServerFunc) connect.ServerFunc {
+		return func(ctx context.Context, spec connect.Spec, stream connect.ServerStream) error {
+			err := next(ctx, spec, stream)
+			if err == nil {
+				return nil
+			}
+			var acceptLang string
+			if ci, ok := connect.CallInfoForServerContext(ctx); ok {
+				acceptLang = ci.RequestHeader().Get("Accept-Language")
+			}
+			return withText(localeOf(acceptLang), err)
 		}
-		return res, err
-	}
-}
-
-// WrapStreamingClient implements connect.Interceptor.
-func (textInterceptor) WrapStreamingClient(next connect.StreamingClientFunc) connect.StreamingClientFunc {
-	return next
-}
-
-// WrapStreamingHandler implements connect.Interceptor.
-func (textInterceptor) WrapStreamingHandler(next connect.StreamingHandlerFunc) connect.StreamingHandlerFunc {
-	return func(ctx context.Context, conn connect.StreamingHandlerConn) error {
-		if err := next(ctx, conn); err != nil {
-			return withText(localeOf(conn.RequestHeader()), err)
-		}
-		return nil
 	}
 }
 
@@ -136,13 +121,10 @@ func withText(locale string, err error) error {
 	if errors.As(err, &ce) {
 		code = ce.Code()
 	}
-	out := connect.NewError(code, errors.New(msg))
+	out := connect.NewError(code, msg)
 	if ce != nil {
 		for _, d := range ce.Details() {
-			out.AddDetail(d)
-		}
-		for k, v := range ce.Meta() {
-			out.Meta()[k] = v
+			out = out.WithDetail(d)
 		}
 	}
 	return out

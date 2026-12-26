@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/libs/core"
@@ -31,7 +31,7 @@ type fakeAI struct {
 
 func (f *fakeAI) ListAiModels(_ context.Context, req *pluginv1.ListAiModelsRequest) (*pluginv1.ListAiModelsResponse, error) {
 	if req.GetProvider() != "p" {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("no provider"))
+		return nil, connect.NewError(connect.CodeNotFound, "no provider")
 	}
 	if req.GetAvailable() && f.noKey {
 		return &pluginv1.ListAiModelsResponse{}, nil
@@ -112,7 +112,7 @@ func TestTranslateAI(t *testing.T) {
 	ai.answer = func(req *pluginv1.CompleteAiRequest) (string, error) {
 		if !limited {
 			limited = true
-			return "", connect.NewError(connect.CodeUnavailable, errors.New("rate limited"))
+			return "", connect.NewError(connect.CodeUnavailable, "rate limited")
 		}
 		parts := strings.Split(req.GetMessages()[0].GetText(), "|")
 		return strings.ToUpper(parts[1]), nil

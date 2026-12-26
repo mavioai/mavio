@@ -3,7 +3,7 @@ package rpc
 import (
 	"context"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"golang.org/x/text/language"
 )
 
@@ -11,7 +11,7 @@ import (
 // from the Accept-Language header clients send with their language; none
 // when the header is missing or cannot be read.
 func wantedLanguages(ctx context.Context) []language.Tag {
-	info, ok := connect.CallInfoForHandlerContext(ctx)
+	info, ok := connect.CallInfoForServerContext(ctx)
 	if !ok {
 		return nil
 	}

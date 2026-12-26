@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -156,7 +156,7 @@ func (f *fakeClient) AddDownload(_ context.Context, req *pluginv1.AddDownloadReq
 	if id == "" {
 		id = f.hash
 		if slices.ContainsFunc(req.GetBlocklistedInfoHashes(), func(h string) bool { return strings.EqualFold(h, id) }) {
-			return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("release previously added to blocklist"))
+			return nil, connect.NewError(connect.CodeFailedPrecondition, "release previously added to blocklist")
 		}
 	}
 	return pluginv1.AddDownloadResponse_builder{DownloadId: new(id)}.Build(), nil

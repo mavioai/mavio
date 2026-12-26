@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth/passkeytest"
 	authv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/auth/v1"
@@ -22,13 +22,17 @@ import (
 
 // fromOrigin sends origin as the Origin header of every request, as a
 // browser at it would.
-func fromOrigin(origin string) connect.ClientOption {
-	return connect.WithInterceptors(connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
-		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-			req.Header().Set("Origin", origin)
-			return next(ctx, req)
+func fromOrigin(origin string) connect.ClientInterceptor {
+	return func(next connect.ClientFunc) connect.ClientFunc {
+		return func(ctx context.Context, spec connect.Spec) (connect.ClientStream, error) {
+			ci, ok := connect.CallInfoForClientContext(ctx)
+			if !ok {
+				ctx, ci = connect.NewClientContext(ctx)
+			}
+			ci.RequestHeader().Set("Origin", origin)
+			return next(ctx, spec)
 		}
-	}))
+	}
 }
 
 // totpCode is the TOTP code of a base32 secret at a time (RFC 6238).
@@ -50,21 +54,21 @@ func TestPasskeysAndTOTP(t *testing.T) {
 	url := newServer(t)
 	const origin = "https://media.example.com"
 	adminToken := signUp(t, url)
-	asAdmin := userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(adminToken))
+	asAdmin := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(adminToken)))
 	bob, err := asAdmin.CreateUser(ctx, userv1.CreateUserRequest_builder{Name: new("bob"), Password: new("pw")}.Build())
 	if err != nil {
 		t.Fatal(err)
 	}
 	bobID := bob.GetUser().GetId()
 	bobToken := login(t, url, "bob", "pw", "bob-laptop")
-	asBob := userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(bobToken), fromOrigin(origin))
-	signIn := authv1connect.NewAuthServiceClient(http.DefaultClient, url, fromOrigin(origin))
+	asBob := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(bobToken), fromOrigin(origin)))
+	signIn := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url, fromOrigin(origin)))
 
 	// Passkeys are created at an origin, for the administrator and members.
-	_, err = userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(bobToken)).
+	_, err = userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(bobToken))).
 		StartPasskeyRegistration(ctx, &userv1.StartPasskeyRegistrationRequest{})
 	wantCode(t, "passkey without an origin", err, connect.CodeInvalidArgument)
-	_, err = userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(bobToken), fromOrigin("http://192.168.1.10:8096")).
+	_, err = userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(bobToken), fromOrigin("http://192.168.1.10:8096"))).
 		StartPasskeyRegistration(ctx, &userv1.StartPasskeyRegistrationRequest{})
 	wantCode(t, "passkey at an IP address", err, connect.CodeInvalidArgument)
 	register := func(users userv1connect.UserServiceClient, a *passkeytest.Authenticator, name string) *userv1.Passkey {
@@ -90,7 +94,7 @@ func TestPasskeysAndTOTP(t *testing.T) {
 	if passkey.GetName() != "phone" || passkey.GetRpId() != "media.example.com" {
 		t.Errorf("passkey = %v", passkey)
 	}
-	register(userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(adminToken), fromOrigin(origin)), adminsPhone, "phone")
+	register(userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(adminToken), fromOrigin(origin))), adminsPhone, "phone")
 	if me, err := asBob.GetCurrentUser(ctx, &userv1.GetCurrentUserRequest{}); err != nil || len(me.GetUser().GetPasskeys()) != 1 {
 		t.Errorf("GetCurrentUser = %v, %v", me, err)
 	}
@@ -115,7 +119,7 @@ func TestPasskeysAndTOTP(t *testing.T) {
 		if err != nil || resp.GetUser().GetName() != name {
 			t.Fatalf("passkey sign-in as %s = %v, %v", name, resp, err)
 		}
-		if mustCurrent(t, userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(resp.GetAccessToken()))).GetName() != name {
+		if mustCurrent(t, userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(resp.GetAccessToken())))).GetName() != name {
 			t.Errorf("passkey session of %s signs in someone else", name)
 		}
 	}

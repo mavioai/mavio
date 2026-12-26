@@ -4,14 +4,13 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 	design "github.com/mavioai/mavio/libs/design/gen/go"
@@ -29,21 +28,17 @@ func TestWithText(t *testing.T) {
 		code     connect.Code
 		want     string
 	}{
-		{name: "Chinese", language: "zh-CN,zh;q=0.9", err: connect.NewError(connect.CodeInvalidArgument, explained), code: connect.CodeInvalidArgument, want: "“x”不是绝对路径"},
-		{name: "English", language: "en-US", err: connect.NewError(connect.CodeInvalidArgument, explained), code: connect.CodeInvalidArgument, want: "“x” is not an absolute path"},
-		{name: "no language", err: connect.NewError(connect.CodeInvalidArgument, explained), code: connect.CodeInvalidArgument, want: "“x” is not an absolute path"},
-		{name: "joined", language: "zh-Hans", err: connect.NewError(connect.CodeAlreadyExists, joined), code: connect.CodeAlreadyExists, want: "剩余空间不足\n未检测到音轨"},
-		{name: "unexplained", language: "zh-CN", err: connect.NewError(connect.CodeNotFound, core.ErrNotFound), code: connect.CodeNotFound, want: "not found"},
+		{name: "Chinese", language: "zh-CN,zh;q=0.9", err: connect.NewError(connect.CodeInvalidArgument, explained.Error()).WithCause(explained), code: connect.CodeInvalidArgument, want: "“x”不是绝对路径"},
+		{name: "English", language: "en-US", err: connect.NewError(connect.CodeInvalidArgument, explained.Error()).WithCause(explained), code: connect.CodeInvalidArgument, want: "“x” is not an absolute path"},
+		{name: "no language", err: connect.NewError(connect.CodeInvalidArgument, explained.Error()).WithCause(explained), code: connect.CodeInvalidArgument, want: "“x” is not an absolute path"},
+		{name: "joined", language: "zh-Hans", err: connect.NewError(connect.CodeAlreadyExists, joined.Error()).WithCause(joined), code: connect.CodeAlreadyExists, want: "剩余空间不足\n未检测到音轨"},
+		{name: "unexplained", language: "zh-CN", err: connect.NewError(connect.CodeNotFound, core.ErrNotFound.Error()).WithCause(core.ErrNotFound), code: connect.CodeNotFound, want: "not found"},
 		{name: "internal", language: "zh-CN", err: connectError(t.Context(), core.Explain(errors.New("token invalid"), "serverError.subtitle.saveFailed")), code: connect.CodeInternal, want: "无法把字幕保存到媒体库的存储，详情见服务器日志"},
 		{name: "internal unexplained", language: "zh-CN", err: connectError(t.Context(), errors.New("token invalid")), code: connect.CodeInternal, want: "internal error"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			h := http.Header{}
-			if tt.language != "" {
-				h.Set("Accept-Language", tt.language)
-			}
 			var ce *connect.Error
-			if !errors.As(withText(localeOf(h), tt.err), &ce) {
+			if !errors.As(withText(localeOf(tt.language), tt.err), &ce) {
 				t.Fatalf("withText() is not a Connect error")
 			}
 			if ce.Code() != tt.code || ce.Message() != tt.want {

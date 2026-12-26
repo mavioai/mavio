@@ -16,7 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/mavioai/mavio/apps/server/internal/server"
@@ -79,11 +80,11 @@ func TestEndToEnd(t *testing.T) {
 	})
 	url := "http://" + ln.Addr().String()
 
-	info, err := authv1connect.NewAuthServiceClient(http.DefaultClient, url).GetAuthInfo(ctx, &authv1.GetAuthInfoRequest{})
+	info, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url)).GetAuthInfo(ctx, &authv1.GetAuthInfoRequest{})
 	if err != nil || len(info.GetServerId()) != 32 || info.GetVersion() != "v-test" || info.GetServerName() == "" {
 		t.Errorf("GetAuthInfo = %v, %v", info, err)
 	}
-	first, err := authv1connect.NewAuthServiceClient(http.DefaultClient, url).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
+	first, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url)).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"),
 		Device: device("e2e"),
 	}.Build())
@@ -93,19 +94,23 @@ func TestEndToEnd(t *testing.T) {
 	token := withToken(first.GetAccessToken())
 
 	// The plugin waits for the API key its schema requires.
-	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(http.DefaultClient, url, token)
+	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(rpcClient(http.DefaultClient, url, token))
 	plugins, err := pluginAdmin.ListPlugins(ctx, &systemv1.ListPluginsRequest{})
 	if err != nil || len(plugins.GetPlugins()) != 1 || plugins.GetPlugins()[0].GetState() != systemv1.PluginState_PLUGIN_STATE_UNCONFIGURED {
 		t.Fatalf("ListPlugins = %v, %v; want the plugin unconfigured", plugins, err)
 	}
 	// In the caller's language, as the plugin's locales translate it.
-	chinese := connect.WithInterceptors(connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
-		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-			req.Header().Set("Accept-Language", "zh-CN,en;q=0.8")
-			return next(ctx, req)
+	chinese := func(next connect.ClientFunc) connect.ClientFunc {
+		return func(ctx context.Context, spec connect.Spec) (connect.ClientStream, error) {
+			ci, ok := connect.CallInfoForClientContext(ctx)
+			if !ok {
+				ctx, ci = connect.NewClientContext(ctx)
+			}
+			ci.RequestHeader().Set("Accept-Language", "zh-CN,en;q=0.8")
+			return next(ctx, spec)
 		}
-	}))
-	plugins, err = systemv1connect.NewPluginManagementServiceClient(http.DefaultClient, url, token, chinese).ListPlugins(ctx, &systemv1.ListPluginsRequest{})
+	}
+	plugins, err = systemv1connect.NewPluginManagementServiceClient(rpcClient(http.DefaultClient, url, token, chinese)).ListPlugins(ctx, &systemv1.ListPluginsRequest{})
 	if m := plugins.GetPlugins()[0].GetManifest(); err != nil || m.GetName() != "冒烟测试" ||
 		m.GetConfigSchema() != `{"type":"object","properties":{"api_key":{"type":"string","minLength":1,"title":"API 密钥"}},"required":["api_key"]}` {
 		t.Errorf("ListPlugins in Chinese = %v, %v; want the name and schema translated", plugins, err)
@@ -128,13 +133,13 @@ func TestEndToEnd(t *testing.T) {
 	}
 
 	// Scan → scrape.
-	libraries := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, url, token)
+	libraries := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, url, token))
 	if _, err := libraries.CreateLibrary(ctx, libraryv1.CreateLibraryRequest_builder{
 		Spec: libraryv1.LibrarySpec_builder{Name: new("Films"), Kind: new(libraryv1.LibraryKind_LIBRARY_KIND_MOVIES), Paths: []string{media}}.Build(),
 	}.Build()); err != nil {
 		t.Fatalf("CreateLibrary: %v", err)
 	}
-	items := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, token)
+	items := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, token))
 	var movie *libraryv1.Item
 	for deadline := time.Now().Add(time.Minute); movie == nil; time.Sleep(100 * time.Millisecond) {
 		if time.Now().After(deadline) {
@@ -157,7 +162,7 @@ func TestEndToEnd(t *testing.T) {
 	}
 
 	// Playback decision → HLS playback.
-	playback := playbackv1connect.NewPlaybackServiceClient(http.DefaultClient, url, token)
+	playback := playbackv1connect.NewPlaybackServiceClient(rpcClient(http.DefaultClient, url, token))
 	video := playbackv1.MediaKind_MEDIA_KIND_VIDEO
 	start := playbackv1.StartPlaybackRequest_builder{
 		ItemId: new(movie.GetId()),
@@ -247,31 +252,24 @@ func installPlugin(t *testing.T, capabilities ...string) string {
 	return root
 }
 
+// rpcClient builds a Connect v2 client over c targeting baseURL.
+func rpcClient(c connecthttp.HTTPClient, baseURL string, interceptors ...connect.ClientInterceptor) *connect.Client {
+	return connect.NewClient(connecthttp.NewTransport(c, baseURL), interceptors...)
+}
+
 // withToken sends token as the bearer token of every request, unary or
 // streaming.
-func withToken(token string) connect.ClientOption {
-	return connect.WithInterceptors(bearer(token))
-}
-
-type bearer string
-
-func (b bearer) WrapUnary(next connect.UnaryFunc) connect.UnaryFunc {
-	return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-		req.Header().Set("Authorization", "Bearer "+string(b))
-		return next(ctx, req)
+func withToken(token string) connect.ClientInterceptor {
+	return func(next connect.ClientFunc) connect.ClientFunc {
+		return func(ctx context.Context, spec connect.Spec) (connect.ClientStream, error) {
+			ci, ok := connect.CallInfoForClientContext(ctx)
+			if !ok {
+				ctx, ci = connect.NewClientContext(ctx)
+			}
+			ci.RequestHeader().Set("Authorization", "Bearer "+token)
+			return next(ctx, spec)
+		}
 	}
-}
-
-func (b bearer) WrapStreamingClient(next connect.StreamingClientFunc) connect.StreamingClientFunc {
-	return func(ctx context.Context, spec connect.Spec) connect.StreamingClientConn {
-		conn := next(ctx, spec)
-		conn.RequestHeader().Set("Authorization", "Bearer "+string(b))
-		return conn
-	}
-}
-
-func (b bearer) WrapStreamingHandler(next connect.StreamingHandlerFunc) connect.StreamingHandlerFunc {
-	return next
 }
 
 func get(t *testing.T, url string) []byte {

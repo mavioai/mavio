@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth/passkeytest"
@@ -19,8 +19,8 @@ func TestInvitations(t *testing.T) {
 	ctx := t.Context()
 	url := newServer(t)
 	const origin = "https://media.example.com"
-	asAdmin := userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(signUp(t, url)))
-	public := authv1connect.NewAuthServiceClient(http.DefaultClient, url, fromOrigin(origin))
+	asAdmin := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(signUp(t, url))))
+	public := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url, fromOrigin(origin)))
 	day := durationpb.New(24 * time.Hour)
 
 	// An invitation for two members, with preset access.
@@ -60,7 +60,7 @@ func TestInvitations(t *testing.T) {
 	if u := carol.GetUser(); u.GetAdmin() || u.GetManaged() || u.GetPolicy().GetAllowDownload() || len(u.GetPolicy().GetBlockedLabels()) != 1 {
 		t.Errorf("carol = %v; want a member with the preset access", u)
 	}
-	if mustCurrent(t, userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(carol.GetAccessToken()))).GetName() != "carol" {
+	if mustCurrent(t, userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(carol.GetAccessToken())))).GetName() != "carol" {
 		t.Error("carol's session signs in someone else")
 	}
 	login(t, url, "carol", "pw", "carol-laptop")
@@ -135,7 +135,7 @@ func TestInvitations(t *testing.T) {
 	token = revoked.GetToken()
 	_, err = accept(authv1.AcceptInvitationRequest_builder{Name: new("eve"), Password: new("pw")})
 	wantCode(t, "accept a revoked invitation", err, connect.CodeNotFound)
-	_, err = userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(carol.GetAccessToken())).
+	_, err = userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(carol.GetAccessToken()))).
 		CreateInvitation(ctx, userv1.CreateInvitationRequest_builder{ValidFor: day}.Build())
 	wantCode(t, "member creates an invitation", err, connect.CodePermissionDenied)
 }
@@ -144,8 +144,8 @@ func TestSwitchUsers(t *testing.T) {
 	ctx := t.Context()
 	url := newServer(t)
 	adminToken := signUp(t, url)
-	asAdmin := userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(adminToken))
-	switching := authv1connect.NewAuthServiceClient(http.DefaultClient, url, withToken(adminToken))
+	asAdmin := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(adminToken)))
+	switching := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url, withToken(adminToken)))
 	kid, err := asAdmin.CreateUser(ctx, userv1.CreateUserRequest_builder{Name: new("kid"), Managed: new(true), Pin: new("1234")}.Build())
 	if err != nil {
 		t.Fatal(err)
@@ -167,7 +167,7 @@ func TestSwitchUsers(t *testing.T) {
 			t.Errorf("switchable user %v", u)
 		}
 	}
-	asBob := authv1connect.NewAuthServiceClient(http.DefaultClient, url, withToken(bobToken))
+	asBob := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url, withToken(bobToken)))
 	_, err = asBob.ListSwitchableUsers(ctx, &authv1.ListSwitchableUsersRequest{})
 	wantCode(t, "member lists switchable users", err, connect.CodePermissionDenied)
 	_, err = asBob.SwitchUser(ctx, authv1.SwitchUserRequest_builder{UserId: new(kid.GetUser().GetId())}.Build())

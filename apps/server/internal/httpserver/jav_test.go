@@ -6,7 +6,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/httpserver"
 	"github.com/mavioai/mavio/libs/core"
@@ -23,8 +23,8 @@ func TestJAVSwitch(t *testing.T) {
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
 	token := signUp(t, srv.URL)
-	libraries := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, srv.URL, withToken(token))
-	jav := javv1connect.NewJAVServiceClient(http.DefaultClient, srv.URL, withToken(token))
+	libraries := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, srv.URL, withToken(token)))
+	jav := javv1connect.NewJAVServiceClient(rpcClient(http.DefaultClient, srv.URL, withToken(token)))
 	spec := func(kind libraryv1.LibraryKind) *libraryv1.LibrarySpec {
 		return libraryv1.LibrarySpec_builder{Name: new("JAV"), Kind: &kind, Paths: []string{t.TempDir()}}.Build()
 	}
@@ -74,7 +74,7 @@ func TestJAVSwitch(t *testing.T) {
 	if err := s.Items().Upsert(ctx, work); err != nil {
 		t.Fatal(err)
 	}
-	items := libraryv1connect.NewItemServiceClient(http.DefaultClient, srv.URL, withToken(token))
+	items := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, srv.URL, withToken(token)))
 	for _, tt := range []struct {
 		name      string
 		code      string

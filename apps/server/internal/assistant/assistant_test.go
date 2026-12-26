@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/assistant/intent"
 	"github.com/mavioai/mavio/apps/server/internal/auth"
@@ -29,7 +29,7 @@ type fakeItems struct {
 func (f *fakeItems) ListItems(_ context.Context, req *libraryv1.ListItemsRequest) (*libraryv1.ListItemsResponse, error) {
 	// As the item service, which takes no recursive query without a parent.
 	if req.GetRecursive() && req.GetParentId() == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("recursive query without a parent"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "recursive query without a parent")
 	}
 	var out []*libraryv1.Item
 	for _, it := range f.items {

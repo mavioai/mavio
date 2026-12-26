@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/plugins"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -49,12 +49,12 @@ func TestPluginsSwitchJAV(t *testing.T) {
 	ctx := t.Context()
 	m := &javPlugins{}
 	switched := 0
-	url := testHandlers(t, func(opts connect.HandlerOption) (string, http.Handler) {
-		return systemv1connect.NewPluginManagementServiceHandler(&PluginManagementService{
+	url := testHandlers(t, func(s *connect.Server) {
+		systemv1connect.RegisterPluginManagementServiceHandler(s, &PluginManagementService{
 			Plugins: m, JAVAvailable: m.available, JAVSwitched: func(context.Context) { switched++ },
-		}, opts)
+		})
 	})
-	c := systemv1connect.NewPluginManagementServiceClient(http.DefaultClient, url, as("admin"))
+	c := systemv1connect.NewPluginManagementServiceClient(rpcClient(http.DefaultClient, url, as("admin")))
 	id := new("jav")
 	steps := []struct {
 		name string

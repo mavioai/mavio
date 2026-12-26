@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/mavioai/mavio/libs/core"
@@ -24,15 +24,19 @@ func subscribe(t *testing.T, url, token string) <-chan *sessionv1.Event {
 	t.Helper()
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
-	stream, err := sessionv1connect.NewEventServiceClient(http.DefaultClient, url, withToken(token)).Subscribe(ctx, &sessionv1.SubscribeRequest{})
+	stream, err := sessionv1connect.NewEventServiceClient(rpcClient(http.DefaultClient, url, withToken(token))).Subscribe(ctx, &sessionv1.SubscribeRequest{})
 	if err != nil {
 		t.Fatalf("Subscribe: %v", err)
 	}
 	out := make(chan *sessionv1.Event, 64)
 	go func() {
 		defer close(out)
-		for stream.Receive() {
-			out <- stream.Msg().GetEvent()
+		for {
+			msg, err := stream.Receive()
+			if err != nil {
+				return
+			}
+			out <- msg.GetEvent()
 		}
 	}()
 	return out
@@ -66,7 +70,7 @@ func TestEventsAndSessions(t *testing.T) {
 	phoneSession := await(t, phone, "connected", (*sessionv1.Event).HasConnected).GetConnected().GetSessionId()
 
 	// The phone is online, the TV is not.
-	sessions := sessionv1connect.NewSessionServiceClient(http.DefaultClient, url, withToken(tvToken))
+	sessions := sessionv1connect.NewSessionServiceClient(rpcClient(http.DefaultClient, url, withToken(tvToken)))
 	list, err := sessions.ListSessions(ctx, &sessionv1.ListSessionsRequest{})
 	if err != nil || len(list.GetSessions()) != 2 {
 		t.Fatalf("ListSessions = %v, %v", list, err)
@@ -94,7 +98,7 @@ func TestEventsAndSessions(t *testing.T) {
 	wantCode(t, "command to an offline device", err, connect.CodeFailedPrecondition)
 
 	// A library created on the TV reaches the phone after the delay.
-	libraries := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, url, withToken(tvToken))
+	libraries := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, url, withToken(tvToken)))
 	created, err := libraries.CreateLibrary(ctx, libraryv1.CreateLibraryRequest_builder{Spec: libraryv1.LibrarySpec_builder{
 		Name: new("Films"), Kind: new(libraryv1.LibraryKind_LIBRARY_KIND_MOVIES), Paths: []string{t.TempDir()},
 	}.Build()}.Build())
@@ -108,7 +112,7 @@ func TestEventsAndSessions(t *testing.T) {
 
 	// Another user may neither see the administrator's sessions nor
 	// control them, and learns nothing of the films library.
-	users := userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(tvToken))
+	users := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(tvToken)))
 	if _, err := users.CreateUser(ctx, userv1.CreateUserRequest_builder{
 		Name: new("kid"), Password: new("pw"), Policy: userv1.UserPolicy_builder{AllLibraries: new(false)}.Build(),
 	}.Build()); err != nil {
@@ -117,7 +121,7 @@ func TestEventsAndSessions(t *testing.T) {
 	kidToken := login(t, url, "kid", "pw", "tablet")
 	kidEvents := subscribe(t, url, kidToken)
 	await(t, kidEvents, "connected", (*sessionv1.Event).HasConnected)
-	kid := sessionv1connect.NewSessionServiceClient(http.DefaultClient, url, withToken(kidToken))
+	kid := sessionv1connect.NewSessionServiceClient(rpcClient(http.DefaultClient, url, withToken(kidToken)))
 	if list, err := kid.ListSessions(ctx, &sessionv1.ListSessionsRequest{}); err != nil || len(list.GetSessions()) != 1 {
 		t.Errorf("kid's sessions = %v, %v", list, err)
 	}
@@ -140,7 +144,7 @@ func TestEventsAndSessions(t *testing.T) {
 		t.Fatal(err)
 	}
 	movie := film.ID.String()
-	data := userv1connect.NewUserDataServiceClient(http.DefaultClient, url, withToken(tvToken))
+	data := userv1connect.NewUserDataServiceClient(rpcClient(http.DefaultClient, url, withToken(tvToken)))
 	if _, err := data.UpdateUserData(ctx, userv1.UpdateUserDataRequest_builder{ItemId: &movie, Favorite: new(true)}.Build()); err != nil {
 		t.Fatal(err)
 	}
@@ -170,8 +174,8 @@ func TestSyncPlay(t *testing.T) {
 	if err := s.Items().Upsert(ctx, film); err != nil {
 		t.Fatal(err)
 	}
-	tvSync := sessionv1connect.NewSyncPlayServiceClient(http.DefaultClient, url, withToken(tvToken))
-	phoneSync := sessionv1connect.NewSyncPlayServiceClient(http.DefaultClient, url, withToken(phoneToken))
+	tvSync := sessionv1connect.NewSyncPlayServiceClient(rpcClient(http.DefaultClient, url, withToken(tvToken)))
+	phoneSync := sessionv1connect.NewSyncPlayServiceClient(rpcClient(http.DefaultClient, url, withToken(phoneToken)))
 	isSync := func(e *sessionv1.Event) bool { return e.HasSyncPlay() }
 
 	// Joining needs an event stream to learn of the group.
@@ -179,15 +183,19 @@ func TestSyncPlay(t *testing.T) {
 	wantCode(t, "create a group offline", err, connect.CodeFailedPrecondition)
 	tv, phoneCtx := subscribe(t, url, tvToken), context.Background()
 	phoneCtx, hangUp := context.WithCancel(phoneCtx)
-	phoneStream, err := sessionv1connect.NewEventServiceClient(http.DefaultClient, url, withToken(phoneToken)).Subscribe(phoneCtx, &sessionv1.SubscribeRequest{})
+	phoneStream, err := sessionv1connect.NewEventServiceClient(rpcClient(http.DefaultClient, url, withToken(phoneToken))).Subscribe(phoneCtx, &sessionv1.SubscribeRequest{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	phone := make(chan *sessionv1.Event, 64)
 	go func() {
 		defer close(phone)
-		for phoneStream.Receive() {
-			phone <- phoneStream.Msg().GetEvent()
+		for {
+			msg, err := phoneStream.Receive()
+			if err != nil {
+				return
+			}
+			phone <- msg.GetEvent()
 		}
 	}()
 	await(t, tv, "TV connected", (*sessionv1.Event).HasConnected)
@@ -284,15 +292,15 @@ func TestRevokeSession(t *testing.T) {
 	ctx := t.Context()
 	url, _ := startServer(t, nil)
 	adminToken := signUp(t, url)
-	if _, err := userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(adminToken)).CreateUser(ctx, userv1.CreateUserRequest_builder{
+	if _, err := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(adminToken))).CreateUser(ctx, userv1.CreateUserRequest_builder{
 		Name: new("kid"), Password: new("pw"),
 	}.Build()); err != nil {
 		t.Fatal(err)
 	}
 	tabletToken := login(t, url, "kid", "pw", "tablet")
 	login(t, url, "kid", "pw", "laptop")
-	admin := sessionv1connect.NewSessionServiceClient(http.DefaultClient, url, withToken(adminToken))
-	kid := sessionv1connect.NewSessionServiceClient(http.DefaultClient, url, withToken(tabletToken))
+	admin := sessionv1connect.NewSessionServiceClient(rpcClient(http.DefaultClient, url, withToken(adminToken)))
+	kid := sessionv1connect.NewSessionServiceClient(rpcClient(http.DefaultClient, url, withToken(tabletToken)))
 	all, err := admin.ListSessions(ctx, sessionv1.ListSessionsRequest_builder{AllUsers: new(true)}.Build())
 	if err != nil {
 		t.Fatal(err)

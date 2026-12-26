@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -11,7 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/apps/server/internal/settings"
@@ -31,7 +33,7 @@ func (echoSessions) GetAgentSession(_ context.Context, req *pluginv1.GetAgentSes
 	return pluginv1.GetAgentSessionResponse_builder{Session: pluginv1.AgentSession_builder{Id: new(req.GetId())}.Build()}.Build(), nil
 }
 
-func (echoSessions) StreamAgentMessage(_ context.Context, req *pluginv1.StreamAgentMessageRequest, stream *connect.ServerStream[pluginv1.StreamAgentMessageResponse]) error {
+func (echoSessions) StreamAgentMessage(_ context.Context, req *pluginv1.StreamAgentMessageRequest, stream pluginv1connect.AgentSessionServiceStreamAgentMessageServerStream) error {
 	text := req.GetMessage().GetText()
 	for _, part := range []string{text[:1], text} {
 		m := &pluginv1.StreamAgentMessageResponse{}
@@ -47,19 +49,30 @@ func (echoSessions) StreamAgentMessage(_ context.Context, req *pluginv1.StreamAg
 	return stream.Send(m)
 }
 
+func mountConnect(register func(*connect.Server)) http.Handler {
+	cs := connect.NewServer()
+	register(cs)
+	mux := http.NewServeMux()
+	connecthttp.Mount(mux, cs)
+	return mux
+}
+
 func TestAiConversations(t *testing.T) {
-	_, h := pluginv1connect.NewAgentSessionServiceHandler(echoSessions{})
-	plugin := httptest.NewServer(h)
+	plugin := httptest.NewServer(mountConnect(func(s *connect.Server) {
+		pluginv1connect.RegisterAgentSessionServiceHandler(s, echoSessions{})
+	}))
 	t.Cleanup(plugin.Close)
-	sessions := pluginv1connect.NewAgentSessionServiceClient(plugin.Client(), plugin.URL)
+	sessions := pluginv1connect.NewAgentSessionServiceClient(rpcClient(plugin.Client(), plugin.URL))
 
 	serve := func(kind core.UserKind, svc *AiConversationService) systemv1connect.AiConversationServiceClient {
-		_, h := systemv1connect.NewAiConversationServiceHandler(svc)
+		h := mountConnect(func(s *connect.Server) {
+			systemv1connect.RegisterAiConversationServiceHandler(s, svc)
+		})
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			h.ServeHTTP(w, r.WithContext(auth.WithPrincipal(r.Context(), auth.Principal{User: core.User{Kind: kind}})))
 		}))
 		t.Cleanup(srv.Close)
-		return systemv1connect.NewAiConversationServiceClient(srv.Client(), srv.URL)
+		return systemv1connect.NewAiConversationServiceClient(rpcClient(srv.Client(), srv.URL))
 	}
 	running := &AiConversationService{Sessions: func() (pluginv1connect.AgentSessionServiceClient, bool) { return sessions, true }}
 	send := func(c systemv1connect.AiConversationServiceClient) ([]string, error) {
@@ -68,14 +81,21 @@ func TestAiConversations(t *testing.T) {
 			return nil, err
 		}
 		var got []string
-		for stream.Receive() {
-			if m := stream.Msg(); m.HasDone() {
+		for {
+			m, err := stream.Receive()
+			if errors.Is(err, io.EOF) {
+				break
+			}
+			if err != nil {
+				return got, err
+			}
+			if m.HasDone() {
 				got = append(got, "done: "+m.GetDone().GetAnswer().GetText())
 			} else {
 				got = append(got, m.GetText())
 			}
 		}
-		return got, stream.Err()
+		return got, nil
 	}
 
 	got, err := send(serve(core.UserAdmin, running))
@@ -131,12 +151,12 @@ func (k *keptSessions) GetAgentSession(_ context.Context, req *pluginv1.GetAgent
 	defer k.mu.Unlock()
 	sess, ok := k.sessions[req.GetId()]
 	if !ok {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("no such session"))
+		return nil, connect.NewError(connect.CodeNotFound, "no such session")
 	}
 	return pluginv1.GetAgentSessionResponse_builder{Session: sess}.Build(), nil
 }
 
-func (k *keptSessions) StreamAgentMessage(ctx context.Context, req *pluginv1.StreamAgentMessageRequest, stream *connect.ServerStream[pluginv1.StreamAgentMessageResponse]) error {
+func (k *keptSessions) StreamAgentMessage(ctx context.Context, req *pluginv1.StreamAgentMessageRequest, stream pluginv1connect.AgentSessionServiceStreamAgentMessageServerStream) error {
 	return echoSessions{}.StreamAgentMessage(ctx, req, stream)
 }
 
@@ -160,19 +180,22 @@ func TestAiConversationsAreTheirOwners(t *testing.T) {
 		// The member's conversation with the assistant.
 		"assistant": pluginv1.AgentSession_builder{Id: new("assistant"), Owner: new(member.String()), Labels: map[string]string{assistantLabel: "1"}}.Build(),
 	}}
-	_, h := pluginv1connect.NewAgentSessionServiceHandler(kept)
-	plugin := httptest.NewServer(h)
+	plugin := httptest.NewServer(mountConnect(func(s *connect.Server) {
+		pluginv1connect.RegisterAgentSessionServiceHandler(s, kept)
+	}))
 	t.Cleanup(plugin.Close)
-	sessions := pluginv1connect.NewAgentSessionServiceClient(plugin.Client(), plugin.URL)
+	sessions := pluginv1connect.NewAgentSessionServiceClient(rpcClient(plugin.Client(), plugin.URL))
 	svc := &AiConversationService{Settings: m, Sessions: func() (pluginv1connect.AgentSessionServiceClient, bool) { return sessions, true }}
-	_, handler := systemv1connect.NewAiConversationServiceHandler(svc)
+	handler := mountConnect(func(s *connect.Server) {
+		systemv1connect.RegisterAiConversationServiceHandler(s, svc)
+	})
 	as := func(id core.ID, kind core.UserKind) systemv1connect.AiConversationServiceClient {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			p := auth.Principal{User: core.User{ID: id, Kind: kind}}
 			handler.ServeHTTP(w, r.WithContext(auth.WithPrincipal(r.Context(), p)))
 		}))
 		t.Cleanup(srv.Close)
-		return systemv1connect.NewAiConversationServiceClient(srv.Client(), srv.URL)
+		return systemv1connect.NewAiConversationServiceClient(rpcClient(srv.Client(), srv.URL))
 	}
 	asAdmin, asMember, asOther := as(admin, core.UserAdmin), as(member, core.UserMember), as(other, core.UserManaged)
 	create := func(c systemv1connect.AiConversationServiceClient) (string, error) {
@@ -253,9 +276,14 @@ func TestAiConversationsAreTheirOwners(t *testing.T) {
 		}
 		stream, err := asMember.SendAiMessage(ctx, systemv1.SendAiMessageRequest_builder{ConversationId: &id, Text: new("hi")}.Build())
 		if err == nil {
-			for stream.Receive() {
+			for {
+				if _, err = stream.Receive(); err != nil {
+					if errors.Is(err, io.EOF) {
+						err = nil
+					}
+					break
+				}
 			}
-			err = stream.Err()
 		}
 		if connect.CodeOf(err) != connect.CodeNotFound {
 			t.Errorf("SendAiMessage(%s) by a member: got = %v, want = %v", id, err, connect.CodeNotFound)
@@ -285,7 +313,7 @@ type fakeGateway struct {
 
 func (fakeGateway) ListAiModels(_ context.Context, req *pluginv1.ListAiModelsRequest) (*pluginv1.ListAiModelsResponse, error) {
 	if !req.GetAvailable() {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("want the available models"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "want the available models")
 	}
 	return pluginv1.ListAiModelsResponse_builder{Models: []*pluginv1.AiModel{pluginv1.AiModel_builder{Provider: new("p"), Id: new("m")}.Build()}}.Build(), nil
 }
@@ -295,22 +323,25 @@ func (fakeGateway) ListAiProviders(context.Context, *pluginv1.ListAiProvidersReq
 }
 
 func TestListAiConversationModels(t *testing.T) {
-	_, h := pluginv1connect.NewAiGatewayServiceHandler(fakeGateway{})
-	plugin := httptest.NewServer(h)
+	plugin := httptest.NewServer(mountConnect(func(s *connect.Server) {
+		pluginv1connect.RegisterAiGatewayServiceHandler(s, fakeGateway{})
+	}))
 	t.Cleanup(plugin.Close)
-	g := pluginv1connect.NewAiGatewayServiceClient(plugin.Client(), plugin.URL)
-	_, handler := systemv1connect.NewAiConversationServiceHandler(&AiConversationService{
-		Gateway: func() (string, pluginv1connect.AiGatewayServiceClient, bool) { return "gw", g, true },
+	g := pluginv1connect.NewAiGatewayServiceClient(rpcClient(plugin.Client(), plugin.URL))
+	handler := mountConnect(func(s *connect.Server) {
+		systemv1connect.RegisterAiConversationServiceHandler(s, &AiConversationService{
+			Gateway: func() (string, pluginv1connect.AiGatewayServiceClient, bool) { return "gw", g, true },
+		})
 	})
 	for _, tt := range []struct {
 		kind core.UserKind
 		want error
-	}{{core.UserAdmin, nil}, {core.UserMember, connect.NewError(connect.CodePermissionDenied, nil)}} {
+	}{{core.UserAdmin, nil}, {core.UserMember, connect.NewError(connect.CodePermissionDenied, "")}} {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			handler.ServeHTTP(w, r.WithContext(auth.WithPrincipal(r.Context(), auth.Principal{User: core.User{ID: core.NewID(), Kind: tt.kind}})))
 		}))
 		t.Cleanup(srv.Close)
-		resp, err := systemv1connect.NewAiConversationServiceClient(srv.Client(), srv.URL).ListAiConversationModels(t.Context(), &systemv1.ListAiConversationModelsRequest{})
+		resp, err := systemv1connect.NewAiConversationServiceClient(rpcClient(srv.Client(), srv.URL)).ListAiConversationModels(t.Context(), &systemv1.ListAiConversationModelsRequest{})
 		if (err == nil) != (tt.want == nil) || err != nil && connect.CodeOf(err) != connect.CodeOf(tt.want) {
 			t.Errorf("ListAiConversationModels() by %s: got = %v, want = %v", tt.kind, err, tt.want)
 		}

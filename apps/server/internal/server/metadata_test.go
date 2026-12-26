@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	"github.com/mavioai/mavio/apps/server/internal/server"
@@ -81,7 +81,7 @@ func TestMetadataManagement(t *testing.T) {
 		}
 	})
 	url := "http://" + ln.Addr().String()
-	first, err := authv1connect.NewAuthServiceClient(http.DefaultClient, url).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
+	first, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url)).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"),
 		Device: device("e2e"),
 	}.Build())
@@ -89,16 +89,16 @@ func TestMetadataManagement(t *testing.T) {
 		t.Fatalf("CreateFirstUser: %v", err)
 	}
 	token := withToken(first.GetAccessToken())
-	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(http.DefaultClient, url, token)
+	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(rpcClient(http.DefaultClient, url, token))
 	if _, err := pluginAdmin.SetPluginConfig(ctx, systemv1.SetPluginConfigRequest_builder{
 		PluginId: new("dev.mavio.smoke"), ConfigJson: new(`{"api_key":"secret","image_base":"` + artwork.URL + `"}`),
 	}.Build()); err != nil {
 		t.Fatalf("SetPluginConfig: %v", err)
 	}
 
-	libraries := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, url, token)
-	items := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, token)
-	meta := libraryv1connect.NewMetadataServiceClient(http.DefaultClient, url, token)
+	libraries := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, url, token))
+	items := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, token))
+	meta := libraryv1connect.NewMetadataServiceClient(rpcClient(http.DefaultClient, url, token))
 	createLibrary := func(name string, saveLocal bool) {
 		t.Helper()
 		if _, err := libraries.CreateLibrary(ctx, libraryv1.CreateLibraryRequest_builder{Spec: libraryv1.LibrarySpec_builder{
@@ -157,17 +157,21 @@ func TestMetadataManagement(t *testing.T) {
 	// The server follows its clients' languages, as by default: a client
 	// in Chinese reads the film in Chinese once its job fetched it, and a
 	// client in English reads it in English.
-	language := func(header string) connect.ClientOption {
-		return connect.WithInterceptors(connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
-			return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-				req.Header().Set("Accept-Language", header)
-				return next(ctx, req)
+	language := func(header string) connect.ClientInterceptor {
+		return func(next connect.ClientFunc) connect.ClientFunc {
+			return func(ctx context.Context, spec connect.Spec) (connect.ClientStream, error) {
+				ci, ok := connect.CallInfoForClientContext(ctx)
+				if !ok {
+					ctx, ci = connect.NewClientContext(ctx)
+				}
+				ci.RequestHeader().Set("Accept-Language", header)
+				return next(ctx, spec)
 			}
-		}))
+		}
 	}
-	zhItems := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, token, language("zh-CN,en;q=0.8"))
-	enItems := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, token, language("en-US"))
-	zhMeta := libraryv1connect.NewMetadataServiceClient(http.DefaultClient, url, token, language("zh-CN"))
+	zhItems := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, token, language("zh-CN,en;q=0.8")))
+	enItems := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, token, language("en-US")))
+	zhMeta := libraryv1connect.NewMetadataServiceClient(rpcClient(http.DefaultClient, url, token, language("zh-CN")))
 	const zhOverview = "1924年，两个男孩在北平的戏班相识。"
 	getIn := func(c libraryv1connect.ItemServiceClient) *libraryv1.Item {
 		t.Helper()

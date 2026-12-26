@@ -9,7 +9,7 @@ import (
 
 	"google.golang.org/protobuf/types/known/durationpb"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/apps/server/internal/playback"
@@ -228,13 +228,13 @@ func (s *PlaybackService) SelectSecondarySubtitle(ctx context.Context, req *play
 func playbackError(ctx context.Context, err error) error {
 	switch {
 	case errors.Is(err, playback.ErrNotPlayable), errors.Is(err, playback.ErrNoSource):
-		return connect.NewError(connect.CodeFailedPrecondition, err)
+		return connect.NewError(connect.CodeFailedPrecondition, err.Error()).WithCause(err)
 	case errors.Is(err, playback.ErrNotAllowed):
-		return connect.NewError(connect.CodePermissionDenied, err)
+		return connect.NewError(connect.CodePermissionDenied, err.Error()).WithCause(err)
 	case errors.Is(err, playback.ErrUnsupported):
-		return connect.NewError(connect.CodeUnimplemented, err)
+		return connect.NewError(connect.CodeUnimplemented, err.Error()).WithCause(err)
 	case errors.Is(err, playback.ErrTooManyPlaybacks):
-		return connect.NewError(connect.CodeResourceExhausted, err)
+		return connect.NewError(connect.CodeResourceExhausted, err.Error()).WithCause(err)
 	}
 	return connectError(ctx, err)
 }

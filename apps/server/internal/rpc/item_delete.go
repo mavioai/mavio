@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/library"
@@ -109,7 +109,7 @@ func (s *ItemService) DeleteItem(ctx context.Context, req *libraryv1.DeleteItemR
 	}
 	deletedFolders, deletedFiles, err := s.executeStorageDelete(ctx, plan)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("delete files from storage: %w", err))
+		return nil, connect.Errorf(connect.CodeFailedPrecondition, "delete files from storage: %v", err).WithCause(err)
 	}
 	// Remove any acquisition wanted record so the deleted work is not
 	// automatically re-downloaded later.
@@ -140,14 +140,14 @@ func (s *ItemService) DeleteItem(ctx context.Context, req *libraryv1.DeleteItemR
 func (s *ItemService) buildDeletePlan(ctx context.Context, rawID string) (*deletePlan, error) {
 	id, err := core.ParseID(rawID)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("invalid item_id: %w", err))
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "invalid item_id: %v", err).WithCause(err)
 	}
 	it, err := s.store.Items().Get(ctx, id)
 	if err != nil {
 		return nil, connectError(ctx, err)
 	}
 	if !deletableItemKind(it.Kind) {
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("item kind %s cannot be deleted with DeleteItem", it.Kind))
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "item kind %s cannot be deleted with DeleteItem", it.Kind)
 	}
 	lib, err := s.store.Libraries().Get(ctx, it.LibraryID)
 	if err != nil {

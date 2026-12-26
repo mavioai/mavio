@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"golang.org/x/text/language"
 
 	"github.com/mavioai/mavio/libs/core"
@@ -473,7 +473,7 @@ func accept(ctx context.Context, tx core.Store, it *core.Item, c *core.MetadataC
 			return err
 		}
 	default:
-		return connect.NewError(connect.CodeUnimplemented, fmt.Errorf("candidates for %s cannot be accepted", c.Field))
+		return connect.Errorf(connect.CodeUnimplemented, "candidates for %s cannot be accepted", c.Field)
 	}
 	if !slices.Contains(it.LockedFields, c.Field) {
 		it.LockedFields = append(it.LockedFields, c.Field)

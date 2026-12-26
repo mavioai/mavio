@@ -10,7 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 
 	"github.com/mavioai/mavio/apps/server/internal/events"
 	"github.com/mavioai/mavio/apps/server/internal/httpserver"
@@ -66,35 +67,28 @@ func newHandler(t *testing.T, configure func(*playback.Config), options ...func(
 	return h, s
 }
 
+// rpcClient builds a Connect v2 client over c targeting baseURL.
+func rpcClient(c connecthttp.HTTPClient, baseURL string, interceptors ...connect.ClientInterceptor) *connect.Client {
+	return connect.NewClient(connecthttp.NewTransport(c, baseURL), interceptors...)
+}
+
 // withToken sends token as the bearer token of every request, unary or
 // streaming.
-func withToken(token string) connect.ClientOption {
-	return connect.WithInterceptors(bearer(token))
-}
-
-type bearer string
-
-func (b bearer) WrapUnary(next connect.UnaryFunc) connect.UnaryFunc {
-	return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-		req.Header().Set("Authorization", "Bearer "+string(b))
-		return next(ctx, req)
+func withToken(token string) connect.ClientInterceptor {
+	return func(next connect.ClientFunc) connect.ClientFunc {
+		return func(ctx context.Context, spec connect.Spec) (connect.ClientStream, error) {
+			ci, ok := connect.CallInfoForClientContext(ctx)
+			if !ok {
+				ctx, ci = connect.NewClientContext(ctx)
+			}
+			ci.RequestHeader().Set("Authorization", "Bearer "+token)
+			return next(ctx, spec)
+		}
 	}
-}
-
-func (b bearer) WrapStreamingClient(next connect.StreamingClientFunc) connect.StreamingClientFunc {
-	return func(ctx context.Context, spec connect.Spec) connect.StreamingClientConn {
-		conn := next(ctx, spec)
-		conn.RequestHeader().Set("Authorization", "Bearer "+string(b))
-		return conn
-	}
-}
-
-func (b bearer) WrapStreamingHandler(next connect.StreamingHandlerFunc) connect.StreamingHandlerFunc {
-	return next
 }
 
 func TestGetHealth(t *testing.T) {
-	client := systemv1connect.NewSystemServiceClient(http.DefaultClient, newServer(t))
+	client := systemv1connect.NewSystemServiceClient(rpcClient(http.DefaultClient, newServer(t)))
 	resp, err := client.GetHealth(t.Context(), &systemv1.GetHealthRequest{})
 	if err != nil {
 		t.Fatalf("GetHealth: %v", err)
@@ -109,13 +103,13 @@ func TestGetHealth(t *testing.T) {
 
 func TestGetSystemInfo(t *testing.T) {
 	url := newServer(t)
-	_, err := systemv1connect.NewSystemServiceClient(http.DefaultClient, url).GetSystemInfo(t.Context(), &systemv1.GetSystemInfoRequest{})
+	_, err := systemv1connect.NewSystemServiceClient(rpcClient(http.DefaultClient, url)).GetSystemInfo(t.Context(), &systemv1.GetSystemInfoRequest{})
 	if got, want := connect.CodeOf(err), connect.CodeUnauthenticated; got != want {
 		t.Errorf("GetSystemInfo without a token: code = %v, want %v", got, want)
 	}
 
 	token := signUp(t, url)
-	client := systemv1connect.NewSystemServiceClient(http.DefaultClient, url, withToken(token))
+	client := systemv1connect.NewSystemServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 	info, err := client.GetSystemInfo(t.Context(), &systemv1.GetSystemInfoRequest{})
 	if err != nil {
 		t.Fatalf("GetSystemInfo: %v", err)

@@ -10,7 +10,7 @@ import (
 
 	"google.golang.org/protobuf/types/known/durationpb"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/mavioai/mavio/apps/server/internal/activity"
@@ -47,7 +47,7 @@ func NewSubtitleService(store core.Store, rt *subtitles.Runtime) *SubtitleServic
 // subtitleError maps the runtime's errors to Connect codes.
 func subtitleError(ctx context.Context, err error) error {
 	if errors.Is(err, subtitles.ErrUnavailable) {
-		return connect.NewError(connect.CodeFailedPrecondition, err)
+		return connect.NewError(connect.CodeFailedPrecondition, err.Error()).WithCause(err)
 	}
 	return connectError(ctx, err)
 }
@@ -392,7 +392,7 @@ func (s *SubtitleService) UpdateSubtitleSettings(ctx context.Context, req *acqui
 		return nil, err
 	}
 	if s.Settings == nil {
-		return nil, connect.NewError(connect.CodeUnimplemented, errors.New("the server keeps no settings"))
+		return nil, connect.NewError(connect.CodeUnimplemented, "the server keeps no settings")
 	}
 	sub := subtitleSettingsFromProto(req.GetSettings())
 	if err := sub.Validate(); err != nil {

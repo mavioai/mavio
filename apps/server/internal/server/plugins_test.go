@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/mavioai/mavio/apps/server/internal/server"
@@ -126,14 +126,14 @@ func testPluginPlatform(t *testing.T, rt string) {
 		Database: "sqlite:" + filepath.Join(t.TempDir(), "mavio.db"), FFprobe: "no-ffprobe", FFmpeg: "no-ffmpeg",
 		TranscodeDir: t.TempDir(), CacheDir: t.TempDir(), MetadataDir: t.TempDir(), PluginDir: pluginDir, PluginDataDir: dataDir,
 	})
-	first, err := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.url).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
+	first, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.url)).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"),
 		Device: device("e2e"),
 	}.Build())
 	if err != nil {
 		t.Fatalf("CreateFirstUser: %v", err)
 	}
-	tasks := systemv1connect.NewTaskServiceClient(http.DefaultClient, srv.url, withToken(first.GetAccessToken()))
+	tasks := systemv1connect.NewTaskServiceClient(rpcClient(http.DefaultClient, srv.url, withToken(first.GetAccessToken())))
 
 	// The plugin's task is listed, scheduled, and runs on demand.
 	const id = "plugin:dev.mavio.smoke:count"
@@ -172,7 +172,7 @@ func testPluginPlatform(t *testing.T, rt string) {
 
 	// The plugin consumes the events it asked for: the task's run and the
 	// new account, but not sign-ins.
-	users := userv1connect.NewUserServiceClient(http.DefaultClient, srv.url, withToken(first.GetAccessToken()))
+	users := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, srv.url, withToken(first.GetAccessToken())))
 	kid, err := users.CreateUser(ctx, userv1.CreateUserRequest_builder{Name: new("kid"), Password: new("secret")}.Build())
 	if err != nil {
 		t.Fatalf("CreateUser: %v", err)
@@ -258,14 +258,14 @@ func testPluginPlatform(t *testing.T, rt string) {
 		}
 	}
 	setDevices("tv")
-	kidToken, err := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.url).Login(ctx, authv1.LoginRequest_builder{
+	kidToken, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.url)).Login(ctx, authv1.LoginRequest_builder{
 		Name: new("kid"), Password: new("secret"),
 		Device: device("kid"),
 	}.Build())
 	if err != nil {
 		t.Fatalf("Login: %v", err)
 	}
-	kidSessions := sessionv1connect.NewSessionServiceClient(http.DefaultClient, srv.url, withToken(kidToken.GetAccessToken()))
+	kidSessions := sessionv1connect.NewSessionServiceClient(rpcClient(http.DefaultClient, srv.url, withToken(kidToken.GetAccessToken())))
 	device := func() *sessionv1.Session {
 		t.Helper()
 		list, err := kidSessions.ListSessions(ctx, &sessionv1.ListSessionsRequest{})
@@ -322,7 +322,7 @@ func testPluginPlatform(t *testing.T, rt string) {
 
 	// The plugin's kind of external IDs is listed after the built-in ones;
 	// it cannot redefine a built-in kind.
-	meta := libraryv1connect.NewMetadataServiceClient(http.DefaultClient, srv.url, withToken(first.GetAccessToken()))
+	meta := libraryv1connect.NewMetadataServiceClient(rpcClient(http.DefaultClient, srv.url, withToken(first.GetAccessToken())))
 	kinds, err := meta.ListExternalIdKinds(ctx, libraryv1.ListExternalIdKindsRequest_builder{
 		ItemKind: libraryv1.ItemKind_ITEM_KIND_MOVIE.Enum(),
 	}.Build())

@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1/libraryv1connect"
@@ -18,10 +18,10 @@ func TestCollectionsAndPlaylists(t *testing.T) {
 	url, s := startServer(t, nil)
 	c := seedCatalog(t, s)
 	token := signUp(t, url)
-	collections := libraryv1connect.NewCollectionServiceClient(http.DefaultClient, url, withToken(token))
-	playlists := libraryv1connect.NewPlaylistServiceClient(http.DefaultClient, url, withToken(token))
-	items := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, withToken(token))
-	libraries := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, url, withToken(token))
+	collections := libraryv1connect.NewCollectionServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
+	playlists := libraryv1connect.NewPlaylistServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
+	items := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
+	libraries := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 	children := func(client libraryv1connect.ItemServiceClient, parent string) []string {
 		t.Helper()
 		resp, err := client.ListItems(ctx, libraryv1.ListItemsRequest_builder{ParentId: &parent}.Build())
@@ -138,7 +138,7 @@ func TestCollectionsAndPlaylists(t *testing.T) {
 
 	// Another user sees neither the playlist nor, without access to it,
 	// the collections library; their playlists are their own.
-	users := userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(token))
+	users := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 	if _, err := users.CreateUser(ctx, userv1.CreateUserRequest_builder{
 		Name: new("kid"), Password: new("pw"),
 		Policy: userv1.UserPolicy_builder{LibraryIds: []string{c.shows.ID.String()}, MaxParentalRating: new(int32(12))}.Build(),
@@ -146,13 +146,13 @@ func TestCollectionsAndPlaylists(t *testing.T) {
 		t.Fatal(err)
 	}
 	kidToken := login(t, url, "kid", "pw", "tablet")
-	kidPlaylists := libraryv1connect.NewPlaylistServiceClient(http.DefaultClient, url, withToken(kidToken))
-	kidItems := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, withToken(kidToken))
+	kidPlaylists := libraryv1connect.NewPlaylistServiceClient(rpcClient(http.DefaultClient, url, withToken(kidToken)))
+	kidItems := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, withToken(kidToken)))
 	_, err = kidPlaylists.ListPlaylistEntries(ctx, libraryv1.ListPlaylistEntriesRequest_builder{Id: new(mix.GetId())}.Build())
 	wantCode(t, "kid lists the admin's playlist", err, connect.CodeNotFound)
 	_, err = kidItems.ListItems(ctx, libraryv1.ListItemsRequest_builder{ParentId: new(saga.GetId())}.Build())
 	wantCode(t, "kid lists a collection", err, connect.CodeNotFound)
-	_, err = libraryv1connect.NewCollectionServiceClient(http.DefaultClient, url, withToken(kidToken)).
+	_, err = libraryv1connect.NewCollectionServiceClient(rpcClient(http.DefaultClient, url, withToken(kidToken))).
 		DeleteCollection(ctx, libraryv1.DeleteCollectionRequest_builder{Id: new(saga.GetId())}.Build())
 	wantCode(t, "kid deletes a collection", err, connect.CodePermissionDenied)
 	_, err = kidPlaylists.CreatePlaylist(ctx, libraryv1.CreatePlaylistRequest_builder{Name: new("Mine"), ItemIds: []string{c.alien.ID.String()}}.Build())
@@ -177,7 +177,7 @@ func TestCollectionsAndPlaylists(t *testing.T) {
 	if all, err := items.ListItems(ctx, libraryv1.ListItemsRequest_builder{Kinds: []libraryv1.ItemKind{libraryv1.ItemKind_ITEM_KIND_PLAYLIST}}.Build()); err != nil || len(all.GetItems()) != 1 {
 		t.Errorf("admin lists playlists = %v, %v", all, err)
 	}
-	if libs, err := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, url, withToken(kidToken)).ListLibraries(ctx, &libraryv1.ListLibrariesRequest{}); err != nil ||
+	if libs, err := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, url, withToken(kidToken))).ListLibraries(ctx, &libraryv1.ListLibrariesRequest{}); err != nil ||
 		len(libs.GetLibraries()) != 2 || !slices.ContainsFunc(libs.GetLibraries(), func(l *libraryv1.Library) bool { return l.GetKind() == libraryv1.LibraryKind_LIBRARY_KIND_PLAYLISTS }) {
 		t.Errorf("kid's libraries = %v, %v", libs, err)
 	}

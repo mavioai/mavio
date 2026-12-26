@@ -7,7 +7,7 @@ import (
 	"maps"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/apps/server/internal/auth"
@@ -52,7 +52,7 @@ func admin(ctx context.Context) (auth.Principal, error) {
 		return p, err
 	}
 	if !p.User.IsAdmin() {
-		return p, connect.NewError(connect.CodePermissionDenied, errors.New("administrator required"))
+		return p, connect.NewError(connect.CodePermissionDenied, "administrator required")
 	}
 	return p, nil
 }
@@ -128,13 +128,13 @@ func (s *UserService) CreateUser(ctx context.Context, req *userv1.CreateUserRequ
 	}
 	switch {
 	case req.GetAdmin():
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("the server has one administrator"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "the server has one administrator")
 	case kind == core.UserManaged && (u.AuthProvider != "" || req.GetPassword() != ""):
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("managed users have no credentials"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "managed users have no credentials")
 	case kind != core.UserManaged && (req.GetRestriction() != userv1.RestrictionProfile_RESTRICTION_PROFILE_UNSPECIFIED || req.HasPin()):
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("members set their own PINs and have no restriction profile"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "members set their own PINs and have no restriction profile")
 	case kind == core.UserMember && u.AuthProvider == "" && req.GetPassword() == "":
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("a password is required"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "a password is required")
 	}
 	if req.HasPolicy() {
 		u.Policy, u.Access = policyFromProto(req.GetPolicy(), u.Policy.Requests)
@@ -190,11 +190,11 @@ func (s *UserService) UpdateUser(ctx context.Context, req *userv1.UpdateUserRequ
 		access := u.Access
 		switch {
 		case req.HasAdmin() && req.GetAdmin() != u.IsAdmin():
-			return connect.NewError(connect.CodeFailedPrecondition, errors.New("the server has one administrator"))
+			return connect.NewError(connect.CodeFailedPrecondition, "the server has one administrator")
 		case u.IsAdmin() && req.GetDisabled():
-			return connect.NewError(connect.CodeFailedPrecondition, errors.New("the administrator cannot be disabled"))
+			return connect.NewError(connect.CodeFailedPrecondition, "the administrator cannot be disabled")
 		case u.Kind != core.UserManaged && req.GetRestriction() != userv1.RestrictionProfile_RESTRICTION_PROFILE_UNSPECIFIED:
-			return connect.NewError(connect.CodeInvalidArgument, errors.New("only managed users have restriction profiles"))
+			return connect.NewError(connect.CodeInvalidArgument, "only managed users have restriction profiles")
 		}
 		u.Name, u.Disabled = req.GetName(), req.GetDisabled()
 		u.Restriction = restrictionFromProto(req.GetRestriction())
@@ -232,7 +232,7 @@ func (s *UserService) DeleteUser(ctx context.Context, req *userv1.DeleteUserRequ
 			return err
 		}
 		if u.IsAdmin() {
-			return connect.NewError(connect.CodeFailedPrecondition, errors.New("the administrator cannot be deleted"))
+			return connect.NewError(connect.CodeFailedPrecondition, "the administrator cannot be deleted")
 		}
 		// In mavio.dev mode only accounts without access are purged.
 		mavioDev, err := inMavioDevMode(ctx, tx)
@@ -240,7 +240,7 @@ func (s *UserService) DeleteUser(ctx context.Context, req *userv1.DeleteUserRequ
 			return err
 		}
 		if mavioDev && !u.Disabled {
-			return connect.NewError(connect.CodeFailedPrecondition, errors.New("the account has access to the server; revoke it at mavio.dev first"))
+			return connect.NewError(connect.CodeFailedPrecondition, "the account has access to the server; revoke it at mavio.dev first")
 		}
 		return tx.Users().Delete(ctx, u.ID)
 	})
@@ -266,7 +266,7 @@ func (s *UserService) SetPassword(ctx context.Context, req *userv1.SetPasswordRe
 	id := core.MustParseID(req.GetUserId())
 	self := id == p.User.ID
 	if !self && !p.User.IsAdmin() {
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("administrator required"))
+		return nil, connect.NewError(connect.CodePermissionDenied, "administrator required")
 	}
 	var u core.User
 	err = s.store.InTx(ctx, func(tx core.Store) error {
@@ -275,10 +275,10 @@ func (s *UserService) SetPassword(ctx context.Context, req *userv1.SetPasswordRe
 			return err
 		}
 		if u.AuthProvider != "" {
-			return connect.NewError(connect.CodeFailedPrecondition, errors.New("the user signs in through "+u.AuthProvider))
+			return connect.NewError(connect.CodeFailedPrecondition, "the user signs in through "+u.AuthProvider)
 		}
 		if u.Kind == core.UserManaged && self {
-			return connect.NewError(connect.CodePermissionDenied, errors.New("the administrator makes a managed user a member"))
+			return connect.NewError(connect.CodePermissionDenied, "the administrator makes a managed user a member")
 		}
 		if self {
 			current, err := tx.Credentials().Get(ctx, id, core.CredentialPassword)
@@ -286,7 +286,7 @@ func (s *UserService) SetPassword(ctx context.Context, req *userv1.SetPasswordRe
 				return err
 			}
 			if ok, _, err := auth.VerifyPassword(current.Data, req.GetCurrentPassword()); err != nil || !ok {
-				return connect.NewError(connect.CodePermissionDenied, errors.New("wrong current password"))
+				return connect.NewError(connect.CodePermissionDenied, "wrong current password")
 			}
 		}
 		if err := putSecret(ctx, tx, id, core.CredentialPassword, req.GetNewPassword()); err != nil {
@@ -338,7 +338,7 @@ func (s *UserService) SetPin(ctx context.Context, req *userv1.SetPinRequest) (*u
 		managed := u.Kind == core.UserManaged
 		switch {
 		case managed && !p.User.IsAdmin(), !managed && id != p.User.ID:
-			return connect.NewError(connect.CodePermissionDenied, errors.New("the administrator sets managed users' PINs, and users their own"))
+			return connect.NewError(connect.CodePermissionDenied, "the administrator sets managed users' PINs, and users their own")
 		case req.GetPin() == "":
 			return tx.Credentials().Delete(ctx, id, core.CredentialPIN)
 		default:

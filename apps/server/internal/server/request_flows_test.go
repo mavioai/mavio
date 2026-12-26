@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
@@ -69,8 +69,8 @@ func TestRequestFlows(t *testing.T) {
 	viewerID, viewerToken := s.user("viewer", userv1.UserPolicy_builder{
 		AllLibraries: new(true), RequestMovies: new(true), RequestSeries: new(true), AutoApproveMovies: new(false), AutoApproveSeries: new(false),
 	}.Build())
-	viewer := acquisitionv1connect.NewRequestServiceClient(http.DefaultClient, s.url, viewerToken)
-	viewerActivity := systemv1connect.NewActivityServiceClient(http.DefaultClient, s.url, viewerToken)
+	viewer := acquisitionv1connect.NewRequestServiceClient(rpcClient(http.DefaultClient, s.url, viewerToken))
+	viewerActivity := systemv1connect.NewActivityServiceClient(rpcClient(http.DefaultClient, s.url, viewerToken))
 
 	request := func(client acquisitionv1connect.RequestServiceClient, b acquisitionv1.CreateRequestRequest_builder) (*acquisitionv1.Request, error) {
 		resp, err := client.CreateRequest(ctx, b.Build())
@@ -259,8 +259,8 @@ func TestRequestFlows(t *testing.T) {
 		}
 		return out
 	}
-	kid := acquisitionv1connect.NewDiscoverServiceClient(http.DefaultClient, s.url, kidToken)
-	teen := acquisitionv1connect.NewDiscoverServiceClient(http.DefaultClient, s.url, teenToken)
+	kid := acquisitionv1connect.NewDiscoverServiceClient(rpcClient(http.DefaultClient, s.url, kidToken))
+	teen := acquisitionv1connect.NewDiscoverServiceClient(rpcClient(http.DefaultClient, s.url, teenToken))
 	if got, want := names(kid, trending, acquisitionv1.MediaKind_MEDIA_KIND_MOVIE), []string{"The Matrix", "The Matrix Revolutions"}; !slices.Equal(got, want) {
 		t.Errorf("trending films for the user allowing unrated titles = %q, want = %q", got, want)
 	}
@@ -288,7 +288,7 @@ func TestRequestFlows(t *testing.T) {
 	if _, err := getTitle(teen, 605); connect.CodeOf(err) != connect.CodePermissionDenied {
 		t.Errorf("GetTitle of the unrated film for the user blocking unrated titles: %v, want = permission denied", err)
 	}
-	teenRequests := acquisitionv1connect.NewRequestServiceClient(http.DefaultClient, s.url, teenToken)
+	teenRequests := acquisitionv1connect.NewRequestServiceClient(rpcClient(http.DefaultClient, s.url, teenToken))
 	if _, err := request(teenRequests, movie(605)); connect.CodeOf(err) != connect.CodePermissionDenied {
 		t.Errorf("CreateRequest of the unrated film by the user blocking unrated titles: %v, want = permission denied", err)
 	}

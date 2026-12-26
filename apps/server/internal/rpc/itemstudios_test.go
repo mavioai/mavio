@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
@@ -36,10 +36,10 @@ func TestGetItemStudioKinds(t *testing.T) {
 	if err := db.Items().Upsert(ctx, work); err != nil {
 		t.Fatal(err)
 	}
-	url := testHandlers(t, func(opts connect.HandlerOption) (string, http.Handler) {
-		return libraryv1connect.NewItemServiceHandler(NewItemService(db), opts)
+	url := testHandlers(t, func(s *connect.Server) {
+		libraryv1connect.RegisterItemServiceHandler(s, NewItemService(db))
 	})
-	c := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, as("admin"))
+	c := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, as("admin")))
 	res, err := c.GetItem(ctx, libraryv1.GetItemRequest_builder{Id: new(work.ID.String())}.Build())
 	if err != nil {
 		t.Fatal(err)

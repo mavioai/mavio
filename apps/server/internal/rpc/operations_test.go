@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/acquisition"
 	"github.com/mavioai/mavio/apps/server/internal/requests"
@@ -21,11 +21,11 @@ func TestTaskServiceAcquisition(t *testing.T) {
 	settings.RSSSyncInterval, settings.CheckFinishedInterval = 0, 0
 	svc := NewTaskService(db)
 	svc.Acquisition = &acquisition.Runtime{Store: db, Settings: func() core.AcquisitionSettings { return settings }}
-	url := testHandlers(t, func(opts connect.HandlerOption) (string, http.Handler) {
-		return systemv1connect.NewTaskServiceHandler(svc, opts)
+	url := testHandlers(t, func(s *connect.Server) {
+		systemv1connect.RegisterTaskServiceHandler(s, svc)
 	})
-	admin := systemv1connect.NewTaskServiceClient(http.DefaultClient, url, as("admin"))
-	user := systemv1connect.NewTaskServiceClient(http.DefaultClient, url, as("user"))
+	admin := systemv1connect.NewTaskServiceClient(rpcClient(http.DefaultClient, url, as("admin")))
+	user := systemv1connect.NewTaskServiceClient(rpcClient(http.DefaultClient, url, as("user")))
 
 	resp, err := admin.ListTasks(ctx, &systemv1.ListTasksRequest{})
 	if err != nil {
@@ -108,10 +108,10 @@ func TestTaskServiceRequests(t *testing.T) {
 	ctx := t.Context()
 	db := openStore(t)
 	svc := NewTaskService(db)
-	url := testHandlers(t, func(opts connect.HandlerOption) (string, http.Handler) {
-		return systemv1connect.NewTaskServiceHandler(svc, opts)
+	url := testHandlers(t, func(s *connect.Server) {
+		systemv1connect.RegisterTaskServiceHandler(s, svc)
 	})
-	admin := systemv1connect.NewTaskServiceClient(http.DefaultClient, url, as("admin"))
+	admin := systemv1connect.NewTaskServiceClient(rpcClient(http.DefaultClient, url, as("admin")))
 	run := systemv1.RunTaskRequest_builder{Id: new(requests.JobAvailability)}.Build()
 
 	// Without requests, the task is not listed.

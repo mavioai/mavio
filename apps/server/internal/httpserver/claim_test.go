@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/cloud"
 	"github.com/mavioai/mavio/apps/server/internal/cloud/cloudtest"
@@ -79,7 +79,7 @@ func TestStartSignIn(t *testing.T) {
 	h, _ := newHandler(t, nil, func(o *httpserver.Options) { claimer(o, dev, key) })
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
-	public := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.URL)
+	public := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.URL))
 
 	claim(t, public, dev, key, cloudv1.Account_builder{Id: new("acct-1"), UserName: new("alice")}.Build())
 	info, err := public.GetAuthInfo(ctx, &authv1.GetAuthInfoRequest{})
@@ -96,7 +96,7 @@ func TestStartSignInStandalone(t *testing.T) {
 	h, _ := newHandler(t, nil, func(o *httpserver.Options) { claimer(o, dev, identity.Generate()) })
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
-	public := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.URL)
+	public := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.URL))
 	if _, err := public.CreateFirstUser(t.Context(), authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("password"), Device: device("browser"),
 	}.Build()); err != nil {
@@ -115,7 +115,7 @@ func TestStartSignInUnavailable(t *testing.T) {
 	})
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
-	_, err := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.URL).StartSignIn(t.Context(), authv1.StartSignInRequest_builder{
+	_, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.URL)).StartSignIn(t.Context(), authv1.StartSignInRequest_builder{
 		RedirectUri: new("http://localhost:8686/auth/callback"), CodeChallenge: new(strings.Repeat("c", 43)),
 		DeviceKey: device("browser").GetPublicKey(),
 	}.Build())

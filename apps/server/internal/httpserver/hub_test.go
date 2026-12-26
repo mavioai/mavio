@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 	hubv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/hub/v1"
@@ -20,7 +20,7 @@ func TestHomeHubs(t *testing.T) {
 	ctx := t.Context()
 	url, s := startServer(t, nil)
 	token := signUp(t, url)
-	libraries := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, url, withToken(token))
+	libraries := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 	created, err := libraries.CreateLibrary(ctx, libraryv1.CreateLibraryRequest_builder{Spec: libraryv1.LibrarySpec_builder{
 		Name: new("Films"), Kind: new(libraryv1.LibraryKind_LIBRARY_KIND_MOVIES), Paths: []string{t.TempDir()},
 		Hubs: libraryv1.LibraryHubs_builder{
@@ -80,7 +80,7 @@ func TestHomeHubs(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	hubClient := hubv1connect.NewHubServiceClient(http.DefaultClient, url, withToken(token))
+	hubClient := hubv1connect.NewHubServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 	resp, err := hubClient.ListHubs(ctx, hubv1.ListHubsRequest_builder{ItemLimit: new(int32(1))}.Build())
 	if err != nil {
 		t.Fatalf("ListHubs: %v", err)
@@ -105,13 +105,13 @@ func TestHomeHubs(t *testing.T) {
 		t.Errorf("tab hubs = %d, want the default hubs with items", len(tab.GetHubs()))
 	}
 
-	users := userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(token))
+	users := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 	if _, err := users.CreateUser(ctx, userv1.CreateUserRequest_builder{
 		Name: new("kid"), Password: new("pw"), Policy: userv1.UserPolicy_builder{LibraryIds: []string{}}.Build(),
 	}.Build()); err != nil {
 		t.Fatal(err)
 	}
-	asKid := hubv1connect.NewHubServiceClient(http.DefaultClient, url, withToken(login(t, url, "kid", "pw", "tablet")))
+	asKid := hubv1connect.NewHubServiceClient(rpcClient(http.DefaultClient, url, withToken(login(t, url, "kid", "pw", "tablet"))))
 	_, err = asKid.GetHub(ctx, hubv1.GetHubRequest_builder{Id: &hubID}.Build())
 	wantCode(t, "kid opens a hub of another library", err, connect.CodeNotFound)
 	_, err = asKid.ListHubs(ctx, hubv1.ListHubsRequest_builder{LibraryId: new(films.GetId())}.Build())

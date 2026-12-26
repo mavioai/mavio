@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/acquisition"
 	"github.com/mavioai/mavio/apps/server/internal/activity"
@@ -24,11 +24,11 @@ import (
 func requestError(ctx context.Context, err error) error {
 	switch {
 	case errors.Is(err, requests.ErrPermission), errors.Is(err, requests.ErrRating):
-		return connect.NewError(connect.CodePermissionDenied, err)
+		return connect.NewError(connect.CodePermissionDenied, err.Error()).WithCause(err)
 	case errors.Is(err, requests.ErrQuota):
-		return connect.NewError(connect.CodeResourceExhausted, err)
+		return connect.NewError(connect.CodeResourceExhausted, err.Error()).WithCause(err)
 	case errors.Is(err, requests.ErrState):
-		return connect.NewError(connect.CodeFailedPrecondition, err)
+		return connect.NewError(connect.CodeFailedPrecondition, err.Error()).WithCause(err)
 	}
 	return connectError(ctx, err)
 }
@@ -276,7 +276,7 @@ func (s *RequestService) GetQuota(ctx context.Context, req *acquisitionv1.GetQuo
 	u := p.User
 	if req.GetUserId() != "" && req.GetUserId() != u.ID.String() {
 		if !u.IsAdmin() {
-			return nil, connect.NewError(connect.CodePermissionDenied, errors.New("quotas of another user"))
+			return nil, connect.NewError(connect.CodePermissionDenied, "quotas of another user")
 		}
 		id, err := core.ParseID(req.GetUserId())
 		if err != nil {
@@ -736,7 +736,7 @@ func (s *DiscoverService) FindJAV(ctx context.Context, req *acquisitionv1.FindJA
 	}
 	le, err := s.Works(ctx, code, req.GetLanguage())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeUnavailable, err)
+		return nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 	}
 	if le == nil {
 		return &acquisitionv1.FindJAVResponse{}, nil

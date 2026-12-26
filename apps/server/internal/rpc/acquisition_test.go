@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/mavioai/mavio/apps/server/internal/acquisition"
@@ -168,11 +168,11 @@ func (f *acquisitionFixture) searchJobs(t *testing.T) int {
 func TestWantedService(t *testing.T) {
 	ctx := t.Context()
 	f := newAcquisitionFixture(t)
-	url := testHandlers(t, func(opts connect.HandlerOption) (string, http.Handler) {
-		return acquisitionv1connect.NewWantedServiceHandler(NewWantedService(f.rt), opts)
+	url := testHandlers(t, func(s *connect.Server) {
+		acquisitionv1connect.RegisterWantedServiceHandler(s, NewWantedService(f.rt))
 	})
-	admin := acquisitionv1connect.NewWantedServiceClient(http.DefaultClient, url, as("admin"))
-	user := acquisitionv1connect.NewWantedServiceClient(http.DefaultClient, url, as("user"))
+	admin := acquisitionv1connect.NewWantedServiceClient(rpcClient(http.DefaultClient, url, as("admin")))
+	user := acquisitionv1connect.NewWantedServiceClient(rpcClient(http.DefaultClient, url, as("user")))
 
 	add := acquisitionv1.AddMovieRequest_builder{
 		LibraryId: new(f.lib.ID.String()), TmdbId: new(int32(603)), QualityProfileId: new(f.profile.String()),
@@ -223,7 +223,7 @@ func TestWantedService(t *testing.T) {
 		t.Errorf("missing movie = %v", m)
 	}
 	// A client in Chinese reads the movie's Chinese name once it has one.
-	zh := acquisitionv1connect.NewWantedServiceClient(http.DefaultClient, url, as("admin"), inChinese())
+	zh := acquisitionv1connect.NewWantedServiceClient(rpcClient(http.DefaultClient, url, as("admin"), inChinese()))
 	movieID, _ := core.ParseID(added.GetItemId())
 	if err := f.db.Localizations().Put(ctx, &core.ItemLocalization{ItemID: movieID, Language: "zh", Name: "黑客帝国", FetchedAt: f.now}); err != nil {
 		t.Fatal(err)
@@ -295,17 +295,15 @@ func TestWantedService(t *testing.T) {
 func TestDownloadService(t *testing.T) {
 	ctx := t.Context()
 	f := newAcquisitionFixture(t)
-	url := testHandlers(t, func(opts connect.HandlerOption) (string, http.Handler) {
-		mux := http.NewServeMux()
-		mux.Handle(acquisitionv1connect.NewDownloadServiceHandler(NewDownloadService(f.db, f.rt), opts))
-		mux.Handle(acquisitionv1connect.NewReleaseServiceHandler(NewReleaseService(f.db, f.rt.Indexers, f.rt.IndexerCache(), f.rt), opts))
-		mux.Handle(acquisitionv1connect.NewWantedServiceHandler(NewWantedService(f.rt), opts))
-		return "/", mux
+	url := testHandlers(t, func(s *connect.Server) {
+		acquisitionv1connect.RegisterDownloadServiceHandler(s, NewDownloadService(f.db, f.rt))
+		acquisitionv1connect.RegisterReleaseServiceHandler(s, NewReleaseService(f.db, f.rt.Indexers, f.rt.IndexerCache(), f.rt))
+		acquisitionv1connect.RegisterWantedServiceHandler(s, NewWantedService(f.rt))
 	})
-	admin := acquisitionv1connect.NewDownloadServiceClient(http.DefaultClient, url, as("admin"))
-	user := acquisitionv1connect.NewDownloadServiceClient(http.DefaultClient, url, as("user"))
-	search := acquisitionv1connect.NewReleaseServiceClient(http.DefaultClient, url, as("admin"))
-	wanted := acquisitionv1connect.NewWantedServiceClient(http.DefaultClient, url, as("admin"))
+	admin := acquisitionv1connect.NewDownloadServiceClient(rpcClient(http.DefaultClient, url, as("admin")))
+	user := acquisitionv1connect.NewDownloadServiceClient(rpcClient(http.DefaultClient, url, as("user")))
+	search := acquisitionv1connect.NewReleaseServiceClient(rpcClient(http.DefaultClient, url, as("admin")))
+	wanted := acquisitionv1connect.NewWantedServiceClient(rpcClient(http.DefaultClient, url, as("admin")))
 
 	clients, err := admin.ListDownloadClients(ctx, &acquisitionv1.ListDownloadClientsRequest{})
 	if err != nil || len(clients.GetClients()) != 1 {
@@ -364,7 +362,7 @@ func TestDownloadService(t *testing.T) {
 	if err := f.db.Localizations().Put(ctx, &core.ItemLocalization{ItemID: movieID, Language: "zh", Name: "黑客帝国", FetchedAt: f.now}); err != nil {
 		t.Fatal(err)
 	}
-	zh := acquisitionv1connect.NewDownloadServiceClient(http.DefaultClient, url, as("admin"), inChinese())
+	zh := acquisitionv1connect.NewDownloadServiceClient(rpcClient(http.DefaultClient, url, as("admin"), inChinese()))
 	if res, err := zh.ListQueue(ctx, &acquisitionv1.ListQueueRequest{}); err != nil || len(res.GetItems()) != 1 || res.GetItems()[0].GetItemName() != "黑客帝国" {
 		t.Errorf("ListQueue in Chinese = %v, %v, want = 黑客帝国", res, err)
 	}
@@ -471,11 +469,15 @@ func TestDownloadService(t *testing.T) {
 }
 
 // inChinese has a client ask for Chinese, as a client in Chinese does.
-func inChinese() connect.ClientOption {
-	return connect.WithInterceptors(connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
-		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-			req.Header().Set("Accept-Language", "zh-CN,en;q=0.8")
-			return next(ctx, req)
+func inChinese() connect.ClientInterceptor {
+	return func(next connect.ClientFunc) connect.ClientFunc {
+		return func(ctx context.Context, spec connect.Spec) (connect.ClientStream, error) {
+			ci, ok := connect.CallInfoForClientContext(ctx)
+			if !ok {
+				ctx, ci = connect.NewClientContext(ctx)
+			}
+			ci.RequestHeader().Set("Accept-Language", "zh-CN,en;q=0.8")
+			return next(ctx, spec)
 		}
-	}))
+	}
 }

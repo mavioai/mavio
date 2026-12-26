@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
@@ -203,7 +203,7 @@ func (s *SyncPlayService) handle(ctx context.Context, r syncplay.Request) error 
 	err = s.groups.Handle(p.Session.ID, r)
 	switch {
 	case errors.Is(err, syncplay.ErrNotInGroup), errors.Is(err, syncplay.ErrNoQueue):
-		return connect.NewError(connect.CodeFailedPrecondition, err)
+		return connect.NewError(connect.CodeFailedPrecondition, err.Error()).WithCause(err)
 	case err != nil:
 		return connectError(ctx, err)
 	}
@@ -218,7 +218,7 @@ func (s *SyncPlayService) member(ctx context.Context) (syncplay.Member, error) {
 		return syncplay.Member{}, err
 	}
 	if !s.hub.Online(p.Session.ID) {
-		return syncplay.Member{}, connect.NewError(connect.CodeFailedPrecondition, errors.New("subscribe to events before joining a group"))
+		return syncplay.Member{}, connect.NewError(connect.CodeFailedPrecondition, "subscribe to events before joining a group")
 	}
 	return memberOf(p), nil
 }
@@ -240,7 +240,7 @@ func (s *SyncPlayService) playableByGroup(ctx context.Context, p auth.Principal,
 			if mb.User.ID == p.User.ID {
 				return nil, connectError(ctx, err)
 			}
-			return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("%s may not play every item", mb.User.Name))
+			return nil, connect.Errorf(connect.CodeFailedPrecondition, "%s may not play every item", mb.User.Name)
 		}
 	}
 	return ids, nil

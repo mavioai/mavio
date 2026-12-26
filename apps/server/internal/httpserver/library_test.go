@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
@@ -21,7 +21,7 @@ func TestLibraryService(t *testing.T) {
 	ctx := t.Context()
 	url := newServer(t)
 	token := signUp(t, url)
-	asAdmin := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, url, withToken(token))
+	asAdmin := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 	movies, shows := t.TempDir(), t.TempDir()
 	spec := func(name string, kind libraryv1.LibraryKind, paths ...string) *libraryv1.LibrarySpec {
 		return libraryv1.LibrarySpec_builder{Name: &name, Kind: &kind, Paths: paths}.Build()
@@ -107,13 +107,13 @@ func TestLibraryService(t *testing.T) {
 	}
 
 	// A user limited to the TV library sees it, without paths.
-	users := userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(token))
+	users := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 	if _, err := users.CreateUser(ctx, userv1.CreateUserRequest_builder{
 		Name: new("kid"), Password: new("pw"), Policy: userv1.UserPolicy_builder{LibraryIds: []string{tv.GetId()}}.Build(),
 	}.Build()); err != nil {
 		t.Fatal(err)
 	}
-	asKid := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, url, withToken(login(t, url, "kid", "pw", "tablet")))
+	asKid := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, url, withToken(login(t, url, "kid", "pw", "tablet"))))
 	list, err := asKid.ListLibraries(ctx, &libraryv1.ListLibrariesRequest{})
 	if err != nil || len(list.GetLibraries()) != 1 || list.GetLibraries()[0].GetName() != "TV" || len(list.GetLibraries()[0].GetPaths()) != 0 {
 		t.Errorf("ListLibraries as kid = %v, %v", list, err)

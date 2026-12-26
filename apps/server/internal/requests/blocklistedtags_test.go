@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -35,15 +35,15 @@ type fakeTags struct {
 }
 
 func (f *fakeTags) SearchTitles(context.Context, *pluginv1.SearchTitlesRequest) (*pluginv1.SearchTitlesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("no search"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "no search")
 }
 
 func (f *fakeTags) GetPerson(context.Context, *pluginv1.GetPersonRequest) (*pluginv1.GetPersonResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("no people"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "no people")
 }
 
 func (f *fakeTags) GetCollection(context.Context, *pluginv1.GetCollectionRequest) (*pluginv1.GetCollectionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("no collections"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "no collections")
 }
 
 func (f *fakeTags) ListCatalogs(context.Context, *pluginv1.ListCatalogsRequest) (*pluginv1.ListCatalogsResponse, error) {

@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/proxies"
 	"github.com/mavioai/mavio/libs/core"
@@ -62,7 +62,7 @@ func (s *HostService) GetServerInfo(ctx context.Context, _ *pluginv1.GetServerIn
 		return nil, err
 	}
 	if p.Plugin == "" {
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("only plugins ask for the server info"))
+		return nil, connect.NewError(connect.CodePermissionDenied, "only plugins ask for the server info")
 	}
 	var i ServerInfo
 	if s.info != nil {
@@ -81,10 +81,10 @@ func (s *HostService) SetDevices(ctx context.Context, req *pluginv1.SetDevicesRe
 		return nil, err
 	}
 	if p.Plugin == "" {
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("only plugins have devices"))
+		return nil, connect.NewError(connect.CodePermissionDenied, "only plugins have devices")
 	}
 	if s.devices == nil {
-		return nil, connect.NewError(connect.CodeUnimplemented, errors.New("the server keeps no devices"))
+		return nil, connect.NewError(connect.CodeUnimplemented, "the server keeps no devices")
 	}
 	if err := s.devices.SetDevices(ctx, p.Plugin, req.GetDevices()); err != nil {
 		return nil, err
@@ -100,7 +100,7 @@ func (s *HostService) ListContainers(ctx context.Context, _ *pluginv1.ListContai
 		return nil, err
 	}
 	if p.Plugin == "" {
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("only plugins have container dependencies"))
+		return nil, connect.NewError(connect.CodePermissionDenied, "only plugins have container dependencies")
 	}
 	if s.containers == nil {
 		return &pluginv1.ListContainersResponse{}, nil
@@ -125,7 +125,7 @@ func (s *HostService) ListProxies(ctx context.Context, req *pluginv1.ListProxies
 		return nil, err
 	}
 	if p.Plugin == "" || s.Proxies == nil || !s.Proxies.UsesProxies(p.Plugin) {
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("only plugins whose configuration takes proxies list them"))
+		return nil, connect.NewError(connect.CodePermissionDenied, "only plugins whose configuration takes proxies list them")
 	}
 	out, err := s.Proxies.ForPlugin(ctx, req.GetIds())
 	if err != nil {
@@ -142,14 +142,14 @@ func (s *HostService) SolveChallenge(ctx context.Context, req *pluginv1.SolveCha
 		return nil, err
 	}
 	if p.Plugin == "" {
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("only plugins solve challenges"))
+		return nil, connect.NewError(connect.CodePermissionDenied, "only plugins solve challenges")
 	}
 	if s.Proxies == nil {
-		return nil, connect.NewError(connect.CodeUnavailable, proxies.ErrNoSolver)
+		return nil, connect.NewError(connect.CodeUnavailable, proxies.ErrNoSolver.Error()).WithCause(proxies.ErrNoSolver)
 	}
 	sol, err := s.Proxies.Solve(ctx, req.GetChallenge(), req.GetProxyId())
 	if errors.Is(err, proxies.ErrNoSolver) {
-		return nil, connect.NewError(connect.CodeUnavailable, err)
+		return nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 	}
 	if err != nil {
 		return nil, connectError(ctx, err)
@@ -165,7 +165,7 @@ func (s *HostService) ReportTaskProgress(ctx context.Context, req *pluginv1.Repo
 		return nil, err
 	}
 	if p.Plugin == "" {
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("only plugins have tasks"))
+		return nil, connect.NewError(connect.CodePermissionDenied, "only plugins have tasks")
 	}
 	if s.Tasks != nil {
 		s.Tasks.ReportTaskProgress(p.Plugin, req.GetTaskId(), req.GetProgress(), req.GetStatus())
@@ -181,10 +181,10 @@ func (s *HostService) StartTask(ctx context.Context, req *pluginv1.StartTaskRequ
 		return nil, err
 	}
 	if p.Plugin == "" {
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("only plugins have tasks"))
+		return nil, connect.NewError(connect.CodePermissionDenied, "only plugins have tasks")
 	}
 	if s.Tasks == nil {
-		return nil, connect.NewError(connect.CodeUnavailable, errors.New("the server runs no plugin tasks"))
+		return nil, connect.NewError(connect.CodeUnavailable, "the server runs no plugin tasks")
 	}
 	if err := s.Tasks.StartTask(p.Plugin, req.GetTaskId()); err != nil {
 		return nil, connectError(ctx, err)

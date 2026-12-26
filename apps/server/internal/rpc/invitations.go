@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/mavioai/mavio/apps/server/internal/activity"
@@ -41,10 +41,10 @@ func (s *UserService) CreateInvitation(ctx context.Context, req *userv1.CreateIn
 			return nil, connectError(ctx, err)
 		}
 		if u.Kind != core.UserManaged {
-			return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("only managed users are converted through invitations"))
+			return nil, connect.NewError(connect.CodeFailedPrecondition, "only managed users are converted through invitations")
 		}
 		if req.GetMaxUses() > 1 {
-			return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("an invitation of a managed user is used once"))
+			return nil, connect.NewError(connect.CodeInvalidArgument, "an invitation of a managed user is used once")
 		}
 		inv.UserID, inv.Access = u.ID, u.Access
 		title, key, args["target"] = p.User.Name+" invited "+u.Name+" to become a member", "invitation.createdFor", u.Name
@@ -127,7 +127,7 @@ func accessToProto(a *core.LibraryAccess) *userv1.UserPolicy {
 
 // errNoInvitation answers for unknown, used up and expired invitations
 // alike.
-var errNoInvitation = connect.NewError(connect.CodeNotFound, errors.New("the invitation is invalid, used up or expired"))
+var errNoInvitation = connect.NewError(connect.CodeNotFound, "the invitation is invalid, used up or expired")
 
 // invitation returns the usable invitation of token.
 func (s *AuthService) invitation(ctx context.Context, token string) (core.Invitation, error) {
@@ -170,7 +170,7 @@ func (s *AuthService) StartInvitationPasskey(ctx context.Context, req *authv1.St
 		return nil, err
 	}
 	if s.Passkeys == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("passkeys are unavailable"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "passkeys are unavailable")
 	}
 	inv, err := s.invitation(ctx, req.GetToken())
 	if err != nil {
@@ -186,7 +186,7 @@ func (s *AuthService) StartInvitationPasskey(ctx context.Context, req *authv1.St
 			u.Name = req.GetName()
 		}
 	} else if u.Name == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("a name is required"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "a name is required")
 	}
 	rp, err := requestRelyingParty(ctx)
 	if err != nil {
@@ -208,11 +208,11 @@ func (s *AuthService) AcceptInvitation(ctx context.Context, req *authv1.AcceptIn
 	passkey := req.HasCeremonyId() || req.HasCredentialJson()
 	switch {
 	case passkey && req.HasPassword(), !passkey && !req.HasPassword():
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("either a password or a passkey is required"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "either a password or a passkey is required")
 	case passkey && (!req.HasCeremonyId() || !req.HasCredentialJson()):
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("a passkey requires its ceremony and the authenticator's response"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "a passkey requires its ceremony and the authenticator's response")
 	case passkey && s.Passkeys == nil:
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("passkeys are unavailable"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "passkeys are unavailable")
 	}
 	inv, err := s.invitation(ctx, req.GetToken())
 	if err != nil {
@@ -220,7 +220,7 @@ func (s *AuthService) AcceptInvitation(ctx context.Context, req *authv1.AcceptIn
 	}
 	converting := !inv.UserID.IsZero()
 	if !converting && !req.HasName() {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("a name is required"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "a name is required")
 	}
 	var cred core.Credential
 	userID := inv.UserID
@@ -228,11 +228,11 @@ func (s *AuthService) AcceptInvitation(ctx context.Context, req *authv1.AcceptIn
 		id, data, err := s.Passkeys.FinishEnrollment(req.GetCeremonyId(), inv.ID, []byte(req.GetCredentialJson()))
 		switch {
 		case errors.Is(err, auth.ErrPasskey):
-			return nil, connect.NewError(connect.CodeInvalidArgument, err)
+			return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 		case err != nil:
 			return nil, connectError(ctx, err)
 		case converting && id != inv.UserID:
-			return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("the passkey is of another user"))
+			return nil, connect.NewError(connect.CodeInvalidArgument, "the passkey is of another user")
 		}
 		userID = id
 		cred = core.Credential{Kind: core.CredentialPasskey, Name: req.GetPasskeyName(), Data: data}
@@ -257,7 +257,7 @@ func (s *AuthService) AcceptInvitation(ctx context.Context, req *authv1.AcceptIn
 				return err
 			}
 			if user.Kind != core.UserManaged {
-				return connect.NewError(connect.CodeFailedPrecondition, errors.New(user.Name+" is no longer a managed user"))
+				return connect.NewError(connect.CodeFailedPrecondition, user.Name+" is no longer a managed user")
 			}
 			user.Kind, user.Restriction, user.LastLoginAt = core.UserMember, core.RestrictionNone, &now
 			if req.HasName() {

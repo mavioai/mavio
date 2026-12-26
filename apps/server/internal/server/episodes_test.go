@@ -46,16 +46,16 @@ func TestVirtualEpisodes(t *testing.T) {
 		TranscodeDir: t.TempDir(), CacheDir: t.TempDir(), MetadataDir: t.TempDir(),
 		PluginDir: installSmoke(t, "wasm", `"capabilities":["CAPABILITY_EPISODE_LIST_PROVIDER"]`),
 	})
-	first, err := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.url).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
+	first, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.url)).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"), Device: device("e2e"),
 	}.Build())
 	if err != nil {
 		t.Fatalf("CreateFirstUser: %v", err)
 	}
 	token := withToken(first.GetAccessToken())
-	libraries := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, srv.url, token)
-	items := libraryv1connect.NewItemServiceClient(http.DefaultClient, srv.url, token)
-	meta := libraryv1connect.NewMetadataServiceClient(http.DefaultClient, srv.url, token)
+	libraries := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	items := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	meta := libraryv1connect.NewMetadataServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	if _, err := libraries.CreateLibrary(ctx, libraryv1.CreateLibraryRequest_builder{Spec: libraryv1.LibrarySpec_builder{
 		Name: new("Shows"), Kind: new(libraryv1.LibraryKind_LIBRARY_KIND_SHOWS), Paths: []string{media},
 	}.Build()}.Build()); err != nil {

@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/cloud"
 	"github.com/mavioai/mavio/apps/server/internal/cloud/cloudtest"
@@ -31,7 +31,7 @@ func TestMavioDevMode(t *testing.T) {
 	})
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
-	public := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.URL)
+	public := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.URL))
 	signIn := func(account, deviceID string) (*authv1.SignInWithAssertionResponse, error) {
 		d := device(deviceID)
 		token := dev.Assertion(key.ID(), account, d.GetPublicKey())
@@ -58,7 +58,7 @@ func TestMavioDevMode(t *testing.T) {
 	if err != nil || in.GetUser().GetName() != "alice" || !in.GetUser().GetAdmin() || in.GetAccessToken() == "" {
 		t.Fatalf("SignInWithAssertion = %v, %v; want alice", in, err)
 	}
-	asAdmin := userv1connect.NewUserServiceClient(http.DefaultClient, srv.URL, withToken(in.GetAccessToken()))
+	asAdmin := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, srv.URL, withToken(in.GetAccessToken())))
 
 	// An account without an access record has no user.
 	_, err = signIn("acct-2", "tv")
@@ -111,7 +111,7 @@ func TestMavioDevMode(t *testing.T) {
 	apply(cloudv1.Change_builder{AccessRevoked: cloudv1.AccessRevoked_builder{AccountId: new("acct-2")}.Build()}.Build())
 	_, err = signIn("acct-2", "tv")
 	wantCode(t, "revoked account", err, connect.CodeUnauthenticated)
-	asBob := userv1connect.NewUserServiceClient(http.DefaultClient, srv.URL, withToken(bob.GetAccessToken()))
+	asBob := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, srv.URL, withToken(bob.GetAccessToken())))
 	_, err = asBob.GetCurrentUser(ctx, &userv1.GetCurrentUserRequest{})
 	wantCode(t, "revoked account's token", err, connect.CodeUnauthenticated)
 	if _, err := asAdmin.DeleteUser(ctx, userv1.DeleteUserRequest_builder{Id: &bobID}.Build()); err != nil {

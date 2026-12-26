@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
@@ -25,11 +25,11 @@ func TestTitleRuleService(t *testing.T) {
 	if err := db.Items().Upsert(ctx, series); err != nil {
 		t.Fatal(err)
 	}
-	url := testHandlers(t, func(opts connect.HandlerOption) (string, http.Handler) {
-		return acquisitionv1connect.NewTitleRuleServiceHandler(NewTitleRuleService(db), opts)
+	url := testHandlers(t, func(s *connect.Server) {
+		acquisitionv1connect.RegisterTitleRuleServiceHandler(s, NewTitleRuleService(db))
 	})
-	admin := acquisitionv1connect.NewTitleRuleServiceClient(http.DefaultClient, url, as("admin"))
-	user := acquisitionv1connect.NewTitleRuleServiceClient(http.DefaultClient, url, as("user"))
+	admin := acquisitionv1connect.NewTitleRuleServiceClient(rpcClient(http.DefaultClient, url, as("admin")))
+	user := acquisitionv1connect.NewTitleRuleServiceClient(rpcClient(http.DefaultClient, url, as("user")))
 
 	create := func(line, item string) *acquisitionv1.TitleRule {
 		t.Helper()

@@ -9,7 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"golang.org/x/crypto/acme"
 	"golang.org/x/net/websocket"
 
@@ -39,13 +40,17 @@ func NewClient(base string, key *identity.Key, hc *http.Client) *Client {
 		hc = &http.Client{Timeout: 30 * time.Second}
 	}
 	c := &Client{base: strings.TrimSuffix(base, "/"), key: key, now: time.Now}
-	sign := connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
-		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-			req.Header().Set("Authorization", "Bearer "+c.token())
-			return next(ctx, req)
+	sign := func(next connect.ClientFunc) connect.ClientFunc {
+		return func(ctx context.Context, spec connect.Spec) (connect.ClientStream, error) {
+			ci, ok := connect.CallInfoForClientContext(ctx)
+			if !ok {
+				ctx, ci = connect.NewClientContext(ctx)
+			}
+			ci.RequestHeader().Set("Authorization", "Bearer "+c.token())
+			return next(ctx, spec)
 		}
-	})
-	c.api = cloudv1connect.NewServerServiceClient(hc, c.base, connect.WithInterceptors(sign))
+	}
+	c.api = cloudv1connect.NewServerServiceClient(connect.NewClient(connecthttp.NewTransport(hc, c.base), sign))
 	return c
 }
 

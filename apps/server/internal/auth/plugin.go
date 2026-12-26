@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 )
@@ -134,31 +134,27 @@ func (i *Interceptor) authenticatePlugin(ctx context.Context, g Plugin, procedur
 		return i.authenticateVoice(ctx, g, procedure, token)
 	}
 	if !g.Allows(procedure, readOnly) {
-		return Principal{}, connect.NewError(connect.CodePermissionDenied,
-			fmt.Errorf("plugin %s may not call %s; add its service to permissions.api", g.ID, procedure))
+		return Principal{}, connect.Errorf(connect.CodePermissionDenied, "plugin %s may not call %s; add its service to permissions.api", g.ID, procedure)
 	}
 	if bound(i.sessionBound, procedure) {
-		return Principal{}, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("%s needs a signed-in session", procedure))
+		return Principal{}, connect.Errorf(connect.CodeFailedPrecondition, "%s needs a signed-in session", procedure)
 	}
 	name := h.Get(UserHeader)
 	if name == "" && h.Get(DeviceHeader) != "" {
-		return Principal{}, connect.NewError(connect.CodeFailedPrecondition,
-			fmt.Errorf("a request acting as a device acts as a user; name the user in %s", UserHeader))
+		return Principal{}, connect.Errorf(connect.CodeFailedPrecondition, "a request acting as a device acts as a user; name the user in %s", UserHeader)
 	}
 	if name == "" {
 		if bound(i.userBound, procedure) {
-			return Principal{}, connect.NewError(connect.CodeFailedPrecondition,
-				fmt.Errorf("%s acts on a user's own state; name the user in %s", procedure, UserHeader))
+			return Principal{}, connect.Errorf(connect.CodeFailedPrecondition, "%s acts on a user's own state; name the user in %s", procedure, UserHeader)
 		}
 		return Principal{User: core.User{Name: "plugin " + g.ID, Kind: core.UserAdmin}, Plugin: g.ID}, nil
 	}
 	if !g.ActAsUsers {
-		return Principal{}, connect.NewError(connect.CodePermissionDenied,
-			fmt.Errorf("plugin %s may not act as users; set permissions.act_as_users", g.ID))
+		return Principal{}, connect.Errorf(connect.CodePermissionDenied, "plugin %s may not act as users; set permissions.act_as_users", g.ID)
 	}
 	user, err := i.store.Users().GetByName(ctx, name)
 	if errors.Is(err, core.ErrNotFound) || err == nil && user.Disabled {
-		return Principal{}, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("no enabled user %q", name))
+		return Principal{}, connect.Errorf(connect.CodeUnauthenticated, "no enabled user %q", name)
 	} else if err != nil {
 		return Principal{}, fmt.Errorf("look up user: %w", err)
 	}
@@ -169,7 +165,7 @@ func (i *Interceptor) authenticatePlugin(ctx context.Context, g Plugin, procedur
 			p.Session, ok = g.Device(id)
 		}
 		if !ok {
-			return Principal{}, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("plugin %s lists no device %q", g.ID, id))
+			return Principal{}, connect.Errorf(connect.CodeFailedPrecondition, "plugin %s lists no device %q", g.ID, id)
 		}
 	}
 	return p, nil
@@ -185,7 +181,7 @@ func (i *Interceptor) ResolveRequest(r *http.Request, procedure string) (Princip
 	}
 	token, ok := bearer(r.Header)
 	if !ok {
-		return Principal{}, connect.NewError(connect.CodeUnauthenticated, errors.New("missing bearer token"))
+		return Principal{}, connect.NewError(connect.CodeUnauthenticated, "missing bearer token")
 	}
 	return i.Resolve(r.Context(), token)
 }
@@ -194,7 +190,7 @@ func (i *Interceptor) ResolveRequest(r *http.Request, procedure string) (Princip
 // voice session's token: it acts as the session's user on its device,
 // whatever the plugin's scopes, for VoiceSessionProcedures alone.
 func (i *Interceptor) authenticateVoice(ctx context.Context, g Plugin, procedure, token string) (Principal, error) {
-	invalid := connect.NewError(connect.CodeUnauthenticated, errors.New("invalid or ended voice session"))
+	invalid := connect.NewError(connect.CodeUnauthenticated, "invalid or ended voice session")
 	var v VoiceSession
 	ok := i.voice != nil
 	if ok {
@@ -204,8 +200,7 @@ func (i *Interceptor) authenticateVoice(ctx context.Context, g Plugin, procedure
 		return Principal{}, invalid
 	}
 	if !slices.Contains(VoiceSessionProcedures, strings.TrimPrefix(procedure, "/")) {
-		return Principal{}, connect.NewError(connect.CodePermissionDenied,
-			fmt.Errorf("a voice session may not call %s", procedure))
+		return Principal{}, connect.Errorf(connect.CodePermissionDenied, "a voice session may not call %s", procedure)
 	}
 	sess, err := i.store.AuthSessions().Get(ctx, v.Session)
 	if errors.Is(err, core.ErrNotFound) {

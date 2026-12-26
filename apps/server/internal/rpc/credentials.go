@@ -5,7 +5,7 @@ import (
 	"errors"
 	"slices"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/libs/core"
@@ -22,7 +22,7 @@ func (s *UserService) StartPasskeyRegistration(ctx context.Context, _ *userv1.St
 		return nil, err
 	}
 	if s.Passkeys == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("passkeys are unavailable"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "passkeys are unavailable")
 	}
 	u, err := s.ownCredentials(ctx, false)
 	if err != nil {
@@ -49,7 +49,7 @@ func (s *UserService) FinishPasskeyRegistration(ctx context.Context, req *userv1
 		return nil, err
 	}
 	if s.Passkeys == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("passkeys are unavailable"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "passkeys are unavailable")
 	}
 	u, err := s.ownCredentials(ctx, false)
 	if err != nil {
@@ -57,7 +57,7 @@ func (s *UserService) FinishPasskeyRegistration(ctx context.Context, req *userv1
 	}
 	data, err := s.Passkeys.FinishRegistration(req.GetCeremonyId(), u, []byte(req.GetCredentialJson()))
 	if errors.Is(err, auth.ErrPasskey) {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	} else if err != nil {
 		return nil, connectError(ctx, err)
 	}
@@ -83,7 +83,7 @@ func (s *UserService) DeletePasskey(ctx context.Context, req *userv1.DeletePassk
 	}
 	id := core.MustParseID(req.GetId())
 	if !slices.ContainsFunc(creds, func(c core.Credential) bool { return c.ID == id && c.Kind == core.CredentialPasskey }) {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("no such passkey"))
+		return nil, connect.NewError(connect.CodeNotFound, "no such passkey")
 	}
 	if err := s.store.Credentials().Remove(ctx, id); err != nil {
 		return nil, connectError(ctx, err)
@@ -98,7 +98,7 @@ func (s *UserService) StartTotp(ctx context.Context, _ *userv1.StartTotpRequest)
 		return nil, err
 	}
 	if s.TOTP == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("TOTP is unavailable"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "TOTP is unavailable")
 	}
 	u, err := s.ownCredentials(ctx, true)
 	if err != nil {
@@ -116,7 +116,7 @@ func (s *UserService) ConfirmTotp(ctx context.Context, req *userv1.ConfirmTotpRe
 		return nil, err
 	}
 	if s.TOTP == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("TOTP is unavailable"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "TOTP is unavailable")
 	}
 	u, err := s.ownCredentials(ctx, true)
 	if err != nil {
@@ -124,7 +124,7 @@ func (s *UserService) ConfirmTotp(ctx context.Context, req *userv1.ConfirmTotpRe
 	}
 	sealed, used, ok := s.TOTP.Confirm(u.ID, req.GetCode())
 	if !ok {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("wrong code, or no TOTP is being set up"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "wrong code, or no TOTP is being set up")
 	}
 	c := core.Credential{UserID: u.ID, Kind: core.CredentialTOTP, Data: sealed, LastUsedAt: &used}
 	if err := s.store.Credentials().Put(ctx, &c); err != nil {
@@ -164,9 +164,9 @@ func (s *UserService) ownCredentials(ctx context.Context, totp bool) (core.User,
 	}
 	switch {
 	case u.Kind == core.UserManaged:
-		return core.User{}, connect.NewError(connect.CodeFailedPrecondition, errors.New("managed users have no credentials"))
+		return core.User{}, connect.NewError(connect.CodeFailedPrecondition, "managed users have no credentials")
 	case !totp && u.AuthProvider != "":
-		return core.User{}, connect.NewError(connect.CodeFailedPrecondition, errors.New("the user signs in through "+u.AuthProvider))
+		return core.User{}, connect.NewError(connect.CodeFailedPrecondition, "the user signs in through "+u.AuthProvider)
 	}
 	return u, nil
 }
@@ -180,7 +180,7 @@ func (s *UserService) selfOrAdmin(ctx context.Context, id string) (auth.Principa
 	}
 	userID := core.MustParseID(id)
 	if userID != p.User.ID && !p.User.IsAdmin() {
-		return p, core.User{}, connect.NewError(connect.CodePermissionDenied, errors.New("administrator required"))
+		return p, core.User{}, connect.NewError(connect.CodePermissionDenied, "administrator required")
 	}
 	u, err := s.store.Users().Get(ctx, userID)
 	if err != nil {

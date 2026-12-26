@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/httpserver"
 	"github.com/mavioai/mavio/libs/core"
@@ -31,9 +31,9 @@ func TestPasswordReset(t *testing.T) {
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
 	url := srv.URL
-	public := authv1connect.NewAuthServiceClient(http.DefaultClient, url)
+	public := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url))
 	admin := signUp(t, url)
-	users := userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(admin))
+	users := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(admin)))
 	if _, err := users.CreateUser(ctx, userv1.CreateUserRequest_builder{Name: new("ann"), Password: new("old")}.Build()); err != nil {
 		t.Fatal(err)
 	}
@@ -79,7 +79,7 @@ func TestPasswordReset(t *testing.T) {
 
 	// The new password signs in; the old sessions ended.
 	login(t, url, "ann", "new", "tablet")
-	_, err := userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(annToken)).GetCurrentUser(ctx, &userv1.GetCurrentUserRequest{})
+	_, err := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(annToken))).GetCurrentUser(ctx, &userv1.GetCurrentUserRequest{})
 	wantCode(t, "old session", err, connect.CodeUnauthenticated)
 	if len(pins) != 0 {
 		t.Errorf("%d PINs more delivered", len(pins))

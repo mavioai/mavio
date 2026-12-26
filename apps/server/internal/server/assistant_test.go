@@ -2,7 +2,9 @@ package server_test
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -37,7 +39,7 @@ func assistantRoutes(t *testing.T) map[string]string {
 // assistantClient is the assistant of an acquisition end-to-end test's
 // server, as its administrator on the device e2e.
 func (s *acquisitionServer) assistant() assistantv1connect.AssistantServiceClient {
-	return assistantv1connect.NewAssistantServiceClient(http.DefaultClient, s.url, s.token)
+	return assistantv1connect.NewAssistantServiceClient(rpcClient(http.DefaultClient, s.url, s.token))
 }
 
 // ask asks the assistant and returns the events of its answer.
@@ -49,11 +51,15 @@ func ask(t *testing.T, a assistantv1connect.AssistantServiceClient, req *assista
 	}
 	defer st.Close()
 	var out []*assistantv1.AskResponse
-	for st.Receive() {
-		out = append(out, st.Msg())
-	}
-	if err := st.Err(); err != nil {
-		t.Fatalf("Ask %q: %v", req.GetText(), err)
+	for {
+		msg, err := st.Receive()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			t.Fatalf("Ask %q: %v", req.GetText(), err)
+		}
+		out = append(out, msg)
 	}
 	if len(out) == 0 || !out[len(out)-1].HasDone() {
 		t.Fatalf("Ask %q answered %v, want it to end with done", req.GetText(), out)
@@ -481,7 +487,7 @@ return await tools.request_title({ query: "The Matrix" });`)
 	if d.GetConfirmation() || !strings.Contains(d.GetAnswer(), "The Matrix") || d.GetAnswer() == "Added, and requested The Matrix." {
 		t.Errorf("yes answered %v, want = the server's answer that The Matrix is requested", d)
 	}
-	playlists := libraryv1connect.NewPlaylistServiceClient(http.DefaultClient, s.url, s.token)
+	playlists := libraryv1connect.NewPlaylistServiceClient(rpcClient(http.DefaultClient, s.url, s.token))
 	waitFor(t, "the script finished", func() bool {
 		conv, err := a.GetAssistantConversation(ctx, assistantv1.GetAssistantConversationRequest_builder{Id: new(done(events).GetConversationId())}.Build())
 		if err != nil {

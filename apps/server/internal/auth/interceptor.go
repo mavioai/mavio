@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 )
@@ -56,8 +56,6 @@ type Interceptor struct {
 	now          func() time.Time
 }
 
-var _ connect.Interceptor = (*Interceptor)(nil)
-
 // NewInterceptor returns an interceptor that requires a valid token for
 // every procedure except the public ones, given as Connect procedure names
 // such as "/mavio.auth.v1.AuthService/Login". Sessions' access tokens are
@@ -73,34 +71,30 @@ func NewInterceptor(store core.Store, tokens *AccessTokens, public ...string) *I
 	return i
 }
 
-// WrapUnary implements connect.Interceptor.
-func (i *Interceptor) WrapUnary(next connect.UnaryFunc) connect.UnaryFunc {
-	return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-		if req.Spec().IsClient {
-			return next(ctx, req)
+// ServerInterceptor returns a Connect v2 server interceptor authenticating
+// unary and streaming RPCs.
+func (i *Interceptor) ServerInterceptor() connect.ServerInterceptor {
+	return func(next connect.ServerFunc) connect.ServerFunc {
+		return func(ctx context.Context, spec connect.Spec, stream connect.ServerStream) error {
+			var h http.Header
+			if ci, ok := connect.CallInfoForServerContext(ctx); ok {
+				h = connectHeaders(ci.RequestHeader())
+			}
+			ctx, err := i.authenticate(ctx, spec, h)
+			if err != nil {
+				return err
+			}
+			return next(ctx, spec, stream)
 		}
-		ctx, err := i.authenticate(ctx, req.Spec(), req.Header())
-		if err != nil {
-			return nil, err
-		}
-		return next(ctx, req)
 	}
 }
 
-// WrapStreamingClient implements connect.Interceptor.
-func (i *Interceptor) WrapStreamingClient(next connect.StreamingClientFunc) connect.StreamingClientFunc {
-	return next
-}
-
-// WrapStreamingHandler implements connect.Interceptor.
-func (i *Interceptor) WrapStreamingHandler(next connect.StreamingHandlerFunc) connect.StreamingHandlerFunc {
-	return func(ctx context.Context, conn connect.StreamingHandlerConn) error {
-		ctx, err := i.authenticate(ctx, conn.Spec(), conn.RequestHeader())
-		if err != nil {
-			return err
-		}
-		return next(ctx, conn)
+func connectHeaders(h *connect.Header) http.Header {
+	out := make(http.Header, h.Len())
+	for k, vs := range h.All() {
+		out[k] = vs
 	}
+	return out
 }
 
 func (i *Interceptor) authenticate(ctx context.Context, spec connect.Spec, h http.Header) (context.Context, error) {
@@ -120,7 +114,7 @@ func (i *Interceptor) authenticate(ctx context.Context, spec connect.Spec, h htt
 	}
 	token, ok := bearer(h)
 	if !ok {
-		return ctx, connect.NewError(connect.CodeUnauthenticated, errors.New("missing bearer token"))
+		return ctx, connect.NewError(connect.CodeUnauthenticated, "missing bearer token")
 	}
 	p, err := i.Resolve(ctx, token)
 	if err != nil {
@@ -148,13 +142,13 @@ func (i *Interceptor) withAdult(p Principal) Principal {
 }
 
 func (i *Interceptor) resolve(ctx context.Context, token string) (Principal, error) {
-	invalid := connect.NewError(connect.CodeUnauthenticated, errors.New("invalid or revoked token"))
+	invalid := connect.NewError(connect.CodeUnauthenticated, "invalid or revoked token")
 	id, err := i.tokens.Verify(token)
 	switch {
 	case errors.Is(err, errNotAccessToken):
 		return i.resolveKey(ctx, token, invalid)
 	case errors.Is(err, ErrTokenExpired):
-		return Principal{}, connect.NewError(connect.CodeUnauthenticated, ErrTokenExpired)
+		return Principal{}, connect.NewError(connect.CodeUnauthenticated, ErrTokenExpired.Error()).WithCause(ErrTokenExpired)
 	case err != nil:
 		return Principal{}, invalid
 	}
@@ -171,7 +165,7 @@ func (i *Interceptor) resolve(ctx context.Context, token string) (Principal, err
 		return Principal{}, fmt.Errorf("look up user: %w", err)
 	}
 	if user.Disabled {
-		return Principal{}, connect.NewError(connect.CodeUnauthenticated, errors.New("user is disabled"))
+		return Principal{}, connect.NewError(connect.CodeUnauthenticated, "user is disabled")
 	}
 	if now := i.now(); now.Sub(sess.LastSeenAt) >= touchInterval {
 		// A failed touch only loses activity time; the request goes on.

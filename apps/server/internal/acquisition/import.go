@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/acquire"
 	"github.com/mavioai/mavio/libs/acquire/organize"

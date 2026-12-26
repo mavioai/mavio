@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
@@ -48,8 +48,8 @@ func TestListItemsOfPersonAndStudioWithAdult(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	url := testHandlers(t, func(opts connect.HandlerOption) (string, http.Handler) {
-		return libraryv1connect.NewItemServiceHandler(NewItemService(db), opts)
+	url := testHandlers(t, func(s *connect.Server) {
+		libraryv1connect.RegisterItemServiceHandler(s, NewItemService(db))
 	})
 	kinds := []libraryv1.ItemKind{libraryv1.ItemKind_ITEM_KIND_MOVIE, libraryv1.ItemKind_ITEM_KIND_JAV}
 	for _, tc := range []struct {
@@ -66,7 +66,7 @@ func TestListItemsOfPersonAndStudioWithAdult(t *testing.T) {
 		{"user", "person", libraryv1.ListItemsRequest_builder{PersonId: new(person.ID.String()), Kinds: kinds}.Build(), []string{"Movies work"}},
 		{"user", "studio", libraryv1.ListItemsRequest_builder{StudioIds: []string{studio.ID.String()}, Kinds: kinds}.Build(), []string{"Movies work"}},
 	} {
-		c := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, as(tc.role))
+		c := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, as(tc.role)))
 		res, err := c.ListItems(ctx, tc.req)
 		if err != nil {
 			t.Fatalf("ListItems by %s as %s: %v", tc.query, tc.role, err)

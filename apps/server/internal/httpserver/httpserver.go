@@ -4,13 +4,16 @@ package httpserver
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
 	"time"
 
-	"connectrpc.com/connect"
-	"connectrpc.com/grpcreflect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
+	"connectrpc.com/grpcreflect/v2"
+	"connectrpc.com/vanguard"
 
 	"github.com/mavioai/mavio/apps/server/internal/acquisition"
 	"github.com/mavioai/mavio/apps/server/internal/activity"
@@ -186,18 +189,20 @@ func Handler(opts Options) (http.Handler, error) {
 		RequireUser(rpc.UserBoundProcedures...).
 		RequireSession(rpc.SessionBoundProcedures...).
 		AdultContent(func() bool { return opts.JAVAvailable != nil && opts.JAVAvailable() })
-	interceptors := connect.WithInterceptors(rpc.NewTextInterceptor(), authn, validate)
+	interceptors := []connect.ServerInterceptor{rpc.NewTextInterceptor(), authn.ServerInterceptor(), validate}
+	publicServer := connect.NewServer(interceptors...)
+	hostServer := connect.NewServer(interceptors...)
 
 	mux := http.NewServeMux()
-	mux.Handle(systemv1connect.NewSystemServiceHandler(&rpc.SystemService{
+	systemv1connect.RegisterSystemServiceHandler(publicServer, &rpc.SystemService{
 		Version: opts.Version, StartTime: time.Now(), Database: opts.Database, FFmpegVersion: opts.FFmpegVersion,
 		Settings: opts.Settings, Logs: opts.Logs, Activity: opts.Activity, Load: load.New(),
-	}, interceptors))
-	mux.Handle(systemv1connect.NewPluginManagementServiceHandler(&rpc.PluginManagementService{
+	})
+	systemv1connect.RegisterPluginManagementServiceHandler(publicServer, &rpc.PluginManagementService{
 		Plugins: opts.Plugins, Hub: opts.Hub, Activity: opts.Activity, Containers: opts.Containers, DownloadClients: opts.Downloads,
 		Proxies: opts.Proxies, Settings: opts.Settings, ProxyChanged: opts.PluginProxyChanged,
 		JAVAvailable: opts.JAVAvailable, JAVSwitched: javSwitched(opts.Store, opts.Hub),
-	}, interceptors))
+	})
 	passkeys := auth.NewPasskeys()
 	totp := auth.NewTOTP(opts.Identity.Derive(auth.SecretKeyPurpose))
 	requestSettings := func() core.RequestSettings {
@@ -212,7 +217,7 @@ func Handler(opts Options) (http.Handler, error) {
 	authService.ResetPlugin, authService.StartReset = opts.ResetPlugin, opts.StartReset
 	authService.Info, authService.SignIn = opts.ServerInfo, opts.SignIn
 	authService.Assertions, authService.MavioDevURL = opts.Assertions, opts.MavioDevURL
-	mux.Handle(authv1connect.NewAuthServiceHandler(authService, interceptors))
+	authv1connect.RegisterAuthServiceHandler(publicServer, authService)
 	tasks := rpc.NewTaskService(opts.Store)
 	if opts.Plugins != nil {
 		tasks.Plugins = opts.Plugins.Tasks
@@ -239,47 +244,47 @@ func Handler(opts Options) (http.Handler, error) {
 	}
 	tasks.Requests = opts.Requests != nil
 	tasks.Subtitles = opts.SubtitleRuntime
-	mux.Handle(systemv1connect.NewTaskServiceHandler(tasks, interceptors))
-	mux.Handle(systemv1connect.NewActivityServiceHandler(rpc.NewActivityService(opts.Store), interceptors))
-	mux.Handle(systemv1connect.NewBackupServiceHandler(rpc.NewBackupService(opts.Backups, opts.Activity), interceptors))
-	mux.Handle(systemv1connect.NewLocalizationServiceHandler(rpc.LocalizationService{}, interceptors))
+	systemv1connect.RegisterTaskServiceHandler(publicServer, tasks)
+	systemv1connect.RegisterActivityServiceHandler(publicServer, rpc.NewActivityService(opts.Store))
+	systemv1connect.RegisterBackupServiceHandler(publicServer, rpc.NewBackupService(opts.Backups, opts.Activity))
+	systemv1connect.RegisterLocalizationServiceHandler(publicServer, rpc.LocalizationService{})
 	aiProviders, aiConversations := &rpc.AiProviderService{Activity: opts.Activity}, &rpc.AiConversationService{Settings: opts.Settings, Activity: opts.Activity}
 	if opts.Plugins != nil {
 		aiProviders.Gateway = opts.Plugins.AIGateway
 		aiConversations.Gateway = opts.Plugins.AIGateway
 		aiConversations.Sessions = opts.Plugins.AgentSessions
 	}
-	mux.Handle(systemv1connect.NewAiProviderServiceHandler(aiProviders, interceptors))
-	mux.Handle(systemv1connect.NewAiConversationServiceHandler(aiConversations, interceptors))
+	systemv1connect.RegisterAiProviderServiceHandler(publicServer, aiProviders)
+	systemv1connect.RegisterAiConversationServiceHandler(publicServer, aiConversations)
 	remotes := opts.Remotes
 	if remotes == nil {
 		remotes = &rpc.StorageService{}
 	}
-	mux.Handle(storagev1connect.NewStorageServiceHandler(remotes, interceptors))
+	storagev1connect.RegisterStorageServiceHandler(publicServer, remotes)
 	mux.Handle("GET /system/backups/{name}", backupDownload(authn, opts.Backups))
 	libraries := rpc.NewLibraryService(opts.Store)
 	libraries.Storages, libraries.JAVAvailable = opts.Storages, opts.JAVAvailable
-	mux.Handle(javv1connect.NewJAVServiceHandler(&rpc.JAVService{
+	javv1connect.RegisterJAVServiceHandler(publicServer, &rpc.JAVService{
 		Available: opts.JAVAvailable, Store: opts.Store, AdultChanged: adultChanged(opts.Store, opts.Hub),
-	}, interceptors))
+	})
 	if opts.Hub != nil {
 		libraries.Progress = opts.Hub.ScanProgress
 	}
 	if libraries.Classes = storage.NewClassifier(nil).Classes; opts.Storage != nil {
 		libraries.Classes = opts.Storage.Classes
 	}
-	mux.Handle(libraryv1connect.NewLibraryServiceHandler(libraries, interceptors))
+	libraryv1connect.RegisterLibraryServiceHandler(publicServer, libraries)
 	items := rpc.NewItemService(opts.Store)
 	items.Wake, items.ExternalIDKinds, items.Storages = opts.Wake, opts.ExternalIDKinds, opts.Storages
 	if opts.Requests != nil {
 		items.PersonDetails = opts.Requests.PersonDetails
 	}
-	mux.Handle(libraryv1connect.NewItemServiceHandler(items, interceptors))
-	mux.Handle(libraryv1connect.NewCollectionServiceHandler(rpc.NewCollectionService(opts.Store), interceptors))
-	mux.Handle(libraryv1connect.NewStudioServiceHandler(rpc.NewStudioService(opts.Store), interceptors))
-	mux.Handle(libraryv1connect.NewGenreServiceHandler(rpc.NewGenreService(opts.Store), interceptors))
-	mux.Handle(libraryv1connect.NewPersonServiceHandler(rpc.NewPersonService(opts.Store), interceptors))
-	mux.Handle(libraryv1connect.NewMetadataReviewServiceHandler(rpc.NewMetadataReviewService(opts.Store), interceptors))
+	libraryv1connect.RegisterItemServiceHandler(publicServer, items)
+	libraryv1connect.RegisterCollectionServiceHandler(publicServer, rpc.NewCollectionService(opts.Store))
+	libraryv1connect.RegisterStudioServiceHandler(publicServer, rpc.NewStudioService(opts.Store))
+	libraryv1connect.RegisterGenreServiceHandler(publicServer, rpc.NewGenreService(opts.Store))
+	libraryv1connect.RegisterPersonServiceHandler(publicServer, rpc.NewPersonService(opts.Store))
+	libraryv1connect.RegisterMetadataReviewServiceHandler(publicServer, rpc.NewMetadataReviewService(opts.Store))
 	refresher, subFiles := opts.Refresher, opts.Subtitles
 	if refresher == nil {
 		refresher = &library.Refresher{Store: opts.Store}
@@ -289,42 +294,43 @@ func Handler(opts Options) (http.Handler, error) {
 	}
 	metadataService := rpc.NewMetadataService(opts.Store, refresher, opts.Images.Fetch)
 	metadataService.ExternalIDKinds, metadataService.Lyrics = opts.ExternalIDKinds, opts.Lyrics
-	mux.Handle(libraryv1connect.NewMetadataServiceHandler(metadataService, interceptors))
+	libraryv1connect.RegisterMetadataServiceHandler(publicServer, metadataService)
 	playlists := rpc.NewPlaylistService(opts.Store)
-	mux.Handle(libraryv1connect.NewPlaylistServiceHandler(playlists, interceptors))
-	mux.Handle(libraryv1connect.NewSmartPlaylistServiceHandler(rpc.NewSmartPlaylistService(opts.Store), interceptors))
-	mux.Handle(musicv1connect.NewMusicLibraryServiceHandler(rpc.NewMusicLibraryService(opts.Store), interceptors))
-	mux.Handle(musicv1connect.NewFlowServiceHandler(rpc.NewFlowService(opts.Store), interceptors))
-	mux.Handle(musicv1connect.NewMusicStatsServiceHandler(rpc.NewMusicStatsService(opts.Store), interceptors))
+	libraryv1connect.RegisterPlaylistServiceHandler(publicServer, playlists)
+	libraryv1connect.RegisterSmartPlaylistServiceHandler(publicServer, rpc.NewSmartPlaylistService(opts.Store))
+	musicv1connect.RegisterMusicLibraryServiceHandler(publicServer, rpc.NewMusicLibraryService(opts.Store))
+	musicv1connect.RegisterFlowServiceHandler(publicServer, rpc.NewFlowService(opts.Store))
+	musicv1connect.RegisterMusicStatsServiceHandler(publicServer, rpc.NewMusicStatsService(opts.Store))
 	users := rpc.NewUserService(opts.Store)
 	users.Activity, users.Requests = opts.Activity, requestSettings
 	users.Passkeys, users.TOTP = passkeys, totp
-	mux.Handle(userv1connect.NewUserServiceHandler(users, interceptors))
+	userv1connect.RegisterUserServiceHandler(publicServer, users)
 	userData := rpc.NewUserDataService(opts.Store)
-	mux.Handle(userv1connect.NewUserDataServiceHandler(userData, interceptors))
-	mux.Handle(userv1connect.NewDisplayPreferencesServiceHandler(rpc.NewDisplayPreferencesService(opts.Store), interceptors))
+	userv1connect.RegisterUserDataServiceHandler(publicServer, userData)
+	userv1connect.RegisterDisplayPreferencesServiceHandler(publicServer, rpc.NewDisplayPreferencesService(opts.Store))
 	playbackService := rpc.NewPlaybackService(opts.Playbacks, opts.Store)
 	playbackService.Intros = opts.Intros
 	playbackService.Settings, playbackService.Accelerations, playbackService.Activity = opts.Settings, opts.Accelerations, opts.Activity
-	mux.Handle(playbackv1connect.NewPlaybackServiceHandler(playbackService, interceptors))
-	mux.Handle(playbackv1connect.NewPlayQueueServiceHandler(rpc.NewPlayQueueService(opts.Store), interceptors))
-	mux.Handle(sessionv1connect.NewEventServiceHandler(rpc.NewEventService(opts.Hub), interceptors))
+	playbackv1connect.RegisterPlaybackServiceHandler(publicServer, playbackService)
+	playbackv1connect.RegisterPlayQueueServiceHandler(publicServer, rpc.NewPlayQueueService(opts.Store))
+	sessionv1connect.RegisterEventServiceHandler(publicServer, rpc.NewEventService(opts.Hub))
 	sessions := rpc.NewSessionService(opts.Store, opts.Hub, opts.Playbacks)
 	sessions.Devices = opts.Devices
-	mux.Handle(sessionv1connect.NewSessionServiceHandler(sessions, interceptors))
+	sessionv1connect.RegisterSessionServiceHandler(publicServer, sessions)
 	// Plugins reach the host service through the host API; others are
-	// turned away.
+	// turned away. It lives on its own Connect server so it is never
+	// exposed via REST or reflection.
 	hostService := rpc.NewHostService(opts.Devices, opts.ServerInfo, opts.Containers)
 	hostService.Proxies, hostService.Tasks = opts.Proxies, taskProgress
-	mux.Handle(pluginv1connect.NewHostServiceHandler(hostService, interceptors))
-	mux.Handle(systemv1connect.NewProxyServiceHandler(&rpc.ProxyService{Proxies: opts.Proxies, Activity: opts.Activity, Settings: opts.Settings}, interceptors))
-	mux.Handle(sessionv1connect.NewSyncPlayServiceHandler(rpc.NewSyncPlayService(opts.Store, opts.Hub), interceptors))
+	pluginv1connect.RegisterHostServiceHandler(hostServer, hostService)
+	systemv1connect.RegisterProxyServiceHandler(publicServer, &rpc.ProxyService{Proxies: opts.Proxies, Activity: opts.Activity, Settings: opts.Settings})
+	sessionv1connect.RegisterSyncPlayServiceHandler(publicServer, rpc.NewSyncPlayService(opts.Store, opts.Hub))
 	acq := opts.Acquisition
 	if acq == nil {
 		acq = &acquisition.Runtime{Store: opts.Store, Indexers: opts.Indexers, Clients: opts.Downloads}
 	}
-	mux.Handle(acquisitionv1connect.NewReleaseServiceHandler(rpc.NewReleaseService(opts.Store, opts.Indexers, acq.IndexerCache(), acq), interceptors))
-	mux.Handle(acquisitionv1connect.NewWantedServiceHandler(rpc.NewWantedService(acq), interceptors))
+	acquisitionv1connect.RegisterReleaseServiceHandler(publicServer, rpc.NewReleaseService(opts.Store, opts.Indexers, acq.IndexerCache(), acq))
+	acquisitionv1connect.RegisterWantedServiceHandler(publicServer, rpc.NewWantedService(acq))
 	importLists := rpc.NewImportListService(acq)
 	if opts.Plugins != nil {
 		importLists.PluginName = func(id string) string {
@@ -344,12 +350,12 @@ func Handler(opts Options) (http.Handler, error) {
 			return nil
 		}
 	}
-	mux.Handle(acquisitionv1connect.NewImportListServiceHandler(importLists, interceptors))
-	mux.Handle(acquisitionv1connect.NewDownloadServiceHandler(rpc.NewDownloadService(opts.Store, acq), interceptors))
+	acquisitionv1connect.RegisterImportListServiceHandler(publicServer, importLists)
+	acquisitionv1connect.RegisterDownloadServiceHandler(publicServer, rpc.NewDownloadService(opts.Store, acq))
 	profiles := rpc.NewProfileService(opts.Store)
 	profiles.Settings, profiles.Activity = opts.Settings, opts.Activity
-	mux.Handle(acquisitionv1connect.NewProfileServiceHandler(profiles, interceptors))
-	mux.Handle(acquisitionv1connect.NewTitleRuleServiceHandler(rpc.NewTitleRuleService(opts.Store), interceptors))
+	acquisitionv1connect.RegisterProfileServiceHandler(publicServer, profiles)
+	acquisitionv1connect.RegisterTitleRuleServiceHandler(publicServer, rpc.NewTitleRuleService(opts.Store))
 	subRuntime := opts.SubtitleRuntime
 	if subRuntime == nil {
 		subRuntime = &subtitles.Runtime{Store: opts.Store, Subtitles: subFiles}
@@ -359,7 +365,7 @@ func Handler(opts Options) (http.Handler, error) {
 	if opts.Activity != nil {
 		subService.Activity = opts.Activity
 	}
-	mux.Handle(acquisitionv1connect.NewSubtitleServiceHandler(subService, interceptors))
+	acquisitionv1connect.RegisterSubtitleServiceHandler(publicServer, subService)
 	// Subtitle provider plugins read videos' audio through the host API.
 	mux.Handle(subtitles.AudioPath, auth.PluginOnly(subRuntime.AudioHandler()))
 	reqs := opts.Requests
@@ -372,22 +378,22 @@ func Handler(opts Options) (http.Handler, error) {
 			reqs.Activity = opts.Activity
 		}
 	}
-	mux.Handle(acquisitionv1connect.NewLibraryRuleServiceHandler(rpc.NewLibraryRuleService(opts.Store, reqs), interceptors))
+	acquisitionv1connect.RegisterLibraryRuleServiceHandler(publicServer, rpc.NewLibraryRuleService(opts.Store, reqs))
 	discover, requestService := rpc.NewDiscoverService(reqs), rpc.NewRequestService(reqs)
 	if opts.Acquisition != nil {
 		discover.Works = opts.Acquisition.FindJAV
 	}
 	requestService.Settings, requestService.Activity = opts.Settings, opts.Activity
-	mux.Handle(acquisitionv1connect.NewDiscoverServiceHandler(discover, interceptors))
-	mux.Handle(acquisitionv1connect.NewRequestServiceHandler(requestService, interceptors))
-	mux.Handle(acquisitionv1connect.NewIssueServiceHandler(rpc.NewIssueService(reqs), interceptors))
-	mux.Handle(hubv1connect.NewHubServiceHandler(rpc.NewHubService(opts.Store, hub.New(opts.Store, reqs)), interceptors))
+	acquisitionv1connect.RegisterDiscoverServiceHandler(publicServer, discover)
+	acquisitionv1connect.RegisterRequestServiceHandler(publicServer, requestService)
+	acquisitionv1connect.RegisterIssueServiceHandler(publicServer, rpc.NewIssueService(reqs))
+	hubv1connect.RegisterHubServiceHandler(publicServer, rpc.NewHubService(opts.Store, hub.New(opts.Store, reqs)))
 	if a := opts.Assistant; a != nil {
 		a.Bind(assistant.Services{
 			Items: items, Libraries: libraries, Playlists: playlists, Sessions: sessions, UserData: userData,
 			Discover: discover, Requests: requestService, Subtitles: subRuntime.Read,
 		})
-		mux.Handle(assistantv1connect.NewAssistantServiceHandler(a, interceptors))
+		assistantv1connect.RegisterAssistantServiceHandler(publicServer, a)
 		// A voice session's token authenticates; it acts as its user for
 		// the plugin running it.
 		mux.Handle("GET "+assistant.VoicePath, a.VoiceHandler())
@@ -396,6 +402,14 @@ func Handler(opts Options) (http.Handler, error) {
 			return authn.ResolveRequest(r, assistantv1connect.AssistantServiceGetAssistantConversationProcedure)
 		}))
 	}
+
+	connecthttp.Mount(mux, publicServer)
+	connecthttp.Mount(mux, hostServer)
+	restMux := http.NewServeMux()
+	if err := vanguard.Mount(restMux, publicServer, vanguard.WithDiscardUnknownQueryParams(true)); err != nil {
+		return nil, fmt.Errorf("mount REST API: %w", err)
+	}
+	mux.Handle("/v1/", restMux)
 	// Media is fetched through signed URLs, or with credentials.
 	media := http.NewServeMux()
 	media.Handle("GET /media/", opts.Playbacks.Handler())
@@ -410,9 +424,9 @@ func Handler(opts Options) (http.Handler, error) {
 
 	// The API describes itself to anyone: Connect reflection for tools such
 	// as buf curl and grpcurl, and the OpenAPI document and its reference.
-	reflector := grpcreflect.NewStaticReflector(services...)
-	mux.Handle(grpcreflect.NewHandlerV1(reflector))
-	mux.Handle(grpcreflect.NewHandlerV1Alpha(reflector))
+	reflectServer := connect.NewServer()
+	grpcreflect.Register(reflectServer, grpcreflect.WithNamer(grpcreflect.NamerFunc(func() []string { return services })))
+	connecthttp.Mount(mux, reflectServer)
 	docs, err := apidocs.Handler(opts.Version, public)
 	if err != nil {
 		return nil, err
@@ -448,9 +462,10 @@ var services = []string{
 	hubv1connect.HubServiceName,
 	javv1connect.JAVServiceName,
 	libraryv1connect.LibraryServiceName, libraryv1connect.ItemServiceName, libraryv1connect.CollectionServiceName,
-	libraryv1connect.MetadataServiceName, libraryv1connect.PlaylistServiceName, libraryv1connect.StudioServiceName,
+	libraryv1connect.MetadataServiceName, libraryv1connect.PlaylistServiceName, libraryv1connect.SmartPlaylistServiceName, libraryv1connect.StudioServiceName,
 	libraryv1connect.GenreServiceName, libraryv1connect.PersonServiceName, libraryv1connect.MetadataReviewServiceName,
-	playbackv1connect.PlaybackServiceName,
+	musicv1connect.MusicLibraryServiceName, musicv1connect.FlowServiceName, musicv1connect.MusicStatsServiceName,
+	playbackv1connect.PlaybackServiceName, playbackv1connect.PlayQueueServiceName,
 	sessionv1connect.EventServiceName, sessionv1connect.SessionServiceName, sessionv1connect.SyncPlayServiceName,
 	storagev1connect.StorageServiceName,
 	systemv1connect.SystemServiceName, systemv1connect.PluginManagementServiceName, systemv1connect.ProxyServiceName, systemv1connect.TaskServiceName, systemv1connect.ActivityServiceName,

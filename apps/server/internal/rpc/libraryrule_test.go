@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/requests"
 	"github.com/mavioai/mavio/libs/core"
@@ -26,11 +26,11 @@ func TestLibraryRuleService(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	url := testHandlers(t, func(opts connect.HandlerOption) (string, http.Handler) {
-		return acquisitionv1connect.NewLibraryRuleServiceHandler(NewLibraryRuleService(db, &requests.Service{Store: db}), opts)
+	url := testHandlers(t, func(s *connect.Server) {
+		acquisitionv1connect.RegisterLibraryRuleServiceHandler(s, NewLibraryRuleService(db, &requests.Service{Store: db}))
 	})
-	admin := acquisitionv1connect.NewLibraryRuleServiceClient(http.DefaultClient, url, as("admin"))
-	user := acquisitionv1connect.NewLibraryRuleServiceClient(http.DefaultClient, url, as("user"))
+	admin := acquisitionv1connect.NewLibraryRuleServiceClient(rpcClient(http.DefaultClient, url, as("admin")))
+	user := acquisitionv1connect.NewLibraryRuleServiceClient(rpcClient(http.DefaultClient, url, as("user")))
 	series := libraryv1.ItemKind_ITEM_KIND_SERIES
 
 	create := func(name string, lib core.ID, countries ...string) (*acquisitionv1.LibraryRule, error) {

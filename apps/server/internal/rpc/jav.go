@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/libs/core"
@@ -64,7 +64,7 @@ func (s *JAVService) SetAdultPlacement(ctx context.Context, req *javv1.SetAdultP
 		return nil, err
 	}
 	if p.User.ID.IsZero() || !p.User.MayAdult() {
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("adult content is not allowed"))
+		return nil, connect.NewError(connect.CodePermissionDenied, "adult content is not allowed")
 	}
 	var placement core.AdultPlacement
 	for cp, pp := range adultPlacements {
@@ -98,16 +98,16 @@ func (s *JAVService) SetDeviceHidden(ctx context.Context, req *javv1.SetDeviceHi
 	if req.HasSessionId() {
 		target, err = s.Store.AuthSessions().Get(ctx, core.MustParseID(req.GetSessionId()))
 		if errors.Is(err, core.ErrNotFound) || err == nil && !p.User.IsAdmin() && target.UserID != p.User.ID {
-			return nil, connect.NewError(connect.CodeNotFound, errors.New("no such session"))
+			return nil, connect.NewError(connect.CodeNotFound, "no such session")
 		} else if err != nil {
 			return nil, connectError(ctx, err)
 		}
 	}
 	switch {
 	case target.ID.IsZero() || target.DeviceID == "":
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("the request names no device"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "the request names no device")
 	case !req.GetHidden() && !p.User.IsAdmin():
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("only an administrator shows adult content on a device again"))
+		return nil, connect.NewError(connect.CodePermissionDenied, "only an administrator shows adult content on a device again")
 	}
 	if err := s.Store.AuthSessions().SetHideAdult(ctx, target.DeviceID, req.GetHidden()); err != nil {
 		return nil, connectError(ctx, err)
@@ -122,7 +122,7 @@ func (s *JAVService) principal(ctx context.Context) (p auth.Principal, err error
 		return p, err
 	}
 	if !s.available() {
-		return p, connect.NewError(connect.CodeFailedPrecondition, errors.New("JAV is not available"))
+		return p, connect.NewError(connect.CodeFailedPrecondition, "JAV is not available")
 	}
 	return p, nil
 }

@@ -104,7 +104,7 @@ func TestDLNA(t *testing.T) {
 		Database: "sqlite:" + filepath.Join(t.TempDir(), "mavio.db"), FFmpeg: ffmpeg, FFprobe: ffprobe,
 		TranscodeDir: t.TempDir(), CacheDir: t.TempDir(), MetadataDir: t.TempDir(), PluginDir: installDLNA(t), PluginDataDir: t.TempDir(),
 	})
-	first, err := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.url).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
+	first, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.url)).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"),
 		Device: device("e2e"),
 	}.Build())
@@ -112,14 +112,14 @@ func TestDLNA(t *testing.T) {
 		t.Fatalf("CreateFirstUser: %v", err)
 	}
 	token := withToken(first.GetAccessToken())
-	libraries := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, srv.url, token)
+	libraries := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	lib, err := libraries.CreateLibrary(ctx, libraryv1.CreateLibraryRequest_builder{Spec: libraryv1.LibrarySpec_builder{
 		Name: new("Films"), Kind: new(libraryv1.LibraryKind_LIBRARY_KIND_MOVIES), Paths: []string{films},
 	}.Build()}.Build())
 	if err != nil {
 		t.Fatalf("CreateLibrary: %v", err)
 	}
-	items := libraryv1connect.NewItemServiceClient(http.DefaultClient, srv.url, token)
+	items := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	ids := map[string]string{}
 	waitFor(t, "both films to be scanned with their media", func() bool {
 		list, err := items.ListItems(ctx, libraryv1.ListItemsRequest_builder{Kinds: []libraryv1.ItemKind{libraryv1.ItemKind_ITEM_KIND_MOVIE}}.Build())
@@ -140,7 +140,7 @@ func TestDLNA(t *testing.T) {
 	lo := loopbackName()
 	cfg := fmt.Sprintf(`{"user":"admin","server_name":"Mavio Test","ssdp_port":%d,"renderers":[%q]%s}`, ssdpPort, renderer.url+"/description.xml",
 		map[bool]string{true: `,"interfaces":["` + lo + `"]`}[lo != ""])
-	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(http.DefaultClient, srv.url, token)
+	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	if _, err := pluginAdmin.SetPluginConfig(ctx, systemv1.SetPluginConfigRequest_builder{
 		PluginId: new("dev.mavio.dlna"), ConfigJson: new(cfg),
 	}.Build()); err != nil {
@@ -241,7 +241,7 @@ func TestDLNA(t *testing.T) {
 	}
 
 	// The renderer configured is listed as a device.
-	sessions := sessionv1connect.NewSessionServiceClient(http.DefaultClient, srv.url, token)
+	sessions := sessionv1connect.NewSessionServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	device := func() *sessionv1.Session {
 		list, err := sessions.ListSessions(ctx, &sessionv1.ListSessionsRequest{})
 		if err != nil {

@@ -2,13 +2,12 @@ package assistant
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"strings"
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/apps/server/internal/assistant/intent"
@@ -157,11 +156,11 @@ func (s *Service) Close() error {
 func (s *Service) caller(ctx context.Context) (auth.Principal, core.AssistantSettings, error) {
 	p, ok := auth.FromContext(ctx)
 	if !ok || p.User.ID.IsZero() {
-		return p, core.AssistantSettings{}, connect.NewError(connect.CodeUnauthenticated, errors.New("not signed in"))
+		return p, core.AssistantSettings{}, connect.NewError(connect.CodeUnauthenticated, "not signed in")
 	}
 	set := s.cfg.Settings()
 	if !set.Enabled {
-		return p, set, connect.NewError(connect.CodeFailedPrecondition, errors.New("the assistant is off"))
+		return p, set, connect.NewError(connect.CodeFailedPrecondition, "the assistant is off")
 	}
 	return p, set, nil
 }
@@ -178,7 +177,7 @@ func (s *Service) agents(set core.AssistantSettings, u *core.User) (pluginv1conn
 func (s *Service) GetAssistant(ctx context.Context, req *assistantv1.GetAssistantRequest) (*assistantv1.GetAssistantResponse, error) {
 	p, ok := auth.FromContext(ctx)
 	if !ok {
-		return nil, connect.NewError(connect.CodeUnauthenticated, errors.New("not signed in"))
+		return nil, connect.NewError(connect.CodeUnauthenticated, "not signed in")
 	}
 	set := s.cfg.Settings()
 	resp := &assistantv1.GetAssistantResponse{}

@@ -3,12 +3,14 @@ package rpc
 import (
 	"context"
 	"net/http"
+	"net/http/httptest"
 	"reflect"
 	"slices"
 	"strconv"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/apps/server/internal/activity"
@@ -126,39 +128,50 @@ func TestRequestServices(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	authn := connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
-		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-			u, ok := users[req.Header().Get(userHeader)]
+	authn := func(next connect.ServerFunc) connect.ServerFunc {
+		return func(ctx context.Context, spec connect.Spec, stream connect.ServerStream) error {
+			var name string
+			if ci, ok := connect.CallInfoForServerContext(ctx); ok {
+				name = ci.RequestHeader().Get(userHeader)
+			}
+			u, ok := users[name]
 			if !ok {
-				return nil, connect.NewError(connect.CodeUnauthenticated, nil)
+				return connect.NewError(connect.CodeUnauthenticated, "")
 			}
-			return next(auth.WithPrincipal(ctx, auth.Principal{User: u}), req)
+			return next(auth.WithPrincipal(ctx, auth.Principal{User: u}), spec, stream)
 		}
-	})
+	}
+	cs := connect.NewServer(authn, validate)
+	acquisitionv1connect.RegisterRequestServiceHandler(cs, NewRequestService(svc))
+	acquisitionv1connect.RegisterDiscoverServiceHandler(cs, NewDiscoverService(svc))
+	acquisitionv1connect.RegisterIssueServiceHandler(cs, NewIssueService(svc))
+	systemv1connect.RegisterActivityServiceHandler(cs, NewActivityService(db))
 	mux := http.NewServeMux()
-	opts := connect.WithInterceptors(authn, validate)
-	mux.Handle(acquisitionv1connect.NewRequestServiceHandler(NewRequestService(svc), opts))
-	mux.Handle(acquisitionv1connect.NewDiscoverServiceHandler(NewDiscoverService(svc), opts))
-	mux.Handle(acquisitionv1connect.NewIssueServiceHandler(NewIssueService(svc), opts))
-	mux.Handle(systemv1connect.NewActivityServiceHandler(NewActivityService(db), opts))
-	url := testHandlers(t, func(connect.HandlerOption) (string, http.Handler) { return "/", mux })
-	asUser := func(name string) connect.ClientOption {
-		return connect.WithInterceptors(connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
-			return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-				req.Header().Set(userHeader, name)
-				return next(ctx, req)
+	connecthttp.Mount(mux, cs)
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+	url := srv.URL
+	asUser := func(name string) connect.ClientInterceptor {
+		return func(next connect.ClientFunc) connect.ClientFunc {
+			return func(ctx context.Context, spec connect.Spec) (connect.ClientStream, error) {
+				ci, ok := connect.CallInfoForClientContext(ctx)
+				if !ok {
+					ctx, ci = connect.NewClientContext(ctx)
+				}
+				ci.RequestHeader().Set(userHeader, name)
+				return next(ctx, spec)
 			}
-		}))
+		}
 	}
 	reqs := func(name string) acquisitionv1connect.RequestServiceClient {
-		return acquisitionv1connect.NewRequestServiceClient(http.DefaultClient, url, asUser(name))
+		return acquisitionv1connect.NewRequestServiceClient(rpcClient(http.DefaultClient, url, asUser(name)))
 	}
 	movie := func(tmdb int32) *acquisitionv1.CreateRequestRequest {
 		return acquisitionv1.CreateRequestRequest_builder{MediaKind: new(acquisitionv1.MediaKind_MEDIA_KIND_MOVIE), TmdbId: new(tmdb)}.Build()
 	}
 
 	// Discovery hides the movie rated above the user's limit.
-	page, err := acquisitionv1connect.NewDiscoverServiceClient(http.DefaultClient, url, asUser("pg")).
+	page, err := acquisitionv1connect.NewDiscoverServiceClient(rpcClient(http.DefaultClient, url, asUser("pg"))).
 		Discover(ctx, acquisitionv1.DiscoverRequest_builder{Catalog: new("stub/popular")}.Build())
 	if err != nil {
 		t.Fatal(err)
@@ -170,7 +183,7 @@ func TestRequestServices(t *testing.T) {
 	if page.GetHiddenResults() != 1 || page.GetTotalResults() != 1 {
 		t.Errorf("Discover() hidden = %d of %d, want 1 of 1", page.GetHiddenResults(), page.GetTotalResults())
 	}
-	discover := acquisitionv1connect.NewDiscoverServiceClient(http.DefaultClient, url, asUser("pg"))
+	discover := acquisitionv1connect.NewDiscoverServiceClient(rpcClient(http.DefaultClient, url, asUser("pg")))
 	found, err := discover.SearchTitles(ctx, acquisitionv1.SearchTitlesRequest_builder{Query: new("movie")}.Build())
 	if err != nil || len(found.GetTitles()) != 1 || found.GetHiddenResults() != 1 || found.GetPluginId() != "stub" {
 		t.Errorf("SearchTitles() = %v, %v", found, err)
@@ -200,7 +213,7 @@ func TestRequestServices(t *testing.T) {
 		title.GetTitle().GetExternalIds()["tmdb"] != "1" {
 		t.Errorf("GetTitle() = %v, %v", title, err)
 	}
-	cats, err := acquisitionv1connect.NewDiscoverServiceClient(http.DefaultClient, url, asUser("none")).
+	cats, err := acquisitionv1connect.NewDiscoverServiceClient(rpcClient(http.DefaultClient, url, asUser("none"))).
 		ListCatalogs(ctx, &acquisitionv1.ListCatalogsRequest{})
 	if err != nil || len(cats.GetCatalogs()) != 1 || cats.GetCatalogs()[0].GetId() != "stub/popular" || !cats.GetCatalogs()[0].GetMixed() {
 		t.Errorf("ListCatalogs() = %v, %v", cats, err)
@@ -293,7 +306,7 @@ func TestRequestServices(t *testing.T) {
 		t.Fatal(err)
 	}
 	issues := func(name string) acquisitionv1connect.IssueServiceClient {
-		return acquisitionv1connect.NewIssueServiceClient(http.DefaultClient, url, asUser(name))
+		return acquisitionv1connect.NewIssueServiceClient(rpcClient(http.DefaultClient, url, asUser(name)))
 	}
 	newIssue := acquisitionv1.CreateIssueRequest_builder{
 		ItemId: new(item.ID.String()), Type: new(acquisitionv1.IssueType_ISSUE_TYPE_SUBTITLES), Message: new("Out of sync"),
@@ -321,7 +334,7 @@ func TestRequestServices(t *testing.T) {
 	}
 
 	// The user reads their notifications.
-	activities := systemv1connect.NewActivityServiceClient(http.DefaultClient, url, asUser("pg"))
+	activities := systemv1connect.NewActivityServiceClient(rpcClient(http.DefaultClient, url, asUser("pg")))
 	mine, err := activities.ListMyActivities(ctx, &systemv1.ListMyActivitiesRequest{})
 	if err != nil {
 		t.Fatal(err)

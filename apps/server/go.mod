@@ -4,8 +4,9 @@ go 1.27.5
 
 require (
 	buf.build/go/protovalidate v1.4.0
-	connectrpc.com/connect v1.21.0
-	connectrpc.com/grpcreflect v1.3.1
+	connectrpc.com/connect/v2 v2.2.0
+	connectrpc.com/grpcreflect/v2 v2.0.0
+	connectrpc.com/vanguard v0.6.0
 	github.com/fxamacker/cbor/v2 v2.9.3
 	github.com/go-webauthn/webauthn v0.18.0
 	github.com/mavioai/mavio/libs/acquire v0.0.0
@@ -35,7 +36,7 @@ require (
 	github.com/tetratelabs/wazero v1.12.0
 	go.yaml.in/yaml/v3 v3.0.5
 	golang.org/x/crypto v0.57.0
-	golang.org/x/net v0.58.0
+	golang.org/x/net v0.59.0
 	golang.org/x/sync v0.24.0
 	golang.org/x/sys v0.49.0
 	golang.org/x/term v0.47.0
@@ -59,6 +60,7 @@ require (
 	github.com/bmatcuk/doublestar v1.3.4 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
+	github.com/coder/websocket v1.8.15 // indirect
 	github.com/containerd/errdefs v1.0.0 // indirect
 	github.com/containerd/errdefs/pkg v0.3.0 // indirect
 	github.com/containerd/log v0.1.0 // indirect
@@ -138,8 +140,8 @@ require (
 	golang.org/x/exp v0.0.0-20260820142414-ca536658362e // indirect
 	golang.org/x/image v0.46.0 // indirect
 	golang.org/x/mod v0.41.0 // indirect
-	google.golang.org/genproto/googleapis/api v0.0.0-20260819154853-08b0e4226688 // indirect
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20260819154853-08b0e4226688 // indirect
+	google.golang.org/genproto/googleapis/api v0.0.0-20261221170044-6871568f69e5 // indirect
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261214173527-5f09e1c32006 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
@@ -178,3 +180,5 @@ replace github.com/mavioai/mavio/libs/jav => ../../libs/jav
 replace github.com/mavioai/mavio/libs/design => ../../libs/design
 
 replace github.com/mavioai/mavio/libs/ime => ../../libs/ime
+
+replace github.com/mavioai/mavio/libs/streaming => ../../libs/streaming

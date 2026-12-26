@@ -272,16 +272,16 @@ func TestReleases(t *testing.T) {
 		TranscodeDir: t.TempDir(), CacheDir: t.TempDir(), MetadataDir: t.TempDir(),
 		PluginDir: installIndexers(t), PluginDataDir: t.TempDir(),
 	})
-	first, err := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.url).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
+	first, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.url)).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"), Device: device("e2e"),
 	}.Build())
 	if err != nil {
 		t.Fatalf("CreateFirstUser: %v", err)
 	}
 	token := withToken(first.GetAccessToken())
-	libraries := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, srv.url, token)
-	items := libraryv1connect.NewItemServiceClient(http.DefaultClient, srv.url, token)
-	meta := libraryv1connect.NewMetadataServiceClient(http.DefaultClient, srv.url, token)
+	libraries := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	items := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	meta := libraryv1connect.NewMetadataServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	for _, spec := range []*libraryv1.LibrarySpec{
 		libraryv1.LibrarySpec_builder{Name: new("Movies"), Kind: new(libraryv1.LibraryKind_LIBRARY_KIND_MOVIES), Paths: []string{movies}}.Build(),
 		libraryv1.LibrarySpec_builder{Name: new("Shows"), Kind: new(libraryv1.LibraryKind_LIBRARY_KIND_SHOWS), Paths: []string{shows}}.Build(),
@@ -329,14 +329,14 @@ func TestReleases(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(http.DefaultClient, srv.url, token)
+	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	if _, err := pluginAdmin.SetPluginConfig(ctx, systemv1.SetPluginConfigRequest_builder{
 		PluginId: new("dev.mavio.indexers"), ConfigJson: new(string(cfg)),
 	}.Build()); err != nil {
 		t.Fatalf("SetPluginConfig: %v", err)
 	}
 
-	releases := acquisitionv1connect.NewReleaseServiceClient(http.DefaultClient, srv.url, token)
+	releases := acquisitionv1connect.NewReleaseServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	var indexers []string
 	waitFor(t, "the indexers, the Cardigann one once its definition is fetched", func() bool {
 		resp, err := releases.ListIndexers(ctx, &acquisitionv1.ListIndexersRequest{})
@@ -435,7 +435,7 @@ func TestReleases(t *testing.T) {
 	}
 
 	// Only administrators search.
-	anonymous := acquisitionv1connect.NewReleaseServiceClient(http.DefaultClient, srv.url)
+	anonymous := acquisitionv1connect.NewReleaseServiceClient(rpcClient(http.DefaultClient, srv.url))
 	if _, err := anonymous.ListIndexers(ctx, &acquisitionv1.ListIndexersRequest{}); err == nil {
 		t.Error("ListIndexers without a token succeeded, want = unauthenticated")
 	}

@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/mavioai/mavio/apps/server/internal/activity"
@@ -35,13 +35,15 @@ var _ acquisitionv1connect.ProfileServiceHandler = (*ProfileService)(nil)
 func NewProfileService(store core.Store) *ProfileService { return &ProfileService{store: store} }
 
 // invalid reports err as INVALID_ARGUMENT.
-func invalid(err error) error { return connect.NewError(connect.CodeInvalidArgument, err) }
+func invalid(err error) error {
+	return connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
+}
 
 // failedPrecondition maps a conflict to FAILED_PRECONDITION and other
 // errors as connectError does.
 func failedPrecondition(ctx context.Context, err error) error {
 	if errors.Is(err, core.ErrConflict) {
-		return connect.NewError(connect.CodeFailedPrecondition, err)
+		return connect.NewError(connect.CodeFailedPrecondition, err.Error()).WithCause(err)
 	}
 	return connectError(ctx, err)
 }

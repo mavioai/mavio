@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"golang.org/x/net/websocket"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"

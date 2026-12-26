@@ -9,7 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
@@ -23,42 +24,57 @@ import (
 // roleHeader names the role a test request is made as: "admin" or "user".
 const roleHeader = "Test-Role"
 
+// rpcClient builds a Connect v2 client over c targeting baseURL.
+func rpcClient(c connecthttp.HTTPClient, baseURL string, interceptors ...connect.ClientInterceptor) *connect.Client {
+	return connect.NewClient(connecthttp.NewTransport(c, baseURL), interceptors...)
+}
+
 // testHandlers serves a handler as the server does, validating requests,
 // with the caller's role taken from roleHeader.
-func testHandlers(t *testing.T, mount func(opts connect.HandlerOption) (string, http.Handler)) string {
+func testHandlers(t *testing.T, register func(*connect.Server)) string {
 	t.Helper()
 	validate, err := NewValidateInterceptor()
 	if err != nil {
 		t.Fatal(err)
 	}
-	authn := connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
-		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-			switch role := req.Header().Get(roleHeader); role {
+	authn := func(next connect.ServerFunc) connect.ServerFunc {
+		return func(ctx context.Context, spec connect.Spec, stream connect.ServerStream) error {
+			var role string
+			if ci, ok := connect.CallInfoForServerContext(ctx); ok {
+				role = ci.RequestHeader().Get(roleHeader)
+			}
+			switch role {
 			case "admin", "user":
 				ctx = auth.WithPrincipal(ctx, auth.Principal{User: core.User{ID: core.NewID(), Name: role, Kind: map[bool]core.UserKind{true: core.UserAdmin, false: core.UserMember}[role == "admin"]}})
 			case "mixed": // an administrator mixing adult content in
 				ctx = auth.WithPrincipal(ctx, auth.Principal{User: core.User{ID: core.NewID(), Name: role, Kind: core.UserAdmin, AdultPlacement: core.AdultMixed}})
 			default:
-				return nil, connect.NewError(connect.CodeUnauthenticated, nil)
+				return connect.NewError(connect.CodeUnauthenticated, "")
 			}
-			return next(ctx, req)
+			return next(ctx, spec, stream)
 		}
-	})
+	}
+	cs := connect.NewServer(authn, validate)
+	register(cs)
 	mux := http.NewServeMux()
-	mux.Handle(mount(connect.WithInterceptors(authn, validate)))
+	connecthttp.Mount(mux, cs)
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 	return srv.URL
 }
 
 // as makes requests as a role.
-func as(role string) connect.ClientOption {
-	return connect.WithInterceptors(connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
-		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-			req.Header().Set(roleHeader, role)
-			return next(ctx, req)
+func as(role string) connect.ClientInterceptor {
+	return func(next connect.ClientFunc) connect.ClientFunc {
+		return func(ctx context.Context, spec connect.Spec) (connect.ClientStream, error) {
+			ci, ok := connect.CallInfoForClientContext(ctx)
+			if !ok {
+				ctx, ci = connect.NewClientContext(ctx)
+			}
+			ci.RequestHeader().Set(roleHeader, role)
+			return next(ctx, spec)
 		}
-	}))
+	}
 }
 
 func openStore(t *testing.T) *store.Store {
@@ -102,11 +118,11 @@ func movieProfile(name string, defs []*acquisitionv1.QualityDefinition) *acquisi
 func TestProfileService(t *testing.T) {
 	ctx := t.Context()
 	db := openStore(t)
-	url := testHandlers(t, func(opts connect.HandlerOption) (string, http.Handler) {
-		return acquisitionv1connect.NewProfileServiceHandler(NewProfileService(db), opts)
+	url := testHandlers(t, func(s *connect.Server) {
+		acquisitionv1connect.RegisterProfileServiceHandler(s, NewProfileService(db))
 	})
-	admin := acquisitionv1connect.NewProfileServiceClient(http.DefaultClient, url, as("admin"))
-	user := acquisitionv1connect.NewProfileServiceClient(http.DefaultClient, url, as("user"))
+	admin := acquisitionv1connect.NewProfileServiceClient(rpcClient(http.DefaultClient, url, as("admin")))
+	user := acquisitionv1connect.NewProfileServiceClient(rpcClient(http.DefaultClient, url, as("user")))
 	movieKind, seriesKind := new(acquisitionv1.MediaKind_MEDIA_KIND_MOVIE), new(acquisitionv1.MediaKind_MEDIA_KIND_SERIES)
 
 	// Quality definitions: Radarr's defaults until changed.
@@ -304,10 +320,10 @@ func TestProfileService(t *testing.T) {
 func TestDelayProfiles(t *testing.T) {
 	ctx := t.Context()
 	db := openStore(t)
-	url := testHandlers(t, func(opts connect.HandlerOption) (string, http.Handler) {
-		return acquisitionv1connect.NewProfileServiceHandler(NewProfileService(db), opts)
+	url := testHandlers(t, func(s *connect.Server) {
+		acquisitionv1connect.RegisterProfileServiceHandler(s, NewProfileService(db))
 	})
-	admin := acquisitionv1connect.NewProfileServiceClient(http.DefaultClient, url, as("admin"))
+	admin := acquisitionv1connect.NewProfileServiceClient(rpcClient(http.DefaultClient, url, as("admin")))
 	list := func() []*acquisitionv1.DelayProfile {
 		t.Helper()
 		res, err := admin.ListDelayProfiles(ctx, &acquisitionv1.ListDelayProfilesRequest{})
@@ -419,10 +435,10 @@ func TestDelayProfiles(t *testing.T) {
 func TestReleaseProfilesAndMappings(t *testing.T) {
 	ctx := t.Context()
 	db := openStore(t)
-	url := testHandlers(t, func(opts connect.HandlerOption) (string, http.Handler) {
-		return acquisitionv1connect.NewProfileServiceHandler(NewProfileService(db), opts)
+	url := testHandlers(t, func(s *connect.Server) {
+		acquisitionv1connect.RegisterProfileServiceHandler(s, NewProfileService(db))
 	})
-	admin := acquisitionv1connect.NewProfileServiceClient(http.DefaultClient, url, as("admin"))
+	admin := acquisitionv1connect.NewProfileServiceClient(rpcClient(http.DefaultClient, url, as("admin")))
 
 	indexer := acquisitionv1.IndexerRef_builder{PluginId: new("dev.mavio.indexers"), IndexerId: new("nzbgeek")}.Build()
 	res, err := admin.CreateReleaseProfile(ctx, acquisitionv1.CreateReleaseProfileRequest_builder{Profile: acquisitionv1.ReleaseProfile_builder{
@@ -469,10 +485,10 @@ func TestAcquisitionSettings(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	url := testHandlers(t, func(opts connect.HandlerOption) (string, http.Handler) {
-		return acquisitionv1connect.NewProfileServiceHandler(&ProfileService{store: db, Settings: m}, opts)
+	url := testHandlers(t, func(s *connect.Server) {
+		acquisitionv1connect.RegisterProfileServiceHandler(s, &ProfileService{store: db, Settings: m})
 	})
-	profiles := acquisitionv1connect.NewProfileServiceClient(http.DefaultClient, url, as("admin"))
+	profiles := acquisitionv1connect.NewProfileServiceClient(rpcClient(http.DefaultClient, url, as("admin")))
 	get := func() *acquisitionv1.AcquisitionSettings {
 		t.Helper()
 		res, err := profiles.GetAcquisitionSettings(ctx, &acquisitionv1.GetAcquisitionSettingsRequest{})
@@ -531,7 +547,7 @@ func TestAcquisitionSettings(t *testing.T) {
 		change(s)
 		wantCode(t, name, update(s), connect.CodeInvalidArgument)
 	}
-	_, err = acquisitionv1connect.NewProfileServiceClient(http.DefaultClient, url, as("user")).GetAcquisitionSettings(ctx, &acquisitionv1.GetAcquisitionSettingsRequest{})
+	_, err = acquisitionv1connect.NewProfileServiceClient(rpcClient(http.DefaultClient, url, as("user"))).GetAcquisitionSettings(ctx, &acquisitionv1.GetAcquisitionSettingsRequest{})
 	wantCode(t, "a user's GetAcquisitionSettings", err, connect.CodePermissionDenied)
 }
 

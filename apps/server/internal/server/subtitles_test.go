@@ -14,7 +14,7 @@ import (
 	"sync"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/server"
 	"github.com/mavioai/mavio/libs/core"
@@ -87,17 +87,17 @@ func TestSubtitles(t *testing.T) {
 		TranscodeDir: t.TempDir(), CacheDir: t.TempDir(), MetadataDir: metadataDir,
 		PluginDir: pluginDir, PluginDataDir: t.TempDir(),
 	})
-	first, err := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.url).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
+	first, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.url)).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"), Device: device("e2e"),
 	}.Build())
 	if err != nil {
 		t.Fatalf("CreateFirstUser: %v", err)
 	}
 	token := withToken(first.GetAccessToken())
-	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(http.DefaultClient, srv.url, token)
-	tasks := systemv1connect.NewTaskServiceClient(http.DefaultClient, srv.url, token)
-	items := libraryv1connect.NewItemServiceClient(http.DefaultClient, srv.url, token)
-	subs := acquisitionv1connect.NewSubtitleServiceClient(http.DefaultClient, srv.url, token)
+	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	tasks := systemv1connect.NewTaskServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	items := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	subs := acquisitionv1connect.NewSubtitleServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 
 	// A film lies in a library whose profile wants French subtitles.
 	movies := t.TempDir()
@@ -118,7 +118,7 @@ func TestSubtitles(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CreateSubtitleProfile: %v", err)
 	}
-	lib, err := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, srv.url, token).CreateLibrary(ctx, libraryv1.CreateLibraryRequest_builder{
+	lib, err := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, srv.url, token)).CreateLibrary(ctx, libraryv1.CreateLibraryRequest_builder{
 		Spec: libraryv1.LibrarySpec_builder{Name: new("Films"), Kind: new(libraryv1.LibraryKind_LIBRARY_KIND_MOVIES), Paths: []string{movies}}.Build(),
 	}.Build())
 	if err != nil {

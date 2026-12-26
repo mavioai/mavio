@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"golang.org/x/text/language"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -136,7 +136,7 @@ func (s *PluginManagementService) ListCatalogPlugins(ctx context.Context, _ *sys
 	}
 	list, err := s.Plugins.Catalog(ctx)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeUnavailable, err)
+		return nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 	}
 	wanted := wantedLanguages(ctx)
 	out := make([]*systemv1.CatalogPlugin, len(list))
@@ -164,7 +164,7 @@ func (s *PluginManagementService) InstallPlugin(ctx context.Context, req *system
 		return nil, err
 	}
 	if s.Plugins == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("the server runs no plugins"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "the server runs no plugins")
 	}
 	installed := slices.ContainsFunc(s.Plugins.Plugins(), func(i plugins.Info) bool { return i.Manifest.GetId() == req.GetPluginId() })
 	jav := s.javAvailable()
@@ -594,7 +594,7 @@ func (s *PluginManagementService) SetPluginContainer(ctx context.Context, req *s
 	}
 	mode, ok := containerModes[req.GetMode()]
 	if !ok {
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("unknown container mode %v", req.GetMode()))
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "unknown container mode %v", req.GetMode())
 	}
 	var proxy *string
 	if req.HasProxy() {
@@ -607,9 +607,9 @@ func (s *PluginManagementService) SetPluginContainer(ctx context.Context, req *s
 	d, err := s.Containers.Set(ctx, req.GetPluginId(), req.GetName(), mode, req.GetAddress(), req.GetUseGpu(), proxy, req.GetFolders(), peerPort)
 	switch {
 	case errors.Is(err, dependencies.ErrNoEngine):
-		return nil, connect.NewError(connect.CodeFailedPrecondition, err)
+		return nil, connect.NewError(connect.CodeFailedPrecondition, err.Error()).WithCause(err)
 	case errors.Is(err, errors.ErrUnsupported):
-		return nil, connect.NewError(connect.CodeUnimplemented, err)
+		return nil, connect.NewError(connect.CodeUnimplemented, err.Error()).WithCause(err)
 	case err != nil:
 		return nil, connectError(ctx, err)
 	}

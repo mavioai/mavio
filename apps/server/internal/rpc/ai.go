@@ -4,9 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"slices"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/apps/server/internal/auth"
@@ -71,14 +72,14 @@ func (s *AiProviderService) gateway(ctx context.Context) (string, pluginv1connec
 			return id, c, nil
 		}
 	}
-	return "", nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("no AI gateway plugin is running"))
+	return "", nil, connect.NewError(connect.CodeFailedPrecondition, "no AI gateway plugin is running")
 }
 
 // gatewayError converts the plugin's failures: its unauthenticated and
 // permission denied are about the provider, not the caller.
 func gatewayError(ctx context.Context, err error) error {
 	if c := connect.CodeOf(err); c == connect.CodeUnauthenticated || c == connect.CodePermissionDenied {
-		return connect.NewError(connect.CodeFailedPrecondition, err)
+		return connect.NewError(connect.CodeFailedPrecondition, err.Error()).WithCause(err)
 	}
 	return connectError(ctx, err)
 }
@@ -170,7 +171,7 @@ func (s *AiProviderService) GetAiLogin(ctx context.Context, req *systemv1.GetAiL
 }
 
 // WatchAiLogin streams a login's state from the gateway until it ends.
-func (s *AiProviderService) WatchAiLogin(ctx context.Context, req *systemv1.WatchAiLoginRequest, stream *connect.ServerStream[systemv1.WatchAiLoginResponse]) error {
+func (s *AiProviderService) WatchAiLogin(ctx context.Context, req *systemv1.WatchAiLoginRequest, stream systemv1connect.AiProviderServiceWatchAiLoginServerStream) error {
 	_, g, err := s.gateway(ctx)
 	if err != nil {
 		return err
@@ -180,16 +181,19 @@ func (s *AiProviderService) WatchAiLogin(ctx context.Context, req *systemv1.Watc
 		return gatewayError(ctx, err)
 	}
 	defer func() { _ = watch.Close() }()
-	for watch.Receive() {
-		m := watch.Msg()
+	for {
+		m, err := watch.Receive()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return gatewayError(ctx, err)
+		}
 		if err := stream.Send(systemv1.WatchAiLoginResponse_builder{
 			State: m.GetState().Enum(), Events: m.GetEvents(), Prompt: m.GetPrompt(), Error: new(m.GetError()),
 		}.Build()); err != nil {
 			return err
 		}
-	}
-	if err := watch.Err(); err != nil {
-		return gatewayError(ctx, err)
 	}
 	return nil
 }
@@ -241,7 +245,7 @@ func (s *AiConversationService) caller(ctx context.Context) (auth.Principal, err
 	}
 	set := currentSettings(s.Settings)
 	if !set.AI.AllowsConversations(&p.User) {
-		return p, connect.NewError(connect.CodePermissionDenied, errors.New("conversations are for administrators only"))
+		return p, connect.NewError(connect.CodePermissionDenied, "conversations are for administrators only")
 	}
 	return p, nil
 }
@@ -258,7 +262,7 @@ func (s *AiConversationService) sessions(ctx context.Context) (auth.Principal, p
 			return p, c, nil
 		}
 	}
-	return p, nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("no AI agent session plugin is running"))
+	return p, nil, connect.NewError(connect.CodeFailedPrecondition, "no AI agent session plugin is running")
 }
 
 // sees tells whether p sees a conversation: an administrator every one,
@@ -284,7 +288,7 @@ func (s *AiConversationService) conversation(ctx context.Context, id string) (pl
 		return nil, nil, gatewayError(ctx, err)
 	}
 	if !sees(&p, resp.GetSession()) {
-		return nil, nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("conversation %s not found", id))
+		return nil, nil, connect.Errorf(connect.CodeNotFound, "conversation %s not found", id)
 	}
 	return c, resp, nil
 }
@@ -331,7 +335,7 @@ func (s *AiConversationService) ListAiConversationModels(ctx context.Context, _ 
 		_, g, _ = s.Gateway()
 	}
 	if g == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("no AI gateway plugin is running"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "no AI gateway plugin is running")
 	}
 	models, err := g.ListAiModels(ctx, pluginv1.ListAiModelsRequest_builder{Available: new(true)}.Build())
 	if err != nil {
@@ -394,7 +398,7 @@ func (s *AiConversationService) GetAiConversation(ctx context.Context, req *syst
 }
 
 // SendAiMessage sends a message and streams the answer from the plugin.
-func (s *AiConversationService) SendAiMessage(ctx context.Context, req *systemv1.SendAiMessageRequest, stream *connect.ServerStream[systemv1.SendAiMessageResponse]) error {
+func (s *AiConversationService) SendAiMessage(ctx context.Context, req *systemv1.SendAiMessageRequest, stream systemv1connect.AiConversationServiceSendAiMessageServerStream) error {
 	c, _, err := s.conversation(ctx, req.GetConversationId())
 	if err != nil {
 		return err
@@ -408,8 +412,14 @@ func (s *AiConversationService) SendAiMessage(ctx context.Context, req *systemv1
 		return gatewayError(ctx, err)
 	}
 	defer func() { _ = answer.Close() }()
-	for answer.Receive() {
-		m := answer.Msg()
+	for {
+		m, err := answer.Receive()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return gatewayError(ctx, err)
+		}
 		out := &systemv1.SendAiMessageResponse{}
 		if m.HasDone() {
 			out.SetDone(m.GetDone())
@@ -419,9 +429,6 @@ func (s *AiConversationService) SendAiMessage(ctx context.Context, req *systemv1
 		if err := stream.Send(out); err != nil {
 			return err
 		}
-	}
-	if err := answer.Err(); err != nil {
-		return gatewayError(ctx, err)
 	}
 	return nil
 }

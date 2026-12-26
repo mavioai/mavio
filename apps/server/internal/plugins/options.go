@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/plugin/host"
@@ -134,7 +134,7 @@ func (m *Manager) started(id string) (host.Plugin, *pluginv1.Manifest, error) {
 		return nil, nil, err
 	}
 	if e.plugin == nil {
-		return nil, nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("plugin %s is not running: %w", id, e.err))
+		return nil, nil, connect.Errorf(connect.CodeFailedPrecondition, "plugin %s is not running: %v", id, e.err)
 	}
 	return e.plugin, e.manifest, nil
 }

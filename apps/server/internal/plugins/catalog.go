@@ -24,7 +24,7 @@ import (
 	"strings"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"golang.org/x/text/language"
 
 	"github.com/mavioai/mavio/libs/core"
@@ -227,7 +227,7 @@ func (m *Manager) download(ctx context.Context, rawURL string, limit int64) ([]b
 // previous version back.
 func (m *Manager) Install(ctx context.Context, id, version string) (Info, error) {
 	if m.cfg.Dir == "" {
-		return Info{}, connect.NewError(connect.CodeFailedPrecondition, errors.New("the server has no plugin folder"))
+		return Info{}, connect.NewError(connect.CodeFailedPrecondition, "the server has no plugin folder")
 	}
 	m.install.Lock()
 	defer m.install.Unlock()
@@ -236,7 +236,7 @@ func (m *Manager) Install(ctx context.Context, id, version string) (Info, error)
 	}
 	catalog, err := m.Catalog(ctx)
 	if err != nil {
-		return Info{}, connect.NewError(connect.CodeUnavailable, err)
+		return Info{}, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 	}
 	i := slices.IndexFunc(catalog, func(p CatalogPlugin) bool { return p.ID == id })
 	if i < 0 {
@@ -256,7 +256,7 @@ func (m *Manager) Install(ctx context.Context, id, version string) (Info, error)
 	}
 	pkg, err := m.fetchPackage(ctx, p.CatalogURL, v)
 	if err != nil {
-		return Info{}, connect.NewError(connect.CodeUnavailable, err)
+		return Info{}, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 	}
 	staged, err := m.stage(id, v.Version, pkg)
 	if err != nil {

@@ -50,18 +50,18 @@ import (
 //     seasons of two episodes each, aired in 2000, identified by "smoke"
 //     IDs.
 func init() {
-	guest.Handle(pluginv1connect.NewImageProviderServiceHandler(images{}))
-	guest.Handle(pluginv1connect.NewLocalMetadataServiceHandler(local{}))
-	guest.Handle(pluginv1connect.NewMetadataSaverServiceHandler(local{}))
-	guest.Handle(pluginv1connect.NewMetadataProcessorServiceHandler(processor{}))
-	guest.Handle(pluginv1connect.NewLyricsProviderServiceHandler(lyrics{}))
-	guest.Handle(pluginv1connect.NewSubtitleProviderServiceHandler(subtitles{}))
-	guest.Handle(pluginv1connect.NewResolverServiceHandler(resolver{}))
-	guest.Handle(pluginv1connect.NewIntroProviderServiceHandler(intros{}))
-	guest.Handle(pluginv1connect.NewImageGeneratorServiceHandler(generator{}))
-	guest.Handle(pluginv1connect.NewMediaSourceProviderServiceHandler(sources{}))
-	guest.Handle(pluginv1connect.NewPasswordResetServiceHandler(resets{}))
-	guest.Handle(pluginv1connect.NewEpisodeListProviderServiceHandler(episodes{}))
+	pluginv1connect.RegisterImageProviderServiceHandler(guest.Server(), images{})
+	pluginv1connect.RegisterLocalMetadataServiceHandler(guest.Server(), local{})
+	pluginv1connect.RegisterMetadataSaverServiceHandler(guest.Server(), local{})
+	pluginv1connect.RegisterMetadataProcessorServiceHandler(guest.Server(), processor{})
+	pluginv1connect.RegisterLyricsProviderServiceHandler(guest.Server(), lyrics{})
+	pluginv1connect.RegisterSubtitleProviderServiceHandler(guest.Server(), subtitles{})
+	pluginv1connect.RegisterResolverServiceHandler(guest.Server(), resolver{})
+	pluginv1connect.RegisterIntroProviderServiceHandler(guest.Server(), intros{})
+	pluginv1connect.RegisterImageGeneratorServiceHandler(guest.Server(), generator{})
+	pluginv1connect.RegisterMediaSourceProviderServiceHandler(guest.Server(), sources{})
+	pluginv1connect.RegisterPasswordResetServiceHandler(guest.Server(), resets{})
+	pluginv1connect.RegisterEpisodeListProviderServiceHandler(guest.Server(), episodes{})
 }
 
 // episodes lists the episodes of "Smoke Show".

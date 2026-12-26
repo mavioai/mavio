@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
@@ -44,8 +44,8 @@ func TestConvertPinyin(t *testing.T) {
 	if err := db.Localizations().Put(ctx, &core.ItemLocalization{ItemID: express.ID, Language: "zh", Name: "重庆森林"}); err != nil {
 		t.Fatal(err)
 	}
-	url := testHandlers(t, func(opts connect.HandlerOption) (string, http.Handler) {
-		return libraryv1connect.NewItemServiceHandler(NewItemService(db), opts)
+	url := testHandlers(t, func(s *connect.Server) {
+		libraryv1connect.RegisterItemServiceHandler(s, NewItemService(db))
 	})
 	for _, tc := range []struct {
 		role, input string
@@ -62,7 +62,7 @@ func TestConvertPinyin(t *testing.T) {
 		{"user", "faxian", "发现", 6},
 		{"user", "cqsl", "重庆森林", 4},
 	} {
-		c := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, as(tc.role))
+		c := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, as(tc.role)))
 		res, err := c.ConvertPinyin(ctx, libraryv1.ConvertPinyinRequest_builder{Input: &tc.input}.Build())
 		if err != nil {
 			t.Fatalf("ConvertPinyin(%q) as %s: %v", tc.input, tc.role, err)
@@ -78,7 +78,7 @@ func TestConvertPinyin(t *testing.T) {
 			t.Errorf("ConvertPinyin(%q) as %s got = %q, want = %s (%d) first", tc.input, tc.role, texts, tc.want, tc.consumed)
 		}
 	}
-	c := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, as("user"))
+	c := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, as("user")))
 	for _, input := range []string{"", "Yyss", "yy ss", "银翼"} {
 		_, err := c.ConvertPinyin(ctx, libraryv1.ConvertPinyinRequest_builder{Input: &input}.Build())
 		wantCode(t, "ConvertPinyin("+input+")", err, connect.CodeInvalidArgument)

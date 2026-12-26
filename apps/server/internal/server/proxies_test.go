@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/server"
 	authv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/auth/v1"
@@ -24,15 +24,15 @@ func TestServerProxies(t *testing.T) {
 		Database: "sqlite:" + filepath.Join(t.TempDir(), "mavio.db"), TranscodeDir: t.TempDir(), CacheDir: t.TempDir(), MetadataDir: t.TempDir(), PluginDir: t.TempDir(),
 		PluginCatalog: catalogURL,
 	})
-	first, err := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.url).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
+	first, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.url)).CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"), Device: device("proxies"),
 	}.Build())
 	if err != nil {
 		t.Fatalf("CreateFirstUser: %v", err)
 	}
 	token := withToken(first.GetAccessToken())
-	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(http.DefaultClient, srv.url, token)
-	proxyAdmin := systemv1connect.NewProxyServiceClient(http.DefaultClient, srv.url, token)
+	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	proxyAdmin := systemv1connect.NewProxyServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 
 	created, err := proxyAdmin.CreateProxy(ctx, systemv1.CreateProxyRequest_builder{Proxy: systemv1.Proxy_builder{
 		Name: new("Office"), Kind: new(systemv1.ProxyKind_PROXY_KIND_HTTP), Host: new("proxy.lan"), Port: new(int32(3128)),

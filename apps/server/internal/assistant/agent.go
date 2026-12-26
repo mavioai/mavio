@@ -5,13 +5,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"slices"
 	"strings"
 	"sync"
 	"time"
 	"unicode"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
@@ -284,8 +285,15 @@ func (s *Service) stream(ag pluginv1connect.AgentSessionServiceClient, conv, mes
 	defer st.Close()
 	// answer is the answer so far; shown what of it the client was sent.
 	var answer, shown string
-	for st.Receive() {
-		m := st.Msg()
+	var streamErr error
+	for {
+		m, err := st.Receive()
+		if err != nil {
+			if !errors.Is(err, io.EOF) {
+				streamErr = err
+			}
+			break
+		}
 		switch {
 		case m.HasText():
 			answer = m.GetText()
@@ -299,8 +307,8 @@ func (s *Service) stream(ag pluginv1connect.AgentSessionServiceClient, conv, mes
 			}
 		}
 	}
-	if err := st.Err(); err != nil {
-		s.log.WarnContext(ctx, "assistant: message", "err", err)
+	if streamErr != nil {
+		s.log.WarnContext(ctx, "assistant: message", "err", streamErr)
 		if answer == "" {
 			answer = s.reply(ctx, lang, "failed", nil)
 		}
@@ -387,8 +395,15 @@ func (s *Service) watchCalls(ctx context.Context) {
 		if ok {
 			st, err := ag.WatchAgentToolCalls(ctx, &pluginv1.WatchAgentToolCallsRequest{})
 			if err == nil {
-				for st.Receive() {
-					c := st.Msg().GetCall()
+				for {
+					msg, rerr := st.Receive()
+					if rerr != nil {
+						if !errors.Is(rerr, io.EOF) {
+							err = rerr
+						}
+						break
+					}
+					c := msg.GetCall()
 					mu.Lock()
 					busy := running[c.GetId()]
 					running[c.GetId()] = true
@@ -403,7 +418,6 @@ func (s *Service) watchCalls(ctx context.Context) {
 						mu.Unlock()
 					}()
 				}
-				err = st.Err()
 				_ = st.Close()
 			}
 			if err != nil && ctx.Err() == nil && connect.CodeOf(err) != connect.CodeUnimplemented {
@@ -606,14 +620,14 @@ func (s *Service) sweep(ctx context.Context) {
 func (s *Service) agentFor(ctx context.Context) (auth.Principal, pluginv1connect.AgentSessionServiceClient, error) {
 	p, ok := auth.FromContext(ctx)
 	if !ok || p.User.ID.IsZero() {
-		return p, nil, connect.NewError(connect.CodeUnauthenticated, errors.New("not signed in"))
+		return p, nil, connect.NewError(connect.CodeUnauthenticated, "not signed in")
 	}
 	if s.cfg.Agents != nil {
 		if ag, ok := s.cfg.Agents(); ok {
 			return p, ag, nil
 		}
 	}
-	return p, nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("no AGENT_SESSION plugin is running"))
+	return p, nil, connect.NewError(connect.CodeFailedPrecondition, "no AGENT_SESSION plugin is running")
 }
 
 func conversationToProto(sess *pluginv1.AgentSession) *assistantv1.AssistantConversation {
@@ -659,7 +673,7 @@ func (s *Service) own(ctx context.Context, id string) (auth.Principal, pluginv1c
 		return p, nil, nil, err
 	}
 	if resp.GetSession().GetOwner() != p.User.ID.String() || resp.GetSession().GetLabels()[assistantLabel] == "" {
-		return p, nil, nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no conversation %s", id))
+		return p, nil, nil, connect.Errorf(connect.CodeNotFound, "no conversation %s", id)
 	}
 	return p, ag, resp, nil
 }

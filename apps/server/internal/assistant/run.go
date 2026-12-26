@@ -3,12 +3,11 @@ package assistant
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strings"
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
@@ -90,7 +89,7 @@ func (s *Service) askRun(ctx context.Context, p auth.Principal, set core.Assista
 	s.mu.Lock()
 	if _, ok := s.runs[key]; ok {
 		s.mu.Unlock()
-		return connect.NewError(connect.CodeAlreadyExists, fmt.Errorf("run %s is in progress", key.id))
+		return connect.Errorf(connect.CodeAlreadyExists, "run %s is in progress", key.id)
 	}
 	s.runs[key] = r
 	s.mu.Unlock()
@@ -150,13 +149,13 @@ func (s *Service) askRun(ctx context.Context, p auth.Principal, set core.Assista
 func (s *Service) runOf(ctx context.Context, id string) (*run, error) {
 	p, ok := auth.FromContext(ctx)
 	if !ok || p.User.ID.IsZero() {
-		return nil, connect.NewError(connect.CodeUnauthenticated, errors.New("not signed in"))
+		return nil, connect.NewError(connect.CodeUnauthenticated, "not signed in")
 	}
 	s.mu.Lock()
 	r := s.runs[runKey{user: p.User.ID, device: p.Session.ID, id: id}]
 	s.mu.Unlock()
 	if r == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("run %s is not in progress", id))
+		return nil, connect.Errorf(connect.CodeFailedPrecondition, "run %s is not in progress", id)
 	}
 	return r, nil
 }
@@ -171,7 +170,7 @@ func (s *Service) SteerAsk(ctx context.Context, req *assistantv1.SteerAskRequest
 	r.mu.Lock()
 	if r.cancel == nil {
 		r.mu.Unlock()
-		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("run %s has ended", req.GetRunId()))
+		return nil, connect.Errorf(connect.CodeFailedPrecondition, "run %s has ended", req.GetRunId())
 	}
 	r.text = strings.TrimSpace(r.text + " " + text)
 	r.until = time.Now().Add(r.delay)
@@ -187,7 +186,7 @@ func (s *Service) SteerAsk(ctx context.Context, req *assistantv1.SteerAskRequest
 	// it made fail.
 	ag, ok := s.cfg.Agents()
 	if !ok {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("no AGENT_SESSION plugin is running"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "no AGENT_SESSION plugin is running")
 	}
 	if _, err := ag.SteerAgentMessage(ctx, pluginv1.SteerAgentMessageRequest_builder{
 		SessionId: &conv, Text: &text, RequestId: new(core.NewID().String()),

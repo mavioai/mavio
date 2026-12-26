@@ -4,11 +4,10 @@ import (
 	"cmp"
 	"context"
 	"errors"
-	"fmt"
 	"slices"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/library"
@@ -21,7 +20,7 @@ import (
 func curatedItem(ctx context.Context, store core.Store, u *core.User, id string, kind core.ItemKind) (core.Item, error) {
 	it, err := store.Items().Get(ctx, core.MustParseID(id))
 	if errors.Is(err, core.ErrNotFound) || err == nil && (it.Kind != kind || !u.CanAccess(&it)) {
-		return it, connect.NewError(connect.CodeNotFound, fmt.Errorf("no such %s", kind))
+		return it, connect.Errorf(connect.CodeNotFound, "no such %s", kind)
 	}
 	return it, err
 }
@@ -181,11 +180,11 @@ func (s *CollectionService) members(ctx context.Context, ids []string) ([]core.I
 		it, err := s.store.Items().Get(ctx, core.MustParseID(id))
 		switch {
 		case errors.Is(err, core.ErrNotFound):
-			return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no item %s", id))
+			return nil, connect.Errorf(connect.CodeNotFound, "no item %s", id)
 		case err != nil:
 			return nil, connectError(ctx, err)
 		case it.Kind.IsCurated():
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("a %s cannot be in a collection", it.Kind))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "a %s cannot be in a collection", it.Kind)
 		}
 		if !slices.ContainsFunc(out, func(m core.Item) bool { return m.ID == it.ID }) {
 			out = append(out, it)
@@ -408,7 +407,7 @@ func (s *PlaylistService) MovePlaylistEntry(ctx context.Context, req *libraryv1.
 	err = s.edit(ctx, &p.User, req.GetId(), func(links []core.Link) ([]core.Link, error) {
 		i := slices.IndexFunc(links, func(l core.Link) bool { return l.ID.String() == req.GetEntryId() })
 		if i < 0 {
-			return nil, connect.NewError(connect.CodeNotFound, errors.New("no such playlist entry"))
+			return nil, connect.NewError(connect.CodeNotFound, "no such playlist entry")
 		}
 		entry := links[i]
 		links = slices.Delete(links, i, i+1)
@@ -454,14 +453,14 @@ func (s *PlaylistService) playable(ctx context.Context, u *core.User, ids []stri
 		it, err := s.store.Items().Get(ctx, core.MustParseID(id))
 		switch {
 		case errors.Is(err, core.ErrNotFound) || err == nil && !u.CanAccess(&it):
-			return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no item %s", id))
+			return nil, connect.Errorf(connect.CodeNotFound, "no item %s", id)
 		case err != nil:
 			return nil, connectError(ctx, err)
 		case it.Kind.HasMedia():
 			out = append(out, it)
 			continue
 		case !it.Kind.IsContainer() || it.Kind == core.KindPlaylist:
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("a %s cannot be in a playlist", it.Kind))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "a %s cannot be in a playlist", it.Kind)
 		}
 		// The caller may access the container, so some library.
 		q, _ := userItems(u)

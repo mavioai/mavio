@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
@@ -17,13 +17,11 @@ import (
 func TestManualImportService(t *testing.T) {
 	ctx := t.Context()
 	f := newAcquisitionFixture(t)
-	url := testHandlers(t, func(opts connect.HandlerOption) (string, http.Handler) {
-		mux := http.NewServeMux()
-		mux.Handle(acquisitionv1connect.NewDownloadServiceHandler(NewDownloadService(f.db, f.rt), opts))
-		return "/", mux
+	url := testHandlers(t, func(s *connect.Server) {
+		acquisitionv1connect.RegisterDownloadServiceHandler(s, NewDownloadService(f.db, f.rt))
 	})
-	admin := acquisitionv1connect.NewDownloadServiceClient(http.DefaultClient, url, as("admin"))
-	user := acquisitionv1connect.NewDownloadServiceClient(http.DefaultClient, url, as("user"))
+	admin := acquisitionv1connect.NewDownloadServiceClient(rpcClient(http.DefaultClient, url, as("admin")))
+	user := acquisitionv1connect.NewDownloadServiceClient(rpcClient(http.DefaultClient, url, as("user")))
 	unknown := core.NewID().String()
 
 	_, err := user.ListManualImport(ctx, acquisitionv1.ListManualImportRequest_builder{Id: new(unknown)}.Build())

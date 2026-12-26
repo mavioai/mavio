@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/mavioai/mavio/libs/core"
@@ -208,7 +208,7 @@ func (o *Offline) client(ctx context.Context, id string) (OfflineClient, error) 
 		return OfflineClient{}, err
 	}
 	if !ok {
-		return OfflineClient{}, connect.NewError(connect.CodeNotFound, fmt.Errorf("no offline downloads of remote %s", id))
+		return OfflineClient{}, connect.Errorf(connect.CodeNotFound, "no offline downloads of remote %s", id)
 	}
 	return c, nil
 }
@@ -216,7 +216,7 @@ func (o *Offline) client(ctx context.Context, id string) (OfflineClient, error) 
 // rc returns the rcd's client, or an Unavailable error.
 func (o *Offline) rc() (*rclone.Client, error) {
 	if o.Remotes == nil || o.Remotes.Client == nil {
-		return nil, connect.NewError(connect.CodeUnavailable, errors.New("the server reaches no rclone"))
+		return nil, connect.NewError(connect.CodeUnavailable, "the server reaches no rclone")
 	}
 	return o.Remotes.Client, nil
 }
@@ -308,20 +308,20 @@ func (o *Offline) AddDownload(ctx context.Context, req *pluginv1.AddDownloadRequ
 	case req.GetEd2KUrl() != "":
 		l, ok := core.ParseEd2kLink(req.GetEd2KUrl())
 		if !ok {
-			return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("the release's ed2k link is not a file link"))
+			return nil, connect.NewError(connect.CodeFailedPrecondition, "the release's ed2k link is not a file link")
 		}
 		link, hash, what = req.GetEd2KUrl(), l.Hash, "ed2k file"
 	case link != "":
 		hash = strings.ToUpper(cmp.Or(req.GetInfoHash(), magnetHash(link)))
 	default:
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("cloud drives take magnet and ed2k links only"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "cloud drives take magnet and ed2k links only")
 	}
 	if hash != "" && slices.ContainsFunc(req.GetBlocklistedInfoHashes(), func(h string) bool { return strings.EqualFold(h, hash) }) {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("%s %s is blocklisted", what, hash))
+		return nil, connect.Errorf(connect.CodeFailedPrecondition, "%s %s is blocklisted", what, hash)
 	}
 	if hash != "" {
 		if _, err := o.Jobs.Get(ctx, core.StorageJobOffline, c.Remote+"/"+hash); err == nil {
-			return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("%s %s was sent to %s already", what, hash, c.Remote))
+			return nil, connect.Errorf(connect.CodeFailedPrecondition, "%s %s was sent to %s already", what, hash, c.Remote)
 		} else if !errors.Is(err, core.ErrNotFound) {
 			return nil, err
 		}
@@ -359,9 +359,9 @@ func (o *Offline) AddDownload(ctx context.Context, req *pluginv1.AddDownloadRequ
 func offlineError(err error) error {
 	var e *rclone.Error
 	if errors.As(err, &e) && e.Status < http.StatusInternalServerError {
-		return connect.NewError(connect.CodeFailedPrecondition, err)
+		return connect.NewError(connect.CodeFailedPrecondition, err.Error()).WithCause(err)
 	}
-	return connect.NewError(connect.CodeUnavailable, err)
+	return connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 }
 
 // magnetHash returns the info hash of a magnet link in hex, or "".
@@ -545,14 +545,14 @@ func (o *Offline) GetDownload(ctx context.Context, req *pluginv1.GetDownloadRequ
 	}
 	list, err := o.downloads(ctx, c)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeUnavailable, err)
+		return nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 	}
 	for _, d := range list {
 		if d.GetId() == req.GetDownloadId() {
 			return pluginv1.GetDownloadResponse_builder{Download: d}.Build(), nil
 		}
 	}
-	return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no download %s in %s", req.GetDownloadId(), c.Remote))
+	return nil, connect.Errorf(connect.CodeNotFound, "no download %s in %s", req.GetDownloadId(), c.Remote)
 }
 
 // RemoveDownload implements pluginv1connect.DownloadClientProviderServiceClient.

@@ -7,7 +7,7 @@ import (
 	"slices"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/plugin/manifest"
@@ -44,11 +44,10 @@ func (m *Manager) SetDevices(ctx context.Context, plugin string, list []*pluginv
 	controller := err == nil && e.plugin != nil && manifest.HasCapability(e.manifest, pluginv1.Capability_CAPABILITY_DEVICE_CONTROLLER)
 	m.mu.Unlock()
 	if !controller {
-		return connect.NewError(connect.CodePermissionDenied,
-			fmt.Errorf("plugin %s does not declare CAPABILITY_DEVICE_CONTROLLER", plugin))
+		return connect.Errorf(connect.CodePermissionDenied, "plugin %s does not declare CAPABILITY_DEVICE_CONTROLLER", plugin)
 	}
 	if err := validateDevices(list); err != nil {
-		return connect.NewError(connect.CodeInvalidArgument, err)
+		return connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	now := m.now()
 	m.devMu.Lock()
@@ -201,14 +200,14 @@ func commandKind(c *pluginv1.Command) pluginv1.CommandKind {
 func (m *Manager) SendCommand(ctx context.Context, session core.ID, from core.User, c *pluginv1.Command) error {
 	d, ok := m.Device(session)
 	if !ok {
-		return connect.NewError(connect.CodeNotFound, fmt.Errorf("no device %s", session))
+		return connect.Errorf(connect.CodeNotFound, "no device %s", session)
 	}
 	if !slices.Contains(d.Commands, commandKind(c)) {
-		return connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("device %s does not take that command", d.Name))
+		return connect.Errorf(connect.CodeFailedPrecondition, "device %s does not take that command", d.Name)
 	}
 	pl, ok := m.running(d.Plugin)
 	if !ok || pl.Devices() == nil {
-		return connect.NewError(connect.CodeUnavailable, fmt.Errorf("plugin %s is not ready", d.Plugin))
+		return connect.Errorf(connect.CodeUnavailable, "plugin %s is not ready", d.Plugin)
 	}
 	ctx, cancel := context.WithTimeout(ctx, commandTimeout)
 	defer cancel()

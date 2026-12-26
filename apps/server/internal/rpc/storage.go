@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/downloads"
 	"github.com/mavioai/mavio/libs/core"
@@ -44,7 +44,7 @@ func (s *StorageService) client(ctx context.Context) (*rclone.Client, error) {
 		return nil, err
 	}
 	if s.Client == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("the server reaches no rclone"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "the server reaches no rclone")
 	}
 	return s.Client, nil
 }
@@ -55,11 +55,11 @@ func rcloneError(ctx context.Context, err error) error {
 	if errors.As(err, &e) {
 		switch e.Status {
 		case http.StatusBadRequest:
-			return connect.NewError(connect.CodeInvalidArgument, err)
+			return connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 		case http.StatusNotFound:
-			return connect.NewError(connect.CodeNotFound, err)
+			return connect.NewError(connect.CodeNotFound, err.Error()).WithCause(err)
 		}
-		return connect.NewError(connect.CodeUnavailable, err)
+		return connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 	}
 	return connectError(ctx, err)
 }
@@ -114,11 +114,11 @@ func (s *StorageService) GetRemoteUsage(ctx context.Context, req *storagev1.GetR
 		return nil, err
 	}
 	if strings.ContainsAny(req.GetRemote(), `:/\`) {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("want a remote's name"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "want a remote's name")
 	}
 	u, err := c.About(ctx, req.GetRemote())
 	if errors.Is(err, rclone.ErrNoUsage) {
-		return nil, connect.NewError(connect.CodeUnimplemented, err)
+		return nil, connect.NewError(connect.CodeUnimplemented, err.Error()).WithCause(err)
 	}
 	if err != nil {
 		return nil, rcloneError(ctx, err)
@@ -272,7 +272,7 @@ func (s *StorageService) CreateRemote(ctx context.Context, req *storagev1.Create
 		return nil, rcloneError(ctx, err)
 	}
 	if slices.ContainsFunc(remotes, func(r rclone.Remote) bool { return r.Name == req.GetName() }) {
-		return nil, connect.NewError(connect.CodeAlreadyExists, errors.New("a remote of that name exists"))
+		return nil, connect.NewError(connect.CodeAlreadyExists, "a remote of that name exists")
 	}
 	st, err := c.CreateRemote(ctx, req.GetName(), req.GetType(), req.GetParameters())
 	if err != nil {
@@ -311,7 +311,7 @@ func (s *StorageService) exists(ctx context.Context, c *rclone.Client, name stri
 		return rcloneError(ctx, err)
 	}
 	if !slices.ContainsFunc(remotes, func(r rclone.Remote) bool { return r.Name == name }) {
-		return connect.NewError(connect.CodeNotFound, errors.New("no remote of that name"))
+		return connect.NewError(connect.CodeNotFound, "no remote of that name")
 	}
 	return nil
 }
@@ -368,7 +368,7 @@ func (s *StorageService) ListFolders(ctx context.Context, req *storagev1.ListFol
 	remote, dir, ok := core.SplitRemotePath(req.GetPath())
 	dir = strings.Trim(dir, "/")
 	if !ok || strings.ContainsAny(remote, `/\`) || (dir != "" && (path.Clean(dir) != dir || dir == ".." || strings.HasPrefix(dir, "../"))) {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("want remote:<remote>: or remote:<remote>:<path>"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "want remote:<remote>: or remote:<remote>:<path>")
 	}
 	var out struct {
 		List []struct {
@@ -425,7 +425,7 @@ func (s *StorageService) UpdateOfflineDownloads(ctx context.Context, req *storag
 		return nil, err
 	}
 	if s.Offline == nil || s.Offline.Remotes == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("the server keeps no offline downloads"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "the server keeps no offline downloads")
 	}
 	if err := s.exists(ctx, c, req.GetRemote()); err != nil {
 		return nil, err
@@ -441,7 +441,7 @@ func (s *StorageService) UpdateOfflineDownloads(ctx context.Context, req *storag
 		return nil, rcloneError(ctx, err)
 	}
 	if !supported {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("the remote's backend makes no offline downloads"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "the remote's backend makes no offline downloads")
 	}
 	p := req.GetSettings()
 	o := downloads.OfflineClient{

@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/media/vad"
 
@@ -65,7 +65,7 @@ func (f *fakeTranscriber) TranscribeSpeech(ctx context.Context, req *pluginv1.Tr
 	}
 	if f.failures > 0 {
 		f.failures--
-		return nil, connect.NewError(connect.CodeUnavailable, errors.New("speaches restarting"))
+		return nil, connect.NewError(connect.CodeUnavailable, "speaches restarting")
 	}
 	return pluginv1.TranscribeSpeechResponse_builder{Segments: []*pluginv1.SpeechSegment{
 		pluginv1.SpeechSegment_builder{Start: durationpb.New(time.Second), End: durationpb.New(2 * time.Second), Text: proto.String(" Hi ")}.Build(),

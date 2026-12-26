@@ -2,9 +2,8 @@ package rpc
 
 import (
 	"context"
-	"errors"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 )
@@ -12,8 +11,7 @@ import (
 // errMavioDevMode answers the RPCs that sign in with or manage the
 // server's own users and credentials in mavio.dev mode, where mavio.dev
 // keeps them (docs/accounts.md §8).
-var errMavioDevMode = connect.NewError(connect.CodeFailedPrecondition,
-	errors.New("the server's users are Mavio accounts, managed at mavio.dev"))
+var errMavioDevMode = connect.NewError(connect.CodeFailedPrecondition, "the server's users are Mavio accounts, managed at mavio.dev")
 
 // standaloneOnly fails with FAILED_PRECONDITION in mavio.dev mode.
 func standaloneOnly(ctx context.Context, store core.Store) error {

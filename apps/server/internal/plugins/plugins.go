@@ -15,7 +15,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/apps/server/internal/auth"
@@ -597,7 +597,7 @@ func (m *Manager) deliverConfig(ctx context.Context, id, configJSON string) (*en
 		return nil, "", err
 	}
 	if e.plugin == nil {
-		return nil, "", connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("plugin %s is not running: %w", id, e.err))
+		return nil, "", connect.Errorf(connect.CodeFailedPrecondition, "plugin %s is not running: %v", id, e.err)
 	}
 	configJSON, err = manifest.GenerateIDs(e.manifest, configJSON)
 	if err != nil {

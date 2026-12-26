@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"golang.org/x/text/language"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"

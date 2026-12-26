@@ -4,12 +4,11 @@ import (
 	"cmp"
 	"context"
 	"encoding/json"
-	"fmt"
 	"slices"
 	"strings"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -269,7 +268,7 @@ func (s *TaskService) RunTask(ctx context.Context, req *systemv1.RunTaskRequest)
 	}
 	i := slices.IndexFunc(tasks, func(t task) bool { return t.proto.GetId() == req.GetId() })
 	if i < 0 {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no task %s", req.GetId()))
+		return nil, connect.Errorf(connect.CodeNotFound, "no task %s", req.GetId())
 	}
 	job := tasks[i].run(s.now())
 	added, err := s.store.Jobs().Enqueue(ctx, &job)
@@ -430,7 +429,7 @@ func backupToProto(b *backup.Backup) *systemv1.Backup {
 
 func (s *BackupService) available() error {
 	if s.backups == nil {
-		return connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("this server makes no backups"))
+		return connect.NewError(connect.CodeFailedPrecondition, "this server makes no backups")
 	}
 	return nil
 }

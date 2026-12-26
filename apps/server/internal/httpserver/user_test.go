@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
@@ -21,7 +21,7 @@ import (
 // login signs a device in and returns its token.
 func login(t *testing.T, url, name, password, deviceID string) string {
 	t.Helper()
-	resp, err := authv1connect.NewAuthServiceClient(http.DefaultClient, url).Login(t.Context(),
+	resp, err := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url)).Login(t.Context(),
 		authv1.LoginRequest_builder{Name: &name, Password: &password, Device: device(deviceID)}.Build())
 	if err != nil {
 		t.Fatalf("Login %s: %v", name, err)
@@ -39,7 +39,7 @@ func wantCode(t *testing.T, what string, err error, want connect.Code) {
 func TestUserService(t *testing.T) {
 	ctx := t.Context()
 	url := newServer(t)
-	asAdmin := userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(signUp(t, url)))
+	asAdmin := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(signUp(t, url))))
 
 	lib := core.NewID().String()
 	created, err := asAdmin.CreateUser(ctx, userv1.CreateUserRequest_builder{
@@ -72,7 +72,7 @@ func TestUserService(t *testing.T) {
 
 	// Bob is no administrator.
 	phone, tv := login(t, url, "bob", "pw1", "phone"), login(t, url, "bob", "pw1", "tv")
-	asBob := userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(phone))
+	asBob := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(phone)))
 	_, err = asBob.ListUsers(ctx, &userv1.ListUsersRequest{})
 	wantCode(t, "ListUsers as bob", err, connect.CodePermissionDenied)
 	_, err = asBob.SetPassword(ctx, userv1.SetPasswordRequest_builder{UserId: new(created.GetUser().GetId()), NewPassword: new("x"), CurrentPassword: new("wrong")}.Build())
@@ -82,7 +82,7 @@ func TestUserService(t *testing.T) {
 		t.Fatalf("SetPassword: %v", err)
 	}
 	// The password change ends bob's other sessions.
-	_, err = userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(tv)).GetCurrentUser(ctx, &userv1.GetCurrentUserRequest{})
+	_, err = userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(tv))).GetCurrentUser(ctx, &userv1.GetCurrentUserRequest{})
 	wantCode(t, "other session after password change", err, connect.CodeUnauthenticated)
 	if me, err := asBob.GetCurrentUser(ctx, &userv1.GetCurrentUserRequest{}); err != nil || me.GetUser().GetName() != "bob" {
 		t.Errorf("GetCurrentUser = %v, %v", me, err)
@@ -186,7 +186,7 @@ func TestUserService(t *testing.T) {
 	wantCode(t, "restricted member", err, connect.CodeInvalidArgument)
 	_, err = asAdmin.UpdateUser(ctx, userv1.UpdateUserRequest_builder{Id: &bobID, Name: new("robert"), Restriction: &teen}.Build())
 	wantCode(t, "restrict a member", err, connect.CodeInvalidArgument)
-	_, err = authv1connect.NewAuthServiceClient(http.DefaultClient, url).Login(ctx,
+	_, err = authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url)).Login(ctx,
 		authv1.LoginRequest_builder{Name: new("kid"), Password: new(""), Device: device("kid")}.Build())
 	wantCode(t, "managed user signing in", err, connect.CodeUnauthenticated)
 
@@ -222,7 +222,7 @@ func TestUserService(t *testing.T) {
 	}
 
 	// Failed sign-ins slow down, per name and per address.
-	authClient := authv1connect.NewAuthServiceClient(http.DefaultClient, url)
+	authClient := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url))
 	signIn := func(name, password string) error {
 		_, err := authClient.Login(ctx, authv1.LoginRequest_builder{Name: &name, Password: &password, Device: device("guess")}.Build())
 		return err
@@ -252,8 +252,8 @@ func TestUserDataService(t *testing.T) {
 	ctx := t.Context()
 	url, s := startServer(t, nil)
 	token := signUp(t, url)
-	data := userv1connect.NewUserDataServiceClient(http.DefaultClient, url, withToken(token))
-	items := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, withToken(token))
+	data := userv1connect.NewUserDataServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
+	items := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 
 	lib := core.Library{Name: "Shows", Kind: core.LibraryShows, Paths: []string{t.TempDir()}}
 	if err := s.Libraries().Create(ctx, &lib); err != nil {
@@ -337,7 +337,7 @@ func TestDisplayPreferencesService(t *testing.T) {
 	ctx := t.Context()
 	url := newServer(t)
 	token := signUp(t, url)
-	prefs := userv1connect.NewDisplayPreferencesServiceClient(http.DefaultClient, url, withToken(token))
+	prefs := userv1connect.NewDisplayPreferencesServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 
 	got, err := prefs.GetDisplayPreferences(ctx, userv1.GetDisplayPreferencesRequest_builder{Client: new("web"), View: new("home")}.Build())
 	if err != nil || len(got.GetPreferences().GetValues()) != 0 || got.GetPreferences().HasUpdateTime() {
@@ -350,7 +350,7 @@ func TestDisplayPreferencesService(t *testing.T) {
 		t.Fatalf("set = %v, %v", set, err)
 	}
 	// Another device of the same user reads them back.
-	other := userv1connect.NewDisplayPreferencesServiceClient(http.DefaultClient, url, withToken(login(t, url, "admin", "secret", "phone")))
+	other := userv1connect.NewDisplayPreferencesServiceClient(rpcClient(http.DefaultClient, url, withToken(login(t, url, "admin", "secret", "phone"))))
 	got, err = other.GetDisplayPreferences(ctx, userv1.GetDisplayPreferencesRequest_builder{Client: new("web"), View: new("home")}.Build())
 	if err != nil || got.GetPreferences().GetValues()["sections"] != "resume,nextup,latest" {
 		t.Errorf("from another device = %v, %v", got, err)

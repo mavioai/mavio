@@ -5,12 +5,11 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"slices"
 	"strings"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -75,7 +74,7 @@ func (s *PlayQueueService) SavePlayQueue(ctx context.Context, req *playbackv1.Sa
 	for _, raw := range req.GetItemIds() {
 		id, err := core.ParseID(raw)
 		if err != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, err)
+			return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 		}
 		ids = append(ids, id)
 	}
@@ -237,7 +236,7 @@ func (s *SmartPlaylistService) ImportNavidromeSmartPlaylist(ctx context.Context,
 	}
 	rules, err := acmusic.ParseNavidromeNSP([]byte(req.GetNspJson()))
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	lib, err := library.CuratedLibrary(ctx, s.store, core.LibraryPlaylists)
 	if err != nil {
@@ -284,7 +283,7 @@ func (s *SmartPlaylistService) EvaluateSmartPlaylist(ctx context.Context, req *l
 			rules = *pl.SmartRules
 		}
 	default:
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("id or rules required"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "id or rules required")
 	}
 	if req.GetLimit() > 0 && (rules.Limit == 0 || int(req.GetLimit()) < rules.Limit) {
 		rules.Limit = int(req.GetLimit())
@@ -479,14 +478,14 @@ func (s *MusicLibraryService) AddToMyMusicLibrary(ctx context.Context, req *musi
 	}
 	itemID, err := core.ParseID(req.GetItemId())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	it, err := s.store.Items().Get(ctx, itemID)
 	if err != nil {
 		return nil, connectError(ctx, err)
 	}
 	if !p.User.CanAccess(&it) {
-		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound)
+		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound.Error()).WithCause(core.ErrNotFound)
 	}
 	entry := core.UserLibraryEntry{
 		UserID:  p.User.ID,
@@ -520,7 +519,7 @@ func (s *MusicLibraryService) RemoveFromMyMusicLibrary(ctx context.Context, req 
 	}
 	itemID, err := core.ParseID(req.GetItemId())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	if err := s.store.UserLibrary().Remove(ctx, p.User.ID, itemID); err != nil {
 		return nil, connectError(ctx, err)
@@ -555,11 +554,11 @@ func (s *MusicLibraryService) GetTrackAnalysis(ctx context.Context, req *musicv1
 	}
 	itemID, err := core.ParseID(req.GetItemId())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	it, err := s.store.Items().Get(ctx, itemID)
 	if err != nil || !p.User.CanAccess(&it) {
-		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound)
+		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound.Error()).WithCause(core.ErrNotFound)
 	}
 	aa, err := s.store.AudioAnalyses().Get(ctx, itemID)
 	if errors.Is(err, core.ErrNotFound) {
@@ -597,7 +596,7 @@ func (s *MusicLibraryService) FindSimilarByEar(ctx context.Context, req *musicv1
 	}
 	seedID, err := core.ParseID(req.GetSeedItemId())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	seed, err := s.store.AudioAnalyses().Get(ctx, seedID)
 	if errors.Is(err, core.ErrNotFound) {
@@ -664,11 +663,11 @@ func (s *MusicLibraryService) BridgeTwoSongs(ctx context.Context, req *musicv1.B
 	}
 	startID, err := core.ParseID(req.GetStartItemId())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	endID, err := core.ParseID(req.GetEndItemId())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	startA, err := s.store.AudioAnalyses().Get(ctx, startID)
 	if err != nil {
@@ -718,7 +717,7 @@ func (s *MusicLibraryService) PreviewLibraryManagement(ctx context.Context, req 
 	for _, raw := range req.GetItemIds() {
 		id, err := core.ParseID(raw)
 		if err != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, err)
+			return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 		}
 		ids = append(ids, id)
 	}
@@ -880,11 +879,11 @@ func (s *FlowService) UpdateFlow(ctx context.Context, req *musicv1.UpdateFlowReq
 	}
 	id, err := core.ParseID(req.GetId())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	fc, err := s.store.Flows().Get(ctx, id)
 	if err != nil || fc.UserID != p.User.ID {
-		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound)
+		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound.Error()).WithCause(core.ErrNotFound)
 	}
 	fc.Name = req.GetName()
 	fc.SeedKind = core.FlowSeedKind(req.GetSeedKind())
@@ -910,11 +909,11 @@ func (s *FlowService) DeleteFlow(ctx context.Context, req *musicv1.DeleteFlowReq
 	}
 	id, err := core.ParseID(req.GetId())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	fc, err := s.store.Flows().Get(ctx, id)
 	if err != nil || fc.UserID != p.User.ID {
-		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound)
+		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound.Error()).WithCause(core.ErrNotFound)
 	}
 	if err := s.store.Flows().Delete(ctx, id); err != nil {
 		return nil, connectError(ctx, err)
@@ -932,11 +931,11 @@ func (s *FlowService) RotateFlowNow(ctx context.Context, req *musicv1.RotateFlow
 	}
 	id, err := core.ParseID(req.GetId())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	fc, err := s.store.Flows().Get(ctx, id)
 	if err != nil || fc.UserID != p.User.ID {
-		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound)
+		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound.Error()).WithCause(core.ErrNotFound)
 	}
 	q := core.ItemQuery{
 		Kinds: []core.ItemKind{core.KindTrack},
@@ -1020,11 +1019,11 @@ func (s *FlowService) PromoteFlowTrack(ctx context.Context, req *musicv1.Promote
 	}
 	itemID, err := core.ParseID(req.GetItemId())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	it, err := s.store.Items().Get(ctx, itemID)
 	if err != nil || !p.User.CanAccess(&it) {
-		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound)
+		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound.Error()).WithCause(core.ErrNotFound)
 	}
 	it.Temporary = false
 	if err := s.store.Items().Upsert(ctx, it); err != nil {
@@ -1094,11 +1093,11 @@ func (s *MusicStatsService) RecordPlayEvent(ctx context.Context, req *musicv1.Re
 	}
 	itemID, err := core.ParseID(req.GetItemId())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	it, err := s.store.Items().Get(ctx, itemID)
 	if err != nil || !p.User.CanAccess(&it) {
-		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound)
+		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound.Error()).WithCause(core.ErrNotFound)
 	}
 	artist := ""
 	if len(it.Artists) > 0 {
@@ -1402,7 +1401,7 @@ func (s *MusicStatsService) ImportListeningHistory(ctx context.Context, req *mus
 			MSPlayed2  int64  `json:"ms_played"`
 		}
 		if err := json.Unmarshal(req.GetPayload(), &rows); err != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, err)
+			return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 		}
 		for _, r := range rows {
 			art := r.ArtistName
@@ -1431,7 +1430,7 @@ func (s *MusicStatsService) ImportListeningHistory(ctx context.Context, req *mus
 		r := csv.NewReader(strings.NewReader(string(req.GetPayload())))
 		recs, err := r.ReadAll()
 		if err != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, err)
+			return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 		}
 		for i, row := range recs {
 			if i == 0 || len(row) < 2 {
@@ -1440,7 +1439,7 @@ func (s *MusicStatsService) ImportListeningHistory(ctx context.Context, req *mus
 			parsed = append(parsed, rawPlay{Artist: row[0], Track: row[1], PlayedAt: time.Now().UTC(), Dur: 3 * time.Minute})
 		}
 	default:
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("unsupported format %q", req.GetFormat()))
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "unsupported format %q", req.GetFormat())
 	}
 
 	page, err := s.store.Items().Query(ctx, core.ItemQuery{Kinds: []core.ItemKind{core.KindTrack}, Limit: 1000})

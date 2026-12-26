@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/mavioai/mavio/apps/server/internal/activity"
@@ -33,7 +33,7 @@ var _ systemv1connect.ProxyServiceHandler = (*ProxyService)(nil)
 
 func (s *ProxyService) service() (*proxies.Service, error) {
 	if s.Proxies == nil {
-		return nil, connect.NewError(connect.CodeUnimplemented, errors.New("the server keeps no proxies"))
+		return nil, connect.NewError(connect.CodeUnimplemented, "the server keeps no proxies")
 	}
 	return s.Proxies, nil
 }
@@ -124,7 +124,7 @@ func (s *ProxyService) DeleteProxy(ctx context.Context, req *systemv1.DeleteProx
 		return nil, connectError(ctx, err)
 	}
 	if err := svc.Delete(ctx, id); errors.Is(err, proxies.ErrInUse) {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, err)
+		return nil, connect.NewError(connect.CodeFailedPrecondition, err.Error()).WithCause(err)
 	} else if err != nil {
 		return nil, connectError(ctx, err)
 	}
@@ -166,7 +166,7 @@ func (s *ProxyService) TestProxy(ctx context.Context, req *systemv1.TestProxyReq
 			}
 		}
 	default:
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("a proxy or its ID is required"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "a proxy or its ID is required")
 	}
 	r, err := svc.Test(ctx, px, req.GetUrl())
 	if err != nil {
@@ -175,7 +175,7 @@ func (s *ProxyService) TestProxy(ctx context.Context, req *systemv1.TestProxyReq
 	return testResult(callerLocale(ctx), r), nil
 }
 
-var errSystemProxy = connect.NewError(connect.CodeInvalidArgument, errors.New("the system proxy is set by the system and cannot be changed"))
+var errSystemProxy = connect.NewError(connect.CodeInvalidArgument, "the system proxy is set by the system and cannot be changed")
 
 func testResult(locale string, r proxies.TestResult) *systemv1.TestProxyResponse {
 	return systemv1.TestProxyResponse_builder{

@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"golang.org/x/net/websocket"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/types/known/durationpb"
@@ -96,7 +96,7 @@ func (s *Service) StartVoiceSession(ctx context.Context, req *assistantv1.StartV
 		return nil, err
 	}
 	if p.Session.ID.IsZero() {
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("a voice session needs a signed-in device"))
+		return nil, connect.NewError(connect.CodePermissionDenied, "a voice session needs a signed-in device")
 	}
 	var vp VoicePlugin
 	ok := s.cfg.VoiceSessions != nil
@@ -104,7 +104,7 @@ func (s *Service) StartVoiceSession(ctx context.Context, req *assistantv1.StartV
 		vp, ok = s.cfg.VoiceSessions()
 	}
 	if !ok {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("no voice session plugin is ready"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "no voice session plugin is ready")
 	}
 	s.mu.Lock()
 	var old []*voiceSession

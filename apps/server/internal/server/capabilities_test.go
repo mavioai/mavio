@@ -150,7 +150,7 @@ func testPluginCapabilities(t *testing.T, rt, ffmpeg, ffprobe, video, track stri
 		Database: "sqlite:" + filepath.Join(t.TempDir(), "mavio.db"), FFmpeg: ffmpeg, FFprobe: ffprobe,
 		TranscodeDir: t.TempDir(), CacheDir: t.TempDir(), MetadataDir: t.TempDir(), PluginDir: pluginDir, PluginDataDir: dataDir,
 	})
-	authClient := authv1connect.NewAuthServiceClient(http.DefaultClient, srv.url)
+	authClient := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, srv.url))
 	first, err := authClient.CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"), Device: device("e2e"),
 	}.Build())
@@ -158,8 +158,8 @@ func testPluginCapabilities(t *testing.T, rt, ffmpeg, ffprobe, video, track stri
 		t.Fatalf("CreateFirstUser: %v", err)
 	}
 	token := withToken(first.GetAccessToken())
-	system := systemv1connect.NewSystemServiceClient(http.DefaultClient, srv.url, token)
-	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(http.DefaultClient, srv.url, token)
+	system := systemv1connect.NewSystemServiceClient(rpcClient(http.DefaultClient, srv.url, token))
+	pluginAdmin := systemv1connect.NewPluginManagementServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	images := imageServer(t)
 	if _, err := pluginAdmin.SetPluginConfig(ctx, systemv1.SetPluginConfigRequest_builder{
 		PluginId: new("dev.mavio.smoke"), ConfigJson: new(`{"image_base":"` + images.URL + `"}`),
@@ -168,7 +168,7 @@ func testPluginCapabilities(t *testing.T, rt, ffmpeg, ffprobe, video, track stri
 	}
 
 	// Notifiers hear of activity, such as a new account.
-	users := userv1connect.NewUserServiceClient(http.DefaultClient, srv.url, token)
+	users := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	if _, err := users.CreateUser(ctx, userv1.CreateUserRequest_builder{Name: new("kid"), Password: new("secret")}.Build()); err != nil {
 		t.Fatalf("CreateUser: %v", err)
 	}
@@ -223,7 +223,7 @@ func testPluginCapabilities(t *testing.T, rt, ffmpeg, ffprobe, video, track stri
 		t.Errorf("Login with the new password: %v", err)
 	}
 
-	libraries := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, srv.url, token)
+	libraries := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	for _, spec := range []*libraryv1.LibrarySpec{
 		libraryv1.LibrarySpec_builder{Name: new("Films"), Kind: new(libraryv1.LibraryKind_LIBRARY_KIND_MOVIES), Paths: []string{films}}.Build(),
 		libraryv1.LibrarySpec_builder{
@@ -238,7 +238,7 @@ func testPluginCapabilities(t *testing.T, rt, ffmpeg, ffprobe, video, track stri
 			t.Fatalf("CreateLibrary(%s): %v", spec.GetName(), err)
 		}
 	}
-	items := libraryv1connect.NewItemServiceClient(http.DefaultClient, srv.url, token)
+	items := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	// item waits for the item of a path to be refreshed as ok says.
 	item := func(kind libraryv1.ItemKind, path, what string, ok func(*libraryv1.GetItemResponse) bool) *libraryv1.GetItemResponse {
 		t.Helper()
@@ -333,7 +333,7 @@ func testPluginCapabilities(t *testing.T, rt, ffmpeg, ffprobe, video, track stri
 	}
 
 	// Subtitles are found and downloaded through the subtitle provider.
-	subtitleService := acquisitionv1connect.NewSubtitleServiceClient(http.DefaultClient, srv.url, token)
+	subtitleService := acquisitionv1connect.NewSubtitleServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	filmID := filmItem.GetItem().GetId()
 	english := acquisitionv1.SubtitleLanguageSpec_builder{Language: new("en")}.Build()
 	subs, err := subtitleService.SearchItemSubtitles(ctx, acquisitionv1.SearchItemSubtitlesRequest_builder{
@@ -354,7 +354,7 @@ func testPluginCapabilities(t *testing.T, rt, ffmpeg, ffprobe, video, track stri
 	if err := os.WriteFile(filepath.Join(smokeData, "intros"), []byte(clipItem.GetItem().GetId()+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	playback := playbackv1connect.NewPlaybackServiceClient(http.DefaultClient, srv.url, token)
+	playback := playbackv1connect.NewPlaybackServiceClient(rpcClient(http.DefaultClient, srv.url, token))
 	intros, err := playback.ListIntros(ctx, playbackv1.ListIntrosRequest_builder{ItemId: new(filmID)}.Build())
 	if err != nil || len(intros.GetItems()) != 1 || intros.GetItems()[0].GetId() != clipItem.GetItem().GetId() {
 		t.Errorf("ListIntros = %v, %v", intros, err)

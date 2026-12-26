@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/mavioai/mavio/apps/server/internal/server"
@@ -73,7 +73,7 @@ func TestLiveEvents(t *testing.T) {
 		}
 	})
 	url := "http://" + ln.Addr().String()
-	auth := authv1connect.NewAuthServiceClient(http.DefaultClient, url)
+	auth := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, url))
 	first, err := auth.CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
 		Name: new("admin"), Password: new("secret"), Device: device("tv"),
 	}.Build())
@@ -90,21 +90,21 @@ func TestLiveEvents(t *testing.T) {
 	phoneSession := await(t, phone, "phone connected", (*sessionv1.Event).HasConnected).GetConnected().GetSessionId()
 
 	// The scan's film reaches the TV.
-	if _, err := libraryv1connect.NewLibraryServiceClient(http.DefaultClient, url, tvToken).CreateLibrary(ctx, libraryv1.CreateLibraryRequest_builder{
+	if _, err := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, url, tvToken)).CreateLibrary(ctx, libraryv1.CreateLibraryRequest_builder{
 		Spec: libraryv1.LibrarySpec_builder{Name: new("Films"), Kind: new(libraryv1.LibraryKind_LIBRARY_KIND_MOVIES), Paths: []string{media}}.Build(),
 	}.Build()); err != nil {
 		t.Fatal(err)
 	}
 	changed := await(t, tv, "the scanned film", func(e *sessionv1.Event) bool { return len(e.GetLibraryChanged().GetChangedItemIds()) > 0 })
 	filmID := changed.GetLibraryChanged().GetChangedItemIds()[0]
-	item, err := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, tvToken).GetItem(ctx, libraryv1.GetItemRequest_builder{Id: &filmID}.Build())
+	item, err := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, tvToken)).GetItem(ctx, libraryv1.GetItemRequest_builder{Id: &filmID}.Build())
 	if err != nil || item.GetItem().GetName() != "Up" {
 		t.Fatalf("changed item = %v, %v", item, err)
 	}
 
 	// The phone plays the film; the TV sees it playing and learns the
 	// state the phone reached.
-	playback := playbackv1connect.NewPlaybackServiceClient(http.DefaultClient, url, phoneToken)
+	playback := playbackv1connect.NewPlaybackServiceClient(rpcClient(http.DefaultClient, url, phoneToken))
 	video := playbackv1.MediaKind_MEDIA_KIND_VIDEO
 	started, err := playback.StartPlayback(ctx, playbackv1.StartPlaybackRequest_builder{
 		ItemId: &filmID,
@@ -116,7 +116,7 @@ func TestLiveEvents(t *testing.T) {
 		t.Fatal(err)
 	}
 	await(t, tv, "the phone's session changed", func(e *sessionv1.Event) bool { return e.GetSessionsChanged().GetSessionId() == phoneSession })
-	sessions := sessionv1connect.NewSessionServiceClient(http.DefaultClient, url, tvToken)
+	sessions := sessionv1connect.NewSessionServiceClient(rpcClient(http.DefaultClient, url, tvToken))
 	list, err := sessions.ListSessions(ctx, &sessionv1.ListSessionsRequest{})
 	if err != nil {
 		t.Fatal(err)
@@ -154,8 +154,8 @@ func TestLiveEvents(t *testing.T) {
 	}
 
 	// Both watch the film together.
-	tvSync := sessionv1connect.NewSyncPlayServiceClient(http.DefaultClient, url, tvToken)
-	phoneSync := sessionv1connect.NewSyncPlayServiceClient(http.DefaultClient, url, phoneToken)
+	tvSync := sessionv1connect.NewSyncPlayServiceClient(rpcClient(http.DefaultClient, url, tvToken))
+	phoneSync := sessionv1connect.NewSyncPlayServiceClient(rpcClient(http.DefaultClient, url, phoneToken))
 	group, err := tvSync.CreateGroup(ctx, sessionv1.CreateGroupRequest_builder{Name: new("Movie night")}.Build())
 	if err != nil {
 		t.Fatal(err)
@@ -191,19 +191,23 @@ func TestLiveEvents(t *testing.T) {
 
 // events opens a device's event stream; its events arrive on the channel
 // until the test ends.
-func events(t *testing.T, url string, token connect.ClientOption) <-chan *sessionv1.Event {
+func events(t *testing.T, url string, token connect.ClientInterceptor) <-chan *sessionv1.Event {
 	t.Helper()
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
-	stream, err := sessionv1connect.NewEventServiceClient(http.DefaultClient, url, token).Subscribe(ctx, &sessionv1.SubscribeRequest{})
+	stream, err := sessionv1connect.NewEventServiceClient(rpcClient(http.DefaultClient, url, token)).Subscribe(ctx, &sessionv1.SubscribeRequest{})
 	if err != nil {
 		t.Fatalf("Subscribe: %v", err)
 	}
 	out := make(chan *sessionv1.Event, 256)
 	go func() {
 		defer close(out)
-		for stream.Receive() {
-			out <- stream.Msg().GetEvent()
+		for {
+			msg, err := stream.Receive()
+			if err != nil {
+				return
+			}
+			out <- msg.GetEvent()
 		}
 	}()
 	return out

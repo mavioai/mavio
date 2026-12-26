@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -147,7 +147,7 @@ func (s *ItemService) GetItem(ctx context.Context, req *libraryv1.GetItemRequest
 		return nil, connectError(ctx, err)
 	}
 	if !p.User.CanAccess(&item) {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("no such item"))
+		return nil, connect.NewError(connect.CodeNotFound, "no such item")
 	}
 	sources, err := s.store.MediaSources().ListForItem(ctx, item.ID)
 	if err != nil {
@@ -245,7 +245,7 @@ func (s *ItemService) GetLyrics(ctx context.Context, req *libraryv1.GetLyricsReq
 	if err != nil {
 		return nil, err
 	}
-	notFound := connect.NewError(connect.CodeNotFound, errors.New("no lyrics"))
+	notFound := connect.NewError(connect.CodeNotFound, "no lyrics")
 	item, err := s.store.Items().Get(ctx, core.MustParseID(req.GetItemId()))
 	if errors.Is(err, core.ErrNotFound) || err == nil && !p.User.CanAccess(&item) {
 		return nil, notFound
@@ -368,7 +368,7 @@ func (s *ItemService) ListItems(ctx context.Context, req *libraryv1.ListItemsReq
 		parent, err := s.store.Items().Get(ctx, q.ParentID)
 		switch {
 		case errors.Is(err, core.ErrNotFound) || err == nil && !p.User.CanAccess(&parent):
-			return nil, connect.NewError(connect.CodeNotFound, errors.New("no such parent"))
+			return nil, connect.NewError(connect.CodeNotFound, "no such parent")
 		case err != nil:
 			return nil, connectError(ctx, err)
 		case parent.Kind.IsCurated():
@@ -421,7 +421,7 @@ func (s *ItemService) ListItems(ctx context.Context, req *libraryv1.ListItemsReq
 		return nil, connectError(ctx, err)
 	}
 	if err := q.Validate(); err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	page, err := s.store.Items().Query(ctx, q)
 	if err != nil {
@@ -506,7 +506,7 @@ func (s *ItemService) ListSimilarItems(ctx context.Context, req *libraryv1.ListS
 		return nil, connectError(ctx, err)
 	}
 	if !p.User.CanAccess(&it) {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("no such item"))
+		return nil, connect.NewError(connect.CodeNotFound, "no such item")
 	}
 	// Episodes and seasons stand for their series.
 	for (it.Kind == core.KindEpisode || it.Kind == core.KindSeason) && !it.ParentID.IsZero() {
@@ -724,7 +724,7 @@ func (s *ItemService) ListValues(ctx context.Context, req *libraryv1.ListValuesR
 		Offset: int(req.GetOffset()),
 	}
 	if err := q.Validate(); err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	values, err := s.store.Items().Values(ctx, q)
 	if err != nil {

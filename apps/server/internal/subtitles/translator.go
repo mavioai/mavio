@@ -13,7 +13,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/protobuf/proto"
 
@@ -748,7 +748,7 @@ func (tr *translation) askBatch(ctx context.Context, c chained, messages []*plug
 		}
 		answer = batchReply{}
 		if err := json.Unmarshal([]byte(resp.GetOutputJson()), &answer); err != nil {
-			return connect.NewError(connect.CodeUnavailable, fmt.Errorf("the model's translations: %w", err))
+			return connect.Errorf(connect.CodeUnavailable, "the model's translations: %v", err).WithCause(err)
 		}
 		return nil
 	})

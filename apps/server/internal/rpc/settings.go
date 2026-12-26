@@ -2,9 +2,8 @@ package rpc
 
 import (
 	"context"
-	"errors"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/apps/server/internal/settings"
@@ -30,7 +29,7 @@ func changeSettings(ctx context.Context, m *settings.Manager, log *activity.Log,
 		return core.ServerSettings{}, err
 	}
 	if m == nil {
-		return core.ServerSettings{}, connect.NewError(connect.CodeFailedPrecondition, errors.New("settings cannot be changed"))
+		return core.ServerSettings{}, connect.NewError(connect.CodeFailedPrecondition, "settings cannot be changed")
 	}
 	set, err := m.Change(ctx, change)
 	if err != nil {

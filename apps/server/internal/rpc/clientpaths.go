@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/apps/server/internal/acquisition"
 	acquisitionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
@@ -42,7 +42,7 @@ func (s *DownloadService) UpdateDownloadClientPaths(ctx context.Context, req *ac
 
 func clientPathsError(ctx context.Context, err error) error {
 	if errors.Is(err, acquisition.ErrClientNotFound) {
-		return connect.NewError(connect.CodeNotFound, err)
+		return connect.NewError(connect.CodeNotFound, err.Error()).WithCause(err)
 	}
 	return connectError(ctx, err)
 }

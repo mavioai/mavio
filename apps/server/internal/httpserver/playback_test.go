@@ -62,7 +62,7 @@ func TestPlaybackHLS(t *testing.T) {
 		cfg.SegmentLength = 4 * time.Second
 	})
 	movie := addMovie(t, s, root, path, ffprobe)
-	client := playbackv1connect.NewPlaybackServiceClient(http.DefaultClient, url, withToken(signUp(t, url)))
+	client := playbackv1connect.NewPlaybackServiceClient(rpcClient(http.DefaultClient, url, withToken(signUp(t, url))))
 
 	video := playbackv1.MediaKind_MEDIA_KIND_VIDEO
 	hls := func(subs playbackv1.SubtitleMethod, conditions ...*playbackv1.Condition) *playbackv1.ClientCapabilities {

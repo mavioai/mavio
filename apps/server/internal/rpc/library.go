@@ -3,11 +3,10 @@ package rpc
 import (
 	"context"
 	"errors"
-	"fmt"
 	"path/filepath"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -90,7 +89,7 @@ func (s *LibraryService) GetLibrary(ctx context.Context, req *libraryv1.GetLibra
 	}
 	lib, err := s.store.Libraries().Get(ctx, core.MustParseID(req.GetId()))
 	if errors.Is(err, core.ErrNotFound) || err == nil && !canAccessLibrary(&p.User, &lib) {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("no such library"))
+		return nil, connect.NewError(connect.CodeNotFound, "no such library")
 	}
 	if err != nil {
 		return nil, connectError(ctx, err)
@@ -123,7 +122,7 @@ func (s *LibraryService) CreateLibrary(ctx context.Context, req *libraryv1.Creat
 		return nil, err
 	}
 	if lib.Kind == core.LibraryJAV && (s.JAVAvailable == nil || !s.JAVAvailable()) {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errNoJAV)
+		return nil, connect.NewError(connect.CodeFailedPrecondition, errNoJAV.Error()).WithCause(errNoJAV)
 	}
 	err = s.store.InTx(ctx, func(tx core.Store) error {
 		if err := tx.Libraries().Create(ctx, &lib); err != nil {
@@ -152,10 +151,10 @@ func (s *LibraryService) UpdateLibrary(ctx context.Context, req *libraryv1.Updat
 			return err
 		}
 		if lib.Kind.Curated() {
-			return connect.NewError(connect.CodeFailedPrecondition, errCurated)
+			return connect.NewError(connect.CodeFailedPrecondition, errCurated.Error()).WithCause(errCurated)
 		}
 		if lib.Kind.Adult() != spec.Kind.Adult() {
-			return connect.NewError(connect.CodeInvalidArgument, errors.New("a library cannot become or stop being a JAV library"))
+			return connect.NewError(connect.CodeInvalidArgument, "a library cannot become or stop being a JAV library")
 		}
 		lib.Name, lib.Kind, lib.Paths, lib.ScanInterval = spec.Name, spec.Kind, spec.Paths, spec.ScanInterval
 		lib.PreferredLanguage, lib.MetadataCountry = spec.PreferredLanguage, spec.MetadataCountry
@@ -212,7 +211,7 @@ func (s *LibraryService) ScanLibrary(ctx context.Context, req *libraryv1.ScanLib
 		return nil, connectError(ctx, err)
 	}
 	if lib.Kind.Curated() {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errCurated)
+		return nil, connect.NewError(connect.CodeFailedPrecondition, errCurated.Error()).WithCause(errCurated)
 	}
 	job := library.ScanJob(lib, s.now(), false)
 	added, err := s.store.Jobs().Enqueue(ctx, &job)
@@ -255,17 +254,17 @@ func (s *LibraryService) libraryFromSpec(ctx context.Context, spec *libraryv1.Li
 		lib.StorageClasses[p] = storageClassFromProto(c)
 	}
 	if lib.Kind.Curated() {
-		return lib, connect.NewError(connect.CodeInvalidArgument, errCurated)
+		return lib, connect.NewError(connect.CodeInvalidArgument, errCurated.Error()).WithCause(errCurated)
 	}
 	if spec.HasScanInterval() {
 		lib.ScanInterval = spec.GetScanInterval().AsDuration()
 	}
 	for _, p := range lib.Paths {
 		if !core.IsRemotePath(p) && !filepath.IsAbs(p) {
-			return lib, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("library path %q is not absolute", p))
+			return lib, connect.Errorf(connect.CodeInvalidArgument, "library path %q is not absolute", p)
 		}
 		if !s.isFolder(ctx, p) {
-			return lib, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("library path %q is not a folder", p))
+			return lib, connect.Errorf(connect.CodeInvalidArgument, "library path %q is not a folder", p)
 		}
 	}
 	return lib, nil

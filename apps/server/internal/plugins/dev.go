@@ -10,7 +10,7 @@ import (
 	"slices"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/plugin/manifest"
 )
@@ -52,7 +52,7 @@ func (m *Manager) refuseDev(id string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.isDev(id) {
-		return connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("plugin %s runs from its development folder", id))
+		return connect.Errorf(connect.CodeFailedPrecondition, "plugin %s runs from its development folder", id)
 	}
 	return nil
 }

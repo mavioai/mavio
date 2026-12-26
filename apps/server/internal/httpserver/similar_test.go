@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/core"
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
@@ -42,7 +42,7 @@ func TestListSimilarItems(t *testing.T) {
 	}
 
 	token := signUp(t, url)
-	asAdmin := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, withToken(token))
+	asAdmin := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 	similar := func(c libraryv1connect.ItemServiceClient, id core.ID) []string {
 		t.Helper()
 		resp, err := c.ListSimilarItems(ctx, libraryv1.ListSimilarItemsRequest_builder{Id: new(id.String())}.Build())
@@ -59,14 +59,14 @@ func TestListSimilarItems(t *testing.T) {
 		t.Errorf("similar to an episode = %q, want = %q", got, want)
 	}
 
-	users := userv1connect.NewUserServiceClient(http.DefaultClient, url, withToken(token))
+	users := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, url, withToken(token)))
 	if _, err := users.CreateUser(ctx, userv1.CreateUserRequest_builder{
 		Name: new("kid"), Password: new("pw"),
 		Policy: userv1.UserPolicy_builder{LibraryIds: []string{films.ID.String(), shows.ID.String()}, MaxParentalRating: new(int32(12))}.Build(),
 	}.Build()); err != nil {
 		t.Fatal(err)
 	}
-	asKid := libraryv1connect.NewItemServiceClient(http.DefaultClient, url, withToken(login(t, url, "kid", "pw", "tablet")))
+	asKid := libraryv1connect.NewItemServiceClient(rpcClient(http.DefaultClient, url, withToken(login(t, url, "kid", "pw", "tablet"))))
 	if got, want := similar(asKid, seed.ID), []string{"Close", "Far"}; !slices.Equal(got, want) {
 		t.Errorf("kid's similar = %q, want = %q", got, want)
 	}

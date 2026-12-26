@@ -3,11 +3,10 @@ package assistant
 import (
 	"cmp"
 	"context"
-	"errors"
 	"slices"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/mavioai/mavio/apps/server/internal/activity"
@@ -60,7 +59,7 @@ func settingsFromProto(p *assistantv1.AssistantSettings) (core.AssistantSettings
 	for _, u := range p.GetAiUserIds() {
 		id, err := core.ParseID(u)
 		if err != nil {
-			return s, connect.NewError(connect.CodeInvalidArgument, err)
+			return s, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 		}
 		s.AIUsers = append(s.AIUsers, id)
 	}
@@ -73,10 +72,10 @@ func settingsFromProto(p *assistantv1.AssistantSettings) (core.AssistantSettings
 func admin(ctx context.Context) (auth.Principal, error) {
 	p, ok := auth.FromContext(ctx)
 	if !ok {
-		return p, connect.NewError(connect.CodeUnauthenticated, errors.New("not signed in"))
+		return p, connect.NewError(connect.CodeUnauthenticated, "not signed in")
 	}
 	if !p.User.IsAdmin() {
-		return p, connect.NewError(connect.CodePermissionDenied, errors.New("administrator required"))
+		return p, connect.NewError(connect.CodePermissionDenied, "administrator required")
 	}
 	return p, nil
 }
@@ -124,14 +123,14 @@ func (s *Service) UpdateAssistantSettings(ctx context.Context, req *assistantv1.
 		return nil, err
 	}
 	if s.cfg.Change == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("the settings cannot be changed"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "the settings cannot be changed")
 	}
 	set, err := settingsFromProto(req.GetSettings())
 	if err != nil {
 		return nil, err
 	}
 	if err := set.Validate(); err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	set, err = s.cfg.Change(ctx, set)
 	if err != nil {
