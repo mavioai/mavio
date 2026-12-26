@@ -210,6 +210,18 @@ manifest 在 `external_id_kinds` 中声明外部 ID 类型：键、显示名称�
 ### 8.17 质询求解器
 `CHALLENGE_SOLVER` 解答位于 Cloudflare 或 DDoS-Guard 之后的站点的质询（[架构 §17.2](architecture.zh-CN.md#172-质询求解器)）。`ChallengeSolverService.Solve` 接受 URL、方法（GET，或带表单正文及其内容类型的 POST）、求解时经由的代理与超时，返回通过质询的 cookie（名称、值、域、路径）、取得它们时的 user agent 以及解答它的求解器。其他插件从不直接调用它：它们以代理的 ID 调用 `HostService.SolveChallenge`，由服务端解析代理后依次交给就绪的求解插件；没有时答复 unavailable。由 `plugins/solvers` 以 FlareSolverr 提供（§12）。
 
+### 8.18 外部账号关联（`CAPABILITY_ACCOUNT_LINK`）
+`ACCOUNT_LINK` 让任意插件都能提供结构化、交互式的外部服务登录流程（二维码扫码、OAuth 设备码、OAuth 网页授权、短信/验证码提示、API Token 或 Cookie / `cookies.txt` 导入），不再依赖难以携带用户身份的独立 HTML `config_page`，在 Web、桌面、移动端与 TV 端拥有完全一致的原生体验。
+
+* **无状态一元插件契约（`mavio.plugin.v1.AccountLinkService`）**：同时适配多实例 WASM 插件与进程插件。
+  * `ListAccountProviders` 声明插件提供的账号槽位（如 `netease`、`qq`、`youtube`、`lastfm`、`listenbrainz`）、显示名、支持的登录方式以及是否支持家庭共享兜底。
+  * `StartAccountLogin`、`PollAccountLogin` 与 `AnswerAccountLogin` 构成由不透明 `state` 驱动的步骤机，返回二维码（URL 文本或 PNG 图片字节）、设备码、授权链接、交互输入框、已扫码预览资料（头像与昵称）、建议轮询间隔，并在成功时返回 `AccountCredentialResult`（`credential_json`、`profile`、`expires_at`）。
+  * `VerifyAccount` 校验已存凭据、返回最新资料/会员状态及结构化诊断信息（可顺带返回续期后的凭据）；`RefreshAccount` 主动续期可刷新凭据（如 OAuth `refresh_token` 或 QQ 音乐会话密钥）。
+* **服务端统一加密存储与家庭共享兜底（`mavio.user.v1.AccountLinkService`）**：
+  * 服务端驱动轮询并通过 `WatchLinkedAccountLogin`（及 `GetLinkedAccountLogin`）向客户端实时推送登录状态；收到最终凭据后剥离原始机密，使用由服务端身份密钥派生的 AES-GCM 密钥（以 `(plugin_id, provider, user_id)` 绑定 AAD）加密存入 `libs/store` 的 `plugin_account_credentials` 表，随服务端备份自动纳入并在卸载插件时自动清理。
+  * 每位已登录用户均可自主关联自己的外部账号；管理员还可额外绑定**家庭共享账号**（`user_id = NULL`）并控制 `allow_shared_fallback` 开关。未绑定个人账号的家庭成员在共享兜底开启时自动使用共享账号；一旦成员绑定了个人账号，其歌单、发现、试听与 Scrobble 始终优先使用个人账号。
+* **透明按用户透传凭据**：服务端调用任何声明了 `CAPABILITY_ACCOUNT_LINK` 的插件能力 RPC 时，自动按调用用户解析有效凭据（个人账号 > 开启的共享兜底 > 匿名态），通过 Connect 请求头（`Mavio-Account-User-Id` 与 Base64 编码的 JSON 映射 `Mavio-Account-Credentials`）注入；插件内调用 `guest.AccountCredential(ctx, provider)` 与 `guest.AccountUserID(ctx)` 即可无状态读取，WASM 实例内存中不滞留任何用户机密。
+
 ## 9. 运行时差异
 | | WASM | 进程 |
 | :--- | :--- | :--- |

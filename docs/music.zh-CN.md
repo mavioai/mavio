@@ -41,8 +41,8 @@ flowchart TB
 
     subgraph Plugins["第一方音乐插件（WASM 优先 / 必要时 Go 进程 / 容器依赖）"]
         P_MB["已有 WASM 刮削器（音乐 metadataKinds）<br/>scraper-musicbrainz（镜像池） · scraper-theaudiodb · scraper-fanart（IMAGE_PROVIDER）"]
-        P_WASM["WASM 插件（CATEGORY_MUSIC，零常驻进程）<br/>lyrics（LRCLIB） · music-discover（ListenBrainz / Last.fm / Apple Music RSS / Scrobble）<br/>music-netease · music-qq（扫码/Cookie config_page · 元数据 · 发现 · 歌单 · 歌词）"]
-        P_Proc["Go 进程插件（CATEGORY_MUSIC，仅流式/任意地址/purego 刚需）<br/>music-youtube（yt-dlp 流式） · music-sources（slskd[容器] / deemix / Tidarr）<br/>audio-analysis（可选：purego ONNX） · subsonic（可选：FLAC 流式网关）"]
+        P_WASM["WASM 插件（CATEGORY_MUSIC，零常驻进程）<br/>lyrics（LRCLIB） · music-discover（ListenBrainz / Last.fm / Apple Music RSS / Scrobble）<br/>music-netease · music-qq（ACCOUNT_LINK 扫码/短信/Cookie · 元数据 · 发现 · 歌单 · 歌词）"]
+        P_Proc["Go 进程插件（CATEGORY_MUSIC，仅流式/任意地址/purego 刚需）<br/>music-youtube（ACCOUNT_LINK 设备码/Cookies · bgutil PO Token 容器 · yt-dlp）<br/>music-sources（slskd[容器] / deemix / Tidarr） · audio-analysis（purego ONNX） · subsonic"]
     end
 
     subgraph Cloud["mavio.dev"]
@@ -68,10 +68,10 @@ flowchart TB
 | `libs/proto/mavio/{playback,library,music}/v1/` | Protobuf 契约（`edition = "2023"`） | 持久队列 `PlayQueueService` 与 `MusicJam` 归入 `playback/v1`；智能歌单 `SmartPlaylistService` 归入 `library/v1`；音乐专属 `FlowService`、`MusicStatsService`、`MusicLibraryService` 放入 `music/v1`；`plugin/v1` 新增 `CATEGORY_MUSIC` |
 | `plugins/scraper-musicbrainz` | 升级现有 WASM 插件（`CATEGORY_METADATA`，音乐 `metadataKinds`） | 默认接入公共只读镜像池，支持切换官方服务、自建镜像或自定义静态目录，内置全局请求预算控制 |
 | `plugins/lyrics` | 新增 WASM 插件（`CATEGORY_MUSIC`，`LYRICS_PROVIDER`） | 开放、免登录同步/逐字歌词源（LRCLIB 及其他公开歌词源），按媒体库设置自动落盘 `.lrc` / `.elrc` |
-| `plugins/music-discover` | 新增 WASM 插件（`CATEGORY_MUSIC`，`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`GENRE_PROVIDER`、`EVENT_CONSUMER`） | 国际开放发现与 Scrobble：聚合 ListenBrainz 与 Last.fm（相似艺人、曲目热度、每周精选、新发行、历史冷启动及按用户 `track.played` Scrobble）、Apple Music RSS / iTunes 榜单及可选演出信息 |
-| `plugins/music-netease` | 可选 WASM 插件（`CATEGORY_MUSIC`，`METADATA_PROVIDER`、`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`LYRICS_PROVIDER`、`HTTP_HANDLER`，可选 `MEDIA_SOURCE_PROVIDER`） | 网易云音乐独立平台插件（零常驻进程，固定 `http_hosts` + 宿主代理）：默认自动游客态免登，自带 `config_page` 支持**二维码扫码 / Cookie 登录**并持久化到 `/data`（通过 `Mavio-User-Id` 同时支持管理员级抗风控凭据与每用户私人歌单同步）；一站式提供中文元数据/别名、榜单、歌单同步、原生 `yrc` 逐字 + `tlyric` 翻译 + `romalrc` 罗马音歌词与试听直链 |
-| `plugins/music-qq` | 可选 WASM 插件（`CATEGORY_MUSIC`，`METADATA_PROVIDER`、`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`LYRICS_PROVIDER`、`HTTP_HANDLER`，可选 `MEDIA_SOURCE_PROVIDER`） | QQ 音乐独立平台插件（零常驻进程，固定 `http_hosts` + 宿主代理）：默认公开接口免登，自带 `config_page` 支持**二维码扫码 / Cookie 登录**并持久化到 `/data`（管理员与每用户隔离）；一站式提供中文元数据/别名、榜单、歌单同步、`.lrc`/`qrc` 逐字翻译歌词与试听直链 |
-| `plugins/music-youtube` | 可选 Go 进程插件（`CATEGORY_MUSIC`，`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`LYRICS_PROVIDER`、`MEDIA_SOURCE_PROVIDER`、`HTTP_HANDLER`，可选兜底 `INDEXER_PROVIDER`/`DOWNLOAD_CLIENT_PROVIDER`） | YouTube Music 独立平台插件（因需调用 `yt-dlp` 与音频流转发而采用进程运行时）：InnerTube 榜单、搜索、单曲关联电台与公开歌单默认免登；提供歌词、`yt-dlp` 零落盘完整试听（以及默认关闭、按需开启的最低优先级冷门/Live 兜底下载）；统一管理可选代理、Google Cookie/OAuth 与 PO Token |
+| `plugins/music-discover` | 新增 WASM 插件（`CATEGORY_MUSIC`，`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`GENRE_PROVIDER`、`EVENT_CONSUMER`、`ACCOUNT_LINK`） | 国际开放发现与 Scrobble：聚合 ListenBrainz（Token 绑定与在线校验）与 Last.fm（OAuth/Session 绑定），提供相似艺人、曲目热度、每周精选、新发行、历史冷启动及按用户 `track.played` Scrobble、Apple Music RSS / iTunes 榜单及可选演出信息 |
+| `plugins/music-netease` | 可选 WASM 插件（`CATEGORY_MUSIC`，`METADATA_PROVIDER`、`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`LYRICS_PROVIDER`、`ACCOUNT_LINK`，可选 `MEDIA_SOURCE_PROVIDER`） | 网易云音乐独立平台插件（零常驻进程，固定 `http_hosts` + 宿主代理）：默认自动游客态免登；原生 `ACCOUNT_LINK` 登录支持真实**二维码扫码**（实时展示待扫码/已扫码头像昵称/确认完成）、**短信验证码登录**与折叠的手动 `MUSIC_U` Cookie 导入，凭据由服务端按用户加密托管并支持家庭共享兜底；一站式提供中文元数据/别名、榜单、歌单同步、原生 `yrc` 逐字 + `tlyric` 翻译 + `romalrc` 罗马音歌词与试听直链 |
+| `plugins/music-qq` | 可选 WASM 插件（`CATEGORY_MUSIC`，`METADATA_PROVIDER`、`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`LYRICS_PROVIDER`、`ACCOUNT_LINK`，可选 `MEDIA_SOURCE_PROVIDER`） | QQ 音乐独立平台插件（零常驻进程，固定 `http_hosts` + 宿主代理）：默认公开接口免登；原生 `ACCOUNT_LINK` 登录支持 **QQ 扫码 / 微信扫码**双通道、后台凭据自动续期与智能 Cookie 粘贴回退，凭据由服务端按用户加密托管并支持家庭共享兜底；一站式提供中文元数据/别名、榜单、歌单同步、`.lrc`/`qrc` 逐字翻译歌词与试听直链 |
+| `plugins/music-youtube` | 可选 Go 进程插件（`CATEGORY_MUSIC`，`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`LYRICS_PROVIDER`、`MEDIA_SOURCE_PROVIDER`、`ACCOUNT_LINK`，可选兜底 `INDEXER_PROVIDER`/`DOWNLOAD_CLIENT_PROVIDER`） | YouTube Music 独立平台插件（因需调用 `yt-dlp` 与音频流转发而采用进程运行时）：InnerTube 榜单、搜索、单曲关联电台与公开歌单默认免登；提供歌词、`yt-dlp` 零落盘完整试听（以及默认关闭的最低优先级冷门/Live 兜底下载）；原生 `ACCOUNT_LINK` 支持 **YouTube TV 设备码 OAuth**（含 `refresh_token` 自动续期）、浏览器 `cookies.txt` 导入校验、可选 `bgutil-ytdlp-pot-provider` 容器依赖自动注入 PO Token 及实时健康诊断 |
 | `plugins/music-sources` | 新增 Go 进程插件（`CATEGORY_MUSIC`，`INDEXER_PROVIDER`、`DOWNLOAD_CLIENT_PROVIDER`、`MEDIA_SOURCE_PROVIDER`） | 音乐专有下载与官方片段试听（因需连接管理员自定义的任意服务地址而采用进程运行时）：对接 `slskd`（支持 `libs/containers` 托管容器）、`deemix`（含免登 30 秒 Deezer/iTunes 官方片段）、`Tidarr` 及用户自托管外部音乐下载服务适配 |
 | `plugins/audio-analysis` | 可选 Go 进程插件（`CATEGORY_MUSIC`，`EVENT_CONSUMER`、`TASK_RUNNER` + 宿主 API） | `CGO_ENABLED=0` Go 子进程插件（因需 `purego` 加载 ONNX Runtime 而采用进程运行时，复用 `plugins/speech/ort.go` 模式），运行本地 MusiCNN 声学嵌入模型，驱动 Song Radio、Bridge Two Songs、By Ear 与 Smart Repeat |
 | `plugins/subsonic` | 可选 Go 进程插件（`CATEGORY_MUSIC`，`HTTP_HANDLER` + 宿主 API） | 提供 OpenSubsonic 兼容 API（因需流式转发超过 WASM 16 MiB 缓冲上限的无损音频而采用进程运行时，与 `plugins/dlna` 对称） |
@@ -113,7 +113,7 @@ flowchart TB
 * **多插件协同补齐**：
   1. `scraper-musicbrainz`（`METADATA_PROVIDER`，`metadataKinds: [MUSIC_ARTIST, MUSIC_ALBUM, TRACK]`）负责权威曲目表、发行组、版本、厂牌、ISRC 与 Cover Art Archive 封面；
   2. `scraper-theaudiodb`（`METADATA_PROVIDER`，`metadataKinds: [MUSIC_ARTIST, MUSIC_ALBUM]`）补齐艺人简介与专辑评论，`scraper-fanart`（`IMAGE_PROVIDER`，`metadataKinds` 含 `MUSIC_ARTIST` 与 `MUSIC_ALBUM`）依据 MBID 补齐背景图、Logo 与光盘图——三者均通过 `metadataKinds` 与影视/图书/JAV 库自动隔离；
-  3. 可选独立平台插件 `music-netease` 与 `music-qq` 补齐华语/东亚元数据、歌手别名、曲目热度及原生逐字双语歌词（`yrc`/`tlyric`/`romalrc`、`qrc`），`music-youtube` 提供 YouTube Music 榜单、关联电台、歌词与试听——各平台在自身插件内统一管理一次登录（`config_page`）与可选代理；
+  3. 可选独立平台插件 `music-netease` 与 `music-qq` 补齐华语/东亚元数据、歌手别名、曲目热度及原生逐字双语歌词（`yrc`/`tlyric`/`romalrc`、`qrc`），`music-youtube` 提供 YouTube Music 榜单、关联电台、歌词与试听——各平台在自身插件内共享同一代理与统一的 `CAPABILITY_ACCOUNT_LINK` 登录能力（[插件平台 §8.18](plugins.zh-CN.md#818-外部账号关联capability_account_link)），由每位用户在「设置 → 音乐账号」中自主绑定（并支持管理员开启家庭共享兜底）；
   4. `music-discover` 补充 ListenBrainz / Last.fm 曲目热度、相似艺人、新专雷达、Apple Music RSS / iTunes 榜单、附近巡演与按用户 Scrobble；
   5. `lyrics` 从 LRCLIB 等开放源免登检索同步/逐字歌词（并与已安装平台插件的 `LYRICS_PROVIDER` 按媒体库提供者顺序协同），按设置写回 `.lrc` / `.elrc`；当用户开启歌词翻译时，复用服务端的 `SUBTITLE_TRANSLATOR` / `AI_GATEWAY`（`plugins/ai`）为外语歌词生成双语翻译行。
 

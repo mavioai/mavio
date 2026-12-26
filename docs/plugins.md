@@ -210,6 +210,18 @@ Conversations of the assistant ([Assistant §6](assistant.md#6-ai-path)) also ca
 ### 8.17 Challenge Solvers
 `CHALLENGE_SOLVER` solves the challenges of sites behind Cloudflare or DDoS-Guard ([Architecture §17.2](architecture.md#172-challenge-solvers)). `ChallengeSolverService.Solve` takes a URL, a method (GET, or POST with its form body and content type), the proxy to solve through and a timeout, and returns the cookies (name, value, domain, path) that pass the challenge, the user agent they were obtained with and the solver that solved it. Other plugins never call it: they call `HostService.SolveChallenge` with a proxy's ID, which the server resolves and passes on to the ready solver plugins in turn; it answers unavailable when there is none. `plugins/solvers` provides it with FlareSolverr (§12).
 
+### 8.18 External Account Linking (`CAPABILITY_ACCOUNT_LINK`)
+`ACCOUNT_LINK` lets any plugin expose structured, interactive external-service sign-in flows (QR code scan, OAuth Device Code, OAuth URL, SMS/OTP prompt, API token, or Cookie / `cookies.txt` import) without custom HTML `config_page` hacks, working identically across Web, Desktop, Mobile and TV clients.
+
+* **Stateless unary plugin contract (`mavio.plugin.v1.AccountLinkService`)**: designed for both multi-instance WASM plugins and process plugins.
+  * `ListAccountProviders` declares the provider slot(s) offered by the plugin (e.g., `netease`, `qq`, `youtube`, `lastfm`, `listenbrainz`), their display names, supported login methods and whether shared family fallback is supported.
+  * `StartAccountLogin`, `PollAccountLogin` and `AnswerAccountLogin` drive an opaque-state step machine returning QR payloads (URL text or PNG image bytes), Device Code payloads, OAuth URLs, interactive prompts, scanned profile previews (avatar and nickname), recommended poll intervals and — on success — an `AccountCredentialResult` (`credential_json`, `profile`, `expires_at`).
+  * `VerifyAccount` validates a stored credential, returns fresh profile/VIP status and structured diagnostics, and may return a refreshed credential; `RefreshAccount` renews expiring credentials (such as OAuth `refresh_token` or QQ Music session keys).
+* **Server-managed encrypted storage & family fallback (`mavio.user.v1.AccountLinkService`)**:
+  * The server drives polling and streams real-time login progress to clients via `WatchLinkedAccountLogin` (plus `GetLinkedAccountLogin`), strips raw secrets before forwarding status to clients, and stores credentials encrypted at rest (AES-GCM with a key derived from the server's identity key and bound to `(plugin_id, provider, user_id)`) in `plugin_account_credentials` (`libs/store`), included automatically in server backups and purged when the plugin is uninstalled.
+  * Every signed-in user manages their own linked accounts; administrators may additionally link a **family shared account** (`user_id = NULL`) and toggle `allow_shared_fallback`. When a user has not linked their own account for a provider, server calls fall back to the shared account if enabled; linking a personal account always overrides the shared account for that user.
+* **Transparent per-user credential delivery**: when invoking any capability RPC on a plugin declaring `CAPABILITY_ACCOUNT_LINK`, the host resolves the calling user's effective credentials (personal > shared fallback > anonymous) and injects them via Connect request headers (`Mavio-Account-User-Id` and base64-encoded JSON map `Mavio-Account-Credentials`), read inside plugins via `guest.AccountCredential(ctx, provider)` and `guest.AccountUserID(ctx)`. WASM instances remain completely stateless and keep no user secrets in memory.
+
 ## 9. Runtime Differences
 | | WASM | Process |
 | :--- | :--- | :--- |
