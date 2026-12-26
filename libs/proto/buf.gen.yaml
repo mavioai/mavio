@@ -4,6 +4,7 @@ managed:
   enabled: true
   disable:
     - module: buf.build/bufbuild/protovalidate
+    - module: buf.build/googleapis/googleapis
   override:
     - file_option: go_package_prefix
       value: github.com/mavioai/mavio/libs/proto/gen/go
@@ -17,7 +18,6 @@ plugins:
     out: gen/go
     opt:
       - paths=source_relative
-      - simple
   # TypeScript for the web UI (libs/client-ts): messages and service
   # descriptors of protobuf-es, which connect-es uses directly; the imported
   # protovalidate options are generated too, as the descriptors import them.
@@ -55,18 +55,20 @@ plugins:
     include_imports: true
   - local: ["uv", "run", "--frozen", "--package", "mavio-proto", "protoc-gen-connect-python"]
     out: gen/python/src
-  # One OpenAPI document of the Connect services the server serves, without
-  # the plugin contracts, embedded by package openapi and served at
-  # /api/spec.json. It runs by version rather than as a tool of this module, so
-  # that its dependencies stay out of the module plugins import.
-  - local: ["go", "run", "github.com/sudorandom/protoc-gen-connect-openapi@v0.27.3"]
+  # One OpenAPI document of the REST API (google.api.http bindings) the
+  # server serves, without the plugin or cloud contracts, embedded by
+  # package openapi and served at /api/spec.json. It runs by version rather
+  # than as a tool of this module, so that its dependencies stay out of the
+  # module plugins import.
+  - local: ["go", "run", "connectrpc.com/protoc-gen-connect-openapi@v0.31.0"]
     out: openapi/gen
     strategy: all
     opt:
       - base=openapi/base.yaml
       - path=mavio.openapi.json
       - format=json
-      - content-types=json
+      - features=google.api.http
+      - with-service-descriptions
       - short-service-tags
       - trim-unused-types
       - services=mavio.acquisition.v1.*
@@ -75,6 +77,7 @@ plugins:
       - services=mavio.hub.v1.*
       - services=mavio.jav.v1.*
       - services=mavio.library.v1.*
+      - services=mavio.music.v1.*
       - services=mavio.playback.v1.*
       - services=mavio.session.v1.*
       - services=mavio.storage.v1.*

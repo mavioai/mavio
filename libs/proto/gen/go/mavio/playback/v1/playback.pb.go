@@ -9,6 +9,7 @@ package playbackv1
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -6135,7 +6136,7 @@ var File_mavio_playback_v1_playback_proto protoreflect.FileDescriptor
 
 const file_mavio_playback_v1_playback_proto_rawDesc = "" +
 	"\n" +
-	" mavio/playback/v1/playback.proto\x12\x11mavio.playback.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1cmavio/library/v1/media.proto\"\xc1\x05\n" +
+	" mavio/playback/v1/playback.proto\x12\x11mavio.playback.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1cmavio/library/v1/media.proto\"\xc1\x05\n" +
 	"\x12ClientCapabilities\x12\x1b\n" +
 	"\x04name\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18@R\x04name\x12;\n" +
 	"\x15max_streaming_bitrate\x18\x02 \x01(\x03B\a\xbaH\x04\"\x02(\x00R\x13maxStreamingBitrate\x125\n" +
@@ -6450,21 +6451,22 @@ const file_mavio_playback_v1_playback_proto_rawDesc = "" +
 	"\x17REPEAT_MODE_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fREPEAT_MODE_OFF\x10\x01\x12\x13\n" +
 	"\x0fREPEAT_MODE_ALL\x10\x02\x12\x13\n" +
-	"\x0fREPEAT_MODE_ONE\x10\x032\xaa\a\n" +
-	"\x0fPlaybackService\x12b\n" +
-	"\rStartPlayback\x12'.mavio.playback.v1.StartPlaybackRequest\x1a(.mavio.playback.v1.StartPlaybackResponse\x12e\n" +
-	"\x0eReportProgress\x12(.mavio.playback.v1.ReportProgressRequest\x1a).mavio.playback.v1.ReportProgressResponse\x12_\n" +
-	"\fStopPlayback\x12&.mavio.playback.v1.StopPlaybackRequest\x1a'.mavio.playback.v1.StopPlaybackResponse\x12\x85\x01\n" +
-	"\x17SelectSecondarySubtitle\x121.mavio.playback.v1.SelectSecondarySubtitleRequest\x1a2.mavio.playback.v1.SelectSecondarySubtitleResponse\"\x03\x90\x02\x02\x12^\n" +
+	"\x0fREPEAT_MODE_ONE\x10\x032\x84\n" +
 	"\n" +
-	"ListIntros\x12$.mavio.playback.v1.ListIntrosRequest\x1a%.mavio.playback.v1.ListIntrosResponse\"\x03\x90\x02\x01\x12p\n" +
-	"\x10ListMediaSources\x12*.mavio.playback.v1.ListMediaSourcesRequest\x1a+.mavio.playback.v1.ListMediaSourcesResponse\"\x03\x90\x02\x01\x12\x82\x01\n" +
-	"\x16GetTranscodingSettings\x120.mavio.playback.v1.GetTranscodingSettingsRequest\x1a1.mavio.playback.v1.GetTranscodingSettingsResponse\"\x03\x90\x02\x01\x12\x8b\x01\n" +
-	"\x19UpdateTranscodingSettings\x123.mavio.playback.v1.UpdateTranscodingSettingsRequest\x1a4.mavio.playback.v1.UpdateTranscodingSettingsResponse\"\x03\x90\x02\x022\xc3\x02\n" +
-	"\x10PlayQueueService\x12d\n" +
-	"\fGetPlayQueue\x12&.mavio.playback.v1.GetPlayQueueRequest\x1a'.mavio.playback.v1.GetPlayQueueResponse\"\x03\x90\x02\x01\x12b\n" +
-	"\rSavePlayQueue\x12'.mavio.playback.v1.SavePlayQueueRequest\x1a(.mavio.playback.v1.SavePlayQueueResponse\x12e\n" +
-	"\x0eClearPlayQueue\x12(.mavio.playback.v1.ClearPlayQueueRequest\x1a).mavio.playback.v1.ClearPlayQueueResponseB\xd5\x01\n" +
+	"\x0fPlaybackService\x12|\n" +
+	"\rStartPlayback\x12'.mavio.playback.v1.StartPlaybackRequest\x1a(.mavio.playback.v1.StartPlaybackResponse\"\x18\x82\xd3\xe4\x93\x02\x12:\x01*\"\r/v1/playbacks\x12\x96\x01\n" +
+	"\x0eReportProgress\x12(.mavio.playback.v1.ReportProgressRequest\x1a).mavio.playback.v1.ReportProgressResponse\"/\x82\xd3\xe4\x93\x02):\x01*\"$/v1/playbacks/{playback_id}:progress\x12\x8c\x01\n" +
+	"\fStopPlayback\x12&.mavio.playback.v1.StopPlaybackRequest\x1a'.mavio.playback.v1.StopPlaybackResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /v1/playbacks/{playback_id}:stop\x12\xc3\x01\n" +
+	"\x17SelectSecondarySubtitle\x121.mavio.playback.v1.SelectSecondarySubtitleRequest\x1a2.mavio.playback.v1.SelectSecondarySubtitleResponse\"A\x82\xd3\xe4\x93\x028:\x01*\"3/v1/playbacks/{playback_id}:selectSecondarySubtitle\x90\x02\x02\x12\x80\x01\n" +
+	"\n" +
+	"ListIntros\x12$.mavio.playback.v1.ListIntrosRequest\x1a%.mavio.playback.v1.ListIntrosResponse\"%\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/items/{item_id}/intros\x90\x02\x01\x12\x99\x01\n" +
+	"\x10ListMediaSources\x12*.mavio.playback.v1.ListMediaSourcesRequest\x1a+.mavio.playback.v1.ListMediaSourcesResponse\",\x82\xd3\xe4\x93\x02#\x12!/v1/items/{item_id}/media-sources\x90\x02\x01\x12\xab\x01\n" +
+	"\x16GetTranscodingSettings\x120.mavio.playback.v1.GetTranscodingSettingsRequest\x1a1.mavio.playback.v1.GetTranscodingSettingsResponse\",\x82\xd3\xe4\x93\x02#\x12!/v1/playback/settings/transcoding\x90\x02\x01\x12\xb7\x01\n" +
+	"\x19UpdateTranscodingSettings\x123.mavio.playback.v1.UpdateTranscodingSettingsRequest\x1a4.mavio.playback.v1.UpdateTranscodingSettingsResponse\"/\x82\xd3\xe4\x93\x02&:\x01*\x1a!/v1/playback/settings/transcoding\x90\x02\x022\x8f\x03\n" +
+	"\x10PlayQueueService\x12{\n" +
+	"\fGetPlayQueue\x12&.mavio.playback.v1.GetPlayQueueRequest\x1a'.mavio.playback.v1.GetPlayQueueResponse\"\x1a\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/play-queues\x90\x02\x01\x12~\n" +
+	"\rSavePlayQueue\x12'.mavio.playback.v1.SavePlayQueueRequest\x1a(.mavio.playback.v1.SavePlayQueueResponse\"\x1a\x82\xd3\xe4\x93\x02\x14:\x01*\x1a\x0f/v1/play-queues\x12~\n" +
+	"\x0eClearPlayQueue\x12(.mavio.playback.v1.ClearPlayQueueRequest\x1a).mavio.playback.v1.ClearPlayQueueResponse\"\x17\x82\xd3\xe4\x93\x02\x11*\x0f/v1/play-queuesB\xd5\x01\n" +
 	"\x15com.mavio.playback.v1B\rPlaybackProtoP\x01ZGgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/playback/v1;playbackv1\xa2\x02\x03MPX\xaa\x02\x11Mavio.Playback.V1\xca\x02\x11Mavio\\Playback\\V1\xe2\x02\x1dMavio\\Playback\\V1\\GPBMetadata\xea\x02\x13Mavio::Playback::V1b\beditionsp\xe8\a"
 
 var file_mavio_playback_v1_playback_proto_enumTypes = make([]protoimpl.EnumInfo, 12)

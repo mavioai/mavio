@@ -5,20 +5,11 @@
 package pluginv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// EpisodeListProviderServiceName is the fully-qualified name of the EpisodeListProviderService
@@ -26,17 +17,28 @@ const (
 	EpisodeListProviderServiceName = "mavio.plugin.v1.EpisodeListProviderService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// EpisodeListProviderServiceListEpisodesProcedure is the fully-qualified name of the
+	// EpisodeListProviderServiceListEpisodesProcedure is the procedure name of the
 	// EpisodeListProviderService's ListEpisodes RPC.
 	EpisodeListProviderServiceListEpisodesProcedure = "/mavio.plugin.v1.EpisodeListProviderService/ListEpisodes"
+)
+
+var (
+	episodeListProviderServiceListEpisodesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_episode_list_proto.Services().ByName("EpisodeListProviderService").Methods().ByName("ListEpisodes"),
+			Procedure:        EpisodeListProviderServiceListEpisodesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // EpisodeListProviderServiceClient is a client for the mavio.plugin.v1.EpisodeListProviderService
@@ -48,38 +50,10 @@ type EpisodeListProviderServiceClient interface {
 }
 
 // NewEpisodeListProviderServiceClient constructs a client for the
-// mavio.plugin.v1.EpisodeListProviderService service. By default, it uses the Connect protocol with
-// the binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To use
-// the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewEpisodeListProviderServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) EpisodeListProviderServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	episodeListProviderServiceMethods := v1.File_mavio_plugin_v1_episode_list_proto.Services().ByName("EpisodeListProviderService").Methods()
-	return &episodeListProviderServiceClient{
-		listEpisodes: connect.NewClient[v1.ListEpisodesRequest, v1.ListEpisodesResponse](
-			httpClient,
-			baseURL+EpisodeListProviderServiceListEpisodesProcedure,
-			connect.WithSchema(episodeListProviderServiceMethods.ByName("ListEpisodes")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// episodeListProviderServiceClient implements EpisodeListProviderServiceClient.
-type episodeListProviderServiceClient struct {
-	listEpisodes *connect.Client[v1.ListEpisodesRequest, v1.ListEpisodesResponse]
-}
-
-// ListEpisodes calls mavio.plugin.v1.EpisodeListProviderService.ListEpisodes.
-func (c *episodeListProviderServiceClient) ListEpisodes(ctx context.Context, req *v1.ListEpisodesRequest) (*v1.ListEpisodesResponse, error) {
-	response, err := c.listEpisodes.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// mavio.plugin.v1.EpisodeListProviderService service. Multiple service clients may share a single
+// connect.Client.
+func NewEpisodeListProviderServiceClient(client *connect.Client) EpisodeListProviderServiceClient {
+	return &episodeListProviderServiceClient{client: client}
 }
 
 // EpisodeListProviderServiceHandler is an implementation of the
@@ -90,33 +64,46 @@ type EpisodeListProviderServiceHandler interface {
 	ListEpisodes(context.Context, *v1.ListEpisodesRequest) (*v1.ListEpisodesResponse, error)
 }
 
-// NewEpisodeListProviderServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewEpisodeListProviderServiceHandler(svc EpisodeListProviderServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	episodeListProviderServiceMethods := v1.File_mavio_plugin_v1_episode_list_proto.Services().ByName("EpisodeListProviderService").Methods()
-	episodeListProviderServiceListEpisodesHandler := connect.NewUnaryHandlerSimple(
-		EpisodeListProviderServiceListEpisodesProcedure,
-		svc.ListEpisodes,
-		connect.WithSchema(episodeListProviderServiceMethods.ByName("ListEpisodes")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterEpisodeListProviderServiceHandler registers svc as the
+// mavio.plugin.v1.EpisodeListProviderService implementation on server.
+func RegisterEpisodeListProviderServiceHandler(server *connect.Server, svc EpisodeListProviderServiceHandler) {
+	adapter := episodeListProviderServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: episodeListProviderServiceListEpisodesSpec(), Handler: adapter.listEpisodes},
 	)
-	return "/mavio.plugin.v1.EpisodeListProviderService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case EpisodeListProviderServiceListEpisodesProcedure:
-			episodeListProviderServiceListEpisodesHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedEpisodeListProviderServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedEpisodeListProviderServiceHandler struct{}
 
 func (UnimplementedEpisodeListProviderServiceHandler) ListEpisodes(context.Context, *v1.ListEpisodesRequest) (*v1.ListEpisodesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.EpisodeListProviderService.ListEpisodes is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.EpisodeListProviderService.ListEpisodes is not implemented")
+}
+
+type episodeListProviderServiceClient struct {
+	client *connect.Client
+}
+
+func (c *episodeListProviderServiceClient) ListEpisodes(ctx context.Context, req *v1.ListEpisodesRequest) (*v1.ListEpisodesResponse, error) {
+	var res v1.ListEpisodesResponse
+	if err := c.client.CallUnary(ctx, episodeListProviderServiceListEpisodesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type episodeListProviderServiceHandler struct {
+	svc EpisodeListProviderServiceHandler
+}
+
+func (h episodeListProviderServiceHandler) listEpisodes(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListEpisodesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListEpisodes(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

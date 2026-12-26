@@ -5,49 +5,78 @@
 package libraryv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// CollectionServiceName is the fully-qualified name of the CollectionService service.
 	CollectionServiceName = "mavio.library.v1.CollectionService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// CollectionServiceCreateCollectionProcedure is the fully-qualified name of the CollectionService's
+	// CollectionServiceCreateCollectionProcedure is the procedure name of the CollectionService's
 	// CreateCollection RPC.
 	CollectionServiceCreateCollectionProcedure = "/mavio.library.v1.CollectionService/CreateCollection"
-	// CollectionServiceUpdateCollectionProcedure is the fully-qualified name of the CollectionService's
+	// CollectionServiceUpdateCollectionProcedure is the procedure name of the CollectionService's
 	// UpdateCollection RPC.
 	CollectionServiceUpdateCollectionProcedure = "/mavio.library.v1.CollectionService/UpdateCollection"
-	// CollectionServiceDeleteCollectionProcedure is the fully-qualified name of the CollectionService's
+	// CollectionServiceDeleteCollectionProcedure is the procedure name of the CollectionService's
 	// DeleteCollection RPC.
 	CollectionServiceDeleteCollectionProcedure = "/mavio.library.v1.CollectionService/DeleteCollection"
-	// CollectionServiceAddToCollectionProcedure is the fully-qualified name of the CollectionService's
+	// CollectionServiceAddToCollectionProcedure is the procedure name of the CollectionService's
 	// AddToCollection RPC.
 	CollectionServiceAddToCollectionProcedure = "/mavio.library.v1.CollectionService/AddToCollection"
-	// CollectionServiceRemoveFromCollectionProcedure is the fully-qualified name of the
-	// CollectionService's RemoveFromCollection RPC.
+	// CollectionServiceRemoveFromCollectionProcedure is the procedure name of the CollectionService's
+	// RemoveFromCollection RPC.
 	CollectionServiceRemoveFromCollectionProcedure = "/mavio.library.v1.CollectionService/RemoveFromCollection"
+)
+
+var (
+	collectionServiceCreateCollectionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_collection_proto.Services().ByName("CollectionService").Methods().ByName("CreateCollection"),
+			Procedure:  CollectionServiceCreateCollectionProcedure,
+		}
+	})
+	collectionServiceUpdateCollectionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_collection_proto.Services().ByName("CollectionService").Methods().ByName("UpdateCollection"),
+			Procedure:  CollectionServiceUpdateCollectionProcedure,
+		}
+	})
+	collectionServiceDeleteCollectionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_collection_proto.Services().ByName("CollectionService").Methods().ByName("DeleteCollection"),
+			Procedure:  CollectionServiceDeleteCollectionProcedure,
+		}
+	})
+	collectionServiceAddToCollectionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_collection_proto.Services().ByName("CollectionService").Methods().ByName("AddToCollection"),
+			Procedure:  CollectionServiceAddToCollectionProcedure,
+		}
+	})
+	collectionServiceRemoveFromCollectionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_collection_proto.Services().ByName("CollectionService").Methods().ByName("RemoveFromCollection"),
+			Procedure:  CollectionServiceRemoveFromCollectionProcedure,
+		}
+	})
 )
 
 // CollectionServiceClient is a client for the mavio.library.v1.CollectionService service.
@@ -61,101 +90,9 @@ type CollectionServiceClient interface {
 }
 
 // NewCollectionServiceClient constructs a client for the mavio.library.v1.CollectionService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewCollectionServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) CollectionServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	collectionServiceMethods := v1.File_mavio_library_v1_collection_proto.Services().ByName("CollectionService").Methods()
-	return &collectionServiceClient{
-		createCollection: connect.NewClient[v1.CreateCollectionRequest, v1.CreateCollectionResponse](
-			httpClient,
-			baseURL+CollectionServiceCreateCollectionProcedure,
-			connect.WithSchema(collectionServiceMethods.ByName("CreateCollection")),
-			connect.WithClientOptions(opts...),
-		),
-		updateCollection: connect.NewClient[v1.UpdateCollectionRequest, v1.UpdateCollectionResponse](
-			httpClient,
-			baseURL+CollectionServiceUpdateCollectionProcedure,
-			connect.WithSchema(collectionServiceMethods.ByName("UpdateCollection")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteCollection: connect.NewClient[v1.DeleteCollectionRequest, v1.DeleteCollectionResponse](
-			httpClient,
-			baseURL+CollectionServiceDeleteCollectionProcedure,
-			connect.WithSchema(collectionServiceMethods.ByName("DeleteCollection")),
-			connect.WithClientOptions(opts...),
-		),
-		addToCollection: connect.NewClient[v1.AddToCollectionRequest, v1.AddToCollectionResponse](
-			httpClient,
-			baseURL+CollectionServiceAddToCollectionProcedure,
-			connect.WithSchema(collectionServiceMethods.ByName("AddToCollection")),
-			connect.WithClientOptions(opts...),
-		),
-		removeFromCollection: connect.NewClient[v1.RemoveFromCollectionRequest, v1.RemoveFromCollectionResponse](
-			httpClient,
-			baseURL+CollectionServiceRemoveFromCollectionProcedure,
-			connect.WithSchema(collectionServiceMethods.ByName("RemoveFromCollection")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// collectionServiceClient implements CollectionServiceClient.
-type collectionServiceClient struct {
-	createCollection     *connect.Client[v1.CreateCollectionRequest, v1.CreateCollectionResponse]
-	updateCollection     *connect.Client[v1.UpdateCollectionRequest, v1.UpdateCollectionResponse]
-	deleteCollection     *connect.Client[v1.DeleteCollectionRequest, v1.DeleteCollectionResponse]
-	addToCollection      *connect.Client[v1.AddToCollectionRequest, v1.AddToCollectionResponse]
-	removeFromCollection *connect.Client[v1.RemoveFromCollectionRequest, v1.RemoveFromCollectionResponse]
-}
-
-// CreateCollection calls mavio.library.v1.CollectionService.CreateCollection.
-func (c *collectionServiceClient) CreateCollection(ctx context.Context, req *v1.CreateCollectionRequest) (*v1.CreateCollectionResponse, error) {
-	response, err := c.createCollection.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateCollection calls mavio.library.v1.CollectionService.UpdateCollection.
-func (c *collectionServiceClient) UpdateCollection(ctx context.Context, req *v1.UpdateCollectionRequest) (*v1.UpdateCollectionResponse, error) {
-	response, err := c.updateCollection.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteCollection calls mavio.library.v1.CollectionService.DeleteCollection.
-func (c *collectionServiceClient) DeleteCollection(ctx context.Context, req *v1.DeleteCollectionRequest) (*v1.DeleteCollectionResponse, error) {
-	response, err := c.deleteCollection.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AddToCollection calls mavio.library.v1.CollectionService.AddToCollection.
-func (c *collectionServiceClient) AddToCollection(ctx context.Context, req *v1.AddToCollectionRequest) (*v1.AddToCollectionResponse, error) {
-	response, err := c.addToCollection.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RemoveFromCollection calls mavio.library.v1.CollectionService.RemoveFromCollection.
-func (c *collectionServiceClient) RemoveFromCollection(ctx context.Context, req *v1.RemoveFromCollectionRequest) (*v1.RemoveFromCollectionResponse, error) {
-	response, err := c.removeFromCollection.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// service. Multiple service clients may share a single connect.Client.
+func NewCollectionServiceClient(client *connect.Client) CollectionServiceClient {
+	return &collectionServiceClient{client: client}
 }
 
 // CollectionServiceHandler is an implementation of the mavio.library.v1.CollectionService service.
@@ -168,80 +105,144 @@ type CollectionServiceHandler interface {
 	RemoveFromCollection(context.Context, *v1.RemoveFromCollectionRequest) (*v1.RemoveFromCollectionResponse, error)
 }
 
-// NewCollectionServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewCollectionServiceHandler(svc CollectionServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	collectionServiceMethods := v1.File_mavio_library_v1_collection_proto.Services().ByName("CollectionService").Methods()
-	collectionServiceCreateCollectionHandler := connect.NewUnaryHandlerSimple(
-		CollectionServiceCreateCollectionProcedure,
-		svc.CreateCollection,
-		connect.WithSchema(collectionServiceMethods.ByName("CreateCollection")),
-		connect.WithHandlerOptions(opts...),
+// RegisterCollectionServiceHandler registers svc as the mavio.library.v1.CollectionService
+// implementation on server.
+func RegisterCollectionServiceHandler(server *connect.Server, svc CollectionServiceHandler) {
+	adapter := collectionServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: collectionServiceCreateCollectionSpec(), Handler: adapter.createCollection},
+		connect.Method{Spec: collectionServiceUpdateCollectionSpec(), Handler: adapter.updateCollection},
+		connect.Method{Spec: collectionServiceDeleteCollectionSpec(), Handler: adapter.deleteCollection},
+		connect.Method{Spec: collectionServiceAddToCollectionSpec(), Handler: adapter.addToCollection},
+		connect.Method{Spec: collectionServiceRemoveFromCollectionSpec(), Handler: adapter.removeFromCollection},
 	)
-	collectionServiceUpdateCollectionHandler := connect.NewUnaryHandlerSimple(
-		CollectionServiceUpdateCollectionProcedure,
-		svc.UpdateCollection,
-		connect.WithSchema(collectionServiceMethods.ByName("UpdateCollection")),
-		connect.WithHandlerOptions(opts...),
-	)
-	collectionServiceDeleteCollectionHandler := connect.NewUnaryHandlerSimple(
-		CollectionServiceDeleteCollectionProcedure,
-		svc.DeleteCollection,
-		connect.WithSchema(collectionServiceMethods.ByName("DeleteCollection")),
-		connect.WithHandlerOptions(opts...),
-	)
-	collectionServiceAddToCollectionHandler := connect.NewUnaryHandlerSimple(
-		CollectionServiceAddToCollectionProcedure,
-		svc.AddToCollection,
-		connect.WithSchema(collectionServiceMethods.ByName("AddToCollection")),
-		connect.WithHandlerOptions(opts...),
-	)
-	collectionServiceRemoveFromCollectionHandler := connect.NewUnaryHandlerSimple(
-		CollectionServiceRemoveFromCollectionProcedure,
-		svc.RemoveFromCollection,
-		connect.WithSchema(collectionServiceMethods.ByName("RemoveFromCollection")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.library.v1.CollectionService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case CollectionServiceCreateCollectionProcedure:
-			collectionServiceCreateCollectionHandler.ServeHTTP(w, r)
-		case CollectionServiceUpdateCollectionProcedure:
-			collectionServiceUpdateCollectionHandler.ServeHTTP(w, r)
-		case CollectionServiceDeleteCollectionProcedure:
-			collectionServiceDeleteCollectionHandler.ServeHTTP(w, r)
-		case CollectionServiceAddToCollectionProcedure:
-			collectionServiceAddToCollectionHandler.ServeHTTP(w, r)
-		case CollectionServiceRemoveFromCollectionProcedure:
-			collectionServiceRemoveFromCollectionHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedCollectionServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedCollectionServiceHandler struct{}
 
 func (UnimplementedCollectionServiceHandler) CreateCollection(context.Context, *v1.CreateCollectionRequest) (*v1.CreateCollectionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.CollectionService.CreateCollection is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.CollectionService.CreateCollection is not implemented")
 }
 
 func (UnimplementedCollectionServiceHandler) UpdateCollection(context.Context, *v1.UpdateCollectionRequest) (*v1.UpdateCollectionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.CollectionService.UpdateCollection is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.CollectionService.UpdateCollection is not implemented")
 }
 
 func (UnimplementedCollectionServiceHandler) DeleteCollection(context.Context, *v1.DeleteCollectionRequest) (*v1.DeleteCollectionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.CollectionService.DeleteCollection is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.CollectionService.DeleteCollection is not implemented")
 }
 
 func (UnimplementedCollectionServiceHandler) AddToCollection(context.Context, *v1.AddToCollectionRequest) (*v1.AddToCollectionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.CollectionService.AddToCollection is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.CollectionService.AddToCollection is not implemented")
 }
 
 func (UnimplementedCollectionServiceHandler) RemoveFromCollection(context.Context, *v1.RemoveFromCollectionRequest) (*v1.RemoveFromCollectionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.CollectionService.RemoveFromCollection is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.CollectionService.RemoveFromCollection is not implemented")
+}
+
+type collectionServiceClient struct {
+	client *connect.Client
+}
+
+func (c *collectionServiceClient) CreateCollection(ctx context.Context, req *v1.CreateCollectionRequest) (*v1.CreateCollectionResponse, error) {
+	var res v1.CreateCollectionResponse
+	if err := c.client.CallUnary(ctx, collectionServiceCreateCollectionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *collectionServiceClient) UpdateCollection(ctx context.Context, req *v1.UpdateCollectionRequest) (*v1.UpdateCollectionResponse, error) {
+	var res v1.UpdateCollectionResponse
+	if err := c.client.CallUnary(ctx, collectionServiceUpdateCollectionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *collectionServiceClient) DeleteCollection(ctx context.Context, req *v1.DeleteCollectionRequest) (*v1.DeleteCollectionResponse, error) {
+	var res v1.DeleteCollectionResponse
+	if err := c.client.CallUnary(ctx, collectionServiceDeleteCollectionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *collectionServiceClient) AddToCollection(ctx context.Context, req *v1.AddToCollectionRequest) (*v1.AddToCollectionResponse, error) {
+	var res v1.AddToCollectionResponse
+	if err := c.client.CallUnary(ctx, collectionServiceAddToCollectionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *collectionServiceClient) RemoveFromCollection(ctx context.Context, req *v1.RemoveFromCollectionRequest) (*v1.RemoveFromCollectionResponse, error) {
+	var res v1.RemoveFromCollectionResponse
+	if err := c.client.CallUnary(ctx, collectionServiceRemoveFromCollectionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type collectionServiceHandler struct{ svc CollectionServiceHandler }
+
+func (h collectionServiceHandler) createCollection(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateCollectionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateCollection(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h collectionServiceHandler) updateCollection(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateCollectionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateCollection(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h collectionServiceHandler) deleteCollection(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteCollectionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteCollection(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h collectionServiceHandler) addToCollection(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AddToCollectionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AddToCollection(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h collectionServiceHandler) removeFromCollection(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RemoveFromCollectionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RemoveFromCollection(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

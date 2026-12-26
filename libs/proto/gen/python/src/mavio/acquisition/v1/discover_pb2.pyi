@@ -1,4 +1,5 @@
 from buf.validate import validate_pb2 as _validate_pb2
+from google.api import annotations_pb2 as _annotations_pb2
 from mavio.acquisition.v1 import import_list_pb2 as _import_list_pb2
 from mavio.acquisition.v1 import profile_pb2 as _profile_pb2
 from mavio.acquisition.v1 import request_pb2 as _request_pb2

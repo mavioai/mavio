@@ -3,16 +3,22 @@ edition = "2023";
 package mavio.library.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 
 // GenreService lists and edits the canonical genres items' genres map to.
 // Listing is open to every user; changes are for administrators.
 service GenreService {
   rpc ListGenres(ListGenresRequest) returns (ListGenresResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/genres"};
   }
   // UpdateGenre replaces a genre's names and aliases.
   rpc UpdateGenre(UpdateGenreRequest) returns (UpdateGenreResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/genres"
+      body: "*"
+    };
   }
 }
 

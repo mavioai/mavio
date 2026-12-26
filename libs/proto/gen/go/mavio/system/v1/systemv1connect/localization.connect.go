@@ -5,43 +5,61 @@
 package systemv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// LocalizationServiceName is the fully-qualified name of the LocalizationService service.
 	LocalizationServiceName = "mavio.system.v1.LocalizationService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// LocalizationServiceListCountriesProcedure is the fully-qualified name of the
-	// LocalizationService's ListCountries RPC.
+	// LocalizationServiceListCountriesProcedure is the procedure name of the LocalizationService's
+	// ListCountries RPC.
 	LocalizationServiceListCountriesProcedure = "/mavio.system.v1.LocalizationService/ListCountries"
-	// LocalizationServiceListLanguagesProcedure is the fully-qualified name of the
-	// LocalizationService's ListLanguages RPC.
+	// LocalizationServiceListLanguagesProcedure is the procedure name of the LocalizationService's
+	// ListLanguages RPC.
 	LocalizationServiceListLanguagesProcedure = "/mavio.system.v1.LocalizationService/ListLanguages"
-	// LocalizationServiceListRatingsProcedure is the fully-qualified name of the LocalizationService's
+	// LocalizationServiceListRatingsProcedure is the procedure name of the LocalizationService's
 	// ListRatings RPC.
 	LocalizationServiceListRatingsProcedure = "/mavio.system.v1.LocalizationService/ListRatings"
+)
+
+var (
+	localizationServiceListCountriesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_localization_proto.Services().ByName("LocalizationService").Methods().ByName("ListCountries"),
+			Procedure:        LocalizationServiceListCountriesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	localizationServiceListLanguagesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_localization_proto.Services().ByName("LocalizationService").Methods().ByName("ListLanguages"),
+			Procedure:        LocalizationServiceListLanguagesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	localizationServiceListRatingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_localization_proto.Services().ByName("LocalizationService").Methods().ByName("ListRatings"),
+			Procedure:        LocalizationServiceListRatingsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // LocalizationServiceClient is a client for the mavio.system.v1.LocalizationService service.
@@ -52,72 +70,9 @@ type LocalizationServiceClient interface {
 }
 
 // NewLocalizationServiceClient constructs a client for the mavio.system.v1.LocalizationService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewLocalizationServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) LocalizationServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	localizationServiceMethods := v1.File_mavio_system_v1_localization_proto.Services().ByName("LocalizationService").Methods()
-	return &localizationServiceClient{
-		listCountries: connect.NewClient[v1.ListCountriesRequest, v1.ListCountriesResponse](
-			httpClient,
-			baseURL+LocalizationServiceListCountriesProcedure,
-			connect.WithSchema(localizationServiceMethods.ByName("ListCountries")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listLanguages: connect.NewClient[v1.ListLanguagesRequest, v1.ListLanguagesResponse](
-			httpClient,
-			baseURL+LocalizationServiceListLanguagesProcedure,
-			connect.WithSchema(localizationServiceMethods.ByName("ListLanguages")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listRatings: connect.NewClient[v1.ListRatingsRequest, v1.ListRatingsResponse](
-			httpClient,
-			baseURL+LocalizationServiceListRatingsProcedure,
-			connect.WithSchema(localizationServiceMethods.ByName("ListRatings")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// localizationServiceClient implements LocalizationServiceClient.
-type localizationServiceClient struct {
-	listCountries *connect.Client[v1.ListCountriesRequest, v1.ListCountriesResponse]
-	listLanguages *connect.Client[v1.ListLanguagesRequest, v1.ListLanguagesResponse]
-	listRatings   *connect.Client[v1.ListRatingsRequest, v1.ListRatingsResponse]
-}
-
-// ListCountries calls mavio.system.v1.LocalizationService.ListCountries.
-func (c *localizationServiceClient) ListCountries(ctx context.Context, req *v1.ListCountriesRequest) (*v1.ListCountriesResponse, error) {
-	response, err := c.listCountries.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListLanguages calls mavio.system.v1.LocalizationService.ListLanguages.
-func (c *localizationServiceClient) ListLanguages(ctx context.Context, req *v1.ListLanguagesRequest) (*v1.ListLanguagesResponse, error) {
-	response, err := c.listLanguages.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListRatings calls mavio.system.v1.LocalizationService.ListRatings.
-func (c *localizationServiceClient) ListRatings(ctx context.Context, req *v1.ListRatingsRequest) (*v1.ListRatingsResponse, error) {
-	response, err := c.listRatings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// service. Multiple service clients may share a single connect.Client.
+func NewLocalizationServiceClient(client *connect.Client) LocalizationServiceClient {
+	return &localizationServiceClient{client: client}
 }
 
 // LocalizationServiceHandler is an implementation of the mavio.system.v1.LocalizationService
@@ -128,59 +83,94 @@ type LocalizationServiceHandler interface {
 	ListRatings(context.Context, *v1.ListRatingsRequest) (*v1.ListRatingsResponse, error)
 }
 
-// NewLocalizationServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewLocalizationServiceHandler(svc LocalizationServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	localizationServiceMethods := v1.File_mavio_system_v1_localization_proto.Services().ByName("LocalizationService").Methods()
-	localizationServiceListCountriesHandler := connect.NewUnaryHandlerSimple(
-		LocalizationServiceListCountriesProcedure,
-		svc.ListCountries,
-		connect.WithSchema(localizationServiceMethods.ByName("ListCountries")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterLocalizationServiceHandler registers svc as the mavio.system.v1.LocalizationService
+// implementation on server.
+func RegisterLocalizationServiceHandler(server *connect.Server, svc LocalizationServiceHandler) {
+	adapter := localizationServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: localizationServiceListCountriesSpec(), Handler: adapter.listCountries},
+		connect.Method{Spec: localizationServiceListLanguagesSpec(), Handler: adapter.listLanguages},
+		connect.Method{Spec: localizationServiceListRatingsSpec(), Handler: adapter.listRatings},
 	)
-	localizationServiceListLanguagesHandler := connect.NewUnaryHandlerSimple(
-		LocalizationServiceListLanguagesProcedure,
-		svc.ListLanguages,
-		connect.WithSchema(localizationServiceMethods.ByName("ListLanguages")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	localizationServiceListRatingsHandler := connect.NewUnaryHandlerSimple(
-		LocalizationServiceListRatingsProcedure,
-		svc.ListRatings,
-		connect.WithSchema(localizationServiceMethods.ByName("ListRatings")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.system.v1.LocalizationService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case LocalizationServiceListCountriesProcedure:
-			localizationServiceListCountriesHandler.ServeHTTP(w, r)
-		case LocalizationServiceListLanguagesProcedure:
-			localizationServiceListLanguagesHandler.ServeHTTP(w, r)
-		case LocalizationServiceListRatingsProcedure:
-			localizationServiceListRatingsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedLocalizationServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedLocalizationServiceHandler struct{}
 
 func (UnimplementedLocalizationServiceHandler) ListCountries(context.Context, *v1.ListCountriesRequest) (*v1.ListCountriesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.LocalizationService.ListCountries is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.LocalizationService.ListCountries is not implemented")
 }
 
 func (UnimplementedLocalizationServiceHandler) ListLanguages(context.Context, *v1.ListLanguagesRequest) (*v1.ListLanguagesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.LocalizationService.ListLanguages is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.LocalizationService.ListLanguages is not implemented")
 }
 
 func (UnimplementedLocalizationServiceHandler) ListRatings(context.Context, *v1.ListRatingsRequest) (*v1.ListRatingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.LocalizationService.ListRatings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.LocalizationService.ListRatings is not implemented")
+}
+
+type localizationServiceClient struct {
+	client *connect.Client
+}
+
+func (c *localizationServiceClient) ListCountries(ctx context.Context, req *v1.ListCountriesRequest) (*v1.ListCountriesResponse, error) {
+	var res v1.ListCountriesResponse
+	if err := c.client.CallUnary(ctx, localizationServiceListCountriesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *localizationServiceClient) ListLanguages(ctx context.Context, req *v1.ListLanguagesRequest) (*v1.ListLanguagesResponse, error) {
+	var res v1.ListLanguagesResponse
+	if err := c.client.CallUnary(ctx, localizationServiceListLanguagesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *localizationServiceClient) ListRatings(ctx context.Context, req *v1.ListRatingsRequest) (*v1.ListRatingsResponse, error) {
+	var res v1.ListRatingsResponse
+	if err := c.client.CallUnary(ctx, localizationServiceListRatingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type localizationServiceHandler struct{ svc LocalizationServiceHandler }
+
+func (h localizationServiceHandler) listCountries(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListCountriesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListCountries(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h localizationServiceHandler) listLanguages(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListLanguagesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListLanguages(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h localizationServiceHandler) listRatings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListRatingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListRatings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

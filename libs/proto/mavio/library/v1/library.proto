@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.library.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 
@@ -10,19 +11,38 @@ import "google/protobuf/timestamp.proto";
 service LibraryService {
   rpc ListLibraries(ListLibrariesRequest) returns (ListLibrariesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/libraries"};
   }
   rpc GetLibrary(GetLibraryRequest) returns (GetLibraryResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/libraries/{id}"};
   }
-  rpc CreateLibrary(CreateLibraryRequest) returns (CreateLibraryResponse);
-  rpc UpdateLibrary(UpdateLibraryRequest) returns (UpdateLibraryResponse);
+  rpc CreateLibrary(CreateLibraryRequest) returns (CreateLibraryResponse) {
+    option (google.api.http) = {
+      post: "/v1/libraries"
+      body: "*"
+    };
+  }
+  rpc UpdateLibrary(UpdateLibraryRequest) returns (UpdateLibraryResponse) {
+    option (google.api.http) = {
+      put: "/v1/libraries/{id}"
+      body: "*"
+    };
+  }
   // DeleteLibrary removes the library and all its items. Media files are not
   // touched.
-  rpc DeleteLibrary(DeleteLibraryRequest) returns (DeleteLibraryResponse);
+  rpc DeleteLibrary(DeleteLibraryRequest) returns (DeleteLibraryResponse) {
+    option (google.api.http) = {delete: "/v1/libraries/{id}"};
+  }
   // ScanLibrary enqueues a reconciliation scan. A scan that is already
   // pending is not enqueued again; one asked for while a scan runs is
   // enqueued, and runs after it.
-  rpc ScanLibrary(ScanLibraryRequest) returns (ScanLibraryResponse);
+  rpc ScanLibrary(ScanLibraryRequest) returns (ScanLibraryResponse) {
+    option (google.api.http) = {
+      post: "/v1/libraries/{id}:scan"
+      body: "*"
+    };
+  }
 }
 
 // LibraryKind decides how a library's folders are interpreted.

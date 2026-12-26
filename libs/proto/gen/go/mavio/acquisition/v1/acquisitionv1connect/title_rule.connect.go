@@ -5,52 +5,93 @@
 package acquisitionv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// TitleRuleServiceName is the fully-qualified name of the TitleRuleService service.
 	TitleRuleServiceName = "mavio.acquisition.v1.TitleRuleService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// TitleRuleServiceListTitleRulesProcedure is the fully-qualified name of the TitleRuleService's
+	// TitleRuleServiceListTitleRulesProcedure is the procedure name of the TitleRuleService's
 	// ListTitleRules RPC.
 	TitleRuleServiceListTitleRulesProcedure = "/mavio.acquisition.v1.TitleRuleService/ListTitleRules"
-	// TitleRuleServiceCreateTitleRuleProcedure is the fully-qualified name of the TitleRuleService's
+	// TitleRuleServiceCreateTitleRuleProcedure is the procedure name of the TitleRuleService's
 	// CreateTitleRule RPC.
 	TitleRuleServiceCreateTitleRuleProcedure = "/mavio.acquisition.v1.TitleRuleService/CreateTitleRule"
-	// TitleRuleServiceUpdateTitleRuleProcedure is the fully-qualified name of the TitleRuleService's
+	// TitleRuleServiceUpdateTitleRuleProcedure is the procedure name of the TitleRuleService's
 	// UpdateTitleRule RPC.
 	TitleRuleServiceUpdateTitleRuleProcedure = "/mavio.acquisition.v1.TitleRuleService/UpdateTitleRule"
-	// TitleRuleServiceDeleteTitleRuleProcedure is the fully-qualified name of the TitleRuleService's
+	// TitleRuleServiceDeleteTitleRuleProcedure is the procedure name of the TitleRuleService's
 	// DeleteTitleRule RPC.
 	TitleRuleServiceDeleteTitleRuleProcedure = "/mavio.acquisition.v1.TitleRuleService/DeleteTitleRule"
-	// TitleRuleServiceReorderTitleRulesProcedure is the fully-qualified name of the TitleRuleService's
+	// TitleRuleServiceReorderTitleRulesProcedure is the procedure name of the TitleRuleService's
 	// ReorderTitleRules RPC.
 	TitleRuleServiceReorderTitleRulesProcedure = "/mavio.acquisition.v1.TitleRuleService/ReorderTitleRules"
-	// TitleRuleServiceTestTitleRulesProcedure is the fully-qualified name of the TitleRuleService's
+	// TitleRuleServiceTestTitleRulesProcedure is the procedure name of the TitleRuleService's
 	// TestTitleRules RPC.
 	TitleRuleServiceTestTitleRulesProcedure = "/mavio.acquisition.v1.TitleRuleService/TestTitleRules"
+)
+
+var (
+	titleRuleServiceListTitleRulesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_title_rule_proto.Services().ByName("TitleRuleService").Methods().ByName("ListTitleRules"),
+			Procedure:        TitleRuleServiceListTitleRulesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	titleRuleServiceCreateTitleRuleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_title_rule_proto.Services().ByName("TitleRuleService").Methods().ByName("CreateTitleRule"),
+			Procedure:  TitleRuleServiceCreateTitleRuleProcedure,
+		}
+	})
+	titleRuleServiceUpdateTitleRuleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_title_rule_proto.Services().ByName("TitleRuleService").Methods().ByName("UpdateTitleRule"),
+			Procedure:        TitleRuleServiceUpdateTitleRuleProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	titleRuleServiceDeleteTitleRuleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_title_rule_proto.Services().ByName("TitleRuleService").Methods().ByName("DeleteTitleRule"),
+			Procedure:        TitleRuleServiceDeleteTitleRuleProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	titleRuleServiceReorderTitleRulesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_title_rule_proto.Services().ByName("TitleRuleService").Methods().ByName("ReorderTitleRules"),
+			Procedure:        TitleRuleServiceReorderTitleRulesProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	titleRuleServiceTestTitleRulesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_title_rule_proto.Services().ByName("TitleRuleService").Methods().ByName("TestTitleRules"),
+			Procedure:        TitleRuleServiceTestTitleRulesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // TitleRuleServiceClient is a client for the mavio.acquisition.v1.TitleRuleService service.
@@ -71,122 +112,9 @@ type TitleRuleServiceClient interface {
 }
 
 // NewTitleRuleServiceClient constructs a client for the mavio.acquisition.v1.TitleRuleService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewTitleRuleServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) TitleRuleServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	titleRuleServiceMethods := v1.File_mavio_acquisition_v1_title_rule_proto.Services().ByName("TitleRuleService").Methods()
-	return &titleRuleServiceClient{
-		listTitleRules: connect.NewClient[v1.ListTitleRulesRequest, v1.ListTitleRulesResponse](
-			httpClient,
-			baseURL+TitleRuleServiceListTitleRulesProcedure,
-			connect.WithSchema(titleRuleServiceMethods.ByName("ListTitleRules")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		createTitleRule: connect.NewClient[v1.CreateTitleRuleRequest, v1.CreateTitleRuleResponse](
-			httpClient,
-			baseURL+TitleRuleServiceCreateTitleRuleProcedure,
-			connect.WithSchema(titleRuleServiceMethods.ByName("CreateTitleRule")),
-			connect.WithClientOptions(opts...),
-		),
-		updateTitleRule: connect.NewClient[v1.UpdateTitleRuleRequest, v1.UpdateTitleRuleResponse](
-			httpClient,
-			baseURL+TitleRuleServiceUpdateTitleRuleProcedure,
-			connect.WithSchema(titleRuleServiceMethods.ByName("UpdateTitleRule")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		deleteTitleRule: connect.NewClient[v1.DeleteTitleRuleRequest, v1.DeleteTitleRuleResponse](
-			httpClient,
-			baseURL+TitleRuleServiceDeleteTitleRuleProcedure,
-			connect.WithSchema(titleRuleServiceMethods.ByName("DeleteTitleRule")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		reorderTitleRules: connect.NewClient[v1.ReorderTitleRulesRequest, v1.ReorderTitleRulesResponse](
-			httpClient,
-			baseURL+TitleRuleServiceReorderTitleRulesProcedure,
-			connect.WithSchema(titleRuleServiceMethods.ByName("ReorderTitleRules")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		testTitleRules: connect.NewClient[v1.TestTitleRulesRequest, v1.TestTitleRulesResponse](
-			httpClient,
-			baseURL+TitleRuleServiceTestTitleRulesProcedure,
-			connect.WithSchema(titleRuleServiceMethods.ByName("TestTitleRules")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// titleRuleServiceClient implements TitleRuleServiceClient.
-type titleRuleServiceClient struct {
-	listTitleRules    *connect.Client[v1.ListTitleRulesRequest, v1.ListTitleRulesResponse]
-	createTitleRule   *connect.Client[v1.CreateTitleRuleRequest, v1.CreateTitleRuleResponse]
-	updateTitleRule   *connect.Client[v1.UpdateTitleRuleRequest, v1.UpdateTitleRuleResponse]
-	deleteTitleRule   *connect.Client[v1.DeleteTitleRuleRequest, v1.DeleteTitleRuleResponse]
-	reorderTitleRules *connect.Client[v1.ReorderTitleRulesRequest, v1.ReorderTitleRulesResponse]
-	testTitleRules    *connect.Client[v1.TestTitleRulesRequest, v1.TestTitleRulesResponse]
-}
-
-// ListTitleRules calls mavio.acquisition.v1.TitleRuleService.ListTitleRules.
-func (c *titleRuleServiceClient) ListTitleRules(ctx context.Context, req *v1.ListTitleRulesRequest) (*v1.ListTitleRulesResponse, error) {
-	response, err := c.listTitleRules.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateTitleRule calls mavio.acquisition.v1.TitleRuleService.CreateTitleRule.
-func (c *titleRuleServiceClient) CreateTitleRule(ctx context.Context, req *v1.CreateTitleRuleRequest) (*v1.CreateTitleRuleResponse, error) {
-	response, err := c.createTitleRule.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateTitleRule calls mavio.acquisition.v1.TitleRuleService.UpdateTitleRule.
-func (c *titleRuleServiceClient) UpdateTitleRule(ctx context.Context, req *v1.UpdateTitleRuleRequest) (*v1.UpdateTitleRuleResponse, error) {
-	response, err := c.updateTitleRule.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteTitleRule calls mavio.acquisition.v1.TitleRuleService.DeleteTitleRule.
-func (c *titleRuleServiceClient) DeleteTitleRule(ctx context.Context, req *v1.DeleteTitleRuleRequest) (*v1.DeleteTitleRuleResponse, error) {
-	response, err := c.deleteTitleRule.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ReorderTitleRules calls mavio.acquisition.v1.TitleRuleService.ReorderTitleRules.
-func (c *titleRuleServiceClient) ReorderTitleRules(ctx context.Context, req *v1.ReorderTitleRulesRequest) (*v1.ReorderTitleRulesResponse, error) {
-	response, err := c.reorderTitleRules.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// TestTitleRules calls mavio.acquisition.v1.TitleRuleService.TestTitleRules.
-func (c *titleRuleServiceClient) TestTitleRules(ctx context.Context, req *v1.TestTitleRulesRequest) (*v1.TestTitleRulesResponse, error) {
-	response, err := c.testTitleRules.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// service. Multiple service clients may share a single connect.Client.
+func NewTitleRuleServiceClient(client *connect.Client) TitleRuleServiceClient {
+	return &titleRuleServiceClient{client: client}
 }
 
 // TitleRuleServiceHandler is an implementation of the mavio.acquisition.v1.TitleRuleService
@@ -207,97 +135,169 @@ type TitleRuleServiceHandler interface {
 	TestTitleRules(context.Context, *v1.TestTitleRulesRequest) (*v1.TestTitleRulesResponse, error)
 }
 
-// NewTitleRuleServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewTitleRuleServiceHandler(svc TitleRuleServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	titleRuleServiceMethods := v1.File_mavio_acquisition_v1_title_rule_proto.Services().ByName("TitleRuleService").Methods()
-	titleRuleServiceListTitleRulesHandler := connect.NewUnaryHandlerSimple(
-		TitleRuleServiceListTitleRulesProcedure,
-		svc.ListTitleRules,
-		connect.WithSchema(titleRuleServiceMethods.ByName("ListTitleRules")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterTitleRuleServiceHandler registers svc as the mavio.acquisition.v1.TitleRuleService
+// implementation on server.
+func RegisterTitleRuleServiceHandler(server *connect.Server, svc TitleRuleServiceHandler) {
+	adapter := titleRuleServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: titleRuleServiceListTitleRulesSpec(), Handler: adapter.listTitleRules},
+		connect.Method{Spec: titleRuleServiceCreateTitleRuleSpec(), Handler: adapter.createTitleRule},
+		connect.Method{Spec: titleRuleServiceUpdateTitleRuleSpec(), Handler: adapter.updateTitleRule},
+		connect.Method{Spec: titleRuleServiceDeleteTitleRuleSpec(), Handler: adapter.deleteTitleRule},
+		connect.Method{Spec: titleRuleServiceReorderTitleRulesSpec(), Handler: adapter.reorderTitleRules},
+		connect.Method{Spec: titleRuleServiceTestTitleRulesSpec(), Handler: adapter.testTitleRules},
 	)
-	titleRuleServiceCreateTitleRuleHandler := connect.NewUnaryHandlerSimple(
-		TitleRuleServiceCreateTitleRuleProcedure,
-		svc.CreateTitleRule,
-		connect.WithSchema(titleRuleServiceMethods.ByName("CreateTitleRule")),
-		connect.WithHandlerOptions(opts...),
-	)
-	titleRuleServiceUpdateTitleRuleHandler := connect.NewUnaryHandlerSimple(
-		TitleRuleServiceUpdateTitleRuleProcedure,
-		svc.UpdateTitleRule,
-		connect.WithSchema(titleRuleServiceMethods.ByName("UpdateTitleRule")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	titleRuleServiceDeleteTitleRuleHandler := connect.NewUnaryHandlerSimple(
-		TitleRuleServiceDeleteTitleRuleProcedure,
-		svc.DeleteTitleRule,
-		connect.WithSchema(titleRuleServiceMethods.ByName("DeleteTitleRule")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	titleRuleServiceReorderTitleRulesHandler := connect.NewUnaryHandlerSimple(
-		TitleRuleServiceReorderTitleRulesProcedure,
-		svc.ReorderTitleRules,
-		connect.WithSchema(titleRuleServiceMethods.ByName("ReorderTitleRules")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	titleRuleServiceTestTitleRulesHandler := connect.NewUnaryHandlerSimple(
-		TitleRuleServiceTestTitleRulesProcedure,
-		svc.TestTitleRules,
-		connect.WithSchema(titleRuleServiceMethods.ByName("TestTitleRules")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.acquisition.v1.TitleRuleService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case TitleRuleServiceListTitleRulesProcedure:
-			titleRuleServiceListTitleRulesHandler.ServeHTTP(w, r)
-		case TitleRuleServiceCreateTitleRuleProcedure:
-			titleRuleServiceCreateTitleRuleHandler.ServeHTTP(w, r)
-		case TitleRuleServiceUpdateTitleRuleProcedure:
-			titleRuleServiceUpdateTitleRuleHandler.ServeHTTP(w, r)
-		case TitleRuleServiceDeleteTitleRuleProcedure:
-			titleRuleServiceDeleteTitleRuleHandler.ServeHTTP(w, r)
-		case TitleRuleServiceReorderTitleRulesProcedure:
-			titleRuleServiceReorderTitleRulesHandler.ServeHTTP(w, r)
-		case TitleRuleServiceTestTitleRulesProcedure:
-			titleRuleServiceTestTitleRulesHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedTitleRuleServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedTitleRuleServiceHandler struct{}
 
 func (UnimplementedTitleRuleServiceHandler) ListTitleRules(context.Context, *v1.ListTitleRulesRequest) (*v1.ListTitleRulesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.TitleRuleService.ListTitleRules is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.TitleRuleService.ListTitleRules is not implemented")
 }
 
 func (UnimplementedTitleRuleServiceHandler) CreateTitleRule(context.Context, *v1.CreateTitleRuleRequest) (*v1.CreateTitleRuleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.TitleRuleService.CreateTitleRule is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.TitleRuleService.CreateTitleRule is not implemented")
 }
 
 func (UnimplementedTitleRuleServiceHandler) UpdateTitleRule(context.Context, *v1.UpdateTitleRuleRequest) (*v1.UpdateTitleRuleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.TitleRuleService.UpdateTitleRule is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.TitleRuleService.UpdateTitleRule is not implemented")
 }
 
 func (UnimplementedTitleRuleServiceHandler) DeleteTitleRule(context.Context, *v1.DeleteTitleRuleRequest) (*v1.DeleteTitleRuleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.TitleRuleService.DeleteTitleRule is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.TitleRuleService.DeleteTitleRule is not implemented")
 }
 
 func (UnimplementedTitleRuleServiceHandler) ReorderTitleRules(context.Context, *v1.ReorderTitleRulesRequest) (*v1.ReorderTitleRulesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.TitleRuleService.ReorderTitleRules is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.TitleRuleService.ReorderTitleRules is not implemented")
 }
 
 func (UnimplementedTitleRuleServiceHandler) TestTitleRules(context.Context, *v1.TestTitleRulesRequest) (*v1.TestTitleRulesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.TitleRuleService.TestTitleRules is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.TitleRuleService.TestTitleRules is not implemented")
+}
+
+type titleRuleServiceClient struct {
+	client *connect.Client
+}
+
+func (c *titleRuleServiceClient) ListTitleRules(ctx context.Context, req *v1.ListTitleRulesRequest) (*v1.ListTitleRulesResponse, error) {
+	var res v1.ListTitleRulesResponse
+	if err := c.client.CallUnary(ctx, titleRuleServiceListTitleRulesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *titleRuleServiceClient) CreateTitleRule(ctx context.Context, req *v1.CreateTitleRuleRequest) (*v1.CreateTitleRuleResponse, error) {
+	var res v1.CreateTitleRuleResponse
+	if err := c.client.CallUnary(ctx, titleRuleServiceCreateTitleRuleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *titleRuleServiceClient) UpdateTitleRule(ctx context.Context, req *v1.UpdateTitleRuleRequest) (*v1.UpdateTitleRuleResponse, error) {
+	var res v1.UpdateTitleRuleResponse
+	if err := c.client.CallUnary(ctx, titleRuleServiceUpdateTitleRuleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *titleRuleServiceClient) DeleteTitleRule(ctx context.Context, req *v1.DeleteTitleRuleRequest) (*v1.DeleteTitleRuleResponse, error) {
+	var res v1.DeleteTitleRuleResponse
+	if err := c.client.CallUnary(ctx, titleRuleServiceDeleteTitleRuleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *titleRuleServiceClient) ReorderTitleRules(ctx context.Context, req *v1.ReorderTitleRulesRequest) (*v1.ReorderTitleRulesResponse, error) {
+	var res v1.ReorderTitleRulesResponse
+	if err := c.client.CallUnary(ctx, titleRuleServiceReorderTitleRulesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *titleRuleServiceClient) TestTitleRules(ctx context.Context, req *v1.TestTitleRulesRequest) (*v1.TestTitleRulesResponse, error) {
+	var res v1.TestTitleRulesResponse
+	if err := c.client.CallUnary(ctx, titleRuleServiceTestTitleRulesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type titleRuleServiceHandler struct{ svc TitleRuleServiceHandler }
+
+func (h titleRuleServiceHandler) listTitleRules(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListTitleRulesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListTitleRules(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h titleRuleServiceHandler) createTitleRule(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateTitleRuleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateTitleRule(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h titleRuleServiceHandler) updateTitleRule(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateTitleRuleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateTitleRule(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h titleRuleServiceHandler) deleteTitleRule(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteTitleRuleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteTitleRule(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h titleRuleServiceHandler) reorderTitleRules(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ReorderTitleRulesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ReorderTitleRules(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h titleRuleServiceHandler) testTitleRules(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.TestTitleRulesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.TestTitleRules(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

@@ -5,91 +5,218 @@
 package cloudv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/cloud/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// AccountServiceName is the fully-qualified name of the AccountService service.
 	AccountServiceName = "mavio.cloud.v1.AccountService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// AccountServiceGetAccountProcedure is the fully-qualified name of the AccountService's GetAccount
-	// RPC.
+	// AccountServiceGetAccountProcedure is the procedure name of the AccountService's GetAccount RPC.
 	AccountServiceGetAccountProcedure = "/mavio.cloud.v1.AccountService/GetAccount"
-	// AccountServiceReportCompromisedProcedure is the fully-qualified name of the AccountService's
+	// AccountServiceReportCompromisedProcedure is the procedure name of the AccountService's
 	// ReportCompromised RPC.
 	AccountServiceReportCompromisedProcedure = "/mavio.cloud.v1.AccountService/ReportCompromised"
-	// AccountServiceCreateClaimCodeProcedure is the fully-qualified name of the AccountService's
+	// AccountServiceCreateClaimCodeProcedure is the procedure name of the AccountService's
 	// CreateClaimCode RPC.
 	AccountServiceCreateClaimCodeProcedure = "/mavio.cloud.v1.AccountService/CreateClaimCode"
-	// AccountServiceListServersProcedure is the fully-qualified name of the AccountService's
-	// ListServers RPC.
+	// AccountServiceListServersProcedure is the procedure name of the AccountService's ListServers RPC.
 	AccountServiceListServersProcedure = "/mavio.cloud.v1.AccountService/ListServers"
-	// AccountServiceRemoveServerProcedure is the fully-qualified name of the AccountService's
-	// RemoveServer RPC.
+	// AccountServiceRemoveServerProcedure is the procedure name of the AccountService's RemoveServer
+	// RPC.
 	AccountServiceRemoveServerProcedure = "/mavio.cloud.v1.AccountService/RemoveServer"
-	// AccountServiceCreateAssertionProcedure is the fully-qualified name of the AccountService's
+	// AccountServiceCreateAssertionProcedure is the procedure name of the AccountService's
 	// CreateAssertion RPC.
 	AccountServiceCreateAssertionProcedure = "/mavio.cloud.v1.AccountService/CreateAssertion"
-	// AccountServiceCreateAuthorizationCodeProcedure is the fully-qualified name of the
-	// AccountService's CreateAuthorizationCode RPC.
+	// AccountServiceCreateAuthorizationCodeProcedure is the procedure name of the AccountService's
+	// CreateAuthorizationCode RPC.
 	AccountServiceCreateAuthorizationCodeProcedure = "/mavio.cloud.v1.AccountService/CreateAuthorizationCode"
-	// AccountServiceGetAuthorizationRequestProcedure is the fully-qualified name of the
-	// AccountService's GetAuthorizationRequest RPC.
+	// AccountServiceGetAuthorizationRequestProcedure is the procedure name of the AccountService's
+	// GetAuthorizationRequest RPC.
 	AccountServiceGetAuthorizationRequestProcedure = "/mavio.cloud.v1.AccountService/GetAuthorizationRequest"
-	// AccountServiceAnswerAuthorizationRequestProcedure is the fully-qualified name of the
-	// AccountService's AnswerAuthorizationRequest RPC.
+	// AccountServiceAnswerAuthorizationRequestProcedure is the procedure name of the AccountService's
+	// AnswerAuthorizationRequest RPC.
 	AccountServiceAnswerAuthorizationRequestProcedure = "/mavio.cloud.v1.AccountService/AnswerAuthorizationRequest"
-	// AccountServiceGetLinkCodeProcedure is the fully-qualified name of the AccountService's
-	// GetLinkCode RPC.
+	// AccountServiceGetLinkCodeProcedure is the procedure name of the AccountService's GetLinkCode RPC.
 	AccountServiceGetLinkCodeProcedure = "/mavio.cloud.v1.AccountService/GetLinkCode"
-	// AccountServiceAnswerLinkCodeProcedure is the fully-qualified name of the AccountService's
+	// AccountServiceAnswerLinkCodeProcedure is the procedure name of the AccountService's
 	// AnswerLinkCode RPC.
 	AccountServiceAnswerLinkCodeProcedure = "/mavio.cloud.v1.AccountService/AnswerLinkCode"
-	// AccountServiceCreateRelayTicketProcedure is the fully-qualified name of the AccountService's
+	// AccountServiceCreateRelayTicketProcedure is the procedure name of the AccountService's
 	// CreateRelayTicket RPC.
 	AccountServiceCreateRelayTicketProcedure = "/mavio.cloud.v1.AccountService/CreateRelayTicket"
-	// AccountServiceListAccessProcedure is the fully-qualified name of the AccountService's ListAccess
-	// RPC.
+	// AccountServiceListAccessProcedure is the procedure name of the AccountService's ListAccess RPC.
 	AccountServiceListAccessProcedure = "/mavio.cloud.v1.AccountService/ListAccess"
-	// AccountServiceGrantAccessProcedure is the fully-qualified name of the AccountService's
-	// GrantAccess RPC.
+	// AccountServiceGrantAccessProcedure is the procedure name of the AccountService's GrantAccess RPC.
 	AccountServiceGrantAccessProcedure = "/mavio.cloud.v1.AccountService/GrantAccess"
-	// AccountServiceRevokeAccessProcedure is the fully-qualified name of the AccountService's
-	// RevokeAccess RPC.
+	// AccountServiceRevokeAccessProcedure is the procedure name of the AccountService's RevokeAccess
+	// RPC.
 	AccountServiceRevokeAccessProcedure = "/mavio.cloud.v1.AccountService/RevokeAccess"
-	// AccountServiceListInvitationsProcedure is the fully-qualified name of the AccountService's
+	// AccountServiceListInvitationsProcedure is the procedure name of the AccountService's
 	// ListInvitations RPC.
 	AccountServiceListInvitationsProcedure = "/mavio.cloud.v1.AccountService/ListInvitations"
-	// AccountServiceAcceptInvitationProcedure is the fully-qualified name of the AccountService's
+	// AccountServiceAcceptInvitationProcedure is the procedure name of the AccountService's
 	// AcceptInvitation RPC.
 	AccountServiceAcceptInvitationProcedure = "/mavio.cloud.v1.AccountService/AcceptInvitation"
-	// AccountServiceDeclineInvitationProcedure is the fully-qualified name of the AccountService's
+	// AccountServiceDeclineInvitationProcedure is the procedure name of the AccountService's
 	// DeclineInvitation RPC.
 	AccountServiceDeclineInvitationProcedure = "/mavio.cloud.v1.AccountService/DeclineInvitation"
-	// AccountServiceLeaveServerProcedure is the fully-qualified name of the AccountService's
-	// LeaveServer RPC.
+	// AccountServiceLeaveServerProcedure is the procedure name of the AccountService's LeaveServer RPC.
 	AccountServiceLeaveServerProcedure = "/mavio.cloud.v1.AccountService/LeaveServer"
+)
+
+var (
+	accountServiceGetAccountSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("GetAccount"),
+			Procedure:        AccountServiceGetAccountProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	accountServiceReportCompromisedSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("ReportCompromised"),
+			Procedure:  AccountServiceReportCompromisedProcedure,
+		}
+	})
+	accountServiceCreateClaimCodeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("CreateClaimCode"),
+			Procedure:  AccountServiceCreateClaimCodeProcedure,
+		}
+	})
+	accountServiceListServersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("ListServers"),
+			Procedure:        AccountServiceListServersProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	accountServiceRemoveServerSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("RemoveServer"),
+			Procedure:  AccountServiceRemoveServerProcedure,
+		}
+	})
+	accountServiceCreateAssertionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("CreateAssertion"),
+			Procedure:  AccountServiceCreateAssertionProcedure,
+		}
+	})
+	accountServiceCreateAuthorizationCodeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("CreateAuthorizationCode"),
+			Procedure:  AccountServiceCreateAuthorizationCodeProcedure,
+		}
+	})
+	accountServiceGetAuthorizationRequestSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("GetAuthorizationRequest"),
+			Procedure:        AccountServiceGetAuthorizationRequestProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	accountServiceAnswerAuthorizationRequestSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("AnswerAuthorizationRequest"),
+			Procedure:  AccountServiceAnswerAuthorizationRequestProcedure,
+		}
+	})
+	accountServiceGetLinkCodeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("GetLinkCode"),
+			Procedure:        AccountServiceGetLinkCodeProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	accountServiceAnswerLinkCodeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("AnswerLinkCode"),
+			Procedure:  AccountServiceAnswerLinkCodeProcedure,
+		}
+	})
+	accountServiceCreateRelayTicketSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("CreateRelayTicket"),
+			Procedure:  AccountServiceCreateRelayTicketProcedure,
+		}
+	})
+	accountServiceListAccessSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("ListAccess"),
+			Procedure:        AccountServiceListAccessProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	accountServiceGrantAccessSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("GrantAccess"),
+			Procedure:  AccountServiceGrantAccessProcedure,
+		}
+	})
+	accountServiceRevokeAccessSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("RevokeAccess"),
+			Procedure:  AccountServiceRevokeAccessProcedure,
+		}
+	})
+	accountServiceListInvitationsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("ListInvitations"),
+			Procedure:        AccountServiceListInvitationsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	accountServiceAcceptInvitationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("AcceptInvitation"),
+			Procedure:  AccountServiceAcceptInvitationProcedure,
+		}
+	})
+	accountServiceDeclineInvitationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("DeclineInvitation"),
+			Procedure:  AccountServiceDeclineInvitationProcedure,
+		}
+	})
+	accountServiceLeaveServerSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods().ByName("LeaveServer"),
+			Procedure:  AccountServiceLeaveServerProcedure,
+		}
+	})
 )
 
 // AccountServiceClient is a client for the mavio.cloud.v1.AccountService service.
@@ -168,332 +295,10 @@ type AccountServiceClient interface {
 	LeaveServer(context.Context, *v1.LeaveServerRequest) (*v1.LeaveServerResponse, error)
 }
 
-// NewAccountServiceClient constructs a client for the mavio.cloud.v1.AccountService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewAccountServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) AccountServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	accountServiceMethods := v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods()
-	return &accountServiceClient{
-		getAccount: connect.NewClient[v1.GetAccountRequest, v1.GetAccountResponse](
-			httpClient,
-			baseURL+AccountServiceGetAccountProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("GetAccount")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		reportCompromised: connect.NewClient[v1.ReportCompromisedRequest, v1.ReportCompromisedResponse](
-			httpClient,
-			baseURL+AccountServiceReportCompromisedProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("ReportCompromised")),
-			connect.WithClientOptions(opts...),
-		),
-		createClaimCode: connect.NewClient[v1.CreateClaimCodeRequest, v1.CreateClaimCodeResponse](
-			httpClient,
-			baseURL+AccountServiceCreateClaimCodeProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("CreateClaimCode")),
-			connect.WithClientOptions(opts...),
-		),
-		listServers: connect.NewClient[v1.ListServersRequest, v1.ListServersResponse](
-			httpClient,
-			baseURL+AccountServiceListServersProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("ListServers")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		removeServer: connect.NewClient[v1.RemoveServerRequest, v1.RemoveServerResponse](
-			httpClient,
-			baseURL+AccountServiceRemoveServerProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("RemoveServer")),
-			connect.WithClientOptions(opts...),
-		),
-		createAssertion: connect.NewClient[v1.CreateAssertionRequest, v1.CreateAssertionResponse](
-			httpClient,
-			baseURL+AccountServiceCreateAssertionProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("CreateAssertion")),
-			connect.WithClientOptions(opts...),
-		),
-		createAuthorizationCode: connect.NewClient[v1.CreateAuthorizationCodeRequest, v1.CreateAuthorizationCodeResponse](
-			httpClient,
-			baseURL+AccountServiceCreateAuthorizationCodeProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("CreateAuthorizationCode")),
-			connect.WithClientOptions(opts...),
-		),
-		getAuthorizationRequest: connect.NewClient[v1.GetAuthorizationRequestRequest, v1.GetAuthorizationRequestResponse](
-			httpClient,
-			baseURL+AccountServiceGetAuthorizationRequestProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("GetAuthorizationRequest")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		answerAuthorizationRequest: connect.NewClient[v1.AnswerAuthorizationRequestRequest, v1.AnswerAuthorizationRequestResponse](
-			httpClient,
-			baseURL+AccountServiceAnswerAuthorizationRequestProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("AnswerAuthorizationRequest")),
-			connect.WithClientOptions(opts...),
-		),
-		getLinkCode: connect.NewClient[v1.GetLinkCodeRequest, v1.GetLinkCodeResponse](
-			httpClient,
-			baseURL+AccountServiceGetLinkCodeProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("GetLinkCode")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		answerLinkCode: connect.NewClient[v1.AnswerLinkCodeRequest, v1.AnswerLinkCodeResponse](
-			httpClient,
-			baseURL+AccountServiceAnswerLinkCodeProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("AnswerLinkCode")),
-			connect.WithClientOptions(opts...),
-		),
-		createRelayTicket: connect.NewClient[v1.CreateRelayTicketRequest, v1.CreateRelayTicketResponse](
-			httpClient,
-			baseURL+AccountServiceCreateRelayTicketProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("CreateRelayTicket")),
-			connect.WithClientOptions(opts...),
-		),
-		listAccess: connect.NewClient[v1.ListAccessRequest, v1.ListAccessResponse](
-			httpClient,
-			baseURL+AccountServiceListAccessProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("ListAccess")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		grantAccess: connect.NewClient[v1.GrantAccessRequest, v1.GrantAccessResponse](
-			httpClient,
-			baseURL+AccountServiceGrantAccessProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("GrantAccess")),
-			connect.WithClientOptions(opts...),
-		),
-		revokeAccess: connect.NewClient[v1.RevokeAccessRequest, v1.RevokeAccessResponse](
-			httpClient,
-			baseURL+AccountServiceRevokeAccessProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("RevokeAccess")),
-			connect.WithClientOptions(opts...),
-		),
-		listInvitations: connect.NewClient[v1.ListInvitationsRequest, v1.ListInvitationsResponse](
-			httpClient,
-			baseURL+AccountServiceListInvitationsProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("ListInvitations")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		acceptInvitation: connect.NewClient[v1.AcceptInvitationRequest, v1.AcceptInvitationResponse](
-			httpClient,
-			baseURL+AccountServiceAcceptInvitationProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("AcceptInvitation")),
-			connect.WithClientOptions(opts...),
-		),
-		declineInvitation: connect.NewClient[v1.DeclineInvitationRequest, v1.DeclineInvitationResponse](
-			httpClient,
-			baseURL+AccountServiceDeclineInvitationProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("DeclineInvitation")),
-			connect.WithClientOptions(opts...),
-		),
-		leaveServer: connect.NewClient[v1.LeaveServerRequest, v1.LeaveServerResponse](
-			httpClient,
-			baseURL+AccountServiceLeaveServerProcedure,
-			connect.WithSchema(accountServiceMethods.ByName("LeaveServer")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// accountServiceClient implements AccountServiceClient.
-type accountServiceClient struct {
-	getAccount                 *connect.Client[v1.GetAccountRequest, v1.GetAccountResponse]
-	reportCompromised          *connect.Client[v1.ReportCompromisedRequest, v1.ReportCompromisedResponse]
-	createClaimCode            *connect.Client[v1.CreateClaimCodeRequest, v1.CreateClaimCodeResponse]
-	listServers                *connect.Client[v1.ListServersRequest, v1.ListServersResponse]
-	removeServer               *connect.Client[v1.RemoveServerRequest, v1.RemoveServerResponse]
-	createAssertion            *connect.Client[v1.CreateAssertionRequest, v1.CreateAssertionResponse]
-	createAuthorizationCode    *connect.Client[v1.CreateAuthorizationCodeRequest, v1.CreateAuthorizationCodeResponse]
-	getAuthorizationRequest    *connect.Client[v1.GetAuthorizationRequestRequest, v1.GetAuthorizationRequestResponse]
-	answerAuthorizationRequest *connect.Client[v1.AnswerAuthorizationRequestRequest, v1.AnswerAuthorizationRequestResponse]
-	getLinkCode                *connect.Client[v1.GetLinkCodeRequest, v1.GetLinkCodeResponse]
-	answerLinkCode             *connect.Client[v1.AnswerLinkCodeRequest, v1.AnswerLinkCodeResponse]
-	createRelayTicket          *connect.Client[v1.CreateRelayTicketRequest, v1.CreateRelayTicketResponse]
-	listAccess                 *connect.Client[v1.ListAccessRequest, v1.ListAccessResponse]
-	grantAccess                *connect.Client[v1.GrantAccessRequest, v1.GrantAccessResponse]
-	revokeAccess               *connect.Client[v1.RevokeAccessRequest, v1.RevokeAccessResponse]
-	listInvitations            *connect.Client[v1.ListInvitationsRequest, v1.ListInvitationsResponse]
-	acceptInvitation           *connect.Client[v1.AcceptInvitationRequest, v1.AcceptInvitationResponse]
-	declineInvitation          *connect.Client[v1.DeclineInvitationRequest, v1.DeclineInvitationResponse]
-	leaveServer                *connect.Client[v1.LeaveServerRequest, v1.LeaveServerResponse]
-}
-
-// GetAccount calls mavio.cloud.v1.AccountService.GetAccount.
-func (c *accountServiceClient) GetAccount(ctx context.Context, req *v1.GetAccountRequest) (*v1.GetAccountResponse, error) {
-	response, err := c.getAccount.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ReportCompromised calls mavio.cloud.v1.AccountService.ReportCompromised.
-func (c *accountServiceClient) ReportCompromised(ctx context.Context, req *v1.ReportCompromisedRequest) (*v1.ReportCompromisedResponse, error) {
-	response, err := c.reportCompromised.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateClaimCode calls mavio.cloud.v1.AccountService.CreateClaimCode.
-func (c *accountServiceClient) CreateClaimCode(ctx context.Context, req *v1.CreateClaimCodeRequest) (*v1.CreateClaimCodeResponse, error) {
-	response, err := c.createClaimCode.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListServers calls mavio.cloud.v1.AccountService.ListServers.
-func (c *accountServiceClient) ListServers(ctx context.Context, req *v1.ListServersRequest) (*v1.ListServersResponse, error) {
-	response, err := c.listServers.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RemoveServer calls mavio.cloud.v1.AccountService.RemoveServer.
-func (c *accountServiceClient) RemoveServer(ctx context.Context, req *v1.RemoveServerRequest) (*v1.RemoveServerResponse, error) {
-	response, err := c.removeServer.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateAssertion calls mavio.cloud.v1.AccountService.CreateAssertion.
-func (c *accountServiceClient) CreateAssertion(ctx context.Context, req *v1.CreateAssertionRequest) (*v1.CreateAssertionResponse, error) {
-	response, err := c.createAssertion.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateAuthorizationCode calls mavio.cloud.v1.AccountService.CreateAuthorizationCode.
-func (c *accountServiceClient) CreateAuthorizationCode(ctx context.Context, req *v1.CreateAuthorizationCodeRequest) (*v1.CreateAuthorizationCodeResponse, error) {
-	response, err := c.createAuthorizationCode.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetAuthorizationRequest calls mavio.cloud.v1.AccountService.GetAuthorizationRequest.
-func (c *accountServiceClient) GetAuthorizationRequest(ctx context.Context, req *v1.GetAuthorizationRequestRequest) (*v1.GetAuthorizationRequestResponse, error) {
-	response, err := c.getAuthorizationRequest.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AnswerAuthorizationRequest calls mavio.cloud.v1.AccountService.AnswerAuthorizationRequest.
-func (c *accountServiceClient) AnswerAuthorizationRequest(ctx context.Context, req *v1.AnswerAuthorizationRequestRequest) (*v1.AnswerAuthorizationRequestResponse, error) {
-	response, err := c.answerAuthorizationRequest.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetLinkCode calls mavio.cloud.v1.AccountService.GetLinkCode.
-func (c *accountServiceClient) GetLinkCode(ctx context.Context, req *v1.GetLinkCodeRequest) (*v1.GetLinkCodeResponse, error) {
-	response, err := c.getLinkCode.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AnswerLinkCode calls mavio.cloud.v1.AccountService.AnswerLinkCode.
-func (c *accountServiceClient) AnswerLinkCode(ctx context.Context, req *v1.AnswerLinkCodeRequest) (*v1.AnswerLinkCodeResponse, error) {
-	response, err := c.answerLinkCode.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateRelayTicket calls mavio.cloud.v1.AccountService.CreateRelayTicket.
-func (c *accountServiceClient) CreateRelayTicket(ctx context.Context, req *v1.CreateRelayTicketRequest) (*v1.CreateRelayTicketResponse, error) {
-	response, err := c.createRelayTicket.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListAccess calls mavio.cloud.v1.AccountService.ListAccess.
-func (c *accountServiceClient) ListAccess(ctx context.Context, req *v1.ListAccessRequest) (*v1.ListAccessResponse, error) {
-	response, err := c.listAccess.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GrantAccess calls mavio.cloud.v1.AccountService.GrantAccess.
-func (c *accountServiceClient) GrantAccess(ctx context.Context, req *v1.GrantAccessRequest) (*v1.GrantAccessResponse, error) {
-	response, err := c.grantAccess.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RevokeAccess calls mavio.cloud.v1.AccountService.RevokeAccess.
-func (c *accountServiceClient) RevokeAccess(ctx context.Context, req *v1.RevokeAccessRequest) (*v1.RevokeAccessResponse, error) {
-	response, err := c.revokeAccess.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListInvitations calls mavio.cloud.v1.AccountService.ListInvitations.
-func (c *accountServiceClient) ListInvitations(ctx context.Context, req *v1.ListInvitationsRequest) (*v1.ListInvitationsResponse, error) {
-	response, err := c.listInvitations.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AcceptInvitation calls mavio.cloud.v1.AccountService.AcceptInvitation.
-func (c *accountServiceClient) AcceptInvitation(ctx context.Context, req *v1.AcceptInvitationRequest) (*v1.AcceptInvitationResponse, error) {
-	response, err := c.acceptInvitation.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeclineInvitation calls mavio.cloud.v1.AccountService.DeclineInvitation.
-func (c *accountServiceClient) DeclineInvitation(ctx context.Context, req *v1.DeclineInvitationRequest) (*v1.DeclineInvitationResponse, error) {
-	response, err := c.declineInvitation.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// LeaveServer calls mavio.cloud.v1.AccountService.LeaveServer.
-func (c *accountServiceClient) LeaveServer(ctx context.Context, req *v1.LeaveServerRequest) (*v1.LeaveServerResponse, error) {
-	response, err := c.leaveServer.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewAccountServiceClient constructs a client for the mavio.cloud.v1.AccountService service.
+// Multiple service clients may share a single connect.Client.
+func NewAccountServiceClient(client *connect.Client) AccountServiceClient {
+	return &accountServiceClient{client: client}
 }
 
 // AccountServiceHandler is an implementation of the mavio.cloud.v1.AccountService service.
@@ -572,254 +377,494 @@ type AccountServiceHandler interface {
 	LeaveServer(context.Context, *v1.LeaveServerRequest) (*v1.LeaveServerResponse, error)
 }
 
-// NewAccountServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewAccountServiceHandler(svc AccountServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	accountServiceMethods := v1.File_mavio_cloud_v1_account_proto.Services().ByName("AccountService").Methods()
-	accountServiceGetAccountHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceGetAccountProcedure,
-		svc.GetAccount,
-		connect.WithSchema(accountServiceMethods.ByName("GetAccount")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterAccountServiceHandler registers svc as the mavio.cloud.v1.AccountService implementation
+// on server.
+func RegisterAccountServiceHandler(server *connect.Server, svc AccountServiceHandler) {
+	adapter := accountServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: accountServiceGetAccountSpec(), Handler: adapter.getAccount},
+		connect.Method{Spec: accountServiceReportCompromisedSpec(), Handler: adapter.reportCompromised},
+		connect.Method{Spec: accountServiceCreateClaimCodeSpec(), Handler: adapter.createClaimCode},
+		connect.Method{Spec: accountServiceListServersSpec(), Handler: adapter.listServers},
+		connect.Method{Spec: accountServiceRemoveServerSpec(), Handler: adapter.removeServer},
+		connect.Method{Spec: accountServiceCreateAssertionSpec(), Handler: adapter.createAssertion},
+		connect.Method{Spec: accountServiceCreateAuthorizationCodeSpec(), Handler: adapter.createAuthorizationCode},
+		connect.Method{Spec: accountServiceGetAuthorizationRequestSpec(), Handler: adapter.getAuthorizationRequest},
+		connect.Method{Spec: accountServiceAnswerAuthorizationRequestSpec(), Handler: adapter.answerAuthorizationRequest},
+		connect.Method{Spec: accountServiceGetLinkCodeSpec(), Handler: adapter.getLinkCode},
+		connect.Method{Spec: accountServiceAnswerLinkCodeSpec(), Handler: adapter.answerLinkCode},
+		connect.Method{Spec: accountServiceCreateRelayTicketSpec(), Handler: adapter.createRelayTicket},
+		connect.Method{Spec: accountServiceListAccessSpec(), Handler: adapter.listAccess},
+		connect.Method{Spec: accountServiceGrantAccessSpec(), Handler: adapter.grantAccess},
+		connect.Method{Spec: accountServiceRevokeAccessSpec(), Handler: adapter.revokeAccess},
+		connect.Method{Spec: accountServiceListInvitationsSpec(), Handler: adapter.listInvitations},
+		connect.Method{Spec: accountServiceAcceptInvitationSpec(), Handler: adapter.acceptInvitation},
+		connect.Method{Spec: accountServiceDeclineInvitationSpec(), Handler: adapter.declineInvitation},
+		connect.Method{Spec: accountServiceLeaveServerSpec(), Handler: adapter.leaveServer},
 	)
-	accountServiceReportCompromisedHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceReportCompromisedProcedure,
-		svc.ReportCompromised,
-		connect.WithSchema(accountServiceMethods.ByName("ReportCompromised")),
-		connect.WithHandlerOptions(opts...),
-	)
-	accountServiceCreateClaimCodeHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceCreateClaimCodeProcedure,
-		svc.CreateClaimCode,
-		connect.WithSchema(accountServiceMethods.ByName("CreateClaimCode")),
-		connect.WithHandlerOptions(opts...),
-	)
-	accountServiceListServersHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceListServersProcedure,
-		svc.ListServers,
-		connect.WithSchema(accountServiceMethods.ByName("ListServers")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	accountServiceRemoveServerHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceRemoveServerProcedure,
-		svc.RemoveServer,
-		connect.WithSchema(accountServiceMethods.ByName("RemoveServer")),
-		connect.WithHandlerOptions(opts...),
-	)
-	accountServiceCreateAssertionHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceCreateAssertionProcedure,
-		svc.CreateAssertion,
-		connect.WithSchema(accountServiceMethods.ByName("CreateAssertion")),
-		connect.WithHandlerOptions(opts...),
-	)
-	accountServiceCreateAuthorizationCodeHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceCreateAuthorizationCodeProcedure,
-		svc.CreateAuthorizationCode,
-		connect.WithSchema(accountServiceMethods.ByName("CreateAuthorizationCode")),
-		connect.WithHandlerOptions(opts...),
-	)
-	accountServiceGetAuthorizationRequestHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceGetAuthorizationRequestProcedure,
-		svc.GetAuthorizationRequest,
-		connect.WithSchema(accountServiceMethods.ByName("GetAuthorizationRequest")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	accountServiceAnswerAuthorizationRequestHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceAnswerAuthorizationRequestProcedure,
-		svc.AnswerAuthorizationRequest,
-		connect.WithSchema(accountServiceMethods.ByName("AnswerAuthorizationRequest")),
-		connect.WithHandlerOptions(opts...),
-	)
-	accountServiceGetLinkCodeHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceGetLinkCodeProcedure,
-		svc.GetLinkCode,
-		connect.WithSchema(accountServiceMethods.ByName("GetLinkCode")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	accountServiceAnswerLinkCodeHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceAnswerLinkCodeProcedure,
-		svc.AnswerLinkCode,
-		connect.WithSchema(accountServiceMethods.ByName("AnswerLinkCode")),
-		connect.WithHandlerOptions(opts...),
-	)
-	accountServiceCreateRelayTicketHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceCreateRelayTicketProcedure,
-		svc.CreateRelayTicket,
-		connect.WithSchema(accountServiceMethods.ByName("CreateRelayTicket")),
-		connect.WithHandlerOptions(opts...),
-	)
-	accountServiceListAccessHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceListAccessProcedure,
-		svc.ListAccess,
-		connect.WithSchema(accountServiceMethods.ByName("ListAccess")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	accountServiceGrantAccessHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceGrantAccessProcedure,
-		svc.GrantAccess,
-		connect.WithSchema(accountServiceMethods.ByName("GrantAccess")),
-		connect.WithHandlerOptions(opts...),
-	)
-	accountServiceRevokeAccessHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceRevokeAccessProcedure,
-		svc.RevokeAccess,
-		connect.WithSchema(accountServiceMethods.ByName("RevokeAccess")),
-		connect.WithHandlerOptions(opts...),
-	)
-	accountServiceListInvitationsHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceListInvitationsProcedure,
-		svc.ListInvitations,
-		connect.WithSchema(accountServiceMethods.ByName("ListInvitations")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	accountServiceAcceptInvitationHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceAcceptInvitationProcedure,
-		svc.AcceptInvitation,
-		connect.WithSchema(accountServiceMethods.ByName("AcceptInvitation")),
-		connect.WithHandlerOptions(opts...),
-	)
-	accountServiceDeclineInvitationHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceDeclineInvitationProcedure,
-		svc.DeclineInvitation,
-		connect.WithSchema(accountServiceMethods.ByName("DeclineInvitation")),
-		connect.WithHandlerOptions(opts...),
-	)
-	accountServiceLeaveServerHandler := connect.NewUnaryHandlerSimple(
-		AccountServiceLeaveServerProcedure,
-		svc.LeaveServer,
-		connect.WithSchema(accountServiceMethods.ByName("LeaveServer")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.cloud.v1.AccountService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case AccountServiceGetAccountProcedure:
-			accountServiceGetAccountHandler.ServeHTTP(w, r)
-		case AccountServiceReportCompromisedProcedure:
-			accountServiceReportCompromisedHandler.ServeHTTP(w, r)
-		case AccountServiceCreateClaimCodeProcedure:
-			accountServiceCreateClaimCodeHandler.ServeHTTP(w, r)
-		case AccountServiceListServersProcedure:
-			accountServiceListServersHandler.ServeHTTP(w, r)
-		case AccountServiceRemoveServerProcedure:
-			accountServiceRemoveServerHandler.ServeHTTP(w, r)
-		case AccountServiceCreateAssertionProcedure:
-			accountServiceCreateAssertionHandler.ServeHTTP(w, r)
-		case AccountServiceCreateAuthorizationCodeProcedure:
-			accountServiceCreateAuthorizationCodeHandler.ServeHTTP(w, r)
-		case AccountServiceGetAuthorizationRequestProcedure:
-			accountServiceGetAuthorizationRequestHandler.ServeHTTP(w, r)
-		case AccountServiceAnswerAuthorizationRequestProcedure:
-			accountServiceAnswerAuthorizationRequestHandler.ServeHTTP(w, r)
-		case AccountServiceGetLinkCodeProcedure:
-			accountServiceGetLinkCodeHandler.ServeHTTP(w, r)
-		case AccountServiceAnswerLinkCodeProcedure:
-			accountServiceAnswerLinkCodeHandler.ServeHTTP(w, r)
-		case AccountServiceCreateRelayTicketProcedure:
-			accountServiceCreateRelayTicketHandler.ServeHTTP(w, r)
-		case AccountServiceListAccessProcedure:
-			accountServiceListAccessHandler.ServeHTTP(w, r)
-		case AccountServiceGrantAccessProcedure:
-			accountServiceGrantAccessHandler.ServeHTTP(w, r)
-		case AccountServiceRevokeAccessProcedure:
-			accountServiceRevokeAccessHandler.ServeHTTP(w, r)
-		case AccountServiceListInvitationsProcedure:
-			accountServiceListInvitationsHandler.ServeHTTP(w, r)
-		case AccountServiceAcceptInvitationProcedure:
-			accountServiceAcceptInvitationHandler.ServeHTTP(w, r)
-		case AccountServiceDeclineInvitationProcedure:
-			accountServiceDeclineInvitationHandler.ServeHTTP(w, r)
-		case AccountServiceLeaveServerProcedure:
-			accountServiceLeaveServerHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedAccountServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedAccountServiceHandler struct{}
 
 func (UnimplementedAccountServiceHandler) GetAccount(context.Context, *v1.GetAccountRequest) (*v1.GetAccountResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.GetAccount is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.GetAccount is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) ReportCompromised(context.Context, *v1.ReportCompromisedRequest) (*v1.ReportCompromisedResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.ReportCompromised is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.ReportCompromised is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) CreateClaimCode(context.Context, *v1.CreateClaimCodeRequest) (*v1.CreateClaimCodeResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.CreateClaimCode is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.CreateClaimCode is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) ListServers(context.Context, *v1.ListServersRequest) (*v1.ListServersResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.ListServers is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.ListServers is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) RemoveServer(context.Context, *v1.RemoveServerRequest) (*v1.RemoveServerResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.RemoveServer is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.RemoveServer is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) CreateAssertion(context.Context, *v1.CreateAssertionRequest) (*v1.CreateAssertionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.CreateAssertion is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.CreateAssertion is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) CreateAuthorizationCode(context.Context, *v1.CreateAuthorizationCodeRequest) (*v1.CreateAuthorizationCodeResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.CreateAuthorizationCode is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.CreateAuthorizationCode is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) GetAuthorizationRequest(context.Context, *v1.GetAuthorizationRequestRequest) (*v1.GetAuthorizationRequestResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.GetAuthorizationRequest is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.GetAuthorizationRequest is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) AnswerAuthorizationRequest(context.Context, *v1.AnswerAuthorizationRequestRequest) (*v1.AnswerAuthorizationRequestResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.AnswerAuthorizationRequest is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.AnswerAuthorizationRequest is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) GetLinkCode(context.Context, *v1.GetLinkCodeRequest) (*v1.GetLinkCodeResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.GetLinkCode is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.GetLinkCode is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) AnswerLinkCode(context.Context, *v1.AnswerLinkCodeRequest) (*v1.AnswerLinkCodeResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.AnswerLinkCode is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.AnswerLinkCode is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) CreateRelayTicket(context.Context, *v1.CreateRelayTicketRequest) (*v1.CreateRelayTicketResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.CreateRelayTicket is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.CreateRelayTicket is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) ListAccess(context.Context, *v1.ListAccessRequest) (*v1.ListAccessResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.ListAccess is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.ListAccess is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) GrantAccess(context.Context, *v1.GrantAccessRequest) (*v1.GrantAccessResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.GrantAccess is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.GrantAccess is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) RevokeAccess(context.Context, *v1.RevokeAccessRequest) (*v1.RevokeAccessResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.RevokeAccess is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.RevokeAccess is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) ListInvitations(context.Context, *v1.ListInvitationsRequest) (*v1.ListInvitationsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.ListInvitations is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.ListInvitations is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) AcceptInvitation(context.Context, *v1.AcceptInvitationRequest) (*v1.AcceptInvitationResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.AcceptInvitation is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.AcceptInvitation is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) DeclineInvitation(context.Context, *v1.DeclineInvitationRequest) (*v1.DeclineInvitationResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.DeclineInvitation is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.DeclineInvitation is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) LeaveServer(context.Context, *v1.LeaveServerRequest) (*v1.LeaveServerResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.AccountService.LeaveServer is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.AccountService.LeaveServer is not implemented")
+}
+
+type accountServiceClient struct {
+	client *connect.Client
+}
+
+func (c *accountServiceClient) GetAccount(ctx context.Context, req *v1.GetAccountRequest) (*v1.GetAccountResponse, error) {
+	var res v1.GetAccountResponse
+	if err := c.client.CallUnary(ctx, accountServiceGetAccountSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) ReportCompromised(ctx context.Context, req *v1.ReportCompromisedRequest) (*v1.ReportCompromisedResponse, error) {
+	var res v1.ReportCompromisedResponse
+	if err := c.client.CallUnary(ctx, accountServiceReportCompromisedSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) CreateClaimCode(ctx context.Context, req *v1.CreateClaimCodeRequest) (*v1.CreateClaimCodeResponse, error) {
+	var res v1.CreateClaimCodeResponse
+	if err := c.client.CallUnary(ctx, accountServiceCreateClaimCodeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) ListServers(ctx context.Context, req *v1.ListServersRequest) (*v1.ListServersResponse, error) {
+	var res v1.ListServersResponse
+	if err := c.client.CallUnary(ctx, accountServiceListServersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) RemoveServer(ctx context.Context, req *v1.RemoveServerRequest) (*v1.RemoveServerResponse, error) {
+	var res v1.RemoveServerResponse
+	if err := c.client.CallUnary(ctx, accountServiceRemoveServerSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) CreateAssertion(ctx context.Context, req *v1.CreateAssertionRequest) (*v1.CreateAssertionResponse, error) {
+	var res v1.CreateAssertionResponse
+	if err := c.client.CallUnary(ctx, accountServiceCreateAssertionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) CreateAuthorizationCode(ctx context.Context, req *v1.CreateAuthorizationCodeRequest) (*v1.CreateAuthorizationCodeResponse, error) {
+	var res v1.CreateAuthorizationCodeResponse
+	if err := c.client.CallUnary(ctx, accountServiceCreateAuthorizationCodeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) GetAuthorizationRequest(ctx context.Context, req *v1.GetAuthorizationRequestRequest) (*v1.GetAuthorizationRequestResponse, error) {
+	var res v1.GetAuthorizationRequestResponse
+	if err := c.client.CallUnary(ctx, accountServiceGetAuthorizationRequestSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) AnswerAuthorizationRequest(ctx context.Context, req *v1.AnswerAuthorizationRequestRequest) (*v1.AnswerAuthorizationRequestResponse, error) {
+	var res v1.AnswerAuthorizationRequestResponse
+	if err := c.client.CallUnary(ctx, accountServiceAnswerAuthorizationRequestSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) GetLinkCode(ctx context.Context, req *v1.GetLinkCodeRequest) (*v1.GetLinkCodeResponse, error) {
+	var res v1.GetLinkCodeResponse
+	if err := c.client.CallUnary(ctx, accountServiceGetLinkCodeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) AnswerLinkCode(ctx context.Context, req *v1.AnswerLinkCodeRequest) (*v1.AnswerLinkCodeResponse, error) {
+	var res v1.AnswerLinkCodeResponse
+	if err := c.client.CallUnary(ctx, accountServiceAnswerLinkCodeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) CreateRelayTicket(ctx context.Context, req *v1.CreateRelayTicketRequest) (*v1.CreateRelayTicketResponse, error) {
+	var res v1.CreateRelayTicketResponse
+	if err := c.client.CallUnary(ctx, accountServiceCreateRelayTicketSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) ListAccess(ctx context.Context, req *v1.ListAccessRequest) (*v1.ListAccessResponse, error) {
+	var res v1.ListAccessResponse
+	if err := c.client.CallUnary(ctx, accountServiceListAccessSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) GrantAccess(ctx context.Context, req *v1.GrantAccessRequest) (*v1.GrantAccessResponse, error) {
+	var res v1.GrantAccessResponse
+	if err := c.client.CallUnary(ctx, accountServiceGrantAccessSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) RevokeAccess(ctx context.Context, req *v1.RevokeAccessRequest) (*v1.RevokeAccessResponse, error) {
+	var res v1.RevokeAccessResponse
+	if err := c.client.CallUnary(ctx, accountServiceRevokeAccessSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) ListInvitations(ctx context.Context, req *v1.ListInvitationsRequest) (*v1.ListInvitationsResponse, error) {
+	var res v1.ListInvitationsResponse
+	if err := c.client.CallUnary(ctx, accountServiceListInvitationsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) AcceptInvitation(ctx context.Context, req *v1.AcceptInvitationRequest) (*v1.AcceptInvitationResponse, error) {
+	var res v1.AcceptInvitationResponse
+	if err := c.client.CallUnary(ctx, accountServiceAcceptInvitationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) DeclineInvitation(ctx context.Context, req *v1.DeclineInvitationRequest) (*v1.DeclineInvitationResponse, error) {
+	var res v1.DeclineInvitationResponse
+	if err := c.client.CallUnary(ctx, accountServiceDeclineInvitationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) LeaveServer(ctx context.Context, req *v1.LeaveServerRequest) (*v1.LeaveServerResponse, error) {
+	var res v1.LeaveServerResponse
+	if err := c.client.CallUnary(ctx, accountServiceLeaveServerSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type accountServiceHandler struct{ svc AccountServiceHandler }
+
+func (h accountServiceHandler) getAccount(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetAccountRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetAccount(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) reportCompromised(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ReportCompromisedRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ReportCompromised(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) createClaimCode(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateClaimCodeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateClaimCode(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) listServers(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListServersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListServers(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) removeServer(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RemoveServerRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RemoveServer(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) createAssertion(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateAssertionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateAssertion(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) createAuthorizationCode(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateAuthorizationCodeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateAuthorizationCode(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) getAuthorizationRequest(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetAuthorizationRequestRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetAuthorizationRequest(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) answerAuthorizationRequest(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AnswerAuthorizationRequestRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AnswerAuthorizationRequest(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) getLinkCode(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetLinkCodeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetLinkCode(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) answerLinkCode(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AnswerLinkCodeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AnswerLinkCode(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) createRelayTicket(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateRelayTicketRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateRelayTicket(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) listAccess(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListAccessRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListAccess(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) grantAccess(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GrantAccessRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GrantAccess(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) revokeAccess(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RevokeAccessRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RevokeAccess(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) listInvitations(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListInvitationsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListInvitations(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) acceptInvitation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AcceptInvitationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AcceptInvitation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) declineInvitation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeclineInvitationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeclineInvitation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) leaveServer(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.LeaveServerRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.LeaveServer(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

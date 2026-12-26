@@ -8,6 +8,7 @@ package sessionv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -3102,7 +3103,7 @@ var File_mavio_session_v1_syncplay_proto protoreflect.FileDescriptor
 
 const file_mavio_session_v1_syncplay_proto_rawDesc = "" +
 	"\n" +
-	"\x1fmavio/session/v1/syncplay.proto\x12\x10mavio.session.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xff\x02\n" +
+	"\x1fmavio/session/v1/syncplay.proto\x12\x10mavio.session.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xff\x02\n" +
 	"\rSyncPlayGroup\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x125\n" +
@@ -3202,30 +3203,30 @@ const file_mavio_session_v1_syncplay_proto_rawDesc = "" +
 	"\x1eSYNC_PLAY_COMMAND_KIND_UNPAUSE\x10\x01\x12 \n" +
 	"\x1cSYNC_PLAY_COMMAND_KIND_PAUSE\x10\x02\x12\x1f\n" +
 	"\x1bSYNC_PLAY_COMMAND_KIND_SEEK\x10\x03\x12\x1f\n" +
-	"\x1bSYNC_PLAY_COMMAND_KIND_STOP\x10\x042\xbf\f\n" +
-	"\x0fSyncPlayService\x12S\n" +
-	"\aGetTime\x12 .mavio.session.v1.GetTimeRequest\x1a!.mavio.session.v1.GetTimeResponse\"\x03\x90\x02\x01\x12\\\n" +
+	"\x1bSYNC_PLAY_COMMAND_KIND_STOP\x10\x042\xb3\x11\n" +
+	"\x0fSyncPlayService\x12l\n" +
+	"\aGetTime\x12 .mavio.session.v1.GetTimeRequest\x1a!.mavio.session.v1.GetTimeResponse\"\x1c\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/syncplay/time\x90\x02\x01\x12w\n" +
 	"\n" +
-	"ListGroups\x12#.mavio.session.v1.ListGroupsRequest\x1a$.mavio.session.v1.ListGroupsResponse\"\x03\x90\x02\x01\x12Z\n" +
-	"\vCreateGroup\x12$.mavio.session.v1.CreateGroupRequest\x1a%.mavio.session.v1.CreateGroupResponse\x12T\n" +
-	"\tJoinGroup\x12\".mavio.session.v1.JoinGroupRequest\x1a#.mavio.session.v1.JoinGroupResponse\x12W\n" +
+	"ListGroups\x12#.mavio.session.v1.ListGroupsRequest\x1a$.mavio.session.v1.ListGroupsResponse\"\x1e\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/syncplay/groups\x90\x02\x01\x12z\n" +
+	"\vCreateGroup\x12$.mavio.session.v1.CreateGroupRequest\x1a%.mavio.session.v1.CreateGroupResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/v1/syncplay/groups\x12\x84\x01\n" +
+	"\tJoinGroup\x12\".mavio.session.v1.JoinGroupRequest\x1a#.mavio.session.v1.JoinGroupResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/syncplay/groups/{group_id}:join\x12v\n" +
 	"\n" +
-	"LeaveGroup\x12#.mavio.session.v1.LeaveGroupRequest\x1a$.mavio.session.v1.LeaveGroupResponse\x12Q\n" +
-	"\bSetQueue\x12!.mavio.session.v1.SetQueueRequest\x1a\".mavio.session.v1.SetQueueResponse\x12H\n" +
-	"\x05Pause\x12\x1e.mavio.session.v1.PauseRequest\x1a\x1f.mavio.session.v1.PauseResponse\x12N\n" +
-	"\aUnpause\x12 .mavio.session.v1.UnpauseRequest\x1a!.mavio.session.v1.UnpauseResponse\x12E\n" +
-	"\x04Seek\x12\x1d.mavio.session.v1.SeekRequest\x1a\x1e.mavio.session.v1.SeekResponse\x12E\n" +
-	"\x04Stop\x12\x1d.mavio.session.v1.StopRequest\x1a\x1e.mavio.session.v1.StopResponse\x12Q\n" +
-	"\bNextItem\x12!.mavio.session.v1.NextItemRequest\x1a\".mavio.session.v1.NextItemResponse\x12]\n" +
-	"\fPreviousItem\x12%.mavio.session.v1.PreviousItemRequest\x1a&.mavio.session.v1.PreviousItemResponse\x12W\n" +
+	"LeaveGroup\x12#.mavio.session.v1.LeaveGroupRequest\x1a$.mavio.session.v1.LeaveGroupResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/syncplay:leave\x12p\n" +
+	"\bSetQueue\x12!.mavio.session.v1.SetQueueRequest\x1a\".mavio.session.v1.SetQueueResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\x1a\x12/v1/syncplay/queue\x12g\n" +
+	"\x05Pause\x12\x1e.mavio.session.v1.PauseRequest\x1a\x1f.mavio.session.v1.PauseResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/syncplay:pause\x12o\n" +
+	"\aUnpause\x12 .mavio.session.v1.UnpauseRequest\x1a!.mavio.session.v1.UnpauseResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/syncplay:unpause\x12c\n" +
+	"\x04Seek\x12\x1d.mavio.session.v1.SeekRequest\x1a\x1e.mavio.session.v1.SeekResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/syncplay:seek\x12c\n" +
+	"\x04Stop\x12\x1d.mavio.session.v1.StopRequest\x1a\x1e.mavio.session.v1.StopResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/syncplay:stop\x12o\n" +
+	"\bNextItem\x12!.mavio.session.v1.NextItemRequest\x1a\".mavio.session.v1.NextItemResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/syncplay:next\x12\x7f\n" +
+	"\fPreviousItem\x12%.mavio.session.v1.PreviousItemRequest\x1a&.mavio.session.v1.PreviousItemResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/v1/syncplay:previous\x12z\n" +
 	"\n" +
-	"AddToQueue\x12#.mavio.session.v1.AddToQueueRequest\x1a$.mavio.session.v1.AddToQueueResponse\x12f\n" +
-	"\x0fRemoveFromQueue\x12(.mavio.session.v1.RemoveFromQueueRequest\x1a).mavio.session.v1.RemoveFromQueueResponse\x12c\n" +
-	"\x0eMoveQueueEntry\x12'.mavio.session.v1.MoveQueueEntryRequest\x1a(.mavio.session.v1.MoveQueueEntryResponse\x12f\n" +
-	"\x0fSetCurrentEntry\x12(.mavio.session.v1.SetCurrentEntryRequest\x1a).mavio.session.v1.SetCurrentEntryResponse\x12Z\n" +
-	"\vReportState\x12$.mavio.session.v1.ReportStateRequest\x1a%.mavio.session.v1.ReportStateResponse\x12W\n" +
+	"AddToQueue\x12#.mavio.session.v1.AddToQueueRequest\x1a$.mavio.session.v1.AddToQueueResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v1/syncplay/queue:add\x12\x8c\x01\n" +
+	"\x0fRemoveFromQueue\x12(.mavio.session.v1.RemoveFromQueueRequest\x1a).mavio.session.v1.RemoveFromQueueResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/syncplay/queue:remove\x12\x92\x01\n" +
+	"\x0eMoveQueueEntry\x12'.mavio.session.v1.MoveQueueEntryRequest\x1a(.mavio.session.v1.MoveQueueEntryResponse\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/v1/syncplay/queue/{entry_id}:move\x12\x97\x01\n" +
+	"\x0fSetCurrentEntry\x12(.mavio.session.v1.SetCurrentEntryRequest\x1a).mavio.session.v1.SetCurrentEntryResponse\"/\x82\xd3\xe4\x93\x02):\x01*\"$/v1/syncplay/queue/{entry_id}:select\x12\x7f\n" +
+	"\vReportState\x12$.mavio.session.v1.ReportStateRequest\x1a%.mavio.session.v1.ReportStateResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/syncplay:reportState\x12{\n" +
 	"\n" +
-	"ReportPing\x12#.mavio.session.v1.ReportPingRequest\x1a$.mavio.session.v1.ReportPingResponseB\xce\x01\n" +
+	"ReportPing\x12#.mavio.session.v1.ReportPingRequest\x1a$.mavio.session.v1.ReportPingResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/syncplay:reportPingB\xce\x01\n" +
 	"\x14com.mavio.session.v1B\rSyncplayProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/session/v1;sessionv1\xa2\x02\x03MSX\xaa\x02\x10Mavio.Session.V1\xca\x02\x10Mavio\\Session\\V1\xe2\x02\x1cMavio\\Session\\V1\\GPBMetadata\xea\x02\x12Mavio::Session::V1b\beditionsp\xe8\a"
 
 var file_mavio_session_v1_syncplay_proto_enumTypes = make([]protoimpl.EnumInfo, 2)

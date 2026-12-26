@@ -5,52 +5,88 @@
 package libraryv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// LibraryServiceName is the fully-qualified name of the LibraryService service.
 	LibraryServiceName = "mavio.library.v1.LibraryService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// LibraryServiceListLibrariesProcedure is the fully-qualified name of the LibraryService's
-	// ListLibraries RPC.
-	LibraryServiceListLibrariesProcedure = "/mavio.library.v1.LibraryService/ListLibraries"
-	// LibraryServiceGetLibraryProcedure is the fully-qualified name of the LibraryService's GetLibrary
+	// LibraryServiceListLibrariesProcedure is the procedure name of the LibraryService's ListLibraries
 	// RPC.
+	LibraryServiceListLibrariesProcedure = "/mavio.library.v1.LibraryService/ListLibraries"
+	// LibraryServiceGetLibraryProcedure is the procedure name of the LibraryService's GetLibrary RPC.
 	LibraryServiceGetLibraryProcedure = "/mavio.library.v1.LibraryService/GetLibrary"
-	// LibraryServiceCreateLibraryProcedure is the fully-qualified name of the LibraryService's
-	// CreateLibrary RPC.
+	// LibraryServiceCreateLibraryProcedure is the procedure name of the LibraryService's CreateLibrary
+	// RPC.
 	LibraryServiceCreateLibraryProcedure = "/mavio.library.v1.LibraryService/CreateLibrary"
-	// LibraryServiceUpdateLibraryProcedure is the fully-qualified name of the LibraryService's
-	// UpdateLibrary RPC.
+	// LibraryServiceUpdateLibraryProcedure is the procedure name of the LibraryService's UpdateLibrary
+	// RPC.
 	LibraryServiceUpdateLibraryProcedure = "/mavio.library.v1.LibraryService/UpdateLibrary"
-	// LibraryServiceDeleteLibraryProcedure is the fully-qualified name of the LibraryService's
-	// DeleteLibrary RPC.
+	// LibraryServiceDeleteLibraryProcedure is the procedure name of the LibraryService's DeleteLibrary
+	// RPC.
 	LibraryServiceDeleteLibraryProcedure = "/mavio.library.v1.LibraryService/DeleteLibrary"
-	// LibraryServiceScanLibraryProcedure is the fully-qualified name of the LibraryService's
-	// ScanLibrary RPC.
+	// LibraryServiceScanLibraryProcedure is the procedure name of the LibraryService's ScanLibrary RPC.
 	LibraryServiceScanLibraryProcedure = "/mavio.library.v1.LibraryService/ScanLibrary"
+)
+
+var (
+	libraryServiceListLibrariesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_library_proto.Services().ByName("LibraryService").Methods().ByName("ListLibraries"),
+			Procedure:        LibraryServiceListLibrariesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	libraryServiceGetLibrarySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_library_proto.Services().ByName("LibraryService").Methods().ByName("GetLibrary"),
+			Procedure:        LibraryServiceGetLibraryProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	libraryServiceCreateLibrarySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_library_proto.Services().ByName("LibraryService").Methods().ByName("CreateLibrary"),
+			Procedure:  LibraryServiceCreateLibraryProcedure,
+		}
+	})
+	libraryServiceUpdateLibrarySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_library_proto.Services().ByName("LibraryService").Methods().ByName("UpdateLibrary"),
+			Procedure:  LibraryServiceUpdateLibraryProcedure,
+		}
+	})
+	libraryServiceDeleteLibrarySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_library_proto.Services().ByName("LibraryService").Methods().ByName("DeleteLibrary"),
+			Procedure:  LibraryServiceDeleteLibraryProcedure,
+		}
+	})
+	libraryServiceScanLibrarySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_library_proto.Services().ByName("LibraryService").Methods().ByName("ScanLibrary"),
+			Procedure:  LibraryServiceScanLibraryProcedure,
+		}
+	})
 )
 
 // LibraryServiceClient is a client for the mavio.library.v1.LibraryService service.
@@ -68,120 +104,10 @@ type LibraryServiceClient interface {
 	ScanLibrary(context.Context, *v1.ScanLibraryRequest) (*v1.ScanLibraryResponse, error)
 }
 
-// NewLibraryServiceClient constructs a client for the mavio.library.v1.LibraryService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewLibraryServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) LibraryServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	libraryServiceMethods := v1.File_mavio_library_v1_library_proto.Services().ByName("LibraryService").Methods()
-	return &libraryServiceClient{
-		listLibraries: connect.NewClient[v1.ListLibrariesRequest, v1.ListLibrariesResponse](
-			httpClient,
-			baseURL+LibraryServiceListLibrariesProcedure,
-			connect.WithSchema(libraryServiceMethods.ByName("ListLibraries")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getLibrary: connect.NewClient[v1.GetLibraryRequest, v1.GetLibraryResponse](
-			httpClient,
-			baseURL+LibraryServiceGetLibraryProcedure,
-			connect.WithSchema(libraryServiceMethods.ByName("GetLibrary")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		createLibrary: connect.NewClient[v1.CreateLibraryRequest, v1.CreateLibraryResponse](
-			httpClient,
-			baseURL+LibraryServiceCreateLibraryProcedure,
-			connect.WithSchema(libraryServiceMethods.ByName("CreateLibrary")),
-			connect.WithClientOptions(opts...),
-		),
-		updateLibrary: connect.NewClient[v1.UpdateLibraryRequest, v1.UpdateLibraryResponse](
-			httpClient,
-			baseURL+LibraryServiceUpdateLibraryProcedure,
-			connect.WithSchema(libraryServiceMethods.ByName("UpdateLibrary")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteLibrary: connect.NewClient[v1.DeleteLibraryRequest, v1.DeleteLibraryResponse](
-			httpClient,
-			baseURL+LibraryServiceDeleteLibraryProcedure,
-			connect.WithSchema(libraryServiceMethods.ByName("DeleteLibrary")),
-			connect.WithClientOptions(opts...),
-		),
-		scanLibrary: connect.NewClient[v1.ScanLibraryRequest, v1.ScanLibraryResponse](
-			httpClient,
-			baseURL+LibraryServiceScanLibraryProcedure,
-			connect.WithSchema(libraryServiceMethods.ByName("ScanLibrary")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// libraryServiceClient implements LibraryServiceClient.
-type libraryServiceClient struct {
-	listLibraries *connect.Client[v1.ListLibrariesRequest, v1.ListLibrariesResponse]
-	getLibrary    *connect.Client[v1.GetLibraryRequest, v1.GetLibraryResponse]
-	createLibrary *connect.Client[v1.CreateLibraryRequest, v1.CreateLibraryResponse]
-	updateLibrary *connect.Client[v1.UpdateLibraryRequest, v1.UpdateLibraryResponse]
-	deleteLibrary *connect.Client[v1.DeleteLibraryRequest, v1.DeleteLibraryResponse]
-	scanLibrary   *connect.Client[v1.ScanLibraryRequest, v1.ScanLibraryResponse]
-}
-
-// ListLibraries calls mavio.library.v1.LibraryService.ListLibraries.
-func (c *libraryServiceClient) ListLibraries(ctx context.Context, req *v1.ListLibrariesRequest) (*v1.ListLibrariesResponse, error) {
-	response, err := c.listLibraries.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetLibrary calls mavio.library.v1.LibraryService.GetLibrary.
-func (c *libraryServiceClient) GetLibrary(ctx context.Context, req *v1.GetLibraryRequest) (*v1.GetLibraryResponse, error) {
-	response, err := c.getLibrary.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateLibrary calls mavio.library.v1.LibraryService.CreateLibrary.
-func (c *libraryServiceClient) CreateLibrary(ctx context.Context, req *v1.CreateLibraryRequest) (*v1.CreateLibraryResponse, error) {
-	response, err := c.createLibrary.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateLibrary calls mavio.library.v1.LibraryService.UpdateLibrary.
-func (c *libraryServiceClient) UpdateLibrary(ctx context.Context, req *v1.UpdateLibraryRequest) (*v1.UpdateLibraryResponse, error) {
-	response, err := c.updateLibrary.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteLibrary calls mavio.library.v1.LibraryService.DeleteLibrary.
-func (c *libraryServiceClient) DeleteLibrary(ctx context.Context, req *v1.DeleteLibraryRequest) (*v1.DeleteLibraryResponse, error) {
-	response, err := c.deleteLibrary.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ScanLibrary calls mavio.library.v1.LibraryService.ScanLibrary.
-func (c *libraryServiceClient) ScanLibrary(ctx context.Context, req *v1.ScanLibraryRequest) (*v1.ScanLibraryResponse, error) {
-	response, err := c.scanLibrary.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewLibraryServiceClient constructs a client for the mavio.library.v1.LibraryService service.
+// Multiple service clients may share a single connect.Client.
+func NewLibraryServiceClient(client *connect.Client) LibraryServiceClient {
+	return &libraryServiceClient{client: client}
 }
 
 // LibraryServiceHandler is an implementation of the mavio.library.v1.LibraryService service.
@@ -199,94 +125,169 @@ type LibraryServiceHandler interface {
 	ScanLibrary(context.Context, *v1.ScanLibraryRequest) (*v1.ScanLibraryResponse, error)
 }
 
-// NewLibraryServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewLibraryServiceHandler(svc LibraryServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	libraryServiceMethods := v1.File_mavio_library_v1_library_proto.Services().ByName("LibraryService").Methods()
-	libraryServiceListLibrariesHandler := connect.NewUnaryHandlerSimple(
-		LibraryServiceListLibrariesProcedure,
-		svc.ListLibraries,
-		connect.WithSchema(libraryServiceMethods.ByName("ListLibraries")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterLibraryServiceHandler registers svc as the mavio.library.v1.LibraryService implementation
+// on server.
+func RegisterLibraryServiceHandler(server *connect.Server, svc LibraryServiceHandler) {
+	adapter := libraryServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: libraryServiceListLibrariesSpec(), Handler: adapter.listLibraries},
+		connect.Method{Spec: libraryServiceGetLibrarySpec(), Handler: adapter.getLibrary},
+		connect.Method{Spec: libraryServiceCreateLibrarySpec(), Handler: adapter.createLibrary},
+		connect.Method{Spec: libraryServiceUpdateLibrarySpec(), Handler: adapter.updateLibrary},
+		connect.Method{Spec: libraryServiceDeleteLibrarySpec(), Handler: adapter.deleteLibrary},
+		connect.Method{Spec: libraryServiceScanLibrarySpec(), Handler: adapter.scanLibrary},
 	)
-	libraryServiceGetLibraryHandler := connect.NewUnaryHandlerSimple(
-		LibraryServiceGetLibraryProcedure,
-		svc.GetLibrary,
-		connect.WithSchema(libraryServiceMethods.ByName("GetLibrary")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	libraryServiceCreateLibraryHandler := connect.NewUnaryHandlerSimple(
-		LibraryServiceCreateLibraryProcedure,
-		svc.CreateLibrary,
-		connect.WithSchema(libraryServiceMethods.ByName("CreateLibrary")),
-		connect.WithHandlerOptions(opts...),
-	)
-	libraryServiceUpdateLibraryHandler := connect.NewUnaryHandlerSimple(
-		LibraryServiceUpdateLibraryProcedure,
-		svc.UpdateLibrary,
-		connect.WithSchema(libraryServiceMethods.ByName("UpdateLibrary")),
-		connect.WithHandlerOptions(opts...),
-	)
-	libraryServiceDeleteLibraryHandler := connect.NewUnaryHandlerSimple(
-		LibraryServiceDeleteLibraryProcedure,
-		svc.DeleteLibrary,
-		connect.WithSchema(libraryServiceMethods.ByName("DeleteLibrary")),
-		connect.WithHandlerOptions(opts...),
-	)
-	libraryServiceScanLibraryHandler := connect.NewUnaryHandlerSimple(
-		LibraryServiceScanLibraryProcedure,
-		svc.ScanLibrary,
-		connect.WithSchema(libraryServiceMethods.ByName("ScanLibrary")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.library.v1.LibraryService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case LibraryServiceListLibrariesProcedure:
-			libraryServiceListLibrariesHandler.ServeHTTP(w, r)
-		case LibraryServiceGetLibraryProcedure:
-			libraryServiceGetLibraryHandler.ServeHTTP(w, r)
-		case LibraryServiceCreateLibraryProcedure:
-			libraryServiceCreateLibraryHandler.ServeHTTP(w, r)
-		case LibraryServiceUpdateLibraryProcedure:
-			libraryServiceUpdateLibraryHandler.ServeHTTP(w, r)
-		case LibraryServiceDeleteLibraryProcedure:
-			libraryServiceDeleteLibraryHandler.ServeHTTP(w, r)
-		case LibraryServiceScanLibraryProcedure:
-			libraryServiceScanLibraryHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedLibraryServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedLibraryServiceHandler struct{}
 
 func (UnimplementedLibraryServiceHandler) ListLibraries(context.Context, *v1.ListLibrariesRequest) (*v1.ListLibrariesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.LibraryService.ListLibraries is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.LibraryService.ListLibraries is not implemented")
 }
 
 func (UnimplementedLibraryServiceHandler) GetLibrary(context.Context, *v1.GetLibraryRequest) (*v1.GetLibraryResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.LibraryService.GetLibrary is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.LibraryService.GetLibrary is not implemented")
 }
 
 func (UnimplementedLibraryServiceHandler) CreateLibrary(context.Context, *v1.CreateLibraryRequest) (*v1.CreateLibraryResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.LibraryService.CreateLibrary is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.LibraryService.CreateLibrary is not implemented")
 }
 
 func (UnimplementedLibraryServiceHandler) UpdateLibrary(context.Context, *v1.UpdateLibraryRequest) (*v1.UpdateLibraryResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.LibraryService.UpdateLibrary is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.LibraryService.UpdateLibrary is not implemented")
 }
 
 func (UnimplementedLibraryServiceHandler) DeleteLibrary(context.Context, *v1.DeleteLibraryRequest) (*v1.DeleteLibraryResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.LibraryService.DeleteLibrary is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.LibraryService.DeleteLibrary is not implemented")
 }
 
 func (UnimplementedLibraryServiceHandler) ScanLibrary(context.Context, *v1.ScanLibraryRequest) (*v1.ScanLibraryResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.LibraryService.ScanLibrary is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.LibraryService.ScanLibrary is not implemented")
+}
+
+type libraryServiceClient struct {
+	client *connect.Client
+}
+
+func (c *libraryServiceClient) ListLibraries(ctx context.Context, req *v1.ListLibrariesRequest) (*v1.ListLibrariesResponse, error) {
+	var res v1.ListLibrariesResponse
+	if err := c.client.CallUnary(ctx, libraryServiceListLibrariesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *libraryServiceClient) GetLibrary(ctx context.Context, req *v1.GetLibraryRequest) (*v1.GetLibraryResponse, error) {
+	var res v1.GetLibraryResponse
+	if err := c.client.CallUnary(ctx, libraryServiceGetLibrarySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *libraryServiceClient) CreateLibrary(ctx context.Context, req *v1.CreateLibraryRequest) (*v1.CreateLibraryResponse, error) {
+	var res v1.CreateLibraryResponse
+	if err := c.client.CallUnary(ctx, libraryServiceCreateLibrarySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *libraryServiceClient) UpdateLibrary(ctx context.Context, req *v1.UpdateLibraryRequest) (*v1.UpdateLibraryResponse, error) {
+	var res v1.UpdateLibraryResponse
+	if err := c.client.CallUnary(ctx, libraryServiceUpdateLibrarySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *libraryServiceClient) DeleteLibrary(ctx context.Context, req *v1.DeleteLibraryRequest) (*v1.DeleteLibraryResponse, error) {
+	var res v1.DeleteLibraryResponse
+	if err := c.client.CallUnary(ctx, libraryServiceDeleteLibrarySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *libraryServiceClient) ScanLibrary(ctx context.Context, req *v1.ScanLibraryRequest) (*v1.ScanLibraryResponse, error) {
+	var res v1.ScanLibraryResponse
+	if err := c.client.CallUnary(ctx, libraryServiceScanLibrarySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type libraryServiceHandler struct{ svc LibraryServiceHandler }
+
+func (h libraryServiceHandler) listLibraries(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListLibrariesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListLibraries(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h libraryServiceHandler) getLibrary(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetLibraryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetLibrary(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h libraryServiceHandler) createLibrary(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateLibraryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateLibrary(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h libraryServiceHandler) updateLibrary(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateLibraryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateLibrary(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h libraryServiceHandler) deleteLibrary(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteLibraryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteLibrary(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h libraryServiceHandler) scanLibrary(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ScanLibraryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ScanLibrary(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

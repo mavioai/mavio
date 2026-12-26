@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.user.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 
@@ -21,69 +22,148 @@ import "google/protobuf/timestamp.proto";
 service UserService {
   rpc ListUsers(ListUsersRequest) returns (ListUsersResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/users"};
   }
   rpc GetUser(GetUserRequest) returns (GetUserResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/users/{id}"};
   }
   rpc GetCurrentUser(GetCurrentUserRequest) returns (GetCurrentUserResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/users/me"};
   }
-  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
-  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
-  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse) {
+    option (google.api.http) = {
+      post: "/v1/users"
+      body: "*"
+    };
+  }
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse) {
+    option (google.api.http) = {
+      patch: "/v1/users/{id}"
+      body: "*"
+    };
+  }
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse) {
+    option (google.api.http) = {delete: "/v1/users/{id}"};
+  }
   // SetPassword sets a user's password. Users may change their own password
   // by providing the current one.
   // Giving a managed user a password makes it a member.
-  rpc SetPassword(SetPasswordRequest) returns (SetPasswordResponse);
+  rpc SetPassword(SetPasswordRequest) returns (SetPasswordResponse) {
+    option (google.api.http) = {
+      post: "/v1/users:setPassword"
+      body: "*"
+    };
+  }
   // SetPin sets or clears a user's PIN, which guards switching to it: the
   // administrator sets managed users' PINs, other users set their own.
-  rpc SetPin(SetPinRequest) returns (SetPinResponse);
+  rpc SetPin(SetPinRequest) returns (SetPinResponse) {
+    option (google.api.http) = {
+      post: "/v1/users:setPin"
+      body: "*"
+    };
+  }
   // StartPasskeyRegistration begins creating a passkey of the calling user
   // at the origin of the request (its Origin header), which must be HTTPS,
   // or HTTP on localhost, at a host name; the passkey works at that origin's
   // host. The ceremony lasts five minutes.
-  rpc StartPasskeyRegistration(StartPasskeyRegistrationRequest) returns (StartPasskeyRegistrationResponse);
+  rpc StartPasskeyRegistration(StartPasskeyRegistrationRequest) returns (StartPasskeyRegistrationResponse) {
+    option (google.api.http) = {
+      post: "/v1/users/me/passkeys:start"
+      body: "*"
+    };
+  }
   // FinishPasskeyRegistration stores the passkey from the authenticator's
   // response; one that does not verify fails with INVALID_ARGUMENT.
-  rpc FinishPasskeyRegistration(FinishPasskeyRegistrationRequest) returns (FinishPasskeyRegistrationResponse);
+  rpc FinishPasskeyRegistration(FinishPasskeyRegistrationRequest) returns (FinishPasskeyRegistrationResponse) {
+    option (google.api.http) = {
+      post: "/v1/users/me/passkeys:finish"
+      body: "*"
+    };
+  }
   // DeletePasskey removes a passkey of the calling user, or of anyone for
   // the administrator.
-  rpc DeletePasskey(DeletePasskeyRequest) returns (DeletePasskeyResponse);
+  rpc DeletePasskey(DeletePasskeyRequest) returns (DeletePasskeyResponse) {
+    option (google.api.http) = {
+      post: "/v1/users:deletePasskey"
+      body: "*"
+    };
+  }
   // StartTotp begins setting up TOTP for the calling user, which signs in
   // with a password: it returns a new secret, which ConfirmTotp stores once
   // given a code of it within ten minutes.
-  rpc StartTotp(StartTotpRequest) returns (StartTotpResponse);
+  rpc StartTotp(StartTotpRequest) returns (StartTotpResponse) {
+    option (google.api.http) = {
+      post: "/v1/users/me/totp:start"
+      body: "*"
+    };
+  }
   // ConfirmTotp ends setting up TOTP, replacing the user's previous
   // secret; a wrong code fails with INVALID_ARGUMENT.
-  rpc ConfirmTotp(ConfirmTotpRequest) returns (ConfirmTotpResponse);
+  rpc ConfirmTotp(ConfirmTotpRequest) returns (ConfirmTotpResponse) {
+    option (google.api.http) = {
+      post: "/v1/users/me/totp:confirm"
+      body: "*"
+    };
+  }
   // DeleteTotp turns a user's TOTP off: the calling user's, or anyone's
   // for the administrator.
-  rpc DeleteTotp(DeleteTotpRequest) returns (DeleteTotpResponse);
+  rpc DeleteTotp(DeleteTotpRequest) returns (DeleteTotpResponse) {
+    option (google.api.http) = {
+      post: "/v1/users:deleteTotp"
+      body: "*"
+    };
+  }
   // UpdatePlaybackPreferences changes the calling user's playback preferences.
-  rpc UpdatePlaybackPreferences(UpdatePlaybackPreferencesRequest) returns (UpdatePlaybackPreferencesResponse);
+  rpc UpdatePlaybackPreferences(UpdatePlaybackPreferencesRequest) returns (UpdatePlaybackPreferencesResponse) {
+    option (google.api.http) = {
+      put: "/v1/users/me/playback-preferences"
+      body: "*"
+    };
+  }
   // UpdateSubtitleAppearance changes how subtitles look on kinds of the
   // calling user's devices, or takes them back to their defaults.
-  rpc UpdateSubtitleAppearance(UpdateSubtitleAppearanceRequest) returns (UpdateSubtitleAppearanceResponse);
+  rpc UpdateSubtitleAppearance(UpdateSubtitleAppearanceRequest) returns (UpdateSubtitleAppearanceResponse) {
+    option (google.api.http) = {
+      put: "/v1/users/me/subtitle-appearance"
+      body: "*"
+    };
+  }
   // CreateInvitation makes an invitation link, whose token is returned
   // once: the invitee opens it in a client, which accepts it with
   // AuthService.AcceptInvitation. An invitation either creates members, up
   // to max_uses of them, or converts one managed user into a member.
-  rpc CreateInvitation(CreateInvitationRequest) returns (CreateInvitationResponse);
+  rpc CreateInvitation(CreateInvitationRequest) returns (CreateInvitationResponse) {
+    option (google.api.http) = {
+      post: "/v1/users/invitations"
+      body: "*"
+    };
+  }
   // ListInvitations lists the invitations that have not expired, newest
   // first.
   rpc ListInvitations(ListInvitationsRequest) returns (ListInvitationsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/users/invitations"};
   }
   // DeleteInvitation revokes an invitation.
-  rpc DeleteInvitation(DeleteInvitationRequest) returns (DeleteInvitationResponse);
+  rpc DeleteInvitation(DeleteInvitationRequest) returns (DeleteInvitationResponse) {
+    option (google.api.http) = {delete: "/v1/users/invitations/{id}"};
+  }
 }
 
 // UserDataService reads and updates the calling user's per-item state.
 service UserDataService {
   rpc GetUserData(GetUserDataRequest) returns (GetUserDataResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/user-data"};
   }
-  rpc UpdateUserData(UpdateUserDataRequest) returns (UpdateUserDataResponse);
+  rpc UpdateUserData(UpdateUserDataRequest) returns (UpdateUserDataResponse) {
+    option (google.api.http) = {
+      patch: "/v1/user-data/{item_id}"
+      body: "*"
+    };
+  }
 }
 
 enum SubtitleMode {

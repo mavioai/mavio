@@ -5,20 +5,11 @@
 package userv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// DisplayPreferencesServiceName is the fully-qualified name of the DisplayPreferencesService
@@ -26,20 +17,39 @@ const (
 	DisplayPreferencesServiceName = "mavio.user.v1.DisplayPreferencesService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// DisplayPreferencesServiceGetDisplayPreferencesProcedure is the fully-qualified name of the
+	// DisplayPreferencesServiceGetDisplayPreferencesProcedure is the procedure name of the
 	// DisplayPreferencesService's GetDisplayPreferences RPC.
 	DisplayPreferencesServiceGetDisplayPreferencesProcedure = "/mavio.user.v1.DisplayPreferencesService/GetDisplayPreferences"
-	// DisplayPreferencesServiceSetDisplayPreferencesProcedure is the fully-qualified name of the
+	// DisplayPreferencesServiceSetDisplayPreferencesProcedure is the procedure name of the
 	// DisplayPreferencesService's SetDisplayPreferences RPC.
 	DisplayPreferencesServiceSetDisplayPreferencesProcedure = "/mavio.user.v1.DisplayPreferencesService/SetDisplayPreferences"
+)
+
+var (
+	displayPreferencesServiceGetDisplayPreferencesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_user_v1_display_preferences_proto.Services().ByName("DisplayPreferencesService").Methods().ByName("GetDisplayPreferences"),
+			Procedure:        DisplayPreferencesServiceGetDisplayPreferencesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	displayPreferencesServiceSetDisplayPreferencesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_user_v1_display_preferences_proto.Services().ByName("DisplayPreferencesService").Methods().ByName("SetDisplayPreferences"),
+			Procedure:        DisplayPreferencesServiceSetDisplayPreferencesProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
 )
 
 // DisplayPreferencesServiceClient is a client for the mavio.user.v1.DisplayPreferencesService
@@ -53,55 +63,10 @@ type DisplayPreferencesServiceClient interface {
 }
 
 // NewDisplayPreferencesServiceClient constructs a client for the
-// mavio.user.v1.DisplayPreferencesService service. By default, it uses the Connect protocol with
-// the binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To use
-// the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewDisplayPreferencesServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) DisplayPreferencesServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	displayPreferencesServiceMethods := v1.File_mavio_user_v1_display_preferences_proto.Services().ByName("DisplayPreferencesService").Methods()
-	return &displayPreferencesServiceClient{
-		getDisplayPreferences: connect.NewClient[v1.GetDisplayPreferencesRequest, v1.GetDisplayPreferencesResponse](
-			httpClient,
-			baseURL+DisplayPreferencesServiceGetDisplayPreferencesProcedure,
-			connect.WithSchema(displayPreferencesServiceMethods.ByName("GetDisplayPreferences")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		setDisplayPreferences: connect.NewClient[v1.SetDisplayPreferencesRequest, v1.SetDisplayPreferencesResponse](
-			httpClient,
-			baseURL+DisplayPreferencesServiceSetDisplayPreferencesProcedure,
-			connect.WithSchema(displayPreferencesServiceMethods.ByName("SetDisplayPreferences")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// displayPreferencesServiceClient implements DisplayPreferencesServiceClient.
-type displayPreferencesServiceClient struct {
-	getDisplayPreferences *connect.Client[v1.GetDisplayPreferencesRequest, v1.GetDisplayPreferencesResponse]
-	setDisplayPreferences *connect.Client[v1.SetDisplayPreferencesRequest, v1.SetDisplayPreferencesResponse]
-}
-
-// GetDisplayPreferences calls mavio.user.v1.DisplayPreferencesService.GetDisplayPreferences.
-func (c *displayPreferencesServiceClient) GetDisplayPreferences(ctx context.Context, req *v1.GetDisplayPreferencesRequest) (*v1.GetDisplayPreferencesResponse, error) {
-	response, err := c.getDisplayPreferences.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetDisplayPreferences calls mavio.user.v1.DisplayPreferencesService.SetDisplayPreferences.
-func (c *displayPreferencesServiceClient) SetDisplayPreferences(ctx context.Context, req *v1.SetDisplayPreferencesRequest) (*v1.SetDisplayPreferencesResponse, error) {
-	response, err := c.setDisplayPreferences.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// mavio.user.v1.DisplayPreferencesService service. Multiple service clients may share a single
+// connect.Client.
+func NewDisplayPreferencesServiceClient(client *connect.Client) DisplayPreferencesServiceClient {
+	return &displayPreferencesServiceClient{client: client}
 }
 
 // DisplayPreferencesServiceHandler is an implementation of the
@@ -114,46 +79,71 @@ type DisplayPreferencesServiceHandler interface {
 	SetDisplayPreferences(context.Context, *v1.SetDisplayPreferencesRequest) (*v1.SetDisplayPreferencesResponse, error)
 }
 
-// NewDisplayPreferencesServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewDisplayPreferencesServiceHandler(svc DisplayPreferencesServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	displayPreferencesServiceMethods := v1.File_mavio_user_v1_display_preferences_proto.Services().ByName("DisplayPreferencesService").Methods()
-	displayPreferencesServiceGetDisplayPreferencesHandler := connect.NewUnaryHandlerSimple(
-		DisplayPreferencesServiceGetDisplayPreferencesProcedure,
-		svc.GetDisplayPreferences,
-		connect.WithSchema(displayPreferencesServiceMethods.ByName("GetDisplayPreferences")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterDisplayPreferencesServiceHandler registers svc as the
+// mavio.user.v1.DisplayPreferencesService implementation on server.
+func RegisterDisplayPreferencesServiceHandler(server *connect.Server, svc DisplayPreferencesServiceHandler) {
+	adapter := displayPreferencesServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: displayPreferencesServiceGetDisplayPreferencesSpec(), Handler: adapter.getDisplayPreferences},
+		connect.Method{Spec: displayPreferencesServiceSetDisplayPreferencesSpec(), Handler: adapter.setDisplayPreferences},
 	)
-	displayPreferencesServiceSetDisplayPreferencesHandler := connect.NewUnaryHandlerSimple(
-		DisplayPreferencesServiceSetDisplayPreferencesProcedure,
-		svc.SetDisplayPreferences,
-		connect.WithSchema(displayPreferencesServiceMethods.ByName("SetDisplayPreferences")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.user.v1.DisplayPreferencesService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case DisplayPreferencesServiceGetDisplayPreferencesProcedure:
-			displayPreferencesServiceGetDisplayPreferencesHandler.ServeHTTP(w, r)
-		case DisplayPreferencesServiceSetDisplayPreferencesProcedure:
-			displayPreferencesServiceSetDisplayPreferencesHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedDisplayPreferencesServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedDisplayPreferencesServiceHandler struct{}
 
 func (UnimplementedDisplayPreferencesServiceHandler) GetDisplayPreferences(context.Context, *v1.GetDisplayPreferencesRequest) (*v1.GetDisplayPreferencesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.DisplayPreferencesService.GetDisplayPreferences is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.DisplayPreferencesService.GetDisplayPreferences is not implemented")
 }
 
 func (UnimplementedDisplayPreferencesServiceHandler) SetDisplayPreferences(context.Context, *v1.SetDisplayPreferencesRequest) (*v1.SetDisplayPreferencesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.DisplayPreferencesService.SetDisplayPreferences is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.DisplayPreferencesService.SetDisplayPreferences is not implemented")
+}
+
+type displayPreferencesServiceClient struct {
+	client *connect.Client
+}
+
+func (c *displayPreferencesServiceClient) GetDisplayPreferences(ctx context.Context, req *v1.GetDisplayPreferencesRequest) (*v1.GetDisplayPreferencesResponse, error) {
+	var res v1.GetDisplayPreferencesResponse
+	if err := c.client.CallUnary(ctx, displayPreferencesServiceGetDisplayPreferencesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *displayPreferencesServiceClient) SetDisplayPreferences(ctx context.Context, req *v1.SetDisplayPreferencesRequest) (*v1.SetDisplayPreferencesResponse, error) {
+	var res v1.SetDisplayPreferencesResponse
+	if err := c.client.CallUnary(ctx, displayPreferencesServiceSetDisplayPreferencesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type displayPreferencesServiceHandler struct {
+	svc DisplayPreferencesServiceHandler
+}
+
+func (h displayPreferencesServiceHandler) getDisplayPreferences(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetDisplayPreferencesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetDisplayPreferences(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h displayPreferencesServiceHandler) setDisplayPreferences(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetDisplayPreferencesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetDisplayPreferences(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

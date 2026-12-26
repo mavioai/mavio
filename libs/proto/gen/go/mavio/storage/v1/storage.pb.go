@@ -8,6 +8,7 @@ package storagev1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -3493,7 +3494,7 @@ var File_mavio_storage_v1_storage_proto protoreflect.FileDescriptor
 
 const file_mavio_storage_v1_storage_proto_rawDesc = "" +
 	"\n" +
-	"\x1emavio/storage/v1/storage.proto\x12\x10mavio.storage.v1\x1a\x1bbuf/validate/validate.proto\"\x12\n" +
+	"\x1emavio/storage/v1/storage.proto\x12\x10mavio.storage.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\"\x12\n" +
 	"\x10ListDisksRequest\"A\n" +
 	"\x11ListDisksResponse\x12,\n" +
 	"\x05disks\x18\x01 \x03(\v2\x16.mavio.storage.v1.DiskR\x05disks\"\xe8\x01\n" +
@@ -3629,20 +3630,20 @@ const file_mavio_storage_v1_storage_proto_rawDesc = "" +
 	"\rDISK_KIND_SSD\x10\x01\x12\x11\n" +
 	"\rDISK_KIND_HDD\x10\x02\x12\x15\n" +
 	"\x11DISK_KIND_NETWORK\x10\x03\x12\x13\n" +
-	"\x0fDISK_KIND_CLOUD\x10\x042\xd1\t\n" +
-	"\x0eStorageService\x12Y\n" +
-	"\tListDisks\x12\".mavio.storage.v1.ListDisksRequest\x1a#.mavio.storage.v1.ListDisksResponse\"\x03\x90\x02\x01\x12Y\n" +
-	"\tGetStatus\x12\".mavio.storage.v1.GetStatusRequest\x1a#.mavio.storage.v1.GetStatusResponse\"\x03\x90\x02\x01\x12e\n" +
-	"\rListProviders\x12&.mavio.storage.v1.ListProvidersRequest\x1a'.mavio.storage.v1.ListProvidersResponse\"\x03\x90\x02\x01\x12_\n" +
-	"\vListRemotes\x12$.mavio.storage.v1.ListRemotesRequest\x1a%.mavio.storage.v1.ListRemotesResponse\"\x03\x90\x02\x01\x12]\n" +
-	"\fCreateRemote\x12%.mavio.storage.v1.CreateRemoteRequest\x1a&.mavio.storage.v1.CreateRemoteResponse\x12]\n" +
-	"\fUpdateRemote\x12%.mavio.storage.v1.UpdateRemoteRequest\x1a&.mavio.storage.v1.UpdateRemoteResponse\x12c\n" +
-	"\x0eContinueRemote\x12'.mavio.storage.v1.ContinueRemoteRequest\x1a(.mavio.storage.v1.ContinueRemoteResponse\x12]\n" +
-	"\fDeleteRemote\x12%.mavio.storage.v1.DeleteRemoteRequest\x1a&.mavio.storage.v1.DeleteRemoteResponse\x12_\n" +
-	"\vListFolders\x12$.mavio.storage.v1.ListFoldersRequest\x1a%.mavio.storage.v1.ListFoldersResponse\"\x03\x90\x02\x01\x12h\n" +
-	"\x0eGetRemoteUsage\x12'.mavio.storage.v1.GetRemoteUsageRequest\x1a(.mavio.storage.v1.GetRemoteUsageResponse\"\x03\x90\x02\x01\x12w\n" +
-	"\x13GetOfflineDownloads\x12,.mavio.storage.v1.GetOfflineDownloadsRequest\x1a-.mavio.storage.v1.GetOfflineDownloadsResponse\"\x03\x90\x02\x01\x12{\n" +
-	"\x16UpdateOfflineDownloads\x12/.mavio.storage.v1.UpdateOfflineDownloadsRequest\x1a0.mavio.storage.v1.UpdateOfflineDownloadsResponseB\xcd\x01\n" +
+	"\x0fDISK_KIND_CLOUD\x10\x042\x94\r\n" +
+	"\x0eStorageService\x12r\n" +
+	"\tListDisks\x12\".mavio.storage.v1.ListDisksRequest\x1a#.mavio.storage.v1.ListDisksResponse\"\x1c\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/storage/disks\x90\x02\x01\x12s\n" +
+	"\tGetStatus\x12\".mavio.storage.v1.GetStatusRequest\x1a#.mavio.storage.v1.GetStatusResponse\"\x1d\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/storage/status\x90\x02\x01\x12\x82\x01\n" +
+	"\rListProviders\x12&.mavio.storage.v1.ListProvidersRequest\x1a'.mavio.storage.v1.ListProvidersResponse\" \x82\xd3\xe4\x93\x02\x17\x12\x15/v1/storage/providers\x90\x02\x01\x12z\n" +
+	"\vListRemotes\x12$.mavio.storage.v1.ListRemotesRequest\x1a%.mavio.storage.v1.ListRemotesResponse\"\x1e\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/storage/remotes\x90\x02\x01\x12}\n" +
+	"\fCreateRemote\x12%.mavio.storage.v1.CreateRemoteRequest\x1a&.mavio.storage.v1.CreateRemoteResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/v1/storage/remotes\x12\x84\x01\n" +
+	"\fUpdateRemote\x12%.mavio.storage.v1.UpdateRemoteRequest\x1a&.mavio.storage.v1.UpdateRemoteResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/v1/storage/remotes/{name}\x12\x93\x01\n" +
+	"\x0eContinueRemote\x12'.mavio.storage.v1.ContinueRemoteRequest\x1a(.mavio.storage.v1.ContinueRemoteResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/storage/remotes/{name}:continue\x12\x81\x01\n" +
+	"\fDeleteRemote\x12%.mavio.storage.v1.DeleteRemoteRequest\x1a&.mavio.storage.v1.DeleteRemoteResponse\"\"\x82\xd3\xe4\x93\x02\x1c*\x1a/v1/storage/remotes/{name}\x12z\n" +
+	"\vListFolders\x12$.mavio.storage.v1.ListFoldersRequest\x1a%.mavio.storage.v1.ListFoldersResponse\"\x1e\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/storage/folders\x90\x02\x01\x12\x92\x01\n" +
+	"\x0eGetRemoteUsage\x12'.mavio.storage.v1.GetRemoteUsageRequest\x1a(.mavio.storage.v1.GetRemoteUsageResponse\"-\x82\xd3\xe4\x93\x02$\x12\"/v1/storage/remotes/{remote}/usage\x90\x02\x01\x12\xad\x01\n" +
+	"\x13GetOfflineDownloads\x12,.mavio.storage.v1.GetOfflineDownloadsRequest\x1a-.mavio.storage.v1.GetOfflineDownloadsResponse\"9\x82\xd3\xe4\x93\x020\x12./v1/storage/remotes/{remote}/offline-downloads\x90\x02\x01\x12\xb6\x01\n" +
+	"\x16UpdateOfflineDownloads\x12/.mavio.storage.v1.UpdateOfflineDownloadsRequest\x1a0.mavio.storage.v1.UpdateOfflineDownloadsResponse\"9\x82\xd3\xe4\x93\x023:\x01*\x1a./v1/storage/remotes/{remote}/offline-downloadsB\xcd\x01\n" +
 	"\x14com.mavio.storage.v1B\fStorageProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/storage/v1;storagev1\xa2\x02\x03MSX\xaa\x02\x10Mavio.Storage.V1\xca\x02\x10Mavio\\Storage\\V1\xe2\x02\x1cMavio\\Storage\\V1\\GPBMetadata\xea\x02\x12Mavio::Storage::V1b\beditionsp\xe8\a"
 
 var file_mavio_storage_v1_storage_proto_enumTypes = make([]protoimpl.EnumInfo, 1)

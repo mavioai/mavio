@@ -9,6 +9,7 @@ package cloudv1
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -3416,7 +3417,7 @@ var File_mavio_cloud_v1_home_proto protoreflect.FileDescriptor
 
 const file_mavio_cloud_v1_home_proto_rawDesc = "" +
 	"\n" +
-	"\x19mavio/cloud/v1/home.proto\x12\x0emavio.cloud.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1amavio/cloud/v1/cloud.proto\x1a\x18mavio/user/v1/user.proto\"\x82\x02\n" +
+	"\x19mavio/cloud/v1/home.proto\x12\x0emavio.cloud.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1amavio/cloud/v1/cloud.proto\x1a\x18mavio/user/v1/user.proto\"\x82\x02\n" +
 	"\x06Friend\x121\n" +
 	"\aaccount\x18\x01 \x01(\v2\x17.mavio.cloud.v1.AccountR\aaccount\x122\n" +
 	"\x05state\x18\x02 \x01(\x0e2\x1c.mavio.cloud.v1.Friend.StateR\x05state\x12;\n" +
@@ -3538,28 +3539,27 @@ const file_mavio_cloud_v1_home_proto_rawDesc = "" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\taccountId\x12&\n" +
 	"\x03pin\x18\x02 \x01(\tB\x14\xbaH\x11r\x0f2\r^([0-9]{4})?$R\x03pin\"\x10\n" +
-	"\x0eSetPinResponse2\xf4\x02\n" +
-	"\rFriendService\x12[\n" +
-	"\vListFriends\x12\".mavio.cloud.v1.ListFriendsRequest\x1a#.mavio.cloud.v1.ListFriendsResponse\"\x03\x90\x02\x01\x12P\n" +
-	"\tAddFriend\x12 .mavio.cloud.v1.AddFriendRequest\x1a!.mavio.cloud.v1.AddFriendResponse\x12Y\n" +
-	"\fAcceptFriend\x12#.mavio.cloud.v1.AcceptFriendRequest\x1a$.mavio.cloud.v1.AcceptFriendResponse\x12Y\n" +
-	"\fRemoveFriend\x12#.mavio.cloud.v1.RemoveFriendRequest\x1a$.mavio.cloud.v1.RemoveFriendResponse2\x97\n" +
+	"\x0eSetPinResponse2\x87\x04\n" +
+	"\rFriendService\x12t\n" +
+	"\vListFriends\x12\".mavio.cloud.v1.ListFriendsRequest\x1a#.mavio.cloud.v1.ListFriendsResponse\"\x1c\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/cloud/friends\x90\x02\x01\x12n\n" +
+	"\tAddFriend\x12 .mavio.cloud.v1.AddFriendRequest\x1a!.mavio.cloud.v1.AddFriendResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/cloud/friends\x12\x8b\x01\n" +
+	"\fAcceptFriend\x12#.mavio.cloud.v1.AcceptFriendRequest\x1a$.mavio.cloud.v1.AcceptFriendResponse\"0\x82\xd3\xe4\x93\x02*:\x01*\"%/v1/cloud/friends/{account_id}:accept\x12\x81\x01\n" +
+	"\fRemoveFriend\x12#.mavio.cloud.v1.RemoveFriendRequest\x1a$.mavio.cloud.v1.RemoveFriendResponse\"&\x82\xd3\xe4\x93\x02 *\x1e/v1/cloud/friends/{account_id}2\xd9\x0e\n" +
+	"\vHomeService\x12e\n" +
+	"\aGetHome\x12\x1e.mavio.cloud.v1.GetHomeRequest\x1a\x1f.mavio.cloud.v1.GetHomeResponse\"\x19\x82\xd3\xe4\x93\x02\x10\x12\x0e/v1/cloud/home\x90\x02\x01\x12n\n" +
 	"\n" +
-	"\vHomeService\x12O\n" +
-	"\aGetHome\x12\x1e.mavio.cloud.v1.GetHomeRequest\x1a\x1f.mavio.cloud.v1.GetHomeResponse\"\x03\x90\x02\x01\x12S\n" +
-	"\n" +
-	"CreateHome\x12!.mavio.cloud.v1.CreateHomeRequest\x1a\".mavio.cloud.v1.CreateHomeResponse\x12Y\n" +
-	"\fDissolveHome\x12#.mavio.cloud.v1.DissolveHomeRequest\x1a$.mavio.cloud.v1.DissolveHomeResponse\x12Y\n" +
-	"\fInviteToHome\x12#.mavio.cloud.v1.InviteToHomeRequest\x1a$.mavio.cloud.v1.InviteToHomeResponse\x12q\n" +
-	"\x14CancelHomeInvitation\x12+.mavio.cloud.v1.CancelHomeInvitationRequest\x1a,.mavio.cloud.v1.CancelHomeInvitationResponse\x12q\n" +
-	"\x14AcceptHomeInvitation\x12+.mavio.cloud.v1.AcceptHomeInvitationRequest\x1a,.mavio.cloud.v1.AcceptHomeInvitationResponse\x12t\n" +
-	"\x15DeclineHomeInvitation\x12,.mavio.cloud.v1.DeclineHomeInvitationRequest\x1a-.mavio.cloud.v1.DeclineHomeInvitationResponse\x12P\n" +
-	"\tLeaveHome\x12 .mavio.cloud.v1.LeaveHomeRequest\x1a!.mavio.cloud.v1.LeaveHomeResponse\x12Y\n" +
-	"\fRemoveMember\x12#.mavio.cloud.v1.RemoveMemberRequest\x1a$.mavio.cloud.v1.RemoveMemberResponse\x12q\n" +
-	"\x14CreateManagedAccount\x12+.mavio.cloud.v1.CreateManagedAccountRequest\x1a,.mavio.cloud.v1.CreateManagedAccountResponse\x12q\n" +
-	"\x14UpdateManagedAccount\x12+.mavio.cloud.v1.UpdateManagedAccountRequest\x1a,.mavio.cloud.v1.UpdateManagedAccountResponse\x12t\n" +
-	"\x15ConvertManagedAccount\x12,.mavio.cloud.v1.ConvertManagedAccountRequest\x1a-.mavio.cloud.v1.ConvertManagedAccountResponse\x12G\n" +
-	"\x06SetPin\x12\x1d.mavio.cloud.v1.SetPinRequest\x1a\x1e.mavio.cloud.v1.SetPinResponseB\xbc\x01\n" +
+	"CreateHome\x12!.mavio.cloud.v1.CreateHomeRequest\x1a\".mavio.cloud.v1.CreateHomeResponse\"\x19\x82\xd3\xe4\x93\x02\x13:\x01*\"\x0e/v1/cloud/home\x12q\n" +
+	"\fDissolveHome\x12#.mavio.cloud.v1.DissolveHomeRequest\x1a$.mavio.cloud.v1.DissolveHomeResponse\"\x16\x82\xd3\xe4\x93\x02\x10*\x0e/v1/cloud/home\x12\x80\x01\n" +
+	"\fInviteToHome\x12#.mavio.cloud.v1.InviteToHomeRequest\x1a$.mavio.cloud.v1.InviteToHomeResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/cloud/home/invitations\x12\xa2\x01\n" +
+	"\x14CancelHomeInvitation\x12+.mavio.cloud.v1.CancelHomeInvitationRequest\x1a,.mavio.cloud.v1.CancelHomeInvitationResponse\"/\x82\xd3\xe4\x93\x02)*'/v1/cloud/home/invitations/{account_id}\x12\xa9\x01\n" +
+	"\x14AcceptHomeInvitation\x12+.mavio.cloud.v1.AcceptHomeInvitationRequest\x1a,.mavio.cloud.v1.AcceptHomeInvitationResponse\"6\x82\xd3\xe4\x93\x020:\x01*\"+/v1/cloud/home/invitations/{home_id}:accept\x12\xad\x01\n" +
+	"\x15DeclineHomeInvitation\x12,.mavio.cloud.v1.DeclineHomeInvitationRequest\x1a-.mavio.cloud.v1.DeclineHomeInvitationResponse\"7\x82\xd3\xe4\x93\x021:\x01*\",/v1/cloud/home/invitations/{home_id}:decline\x12q\n" +
+	"\tLeaveHome\x12 .mavio.cloud.v1.LeaveHomeRequest\x1a!.mavio.cloud.v1.LeaveHomeResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/cloud/home:leave\x12\x86\x01\n" +
+	"\fRemoveMember\x12#.mavio.cloud.v1.RemoveMemberRequest\x1a$.mavio.cloud.v1.RemoveMemberResponse\"+\x82\xd3\xe4\x93\x02%*#/v1/cloud/home/members/{account_id}\x12\x9d\x01\n" +
+	"\x14CreateManagedAccount\x12+.mavio.cloud.v1.CreateManagedAccountRequest\x1a,.mavio.cloud.v1.CreateManagedAccountResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/cloud/home/managed-accounts\x12\xaa\x01\n" +
+	"\x14UpdateManagedAccount\x12+.mavio.cloud.v1.UpdateManagedAccountRequest\x1a,.mavio.cloud.v1.UpdateManagedAccountResponse\"7\x82\xd3\xe4\x93\x021:\x01*2,/v1/cloud/home/managed-accounts/{account_id}\x12\xb5\x01\n" +
+	"\x15ConvertManagedAccount\x12,.mavio.cloud.v1.ConvertManagedAccountRequest\x1a-.mavio.cloud.v1.ConvertManagedAccountResponse\"?\x82\xd3\xe4\x93\x029:\x01*\"4/v1/cloud/home/managed-accounts/{account_id}:convert\x12{\n" +
+	"\x06SetPin\x12\x1d.mavio.cloud.v1.SetPinRequest\x1a\x1e.mavio.cloud.v1.SetPinResponse\"2\x82\xd3\xe4\x93\x02,:\x01*\x1a'/v1/cloud/home/members/{account_id}/pinB\xbc\x01\n" +
 	"\x12com.mavio.cloud.v1B\tHomeProtoP\x01ZAgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/cloud/v1;cloudv1\xa2\x02\x03MCX\xaa\x02\x0eMavio.Cloud.V1\xca\x02\x0eMavio\\Cloud\\V1\xe2\x02\x1aMavio\\Cloud\\V1\\GPBMetadata\xea\x02\x10Mavio::Cloud::V1b\beditionsp\xe8\a"
 
 var file_mavio_cloud_v1_home_proto_enumTypes = make([]protoimpl.EnumInfo, 1)

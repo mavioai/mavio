@@ -5,97 +5,255 @@
 package acquisitionv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// ProfileServiceName is the fully-qualified name of the ProfileService service.
 	ProfileServiceName = "mavio.acquisition.v1.ProfileService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// ProfileServiceListQualityDefinitionsProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceListQualityDefinitionsProcedure is the procedure name of the ProfileService's
 	// ListQualityDefinitions RPC.
 	ProfileServiceListQualityDefinitionsProcedure = "/mavio.acquisition.v1.ProfileService/ListQualityDefinitions"
-	// ProfileServiceUpdateQualityDefinitionsProcedure is the fully-qualified name of the
-	// ProfileService's UpdateQualityDefinitions RPC.
+	// ProfileServiceUpdateQualityDefinitionsProcedure is the procedure name of the ProfileService's
+	// UpdateQualityDefinitions RPC.
 	ProfileServiceUpdateQualityDefinitionsProcedure = "/mavio.acquisition.v1.ProfileService/UpdateQualityDefinitions"
-	// ProfileServiceListQualityProfilesProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceListQualityProfilesProcedure is the procedure name of the ProfileService's
 	// ListQualityProfiles RPC.
 	ProfileServiceListQualityProfilesProcedure = "/mavio.acquisition.v1.ProfileService/ListQualityProfiles"
-	// ProfileServiceCreateQualityProfileProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceCreateQualityProfileProcedure is the procedure name of the ProfileService's
 	// CreateQualityProfile RPC.
 	ProfileServiceCreateQualityProfileProcedure = "/mavio.acquisition.v1.ProfileService/CreateQualityProfile"
-	// ProfileServiceUpdateQualityProfileProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceUpdateQualityProfileProcedure is the procedure name of the ProfileService's
 	// UpdateQualityProfile RPC.
 	ProfileServiceUpdateQualityProfileProcedure = "/mavio.acquisition.v1.ProfileService/UpdateQualityProfile"
-	// ProfileServiceDeleteQualityProfileProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceDeleteQualityProfileProcedure is the procedure name of the ProfileService's
 	// DeleteQualityProfile RPC.
 	ProfileServiceDeleteQualityProfileProcedure = "/mavio.acquisition.v1.ProfileService/DeleteQualityProfile"
-	// ProfileServiceListCustomFormatsProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceListCustomFormatsProcedure is the procedure name of the ProfileService's
 	// ListCustomFormats RPC.
 	ProfileServiceListCustomFormatsProcedure = "/mavio.acquisition.v1.ProfileService/ListCustomFormats"
-	// ProfileServiceCreateCustomFormatProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceCreateCustomFormatProcedure is the procedure name of the ProfileService's
 	// CreateCustomFormat RPC.
 	ProfileServiceCreateCustomFormatProcedure = "/mavio.acquisition.v1.ProfileService/CreateCustomFormat"
-	// ProfileServiceUpdateCustomFormatProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceUpdateCustomFormatProcedure is the procedure name of the ProfileService's
 	// UpdateCustomFormat RPC.
 	ProfileServiceUpdateCustomFormatProcedure = "/mavio.acquisition.v1.ProfileService/UpdateCustomFormat"
-	// ProfileServiceDeleteCustomFormatProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceDeleteCustomFormatProcedure is the procedure name of the ProfileService's
 	// DeleteCustomFormat RPC.
 	ProfileServiceDeleteCustomFormatProcedure = "/mavio.acquisition.v1.ProfileService/DeleteCustomFormat"
-	// ProfileServiceListDelayProfilesProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceListDelayProfilesProcedure is the procedure name of the ProfileService's
 	// ListDelayProfiles RPC.
 	ProfileServiceListDelayProfilesProcedure = "/mavio.acquisition.v1.ProfileService/ListDelayProfiles"
-	// ProfileServiceCreateDelayProfileProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceCreateDelayProfileProcedure is the procedure name of the ProfileService's
 	// CreateDelayProfile RPC.
 	ProfileServiceCreateDelayProfileProcedure = "/mavio.acquisition.v1.ProfileService/CreateDelayProfile"
-	// ProfileServiceUpdateDelayProfileProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceUpdateDelayProfileProcedure is the procedure name of the ProfileService's
 	// UpdateDelayProfile RPC.
 	ProfileServiceUpdateDelayProfileProcedure = "/mavio.acquisition.v1.ProfileService/UpdateDelayProfile"
-	// ProfileServiceDeleteDelayProfileProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceDeleteDelayProfileProcedure is the procedure name of the ProfileService's
 	// DeleteDelayProfile RPC.
 	ProfileServiceDeleteDelayProfileProcedure = "/mavio.acquisition.v1.ProfileService/DeleteDelayProfile"
-	// ProfileServiceReorderDelayProfilesProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceReorderDelayProfilesProcedure is the procedure name of the ProfileService's
 	// ReorderDelayProfiles RPC.
 	ProfileServiceReorderDelayProfilesProcedure = "/mavio.acquisition.v1.ProfileService/ReorderDelayProfiles"
-	// ProfileServiceListReleaseProfilesProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceListReleaseProfilesProcedure is the procedure name of the ProfileService's
 	// ListReleaseProfiles RPC.
 	ProfileServiceListReleaseProfilesProcedure = "/mavio.acquisition.v1.ProfileService/ListReleaseProfiles"
-	// ProfileServiceCreateReleaseProfileProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceCreateReleaseProfileProcedure is the procedure name of the ProfileService's
 	// CreateReleaseProfile RPC.
 	ProfileServiceCreateReleaseProfileProcedure = "/mavio.acquisition.v1.ProfileService/CreateReleaseProfile"
-	// ProfileServiceUpdateReleaseProfileProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceUpdateReleaseProfileProcedure is the procedure name of the ProfileService's
 	// UpdateReleaseProfile RPC.
 	ProfileServiceUpdateReleaseProfileProcedure = "/mavio.acquisition.v1.ProfileService/UpdateReleaseProfile"
-	// ProfileServiceDeleteReleaseProfileProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceDeleteReleaseProfileProcedure is the procedure name of the ProfileService's
 	// DeleteReleaseProfile RPC.
 	ProfileServiceDeleteReleaseProfileProcedure = "/mavio.acquisition.v1.ProfileService/DeleteReleaseProfile"
-	// ProfileServiceGetAcquisitionSettingsProcedure is the fully-qualified name of the ProfileService's
+	// ProfileServiceGetAcquisitionSettingsProcedure is the procedure name of the ProfileService's
 	// GetAcquisitionSettings RPC.
 	ProfileServiceGetAcquisitionSettingsProcedure = "/mavio.acquisition.v1.ProfileService/GetAcquisitionSettings"
-	// ProfileServiceUpdateAcquisitionSettingsProcedure is the fully-qualified name of the
-	// ProfileService's UpdateAcquisitionSettings RPC.
+	// ProfileServiceUpdateAcquisitionSettingsProcedure is the procedure name of the ProfileService's
+	// UpdateAcquisitionSettings RPC.
 	ProfileServiceUpdateAcquisitionSettingsProcedure = "/mavio.acquisition.v1.ProfileService/UpdateAcquisitionSettings"
+)
+
+var (
+	profileServiceListQualityDefinitionsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("ListQualityDefinitions"),
+			Procedure:        ProfileServiceListQualityDefinitionsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	profileServiceUpdateQualityDefinitionsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("UpdateQualityDefinitions"),
+			Procedure:        ProfileServiceUpdateQualityDefinitionsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	profileServiceListQualityProfilesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("ListQualityProfiles"),
+			Procedure:        ProfileServiceListQualityProfilesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	profileServiceCreateQualityProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("CreateQualityProfile"),
+			Procedure:  ProfileServiceCreateQualityProfileProcedure,
+		}
+	})
+	profileServiceUpdateQualityProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("UpdateQualityProfile"),
+			Procedure:        ProfileServiceUpdateQualityProfileProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	profileServiceDeleteQualityProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("DeleteQualityProfile"),
+			Procedure:        ProfileServiceDeleteQualityProfileProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	profileServiceListCustomFormatsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("ListCustomFormats"),
+			Procedure:        ProfileServiceListCustomFormatsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	profileServiceCreateCustomFormatSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("CreateCustomFormat"),
+			Procedure:  ProfileServiceCreateCustomFormatProcedure,
+		}
+	})
+	profileServiceUpdateCustomFormatSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("UpdateCustomFormat"),
+			Procedure:        ProfileServiceUpdateCustomFormatProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	profileServiceDeleteCustomFormatSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("DeleteCustomFormat"),
+			Procedure:        ProfileServiceDeleteCustomFormatProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	profileServiceListDelayProfilesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("ListDelayProfiles"),
+			Procedure:        ProfileServiceListDelayProfilesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	profileServiceCreateDelayProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("CreateDelayProfile"),
+			Procedure:  ProfileServiceCreateDelayProfileProcedure,
+		}
+	})
+	profileServiceUpdateDelayProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("UpdateDelayProfile"),
+			Procedure:        ProfileServiceUpdateDelayProfileProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	profileServiceDeleteDelayProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("DeleteDelayProfile"),
+			Procedure:        ProfileServiceDeleteDelayProfileProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	profileServiceReorderDelayProfilesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("ReorderDelayProfiles"),
+			Procedure:        ProfileServiceReorderDelayProfilesProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	profileServiceListReleaseProfilesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("ListReleaseProfiles"),
+			Procedure:        ProfileServiceListReleaseProfilesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	profileServiceCreateReleaseProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("CreateReleaseProfile"),
+			Procedure:  ProfileServiceCreateReleaseProfileProcedure,
+		}
+	})
+	profileServiceUpdateReleaseProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("UpdateReleaseProfile"),
+			Procedure:        ProfileServiceUpdateReleaseProfileProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	profileServiceDeleteReleaseProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("DeleteReleaseProfile"),
+			Procedure:        ProfileServiceDeleteReleaseProfileProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	profileServiceGetAcquisitionSettingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("GetAcquisitionSettings"),
+			Procedure:        ProfileServiceGetAcquisitionSettingsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	profileServiceUpdateAcquisitionSettingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods().ByName("UpdateAcquisitionSettings"),
+			Procedure:        ProfileServiceUpdateAcquisitionSettingsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
 )
 
 // ProfileServiceClient is a client for the mavio.acquisition.v1.ProfileService service.
@@ -141,374 +299,9 @@ type ProfileServiceClient interface {
 }
 
 // NewProfileServiceClient constructs a client for the mavio.acquisition.v1.ProfileService service.
-// By default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped
-// responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewProfileServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) ProfileServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	profileServiceMethods := v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods()
-	return &profileServiceClient{
-		listQualityDefinitions: connect.NewClient[v1.ListQualityDefinitionsRequest, v1.ListQualityDefinitionsResponse](
-			httpClient,
-			baseURL+ProfileServiceListQualityDefinitionsProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("ListQualityDefinitions")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		updateQualityDefinitions: connect.NewClient[v1.UpdateQualityDefinitionsRequest, v1.UpdateQualityDefinitionsResponse](
-			httpClient,
-			baseURL+ProfileServiceUpdateQualityDefinitionsProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("UpdateQualityDefinitions")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		listQualityProfiles: connect.NewClient[v1.ListQualityProfilesRequest, v1.ListQualityProfilesResponse](
-			httpClient,
-			baseURL+ProfileServiceListQualityProfilesProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("ListQualityProfiles")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		createQualityProfile: connect.NewClient[v1.CreateQualityProfileRequest, v1.CreateQualityProfileResponse](
-			httpClient,
-			baseURL+ProfileServiceCreateQualityProfileProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("CreateQualityProfile")),
-			connect.WithClientOptions(opts...),
-		),
-		updateQualityProfile: connect.NewClient[v1.UpdateQualityProfileRequest, v1.UpdateQualityProfileResponse](
-			httpClient,
-			baseURL+ProfileServiceUpdateQualityProfileProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("UpdateQualityProfile")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		deleteQualityProfile: connect.NewClient[v1.DeleteQualityProfileRequest, v1.DeleteQualityProfileResponse](
-			httpClient,
-			baseURL+ProfileServiceDeleteQualityProfileProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("DeleteQualityProfile")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		listCustomFormats: connect.NewClient[v1.ListCustomFormatsRequest, v1.ListCustomFormatsResponse](
-			httpClient,
-			baseURL+ProfileServiceListCustomFormatsProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("ListCustomFormats")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		createCustomFormat: connect.NewClient[v1.CreateCustomFormatRequest, v1.CreateCustomFormatResponse](
-			httpClient,
-			baseURL+ProfileServiceCreateCustomFormatProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("CreateCustomFormat")),
-			connect.WithClientOptions(opts...),
-		),
-		updateCustomFormat: connect.NewClient[v1.UpdateCustomFormatRequest, v1.UpdateCustomFormatResponse](
-			httpClient,
-			baseURL+ProfileServiceUpdateCustomFormatProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("UpdateCustomFormat")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		deleteCustomFormat: connect.NewClient[v1.DeleteCustomFormatRequest, v1.DeleteCustomFormatResponse](
-			httpClient,
-			baseURL+ProfileServiceDeleteCustomFormatProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("DeleteCustomFormat")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		listDelayProfiles: connect.NewClient[v1.ListDelayProfilesRequest, v1.ListDelayProfilesResponse](
-			httpClient,
-			baseURL+ProfileServiceListDelayProfilesProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("ListDelayProfiles")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		createDelayProfile: connect.NewClient[v1.CreateDelayProfileRequest, v1.CreateDelayProfileResponse](
-			httpClient,
-			baseURL+ProfileServiceCreateDelayProfileProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("CreateDelayProfile")),
-			connect.WithClientOptions(opts...),
-		),
-		updateDelayProfile: connect.NewClient[v1.UpdateDelayProfileRequest, v1.UpdateDelayProfileResponse](
-			httpClient,
-			baseURL+ProfileServiceUpdateDelayProfileProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("UpdateDelayProfile")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		deleteDelayProfile: connect.NewClient[v1.DeleteDelayProfileRequest, v1.DeleteDelayProfileResponse](
-			httpClient,
-			baseURL+ProfileServiceDeleteDelayProfileProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("DeleteDelayProfile")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		reorderDelayProfiles: connect.NewClient[v1.ReorderDelayProfilesRequest, v1.ReorderDelayProfilesResponse](
-			httpClient,
-			baseURL+ProfileServiceReorderDelayProfilesProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("ReorderDelayProfiles")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		listReleaseProfiles: connect.NewClient[v1.ListReleaseProfilesRequest, v1.ListReleaseProfilesResponse](
-			httpClient,
-			baseURL+ProfileServiceListReleaseProfilesProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("ListReleaseProfiles")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		createReleaseProfile: connect.NewClient[v1.CreateReleaseProfileRequest, v1.CreateReleaseProfileResponse](
-			httpClient,
-			baseURL+ProfileServiceCreateReleaseProfileProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("CreateReleaseProfile")),
-			connect.WithClientOptions(opts...),
-		),
-		updateReleaseProfile: connect.NewClient[v1.UpdateReleaseProfileRequest, v1.UpdateReleaseProfileResponse](
-			httpClient,
-			baseURL+ProfileServiceUpdateReleaseProfileProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("UpdateReleaseProfile")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		deleteReleaseProfile: connect.NewClient[v1.DeleteReleaseProfileRequest, v1.DeleteReleaseProfileResponse](
-			httpClient,
-			baseURL+ProfileServiceDeleteReleaseProfileProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("DeleteReleaseProfile")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		getAcquisitionSettings: connect.NewClient[v1.GetAcquisitionSettingsRequest, v1.GetAcquisitionSettingsResponse](
-			httpClient,
-			baseURL+ProfileServiceGetAcquisitionSettingsProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("GetAcquisitionSettings")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		updateAcquisitionSettings: connect.NewClient[v1.UpdateAcquisitionSettingsRequest, v1.UpdateAcquisitionSettingsResponse](
-			httpClient,
-			baseURL+ProfileServiceUpdateAcquisitionSettingsProcedure,
-			connect.WithSchema(profileServiceMethods.ByName("UpdateAcquisitionSettings")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// profileServiceClient implements ProfileServiceClient.
-type profileServiceClient struct {
-	listQualityDefinitions    *connect.Client[v1.ListQualityDefinitionsRequest, v1.ListQualityDefinitionsResponse]
-	updateQualityDefinitions  *connect.Client[v1.UpdateQualityDefinitionsRequest, v1.UpdateQualityDefinitionsResponse]
-	listQualityProfiles       *connect.Client[v1.ListQualityProfilesRequest, v1.ListQualityProfilesResponse]
-	createQualityProfile      *connect.Client[v1.CreateQualityProfileRequest, v1.CreateQualityProfileResponse]
-	updateQualityProfile      *connect.Client[v1.UpdateQualityProfileRequest, v1.UpdateQualityProfileResponse]
-	deleteQualityProfile      *connect.Client[v1.DeleteQualityProfileRequest, v1.DeleteQualityProfileResponse]
-	listCustomFormats         *connect.Client[v1.ListCustomFormatsRequest, v1.ListCustomFormatsResponse]
-	createCustomFormat        *connect.Client[v1.CreateCustomFormatRequest, v1.CreateCustomFormatResponse]
-	updateCustomFormat        *connect.Client[v1.UpdateCustomFormatRequest, v1.UpdateCustomFormatResponse]
-	deleteCustomFormat        *connect.Client[v1.DeleteCustomFormatRequest, v1.DeleteCustomFormatResponse]
-	listDelayProfiles         *connect.Client[v1.ListDelayProfilesRequest, v1.ListDelayProfilesResponse]
-	createDelayProfile        *connect.Client[v1.CreateDelayProfileRequest, v1.CreateDelayProfileResponse]
-	updateDelayProfile        *connect.Client[v1.UpdateDelayProfileRequest, v1.UpdateDelayProfileResponse]
-	deleteDelayProfile        *connect.Client[v1.DeleteDelayProfileRequest, v1.DeleteDelayProfileResponse]
-	reorderDelayProfiles      *connect.Client[v1.ReorderDelayProfilesRequest, v1.ReorderDelayProfilesResponse]
-	listReleaseProfiles       *connect.Client[v1.ListReleaseProfilesRequest, v1.ListReleaseProfilesResponse]
-	createReleaseProfile      *connect.Client[v1.CreateReleaseProfileRequest, v1.CreateReleaseProfileResponse]
-	updateReleaseProfile      *connect.Client[v1.UpdateReleaseProfileRequest, v1.UpdateReleaseProfileResponse]
-	deleteReleaseProfile      *connect.Client[v1.DeleteReleaseProfileRequest, v1.DeleteReleaseProfileResponse]
-	getAcquisitionSettings    *connect.Client[v1.GetAcquisitionSettingsRequest, v1.GetAcquisitionSettingsResponse]
-	updateAcquisitionSettings *connect.Client[v1.UpdateAcquisitionSettingsRequest, v1.UpdateAcquisitionSettingsResponse]
-}
-
-// ListQualityDefinitions calls mavio.acquisition.v1.ProfileService.ListQualityDefinitions.
-func (c *profileServiceClient) ListQualityDefinitions(ctx context.Context, req *v1.ListQualityDefinitionsRequest) (*v1.ListQualityDefinitionsResponse, error) {
-	response, err := c.listQualityDefinitions.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateQualityDefinitions calls mavio.acquisition.v1.ProfileService.UpdateQualityDefinitions.
-func (c *profileServiceClient) UpdateQualityDefinitions(ctx context.Context, req *v1.UpdateQualityDefinitionsRequest) (*v1.UpdateQualityDefinitionsResponse, error) {
-	response, err := c.updateQualityDefinitions.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListQualityProfiles calls mavio.acquisition.v1.ProfileService.ListQualityProfiles.
-func (c *profileServiceClient) ListQualityProfiles(ctx context.Context, req *v1.ListQualityProfilesRequest) (*v1.ListQualityProfilesResponse, error) {
-	response, err := c.listQualityProfiles.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateQualityProfile calls mavio.acquisition.v1.ProfileService.CreateQualityProfile.
-func (c *profileServiceClient) CreateQualityProfile(ctx context.Context, req *v1.CreateQualityProfileRequest) (*v1.CreateQualityProfileResponse, error) {
-	response, err := c.createQualityProfile.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateQualityProfile calls mavio.acquisition.v1.ProfileService.UpdateQualityProfile.
-func (c *profileServiceClient) UpdateQualityProfile(ctx context.Context, req *v1.UpdateQualityProfileRequest) (*v1.UpdateQualityProfileResponse, error) {
-	response, err := c.updateQualityProfile.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteQualityProfile calls mavio.acquisition.v1.ProfileService.DeleteQualityProfile.
-func (c *profileServiceClient) DeleteQualityProfile(ctx context.Context, req *v1.DeleteQualityProfileRequest) (*v1.DeleteQualityProfileResponse, error) {
-	response, err := c.deleteQualityProfile.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListCustomFormats calls mavio.acquisition.v1.ProfileService.ListCustomFormats.
-func (c *profileServiceClient) ListCustomFormats(ctx context.Context, req *v1.ListCustomFormatsRequest) (*v1.ListCustomFormatsResponse, error) {
-	response, err := c.listCustomFormats.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateCustomFormat calls mavio.acquisition.v1.ProfileService.CreateCustomFormat.
-func (c *profileServiceClient) CreateCustomFormat(ctx context.Context, req *v1.CreateCustomFormatRequest) (*v1.CreateCustomFormatResponse, error) {
-	response, err := c.createCustomFormat.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateCustomFormat calls mavio.acquisition.v1.ProfileService.UpdateCustomFormat.
-func (c *profileServiceClient) UpdateCustomFormat(ctx context.Context, req *v1.UpdateCustomFormatRequest) (*v1.UpdateCustomFormatResponse, error) {
-	response, err := c.updateCustomFormat.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteCustomFormat calls mavio.acquisition.v1.ProfileService.DeleteCustomFormat.
-func (c *profileServiceClient) DeleteCustomFormat(ctx context.Context, req *v1.DeleteCustomFormatRequest) (*v1.DeleteCustomFormatResponse, error) {
-	response, err := c.deleteCustomFormat.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListDelayProfiles calls mavio.acquisition.v1.ProfileService.ListDelayProfiles.
-func (c *profileServiceClient) ListDelayProfiles(ctx context.Context, req *v1.ListDelayProfilesRequest) (*v1.ListDelayProfilesResponse, error) {
-	response, err := c.listDelayProfiles.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateDelayProfile calls mavio.acquisition.v1.ProfileService.CreateDelayProfile.
-func (c *profileServiceClient) CreateDelayProfile(ctx context.Context, req *v1.CreateDelayProfileRequest) (*v1.CreateDelayProfileResponse, error) {
-	response, err := c.createDelayProfile.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateDelayProfile calls mavio.acquisition.v1.ProfileService.UpdateDelayProfile.
-func (c *profileServiceClient) UpdateDelayProfile(ctx context.Context, req *v1.UpdateDelayProfileRequest) (*v1.UpdateDelayProfileResponse, error) {
-	response, err := c.updateDelayProfile.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteDelayProfile calls mavio.acquisition.v1.ProfileService.DeleteDelayProfile.
-func (c *profileServiceClient) DeleteDelayProfile(ctx context.Context, req *v1.DeleteDelayProfileRequest) (*v1.DeleteDelayProfileResponse, error) {
-	response, err := c.deleteDelayProfile.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ReorderDelayProfiles calls mavio.acquisition.v1.ProfileService.ReorderDelayProfiles.
-func (c *profileServiceClient) ReorderDelayProfiles(ctx context.Context, req *v1.ReorderDelayProfilesRequest) (*v1.ReorderDelayProfilesResponse, error) {
-	response, err := c.reorderDelayProfiles.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListReleaseProfiles calls mavio.acquisition.v1.ProfileService.ListReleaseProfiles.
-func (c *profileServiceClient) ListReleaseProfiles(ctx context.Context, req *v1.ListReleaseProfilesRequest) (*v1.ListReleaseProfilesResponse, error) {
-	response, err := c.listReleaseProfiles.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateReleaseProfile calls mavio.acquisition.v1.ProfileService.CreateReleaseProfile.
-func (c *profileServiceClient) CreateReleaseProfile(ctx context.Context, req *v1.CreateReleaseProfileRequest) (*v1.CreateReleaseProfileResponse, error) {
-	response, err := c.createReleaseProfile.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateReleaseProfile calls mavio.acquisition.v1.ProfileService.UpdateReleaseProfile.
-func (c *profileServiceClient) UpdateReleaseProfile(ctx context.Context, req *v1.UpdateReleaseProfileRequest) (*v1.UpdateReleaseProfileResponse, error) {
-	response, err := c.updateReleaseProfile.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteReleaseProfile calls mavio.acquisition.v1.ProfileService.DeleteReleaseProfile.
-func (c *profileServiceClient) DeleteReleaseProfile(ctx context.Context, req *v1.DeleteReleaseProfileRequest) (*v1.DeleteReleaseProfileResponse, error) {
-	response, err := c.deleteReleaseProfile.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetAcquisitionSettings calls mavio.acquisition.v1.ProfileService.GetAcquisitionSettings.
-func (c *profileServiceClient) GetAcquisitionSettings(ctx context.Context, req *v1.GetAcquisitionSettingsRequest) (*v1.GetAcquisitionSettingsResponse, error) {
-	response, err := c.getAcquisitionSettings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateAcquisitionSettings calls mavio.acquisition.v1.ProfileService.UpdateAcquisitionSettings.
-func (c *profileServiceClient) UpdateAcquisitionSettings(ctx context.Context, req *v1.UpdateAcquisitionSettingsRequest) (*v1.UpdateAcquisitionSettingsResponse, error) {
-	response, err := c.updateAcquisitionSettings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// Multiple service clients may share a single connect.Client.
+func NewProfileServiceClient(client *connect.Client) ProfileServiceClient {
+	return &profileServiceClient{client: client}
 }
 
 // ProfileServiceHandler is an implementation of the mavio.acquisition.v1.ProfileService service.
@@ -553,289 +346,544 @@ type ProfileServiceHandler interface {
 	UpdateAcquisitionSettings(context.Context, *v1.UpdateAcquisitionSettingsRequest) (*v1.UpdateAcquisitionSettingsResponse, error)
 }
 
-// NewProfileServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewProfileServiceHandler(svc ProfileServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	profileServiceMethods := v1.File_mavio_acquisition_v1_profile_proto.Services().ByName("ProfileService").Methods()
-	profileServiceListQualityDefinitionsHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceListQualityDefinitionsProcedure,
-		svc.ListQualityDefinitions,
-		connect.WithSchema(profileServiceMethods.ByName("ListQualityDefinitions")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterProfileServiceHandler registers svc as the mavio.acquisition.v1.ProfileService
+// implementation on server.
+func RegisterProfileServiceHandler(server *connect.Server, svc ProfileServiceHandler) {
+	adapter := profileServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: profileServiceListQualityDefinitionsSpec(), Handler: adapter.listQualityDefinitions},
+		connect.Method{Spec: profileServiceUpdateQualityDefinitionsSpec(), Handler: adapter.updateQualityDefinitions},
+		connect.Method{Spec: profileServiceListQualityProfilesSpec(), Handler: adapter.listQualityProfiles},
+		connect.Method{Spec: profileServiceCreateQualityProfileSpec(), Handler: adapter.createQualityProfile},
+		connect.Method{Spec: profileServiceUpdateQualityProfileSpec(), Handler: adapter.updateQualityProfile},
+		connect.Method{Spec: profileServiceDeleteQualityProfileSpec(), Handler: adapter.deleteQualityProfile},
+		connect.Method{Spec: profileServiceListCustomFormatsSpec(), Handler: adapter.listCustomFormats},
+		connect.Method{Spec: profileServiceCreateCustomFormatSpec(), Handler: adapter.createCustomFormat},
+		connect.Method{Spec: profileServiceUpdateCustomFormatSpec(), Handler: adapter.updateCustomFormat},
+		connect.Method{Spec: profileServiceDeleteCustomFormatSpec(), Handler: adapter.deleteCustomFormat},
+		connect.Method{Spec: profileServiceListDelayProfilesSpec(), Handler: adapter.listDelayProfiles},
+		connect.Method{Spec: profileServiceCreateDelayProfileSpec(), Handler: adapter.createDelayProfile},
+		connect.Method{Spec: profileServiceUpdateDelayProfileSpec(), Handler: adapter.updateDelayProfile},
+		connect.Method{Spec: profileServiceDeleteDelayProfileSpec(), Handler: adapter.deleteDelayProfile},
+		connect.Method{Spec: profileServiceReorderDelayProfilesSpec(), Handler: adapter.reorderDelayProfiles},
+		connect.Method{Spec: profileServiceListReleaseProfilesSpec(), Handler: adapter.listReleaseProfiles},
+		connect.Method{Spec: profileServiceCreateReleaseProfileSpec(), Handler: adapter.createReleaseProfile},
+		connect.Method{Spec: profileServiceUpdateReleaseProfileSpec(), Handler: adapter.updateReleaseProfile},
+		connect.Method{Spec: profileServiceDeleteReleaseProfileSpec(), Handler: adapter.deleteReleaseProfile},
+		connect.Method{Spec: profileServiceGetAcquisitionSettingsSpec(), Handler: adapter.getAcquisitionSettings},
+		connect.Method{Spec: profileServiceUpdateAcquisitionSettingsSpec(), Handler: adapter.updateAcquisitionSettings},
 	)
-	profileServiceUpdateQualityDefinitionsHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceUpdateQualityDefinitionsProcedure,
-		svc.UpdateQualityDefinitions,
-		connect.WithSchema(profileServiceMethods.ByName("UpdateQualityDefinitions")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceListQualityProfilesHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceListQualityProfilesProcedure,
-		svc.ListQualityProfiles,
-		connect.WithSchema(profileServiceMethods.ByName("ListQualityProfiles")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceCreateQualityProfileHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceCreateQualityProfileProcedure,
-		svc.CreateQualityProfile,
-		connect.WithSchema(profileServiceMethods.ByName("CreateQualityProfile")),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceUpdateQualityProfileHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceUpdateQualityProfileProcedure,
-		svc.UpdateQualityProfile,
-		connect.WithSchema(profileServiceMethods.ByName("UpdateQualityProfile")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceDeleteQualityProfileHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceDeleteQualityProfileProcedure,
-		svc.DeleteQualityProfile,
-		connect.WithSchema(profileServiceMethods.ByName("DeleteQualityProfile")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceListCustomFormatsHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceListCustomFormatsProcedure,
-		svc.ListCustomFormats,
-		connect.WithSchema(profileServiceMethods.ByName("ListCustomFormats")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceCreateCustomFormatHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceCreateCustomFormatProcedure,
-		svc.CreateCustomFormat,
-		connect.WithSchema(profileServiceMethods.ByName("CreateCustomFormat")),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceUpdateCustomFormatHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceUpdateCustomFormatProcedure,
-		svc.UpdateCustomFormat,
-		connect.WithSchema(profileServiceMethods.ByName("UpdateCustomFormat")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceDeleteCustomFormatHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceDeleteCustomFormatProcedure,
-		svc.DeleteCustomFormat,
-		connect.WithSchema(profileServiceMethods.ByName("DeleteCustomFormat")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceListDelayProfilesHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceListDelayProfilesProcedure,
-		svc.ListDelayProfiles,
-		connect.WithSchema(profileServiceMethods.ByName("ListDelayProfiles")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceCreateDelayProfileHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceCreateDelayProfileProcedure,
-		svc.CreateDelayProfile,
-		connect.WithSchema(profileServiceMethods.ByName("CreateDelayProfile")),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceUpdateDelayProfileHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceUpdateDelayProfileProcedure,
-		svc.UpdateDelayProfile,
-		connect.WithSchema(profileServiceMethods.ByName("UpdateDelayProfile")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceDeleteDelayProfileHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceDeleteDelayProfileProcedure,
-		svc.DeleteDelayProfile,
-		connect.WithSchema(profileServiceMethods.ByName("DeleteDelayProfile")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceReorderDelayProfilesHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceReorderDelayProfilesProcedure,
-		svc.ReorderDelayProfiles,
-		connect.WithSchema(profileServiceMethods.ByName("ReorderDelayProfiles")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceListReleaseProfilesHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceListReleaseProfilesProcedure,
-		svc.ListReleaseProfiles,
-		connect.WithSchema(profileServiceMethods.ByName("ListReleaseProfiles")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceCreateReleaseProfileHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceCreateReleaseProfileProcedure,
-		svc.CreateReleaseProfile,
-		connect.WithSchema(profileServiceMethods.ByName("CreateReleaseProfile")),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceUpdateReleaseProfileHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceUpdateReleaseProfileProcedure,
-		svc.UpdateReleaseProfile,
-		connect.WithSchema(profileServiceMethods.ByName("UpdateReleaseProfile")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceDeleteReleaseProfileHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceDeleteReleaseProfileProcedure,
-		svc.DeleteReleaseProfile,
-		connect.WithSchema(profileServiceMethods.ByName("DeleteReleaseProfile")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceGetAcquisitionSettingsHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceGetAcquisitionSettingsProcedure,
-		svc.GetAcquisitionSettings,
-		connect.WithSchema(profileServiceMethods.ByName("GetAcquisitionSettings")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	profileServiceUpdateAcquisitionSettingsHandler := connect.NewUnaryHandlerSimple(
-		ProfileServiceUpdateAcquisitionSettingsProcedure,
-		svc.UpdateAcquisitionSettings,
-		connect.WithSchema(profileServiceMethods.ByName("UpdateAcquisitionSettings")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.acquisition.v1.ProfileService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case ProfileServiceListQualityDefinitionsProcedure:
-			profileServiceListQualityDefinitionsHandler.ServeHTTP(w, r)
-		case ProfileServiceUpdateQualityDefinitionsProcedure:
-			profileServiceUpdateQualityDefinitionsHandler.ServeHTTP(w, r)
-		case ProfileServiceListQualityProfilesProcedure:
-			profileServiceListQualityProfilesHandler.ServeHTTP(w, r)
-		case ProfileServiceCreateQualityProfileProcedure:
-			profileServiceCreateQualityProfileHandler.ServeHTTP(w, r)
-		case ProfileServiceUpdateQualityProfileProcedure:
-			profileServiceUpdateQualityProfileHandler.ServeHTTP(w, r)
-		case ProfileServiceDeleteQualityProfileProcedure:
-			profileServiceDeleteQualityProfileHandler.ServeHTTP(w, r)
-		case ProfileServiceListCustomFormatsProcedure:
-			profileServiceListCustomFormatsHandler.ServeHTTP(w, r)
-		case ProfileServiceCreateCustomFormatProcedure:
-			profileServiceCreateCustomFormatHandler.ServeHTTP(w, r)
-		case ProfileServiceUpdateCustomFormatProcedure:
-			profileServiceUpdateCustomFormatHandler.ServeHTTP(w, r)
-		case ProfileServiceDeleteCustomFormatProcedure:
-			profileServiceDeleteCustomFormatHandler.ServeHTTP(w, r)
-		case ProfileServiceListDelayProfilesProcedure:
-			profileServiceListDelayProfilesHandler.ServeHTTP(w, r)
-		case ProfileServiceCreateDelayProfileProcedure:
-			profileServiceCreateDelayProfileHandler.ServeHTTP(w, r)
-		case ProfileServiceUpdateDelayProfileProcedure:
-			profileServiceUpdateDelayProfileHandler.ServeHTTP(w, r)
-		case ProfileServiceDeleteDelayProfileProcedure:
-			profileServiceDeleteDelayProfileHandler.ServeHTTP(w, r)
-		case ProfileServiceReorderDelayProfilesProcedure:
-			profileServiceReorderDelayProfilesHandler.ServeHTTP(w, r)
-		case ProfileServiceListReleaseProfilesProcedure:
-			profileServiceListReleaseProfilesHandler.ServeHTTP(w, r)
-		case ProfileServiceCreateReleaseProfileProcedure:
-			profileServiceCreateReleaseProfileHandler.ServeHTTP(w, r)
-		case ProfileServiceUpdateReleaseProfileProcedure:
-			profileServiceUpdateReleaseProfileHandler.ServeHTTP(w, r)
-		case ProfileServiceDeleteReleaseProfileProcedure:
-			profileServiceDeleteReleaseProfileHandler.ServeHTTP(w, r)
-		case ProfileServiceGetAcquisitionSettingsProcedure:
-			profileServiceGetAcquisitionSettingsHandler.ServeHTTP(w, r)
-		case ProfileServiceUpdateAcquisitionSettingsProcedure:
-			profileServiceUpdateAcquisitionSettingsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedProfileServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedProfileServiceHandler struct{}
 
 func (UnimplementedProfileServiceHandler) ListQualityDefinitions(context.Context, *v1.ListQualityDefinitionsRequest) (*v1.ListQualityDefinitionsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.ListQualityDefinitions is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.ListQualityDefinitions is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) UpdateQualityDefinitions(context.Context, *v1.UpdateQualityDefinitionsRequest) (*v1.UpdateQualityDefinitionsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.UpdateQualityDefinitions is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.UpdateQualityDefinitions is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) ListQualityProfiles(context.Context, *v1.ListQualityProfilesRequest) (*v1.ListQualityProfilesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.ListQualityProfiles is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.ListQualityProfiles is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) CreateQualityProfile(context.Context, *v1.CreateQualityProfileRequest) (*v1.CreateQualityProfileResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.CreateQualityProfile is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.CreateQualityProfile is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) UpdateQualityProfile(context.Context, *v1.UpdateQualityProfileRequest) (*v1.UpdateQualityProfileResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.UpdateQualityProfile is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.UpdateQualityProfile is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) DeleteQualityProfile(context.Context, *v1.DeleteQualityProfileRequest) (*v1.DeleteQualityProfileResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.DeleteQualityProfile is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.DeleteQualityProfile is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) ListCustomFormats(context.Context, *v1.ListCustomFormatsRequest) (*v1.ListCustomFormatsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.ListCustomFormats is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.ListCustomFormats is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) CreateCustomFormat(context.Context, *v1.CreateCustomFormatRequest) (*v1.CreateCustomFormatResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.CreateCustomFormat is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.CreateCustomFormat is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) UpdateCustomFormat(context.Context, *v1.UpdateCustomFormatRequest) (*v1.UpdateCustomFormatResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.UpdateCustomFormat is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.UpdateCustomFormat is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) DeleteCustomFormat(context.Context, *v1.DeleteCustomFormatRequest) (*v1.DeleteCustomFormatResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.DeleteCustomFormat is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.DeleteCustomFormat is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) ListDelayProfiles(context.Context, *v1.ListDelayProfilesRequest) (*v1.ListDelayProfilesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.ListDelayProfiles is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.ListDelayProfiles is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) CreateDelayProfile(context.Context, *v1.CreateDelayProfileRequest) (*v1.CreateDelayProfileResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.CreateDelayProfile is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.CreateDelayProfile is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) UpdateDelayProfile(context.Context, *v1.UpdateDelayProfileRequest) (*v1.UpdateDelayProfileResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.UpdateDelayProfile is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.UpdateDelayProfile is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) DeleteDelayProfile(context.Context, *v1.DeleteDelayProfileRequest) (*v1.DeleteDelayProfileResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.DeleteDelayProfile is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.DeleteDelayProfile is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) ReorderDelayProfiles(context.Context, *v1.ReorderDelayProfilesRequest) (*v1.ReorderDelayProfilesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.ReorderDelayProfiles is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.ReorderDelayProfiles is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) ListReleaseProfiles(context.Context, *v1.ListReleaseProfilesRequest) (*v1.ListReleaseProfilesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.ListReleaseProfiles is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.ListReleaseProfiles is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) CreateReleaseProfile(context.Context, *v1.CreateReleaseProfileRequest) (*v1.CreateReleaseProfileResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.CreateReleaseProfile is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.CreateReleaseProfile is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) UpdateReleaseProfile(context.Context, *v1.UpdateReleaseProfileRequest) (*v1.UpdateReleaseProfileResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.UpdateReleaseProfile is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.UpdateReleaseProfile is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) DeleteReleaseProfile(context.Context, *v1.DeleteReleaseProfileRequest) (*v1.DeleteReleaseProfileResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.DeleteReleaseProfile is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.DeleteReleaseProfile is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) GetAcquisitionSettings(context.Context, *v1.GetAcquisitionSettingsRequest) (*v1.GetAcquisitionSettingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.GetAcquisitionSettings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.GetAcquisitionSettings is not implemented")
 }
 
 func (UnimplementedProfileServiceHandler) UpdateAcquisitionSettings(context.Context, *v1.UpdateAcquisitionSettingsRequest) (*v1.UpdateAcquisitionSettingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ProfileService.UpdateAcquisitionSettings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ProfileService.UpdateAcquisitionSettings is not implemented")
+}
+
+type profileServiceClient struct {
+	client *connect.Client
+}
+
+func (c *profileServiceClient) ListQualityDefinitions(ctx context.Context, req *v1.ListQualityDefinitionsRequest) (*v1.ListQualityDefinitionsResponse, error) {
+	var res v1.ListQualityDefinitionsResponse
+	if err := c.client.CallUnary(ctx, profileServiceListQualityDefinitionsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) UpdateQualityDefinitions(ctx context.Context, req *v1.UpdateQualityDefinitionsRequest) (*v1.UpdateQualityDefinitionsResponse, error) {
+	var res v1.UpdateQualityDefinitionsResponse
+	if err := c.client.CallUnary(ctx, profileServiceUpdateQualityDefinitionsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) ListQualityProfiles(ctx context.Context, req *v1.ListQualityProfilesRequest) (*v1.ListQualityProfilesResponse, error) {
+	var res v1.ListQualityProfilesResponse
+	if err := c.client.CallUnary(ctx, profileServiceListQualityProfilesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) CreateQualityProfile(ctx context.Context, req *v1.CreateQualityProfileRequest) (*v1.CreateQualityProfileResponse, error) {
+	var res v1.CreateQualityProfileResponse
+	if err := c.client.CallUnary(ctx, profileServiceCreateQualityProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) UpdateQualityProfile(ctx context.Context, req *v1.UpdateQualityProfileRequest) (*v1.UpdateQualityProfileResponse, error) {
+	var res v1.UpdateQualityProfileResponse
+	if err := c.client.CallUnary(ctx, profileServiceUpdateQualityProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) DeleteQualityProfile(ctx context.Context, req *v1.DeleteQualityProfileRequest) (*v1.DeleteQualityProfileResponse, error) {
+	var res v1.DeleteQualityProfileResponse
+	if err := c.client.CallUnary(ctx, profileServiceDeleteQualityProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) ListCustomFormats(ctx context.Context, req *v1.ListCustomFormatsRequest) (*v1.ListCustomFormatsResponse, error) {
+	var res v1.ListCustomFormatsResponse
+	if err := c.client.CallUnary(ctx, profileServiceListCustomFormatsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) CreateCustomFormat(ctx context.Context, req *v1.CreateCustomFormatRequest) (*v1.CreateCustomFormatResponse, error) {
+	var res v1.CreateCustomFormatResponse
+	if err := c.client.CallUnary(ctx, profileServiceCreateCustomFormatSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) UpdateCustomFormat(ctx context.Context, req *v1.UpdateCustomFormatRequest) (*v1.UpdateCustomFormatResponse, error) {
+	var res v1.UpdateCustomFormatResponse
+	if err := c.client.CallUnary(ctx, profileServiceUpdateCustomFormatSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) DeleteCustomFormat(ctx context.Context, req *v1.DeleteCustomFormatRequest) (*v1.DeleteCustomFormatResponse, error) {
+	var res v1.DeleteCustomFormatResponse
+	if err := c.client.CallUnary(ctx, profileServiceDeleteCustomFormatSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) ListDelayProfiles(ctx context.Context, req *v1.ListDelayProfilesRequest) (*v1.ListDelayProfilesResponse, error) {
+	var res v1.ListDelayProfilesResponse
+	if err := c.client.CallUnary(ctx, profileServiceListDelayProfilesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) CreateDelayProfile(ctx context.Context, req *v1.CreateDelayProfileRequest) (*v1.CreateDelayProfileResponse, error) {
+	var res v1.CreateDelayProfileResponse
+	if err := c.client.CallUnary(ctx, profileServiceCreateDelayProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) UpdateDelayProfile(ctx context.Context, req *v1.UpdateDelayProfileRequest) (*v1.UpdateDelayProfileResponse, error) {
+	var res v1.UpdateDelayProfileResponse
+	if err := c.client.CallUnary(ctx, profileServiceUpdateDelayProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) DeleteDelayProfile(ctx context.Context, req *v1.DeleteDelayProfileRequest) (*v1.DeleteDelayProfileResponse, error) {
+	var res v1.DeleteDelayProfileResponse
+	if err := c.client.CallUnary(ctx, profileServiceDeleteDelayProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) ReorderDelayProfiles(ctx context.Context, req *v1.ReorderDelayProfilesRequest) (*v1.ReorderDelayProfilesResponse, error) {
+	var res v1.ReorderDelayProfilesResponse
+	if err := c.client.CallUnary(ctx, profileServiceReorderDelayProfilesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) ListReleaseProfiles(ctx context.Context, req *v1.ListReleaseProfilesRequest) (*v1.ListReleaseProfilesResponse, error) {
+	var res v1.ListReleaseProfilesResponse
+	if err := c.client.CallUnary(ctx, profileServiceListReleaseProfilesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) CreateReleaseProfile(ctx context.Context, req *v1.CreateReleaseProfileRequest) (*v1.CreateReleaseProfileResponse, error) {
+	var res v1.CreateReleaseProfileResponse
+	if err := c.client.CallUnary(ctx, profileServiceCreateReleaseProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) UpdateReleaseProfile(ctx context.Context, req *v1.UpdateReleaseProfileRequest) (*v1.UpdateReleaseProfileResponse, error) {
+	var res v1.UpdateReleaseProfileResponse
+	if err := c.client.CallUnary(ctx, profileServiceUpdateReleaseProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) DeleteReleaseProfile(ctx context.Context, req *v1.DeleteReleaseProfileRequest) (*v1.DeleteReleaseProfileResponse, error) {
+	var res v1.DeleteReleaseProfileResponse
+	if err := c.client.CallUnary(ctx, profileServiceDeleteReleaseProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) GetAcquisitionSettings(ctx context.Context, req *v1.GetAcquisitionSettingsRequest) (*v1.GetAcquisitionSettingsResponse, error) {
+	var res v1.GetAcquisitionSettingsResponse
+	if err := c.client.CallUnary(ctx, profileServiceGetAcquisitionSettingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *profileServiceClient) UpdateAcquisitionSettings(ctx context.Context, req *v1.UpdateAcquisitionSettingsRequest) (*v1.UpdateAcquisitionSettingsResponse, error) {
+	var res v1.UpdateAcquisitionSettingsResponse
+	if err := c.client.CallUnary(ctx, profileServiceUpdateAcquisitionSettingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type profileServiceHandler struct{ svc ProfileServiceHandler }
+
+func (h profileServiceHandler) listQualityDefinitions(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListQualityDefinitionsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListQualityDefinitions(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) updateQualityDefinitions(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateQualityDefinitionsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateQualityDefinitions(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) listQualityProfiles(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListQualityProfilesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListQualityProfiles(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) createQualityProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateQualityProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateQualityProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) updateQualityProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateQualityProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateQualityProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) deleteQualityProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteQualityProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteQualityProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) listCustomFormats(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListCustomFormatsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListCustomFormats(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) createCustomFormat(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateCustomFormatRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateCustomFormat(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) updateCustomFormat(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateCustomFormatRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateCustomFormat(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) deleteCustomFormat(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteCustomFormatRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteCustomFormat(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) listDelayProfiles(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListDelayProfilesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListDelayProfiles(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) createDelayProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateDelayProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateDelayProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) updateDelayProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateDelayProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateDelayProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) deleteDelayProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteDelayProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteDelayProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) reorderDelayProfiles(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ReorderDelayProfilesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ReorderDelayProfiles(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) listReleaseProfiles(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListReleaseProfilesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListReleaseProfiles(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) createReleaseProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateReleaseProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateReleaseProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) updateReleaseProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateReleaseProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateReleaseProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) deleteReleaseProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteReleaseProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteReleaseProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) getAcquisitionSettings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetAcquisitionSettingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetAcquisitionSettings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h profileServiceHandler) updateAcquisitionSettings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateAcquisitionSettingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateAcquisitionSettings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

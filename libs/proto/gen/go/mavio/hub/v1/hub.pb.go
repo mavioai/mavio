@@ -10,6 +10,7 @@ import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v11 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -1073,7 +1074,7 @@ var File_mavio_hub_v1_hub_proto protoreflect.FileDescriptor
 
 const file_mavio_hub_v1_hub_proto_rawDesc = "" +
 	"\n" +
-	"\x16mavio/hub/v1/hub.proto\x12\fmavio.hub.v1\x1a\x1bbuf/validate/validate.proto\x1a#mavio/acquisition/v1/discover.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1emavio/library/v1/library.proto\"d\n" +
+	"\x16mavio/hub/v1/hub.proto\x12\fmavio.hub.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a#mavio/acquisition/v1/discover.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1emavio/library/v1/library.proto\"d\n" +
 	"\x0fListHubsRequest\x12'\n" +
 	"\n" +
 	"library_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\tlibraryId\x12(\n" +
@@ -1112,13 +1113,14 @@ const file_mavio_hub_v1_hub_proto_rawDesc = "" +
 	"\x17UpdateHomeLayoutRequest\x128\n" +
 	"\x06layout\x18\x01 \x01(\v2\x18.mavio.hub.v1.HomeLayoutB\x06\xbaH\x03\xc8\x01\x01R\x06layout\"L\n" +
 	"\x18UpdateHomeLayoutResponse\x120\n" +
-	"\x06layout\x18\x01 \x01(\v2\x18.mavio.hub.v1.HomeLayoutR\x06layout2\xed\x02\n" +
+	"\x06layout\x18\x01 \x01(\v2\x18.mavio.hub.v1.HomeLayoutR\x06layout2\xc4\x03\n" +
 	"\n" +
-	"HubService\x12N\n" +
-	"\bListHubs\x12\x1d.mavio.hub.v1.ListHubsRequest\x1a\x1e.mavio.hub.v1.ListHubsResponse\"\x03\x90\x02\x01\x12H\n" +
-	"\x06GetHub\x12\x1b.mavio.hub.v1.GetHubRequest\x1a\x1c.mavio.hub.v1.GetHubResponse\"\x03\x90\x02\x01\x12]\n" +
-	"\rGetHomeLayout\x12\".mavio.hub.v1.GetHomeLayoutRequest\x1a#.mavio.hub.v1.GetHomeLayoutResponse\"\x03\x90\x02\x01\x12f\n" +
-	"\x10UpdateHomeLayout\x12%.mavio.hub.v1.UpdateHomeLayoutRequest\x1a&.mavio.hub.v1.UpdateHomeLayoutResponse\"\x03\x90\x02\x02B\xad\x01\n" +
+	"HubService\x12^\n" +
+	"\bListHubs\x12\x1d.mavio.hub.v1.ListHubsRequest\x1a\x1e.mavio.hub.v1.ListHubsResponse\"\x13\x82\xd3\xe4\x93\x02\n" +
+	"\x12\b/v1/hubs\x90\x02\x01\x12]\n" +
+	"\x06GetHub\x12\x1b.mavio.hub.v1.GetHubRequest\x1a\x1c.mavio.hub.v1.GetHubResponse\"\x18\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/hubs/{id}\x90\x02\x01\x12t\n" +
+	"\rGetHomeLayout\x12\".mavio.hub.v1.GetHomeLayoutRequest\x1a#.mavio.hub.v1.GetHomeLayoutResponse\"\x1a\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/home-layout\x90\x02\x01\x12\x80\x01\n" +
+	"\x10UpdateHomeLayout\x12%.mavio.hub.v1.UpdateHomeLayoutRequest\x1a&.mavio.hub.v1.UpdateHomeLayoutResponse\"\x1d\x82\xd3\xe4\x93\x02\x14:\x01*\x1a\x0f/v1/home-layout\x90\x02\x02B\xad\x01\n" +
 	"\x10com.mavio.hub.v1B\bHubProtoP\x01Z=github.com/mavioai/mavio/libs/proto/gen/go/mavio/hub/v1;hubv1\xa2\x02\x03MHX\xaa\x02\fMavio.Hub.V1\xca\x02\fMavio\\Hub\\V1\xe2\x02\x18Mavio\\Hub\\V1\\GPBMetadata\xea\x02\x0eMavio::Hub::V1b\beditionsp\xe8\a"
 
 var file_mavio_hub_v1_hub_proto_msgTypes = make([]protoimpl.MessageInfo, 10)

@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.music.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 import "mavio/library/v1/item.proto";
@@ -13,53 +14,121 @@ import "mavio/library/v1/item.proto";
 service MusicLibraryService {
   rpc GetMyMusicLibrary(GetMyMusicLibraryRequest) returns (GetMyMusicLibraryResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/my-library"};
   }
-  rpc AddToMyMusicLibrary(AddToMyMusicLibraryRequest) returns (AddToMyMusicLibraryResponse);
-  rpc RemoveFromMyMusicLibrary(RemoveFromMyMusicLibraryRequest) returns (RemoveFromMyMusicLibraryResponse);
-  rpc SetMusicLibraryScope(SetMusicLibraryScopeRequest) returns (SetMusicLibraryScopeResponse);
+  rpc AddToMyMusicLibrary(AddToMyMusicLibraryRequest) returns (AddToMyMusicLibraryResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/my-library/items"
+      body: "*"
+    };
+  }
+  rpc RemoveFromMyMusicLibrary(RemoveFromMyMusicLibraryRequest) returns (RemoveFromMyMusicLibraryResponse) {
+    option (google.api.http) = {delete: "/v1/music/my-library/items/{item_id}"};
+  }
+  rpc SetMusicLibraryScope(SetMusicLibraryScopeRequest) returns (SetMusicLibraryScopeResponse) {
+    option (google.api.http) = {
+      put: "/v1/music/my-library/scope"
+      body: "*"
+    };
+  }
   rpc GetTrackAnalysis(GetTrackAnalysisRequest) returns (GetTrackAnalysisResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/tracks/{item_id}/analysis"};
   }
   rpc GetSongRadio(GetSongRadioRequest) returns (GetSongRadioResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/tracks/{seed_item_id}/radio"};
   }
   rpc BridgeTwoSongs(BridgeTwoSongsRequest) returns (BridgeTwoSongsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/tracks:bridge"};
   }
   rpc FindSimilarByEar(FindSimilarByEarRequest) returns (FindSimilarByEarResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/tracks/{seed_item_id}/similar-by-ear"};
   }
   rpc PreviewLibraryManagement(PreviewLibraryManagementRequest) returns (PreviewLibraryManagementResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/management/preview"};
   }
-  rpc ApplyLibraryManagement(ApplyLibraryManagementRequest) returns (ApplyLibraryManagementResponse);
-  rpc UndoLibraryManagement(UndoLibraryManagementRequest) returns (UndoLibraryManagementResponse);
+  rpc ApplyLibraryManagement(ApplyLibraryManagementRequest) returns (ApplyLibraryManagementResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/management/plans/{plan_id}:apply"
+      body: "*"
+    };
+  }
+  rpc UndoLibraryManagement(UndoLibraryManagementRequest) returns (UndoLibraryManagementResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/management/undos/{undo_id}:undo"
+      body: "*"
+    };
+  }
 }
 
 // FlowService manages rotating music discovery playlists (Flows).
 service FlowService {
   rpc ListFlows(ListFlowsRequest) returns (ListFlowsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/flows"};
   }
-  rpc CreateFlow(CreateFlowRequest) returns (CreateFlowResponse);
-  rpc UpdateFlow(UpdateFlowRequest) returns (UpdateFlowResponse);
-  rpc DeleteFlow(DeleteFlowRequest) returns (DeleteFlowResponse);
-  rpc RotateFlowNow(RotateFlowNowRequest) returns (RotateFlowNowResponse);
-  rpc PromoteFlowTrack(PromoteFlowTrackRequest) returns (PromoteFlowTrackResponse);
+  rpc CreateFlow(CreateFlowRequest) returns (CreateFlowResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/flows"
+      body: "*"
+    };
+  }
+  rpc UpdateFlow(UpdateFlowRequest) returns (UpdateFlowResponse) {
+    option (google.api.http) = {
+      patch: "/v1/music/flows/{id}"
+      body: "*"
+    };
+  }
+  rpc DeleteFlow(DeleteFlowRequest) returns (DeleteFlowResponse) {
+    option (google.api.http) = {delete: "/v1/music/flows/{id}"};
+  }
+  rpc RotateFlowNow(RotateFlowNowRequest) returns (RotateFlowNowResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/flows/{id}:rotate"
+      body: "*"
+    };
+  }
+  rpc PromoteFlowTrack(PromoteFlowTrackRequest) returns (PromoteFlowTrackResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/flows/{flow_id}/tracks/{item_id}:promote"
+      body: "*"
+    };
+  }
 }
 
 // MusicStatsService records listening history and computes personal stats,
 // On Repeat, Year in Review, and clustered Taste Groups.
 service MusicStatsService {
-  rpc RecordPlayEvent(RecordPlayEventRequest) returns (RecordPlayEventResponse);
+  rpc RecordPlayEvent(RecordPlayEventRequest) returns (RecordPlayEventResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/stats/play-events"
+      body: "*"
+    };
+  }
   rpc GetMusicStats(GetMusicStatsRequest) returns (GetMusicStatsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/stats"};
   }
   rpc GetTasteProfile(GetTasteProfileRequest) returns (GetTasteProfileResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/taste-profile"};
   }
-  rpc RebuildTasteProfile(RebuildTasteProfileRequest) returns (RebuildTasteProfileResponse);
-  rpc ImportListeningHistory(ImportListeningHistoryRequest) returns (ImportListeningHistoryResponse);
+  rpc RebuildTasteProfile(RebuildTasteProfileRequest) returns (RebuildTasteProfileResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/taste-profile:rebuild"
+      body: "*"
+    };
+  }
+  rpc ImportListeningHistory(ImportListeningHistoryRequest) returns (ImportListeningHistoryResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/stats:importHistory"
+      body: "*"
+    };
+  }
 }
 
 enum MusicLibraryScope {

@@ -8,6 +8,7 @@ package acquisitionv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -3298,7 +3299,7 @@ var File_mavio_acquisition_v1_release_proto protoreflect.FileDescriptor
 
 const file_mavio_acquisition_v1_release_proto_rawDesc = "" +
 	"\n" +
-	"\"mavio/acquisition/v1/release.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"X\n" +
+	"\"mavio/acquisition/v1/release.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"X\n" +
 	"\n" +
 	"IndexerRef\x12#\n" +
 	"\tplugin_id\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\bpluginId\x12%\n" +
@@ -3442,10 +3443,10 @@ const file_mavio_acquisition_v1_release_proto_rawDesc = "" +
 	"\vReleaseKind\x12\x1c\n" +
 	"\x18RELEASE_KIND_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12RELEASE_KIND_MOVIE\x10\x01\x12\x18\n" +
-	"\x14RELEASE_KIND_EPISODE\x10\x022\xf5\x02\n" +
-	"\x0eReleaseService\x12j\n" +
-	"\fListIndexers\x12).mavio.acquisition.v1.ListIndexersRequest\x1a*.mavio.acquisition.v1.ListIndexersResponse\"\x03\x90\x02\x01\x12p\n" +
-	"\x0eSearchReleases\x12+.mavio.acquisition.v1.SearchReleasesRequest\x1a,.mavio.acquisition.v1.SearchReleasesResponse\"\x03\x90\x02\x01\x12\x84\x01\n" +
+	"\x14RELEASE_KIND_EPISODE\x10\x022\xa8\x03\n" +
+	"\x0eReleaseService\x12~\n" +
+	"\fListIndexers\x12).mavio.acquisition.v1.ListIndexersRequest\x1a*.mavio.acquisition.v1.ListIndexersResponse\"\x17\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/indexers\x90\x02\x01\x12\x8e\x01\n" +
+	"\x0eSearchReleases\x12+.mavio.acquisition.v1.SearchReleasesRequest\x1a,.mavio.acquisition.v1.SearchReleasesResponse\"!\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/v1/releases:search\x90\x02\x01\x12\x84\x01\n" +
 	"\x14StreamSearchReleases\x121.mavio.acquisition.v1.StreamSearchReleasesRequest\x1a2.mavio.acquisition.v1.StreamSearchReleasesResponse\"\x03\x90\x02\x010\x01B\xe9\x01\n" +
 	"\x18com.mavio.acquisition.v1B\fReleaseProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\beditionsp\xe8\a"
 

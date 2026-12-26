@@ -5,20 +5,11 @@
 package musicv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// MusicLibraryServiceName is the fully-qualified name of the MusicLibraryService service.
@@ -29,76 +20,161 @@ const (
 	MusicStatsServiceName = "mavio.music.v1.MusicStatsService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// MusicLibraryServiceGetMyMusicLibraryProcedure is the fully-qualified name of the
-	// MusicLibraryService's GetMyMusicLibrary RPC.
+	// MusicLibraryServiceGetMyMusicLibraryProcedure is the procedure name of the MusicLibraryService's
+	// GetMyMusicLibrary RPC.
 	MusicLibraryServiceGetMyMusicLibraryProcedure = "/mavio.music.v1.MusicLibraryService/GetMyMusicLibrary"
-	// MusicLibraryServiceAddToMyMusicLibraryProcedure is the fully-qualified name of the
+	// MusicLibraryServiceAddToMyMusicLibraryProcedure is the procedure name of the
 	// MusicLibraryService's AddToMyMusicLibrary RPC.
 	MusicLibraryServiceAddToMyMusicLibraryProcedure = "/mavio.music.v1.MusicLibraryService/AddToMyMusicLibrary"
-	// MusicLibraryServiceRemoveFromMyMusicLibraryProcedure is the fully-qualified name of the
+	// MusicLibraryServiceRemoveFromMyMusicLibraryProcedure is the procedure name of the
 	// MusicLibraryService's RemoveFromMyMusicLibrary RPC.
 	MusicLibraryServiceRemoveFromMyMusicLibraryProcedure = "/mavio.music.v1.MusicLibraryService/RemoveFromMyMusicLibrary"
-	// MusicLibraryServiceSetMusicLibraryScopeProcedure is the fully-qualified name of the
+	// MusicLibraryServiceSetMusicLibraryScopeProcedure is the procedure name of the
 	// MusicLibraryService's SetMusicLibraryScope RPC.
 	MusicLibraryServiceSetMusicLibraryScopeProcedure = "/mavio.music.v1.MusicLibraryService/SetMusicLibraryScope"
-	// MusicLibraryServiceGetTrackAnalysisProcedure is the fully-qualified name of the
-	// MusicLibraryService's GetTrackAnalysis RPC.
+	// MusicLibraryServiceGetTrackAnalysisProcedure is the procedure name of the MusicLibraryService's
+	// GetTrackAnalysis RPC.
 	MusicLibraryServiceGetTrackAnalysisProcedure = "/mavio.music.v1.MusicLibraryService/GetTrackAnalysis"
-	// MusicLibraryServiceGetSongRadioProcedure is the fully-qualified name of the MusicLibraryService's
+	// MusicLibraryServiceGetSongRadioProcedure is the procedure name of the MusicLibraryService's
 	// GetSongRadio RPC.
 	MusicLibraryServiceGetSongRadioProcedure = "/mavio.music.v1.MusicLibraryService/GetSongRadio"
-	// MusicLibraryServiceBridgeTwoSongsProcedure is the fully-qualified name of the
-	// MusicLibraryService's BridgeTwoSongs RPC.
+	// MusicLibraryServiceBridgeTwoSongsProcedure is the procedure name of the MusicLibraryService's
+	// BridgeTwoSongs RPC.
 	MusicLibraryServiceBridgeTwoSongsProcedure = "/mavio.music.v1.MusicLibraryService/BridgeTwoSongs"
-	// MusicLibraryServiceFindSimilarByEarProcedure is the fully-qualified name of the
-	// MusicLibraryService's FindSimilarByEar RPC.
+	// MusicLibraryServiceFindSimilarByEarProcedure is the procedure name of the MusicLibraryService's
+	// FindSimilarByEar RPC.
 	MusicLibraryServiceFindSimilarByEarProcedure = "/mavio.music.v1.MusicLibraryService/FindSimilarByEar"
-	// MusicLibraryServicePreviewLibraryManagementProcedure is the fully-qualified name of the
+	// MusicLibraryServicePreviewLibraryManagementProcedure is the procedure name of the
 	// MusicLibraryService's PreviewLibraryManagement RPC.
 	MusicLibraryServicePreviewLibraryManagementProcedure = "/mavio.music.v1.MusicLibraryService/PreviewLibraryManagement"
-	// MusicLibraryServiceApplyLibraryManagementProcedure is the fully-qualified name of the
+	// MusicLibraryServiceApplyLibraryManagementProcedure is the procedure name of the
 	// MusicLibraryService's ApplyLibraryManagement RPC.
 	MusicLibraryServiceApplyLibraryManagementProcedure = "/mavio.music.v1.MusicLibraryService/ApplyLibraryManagement"
-	// MusicLibraryServiceUndoLibraryManagementProcedure is the fully-qualified name of the
+	// MusicLibraryServiceUndoLibraryManagementProcedure is the procedure name of the
 	// MusicLibraryService's UndoLibraryManagement RPC.
 	MusicLibraryServiceUndoLibraryManagementProcedure = "/mavio.music.v1.MusicLibraryService/UndoLibraryManagement"
-	// FlowServiceListFlowsProcedure is the fully-qualified name of the FlowService's ListFlows RPC.
+	// FlowServiceListFlowsProcedure is the procedure name of the FlowService's ListFlows RPC.
 	FlowServiceListFlowsProcedure = "/mavio.music.v1.FlowService/ListFlows"
-	// FlowServiceCreateFlowProcedure is the fully-qualified name of the FlowService's CreateFlow RPC.
+	// FlowServiceCreateFlowProcedure is the procedure name of the FlowService's CreateFlow RPC.
 	FlowServiceCreateFlowProcedure = "/mavio.music.v1.FlowService/CreateFlow"
-	// FlowServiceUpdateFlowProcedure is the fully-qualified name of the FlowService's UpdateFlow RPC.
+	// FlowServiceUpdateFlowProcedure is the procedure name of the FlowService's UpdateFlow RPC.
 	FlowServiceUpdateFlowProcedure = "/mavio.music.v1.FlowService/UpdateFlow"
-	// FlowServiceDeleteFlowProcedure is the fully-qualified name of the FlowService's DeleteFlow RPC.
+	// FlowServiceDeleteFlowProcedure is the procedure name of the FlowService's DeleteFlow RPC.
 	FlowServiceDeleteFlowProcedure = "/mavio.music.v1.FlowService/DeleteFlow"
-	// FlowServiceRotateFlowNowProcedure is the fully-qualified name of the FlowService's RotateFlowNow
-	// RPC.
+	// FlowServiceRotateFlowNowProcedure is the procedure name of the FlowService's RotateFlowNow RPC.
 	FlowServiceRotateFlowNowProcedure = "/mavio.music.v1.FlowService/RotateFlowNow"
-	// FlowServicePromoteFlowTrackProcedure is the fully-qualified name of the FlowService's
-	// PromoteFlowTrack RPC.
+	// FlowServicePromoteFlowTrackProcedure is the procedure name of the FlowService's PromoteFlowTrack
+	// RPC.
 	FlowServicePromoteFlowTrackProcedure = "/mavio.music.v1.FlowService/PromoteFlowTrack"
-	// MusicStatsServiceRecordPlayEventProcedure is the fully-qualified name of the MusicStatsService's
+	// MusicStatsServiceRecordPlayEventProcedure is the procedure name of the MusicStatsService's
 	// RecordPlayEvent RPC.
 	MusicStatsServiceRecordPlayEventProcedure = "/mavio.music.v1.MusicStatsService/RecordPlayEvent"
-	// MusicStatsServiceGetMusicStatsProcedure is the fully-qualified name of the MusicStatsService's
+	// MusicStatsServiceGetMusicStatsProcedure is the procedure name of the MusicStatsService's
 	// GetMusicStats RPC.
 	MusicStatsServiceGetMusicStatsProcedure = "/mavio.music.v1.MusicStatsService/GetMusicStats"
-	// MusicStatsServiceGetTasteProfileProcedure is the fully-qualified name of the MusicStatsService's
+	// MusicStatsServiceGetTasteProfileProcedure is the procedure name of the MusicStatsService's
 	// GetTasteProfile RPC.
 	MusicStatsServiceGetTasteProfileProcedure = "/mavio.music.v1.MusicStatsService/GetTasteProfile"
-	// MusicStatsServiceRebuildTasteProfileProcedure is the fully-qualified name of the
-	// MusicStatsService's RebuildTasteProfile RPC.
+	// MusicStatsServiceRebuildTasteProfileProcedure is the procedure name of the MusicStatsService's
+	// RebuildTasteProfile RPC.
 	MusicStatsServiceRebuildTasteProfileProcedure = "/mavio.music.v1.MusicStatsService/RebuildTasteProfile"
-	// MusicStatsServiceImportListeningHistoryProcedure is the fully-qualified name of the
-	// MusicStatsService's ImportListeningHistory RPC.
+	// MusicStatsServiceImportListeningHistoryProcedure is the procedure name of the MusicStatsService's
+	// ImportListeningHistory RPC.
 	MusicStatsServiceImportListeningHistoryProcedure = "/mavio.music.v1.MusicStatsService/ImportListeningHistory"
+)
+
+var (
+	musicLibraryServiceGetMyMusicLibrarySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("GetMyMusicLibrary"),
+			Procedure:        MusicLibraryServiceGetMyMusicLibraryProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicLibraryServiceAddToMyMusicLibrarySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("AddToMyMusicLibrary"),
+			Procedure:  MusicLibraryServiceAddToMyMusicLibraryProcedure,
+		}
+	})
+	musicLibraryServiceRemoveFromMyMusicLibrarySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("RemoveFromMyMusicLibrary"),
+			Procedure:  MusicLibraryServiceRemoveFromMyMusicLibraryProcedure,
+		}
+	})
+	musicLibraryServiceSetMusicLibraryScopeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("SetMusicLibraryScope"),
+			Procedure:  MusicLibraryServiceSetMusicLibraryScopeProcedure,
+		}
+	})
+	musicLibraryServiceGetTrackAnalysisSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("GetTrackAnalysis"),
+			Procedure:        MusicLibraryServiceGetTrackAnalysisProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicLibraryServiceGetSongRadioSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("GetSongRadio"),
+			Procedure:        MusicLibraryServiceGetSongRadioProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicLibraryServiceBridgeTwoSongsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("BridgeTwoSongs"),
+			Procedure:        MusicLibraryServiceBridgeTwoSongsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicLibraryServiceFindSimilarByEarSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("FindSimilarByEar"),
+			Procedure:        MusicLibraryServiceFindSimilarByEarProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicLibraryServicePreviewLibraryManagementSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("PreviewLibraryManagement"),
+			Procedure:        MusicLibraryServicePreviewLibraryManagementProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicLibraryServiceApplyLibraryManagementSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("ApplyLibraryManagement"),
+			Procedure:  MusicLibraryServiceApplyLibraryManagementProcedure,
+		}
+	})
+	musicLibraryServiceUndoLibraryManagementSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("UndoLibraryManagement"),
+			Procedure:  MusicLibraryServiceUndoLibraryManagementProcedure,
+		}
+	})
 )
 
 // MusicLibraryServiceClient is a client for the mavio.music.v1.MusicLibraryService service.
@@ -117,203 +193,9 @@ type MusicLibraryServiceClient interface {
 }
 
 // NewMusicLibraryServiceClient constructs a client for the mavio.music.v1.MusicLibraryService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewMusicLibraryServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) MusicLibraryServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	musicLibraryServiceMethods := v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods()
-	return &musicLibraryServiceClient{
-		getMyMusicLibrary: connect.NewClient[v1.GetMyMusicLibraryRequest, v1.GetMyMusicLibraryResponse](
-			httpClient,
-			baseURL+MusicLibraryServiceGetMyMusicLibraryProcedure,
-			connect.WithSchema(musicLibraryServiceMethods.ByName("GetMyMusicLibrary")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		addToMyMusicLibrary: connect.NewClient[v1.AddToMyMusicLibraryRequest, v1.AddToMyMusicLibraryResponse](
-			httpClient,
-			baseURL+MusicLibraryServiceAddToMyMusicLibraryProcedure,
-			connect.WithSchema(musicLibraryServiceMethods.ByName("AddToMyMusicLibrary")),
-			connect.WithClientOptions(opts...),
-		),
-		removeFromMyMusicLibrary: connect.NewClient[v1.RemoveFromMyMusicLibraryRequest, v1.RemoveFromMyMusicLibraryResponse](
-			httpClient,
-			baseURL+MusicLibraryServiceRemoveFromMyMusicLibraryProcedure,
-			connect.WithSchema(musicLibraryServiceMethods.ByName("RemoveFromMyMusicLibrary")),
-			connect.WithClientOptions(opts...),
-		),
-		setMusicLibraryScope: connect.NewClient[v1.SetMusicLibraryScopeRequest, v1.SetMusicLibraryScopeResponse](
-			httpClient,
-			baseURL+MusicLibraryServiceSetMusicLibraryScopeProcedure,
-			connect.WithSchema(musicLibraryServiceMethods.ByName("SetMusicLibraryScope")),
-			connect.WithClientOptions(opts...),
-		),
-		getTrackAnalysis: connect.NewClient[v1.GetTrackAnalysisRequest, v1.GetTrackAnalysisResponse](
-			httpClient,
-			baseURL+MusicLibraryServiceGetTrackAnalysisProcedure,
-			connect.WithSchema(musicLibraryServiceMethods.ByName("GetTrackAnalysis")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getSongRadio: connect.NewClient[v1.GetSongRadioRequest, v1.GetSongRadioResponse](
-			httpClient,
-			baseURL+MusicLibraryServiceGetSongRadioProcedure,
-			connect.WithSchema(musicLibraryServiceMethods.ByName("GetSongRadio")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		bridgeTwoSongs: connect.NewClient[v1.BridgeTwoSongsRequest, v1.BridgeTwoSongsResponse](
-			httpClient,
-			baseURL+MusicLibraryServiceBridgeTwoSongsProcedure,
-			connect.WithSchema(musicLibraryServiceMethods.ByName("BridgeTwoSongs")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		findSimilarByEar: connect.NewClient[v1.FindSimilarByEarRequest, v1.FindSimilarByEarResponse](
-			httpClient,
-			baseURL+MusicLibraryServiceFindSimilarByEarProcedure,
-			connect.WithSchema(musicLibraryServiceMethods.ByName("FindSimilarByEar")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		previewLibraryManagement: connect.NewClient[v1.PreviewLibraryManagementRequest, v1.PreviewLibraryManagementResponse](
-			httpClient,
-			baseURL+MusicLibraryServicePreviewLibraryManagementProcedure,
-			connect.WithSchema(musicLibraryServiceMethods.ByName("PreviewLibraryManagement")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		applyLibraryManagement: connect.NewClient[v1.ApplyLibraryManagementRequest, v1.ApplyLibraryManagementResponse](
-			httpClient,
-			baseURL+MusicLibraryServiceApplyLibraryManagementProcedure,
-			connect.WithSchema(musicLibraryServiceMethods.ByName("ApplyLibraryManagement")),
-			connect.WithClientOptions(opts...),
-		),
-		undoLibraryManagement: connect.NewClient[v1.UndoLibraryManagementRequest, v1.UndoLibraryManagementResponse](
-			httpClient,
-			baseURL+MusicLibraryServiceUndoLibraryManagementProcedure,
-			connect.WithSchema(musicLibraryServiceMethods.ByName("UndoLibraryManagement")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// musicLibraryServiceClient implements MusicLibraryServiceClient.
-type musicLibraryServiceClient struct {
-	getMyMusicLibrary        *connect.Client[v1.GetMyMusicLibraryRequest, v1.GetMyMusicLibraryResponse]
-	addToMyMusicLibrary      *connect.Client[v1.AddToMyMusicLibraryRequest, v1.AddToMyMusicLibraryResponse]
-	removeFromMyMusicLibrary *connect.Client[v1.RemoveFromMyMusicLibraryRequest, v1.RemoveFromMyMusicLibraryResponse]
-	setMusicLibraryScope     *connect.Client[v1.SetMusicLibraryScopeRequest, v1.SetMusicLibraryScopeResponse]
-	getTrackAnalysis         *connect.Client[v1.GetTrackAnalysisRequest, v1.GetTrackAnalysisResponse]
-	getSongRadio             *connect.Client[v1.GetSongRadioRequest, v1.GetSongRadioResponse]
-	bridgeTwoSongs           *connect.Client[v1.BridgeTwoSongsRequest, v1.BridgeTwoSongsResponse]
-	findSimilarByEar         *connect.Client[v1.FindSimilarByEarRequest, v1.FindSimilarByEarResponse]
-	previewLibraryManagement *connect.Client[v1.PreviewLibraryManagementRequest, v1.PreviewLibraryManagementResponse]
-	applyLibraryManagement   *connect.Client[v1.ApplyLibraryManagementRequest, v1.ApplyLibraryManagementResponse]
-	undoLibraryManagement    *connect.Client[v1.UndoLibraryManagementRequest, v1.UndoLibraryManagementResponse]
-}
-
-// GetMyMusicLibrary calls mavio.music.v1.MusicLibraryService.GetMyMusicLibrary.
-func (c *musicLibraryServiceClient) GetMyMusicLibrary(ctx context.Context, req *v1.GetMyMusicLibraryRequest) (*v1.GetMyMusicLibraryResponse, error) {
-	response, err := c.getMyMusicLibrary.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AddToMyMusicLibrary calls mavio.music.v1.MusicLibraryService.AddToMyMusicLibrary.
-func (c *musicLibraryServiceClient) AddToMyMusicLibrary(ctx context.Context, req *v1.AddToMyMusicLibraryRequest) (*v1.AddToMyMusicLibraryResponse, error) {
-	response, err := c.addToMyMusicLibrary.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RemoveFromMyMusicLibrary calls mavio.music.v1.MusicLibraryService.RemoveFromMyMusicLibrary.
-func (c *musicLibraryServiceClient) RemoveFromMyMusicLibrary(ctx context.Context, req *v1.RemoveFromMyMusicLibraryRequest) (*v1.RemoveFromMyMusicLibraryResponse, error) {
-	response, err := c.removeFromMyMusicLibrary.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetMusicLibraryScope calls mavio.music.v1.MusicLibraryService.SetMusicLibraryScope.
-func (c *musicLibraryServiceClient) SetMusicLibraryScope(ctx context.Context, req *v1.SetMusicLibraryScopeRequest) (*v1.SetMusicLibraryScopeResponse, error) {
-	response, err := c.setMusicLibraryScope.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetTrackAnalysis calls mavio.music.v1.MusicLibraryService.GetTrackAnalysis.
-func (c *musicLibraryServiceClient) GetTrackAnalysis(ctx context.Context, req *v1.GetTrackAnalysisRequest) (*v1.GetTrackAnalysisResponse, error) {
-	response, err := c.getTrackAnalysis.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetSongRadio calls mavio.music.v1.MusicLibraryService.GetSongRadio.
-func (c *musicLibraryServiceClient) GetSongRadio(ctx context.Context, req *v1.GetSongRadioRequest) (*v1.GetSongRadioResponse, error) {
-	response, err := c.getSongRadio.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// BridgeTwoSongs calls mavio.music.v1.MusicLibraryService.BridgeTwoSongs.
-func (c *musicLibraryServiceClient) BridgeTwoSongs(ctx context.Context, req *v1.BridgeTwoSongsRequest) (*v1.BridgeTwoSongsResponse, error) {
-	response, err := c.bridgeTwoSongs.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// FindSimilarByEar calls mavio.music.v1.MusicLibraryService.FindSimilarByEar.
-func (c *musicLibraryServiceClient) FindSimilarByEar(ctx context.Context, req *v1.FindSimilarByEarRequest) (*v1.FindSimilarByEarResponse, error) {
-	response, err := c.findSimilarByEar.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// PreviewLibraryManagement calls mavio.music.v1.MusicLibraryService.PreviewLibraryManagement.
-func (c *musicLibraryServiceClient) PreviewLibraryManagement(ctx context.Context, req *v1.PreviewLibraryManagementRequest) (*v1.PreviewLibraryManagementResponse, error) {
-	response, err := c.previewLibraryManagement.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ApplyLibraryManagement calls mavio.music.v1.MusicLibraryService.ApplyLibraryManagement.
-func (c *musicLibraryServiceClient) ApplyLibraryManagement(ctx context.Context, req *v1.ApplyLibraryManagementRequest) (*v1.ApplyLibraryManagementResponse, error) {
-	response, err := c.applyLibraryManagement.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UndoLibraryManagement calls mavio.music.v1.MusicLibraryService.UndoLibraryManagement.
-func (c *musicLibraryServiceClient) UndoLibraryManagement(ctx context.Context, req *v1.UndoLibraryManagementRequest) (*v1.UndoLibraryManagementResponse, error) {
-	response, err := c.undoLibraryManagement.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// service. Multiple service clients may share a single connect.Client.
+func NewMusicLibraryServiceClient(client *connect.Client) MusicLibraryServiceClient {
+	return &musicLibraryServiceClient{client: client}
 }
 
 // MusicLibraryServiceHandler is an implementation of the mavio.music.v1.MusicLibraryService
@@ -332,161 +214,343 @@ type MusicLibraryServiceHandler interface {
 	UndoLibraryManagement(context.Context, *v1.UndoLibraryManagementRequest) (*v1.UndoLibraryManagementResponse, error)
 }
 
-// NewMusicLibraryServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewMusicLibraryServiceHandler(svc MusicLibraryServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	musicLibraryServiceMethods := v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods()
-	musicLibraryServiceGetMyMusicLibraryHandler := connect.NewUnaryHandlerSimple(
-		MusicLibraryServiceGetMyMusicLibraryProcedure,
-		svc.GetMyMusicLibrary,
-		connect.WithSchema(musicLibraryServiceMethods.ByName("GetMyMusicLibrary")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterMusicLibraryServiceHandler registers svc as the mavio.music.v1.MusicLibraryService
+// implementation on server.
+func RegisterMusicLibraryServiceHandler(server *connect.Server, svc MusicLibraryServiceHandler) {
+	adapter := musicLibraryServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: musicLibraryServiceGetMyMusicLibrarySpec(), Handler: adapter.getMyMusicLibrary},
+		connect.Method{Spec: musicLibraryServiceAddToMyMusicLibrarySpec(), Handler: adapter.addToMyMusicLibrary},
+		connect.Method{Spec: musicLibraryServiceRemoveFromMyMusicLibrarySpec(), Handler: adapter.removeFromMyMusicLibrary},
+		connect.Method{Spec: musicLibraryServiceSetMusicLibraryScopeSpec(), Handler: adapter.setMusicLibraryScope},
+		connect.Method{Spec: musicLibraryServiceGetTrackAnalysisSpec(), Handler: adapter.getTrackAnalysis},
+		connect.Method{Spec: musicLibraryServiceGetSongRadioSpec(), Handler: adapter.getSongRadio},
+		connect.Method{Spec: musicLibraryServiceBridgeTwoSongsSpec(), Handler: adapter.bridgeTwoSongs},
+		connect.Method{Spec: musicLibraryServiceFindSimilarByEarSpec(), Handler: adapter.findSimilarByEar},
+		connect.Method{Spec: musicLibraryServicePreviewLibraryManagementSpec(), Handler: adapter.previewLibraryManagement},
+		connect.Method{Spec: musicLibraryServiceApplyLibraryManagementSpec(), Handler: adapter.applyLibraryManagement},
+		connect.Method{Spec: musicLibraryServiceUndoLibraryManagementSpec(), Handler: adapter.undoLibraryManagement},
 	)
-	musicLibraryServiceAddToMyMusicLibraryHandler := connect.NewUnaryHandlerSimple(
-		MusicLibraryServiceAddToMyMusicLibraryProcedure,
-		svc.AddToMyMusicLibrary,
-		connect.WithSchema(musicLibraryServiceMethods.ByName("AddToMyMusicLibrary")),
-		connect.WithHandlerOptions(opts...),
-	)
-	musicLibraryServiceRemoveFromMyMusicLibraryHandler := connect.NewUnaryHandlerSimple(
-		MusicLibraryServiceRemoveFromMyMusicLibraryProcedure,
-		svc.RemoveFromMyMusicLibrary,
-		connect.WithSchema(musicLibraryServiceMethods.ByName("RemoveFromMyMusicLibrary")),
-		connect.WithHandlerOptions(opts...),
-	)
-	musicLibraryServiceSetMusicLibraryScopeHandler := connect.NewUnaryHandlerSimple(
-		MusicLibraryServiceSetMusicLibraryScopeProcedure,
-		svc.SetMusicLibraryScope,
-		connect.WithSchema(musicLibraryServiceMethods.ByName("SetMusicLibraryScope")),
-		connect.WithHandlerOptions(opts...),
-	)
-	musicLibraryServiceGetTrackAnalysisHandler := connect.NewUnaryHandlerSimple(
-		MusicLibraryServiceGetTrackAnalysisProcedure,
-		svc.GetTrackAnalysis,
-		connect.WithSchema(musicLibraryServiceMethods.ByName("GetTrackAnalysis")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	musicLibraryServiceGetSongRadioHandler := connect.NewUnaryHandlerSimple(
-		MusicLibraryServiceGetSongRadioProcedure,
-		svc.GetSongRadio,
-		connect.WithSchema(musicLibraryServiceMethods.ByName("GetSongRadio")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	musicLibraryServiceBridgeTwoSongsHandler := connect.NewUnaryHandlerSimple(
-		MusicLibraryServiceBridgeTwoSongsProcedure,
-		svc.BridgeTwoSongs,
-		connect.WithSchema(musicLibraryServiceMethods.ByName("BridgeTwoSongs")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	musicLibraryServiceFindSimilarByEarHandler := connect.NewUnaryHandlerSimple(
-		MusicLibraryServiceFindSimilarByEarProcedure,
-		svc.FindSimilarByEar,
-		connect.WithSchema(musicLibraryServiceMethods.ByName("FindSimilarByEar")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	musicLibraryServicePreviewLibraryManagementHandler := connect.NewUnaryHandlerSimple(
-		MusicLibraryServicePreviewLibraryManagementProcedure,
-		svc.PreviewLibraryManagement,
-		connect.WithSchema(musicLibraryServiceMethods.ByName("PreviewLibraryManagement")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	musicLibraryServiceApplyLibraryManagementHandler := connect.NewUnaryHandlerSimple(
-		MusicLibraryServiceApplyLibraryManagementProcedure,
-		svc.ApplyLibraryManagement,
-		connect.WithSchema(musicLibraryServiceMethods.ByName("ApplyLibraryManagement")),
-		connect.WithHandlerOptions(opts...),
-	)
-	musicLibraryServiceUndoLibraryManagementHandler := connect.NewUnaryHandlerSimple(
-		MusicLibraryServiceUndoLibraryManagementProcedure,
-		svc.UndoLibraryManagement,
-		connect.WithSchema(musicLibraryServiceMethods.ByName("UndoLibraryManagement")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.music.v1.MusicLibraryService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case MusicLibraryServiceGetMyMusicLibraryProcedure:
-			musicLibraryServiceGetMyMusicLibraryHandler.ServeHTTP(w, r)
-		case MusicLibraryServiceAddToMyMusicLibraryProcedure:
-			musicLibraryServiceAddToMyMusicLibraryHandler.ServeHTTP(w, r)
-		case MusicLibraryServiceRemoveFromMyMusicLibraryProcedure:
-			musicLibraryServiceRemoveFromMyMusicLibraryHandler.ServeHTTP(w, r)
-		case MusicLibraryServiceSetMusicLibraryScopeProcedure:
-			musicLibraryServiceSetMusicLibraryScopeHandler.ServeHTTP(w, r)
-		case MusicLibraryServiceGetTrackAnalysisProcedure:
-			musicLibraryServiceGetTrackAnalysisHandler.ServeHTTP(w, r)
-		case MusicLibraryServiceGetSongRadioProcedure:
-			musicLibraryServiceGetSongRadioHandler.ServeHTTP(w, r)
-		case MusicLibraryServiceBridgeTwoSongsProcedure:
-			musicLibraryServiceBridgeTwoSongsHandler.ServeHTTP(w, r)
-		case MusicLibraryServiceFindSimilarByEarProcedure:
-			musicLibraryServiceFindSimilarByEarHandler.ServeHTTP(w, r)
-		case MusicLibraryServicePreviewLibraryManagementProcedure:
-			musicLibraryServicePreviewLibraryManagementHandler.ServeHTTP(w, r)
-		case MusicLibraryServiceApplyLibraryManagementProcedure:
-			musicLibraryServiceApplyLibraryManagementHandler.ServeHTTP(w, r)
-		case MusicLibraryServiceUndoLibraryManagementProcedure:
-			musicLibraryServiceUndoLibraryManagementHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedMusicLibraryServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedMusicLibraryServiceHandler struct{}
 
 func (UnimplementedMusicLibraryServiceHandler) GetMyMusicLibrary(context.Context, *v1.GetMyMusicLibraryRequest) (*v1.GetMyMusicLibraryResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.MusicLibraryService.GetMyMusicLibrary is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.GetMyMusicLibrary is not implemented")
 }
 
 func (UnimplementedMusicLibraryServiceHandler) AddToMyMusicLibrary(context.Context, *v1.AddToMyMusicLibraryRequest) (*v1.AddToMyMusicLibraryResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.MusicLibraryService.AddToMyMusicLibrary is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.AddToMyMusicLibrary is not implemented")
 }
 
 func (UnimplementedMusicLibraryServiceHandler) RemoveFromMyMusicLibrary(context.Context, *v1.RemoveFromMyMusicLibraryRequest) (*v1.RemoveFromMyMusicLibraryResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.MusicLibraryService.RemoveFromMyMusicLibrary is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.RemoveFromMyMusicLibrary is not implemented")
 }
 
 func (UnimplementedMusicLibraryServiceHandler) SetMusicLibraryScope(context.Context, *v1.SetMusicLibraryScopeRequest) (*v1.SetMusicLibraryScopeResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.MusicLibraryService.SetMusicLibraryScope is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.SetMusicLibraryScope is not implemented")
 }
 
 func (UnimplementedMusicLibraryServiceHandler) GetTrackAnalysis(context.Context, *v1.GetTrackAnalysisRequest) (*v1.GetTrackAnalysisResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.MusicLibraryService.GetTrackAnalysis is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.GetTrackAnalysis is not implemented")
 }
 
 func (UnimplementedMusicLibraryServiceHandler) GetSongRadio(context.Context, *v1.GetSongRadioRequest) (*v1.GetSongRadioResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.MusicLibraryService.GetSongRadio is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.GetSongRadio is not implemented")
 }
 
 func (UnimplementedMusicLibraryServiceHandler) BridgeTwoSongs(context.Context, *v1.BridgeTwoSongsRequest) (*v1.BridgeTwoSongsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.MusicLibraryService.BridgeTwoSongs is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.BridgeTwoSongs is not implemented")
 }
 
 func (UnimplementedMusicLibraryServiceHandler) FindSimilarByEar(context.Context, *v1.FindSimilarByEarRequest) (*v1.FindSimilarByEarResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.MusicLibraryService.FindSimilarByEar is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.FindSimilarByEar is not implemented")
 }
 
 func (UnimplementedMusicLibraryServiceHandler) PreviewLibraryManagement(context.Context, *v1.PreviewLibraryManagementRequest) (*v1.PreviewLibraryManagementResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.MusicLibraryService.PreviewLibraryManagement is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.PreviewLibraryManagement is not implemented")
 }
 
 func (UnimplementedMusicLibraryServiceHandler) ApplyLibraryManagement(context.Context, *v1.ApplyLibraryManagementRequest) (*v1.ApplyLibraryManagementResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.MusicLibraryService.ApplyLibraryManagement is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.ApplyLibraryManagement is not implemented")
 }
 
 func (UnimplementedMusicLibraryServiceHandler) UndoLibraryManagement(context.Context, *v1.UndoLibraryManagementRequest) (*v1.UndoLibraryManagementResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.MusicLibraryService.UndoLibraryManagement is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.UndoLibraryManagement is not implemented")
 }
+
+type musicLibraryServiceClient struct {
+	client *connect.Client
+}
+
+func (c *musicLibraryServiceClient) GetMyMusicLibrary(ctx context.Context, req *v1.GetMyMusicLibraryRequest) (*v1.GetMyMusicLibraryResponse, error) {
+	var res v1.GetMyMusicLibraryResponse
+	if err := c.client.CallUnary(ctx, musicLibraryServiceGetMyMusicLibrarySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicLibraryServiceClient) AddToMyMusicLibrary(ctx context.Context, req *v1.AddToMyMusicLibraryRequest) (*v1.AddToMyMusicLibraryResponse, error) {
+	var res v1.AddToMyMusicLibraryResponse
+	if err := c.client.CallUnary(ctx, musicLibraryServiceAddToMyMusicLibrarySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicLibraryServiceClient) RemoveFromMyMusicLibrary(ctx context.Context, req *v1.RemoveFromMyMusicLibraryRequest) (*v1.RemoveFromMyMusicLibraryResponse, error) {
+	var res v1.RemoveFromMyMusicLibraryResponse
+	if err := c.client.CallUnary(ctx, musicLibraryServiceRemoveFromMyMusicLibrarySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicLibraryServiceClient) SetMusicLibraryScope(ctx context.Context, req *v1.SetMusicLibraryScopeRequest) (*v1.SetMusicLibraryScopeResponse, error) {
+	var res v1.SetMusicLibraryScopeResponse
+	if err := c.client.CallUnary(ctx, musicLibraryServiceSetMusicLibraryScopeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicLibraryServiceClient) GetTrackAnalysis(ctx context.Context, req *v1.GetTrackAnalysisRequest) (*v1.GetTrackAnalysisResponse, error) {
+	var res v1.GetTrackAnalysisResponse
+	if err := c.client.CallUnary(ctx, musicLibraryServiceGetTrackAnalysisSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicLibraryServiceClient) GetSongRadio(ctx context.Context, req *v1.GetSongRadioRequest) (*v1.GetSongRadioResponse, error) {
+	var res v1.GetSongRadioResponse
+	if err := c.client.CallUnary(ctx, musicLibraryServiceGetSongRadioSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicLibraryServiceClient) BridgeTwoSongs(ctx context.Context, req *v1.BridgeTwoSongsRequest) (*v1.BridgeTwoSongsResponse, error) {
+	var res v1.BridgeTwoSongsResponse
+	if err := c.client.CallUnary(ctx, musicLibraryServiceBridgeTwoSongsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicLibraryServiceClient) FindSimilarByEar(ctx context.Context, req *v1.FindSimilarByEarRequest) (*v1.FindSimilarByEarResponse, error) {
+	var res v1.FindSimilarByEarResponse
+	if err := c.client.CallUnary(ctx, musicLibraryServiceFindSimilarByEarSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicLibraryServiceClient) PreviewLibraryManagement(ctx context.Context, req *v1.PreviewLibraryManagementRequest) (*v1.PreviewLibraryManagementResponse, error) {
+	var res v1.PreviewLibraryManagementResponse
+	if err := c.client.CallUnary(ctx, musicLibraryServicePreviewLibraryManagementSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicLibraryServiceClient) ApplyLibraryManagement(ctx context.Context, req *v1.ApplyLibraryManagementRequest) (*v1.ApplyLibraryManagementResponse, error) {
+	var res v1.ApplyLibraryManagementResponse
+	if err := c.client.CallUnary(ctx, musicLibraryServiceApplyLibraryManagementSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicLibraryServiceClient) UndoLibraryManagement(ctx context.Context, req *v1.UndoLibraryManagementRequest) (*v1.UndoLibraryManagementResponse, error) {
+	var res v1.UndoLibraryManagementResponse
+	if err := c.client.CallUnary(ctx, musicLibraryServiceUndoLibraryManagementSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type musicLibraryServiceHandler struct{ svc MusicLibraryServiceHandler }
+
+func (h musicLibraryServiceHandler) getMyMusicLibrary(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetMyMusicLibraryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetMyMusicLibrary(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicLibraryServiceHandler) addToMyMusicLibrary(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AddToMyMusicLibraryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AddToMyMusicLibrary(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicLibraryServiceHandler) removeFromMyMusicLibrary(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RemoveFromMyMusicLibraryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RemoveFromMyMusicLibrary(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicLibraryServiceHandler) setMusicLibraryScope(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetMusicLibraryScopeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetMusicLibraryScope(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicLibraryServiceHandler) getTrackAnalysis(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetTrackAnalysisRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetTrackAnalysis(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicLibraryServiceHandler) getSongRadio(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetSongRadioRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetSongRadio(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicLibraryServiceHandler) bridgeTwoSongs(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.BridgeTwoSongsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.BridgeTwoSongs(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicLibraryServiceHandler) findSimilarByEar(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.FindSimilarByEarRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.FindSimilarByEar(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicLibraryServiceHandler) previewLibraryManagement(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.PreviewLibraryManagementRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.PreviewLibraryManagement(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicLibraryServiceHandler) applyLibraryManagement(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ApplyLibraryManagementRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ApplyLibraryManagement(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicLibraryServiceHandler) undoLibraryManagement(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UndoLibraryManagementRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UndoLibraryManagement(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+var (
+	flowServiceListFlowsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("FlowService").Methods().ByName("ListFlows"),
+			Procedure:        FlowServiceListFlowsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	flowServiceCreateFlowSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("FlowService").Methods().ByName("CreateFlow"),
+			Procedure:  FlowServiceCreateFlowProcedure,
+		}
+	})
+	flowServiceUpdateFlowSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("FlowService").Methods().ByName("UpdateFlow"),
+			Procedure:  FlowServiceUpdateFlowProcedure,
+		}
+	})
+	flowServiceDeleteFlowSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("FlowService").Methods().ByName("DeleteFlow"),
+			Procedure:  FlowServiceDeleteFlowProcedure,
+		}
+	})
+	flowServiceRotateFlowNowSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("FlowService").Methods().ByName("RotateFlowNow"),
+			Procedure:  FlowServiceRotateFlowNowProcedure,
+		}
+	})
+	flowServicePromoteFlowTrackSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("FlowService").Methods().ByName("PromoteFlowTrack"),
+			Procedure:  FlowServicePromoteFlowTrackProcedure,
+		}
+	})
+)
 
 // FlowServiceClient is a client for the mavio.music.v1.FlowService service.
 type FlowServiceClient interface {
@@ -498,119 +562,10 @@ type FlowServiceClient interface {
 	PromoteFlowTrack(context.Context, *v1.PromoteFlowTrackRequest) (*v1.PromoteFlowTrackResponse, error)
 }
 
-// NewFlowServiceClient constructs a client for the mavio.music.v1.FlowService service. By default,
-// it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and
-// sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC()
-// or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewFlowServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) FlowServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	flowServiceMethods := v1.File_mavio_music_v1_music_proto.Services().ByName("FlowService").Methods()
-	return &flowServiceClient{
-		listFlows: connect.NewClient[v1.ListFlowsRequest, v1.ListFlowsResponse](
-			httpClient,
-			baseURL+FlowServiceListFlowsProcedure,
-			connect.WithSchema(flowServiceMethods.ByName("ListFlows")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		createFlow: connect.NewClient[v1.CreateFlowRequest, v1.CreateFlowResponse](
-			httpClient,
-			baseURL+FlowServiceCreateFlowProcedure,
-			connect.WithSchema(flowServiceMethods.ByName("CreateFlow")),
-			connect.WithClientOptions(opts...),
-		),
-		updateFlow: connect.NewClient[v1.UpdateFlowRequest, v1.UpdateFlowResponse](
-			httpClient,
-			baseURL+FlowServiceUpdateFlowProcedure,
-			connect.WithSchema(flowServiceMethods.ByName("UpdateFlow")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteFlow: connect.NewClient[v1.DeleteFlowRequest, v1.DeleteFlowResponse](
-			httpClient,
-			baseURL+FlowServiceDeleteFlowProcedure,
-			connect.WithSchema(flowServiceMethods.ByName("DeleteFlow")),
-			connect.WithClientOptions(opts...),
-		),
-		rotateFlowNow: connect.NewClient[v1.RotateFlowNowRequest, v1.RotateFlowNowResponse](
-			httpClient,
-			baseURL+FlowServiceRotateFlowNowProcedure,
-			connect.WithSchema(flowServiceMethods.ByName("RotateFlowNow")),
-			connect.WithClientOptions(opts...),
-		),
-		promoteFlowTrack: connect.NewClient[v1.PromoteFlowTrackRequest, v1.PromoteFlowTrackResponse](
-			httpClient,
-			baseURL+FlowServicePromoteFlowTrackProcedure,
-			connect.WithSchema(flowServiceMethods.ByName("PromoteFlowTrack")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// flowServiceClient implements FlowServiceClient.
-type flowServiceClient struct {
-	listFlows        *connect.Client[v1.ListFlowsRequest, v1.ListFlowsResponse]
-	createFlow       *connect.Client[v1.CreateFlowRequest, v1.CreateFlowResponse]
-	updateFlow       *connect.Client[v1.UpdateFlowRequest, v1.UpdateFlowResponse]
-	deleteFlow       *connect.Client[v1.DeleteFlowRequest, v1.DeleteFlowResponse]
-	rotateFlowNow    *connect.Client[v1.RotateFlowNowRequest, v1.RotateFlowNowResponse]
-	promoteFlowTrack *connect.Client[v1.PromoteFlowTrackRequest, v1.PromoteFlowTrackResponse]
-}
-
-// ListFlows calls mavio.music.v1.FlowService.ListFlows.
-func (c *flowServiceClient) ListFlows(ctx context.Context, req *v1.ListFlowsRequest) (*v1.ListFlowsResponse, error) {
-	response, err := c.listFlows.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateFlow calls mavio.music.v1.FlowService.CreateFlow.
-func (c *flowServiceClient) CreateFlow(ctx context.Context, req *v1.CreateFlowRequest) (*v1.CreateFlowResponse, error) {
-	response, err := c.createFlow.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateFlow calls mavio.music.v1.FlowService.UpdateFlow.
-func (c *flowServiceClient) UpdateFlow(ctx context.Context, req *v1.UpdateFlowRequest) (*v1.UpdateFlowResponse, error) {
-	response, err := c.updateFlow.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteFlow calls mavio.music.v1.FlowService.DeleteFlow.
-func (c *flowServiceClient) DeleteFlow(ctx context.Context, req *v1.DeleteFlowRequest) (*v1.DeleteFlowResponse, error) {
-	response, err := c.deleteFlow.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RotateFlowNow calls mavio.music.v1.FlowService.RotateFlowNow.
-func (c *flowServiceClient) RotateFlowNow(ctx context.Context, req *v1.RotateFlowNowRequest) (*v1.RotateFlowNowResponse, error) {
-	response, err := c.rotateFlowNow.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// PromoteFlowTrack calls mavio.music.v1.FlowService.PromoteFlowTrack.
-func (c *flowServiceClient) PromoteFlowTrack(ctx context.Context, req *v1.PromoteFlowTrackRequest) (*v1.PromoteFlowTrackResponse, error) {
-	response, err := c.promoteFlowTrack.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewFlowServiceClient constructs a client for the mavio.music.v1.FlowService service. Multiple
+// service clients may share a single connect.Client.
+func NewFlowServiceClient(client *connect.Client) FlowServiceClient {
+	return &flowServiceClient{client: client}
 }
 
 // FlowServiceHandler is an implementation of the mavio.music.v1.FlowService service.
@@ -623,96 +578,212 @@ type FlowServiceHandler interface {
 	PromoteFlowTrack(context.Context, *v1.PromoteFlowTrackRequest) (*v1.PromoteFlowTrackResponse, error)
 }
 
-// NewFlowServiceHandler builds an HTTP handler from the service implementation. It returns the path
-// on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewFlowServiceHandler(svc FlowServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	flowServiceMethods := v1.File_mavio_music_v1_music_proto.Services().ByName("FlowService").Methods()
-	flowServiceListFlowsHandler := connect.NewUnaryHandlerSimple(
-		FlowServiceListFlowsProcedure,
-		svc.ListFlows,
-		connect.WithSchema(flowServiceMethods.ByName("ListFlows")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterFlowServiceHandler registers svc as the mavio.music.v1.FlowService implementation on
+// server.
+func RegisterFlowServiceHandler(server *connect.Server, svc FlowServiceHandler) {
+	adapter := flowServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: flowServiceListFlowsSpec(), Handler: adapter.listFlows},
+		connect.Method{Spec: flowServiceCreateFlowSpec(), Handler: adapter.createFlow},
+		connect.Method{Spec: flowServiceUpdateFlowSpec(), Handler: adapter.updateFlow},
+		connect.Method{Spec: flowServiceDeleteFlowSpec(), Handler: adapter.deleteFlow},
+		connect.Method{Spec: flowServiceRotateFlowNowSpec(), Handler: adapter.rotateFlowNow},
+		connect.Method{Spec: flowServicePromoteFlowTrackSpec(), Handler: adapter.promoteFlowTrack},
 	)
-	flowServiceCreateFlowHandler := connect.NewUnaryHandlerSimple(
-		FlowServiceCreateFlowProcedure,
-		svc.CreateFlow,
-		connect.WithSchema(flowServiceMethods.ByName("CreateFlow")),
-		connect.WithHandlerOptions(opts...),
-	)
-	flowServiceUpdateFlowHandler := connect.NewUnaryHandlerSimple(
-		FlowServiceUpdateFlowProcedure,
-		svc.UpdateFlow,
-		connect.WithSchema(flowServiceMethods.ByName("UpdateFlow")),
-		connect.WithHandlerOptions(opts...),
-	)
-	flowServiceDeleteFlowHandler := connect.NewUnaryHandlerSimple(
-		FlowServiceDeleteFlowProcedure,
-		svc.DeleteFlow,
-		connect.WithSchema(flowServiceMethods.ByName("DeleteFlow")),
-		connect.WithHandlerOptions(opts...),
-	)
-	flowServiceRotateFlowNowHandler := connect.NewUnaryHandlerSimple(
-		FlowServiceRotateFlowNowProcedure,
-		svc.RotateFlowNow,
-		connect.WithSchema(flowServiceMethods.ByName("RotateFlowNow")),
-		connect.WithHandlerOptions(opts...),
-	)
-	flowServicePromoteFlowTrackHandler := connect.NewUnaryHandlerSimple(
-		FlowServicePromoteFlowTrackProcedure,
-		svc.PromoteFlowTrack,
-		connect.WithSchema(flowServiceMethods.ByName("PromoteFlowTrack")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.music.v1.FlowService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case FlowServiceListFlowsProcedure:
-			flowServiceListFlowsHandler.ServeHTTP(w, r)
-		case FlowServiceCreateFlowProcedure:
-			flowServiceCreateFlowHandler.ServeHTTP(w, r)
-		case FlowServiceUpdateFlowProcedure:
-			flowServiceUpdateFlowHandler.ServeHTTP(w, r)
-		case FlowServiceDeleteFlowProcedure:
-			flowServiceDeleteFlowHandler.ServeHTTP(w, r)
-		case FlowServiceRotateFlowNowProcedure:
-			flowServiceRotateFlowNowHandler.ServeHTTP(w, r)
-		case FlowServicePromoteFlowTrackProcedure:
-			flowServicePromoteFlowTrackHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedFlowServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedFlowServiceHandler struct{}
 
 func (UnimplementedFlowServiceHandler) ListFlows(context.Context, *v1.ListFlowsRequest) (*v1.ListFlowsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.FlowService.ListFlows is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.FlowService.ListFlows is not implemented")
 }
 
 func (UnimplementedFlowServiceHandler) CreateFlow(context.Context, *v1.CreateFlowRequest) (*v1.CreateFlowResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.FlowService.CreateFlow is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.FlowService.CreateFlow is not implemented")
 }
 
 func (UnimplementedFlowServiceHandler) UpdateFlow(context.Context, *v1.UpdateFlowRequest) (*v1.UpdateFlowResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.FlowService.UpdateFlow is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.FlowService.UpdateFlow is not implemented")
 }
 
 func (UnimplementedFlowServiceHandler) DeleteFlow(context.Context, *v1.DeleteFlowRequest) (*v1.DeleteFlowResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.FlowService.DeleteFlow is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.FlowService.DeleteFlow is not implemented")
 }
 
 func (UnimplementedFlowServiceHandler) RotateFlowNow(context.Context, *v1.RotateFlowNowRequest) (*v1.RotateFlowNowResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.FlowService.RotateFlowNow is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.FlowService.RotateFlowNow is not implemented")
 }
 
 func (UnimplementedFlowServiceHandler) PromoteFlowTrack(context.Context, *v1.PromoteFlowTrackRequest) (*v1.PromoteFlowTrackResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.FlowService.PromoteFlowTrack is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.FlowService.PromoteFlowTrack is not implemented")
 }
+
+type flowServiceClient struct {
+	client *connect.Client
+}
+
+func (c *flowServiceClient) ListFlows(ctx context.Context, req *v1.ListFlowsRequest) (*v1.ListFlowsResponse, error) {
+	var res v1.ListFlowsResponse
+	if err := c.client.CallUnary(ctx, flowServiceListFlowsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *flowServiceClient) CreateFlow(ctx context.Context, req *v1.CreateFlowRequest) (*v1.CreateFlowResponse, error) {
+	var res v1.CreateFlowResponse
+	if err := c.client.CallUnary(ctx, flowServiceCreateFlowSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *flowServiceClient) UpdateFlow(ctx context.Context, req *v1.UpdateFlowRequest) (*v1.UpdateFlowResponse, error) {
+	var res v1.UpdateFlowResponse
+	if err := c.client.CallUnary(ctx, flowServiceUpdateFlowSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *flowServiceClient) DeleteFlow(ctx context.Context, req *v1.DeleteFlowRequest) (*v1.DeleteFlowResponse, error) {
+	var res v1.DeleteFlowResponse
+	if err := c.client.CallUnary(ctx, flowServiceDeleteFlowSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *flowServiceClient) RotateFlowNow(ctx context.Context, req *v1.RotateFlowNowRequest) (*v1.RotateFlowNowResponse, error) {
+	var res v1.RotateFlowNowResponse
+	if err := c.client.CallUnary(ctx, flowServiceRotateFlowNowSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *flowServiceClient) PromoteFlowTrack(ctx context.Context, req *v1.PromoteFlowTrackRequest) (*v1.PromoteFlowTrackResponse, error) {
+	var res v1.PromoteFlowTrackResponse
+	if err := c.client.CallUnary(ctx, flowServicePromoteFlowTrackSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type flowServiceHandler struct{ svc FlowServiceHandler }
+
+func (h flowServiceHandler) listFlows(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListFlowsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListFlows(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h flowServiceHandler) createFlow(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateFlowRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateFlow(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h flowServiceHandler) updateFlow(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateFlowRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateFlow(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h flowServiceHandler) deleteFlow(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteFlowRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteFlow(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h flowServiceHandler) rotateFlowNow(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RotateFlowNowRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RotateFlowNow(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h flowServiceHandler) promoteFlowTrack(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.PromoteFlowTrackRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.PromoteFlowTrack(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+var (
+	musicStatsServiceRecordPlayEventSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicStatsService").Methods().ByName("RecordPlayEvent"),
+			Procedure:  MusicStatsServiceRecordPlayEventProcedure,
+		}
+	})
+	musicStatsServiceGetMusicStatsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicStatsService").Methods().ByName("GetMusicStats"),
+			Procedure:        MusicStatsServiceGetMusicStatsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicStatsServiceGetTasteProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicStatsService").Methods().ByName("GetTasteProfile"),
+			Procedure:        MusicStatsServiceGetTasteProfileProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicStatsServiceRebuildTasteProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicStatsService").Methods().ByName("RebuildTasteProfile"),
+			Procedure:  MusicStatsServiceRebuildTasteProfileProcedure,
+		}
+	})
+	musicStatsServiceImportListeningHistorySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicStatsService").Methods().ByName("ImportListeningHistory"),
+			Procedure:  MusicStatsServiceImportListeningHistoryProcedure,
+		}
+	})
+)
 
 // MusicStatsServiceClient is a client for the mavio.music.v1.MusicStatsService service.
 type MusicStatsServiceClient interface {
@@ -724,103 +795,9 @@ type MusicStatsServiceClient interface {
 }
 
 // NewMusicStatsServiceClient constructs a client for the mavio.music.v1.MusicStatsService service.
-// By default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped
-// responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewMusicStatsServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) MusicStatsServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	musicStatsServiceMethods := v1.File_mavio_music_v1_music_proto.Services().ByName("MusicStatsService").Methods()
-	return &musicStatsServiceClient{
-		recordPlayEvent: connect.NewClient[v1.RecordPlayEventRequest, v1.RecordPlayEventResponse](
-			httpClient,
-			baseURL+MusicStatsServiceRecordPlayEventProcedure,
-			connect.WithSchema(musicStatsServiceMethods.ByName("RecordPlayEvent")),
-			connect.WithClientOptions(opts...),
-		),
-		getMusicStats: connect.NewClient[v1.GetMusicStatsRequest, v1.GetMusicStatsResponse](
-			httpClient,
-			baseURL+MusicStatsServiceGetMusicStatsProcedure,
-			connect.WithSchema(musicStatsServiceMethods.ByName("GetMusicStats")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getTasteProfile: connect.NewClient[v1.GetTasteProfileRequest, v1.GetTasteProfileResponse](
-			httpClient,
-			baseURL+MusicStatsServiceGetTasteProfileProcedure,
-			connect.WithSchema(musicStatsServiceMethods.ByName("GetTasteProfile")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		rebuildTasteProfile: connect.NewClient[v1.RebuildTasteProfileRequest, v1.RebuildTasteProfileResponse](
-			httpClient,
-			baseURL+MusicStatsServiceRebuildTasteProfileProcedure,
-			connect.WithSchema(musicStatsServiceMethods.ByName("RebuildTasteProfile")),
-			connect.WithClientOptions(opts...),
-		),
-		importListeningHistory: connect.NewClient[v1.ImportListeningHistoryRequest, v1.ImportListeningHistoryResponse](
-			httpClient,
-			baseURL+MusicStatsServiceImportListeningHistoryProcedure,
-			connect.WithSchema(musicStatsServiceMethods.ByName("ImportListeningHistory")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// musicStatsServiceClient implements MusicStatsServiceClient.
-type musicStatsServiceClient struct {
-	recordPlayEvent        *connect.Client[v1.RecordPlayEventRequest, v1.RecordPlayEventResponse]
-	getMusicStats          *connect.Client[v1.GetMusicStatsRequest, v1.GetMusicStatsResponse]
-	getTasteProfile        *connect.Client[v1.GetTasteProfileRequest, v1.GetTasteProfileResponse]
-	rebuildTasteProfile    *connect.Client[v1.RebuildTasteProfileRequest, v1.RebuildTasteProfileResponse]
-	importListeningHistory *connect.Client[v1.ImportListeningHistoryRequest, v1.ImportListeningHistoryResponse]
-}
-
-// RecordPlayEvent calls mavio.music.v1.MusicStatsService.RecordPlayEvent.
-func (c *musicStatsServiceClient) RecordPlayEvent(ctx context.Context, req *v1.RecordPlayEventRequest) (*v1.RecordPlayEventResponse, error) {
-	response, err := c.recordPlayEvent.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetMusicStats calls mavio.music.v1.MusicStatsService.GetMusicStats.
-func (c *musicStatsServiceClient) GetMusicStats(ctx context.Context, req *v1.GetMusicStatsRequest) (*v1.GetMusicStatsResponse, error) {
-	response, err := c.getMusicStats.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetTasteProfile calls mavio.music.v1.MusicStatsService.GetTasteProfile.
-func (c *musicStatsServiceClient) GetTasteProfile(ctx context.Context, req *v1.GetTasteProfileRequest) (*v1.GetTasteProfileResponse, error) {
-	response, err := c.getTasteProfile.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RebuildTasteProfile calls mavio.music.v1.MusicStatsService.RebuildTasteProfile.
-func (c *musicStatsServiceClient) RebuildTasteProfile(ctx context.Context, req *v1.RebuildTasteProfileRequest) (*v1.RebuildTasteProfileResponse, error) {
-	response, err := c.rebuildTasteProfile.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ImportListeningHistory calls mavio.music.v1.MusicStatsService.ImportListeningHistory.
-func (c *musicStatsServiceClient) ImportListeningHistory(ctx context.Context, req *v1.ImportListeningHistoryRequest) (*v1.ImportListeningHistoryResponse, error) {
-	response, err := c.importListeningHistory.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// Multiple service clients may share a single connect.Client.
+func NewMusicStatsServiceClient(client *connect.Client) MusicStatsServiceClient {
+	return &musicStatsServiceClient{client: client}
 }
 
 // MusicStatsServiceHandler is an implementation of the mavio.music.v1.MusicStatsService service.
@@ -832,82 +809,144 @@ type MusicStatsServiceHandler interface {
 	ImportListeningHistory(context.Context, *v1.ImportListeningHistoryRequest) (*v1.ImportListeningHistoryResponse, error)
 }
 
-// NewMusicStatsServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewMusicStatsServiceHandler(svc MusicStatsServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	musicStatsServiceMethods := v1.File_mavio_music_v1_music_proto.Services().ByName("MusicStatsService").Methods()
-	musicStatsServiceRecordPlayEventHandler := connect.NewUnaryHandlerSimple(
-		MusicStatsServiceRecordPlayEventProcedure,
-		svc.RecordPlayEvent,
-		connect.WithSchema(musicStatsServiceMethods.ByName("RecordPlayEvent")),
-		connect.WithHandlerOptions(opts...),
+// RegisterMusicStatsServiceHandler registers svc as the mavio.music.v1.MusicStatsService
+// implementation on server.
+func RegisterMusicStatsServiceHandler(server *connect.Server, svc MusicStatsServiceHandler) {
+	adapter := musicStatsServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: musicStatsServiceRecordPlayEventSpec(), Handler: adapter.recordPlayEvent},
+		connect.Method{Spec: musicStatsServiceGetMusicStatsSpec(), Handler: adapter.getMusicStats},
+		connect.Method{Spec: musicStatsServiceGetTasteProfileSpec(), Handler: adapter.getTasteProfile},
+		connect.Method{Spec: musicStatsServiceRebuildTasteProfileSpec(), Handler: adapter.rebuildTasteProfile},
+		connect.Method{Spec: musicStatsServiceImportListeningHistorySpec(), Handler: adapter.importListeningHistory},
 	)
-	musicStatsServiceGetMusicStatsHandler := connect.NewUnaryHandlerSimple(
-		MusicStatsServiceGetMusicStatsProcedure,
-		svc.GetMusicStats,
-		connect.WithSchema(musicStatsServiceMethods.ByName("GetMusicStats")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	musicStatsServiceGetTasteProfileHandler := connect.NewUnaryHandlerSimple(
-		MusicStatsServiceGetTasteProfileProcedure,
-		svc.GetTasteProfile,
-		connect.WithSchema(musicStatsServiceMethods.ByName("GetTasteProfile")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	musicStatsServiceRebuildTasteProfileHandler := connect.NewUnaryHandlerSimple(
-		MusicStatsServiceRebuildTasteProfileProcedure,
-		svc.RebuildTasteProfile,
-		connect.WithSchema(musicStatsServiceMethods.ByName("RebuildTasteProfile")),
-		connect.WithHandlerOptions(opts...),
-	)
-	musicStatsServiceImportListeningHistoryHandler := connect.NewUnaryHandlerSimple(
-		MusicStatsServiceImportListeningHistoryProcedure,
-		svc.ImportListeningHistory,
-		connect.WithSchema(musicStatsServiceMethods.ByName("ImportListeningHistory")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.music.v1.MusicStatsService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case MusicStatsServiceRecordPlayEventProcedure:
-			musicStatsServiceRecordPlayEventHandler.ServeHTTP(w, r)
-		case MusicStatsServiceGetMusicStatsProcedure:
-			musicStatsServiceGetMusicStatsHandler.ServeHTTP(w, r)
-		case MusicStatsServiceGetTasteProfileProcedure:
-			musicStatsServiceGetTasteProfileHandler.ServeHTTP(w, r)
-		case MusicStatsServiceRebuildTasteProfileProcedure:
-			musicStatsServiceRebuildTasteProfileHandler.ServeHTTP(w, r)
-		case MusicStatsServiceImportListeningHistoryProcedure:
-			musicStatsServiceImportListeningHistoryHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedMusicStatsServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedMusicStatsServiceHandler struct{}
 
 func (UnimplementedMusicStatsServiceHandler) RecordPlayEvent(context.Context, *v1.RecordPlayEventRequest) (*v1.RecordPlayEventResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.MusicStatsService.RecordPlayEvent is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicStatsService.RecordPlayEvent is not implemented")
 }
 
 func (UnimplementedMusicStatsServiceHandler) GetMusicStats(context.Context, *v1.GetMusicStatsRequest) (*v1.GetMusicStatsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.MusicStatsService.GetMusicStats is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicStatsService.GetMusicStats is not implemented")
 }
 
 func (UnimplementedMusicStatsServiceHandler) GetTasteProfile(context.Context, *v1.GetTasteProfileRequest) (*v1.GetTasteProfileResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.MusicStatsService.GetTasteProfile is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicStatsService.GetTasteProfile is not implemented")
 }
 
 func (UnimplementedMusicStatsServiceHandler) RebuildTasteProfile(context.Context, *v1.RebuildTasteProfileRequest) (*v1.RebuildTasteProfileResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.MusicStatsService.RebuildTasteProfile is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicStatsService.RebuildTasteProfile is not implemented")
 }
 
 func (UnimplementedMusicStatsServiceHandler) ImportListeningHistory(context.Context, *v1.ImportListeningHistoryRequest) (*v1.ImportListeningHistoryResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.music.v1.MusicStatsService.ImportListeningHistory is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicStatsService.ImportListeningHistory is not implemented")
+}
+
+type musicStatsServiceClient struct {
+	client *connect.Client
+}
+
+func (c *musicStatsServiceClient) RecordPlayEvent(ctx context.Context, req *v1.RecordPlayEventRequest) (*v1.RecordPlayEventResponse, error) {
+	var res v1.RecordPlayEventResponse
+	if err := c.client.CallUnary(ctx, musicStatsServiceRecordPlayEventSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicStatsServiceClient) GetMusicStats(ctx context.Context, req *v1.GetMusicStatsRequest) (*v1.GetMusicStatsResponse, error) {
+	var res v1.GetMusicStatsResponse
+	if err := c.client.CallUnary(ctx, musicStatsServiceGetMusicStatsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicStatsServiceClient) GetTasteProfile(ctx context.Context, req *v1.GetTasteProfileRequest) (*v1.GetTasteProfileResponse, error) {
+	var res v1.GetTasteProfileResponse
+	if err := c.client.CallUnary(ctx, musicStatsServiceGetTasteProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicStatsServiceClient) RebuildTasteProfile(ctx context.Context, req *v1.RebuildTasteProfileRequest) (*v1.RebuildTasteProfileResponse, error) {
+	var res v1.RebuildTasteProfileResponse
+	if err := c.client.CallUnary(ctx, musicStatsServiceRebuildTasteProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicStatsServiceClient) ImportListeningHistory(ctx context.Context, req *v1.ImportListeningHistoryRequest) (*v1.ImportListeningHistoryResponse, error) {
+	var res v1.ImportListeningHistoryResponse
+	if err := c.client.CallUnary(ctx, musicStatsServiceImportListeningHistorySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type musicStatsServiceHandler struct{ svc MusicStatsServiceHandler }
+
+func (h musicStatsServiceHandler) recordPlayEvent(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RecordPlayEventRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RecordPlayEvent(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicStatsServiceHandler) getMusicStats(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetMusicStatsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetMusicStats(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicStatsServiceHandler) getTasteProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetTasteProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetTasteProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicStatsServiceHandler) rebuildTasteProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RebuildTasteProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RebuildTasteProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicStatsServiceHandler) importListeningHistory(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ImportListeningHistoryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ImportListeningHistory(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

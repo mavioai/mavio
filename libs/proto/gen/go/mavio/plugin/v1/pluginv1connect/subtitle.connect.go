@@ -5,20 +5,11 @@
 package pluginv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// SubtitleProviderServiceName is the fully-qualified name of the SubtitleProviderService service.
@@ -28,29 +19,55 @@ const (
 	SubtitleTranslatorServiceName = "mavio.plugin.v1.SubtitleTranslatorService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// SubtitleProviderServiceListSubtitleProvidersProcedure is the fully-qualified name of the
+	// SubtitleProviderServiceListSubtitleProvidersProcedure is the procedure name of the
 	// SubtitleProviderService's ListSubtitleProviders RPC.
 	SubtitleProviderServiceListSubtitleProvidersProcedure = "/mavio.plugin.v1.SubtitleProviderService/ListSubtitleProviders"
-	// SubtitleProviderServiceSearchSubtitlesProcedure is the fully-qualified name of the
+	// SubtitleProviderServiceSearchSubtitlesProcedure is the procedure name of the
 	// SubtitleProviderService's SearchSubtitles RPC.
 	SubtitleProviderServiceSearchSubtitlesProcedure = "/mavio.plugin.v1.SubtitleProviderService/SearchSubtitles"
-	// SubtitleProviderServiceDownloadSubtitleProcedure is the fully-qualified name of the
+	// SubtitleProviderServiceDownloadSubtitleProcedure is the procedure name of the
 	// SubtitleProviderService's DownloadSubtitle RPC.
 	SubtitleProviderServiceDownloadSubtitleProcedure = "/mavio.plugin.v1.SubtitleProviderService/DownloadSubtitle"
-	// SubtitleTranslatorServiceListSubtitleTranslatorsProcedure is the fully-qualified name of the
+	// SubtitleTranslatorServiceListSubtitleTranslatorsProcedure is the procedure name of the
 	// SubtitleTranslatorService's ListSubtitleTranslators RPC.
 	SubtitleTranslatorServiceListSubtitleTranslatorsProcedure = "/mavio.plugin.v1.SubtitleTranslatorService/ListSubtitleTranslators"
-	// SubtitleTranslatorServiceTranslateSubtitleLinesProcedure is the fully-qualified name of the
+	// SubtitleTranslatorServiceTranslateSubtitleLinesProcedure is the procedure name of the
 	// SubtitleTranslatorService's TranslateSubtitleLines RPC.
 	SubtitleTranslatorServiceTranslateSubtitleLinesProcedure = "/mavio.plugin.v1.SubtitleTranslatorService/TranslateSubtitleLines"
+)
+
+var (
+	subtitleProviderServiceListSubtitleProvidersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_subtitle_proto.Services().ByName("SubtitleProviderService").Methods().ByName("ListSubtitleProviders"),
+			Procedure:        SubtitleProviderServiceListSubtitleProvidersProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	subtitleProviderServiceSearchSubtitlesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_subtitle_proto.Services().ByName("SubtitleProviderService").Methods().ByName("SearchSubtitles"),
+			Procedure:        SubtitleProviderServiceSearchSubtitlesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	subtitleProviderServiceDownloadSubtitleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_subtitle_proto.Services().ByName("SubtitleProviderService").Methods().ByName("DownloadSubtitle"),
+			Procedure:  SubtitleProviderServiceDownloadSubtitleProcedure,
+		}
+	})
 )
 
 // SubtitleProviderServiceClient is a client for the mavio.plugin.v1.SubtitleProviderService
@@ -68,71 +85,10 @@ type SubtitleProviderServiceClient interface {
 }
 
 // NewSubtitleProviderServiceClient constructs a client for the
-// mavio.plugin.v1.SubtitleProviderService service. By default, it uses the Connect protocol with
-// the binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To use
-// the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewSubtitleProviderServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) SubtitleProviderServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	subtitleProviderServiceMethods := v1.File_mavio_plugin_v1_subtitle_proto.Services().ByName("SubtitleProviderService").Methods()
-	return &subtitleProviderServiceClient{
-		listSubtitleProviders: connect.NewClient[v1.ListSubtitleProvidersRequest, v1.ListSubtitleProvidersResponse](
-			httpClient,
-			baseURL+SubtitleProviderServiceListSubtitleProvidersProcedure,
-			connect.WithSchema(subtitleProviderServiceMethods.ByName("ListSubtitleProviders")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		searchSubtitles: connect.NewClient[v1.SearchSubtitlesRequest, v1.SearchSubtitlesResponse](
-			httpClient,
-			baseURL+SubtitleProviderServiceSearchSubtitlesProcedure,
-			connect.WithSchema(subtitleProviderServiceMethods.ByName("SearchSubtitles")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		downloadSubtitle: connect.NewClient[v1.DownloadSubtitleRequest, v1.DownloadSubtitleResponse](
-			httpClient,
-			baseURL+SubtitleProviderServiceDownloadSubtitleProcedure,
-			connect.WithSchema(subtitleProviderServiceMethods.ByName("DownloadSubtitle")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// subtitleProviderServiceClient implements SubtitleProviderServiceClient.
-type subtitleProviderServiceClient struct {
-	listSubtitleProviders *connect.Client[v1.ListSubtitleProvidersRequest, v1.ListSubtitleProvidersResponse]
-	searchSubtitles       *connect.Client[v1.SearchSubtitlesRequest, v1.SearchSubtitlesResponse]
-	downloadSubtitle      *connect.Client[v1.DownloadSubtitleRequest, v1.DownloadSubtitleResponse]
-}
-
-// ListSubtitleProviders calls mavio.plugin.v1.SubtitleProviderService.ListSubtitleProviders.
-func (c *subtitleProviderServiceClient) ListSubtitleProviders(ctx context.Context, req *v1.ListSubtitleProvidersRequest) (*v1.ListSubtitleProvidersResponse, error) {
-	response, err := c.listSubtitleProviders.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SearchSubtitles calls mavio.plugin.v1.SubtitleProviderService.SearchSubtitles.
-func (c *subtitleProviderServiceClient) SearchSubtitles(ctx context.Context, req *v1.SearchSubtitlesRequest) (*v1.SearchSubtitlesResponse, error) {
-	response, err := c.searchSubtitles.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DownloadSubtitle calls mavio.plugin.v1.SubtitleProviderService.DownloadSubtitle.
-func (c *subtitleProviderServiceClient) DownloadSubtitle(ctx context.Context, req *v1.DownloadSubtitleRequest) (*v1.DownloadSubtitleResponse, error) {
-	response, err := c.downloadSubtitle.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// mavio.plugin.v1.SubtitleProviderService service. Multiple service clients may share a single
+// connect.Client.
+func NewSubtitleProviderServiceClient(client *connect.Client) SubtitleProviderServiceClient {
+	return &subtitleProviderServiceClient{client: client}
 }
 
 // SubtitleProviderServiceHandler is an implementation of the
@@ -149,61 +105,117 @@ type SubtitleProviderServiceHandler interface {
 	DownloadSubtitle(context.Context, *v1.DownloadSubtitleRequest) (*v1.DownloadSubtitleResponse, error)
 }
 
-// NewSubtitleProviderServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewSubtitleProviderServiceHandler(svc SubtitleProviderServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	subtitleProviderServiceMethods := v1.File_mavio_plugin_v1_subtitle_proto.Services().ByName("SubtitleProviderService").Methods()
-	subtitleProviderServiceListSubtitleProvidersHandler := connect.NewUnaryHandlerSimple(
-		SubtitleProviderServiceListSubtitleProvidersProcedure,
-		svc.ListSubtitleProviders,
-		connect.WithSchema(subtitleProviderServiceMethods.ByName("ListSubtitleProviders")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterSubtitleProviderServiceHandler registers svc as the
+// mavio.plugin.v1.SubtitleProviderService implementation on server.
+func RegisterSubtitleProviderServiceHandler(server *connect.Server, svc SubtitleProviderServiceHandler) {
+	adapter := subtitleProviderServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: subtitleProviderServiceListSubtitleProvidersSpec(), Handler: adapter.listSubtitleProviders},
+		connect.Method{Spec: subtitleProviderServiceSearchSubtitlesSpec(), Handler: adapter.searchSubtitles},
+		connect.Method{Spec: subtitleProviderServiceDownloadSubtitleSpec(), Handler: adapter.downloadSubtitle},
 	)
-	subtitleProviderServiceSearchSubtitlesHandler := connect.NewUnaryHandlerSimple(
-		SubtitleProviderServiceSearchSubtitlesProcedure,
-		svc.SearchSubtitles,
-		connect.WithSchema(subtitleProviderServiceMethods.ByName("SearchSubtitles")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleProviderServiceDownloadSubtitleHandler := connect.NewUnaryHandlerSimple(
-		SubtitleProviderServiceDownloadSubtitleProcedure,
-		svc.DownloadSubtitle,
-		connect.WithSchema(subtitleProviderServiceMethods.ByName("DownloadSubtitle")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.plugin.v1.SubtitleProviderService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case SubtitleProviderServiceListSubtitleProvidersProcedure:
-			subtitleProviderServiceListSubtitleProvidersHandler.ServeHTTP(w, r)
-		case SubtitleProviderServiceSearchSubtitlesProcedure:
-			subtitleProviderServiceSearchSubtitlesHandler.ServeHTTP(w, r)
-		case SubtitleProviderServiceDownloadSubtitleProcedure:
-			subtitleProviderServiceDownloadSubtitleHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedSubtitleProviderServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedSubtitleProviderServiceHandler struct{}
 
 func (UnimplementedSubtitleProviderServiceHandler) ListSubtitleProviders(context.Context, *v1.ListSubtitleProvidersRequest) (*v1.ListSubtitleProvidersResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.SubtitleProviderService.ListSubtitleProviders is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.SubtitleProviderService.ListSubtitleProviders is not implemented")
 }
 
 func (UnimplementedSubtitleProviderServiceHandler) SearchSubtitles(context.Context, *v1.SearchSubtitlesRequest) (*v1.SearchSubtitlesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.SubtitleProviderService.SearchSubtitles is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.SubtitleProviderService.SearchSubtitles is not implemented")
 }
 
 func (UnimplementedSubtitleProviderServiceHandler) DownloadSubtitle(context.Context, *v1.DownloadSubtitleRequest) (*v1.DownloadSubtitleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.SubtitleProviderService.DownloadSubtitle is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.SubtitleProviderService.DownloadSubtitle is not implemented")
 }
+
+type subtitleProviderServiceClient struct {
+	client *connect.Client
+}
+
+func (c *subtitleProviderServiceClient) ListSubtitleProviders(ctx context.Context, req *v1.ListSubtitleProvidersRequest) (*v1.ListSubtitleProvidersResponse, error) {
+	var res v1.ListSubtitleProvidersResponse
+	if err := c.client.CallUnary(ctx, subtitleProviderServiceListSubtitleProvidersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleProviderServiceClient) SearchSubtitles(ctx context.Context, req *v1.SearchSubtitlesRequest) (*v1.SearchSubtitlesResponse, error) {
+	var res v1.SearchSubtitlesResponse
+	if err := c.client.CallUnary(ctx, subtitleProviderServiceSearchSubtitlesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleProviderServiceClient) DownloadSubtitle(ctx context.Context, req *v1.DownloadSubtitleRequest) (*v1.DownloadSubtitleResponse, error) {
+	var res v1.DownloadSubtitleResponse
+	if err := c.client.CallUnary(ctx, subtitleProviderServiceDownloadSubtitleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type subtitleProviderServiceHandler struct {
+	svc SubtitleProviderServiceHandler
+}
+
+func (h subtitleProviderServiceHandler) listSubtitleProviders(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListSubtitleProvidersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListSubtitleProviders(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleProviderServiceHandler) searchSubtitles(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SearchSubtitlesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SearchSubtitles(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleProviderServiceHandler) downloadSubtitle(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DownloadSubtitleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DownloadSubtitle(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+var (
+	subtitleTranslatorServiceListSubtitleTranslatorsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_subtitle_proto.Services().ByName("SubtitleTranslatorService").Methods().ByName("ListSubtitleTranslators"),
+			Procedure:        SubtitleTranslatorServiceListSubtitleTranslatorsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	subtitleTranslatorServiceTranslateSubtitleLinesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_subtitle_proto.Services().ByName("SubtitleTranslatorService").Methods().ByName("TranslateSubtitleLines"),
+			Procedure:  SubtitleTranslatorServiceTranslateSubtitleLinesProcedure,
+		}
+	})
+)
 
 // SubtitleTranslatorServiceClient is a client for the mavio.plugin.v1.SubtitleTranslatorService
 // service.
@@ -216,54 +228,10 @@ type SubtitleTranslatorServiceClient interface {
 }
 
 // NewSubtitleTranslatorServiceClient constructs a client for the
-// mavio.plugin.v1.SubtitleTranslatorService service. By default, it uses the Connect protocol with
-// the binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To use
-// the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewSubtitleTranslatorServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) SubtitleTranslatorServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	subtitleTranslatorServiceMethods := v1.File_mavio_plugin_v1_subtitle_proto.Services().ByName("SubtitleTranslatorService").Methods()
-	return &subtitleTranslatorServiceClient{
-		listSubtitleTranslators: connect.NewClient[v1.ListSubtitleTranslatorsRequest, v1.ListSubtitleTranslatorsResponse](
-			httpClient,
-			baseURL+SubtitleTranslatorServiceListSubtitleTranslatorsProcedure,
-			connect.WithSchema(subtitleTranslatorServiceMethods.ByName("ListSubtitleTranslators")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		translateSubtitleLines: connect.NewClient[v1.TranslateSubtitleLinesRequest, v1.TranslateSubtitleLinesResponse](
-			httpClient,
-			baseURL+SubtitleTranslatorServiceTranslateSubtitleLinesProcedure,
-			connect.WithSchema(subtitleTranslatorServiceMethods.ByName("TranslateSubtitleLines")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// subtitleTranslatorServiceClient implements SubtitleTranslatorServiceClient.
-type subtitleTranslatorServiceClient struct {
-	listSubtitleTranslators *connect.Client[v1.ListSubtitleTranslatorsRequest, v1.ListSubtitleTranslatorsResponse]
-	translateSubtitleLines  *connect.Client[v1.TranslateSubtitleLinesRequest, v1.TranslateSubtitleLinesResponse]
-}
-
-// ListSubtitleTranslators calls mavio.plugin.v1.SubtitleTranslatorService.ListSubtitleTranslators.
-func (c *subtitleTranslatorServiceClient) ListSubtitleTranslators(ctx context.Context, req *v1.ListSubtitleTranslatorsRequest) (*v1.ListSubtitleTranslatorsResponse, error) {
-	response, err := c.listSubtitleTranslators.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// TranslateSubtitleLines calls mavio.plugin.v1.SubtitleTranslatorService.TranslateSubtitleLines.
-func (c *subtitleTranslatorServiceClient) TranslateSubtitleLines(ctx context.Context, req *v1.TranslateSubtitleLinesRequest) (*v1.TranslateSubtitleLinesResponse, error) {
-	response, err := c.translateSubtitleLines.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// mavio.plugin.v1.SubtitleTranslatorService service. Multiple service clients may share a single
+// connect.Client.
+func NewSubtitleTranslatorServiceClient(client *connect.Client) SubtitleTranslatorServiceClient {
+	return &subtitleTranslatorServiceClient{client: client}
 }
 
 // SubtitleTranslatorServiceHandler is an implementation of the
@@ -276,45 +244,71 @@ type SubtitleTranslatorServiceHandler interface {
 	TranslateSubtitleLines(context.Context, *v1.TranslateSubtitleLinesRequest) (*v1.TranslateSubtitleLinesResponse, error)
 }
 
-// NewSubtitleTranslatorServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewSubtitleTranslatorServiceHandler(svc SubtitleTranslatorServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	subtitleTranslatorServiceMethods := v1.File_mavio_plugin_v1_subtitle_proto.Services().ByName("SubtitleTranslatorService").Methods()
-	subtitleTranslatorServiceListSubtitleTranslatorsHandler := connect.NewUnaryHandlerSimple(
-		SubtitleTranslatorServiceListSubtitleTranslatorsProcedure,
-		svc.ListSubtitleTranslators,
-		connect.WithSchema(subtitleTranslatorServiceMethods.ByName("ListSubtitleTranslators")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterSubtitleTranslatorServiceHandler registers svc as the
+// mavio.plugin.v1.SubtitleTranslatorService implementation on server.
+func RegisterSubtitleTranslatorServiceHandler(server *connect.Server, svc SubtitleTranslatorServiceHandler) {
+	adapter := subtitleTranslatorServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: subtitleTranslatorServiceListSubtitleTranslatorsSpec(), Handler: adapter.listSubtitleTranslators},
+		connect.Method{Spec: subtitleTranslatorServiceTranslateSubtitleLinesSpec(), Handler: adapter.translateSubtitleLines},
 	)
-	subtitleTranslatorServiceTranslateSubtitleLinesHandler := connect.NewUnaryHandlerSimple(
-		SubtitleTranslatorServiceTranslateSubtitleLinesProcedure,
-		svc.TranslateSubtitleLines,
-		connect.WithSchema(subtitleTranslatorServiceMethods.ByName("TranslateSubtitleLines")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.plugin.v1.SubtitleTranslatorService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case SubtitleTranslatorServiceListSubtitleTranslatorsProcedure:
-			subtitleTranslatorServiceListSubtitleTranslatorsHandler.ServeHTTP(w, r)
-		case SubtitleTranslatorServiceTranslateSubtitleLinesProcedure:
-			subtitleTranslatorServiceTranslateSubtitleLinesHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedSubtitleTranslatorServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedSubtitleTranslatorServiceHandler struct{}
 
 func (UnimplementedSubtitleTranslatorServiceHandler) ListSubtitleTranslators(context.Context, *v1.ListSubtitleTranslatorsRequest) (*v1.ListSubtitleTranslatorsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.SubtitleTranslatorService.ListSubtitleTranslators is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.SubtitleTranslatorService.ListSubtitleTranslators is not implemented")
 }
 
 func (UnimplementedSubtitleTranslatorServiceHandler) TranslateSubtitleLines(context.Context, *v1.TranslateSubtitleLinesRequest) (*v1.TranslateSubtitleLinesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.SubtitleTranslatorService.TranslateSubtitleLines is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.SubtitleTranslatorService.TranslateSubtitleLines is not implemented")
+}
+
+type subtitleTranslatorServiceClient struct {
+	client *connect.Client
+}
+
+func (c *subtitleTranslatorServiceClient) ListSubtitleTranslators(ctx context.Context, req *v1.ListSubtitleTranslatorsRequest) (*v1.ListSubtitleTranslatorsResponse, error) {
+	var res v1.ListSubtitleTranslatorsResponse
+	if err := c.client.CallUnary(ctx, subtitleTranslatorServiceListSubtitleTranslatorsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleTranslatorServiceClient) TranslateSubtitleLines(ctx context.Context, req *v1.TranslateSubtitleLinesRequest) (*v1.TranslateSubtitleLinesResponse, error) {
+	var res v1.TranslateSubtitleLinesResponse
+	if err := c.client.CallUnary(ctx, subtitleTranslatorServiceTranslateSubtitleLinesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type subtitleTranslatorServiceHandler struct {
+	svc SubtitleTranslatorServiceHandler
+}
+
+func (h subtitleTranslatorServiceHandler) listSubtitleTranslators(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListSubtitleTranslatorsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListSubtitleTranslators(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleTranslatorServiceHandler) translateSubtitleLines(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.TranslateSubtitleLinesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.TranslateSubtitleLines(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

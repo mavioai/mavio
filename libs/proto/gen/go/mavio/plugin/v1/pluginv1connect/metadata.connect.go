@@ -5,40 +5,50 @@
 package pluginv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// MetadataProviderServiceName is the fully-qualified name of the MetadataProviderService service.
 	MetadataProviderServiceName = "mavio.plugin.v1.MetadataProviderService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// MetadataProviderServiceSearchProcedure is the fully-qualified name of the
-	// MetadataProviderService's Search RPC.
+	// MetadataProviderServiceSearchProcedure is the procedure name of the MetadataProviderService's
+	// Search RPC.
 	MetadataProviderServiceSearchProcedure = "/mavio.plugin.v1.MetadataProviderService/Search"
-	// MetadataProviderServiceGetMetadataProcedure is the fully-qualified name of the
+	// MetadataProviderServiceGetMetadataProcedure is the procedure name of the
 	// MetadataProviderService's GetMetadata RPC.
 	MetadataProviderServiceGetMetadataProcedure = "/mavio.plugin.v1.MetadataProviderService/GetMetadata"
+)
+
+var (
+	metadataProviderServiceSearchSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_metadata_proto.Services().ByName("MetadataProviderService").Methods().ByName("Search"),
+			Procedure:        MetadataProviderServiceSearchProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	metadataProviderServiceGetMetadataSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_metadata_proto.Services().ByName("MetadataProviderService").Methods().ByName("GetMetadata"),
+			Procedure:        MetadataProviderServiceGetMetadataProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // MetadataProviderServiceClient is a client for the mavio.plugin.v1.MetadataProviderService
@@ -52,55 +62,10 @@ type MetadataProviderServiceClient interface {
 }
 
 // NewMetadataProviderServiceClient constructs a client for the
-// mavio.plugin.v1.MetadataProviderService service. By default, it uses the Connect protocol with
-// the binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To use
-// the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewMetadataProviderServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) MetadataProviderServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	metadataProviderServiceMethods := v1.File_mavio_plugin_v1_metadata_proto.Services().ByName("MetadataProviderService").Methods()
-	return &metadataProviderServiceClient{
-		search: connect.NewClient[v1.SearchRequest, v1.SearchResponse](
-			httpClient,
-			baseURL+MetadataProviderServiceSearchProcedure,
-			connect.WithSchema(metadataProviderServiceMethods.ByName("Search")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getMetadata: connect.NewClient[v1.GetMetadataRequest, v1.GetMetadataResponse](
-			httpClient,
-			baseURL+MetadataProviderServiceGetMetadataProcedure,
-			connect.WithSchema(metadataProviderServiceMethods.ByName("GetMetadata")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// metadataProviderServiceClient implements MetadataProviderServiceClient.
-type metadataProviderServiceClient struct {
-	search      *connect.Client[v1.SearchRequest, v1.SearchResponse]
-	getMetadata *connect.Client[v1.GetMetadataRequest, v1.GetMetadataResponse]
-}
-
-// Search calls mavio.plugin.v1.MetadataProviderService.Search.
-func (c *metadataProviderServiceClient) Search(ctx context.Context, req *v1.SearchRequest) (*v1.SearchResponse, error) {
-	response, err := c.search.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetMetadata calls mavio.plugin.v1.MetadataProviderService.GetMetadata.
-func (c *metadataProviderServiceClient) GetMetadata(ctx context.Context, req *v1.GetMetadataRequest) (*v1.GetMetadataResponse, error) {
-	response, err := c.getMetadata.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// mavio.plugin.v1.MetadataProviderService service. Multiple service clients may share a single
+// connect.Client.
+func NewMetadataProviderServiceClient(client *connect.Client) MetadataProviderServiceClient {
+	return &metadataProviderServiceClient{client: client}
 }
 
 // MetadataProviderServiceHandler is an implementation of the
@@ -113,46 +78,71 @@ type MetadataProviderServiceHandler interface {
 	GetMetadata(context.Context, *v1.GetMetadataRequest) (*v1.GetMetadataResponse, error)
 }
 
-// NewMetadataProviderServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewMetadataProviderServiceHandler(svc MetadataProviderServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	metadataProviderServiceMethods := v1.File_mavio_plugin_v1_metadata_proto.Services().ByName("MetadataProviderService").Methods()
-	metadataProviderServiceSearchHandler := connect.NewUnaryHandlerSimple(
-		MetadataProviderServiceSearchProcedure,
-		svc.Search,
-		connect.WithSchema(metadataProviderServiceMethods.ByName("Search")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterMetadataProviderServiceHandler registers svc as the
+// mavio.plugin.v1.MetadataProviderService implementation on server.
+func RegisterMetadataProviderServiceHandler(server *connect.Server, svc MetadataProviderServiceHandler) {
+	adapter := metadataProviderServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: metadataProviderServiceSearchSpec(), Handler: adapter.search},
+		connect.Method{Spec: metadataProviderServiceGetMetadataSpec(), Handler: adapter.getMetadata},
 	)
-	metadataProviderServiceGetMetadataHandler := connect.NewUnaryHandlerSimple(
-		MetadataProviderServiceGetMetadataProcedure,
-		svc.GetMetadata,
-		connect.WithSchema(metadataProviderServiceMethods.ByName("GetMetadata")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.plugin.v1.MetadataProviderService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case MetadataProviderServiceSearchProcedure:
-			metadataProviderServiceSearchHandler.ServeHTTP(w, r)
-		case MetadataProviderServiceGetMetadataProcedure:
-			metadataProviderServiceGetMetadataHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedMetadataProviderServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedMetadataProviderServiceHandler struct{}
 
 func (UnimplementedMetadataProviderServiceHandler) Search(context.Context, *v1.SearchRequest) (*v1.SearchResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.MetadataProviderService.Search is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.MetadataProviderService.Search is not implemented")
 }
 
 func (UnimplementedMetadataProviderServiceHandler) GetMetadata(context.Context, *v1.GetMetadataRequest) (*v1.GetMetadataResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.MetadataProviderService.GetMetadata is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.MetadataProviderService.GetMetadata is not implemented")
+}
+
+type metadataProviderServiceClient struct {
+	client *connect.Client
+}
+
+func (c *metadataProviderServiceClient) Search(ctx context.Context, req *v1.SearchRequest) (*v1.SearchResponse, error) {
+	var res v1.SearchResponse
+	if err := c.client.CallUnary(ctx, metadataProviderServiceSearchSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *metadataProviderServiceClient) GetMetadata(ctx context.Context, req *v1.GetMetadataRequest) (*v1.GetMetadataResponse, error) {
+	var res v1.GetMetadataResponse
+	if err := c.client.CallUnary(ctx, metadataProviderServiceGetMetadataSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type metadataProviderServiceHandler struct {
+	svc MetadataProviderServiceHandler
+}
+
+func (h metadataProviderServiceHandler) search(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SearchRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Search(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h metadataProviderServiceHandler) getMetadata(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetMetadataRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetMetadata(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

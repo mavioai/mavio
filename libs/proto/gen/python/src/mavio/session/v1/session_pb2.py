@@ -23,6 +23,7 @@ _sym_db = _symbol_database.Default()
 
 
 from buf.validate import validate_pb2 as buf_dot_validate_dot_validate__pb2
+from google.api import annotations_pb2 as google_dot_api_dot_annotations__pb2
 from google.protobuf import duration_pb2 as google_dot_protobuf_dot_duration__pb2
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 from mavio.library.v1 import item_pb2 as mavio_dot_library_dot_v1_dot_item__pb2
@@ -34,7 +35,7 @@ from mavio.system.v1 import plugin_pb2 as mavio_dot_system_dot_v1_dot_plugin__pb
 from mavio.user.v1 import user_pb2 as mavio_dot_user_dot_v1_dot_user__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1emavio/session/v1/session.proto\x12\x10mavio.session.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1emavio/library/v1/library.proto\x1a mavio/playback/v1/playback.proto\x1a\x1fmavio/session/v1/syncplay.proto\x1a\x1emavio/system/v1/activity.proto\x1a\x1cmavio/system/v1/plugin.proto\x1a\x18mavio/user/v1/user.proto\"\x12\n\x10SubscribeRequest\"B\n\x11SubscribeResponse\x12-\n\x05\x65vent\x18\x01 \x01(\x0b\x32\x17.mavio.session.v1.EventR\x05\x65vent\"\xdd\x06\n\x05\x45vent\x12.\n\x04time\x18\x01 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x04time\x12;\n\tconnected\x18\x02 \x01(\x0b\x32\x1b.mavio.session.v1.ConnectedH\x00R\tconnected\x12;\n\theartbeat\x18\x03 \x01(\x0b\x32\x1b.mavio.session.v1.HeartbeatH\x00R\theartbeat\x12K\n\x0flibrary_changed\x18\x04 \x01(\x0b\x32 .mavio.session.v1.LibraryChangedH\x00R\x0elibraryChanged\x12O\n\x11user_data_changed\x18\x05 \x01(\x0b\x32!.mavio.session.v1.UserDataChangedH\x00R\x0fuserDataChanged\x12N\n\x10sessions_changed\x18\x06 \x01(\x0b\x32!.mavio.session.v1.SessionsChangedH\x00R\x0fsessionsChanged\x12=\n\x07\x63ommand\x18\x07 \x01(\x0b\x32!.mavio.session.v1.CommandReceivedH\x00R\x07\x63ommand\x12?\n\x0bjob_changed\x18\x08 \x01(\x0b\x32\x1c.mavio.session.v1.JobChangedH\x00R\njobChanged\x12H\n\x0eplugin_changed\x18\t \x01(\x0b\x32\x1f.mavio.session.v1.PluginChangedH\x00R\rpluginChanged\x12?\n\tsync_play\x18\n \x01(\x0b\x32 .mavio.session.v1.SyncPlayUpdateH\x00R\x08syncPlay\x12L\n\x0cnotification\x18\x0b \x01(\x0b\x32&.mavio.session.v1.NotificationReceivedH\x00R\x0cnotification\x12[\n\x15scan_progress_changed\x18\x0c \x01(\x0b\x32%.mavio.session.v1.ScanProgressChangedH\x00R\x13scanProgressChangedB\x06\n\x04kind\"*\n\tConnected\x12\x1d\n\nsession_id\x18\x01 \x01(\tR\tsessionId\"\x0b\n\tHeartbeat\"\x85\x01\n\x0eLibraryChanged\x12\x1f\n\x0blibrary_ids\x18\x01 \x03(\tR\nlibraryIds\x12(\n\x10\x63hanged_item_ids\x18\x02 \x03(\tR\x0e\x63hangedItemIds\x12(\n\x10removed_item_ids\x18\x03 \x03(\tR\x0eremovedItemIds\"G\n\x0fUserDataChanged\x12\x34\n\tuser_data\x18\x01 \x03(\x0b\x32\x17.mavio.user.v1.UserDataR\x08userData\"0\n\x0fSessionsChanged\x12\x1d\n\nsession_id\x18\x01 \x01(\tR\tsessionId\"\x94\x01\n\x0f\x43ommandReceived\x12&\n\x0f\x66rom_session_id\x18\x01 \x01(\tR\rfromSessionId\x12$\n\x0e\x66rom_user_name\x18\x02 \x01(\tR\x0c\x66romUserName\x12\x33\n\x07\x63ommand\x18\x03 \x01(\x0b\x32\x19.mavio.session.v1.CommandR\x07\x63ommand\"\x88\x01\n\nJobChanged\x12\x15\n\x06job_id\x18\x01 \x01(\tR\x05jobId\x12\x12\n\x04kind\x18\x02 \x01(\tR\x04kind\x12\x1d\n\nlibrary_id\x18\x03 \x01(\tR\tlibraryId\x12\x30\n\x05state\x18\x04 \x01(\x0e\x32\x1a.mavio.session.v1.JobStateR\x05state\"p\n\x13ScanProgressChanged\x12\x1d\n\nlibrary_id\x18\x01 \x01(\tR\tlibraryId\x12:\n\x08progress\x18\x02 \x01(\x0b\x32\x1e.mavio.library.v1.ScanProgressR\x08progress\"M\n\x14NotificationReceived\x12\x35\n\x08\x61\x63tivity\x18\x01 \x01(\x0b\x32\x19.mavio.system.v1.ActivityR\x08\x61\x63tivity\"@\n\rPluginChanged\x12/\n\x06plugin\x18\x01 \x01(\x0b\x32\x17.mavio.system.v1.PluginR\x06plugin\"\xf8\x03\n\x07Session\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n\x07user_id\x18\x02 \x01(\tR\x06userId\x12\x1b\n\tuser_name\x18\x03 \x01(\tR\x08userName\x12\x1b\n\tdevice_id\x18\x04 \x01(\tR\x08\x64\x65viceId\x12\x1f\n\x0b\x64\x65vice_name\x18\x05 \x01(\tR\ndeviceName\x12\x16\n\x06\x63lient\x18\x06 \x01(\tR\x06\x63lient\x12%\n\x0e\x63lient_version\x18\x07 \x01(\tR\rclientVersion\x12@\n\x0elast_seen_time\x18\x08 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x0clastSeenTime\x12\x16\n\x06online\x18\t \x01(\x08R\x06online\x12=\n\x0bnow_playing\x18\n \x01(\x0b\x32\x1c.mavio.session.v1.NowPlayingR\nnowPlaying\x12\x1b\n\tplugin_id\x18\x0b \x01(\tR\x08pluginId\x12;\n\x0b\x63reate_time\x18\x0c \x01(\x0b\x32\x1a.google.protobuf.TimestampR\ncreateTime\x12\x18\n\x07\x63urrent\x18\r \x01(\x08R\x07\x63urrent\x12\x1d\n\nhide_adult\x18\x0e \x01(\x08R\thideAdult\"\xdf\x01\n\nNowPlaying\x12\x1f\n\x0bplayback_id\x18\x01 \x01(\tR\nplaybackId\x12*\n\x04item\x18\x02 \x01(\x0b\x32\x16.mavio.library.v1.ItemR\x04item\x12\x35\n\x08position\x18\x03 \x01(\x0b\x32\x19.google.protobuf.DurationR\x08position\x12\x16\n\x06paused\x18\x04 \x01(\x08R\x06paused\x12\x35\n\x06method\x18\x05 \x01(\x0e\x32\x1d.mavio.playback.v1.PlayMethodR\x06method\"\x9d\x02\n\x07\x43ommand\x12,\n\x04play\x18\x01 \x01(\x0b\x32\x16.mavio.session.v1.PlayH\x00R\x04play\x12<\n\nplay_state\x18\x02 \x01(\x0b\x32\x1b.mavio.session.v1.PlayStateH\x00R\tplayState\x12,\n\x04seek\x18\x03 \x01(\x0b\x32\x16.mavio.session.v1.SeekH\x00R\x04seek\x12\x35\n\x07message\x18\x04 \x01(\x0b\x32\x19.mavio.session.v1.MessageH\x00R\x07message\x12\x32\n\x06volume\x18\x05 \x01(\x0b\x32\x18.mavio.session.v1.VolumeH\x00R\x06volumeB\r\n\x04kind\x12\x05\xbaH\x02\x08\x01\"\xab\x01\n\x04Play\x12-\n\x08item_ids\x18\x01 \x03(\tB\x12\xbaH\x0f\x92\x01\x0c\x08\x01\x10\xe8\x07\"\x05r\x03\xb0\x01\x01R\x07itemIds\x12(\n\x0bstart_index\x18\x02 \x01(\x05\x42\x07\xbaH\x04\x1a\x02(\x00R\nstartIndex\x12J\n\x0estart_position\x18\x03 \x01(\x0b\x32\x19.google.protobuf.DurationB\x08\xbaH\x05\xaa\x01\x02\x32\x00R\rstartPosition\"X\n\tPlayState\x12K\n\x07\x63ommand\x18\x01 \x01(\x0e\x32\".mavio.session.v1.PlayStateCommandB\r\xbaH\n\x82\x01\x04\x10\x01 \x00\xc8\x01\x01R\x07\x63ommand\"J\n\x04Seek\x12\x42\n\x08position\x18\x01 \x01(\x0b\x32\x19.google.protobuf.DurationB\x0b\xbaH\x08\xaa\x01\x02\x32\x00\xc8\x01\x01R\x08position\"k\n\x07Message\x12!\n\x04text\x18\x01 \x01(\tB\r\xbaH\nr\x05\x10\x01\x18\xe8\x07\xc8\x01\x01R\x04text\x12=\n\x07timeout\x18\x02 \x01(\x0b\x32\x19.google.protobuf.DurationB\x08\xbaH\x05\xaa\x01\x02*\x00R\x07timeout\"\x8a\x01\n\x06Volume\x12\x1f\n\x05level\x18\x01 \x01(\x05\x42\t\xbaH\x06\x1a\x04\x18\x64(\x00R\x05level\x12\x14\n\x05muted\x18\x02 \x01(\x08R\x05muted:I\xbaHF\x1a\x44\n\nvolume.set\x12\x12set level or muted\x1a\"has(this.level) || has(this.muted)\"2\n\x13ListSessionsRequest\x12\x1b\n\tall_users\x18\x01 \x01(\x08R\x08\x61llUsers\"M\n\x14ListSessionsResponse\x12\x35\n\x08sessions\x18\x01 \x03(\x0b\x32\x19.mavio.session.v1.SessionR\x08sessions\"3\n\x14RevokeSessionRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\"\x17\n\x15RevokeSessionResponse\"}\n\x12SendCommandRequest\x12*\n\nsession_id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\tsessionId\x12;\n\x07\x63ommand\x18\x02 \x01(\x0b\x32\x19.mavio.session.v1.CommandB\x06\xbaH\x03\xc8\x01\x01R\x07\x63ommand\"\x15\n\x13SendCommandResponse*\x83\x01\n\x08JobState\x12\x19\n\x15JOB_STATE_UNSPECIFIED\x10\x00\x12\x15\n\x11JOB_STATE_RUNNING\x10\x01\x12\x17\n\x13JOB_STATE_SUCCEEDED\x10\x02\x12\x14\n\x10JOB_STATE_FAILED\x10\x03\x12\x16\n\x12JOB_STATE_CANCELED\x10\x04*\xcf\x01\n\x10PlayStateCommand\x12\"\n\x1ePLAY_STATE_COMMAND_UNSPECIFIED\x10\x00\x12\x1c\n\x18PLAY_STATE_COMMAND_PAUSE\x10\x01\x12\x1e\n\x1aPLAY_STATE_COMMAND_UNPAUSE\x10\x02\x12\x1b\n\x17PLAY_STATE_COMMAND_STOP\x10\x03\x12\x1b\n\x17PLAY_STATE_COMMAND_NEXT\x10\x04\x12\x1f\n\x1bPLAY_STATE_COMMAND_PREVIOUS\x10\x05\x32\x66\n\x0c\x45ventService\x12V\n\tSubscribe\x12\".mavio.session.v1.SubscribeRequest\x1a#.mavio.session.v1.SubscribeResponse0\x01\x32\xb2\x02\n\x0eSessionService\x12\x62\n\x0cListSessions\x12%.mavio.session.v1.ListSessionsRequest\x1a&.mavio.session.v1.ListSessionsResponse\"\x03\x90\x02\x01\x12`\n\rRevokeSession\x12&.mavio.session.v1.RevokeSessionRequest\x1a\'.mavio.session.v1.RevokeSessionResponse\x12Z\n\x0bSendCommand\x12$.mavio.session.v1.SendCommandRequest\x1a%.mavio.session.v1.SendCommandResponseB\xcd\x01\n\x14\x63om.mavio.session.v1B\x0cSessionProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/session/v1;sessionv1\xa2\x02\x03MSX\xaa\x02\x10Mavio.Session.V1\xca\x02\x10Mavio\\Session\\V1\xe2\x02\x1cMavio\\Session\\V1\\GPBMetadata\xea\x02\x12Mavio::Session::V1b\x08\x65\x64itionsp\xe8\x07')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1emavio/session/v1/session.proto\x12\x10mavio.session.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1emavio/library/v1/library.proto\x1a mavio/playback/v1/playback.proto\x1a\x1fmavio/session/v1/syncplay.proto\x1a\x1emavio/system/v1/activity.proto\x1a\x1cmavio/system/v1/plugin.proto\x1a\x18mavio/user/v1/user.proto\"\x12\n\x10SubscribeRequest\"B\n\x11SubscribeResponse\x12-\n\x05\x65vent\x18\x01 \x01(\x0b\x32\x17.mavio.session.v1.EventR\x05\x65vent\"\xdd\x06\n\x05\x45vent\x12.\n\x04time\x18\x01 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x04time\x12;\n\tconnected\x18\x02 \x01(\x0b\x32\x1b.mavio.session.v1.ConnectedH\x00R\tconnected\x12;\n\theartbeat\x18\x03 \x01(\x0b\x32\x1b.mavio.session.v1.HeartbeatH\x00R\theartbeat\x12K\n\x0flibrary_changed\x18\x04 \x01(\x0b\x32 .mavio.session.v1.LibraryChangedH\x00R\x0elibraryChanged\x12O\n\x11user_data_changed\x18\x05 \x01(\x0b\x32!.mavio.session.v1.UserDataChangedH\x00R\x0fuserDataChanged\x12N\n\x10sessions_changed\x18\x06 \x01(\x0b\x32!.mavio.session.v1.SessionsChangedH\x00R\x0fsessionsChanged\x12=\n\x07\x63ommand\x18\x07 \x01(\x0b\x32!.mavio.session.v1.CommandReceivedH\x00R\x07\x63ommand\x12?\n\x0bjob_changed\x18\x08 \x01(\x0b\x32\x1c.mavio.session.v1.JobChangedH\x00R\njobChanged\x12H\n\x0eplugin_changed\x18\t \x01(\x0b\x32\x1f.mavio.session.v1.PluginChangedH\x00R\rpluginChanged\x12?\n\tsync_play\x18\n \x01(\x0b\x32 .mavio.session.v1.SyncPlayUpdateH\x00R\x08syncPlay\x12L\n\x0cnotification\x18\x0b \x01(\x0b\x32&.mavio.session.v1.NotificationReceivedH\x00R\x0cnotification\x12[\n\x15scan_progress_changed\x18\x0c \x01(\x0b\x32%.mavio.session.v1.ScanProgressChangedH\x00R\x13scanProgressChangedB\x06\n\x04kind\"*\n\tConnected\x12\x1d\n\nsession_id\x18\x01 \x01(\tR\tsessionId\"\x0b\n\tHeartbeat\"\x85\x01\n\x0eLibraryChanged\x12\x1f\n\x0blibrary_ids\x18\x01 \x03(\tR\nlibraryIds\x12(\n\x10\x63hanged_item_ids\x18\x02 \x03(\tR\x0e\x63hangedItemIds\x12(\n\x10removed_item_ids\x18\x03 \x03(\tR\x0eremovedItemIds\"G\n\x0fUserDataChanged\x12\x34\n\tuser_data\x18\x01 \x03(\x0b\x32\x17.mavio.user.v1.UserDataR\x08userData\"0\n\x0fSessionsChanged\x12\x1d\n\nsession_id\x18\x01 \x01(\tR\tsessionId\"\x94\x01\n\x0f\x43ommandReceived\x12&\n\x0f\x66rom_session_id\x18\x01 \x01(\tR\rfromSessionId\x12$\n\x0e\x66rom_user_name\x18\x02 \x01(\tR\x0c\x66romUserName\x12\x33\n\x07\x63ommand\x18\x03 \x01(\x0b\x32\x19.mavio.session.v1.CommandR\x07\x63ommand\"\x88\x01\n\nJobChanged\x12\x15\n\x06job_id\x18\x01 \x01(\tR\x05jobId\x12\x12\n\x04kind\x18\x02 \x01(\tR\x04kind\x12\x1d\n\nlibrary_id\x18\x03 \x01(\tR\tlibraryId\x12\x30\n\x05state\x18\x04 \x01(\x0e\x32\x1a.mavio.session.v1.JobStateR\x05state\"p\n\x13ScanProgressChanged\x12\x1d\n\nlibrary_id\x18\x01 \x01(\tR\tlibraryId\x12:\n\x08progress\x18\x02 \x01(\x0b\x32\x1e.mavio.library.v1.ScanProgressR\x08progress\"M\n\x14NotificationReceived\x12\x35\n\x08\x61\x63tivity\x18\x01 \x01(\x0b\x32\x19.mavio.system.v1.ActivityR\x08\x61\x63tivity\"@\n\rPluginChanged\x12/\n\x06plugin\x18\x01 \x01(\x0b\x32\x17.mavio.system.v1.PluginR\x06plugin\"\xf8\x03\n\x07Session\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n\x07user_id\x18\x02 \x01(\tR\x06userId\x12\x1b\n\tuser_name\x18\x03 \x01(\tR\x08userName\x12\x1b\n\tdevice_id\x18\x04 \x01(\tR\x08\x64\x65viceId\x12\x1f\n\x0b\x64\x65vice_name\x18\x05 \x01(\tR\ndeviceName\x12\x16\n\x06\x63lient\x18\x06 \x01(\tR\x06\x63lient\x12%\n\x0e\x63lient_version\x18\x07 \x01(\tR\rclientVersion\x12@\n\x0elast_seen_time\x18\x08 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x0clastSeenTime\x12\x16\n\x06online\x18\t \x01(\x08R\x06online\x12=\n\x0bnow_playing\x18\n \x01(\x0b\x32\x1c.mavio.session.v1.NowPlayingR\nnowPlaying\x12\x1b\n\tplugin_id\x18\x0b \x01(\tR\x08pluginId\x12;\n\x0b\x63reate_time\x18\x0c \x01(\x0b\x32\x1a.google.protobuf.TimestampR\ncreateTime\x12\x18\n\x07\x63urrent\x18\r \x01(\x08R\x07\x63urrent\x12\x1d\n\nhide_adult\x18\x0e \x01(\x08R\thideAdult\"\xdf\x01\n\nNowPlaying\x12\x1f\n\x0bplayback_id\x18\x01 \x01(\tR\nplaybackId\x12*\n\x04item\x18\x02 \x01(\x0b\x32\x16.mavio.library.v1.ItemR\x04item\x12\x35\n\x08position\x18\x03 \x01(\x0b\x32\x19.google.protobuf.DurationR\x08position\x12\x16\n\x06paused\x18\x04 \x01(\x08R\x06paused\x12\x35\n\x06method\x18\x05 \x01(\x0e\x32\x1d.mavio.playback.v1.PlayMethodR\x06method\"\x9d\x02\n\x07\x43ommand\x12,\n\x04play\x18\x01 \x01(\x0b\x32\x16.mavio.session.v1.PlayH\x00R\x04play\x12<\n\nplay_state\x18\x02 \x01(\x0b\x32\x1b.mavio.session.v1.PlayStateH\x00R\tplayState\x12,\n\x04seek\x18\x03 \x01(\x0b\x32\x16.mavio.session.v1.SeekH\x00R\x04seek\x12\x35\n\x07message\x18\x04 \x01(\x0b\x32\x19.mavio.session.v1.MessageH\x00R\x07message\x12\x32\n\x06volume\x18\x05 \x01(\x0b\x32\x18.mavio.session.v1.VolumeH\x00R\x06volumeB\r\n\x04kind\x12\x05\xbaH\x02\x08\x01\"\xab\x01\n\x04Play\x12-\n\x08item_ids\x18\x01 \x03(\tB\x12\xbaH\x0f\x92\x01\x0c\x08\x01\x10\xe8\x07\"\x05r\x03\xb0\x01\x01R\x07itemIds\x12(\n\x0bstart_index\x18\x02 \x01(\x05\x42\x07\xbaH\x04\x1a\x02(\x00R\nstartIndex\x12J\n\x0estart_position\x18\x03 \x01(\x0b\x32\x19.google.protobuf.DurationB\x08\xbaH\x05\xaa\x01\x02\x32\x00R\rstartPosition\"X\n\tPlayState\x12K\n\x07\x63ommand\x18\x01 \x01(\x0e\x32\".mavio.session.v1.PlayStateCommandB\r\xbaH\n\x82\x01\x04\x10\x01 \x00\xc8\x01\x01R\x07\x63ommand\"J\n\x04Seek\x12\x42\n\x08position\x18\x01 \x01(\x0b\x32\x19.google.protobuf.DurationB\x0b\xbaH\x08\xaa\x01\x02\x32\x00\xc8\x01\x01R\x08position\"k\n\x07Message\x12!\n\x04text\x18\x01 \x01(\tB\r\xbaH\nr\x05\x10\x01\x18\xe8\x07\xc8\x01\x01R\x04text\x12=\n\x07timeout\x18\x02 \x01(\x0b\x32\x19.google.protobuf.DurationB\x08\xbaH\x05\xaa\x01\x02*\x00R\x07timeout\"\x8a\x01\n\x06Volume\x12\x1f\n\x05level\x18\x01 \x01(\x05\x42\t\xbaH\x06\x1a\x04\x18\x64(\x00R\x05level\x12\x14\n\x05muted\x18\x02 \x01(\x08R\x05muted:I\xbaHF\x1a\x44\n\nvolume.set\x12\x12set level or muted\x1a\"has(this.level) || has(this.muted)\"2\n\x13ListSessionsRequest\x12\x1b\n\tall_users\x18\x01 \x01(\x08R\x08\x61llUsers\"M\n\x14ListSessionsResponse\x12\x35\n\x08sessions\x18\x01 \x03(\x0b\x32\x19.mavio.session.v1.SessionR\x08sessions\"3\n\x14RevokeSessionRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\"\x17\n\x15RevokeSessionResponse\"}\n\x12SendCommandRequest\x12*\n\nsession_id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\tsessionId\x12;\n\x07\x63ommand\x18\x02 \x01(\x0b\x32\x19.mavio.session.v1.CommandB\x06\xbaH\x03\xc8\x01\x01R\x07\x63ommand\"\x15\n\x13SendCommandResponse*\x83\x01\n\x08JobState\x12\x19\n\x15JOB_STATE_UNSPECIFIED\x10\x00\x12\x15\n\x11JOB_STATE_RUNNING\x10\x01\x12\x17\n\x13JOB_STATE_SUCCEEDED\x10\x02\x12\x14\n\x10JOB_STATE_FAILED\x10\x03\x12\x16\n\x12JOB_STATE_CANCELED\x10\x04*\xcf\x01\n\x10PlayStateCommand\x12\"\n\x1ePLAY_STATE_COMMAND_UNSPECIFIED\x10\x00\x12\x1c\n\x18PLAY_STATE_COMMAND_PAUSE\x10\x01\x12\x1e\n\x1aPLAY_STATE_COMMAND_UNPAUSE\x10\x02\x12\x1b\n\x17PLAY_STATE_COMMAND_STOP\x10\x03\x12\x1b\n\x17PLAY_STATE_COMMAND_NEXT\x10\x04\x12\x1f\n\x1bPLAY_STATE_COMMAND_PREVIOUS\x10\x05\x32\x66\n\x0c\x45ventService\x12V\n\tSubscribe\x12\".mavio.session.v1.SubscribeRequest\x1a#.mavio.session.v1.SubscribeResponse0\x01\x32\x94\x03\n\x0eSessionService\x12v\n\x0cListSessions\x12%.mavio.session.v1.ListSessionsRequest\x1a&.mavio.session.v1.ListSessionsResponse\"\x17\x90\x02\x01\x82\xd3\xe4\x93\x02\x0e\x12\x0c/v1/sessions\x12{\n\rRevokeSession\x12&.mavio.session.v1.RevokeSessionRequest\x1a\'.mavio.session.v1.RevokeSessionResponse\"\x19\x82\xd3\xe4\x93\x02\x13*\x11/v1/sessions/{id}\x12\x8c\x01\n\x0bSendCommand\x12$.mavio.session.v1.SendCommandRequest\x1a%.mavio.session.v1.SendCommandResponse\"0\x82\xd3\xe4\x93\x02*\"%/v1/sessions/{session_id}:sendCommand:\x01*B\xcd\x01\n\x14\x63om.mavio.session.v1B\x0cSessionProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/session/v1;sessionv1\xa2\x02\x03MSX\xaa\x02\x10Mavio.Session.V1\xca\x02\x10Mavio\\Session\\V1\xe2\x02\x1cMavio\\Session\\V1\\GPBMetadata\xea\x02\x12Mavio::Session::V1b\x08\x65\x64itionsp\xe8\x07')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -69,67 +70,71 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_SENDCOMMANDREQUEST'].fields_by_name['command']._loaded_options = None
   _globals['_SENDCOMMANDREQUEST'].fields_by_name['command']._serialized_options = b'\272H\003\310\001\001'
   _globals['_SESSIONSERVICE'].methods_by_name['ListSessions']._loaded_options = None
-  _globals['_SESSIONSERVICE'].methods_by_name['ListSessions']._serialized_options = b'\220\002\001'
-  _globals['_JOBSTATE']._serialized_start=4150
-  _globals['_JOBSTATE']._serialized_end=4281
-  _globals['_PLAYSTATECOMMAND']._serialized_start=4284
-  _globals['_PLAYSTATECOMMAND']._serialized_end=4491
-  _globals['_SUBSCRIBEREQUEST']._serialized_start=362
-  _globals['_SUBSCRIBEREQUEST']._serialized_end=380
-  _globals['_SUBSCRIBERESPONSE']._serialized_start=382
-  _globals['_SUBSCRIBERESPONSE']._serialized_end=448
-  _globals['_EVENT']._serialized_start=451
-  _globals['_EVENT']._serialized_end=1312
-  _globals['_CONNECTED']._serialized_start=1314
-  _globals['_CONNECTED']._serialized_end=1356
-  _globals['_HEARTBEAT']._serialized_start=1358
-  _globals['_HEARTBEAT']._serialized_end=1369
-  _globals['_LIBRARYCHANGED']._serialized_start=1372
-  _globals['_LIBRARYCHANGED']._serialized_end=1505
-  _globals['_USERDATACHANGED']._serialized_start=1507
-  _globals['_USERDATACHANGED']._serialized_end=1578
-  _globals['_SESSIONSCHANGED']._serialized_start=1580
-  _globals['_SESSIONSCHANGED']._serialized_end=1628
-  _globals['_COMMANDRECEIVED']._serialized_start=1631
-  _globals['_COMMANDRECEIVED']._serialized_end=1779
-  _globals['_JOBCHANGED']._serialized_start=1782
-  _globals['_JOBCHANGED']._serialized_end=1918
-  _globals['_SCANPROGRESSCHANGED']._serialized_start=1920
-  _globals['_SCANPROGRESSCHANGED']._serialized_end=2032
-  _globals['_NOTIFICATIONRECEIVED']._serialized_start=2034
-  _globals['_NOTIFICATIONRECEIVED']._serialized_end=2111
-  _globals['_PLUGINCHANGED']._serialized_start=2113
-  _globals['_PLUGINCHANGED']._serialized_end=2177
-  _globals['_SESSION']._serialized_start=2180
-  _globals['_SESSION']._serialized_end=2684
-  _globals['_NOWPLAYING']._serialized_start=2687
-  _globals['_NOWPLAYING']._serialized_end=2910
-  _globals['_COMMAND']._serialized_start=2913
-  _globals['_COMMAND']._serialized_end=3198
-  _globals['_PLAY']._serialized_start=3201
-  _globals['_PLAY']._serialized_end=3372
-  _globals['_PLAYSTATE']._serialized_start=3374
-  _globals['_PLAYSTATE']._serialized_end=3462
-  _globals['_SEEK']._serialized_start=3464
-  _globals['_SEEK']._serialized_end=3538
-  _globals['_MESSAGE']._serialized_start=3540
-  _globals['_MESSAGE']._serialized_end=3647
-  _globals['_VOLUME']._serialized_start=3650
-  _globals['_VOLUME']._serialized_end=3788
-  _globals['_LISTSESSIONSREQUEST']._serialized_start=3790
-  _globals['_LISTSESSIONSREQUEST']._serialized_end=3840
-  _globals['_LISTSESSIONSRESPONSE']._serialized_start=3842
-  _globals['_LISTSESSIONSRESPONSE']._serialized_end=3919
-  _globals['_REVOKESESSIONREQUEST']._serialized_start=3921
-  _globals['_REVOKESESSIONREQUEST']._serialized_end=3972
-  _globals['_REVOKESESSIONRESPONSE']._serialized_start=3974
-  _globals['_REVOKESESSIONRESPONSE']._serialized_end=3997
-  _globals['_SENDCOMMANDREQUEST']._serialized_start=3999
-  _globals['_SENDCOMMANDREQUEST']._serialized_end=4124
-  _globals['_SENDCOMMANDRESPONSE']._serialized_start=4126
-  _globals['_SENDCOMMANDRESPONSE']._serialized_end=4147
-  _globals['_EVENTSERVICE']._serialized_start=4493
-  _globals['_EVENTSERVICE']._serialized_end=4595
-  _globals['_SESSIONSERVICE']._serialized_start=4598
-  _globals['_SESSIONSERVICE']._serialized_end=4904
+  _globals['_SESSIONSERVICE'].methods_by_name['ListSessions']._serialized_options = b'\220\002\001\202\323\344\223\002\016\022\014/v1/sessions'
+  _globals['_SESSIONSERVICE'].methods_by_name['RevokeSession']._loaded_options = None
+  _globals['_SESSIONSERVICE'].methods_by_name['RevokeSession']._serialized_options = b'\202\323\344\223\002\023*\021/v1/sessions/{id}'
+  _globals['_SESSIONSERVICE'].methods_by_name['SendCommand']._loaded_options = None
+  _globals['_SESSIONSERVICE'].methods_by_name['SendCommand']._serialized_options = b'\202\323\344\223\002*\"%/v1/sessions/{session_id}:sendCommand:\001*'
+  _globals['_JOBSTATE']._serialized_start=4180
+  _globals['_JOBSTATE']._serialized_end=4311
+  _globals['_PLAYSTATECOMMAND']._serialized_start=4314
+  _globals['_PLAYSTATECOMMAND']._serialized_end=4521
+  _globals['_SUBSCRIBEREQUEST']._serialized_start=392
+  _globals['_SUBSCRIBEREQUEST']._serialized_end=410
+  _globals['_SUBSCRIBERESPONSE']._serialized_start=412
+  _globals['_SUBSCRIBERESPONSE']._serialized_end=478
+  _globals['_EVENT']._serialized_start=481
+  _globals['_EVENT']._serialized_end=1342
+  _globals['_CONNECTED']._serialized_start=1344
+  _globals['_CONNECTED']._serialized_end=1386
+  _globals['_HEARTBEAT']._serialized_start=1388
+  _globals['_HEARTBEAT']._serialized_end=1399
+  _globals['_LIBRARYCHANGED']._serialized_start=1402
+  _globals['_LIBRARYCHANGED']._serialized_end=1535
+  _globals['_USERDATACHANGED']._serialized_start=1537
+  _globals['_USERDATACHANGED']._serialized_end=1608
+  _globals['_SESSIONSCHANGED']._serialized_start=1610
+  _globals['_SESSIONSCHANGED']._serialized_end=1658
+  _globals['_COMMANDRECEIVED']._serialized_start=1661
+  _globals['_COMMANDRECEIVED']._serialized_end=1809
+  _globals['_JOBCHANGED']._serialized_start=1812
+  _globals['_JOBCHANGED']._serialized_end=1948
+  _globals['_SCANPROGRESSCHANGED']._serialized_start=1950
+  _globals['_SCANPROGRESSCHANGED']._serialized_end=2062
+  _globals['_NOTIFICATIONRECEIVED']._serialized_start=2064
+  _globals['_NOTIFICATIONRECEIVED']._serialized_end=2141
+  _globals['_PLUGINCHANGED']._serialized_start=2143
+  _globals['_PLUGINCHANGED']._serialized_end=2207
+  _globals['_SESSION']._serialized_start=2210
+  _globals['_SESSION']._serialized_end=2714
+  _globals['_NOWPLAYING']._serialized_start=2717
+  _globals['_NOWPLAYING']._serialized_end=2940
+  _globals['_COMMAND']._serialized_start=2943
+  _globals['_COMMAND']._serialized_end=3228
+  _globals['_PLAY']._serialized_start=3231
+  _globals['_PLAY']._serialized_end=3402
+  _globals['_PLAYSTATE']._serialized_start=3404
+  _globals['_PLAYSTATE']._serialized_end=3492
+  _globals['_SEEK']._serialized_start=3494
+  _globals['_SEEK']._serialized_end=3568
+  _globals['_MESSAGE']._serialized_start=3570
+  _globals['_MESSAGE']._serialized_end=3677
+  _globals['_VOLUME']._serialized_start=3680
+  _globals['_VOLUME']._serialized_end=3818
+  _globals['_LISTSESSIONSREQUEST']._serialized_start=3820
+  _globals['_LISTSESSIONSREQUEST']._serialized_end=3870
+  _globals['_LISTSESSIONSRESPONSE']._serialized_start=3872
+  _globals['_LISTSESSIONSRESPONSE']._serialized_end=3949
+  _globals['_REVOKESESSIONREQUEST']._serialized_start=3951
+  _globals['_REVOKESESSIONREQUEST']._serialized_end=4002
+  _globals['_REVOKESESSIONRESPONSE']._serialized_start=4004
+  _globals['_REVOKESESSIONRESPONSE']._serialized_end=4027
+  _globals['_SENDCOMMANDREQUEST']._serialized_start=4029
+  _globals['_SENDCOMMANDREQUEST']._serialized_end=4154
+  _globals['_SENDCOMMANDRESPONSE']._serialized_start=4156
+  _globals['_SENDCOMMANDRESPONSE']._serialized_end=4177
+  _globals['_EVENTSERVICE']._serialized_start=4523
+  _globals['_EVENTSERVICE']._serialized_end=4625
+  _globals['_SESSIONSERVICE']._serialized_start=4628
+  _globals['_SESSIONSERVICE']._serialized_end=5032
 # @@protoc_insertion_point(module_scope)

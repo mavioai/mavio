@@ -5,54 +5,96 @@
 package systemv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// ProxyServiceName is the fully-qualified name of the ProxyService service.
 	ProxyServiceName = "mavio.system.v1.ProxyService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// ProxyServiceListProxiesProcedure is the fully-qualified name of the ProxyService's ListProxies
-	// RPC.
+	// ProxyServiceListProxiesProcedure is the procedure name of the ProxyService's ListProxies RPC.
 	ProxyServiceListProxiesProcedure = "/mavio.system.v1.ProxyService/ListProxies"
-	// ProxyServiceCreateProxyProcedure is the fully-qualified name of the ProxyService's CreateProxy
-	// RPC.
+	// ProxyServiceCreateProxyProcedure is the procedure name of the ProxyService's CreateProxy RPC.
 	ProxyServiceCreateProxyProcedure = "/mavio.system.v1.ProxyService/CreateProxy"
-	// ProxyServiceUpdateProxyProcedure is the fully-qualified name of the ProxyService's UpdateProxy
-	// RPC.
+	// ProxyServiceUpdateProxyProcedure is the procedure name of the ProxyService's UpdateProxy RPC.
 	ProxyServiceUpdateProxyProcedure = "/mavio.system.v1.ProxyService/UpdateProxy"
-	// ProxyServiceDeleteProxyProcedure is the fully-qualified name of the ProxyService's DeleteProxy
-	// RPC.
+	// ProxyServiceDeleteProxyProcedure is the procedure name of the ProxyService's DeleteProxy RPC.
 	ProxyServiceDeleteProxyProcedure = "/mavio.system.v1.ProxyService/DeleteProxy"
-	// ProxyServiceTestProxyProcedure is the fully-qualified name of the ProxyService's TestProxy RPC.
+	// ProxyServiceTestProxyProcedure is the procedure name of the ProxyService's TestProxy RPC.
 	ProxyServiceTestProxyProcedure = "/mavio.system.v1.ProxyService/TestProxy"
-	// ProxyServiceGetOutboundProxiesProcedure is the fully-qualified name of the ProxyService's
+	// ProxyServiceGetOutboundProxiesProcedure is the procedure name of the ProxyService's
 	// GetOutboundProxies RPC.
 	ProxyServiceGetOutboundProxiesProcedure = "/mavio.system.v1.ProxyService/GetOutboundProxies"
-	// ProxyServiceUpdateOutboundProxiesProcedure is the fully-qualified name of the ProxyService's
+	// ProxyServiceUpdateOutboundProxiesProcedure is the procedure name of the ProxyService's
 	// UpdateOutboundProxies RPC.
 	ProxyServiceUpdateOutboundProxiesProcedure = "/mavio.system.v1.ProxyService/UpdateOutboundProxies"
+)
+
+var (
+	proxyServiceListProxiesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_proxy_proto.Services().ByName("ProxyService").Methods().ByName("ListProxies"),
+			Procedure:        ProxyServiceListProxiesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	proxyServiceCreateProxySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_proxy_proto.Services().ByName("ProxyService").Methods().ByName("CreateProxy"),
+			Procedure:  ProxyServiceCreateProxyProcedure,
+		}
+	})
+	proxyServiceUpdateProxySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_proxy_proto.Services().ByName("ProxyService").Methods().ByName("UpdateProxy"),
+			Procedure:  ProxyServiceUpdateProxyProcedure,
+		}
+	})
+	proxyServiceDeleteProxySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_proxy_proto.Services().ByName("ProxyService").Methods().ByName("DeleteProxy"),
+			Procedure:  ProxyServiceDeleteProxyProcedure,
+		}
+	})
+	proxyServiceTestProxySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_proxy_proto.Services().ByName("ProxyService").Methods().ByName("TestProxy"),
+			Procedure:  ProxyServiceTestProxyProcedure,
+		}
+	})
+	proxyServiceGetOutboundProxiesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_proxy_proto.Services().ByName("ProxyService").Methods().ByName("GetOutboundProxies"),
+			Procedure:        ProxyServiceGetOutboundProxiesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	proxyServiceUpdateOutboundProxiesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_proxy_proto.Services().ByName("ProxyService").Methods().ByName("UpdateOutboundProxies"),
+			Procedure:        ProxyServiceUpdateOutboundProxiesProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
 )
 
 // ProxyServiceClient is a client for the mavio.system.v1.ProxyService service.
@@ -82,137 +124,10 @@ type ProxyServiceClient interface {
 	UpdateOutboundProxies(context.Context, *v1.UpdateOutboundProxiesRequest) (*v1.UpdateOutboundProxiesResponse, error)
 }
 
-// NewProxyServiceClient constructs a client for the mavio.system.v1.ProxyService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewProxyServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) ProxyServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	proxyServiceMethods := v1.File_mavio_system_v1_proxy_proto.Services().ByName("ProxyService").Methods()
-	return &proxyServiceClient{
-		listProxies: connect.NewClient[v1.ListProxiesRequest, v1.ListProxiesResponse](
-			httpClient,
-			baseURL+ProxyServiceListProxiesProcedure,
-			connect.WithSchema(proxyServiceMethods.ByName("ListProxies")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		createProxy: connect.NewClient[v1.CreateProxyRequest, v1.CreateProxyResponse](
-			httpClient,
-			baseURL+ProxyServiceCreateProxyProcedure,
-			connect.WithSchema(proxyServiceMethods.ByName("CreateProxy")),
-			connect.WithClientOptions(opts...),
-		),
-		updateProxy: connect.NewClient[v1.UpdateProxyRequest, v1.UpdateProxyResponse](
-			httpClient,
-			baseURL+ProxyServiceUpdateProxyProcedure,
-			connect.WithSchema(proxyServiceMethods.ByName("UpdateProxy")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteProxy: connect.NewClient[v1.DeleteProxyRequest, v1.DeleteProxyResponse](
-			httpClient,
-			baseURL+ProxyServiceDeleteProxyProcedure,
-			connect.WithSchema(proxyServiceMethods.ByName("DeleteProxy")),
-			connect.WithClientOptions(opts...),
-		),
-		testProxy: connect.NewClient[v1.TestProxyRequest, v1.TestProxyResponse](
-			httpClient,
-			baseURL+ProxyServiceTestProxyProcedure,
-			connect.WithSchema(proxyServiceMethods.ByName("TestProxy")),
-			connect.WithClientOptions(opts...),
-		),
-		getOutboundProxies: connect.NewClient[v1.GetOutboundProxiesRequest, v1.GetOutboundProxiesResponse](
-			httpClient,
-			baseURL+ProxyServiceGetOutboundProxiesProcedure,
-			connect.WithSchema(proxyServiceMethods.ByName("GetOutboundProxies")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		updateOutboundProxies: connect.NewClient[v1.UpdateOutboundProxiesRequest, v1.UpdateOutboundProxiesResponse](
-			httpClient,
-			baseURL+ProxyServiceUpdateOutboundProxiesProcedure,
-			connect.WithSchema(proxyServiceMethods.ByName("UpdateOutboundProxies")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// proxyServiceClient implements ProxyServiceClient.
-type proxyServiceClient struct {
-	listProxies           *connect.Client[v1.ListProxiesRequest, v1.ListProxiesResponse]
-	createProxy           *connect.Client[v1.CreateProxyRequest, v1.CreateProxyResponse]
-	updateProxy           *connect.Client[v1.UpdateProxyRequest, v1.UpdateProxyResponse]
-	deleteProxy           *connect.Client[v1.DeleteProxyRequest, v1.DeleteProxyResponse]
-	testProxy             *connect.Client[v1.TestProxyRequest, v1.TestProxyResponse]
-	getOutboundProxies    *connect.Client[v1.GetOutboundProxiesRequest, v1.GetOutboundProxiesResponse]
-	updateOutboundProxies *connect.Client[v1.UpdateOutboundProxiesRequest, v1.UpdateOutboundProxiesResponse]
-}
-
-// ListProxies calls mavio.system.v1.ProxyService.ListProxies.
-func (c *proxyServiceClient) ListProxies(ctx context.Context, req *v1.ListProxiesRequest) (*v1.ListProxiesResponse, error) {
-	response, err := c.listProxies.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateProxy calls mavio.system.v1.ProxyService.CreateProxy.
-func (c *proxyServiceClient) CreateProxy(ctx context.Context, req *v1.CreateProxyRequest) (*v1.CreateProxyResponse, error) {
-	response, err := c.createProxy.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateProxy calls mavio.system.v1.ProxyService.UpdateProxy.
-func (c *proxyServiceClient) UpdateProxy(ctx context.Context, req *v1.UpdateProxyRequest) (*v1.UpdateProxyResponse, error) {
-	response, err := c.updateProxy.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteProxy calls mavio.system.v1.ProxyService.DeleteProxy.
-func (c *proxyServiceClient) DeleteProxy(ctx context.Context, req *v1.DeleteProxyRequest) (*v1.DeleteProxyResponse, error) {
-	response, err := c.deleteProxy.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// TestProxy calls mavio.system.v1.ProxyService.TestProxy.
-func (c *proxyServiceClient) TestProxy(ctx context.Context, req *v1.TestProxyRequest) (*v1.TestProxyResponse, error) {
-	response, err := c.testProxy.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetOutboundProxies calls mavio.system.v1.ProxyService.GetOutboundProxies.
-func (c *proxyServiceClient) GetOutboundProxies(ctx context.Context, req *v1.GetOutboundProxiesRequest) (*v1.GetOutboundProxiesResponse, error) {
-	response, err := c.getOutboundProxies.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateOutboundProxies calls mavio.system.v1.ProxyService.UpdateOutboundProxies.
-func (c *proxyServiceClient) UpdateOutboundProxies(ctx context.Context, req *v1.UpdateOutboundProxiesRequest) (*v1.UpdateOutboundProxiesResponse, error) {
-	response, err := c.updateOutboundProxies.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewProxyServiceClient constructs a client for the mavio.system.v1.ProxyService service. Multiple
+// service clients may share a single connect.Client.
+func NewProxyServiceClient(client *connect.Client) ProxyServiceClient {
+	return &proxyServiceClient{client: client}
 }
 
 // ProxyServiceHandler is an implementation of the mavio.system.v1.ProxyService service.
@@ -242,107 +157,194 @@ type ProxyServiceHandler interface {
 	UpdateOutboundProxies(context.Context, *v1.UpdateOutboundProxiesRequest) (*v1.UpdateOutboundProxiesResponse, error)
 }
 
-// NewProxyServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewProxyServiceHandler(svc ProxyServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	proxyServiceMethods := v1.File_mavio_system_v1_proxy_proto.Services().ByName("ProxyService").Methods()
-	proxyServiceListProxiesHandler := connect.NewUnaryHandlerSimple(
-		ProxyServiceListProxiesProcedure,
-		svc.ListProxies,
-		connect.WithSchema(proxyServiceMethods.ByName("ListProxies")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterProxyServiceHandler registers svc as the mavio.system.v1.ProxyService implementation on
+// server.
+func RegisterProxyServiceHandler(server *connect.Server, svc ProxyServiceHandler) {
+	adapter := proxyServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: proxyServiceListProxiesSpec(), Handler: adapter.listProxies},
+		connect.Method{Spec: proxyServiceCreateProxySpec(), Handler: adapter.createProxy},
+		connect.Method{Spec: proxyServiceUpdateProxySpec(), Handler: adapter.updateProxy},
+		connect.Method{Spec: proxyServiceDeleteProxySpec(), Handler: adapter.deleteProxy},
+		connect.Method{Spec: proxyServiceTestProxySpec(), Handler: adapter.testProxy},
+		connect.Method{Spec: proxyServiceGetOutboundProxiesSpec(), Handler: adapter.getOutboundProxies},
+		connect.Method{Spec: proxyServiceUpdateOutboundProxiesSpec(), Handler: adapter.updateOutboundProxies},
 	)
-	proxyServiceCreateProxyHandler := connect.NewUnaryHandlerSimple(
-		ProxyServiceCreateProxyProcedure,
-		svc.CreateProxy,
-		connect.WithSchema(proxyServiceMethods.ByName("CreateProxy")),
-		connect.WithHandlerOptions(opts...),
-	)
-	proxyServiceUpdateProxyHandler := connect.NewUnaryHandlerSimple(
-		ProxyServiceUpdateProxyProcedure,
-		svc.UpdateProxy,
-		connect.WithSchema(proxyServiceMethods.ByName("UpdateProxy")),
-		connect.WithHandlerOptions(opts...),
-	)
-	proxyServiceDeleteProxyHandler := connect.NewUnaryHandlerSimple(
-		ProxyServiceDeleteProxyProcedure,
-		svc.DeleteProxy,
-		connect.WithSchema(proxyServiceMethods.ByName("DeleteProxy")),
-		connect.WithHandlerOptions(opts...),
-	)
-	proxyServiceTestProxyHandler := connect.NewUnaryHandlerSimple(
-		ProxyServiceTestProxyProcedure,
-		svc.TestProxy,
-		connect.WithSchema(proxyServiceMethods.ByName("TestProxy")),
-		connect.WithHandlerOptions(opts...),
-	)
-	proxyServiceGetOutboundProxiesHandler := connect.NewUnaryHandlerSimple(
-		ProxyServiceGetOutboundProxiesProcedure,
-		svc.GetOutboundProxies,
-		connect.WithSchema(proxyServiceMethods.ByName("GetOutboundProxies")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	proxyServiceUpdateOutboundProxiesHandler := connect.NewUnaryHandlerSimple(
-		ProxyServiceUpdateOutboundProxiesProcedure,
-		svc.UpdateOutboundProxies,
-		connect.WithSchema(proxyServiceMethods.ByName("UpdateOutboundProxies")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.system.v1.ProxyService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case ProxyServiceListProxiesProcedure:
-			proxyServiceListProxiesHandler.ServeHTTP(w, r)
-		case ProxyServiceCreateProxyProcedure:
-			proxyServiceCreateProxyHandler.ServeHTTP(w, r)
-		case ProxyServiceUpdateProxyProcedure:
-			proxyServiceUpdateProxyHandler.ServeHTTP(w, r)
-		case ProxyServiceDeleteProxyProcedure:
-			proxyServiceDeleteProxyHandler.ServeHTTP(w, r)
-		case ProxyServiceTestProxyProcedure:
-			proxyServiceTestProxyHandler.ServeHTTP(w, r)
-		case ProxyServiceGetOutboundProxiesProcedure:
-			proxyServiceGetOutboundProxiesHandler.ServeHTTP(w, r)
-		case ProxyServiceUpdateOutboundProxiesProcedure:
-			proxyServiceUpdateOutboundProxiesHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedProxyServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedProxyServiceHandler struct{}
 
 func (UnimplementedProxyServiceHandler) ListProxies(context.Context, *v1.ListProxiesRequest) (*v1.ListProxiesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.ProxyService.ListProxies is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.ProxyService.ListProxies is not implemented")
 }
 
 func (UnimplementedProxyServiceHandler) CreateProxy(context.Context, *v1.CreateProxyRequest) (*v1.CreateProxyResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.ProxyService.CreateProxy is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.ProxyService.CreateProxy is not implemented")
 }
 
 func (UnimplementedProxyServiceHandler) UpdateProxy(context.Context, *v1.UpdateProxyRequest) (*v1.UpdateProxyResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.ProxyService.UpdateProxy is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.ProxyService.UpdateProxy is not implemented")
 }
 
 func (UnimplementedProxyServiceHandler) DeleteProxy(context.Context, *v1.DeleteProxyRequest) (*v1.DeleteProxyResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.ProxyService.DeleteProxy is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.ProxyService.DeleteProxy is not implemented")
 }
 
 func (UnimplementedProxyServiceHandler) TestProxy(context.Context, *v1.TestProxyRequest) (*v1.TestProxyResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.ProxyService.TestProxy is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.ProxyService.TestProxy is not implemented")
 }
 
 func (UnimplementedProxyServiceHandler) GetOutboundProxies(context.Context, *v1.GetOutboundProxiesRequest) (*v1.GetOutboundProxiesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.ProxyService.GetOutboundProxies is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.ProxyService.GetOutboundProxies is not implemented")
 }
 
 func (UnimplementedProxyServiceHandler) UpdateOutboundProxies(context.Context, *v1.UpdateOutboundProxiesRequest) (*v1.UpdateOutboundProxiesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.ProxyService.UpdateOutboundProxies is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.ProxyService.UpdateOutboundProxies is not implemented")
+}
+
+type proxyServiceClient struct {
+	client *connect.Client
+}
+
+func (c *proxyServiceClient) ListProxies(ctx context.Context, req *v1.ListProxiesRequest) (*v1.ListProxiesResponse, error) {
+	var res v1.ListProxiesResponse
+	if err := c.client.CallUnary(ctx, proxyServiceListProxiesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *proxyServiceClient) CreateProxy(ctx context.Context, req *v1.CreateProxyRequest) (*v1.CreateProxyResponse, error) {
+	var res v1.CreateProxyResponse
+	if err := c.client.CallUnary(ctx, proxyServiceCreateProxySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *proxyServiceClient) UpdateProxy(ctx context.Context, req *v1.UpdateProxyRequest) (*v1.UpdateProxyResponse, error) {
+	var res v1.UpdateProxyResponse
+	if err := c.client.CallUnary(ctx, proxyServiceUpdateProxySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *proxyServiceClient) DeleteProxy(ctx context.Context, req *v1.DeleteProxyRequest) (*v1.DeleteProxyResponse, error) {
+	var res v1.DeleteProxyResponse
+	if err := c.client.CallUnary(ctx, proxyServiceDeleteProxySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *proxyServiceClient) TestProxy(ctx context.Context, req *v1.TestProxyRequest) (*v1.TestProxyResponse, error) {
+	var res v1.TestProxyResponse
+	if err := c.client.CallUnary(ctx, proxyServiceTestProxySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *proxyServiceClient) GetOutboundProxies(ctx context.Context, req *v1.GetOutboundProxiesRequest) (*v1.GetOutboundProxiesResponse, error) {
+	var res v1.GetOutboundProxiesResponse
+	if err := c.client.CallUnary(ctx, proxyServiceGetOutboundProxiesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *proxyServiceClient) UpdateOutboundProxies(ctx context.Context, req *v1.UpdateOutboundProxiesRequest) (*v1.UpdateOutboundProxiesResponse, error) {
+	var res v1.UpdateOutboundProxiesResponse
+	if err := c.client.CallUnary(ctx, proxyServiceUpdateOutboundProxiesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type proxyServiceHandler struct{ svc ProxyServiceHandler }
+
+func (h proxyServiceHandler) listProxies(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListProxiesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListProxies(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h proxyServiceHandler) createProxy(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateProxyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateProxy(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h proxyServiceHandler) updateProxy(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateProxyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateProxy(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h proxyServiceHandler) deleteProxy(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteProxyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteProxy(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h proxyServiceHandler) testProxy(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.TestProxyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.TestProxy(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h proxyServiceHandler) getOutboundProxies(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetOutboundProxiesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetOutboundProxies(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h proxyServiceHandler) updateOutboundProxies(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateOutboundProxiesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateOutboundProxies(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

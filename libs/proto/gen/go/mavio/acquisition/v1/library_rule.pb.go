@@ -9,6 +9,7 @@ package acquisitionv1
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -1450,7 +1451,7 @@ var File_mavio_acquisition_v1_library_rule_proto protoreflect.FileDescriptor
 
 const file_mavio_acquisition_v1_library_rule_proto_rawDesc = "" +
 	"\n" +
-	"'mavio/acquisition/v1/library_rule.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1bmavio/library/v1/item.proto\"\xce\x03\n" +
+	"'mavio/acquisition/v1/library_rule.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bmavio/library/v1/item.proto\"\xce\x03\n" +
 	"\vLibraryRule\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1e\n" +
 	"\x04name\x18\x02 \x01(\tB\n" +
@@ -1505,14 +1506,14 @@ const file_mavio_acquisition_v1_library_rule_proto_rawDesc = "" +
 	"\arule_id\x18\x01 \x01(\tR\x06ruleId\x12\x1d\n" +
 	"\n" +
 	"library_id\x18\x02 \x01(\tR\tlibraryId\x12,\n" +
-	"\x12quality_profile_id\x18\x03 \x01(\tR\x10qualityProfileId2\xf1\x05\n" +
-	"\x12LibraryRuleService\x12v\n" +
-	"\x10ListLibraryRules\x12-.mavio.acquisition.v1.ListLibraryRulesRequest\x1a..mavio.acquisition.v1.ListLibraryRulesResponse\"\x03\x90\x02\x01\x12t\n" +
-	"\x11CreateLibraryRule\x12..mavio.acquisition.v1.CreateLibraryRuleRequest\x1a/.mavio.acquisition.v1.CreateLibraryRuleResponse\x12y\n" +
-	"\x11UpdateLibraryRule\x12..mavio.acquisition.v1.UpdateLibraryRuleRequest\x1a/.mavio.acquisition.v1.UpdateLibraryRuleResponse\"\x03\x90\x02\x02\x12y\n" +
-	"\x11DeleteLibraryRule\x12..mavio.acquisition.v1.DeleteLibraryRuleRequest\x1a/.mavio.acquisition.v1.DeleteLibraryRuleResponse\"\x03\x90\x02\x02\x12\x7f\n" +
-	"\x13ReorderLibraryRules\x120.mavio.acquisition.v1.ReorderLibraryRulesRequest\x1a1.mavio.acquisition.v1.ReorderLibraryRulesResponse\"\x03\x90\x02\x02\x12v\n" +
-	"\x10MatchLibraryRule\x12-.mavio.acquisition.v1.MatchLibraryRuleRequest\x1a..mavio.acquisition.v1.MatchLibraryRuleResponse\"\x03\x90\x02\x01B\xed\x01\n" +
+	"\x12quality_profile_id\x18\x03 \x01(\tR\x10qualityProfileId2\xb5\a\n" +
+	"\x12LibraryRuleService\x12\x8f\x01\n" +
+	"\x10ListLibraryRules\x12-.mavio.acquisition.v1.ListLibraryRulesRequest\x1a..mavio.acquisition.v1.ListLibraryRulesResponse\"\x1c\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/library-rules\x90\x02\x01\x12\x92\x01\n" +
+	"\x11CreateLibraryRule\x12..mavio.acquisition.v1.CreateLibraryRuleRequest\x1a/.mavio.acquisition.v1.CreateLibraryRuleResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/library-rules\x12\x9f\x01\n" +
+	"\x11UpdateLibraryRule\x12..mavio.acquisition.v1.UpdateLibraryRuleRequest\x1a/.mavio.acquisition.v1.UpdateLibraryRuleResponse\")\x82\xd3\xe4\x93\x02 :\x01*\x1a\x1b/v1/library-rules/{rule.id}\x90\x02\x02\x12\x97\x01\n" +
+	"\x11DeleteLibraryRule\x12..mavio.acquisition.v1.DeleteLibraryRuleRequest\x1a/.mavio.acquisition.v1.DeleteLibraryRuleResponse\"!\x82\xd3\xe4\x93\x02\x18*\x16/v1/library-rules/{id}\x90\x02\x02\x12\xa3\x01\n" +
+	"\x13ReorderLibraryRules\x120.mavio.acquisition.v1.ReorderLibraryRulesRequest\x1a1.mavio.acquisition.v1.ReorderLibraryRulesResponse\"'\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/library-rules:reorder\x90\x02\x02\x12\x95\x01\n" +
+	"\x10MatchLibraryRule\x12-.mavio.acquisition.v1.MatchLibraryRuleRequest\x1a..mavio.acquisition.v1.MatchLibraryRuleResponse\"\"\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/library-rules:match\x90\x02\x01B\xed\x01\n" +
 	"\x18com.mavio.acquisition.v1B\x10LibraryRuleProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\beditionsp\xe8\a"
 
 var file_mavio_acquisition_v1_library_rule_proto_msgTypes = make([]protoimpl.MessageInfo, 14)

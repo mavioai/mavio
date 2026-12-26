@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.system.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 
 // BackupService makes backups of the server: its database, the artwork
@@ -10,11 +11,19 @@ import "google/protobuf/timestamp.proto";
 // /system/backups/{name} with an administrator's bearer token, and
 // restored by starting a new server with -restore. Administrators only.
 service BackupService {
-  rpc CreateBackup(CreateBackupRequest) returns (CreateBackupResponse);
+  rpc CreateBackup(CreateBackupRequest) returns (CreateBackupResponse) {
+    option (google.api.http) = {
+      post: "/v1/system/backups"
+      body: "*"
+    };
+  }
   rpc ListBackups(ListBackupsRequest) returns (ListBackupsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/system/backups"};
   }
-  rpc DeleteBackup(DeleteBackupRequest) returns (DeleteBackupResponse);
+  rpc DeleteBackup(DeleteBackupRequest) returns (DeleteBackupResponse) {
+    option (google.api.http) = {delete: "/v1/system/backups/{name}"};
+  }
 }
 
 // Backup is a backup file.

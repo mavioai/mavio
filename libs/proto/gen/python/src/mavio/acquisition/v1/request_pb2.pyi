@@ -1,6 +1,7 @@
 import datetime
 
 from buf.validate import validate_pb2 as _validate_pb2
+from google.api import annotations_pb2 as _annotations_pb2
 from google.protobuf import timestamp_pb2 as _timestamp_pb2
 from mavio.acquisition.v1 import profile_pb2 as _profile_pb2
 from mavio.acquisition.v1 import wanted_pb2 as _wanted_pb2

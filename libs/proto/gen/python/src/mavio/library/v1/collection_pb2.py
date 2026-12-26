@@ -23,10 +23,11 @@ _sym_db = _symbol_database.Default()
 
 
 from buf.validate import validate_pb2 as buf_dot_validate_dot_validate__pb2
+from google.api import annotations_pb2 as google_dot_api_dot_annotations__pb2
 from mavio.library.v1 import item_pb2 as mavio_dot_library_dot_v1_dot_item__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n!mavio/library/v1/collection.proto\x12\x10mavio.library.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1bmavio/library/v1/item.proto\"f\n\x17\x43reateCollectionRequest\x12!\n\x04name\x18\x01 \x01(\tB\r\xbaH\nr\x05\x10\x01\x18\xc8\x01\xc8\x01\x01R\x04name\x12(\n\x08item_ids\x18\x02 \x03(\tB\r\xbaH\n\x92\x01\x07\"\x05r\x03\xb0\x01\x01R\x07itemIds\"R\n\x18\x43reateCollectionResponse\x12\x36\n\ncollection\x18\x01 \x01(\x0b\x32\x16.mavio.library.v1.ItemR\ncollection\"Y\n\x17UpdateCollectionRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\x12!\n\x04name\x18\x02 \x01(\tB\r\xbaH\nr\x05\x10\x01\x18\xc8\x01\xc8\x01\x01R\x04name\"R\n\x18UpdateCollectionResponse\x12\x36\n\ncollection\x18\x01 \x01(\x0b\x32\x16.mavio.library.v1.ItemR\ncollection\"6\n\x17\x44\x65leteCollectionRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\"\x1a\n\x18\x44\x65leteCollectionResponse\"a\n\x16\x41\x64\x64ToCollectionRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\x12*\n\x08item_ids\x18\x02 \x03(\tB\x0f\xbaH\x0c\x92\x01\t\x08\x01\"\x05r\x03\xb0\x01\x01R\x07itemIds\"\x19\n\x17\x41\x64\x64ToCollectionResponse\"f\n\x1bRemoveFromCollectionRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\x12*\n\x08item_ids\x18\x02 \x03(\tB\x0f\xbaH\x0c\x92\x01\t\x08\x01\"\x05r\x03\xb0\x01\x01R\x07itemIds\"\x1e\n\x1cRemoveFromCollectionResponse2\xb3\x04\n\x11\x43ollectionService\x12i\n\x10\x43reateCollection\x12).mavio.library.v1.CreateCollectionRequest\x1a*.mavio.library.v1.CreateCollectionResponse\x12i\n\x10UpdateCollection\x12).mavio.library.v1.UpdateCollectionRequest\x1a*.mavio.library.v1.UpdateCollectionResponse\x12i\n\x10\x44\x65leteCollection\x12).mavio.library.v1.DeleteCollectionRequest\x1a*.mavio.library.v1.DeleteCollectionResponse\x12\x66\n\x0f\x41\x64\x64ToCollection\x12(.mavio.library.v1.AddToCollectionRequest\x1a).mavio.library.v1.AddToCollectionResponse\x12u\n\x14RemoveFromCollection\x12-.mavio.library.v1.RemoveFromCollectionRequest\x1a..mavio.library.v1.RemoveFromCollectionResponseB\xd0\x01\n\x14\x63om.mavio.library.v1B\x0f\x43ollectionProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\x08\x65\x64itionsp\xe8\x07')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n!mavio/library/v1/collection.proto\x12\x10mavio.library.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bmavio/library/v1/item.proto\"f\n\x17\x43reateCollectionRequest\x12!\n\x04name\x18\x01 \x01(\tB\r\xbaH\nr\x05\x10\x01\x18\xc8\x01\xc8\x01\x01R\x04name\x12(\n\x08item_ids\x18\x02 \x03(\tB\r\xbaH\n\x92\x01\x07\"\x05r\x03\xb0\x01\x01R\x07itemIds\"R\n\x18\x43reateCollectionResponse\x12\x36\n\ncollection\x18\x01 \x01(\x0b\x32\x16.mavio.library.v1.ItemR\ncollection\"Y\n\x17UpdateCollectionRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\x12!\n\x04name\x18\x02 \x01(\tB\r\xbaH\nr\x05\x10\x01\x18\xc8\x01\xc8\x01\x01R\x04name\"R\n\x18UpdateCollectionResponse\x12\x36\n\ncollection\x18\x01 \x01(\x0b\x32\x16.mavio.library.v1.ItemR\ncollection\"6\n\x17\x44\x65leteCollectionRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\"\x1a\n\x18\x44\x65leteCollectionResponse\"a\n\x16\x41\x64\x64ToCollectionRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\x12*\n\x08item_ids\x18\x02 \x03(\tB\x0f\xbaH\x0c\x92\x01\t\x08\x01\"\x05r\x03\xb0\x01\x01R\x07itemIds\"\x19\n\x17\x41\x64\x64ToCollectionResponse\"f\n\x1bRemoveFromCollectionRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\x12*\n\x08item_ids\x18\x02 \x03(\tB\x0f\xbaH\x0c\x92\x01\t\x08\x01\"\x05r\x03\xb0\x01\x01R\x07itemIds\"\x1e\n\x1cRemoveFromCollectionResponse2\xec\x05\n\x11\x43ollectionService\x12\x85\x01\n\x10\x43reateCollection\x12).mavio.library.v1.CreateCollectionRequest\x1a*.mavio.library.v1.CreateCollectionResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\"\x0f/v1/collections:\x01*\x12\x8a\x01\n\x10UpdateCollection\x12).mavio.library.v1.UpdateCollectionRequest\x1a*.mavio.library.v1.UpdateCollectionResponse\"\x1f\x82\xd3\xe4\x93\x02\x19\x32\x14/v1/collections/{id}:\x01*\x12\x87\x01\n\x10\x44\x65leteCollection\x12).mavio.library.v1.DeleteCollectionRequest\x1a*.mavio.library.v1.DeleteCollectionResponse\"\x1c\x82\xd3\xe4\x93\x02\x16*\x14/v1/collections/{id}\x12\x91\x01\n\x0f\x41\x64\x64ToCollection\x12(.mavio.library.v1.AddToCollectionRequest\x1a).mavio.library.v1.AddToCollectionResponse\")\x82\xd3\xe4\x93\x02#\"\x1e/v1/collections/{id}/items:add:\x01*\x12\xa3\x01\n\x14RemoveFromCollection\x12-.mavio.library.v1.RemoveFromCollectionRequest\x1a..mavio.library.v1.RemoveFromCollectionResponse\",\x82\xd3\xe4\x93\x02&\"!/v1/collections/{id}/items:remove:\x01*B\xd0\x01\n\x14\x63om.mavio.library.v1B\x0f\x43ollectionProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\x08\x65\x64itionsp\xe8\x07')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -52,26 +53,36 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_REMOVEFROMCOLLECTIONREQUEST'].fields_by_name['id']._serialized_options = b'\272H\010r\003\260\001\001\310\001\001'
   _globals['_REMOVEFROMCOLLECTIONREQUEST'].fields_by_name['item_ids']._loaded_options = None
   _globals['_REMOVEFROMCOLLECTIONREQUEST'].fields_by_name['item_ids']._serialized_options = b'\272H\014\222\001\t\010\001\"\005r\003\260\001\001'
-  _globals['_CREATECOLLECTIONREQUEST']._serialized_start=113
-  _globals['_CREATECOLLECTIONREQUEST']._serialized_end=215
-  _globals['_CREATECOLLECTIONRESPONSE']._serialized_start=217
-  _globals['_CREATECOLLECTIONRESPONSE']._serialized_end=299
-  _globals['_UPDATECOLLECTIONREQUEST']._serialized_start=301
-  _globals['_UPDATECOLLECTIONREQUEST']._serialized_end=390
-  _globals['_UPDATECOLLECTIONRESPONSE']._serialized_start=392
-  _globals['_UPDATECOLLECTIONRESPONSE']._serialized_end=474
-  _globals['_DELETECOLLECTIONREQUEST']._serialized_start=476
-  _globals['_DELETECOLLECTIONREQUEST']._serialized_end=530
-  _globals['_DELETECOLLECTIONRESPONSE']._serialized_start=532
-  _globals['_DELETECOLLECTIONRESPONSE']._serialized_end=558
-  _globals['_ADDTOCOLLECTIONREQUEST']._serialized_start=560
-  _globals['_ADDTOCOLLECTIONREQUEST']._serialized_end=657
-  _globals['_ADDTOCOLLECTIONRESPONSE']._serialized_start=659
-  _globals['_ADDTOCOLLECTIONRESPONSE']._serialized_end=684
-  _globals['_REMOVEFROMCOLLECTIONREQUEST']._serialized_start=686
-  _globals['_REMOVEFROMCOLLECTIONREQUEST']._serialized_end=788
-  _globals['_REMOVEFROMCOLLECTIONRESPONSE']._serialized_start=790
-  _globals['_REMOVEFROMCOLLECTIONRESPONSE']._serialized_end=820
-  _globals['_COLLECTIONSERVICE']._serialized_start=823
-  _globals['_COLLECTIONSERVICE']._serialized_end=1386
+  _globals['_COLLECTIONSERVICE'].methods_by_name['CreateCollection']._loaded_options = None
+  _globals['_COLLECTIONSERVICE'].methods_by_name['CreateCollection']._serialized_options = b'\202\323\344\223\002\024\"\017/v1/collections:\001*'
+  _globals['_COLLECTIONSERVICE'].methods_by_name['UpdateCollection']._loaded_options = None
+  _globals['_COLLECTIONSERVICE'].methods_by_name['UpdateCollection']._serialized_options = b'\202\323\344\223\002\0312\024/v1/collections/{id}:\001*'
+  _globals['_COLLECTIONSERVICE'].methods_by_name['DeleteCollection']._loaded_options = None
+  _globals['_COLLECTIONSERVICE'].methods_by_name['DeleteCollection']._serialized_options = b'\202\323\344\223\002\026*\024/v1/collections/{id}'
+  _globals['_COLLECTIONSERVICE'].methods_by_name['AddToCollection']._loaded_options = None
+  _globals['_COLLECTIONSERVICE'].methods_by_name['AddToCollection']._serialized_options = b'\202\323\344\223\002#\"\036/v1/collections/{id}/items:add:\001*'
+  _globals['_COLLECTIONSERVICE'].methods_by_name['RemoveFromCollection']._loaded_options = None
+  _globals['_COLLECTIONSERVICE'].methods_by_name['RemoveFromCollection']._serialized_options = b'\202\323\344\223\002&\"!/v1/collections/{id}/items:remove:\001*'
+  _globals['_CREATECOLLECTIONREQUEST']._serialized_start=143
+  _globals['_CREATECOLLECTIONREQUEST']._serialized_end=245
+  _globals['_CREATECOLLECTIONRESPONSE']._serialized_start=247
+  _globals['_CREATECOLLECTIONRESPONSE']._serialized_end=329
+  _globals['_UPDATECOLLECTIONREQUEST']._serialized_start=331
+  _globals['_UPDATECOLLECTIONREQUEST']._serialized_end=420
+  _globals['_UPDATECOLLECTIONRESPONSE']._serialized_start=422
+  _globals['_UPDATECOLLECTIONRESPONSE']._serialized_end=504
+  _globals['_DELETECOLLECTIONREQUEST']._serialized_start=506
+  _globals['_DELETECOLLECTIONREQUEST']._serialized_end=560
+  _globals['_DELETECOLLECTIONRESPONSE']._serialized_start=562
+  _globals['_DELETECOLLECTIONRESPONSE']._serialized_end=588
+  _globals['_ADDTOCOLLECTIONREQUEST']._serialized_start=590
+  _globals['_ADDTOCOLLECTIONREQUEST']._serialized_end=687
+  _globals['_ADDTOCOLLECTIONRESPONSE']._serialized_start=689
+  _globals['_ADDTOCOLLECTIONRESPONSE']._serialized_end=714
+  _globals['_REMOVEFROMCOLLECTIONREQUEST']._serialized_start=716
+  _globals['_REMOVEFROMCOLLECTIONREQUEST']._serialized_end=818
+  _globals['_REMOVEFROMCOLLECTIONRESPONSE']._serialized_start=820
+  _globals['_REMOVEFROMCOLLECTIONRESPONSE']._serialized_end=850
+  _globals['_COLLECTIONSERVICE']._serialized_start=853
+  _globals['_COLLECTIONSERVICE']._serialized_end=1601
 # @@protoc_insertion_point(module_scope)

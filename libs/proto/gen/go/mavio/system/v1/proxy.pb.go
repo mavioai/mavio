@@ -8,6 +8,7 @@ package systemv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -1834,7 +1835,7 @@ var File_mavio_system_v1_proxy_proto protoreflect.FileDescriptor
 
 const file_mavio_system_v1_proxy_proto_rawDesc = "" +
 	"\n" +
-	"\x1bmavio/system/v1/proxy.proto\x12\x0fmavio.system.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\"\xd3\x02\n" +
+	"\x1bmavio/system/v1/proxy.proto\x12\x0fmavio.system.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\"\xd3\x02\n" +
 	"\x05Proxy\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1e\n" +
 	"\x04name\x18\x02 \x01(\tB\n" +
@@ -1893,15 +1894,15 @@ const file_mavio_system_v1_proxy_proto_rawDesc = "" +
 	"\x16PROXY_KIND_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fPROXY_KIND_HTTP\x10\x01\x12\x15\n" +
 	"\x11PROXY_KIND_SOCKS4\x10\x02\x12\x15\n" +
-	"\x11PROXY_KIND_SOCKS5\x10\x032\xc0\x05\n" +
-	"\fProxyService\x12]\n" +
-	"\vListProxies\x12#.mavio.system.v1.ListProxiesRequest\x1a$.mavio.system.v1.ListProxiesResponse\"\x03\x90\x02\x01\x12X\n" +
-	"\vCreateProxy\x12#.mavio.system.v1.CreateProxyRequest\x1a$.mavio.system.v1.CreateProxyResponse\x12X\n" +
-	"\vUpdateProxy\x12#.mavio.system.v1.UpdateProxyRequest\x1a$.mavio.system.v1.UpdateProxyResponse\x12X\n" +
-	"\vDeleteProxy\x12#.mavio.system.v1.DeleteProxyRequest\x1a$.mavio.system.v1.DeleteProxyResponse\x12R\n" +
-	"\tTestProxy\x12!.mavio.system.v1.TestProxyRequest\x1a\".mavio.system.v1.TestProxyResponse\x12r\n" +
-	"\x12GetOutboundProxies\x12*.mavio.system.v1.GetOutboundProxiesRequest\x1a+.mavio.system.v1.GetOutboundProxiesResponse\"\x03\x90\x02\x01\x12{\n" +
-	"\x15UpdateOutboundProxies\x12-.mavio.system.v1.UpdateOutboundProxiesRequest\x1a..mavio.system.v1.UpdateOutboundProxiesResponse\"\x03\x90\x02\x02B\xc4\x01\n" +
+	"\x11PROXY_KIND_SOCKS5\x10\x032\x82\a\n" +
+	"\fProxyService\x12p\n" +
+	"\vListProxies\x12#.mavio.system.v1.ListProxiesRequest\x1a$.mavio.system.v1.ListProxiesResponse\"\x16\x82\xd3\xe4\x93\x02\r\x12\v/v1/proxies\x90\x02\x01\x12p\n" +
+	"\vCreateProxy\x12#.mavio.system.v1.CreateProxyRequest\x1a$.mavio.system.v1.CreateProxyResponse\"\x16\x82\xd3\xe4\x93\x02\x10:\x01*\"\v/v1/proxies\x12{\n" +
+	"\vUpdateProxy\x12#.mavio.system.v1.UpdateProxyRequest\x1a$.mavio.system.v1.UpdateProxyResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\x1a\x16/v1/proxies/{proxy.id}\x12r\n" +
+	"\vDeleteProxy\x12#.mavio.system.v1.DeleteProxyRequest\x1a$.mavio.system.v1.DeleteProxyResponse\"\x18\x82\xd3\xe4\x93\x02\x12*\x10/v1/proxies/{id}\x12o\n" +
+	"\tTestProxy\x12!.mavio.system.v1.TestProxyRequest\x1a\".mavio.system.v1.TestProxyResponse\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/proxies:test\x12\x8e\x01\n" +
+	"\x12GetOutboundProxies\x12*.mavio.system.v1.GetOutboundProxiesRequest\x1a+.mavio.system.v1.GetOutboundProxiesResponse\"\x1f\x82\xd3\xe4\x93\x02\x16\x12\x14/v1/proxies/outbound\x90\x02\x01\x12\x9a\x01\n" +
+	"\x15UpdateOutboundProxies\x12-.mavio.system.v1.UpdateOutboundProxiesRequest\x1a..mavio.system.v1.UpdateOutboundProxiesResponse\"\"\x82\xd3\xe4\x93\x02\x19:\x01*\x1a\x14/v1/proxies/outbound\x90\x02\x02B\xc4\x01\n" +
 	"\x13com.mavio.system.v1B\n" +
 	"ProxyProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1;systemv1\xa2\x02\x03MSX\xaa\x02\x0fMavio.System.V1\xca\x02\x0fMavio\\System\\V1\xe2\x02\x1bMavio\\System\\V1\\GPBMetadata\xea\x02\x11Mavio::System::V1b\beditionsp\xe8\a"
 

@@ -8,6 +8,7 @@ package systemv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -1481,7 +1482,7 @@ var File_mavio_system_v1_task_proto protoreflect.FileDescriptor
 
 const file_mavio_system_v1_task_proto_rawDesc = "" +
 	"\n" +
-	"\x1amavio/system/v1/task.proto\x12\x0fmavio.system.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf4\x03\n" +
+	"\x1amavio/system/v1/task.proto\x12\x0fmavio.system.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf4\x03\n" +
 	"\x03Job\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12/\n" +
@@ -1541,11 +1542,11 @@ const file_mavio_system_v1_task_proto_rawDesc = "" +
 	"\x11JOB_STATE_RUNNING\x10\x02\x12\x17\n" +
 	"\x13JOB_STATE_SUCCEEDED\x10\x03\x12\x14\n" +
 	"\x10JOB_STATE_FAILED\x10\x04\x12\x16\n" +
-	"\x12JOB_STATE_CANCELED\x10\x052\x8a\x02\n" +
-	"\vTaskService\x12W\n" +
-	"\tListTasks\x12!.mavio.system.v1.ListTasksRequest\x1a\".mavio.system.v1.ListTasksResponse\"\x03\x90\x02\x01\x12L\n" +
-	"\aRunTask\x12\x1f.mavio.system.v1.RunTaskRequest\x1a .mavio.system.v1.RunTaskResponse\x12T\n" +
-	"\bListJobs\x12 .mavio.system.v1.ListJobsRequest\x1a!.mavio.system.v1.ListJobsResponse\"\x03\x90\x02\x01B\xc3\x01\n" +
+	"\x12JOB_STATE_CANCELED\x10\x052\xdf\x02\n" +
+	"\vTaskService\x12o\n" +
+	"\tListTasks\x12!.mavio.system.v1.ListTasksRequest\x1a\".mavio.system.v1.ListTasksResponse\"\x1b\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/system/tasks\x90\x02\x01\x12r\n" +
+	"\aRunTask\x12\x1f.mavio.system.v1.RunTaskRequest\x1a .mavio.system.v1.RunTaskResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/system/tasks/{id}:run\x12k\n" +
+	"\bListJobs\x12 .mavio.system.v1.ListJobsRequest\x1a!.mavio.system.v1.ListJobsResponse\"\x1a\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/system/jobs\x90\x02\x01B\xc3\x01\n" +
 	"\x13com.mavio.system.v1B\tTaskProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1;systemv1\xa2\x02\x03MSX\xaa\x02\x0fMavio.System.V1\xca\x02\x0fMavio\\System\\V1\xe2\x02\x1bMavio\\System\\V1\\GPBMetadata\xea\x02\x11Mavio::System::V1b\beditionsp\xe8\a"
 
 var file_mavio_system_v1_task_proto_enumTypes = make([]protoimpl.EnumInfo, 1)

@@ -5,72 +5,160 @@
 package assistantv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/assistant/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// AssistantServiceName is the fully-qualified name of the AssistantService service.
 	AssistantServiceName = "mavio.assistant.v1.AssistantService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// AssistantServiceGetAssistantProcedure is the fully-qualified name of the AssistantService's
+	// AssistantServiceGetAssistantProcedure is the procedure name of the AssistantService's
 	// GetAssistant RPC.
 	AssistantServiceGetAssistantProcedure = "/mavio.assistant.v1.AssistantService/GetAssistant"
-	// AssistantServiceAskProcedure is the fully-qualified name of the AssistantService's Ask RPC.
+	// AssistantServiceAskProcedure is the procedure name of the AssistantService's Ask RPC.
 	AssistantServiceAskProcedure = "/mavio.assistant.v1.AssistantService/Ask"
-	// AssistantServiceSteerAskProcedure is the fully-qualified name of the AssistantService's SteerAsk
-	// RPC.
+	// AssistantServiceSteerAskProcedure is the procedure name of the AssistantService's SteerAsk RPC.
 	AssistantServiceSteerAskProcedure = "/mavio.assistant.v1.AssistantService/SteerAsk"
-	// AssistantServiceAbortAskProcedure is the fully-qualified name of the AssistantService's AbortAsk
-	// RPC.
+	// AssistantServiceAbortAskProcedure is the procedure name of the AssistantService's AbortAsk RPC.
 	AssistantServiceAbortAskProcedure = "/mavio.assistant.v1.AssistantService/AbortAsk"
-	// AssistantServiceStartVoiceSessionProcedure is the fully-qualified name of the AssistantService's
+	// AssistantServiceStartVoiceSessionProcedure is the procedure name of the AssistantService's
 	// StartVoiceSession RPC.
 	AssistantServiceStartVoiceSessionProcedure = "/mavio.assistant.v1.AssistantService/StartVoiceSession"
-	// AssistantServiceListAssistantConversationsProcedure is the fully-qualified name of the
+	// AssistantServiceListAssistantConversationsProcedure is the procedure name of the
 	// AssistantService's ListAssistantConversations RPC.
 	AssistantServiceListAssistantConversationsProcedure = "/mavio.assistant.v1.AssistantService/ListAssistantConversations"
-	// AssistantServiceGetAssistantConversationProcedure is the fully-qualified name of the
-	// AssistantService's GetAssistantConversation RPC.
+	// AssistantServiceGetAssistantConversationProcedure is the procedure name of the AssistantService's
+	// GetAssistantConversation RPC.
 	AssistantServiceGetAssistantConversationProcedure = "/mavio.assistant.v1.AssistantService/GetAssistantConversation"
-	// AssistantServiceDeleteAssistantConversationProcedure is the fully-qualified name of the
+	// AssistantServiceDeleteAssistantConversationProcedure is the procedure name of the
 	// AssistantService's DeleteAssistantConversation RPC.
 	AssistantServiceDeleteAssistantConversationProcedure = "/mavio.assistant.v1.AssistantService/DeleteAssistantConversation"
-	// AssistantServiceListAssistantMemoriesProcedure is the fully-qualified name of the
-	// AssistantService's ListAssistantMemories RPC.
+	// AssistantServiceListAssistantMemoriesProcedure is the procedure name of the AssistantService's
+	// ListAssistantMemories RPC.
 	AssistantServiceListAssistantMemoriesProcedure = "/mavio.assistant.v1.AssistantService/ListAssistantMemories"
-	// AssistantServiceUpdateAssistantMemoryProcedure is the fully-qualified name of the
-	// AssistantService's UpdateAssistantMemory RPC.
+	// AssistantServiceUpdateAssistantMemoryProcedure is the procedure name of the AssistantService's
+	// UpdateAssistantMemory RPC.
 	AssistantServiceUpdateAssistantMemoryProcedure = "/mavio.assistant.v1.AssistantService/UpdateAssistantMemory"
-	// AssistantServiceDeleteAssistantMemoriesProcedure is the fully-qualified name of the
-	// AssistantService's DeleteAssistantMemories RPC.
+	// AssistantServiceDeleteAssistantMemoriesProcedure is the procedure name of the AssistantService's
+	// DeleteAssistantMemories RPC.
 	AssistantServiceDeleteAssistantMemoriesProcedure = "/mavio.assistant.v1.AssistantService/DeleteAssistantMemories"
-	// AssistantServiceGetAssistantSettingsProcedure is the fully-qualified name of the
-	// AssistantService's GetAssistantSettings RPC.
+	// AssistantServiceGetAssistantSettingsProcedure is the procedure name of the AssistantService's
+	// GetAssistantSettings RPC.
 	AssistantServiceGetAssistantSettingsProcedure = "/mavio.assistant.v1.AssistantService/GetAssistantSettings"
-	// AssistantServiceUpdateAssistantSettingsProcedure is the fully-qualified name of the
-	// AssistantService's UpdateAssistantSettings RPC.
+	// AssistantServiceUpdateAssistantSettingsProcedure is the procedure name of the AssistantService's
+	// UpdateAssistantSettings RPC.
 	AssistantServiceUpdateAssistantSettingsProcedure = "/mavio.assistant.v1.AssistantService/UpdateAssistantSettings"
+)
+
+var (
+	assistantServiceGetAssistantSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_assistant_v1_assistant_proto.Services().ByName("AssistantService").Methods().ByName("GetAssistant"),
+			Procedure:        AssistantServiceGetAssistantProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	assistantServiceAskSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeServer,
+			Schema:     v1.File_mavio_assistant_v1_assistant_proto.Services().ByName("AssistantService").Methods().ByName("Ask"),
+			Procedure:  AssistantServiceAskProcedure,
+		}
+	})
+	assistantServiceSteerAskSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_assistant_v1_assistant_proto.Services().ByName("AssistantService").Methods().ByName("SteerAsk"),
+			Procedure:  AssistantServiceSteerAskProcedure,
+		}
+	})
+	assistantServiceAbortAskSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_assistant_v1_assistant_proto.Services().ByName("AssistantService").Methods().ByName("AbortAsk"),
+			Procedure:  AssistantServiceAbortAskProcedure,
+		}
+	})
+	assistantServiceStartVoiceSessionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_assistant_v1_assistant_proto.Services().ByName("AssistantService").Methods().ByName("StartVoiceSession"),
+			Procedure:  AssistantServiceStartVoiceSessionProcedure,
+		}
+	})
+	assistantServiceListAssistantConversationsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_assistant_v1_assistant_proto.Services().ByName("AssistantService").Methods().ByName("ListAssistantConversations"),
+			Procedure:        AssistantServiceListAssistantConversationsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	assistantServiceGetAssistantConversationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_assistant_v1_assistant_proto.Services().ByName("AssistantService").Methods().ByName("GetAssistantConversation"),
+			Procedure:        AssistantServiceGetAssistantConversationProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	assistantServiceDeleteAssistantConversationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_assistant_v1_assistant_proto.Services().ByName("AssistantService").Methods().ByName("DeleteAssistantConversation"),
+			Procedure:  AssistantServiceDeleteAssistantConversationProcedure,
+		}
+	})
+	assistantServiceListAssistantMemoriesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_assistant_v1_assistant_proto.Services().ByName("AssistantService").Methods().ByName("ListAssistantMemories"),
+			Procedure:        AssistantServiceListAssistantMemoriesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	assistantServiceUpdateAssistantMemorySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_assistant_v1_assistant_proto.Services().ByName("AssistantService").Methods().ByName("UpdateAssistantMemory"),
+			Procedure:  AssistantServiceUpdateAssistantMemoryProcedure,
+		}
+	})
+	assistantServiceDeleteAssistantMemoriesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_assistant_v1_assistant_proto.Services().ByName("AssistantService").Methods().ByName("DeleteAssistantMemories"),
+			Procedure:  AssistantServiceDeleteAssistantMemoriesProcedure,
+		}
+	})
+	assistantServiceGetAssistantSettingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_assistant_v1_assistant_proto.Services().ByName("AssistantService").Methods().ByName("GetAssistantSettings"),
+			Procedure:        AssistantServiceGetAssistantSettingsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	assistantServiceUpdateAssistantSettingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_assistant_v1_assistant_proto.Services().ByName("AssistantService").Methods().ByName("UpdateAssistantSettings"),
+			Procedure:  AssistantServiceUpdateAssistantSettingsProcedure,
+		}
+	})
 )
 
 // AssistantServiceClient is a client for the mavio.assistant.v1.AssistantService service.
@@ -80,7 +168,7 @@ type AssistantServiceClient interface {
 	// and examples of requests.
 	GetAssistant(context.Context, *v1.GetAssistantRequest) (*v1.GetAssistantResponse, error)
 	// Ask carries a request out and streams what happens, ending with Done.
-	Ask(context.Context, *v1.AskRequest) (*connect.ServerStreamForClient[v1.AskResponse], error)
+	Ask(context.Context, *v1.AskRequest) (AssistantServiceAskClientStream, error)
 	// SteerAsk adds what the user went on to say to a run in progress, which
 	// drops the effects it holds and carries out the joined request; it
 	// fails with failed_precondition when the run has ended.
@@ -116,231 +204,29 @@ type AssistantServiceClient interface {
 }
 
 // NewAssistantServiceClient constructs a client for the mavio.assistant.v1.AssistantService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewAssistantServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) AssistantServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	assistantServiceMethods := v1.File_mavio_assistant_v1_assistant_proto.Services().ByName("AssistantService").Methods()
-	return &assistantServiceClient{
-		getAssistant: connect.NewClient[v1.GetAssistantRequest, v1.GetAssistantResponse](
-			httpClient,
-			baseURL+AssistantServiceGetAssistantProcedure,
-			connect.WithSchema(assistantServiceMethods.ByName("GetAssistant")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		ask: connect.NewClient[v1.AskRequest, v1.AskResponse](
-			httpClient,
-			baseURL+AssistantServiceAskProcedure,
-			connect.WithSchema(assistantServiceMethods.ByName("Ask")),
-			connect.WithClientOptions(opts...),
-		),
-		steerAsk: connect.NewClient[v1.SteerAskRequest, v1.SteerAskResponse](
-			httpClient,
-			baseURL+AssistantServiceSteerAskProcedure,
-			connect.WithSchema(assistantServiceMethods.ByName("SteerAsk")),
-			connect.WithClientOptions(opts...),
-		),
-		abortAsk: connect.NewClient[v1.AbortAskRequest, v1.AbortAskResponse](
-			httpClient,
-			baseURL+AssistantServiceAbortAskProcedure,
-			connect.WithSchema(assistantServiceMethods.ByName("AbortAsk")),
-			connect.WithClientOptions(opts...),
-		),
-		startVoiceSession: connect.NewClient[v1.StartVoiceSessionRequest, v1.StartVoiceSessionResponse](
-			httpClient,
-			baseURL+AssistantServiceStartVoiceSessionProcedure,
-			connect.WithSchema(assistantServiceMethods.ByName("StartVoiceSession")),
-			connect.WithClientOptions(opts...),
-		),
-		listAssistantConversations: connect.NewClient[v1.ListAssistantConversationsRequest, v1.ListAssistantConversationsResponse](
-			httpClient,
-			baseURL+AssistantServiceListAssistantConversationsProcedure,
-			connect.WithSchema(assistantServiceMethods.ByName("ListAssistantConversations")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getAssistantConversation: connect.NewClient[v1.GetAssistantConversationRequest, v1.GetAssistantConversationResponse](
-			httpClient,
-			baseURL+AssistantServiceGetAssistantConversationProcedure,
-			connect.WithSchema(assistantServiceMethods.ByName("GetAssistantConversation")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		deleteAssistantConversation: connect.NewClient[v1.DeleteAssistantConversationRequest, v1.DeleteAssistantConversationResponse](
-			httpClient,
-			baseURL+AssistantServiceDeleteAssistantConversationProcedure,
-			connect.WithSchema(assistantServiceMethods.ByName("DeleteAssistantConversation")),
-			connect.WithClientOptions(opts...),
-		),
-		listAssistantMemories: connect.NewClient[v1.ListAssistantMemoriesRequest, v1.ListAssistantMemoriesResponse](
-			httpClient,
-			baseURL+AssistantServiceListAssistantMemoriesProcedure,
-			connect.WithSchema(assistantServiceMethods.ByName("ListAssistantMemories")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		updateAssistantMemory: connect.NewClient[v1.UpdateAssistantMemoryRequest, v1.UpdateAssistantMemoryResponse](
-			httpClient,
-			baseURL+AssistantServiceUpdateAssistantMemoryProcedure,
-			connect.WithSchema(assistantServiceMethods.ByName("UpdateAssistantMemory")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteAssistantMemories: connect.NewClient[v1.DeleteAssistantMemoriesRequest, v1.DeleteAssistantMemoriesResponse](
-			httpClient,
-			baseURL+AssistantServiceDeleteAssistantMemoriesProcedure,
-			connect.WithSchema(assistantServiceMethods.ByName("DeleteAssistantMemories")),
-			connect.WithClientOptions(opts...),
-		),
-		getAssistantSettings: connect.NewClient[v1.GetAssistantSettingsRequest, v1.GetAssistantSettingsResponse](
-			httpClient,
-			baseURL+AssistantServiceGetAssistantSettingsProcedure,
-			connect.WithSchema(assistantServiceMethods.ByName("GetAssistantSettings")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		updateAssistantSettings: connect.NewClient[v1.UpdateAssistantSettingsRequest, v1.UpdateAssistantSettingsResponse](
-			httpClient,
-			baseURL+AssistantServiceUpdateAssistantSettingsProcedure,
-			connect.WithSchema(assistantServiceMethods.ByName("UpdateAssistantSettings")),
-			connect.WithClientOptions(opts...),
-		),
+// service. Multiple service clients may share a single connect.Client.
+func NewAssistantServiceClient(client *connect.Client) AssistantServiceClient {
+	return &assistantServiceClient{client: client}
+}
+
+// AssistantServiceAskClientStream is the client stream for the AssistantService's Ask RPC.
+type AssistantServiceAskClientStream struct {
+	stream connect.ClientStream
+}
+
+// Receive returns the next response message from the server.
+func (s AssistantServiceAskClientStream) Receive() (*v1.AskResponse, error) {
+	var res v1.AskResponse
+	if err := s.stream.Receive(&res); err != nil {
+		return nil, err
 	}
+	return &res, nil
 }
 
-// assistantServiceClient implements AssistantServiceClient.
-type assistantServiceClient struct {
-	getAssistant                *connect.Client[v1.GetAssistantRequest, v1.GetAssistantResponse]
-	ask                         *connect.Client[v1.AskRequest, v1.AskResponse]
-	steerAsk                    *connect.Client[v1.SteerAskRequest, v1.SteerAskResponse]
-	abortAsk                    *connect.Client[v1.AbortAskRequest, v1.AbortAskResponse]
-	startVoiceSession           *connect.Client[v1.StartVoiceSessionRequest, v1.StartVoiceSessionResponse]
-	listAssistantConversations  *connect.Client[v1.ListAssistantConversationsRequest, v1.ListAssistantConversationsResponse]
-	getAssistantConversation    *connect.Client[v1.GetAssistantConversationRequest, v1.GetAssistantConversationResponse]
-	deleteAssistantConversation *connect.Client[v1.DeleteAssistantConversationRequest, v1.DeleteAssistantConversationResponse]
-	listAssistantMemories       *connect.Client[v1.ListAssistantMemoriesRequest, v1.ListAssistantMemoriesResponse]
-	updateAssistantMemory       *connect.Client[v1.UpdateAssistantMemoryRequest, v1.UpdateAssistantMemoryResponse]
-	deleteAssistantMemories     *connect.Client[v1.DeleteAssistantMemoriesRequest, v1.DeleteAssistantMemoriesResponse]
-	getAssistantSettings        *connect.Client[v1.GetAssistantSettingsRequest, v1.GetAssistantSettingsResponse]
-	updateAssistantSettings     *connect.Client[v1.UpdateAssistantSettingsRequest, v1.UpdateAssistantSettingsResponse]
-}
-
-// GetAssistant calls mavio.assistant.v1.AssistantService.GetAssistant.
-func (c *assistantServiceClient) GetAssistant(ctx context.Context, req *v1.GetAssistantRequest) (*v1.GetAssistantResponse, error) {
-	response, err := c.getAssistant.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// Ask calls mavio.assistant.v1.AssistantService.Ask.
-func (c *assistantServiceClient) Ask(ctx context.Context, req *v1.AskRequest) (*connect.ServerStreamForClient[v1.AskResponse], error) {
-	return c.ask.CallServerStream(ctx, connect.NewRequest(req))
-}
-
-// SteerAsk calls mavio.assistant.v1.AssistantService.SteerAsk.
-func (c *assistantServiceClient) SteerAsk(ctx context.Context, req *v1.SteerAskRequest) (*v1.SteerAskResponse, error) {
-	response, err := c.steerAsk.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AbortAsk calls mavio.assistant.v1.AssistantService.AbortAsk.
-func (c *assistantServiceClient) AbortAsk(ctx context.Context, req *v1.AbortAskRequest) (*v1.AbortAskResponse, error) {
-	response, err := c.abortAsk.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// StartVoiceSession calls mavio.assistant.v1.AssistantService.StartVoiceSession.
-func (c *assistantServiceClient) StartVoiceSession(ctx context.Context, req *v1.StartVoiceSessionRequest) (*v1.StartVoiceSessionResponse, error) {
-	response, err := c.startVoiceSession.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListAssistantConversations calls mavio.assistant.v1.AssistantService.ListAssistantConversations.
-func (c *assistantServiceClient) ListAssistantConversations(ctx context.Context, req *v1.ListAssistantConversationsRequest) (*v1.ListAssistantConversationsResponse, error) {
-	response, err := c.listAssistantConversations.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetAssistantConversation calls mavio.assistant.v1.AssistantService.GetAssistantConversation.
-func (c *assistantServiceClient) GetAssistantConversation(ctx context.Context, req *v1.GetAssistantConversationRequest) (*v1.GetAssistantConversationResponse, error) {
-	response, err := c.getAssistantConversation.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteAssistantConversation calls
-// mavio.assistant.v1.AssistantService.DeleteAssistantConversation.
-func (c *assistantServiceClient) DeleteAssistantConversation(ctx context.Context, req *v1.DeleteAssistantConversationRequest) (*v1.DeleteAssistantConversationResponse, error) {
-	response, err := c.deleteAssistantConversation.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListAssistantMemories calls mavio.assistant.v1.AssistantService.ListAssistantMemories.
-func (c *assistantServiceClient) ListAssistantMemories(ctx context.Context, req *v1.ListAssistantMemoriesRequest) (*v1.ListAssistantMemoriesResponse, error) {
-	response, err := c.listAssistantMemories.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateAssistantMemory calls mavio.assistant.v1.AssistantService.UpdateAssistantMemory.
-func (c *assistantServiceClient) UpdateAssistantMemory(ctx context.Context, req *v1.UpdateAssistantMemoryRequest) (*v1.UpdateAssistantMemoryResponse, error) {
-	response, err := c.updateAssistantMemory.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteAssistantMemories calls mavio.assistant.v1.AssistantService.DeleteAssistantMemories.
-func (c *assistantServiceClient) DeleteAssistantMemories(ctx context.Context, req *v1.DeleteAssistantMemoriesRequest) (*v1.DeleteAssistantMemoriesResponse, error) {
-	response, err := c.deleteAssistantMemories.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetAssistantSettings calls mavio.assistant.v1.AssistantService.GetAssistantSettings.
-func (c *assistantServiceClient) GetAssistantSettings(ctx context.Context, req *v1.GetAssistantSettingsRequest) (*v1.GetAssistantSettingsResponse, error) {
-	response, err := c.getAssistantSettings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateAssistantSettings calls mavio.assistant.v1.AssistantService.UpdateAssistantSettings.
-func (c *assistantServiceClient) UpdateAssistantSettings(ctx context.Context, req *v1.UpdateAssistantSettingsRequest) (*v1.UpdateAssistantSettingsResponse, error) {
-	response, err := c.updateAssistantSettings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// Close releases the stream's resources. It is idempotent and is typically deferred to clean up a
+// stream abandoned before io.EOF.
+func (s AssistantServiceAskClientStream) Close() error {
+	return s.stream.Close()
 }
 
 // AssistantServiceHandler is an implementation of the mavio.assistant.v1.AssistantService service.
@@ -350,7 +236,7 @@ type AssistantServiceHandler interface {
 	// and examples of requests.
 	GetAssistant(context.Context, *v1.GetAssistantRequest) (*v1.GetAssistantResponse, error)
 	// Ask carries a request out and streams what happens, ending with Done.
-	Ask(context.Context, *v1.AskRequest, *connect.ServerStream[v1.AskResponse]) error
+	Ask(context.Context, *v1.AskRequest, AssistantServiceAskServerStream) error
 	// SteerAsk adds what the user went on to say to a run in progress, which
 	// drops the effects it holds and carries out the joined request; it
 	// fails with failed_precondition when the run has ended.
@@ -385,181 +271,355 @@ type AssistantServiceHandler interface {
 	UpdateAssistantSettings(context.Context, *v1.UpdateAssistantSettingsRequest) (*v1.UpdateAssistantSettingsResponse, error)
 }
 
-// NewAssistantServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewAssistantServiceHandler(svc AssistantServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	assistantServiceMethods := v1.File_mavio_assistant_v1_assistant_proto.Services().ByName("AssistantService").Methods()
-	assistantServiceGetAssistantHandler := connect.NewUnaryHandlerSimple(
-		AssistantServiceGetAssistantProcedure,
-		svc.GetAssistant,
-		connect.WithSchema(assistantServiceMethods.ByName("GetAssistant")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterAssistantServiceHandler registers svc as the mavio.assistant.v1.AssistantService
+// implementation on server.
+func RegisterAssistantServiceHandler(server *connect.Server, svc AssistantServiceHandler) {
+	adapter := assistantServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: assistantServiceGetAssistantSpec(), Handler: adapter.getAssistant},
+		connect.Method{Spec: assistantServiceAskSpec(), Handler: adapter.ask},
+		connect.Method{Spec: assistantServiceSteerAskSpec(), Handler: adapter.steerAsk},
+		connect.Method{Spec: assistantServiceAbortAskSpec(), Handler: adapter.abortAsk},
+		connect.Method{Spec: assistantServiceStartVoiceSessionSpec(), Handler: adapter.startVoiceSession},
+		connect.Method{Spec: assistantServiceListAssistantConversationsSpec(), Handler: adapter.listAssistantConversations},
+		connect.Method{Spec: assistantServiceGetAssistantConversationSpec(), Handler: adapter.getAssistantConversation},
+		connect.Method{Spec: assistantServiceDeleteAssistantConversationSpec(), Handler: adapter.deleteAssistantConversation},
+		connect.Method{Spec: assistantServiceListAssistantMemoriesSpec(), Handler: adapter.listAssistantMemories},
+		connect.Method{Spec: assistantServiceUpdateAssistantMemorySpec(), Handler: adapter.updateAssistantMemory},
+		connect.Method{Spec: assistantServiceDeleteAssistantMemoriesSpec(), Handler: adapter.deleteAssistantMemories},
+		connect.Method{Spec: assistantServiceGetAssistantSettingsSpec(), Handler: adapter.getAssistantSettings},
+		connect.Method{Spec: assistantServiceUpdateAssistantSettingsSpec(), Handler: adapter.updateAssistantSettings},
 	)
-	assistantServiceAskHandler := connect.NewServerStreamHandlerSimple(
-		AssistantServiceAskProcedure,
-		svc.Ask,
-		connect.WithSchema(assistantServiceMethods.ByName("Ask")),
-		connect.WithHandlerOptions(opts...),
-	)
-	assistantServiceSteerAskHandler := connect.NewUnaryHandlerSimple(
-		AssistantServiceSteerAskProcedure,
-		svc.SteerAsk,
-		connect.WithSchema(assistantServiceMethods.ByName("SteerAsk")),
-		connect.WithHandlerOptions(opts...),
-	)
-	assistantServiceAbortAskHandler := connect.NewUnaryHandlerSimple(
-		AssistantServiceAbortAskProcedure,
-		svc.AbortAsk,
-		connect.WithSchema(assistantServiceMethods.ByName("AbortAsk")),
-		connect.WithHandlerOptions(opts...),
-	)
-	assistantServiceStartVoiceSessionHandler := connect.NewUnaryHandlerSimple(
-		AssistantServiceStartVoiceSessionProcedure,
-		svc.StartVoiceSession,
-		connect.WithSchema(assistantServiceMethods.ByName("StartVoiceSession")),
-		connect.WithHandlerOptions(opts...),
-	)
-	assistantServiceListAssistantConversationsHandler := connect.NewUnaryHandlerSimple(
-		AssistantServiceListAssistantConversationsProcedure,
-		svc.ListAssistantConversations,
-		connect.WithSchema(assistantServiceMethods.ByName("ListAssistantConversations")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	assistantServiceGetAssistantConversationHandler := connect.NewUnaryHandlerSimple(
-		AssistantServiceGetAssistantConversationProcedure,
-		svc.GetAssistantConversation,
-		connect.WithSchema(assistantServiceMethods.ByName("GetAssistantConversation")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	assistantServiceDeleteAssistantConversationHandler := connect.NewUnaryHandlerSimple(
-		AssistantServiceDeleteAssistantConversationProcedure,
-		svc.DeleteAssistantConversation,
-		connect.WithSchema(assistantServiceMethods.ByName("DeleteAssistantConversation")),
-		connect.WithHandlerOptions(opts...),
-	)
-	assistantServiceListAssistantMemoriesHandler := connect.NewUnaryHandlerSimple(
-		AssistantServiceListAssistantMemoriesProcedure,
-		svc.ListAssistantMemories,
-		connect.WithSchema(assistantServiceMethods.ByName("ListAssistantMemories")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	assistantServiceUpdateAssistantMemoryHandler := connect.NewUnaryHandlerSimple(
-		AssistantServiceUpdateAssistantMemoryProcedure,
-		svc.UpdateAssistantMemory,
-		connect.WithSchema(assistantServiceMethods.ByName("UpdateAssistantMemory")),
-		connect.WithHandlerOptions(opts...),
-	)
-	assistantServiceDeleteAssistantMemoriesHandler := connect.NewUnaryHandlerSimple(
-		AssistantServiceDeleteAssistantMemoriesProcedure,
-		svc.DeleteAssistantMemories,
-		connect.WithSchema(assistantServiceMethods.ByName("DeleteAssistantMemories")),
-		connect.WithHandlerOptions(opts...),
-	)
-	assistantServiceGetAssistantSettingsHandler := connect.NewUnaryHandlerSimple(
-		AssistantServiceGetAssistantSettingsProcedure,
-		svc.GetAssistantSettings,
-		connect.WithSchema(assistantServiceMethods.ByName("GetAssistantSettings")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	assistantServiceUpdateAssistantSettingsHandler := connect.NewUnaryHandlerSimple(
-		AssistantServiceUpdateAssistantSettingsProcedure,
-		svc.UpdateAssistantSettings,
-		connect.WithSchema(assistantServiceMethods.ByName("UpdateAssistantSettings")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.assistant.v1.AssistantService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case AssistantServiceGetAssistantProcedure:
-			assistantServiceGetAssistantHandler.ServeHTTP(w, r)
-		case AssistantServiceAskProcedure:
-			assistantServiceAskHandler.ServeHTTP(w, r)
-		case AssistantServiceSteerAskProcedure:
-			assistantServiceSteerAskHandler.ServeHTTP(w, r)
-		case AssistantServiceAbortAskProcedure:
-			assistantServiceAbortAskHandler.ServeHTTP(w, r)
-		case AssistantServiceStartVoiceSessionProcedure:
-			assistantServiceStartVoiceSessionHandler.ServeHTTP(w, r)
-		case AssistantServiceListAssistantConversationsProcedure:
-			assistantServiceListAssistantConversationsHandler.ServeHTTP(w, r)
-		case AssistantServiceGetAssistantConversationProcedure:
-			assistantServiceGetAssistantConversationHandler.ServeHTTP(w, r)
-		case AssistantServiceDeleteAssistantConversationProcedure:
-			assistantServiceDeleteAssistantConversationHandler.ServeHTTP(w, r)
-		case AssistantServiceListAssistantMemoriesProcedure:
-			assistantServiceListAssistantMemoriesHandler.ServeHTTP(w, r)
-		case AssistantServiceUpdateAssistantMemoryProcedure:
-			assistantServiceUpdateAssistantMemoryHandler.ServeHTTP(w, r)
-		case AssistantServiceDeleteAssistantMemoriesProcedure:
-			assistantServiceDeleteAssistantMemoriesHandler.ServeHTTP(w, r)
-		case AssistantServiceGetAssistantSettingsProcedure:
-			assistantServiceGetAssistantSettingsHandler.ServeHTTP(w, r)
-		case AssistantServiceUpdateAssistantSettingsProcedure:
-			assistantServiceUpdateAssistantSettingsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
+}
+
+// AssistantServiceAskServerStream is the server stream for the AssistantService's Ask RPC.
+type AssistantServiceAskServerStream struct {
+	stream connect.ServerStream
+}
+
+// SendHeaders flushes the response headers without a message. The first Send does this implicitly.
+func (s AssistantServiceAskServerStream) SendHeaders() error {
+	return s.stream.SendHeaders()
+}
+
+// Send sends a response message to the client.
+func (s AssistantServiceAskServerStream) Send(res *v1.AskResponse) error {
+	return s.stream.Send(res)
 }
 
 // UnimplementedAssistantServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedAssistantServiceHandler struct{}
 
 func (UnimplementedAssistantServiceHandler) GetAssistant(context.Context, *v1.GetAssistantRequest) (*v1.GetAssistantResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.assistant.v1.AssistantService.GetAssistant is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.assistant.v1.AssistantService.GetAssistant is not implemented")
 }
 
-func (UnimplementedAssistantServiceHandler) Ask(context.Context, *v1.AskRequest, *connect.ServerStream[v1.AskResponse]) error {
-	return connect.NewError(connect.CodeUnimplemented, errors.New("mavio.assistant.v1.AssistantService.Ask is not implemented"))
+func (UnimplementedAssistantServiceHandler) Ask(context.Context, *v1.AskRequest, AssistantServiceAskServerStream) error {
+	return connect.NewError(connect.CodeUnimplemented, "mavio.assistant.v1.AssistantService.Ask is not implemented")
 }
 
 func (UnimplementedAssistantServiceHandler) SteerAsk(context.Context, *v1.SteerAskRequest) (*v1.SteerAskResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.assistant.v1.AssistantService.SteerAsk is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.assistant.v1.AssistantService.SteerAsk is not implemented")
 }
 
 func (UnimplementedAssistantServiceHandler) AbortAsk(context.Context, *v1.AbortAskRequest) (*v1.AbortAskResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.assistant.v1.AssistantService.AbortAsk is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.assistant.v1.AssistantService.AbortAsk is not implemented")
 }
 
 func (UnimplementedAssistantServiceHandler) StartVoiceSession(context.Context, *v1.StartVoiceSessionRequest) (*v1.StartVoiceSessionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.assistant.v1.AssistantService.StartVoiceSession is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.assistant.v1.AssistantService.StartVoiceSession is not implemented")
 }
 
 func (UnimplementedAssistantServiceHandler) ListAssistantConversations(context.Context, *v1.ListAssistantConversationsRequest) (*v1.ListAssistantConversationsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.assistant.v1.AssistantService.ListAssistantConversations is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.assistant.v1.AssistantService.ListAssistantConversations is not implemented")
 }
 
 func (UnimplementedAssistantServiceHandler) GetAssistantConversation(context.Context, *v1.GetAssistantConversationRequest) (*v1.GetAssistantConversationResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.assistant.v1.AssistantService.GetAssistantConversation is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.assistant.v1.AssistantService.GetAssistantConversation is not implemented")
 }
 
 func (UnimplementedAssistantServiceHandler) DeleteAssistantConversation(context.Context, *v1.DeleteAssistantConversationRequest) (*v1.DeleteAssistantConversationResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.assistant.v1.AssistantService.DeleteAssistantConversation is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.assistant.v1.AssistantService.DeleteAssistantConversation is not implemented")
 }
 
 func (UnimplementedAssistantServiceHandler) ListAssistantMemories(context.Context, *v1.ListAssistantMemoriesRequest) (*v1.ListAssistantMemoriesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.assistant.v1.AssistantService.ListAssistantMemories is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.assistant.v1.AssistantService.ListAssistantMemories is not implemented")
 }
 
 func (UnimplementedAssistantServiceHandler) UpdateAssistantMemory(context.Context, *v1.UpdateAssistantMemoryRequest) (*v1.UpdateAssistantMemoryResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.assistant.v1.AssistantService.UpdateAssistantMemory is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.assistant.v1.AssistantService.UpdateAssistantMemory is not implemented")
 }
 
 func (UnimplementedAssistantServiceHandler) DeleteAssistantMemories(context.Context, *v1.DeleteAssistantMemoriesRequest) (*v1.DeleteAssistantMemoriesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.assistant.v1.AssistantService.DeleteAssistantMemories is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.assistant.v1.AssistantService.DeleteAssistantMemories is not implemented")
 }
 
 func (UnimplementedAssistantServiceHandler) GetAssistantSettings(context.Context, *v1.GetAssistantSettingsRequest) (*v1.GetAssistantSettingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.assistant.v1.AssistantService.GetAssistantSettings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.assistant.v1.AssistantService.GetAssistantSettings is not implemented")
 }
 
 func (UnimplementedAssistantServiceHandler) UpdateAssistantSettings(context.Context, *v1.UpdateAssistantSettingsRequest) (*v1.UpdateAssistantSettingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.assistant.v1.AssistantService.UpdateAssistantSettings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.assistant.v1.AssistantService.UpdateAssistantSettings is not implemented")
+}
+
+type assistantServiceClient struct {
+	client *connect.Client
+}
+
+func (c *assistantServiceClient) GetAssistant(ctx context.Context, req *v1.GetAssistantRequest) (*v1.GetAssistantResponse, error) {
+	var res v1.GetAssistantResponse
+	if err := c.client.CallUnary(ctx, assistantServiceGetAssistantSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *assistantServiceClient) Ask(ctx context.Context, req *v1.AskRequest) (AssistantServiceAskClientStream, error) {
+	stream, err := c.client.CallServerStream(ctx, assistantServiceAskSpec(), req)
+	if err != nil {
+		return AssistantServiceAskClientStream{}, err
+	}
+	return AssistantServiceAskClientStream{stream: stream}, nil
+}
+
+func (c *assistantServiceClient) SteerAsk(ctx context.Context, req *v1.SteerAskRequest) (*v1.SteerAskResponse, error) {
+	var res v1.SteerAskResponse
+	if err := c.client.CallUnary(ctx, assistantServiceSteerAskSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *assistantServiceClient) AbortAsk(ctx context.Context, req *v1.AbortAskRequest) (*v1.AbortAskResponse, error) {
+	var res v1.AbortAskResponse
+	if err := c.client.CallUnary(ctx, assistantServiceAbortAskSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *assistantServiceClient) StartVoiceSession(ctx context.Context, req *v1.StartVoiceSessionRequest) (*v1.StartVoiceSessionResponse, error) {
+	var res v1.StartVoiceSessionResponse
+	if err := c.client.CallUnary(ctx, assistantServiceStartVoiceSessionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *assistantServiceClient) ListAssistantConversations(ctx context.Context, req *v1.ListAssistantConversationsRequest) (*v1.ListAssistantConversationsResponse, error) {
+	var res v1.ListAssistantConversationsResponse
+	if err := c.client.CallUnary(ctx, assistantServiceListAssistantConversationsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *assistantServiceClient) GetAssistantConversation(ctx context.Context, req *v1.GetAssistantConversationRequest) (*v1.GetAssistantConversationResponse, error) {
+	var res v1.GetAssistantConversationResponse
+	if err := c.client.CallUnary(ctx, assistantServiceGetAssistantConversationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *assistantServiceClient) DeleteAssistantConversation(ctx context.Context, req *v1.DeleteAssistantConversationRequest) (*v1.DeleteAssistantConversationResponse, error) {
+	var res v1.DeleteAssistantConversationResponse
+	if err := c.client.CallUnary(ctx, assistantServiceDeleteAssistantConversationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *assistantServiceClient) ListAssistantMemories(ctx context.Context, req *v1.ListAssistantMemoriesRequest) (*v1.ListAssistantMemoriesResponse, error) {
+	var res v1.ListAssistantMemoriesResponse
+	if err := c.client.CallUnary(ctx, assistantServiceListAssistantMemoriesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *assistantServiceClient) UpdateAssistantMemory(ctx context.Context, req *v1.UpdateAssistantMemoryRequest) (*v1.UpdateAssistantMemoryResponse, error) {
+	var res v1.UpdateAssistantMemoryResponse
+	if err := c.client.CallUnary(ctx, assistantServiceUpdateAssistantMemorySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *assistantServiceClient) DeleteAssistantMemories(ctx context.Context, req *v1.DeleteAssistantMemoriesRequest) (*v1.DeleteAssistantMemoriesResponse, error) {
+	var res v1.DeleteAssistantMemoriesResponse
+	if err := c.client.CallUnary(ctx, assistantServiceDeleteAssistantMemoriesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *assistantServiceClient) GetAssistantSettings(ctx context.Context, req *v1.GetAssistantSettingsRequest) (*v1.GetAssistantSettingsResponse, error) {
+	var res v1.GetAssistantSettingsResponse
+	if err := c.client.CallUnary(ctx, assistantServiceGetAssistantSettingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *assistantServiceClient) UpdateAssistantSettings(ctx context.Context, req *v1.UpdateAssistantSettingsRequest) (*v1.UpdateAssistantSettingsResponse, error) {
+	var res v1.UpdateAssistantSettingsResponse
+	if err := c.client.CallUnary(ctx, assistantServiceUpdateAssistantSettingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type assistantServiceHandler struct{ svc AssistantServiceHandler }
+
+func (h assistantServiceHandler) getAssistant(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetAssistantRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetAssistant(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h assistantServiceHandler) ask(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AskRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	return h.svc.Ask(ctx, &req, AssistantServiceAskServerStream{stream: stream})
+}
+
+func (h assistantServiceHandler) steerAsk(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SteerAskRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SteerAsk(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h assistantServiceHandler) abortAsk(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AbortAskRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AbortAsk(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h assistantServiceHandler) startVoiceSession(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StartVoiceSessionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.StartVoiceSession(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h assistantServiceHandler) listAssistantConversations(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListAssistantConversationsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListAssistantConversations(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h assistantServiceHandler) getAssistantConversation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetAssistantConversationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetAssistantConversation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h assistantServiceHandler) deleteAssistantConversation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteAssistantConversationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteAssistantConversation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h assistantServiceHandler) listAssistantMemories(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListAssistantMemoriesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListAssistantMemories(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h assistantServiceHandler) updateAssistantMemory(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateAssistantMemoryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateAssistantMemory(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h assistantServiceHandler) deleteAssistantMemories(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteAssistantMemoriesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteAssistantMemories(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h assistantServiceHandler) getAssistantSettings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetAssistantSettingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetAssistantSettings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h assistantServiceHandler) updateAssistantSettings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateAssistantSettingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateAssistantSettings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

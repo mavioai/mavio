@@ -9,6 +9,7 @@ package acquisitionv1
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -3575,7 +3576,7 @@ var File_mavio_acquisition_v1_wanted_proto protoreflect.FileDescriptor
 
 const file_mavio_acquisition_v1_wanted_proto_rawDesc = "" +
 	"\n" +
-	"!mavio/acquisition/v1/wanted.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\"\xd4\x04\n" +
+	"!mavio/acquisition/v1/wanted.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\"\xd4\x04\n" +
 	"\x06Wanted\x12!\n" +
 	"\aitem_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06itemId\x12\x1c\n" +
 	"\tmonitored\x18\x02 \x01(\bR\tmonitored\x126\n" +
@@ -3719,18 +3720,19 @@ const file_mavio_acquisition_v1_wanted_proto_rawDesc = "" +
 	"WantedKind\x12\x1b\n" +
 	"\x17WANTED_KIND_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11WANTED_KIND_MOVIE\x10\x01\x12\x17\n" +
-	"\x13WANTED_KIND_EPISODE\x10\x022\xfd\x06\n" +
-	"\rWantedService\x12Y\n" +
-	"\bAddMovie\x12%.mavio.acquisition.v1.AddMovieRequest\x1a&.mavio.acquisition.v1.AddMovieResponse\x12\\\n" +
-	"\tAddSeries\x12&.mavio.acquisition.v1.AddSeriesRequest\x1a'.mavio.acquisition.v1.AddSeriesResponse\x12S\n" +
-	"\x06AddJAV\x12#.mavio.acquisition.v1.AddJAVRequest\x1a$.mavio.acquisition.v1.AddJAVResponse\x12j\n" +
-	"\fSetMonitored\x12).mavio.acquisition.v1.SetMonitoredRequest\x1a*.mavio.acquisition.v1.SetMonitoredResponse\"\x03\x90\x02\x02\x12a\n" +
-	"\tGetWanted\x12&.mavio.acquisition.v1.GetWantedRequest\x1a'.mavio.acquisition.v1.GetWantedResponse\"\x03\x90\x02\x01\x12j\n" +
-	"\fUpdateWanted\x12).mavio.acquisition.v1.UpdateWantedRequest\x1a*.mavio.acquisition.v1.UpdateWantedResponse\"\x03\x90\x02\x02\x12d\n" +
+	"\x13WANTED_KIND_EPISODE\x10\x022\x8a\t\n" +
+	"\rWantedService\x12w\n" +
+	"\bAddMovie\x12%.mavio.acquisition.v1.AddMovieRequest\x1a&.mavio.acquisition.v1.AddMovieResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/wanted/movies\x12z\n" +
+	"\tAddSeries\x12&.mavio.acquisition.v1.AddSeriesRequest\x1a'.mavio.acquisition.v1.AddSeriesResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/wanted/series\x12n\n" +
+	"\x06AddJAV\x12#.mavio.acquisition.v1.AddJAVRequest\x1a$.mavio.acquisition.v1.AddJAVResponse\"\x19\x82\xd3\xe4\x93\x02\x13:\x01*\"\x0e/v1/wanted/jav\x12\x8c\x01\n" +
+	"\fSetMonitored\x12).mavio.acquisition.v1.SetMonitoredRequest\x1a*.mavio.acquisition.v1.SetMonitoredResponse\"%\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/wanted:setMonitored\x90\x02\x02\x12}\n" +
+	"\tGetWanted\x12&.mavio.acquisition.v1.GetWantedRequest\x1a'.mavio.acquisition.v1.GetWantedResponse\"\x1f\x82\xd3\xe4\x93\x02\x16\x12\x14/v1/wanted/{item_id}\x90\x02\x01\x12\x90\x01\n" +
+	"\fUpdateWanted\x12).mavio.acquisition.v1.UpdateWantedRequest\x1a*.mavio.acquisition.v1.UpdateWantedResponse\")\x82\xd3\xe4\x93\x02 :\x01*\x1a\x1b/v1/wanted/{wanted.item_id}\x90\x02\x02\x12v\n" +
 	"\n" +
-	"ListWanted\x12'.mavio.acquisition.v1.ListWantedRequest\x1a(.mavio.acquisition.v1.ListWantedResponse\"\x03\x90\x02\x01\x12e\n" +
-	"\fSearchWanted\x12).mavio.acquisition.v1.SearchWantedRequest\x1a*.mavio.acquisition.v1.SearchWantedResponse\x12V\n" +
-	"\aSyncRSS\x12$.mavio.acquisition.v1.SyncRSSRequest\x1a%.mavio.acquisition.v1.SyncRSSResponseB\xe8\x01\n" +
+	"ListWanted\x12'.mavio.acquisition.v1.ListWantedRequest\x1a(.mavio.acquisition.v1.ListWantedResponse\"\x15\x82\xd3\xe4\x93\x02\f\x12\n" +
+	"/v1/wanted\x90\x02\x01\x12\x83\x01\n" +
+	"\fSearchWanted\x12).mavio.acquisition.v1.SearchWantedRequest\x1a*.mavio.acquisition.v1.SearchWantedResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/wanted:search\x12u\n" +
+	"\aSyncRSS\x12$.mavio.acquisition.v1.SyncRSSRequest\x1a%.mavio.acquisition.v1.SyncRSSResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/wanted:syncRssB\xe8\x01\n" +
 	"\x18com.mavio.acquisition.v1B\vWantedProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\beditionsp\xe8\a"
 
 var file_mavio_acquisition_v1_wanted_proto_enumTypes = make([]protoimpl.EnumInfo, 5)

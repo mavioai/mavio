@@ -5,20 +5,11 @@
 package pluginv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// DownloadClientProviderServiceName is the fully-qualified name of the
@@ -26,38 +17,101 @@ const (
 	DownloadClientProviderServiceName = "mavio.plugin.v1.DownloadClientProviderService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// DownloadClientProviderServiceListDownloadClientDefinitionsProcedure is the fully-qualified name
-	// of the DownloadClientProviderService's ListDownloadClientDefinitions RPC.
+	// DownloadClientProviderServiceListDownloadClientDefinitionsProcedure is the procedure name of the
+	// DownloadClientProviderService's ListDownloadClientDefinitions RPC.
 	DownloadClientProviderServiceListDownloadClientDefinitionsProcedure = "/mavio.plugin.v1.DownloadClientProviderService/ListDownloadClientDefinitions"
-	// DownloadClientProviderServiceListDownloadClientsProcedure is the fully-qualified name of the
+	// DownloadClientProviderServiceListDownloadClientsProcedure is the procedure name of the
 	// DownloadClientProviderService's ListDownloadClients RPC.
 	DownloadClientProviderServiceListDownloadClientsProcedure = "/mavio.plugin.v1.DownloadClientProviderService/ListDownloadClients"
-	// DownloadClientProviderServiceTestDownloadClientProcedure is the fully-qualified name of the
+	// DownloadClientProviderServiceTestDownloadClientProcedure is the procedure name of the
 	// DownloadClientProviderService's TestDownloadClient RPC.
 	DownloadClientProviderServiceTestDownloadClientProcedure = "/mavio.plugin.v1.DownloadClientProviderService/TestDownloadClient"
-	// DownloadClientProviderServiceAddDownloadProcedure is the fully-qualified name of the
+	// DownloadClientProviderServiceAddDownloadProcedure is the procedure name of the
 	// DownloadClientProviderService's AddDownload RPC.
 	DownloadClientProviderServiceAddDownloadProcedure = "/mavio.plugin.v1.DownloadClientProviderService/AddDownload"
-	// DownloadClientProviderServiceListDownloadsProcedure is the fully-qualified name of the
+	// DownloadClientProviderServiceListDownloadsProcedure is the procedure name of the
 	// DownloadClientProviderService's ListDownloads RPC.
 	DownloadClientProviderServiceListDownloadsProcedure = "/mavio.plugin.v1.DownloadClientProviderService/ListDownloads"
-	// DownloadClientProviderServiceGetDownloadProcedure is the fully-qualified name of the
+	// DownloadClientProviderServiceGetDownloadProcedure is the procedure name of the
 	// DownloadClientProviderService's GetDownload RPC.
 	DownloadClientProviderServiceGetDownloadProcedure = "/mavio.plugin.v1.DownloadClientProviderService/GetDownload"
-	// DownloadClientProviderServiceRemoveDownloadProcedure is the fully-qualified name of the
+	// DownloadClientProviderServiceRemoveDownloadProcedure is the procedure name of the
 	// DownloadClientProviderService's RemoveDownload RPC.
 	DownloadClientProviderServiceRemoveDownloadProcedure = "/mavio.plugin.v1.DownloadClientProviderService/RemoveDownload"
-	// DownloadClientProviderServiceMarkDownloadImportedProcedure is the fully-qualified name of the
+	// DownloadClientProviderServiceMarkDownloadImportedProcedure is the procedure name of the
 	// DownloadClientProviderService's MarkDownloadImported RPC.
 	DownloadClientProviderServiceMarkDownloadImportedProcedure = "/mavio.plugin.v1.DownloadClientProviderService/MarkDownloadImported"
+)
+
+var (
+	downloadClientProviderServiceListDownloadClientDefinitionsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_download_client_proto.Services().ByName("DownloadClientProviderService").Methods().ByName("ListDownloadClientDefinitions"),
+			Procedure:        DownloadClientProviderServiceListDownloadClientDefinitionsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	downloadClientProviderServiceListDownloadClientsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_download_client_proto.Services().ByName("DownloadClientProviderService").Methods().ByName("ListDownloadClients"),
+			Procedure:        DownloadClientProviderServiceListDownloadClientsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	downloadClientProviderServiceTestDownloadClientSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_download_client_proto.Services().ByName("DownloadClientProviderService").Methods().ByName("TestDownloadClient"),
+			Procedure:  DownloadClientProviderServiceTestDownloadClientProcedure,
+		}
+	})
+	downloadClientProviderServiceAddDownloadSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_download_client_proto.Services().ByName("DownloadClientProviderService").Methods().ByName("AddDownload"),
+			Procedure:  DownloadClientProviderServiceAddDownloadProcedure,
+		}
+	})
+	downloadClientProviderServiceListDownloadsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_download_client_proto.Services().ByName("DownloadClientProviderService").Methods().ByName("ListDownloads"),
+			Procedure:        DownloadClientProviderServiceListDownloadsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	downloadClientProviderServiceGetDownloadSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_download_client_proto.Services().ByName("DownloadClientProviderService").Methods().ByName("GetDownload"),
+			Procedure:        DownloadClientProviderServiceGetDownloadProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	downloadClientProviderServiceRemoveDownloadSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_download_client_proto.Services().ByName("DownloadClientProviderService").Methods().ByName("RemoveDownload"),
+			Procedure:  DownloadClientProviderServiceRemoveDownloadProcedure,
+		}
+	})
+	downloadClientProviderServiceMarkDownloadImportedSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_download_client_proto.Services().ByName("DownloadClientProviderService").Methods().ByName("MarkDownloadImported"),
+			Procedure:  DownloadClientProviderServiceMarkDownloadImportedProcedure,
+		}
+	})
 )
 
 // DownloadClientProviderServiceClient is a client for the
@@ -99,155 +153,10 @@ type DownloadClientProviderServiceClient interface {
 }
 
 // NewDownloadClientProviderServiceClient constructs a client for the
-// mavio.plugin.v1.DownloadClientProviderService service. By default, it uses the Connect protocol
-// with the binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To
-// use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb()
-// options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewDownloadClientProviderServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) DownloadClientProviderServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	downloadClientProviderServiceMethods := v1.File_mavio_plugin_v1_download_client_proto.Services().ByName("DownloadClientProviderService").Methods()
-	return &downloadClientProviderServiceClient{
-		listDownloadClientDefinitions: connect.NewClient[v1.ListDownloadClientDefinitionsRequest, v1.ListDownloadClientDefinitionsResponse](
-			httpClient,
-			baseURL+DownloadClientProviderServiceListDownloadClientDefinitionsProcedure,
-			connect.WithSchema(downloadClientProviderServiceMethods.ByName("ListDownloadClientDefinitions")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listDownloadClients: connect.NewClient[v1.ListDownloadClientsRequest, v1.ListDownloadClientsResponse](
-			httpClient,
-			baseURL+DownloadClientProviderServiceListDownloadClientsProcedure,
-			connect.WithSchema(downloadClientProviderServiceMethods.ByName("ListDownloadClients")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		testDownloadClient: connect.NewClient[v1.TestDownloadClientRequest, v1.TestDownloadClientResponse](
-			httpClient,
-			baseURL+DownloadClientProviderServiceTestDownloadClientProcedure,
-			connect.WithSchema(downloadClientProviderServiceMethods.ByName("TestDownloadClient")),
-			connect.WithClientOptions(opts...),
-		),
-		addDownload: connect.NewClient[v1.AddDownloadRequest, v1.AddDownloadResponse](
-			httpClient,
-			baseURL+DownloadClientProviderServiceAddDownloadProcedure,
-			connect.WithSchema(downloadClientProviderServiceMethods.ByName("AddDownload")),
-			connect.WithClientOptions(opts...),
-		),
-		listDownloads: connect.NewClient[v1.ListDownloadsRequest, v1.ListDownloadsResponse](
-			httpClient,
-			baseURL+DownloadClientProviderServiceListDownloadsProcedure,
-			connect.WithSchema(downloadClientProviderServiceMethods.ByName("ListDownloads")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getDownload: connect.NewClient[v1.GetDownloadRequest, v1.GetDownloadResponse](
-			httpClient,
-			baseURL+DownloadClientProviderServiceGetDownloadProcedure,
-			connect.WithSchema(downloadClientProviderServiceMethods.ByName("GetDownload")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		removeDownload: connect.NewClient[v1.RemoveDownloadRequest, v1.RemoveDownloadResponse](
-			httpClient,
-			baseURL+DownloadClientProviderServiceRemoveDownloadProcedure,
-			connect.WithSchema(downloadClientProviderServiceMethods.ByName("RemoveDownload")),
-			connect.WithClientOptions(opts...),
-		),
-		markDownloadImported: connect.NewClient[v1.MarkDownloadImportedRequest, v1.MarkDownloadImportedResponse](
-			httpClient,
-			baseURL+DownloadClientProviderServiceMarkDownloadImportedProcedure,
-			connect.WithSchema(downloadClientProviderServiceMethods.ByName("MarkDownloadImported")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// downloadClientProviderServiceClient implements DownloadClientProviderServiceClient.
-type downloadClientProviderServiceClient struct {
-	listDownloadClientDefinitions *connect.Client[v1.ListDownloadClientDefinitionsRequest, v1.ListDownloadClientDefinitionsResponse]
-	listDownloadClients           *connect.Client[v1.ListDownloadClientsRequest, v1.ListDownloadClientsResponse]
-	testDownloadClient            *connect.Client[v1.TestDownloadClientRequest, v1.TestDownloadClientResponse]
-	addDownload                   *connect.Client[v1.AddDownloadRequest, v1.AddDownloadResponse]
-	listDownloads                 *connect.Client[v1.ListDownloadsRequest, v1.ListDownloadsResponse]
-	getDownload                   *connect.Client[v1.GetDownloadRequest, v1.GetDownloadResponse]
-	removeDownload                *connect.Client[v1.RemoveDownloadRequest, v1.RemoveDownloadResponse]
-	markDownloadImported          *connect.Client[v1.MarkDownloadImportedRequest, v1.MarkDownloadImportedResponse]
-}
-
-// ListDownloadClientDefinitions calls
-// mavio.plugin.v1.DownloadClientProviderService.ListDownloadClientDefinitions.
-func (c *downloadClientProviderServiceClient) ListDownloadClientDefinitions(ctx context.Context, req *v1.ListDownloadClientDefinitionsRequest) (*v1.ListDownloadClientDefinitionsResponse, error) {
-	response, err := c.listDownloadClientDefinitions.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListDownloadClients calls mavio.plugin.v1.DownloadClientProviderService.ListDownloadClients.
-func (c *downloadClientProviderServiceClient) ListDownloadClients(ctx context.Context, req *v1.ListDownloadClientsRequest) (*v1.ListDownloadClientsResponse, error) {
-	response, err := c.listDownloadClients.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// TestDownloadClient calls mavio.plugin.v1.DownloadClientProviderService.TestDownloadClient.
-func (c *downloadClientProviderServiceClient) TestDownloadClient(ctx context.Context, req *v1.TestDownloadClientRequest) (*v1.TestDownloadClientResponse, error) {
-	response, err := c.testDownloadClient.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AddDownload calls mavio.plugin.v1.DownloadClientProviderService.AddDownload.
-func (c *downloadClientProviderServiceClient) AddDownload(ctx context.Context, req *v1.AddDownloadRequest) (*v1.AddDownloadResponse, error) {
-	response, err := c.addDownload.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListDownloads calls mavio.plugin.v1.DownloadClientProviderService.ListDownloads.
-func (c *downloadClientProviderServiceClient) ListDownloads(ctx context.Context, req *v1.ListDownloadsRequest) (*v1.ListDownloadsResponse, error) {
-	response, err := c.listDownloads.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetDownload calls mavio.plugin.v1.DownloadClientProviderService.GetDownload.
-func (c *downloadClientProviderServiceClient) GetDownload(ctx context.Context, req *v1.GetDownloadRequest) (*v1.GetDownloadResponse, error) {
-	response, err := c.getDownload.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RemoveDownload calls mavio.plugin.v1.DownloadClientProviderService.RemoveDownload.
-func (c *downloadClientProviderServiceClient) RemoveDownload(ctx context.Context, req *v1.RemoveDownloadRequest) (*v1.RemoveDownloadResponse, error) {
-	response, err := c.removeDownload.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// MarkDownloadImported calls mavio.plugin.v1.DownloadClientProviderService.MarkDownloadImported.
-func (c *downloadClientProviderServiceClient) MarkDownloadImported(ctx context.Context, req *v1.MarkDownloadImportedRequest) (*v1.MarkDownloadImportedResponse, error) {
-	response, err := c.markDownloadImported.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// mavio.plugin.v1.DownloadClientProviderService service. Multiple service clients may share a
+// single connect.Client.
+func NewDownloadClientProviderServiceClient(client *connect.Client) DownloadClientProviderServiceClient {
+	return &downloadClientProviderServiceClient{client: client}
 }
 
 // DownloadClientProviderServiceHandler is an implementation of the
@@ -288,120 +197,221 @@ type DownloadClientProviderServiceHandler interface {
 	MarkDownloadImported(context.Context, *v1.MarkDownloadImportedRequest) (*v1.MarkDownloadImportedResponse, error)
 }
 
-// NewDownloadClientProviderServiceHandler builds an HTTP handler from the service implementation.
-// It returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewDownloadClientProviderServiceHandler(svc DownloadClientProviderServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	downloadClientProviderServiceMethods := v1.File_mavio_plugin_v1_download_client_proto.Services().ByName("DownloadClientProviderService").Methods()
-	downloadClientProviderServiceListDownloadClientDefinitionsHandler := connect.NewUnaryHandlerSimple(
-		DownloadClientProviderServiceListDownloadClientDefinitionsProcedure,
-		svc.ListDownloadClientDefinitions,
-		connect.WithSchema(downloadClientProviderServiceMethods.ByName("ListDownloadClientDefinitions")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterDownloadClientProviderServiceHandler registers svc as the
+// mavio.plugin.v1.DownloadClientProviderService implementation on server.
+func RegisterDownloadClientProviderServiceHandler(server *connect.Server, svc DownloadClientProviderServiceHandler) {
+	adapter := downloadClientProviderServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: downloadClientProviderServiceListDownloadClientDefinitionsSpec(), Handler: adapter.listDownloadClientDefinitions},
+		connect.Method{Spec: downloadClientProviderServiceListDownloadClientsSpec(), Handler: adapter.listDownloadClients},
+		connect.Method{Spec: downloadClientProviderServiceTestDownloadClientSpec(), Handler: adapter.testDownloadClient},
+		connect.Method{Spec: downloadClientProviderServiceAddDownloadSpec(), Handler: adapter.addDownload},
+		connect.Method{Spec: downloadClientProviderServiceListDownloadsSpec(), Handler: adapter.listDownloads},
+		connect.Method{Spec: downloadClientProviderServiceGetDownloadSpec(), Handler: adapter.getDownload},
+		connect.Method{Spec: downloadClientProviderServiceRemoveDownloadSpec(), Handler: adapter.removeDownload},
+		connect.Method{Spec: downloadClientProviderServiceMarkDownloadImportedSpec(), Handler: adapter.markDownloadImported},
 	)
-	downloadClientProviderServiceListDownloadClientsHandler := connect.NewUnaryHandlerSimple(
-		DownloadClientProviderServiceListDownloadClientsProcedure,
-		svc.ListDownloadClients,
-		connect.WithSchema(downloadClientProviderServiceMethods.ByName("ListDownloadClients")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	downloadClientProviderServiceTestDownloadClientHandler := connect.NewUnaryHandlerSimple(
-		DownloadClientProviderServiceTestDownloadClientProcedure,
-		svc.TestDownloadClient,
-		connect.WithSchema(downloadClientProviderServiceMethods.ByName("TestDownloadClient")),
-		connect.WithHandlerOptions(opts...),
-	)
-	downloadClientProviderServiceAddDownloadHandler := connect.NewUnaryHandlerSimple(
-		DownloadClientProviderServiceAddDownloadProcedure,
-		svc.AddDownload,
-		connect.WithSchema(downloadClientProviderServiceMethods.ByName("AddDownload")),
-		connect.WithHandlerOptions(opts...),
-	)
-	downloadClientProviderServiceListDownloadsHandler := connect.NewUnaryHandlerSimple(
-		DownloadClientProviderServiceListDownloadsProcedure,
-		svc.ListDownloads,
-		connect.WithSchema(downloadClientProviderServiceMethods.ByName("ListDownloads")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	downloadClientProviderServiceGetDownloadHandler := connect.NewUnaryHandlerSimple(
-		DownloadClientProviderServiceGetDownloadProcedure,
-		svc.GetDownload,
-		connect.WithSchema(downloadClientProviderServiceMethods.ByName("GetDownload")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	downloadClientProviderServiceRemoveDownloadHandler := connect.NewUnaryHandlerSimple(
-		DownloadClientProviderServiceRemoveDownloadProcedure,
-		svc.RemoveDownload,
-		connect.WithSchema(downloadClientProviderServiceMethods.ByName("RemoveDownload")),
-		connect.WithHandlerOptions(opts...),
-	)
-	downloadClientProviderServiceMarkDownloadImportedHandler := connect.NewUnaryHandlerSimple(
-		DownloadClientProviderServiceMarkDownloadImportedProcedure,
-		svc.MarkDownloadImported,
-		connect.WithSchema(downloadClientProviderServiceMethods.ByName("MarkDownloadImported")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.plugin.v1.DownloadClientProviderService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case DownloadClientProviderServiceListDownloadClientDefinitionsProcedure:
-			downloadClientProviderServiceListDownloadClientDefinitionsHandler.ServeHTTP(w, r)
-		case DownloadClientProviderServiceListDownloadClientsProcedure:
-			downloadClientProviderServiceListDownloadClientsHandler.ServeHTTP(w, r)
-		case DownloadClientProviderServiceTestDownloadClientProcedure:
-			downloadClientProviderServiceTestDownloadClientHandler.ServeHTTP(w, r)
-		case DownloadClientProviderServiceAddDownloadProcedure:
-			downloadClientProviderServiceAddDownloadHandler.ServeHTTP(w, r)
-		case DownloadClientProviderServiceListDownloadsProcedure:
-			downloadClientProviderServiceListDownloadsHandler.ServeHTTP(w, r)
-		case DownloadClientProviderServiceGetDownloadProcedure:
-			downloadClientProviderServiceGetDownloadHandler.ServeHTTP(w, r)
-		case DownloadClientProviderServiceRemoveDownloadProcedure:
-			downloadClientProviderServiceRemoveDownloadHandler.ServeHTTP(w, r)
-		case DownloadClientProviderServiceMarkDownloadImportedProcedure:
-			downloadClientProviderServiceMarkDownloadImportedHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedDownloadClientProviderServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedDownloadClientProviderServiceHandler struct{}
 
 func (UnimplementedDownloadClientProviderServiceHandler) ListDownloadClientDefinitions(context.Context, *v1.ListDownloadClientDefinitionsRequest) (*v1.ListDownloadClientDefinitionsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.DownloadClientProviderService.ListDownloadClientDefinitions is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.DownloadClientProviderService.ListDownloadClientDefinitions is not implemented")
 }
 
 func (UnimplementedDownloadClientProviderServiceHandler) ListDownloadClients(context.Context, *v1.ListDownloadClientsRequest) (*v1.ListDownloadClientsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.DownloadClientProviderService.ListDownloadClients is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.DownloadClientProviderService.ListDownloadClients is not implemented")
 }
 
 func (UnimplementedDownloadClientProviderServiceHandler) TestDownloadClient(context.Context, *v1.TestDownloadClientRequest) (*v1.TestDownloadClientResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.DownloadClientProviderService.TestDownloadClient is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.DownloadClientProviderService.TestDownloadClient is not implemented")
 }
 
 func (UnimplementedDownloadClientProviderServiceHandler) AddDownload(context.Context, *v1.AddDownloadRequest) (*v1.AddDownloadResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.DownloadClientProviderService.AddDownload is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.DownloadClientProviderService.AddDownload is not implemented")
 }
 
 func (UnimplementedDownloadClientProviderServiceHandler) ListDownloads(context.Context, *v1.ListDownloadsRequest) (*v1.ListDownloadsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.DownloadClientProviderService.ListDownloads is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.DownloadClientProviderService.ListDownloads is not implemented")
 }
 
 func (UnimplementedDownloadClientProviderServiceHandler) GetDownload(context.Context, *v1.GetDownloadRequest) (*v1.GetDownloadResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.DownloadClientProviderService.GetDownload is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.DownloadClientProviderService.GetDownload is not implemented")
 }
 
 func (UnimplementedDownloadClientProviderServiceHandler) RemoveDownload(context.Context, *v1.RemoveDownloadRequest) (*v1.RemoveDownloadResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.DownloadClientProviderService.RemoveDownload is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.DownloadClientProviderService.RemoveDownload is not implemented")
 }
 
 func (UnimplementedDownloadClientProviderServiceHandler) MarkDownloadImported(context.Context, *v1.MarkDownloadImportedRequest) (*v1.MarkDownloadImportedResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.DownloadClientProviderService.MarkDownloadImported is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.DownloadClientProviderService.MarkDownloadImported is not implemented")
+}
+
+type downloadClientProviderServiceClient struct {
+	client *connect.Client
+}
+
+func (c *downloadClientProviderServiceClient) ListDownloadClientDefinitions(ctx context.Context, req *v1.ListDownloadClientDefinitionsRequest) (*v1.ListDownloadClientDefinitionsResponse, error) {
+	var res v1.ListDownloadClientDefinitionsResponse
+	if err := c.client.CallUnary(ctx, downloadClientProviderServiceListDownloadClientDefinitionsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *downloadClientProviderServiceClient) ListDownloadClients(ctx context.Context, req *v1.ListDownloadClientsRequest) (*v1.ListDownloadClientsResponse, error) {
+	var res v1.ListDownloadClientsResponse
+	if err := c.client.CallUnary(ctx, downloadClientProviderServiceListDownloadClientsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *downloadClientProviderServiceClient) TestDownloadClient(ctx context.Context, req *v1.TestDownloadClientRequest) (*v1.TestDownloadClientResponse, error) {
+	var res v1.TestDownloadClientResponse
+	if err := c.client.CallUnary(ctx, downloadClientProviderServiceTestDownloadClientSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *downloadClientProviderServiceClient) AddDownload(ctx context.Context, req *v1.AddDownloadRequest) (*v1.AddDownloadResponse, error) {
+	var res v1.AddDownloadResponse
+	if err := c.client.CallUnary(ctx, downloadClientProviderServiceAddDownloadSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *downloadClientProviderServiceClient) ListDownloads(ctx context.Context, req *v1.ListDownloadsRequest) (*v1.ListDownloadsResponse, error) {
+	var res v1.ListDownloadsResponse
+	if err := c.client.CallUnary(ctx, downloadClientProviderServiceListDownloadsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *downloadClientProviderServiceClient) GetDownload(ctx context.Context, req *v1.GetDownloadRequest) (*v1.GetDownloadResponse, error) {
+	var res v1.GetDownloadResponse
+	if err := c.client.CallUnary(ctx, downloadClientProviderServiceGetDownloadSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *downloadClientProviderServiceClient) RemoveDownload(ctx context.Context, req *v1.RemoveDownloadRequest) (*v1.RemoveDownloadResponse, error) {
+	var res v1.RemoveDownloadResponse
+	if err := c.client.CallUnary(ctx, downloadClientProviderServiceRemoveDownloadSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *downloadClientProviderServiceClient) MarkDownloadImported(ctx context.Context, req *v1.MarkDownloadImportedRequest) (*v1.MarkDownloadImportedResponse, error) {
+	var res v1.MarkDownloadImportedResponse
+	if err := c.client.CallUnary(ctx, downloadClientProviderServiceMarkDownloadImportedSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type downloadClientProviderServiceHandler struct {
+	svc DownloadClientProviderServiceHandler
+}
+
+func (h downloadClientProviderServiceHandler) listDownloadClientDefinitions(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListDownloadClientDefinitionsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListDownloadClientDefinitions(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h downloadClientProviderServiceHandler) listDownloadClients(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListDownloadClientsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListDownloadClients(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h downloadClientProviderServiceHandler) testDownloadClient(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.TestDownloadClientRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.TestDownloadClient(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h downloadClientProviderServiceHandler) addDownload(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AddDownloadRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AddDownload(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h downloadClientProviderServiceHandler) listDownloads(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListDownloadsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListDownloads(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h downloadClientProviderServiceHandler) getDownload(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetDownloadRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetDownload(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h downloadClientProviderServiceHandler) removeDownload(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RemoveDownloadRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RemoveDownload(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h downloadClientProviderServiceHandler) markDownloadImported(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.MarkDownloadImportedRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.MarkDownloadImported(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

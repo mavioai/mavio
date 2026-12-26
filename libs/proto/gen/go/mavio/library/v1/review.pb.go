@@ -8,6 +8,7 @@ package libraryv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -882,7 +883,7 @@ var File_mavio_library_v1_review_proto protoreflect.FileDescriptor
 
 const file_mavio_library_v1_review_proto_rawDesc = "" +
 	"\n" +
-	"\x1dmavio/library/v1/review.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\"\xea\x02\n" +
+	"\x1dmavio/library/v1/review.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\"\xea\x02\n" +
 	"\x11MetadataCandidate\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\aitem_id\x18\x02 \x01(\tR\x06itemId\x12\x1b\n" +
@@ -917,10 +918,10 @@ const file_mavio_library_v1_review_proto_rawDesc = "" +
 	"\x1cCANDIDATE_STATUS_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18CANDIDATE_STATUS_PENDING\x10\x01\x12\x1d\n" +
 	"\x19CANDIDATE_STATUS_ACCEPTED\x10\x02\x12\x1d\n" +
-	"\x19CANDIDATE_STATUS_REJECTED\x10\x032\xe9\x01\n" +
-	"\x15MetadataReviewService\x12h\n" +
-	"\x0eListCandidates\x12'.mavio.library.v1.ListCandidatesRequest\x1a(.mavio.library.v1.ListCandidatesResponse\"\x03\x90\x02\x01\x12f\n" +
-	"\x0fReviewCandidate\x12(.mavio.library.v1.ReviewCandidateRequest\x1a).mavio.library.v1.ReviewCandidateResponseB\xcc\x01\n" +
+	"\x19CANDIDATE_STATUS_REJECTED\x10\x032\xc8\x02\n" +
+	"\x15MetadataReviewService\x12\x8e\x01\n" +
+	"\x0eListCandidates\x12'.mavio.library.v1.ListCandidatesRequest\x1a(.mavio.library.v1.ListCandidatesResponse\")\x82\xd3\xe4\x93\x02 \x12\x1e/v1/metadata/review-candidates\x90\x02\x01\x12\x9d\x01\n" +
+	"\x0fReviewCandidate\x12(.mavio.library.v1.ReviewCandidateRequest\x1a).mavio.library.v1.ReviewCandidateResponse\"5\x82\xd3\xe4\x93\x02/:\x01*\"*/v1/metadata/review-candidates/{id}:reviewB\xcc\x01\n" +
 	"\x14com.mavio.library.v1B\vReviewProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\beditionsp\xe8\a"
 
 var file_mavio_library_v1_review_proto_enumTypes = make([]protoimpl.EnumInfo, 1)

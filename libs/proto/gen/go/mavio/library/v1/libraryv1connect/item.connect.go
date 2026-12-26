@@ -5,62 +5,150 @@
 package libraryv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// ItemServiceName is the fully-qualified name of the ItemService service.
 	ItemServiceName = "mavio.library.v1.ItemService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// ItemServiceGetItemProcedure is the fully-qualified name of the ItemService's GetItem RPC.
+	// ItemServiceGetItemProcedure is the procedure name of the ItemService's GetItem RPC.
 	ItemServiceGetItemProcedure = "/mavio.library.v1.ItemService/GetItem"
-	// ItemServiceListItemsProcedure is the fully-qualified name of the ItemService's ListItems RPC.
+	// ItemServiceListItemsProcedure is the procedure name of the ItemService's ListItems RPC.
 	ItemServiceListItemsProcedure = "/mavio.library.v1.ItemService/ListItems"
-	// ItemServiceGetPersonProcedure is the fully-qualified name of the ItemService's GetPerson RPC.
+	// ItemServiceGetPersonProcedure is the procedure name of the ItemService's GetPerson RPC.
 	ItemServiceGetPersonProcedure = "/mavio.library.v1.ItemService/GetPerson"
-	// ItemServiceListValuesProcedure is the fully-qualified name of the ItemService's ListValues RPC.
+	// ItemServiceListValuesProcedure is the procedure name of the ItemService's ListValues RPC.
 	ItemServiceListValuesProcedure = "/mavio.library.v1.ItemService/ListValues"
-	// ItemServiceListLatestItemsProcedure is the fully-qualified name of the ItemService's
-	// ListLatestItems RPC.
-	ItemServiceListLatestItemsProcedure = "/mavio.library.v1.ItemService/ListLatestItems"
-	// ItemServiceListNextUpProcedure is the fully-qualified name of the ItemService's ListNextUp RPC.
-	ItemServiceListNextUpProcedure = "/mavio.library.v1.ItemService/ListNextUp"
-	// ItemServiceListSimilarItemsProcedure is the fully-qualified name of the ItemService's
-	// ListSimilarItems RPC.
-	ItemServiceListSimilarItemsProcedure = "/mavio.library.v1.ItemService/ListSimilarItems"
-	// ItemServiceListPeopleProcedure is the fully-qualified name of the ItemService's ListPeople RPC.
-	ItemServiceListPeopleProcedure = "/mavio.library.v1.ItemService/ListPeople"
-	// ItemServiceGetLyricsProcedure is the fully-qualified name of the ItemService's GetLyrics RPC.
-	ItemServiceGetLyricsProcedure = "/mavio.library.v1.ItemService/GetLyrics"
-	// ItemServiceConvertPinyinProcedure is the fully-qualified name of the ItemService's ConvertPinyin
+	// ItemServiceListLatestItemsProcedure is the procedure name of the ItemService's ListLatestItems
 	// RPC.
+	ItemServiceListLatestItemsProcedure = "/mavio.library.v1.ItemService/ListLatestItems"
+	// ItemServiceListNextUpProcedure is the procedure name of the ItemService's ListNextUp RPC.
+	ItemServiceListNextUpProcedure = "/mavio.library.v1.ItemService/ListNextUp"
+	// ItemServiceListSimilarItemsProcedure is the procedure name of the ItemService's ListSimilarItems
+	// RPC.
+	ItemServiceListSimilarItemsProcedure = "/mavio.library.v1.ItemService/ListSimilarItems"
+	// ItemServiceListPeopleProcedure is the procedure name of the ItemService's ListPeople RPC.
+	ItemServiceListPeopleProcedure = "/mavio.library.v1.ItemService/ListPeople"
+	// ItemServiceGetLyricsProcedure is the procedure name of the ItemService's GetLyrics RPC.
+	ItemServiceGetLyricsProcedure = "/mavio.library.v1.ItemService/GetLyrics"
+	// ItemServiceConvertPinyinProcedure is the procedure name of the ItemService's ConvertPinyin RPC.
 	ItemServiceConvertPinyinProcedure = "/mavio.library.v1.ItemService/ConvertPinyin"
-	// ItemServiceGetItemDeletePreviewProcedure is the fully-qualified name of the ItemService's
+	// ItemServiceGetItemDeletePreviewProcedure is the procedure name of the ItemService's
 	// GetItemDeletePreview RPC.
 	ItemServiceGetItemDeletePreviewProcedure = "/mavio.library.v1.ItemService/GetItemDeletePreview"
-	// ItemServiceDeleteItemProcedure is the fully-qualified name of the ItemService's DeleteItem RPC.
+	// ItemServiceDeleteItemProcedure is the procedure name of the ItemService's DeleteItem RPC.
 	ItemServiceDeleteItemProcedure = "/mavio.library.v1.ItemService/DeleteItem"
+)
+
+var (
+	itemServiceGetItemSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_item_proto.Services().ByName("ItemService").Methods().ByName("GetItem"),
+			Procedure:        ItemServiceGetItemProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	itemServiceListItemsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_item_proto.Services().ByName("ItemService").Methods().ByName("ListItems"),
+			Procedure:        ItemServiceListItemsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	itemServiceGetPersonSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_item_proto.Services().ByName("ItemService").Methods().ByName("GetPerson"),
+			Procedure:        ItemServiceGetPersonProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	itemServiceListValuesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_item_proto.Services().ByName("ItemService").Methods().ByName("ListValues"),
+			Procedure:        ItemServiceListValuesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	itemServiceListLatestItemsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_item_proto.Services().ByName("ItemService").Methods().ByName("ListLatestItems"),
+			Procedure:        ItemServiceListLatestItemsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	itemServiceListNextUpSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_item_proto.Services().ByName("ItemService").Methods().ByName("ListNextUp"),
+			Procedure:        ItemServiceListNextUpProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	itemServiceListSimilarItemsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_item_proto.Services().ByName("ItemService").Methods().ByName("ListSimilarItems"),
+			Procedure:        ItemServiceListSimilarItemsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	itemServiceListPeopleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_item_proto.Services().ByName("ItemService").Methods().ByName("ListPeople"),
+			Procedure:        ItemServiceListPeopleProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	itemServiceGetLyricsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_item_proto.Services().ByName("ItemService").Methods().ByName("GetLyrics"),
+			Procedure:        ItemServiceGetLyricsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	itemServiceConvertPinyinSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_item_proto.Services().ByName("ItemService").Methods().ByName("ConvertPinyin"),
+			Procedure:        ItemServiceConvertPinyinProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	itemServiceGetItemDeletePreviewSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_item_proto.Services().ByName("ItemService").Methods().ByName("GetItemDeletePreview"),
+			Procedure:        ItemServiceGetItemDeletePreviewProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	itemServiceDeleteItemSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_item_proto.Services().ByName("ItemService").Methods().ByName("DeleteItem"),
+			Procedure:  ItemServiceDeleteItemProcedure,
+		}
+	})
 )
 
 // ItemServiceClient is a client for the mavio.library.v1.ItemService service.
@@ -107,225 +195,10 @@ type ItemServiceClient interface {
 	DeleteItem(context.Context, *v1.DeleteItemRequest) (*v1.DeleteItemResponse, error)
 }
 
-// NewItemServiceClient constructs a client for the mavio.library.v1.ItemService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewItemServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) ItemServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	itemServiceMethods := v1.File_mavio_library_v1_item_proto.Services().ByName("ItemService").Methods()
-	return &itemServiceClient{
-		getItem: connect.NewClient[v1.GetItemRequest, v1.GetItemResponse](
-			httpClient,
-			baseURL+ItemServiceGetItemProcedure,
-			connect.WithSchema(itemServiceMethods.ByName("GetItem")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listItems: connect.NewClient[v1.ListItemsRequest, v1.ListItemsResponse](
-			httpClient,
-			baseURL+ItemServiceListItemsProcedure,
-			connect.WithSchema(itemServiceMethods.ByName("ListItems")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getPerson: connect.NewClient[v1.GetPersonRequest, v1.GetPersonResponse](
-			httpClient,
-			baseURL+ItemServiceGetPersonProcedure,
-			connect.WithSchema(itemServiceMethods.ByName("GetPerson")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listValues: connect.NewClient[v1.ListValuesRequest, v1.ListValuesResponse](
-			httpClient,
-			baseURL+ItemServiceListValuesProcedure,
-			connect.WithSchema(itemServiceMethods.ByName("ListValues")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listLatestItems: connect.NewClient[v1.ListLatestItemsRequest, v1.ListLatestItemsResponse](
-			httpClient,
-			baseURL+ItemServiceListLatestItemsProcedure,
-			connect.WithSchema(itemServiceMethods.ByName("ListLatestItems")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listNextUp: connect.NewClient[v1.ListNextUpRequest, v1.ListNextUpResponse](
-			httpClient,
-			baseURL+ItemServiceListNextUpProcedure,
-			connect.WithSchema(itemServiceMethods.ByName("ListNextUp")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listSimilarItems: connect.NewClient[v1.ListSimilarItemsRequest, v1.ListSimilarItemsResponse](
-			httpClient,
-			baseURL+ItemServiceListSimilarItemsProcedure,
-			connect.WithSchema(itemServiceMethods.ByName("ListSimilarItems")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listPeople: connect.NewClient[v1.ListPeopleRequest, v1.ListPeopleResponse](
-			httpClient,
-			baseURL+ItemServiceListPeopleProcedure,
-			connect.WithSchema(itemServiceMethods.ByName("ListPeople")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getLyrics: connect.NewClient[v1.GetLyricsRequest, v1.GetLyricsResponse](
-			httpClient,
-			baseURL+ItemServiceGetLyricsProcedure,
-			connect.WithSchema(itemServiceMethods.ByName("GetLyrics")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		convertPinyin: connect.NewClient[v1.ConvertPinyinRequest, v1.ConvertPinyinResponse](
-			httpClient,
-			baseURL+ItemServiceConvertPinyinProcedure,
-			connect.WithSchema(itemServiceMethods.ByName("ConvertPinyin")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getItemDeletePreview: connect.NewClient[v1.GetItemDeletePreviewRequest, v1.GetItemDeletePreviewResponse](
-			httpClient,
-			baseURL+ItemServiceGetItemDeletePreviewProcedure,
-			connect.WithSchema(itemServiceMethods.ByName("GetItemDeletePreview")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		deleteItem: connect.NewClient[v1.DeleteItemRequest, v1.DeleteItemResponse](
-			httpClient,
-			baseURL+ItemServiceDeleteItemProcedure,
-			connect.WithSchema(itemServiceMethods.ByName("DeleteItem")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// itemServiceClient implements ItemServiceClient.
-type itemServiceClient struct {
-	getItem              *connect.Client[v1.GetItemRequest, v1.GetItemResponse]
-	listItems            *connect.Client[v1.ListItemsRequest, v1.ListItemsResponse]
-	getPerson            *connect.Client[v1.GetPersonRequest, v1.GetPersonResponse]
-	listValues           *connect.Client[v1.ListValuesRequest, v1.ListValuesResponse]
-	listLatestItems      *connect.Client[v1.ListLatestItemsRequest, v1.ListLatestItemsResponse]
-	listNextUp           *connect.Client[v1.ListNextUpRequest, v1.ListNextUpResponse]
-	listSimilarItems     *connect.Client[v1.ListSimilarItemsRequest, v1.ListSimilarItemsResponse]
-	listPeople           *connect.Client[v1.ListPeopleRequest, v1.ListPeopleResponse]
-	getLyrics            *connect.Client[v1.GetLyricsRequest, v1.GetLyricsResponse]
-	convertPinyin        *connect.Client[v1.ConvertPinyinRequest, v1.ConvertPinyinResponse]
-	getItemDeletePreview *connect.Client[v1.GetItemDeletePreviewRequest, v1.GetItemDeletePreviewResponse]
-	deleteItem           *connect.Client[v1.DeleteItemRequest, v1.DeleteItemResponse]
-}
-
-// GetItem calls mavio.library.v1.ItemService.GetItem.
-func (c *itemServiceClient) GetItem(ctx context.Context, req *v1.GetItemRequest) (*v1.GetItemResponse, error) {
-	response, err := c.getItem.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListItems calls mavio.library.v1.ItemService.ListItems.
-func (c *itemServiceClient) ListItems(ctx context.Context, req *v1.ListItemsRequest) (*v1.ListItemsResponse, error) {
-	response, err := c.listItems.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetPerson calls mavio.library.v1.ItemService.GetPerson.
-func (c *itemServiceClient) GetPerson(ctx context.Context, req *v1.GetPersonRequest) (*v1.GetPersonResponse, error) {
-	response, err := c.getPerson.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListValues calls mavio.library.v1.ItemService.ListValues.
-func (c *itemServiceClient) ListValues(ctx context.Context, req *v1.ListValuesRequest) (*v1.ListValuesResponse, error) {
-	response, err := c.listValues.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListLatestItems calls mavio.library.v1.ItemService.ListLatestItems.
-func (c *itemServiceClient) ListLatestItems(ctx context.Context, req *v1.ListLatestItemsRequest) (*v1.ListLatestItemsResponse, error) {
-	response, err := c.listLatestItems.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListNextUp calls mavio.library.v1.ItemService.ListNextUp.
-func (c *itemServiceClient) ListNextUp(ctx context.Context, req *v1.ListNextUpRequest) (*v1.ListNextUpResponse, error) {
-	response, err := c.listNextUp.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListSimilarItems calls mavio.library.v1.ItemService.ListSimilarItems.
-func (c *itemServiceClient) ListSimilarItems(ctx context.Context, req *v1.ListSimilarItemsRequest) (*v1.ListSimilarItemsResponse, error) {
-	response, err := c.listSimilarItems.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListPeople calls mavio.library.v1.ItemService.ListPeople.
-func (c *itemServiceClient) ListPeople(ctx context.Context, req *v1.ListPeopleRequest) (*v1.ListPeopleResponse, error) {
-	response, err := c.listPeople.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetLyrics calls mavio.library.v1.ItemService.GetLyrics.
-func (c *itemServiceClient) GetLyrics(ctx context.Context, req *v1.GetLyricsRequest) (*v1.GetLyricsResponse, error) {
-	response, err := c.getLyrics.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ConvertPinyin calls mavio.library.v1.ItemService.ConvertPinyin.
-func (c *itemServiceClient) ConvertPinyin(ctx context.Context, req *v1.ConvertPinyinRequest) (*v1.ConvertPinyinResponse, error) {
-	response, err := c.convertPinyin.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetItemDeletePreview calls mavio.library.v1.ItemService.GetItemDeletePreview.
-func (c *itemServiceClient) GetItemDeletePreview(ctx context.Context, req *v1.GetItemDeletePreviewRequest) (*v1.GetItemDeletePreviewResponse, error) {
-	response, err := c.getItemDeletePreview.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteItem calls mavio.library.v1.ItemService.DeleteItem.
-func (c *itemServiceClient) DeleteItem(ctx context.Context, req *v1.DeleteItemRequest) (*v1.DeleteItemResponse, error) {
-	response, err := c.deleteItem.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewItemServiceClient constructs a client for the mavio.library.v1.ItemService service. Multiple
+// service clients may share a single connect.Client.
+func NewItemServiceClient(client *connect.Client) ItemServiceClient {
+	return &itemServiceClient{client: client}
 }
 
 // ItemServiceHandler is an implementation of the mavio.library.v1.ItemService service.
@@ -372,175 +245,319 @@ type ItemServiceHandler interface {
 	DeleteItem(context.Context, *v1.DeleteItemRequest) (*v1.DeleteItemResponse, error)
 }
 
-// NewItemServiceHandler builds an HTTP handler from the service implementation. It returns the path
-// on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewItemServiceHandler(svc ItemServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	itemServiceMethods := v1.File_mavio_library_v1_item_proto.Services().ByName("ItemService").Methods()
-	itemServiceGetItemHandler := connect.NewUnaryHandlerSimple(
-		ItemServiceGetItemProcedure,
-		svc.GetItem,
-		connect.WithSchema(itemServiceMethods.ByName("GetItem")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterItemServiceHandler registers svc as the mavio.library.v1.ItemService implementation on
+// server.
+func RegisterItemServiceHandler(server *connect.Server, svc ItemServiceHandler) {
+	adapter := itemServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: itemServiceGetItemSpec(), Handler: adapter.getItem},
+		connect.Method{Spec: itemServiceListItemsSpec(), Handler: adapter.listItems},
+		connect.Method{Spec: itemServiceGetPersonSpec(), Handler: adapter.getPerson},
+		connect.Method{Spec: itemServiceListValuesSpec(), Handler: adapter.listValues},
+		connect.Method{Spec: itemServiceListLatestItemsSpec(), Handler: adapter.listLatestItems},
+		connect.Method{Spec: itemServiceListNextUpSpec(), Handler: adapter.listNextUp},
+		connect.Method{Spec: itemServiceListSimilarItemsSpec(), Handler: adapter.listSimilarItems},
+		connect.Method{Spec: itemServiceListPeopleSpec(), Handler: adapter.listPeople},
+		connect.Method{Spec: itemServiceGetLyricsSpec(), Handler: adapter.getLyrics},
+		connect.Method{Spec: itemServiceConvertPinyinSpec(), Handler: adapter.convertPinyin},
+		connect.Method{Spec: itemServiceGetItemDeletePreviewSpec(), Handler: adapter.getItemDeletePreview},
+		connect.Method{Spec: itemServiceDeleteItemSpec(), Handler: adapter.deleteItem},
 	)
-	itemServiceListItemsHandler := connect.NewUnaryHandlerSimple(
-		ItemServiceListItemsProcedure,
-		svc.ListItems,
-		connect.WithSchema(itemServiceMethods.ByName("ListItems")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	itemServiceGetPersonHandler := connect.NewUnaryHandlerSimple(
-		ItemServiceGetPersonProcedure,
-		svc.GetPerson,
-		connect.WithSchema(itemServiceMethods.ByName("GetPerson")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	itemServiceListValuesHandler := connect.NewUnaryHandlerSimple(
-		ItemServiceListValuesProcedure,
-		svc.ListValues,
-		connect.WithSchema(itemServiceMethods.ByName("ListValues")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	itemServiceListLatestItemsHandler := connect.NewUnaryHandlerSimple(
-		ItemServiceListLatestItemsProcedure,
-		svc.ListLatestItems,
-		connect.WithSchema(itemServiceMethods.ByName("ListLatestItems")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	itemServiceListNextUpHandler := connect.NewUnaryHandlerSimple(
-		ItemServiceListNextUpProcedure,
-		svc.ListNextUp,
-		connect.WithSchema(itemServiceMethods.ByName("ListNextUp")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	itemServiceListSimilarItemsHandler := connect.NewUnaryHandlerSimple(
-		ItemServiceListSimilarItemsProcedure,
-		svc.ListSimilarItems,
-		connect.WithSchema(itemServiceMethods.ByName("ListSimilarItems")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	itemServiceListPeopleHandler := connect.NewUnaryHandlerSimple(
-		ItemServiceListPeopleProcedure,
-		svc.ListPeople,
-		connect.WithSchema(itemServiceMethods.ByName("ListPeople")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	itemServiceGetLyricsHandler := connect.NewUnaryHandlerSimple(
-		ItemServiceGetLyricsProcedure,
-		svc.GetLyrics,
-		connect.WithSchema(itemServiceMethods.ByName("GetLyrics")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	itemServiceConvertPinyinHandler := connect.NewUnaryHandlerSimple(
-		ItemServiceConvertPinyinProcedure,
-		svc.ConvertPinyin,
-		connect.WithSchema(itemServiceMethods.ByName("ConvertPinyin")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	itemServiceGetItemDeletePreviewHandler := connect.NewUnaryHandlerSimple(
-		ItemServiceGetItemDeletePreviewProcedure,
-		svc.GetItemDeletePreview,
-		connect.WithSchema(itemServiceMethods.ByName("GetItemDeletePreview")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	itemServiceDeleteItemHandler := connect.NewUnaryHandlerSimple(
-		ItemServiceDeleteItemProcedure,
-		svc.DeleteItem,
-		connect.WithSchema(itemServiceMethods.ByName("DeleteItem")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.library.v1.ItemService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case ItemServiceGetItemProcedure:
-			itemServiceGetItemHandler.ServeHTTP(w, r)
-		case ItemServiceListItemsProcedure:
-			itemServiceListItemsHandler.ServeHTTP(w, r)
-		case ItemServiceGetPersonProcedure:
-			itemServiceGetPersonHandler.ServeHTTP(w, r)
-		case ItemServiceListValuesProcedure:
-			itemServiceListValuesHandler.ServeHTTP(w, r)
-		case ItemServiceListLatestItemsProcedure:
-			itemServiceListLatestItemsHandler.ServeHTTP(w, r)
-		case ItemServiceListNextUpProcedure:
-			itemServiceListNextUpHandler.ServeHTTP(w, r)
-		case ItemServiceListSimilarItemsProcedure:
-			itemServiceListSimilarItemsHandler.ServeHTTP(w, r)
-		case ItemServiceListPeopleProcedure:
-			itemServiceListPeopleHandler.ServeHTTP(w, r)
-		case ItemServiceGetLyricsProcedure:
-			itemServiceGetLyricsHandler.ServeHTTP(w, r)
-		case ItemServiceConvertPinyinProcedure:
-			itemServiceConvertPinyinHandler.ServeHTTP(w, r)
-		case ItemServiceGetItemDeletePreviewProcedure:
-			itemServiceGetItemDeletePreviewHandler.ServeHTTP(w, r)
-		case ItemServiceDeleteItemProcedure:
-			itemServiceDeleteItemHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedItemServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedItemServiceHandler struct{}
 
 func (UnimplementedItemServiceHandler) GetItem(context.Context, *v1.GetItemRequest) (*v1.GetItemResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.ItemService.GetItem is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.ItemService.GetItem is not implemented")
 }
 
 func (UnimplementedItemServiceHandler) ListItems(context.Context, *v1.ListItemsRequest) (*v1.ListItemsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.ItemService.ListItems is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.ItemService.ListItems is not implemented")
 }
 
 func (UnimplementedItemServiceHandler) GetPerson(context.Context, *v1.GetPersonRequest) (*v1.GetPersonResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.ItemService.GetPerson is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.ItemService.GetPerson is not implemented")
 }
 
 func (UnimplementedItemServiceHandler) ListValues(context.Context, *v1.ListValuesRequest) (*v1.ListValuesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.ItemService.ListValues is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.ItemService.ListValues is not implemented")
 }
 
 func (UnimplementedItemServiceHandler) ListLatestItems(context.Context, *v1.ListLatestItemsRequest) (*v1.ListLatestItemsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.ItemService.ListLatestItems is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.ItemService.ListLatestItems is not implemented")
 }
 
 func (UnimplementedItemServiceHandler) ListNextUp(context.Context, *v1.ListNextUpRequest) (*v1.ListNextUpResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.ItemService.ListNextUp is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.ItemService.ListNextUp is not implemented")
 }
 
 func (UnimplementedItemServiceHandler) ListSimilarItems(context.Context, *v1.ListSimilarItemsRequest) (*v1.ListSimilarItemsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.ItemService.ListSimilarItems is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.ItemService.ListSimilarItems is not implemented")
 }
 
 func (UnimplementedItemServiceHandler) ListPeople(context.Context, *v1.ListPeopleRequest) (*v1.ListPeopleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.ItemService.ListPeople is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.ItemService.ListPeople is not implemented")
 }
 
 func (UnimplementedItemServiceHandler) GetLyrics(context.Context, *v1.GetLyricsRequest) (*v1.GetLyricsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.ItemService.GetLyrics is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.ItemService.GetLyrics is not implemented")
 }
 
 func (UnimplementedItemServiceHandler) ConvertPinyin(context.Context, *v1.ConvertPinyinRequest) (*v1.ConvertPinyinResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.ItemService.ConvertPinyin is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.ItemService.ConvertPinyin is not implemented")
 }
 
 func (UnimplementedItemServiceHandler) GetItemDeletePreview(context.Context, *v1.GetItemDeletePreviewRequest) (*v1.GetItemDeletePreviewResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.ItemService.GetItemDeletePreview is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.ItemService.GetItemDeletePreview is not implemented")
 }
 
 func (UnimplementedItemServiceHandler) DeleteItem(context.Context, *v1.DeleteItemRequest) (*v1.DeleteItemResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.ItemService.DeleteItem is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.ItemService.DeleteItem is not implemented")
+}
+
+type itemServiceClient struct {
+	client *connect.Client
+}
+
+func (c *itemServiceClient) GetItem(ctx context.Context, req *v1.GetItemRequest) (*v1.GetItemResponse, error) {
+	var res v1.GetItemResponse
+	if err := c.client.CallUnary(ctx, itemServiceGetItemSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *itemServiceClient) ListItems(ctx context.Context, req *v1.ListItemsRequest) (*v1.ListItemsResponse, error) {
+	var res v1.ListItemsResponse
+	if err := c.client.CallUnary(ctx, itemServiceListItemsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *itemServiceClient) GetPerson(ctx context.Context, req *v1.GetPersonRequest) (*v1.GetPersonResponse, error) {
+	var res v1.GetPersonResponse
+	if err := c.client.CallUnary(ctx, itemServiceGetPersonSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *itemServiceClient) ListValues(ctx context.Context, req *v1.ListValuesRequest) (*v1.ListValuesResponse, error) {
+	var res v1.ListValuesResponse
+	if err := c.client.CallUnary(ctx, itemServiceListValuesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *itemServiceClient) ListLatestItems(ctx context.Context, req *v1.ListLatestItemsRequest) (*v1.ListLatestItemsResponse, error) {
+	var res v1.ListLatestItemsResponse
+	if err := c.client.CallUnary(ctx, itemServiceListLatestItemsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *itemServiceClient) ListNextUp(ctx context.Context, req *v1.ListNextUpRequest) (*v1.ListNextUpResponse, error) {
+	var res v1.ListNextUpResponse
+	if err := c.client.CallUnary(ctx, itemServiceListNextUpSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *itemServiceClient) ListSimilarItems(ctx context.Context, req *v1.ListSimilarItemsRequest) (*v1.ListSimilarItemsResponse, error) {
+	var res v1.ListSimilarItemsResponse
+	if err := c.client.CallUnary(ctx, itemServiceListSimilarItemsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *itemServiceClient) ListPeople(ctx context.Context, req *v1.ListPeopleRequest) (*v1.ListPeopleResponse, error) {
+	var res v1.ListPeopleResponse
+	if err := c.client.CallUnary(ctx, itemServiceListPeopleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *itemServiceClient) GetLyrics(ctx context.Context, req *v1.GetLyricsRequest) (*v1.GetLyricsResponse, error) {
+	var res v1.GetLyricsResponse
+	if err := c.client.CallUnary(ctx, itemServiceGetLyricsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *itemServiceClient) ConvertPinyin(ctx context.Context, req *v1.ConvertPinyinRequest) (*v1.ConvertPinyinResponse, error) {
+	var res v1.ConvertPinyinResponse
+	if err := c.client.CallUnary(ctx, itemServiceConvertPinyinSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *itemServiceClient) GetItemDeletePreview(ctx context.Context, req *v1.GetItemDeletePreviewRequest) (*v1.GetItemDeletePreviewResponse, error) {
+	var res v1.GetItemDeletePreviewResponse
+	if err := c.client.CallUnary(ctx, itemServiceGetItemDeletePreviewSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *itemServiceClient) DeleteItem(ctx context.Context, req *v1.DeleteItemRequest) (*v1.DeleteItemResponse, error) {
+	var res v1.DeleteItemResponse
+	if err := c.client.CallUnary(ctx, itemServiceDeleteItemSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type itemServiceHandler struct{ svc ItemServiceHandler }
+
+func (h itemServiceHandler) getItem(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetItemRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetItem(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h itemServiceHandler) listItems(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListItemsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListItems(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h itemServiceHandler) getPerson(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetPersonRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetPerson(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h itemServiceHandler) listValues(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListValuesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListValues(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h itemServiceHandler) listLatestItems(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListLatestItemsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListLatestItems(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h itemServiceHandler) listNextUp(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListNextUpRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListNextUp(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h itemServiceHandler) listSimilarItems(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListSimilarItemsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListSimilarItems(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h itemServiceHandler) listPeople(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListPeopleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListPeople(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h itemServiceHandler) getLyrics(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetLyricsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetLyrics(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h itemServiceHandler) convertPinyin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ConvertPinyinRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ConvertPinyin(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h itemServiceHandler) getItemDeletePreview(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetItemDeletePreviewRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetItemDeletePreview(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h itemServiceHandler) deleteItem(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteItemRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteItem(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

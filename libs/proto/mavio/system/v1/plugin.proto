@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.system.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "mavio/plugin/v1/container.proto";
 import "mavio/plugin/v1/plugin.proto";
@@ -14,76 +15,120 @@ service PluginManagementService {
   // ID.
   rpc ListPlugins(ListPluginsRequest) returns (ListPluginsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/plugins"};
   }
   // GetPluginConfig returns a plugin's configuration.
   rpc GetPluginConfig(GetPluginConfigRequest) returns (GetPluginConfigResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/plugins/{plugin_id}/config"};
   }
   // SetPluginConfig validates a configuration against the plugin's schema,
   // delivers it to the running plugin and stores it once the plugin
   // accepts it. Properties the schema marks generated, strings of format
   // uuid that are readOnly, are given new UUIDs where they are missing or
   // empty.
-  rpc SetPluginConfig(SetPluginConfigRequest) returns (SetPluginConfigResponse);
+  rpc SetPluginConfig(SetPluginConfigRequest) returns (SetPluginConfigResponse) {
+    option (google.api.http) = {
+      put: "/v1/plugins/{plugin_id}/config"
+      body: "*"
+    };
+  }
   // ListPluginConfigOptions lists the values a property of a plugin's
   // configuration takes, from the source its schema names with
   // x-mavio-options, such as the definitions of an indexer provider.
   rpc ListPluginConfigOptions(ListPluginConfigOptionsRequest) returns (ListPluginConfigOptionsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/plugins/{plugin_id}/config/options"};
   }
   // GetPluginCatalogs returns the URLs of the catalogs plugins are
   // installed from.
   rpc GetPluginCatalogs(GetPluginCatalogsRequest) returns (GetPluginCatalogsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/plugin-catalogs"};
   }
   // UpdatePluginCatalogs replaces the URLs of the plugin catalogs.
   rpc UpdatePluginCatalogs(UpdatePluginCatalogsRequest) returns (UpdatePluginCatalogsResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/plugin-catalogs"
+      body: "*"
+    };
   }
   // ListCatalogPlugins lists the plugins of the configured plugin
   // catalogs, with the versions the server can run.
   rpc ListCatalogPlugins(ListCatalogPluginsRequest) returns (ListCatalogPluginsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/plugin-catalogs/plugins"};
   }
   // InstallPlugin installs a plugin from a catalog, or upgrades or
   // downgrades it to a version, while the server runs on; the plugin keeps
   // its configuration.
-  rpc InstallPlugin(InstallPluginRequest) returns (InstallPluginResponse);
+  rpc InstallPlugin(InstallPluginRequest) returns (InstallPluginResponse) {
+    option (google.api.http) = {
+      post: "/v1/plugins/{plugin_id}:install"
+      body: "*"
+    };
+  }
   // UninstallPlugin stops a plugin and removes its folder and
   // configuration.
-  rpc UninstallPlugin(UninstallPluginRequest) returns (UninstallPluginResponse);
+  rpc UninstallPlugin(UninstallPluginRequest) returns (UninstallPluginResponse) {
+    option (google.api.http) = {delete: "/v1/plugins/{plugin_id}"};
+  }
   // SetPluginEnabled stops a plugin, keeping it installed with its
   // configuration, or starts it again; the server remembers it across
   // restarts and upgrades.
-  rpc SetPluginEnabled(SetPluginEnabledRequest) returns (SetPluginEnabledResponse);
+  rpc SetPluginEnabled(SetPluginEnabledRequest) returns (SetPluginEnabledResponse) {
+    option (google.api.http) = {
+      post: "/v1/plugins/{plugin_id}:setEnabled"
+      body: "*"
+    };
+  }
   // RestartPlugin stops a plugin and starts it again with its
   // configuration, as after an upgrade: a plugin under development with
   // what was built into its folder. A failed plugin is started again; a
   // disabled one is left alone.
-  rpc RestartPlugin(RestartPluginRequest) returns (RestartPluginResponse);
+  rpc RestartPlugin(RestartPluginRequest) returns (RestartPluginResponse) {
+    option (google.api.http) = {
+      post: "/v1/plugins/{plugin_id}:restart"
+      body: "*"
+    };
+  }
   // GetContainerRuntime tells whether a container engine is available to
   // run plugins' container dependencies, detecting it again when asked.
   rpc GetContainerRuntime(GetContainerRuntimeRequest) returns (GetContainerRuntimeResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/system/containers/runtime"};
   }
   // ListPluginContainers lists a plugin's container dependencies with how
   // they are reached and whether they can be used.
   rpc ListPluginContainers(ListPluginContainersRequest) returns (ListPluginContainersResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/plugins/{plugin_id}/containers"};
   }
   // SetPluginContainer sets how a container dependency is reached: run by
   // the server, which requires a container engine, or at an address.
-  rpc SetPluginContainer(SetPluginContainerRequest) returns (SetPluginContainerResponse);
+  rpc SetPluginContainer(SetPluginContainerRequest) returns (SetPluginContainerResponse) {
+    option (google.api.http) = {
+      put: "/v1/plugins/{plugin_id}/containers/{name}"
+      body: "*"
+    };
+  }
   // ListContainers lists the container dependencies of every plugin that
   // the server runs or that an administrator gave an address, by plugin.
   rpc ListContainers(ListContainersRequest) returns (ListContainersResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/system/containers"};
   }
 
   // SetPluginProxy sets the proxy a plugin reaches sites through: a WASM
   // plugin's HTTP requests, which the server performs, and a process
   // plugin's, sent to the server's proxy gateway.
-  rpc SetPluginProxy(SetPluginProxyRequest) returns (SetPluginProxyResponse);
+  rpc SetPluginProxy(SetPluginProxyRequest) returns (SetPluginProxyResponse) {
+    option (google.api.http) = {
+      put: "/v1/plugins/{plugin_id}/proxy"
+      body: "*"
+    };
+  }
 }
 
 // PluginState is whether a plugin is in use.

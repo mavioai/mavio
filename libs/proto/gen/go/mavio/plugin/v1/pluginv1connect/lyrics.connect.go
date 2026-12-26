@@ -5,40 +5,50 @@
 package pluginv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// LyricsProviderServiceName is the fully-qualified name of the LyricsProviderService service.
 	LyricsProviderServiceName = "mavio.plugin.v1.LyricsProviderService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// LyricsProviderServiceSearchLyricsProcedure is the fully-qualified name of the
-	// LyricsProviderService's SearchLyrics RPC.
+	// LyricsProviderServiceSearchLyricsProcedure is the procedure name of the LyricsProviderService's
+	// SearchLyrics RPC.
 	LyricsProviderServiceSearchLyricsProcedure = "/mavio.plugin.v1.LyricsProviderService/SearchLyrics"
-	// LyricsProviderServiceDownloadLyricsProcedure is the fully-qualified name of the
-	// LyricsProviderService's DownloadLyrics RPC.
+	// LyricsProviderServiceDownloadLyricsProcedure is the procedure name of the LyricsProviderService's
+	// DownloadLyrics RPC.
 	LyricsProviderServiceDownloadLyricsProcedure = "/mavio.plugin.v1.LyricsProviderService/DownloadLyrics"
+)
+
+var (
+	lyricsProviderServiceSearchLyricsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_lyrics_proto.Services().ByName("LyricsProviderService").Methods().ByName("SearchLyrics"),
+			Procedure:        LyricsProviderServiceSearchLyricsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	lyricsProviderServiceDownloadLyricsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_lyrics_proto.Services().ByName("LyricsProviderService").Methods().ByName("DownloadLyrics"),
+			Procedure:        LyricsProviderServiceDownloadLyricsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // LyricsProviderServiceClient is a client for the mavio.plugin.v1.LyricsProviderService service.
@@ -51,55 +61,9 @@ type LyricsProviderServiceClient interface {
 }
 
 // NewLyricsProviderServiceClient constructs a client for the mavio.plugin.v1.LyricsProviderService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewLyricsProviderServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) LyricsProviderServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	lyricsProviderServiceMethods := v1.File_mavio_plugin_v1_lyrics_proto.Services().ByName("LyricsProviderService").Methods()
-	return &lyricsProviderServiceClient{
-		searchLyrics: connect.NewClient[v1.SearchLyricsRequest, v1.SearchLyricsResponse](
-			httpClient,
-			baseURL+LyricsProviderServiceSearchLyricsProcedure,
-			connect.WithSchema(lyricsProviderServiceMethods.ByName("SearchLyrics")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		downloadLyrics: connect.NewClient[v1.DownloadLyricsRequest, v1.DownloadLyricsResponse](
-			httpClient,
-			baseURL+LyricsProviderServiceDownloadLyricsProcedure,
-			connect.WithSchema(lyricsProviderServiceMethods.ByName("DownloadLyrics")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// lyricsProviderServiceClient implements LyricsProviderServiceClient.
-type lyricsProviderServiceClient struct {
-	searchLyrics   *connect.Client[v1.SearchLyricsRequest, v1.SearchLyricsResponse]
-	downloadLyrics *connect.Client[v1.DownloadLyricsRequest, v1.DownloadLyricsResponse]
-}
-
-// SearchLyrics calls mavio.plugin.v1.LyricsProviderService.SearchLyrics.
-func (c *lyricsProviderServiceClient) SearchLyrics(ctx context.Context, req *v1.SearchLyricsRequest) (*v1.SearchLyricsResponse, error) {
-	response, err := c.searchLyrics.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DownloadLyrics calls mavio.plugin.v1.LyricsProviderService.DownloadLyrics.
-func (c *lyricsProviderServiceClient) DownloadLyrics(ctx context.Context, req *v1.DownloadLyricsRequest) (*v1.DownloadLyricsResponse, error) {
-	response, err := c.downloadLyrics.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// service. Multiple service clients may share a single connect.Client.
+func NewLyricsProviderServiceClient(client *connect.Client) LyricsProviderServiceClient {
+	return &lyricsProviderServiceClient{client: client}
 }
 
 // LyricsProviderServiceHandler is an implementation of the mavio.plugin.v1.LyricsProviderService
@@ -112,46 +76,69 @@ type LyricsProviderServiceHandler interface {
 	DownloadLyrics(context.Context, *v1.DownloadLyricsRequest) (*v1.DownloadLyricsResponse, error)
 }
 
-// NewLyricsProviderServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewLyricsProviderServiceHandler(svc LyricsProviderServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	lyricsProviderServiceMethods := v1.File_mavio_plugin_v1_lyrics_proto.Services().ByName("LyricsProviderService").Methods()
-	lyricsProviderServiceSearchLyricsHandler := connect.NewUnaryHandlerSimple(
-		LyricsProviderServiceSearchLyricsProcedure,
-		svc.SearchLyrics,
-		connect.WithSchema(lyricsProviderServiceMethods.ByName("SearchLyrics")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterLyricsProviderServiceHandler registers svc as the mavio.plugin.v1.LyricsProviderService
+// implementation on server.
+func RegisterLyricsProviderServiceHandler(server *connect.Server, svc LyricsProviderServiceHandler) {
+	adapter := lyricsProviderServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: lyricsProviderServiceSearchLyricsSpec(), Handler: adapter.searchLyrics},
+		connect.Method{Spec: lyricsProviderServiceDownloadLyricsSpec(), Handler: adapter.downloadLyrics},
 	)
-	lyricsProviderServiceDownloadLyricsHandler := connect.NewUnaryHandlerSimple(
-		LyricsProviderServiceDownloadLyricsProcedure,
-		svc.DownloadLyrics,
-		connect.WithSchema(lyricsProviderServiceMethods.ByName("DownloadLyrics")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.plugin.v1.LyricsProviderService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case LyricsProviderServiceSearchLyricsProcedure:
-			lyricsProviderServiceSearchLyricsHandler.ServeHTTP(w, r)
-		case LyricsProviderServiceDownloadLyricsProcedure:
-			lyricsProviderServiceDownloadLyricsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedLyricsProviderServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedLyricsProviderServiceHandler struct{}
 
 func (UnimplementedLyricsProviderServiceHandler) SearchLyrics(context.Context, *v1.SearchLyricsRequest) (*v1.SearchLyricsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.LyricsProviderService.SearchLyrics is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.LyricsProviderService.SearchLyrics is not implemented")
 }
 
 func (UnimplementedLyricsProviderServiceHandler) DownloadLyrics(context.Context, *v1.DownloadLyricsRequest) (*v1.DownloadLyricsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.LyricsProviderService.DownloadLyrics is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.LyricsProviderService.DownloadLyrics is not implemented")
+}
+
+type lyricsProviderServiceClient struct {
+	client *connect.Client
+}
+
+func (c *lyricsProviderServiceClient) SearchLyrics(ctx context.Context, req *v1.SearchLyricsRequest) (*v1.SearchLyricsResponse, error) {
+	var res v1.SearchLyricsResponse
+	if err := c.client.CallUnary(ctx, lyricsProviderServiceSearchLyricsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *lyricsProviderServiceClient) DownloadLyrics(ctx context.Context, req *v1.DownloadLyricsRequest) (*v1.DownloadLyricsResponse, error) {
+	var res v1.DownloadLyricsResponse
+	if err := c.client.CallUnary(ctx, lyricsProviderServiceDownloadLyricsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type lyricsProviderServiceHandler struct{ svc LyricsProviderServiceHandler }
+
+func (h lyricsProviderServiceHandler) searchLyrics(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SearchLyricsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SearchLyrics(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h lyricsProviderServiceHandler) downloadLyrics(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DownloadLyricsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DownloadLyrics(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

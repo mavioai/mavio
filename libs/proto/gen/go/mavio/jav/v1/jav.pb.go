@@ -8,6 +8,7 @@ package javv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -595,7 +596,7 @@ var File_mavio_jav_v1_jav_proto protoreflect.FileDescriptor
 
 const file_mavio_jav_v1_jav_proto_rawDesc = "" +
 	"\n" +
-	"\x16mavio/jav/v1/jav.proto\x12\fmavio.jav.v1\x1a\x1bbuf/validate/validate.proto\"\x11\n" +
+	"\x16mavio/jav/v1/jav.proto\x12\fmavio.jav.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\"\x11\n" +
 	"\x0fGetStateRequest\"\xc5\x01\n" +
 	"\x10GetStateResponse\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12\x18\n" +
@@ -614,12 +615,12 @@ const file_mavio_jav_v1_jav_proto_rawDesc = "" +
 	"\x0eAdultPlacement\x12\x1f\n" +
 	"\x1bADULT_PLACEMENT_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16ADULT_PLACEMENT_HIDDEN\x10\x01\x12\x19\n" +
-	"\x15ADULT_PLACEMENT_MIXED\x10\x022\xa2\x02\n" +
+	"\x15ADULT_PLACEMENT_MIXED\x10\x022\xff\x02\n" +
 	"\n" +
-	"JAVService\x12N\n" +
-	"\bGetState\x12\x1d.mavio.jav.v1.GetStateRequest\x1a\x1e.mavio.jav.v1.GetStateResponse\"\x03\x90\x02\x01\x12d\n" +
-	"\x11SetAdultPlacement\x12&.mavio.jav.v1.SetAdultPlacementRequest\x1a'.mavio.jav.v1.SetAdultPlacementResponse\x12^\n" +
-	"\x0fSetDeviceHidden\x12$.mavio.jav.v1.SetDeviceHiddenRequest\x1a%.mavio.jav.v1.SetDeviceHiddenResponseB\xad\x01\n" +
+	"JAVService\x12c\n" +
+	"\bGetState\x12\x1d.mavio.jav.v1.GetStateRequest\x1a\x1e.mavio.jav.v1.GetStateResponse\"\x18\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/jav/state\x90\x02\x01\x12\x88\x01\n" +
+	"\x11SetAdultPlacement\x12&.mavio.jav.v1.SetAdultPlacementRequest\x1a'.mavio.jav.v1.SetAdultPlacementResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\x1a\x17/v1/jav/adult-placement\x12\x80\x01\n" +
+	"\x0fSetDeviceHidden\x12$.mavio.jav.v1.SetDeviceHiddenRequest\x1a%.mavio.jav.v1.SetDeviceHiddenResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\x1a\x15/v1/jav/device-hiddenB\xad\x01\n" +
 	"\x10com.mavio.jav.v1B\bJavProtoP\x01Z=github.com/mavioai/mavio/libs/proto/gen/go/mavio/jav/v1;javv1\xa2\x02\x03MJX\xaa\x02\fMavio.Jav.V1\xca\x02\fMavio\\Jav\\V1\xe2\x02\x18Mavio\\Jav\\V1\\GPBMetadata\xea\x02\x0eMavio::Jav::V1b\beditionsp\xe8\a"
 
 var file_mavio_jav_v1_jav_proto_enumTypes = make([]protoimpl.EnumInfo, 1)

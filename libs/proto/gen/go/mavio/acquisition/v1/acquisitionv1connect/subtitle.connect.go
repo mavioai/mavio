@@ -5,133 +5,377 @@
 package acquisitionv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// SubtitleServiceName is the fully-qualified name of the SubtitleService service.
 	SubtitleServiceName = "mavio.acquisition.v1.SubtitleService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// SubtitleServiceListSubtitleProfilesProcedure is the fully-qualified name of the SubtitleService's
+	// SubtitleServiceListSubtitleProfilesProcedure is the procedure name of the SubtitleService's
 	// ListSubtitleProfiles RPC.
 	SubtitleServiceListSubtitleProfilesProcedure = "/mavio.acquisition.v1.SubtitleService/ListSubtitleProfiles"
-	// SubtitleServiceCreateSubtitleProfileProcedure is the fully-qualified name of the
-	// SubtitleService's CreateSubtitleProfile RPC.
+	// SubtitleServiceCreateSubtitleProfileProcedure is the procedure name of the SubtitleService's
+	// CreateSubtitleProfile RPC.
 	SubtitleServiceCreateSubtitleProfileProcedure = "/mavio.acquisition.v1.SubtitleService/CreateSubtitleProfile"
-	// SubtitleServiceUpdateSubtitleProfileProcedure is the fully-qualified name of the
-	// SubtitleService's UpdateSubtitleProfile RPC.
+	// SubtitleServiceUpdateSubtitleProfileProcedure is the procedure name of the SubtitleService's
+	// UpdateSubtitleProfile RPC.
 	SubtitleServiceUpdateSubtitleProfileProcedure = "/mavio.acquisition.v1.SubtitleService/UpdateSubtitleProfile"
-	// SubtitleServiceDeleteSubtitleProfileProcedure is the fully-qualified name of the
-	// SubtitleService's DeleteSubtitleProfile RPC.
+	// SubtitleServiceDeleteSubtitleProfileProcedure is the procedure name of the SubtitleService's
+	// DeleteSubtitleProfile RPC.
 	SubtitleServiceDeleteSubtitleProfileProcedure = "/mavio.acquisition.v1.SubtitleService/DeleteSubtitleProfile"
-	// SubtitleServiceAssignSubtitleProfileProcedure is the fully-qualified name of the
-	// SubtitleService's AssignSubtitleProfile RPC.
+	// SubtitleServiceAssignSubtitleProfileProcedure is the procedure name of the SubtitleService's
+	// AssignSubtitleProfile RPC.
 	SubtitleServiceAssignSubtitleProfileProcedure = "/mavio.acquisition.v1.SubtitleService/AssignSubtitleProfile"
-	// SubtitleServiceListSubtitleProfileAssignmentsProcedure is the fully-qualified name of the
+	// SubtitleServiceListSubtitleProfileAssignmentsProcedure is the procedure name of the
 	// SubtitleService's ListSubtitleProfileAssignments RPC.
 	SubtitleServiceListSubtitleProfileAssignmentsProcedure = "/mavio.acquisition.v1.SubtitleService/ListSubtitleProfileAssignments"
-	// SubtitleServiceGetSubtitleSettingsProcedure is the fully-qualified name of the SubtitleService's
+	// SubtitleServiceGetSubtitleSettingsProcedure is the procedure name of the SubtitleService's
 	// GetSubtitleSettings RPC.
 	SubtitleServiceGetSubtitleSettingsProcedure = "/mavio.acquisition.v1.SubtitleService/GetSubtitleSettings"
-	// SubtitleServiceUpdateSubtitleSettingsProcedure is the fully-qualified name of the
-	// SubtitleService's UpdateSubtitleSettings RPC.
+	// SubtitleServiceUpdateSubtitleSettingsProcedure is the procedure name of the SubtitleService's
+	// UpdateSubtitleSettings RPC.
 	SubtitleServiceUpdateSubtitleSettingsProcedure = "/mavio.acquisition.v1.SubtitleService/UpdateSubtitleSettings"
-	// SubtitleServiceListSubtitleProvidersProcedure is the fully-qualified name of the
-	// SubtitleService's ListSubtitleProviders RPC.
+	// SubtitleServiceListSubtitleProvidersProcedure is the procedure name of the SubtitleService's
+	// ListSubtitleProviders RPC.
 	SubtitleServiceListSubtitleProvidersProcedure = "/mavio.acquisition.v1.SubtitleService/ListSubtitleProviders"
-	// SubtitleServiceListWantedSubtitlesProcedure is the fully-qualified name of the SubtitleService's
+	// SubtitleServiceListWantedSubtitlesProcedure is the procedure name of the SubtitleService's
 	// ListWantedSubtitles RPC.
 	SubtitleServiceListWantedSubtitlesProcedure = "/mavio.acquisition.v1.SubtitleService/ListWantedSubtitles"
-	// SubtitleServiceSearchWantedSubtitlesProcedure is the fully-qualified name of the
-	// SubtitleService's SearchWantedSubtitles RPC.
+	// SubtitleServiceSearchWantedSubtitlesProcedure is the procedure name of the SubtitleService's
+	// SearchWantedSubtitles RPC.
 	SubtitleServiceSearchWantedSubtitlesProcedure = "/mavio.acquisition.v1.SubtitleService/SearchWantedSubtitles"
-	// SubtitleServiceUpgradeSubtitlesProcedure is the fully-qualified name of the SubtitleService's
+	// SubtitleServiceUpgradeSubtitlesProcedure is the procedure name of the SubtitleService's
 	// UpgradeSubtitles RPC.
 	SubtitleServiceUpgradeSubtitlesProcedure = "/mavio.acquisition.v1.SubtitleService/UpgradeSubtitles"
-	// SubtitleServiceGetItemSubtitlesProcedure is the fully-qualified name of the SubtitleService's
+	// SubtitleServiceGetItemSubtitlesProcedure is the procedure name of the SubtitleService's
 	// GetItemSubtitles RPC.
 	SubtitleServiceGetItemSubtitlesProcedure = "/mavio.acquisition.v1.SubtitleService/GetItemSubtitles"
-	// SubtitleServiceSearchItemSubtitlesProcedure is the fully-qualified name of the SubtitleService's
+	// SubtitleServiceSearchItemSubtitlesProcedure is the procedure name of the SubtitleService's
 	// SearchItemSubtitles RPC.
 	SubtitleServiceSearchItemSubtitlesProcedure = "/mavio.acquisition.v1.SubtitleService/SearchItemSubtitles"
-	// SubtitleServiceDownloadItemSubtitleProcedure is the fully-qualified name of the SubtitleService's
+	// SubtitleServiceDownloadItemSubtitleProcedure is the procedure name of the SubtitleService's
 	// DownloadItemSubtitle RPC.
 	SubtitleServiceDownloadItemSubtitleProcedure = "/mavio.acquisition.v1.SubtitleService/DownloadItemSubtitle"
-	// SubtitleServiceUploadSubtitleProcedure is the fully-qualified name of the SubtitleService's
+	// SubtitleServiceUploadSubtitleProcedure is the procedure name of the SubtitleService's
 	// UploadSubtitle RPC.
 	SubtitleServiceUploadSubtitleProcedure = "/mavio.acquisition.v1.SubtitleService/UploadSubtitle"
-	// SubtitleServiceExtractSubtitleProcedure is the fully-qualified name of the SubtitleService's
+	// SubtitleServiceExtractSubtitleProcedure is the procedure name of the SubtitleService's
 	// ExtractSubtitle RPC.
 	SubtitleServiceExtractSubtitleProcedure = "/mavio.acquisition.v1.SubtitleService/ExtractSubtitle"
-	// SubtitleServiceDeleteSubtitleProcedure is the fully-qualified name of the SubtitleService's
+	// SubtitleServiceDeleteSubtitleProcedure is the procedure name of the SubtitleService's
 	// DeleteSubtitle RPC.
 	SubtitleServiceDeleteSubtitleProcedure = "/mavio.acquisition.v1.SubtitleService/DeleteSubtitle"
-	// SubtitleServiceModifySubtitleProcedure is the fully-qualified name of the SubtitleService's
+	// SubtitleServiceModifySubtitleProcedure is the procedure name of the SubtitleService's
 	// ModifySubtitle RPC.
 	SubtitleServiceModifySubtitleProcedure = "/mavio.acquisition.v1.SubtitleService/ModifySubtitle"
-	// SubtitleServiceSyncSubtitleProcedure is the fully-qualified name of the SubtitleService's
-	// SyncSubtitle RPC.
+	// SubtitleServiceSyncSubtitleProcedure is the procedure name of the SubtitleService's SyncSubtitle
+	// RPC.
 	SubtitleServiceSyncSubtitleProcedure = "/mavio.acquisition.v1.SubtitleService/SyncSubtitle"
-	// SubtitleServiceTranslateSubtitleProcedure is the fully-qualified name of the SubtitleService's
+	// SubtitleServiceTranslateSubtitleProcedure is the procedure name of the SubtitleService's
 	// TranslateSubtitle RPC.
 	SubtitleServiceTranslateSubtitleProcedure = "/mavio.acquisition.v1.SubtitleService/TranslateSubtitle"
-	// SubtitleServiceTranscribeSubtitlesProcedure is the fully-qualified name of the SubtitleService's
+	// SubtitleServiceTranscribeSubtitlesProcedure is the procedure name of the SubtitleService's
 	// TranscribeSubtitles RPC.
 	SubtitleServiceTranscribeSubtitlesProcedure = "/mavio.acquisition.v1.SubtitleService/TranscribeSubtitles"
-	// SubtitleServiceListSubtitleTranscriptionsProcedure is the fully-qualified name of the
-	// SubtitleService's ListSubtitleTranscriptions RPC.
+	// SubtitleServiceListSubtitleTranscriptionsProcedure is the procedure name of the SubtitleService's
+	// ListSubtitleTranscriptions RPC.
 	SubtitleServiceListSubtitleTranscriptionsProcedure = "/mavio.acquisition.v1.SubtitleService/ListSubtitleTranscriptions"
-	// SubtitleServiceGetSubtitleTranscriptionProcedure is the fully-qualified name of the
-	// SubtitleService's GetSubtitleTranscription RPC.
+	// SubtitleServiceGetSubtitleTranscriptionProcedure is the procedure name of the SubtitleService's
+	// GetSubtitleTranscription RPC.
 	SubtitleServiceGetSubtitleTranscriptionProcedure = "/mavio.acquisition.v1.SubtitleService/GetSubtitleTranscription"
-	// SubtitleServiceRetrySubtitleTranscriptionProcedure is the fully-qualified name of the
-	// SubtitleService's RetrySubtitleTranscription RPC.
+	// SubtitleServiceRetrySubtitleTranscriptionProcedure is the procedure name of the SubtitleService's
+	// RetrySubtitleTranscription RPC.
 	SubtitleServiceRetrySubtitleTranscriptionProcedure = "/mavio.acquisition.v1.SubtitleService/RetrySubtitleTranscription"
-	// SubtitleServiceCancelSubtitleTranscriptionProcedure is the fully-qualified name of the
+	// SubtitleServiceCancelSubtitleTranscriptionProcedure is the procedure name of the
 	// SubtitleService's CancelSubtitleTranscription RPC.
 	SubtitleServiceCancelSubtitleTranscriptionProcedure = "/mavio.acquisition.v1.SubtitleService/CancelSubtitleTranscription"
-	// SubtitleServiceProofreadSubtitleProcedure is the fully-qualified name of the SubtitleService's
+	// SubtitleServiceProofreadSubtitleProcedure is the procedure name of the SubtitleService's
 	// ProofreadSubtitle RPC.
 	SubtitleServiceProofreadSubtitleProcedure = "/mavio.acquisition.v1.SubtitleService/ProofreadSubtitle"
-	// SubtitleServiceGetSubtitleTranslationStatisticsProcedure is the fully-qualified name of the
+	// SubtitleServiceGetSubtitleTranslationStatisticsProcedure is the procedure name of the
 	// SubtitleService's GetSubtitleTranslationStatistics RPC.
 	SubtitleServiceGetSubtitleTranslationStatisticsProcedure = "/mavio.acquisition.v1.SubtitleService/GetSubtitleTranslationStatistics"
-	// SubtitleServiceListSubtitleTranslatorsProcedure is the fully-qualified name of the
-	// SubtitleService's ListSubtitleTranslators RPC.
+	// SubtitleServiceListSubtitleTranslatorsProcedure is the procedure name of the SubtitleService's
+	// ListSubtitleTranslators RPC.
 	SubtitleServiceListSubtitleTranslatorsProcedure = "/mavio.acquisition.v1.SubtitleService/ListSubtitleTranslators"
-	// SubtitleServiceBlocklistSubtitleProcedure is the fully-qualified name of the SubtitleService's
+	// SubtitleServiceBlocklistSubtitleProcedure is the procedure name of the SubtitleService's
 	// BlocklistSubtitle RPC.
 	SubtitleServiceBlocklistSubtitleProcedure = "/mavio.acquisition.v1.SubtitleService/BlocklistSubtitle"
-	// SubtitleServiceListSubtitleHistoryProcedure is the fully-qualified name of the SubtitleService's
+	// SubtitleServiceListSubtitleHistoryProcedure is the procedure name of the SubtitleService's
 	// ListSubtitleHistory RPC.
 	SubtitleServiceListSubtitleHistoryProcedure = "/mavio.acquisition.v1.SubtitleService/ListSubtitleHistory"
-	// SubtitleServiceListSubtitleBlocklistProcedure is the fully-qualified name of the
-	// SubtitleService's ListSubtitleBlocklist RPC.
+	// SubtitleServiceListSubtitleBlocklistProcedure is the procedure name of the SubtitleService's
+	// ListSubtitleBlocklist RPC.
 	SubtitleServiceListSubtitleBlocklistProcedure = "/mavio.acquisition.v1.SubtitleService/ListSubtitleBlocklist"
-	// SubtitleServiceDeleteSubtitleBlocklistProcedure is the fully-qualified name of the
-	// SubtitleService's DeleteSubtitleBlocklist RPC.
+	// SubtitleServiceDeleteSubtitleBlocklistProcedure is the procedure name of the SubtitleService's
+	// DeleteSubtitleBlocklist RPC.
 	SubtitleServiceDeleteSubtitleBlocklistProcedure = "/mavio.acquisition.v1.SubtitleService/DeleteSubtitleBlocklist"
+)
+
+var (
+	subtitleServiceListSubtitleProfilesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("ListSubtitleProfiles"),
+			Procedure:        SubtitleServiceListSubtitleProfilesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	subtitleServiceCreateSubtitleProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("CreateSubtitleProfile"),
+			Procedure:  SubtitleServiceCreateSubtitleProfileProcedure,
+		}
+	})
+	subtitleServiceUpdateSubtitleProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("UpdateSubtitleProfile"),
+			Procedure:        SubtitleServiceUpdateSubtitleProfileProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	subtitleServiceDeleteSubtitleProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("DeleteSubtitleProfile"),
+			Procedure:        SubtitleServiceDeleteSubtitleProfileProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	subtitleServiceAssignSubtitleProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("AssignSubtitleProfile"),
+			Procedure:        SubtitleServiceAssignSubtitleProfileProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	subtitleServiceListSubtitleProfileAssignmentsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("ListSubtitleProfileAssignments"),
+			Procedure:        SubtitleServiceListSubtitleProfileAssignmentsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	subtitleServiceGetSubtitleSettingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("GetSubtitleSettings"),
+			Procedure:        SubtitleServiceGetSubtitleSettingsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	subtitleServiceUpdateSubtitleSettingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("UpdateSubtitleSettings"),
+			Procedure:        SubtitleServiceUpdateSubtitleSettingsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	subtitleServiceListSubtitleProvidersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("ListSubtitleProviders"),
+			Procedure:        SubtitleServiceListSubtitleProvidersProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	subtitleServiceListWantedSubtitlesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("ListWantedSubtitles"),
+			Procedure:        SubtitleServiceListWantedSubtitlesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	subtitleServiceSearchWantedSubtitlesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("SearchWantedSubtitles"),
+			Procedure:  SubtitleServiceSearchWantedSubtitlesProcedure,
+		}
+	})
+	subtitleServiceUpgradeSubtitlesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("UpgradeSubtitles"),
+			Procedure:  SubtitleServiceUpgradeSubtitlesProcedure,
+		}
+	})
+	subtitleServiceGetItemSubtitlesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("GetItemSubtitles"),
+			Procedure:        SubtitleServiceGetItemSubtitlesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	subtitleServiceSearchItemSubtitlesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("SearchItemSubtitles"),
+			Procedure:        SubtitleServiceSearchItemSubtitlesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	subtitleServiceDownloadItemSubtitleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("DownloadItemSubtitle"),
+			Procedure:  SubtitleServiceDownloadItemSubtitleProcedure,
+		}
+	})
+	subtitleServiceUploadSubtitleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("UploadSubtitle"),
+			Procedure:  SubtitleServiceUploadSubtitleProcedure,
+		}
+	})
+	subtitleServiceExtractSubtitleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("ExtractSubtitle"),
+			Procedure:  SubtitleServiceExtractSubtitleProcedure,
+		}
+	})
+	subtitleServiceDeleteSubtitleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("DeleteSubtitle"),
+			Procedure:        SubtitleServiceDeleteSubtitleProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	subtitleServiceModifySubtitleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("ModifySubtitle"),
+			Procedure:  SubtitleServiceModifySubtitleProcedure,
+		}
+	})
+	subtitleServiceSyncSubtitleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("SyncSubtitle"),
+			Procedure:  SubtitleServiceSyncSubtitleProcedure,
+		}
+	})
+	subtitleServiceTranslateSubtitleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("TranslateSubtitle"),
+			Procedure:  SubtitleServiceTranslateSubtitleProcedure,
+		}
+	})
+	subtitleServiceTranscribeSubtitlesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("TranscribeSubtitles"),
+			Procedure:  SubtitleServiceTranscribeSubtitlesProcedure,
+		}
+	})
+	subtitleServiceListSubtitleTranscriptionsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("ListSubtitleTranscriptions"),
+			Procedure:        SubtitleServiceListSubtitleTranscriptionsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	subtitleServiceGetSubtitleTranscriptionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("GetSubtitleTranscription"),
+			Procedure:        SubtitleServiceGetSubtitleTranscriptionProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	subtitleServiceRetrySubtitleTranscriptionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("RetrySubtitleTranscription"),
+			Procedure:  SubtitleServiceRetrySubtitleTranscriptionProcedure,
+		}
+	})
+	subtitleServiceCancelSubtitleTranscriptionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("CancelSubtitleTranscription"),
+			Procedure:  SubtitleServiceCancelSubtitleTranscriptionProcedure,
+		}
+	})
+	subtitleServiceProofreadSubtitleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("ProofreadSubtitle"),
+			Procedure:  SubtitleServiceProofreadSubtitleProcedure,
+		}
+	})
+	subtitleServiceGetSubtitleTranslationStatisticsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("GetSubtitleTranslationStatistics"),
+			Procedure:        SubtitleServiceGetSubtitleTranslationStatisticsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	subtitleServiceListSubtitleTranslatorsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("ListSubtitleTranslators"),
+			Procedure:        SubtitleServiceListSubtitleTranslatorsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	subtitleServiceBlocklistSubtitleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("BlocklistSubtitle"),
+			Procedure:  SubtitleServiceBlocklistSubtitleProcedure,
+		}
+	})
+	subtitleServiceListSubtitleHistorySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("ListSubtitleHistory"),
+			Procedure:        SubtitleServiceListSubtitleHistoryProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	subtitleServiceListSubtitleBlocklistSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("ListSubtitleBlocklist"),
+			Procedure:        SubtitleServiceListSubtitleBlocklistProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	subtitleServiceDeleteSubtitleBlocklistSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods().ByName("DeleteSubtitleBlocklist"),
+			Procedure:        SubtitleServiceDeleteSubtitleBlocklistProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
 )
 
 // SubtitleServiceClient is a client for the mavio.acquisition.v1.SubtitleService service.
@@ -242,571 +486,9 @@ type SubtitleServiceClient interface {
 }
 
 // NewSubtitleServiceClient constructs a client for the mavio.acquisition.v1.SubtitleService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewSubtitleServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) SubtitleServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	subtitleServiceMethods := v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods()
-	return &subtitleServiceClient{
-		listSubtitleProfiles: connect.NewClient[v1.ListSubtitleProfilesRequest, v1.ListSubtitleProfilesResponse](
-			httpClient,
-			baseURL+SubtitleServiceListSubtitleProfilesProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("ListSubtitleProfiles")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		createSubtitleProfile: connect.NewClient[v1.CreateSubtitleProfileRequest, v1.CreateSubtitleProfileResponse](
-			httpClient,
-			baseURL+SubtitleServiceCreateSubtitleProfileProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("CreateSubtitleProfile")),
-			connect.WithClientOptions(opts...),
-		),
-		updateSubtitleProfile: connect.NewClient[v1.UpdateSubtitleProfileRequest, v1.UpdateSubtitleProfileResponse](
-			httpClient,
-			baseURL+SubtitleServiceUpdateSubtitleProfileProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("UpdateSubtitleProfile")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		deleteSubtitleProfile: connect.NewClient[v1.DeleteSubtitleProfileRequest, v1.DeleteSubtitleProfileResponse](
-			httpClient,
-			baseURL+SubtitleServiceDeleteSubtitleProfileProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("DeleteSubtitleProfile")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		assignSubtitleProfile: connect.NewClient[v1.AssignSubtitleProfileRequest, v1.AssignSubtitleProfileResponse](
-			httpClient,
-			baseURL+SubtitleServiceAssignSubtitleProfileProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("AssignSubtitleProfile")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		listSubtitleProfileAssignments: connect.NewClient[v1.ListSubtitleProfileAssignmentsRequest, v1.ListSubtitleProfileAssignmentsResponse](
-			httpClient,
-			baseURL+SubtitleServiceListSubtitleProfileAssignmentsProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("ListSubtitleProfileAssignments")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getSubtitleSettings: connect.NewClient[v1.GetSubtitleSettingsRequest, v1.GetSubtitleSettingsResponse](
-			httpClient,
-			baseURL+SubtitleServiceGetSubtitleSettingsProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("GetSubtitleSettings")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		updateSubtitleSettings: connect.NewClient[v1.UpdateSubtitleSettingsRequest, v1.UpdateSubtitleSettingsResponse](
-			httpClient,
-			baseURL+SubtitleServiceUpdateSubtitleSettingsProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("UpdateSubtitleSettings")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		listSubtitleProviders: connect.NewClient[v1.ListSubtitleProvidersRequest, v1.ListSubtitleProvidersResponse](
-			httpClient,
-			baseURL+SubtitleServiceListSubtitleProvidersProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("ListSubtitleProviders")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listWantedSubtitles: connect.NewClient[v1.ListWantedSubtitlesRequest, v1.ListWantedSubtitlesResponse](
-			httpClient,
-			baseURL+SubtitleServiceListWantedSubtitlesProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("ListWantedSubtitles")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		searchWantedSubtitles: connect.NewClient[v1.SearchWantedSubtitlesRequest, v1.SearchWantedSubtitlesResponse](
-			httpClient,
-			baseURL+SubtitleServiceSearchWantedSubtitlesProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("SearchWantedSubtitles")),
-			connect.WithClientOptions(opts...),
-		),
-		upgradeSubtitles: connect.NewClient[v1.UpgradeSubtitlesRequest, v1.UpgradeSubtitlesResponse](
-			httpClient,
-			baseURL+SubtitleServiceUpgradeSubtitlesProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("UpgradeSubtitles")),
-			connect.WithClientOptions(opts...),
-		),
-		getItemSubtitles: connect.NewClient[v1.GetItemSubtitlesRequest, v1.GetItemSubtitlesResponse](
-			httpClient,
-			baseURL+SubtitleServiceGetItemSubtitlesProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("GetItemSubtitles")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		searchItemSubtitles: connect.NewClient[v1.SearchItemSubtitlesRequest, v1.SearchItemSubtitlesResponse](
-			httpClient,
-			baseURL+SubtitleServiceSearchItemSubtitlesProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("SearchItemSubtitles")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		downloadItemSubtitle: connect.NewClient[v1.DownloadItemSubtitleRequest, v1.DownloadItemSubtitleResponse](
-			httpClient,
-			baseURL+SubtitleServiceDownloadItemSubtitleProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("DownloadItemSubtitle")),
-			connect.WithClientOptions(opts...),
-		),
-		uploadSubtitle: connect.NewClient[v1.UploadSubtitleRequest, v1.UploadSubtitleResponse](
-			httpClient,
-			baseURL+SubtitleServiceUploadSubtitleProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("UploadSubtitle")),
-			connect.WithClientOptions(opts...),
-		),
-		extractSubtitle: connect.NewClient[v1.ExtractSubtitleRequest, v1.ExtractSubtitleResponse](
-			httpClient,
-			baseURL+SubtitleServiceExtractSubtitleProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("ExtractSubtitle")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteSubtitle: connect.NewClient[v1.DeleteSubtitleRequest, v1.DeleteSubtitleResponse](
-			httpClient,
-			baseURL+SubtitleServiceDeleteSubtitleProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("DeleteSubtitle")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		modifySubtitle: connect.NewClient[v1.ModifySubtitleRequest, v1.ModifySubtitleResponse](
-			httpClient,
-			baseURL+SubtitleServiceModifySubtitleProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("ModifySubtitle")),
-			connect.WithClientOptions(opts...),
-		),
-		syncSubtitle: connect.NewClient[v1.SyncSubtitleRequest, v1.SyncSubtitleResponse](
-			httpClient,
-			baseURL+SubtitleServiceSyncSubtitleProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("SyncSubtitle")),
-			connect.WithClientOptions(opts...),
-		),
-		translateSubtitle: connect.NewClient[v1.TranslateSubtitleRequest, v1.TranslateSubtitleResponse](
-			httpClient,
-			baseURL+SubtitleServiceTranslateSubtitleProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("TranslateSubtitle")),
-			connect.WithClientOptions(opts...),
-		),
-		transcribeSubtitles: connect.NewClient[v1.TranscribeSubtitlesRequest, v1.TranscribeSubtitlesResponse](
-			httpClient,
-			baseURL+SubtitleServiceTranscribeSubtitlesProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("TranscribeSubtitles")),
-			connect.WithClientOptions(opts...),
-		),
-		listSubtitleTranscriptions: connect.NewClient[v1.ListSubtitleTranscriptionsRequest, v1.ListSubtitleTranscriptionsResponse](
-			httpClient,
-			baseURL+SubtitleServiceListSubtitleTranscriptionsProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("ListSubtitleTranscriptions")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getSubtitleTranscription: connect.NewClient[v1.GetSubtitleTranscriptionRequest, v1.GetSubtitleTranscriptionResponse](
-			httpClient,
-			baseURL+SubtitleServiceGetSubtitleTranscriptionProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("GetSubtitleTranscription")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		retrySubtitleTranscription: connect.NewClient[v1.RetrySubtitleTranscriptionRequest, v1.RetrySubtitleTranscriptionResponse](
-			httpClient,
-			baseURL+SubtitleServiceRetrySubtitleTranscriptionProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("RetrySubtitleTranscription")),
-			connect.WithClientOptions(opts...),
-		),
-		cancelSubtitleTranscription: connect.NewClient[v1.CancelSubtitleTranscriptionRequest, v1.CancelSubtitleTranscriptionResponse](
-			httpClient,
-			baseURL+SubtitleServiceCancelSubtitleTranscriptionProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("CancelSubtitleTranscription")),
-			connect.WithClientOptions(opts...),
-		),
-		proofreadSubtitle: connect.NewClient[v1.ProofreadSubtitleRequest, v1.ProofreadSubtitleResponse](
-			httpClient,
-			baseURL+SubtitleServiceProofreadSubtitleProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("ProofreadSubtitle")),
-			connect.WithClientOptions(opts...),
-		),
-		getSubtitleTranslationStatistics: connect.NewClient[v1.GetSubtitleTranslationStatisticsRequest, v1.GetSubtitleTranslationStatisticsResponse](
-			httpClient,
-			baseURL+SubtitleServiceGetSubtitleTranslationStatisticsProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("GetSubtitleTranslationStatistics")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listSubtitleTranslators: connect.NewClient[v1.ListSubtitleTranslatorsRequest, v1.ListSubtitleTranslatorsResponse](
-			httpClient,
-			baseURL+SubtitleServiceListSubtitleTranslatorsProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("ListSubtitleTranslators")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		blocklistSubtitle: connect.NewClient[v1.BlocklistSubtitleRequest, v1.BlocklistSubtitleResponse](
-			httpClient,
-			baseURL+SubtitleServiceBlocklistSubtitleProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("BlocklistSubtitle")),
-			connect.WithClientOptions(opts...),
-		),
-		listSubtitleHistory: connect.NewClient[v1.ListSubtitleHistoryRequest, v1.ListSubtitleHistoryResponse](
-			httpClient,
-			baseURL+SubtitleServiceListSubtitleHistoryProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("ListSubtitleHistory")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listSubtitleBlocklist: connect.NewClient[v1.ListSubtitleBlocklistRequest, v1.ListSubtitleBlocklistResponse](
-			httpClient,
-			baseURL+SubtitleServiceListSubtitleBlocklistProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("ListSubtitleBlocklist")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		deleteSubtitleBlocklist: connect.NewClient[v1.DeleteSubtitleBlocklistRequest, v1.DeleteSubtitleBlocklistResponse](
-			httpClient,
-			baseURL+SubtitleServiceDeleteSubtitleBlocklistProcedure,
-			connect.WithSchema(subtitleServiceMethods.ByName("DeleteSubtitleBlocklist")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// subtitleServiceClient implements SubtitleServiceClient.
-type subtitleServiceClient struct {
-	listSubtitleProfiles             *connect.Client[v1.ListSubtitleProfilesRequest, v1.ListSubtitleProfilesResponse]
-	createSubtitleProfile            *connect.Client[v1.CreateSubtitleProfileRequest, v1.CreateSubtitleProfileResponse]
-	updateSubtitleProfile            *connect.Client[v1.UpdateSubtitleProfileRequest, v1.UpdateSubtitleProfileResponse]
-	deleteSubtitleProfile            *connect.Client[v1.DeleteSubtitleProfileRequest, v1.DeleteSubtitleProfileResponse]
-	assignSubtitleProfile            *connect.Client[v1.AssignSubtitleProfileRequest, v1.AssignSubtitleProfileResponse]
-	listSubtitleProfileAssignments   *connect.Client[v1.ListSubtitleProfileAssignmentsRequest, v1.ListSubtitleProfileAssignmentsResponse]
-	getSubtitleSettings              *connect.Client[v1.GetSubtitleSettingsRequest, v1.GetSubtitleSettingsResponse]
-	updateSubtitleSettings           *connect.Client[v1.UpdateSubtitleSettingsRequest, v1.UpdateSubtitleSettingsResponse]
-	listSubtitleProviders            *connect.Client[v1.ListSubtitleProvidersRequest, v1.ListSubtitleProvidersResponse]
-	listWantedSubtitles              *connect.Client[v1.ListWantedSubtitlesRequest, v1.ListWantedSubtitlesResponse]
-	searchWantedSubtitles            *connect.Client[v1.SearchWantedSubtitlesRequest, v1.SearchWantedSubtitlesResponse]
-	upgradeSubtitles                 *connect.Client[v1.UpgradeSubtitlesRequest, v1.UpgradeSubtitlesResponse]
-	getItemSubtitles                 *connect.Client[v1.GetItemSubtitlesRequest, v1.GetItemSubtitlesResponse]
-	searchItemSubtitles              *connect.Client[v1.SearchItemSubtitlesRequest, v1.SearchItemSubtitlesResponse]
-	downloadItemSubtitle             *connect.Client[v1.DownloadItemSubtitleRequest, v1.DownloadItemSubtitleResponse]
-	uploadSubtitle                   *connect.Client[v1.UploadSubtitleRequest, v1.UploadSubtitleResponse]
-	extractSubtitle                  *connect.Client[v1.ExtractSubtitleRequest, v1.ExtractSubtitleResponse]
-	deleteSubtitle                   *connect.Client[v1.DeleteSubtitleRequest, v1.DeleteSubtitleResponse]
-	modifySubtitle                   *connect.Client[v1.ModifySubtitleRequest, v1.ModifySubtitleResponse]
-	syncSubtitle                     *connect.Client[v1.SyncSubtitleRequest, v1.SyncSubtitleResponse]
-	translateSubtitle                *connect.Client[v1.TranslateSubtitleRequest, v1.TranslateSubtitleResponse]
-	transcribeSubtitles              *connect.Client[v1.TranscribeSubtitlesRequest, v1.TranscribeSubtitlesResponse]
-	listSubtitleTranscriptions       *connect.Client[v1.ListSubtitleTranscriptionsRequest, v1.ListSubtitleTranscriptionsResponse]
-	getSubtitleTranscription         *connect.Client[v1.GetSubtitleTranscriptionRequest, v1.GetSubtitleTranscriptionResponse]
-	retrySubtitleTranscription       *connect.Client[v1.RetrySubtitleTranscriptionRequest, v1.RetrySubtitleTranscriptionResponse]
-	cancelSubtitleTranscription      *connect.Client[v1.CancelSubtitleTranscriptionRequest, v1.CancelSubtitleTranscriptionResponse]
-	proofreadSubtitle                *connect.Client[v1.ProofreadSubtitleRequest, v1.ProofreadSubtitleResponse]
-	getSubtitleTranslationStatistics *connect.Client[v1.GetSubtitleTranslationStatisticsRequest, v1.GetSubtitleTranslationStatisticsResponse]
-	listSubtitleTranslators          *connect.Client[v1.ListSubtitleTranslatorsRequest, v1.ListSubtitleTranslatorsResponse]
-	blocklistSubtitle                *connect.Client[v1.BlocklistSubtitleRequest, v1.BlocklistSubtitleResponse]
-	listSubtitleHistory              *connect.Client[v1.ListSubtitleHistoryRequest, v1.ListSubtitleHistoryResponse]
-	listSubtitleBlocklist            *connect.Client[v1.ListSubtitleBlocklistRequest, v1.ListSubtitleBlocklistResponse]
-	deleteSubtitleBlocklist          *connect.Client[v1.DeleteSubtitleBlocklistRequest, v1.DeleteSubtitleBlocklistResponse]
-}
-
-// ListSubtitleProfiles calls mavio.acquisition.v1.SubtitleService.ListSubtitleProfiles.
-func (c *subtitleServiceClient) ListSubtitleProfiles(ctx context.Context, req *v1.ListSubtitleProfilesRequest) (*v1.ListSubtitleProfilesResponse, error) {
-	response, err := c.listSubtitleProfiles.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateSubtitleProfile calls mavio.acquisition.v1.SubtitleService.CreateSubtitleProfile.
-func (c *subtitleServiceClient) CreateSubtitleProfile(ctx context.Context, req *v1.CreateSubtitleProfileRequest) (*v1.CreateSubtitleProfileResponse, error) {
-	response, err := c.createSubtitleProfile.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateSubtitleProfile calls mavio.acquisition.v1.SubtitleService.UpdateSubtitleProfile.
-func (c *subtitleServiceClient) UpdateSubtitleProfile(ctx context.Context, req *v1.UpdateSubtitleProfileRequest) (*v1.UpdateSubtitleProfileResponse, error) {
-	response, err := c.updateSubtitleProfile.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteSubtitleProfile calls mavio.acquisition.v1.SubtitleService.DeleteSubtitleProfile.
-func (c *subtitleServiceClient) DeleteSubtitleProfile(ctx context.Context, req *v1.DeleteSubtitleProfileRequest) (*v1.DeleteSubtitleProfileResponse, error) {
-	response, err := c.deleteSubtitleProfile.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AssignSubtitleProfile calls mavio.acquisition.v1.SubtitleService.AssignSubtitleProfile.
-func (c *subtitleServiceClient) AssignSubtitleProfile(ctx context.Context, req *v1.AssignSubtitleProfileRequest) (*v1.AssignSubtitleProfileResponse, error) {
-	response, err := c.assignSubtitleProfile.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListSubtitleProfileAssignments calls
-// mavio.acquisition.v1.SubtitleService.ListSubtitleProfileAssignments.
-func (c *subtitleServiceClient) ListSubtitleProfileAssignments(ctx context.Context, req *v1.ListSubtitleProfileAssignmentsRequest) (*v1.ListSubtitleProfileAssignmentsResponse, error) {
-	response, err := c.listSubtitleProfileAssignments.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetSubtitleSettings calls mavio.acquisition.v1.SubtitleService.GetSubtitleSettings.
-func (c *subtitleServiceClient) GetSubtitleSettings(ctx context.Context, req *v1.GetSubtitleSettingsRequest) (*v1.GetSubtitleSettingsResponse, error) {
-	response, err := c.getSubtitleSettings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateSubtitleSettings calls mavio.acquisition.v1.SubtitleService.UpdateSubtitleSettings.
-func (c *subtitleServiceClient) UpdateSubtitleSettings(ctx context.Context, req *v1.UpdateSubtitleSettingsRequest) (*v1.UpdateSubtitleSettingsResponse, error) {
-	response, err := c.updateSubtitleSettings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListSubtitleProviders calls mavio.acquisition.v1.SubtitleService.ListSubtitleProviders.
-func (c *subtitleServiceClient) ListSubtitleProviders(ctx context.Context, req *v1.ListSubtitleProvidersRequest) (*v1.ListSubtitleProvidersResponse, error) {
-	response, err := c.listSubtitleProviders.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListWantedSubtitles calls mavio.acquisition.v1.SubtitleService.ListWantedSubtitles.
-func (c *subtitleServiceClient) ListWantedSubtitles(ctx context.Context, req *v1.ListWantedSubtitlesRequest) (*v1.ListWantedSubtitlesResponse, error) {
-	response, err := c.listWantedSubtitles.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SearchWantedSubtitles calls mavio.acquisition.v1.SubtitleService.SearchWantedSubtitles.
-func (c *subtitleServiceClient) SearchWantedSubtitles(ctx context.Context, req *v1.SearchWantedSubtitlesRequest) (*v1.SearchWantedSubtitlesResponse, error) {
-	response, err := c.searchWantedSubtitles.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpgradeSubtitles calls mavio.acquisition.v1.SubtitleService.UpgradeSubtitles.
-func (c *subtitleServiceClient) UpgradeSubtitles(ctx context.Context, req *v1.UpgradeSubtitlesRequest) (*v1.UpgradeSubtitlesResponse, error) {
-	response, err := c.upgradeSubtitles.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetItemSubtitles calls mavio.acquisition.v1.SubtitleService.GetItemSubtitles.
-func (c *subtitleServiceClient) GetItemSubtitles(ctx context.Context, req *v1.GetItemSubtitlesRequest) (*v1.GetItemSubtitlesResponse, error) {
-	response, err := c.getItemSubtitles.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SearchItemSubtitles calls mavio.acquisition.v1.SubtitleService.SearchItemSubtitles.
-func (c *subtitleServiceClient) SearchItemSubtitles(ctx context.Context, req *v1.SearchItemSubtitlesRequest) (*v1.SearchItemSubtitlesResponse, error) {
-	response, err := c.searchItemSubtitles.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DownloadItemSubtitle calls mavio.acquisition.v1.SubtitleService.DownloadItemSubtitle.
-func (c *subtitleServiceClient) DownloadItemSubtitle(ctx context.Context, req *v1.DownloadItemSubtitleRequest) (*v1.DownloadItemSubtitleResponse, error) {
-	response, err := c.downloadItemSubtitle.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UploadSubtitle calls mavio.acquisition.v1.SubtitleService.UploadSubtitle.
-func (c *subtitleServiceClient) UploadSubtitle(ctx context.Context, req *v1.UploadSubtitleRequest) (*v1.UploadSubtitleResponse, error) {
-	response, err := c.uploadSubtitle.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ExtractSubtitle calls mavio.acquisition.v1.SubtitleService.ExtractSubtitle.
-func (c *subtitleServiceClient) ExtractSubtitle(ctx context.Context, req *v1.ExtractSubtitleRequest) (*v1.ExtractSubtitleResponse, error) {
-	response, err := c.extractSubtitle.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteSubtitle calls mavio.acquisition.v1.SubtitleService.DeleteSubtitle.
-func (c *subtitleServiceClient) DeleteSubtitle(ctx context.Context, req *v1.DeleteSubtitleRequest) (*v1.DeleteSubtitleResponse, error) {
-	response, err := c.deleteSubtitle.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ModifySubtitle calls mavio.acquisition.v1.SubtitleService.ModifySubtitle.
-func (c *subtitleServiceClient) ModifySubtitle(ctx context.Context, req *v1.ModifySubtitleRequest) (*v1.ModifySubtitleResponse, error) {
-	response, err := c.modifySubtitle.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SyncSubtitle calls mavio.acquisition.v1.SubtitleService.SyncSubtitle.
-func (c *subtitleServiceClient) SyncSubtitle(ctx context.Context, req *v1.SyncSubtitleRequest) (*v1.SyncSubtitleResponse, error) {
-	response, err := c.syncSubtitle.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// TranslateSubtitle calls mavio.acquisition.v1.SubtitleService.TranslateSubtitle.
-func (c *subtitleServiceClient) TranslateSubtitle(ctx context.Context, req *v1.TranslateSubtitleRequest) (*v1.TranslateSubtitleResponse, error) {
-	response, err := c.translateSubtitle.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// TranscribeSubtitles calls mavio.acquisition.v1.SubtitleService.TranscribeSubtitles.
-func (c *subtitleServiceClient) TranscribeSubtitles(ctx context.Context, req *v1.TranscribeSubtitlesRequest) (*v1.TranscribeSubtitlesResponse, error) {
-	response, err := c.transcribeSubtitles.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListSubtitleTranscriptions calls mavio.acquisition.v1.SubtitleService.ListSubtitleTranscriptions.
-func (c *subtitleServiceClient) ListSubtitleTranscriptions(ctx context.Context, req *v1.ListSubtitleTranscriptionsRequest) (*v1.ListSubtitleTranscriptionsResponse, error) {
-	response, err := c.listSubtitleTranscriptions.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetSubtitleTranscription calls mavio.acquisition.v1.SubtitleService.GetSubtitleTranscription.
-func (c *subtitleServiceClient) GetSubtitleTranscription(ctx context.Context, req *v1.GetSubtitleTranscriptionRequest) (*v1.GetSubtitleTranscriptionResponse, error) {
-	response, err := c.getSubtitleTranscription.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RetrySubtitleTranscription calls mavio.acquisition.v1.SubtitleService.RetrySubtitleTranscription.
-func (c *subtitleServiceClient) RetrySubtitleTranscription(ctx context.Context, req *v1.RetrySubtitleTranscriptionRequest) (*v1.RetrySubtitleTranscriptionResponse, error) {
-	response, err := c.retrySubtitleTranscription.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CancelSubtitleTranscription calls
-// mavio.acquisition.v1.SubtitleService.CancelSubtitleTranscription.
-func (c *subtitleServiceClient) CancelSubtitleTranscription(ctx context.Context, req *v1.CancelSubtitleTranscriptionRequest) (*v1.CancelSubtitleTranscriptionResponse, error) {
-	response, err := c.cancelSubtitleTranscription.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ProofreadSubtitle calls mavio.acquisition.v1.SubtitleService.ProofreadSubtitle.
-func (c *subtitleServiceClient) ProofreadSubtitle(ctx context.Context, req *v1.ProofreadSubtitleRequest) (*v1.ProofreadSubtitleResponse, error) {
-	response, err := c.proofreadSubtitle.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetSubtitleTranslationStatistics calls
-// mavio.acquisition.v1.SubtitleService.GetSubtitleTranslationStatistics.
-func (c *subtitleServiceClient) GetSubtitleTranslationStatistics(ctx context.Context, req *v1.GetSubtitleTranslationStatisticsRequest) (*v1.GetSubtitleTranslationStatisticsResponse, error) {
-	response, err := c.getSubtitleTranslationStatistics.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListSubtitleTranslators calls mavio.acquisition.v1.SubtitleService.ListSubtitleTranslators.
-func (c *subtitleServiceClient) ListSubtitleTranslators(ctx context.Context, req *v1.ListSubtitleTranslatorsRequest) (*v1.ListSubtitleTranslatorsResponse, error) {
-	response, err := c.listSubtitleTranslators.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// BlocklistSubtitle calls mavio.acquisition.v1.SubtitleService.BlocklistSubtitle.
-func (c *subtitleServiceClient) BlocklistSubtitle(ctx context.Context, req *v1.BlocklistSubtitleRequest) (*v1.BlocklistSubtitleResponse, error) {
-	response, err := c.blocklistSubtitle.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListSubtitleHistory calls mavio.acquisition.v1.SubtitleService.ListSubtitleHistory.
-func (c *subtitleServiceClient) ListSubtitleHistory(ctx context.Context, req *v1.ListSubtitleHistoryRequest) (*v1.ListSubtitleHistoryResponse, error) {
-	response, err := c.listSubtitleHistory.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListSubtitleBlocklist calls mavio.acquisition.v1.SubtitleService.ListSubtitleBlocklist.
-func (c *subtitleServiceClient) ListSubtitleBlocklist(ctx context.Context, req *v1.ListSubtitleBlocklistRequest) (*v1.ListSubtitleBlocklistResponse, error) {
-	response, err := c.listSubtitleBlocklist.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteSubtitleBlocklist calls mavio.acquisition.v1.SubtitleService.DeleteSubtitleBlocklist.
-func (c *subtitleServiceClient) DeleteSubtitleBlocklist(ctx context.Context, req *v1.DeleteSubtitleBlocklistRequest) (*v1.DeleteSubtitleBlocklistResponse, error) {
-	response, err := c.deleteSubtitleBlocklist.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// service. Multiple service clients may share a single connect.Client.
+func NewSubtitleServiceClient(client *connect.Client) SubtitleServiceClient {
+	return &subtitleServiceClient{client: client}
 }
 
 // SubtitleServiceHandler is an implementation of the mavio.acquisition.v1.SubtitleService service.
@@ -916,435 +598,844 @@ type SubtitleServiceHandler interface {
 	DeleteSubtitleBlocklist(context.Context, *v1.DeleteSubtitleBlocklistRequest) (*v1.DeleteSubtitleBlocklistResponse, error)
 }
 
-// NewSubtitleServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewSubtitleServiceHandler(svc SubtitleServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	subtitleServiceMethods := v1.File_mavio_acquisition_v1_subtitle_proto.Services().ByName("SubtitleService").Methods()
-	subtitleServiceListSubtitleProfilesHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceListSubtitleProfilesProcedure,
-		svc.ListSubtitleProfiles,
-		connect.WithSchema(subtitleServiceMethods.ByName("ListSubtitleProfiles")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterSubtitleServiceHandler registers svc as the mavio.acquisition.v1.SubtitleService
+// implementation on server.
+func RegisterSubtitleServiceHandler(server *connect.Server, svc SubtitleServiceHandler) {
+	adapter := subtitleServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: subtitleServiceListSubtitleProfilesSpec(), Handler: adapter.listSubtitleProfiles},
+		connect.Method{Spec: subtitleServiceCreateSubtitleProfileSpec(), Handler: adapter.createSubtitleProfile},
+		connect.Method{Spec: subtitleServiceUpdateSubtitleProfileSpec(), Handler: adapter.updateSubtitleProfile},
+		connect.Method{Spec: subtitleServiceDeleteSubtitleProfileSpec(), Handler: adapter.deleteSubtitleProfile},
+		connect.Method{Spec: subtitleServiceAssignSubtitleProfileSpec(), Handler: adapter.assignSubtitleProfile},
+		connect.Method{Spec: subtitleServiceListSubtitleProfileAssignmentsSpec(), Handler: adapter.listSubtitleProfileAssignments},
+		connect.Method{Spec: subtitleServiceGetSubtitleSettingsSpec(), Handler: adapter.getSubtitleSettings},
+		connect.Method{Spec: subtitleServiceUpdateSubtitleSettingsSpec(), Handler: adapter.updateSubtitleSettings},
+		connect.Method{Spec: subtitleServiceListSubtitleProvidersSpec(), Handler: adapter.listSubtitleProviders},
+		connect.Method{Spec: subtitleServiceListWantedSubtitlesSpec(), Handler: adapter.listWantedSubtitles},
+		connect.Method{Spec: subtitleServiceSearchWantedSubtitlesSpec(), Handler: adapter.searchWantedSubtitles},
+		connect.Method{Spec: subtitleServiceUpgradeSubtitlesSpec(), Handler: adapter.upgradeSubtitles},
+		connect.Method{Spec: subtitleServiceGetItemSubtitlesSpec(), Handler: adapter.getItemSubtitles},
+		connect.Method{Spec: subtitleServiceSearchItemSubtitlesSpec(), Handler: adapter.searchItemSubtitles},
+		connect.Method{Spec: subtitleServiceDownloadItemSubtitleSpec(), Handler: adapter.downloadItemSubtitle},
+		connect.Method{Spec: subtitleServiceUploadSubtitleSpec(), Handler: adapter.uploadSubtitle},
+		connect.Method{Spec: subtitleServiceExtractSubtitleSpec(), Handler: adapter.extractSubtitle},
+		connect.Method{Spec: subtitleServiceDeleteSubtitleSpec(), Handler: adapter.deleteSubtitle},
+		connect.Method{Spec: subtitleServiceModifySubtitleSpec(), Handler: adapter.modifySubtitle},
+		connect.Method{Spec: subtitleServiceSyncSubtitleSpec(), Handler: adapter.syncSubtitle},
+		connect.Method{Spec: subtitleServiceTranslateSubtitleSpec(), Handler: adapter.translateSubtitle},
+		connect.Method{Spec: subtitleServiceTranscribeSubtitlesSpec(), Handler: adapter.transcribeSubtitles},
+		connect.Method{Spec: subtitleServiceListSubtitleTranscriptionsSpec(), Handler: adapter.listSubtitleTranscriptions},
+		connect.Method{Spec: subtitleServiceGetSubtitleTranscriptionSpec(), Handler: adapter.getSubtitleTranscription},
+		connect.Method{Spec: subtitleServiceRetrySubtitleTranscriptionSpec(), Handler: adapter.retrySubtitleTranscription},
+		connect.Method{Spec: subtitleServiceCancelSubtitleTranscriptionSpec(), Handler: adapter.cancelSubtitleTranscription},
+		connect.Method{Spec: subtitleServiceProofreadSubtitleSpec(), Handler: adapter.proofreadSubtitle},
+		connect.Method{Spec: subtitleServiceGetSubtitleTranslationStatisticsSpec(), Handler: adapter.getSubtitleTranslationStatistics},
+		connect.Method{Spec: subtitleServiceListSubtitleTranslatorsSpec(), Handler: adapter.listSubtitleTranslators},
+		connect.Method{Spec: subtitleServiceBlocklistSubtitleSpec(), Handler: adapter.blocklistSubtitle},
+		connect.Method{Spec: subtitleServiceListSubtitleHistorySpec(), Handler: adapter.listSubtitleHistory},
+		connect.Method{Spec: subtitleServiceListSubtitleBlocklistSpec(), Handler: adapter.listSubtitleBlocklist},
+		connect.Method{Spec: subtitleServiceDeleteSubtitleBlocklistSpec(), Handler: adapter.deleteSubtitleBlocklist},
 	)
-	subtitleServiceCreateSubtitleProfileHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceCreateSubtitleProfileProcedure,
-		svc.CreateSubtitleProfile,
-		connect.WithSchema(subtitleServiceMethods.ByName("CreateSubtitleProfile")),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceUpdateSubtitleProfileHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceUpdateSubtitleProfileProcedure,
-		svc.UpdateSubtitleProfile,
-		connect.WithSchema(subtitleServiceMethods.ByName("UpdateSubtitleProfile")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceDeleteSubtitleProfileHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceDeleteSubtitleProfileProcedure,
-		svc.DeleteSubtitleProfile,
-		connect.WithSchema(subtitleServiceMethods.ByName("DeleteSubtitleProfile")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceAssignSubtitleProfileHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceAssignSubtitleProfileProcedure,
-		svc.AssignSubtitleProfile,
-		connect.WithSchema(subtitleServiceMethods.ByName("AssignSubtitleProfile")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceListSubtitleProfileAssignmentsHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceListSubtitleProfileAssignmentsProcedure,
-		svc.ListSubtitleProfileAssignments,
-		connect.WithSchema(subtitleServiceMethods.ByName("ListSubtitleProfileAssignments")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceGetSubtitleSettingsHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceGetSubtitleSettingsProcedure,
-		svc.GetSubtitleSettings,
-		connect.WithSchema(subtitleServiceMethods.ByName("GetSubtitleSettings")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceUpdateSubtitleSettingsHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceUpdateSubtitleSettingsProcedure,
-		svc.UpdateSubtitleSettings,
-		connect.WithSchema(subtitleServiceMethods.ByName("UpdateSubtitleSettings")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceListSubtitleProvidersHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceListSubtitleProvidersProcedure,
-		svc.ListSubtitleProviders,
-		connect.WithSchema(subtitleServiceMethods.ByName("ListSubtitleProviders")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceListWantedSubtitlesHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceListWantedSubtitlesProcedure,
-		svc.ListWantedSubtitles,
-		connect.WithSchema(subtitleServiceMethods.ByName("ListWantedSubtitles")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceSearchWantedSubtitlesHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceSearchWantedSubtitlesProcedure,
-		svc.SearchWantedSubtitles,
-		connect.WithSchema(subtitleServiceMethods.ByName("SearchWantedSubtitles")),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceUpgradeSubtitlesHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceUpgradeSubtitlesProcedure,
-		svc.UpgradeSubtitles,
-		connect.WithSchema(subtitleServiceMethods.ByName("UpgradeSubtitles")),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceGetItemSubtitlesHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceGetItemSubtitlesProcedure,
-		svc.GetItemSubtitles,
-		connect.WithSchema(subtitleServiceMethods.ByName("GetItemSubtitles")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceSearchItemSubtitlesHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceSearchItemSubtitlesProcedure,
-		svc.SearchItemSubtitles,
-		connect.WithSchema(subtitleServiceMethods.ByName("SearchItemSubtitles")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceDownloadItemSubtitleHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceDownloadItemSubtitleProcedure,
-		svc.DownloadItemSubtitle,
-		connect.WithSchema(subtitleServiceMethods.ByName("DownloadItemSubtitle")),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceUploadSubtitleHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceUploadSubtitleProcedure,
-		svc.UploadSubtitle,
-		connect.WithSchema(subtitleServiceMethods.ByName("UploadSubtitle")),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceExtractSubtitleHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceExtractSubtitleProcedure,
-		svc.ExtractSubtitle,
-		connect.WithSchema(subtitleServiceMethods.ByName("ExtractSubtitle")),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceDeleteSubtitleHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceDeleteSubtitleProcedure,
-		svc.DeleteSubtitle,
-		connect.WithSchema(subtitleServiceMethods.ByName("DeleteSubtitle")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceModifySubtitleHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceModifySubtitleProcedure,
-		svc.ModifySubtitle,
-		connect.WithSchema(subtitleServiceMethods.ByName("ModifySubtitle")),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceSyncSubtitleHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceSyncSubtitleProcedure,
-		svc.SyncSubtitle,
-		connect.WithSchema(subtitleServiceMethods.ByName("SyncSubtitle")),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceTranslateSubtitleHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceTranslateSubtitleProcedure,
-		svc.TranslateSubtitle,
-		connect.WithSchema(subtitleServiceMethods.ByName("TranslateSubtitle")),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceTranscribeSubtitlesHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceTranscribeSubtitlesProcedure,
-		svc.TranscribeSubtitles,
-		connect.WithSchema(subtitleServiceMethods.ByName("TranscribeSubtitles")),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceListSubtitleTranscriptionsHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceListSubtitleTranscriptionsProcedure,
-		svc.ListSubtitleTranscriptions,
-		connect.WithSchema(subtitleServiceMethods.ByName("ListSubtitleTranscriptions")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceGetSubtitleTranscriptionHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceGetSubtitleTranscriptionProcedure,
-		svc.GetSubtitleTranscription,
-		connect.WithSchema(subtitleServiceMethods.ByName("GetSubtitleTranscription")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceRetrySubtitleTranscriptionHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceRetrySubtitleTranscriptionProcedure,
-		svc.RetrySubtitleTranscription,
-		connect.WithSchema(subtitleServiceMethods.ByName("RetrySubtitleTranscription")),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceCancelSubtitleTranscriptionHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceCancelSubtitleTranscriptionProcedure,
-		svc.CancelSubtitleTranscription,
-		connect.WithSchema(subtitleServiceMethods.ByName("CancelSubtitleTranscription")),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceProofreadSubtitleHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceProofreadSubtitleProcedure,
-		svc.ProofreadSubtitle,
-		connect.WithSchema(subtitleServiceMethods.ByName("ProofreadSubtitle")),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceGetSubtitleTranslationStatisticsHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceGetSubtitleTranslationStatisticsProcedure,
-		svc.GetSubtitleTranslationStatistics,
-		connect.WithSchema(subtitleServiceMethods.ByName("GetSubtitleTranslationStatistics")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceListSubtitleTranslatorsHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceListSubtitleTranslatorsProcedure,
-		svc.ListSubtitleTranslators,
-		connect.WithSchema(subtitleServiceMethods.ByName("ListSubtitleTranslators")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceBlocklistSubtitleHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceBlocklistSubtitleProcedure,
-		svc.BlocklistSubtitle,
-		connect.WithSchema(subtitleServiceMethods.ByName("BlocklistSubtitle")),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceListSubtitleHistoryHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceListSubtitleHistoryProcedure,
-		svc.ListSubtitleHistory,
-		connect.WithSchema(subtitleServiceMethods.ByName("ListSubtitleHistory")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceListSubtitleBlocklistHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceListSubtitleBlocklistProcedure,
-		svc.ListSubtitleBlocklist,
-		connect.WithSchema(subtitleServiceMethods.ByName("ListSubtitleBlocklist")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	subtitleServiceDeleteSubtitleBlocklistHandler := connect.NewUnaryHandlerSimple(
-		SubtitleServiceDeleteSubtitleBlocklistProcedure,
-		svc.DeleteSubtitleBlocklist,
-		connect.WithSchema(subtitleServiceMethods.ByName("DeleteSubtitleBlocklist")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.acquisition.v1.SubtitleService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case SubtitleServiceListSubtitleProfilesProcedure:
-			subtitleServiceListSubtitleProfilesHandler.ServeHTTP(w, r)
-		case SubtitleServiceCreateSubtitleProfileProcedure:
-			subtitleServiceCreateSubtitleProfileHandler.ServeHTTP(w, r)
-		case SubtitleServiceUpdateSubtitleProfileProcedure:
-			subtitleServiceUpdateSubtitleProfileHandler.ServeHTTP(w, r)
-		case SubtitleServiceDeleteSubtitleProfileProcedure:
-			subtitleServiceDeleteSubtitleProfileHandler.ServeHTTP(w, r)
-		case SubtitleServiceAssignSubtitleProfileProcedure:
-			subtitleServiceAssignSubtitleProfileHandler.ServeHTTP(w, r)
-		case SubtitleServiceListSubtitleProfileAssignmentsProcedure:
-			subtitleServiceListSubtitleProfileAssignmentsHandler.ServeHTTP(w, r)
-		case SubtitleServiceGetSubtitleSettingsProcedure:
-			subtitleServiceGetSubtitleSettingsHandler.ServeHTTP(w, r)
-		case SubtitleServiceUpdateSubtitleSettingsProcedure:
-			subtitleServiceUpdateSubtitleSettingsHandler.ServeHTTP(w, r)
-		case SubtitleServiceListSubtitleProvidersProcedure:
-			subtitleServiceListSubtitleProvidersHandler.ServeHTTP(w, r)
-		case SubtitleServiceListWantedSubtitlesProcedure:
-			subtitleServiceListWantedSubtitlesHandler.ServeHTTP(w, r)
-		case SubtitleServiceSearchWantedSubtitlesProcedure:
-			subtitleServiceSearchWantedSubtitlesHandler.ServeHTTP(w, r)
-		case SubtitleServiceUpgradeSubtitlesProcedure:
-			subtitleServiceUpgradeSubtitlesHandler.ServeHTTP(w, r)
-		case SubtitleServiceGetItemSubtitlesProcedure:
-			subtitleServiceGetItemSubtitlesHandler.ServeHTTP(w, r)
-		case SubtitleServiceSearchItemSubtitlesProcedure:
-			subtitleServiceSearchItemSubtitlesHandler.ServeHTTP(w, r)
-		case SubtitleServiceDownloadItemSubtitleProcedure:
-			subtitleServiceDownloadItemSubtitleHandler.ServeHTTP(w, r)
-		case SubtitleServiceUploadSubtitleProcedure:
-			subtitleServiceUploadSubtitleHandler.ServeHTTP(w, r)
-		case SubtitleServiceExtractSubtitleProcedure:
-			subtitleServiceExtractSubtitleHandler.ServeHTTP(w, r)
-		case SubtitleServiceDeleteSubtitleProcedure:
-			subtitleServiceDeleteSubtitleHandler.ServeHTTP(w, r)
-		case SubtitleServiceModifySubtitleProcedure:
-			subtitleServiceModifySubtitleHandler.ServeHTTP(w, r)
-		case SubtitleServiceSyncSubtitleProcedure:
-			subtitleServiceSyncSubtitleHandler.ServeHTTP(w, r)
-		case SubtitleServiceTranslateSubtitleProcedure:
-			subtitleServiceTranslateSubtitleHandler.ServeHTTP(w, r)
-		case SubtitleServiceTranscribeSubtitlesProcedure:
-			subtitleServiceTranscribeSubtitlesHandler.ServeHTTP(w, r)
-		case SubtitleServiceListSubtitleTranscriptionsProcedure:
-			subtitleServiceListSubtitleTranscriptionsHandler.ServeHTTP(w, r)
-		case SubtitleServiceGetSubtitleTranscriptionProcedure:
-			subtitleServiceGetSubtitleTranscriptionHandler.ServeHTTP(w, r)
-		case SubtitleServiceRetrySubtitleTranscriptionProcedure:
-			subtitleServiceRetrySubtitleTranscriptionHandler.ServeHTTP(w, r)
-		case SubtitleServiceCancelSubtitleTranscriptionProcedure:
-			subtitleServiceCancelSubtitleTranscriptionHandler.ServeHTTP(w, r)
-		case SubtitleServiceProofreadSubtitleProcedure:
-			subtitleServiceProofreadSubtitleHandler.ServeHTTP(w, r)
-		case SubtitleServiceGetSubtitleTranslationStatisticsProcedure:
-			subtitleServiceGetSubtitleTranslationStatisticsHandler.ServeHTTP(w, r)
-		case SubtitleServiceListSubtitleTranslatorsProcedure:
-			subtitleServiceListSubtitleTranslatorsHandler.ServeHTTP(w, r)
-		case SubtitleServiceBlocklistSubtitleProcedure:
-			subtitleServiceBlocklistSubtitleHandler.ServeHTTP(w, r)
-		case SubtitleServiceListSubtitleHistoryProcedure:
-			subtitleServiceListSubtitleHistoryHandler.ServeHTTP(w, r)
-		case SubtitleServiceListSubtitleBlocklistProcedure:
-			subtitleServiceListSubtitleBlocklistHandler.ServeHTTP(w, r)
-		case SubtitleServiceDeleteSubtitleBlocklistProcedure:
-			subtitleServiceDeleteSubtitleBlocklistHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedSubtitleServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedSubtitleServiceHandler struct{}
 
 func (UnimplementedSubtitleServiceHandler) ListSubtitleProfiles(context.Context, *v1.ListSubtitleProfilesRequest) (*v1.ListSubtitleProfilesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.ListSubtitleProfiles is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.ListSubtitleProfiles is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) CreateSubtitleProfile(context.Context, *v1.CreateSubtitleProfileRequest) (*v1.CreateSubtitleProfileResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.CreateSubtitleProfile is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.CreateSubtitleProfile is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) UpdateSubtitleProfile(context.Context, *v1.UpdateSubtitleProfileRequest) (*v1.UpdateSubtitleProfileResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.UpdateSubtitleProfile is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.UpdateSubtitleProfile is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) DeleteSubtitleProfile(context.Context, *v1.DeleteSubtitleProfileRequest) (*v1.DeleteSubtitleProfileResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.DeleteSubtitleProfile is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.DeleteSubtitleProfile is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) AssignSubtitleProfile(context.Context, *v1.AssignSubtitleProfileRequest) (*v1.AssignSubtitleProfileResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.AssignSubtitleProfile is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.AssignSubtitleProfile is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) ListSubtitleProfileAssignments(context.Context, *v1.ListSubtitleProfileAssignmentsRequest) (*v1.ListSubtitleProfileAssignmentsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.ListSubtitleProfileAssignments is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.ListSubtitleProfileAssignments is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) GetSubtitleSettings(context.Context, *v1.GetSubtitleSettingsRequest) (*v1.GetSubtitleSettingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.GetSubtitleSettings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.GetSubtitleSettings is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) UpdateSubtitleSettings(context.Context, *v1.UpdateSubtitleSettingsRequest) (*v1.UpdateSubtitleSettingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.UpdateSubtitleSettings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.UpdateSubtitleSettings is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) ListSubtitleProviders(context.Context, *v1.ListSubtitleProvidersRequest) (*v1.ListSubtitleProvidersResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.ListSubtitleProviders is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.ListSubtitleProviders is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) ListWantedSubtitles(context.Context, *v1.ListWantedSubtitlesRequest) (*v1.ListWantedSubtitlesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.ListWantedSubtitles is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.ListWantedSubtitles is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) SearchWantedSubtitles(context.Context, *v1.SearchWantedSubtitlesRequest) (*v1.SearchWantedSubtitlesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.SearchWantedSubtitles is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.SearchWantedSubtitles is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) UpgradeSubtitles(context.Context, *v1.UpgradeSubtitlesRequest) (*v1.UpgradeSubtitlesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.UpgradeSubtitles is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.UpgradeSubtitles is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) GetItemSubtitles(context.Context, *v1.GetItemSubtitlesRequest) (*v1.GetItemSubtitlesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.GetItemSubtitles is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.GetItemSubtitles is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) SearchItemSubtitles(context.Context, *v1.SearchItemSubtitlesRequest) (*v1.SearchItemSubtitlesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.SearchItemSubtitles is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.SearchItemSubtitles is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) DownloadItemSubtitle(context.Context, *v1.DownloadItemSubtitleRequest) (*v1.DownloadItemSubtitleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.DownloadItemSubtitle is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.DownloadItemSubtitle is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) UploadSubtitle(context.Context, *v1.UploadSubtitleRequest) (*v1.UploadSubtitleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.UploadSubtitle is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.UploadSubtitle is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) ExtractSubtitle(context.Context, *v1.ExtractSubtitleRequest) (*v1.ExtractSubtitleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.ExtractSubtitle is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.ExtractSubtitle is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) DeleteSubtitle(context.Context, *v1.DeleteSubtitleRequest) (*v1.DeleteSubtitleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.DeleteSubtitle is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.DeleteSubtitle is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) ModifySubtitle(context.Context, *v1.ModifySubtitleRequest) (*v1.ModifySubtitleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.ModifySubtitle is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.ModifySubtitle is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) SyncSubtitle(context.Context, *v1.SyncSubtitleRequest) (*v1.SyncSubtitleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.SyncSubtitle is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.SyncSubtitle is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) TranslateSubtitle(context.Context, *v1.TranslateSubtitleRequest) (*v1.TranslateSubtitleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.TranslateSubtitle is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.TranslateSubtitle is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) TranscribeSubtitles(context.Context, *v1.TranscribeSubtitlesRequest) (*v1.TranscribeSubtitlesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.TranscribeSubtitles is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.TranscribeSubtitles is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) ListSubtitleTranscriptions(context.Context, *v1.ListSubtitleTranscriptionsRequest) (*v1.ListSubtitleTranscriptionsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.ListSubtitleTranscriptions is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.ListSubtitleTranscriptions is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) GetSubtitleTranscription(context.Context, *v1.GetSubtitleTranscriptionRequest) (*v1.GetSubtitleTranscriptionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.GetSubtitleTranscription is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.GetSubtitleTranscription is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) RetrySubtitleTranscription(context.Context, *v1.RetrySubtitleTranscriptionRequest) (*v1.RetrySubtitleTranscriptionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.RetrySubtitleTranscription is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.RetrySubtitleTranscription is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) CancelSubtitleTranscription(context.Context, *v1.CancelSubtitleTranscriptionRequest) (*v1.CancelSubtitleTranscriptionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.CancelSubtitleTranscription is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.CancelSubtitleTranscription is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) ProofreadSubtitle(context.Context, *v1.ProofreadSubtitleRequest) (*v1.ProofreadSubtitleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.ProofreadSubtitle is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.ProofreadSubtitle is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) GetSubtitleTranslationStatistics(context.Context, *v1.GetSubtitleTranslationStatisticsRequest) (*v1.GetSubtitleTranslationStatisticsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.GetSubtitleTranslationStatistics is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.GetSubtitleTranslationStatistics is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) ListSubtitleTranslators(context.Context, *v1.ListSubtitleTranslatorsRequest) (*v1.ListSubtitleTranslatorsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.ListSubtitleTranslators is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.ListSubtitleTranslators is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) BlocklistSubtitle(context.Context, *v1.BlocklistSubtitleRequest) (*v1.BlocklistSubtitleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.BlocklistSubtitle is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.BlocklistSubtitle is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) ListSubtitleHistory(context.Context, *v1.ListSubtitleHistoryRequest) (*v1.ListSubtitleHistoryResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.ListSubtitleHistory is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.ListSubtitleHistory is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) ListSubtitleBlocklist(context.Context, *v1.ListSubtitleBlocklistRequest) (*v1.ListSubtitleBlocklistResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.ListSubtitleBlocklist is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.ListSubtitleBlocklist is not implemented")
 }
 
 func (UnimplementedSubtitleServiceHandler) DeleteSubtitleBlocklist(context.Context, *v1.DeleteSubtitleBlocklistRequest) (*v1.DeleteSubtitleBlocklistResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.SubtitleService.DeleteSubtitleBlocklist is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.SubtitleService.DeleteSubtitleBlocklist is not implemented")
+}
+
+type subtitleServiceClient struct {
+	client *connect.Client
+}
+
+func (c *subtitleServiceClient) ListSubtitleProfiles(ctx context.Context, req *v1.ListSubtitleProfilesRequest) (*v1.ListSubtitleProfilesResponse, error) {
+	var res v1.ListSubtitleProfilesResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceListSubtitleProfilesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) CreateSubtitleProfile(ctx context.Context, req *v1.CreateSubtitleProfileRequest) (*v1.CreateSubtitleProfileResponse, error) {
+	var res v1.CreateSubtitleProfileResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceCreateSubtitleProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) UpdateSubtitleProfile(ctx context.Context, req *v1.UpdateSubtitleProfileRequest) (*v1.UpdateSubtitleProfileResponse, error) {
+	var res v1.UpdateSubtitleProfileResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceUpdateSubtitleProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) DeleteSubtitleProfile(ctx context.Context, req *v1.DeleteSubtitleProfileRequest) (*v1.DeleteSubtitleProfileResponse, error) {
+	var res v1.DeleteSubtitleProfileResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceDeleteSubtitleProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) AssignSubtitleProfile(ctx context.Context, req *v1.AssignSubtitleProfileRequest) (*v1.AssignSubtitleProfileResponse, error) {
+	var res v1.AssignSubtitleProfileResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceAssignSubtitleProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) ListSubtitleProfileAssignments(ctx context.Context, req *v1.ListSubtitleProfileAssignmentsRequest) (*v1.ListSubtitleProfileAssignmentsResponse, error) {
+	var res v1.ListSubtitleProfileAssignmentsResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceListSubtitleProfileAssignmentsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) GetSubtitleSettings(ctx context.Context, req *v1.GetSubtitleSettingsRequest) (*v1.GetSubtitleSettingsResponse, error) {
+	var res v1.GetSubtitleSettingsResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceGetSubtitleSettingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) UpdateSubtitleSettings(ctx context.Context, req *v1.UpdateSubtitleSettingsRequest) (*v1.UpdateSubtitleSettingsResponse, error) {
+	var res v1.UpdateSubtitleSettingsResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceUpdateSubtitleSettingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) ListSubtitleProviders(ctx context.Context, req *v1.ListSubtitleProvidersRequest) (*v1.ListSubtitleProvidersResponse, error) {
+	var res v1.ListSubtitleProvidersResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceListSubtitleProvidersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) ListWantedSubtitles(ctx context.Context, req *v1.ListWantedSubtitlesRequest) (*v1.ListWantedSubtitlesResponse, error) {
+	var res v1.ListWantedSubtitlesResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceListWantedSubtitlesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) SearchWantedSubtitles(ctx context.Context, req *v1.SearchWantedSubtitlesRequest) (*v1.SearchWantedSubtitlesResponse, error) {
+	var res v1.SearchWantedSubtitlesResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceSearchWantedSubtitlesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) UpgradeSubtitles(ctx context.Context, req *v1.UpgradeSubtitlesRequest) (*v1.UpgradeSubtitlesResponse, error) {
+	var res v1.UpgradeSubtitlesResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceUpgradeSubtitlesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) GetItemSubtitles(ctx context.Context, req *v1.GetItemSubtitlesRequest) (*v1.GetItemSubtitlesResponse, error) {
+	var res v1.GetItemSubtitlesResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceGetItemSubtitlesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) SearchItemSubtitles(ctx context.Context, req *v1.SearchItemSubtitlesRequest) (*v1.SearchItemSubtitlesResponse, error) {
+	var res v1.SearchItemSubtitlesResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceSearchItemSubtitlesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) DownloadItemSubtitle(ctx context.Context, req *v1.DownloadItemSubtitleRequest) (*v1.DownloadItemSubtitleResponse, error) {
+	var res v1.DownloadItemSubtitleResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceDownloadItemSubtitleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) UploadSubtitle(ctx context.Context, req *v1.UploadSubtitleRequest) (*v1.UploadSubtitleResponse, error) {
+	var res v1.UploadSubtitleResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceUploadSubtitleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) ExtractSubtitle(ctx context.Context, req *v1.ExtractSubtitleRequest) (*v1.ExtractSubtitleResponse, error) {
+	var res v1.ExtractSubtitleResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceExtractSubtitleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) DeleteSubtitle(ctx context.Context, req *v1.DeleteSubtitleRequest) (*v1.DeleteSubtitleResponse, error) {
+	var res v1.DeleteSubtitleResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceDeleteSubtitleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) ModifySubtitle(ctx context.Context, req *v1.ModifySubtitleRequest) (*v1.ModifySubtitleResponse, error) {
+	var res v1.ModifySubtitleResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceModifySubtitleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) SyncSubtitle(ctx context.Context, req *v1.SyncSubtitleRequest) (*v1.SyncSubtitleResponse, error) {
+	var res v1.SyncSubtitleResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceSyncSubtitleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) TranslateSubtitle(ctx context.Context, req *v1.TranslateSubtitleRequest) (*v1.TranslateSubtitleResponse, error) {
+	var res v1.TranslateSubtitleResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceTranslateSubtitleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) TranscribeSubtitles(ctx context.Context, req *v1.TranscribeSubtitlesRequest) (*v1.TranscribeSubtitlesResponse, error) {
+	var res v1.TranscribeSubtitlesResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceTranscribeSubtitlesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) ListSubtitleTranscriptions(ctx context.Context, req *v1.ListSubtitleTranscriptionsRequest) (*v1.ListSubtitleTranscriptionsResponse, error) {
+	var res v1.ListSubtitleTranscriptionsResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceListSubtitleTranscriptionsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) GetSubtitleTranscription(ctx context.Context, req *v1.GetSubtitleTranscriptionRequest) (*v1.GetSubtitleTranscriptionResponse, error) {
+	var res v1.GetSubtitleTranscriptionResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceGetSubtitleTranscriptionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) RetrySubtitleTranscription(ctx context.Context, req *v1.RetrySubtitleTranscriptionRequest) (*v1.RetrySubtitleTranscriptionResponse, error) {
+	var res v1.RetrySubtitleTranscriptionResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceRetrySubtitleTranscriptionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) CancelSubtitleTranscription(ctx context.Context, req *v1.CancelSubtitleTranscriptionRequest) (*v1.CancelSubtitleTranscriptionResponse, error) {
+	var res v1.CancelSubtitleTranscriptionResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceCancelSubtitleTranscriptionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) ProofreadSubtitle(ctx context.Context, req *v1.ProofreadSubtitleRequest) (*v1.ProofreadSubtitleResponse, error) {
+	var res v1.ProofreadSubtitleResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceProofreadSubtitleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) GetSubtitleTranslationStatistics(ctx context.Context, req *v1.GetSubtitleTranslationStatisticsRequest) (*v1.GetSubtitleTranslationStatisticsResponse, error) {
+	var res v1.GetSubtitleTranslationStatisticsResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceGetSubtitleTranslationStatisticsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) ListSubtitleTranslators(ctx context.Context, req *v1.ListSubtitleTranslatorsRequest) (*v1.ListSubtitleTranslatorsResponse, error) {
+	var res v1.ListSubtitleTranslatorsResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceListSubtitleTranslatorsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) BlocklistSubtitle(ctx context.Context, req *v1.BlocklistSubtitleRequest) (*v1.BlocklistSubtitleResponse, error) {
+	var res v1.BlocklistSubtitleResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceBlocklistSubtitleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) ListSubtitleHistory(ctx context.Context, req *v1.ListSubtitleHistoryRequest) (*v1.ListSubtitleHistoryResponse, error) {
+	var res v1.ListSubtitleHistoryResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceListSubtitleHistorySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) ListSubtitleBlocklist(ctx context.Context, req *v1.ListSubtitleBlocklistRequest) (*v1.ListSubtitleBlocklistResponse, error) {
+	var res v1.ListSubtitleBlocklistResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceListSubtitleBlocklistSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *subtitleServiceClient) DeleteSubtitleBlocklist(ctx context.Context, req *v1.DeleteSubtitleBlocklistRequest) (*v1.DeleteSubtitleBlocklistResponse, error) {
+	var res v1.DeleteSubtitleBlocklistResponse
+	if err := c.client.CallUnary(ctx, subtitleServiceDeleteSubtitleBlocklistSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type subtitleServiceHandler struct{ svc SubtitleServiceHandler }
+
+func (h subtitleServiceHandler) listSubtitleProfiles(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListSubtitleProfilesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListSubtitleProfiles(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) createSubtitleProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateSubtitleProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateSubtitleProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) updateSubtitleProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateSubtitleProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateSubtitleProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) deleteSubtitleProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteSubtitleProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteSubtitleProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) assignSubtitleProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AssignSubtitleProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AssignSubtitleProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) listSubtitleProfileAssignments(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListSubtitleProfileAssignmentsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListSubtitleProfileAssignments(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) getSubtitleSettings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetSubtitleSettingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetSubtitleSettings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) updateSubtitleSettings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateSubtitleSettingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateSubtitleSettings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) listSubtitleProviders(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListSubtitleProvidersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListSubtitleProviders(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) listWantedSubtitles(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListWantedSubtitlesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListWantedSubtitles(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) searchWantedSubtitles(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SearchWantedSubtitlesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SearchWantedSubtitles(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) upgradeSubtitles(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpgradeSubtitlesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpgradeSubtitles(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) getItemSubtitles(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetItemSubtitlesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetItemSubtitles(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) searchItemSubtitles(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SearchItemSubtitlesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SearchItemSubtitles(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) downloadItemSubtitle(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DownloadItemSubtitleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DownloadItemSubtitle(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) uploadSubtitle(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UploadSubtitleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UploadSubtitle(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) extractSubtitle(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ExtractSubtitleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ExtractSubtitle(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) deleteSubtitle(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteSubtitleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteSubtitle(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) modifySubtitle(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ModifySubtitleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ModifySubtitle(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) syncSubtitle(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SyncSubtitleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SyncSubtitle(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) translateSubtitle(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.TranslateSubtitleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.TranslateSubtitle(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) transcribeSubtitles(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.TranscribeSubtitlesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.TranscribeSubtitles(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) listSubtitleTranscriptions(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListSubtitleTranscriptionsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListSubtitleTranscriptions(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) getSubtitleTranscription(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetSubtitleTranscriptionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetSubtitleTranscription(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) retrySubtitleTranscription(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RetrySubtitleTranscriptionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RetrySubtitleTranscription(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) cancelSubtitleTranscription(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CancelSubtitleTranscriptionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CancelSubtitleTranscription(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) proofreadSubtitle(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ProofreadSubtitleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ProofreadSubtitle(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) getSubtitleTranslationStatistics(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetSubtitleTranslationStatisticsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetSubtitleTranslationStatistics(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) listSubtitleTranslators(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListSubtitleTranslatorsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListSubtitleTranslators(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) blocklistSubtitle(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.BlocklistSubtitleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.BlocklistSubtitle(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) listSubtitleHistory(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListSubtitleHistoryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListSubtitleHistory(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) listSubtitleBlocklist(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListSubtitleBlocklistRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListSubtitleBlocklist(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h subtitleServiceHandler) deleteSubtitleBlocklist(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteSubtitleBlocklistRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteSubtitleBlocklist(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

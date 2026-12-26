@@ -5,52 +5,96 @@
 package acquisitionv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// IssueServiceName is the fully-qualified name of the IssueService service.
 	IssueServiceName = "mavio.acquisition.v1.IssueService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// IssueServiceCreateIssueProcedure is the fully-qualified name of the IssueService's CreateIssue
-	// RPC.
+	// IssueServiceCreateIssueProcedure is the procedure name of the IssueService's CreateIssue RPC.
 	IssueServiceCreateIssueProcedure = "/mavio.acquisition.v1.IssueService/CreateIssue"
-	// IssueServiceListIssuesProcedure is the fully-qualified name of the IssueService's ListIssues RPC.
+	// IssueServiceListIssuesProcedure is the procedure name of the IssueService's ListIssues RPC.
 	IssueServiceListIssuesProcedure = "/mavio.acquisition.v1.IssueService/ListIssues"
-	// IssueServiceGetIssueProcedure is the fully-qualified name of the IssueService's GetIssue RPC.
+	// IssueServiceGetIssueProcedure is the procedure name of the IssueService's GetIssue RPC.
 	IssueServiceGetIssueProcedure = "/mavio.acquisition.v1.IssueService/GetIssue"
-	// IssueServiceAddCommentProcedure is the fully-qualified name of the IssueService's AddComment RPC.
+	// IssueServiceAddCommentProcedure is the procedure name of the IssueService's AddComment RPC.
 	IssueServiceAddCommentProcedure = "/mavio.acquisition.v1.IssueService/AddComment"
-	// IssueServiceResolveIssueProcedure is the fully-qualified name of the IssueService's ResolveIssue
-	// RPC.
+	// IssueServiceResolveIssueProcedure is the procedure name of the IssueService's ResolveIssue RPC.
 	IssueServiceResolveIssueProcedure = "/mavio.acquisition.v1.IssueService/ResolveIssue"
-	// IssueServiceReopenIssueProcedure is the fully-qualified name of the IssueService's ReopenIssue
-	// RPC.
+	// IssueServiceReopenIssueProcedure is the procedure name of the IssueService's ReopenIssue RPC.
 	IssueServiceReopenIssueProcedure = "/mavio.acquisition.v1.IssueService/ReopenIssue"
-	// IssueServiceDeleteIssueProcedure is the fully-qualified name of the IssueService's DeleteIssue
-	// RPC.
+	// IssueServiceDeleteIssueProcedure is the procedure name of the IssueService's DeleteIssue RPC.
 	IssueServiceDeleteIssueProcedure = "/mavio.acquisition.v1.IssueService/DeleteIssue"
+)
+
+var (
+	issueServiceCreateIssueSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_issue_proto.Services().ByName("IssueService").Methods().ByName("CreateIssue"),
+			Procedure:  IssueServiceCreateIssueProcedure,
+		}
+	})
+	issueServiceListIssuesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_issue_proto.Services().ByName("IssueService").Methods().ByName("ListIssues"),
+			Procedure:        IssueServiceListIssuesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	issueServiceGetIssueSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_issue_proto.Services().ByName("IssueService").Methods().ByName("GetIssue"),
+			Procedure:        IssueServiceGetIssueProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	issueServiceAddCommentSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_issue_proto.Services().ByName("IssueService").Methods().ByName("AddComment"),
+			Procedure:  IssueServiceAddCommentProcedure,
+		}
+	})
+	issueServiceResolveIssueSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_issue_proto.Services().ByName("IssueService").Methods().ByName("ResolveIssue"),
+			Procedure:        IssueServiceResolveIssueProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	issueServiceReopenIssueSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_issue_proto.Services().ByName("IssueService").Methods().ByName("ReopenIssue"),
+			Procedure:        IssueServiceReopenIssueProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	issueServiceDeleteIssueSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_issue_proto.Services().ByName("IssueService").Methods().ByName("DeleteIssue"),
+			Procedure:        IssueServiceDeleteIssueProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
 )
 
 // IssueServiceClient is a client for the mavio.acquisition.v1.IssueService service.
@@ -74,139 +118,10 @@ type IssueServiceClient interface {
 	DeleteIssue(context.Context, *v1.DeleteIssueRequest) (*v1.DeleteIssueResponse, error)
 }
 
-// NewIssueServiceClient constructs a client for the mavio.acquisition.v1.IssueService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewIssueServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) IssueServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	issueServiceMethods := v1.File_mavio_acquisition_v1_issue_proto.Services().ByName("IssueService").Methods()
-	return &issueServiceClient{
-		createIssue: connect.NewClient[v1.CreateIssueRequest, v1.CreateIssueResponse](
-			httpClient,
-			baseURL+IssueServiceCreateIssueProcedure,
-			connect.WithSchema(issueServiceMethods.ByName("CreateIssue")),
-			connect.WithClientOptions(opts...),
-		),
-		listIssues: connect.NewClient[v1.ListIssuesRequest, v1.ListIssuesResponse](
-			httpClient,
-			baseURL+IssueServiceListIssuesProcedure,
-			connect.WithSchema(issueServiceMethods.ByName("ListIssues")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getIssue: connect.NewClient[v1.GetIssueRequest, v1.GetIssueResponse](
-			httpClient,
-			baseURL+IssueServiceGetIssueProcedure,
-			connect.WithSchema(issueServiceMethods.ByName("GetIssue")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		addComment: connect.NewClient[v1.AddCommentRequest, v1.AddCommentResponse](
-			httpClient,
-			baseURL+IssueServiceAddCommentProcedure,
-			connect.WithSchema(issueServiceMethods.ByName("AddComment")),
-			connect.WithClientOptions(opts...),
-		),
-		resolveIssue: connect.NewClient[v1.ResolveIssueRequest, v1.ResolveIssueResponse](
-			httpClient,
-			baseURL+IssueServiceResolveIssueProcedure,
-			connect.WithSchema(issueServiceMethods.ByName("ResolveIssue")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		reopenIssue: connect.NewClient[v1.ReopenIssueRequest, v1.ReopenIssueResponse](
-			httpClient,
-			baseURL+IssueServiceReopenIssueProcedure,
-			connect.WithSchema(issueServiceMethods.ByName("ReopenIssue")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		deleteIssue: connect.NewClient[v1.DeleteIssueRequest, v1.DeleteIssueResponse](
-			httpClient,
-			baseURL+IssueServiceDeleteIssueProcedure,
-			connect.WithSchema(issueServiceMethods.ByName("DeleteIssue")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// issueServiceClient implements IssueServiceClient.
-type issueServiceClient struct {
-	createIssue  *connect.Client[v1.CreateIssueRequest, v1.CreateIssueResponse]
-	listIssues   *connect.Client[v1.ListIssuesRequest, v1.ListIssuesResponse]
-	getIssue     *connect.Client[v1.GetIssueRequest, v1.GetIssueResponse]
-	addComment   *connect.Client[v1.AddCommentRequest, v1.AddCommentResponse]
-	resolveIssue *connect.Client[v1.ResolveIssueRequest, v1.ResolveIssueResponse]
-	reopenIssue  *connect.Client[v1.ReopenIssueRequest, v1.ReopenIssueResponse]
-	deleteIssue  *connect.Client[v1.DeleteIssueRequest, v1.DeleteIssueResponse]
-}
-
-// CreateIssue calls mavio.acquisition.v1.IssueService.CreateIssue.
-func (c *issueServiceClient) CreateIssue(ctx context.Context, req *v1.CreateIssueRequest) (*v1.CreateIssueResponse, error) {
-	response, err := c.createIssue.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListIssues calls mavio.acquisition.v1.IssueService.ListIssues.
-func (c *issueServiceClient) ListIssues(ctx context.Context, req *v1.ListIssuesRequest) (*v1.ListIssuesResponse, error) {
-	response, err := c.listIssues.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetIssue calls mavio.acquisition.v1.IssueService.GetIssue.
-func (c *issueServiceClient) GetIssue(ctx context.Context, req *v1.GetIssueRequest) (*v1.GetIssueResponse, error) {
-	response, err := c.getIssue.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AddComment calls mavio.acquisition.v1.IssueService.AddComment.
-func (c *issueServiceClient) AddComment(ctx context.Context, req *v1.AddCommentRequest) (*v1.AddCommentResponse, error) {
-	response, err := c.addComment.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ResolveIssue calls mavio.acquisition.v1.IssueService.ResolveIssue.
-func (c *issueServiceClient) ResolveIssue(ctx context.Context, req *v1.ResolveIssueRequest) (*v1.ResolveIssueResponse, error) {
-	response, err := c.resolveIssue.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ReopenIssue calls mavio.acquisition.v1.IssueService.ReopenIssue.
-func (c *issueServiceClient) ReopenIssue(ctx context.Context, req *v1.ReopenIssueRequest) (*v1.ReopenIssueResponse, error) {
-	response, err := c.reopenIssue.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteIssue calls mavio.acquisition.v1.IssueService.DeleteIssue.
-func (c *issueServiceClient) DeleteIssue(ctx context.Context, req *v1.DeleteIssueRequest) (*v1.DeleteIssueResponse, error) {
-	response, err := c.deleteIssue.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewIssueServiceClient constructs a client for the mavio.acquisition.v1.IssueService service.
+// Multiple service clients may share a single connect.Client.
+func NewIssueServiceClient(client *connect.Client) IssueServiceClient {
+	return &issueServiceClient{client: client}
 }
 
 // IssueServiceHandler is an implementation of the mavio.acquisition.v1.IssueService service.
@@ -230,109 +145,194 @@ type IssueServiceHandler interface {
 	DeleteIssue(context.Context, *v1.DeleteIssueRequest) (*v1.DeleteIssueResponse, error)
 }
 
-// NewIssueServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewIssueServiceHandler(svc IssueServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	issueServiceMethods := v1.File_mavio_acquisition_v1_issue_proto.Services().ByName("IssueService").Methods()
-	issueServiceCreateIssueHandler := connect.NewUnaryHandlerSimple(
-		IssueServiceCreateIssueProcedure,
-		svc.CreateIssue,
-		connect.WithSchema(issueServiceMethods.ByName("CreateIssue")),
-		connect.WithHandlerOptions(opts...),
+// RegisterIssueServiceHandler registers svc as the mavio.acquisition.v1.IssueService implementation
+// on server.
+func RegisterIssueServiceHandler(server *connect.Server, svc IssueServiceHandler) {
+	adapter := issueServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: issueServiceCreateIssueSpec(), Handler: adapter.createIssue},
+		connect.Method{Spec: issueServiceListIssuesSpec(), Handler: adapter.listIssues},
+		connect.Method{Spec: issueServiceGetIssueSpec(), Handler: adapter.getIssue},
+		connect.Method{Spec: issueServiceAddCommentSpec(), Handler: adapter.addComment},
+		connect.Method{Spec: issueServiceResolveIssueSpec(), Handler: adapter.resolveIssue},
+		connect.Method{Spec: issueServiceReopenIssueSpec(), Handler: adapter.reopenIssue},
+		connect.Method{Spec: issueServiceDeleteIssueSpec(), Handler: adapter.deleteIssue},
 	)
-	issueServiceListIssuesHandler := connect.NewUnaryHandlerSimple(
-		IssueServiceListIssuesProcedure,
-		svc.ListIssues,
-		connect.WithSchema(issueServiceMethods.ByName("ListIssues")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	issueServiceGetIssueHandler := connect.NewUnaryHandlerSimple(
-		IssueServiceGetIssueProcedure,
-		svc.GetIssue,
-		connect.WithSchema(issueServiceMethods.ByName("GetIssue")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	issueServiceAddCommentHandler := connect.NewUnaryHandlerSimple(
-		IssueServiceAddCommentProcedure,
-		svc.AddComment,
-		connect.WithSchema(issueServiceMethods.ByName("AddComment")),
-		connect.WithHandlerOptions(opts...),
-	)
-	issueServiceResolveIssueHandler := connect.NewUnaryHandlerSimple(
-		IssueServiceResolveIssueProcedure,
-		svc.ResolveIssue,
-		connect.WithSchema(issueServiceMethods.ByName("ResolveIssue")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	issueServiceReopenIssueHandler := connect.NewUnaryHandlerSimple(
-		IssueServiceReopenIssueProcedure,
-		svc.ReopenIssue,
-		connect.WithSchema(issueServiceMethods.ByName("ReopenIssue")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	issueServiceDeleteIssueHandler := connect.NewUnaryHandlerSimple(
-		IssueServiceDeleteIssueProcedure,
-		svc.DeleteIssue,
-		connect.WithSchema(issueServiceMethods.ByName("DeleteIssue")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.acquisition.v1.IssueService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case IssueServiceCreateIssueProcedure:
-			issueServiceCreateIssueHandler.ServeHTTP(w, r)
-		case IssueServiceListIssuesProcedure:
-			issueServiceListIssuesHandler.ServeHTTP(w, r)
-		case IssueServiceGetIssueProcedure:
-			issueServiceGetIssueHandler.ServeHTTP(w, r)
-		case IssueServiceAddCommentProcedure:
-			issueServiceAddCommentHandler.ServeHTTP(w, r)
-		case IssueServiceResolveIssueProcedure:
-			issueServiceResolveIssueHandler.ServeHTTP(w, r)
-		case IssueServiceReopenIssueProcedure:
-			issueServiceReopenIssueHandler.ServeHTTP(w, r)
-		case IssueServiceDeleteIssueProcedure:
-			issueServiceDeleteIssueHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedIssueServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedIssueServiceHandler struct{}
 
 func (UnimplementedIssueServiceHandler) CreateIssue(context.Context, *v1.CreateIssueRequest) (*v1.CreateIssueResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.IssueService.CreateIssue is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.IssueService.CreateIssue is not implemented")
 }
 
 func (UnimplementedIssueServiceHandler) ListIssues(context.Context, *v1.ListIssuesRequest) (*v1.ListIssuesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.IssueService.ListIssues is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.IssueService.ListIssues is not implemented")
 }
 
 func (UnimplementedIssueServiceHandler) GetIssue(context.Context, *v1.GetIssueRequest) (*v1.GetIssueResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.IssueService.GetIssue is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.IssueService.GetIssue is not implemented")
 }
 
 func (UnimplementedIssueServiceHandler) AddComment(context.Context, *v1.AddCommentRequest) (*v1.AddCommentResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.IssueService.AddComment is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.IssueService.AddComment is not implemented")
 }
 
 func (UnimplementedIssueServiceHandler) ResolveIssue(context.Context, *v1.ResolveIssueRequest) (*v1.ResolveIssueResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.IssueService.ResolveIssue is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.IssueService.ResolveIssue is not implemented")
 }
 
 func (UnimplementedIssueServiceHandler) ReopenIssue(context.Context, *v1.ReopenIssueRequest) (*v1.ReopenIssueResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.IssueService.ReopenIssue is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.IssueService.ReopenIssue is not implemented")
 }
 
 func (UnimplementedIssueServiceHandler) DeleteIssue(context.Context, *v1.DeleteIssueRequest) (*v1.DeleteIssueResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.IssueService.DeleteIssue is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.IssueService.DeleteIssue is not implemented")
+}
+
+type issueServiceClient struct {
+	client *connect.Client
+}
+
+func (c *issueServiceClient) CreateIssue(ctx context.Context, req *v1.CreateIssueRequest) (*v1.CreateIssueResponse, error) {
+	var res v1.CreateIssueResponse
+	if err := c.client.CallUnary(ctx, issueServiceCreateIssueSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *issueServiceClient) ListIssues(ctx context.Context, req *v1.ListIssuesRequest) (*v1.ListIssuesResponse, error) {
+	var res v1.ListIssuesResponse
+	if err := c.client.CallUnary(ctx, issueServiceListIssuesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *issueServiceClient) GetIssue(ctx context.Context, req *v1.GetIssueRequest) (*v1.GetIssueResponse, error) {
+	var res v1.GetIssueResponse
+	if err := c.client.CallUnary(ctx, issueServiceGetIssueSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *issueServiceClient) AddComment(ctx context.Context, req *v1.AddCommentRequest) (*v1.AddCommentResponse, error) {
+	var res v1.AddCommentResponse
+	if err := c.client.CallUnary(ctx, issueServiceAddCommentSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *issueServiceClient) ResolveIssue(ctx context.Context, req *v1.ResolveIssueRequest) (*v1.ResolveIssueResponse, error) {
+	var res v1.ResolveIssueResponse
+	if err := c.client.CallUnary(ctx, issueServiceResolveIssueSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *issueServiceClient) ReopenIssue(ctx context.Context, req *v1.ReopenIssueRequest) (*v1.ReopenIssueResponse, error) {
+	var res v1.ReopenIssueResponse
+	if err := c.client.CallUnary(ctx, issueServiceReopenIssueSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *issueServiceClient) DeleteIssue(ctx context.Context, req *v1.DeleteIssueRequest) (*v1.DeleteIssueResponse, error) {
+	var res v1.DeleteIssueResponse
+	if err := c.client.CallUnary(ctx, issueServiceDeleteIssueSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type issueServiceHandler struct{ svc IssueServiceHandler }
+
+func (h issueServiceHandler) createIssue(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateIssueRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateIssue(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h issueServiceHandler) listIssues(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListIssuesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListIssues(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h issueServiceHandler) getIssue(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetIssueRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetIssue(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h issueServiceHandler) addComment(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AddCommentRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AddComment(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h issueServiceHandler) resolveIssue(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ResolveIssueRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ResolveIssue(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h issueServiceHandler) reopenIssue(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ReopenIssueRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ReopenIssue(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h issueServiceHandler) deleteIssue(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteIssueRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteIssue(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

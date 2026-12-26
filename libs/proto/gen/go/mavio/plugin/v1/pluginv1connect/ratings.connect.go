@@ -5,37 +5,39 @@
 package pluginv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// RatingsProviderServiceName is the fully-qualified name of the RatingsProviderService service.
 	RatingsProviderServiceName = "mavio.plugin.v1.RatingsProviderService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// RatingsProviderServiceGetRatingsProcedure is the fully-qualified name of the
-	// RatingsProviderService's GetRatings RPC.
+	// RatingsProviderServiceGetRatingsProcedure is the procedure name of the RatingsProviderService's
+	// GetRatings RPC.
 	RatingsProviderServiceGetRatingsProcedure = "/mavio.plugin.v1.RatingsProviderService/GetRatings"
+)
+
+var (
+	ratingsProviderServiceGetRatingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_ratings_proto.Services().ByName("RatingsProviderService").Methods().ByName("GetRatings"),
+			Procedure:        RatingsProviderServiceGetRatingsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // RatingsProviderServiceClient is a client for the mavio.plugin.v1.RatingsProviderService service.
@@ -45,38 +47,10 @@ type RatingsProviderServiceClient interface {
 }
 
 // NewRatingsProviderServiceClient constructs a client for the
-// mavio.plugin.v1.RatingsProviderService service. By default, it uses the Connect protocol with the
-// binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To use the
-// gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewRatingsProviderServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) RatingsProviderServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	ratingsProviderServiceMethods := v1.File_mavio_plugin_v1_ratings_proto.Services().ByName("RatingsProviderService").Methods()
-	return &ratingsProviderServiceClient{
-		getRatings: connect.NewClient[v1.GetRatingsRequest, v1.GetRatingsResponse](
-			httpClient,
-			baseURL+RatingsProviderServiceGetRatingsProcedure,
-			connect.WithSchema(ratingsProviderServiceMethods.ByName("GetRatings")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// ratingsProviderServiceClient implements RatingsProviderServiceClient.
-type ratingsProviderServiceClient struct {
-	getRatings *connect.Client[v1.GetRatingsRequest, v1.GetRatingsResponse]
-}
-
-// GetRatings calls mavio.plugin.v1.RatingsProviderService.GetRatings.
-func (c *ratingsProviderServiceClient) GetRatings(ctx context.Context, req *v1.GetRatingsRequest) (*v1.GetRatingsResponse, error) {
-	response, err := c.getRatings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// mavio.plugin.v1.RatingsProviderService service. Multiple service clients may share a single
+// connect.Client.
+func NewRatingsProviderServiceClient(client *connect.Client) RatingsProviderServiceClient {
+	return &ratingsProviderServiceClient{client: client}
 }
 
 // RatingsProviderServiceHandler is an implementation of the mavio.plugin.v1.RatingsProviderService
@@ -86,33 +60,44 @@ type RatingsProviderServiceHandler interface {
 	GetRatings(context.Context, *v1.GetRatingsRequest) (*v1.GetRatingsResponse, error)
 }
 
-// NewRatingsProviderServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewRatingsProviderServiceHandler(svc RatingsProviderServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	ratingsProviderServiceMethods := v1.File_mavio_plugin_v1_ratings_proto.Services().ByName("RatingsProviderService").Methods()
-	ratingsProviderServiceGetRatingsHandler := connect.NewUnaryHandlerSimple(
-		RatingsProviderServiceGetRatingsProcedure,
-		svc.GetRatings,
-		connect.WithSchema(ratingsProviderServiceMethods.ByName("GetRatings")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterRatingsProviderServiceHandler registers svc as the mavio.plugin.v1.RatingsProviderService
+// implementation on server.
+func RegisterRatingsProviderServiceHandler(server *connect.Server, svc RatingsProviderServiceHandler) {
+	adapter := ratingsProviderServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: ratingsProviderServiceGetRatingsSpec(), Handler: adapter.getRatings},
 	)
-	return "/mavio.plugin.v1.RatingsProviderService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case RatingsProviderServiceGetRatingsProcedure:
-			ratingsProviderServiceGetRatingsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedRatingsProviderServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedRatingsProviderServiceHandler struct{}
 
 func (UnimplementedRatingsProviderServiceHandler) GetRatings(context.Context, *v1.GetRatingsRequest) (*v1.GetRatingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.RatingsProviderService.GetRatings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.RatingsProviderService.GetRatings is not implemented")
+}
+
+type ratingsProviderServiceClient struct {
+	client *connect.Client
+}
+
+func (c *ratingsProviderServiceClient) GetRatings(ctx context.Context, req *v1.GetRatingsRequest) (*v1.GetRatingsResponse, error) {
+	var res v1.GetRatingsResponse
+	if err := c.client.CallUnary(ctx, ratingsProviderServiceGetRatingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type ratingsProviderServiceHandler struct{ svc RatingsProviderServiceHandler }
+
+func (h ratingsProviderServiceHandler) getRatings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetRatingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetRatings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

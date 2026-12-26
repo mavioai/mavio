@@ -8,6 +8,7 @@ package libraryv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -2708,7 +2709,7 @@ var File_mavio_library_v1_playlist_proto protoreflect.FileDescriptor
 
 const file_mavio_library_v1_playlist_proto_rawDesc = "" +
 	"\n" +
-	"\x1fmavio/library/v1/playlist.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1bmavio/library/v1/item.proto\"K\n" +
+	"\x1fmavio/library/v1/playlist.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bmavio/library/v1/item.proto\"K\n" +
 	"\rPlaylistEntry\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12*\n" +
 	"\x04item\x18\x02 \x01(\v2\x16.mavio.library.v1.ItemR\x04item\"Y\n" +
@@ -2797,21 +2798,21 @@ const file_mavio_library_v1_playlist_proto_rawDesc = "" +
 	"\xbaH\a\x1a\x05\x18\xe8\a(\x00R\x05limit\"c\n" +
 	"\x1dEvaluateSmartPlaylistResponse\x12,\n" +
 	"\x05items\x18\x01 \x03(\v2\x16.mavio.library.v1.ItemR\x05items\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total2\xe1\x06\n" +
-	"\x0fPlaylistService\x12e\n" +
-	"\rListPlaylists\x12&.mavio.library.v1.ListPlaylistsRequest\x1a'.mavio.library.v1.ListPlaylistsResponse\"\x03\x90\x02\x01\x12w\n" +
-	"\x13ListPlaylistEntries\x12,.mavio.library.v1.ListPlaylistEntriesRequest\x1a-.mavio.library.v1.ListPlaylistEntriesResponse\"\x03\x90\x02\x01\x12c\n" +
-	"\x0eCreatePlaylist\x12'.mavio.library.v1.CreatePlaylistRequest\x1a(.mavio.library.v1.CreatePlaylistResponse\x12c\n" +
-	"\x0eUpdatePlaylist\x12'.mavio.library.v1.UpdatePlaylistRequest\x1a(.mavio.library.v1.UpdatePlaylistResponse\x12c\n" +
-	"\x0eDeletePlaylist\x12'.mavio.library.v1.DeletePlaylistRequest\x1a(.mavio.library.v1.DeletePlaylistResponse\x12`\n" +
-	"\rAddToPlaylist\x12&.mavio.library.v1.AddToPlaylistRequest\x1a'.mavio.library.v1.AddToPlaylistResponse\x12o\n" +
-	"\x12RemoveFromPlaylist\x12+.mavio.library.v1.RemoveFromPlaylistRequest\x1a,.mavio.library.v1.RemoveFromPlaylistResponse\x12l\n" +
-	"\x11MovePlaylistEntry\x12*.mavio.library.v1.MovePlaylistEntryRequest\x1a+.mavio.library.v1.MovePlaylistEntryResponse2\x8d\x04\n" +
-	"\x14SmartPlaylistService\x12r\n" +
-	"\x13CreateSmartPlaylist\x12,.mavio.library.v1.CreateSmartPlaylistRequest\x1a-.mavio.library.v1.CreateSmartPlaylistResponse\x12r\n" +
-	"\x13UpdateSmartPlaylist\x12,.mavio.library.v1.UpdateSmartPlaylistRequest\x1a-.mavio.library.v1.UpdateSmartPlaylistResponse\x12\x8d\x01\n" +
-	"\x1cImportNavidromeSmartPlaylist\x125.mavio.library.v1.ImportNavidromeSmartPlaylistRequest\x1a6.mavio.library.v1.ImportNavidromeSmartPlaylistResponse\x12}\n" +
-	"\x15EvaluateSmartPlaylist\x12..mavio.library.v1.EvaluateSmartPlaylistRequest\x1a/.mavio.library.v1.EvaluateSmartPlaylistResponse\"\x03\x90\x02\x01B\xce\x01\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total2\x82\t\n" +
+	"\x0fPlaylistService\x12z\n" +
+	"\rListPlaylists\x12&.mavio.library.v1.ListPlaylistsRequest\x1a'.mavio.library.v1.ListPlaylistsResponse\"\x18\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/playlists\x90\x02\x01\x12\x99\x01\n" +
+	"\x13ListPlaylistEntries\x12,.mavio.library.v1.ListPlaylistEntriesRequest\x1a-.mavio.library.v1.ListPlaylistEntriesResponse\"%\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/playlists/{id}/entries\x90\x02\x01\x12}\n" +
+	"\x0eCreatePlaylist\x12'.mavio.library.v1.CreatePlaylistRequest\x1a(.mavio.library.v1.CreatePlaylistResponse\"\x18\x82\xd3\xe4\x93\x02\x12:\x01*\"\r/v1/playlists\x12\x82\x01\n" +
+	"\x0eUpdatePlaylist\x12'.mavio.library.v1.UpdatePlaylistRequest\x1a(.mavio.library.v1.UpdatePlaylistResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*2\x12/v1/playlists/{id}\x12\x7f\n" +
+	"\x0eDeletePlaylist\x12'.mavio.library.v1.DeletePlaylistRequest\x1a(.mavio.library.v1.DeletePlaylistResponse\"\x1a\x82\xd3\xe4\x93\x02\x14*\x12/v1/playlists/{id}\x12\x8b\x01\n" +
+	"\rAddToPlaylist\x12&.mavio.library.v1.AddToPlaylistRequest\x1a'.mavio.library.v1.AddToPlaylistResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/v1/playlists/{id}/entries:add\x12\x9d\x01\n" +
+	"\x12RemoveFromPlaylist\x12+.mavio.library.v1.RemoveFromPlaylistRequest\x1a,.mavio.library.v1.RemoveFromPlaylistResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/v1/playlists/{id}/entries:remove\x12\xa3\x01\n" +
+	"\x11MovePlaylistEntry\x12*.mavio.library.v1.MovePlaylistEntryRequest\x1a+.mavio.library.v1.MovePlaylistEntryResponse\"5\x82\xd3\xe4\x93\x02/:\x01*\"*/v1/playlists/{id}/entries/{entry_id}:move2\xac\x05\n" +
+	"\x14SmartPlaylistService\x12\x92\x01\n" +
+	"\x13CreateSmartPlaylist\x12,.mavio.library.v1.CreateSmartPlaylistRequest\x1a-.mavio.library.v1.CreateSmartPlaylistResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/v1/smart-playlists\x12\x97\x01\n" +
+	"\x13UpdateSmartPlaylist\x12,.mavio.library.v1.UpdateSmartPlaylistRequest\x1a-.mavio.library.v1.UpdateSmartPlaylistResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*2\x18/v1/smart-playlists/{id}\x12\xbd\x01\n" +
+	"\x1cImportNavidromeSmartPlaylist\x125.mavio.library.v1.ImportNavidromeSmartPlaylistRequest\x1a6.mavio.library.v1.ImportNavidromeSmartPlaylistResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/smart-playlists:importNavidrome\x12\xa4\x01\n" +
+	"\x15EvaluateSmartPlaylist\x12..mavio.library.v1.EvaluateSmartPlaylistRequest\x1a/.mavio.library.v1.EvaluateSmartPlaylistResponse\"*\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/smart-playlists:evaluate\x90\x02\x01B\xce\x01\n" +
 	"\x14com.mavio.library.v1B\rPlaylistProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\beditionsp\xe8\a"
 
 var file_mavio_library_v1_playlist_proto_msgTypes = make([]protoimpl.MessageInfo, 27)

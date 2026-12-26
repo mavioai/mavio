@@ -9,6 +9,7 @@ package authv1
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -5979,7 +5980,7 @@ var File_mavio_auth_v1_auth_proto protoreflect.FileDescriptor
 
 const file_mavio_auth_v1_auth_proto_rawDesc = "" +
 	"\n" +
-	"\x18mavio/auth/v1/auth.proto\x12\rmavio.auth.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18mavio/user/v1/user.proto\"\xbf\x01\n" +
+	"\x18mavio/auth/v1/auth.proto\x12\rmavio.auth.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18mavio/user/v1/user.proto\"\xbf\x01\n" +
 	"\x06Device\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\x18\x80\x01R\x02id\x12\x1c\n" +
 	"\x04name\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01R\x04name\x12\x1f\n" +
@@ -6189,33 +6190,33 @@ const file_mavio_auth_v1_auth_proto_rawDesc = "" +
 	"\vAccountMode\x12\x1c\n" +
 	"\x18ACCOUNT_MODE_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17ACCOUNT_MODE_STANDALONE\x10\x01\x12\x1a\n" +
-	"\x16ACCOUNT_MODE_MAVIO_DEV\x10\x022\xbb\x12\n" +
-	"\vAuthService\x12Y\n" +
-	"\vGetAuthInfo\x12!.mavio.auth.v1.GetAuthInfoRequest\x1a\".mavio.auth.v1.GetAuthInfoResponse\"\x03\x90\x02\x01\x12`\n" +
-	"\x0fCreateFirstUser\x12%.mavio.auth.v1.CreateFirstUserRequest\x1a&.mavio.auth.v1.CreateFirstUserResponse\x12B\n" +
-	"\x05Login\x12\x1b.mavio.auth.v1.LoginRequest\x1a\x1c.mavio.auth.v1.LoginResponse\x12i\n" +
-	"\x12StartPasskeySignIn\x12(.mavio.auth.v1.StartPasskeySignInRequest\x1a).mavio.auth.v1.StartPasskeySignInResponse\x12l\n" +
-	"\x13FinishPasskeySignIn\x12).mavio.auth.v1.FinishPasskeySignInRequest\x1a*.mavio.auth.v1.FinishPasskeySignInResponse\x12W\n" +
-	"\fStartRefresh\x12\".mavio.auth.v1.StartRefreshRequest\x1a#.mavio.auth.v1.StartRefreshResponse\x12]\n" +
-	"\x0eRefreshSession\x12$.mavio.auth.v1.RefreshSessionRequest\x1a%.mavio.auth.v1.RefreshSessionResponse\x12E\n" +
-	"\x06Logout\x12\x1c.mavio.auth.v1.LogoutRequest\x1a\x1d.mavio.auth.v1.LogoutResponse\x12f\n" +
-	"\x11StartQuickConnect\x12'.mavio.auth.v1.StartQuickConnectRequest\x1a(.mavio.auth.v1.StartQuickConnectResponse\x12t\n" +
-	"\x14GetQuickConnectState\x12*.mavio.auth.v1.GetQuickConnectStateRequest\x1a+.mavio.auth.v1.GetQuickConnectStateResponse\"\x03\x90\x02\x01\x12r\n" +
-	"\x15AuthorizeQuickConnect\x12+.mavio.auth.v1.AuthorizeQuickConnectRequest\x1a,.mavio.auth.v1.AuthorizeQuickConnectResponse\x12r\n" +
-	"\x15LoginWithQuickConnect\x12+.mavio.auth.v1.LoginWithQuickConnectRequest\x1a,.mavio.auth.v1.LoginWithQuickConnectResponse\x12W\n" +
-	"\fCreateApiKey\x12\".mavio.auth.v1.CreateApiKeyRequest\x1a#.mavio.auth.v1.CreateApiKeyResponse\x12Y\n" +
-	"\vListApiKeys\x12!.mavio.auth.v1.ListApiKeysRequest\x1a\".mavio.auth.v1.ListApiKeysResponse\"\x03\x90\x02\x01\x12W\n" +
-	"\fRevokeApiKey\x12\".mavio.auth.v1.RevokeApiKeyRequest\x1a#.mavio.auth.v1.RevokeApiKeyResponse\x12]\n" +
-	"\x0eForgotPassword\x12$.mavio.auth.v1.ForgotPasswordRequest\x1a%.mavio.auth.v1.ForgotPasswordResponse\x12Z\n" +
-	"\rResetPassword\x12#.mavio.auth.v1.ResetPasswordRequest\x1a$.mavio.auth.v1.ResetPasswordResponse\x12_\n" +
-	"\rGetInvitation\x12#.mavio.auth.v1.GetInvitationRequest\x1a$.mavio.auth.v1.GetInvitationResponse\"\x03\x90\x02\x01\x12u\n" +
-	"\x16StartInvitationPasskey\x12,.mavio.auth.v1.StartInvitationPasskeyRequest\x1a-.mavio.auth.v1.StartInvitationPasskeyResponse\x12c\n" +
-	"\x10AcceptInvitation\x12&.mavio.auth.v1.AcceptInvitationRequest\x1a'.mavio.auth.v1.AcceptInvitationResponse\x12q\n" +
-	"\x13ListSwitchableUsers\x12).mavio.auth.v1.ListSwitchableUsersRequest\x1a*.mavio.auth.v1.ListSwitchableUsersResponse\"\x03\x90\x02\x01\x12Q\n" +
+	"\x16ACCOUNT_MODE_MAVIO_DEV\x10\x022\x88\x19\n" +
+	"\vAuthService\x12n\n" +
+	"\vGetAuthInfo\x12!.mavio.auth.v1.GetAuthInfoRequest\x1a\".mavio.auth.v1.GetAuthInfoResponse\"\x18\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/auth/info\x90\x02\x01\x12\x80\x01\n" +
+	"\x0fCreateFirstUser\x12%.mavio.auth.v1.CreateFirstUserRequest\x1a&.mavio.auth.v1.CreateFirstUserResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/v1/auth/first-user\x12]\n" +
+	"\x05Login\x12\x1b.mavio.auth.v1.LoginRequest\x1a\x1c.mavio.auth.v1.LoginResponse\"\x19\x82\xd3\xe4\x93\x02\x13:\x01*\"\x0e/v1/auth/login\x12\x8c\x01\n" +
+	"\x12StartPasskeySignIn\x12(.mavio.auth.v1.StartPasskeySignInRequest\x1a).mavio.auth.v1.StartPasskeySignInResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v1/auth/passkey:start\x12\x90\x01\n" +
+	"\x13FinishPasskeySignIn\x12).mavio.auth.v1.FinishPasskeySignInRequest\x1a*.mavio.auth.v1.FinishPasskeySignInResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/auth/passkey:finish\x12z\n" +
+	"\fStartRefresh\x12\".mavio.auth.v1.StartRefreshRequest\x1a#.mavio.auth.v1.StartRefreshResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v1/auth/refresh:start\x12z\n" +
+	"\x0eRefreshSession\x12$.mavio.auth.v1.RefreshSessionRequest\x1a%.mavio.auth.v1.RefreshSessionResponse\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/auth/refresh\x12a\n" +
+	"\x06Logout\x12\x1c.mavio.auth.v1.LogoutRequest\x1a\x1d.mavio.auth.v1.LogoutResponse\"\x1a\x82\xd3\xe4\x93\x02\x14:\x01*\"\x0f/v1/auth/logout\x12\x89\x01\n" +
+	"\x11StartQuickConnect\x12'.mavio.auth.v1.StartQuickConnectRequest\x1a(.mavio.auth.v1.StartQuickConnectResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v1/auth/quick-connect\x12\x92\x01\n" +
+	"\x14GetQuickConnectState\x12*.mavio.auth.v1.GetQuickConnectStateRequest\x1a+.mavio.auth.v1.GetQuickConnectStateResponse\"!\x82\xd3\xe4\x93\x02\x18\x12\x16/v1/auth/quick-connect\x90\x02\x01\x12\x9f\x01\n" +
+	"\x15AuthorizeQuickConnect\x12+.mavio.auth.v1.AuthorizeQuickConnectRequest\x1a,.mavio.auth.v1.AuthorizeQuickConnectResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /v1/auth/quick-connect:authorize\x12\x9b\x01\n" +
+	"\x15LoginWithQuickConnect\x12+.mavio.auth.v1.LoginWithQuickConnectRequest\x1a,.mavio.auth.v1.LoginWithQuickConnectResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/auth/quick-connect:login\x12u\n" +
+	"\fCreateApiKey\x12\".mavio.auth.v1.CreateApiKeyRequest\x1a#.mavio.auth.v1.CreateApiKeyResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/auth/api-keys\x12r\n" +
+	"\vListApiKeys\x12!.mavio.auth.v1.ListApiKeysRequest\x1a\".mavio.auth.v1.ListApiKeysResponse\"\x1c\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/auth/api-keys\x90\x02\x01\x12w\n" +
+	"\fRevokeApiKey\x12\".mavio.auth.v1.RevokeApiKeyRequest\x1a#.mavio.auth.v1.RevokeApiKeyResponse\"\x1e\x82\xd3\xe4\x93\x02\x18*\x16/v1/auth/api-keys/{id}\x12\x82\x01\n" +
+	"\x0eForgotPassword\x12$.mavio.auth.v1.ForgotPasswordRequest\x1a%.mavio.auth.v1.ForgotPasswordResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/auth/password:forgot\x12~\n" +
+	"\rResetPassword\x12#.mavio.auth.v1.ResetPasswordRequest\x1a$.mavio.auth.v1.ResetPasswordResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/auth/password:reset\x12\x83\x01\n" +
+	"\rGetInvitation\x12#.mavio.auth.v1.GetInvitationRequest\x1a$.mavio.auth.v1.GetInvitationResponse\"'\x82\xd3\xe4\x93\x02\x1e\x12\x1c/v1/auth/invitations/{token}\x90\x02\x01\x12\xab\x01\n" +
+	"\x16StartInvitationPasskey\x12,.mavio.auth.v1.StartInvitationPasskeyRequest\x1a-.mavio.auth.v1.StartInvitationPasskeyResponse\"4\x82\xd3\xe4\x93\x02.:\x01*\")/v1/auth/invitations/{token}:startPasskey\x12\x93\x01\n" +
+	"\x10AcceptInvitation\x12&.mavio.auth.v1.AcceptInvitationRequest\x1a'.mavio.auth.v1.AcceptInvitationResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/auth/invitations/{token}:accept\x12\x92\x01\n" +
+	"\x13ListSwitchableUsers\x12).mavio.auth.v1.ListSwitchableUsersRequest\x1a*.mavio.auth.v1.ListSwitchableUsersResponse\"$\x82\xd3\xe4\x93\x02\x1b\x12\x19/v1/auth/switchable-users\x90\x02\x01\x12r\n" +
 	"\n" +
-	"SwitchUser\x12 .mavio.auth.v1.SwitchUserRequest\x1a!.mavio.auth.v1.SwitchUserResponse\x12T\n" +
-	"\vStartSignIn\x12!.mavio.auth.v1.StartSignInRequest\x1a\".mavio.auth.v1.StartSignInResponse\x12l\n" +
-	"\x13SignInWithAssertion\x12).mavio.auth.v1.SignInWithAssertionRequest\x1a*.mavio.auth.v1.SignInWithAssertionResponseB\xb5\x01\n" +
+	"SwitchUser\x12 .mavio.auth.v1.SwitchUserRequest\x1a!.mavio.auth.v1.SwitchUserResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/auth/switch-user\x12w\n" +
+	"\vStartSignIn\x12!.mavio.auth.v1.StartSignInRequest\x1a\".mavio.auth.v1.StartSignInResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v1/auth/sign-in:start\x12\x93\x01\n" +
+	"\x13SignInWithAssertion\x12).mavio.auth.v1.SignInWithAssertionRequest\x1a*.mavio.auth.v1.SignInWithAssertionResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/auth/sign-in:assertionB\xb5\x01\n" +
 	"\x11com.mavio.auth.v1B\tAuthProtoP\x01Z?github.com/mavioai/mavio/libs/proto/gen/go/mavio/auth/v1;authv1\xa2\x02\x03MAX\xaa\x02\rMavio.Auth.V1\xca\x02\rMavio\\Auth\\V1\xe2\x02\x19Mavio\\Auth\\V1\\GPBMetadata\xea\x02\x0fMavio::Auth::V1b\beditionsp\xe8\a"
 
 var file_mavio_auth_v1_auth_proto_enumTypes = make([]protoimpl.EnumInfo, 1)

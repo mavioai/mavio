@@ -5,37 +5,38 @@
 package pluginv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// MetadataProcessorServiceName is the fully-qualified name of the MetadataProcessorService service.
 	MetadataProcessorServiceName = "mavio.plugin.v1.MetadataProcessorService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// MetadataProcessorServiceProcessMetadataProcedure is the fully-qualified name of the
+	// MetadataProcessorServiceProcessMetadataProcedure is the procedure name of the
 	// MetadataProcessorService's ProcessMetadata RPC.
 	MetadataProcessorServiceProcessMetadataProcedure = "/mavio.plugin.v1.MetadataProcessorService/ProcessMetadata"
+)
+
+var (
+	metadataProcessorServiceProcessMetadataSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_processor_proto.Services().ByName("MetadataProcessorService").Methods().ByName("ProcessMetadata"),
+			Procedure:  MetadataProcessorServiceProcessMetadataProcedure,
+		}
+	})
 )
 
 // MetadataProcessorServiceClient is a client for the mavio.plugin.v1.MetadataProcessorService
@@ -49,37 +50,10 @@ type MetadataProcessorServiceClient interface {
 }
 
 // NewMetadataProcessorServiceClient constructs a client for the
-// mavio.plugin.v1.MetadataProcessorService service. By default, it uses the Connect protocol with
-// the binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To use
-// the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewMetadataProcessorServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) MetadataProcessorServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	metadataProcessorServiceMethods := v1.File_mavio_plugin_v1_processor_proto.Services().ByName("MetadataProcessorService").Methods()
-	return &metadataProcessorServiceClient{
-		processMetadata: connect.NewClient[v1.ProcessMetadataRequest, v1.ProcessMetadataResponse](
-			httpClient,
-			baseURL+MetadataProcessorServiceProcessMetadataProcedure,
-			connect.WithSchema(metadataProcessorServiceMethods.ByName("ProcessMetadata")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// metadataProcessorServiceClient implements MetadataProcessorServiceClient.
-type metadataProcessorServiceClient struct {
-	processMetadata *connect.Client[v1.ProcessMetadataRequest, v1.ProcessMetadataResponse]
-}
-
-// ProcessMetadata calls mavio.plugin.v1.MetadataProcessorService.ProcessMetadata.
-func (c *metadataProcessorServiceClient) ProcessMetadata(ctx context.Context, req *v1.ProcessMetadataRequest) (*v1.ProcessMetadataResponse, error) {
-	response, err := c.processMetadata.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// mavio.plugin.v1.MetadataProcessorService service. Multiple service clients may share a single
+// connect.Client.
+func NewMetadataProcessorServiceClient(client *connect.Client) MetadataProcessorServiceClient {
+	return &metadataProcessorServiceClient{client: client}
 }
 
 // MetadataProcessorServiceHandler is an implementation of the
@@ -92,32 +66,46 @@ type MetadataProcessorServiceHandler interface {
 	ProcessMetadata(context.Context, *v1.ProcessMetadataRequest) (*v1.ProcessMetadataResponse, error)
 }
 
-// NewMetadataProcessorServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewMetadataProcessorServiceHandler(svc MetadataProcessorServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	metadataProcessorServiceMethods := v1.File_mavio_plugin_v1_processor_proto.Services().ByName("MetadataProcessorService").Methods()
-	metadataProcessorServiceProcessMetadataHandler := connect.NewUnaryHandlerSimple(
-		MetadataProcessorServiceProcessMetadataProcedure,
-		svc.ProcessMetadata,
-		connect.WithSchema(metadataProcessorServiceMethods.ByName("ProcessMetadata")),
-		connect.WithHandlerOptions(opts...),
+// RegisterMetadataProcessorServiceHandler registers svc as the
+// mavio.plugin.v1.MetadataProcessorService implementation on server.
+func RegisterMetadataProcessorServiceHandler(server *connect.Server, svc MetadataProcessorServiceHandler) {
+	adapter := metadataProcessorServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: metadataProcessorServiceProcessMetadataSpec(), Handler: adapter.processMetadata},
 	)
-	return "/mavio.plugin.v1.MetadataProcessorService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case MetadataProcessorServiceProcessMetadataProcedure:
-			metadataProcessorServiceProcessMetadataHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedMetadataProcessorServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedMetadataProcessorServiceHandler struct{}
 
 func (UnimplementedMetadataProcessorServiceHandler) ProcessMetadata(context.Context, *v1.ProcessMetadataRequest) (*v1.ProcessMetadataResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.MetadataProcessorService.ProcessMetadata is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.MetadataProcessorService.ProcessMetadata is not implemented")
+}
+
+type metadataProcessorServiceClient struct {
+	client *connect.Client
+}
+
+func (c *metadataProcessorServiceClient) ProcessMetadata(ctx context.Context, req *v1.ProcessMetadataRequest) (*v1.ProcessMetadataResponse, error) {
+	var res v1.ProcessMetadataResponse
+	if err := c.client.CallUnary(ctx, metadataProcessorServiceProcessMetadataSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type metadataProcessorServiceHandler struct {
+	svc MetadataProcessorServiceHandler
+}
+
+func (h metadataProcessorServiceHandler) processMetadata(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ProcessMetadataRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ProcessMetadata(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

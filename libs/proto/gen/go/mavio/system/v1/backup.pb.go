@@ -8,6 +8,7 @@ package systemv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -530,7 +531,7 @@ var File_mavio_system_v1_backup_proto protoreflect.FileDescriptor
 
 const file_mavio_system_v1_backup_proto_rawDesc = "" +
 	"\n" +
-	"\x1cmavio/system/v1/backup.proto\x12\x0fmavio.system.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x92\x01\n" +
+	"\x1cmavio/system/v1/backup.proto\x12\x0fmavio.system.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x92\x01\n" +
 	"\x06Backup\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n" +
 	"\n" +
@@ -546,11 +547,11 @@ const file_mavio_system_v1_backup_proto_rawDesc = "" +
 	"\abackups\x18\x01 \x03(\v2\x17.mavio.system.v1.BackupR\abackups\"K\n" +
 	"\x13DeleteBackupRequest\x124\n" +
 	"\x04name\x18\x01 \x01(\tB \xbaH\x1d\xc8\x01\x01r\x182\x16^[A-Za-z0-9._-]+\\.zip$R\x04name\"\x16\n" +
-	"\x14DeleteBackupResponse2\xa8\x02\n" +
-	"\rBackupService\x12[\n" +
-	"\fCreateBackup\x12$.mavio.system.v1.CreateBackupRequest\x1a%.mavio.system.v1.CreateBackupResponse\x12]\n" +
-	"\vListBackups\x12#.mavio.system.v1.ListBackupsRequest\x1a$.mavio.system.v1.ListBackupsResponse\"\x03\x90\x02\x01\x12[\n" +
-	"\fDeleteBackup\x12$.mavio.system.v1.DeleteBackupRequest\x1a%.mavio.system.v1.DeleteBackupResponseB\xc5\x01\n" +
+	"\x14DeleteBackupResponse2\x84\x03\n" +
+	"\rBackupService\x12z\n" +
+	"\fCreateBackup\x12$.mavio.system.v1.CreateBackupRequest\x1a%.mavio.system.v1.CreateBackupResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/system/backups\x12w\n" +
+	"\vListBackups\x12#.mavio.system.v1.ListBackupsRequest\x1a$.mavio.system.v1.ListBackupsResponse\"\x1d\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/system/backups\x90\x02\x01\x12~\n" +
+	"\fDeleteBackup\x12$.mavio.system.v1.DeleteBackupRequest\x1a%.mavio.system.v1.DeleteBackupResponse\"!\x82\xd3\xe4\x93\x02\x1b*\x19/v1/system/backups/{name}B\xc5\x01\n" +
 	"\x13com.mavio.system.v1B\vBackupProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1;systemv1\xa2\x02\x03MSX\xaa\x02\x0fMavio.System.V1\xca\x02\x0fMavio\\System\\V1\xe2\x02\x1bMavio\\System\\V1\\GPBMetadata\xea\x02\x11Mavio::System::V1b\beditionsp\xe8\a"
 
 var file_mavio_system_v1_backup_proto_msgTypes = make([]protoimpl.MessageInfo, 7)

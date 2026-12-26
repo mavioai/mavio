@@ -5,64 +5,132 @@
 package cloudv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/cloud/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// ServerServiceName is the fully-qualified name of the ServerService service.
 	ServerServiceName = "mavio.cloud.v1.ServerService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// ServerServiceCreateAuthorizationRequestProcedure is the fully-qualified name of the
-	// ServerService's CreateAuthorizationRequest RPC.
+	// ServerServiceCreateAuthorizationRequestProcedure is the procedure name of the ServerService's
+	// CreateAuthorizationRequest RPC.
 	ServerServiceCreateAuthorizationRequestProcedure = "/mavio.cloud.v1.ServerService/CreateAuthorizationRequest"
-	// ServerServiceClaimServerProcedure is the fully-qualified name of the ServerService's ClaimServer
-	// RPC.
+	// ServerServiceClaimServerProcedure is the procedure name of the ServerService's ClaimServer RPC.
 	ServerServiceClaimServerProcedure = "/mavio.cloud.v1.ServerService/ClaimServer"
-	// ServerServiceListChangesProcedure is the fully-qualified name of the ServerService's ListChanges
-	// RPC.
+	// ServerServiceListChangesProcedure is the procedure name of the ServerService's ListChanges RPC.
 	ServerServiceListChangesProcedure = "/mavio.cloud.v1.ServerService/ListChanges"
-	// ServerServicePublishLibrariesProcedure is the fully-qualified name of the ServerService's
+	// ServerServicePublishLibrariesProcedure is the procedure name of the ServerService's
 	// PublishLibraries RPC.
 	ServerServicePublishLibrariesProcedure = "/mavio.cloud.v1.ServerService/PublishLibraries"
-	// ServerServicePublishConnectionsProcedure is the fully-qualified name of the ServerService's
+	// ServerServicePublishConnectionsProcedure is the procedure name of the ServerService's
 	// PublishConnections RPC.
 	ServerServicePublishConnectionsProcedure = "/mavio.cloud.v1.ServerService/PublishConnections"
-	// ServerServiceSetAcmeChallengeProcedure is the fully-qualified name of the ServerService's
+	// ServerServiceSetAcmeChallengeProcedure is the procedure name of the ServerService's
 	// SetAcmeChallenge RPC.
 	ServerServiceSetAcmeChallengeProcedure = "/mavio.cloud.v1.ServerService/SetAcmeChallenge"
-	// ServerServiceClearAcmeChallengeProcedure is the fully-qualified name of the ServerService's
+	// ServerServiceClearAcmeChallengeProcedure is the procedure name of the ServerService's
 	// ClearAcmeChallenge RPC.
 	ServerServiceClearAcmeChallengeProcedure = "/mavio.cloud.v1.ServerService/ClearAcmeChallenge"
-	// ServerServiceCreateAcmeBindingProcedure is the fully-qualified name of the ServerService's
+	// ServerServiceCreateAcmeBindingProcedure is the procedure name of the ServerService's
 	// CreateAcmeBinding RPC.
 	ServerServiceCreateAcmeBindingProcedure = "/mavio.cloud.v1.ServerService/CreateAcmeBinding"
-	// ServerServiceListRelaysProcedure is the fully-qualified name of the ServerService's ListRelays
-	// RPC.
+	// ServerServiceListRelaysProcedure is the procedure name of the ServerService's ListRelays RPC.
 	ServerServiceListRelaysProcedure = "/mavio.cloud.v1.ServerService/ListRelays"
-	// ServerServiceSetRelayRegionProcedure is the fully-qualified name of the ServerService's
-	// SetRelayRegion RPC.
+	// ServerServiceSetRelayRegionProcedure is the procedure name of the ServerService's SetRelayRegion
+	// RPC.
 	ServerServiceSetRelayRegionProcedure = "/mavio.cloud.v1.ServerService/SetRelayRegion"
+)
+
+var (
+	serverServiceCreateAuthorizationRequestSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_cloud_proto.Services().ByName("ServerService").Methods().ByName("CreateAuthorizationRequest"),
+			Procedure:  ServerServiceCreateAuthorizationRequestProcedure,
+		}
+	})
+	serverServiceClaimServerSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_cloud_proto.Services().ByName("ServerService").Methods().ByName("ClaimServer"),
+			Procedure:  ServerServiceClaimServerProcedure,
+		}
+	})
+	serverServiceListChangesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_cloud_v1_cloud_proto.Services().ByName("ServerService").Methods().ByName("ListChanges"),
+			Procedure:        ServerServiceListChangesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	serverServicePublishLibrariesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_cloud_v1_cloud_proto.Services().ByName("ServerService").Methods().ByName("PublishLibraries"),
+			Procedure:        ServerServicePublishLibrariesProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	serverServicePublishConnectionsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_cloud_v1_cloud_proto.Services().ByName("ServerService").Methods().ByName("PublishConnections"),
+			Procedure:        ServerServicePublishConnectionsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	serverServiceSetAcmeChallengeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_cloud_v1_cloud_proto.Services().ByName("ServerService").Methods().ByName("SetAcmeChallenge"),
+			Procedure:        ServerServiceSetAcmeChallengeProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	serverServiceClearAcmeChallengeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_cloud_v1_cloud_proto.Services().ByName("ServerService").Methods().ByName("ClearAcmeChallenge"),
+			Procedure:        ServerServiceClearAcmeChallengeProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	serverServiceCreateAcmeBindingSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_cloud_proto.Services().ByName("ServerService").Methods().ByName("CreateAcmeBinding"),
+			Procedure:  ServerServiceCreateAcmeBindingProcedure,
+		}
+	})
+	serverServiceListRelaysSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_cloud_v1_cloud_proto.Services().ByName("ServerService").Methods().ByName("ListRelays"),
+			Procedure:        ServerServiceListRelaysProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	serverServiceSetRelayRegionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_cloud_v1_cloud_proto.Services().ByName("ServerService").Methods().ByName("SetRelayRegion"),
+			Procedure:        ServerServiceSetRelayRegionProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
 )
 
 // ServerServiceClient is a client for the mavio.cloud.v1.ServerService service.
@@ -118,189 +186,10 @@ type ServerServiceClient interface {
 	SetRelayRegion(context.Context, *v1.SetRelayRegionRequest) (*v1.SetRelayRegionResponse, error)
 }
 
-// NewServerServiceClient constructs a client for the mavio.cloud.v1.ServerService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewServerServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) ServerServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	serverServiceMethods := v1.File_mavio_cloud_v1_cloud_proto.Services().ByName("ServerService").Methods()
-	return &serverServiceClient{
-		createAuthorizationRequest: connect.NewClient[v1.CreateAuthorizationRequestRequest, v1.CreateAuthorizationRequestResponse](
-			httpClient,
-			baseURL+ServerServiceCreateAuthorizationRequestProcedure,
-			connect.WithSchema(serverServiceMethods.ByName("CreateAuthorizationRequest")),
-			connect.WithClientOptions(opts...),
-		),
-		claimServer: connect.NewClient[v1.ClaimServerRequest, v1.ClaimServerResponse](
-			httpClient,
-			baseURL+ServerServiceClaimServerProcedure,
-			connect.WithSchema(serverServiceMethods.ByName("ClaimServer")),
-			connect.WithClientOptions(opts...),
-		),
-		listChanges: connect.NewClient[v1.ListChangesRequest, v1.ListChangesResponse](
-			httpClient,
-			baseURL+ServerServiceListChangesProcedure,
-			connect.WithSchema(serverServiceMethods.ByName("ListChanges")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		publishLibraries: connect.NewClient[v1.PublishLibrariesRequest, v1.PublishLibrariesResponse](
-			httpClient,
-			baseURL+ServerServicePublishLibrariesProcedure,
-			connect.WithSchema(serverServiceMethods.ByName("PublishLibraries")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		publishConnections: connect.NewClient[v1.PublishConnectionsRequest, v1.PublishConnectionsResponse](
-			httpClient,
-			baseURL+ServerServicePublishConnectionsProcedure,
-			connect.WithSchema(serverServiceMethods.ByName("PublishConnections")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		setAcmeChallenge: connect.NewClient[v1.SetAcmeChallengeRequest, v1.SetAcmeChallengeResponse](
-			httpClient,
-			baseURL+ServerServiceSetAcmeChallengeProcedure,
-			connect.WithSchema(serverServiceMethods.ByName("SetAcmeChallenge")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		clearAcmeChallenge: connect.NewClient[v1.ClearAcmeChallengeRequest, v1.ClearAcmeChallengeResponse](
-			httpClient,
-			baseURL+ServerServiceClearAcmeChallengeProcedure,
-			connect.WithSchema(serverServiceMethods.ByName("ClearAcmeChallenge")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		createAcmeBinding: connect.NewClient[v1.CreateAcmeBindingRequest, v1.CreateAcmeBindingResponse](
-			httpClient,
-			baseURL+ServerServiceCreateAcmeBindingProcedure,
-			connect.WithSchema(serverServiceMethods.ByName("CreateAcmeBinding")),
-			connect.WithClientOptions(opts...),
-		),
-		listRelays: connect.NewClient[v1.ListRelaysRequest, v1.ListRelaysResponse](
-			httpClient,
-			baseURL+ServerServiceListRelaysProcedure,
-			connect.WithSchema(serverServiceMethods.ByName("ListRelays")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		setRelayRegion: connect.NewClient[v1.SetRelayRegionRequest, v1.SetRelayRegionResponse](
-			httpClient,
-			baseURL+ServerServiceSetRelayRegionProcedure,
-			connect.WithSchema(serverServiceMethods.ByName("SetRelayRegion")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// serverServiceClient implements ServerServiceClient.
-type serverServiceClient struct {
-	createAuthorizationRequest *connect.Client[v1.CreateAuthorizationRequestRequest, v1.CreateAuthorizationRequestResponse]
-	claimServer                *connect.Client[v1.ClaimServerRequest, v1.ClaimServerResponse]
-	listChanges                *connect.Client[v1.ListChangesRequest, v1.ListChangesResponse]
-	publishLibraries           *connect.Client[v1.PublishLibrariesRequest, v1.PublishLibrariesResponse]
-	publishConnections         *connect.Client[v1.PublishConnectionsRequest, v1.PublishConnectionsResponse]
-	setAcmeChallenge           *connect.Client[v1.SetAcmeChallengeRequest, v1.SetAcmeChallengeResponse]
-	clearAcmeChallenge         *connect.Client[v1.ClearAcmeChallengeRequest, v1.ClearAcmeChallengeResponse]
-	createAcmeBinding          *connect.Client[v1.CreateAcmeBindingRequest, v1.CreateAcmeBindingResponse]
-	listRelays                 *connect.Client[v1.ListRelaysRequest, v1.ListRelaysResponse]
-	setRelayRegion             *connect.Client[v1.SetRelayRegionRequest, v1.SetRelayRegionResponse]
-}
-
-// CreateAuthorizationRequest calls mavio.cloud.v1.ServerService.CreateAuthorizationRequest.
-func (c *serverServiceClient) CreateAuthorizationRequest(ctx context.Context, req *v1.CreateAuthorizationRequestRequest) (*v1.CreateAuthorizationRequestResponse, error) {
-	response, err := c.createAuthorizationRequest.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ClaimServer calls mavio.cloud.v1.ServerService.ClaimServer.
-func (c *serverServiceClient) ClaimServer(ctx context.Context, req *v1.ClaimServerRequest) (*v1.ClaimServerResponse, error) {
-	response, err := c.claimServer.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListChanges calls mavio.cloud.v1.ServerService.ListChanges.
-func (c *serverServiceClient) ListChanges(ctx context.Context, req *v1.ListChangesRequest) (*v1.ListChangesResponse, error) {
-	response, err := c.listChanges.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// PublishLibraries calls mavio.cloud.v1.ServerService.PublishLibraries.
-func (c *serverServiceClient) PublishLibraries(ctx context.Context, req *v1.PublishLibrariesRequest) (*v1.PublishLibrariesResponse, error) {
-	response, err := c.publishLibraries.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// PublishConnections calls mavio.cloud.v1.ServerService.PublishConnections.
-func (c *serverServiceClient) PublishConnections(ctx context.Context, req *v1.PublishConnectionsRequest) (*v1.PublishConnectionsResponse, error) {
-	response, err := c.publishConnections.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetAcmeChallenge calls mavio.cloud.v1.ServerService.SetAcmeChallenge.
-func (c *serverServiceClient) SetAcmeChallenge(ctx context.Context, req *v1.SetAcmeChallengeRequest) (*v1.SetAcmeChallengeResponse, error) {
-	response, err := c.setAcmeChallenge.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ClearAcmeChallenge calls mavio.cloud.v1.ServerService.ClearAcmeChallenge.
-func (c *serverServiceClient) ClearAcmeChallenge(ctx context.Context, req *v1.ClearAcmeChallengeRequest) (*v1.ClearAcmeChallengeResponse, error) {
-	response, err := c.clearAcmeChallenge.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateAcmeBinding calls mavio.cloud.v1.ServerService.CreateAcmeBinding.
-func (c *serverServiceClient) CreateAcmeBinding(ctx context.Context, req *v1.CreateAcmeBindingRequest) (*v1.CreateAcmeBindingResponse, error) {
-	response, err := c.createAcmeBinding.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListRelays calls mavio.cloud.v1.ServerService.ListRelays.
-func (c *serverServiceClient) ListRelays(ctx context.Context, req *v1.ListRelaysRequest) (*v1.ListRelaysResponse, error) {
-	response, err := c.listRelays.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetRelayRegion calls mavio.cloud.v1.ServerService.SetRelayRegion.
-func (c *serverServiceClient) SetRelayRegion(ctx context.Context, req *v1.SetRelayRegionRequest) (*v1.SetRelayRegionResponse, error) {
-	response, err := c.setRelayRegion.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewServerServiceClient constructs a client for the mavio.cloud.v1.ServerService service. Multiple
+// service clients may share a single connect.Client.
+func NewServerServiceClient(client *connect.Client) ServerServiceClient {
+	return &serverServiceClient{client: client}
 }
 
 // ServerServiceHandler is an implementation of the mavio.cloud.v1.ServerService service.
@@ -356,147 +245,269 @@ type ServerServiceHandler interface {
 	SetRelayRegion(context.Context, *v1.SetRelayRegionRequest) (*v1.SetRelayRegionResponse, error)
 }
 
-// NewServerServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewServerServiceHandler(svc ServerServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	serverServiceMethods := v1.File_mavio_cloud_v1_cloud_proto.Services().ByName("ServerService").Methods()
-	serverServiceCreateAuthorizationRequestHandler := connect.NewUnaryHandlerSimple(
-		ServerServiceCreateAuthorizationRequestProcedure,
-		svc.CreateAuthorizationRequest,
-		connect.WithSchema(serverServiceMethods.ByName("CreateAuthorizationRequest")),
-		connect.WithHandlerOptions(opts...),
+// RegisterServerServiceHandler registers svc as the mavio.cloud.v1.ServerService implementation on
+// server.
+func RegisterServerServiceHandler(server *connect.Server, svc ServerServiceHandler) {
+	adapter := serverServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: serverServiceCreateAuthorizationRequestSpec(), Handler: adapter.createAuthorizationRequest},
+		connect.Method{Spec: serverServiceClaimServerSpec(), Handler: adapter.claimServer},
+		connect.Method{Spec: serverServiceListChangesSpec(), Handler: adapter.listChanges},
+		connect.Method{Spec: serverServicePublishLibrariesSpec(), Handler: adapter.publishLibraries},
+		connect.Method{Spec: serverServicePublishConnectionsSpec(), Handler: adapter.publishConnections},
+		connect.Method{Spec: serverServiceSetAcmeChallengeSpec(), Handler: adapter.setAcmeChallenge},
+		connect.Method{Spec: serverServiceClearAcmeChallengeSpec(), Handler: adapter.clearAcmeChallenge},
+		connect.Method{Spec: serverServiceCreateAcmeBindingSpec(), Handler: adapter.createAcmeBinding},
+		connect.Method{Spec: serverServiceListRelaysSpec(), Handler: adapter.listRelays},
+		connect.Method{Spec: serverServiceSetRelayRegionSpec(), Handler: adapter.setRelayRegion},
 	)
-	serverServiceClaimServerHandler := connect.NewUnaryHandlerSimple(
-		ServerServiceClaimServerProcedure,
-		svc.ClaimServer,
-		connect.WithSchema(serverServiceMethods.ByName("ClaimServer")),
-		connect.WithHandlerOptions(opts...),
-	)
-	serverServiceListChangesHandler := connect.NewUnaryHandlerSimple(
-		ServerServiceListChangesProcedure,
-		svc.ListChanges,
-		connect.WithSchema(serverServiceMethods.ByName("ListChanges")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	serverServicePublishLibrariesHandler := connect.NewUnaryHandlerSimple(
-		ServerServicePublishLibrariesProcedure,
-		svc.PublishLibraries,
-		connect.WithSchema(serverServiceMethods.ByName("PublishLibraries")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	serverServicePublishConnectionsHandler := connect.NewUnaryHandlerSimple(
-		ServerServicePublishConnectionsProcedure,
-		svc.PublishConnections,
-		connect.WithSchema(serverServiceMethods.ByName("PublishConnections")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	serverServiceSetAcmeChallengeHandler := connect.NewUnaryHandlerSimple(
-		ServerServiceSetAcmeChallengeProcedure,
-		svc.SetAcmeChallenge,
-		connect.WithSchema(serverServiceMethods.ByName("SetAcmeChallenge")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	serverServiceClearAcmeChallengeHandler := connect.NewUnaryHandlerSimple(
-		ServerServiceClearAcmeChallengeProcedure,
-		svc.ClearAcmeChallenge,
-		connect.WithSchema(serverServiceMethods.ByName("ClearAcmeChallenge")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	serverServiceCreateAcmeBindingHandler := connect.NewUnaryHandlerSimple(
-		ServerServiceCreateAcmeBindingProcedure,
-		svc.CreateAcmeBinding,
-		connect.WithSchema(serverServiceMethods.ByName("CreateAcmeBinding")),
-		connect.WithHandlerOptions(opts...),
-	)
-	serverServiceListRelaysHandler := connect.NewUnaryHandlerSimple(
-		ServerServiceListRelaysProcedure,
-		svc.ListRelays,
-		connect.WithSchema(serverServiceMethods.ByName("ListRelays")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	serverServiceSetRelayRegionHandler := connect.NewUnaryHandlerSimple(
-		ServerServiceSetRelayRegionProcedure,
-		svc.SetRelayRegion,
-		connect.WithSchema(serverServiceMethods.ByName("SetRelayRegion")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.cloud.v1.ServerService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case ServerServiceCreateAuthorizationRequestProcedure:
-			serverServiceCreateAuthorizationRequestHandler.ServeHTTP(w, r)
-		case ServerServiceClaimServerProcedure:
-			serverServiceClaimServerHandler.ServeHTTP(w, r)
-		case ServerServiceListChangesProcedure:
-			serverServiceListChangesHandler.ServeHTTP(w, r)
-		case ServerServicePublishLibrariesProcedure:
-			serverServicePublishLibrariesHandler.ServeHTTP(w, r)
-		case ServerServicePublishConnectionsProcedure:
-			serverServicePublishConnectionsHandler.ServeHTTP(w, r)
-		case ServerServiceSetAcmeChallengeProcedure:
-			serverServiceSetAcmeChallengeHandler.ServeHTTP(w, r)
-		case ServerServiceClearAcmeChallengeProcedure:
-			serverServiceClearAcmeChallengeHandler.ServeHTTP(w, r)
-		case ServerServiceCreateAcmeBindingProcedure:
-			serverServiceCreateAcmeBindingHandler.ServeHTTP(w, r)
-		case ServerServiceListRelaysProcedure:
-			serverServiceListRelaysHandler.ServeHTTP(w, r)
-		case ServerServiceSetRelayRegionProcedure:
-			serverServiceSetRelayRegionHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedServerServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedServerServiceHandler struct{}
 
 func (UnimplementedServerServiceHandler) CreateAuthorizationRequest(context.Context, *v1.CreateAuthorizationRequestRequest) (*v1.CreateAuthorizationRequestResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.ServerService.CreateAuthorizationRequest is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.ServerService.CreateAuthorizationRequest is not implemented")
 }
 
 func (UnimplementedServerServiceHandler) ClaimServer(context.Context, *v1.ClaimServerRequest) (*v1.ClaimServerResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.ServerService.ClaimServer is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.ServerService.ClaimServer is not implemented")
 }
 
 func (UnimplementedServerServiceHandler) ListChanges(context.Context, *v1.ListChangesRequest) (*v1.ListChangesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.ServerService.ListChanges is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.ServerService.ListChanges is not implemented")
 }
 
 func (UnimplementedServerServiceHandler) PublishLibraries(context.Context, *v1.PublishLibrariesRequest) (*v1.PublishLibrariesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.ServerService.PublishLibraries is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.ServerService.PublishLibraries is not implemented")
 }
 
 func (UnimplementedServerServiceHandler) PublishConnections(context.Context, *v1.PublishConnectionsRequest) (*v1.PublishConnectionsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.ServerService.PublishConnections is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.ServerService.PublishConnections is not implemented")
 }
 
 func (UnimplementedServerServiceHandler) SetAcmeChallenge(context.Context, *v1.SetAcmeChallengeRequest) (*v1.SetAcmeChallengeResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.ServerService.SetAcmeChallenge is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.ServerService.SetAcmeChallenge is not implemented")
 }
 
 func (UnimplementedServerServiceHandler) ClearAcmeChallenge(context.Context, *v1.ClearAcmeChallengeRequest) (*v1.ClearAcmeChallengeResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.ServerService.ClearAcmeChallenge is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.ServerService.ClearAcmeChallenge is not implemented")
 }
 
 func (UnimplementedServerServiceHandler) CreateAcmeBinding(context.Context, *v1.CreateAcmeBindingRequest) (*v1.CreateAcmeBindingResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.ServerService.CreateAcmeBinding is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.ServerService.CreateAcmeBinding is not implemented")
 }
 
 func (UnimplementedServerServiceHandler) ListRelays(context.Context, *v1.ListRelaysRequest) (*v1.ListRelaysResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.ServerService.ListRelays is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.ServerService.ListRelays is not implemented")
 }
 
 func (UnimplementedServerServiceHandler) SetRelayRegion(context.Context, *v1.SetRelayRegionRequest) (*v1.SetRelayRegionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.ServerService.SetRelayRegion is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.ServerService.SetRelayRegion is not implemented")
+}
+
+type serverServiceClient struct {
+	client *connect.Client
+}
+
+func (c *serverServiceClient) CreateAuthorizationRequest(ctx context.Context, req *v1.CreateAuthorizationRequestRequest) (*v1.CreateAuthorizationRequestResponse, error) {
+	var res v1.CreateAuthorizationRequestResponse
+	if err := c.client.CallUnary(ctx, serverServiceCreateAuthorizationRequestSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *serverServiceClient) ClaimServer(ctx context.Context, req *v1.ClaimServerRequest) (*v1.ClaimServerResponse, error) {
+	var res v1.ClaimServerResponse
+	if err := c.client.CallUnary(ctx, serverServiceClaimServerSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *serverServiceClient) ListChanges(ctx context.Context, req *v1.ListChangesRequest) (*v1.ListChangesResponse, error) {
+	var res v1.ListChangesResponse
+	if err := c.client.CallUnary(ctx, serverServiceListChangesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *serverServiceClient) PublishLibraries(ctx context.Context, req *v1.PublishLibrariesRequest) (*v1.PublishLibrariesResponse, error) {
+	var res v1.PublishLibrariesResponse
+	if err := c.client.CallUnary(ctx, serverServicePublishLibrariesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *serverServiceClient) PublishConnections(ctx context.Context, req *v1.PublishConnectionsRequest) (*v1.PublishConnectionsResponse, error) {
+	var res v1.PublishConnectionsResponse
+	if err := c.client.CallUnary(ctx, serverServicePublishConnectionsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *serverServiceClient) SetAcmeChallenge(ctx context.Context, req *v1.SetAcmeChallengeRequest) (*v1.SetAcmeChallengeResponse, error) {
+	var res v1.SetAcmeChallengeResponse
+	if err := c.client.CallUnary(ctx, serverServiceSetAcmeChallengeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *serverServiceClient) ClearAcmeChallenge(ctx context.Context, req *v1.ClearAcmeChallengeRequest) (*v1.ClearAcmeChallengeResponse, error) {
+	var res v1.ClearAcmeChallengeResponse
+	if err := c.client.CallUnary(ctx, serverServiceClearAcmeChallengeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *serverServiceClient) CreateAcmeBinding(ctx context.Context, req *v1.CreateAcmeBindingRequest) (*v1.CreateAcmeBindingResponse, error) {
+	var res v1.CreateAcmeBindingResponse
+	if err := c.client.CallUnary(ctx, serverServiceCreateAcmeBindingSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *serverServiceClient) ListRelays(ctx context.Context, req *v1.ListRelaysRequest) (*v1.ListRelaysResponse, error) {
+	var res v1.ListRelaysResponse
+	if err := c.client.CallUnary(ctx, serverServiceListRelaysSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *serverServiceClient) SetRelayRegion(ctx context.Context, req *v1.SetRelayRegionRequest) (*v1.SetRelayRegionResponse, error) {
+	var res v1.SetRelayRegionResponse
+	if err := c.client.CallUnary(ctx, serverServiceSetRelayRegionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type serverServiceHandler struct{ svc ServerServiceHandler }
+
+func (h serverServiceHandler) createAuthorizationRequest(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateAuthorizationRequestRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateAuthorizationRequest(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h serverServiceHandler) claimServer(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ClaimServerRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ClaimServer(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h serverServiceHandler) listChanges(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListChangesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListChanges(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h serverServiceHandler) publishLibraries(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.PublishLibrariesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.PublishLibraries(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h serverServiceHandler) publishConnections(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.PublishConnectionsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.PublishConnections(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h serverServiceHandler) setAcmeChallenge(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetAcmeChallengeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetAcmeChallenge(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h serverServiceHandler) clearAcmeChallenge(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ClearAcmeChallengeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ClearAcmeChallenge(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h serverServiceHandler) createAcmeBinding(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateAcmeBindingRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateAcmeBinding(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h serverServiceHandler) listRelays(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListRelaysRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListRelays(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h serverServiceHandler) setRelayRegion(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetRelayRegionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetRelayRegion(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

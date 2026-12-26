@@ -5,20 +5,11 @@
 package pluginv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// HostServiceName is the fully-qualified name of the HostService service.
@@ -27,35 +18,87 @@ const (
 	DeviceControllerServiceName = "mavio.plugin.v1.DeviceControllerService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// HostServiceSetDevicesProcedure is the fully-qualified name of the HostService's SetDevices RPC.
+	// HostServiceSetDevicesProcedure is the procedure name of the HostService's SetDevices RPC.
 	HostServiceSetDevicesProcedure = "/mavio.plugin.v1.HostService/SetDevices"
-	// HostServiceGetServerInfoProcedure is the fully-qualified name of the HostService's GetServerInfo
-	// RPC.
+	// HostServiceGetServerInfoProcedure is the procedure name of the HostService's GetServerInfo RPC.
 	HostServiceGetServerInfoProcedure = "/mavio.plugin.v1.HostService/GetServerInfo"
-	// HostServiceListContainersProcedure is the fully-qualified name of the HostService's
-	// ListContainers RPC.
+	// HostServiceListContainersProcedure is the procedure name of the HostService's ListContainers RPC.
 	HostServiceListContainersProcedure = "/mavio.plugin.v1.HostService/ListContainers"
-	// HostServiceListProxiesProcedure is the fully-qualified name of the HostService's ListProxies RPC.
+	// HostServiceListProxiesProcedure is the procedure name of the HostService's ListProxies RPC.
 	HostServiceListProxiesProcedure = "/mavio.plugin.v1.HostService/ListProxies"
-	// HostServiceSolveChallengeProcedure is the fully-qualified name of the HostService's
-	// SolveChallenge RPC.
+	// HostServiceSolveChallengeProcedure is the procedure name of the HostService's SolveChallenge RPC.
 	HostServiceSolveChallengeProcedure = "/mavio.plugin.v1.HostService/SolveChallenge"
-	// HostServiceReportTaskProgressProcedure is the fully-qualified name of the HostService's
+	// HostServiceReportTaskProgressProcedure is the procedure name of the HostService's
 	// ReportTaskProgress RPC.
 	HostServiceReportTaskProgressProcedure = "/mavio.plugin.v1.HostService/ReportTaskProgress"
-	// HostServiceStartTaskProcedure is the fully-qualified name of the HostService's StartTask RPC.
+	// HostServiceStartTaskProcedure is the procedure name of the HostService's StartTask RPC.
 	HostServiceStartTaskProcedure = "/mavio.plugin.v1.HostService/StartTask"
-	// DeviceControllerServiceSendCommandProcedure is the fully-qualified name of the
+	// DeviceControllerServiceSendCommandProcedure is the procedure name of the
 	// DeviceControllerService's SendCommand RPC.
 	DeviceControllerServiceSendCommandProcedure = "/mavio.plugin.v1.DeviceControllerService/SendCommand"
+)
+
+var (
+	hostServiceSetDevicesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_device_proto.Services().ByName("HostService").Methods().ByName("SetDevices"),
+			Procedure:  HostServiceSetDevicesProcedure,
+		}
+	})
+	hostServiceGetServerInfoSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_device_proto.Services().ByName("HostService").Methods().ByName("GetServerInfo"),
+			Procedure:        HostServiceGetServerInfoProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	hostServiceListContainersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_device_proto.Services().ByName("HostService").Methods().ByName("ListContainers"),
+			Procedure:        HostServiceListContainersProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	hostServiceListProxiesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_device_proto.Services().ByName("HostService").Methods().ByName("ListProxies"),
+			Procedure:        HostServiceListProxiesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	hostServiceSolveChallengeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_device_proto.Services().ByName("HostService").Methods().ByName("SolveChallenge"),
+			Procedure:  HostServiceSolveChallengeProcedure,
+		}
+	})
+	hostServiceReportTaskProgressSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_device_proto.Services().ByName("HostService").Methods().ByName("ReportTaskProgress"),
+			Procedure:  HostServiceReportTaskProgressProcedure,
+		}
+	})
+	hostServiceStartTaskSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_device_proto.Services().ByName("HostService").Methods().ByName("StartTask"),
+			Procedure:  HostServiceStartTaskProcedure,
+		}
+	})
 )
 
 // HostServiceClient is a client for the mavio.plugin.v1.HostService service.
@@ -94,137 +137,10 @@ type HostServiceClient interface {
 	StartTask(context.Context, *v1.StartTaskRequest) (*v1.StartTaskResponse, error)
 }
 
-// NewHostServiceClient constructs a client for the mavio.plugin.v1.HostService service. By default,
-// it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and
-// sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC()
-// or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewHostServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) HostServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	hostServiceMethods := v1.File_mavio_plugin_v1_device_proto.Services().ByName("HostService").Methods()
-	return &hostServiceClient{
-		setDevices: connect.NewClient[v1.SetDevicesRequest, v1.SetDevicesResponse](
-			httpClient,
-			baseURL+HostServiceSetDevicesProcedure,
-			connect.WithSchema(hostServiceMethods.ByName("SetDevices")),
-			connect.WithClientOptions(opts...),
-		),
-		getServerInfo: connect.NewClient[v1.GetServerInfoRequest, v1.GetServerInfoResponse](
-			httpClient,
-			baseURL+HostServiceGetServerInfoProcedure,
-			connect.WithSchema(hostServiceMethods.ByName("GetServerInfo")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listContainers: connect.NewClient[v1.ListContainersRequest, v1.ListContainersResponse](
-			httpClient,
-			baseURL+HostServiceListContainersProcedure,
-			connect.WithSchema(hostServiceMethods.ByName("ListContainers")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listProxies: connect.NewClient[v1.ListProxiesRequest, v1.ListProxiesResponse](
-			httpClient,
-			baseURL+HostServiceListProxiesProcedure,
-			connect.WithSchema(hostServiceMethods.ByName("ListProxies")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		solveChallenge: connect.NewClient[v1.SolveChallengeRequest, v1.SolveChallengeResponse](
-			httpClient,
-			baseURL+HostServiceSolveChallengeProcedure,
-			connect.WithSchema(hostServiceMethods.ByName("SolveChallenge")),
-			connect.WithClientOptions(opts...),
-		),
-		reportTaskProgress: connect.NewClient[v1.ReportTaskProgressRequest, v1.ReportTaskProgressResponse](
-			httpClient,
-			baseURL+HostServiceReportTaskProgressProcedure,
-			connect.WithSchema(hostServiceMethods.ByName("ReportTaskProgress")),
-			connect.WithClientOptions(opts...),
-		),
-		startTask: connect.NewClient[v1.StartTaskRequest, v1.StartTaskResponse](
-			httpClient,
-			baseURL+HostServiceStartTaskProcedure,
-			connect.WithSchema(hostServiceMethods.ByName("StartTask")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// hostServiceClient implements HostServiceClient.
-type hostServiceClient struct {
-	setDevices         *connect.Client[v1.SetDevicesRequest, v1.SetDevicesResponse]
-	getServerInfo      *connect.Client[v1.GetServerInfoRequest, v1.GetServerInfoResponse]
-	listContainers     *connect.Client[v1.ListContainersRequest, v1.ListContainersResponse]
-	listProxies        *connect.Client[v1.ListProxiesRequest, v1.ListProxiesResponse]
-	solveChallenge     *connect.Client[v1.SolveChallengeRequest, v1.SolveChallengeResponse]
-	reportTaskProgress *connect.Client[v1.ReportTaskProgressRequest, v1.ReportTaskProgressResponse]
-	startTask          *connect.Client[v1.StartTaskRequest, v1.StartTaskResponse]
-}
-
-// SetDevices calls mavio.plugin.v1.HostService.SetDevices.
-func (c *hostServiceClient) SetDevices(ctx context.Context, req *v1.SetDevicesRequest) (*v1.SetDevicesResponse, error) {
-	response, err := c.setDevices.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetServerInfo calls mavio.plugin.v1.HostService.GetServerInfo.
-func (c *hostServiceClient) GetServerInfo(ctx context.Context, req *v1.GetServerInfoRequest) (*v1.GetServerInfoResponse, error) {
-	response, err := c.getServerInfo.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListContainers calls mavio.plugin.v1.HostService.ListContainers.
-func (c *hostServiceClient) ListContainers(ctx context.Context, req *v1.ListContainersRequest) (*v1.ListContainersResponse, error) {
-	response, err := c.listContainers.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListProxies calls mavio.plugin.v1.HostService.ListProxies.
-func (c *hostServiceClient) ListProxies(ctx context.Context, req *v1.ListProxiesRequest) (*v1.ListProxiesResponse, error) {
-	response, err := c.listProxies.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SolveChallenge calls mavio.plugin.v1.HostService.SolveChallenge.
-func (c *hostServiceClient) SolveChallenge(ctx context.Context, req *v1.SolveChallengeRequest) (*v1.SolveChallengeResponse, error) {
-	response, err := c.solveChallenge.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ReportTaskProgress calls mavio.plugin.v1.HostService.ReportTaskProgress.
-func (c *hostServiceClient) ReportTaskProgress(ctx context.Context, req *v1.ReportTaskProgressRequest) (*v1.ReportTaskProgressResponse, error) {
-	response, err := c.reportTaskProgress.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// StartTask calls mavio.plugin.v1.HostService.StartTask.
-func (c *hostServiceClient) StartTask(ctx context.Context, req *v1.StartTaskRequest) (*v1.StartTaskResponse, error) {
-	response, err := c.startTask.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewHostServiceClient constructs a client for the mavio.plugin.v1.HostService service. Multiple
+// service clients may share a single connect.Client.
+func NewHostServiceClient(client *connect.Client) HostServiceClient {
+	return &hostServiceClient{client: client}
 }
 
 // HostServiceHandler is an implementation of the mavio.plugin.v1.HostService service.
@@ -263,110 +179,207 @@ type HostServiceHandler interface {
 	StartTask(context.Context, *v1.StartTaskRequest) (*v1.StartTaskResponse, error)
 }
 
-// NewHostServiceHandler builds an HTTP handler from the service implementation. It returns the path
-// on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewHostServiceHandler(svc HostServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	hostServiceMethods := v1.File_mavio_plugin_v1_device_proto.Services().ByName("HostService").Methods()
-	hostServiceSetDevicesHandler := connect.NewUnaryHandlerSimple(
-		HostServiceSetDevicesProcedure,
-		svc.SetDevices,
-		connect.WithSchema(hostServiceMethods.ByName("SetDevices")),
-		connect.WithHandlerOptions(opts...),
+// RegisterHostServiceHandler registers svc as the mavio.plugin.v1.HostService implementation on
+// server.
+func RegisterHostServiceHandler(server *connect.Server, svc HostServiceHandler) {
+	adapter := hostServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: hostServiceSetDevicesSpec(), Handler: adapter.setDevices},
+		connect.Method{Spec: hostServiceGetServerInfoSpec(), Handler: adapter.getServerInfo},
+		connect.Method{Spec: hostServiceListContainersSpec(), Handler: adapter.listContainers},
+		connect.Method{Spec: hostServiceListProxiesSpec(), Handler: adapter.listProxies},
+		connect.Method{Spec: hostServiceSolveChallengeSpec(), Handler: adapter.solveChallenge},
+		connect.Method{Spec: hostServiceReportTaskProgressSpec(), Handler: adapter.reportTaskProgress},
+		connect.Method{Spec: hostServiceStartTaskSpec(), Handler: adapter.startTask},
 	)
-	hostServiceGetServerInfoHandler := connect.NewUnaryHandlerSimple(
-		HostServiceGetServerInfoProcedure,
-		svc.GetServerInfo,
-		connect.WithSchema(hostServiceMethods.ByName("GetServerInfo")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	hostServiceListContainersHandler := connect.NewUnaryHandlerSimple(
-		HostServiceListContainersProcedure,
-		svc.ListContainers,
-		connect.WithSchema(hostServiceMethods.ByName("ListContainers")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	hostServiceListProxiesHandler := connect.NewUnaryHandlerSimple(
-		HostServiceListProxiesProcedure,
-		svc.ListProxies,
-		connect.WithSchema(hostServiceMethods.ByName("ListProxies")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	hostServiceSolveChallengeHandler := connect.NewUnaryHandlerSimple(
-		HostServiceSolveChallengeProcedure,
-		svc.SolveChallenge,
-		connect.WithSchema(hostServiceMethods.ByName("SolveChallenge")),
-		connect.WithHandlerOptions(opts...),
-	)
-	hostServiceReportTaskProgressHandler := connect.NewUnaryHandlerSimple(
-		HostServiceReportTaskProgressProcedure,
-		svc.ReportTaskProgress,
-		connect.WithSchema(hostServiceMethods.ByName("ReportTaskProgress")),
-		connect.WithHandlerOptions(opts...),
-	)
-	hostServiceStartTaskHandler := connect.NewUnaryHandlerSimple(
-		HostServiceStartTaskProcedure,
-		svc.StartTask,
-		connect.WithSchema(hostServiceMethods.ByName("StartTask")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.plugin.v1.HostService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case HostServiceSetDevicesProcedure:
-			hostServiceSetDevicesHandler.ServeHTTP(w, r)
-		case HostServiceGetServerInfoProcedure:
-			hostServiceGetServerInfoHandler.ServeHTTP(w, r)
-		case HostServiceListContainersProcedure:
-			hostServiceListContainersHandler.ServeHTTP(w, r)
-		case HostServiceListProxiesProcedure:
-			hostServiceListProxiesHandler.ServeHTTP(w, r)
-		case HostServiceSolveChallengeProcedure:
-			hostServiceSolveChallengeHandler.ServeHTTP(w, r)
-		case HostServiceReportTaskProgressProcedure:
-			hostServiceReportTaskProgressHandler.ServeHTTP(w, r)
-		case HostServiceStartTaskProcedure:
-			hostServiceStartTaskHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedHostServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedHostServiceHandler struct{}
 
 func (UnimplementedHostServiceHandler) SetDevices(context.Context, *v1.SetDevicesRequest) (*v1.SetDevicesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.HostService.SetDevices is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.HostService.SetDevices is not implemented")
 }
 
 func (UnimplementedHostServiceHandler) GetServerInfo(context.Context, *v1.GetServerInfoRequest) (*v1.GetServerInfoResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.HostService.GetServerInfo is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.HostService.GetServerInfo is not implemented")
 }
 
 func (UnimplementedHostServiceHandler) ListContainers(context.Context, *v1.ListContainersRequest) (*v1.ListContainersResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.HostService.ListContainers is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.HostService.ListContainers is not implemented")
 }
 
 func (UnimplementedHostServiceHandler) ListProxies(context.Context, *v1.ListProxiesRequest) (*v1.ListProxiesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.HostService.ListProxies is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.HostService.ListProxies is not implemented")
 }
 
 func (UnimplementedHostServiceHandler) SolveChallenge(context.Context, *v1.SolveChallengeRequest) (*v1.SolveChallengeResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.HostService.SolveChallenge is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.HostService.SolveChallenge is not implemented")
 }
 
 func (UnimplementedHostServiceHandler) ReportTaskProgress(context.Context, *v1.ReportTaskProgressRequest) (*v1.ReportTaskProgressResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.HostService.ReportTaskProgress is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.HostService.ReportTaskProgress is not implemented")
 }
 
 func (UnimplementedHostServiceHandler) StartTask(context.Context, *v1.StartTaskRequest) (*v1.StartTaskResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.HostService.StartTask is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.HostService.StartTask is not implemented")
 }
+
+type hostServiceClient struct {
+	client *connect.Client
+}
+
+func (c *hostServiceClient) SetDevices(ctx context.Context, req *v1.SetDevicesRequest) (*v1.SetDevicesResponse, error) {
+	var res v1.SetDevicesResponse
+	if err := c.client.CallUnary(ctx, hostServiceSetDevicesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *hostServiceClient) GetServerInfo(ctx context.Context, req *v1.GetServerInfoRequest) (*v1.GetServerInfoResponse, error) {
+	var res v1.GetServerInfoResponse
+	if err := c.client.CallUnary(ctx, hostServiceGetServerInfoSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *hostServiceClient) ListContainers(ctx context.Context, req *v1.ListContainersRequest) (*v1.ListContainersResponse, error) {
+	var res v1.ListContainersResponse
+	if err := c.client.CallUnary(ctx, hostServiceListContainersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *hostServiceClient) ListProxies(ctx context.Context, req *v1.ListProxiesRequest) (*v1.ListProxiesResponse, error) {
+	var res v1.ListProxiesResponse
+	if err := c.client.CallUnary(ctx, hostServiceListProxiesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *hostServiceClient) SolveChallenge(ctx context.Context, req *v1.SolveChallengeRequest) (*v1.SolveChallengeResponse, error) {
+	var res v1.SolveChallengeResponse
+	if err := c.client.CallUnary(ctx, hostServiceSolveChallengeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *hostServiceClient) ReportTaskProgress(ctx context.Context, req *v1.ReportTaskProgressRequest) (*v1.ReportTaskProgressResponse, error) {
+	var res v1.ReportTaskProgressResponse
+	if err := c.client.CallUnary(ctx, hostServiceReportTaskProgressSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *hostServiceClient) StartTask(ctx context.Context, req *v1.StartTaskRequest) (*v1.StartTaskResponse, error) {
+	var res v1.StartTaskResponse
+	if err := c.client.CallUnary(ctx, hostServiceStartTaskSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type hostServiceHandler struct{ svc HostServiceHandler }
+
+func (h hostServiceHandler) setDevices(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetDevicesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetDevices(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h hostServiceHandler) getServerInfo(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetServerInfoRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetServerInfo(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h hostServiceHandler) listContainers(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListContainersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListContainers(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h hostServiceHandler) listProxies(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListProxiesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListProxies(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h hostServiceHandler) solveChallenge(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SolveChallengeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SolveChallenge(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h hostServiceHandler) reportTaskProgress(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ReportTaskProgressRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ReportTaskProgress(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h hostServiceHandler) startTask(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StartTaskRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.StartTask(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+var (
+	deviceControllerServiceSendCommandSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_device_proto.Services().ByName("DeviceControllerService").Methods().ByName("SendCommand"),
+			Procedure:  DeviceControllerServiceSendCommandProcedure,
+		}
+	})
+)
 
 // DeviceControllerServiceClient is a client for the mavio.plugin.v1.DeviceControllerService
 // service.
@@ -379,37 +392,10 @@ type DeviceControllerServiceClient interface {
 }
 
 // NewDeviceControllerServiceClient constructs a client for the
-// mavio.plugin.v1.DeviceControllerService service. By default, it uses the Connect protocol with
-// the binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To use
-// the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewDeviceControllerServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) DeviceControllerServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	deviceControllerServiceMethods := v1.File_mavio_plugin_v1_device_proto.Services().ByName("DeviceControllerService").Methods()
-	return &deviceControllerServiceClient{
-		sendCommand: connect.NewClient[v1.SendCommandRequest, v1.SendCommandResponse](
-			httpClient,
-			baseURL+DeviceControllerServiceSendCommandProcedure,
-			connect.WithSchema(deviceControllerServiceMethods.ByName("SendCommand")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// deviceControllerServiceClient implements DeviceControllerServiceClient.
-type deviceControllerServiceClient struct {
-	sendCommand *connect.Client[v1.SendCommandRequest, v1.SendCommandResponse]
-}
-
-// SendCommand calls mavio.plugin.v1.DeviceControllerService.SendCommand.
-func (c *deviceControllerServiceClient) SendCommand(ctx context.Context, req *v1.SendCommandRequest) (*v1.SendCommandResponse, error) {
-	response, err := c.sendCommand.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// mavio.plugin.v1.DeviceControllerService service. Multiple service clients may share a single
+// connect.Client.
+func NewDeviceControllerServiceClient(client *connect.Client) DeviceControllerServiceClient {
+	return &deviceControllerServiceClient{client: client}
 }
 
 // DeviceControllerServiceHandler is an implementation of the
@@ -422,32 +408,46 @@ type DeviceControllerServiceHandler interface {
 	SendCommand(context.Context, *v1.SendCommandRequest) (*v1.SendCommandResponse, error)
 }
 
-// NewDeviceControllerServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewDeviceControllerServiceHandler(svc DeviceControllerServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	deviceControllerServiceMethods := v1.File_mavio_plugin_v1_device_proto.Services().ByName("DeviceControllerService").Methods()
-	deviceControllerServiceSendCommandHandler := connect.NewUnaryHandlerSimple(
-		DeviceControllerServiceSendCommandProcedure,
-		svc.SendCommand,
-		connect.WithSchema(deviceControllerServiceMethods.ByName("SendCommand")),
-		connect.WithHandlerOptions(opts...),
+// RegisterDeviceControllerServiceHandler registers svc as the
+// mavio.plugin.v1.DeviceControllerService implementation on server.
+func RegisterDeviceControllerServiceHandler(server *connect.Server, svc DeviceControllerServiceHandler) {
+	adapter := deviceControllerServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: deviceControllerServiceSendCommandSpec(), Handler: adapter.sendCommand},
 	)
-	return "/mavio.plugin.v1.DeviceControllerService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case DeviceControllerServiceSendCommandProcedure:
-			deviceControllerServiceSendCommandHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedDeviceControllerServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedDeviceControllerServiceHandler struct{}
 
 func (UnimplementedDeviceControllerServiceHandler) SendCommand(context.Context, *v1.SendCommandRequest) (*v1.SendCommandResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.DeviceControllerService.SendCommand is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.DeviceControllerService.SendCommand is not implemented")
+}
+
+type deviceControllerServiceClient struct {
+	client *connect.Client
+}
+
+func (c *deviceControllerServiceClient) SendCommand(ctx context.Context, req *v1.SendCommandRequest) (*v1.SendCommandResponse, error) {
+	var res v1.SendCommandResponse
+	if err := c.client.CallUnary(ctx, deviceControllerServiceSendCommandSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type deviceControllerServiceHandler struct {
+	svc DeviceControllerServiceHandler
+}
+
+func (h deviceControllerServiceHandler) sendCommand(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SendCommandRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SendCommand(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

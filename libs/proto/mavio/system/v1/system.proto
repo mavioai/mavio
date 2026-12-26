@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.system.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 
@@ -13,10 +14,12 @@ service SystemService {
   // GetHealth reports whether the server is ready to serve requests.
   rpc GetHealth(GetHealthRequest) returns (GetHealthResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/system/health"};
   }
   // GetSystemInfo describes the running server.
   rpc GetSystemInfo(GetSystemInfoRequest) returns (GetSystemInfoResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/system/info"};
   }
   // GetSystemLoad returns the load of the server's computer — its CPU,
   // memory, disks and network — over the last two minutes. The server
@@ -24,6 +27,7 @@ service SystemService {
   // came for a while. Administrators only.
   rpc GetSystemLoad(GetSystemLoadRequest) returns (GetSystemLoadResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/system/load"};
   }
   // GetGeneralSettings returns the server's general settings: its name,
   // how it is reached, how long devices stay signed in, the plugin
@@ -31,22 +35,29 @@ service SystemService {
   // metadata. Administrators only.
   rpc GetGeneralSettings(GetGeneralSettingsRequest) returns (GetGeneralSettingsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/system/settings/general"};
   }
   // UpdateGeneralSettings replaces the general settings and applies them
   // at once. Administrators only.
   rpc UpdateGeneralSettings(UpdateGeneralSettingsRequest) returns (UpdateGeneralSettingsResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/system/settings/general"
+      body: "*"
+    };
   }
   // ListDirectory lists a folder of the server's file system, to choose
   // library folders; without a path, the file system roots. Administrators
   // only.
   rpc ListDirectory(ListDirectoryRequest) returns (ListDirectoryResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/system/directory"};
   }
   // ListLogs lists the server's recent log records, newest first.
   // Administrators only.
   rpc ListLogs(ListLogsRequest) returns (ListLogsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/system/logs"};
   }
 }
 

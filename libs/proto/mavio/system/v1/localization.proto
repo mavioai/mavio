@@ -3,18 +3,22 @@ edition = "2023";
 package mavio.system.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 
 // LocalizationService lists the countries, languages and content rating
 // systems metadata and preferences refer to, with English names.
 service LocalizationService {
   rpc ListCountries(ListCountriesRequest) returns (ListCountriesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/localization/countries"};
   }
   rpc ListLanguages(ListLanguagesRequest) returns (ListLanguagesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/localization/languages"};
   }
   rpc ListRatings(ListRatingsRequest) returns (ListRatingsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/localization/ratings"};
   }
 }
 

@@ -8,6 +8,7 @@ package systemv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -774,7 +775,7 @@ var File_mavio_system_v1_localization_proto protoreflect.FileDescriptor
 
 const file_mavio_system_v1_localization_proto_rawDesc = "" +
 	"\n" +
-	"\"mavio/system/v1/localization.proto\x12\x0fmavio.system.v1\x1a\x1bbuf/validate/validate.proto\"]\n" +
+	"\"mavio/system/v1/localization.proto\x12\x0fmavio.system.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\"]\n" +
 	"\aCountry\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12*\n" +
 	"\x11three_letter_code\x18\x02 \x01(\tR\x0fthreeLetterCode\x12\x12\n" +
@@ -795,11 +796,11 @@ const file_mavio_system_v1_localization_proto_rawDesc = "" +
 	"\x12ListRatingsRequest\x12.\n" +
 	"\acountry\x18\x01 \x01(\tB\x14\xbaH\x11r\x0f2\r^([A-Z]{2})?$R\acountry\"H\n" +
 	"\x13ListRatingsResponse\x121\n" +
-	"\aratings\x18\x01 \x03(\v2\x17.mavio.system.v1.RatingR\aratings2\xbe\x02\n" +
-	"\x13LocalizationService\x12c\n" +
-	"\rListCountries\x12%.mavio.system.v1.ListCountriesRequest\x1a&.mavio.system.v1.ListCountriesResponse\"\x03\x90\x02\x01\x12c\n" +
-	"\rListLanguages\x12%.mavio.system.v1.ListLanguagesRequest\x1a&.mavio.system.v1.ListLanguagesResponse\"\x03\x90\x02\x01\x12]\n" +
-	"\vListRatings\x12#.mavio.system.v1.ListRatingsRequest\x1a$.mavio.system.v1.ListRatingsResponse\"\x03\x90\x02\x01B\xcb\x01\n" +
+	"\aratings\x18\x01 \x03(\v2\x17.mavio.system.v1.RatingR\aratings2\xa4\x03\n" +
+	"\x13LocalizationService\x12\x85\x01\n" +
+	"\rListCountries\x12%.mavio.system.v1.ListCountriesRequest\x1a&.mavio.system.v1.ListCountriesResponse\"%\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/localization/countries\x90\x02\x01\x12\x85\x01\n" +
+	"\rListLanguages\x12%.mavio.system.v1.ListLanguagesRequest\x1a&.mavio.system.v1.ListLanguagesResponse\"%\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/localization/languages\x90\x02\x01\x12}\n" +
+	"\vListRatings\x12#.mavio.system.v1.ListRatingsRequest\x1a$.mavio.system.v1.ListRatingsResponse\"#\x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/localization/ratings\x90\x02\x01B\xcb\x01\n" +
 	"\x13com.mavio.system.v1B\x11LocalizationProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1;systemv1\xa2\x02\x03MSX\xaa\x02\x0fMavio.System.V1\xca\x02\x0fMavio\\System\\V1\xe2\x02\x1bMavio\\System\\V1\\GPBMetadata\xea\x02\x11Mavio::System::V1b\beditionsp\xe8\a"
 
 var file_mavio_system_v1_localization_proto_msgTypes = make([]protoimpl.MessageInfo, 9)

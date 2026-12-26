@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.acquisition.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "mavio/library/v1/item.proto";
 import "mavio/plugin/v1/list.proto";
@@ -15,24 +16,45 @@ service ImportListService {
   // provide.
   rpc ListImportListSources(ListImportListSourcesRequest) returns (ListImportListSourcesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/import-lists/sources"};
   }
   rpc ListImportLists(ListImportListsRequest) returns (ListImportListsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/import-lists"};
   }
-  rpc CreateImportList(CreateImportListRequest) returns (CreateImportListResponse);
+  rpc CreateImportList(CreateImportListRequest) returns (CreateImportListResponse) {
+    option (google.api.http) = {
+      post: "/v1/import-lists"
+      body: "*"
+    };
+  }
   rpc UpdateImportList(UpdateImportListRequest) returns (UpdateImportListResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/import-lists/{import_list.id}"
+      body: "*"
+    };
   }
   rpc DeleteImportList(DeleteImportListRequest) returns (DeleteImportListResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {delete: "/v1/import-lists/{id}"};
   }
   // SyncImportList syncs a list now, returning the number of titles added.
-  rpc SyncImportList(SyncImportListRequest) returns (SyncImportListResponse);
+  rpc SyncImportList(SyncImportListRequest) returns (SyncImportListResponse) {
+    option (google.api.http) = {
+      post: "/v1/import-lists/{id}:sync"
+      body: "*"
+    };
+  }
   // FetchImportListPage fetches a page of a plugin's list live, as the
   // discovery pages show it, never storing it; a JAV work's entry tells
   // whether a library has it, it is wanted or blocklisted.
   rpc FetchImportListPage(FetchImportListPageRequest) returns (FetchImportListPageResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {
+      post: "/v1/import-lists:fetchPage"
+      body: "*"
+    };
   }
 }
 

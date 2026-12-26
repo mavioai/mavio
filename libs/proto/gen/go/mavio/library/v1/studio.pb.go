@@ -8,6 +8,7 @@ package libraryv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1136,7 +1137,7 @@ var File_mavio_library_v1_studio_proto protoreflect.FileDescriptor
 
 const file_mavio_library_v1_studio_proto_rawDesc = "" +
 	"\n" +
-	"\x1dmavio/library/v1/studio.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\"\xf7\x03\n" +
+	"\x1dmavio/library/v1/studio.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\"\xf7\x03\n" +
 	"\x06Studio\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12<\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x1c.mavio.library.v1.StudioKindB\n" +
@@ -1178,13 +1179,13 @@ const file_mavio_library_v1_studio_proto_rawDesc = "" +
 	"\x06studio\x18\x01 \x01(\v2\x18.mavio.library.v1.StudioR\x06studio\"2\n" +
 	"\x13DeleteStudioRequest\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x02id\"\x16\n" +
-	"\x14DeleteStudioResponse2\xf2\x03\n" +
-	"\rStudioService\x12_\n" +
-	"\vListStudios\x12$.mavio.library.v1.ListStudiosRequest\x1a%.mavio.library.v1.ListStudiosResponse\"\x03\x90\x02\x01\x12Y\n" +
-	"\tGetStudio\x12\".mavio.library.v1.GetStudioRequest\x1a#.mavio.library.v1.GetStudioResponse\"\x03\x90\x02\x01\x12b\n" +
-	"\fUpdateStudio\x12%.mavio.library.v1.UpdateStudioRequest\x1a&.mavio.library.v1.UpdateStudioResponse\"\x03\x90\x02\x02\x12]\n" +
-	"\fMergeStudios\x12%.mavio.library.v1.MergeStudiosRequest\x1a&.mavio.library.v1.MergeStudiosResponse\x12b\n" +
-	"\fDeleteStudio\x12%.mavio.library.v1.DeleteStudioRequest\x1a&.mavio.library.v1.DeleteStudioResponse\"\x03\x90\x02\x02B\xcc\x01\n" +
+	"\x14DeleteStudioResponse2\xf6\x04\n" +
+	"\rStudioService\x12r\n" +
+	"\vListStudios\x12$.mavio.library.v1.ListStudiosRequest\x1a%.mavio.library.v1.ListStudiosResponse\"\x16\x82\xd3\xe4\x93\x02\r\x12\v/v1/studios\x90\x02\x01\x12q\n" +
+	"\tGetStudio\x12\".mavio.library.v1.GetStudioRequest\x1a#.mavio.library.v1.GetStudioResponse\"\x1b\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/studios/{id}\x90\x02\x01\x12\x84\x01\n" +
+	"\fUpdateStudio\x12%.mavio.library.v1.UpdateStudioRequest\x1a&.mavio.library.v1.UpdateStudioResponse\"%\x82\xd3\xe4\x93\x02\x1c:\x01*\x1a\x17/v1/studios/{studio.id}\x90\x02\x02\x12{\n" +
+	"\fMergeStudios\x12%.mavio.library.v1.MergeStudiosRequest\x1a&.mavio.library.v1.MergeStudiosResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/studios:merge\x12z\n" +
+	"\fDeleteStudio\x12%.mavio.library.v1.DeleteStudioRequest\x1a&.mavio.library.v1.DeleteStudioResponse\"\x1b\x82\xd3\xe4\x93\x02\x12*\x10/v1/studios/{id}\x90\x02\x02B\xcc\x01\n" +
 	"\x14com.mavio.library.v1B\vStudioProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\beditionsp\xe8\a"
 
 var file_mavio_library_v1_studio_proto_msgTypes = make([]protoimpl.MessageInfo, 12)

@@ -8,6 +8,7 @@ package libraryv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -756,7 +757,7 @@ var File_mavio_library_v1_collection_proto protoreflect.FileDescriptor
 
 const file_mavio_library_v1_collection_proto_rawDesc = "" +
 	"\n" +
-	"!mavio/library/v1/collection.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1bmavio/library/v1/item.proto\"f\n" +
+	"!mavio/library/v1/collection.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bmavio/library/v1/item.proto\"f\n" +
 	"\x17CreateCollectionRequest\x12!\n" +
 	"\x04name\x18\x01 \x01(\tB\r\xbaH\n" +
 	"\xc8\x01\x01r\x05\x10\x01\x18\xc8\x01R\x04name\x12(\n" +
@@ -784,13 +785,13 @@ const file_mavio_library_v1_collection_proto_rawDesc = "" +
 	"\x1bRemoveFromCollectionRequest\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x02id\x12*\n" +
 	"\bitem_ids\x18\x02 \x03(\tB\x0f\xbaH\f\x92\x01\t\b\x01\"\x05r\x03\xb0\x01\x01R\aitemIds\"\x1e\n" +
-	"\x1cRemoveFromCollectionResponse2\xb3\x04\n" +
-	"\x11CollectionService\x12i\n" +
-	"\x10CreateCollection\x12).mavio.library.v1.CreateCollectionRequest\x1a*.mavio.library.v1.CreateCollectionResponse\x12i\n" +
-	"\x10UpdateCollection\x12).mavio.library.v1.UpdateCollectionRequest\x1a*.mavio.library.v1.UpdateCollectionResponse\x12i\n" +
-	"\x10DeleteCollection\x12).mavio.library.v1.DeleteCollectionRequest\x1a*.mavio.library.v1.DeleteCollectionResponse\x12f\n" +
-	"\x0fAddToCollection\x12(.mavio.library.v1.AddToCollectionRequest\x1a).mavio.library.v1.AddToCollectionResponse\x12u\n" +
-	"\x14RemoveFromCollection\x12-.mavio.library.v1.RemoveFromCollectionRequest\x1a..mavio.library.v1.RemoveFromCollectionResponseB\xd0\x01\n" +
+	"\x1cRemoveFromCollectionResponse2\xec\x05\n" +
+	"\x11CollectionService\x12\x85\x01\n" +
+	"\x10CreateCollection\x12).mavio.library.v1.CreateCollectionRequest\x1a*.mavio.library.v1.CreateCollectionResponse\"\x1a\x82\xd3\xe4\x93\x02\x14:\x01*\"\x0f/v1/collections\x12\x8a\x01\n" +
+	"\x10UpdateCollection\x12).mavio.library.v1.UpdateCollectionRequest\x1a*.mavio.library.v1.UpdateCollectionResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*2\x14/v1/collections/{id}\x12\x87\x01\n" +
+	"\x10DeleteCollection\x12).mavio.library.v1.DeleteCollectionRequest\x1a*.mavio.library.v1.DeleteCollectionResponse\"\x1c\x82\xd3\xe4\x93\x02\x16*\x14/v1/collections/{id}\x12\x91\x01\n" +
+	"\x0fAddToCollection\x12(.mavio.library.v1.AddToCollectionRequest\x1a).mavio.library.v1.AddToCollectionResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/v1/collections/{id}/items:add\x12\xa3\x01\n" +
+	"\x14RemoveFromCollection\x12-.mavio.library.v1.RemoveFromCollectionRequest\x1a..mavio.library.v1.RemoveFromCollectionResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/v1/collections/{id}/items:removeB\xd0\x01\n" +
 	"\x14com.mavio.library.v1B\x0fCollectionProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\beditionsp\xe8\a"
 
 var file_mavio_library_v1_collection_proto_msgTypes = make([]protoimpl.MessageInfo, 10)

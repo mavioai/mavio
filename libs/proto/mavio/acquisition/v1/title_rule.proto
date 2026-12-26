@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.acquisition.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "mavio/acquisition/v1/release.proto";
 
 // TitleRuleService keeps the title rules (识别词) that rewrite release and
@@ -13,26 +14,42 @@ import "mavio/acquisition/v1/release.proto";
 service TitleRuleService {
   rpc ListTitleRules(ListTitleRulesRequest) returns (ListTitleRulesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/title-rules"};
   }
   // CreateTitleRule fails with INVALID_ARGUMENT for a line that does not
   // parse; the rule goes last in its scope.
-  rpc CreateTitleRule(CreateTitleRuleRequest) returns (CreateTitleRuleResponse);
+  rpc CreateTitleRule(CreateTitleRuleRequest) returns (CreateTitleRuleResponse) {
+    option (google.api.http) = {
+      post: "/v1/title-rules"
+      body: "*"
+    };
+  }
   rpc UpdateTitleRule(UpdateTitleRuleRequest) returns (UpdateTitleRuleResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/title-rules/{rule.id}"
+      body: "*"
+    };
   }
   rpc DeleteTitleRule(DeleteTitleRuleRequest) returns (DeleteTitleRuleResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {delete: "/v1/title-rules/{id}"};
   }
   // ReorderTitleRules orders the rules of a scope: the global rules, or an
   // item's.
   rpc ReorderTitleRules(ReorderTitleRulesRequest) returns (ReorderTitleRulesResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      post: "/v1/title-rules:reorder"
+      body: "*"
+    };
   }
   // TestTitleRules applies the enabled rules, or the lines given, to a
   // release name and its description, and parses the result as releases
   // are parsed.
   rpc TestTitleRules(TestTitleRulesRequest) returns (TestTitleRulesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/title-rules:test"};
   }
 }
 

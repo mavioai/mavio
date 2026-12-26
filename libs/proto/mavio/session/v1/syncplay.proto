@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.session.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 
@@ -18,44 +19,126 @@ service SyncPlayService {
   // and the round trip, as in NTP.
   rpc GetTime(GetTimeRequest) returns (GetTimeResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/syncplay/time"};
   }
   // ListGroups lists the groups whose queue the caller may play.
   rpc ListGroups(ListGroupsRequest) returns (ListGroupsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/syncplay/groups"};
   }
   // CreateGroup creates a group with the calling device in it.
-  rpc CreateGroup(CreateGroupRequest) returns (CreateGroupResponse);
+  rpc CreateGroup(CreateGroupRequest) returns (CreateGroupResponse) {
+    option (google.api.http) = {
+      post: "/v1/syncplay/groups"
+      body: "*"
+    };
+  }
   // JoinGroup adds the calling device to a group, leaving its earlier one.
-  rpc JoinGroup(JoinGroupRequest) returns (JoinGroupResponse);
-  rpc LeaveGroup(LeaveGroupRequest) returns (LeaveGroupResponse);
+  rpc JoinGroup(JoinGroupRequest) returns (JoinGroupResponse) {
+    option (google.api.http) = {
+      post: "/v1/syncplay/groups/{group_id}:join"
+      body: "*"
+    };
+  }
+  rpc LeaveGroup(LeaveGroupRequest) returns (LeaveGroupResponse) {
+    option (google.api.http) = {
+      post: "/v1/syncplay:leave"
+      body: "*"
+    };
+  }
   // SetQueue plays items from a position; the group waits for every
   // member to be ready, then plays.
-  rpc SetQueue(SetQueueRequest) returns (SetQueueResponse);
-  rpc Pause(PauseRequest) returns (PauseResponse);
-  rpc Unpause(UnpauseRequest) returns (UnpauseResponse);
-  rpc Seek(SeekRequest) returns (SeekResponse);
-  rpc Stop(StopRequest) returns (StopResponse);
-  rpc NextItem(NextItemRequest) returns (NextItemResponse);
-  rpc PreviousItem(PreviousItemRequest) returns (PreviousItemResponse);
+  rpc SetQueue(SetQueueRequest) returns (SetQueueResponse) {
+    option (google.api.http) = {
+      put: "/v1/syncplay/queue"
+      body: "*"
+    };
+  }
+  rpc Pause(PauseRequest) returns (PauseResponse) {
+    option (google.api.http) = {
+      post: "/v1/syncplay:pause"
+      body: "*"
+    };
+  }
+  rpc Unpause(UnpauseRequest) returns (UnpauseResponse) {
+    option (google.api.http) = {
+      post: "/v1/syncplay:unpause"
+      body: "*"
+    };
+  }
+  rpc Seek(SeekRequest) returns (SeekResponse) {
+    option (google.api.http) = {
+      post: "/v1/syncplay:seek"
+      body: "*"
+    };
+  }
+  rpc Stop(StopRequest) returns (StopResponse) {
+    option (google.api.http) = {
+      post: "/v1/syncplay:stop"
+      body: "*"
+    };
+  }
+  rpc NextItem(NextItemRequest) returns (NextItemResponse) {
+    option (google.api.http) = {
+      post: "/v1/syncplay:next"
+      body: "*"
+    };
+  }
+  rpc PreviousItem(PreviousItemRequest) returns (PreviousItemResponse) {
+    option (google.api.http) = {
+      post: "/v1/syncplay:previous"
+      body: "*"
+    };
+  }
   // AddToQueue adds items every member may play to the queue, after the
   // entry being played or at the end; the group goes on as it was.
-  rpc AddToQueue(AddToQueueRequest) returns (AddToQueueResponse);
+  rpc AddToQueue(AddToQueueRequest) returns (AddToQueueResponse) {
+    option (google.api.http) = {
+      post: "/v1/syncplay/queue:add"
+      body: "*"
+    };
+  }
   // RemoveFromQueue removes entries from the queue. Removing the entry
   // being played plays the entry after it, once every member is ready, or
   // stops the group when none is left after it.
-  rpc RemoveFromQueue(RemoveFromQueueRequest) returns (RemoveFromQueueResponse);
+  rpc RemoveFromQueue(RemoveFromQueueRequest) returns (RemoveFromQueueResponse) {
+    option (google.api.http) = {
+      post: "/v1/syncplay/queue:remove"
+      body: "*"
+    };
+  }
   // MoveQueueEntry moves an entry to another index of the queue; the
   // entry being played stays the same.
-  rpc MoveQueueEntry(MoveQueueEntryRequest) returns (MoveQueueEntryResponse);
+  rpc MoveQueueEntry(MoveQueueEntryRequest) returns (MoveQueueEntryResponse) {
+    option (google.api.http) = {
+      post: "/v1/syncplay/queue/{entry_id}:move"
+      body: "*"
+    };
+  }
   // SetCurrentEntry plays an entry of the queue from its start once every
   // member is ready.
-  rpc SetCurrentEntry(SetCurrentEntryRequest) returns (SetCurrentEntryResponse);
+  rpc SetCurrentEntry(SetCurrentEntryRequest) returns (SetCurrentEntryResponse) {
+    option (google.api.http) = {
+      post: "/v1/syncplay/queue/{entry_id}:select"
+      body: "*"
+    };
+  }
   // ReportState tells the group the calling device is ready to play at a
   // position, or buffering; a buffering member makes the group wait.
-  rpc ReportState(ReportStateRequest) returns (ReportStateResponse);
+  rpc ReportState(ReportStateRequest) returns (ReportStateResponse) {
+    option (google.api.http) = {
+      post: "/v1/syncplay:reportState"
+      body: "*"
+    };
+  }
   // ReportPing tells the device's round trip to the server, from which
   // the group delays starting to play.
-  rpc ReportPing(ReportPingRequest) returns (ReportPingResponse);
+  rpc ReportPing(ReportPingRequest) returns (ReportPingResponse) {
+    option (google.api.http) = {
+      post: "/v1/syncplay:reportPing"
+      body: "*"
+    };
+  }
 }
 
 // SyncPlayState is what a group does.

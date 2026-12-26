@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.library.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "mavio/library/v1/item.proto";
 
@@ -11,11 +12,17 @@ import "mavio/library/v1/item.proto";
 service MetadataReviewService {
   rpc ListCandidates(ListCandidatesRequest) returns (ListCandidatesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/metadata/review-candidates"};
   }
   // ReviewCandidate accepts a candidate, writing its value to the item's
   // field group and locking the group, or rejects it, which keeps
   // refreshes from offering the value again.
-  rpc ReviewCandidate(ReviewCandidateRequest) returns (ReviewCandidateResponse);
+  rpc ReviewCandidate(ReviewCandidateRequest) returns (ReviewCandidateResponse) {
+    option (google.api.http) = {
+      post: "/v1/metadata/review-candidates/{id}:review"
+      body: "*"
+    };
+  }
 }
 
 enum CandidateStatus {

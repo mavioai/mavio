@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.cloud.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "mavio/cloud/v1/cloud.proto";
 import "mavio/user/v1/user.proto";
@@ -16,14 +17,27 @@ service FriendService {
   // received.
   rpc ListFriends(ListFriendsRequest) returns (ListFriendsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cloud/friends"};
   }
   // AddFriend sends a friend request to an account, or accepts the request
   // the account sent.
-  rpc AddFriend(AddFriendRequest) returns (AddFriendResponse);
+  rpc AddFriend(AddFriendRequest) returns (AddFriendResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/friends"
+      body: "*"
+    };
+  }
   // AcceptFriend accepts a request the account received.
-  rpc AcceptFriend(AcceptFriendRequest) returns (AcceptFriendResponse);
+  rpc AcceptFriend(AcceptFriendRequest) returns (AcceptFriendResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/friends/{account_id}:accept"
+      body: "*"
+    };
+  }
   // RemoveFriend ends a friendship, or declines or withdraws a request.
-  rpc RemoveFriend(RemoveFriendRequest) returns (RemoveFriendResponse);
+  rpc RemoveFriend(RemoveFriendRequest) returns (RemoveFriendResponse) {
+    option (google.api.http) = {delete: "/v1/cloud/friends/{account_id}"};
+  }
 }
 
 // HomeService is mavio.dev's API for Homes (docs/accounts.md §3.5): the
@@ -35,41 +49,93 @@ service HomeService {
   // GetHome gives the account's Home and the invitations it received.
   rpc GetHome(GetHomeRequest) returns (GetHomeResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cloud/home"};
   }
   // CreateHome creates a Home the account administers; it must not belong
   // to one.
-  rpc CreateHome(CreateHomeRequest) returns (CreateHomeResponse);
+  rpc CreateHome(CreateHomeRequest) returns (CreateHomeResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/home"
+      body: "*"
+    };
+  }
   // DissolveHome dissolves the administrator's Home: full members become
   // its friends and managed accounts are deleted.
-  rpc DissolveHome(DissolveHomeRequest) returns (DissolveHomeResponse);
+  rpc DissolveHome(DissolveHomeRequest) returns (DissolveHomeResponse) {
+    option (google.api.http) = {delete: "/v1/cloud/home"};
+  }
   // InviteToHome invites a full account, offering access records on the
   // administrator's servers; it needs the administrator's Mavio Pass.
-  rpc InviteToHome(InviteToHomeRequest) returns (InviteToHomeResponse);
+  rpc InviteToHome(InviteToHomeRequest) returns (InviteToHomeResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/home/invitations"
+      body: "*"
+    };
+  }
   // CancelHomeInvitation withdraws an invitation.
-  rpc CancelHomeInvitation(CancelHomeInvitationRequest) returns (CancelHomeInvitationResponse);
+  rpc CancelHomeInvitation(CancelHomeInvitationRequest) returns (CancelHomeInvitationResponse) {
+    option (google.api.http) = {delete: "/v1/cloud/home/invitations/{account_id}"};
+  }
   // AcceptHomeInvitation joins a Home, leaving the account's current one,
   // and puts the offered access records in effect.
-  rpc AcceptHomeInvitation(AcceptHomeInvitationRequest) returns (AcceptHomeInvitationResponse);
+  rpc AcceptHomeInvitation(AcceptHomeInvitationRequest) returns (AcceptHomeInvitationResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/home/invitations/{home_id}:accept"
+      body: "*"
+    };
+  }
   // DeclineHomeInvitation declines an invitation.
-  rpc DeclineHomeInvitation(DeclineHomeInvitationRequest) returns (DeclineHomeInvitationResponse);
+  rpc DeclineHomeInvitation(DeclineHomeInvitationRequest) returns (DeclineHomeInvitationResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/home/invitations/{home_id}:decline"
+      body: "*"
+    };
+  }
   // LeaveHome leaves the full member's Home; it becomes the
   // administrator's friend.
-  rpc LeaveHome(LeaveHomeRequest) returns (LeaveHomeResponse);
+  rpc LeaveHome(LeaveHomeRequest) returns (LeaveHomeResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/home:leave"
+      body: "*"
+    };
+  }
   // RemoveMember removes a member: a full member becomes the
   // administrator's friend, a managed account is deleted with its data.
-  rpc RemoveMember(RemoveMemberRequest) returns (RemoveMemberResponse);
+  rpc RemoveMember(RemoveMemberRequest) returns (RemoveMemberResponse) {
+    option (google.api.http) = {delete: "/v1/cloud/home/members/{account_id}"};
+  }
   // CreateManagedAccount creates a managed account in the administrator's
   // Home.
-  rpc CreateManagedAccount(CreateManagedAccountRequest) returns (CreateManagedAccountResponse);
+  rpc CreateManagedAccount(CreateManagedAccountRequest) returns (CreateManagedAccountResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/home/managed-accounts"
+      body: "*"
+    };
+  }
   // UpdateManagedAccount changes a managed account's display name and
   // restriction profile.
-  rpc UpdateManagedAccount(UpdateManagedAccountRequest) returns (UpdateManagedAccountResponse);
+  rpc UpdateManagedAccount(UpdateManagedAccountRequest) returns (UpdateManagedAccountResponse) {
+    option (google.api.http) = {
+      patch: "/v1/cloud/home/managed-accounts/{account_id}"
+      body: "*"
+    };
+  }
   // ConvertManagedAccount makes a managed account a full account with an
   // e-mail address and a password; it keeps its ID, data, access and Home.
-  rpc ConvertManagedAccount(ConvertManagedAccountRequest) returns (ConvertManagedAccountResponse);
+  rpc ConvertManagedAccount(ConvertManagedAccountRequest) returns (ConvertManagedAccountResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/home/managed-accounts/{account_id}:convert"
+      body: "*"
+    };
+  }
   // SetPin sets or clears a PIN: a full account's own, or a managed
   // account's by its Home's administrator.
-  rpc SetPin(SetPinRequest) returns (SetPinResponse);
+  rpc SetPin(SetPinRequest) returns (SetPinResponse) {
+    option (google.api.http) = {
+      put: "/v1/cloud/home/members/{account_id}/pin"
+      body: "*"
+    };
+  }
 }
 
 // Friend is another account and where the friendship stands.

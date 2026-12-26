@@ -11,6 +11,7 @@ import (
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/intent/v1"
 	v11 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 	v12 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -6442,7 +6443,7 @@ var File_mavio_assistant_v1_assistant_proto protoreflect.FileDescriptor
 
 const file_mavio_assistant_v1_assistant_proto_rawDesc = "" +
 	"\n" +
-	"\"mavio/assistant/v1/assistant.proto\x12\x12mavio.assistant.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cmavio/intent/v1/intent.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x18mavio/plugin/v1/ai.proto\x1a\x1bmavio/plugin/v1/voice.proto\"\xcf\x05\n" +
+	"\"mavio/assistant/v1/assistant.proto\x12\x12mavio.assistant.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cmavio/intent/v1/intent.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x18mavio/plugin/v1/ai.proto\x1a\x1bmavio/plugin/v1/voice.proto\"\xcf\x05\n" +
 	"\x11AssistantSettings\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12-\n" +
 	"\x05model\x18\x02 \x01(\tB\x17\xbaH\x14r\x122\x10^(ai/[^/]+/.+)?$R\x05model\x12\x1b\n" +
@@ -6684,21 +6685,21 @@ const file_mavio_assistant_v1_assistant_proto_rawDesc = "" +
 	"\x14NAVIGATE_TARGET_ITEM\x10\x03\x12\x1b\n" +
 	"\x17NAVIGATE_TARGET_LIBRARY\x10\x04\x12\x1a\n" +
 	"\x16NAVIGATE_TARGET_SEARCH\x10\x05\x12\x1c\n" +
-	"\x18NAVIGATE_TARGET_SETTINGS\x10\x062\xa1\f\n" +
-	"\x10AssistantService\x12f\n" +
-	"\fGetAssistant\x12'.mavio.assistant.v1.GetAssistantRequest\x1a(.mavio.assistant.v1.GetAssistantResponse\"\x03\x90\x02\x01\x12H\n" +
-	"\x03Ask\x12\x1e.mavio.assistant.v1.AskRequest\x1a\x1f.mavio.assistant.v1.AskResponse0\x01\x12U\n" +
-	"\bSteerAsk\x12#.mavio.assistant.v1.SteerAskRequest\x1a$.mavio.assistant.v1.SteerAskResponse\x12U\n" +
-	"\bAbortAsk\x12#.mavio.assistant.v1.AbortAskRequest\x1a$.mavio.assistant.v1.AbortAskResponse\x12p\n" +
-	"\x11StartVoiceSession\x12,.mavio.assistant.v1.StartVoiceSessionRequest\x1a-.mavio.assistant.v1.StartVoiceSessionResponse\x12\x90\x01\n" +
-	"\x1aListAssistantConversations\x125.mavio.assistant.v1.ListAssistantConversationsRequest\x1a6.mavio.assistant.v1.ListAssistantConversationsResponse\"\x03\x90\x02\x01\x12\x8a\x01\n" +
-	"\x18GetAssistantConversation\x123.mavio.assistant.v1.GetAssistantConversationRequest\x1a4.mavio.assistant.v1.GetAssistantConversationResponse\"\x03\x90\x02\x01\x12\x8e\x01\n" +
-	"\x1bDeleteAssistantConversation\x126.mavio.assistant.v1.DeleteAssistantConversationRequest\x1a7.mavio.assistant.v1.DeleteAssistantConversationResponse\x12\x81\x01\n" +
-	"\x15ListAssistantMemories\x120.mavio.assistant.v1.ListAssistantMemoriesRequest\x1a1.mavio.assistant.v1.ListAssistantMemoriesResponse\"\x03\x90\x02\x01\x12|\n" +
-	"\x15UpdateAssistantMemory\x120.mavio.assistant.v1.UpdateAssistantMemoryRequest\x1a1.mavio.assistant.v1.UpdateAssistantMemoryResponse\x12\x82\x01\n" +
-	"\x17DeleteAssistantMemories\x122.mavio.assistant.v1.DeleteAssistantMemoriesRequest\x1a3.mavio.assistant.v1.DeleteAssistantMemoriesResponse\x12~\n" +
-	"\x14GetAssistantSettings\x12/.mavio.assistant.v1.GetAssistantSettingsRequest\x1a0.mavio.assistant.v1.GetAssistantSettingsResponse\"\x03\x90\x02\x01\x12\x82\x01\n" +
-	"\x17UpdateAssistantSettings\x122.mavio.assistant.v1.UpdateAssistantSettingsRequest\x1a3.mavio.assistant.v1.UpdateAssistantSettingsResponseB\xdd\x01\n" +
+	"\x18NAVIGATE_TARGET_SETTINGS\x10\x062\xeb\x0f\n" +
+	"\x10AssistantService\x12{\n" +
+	"\fGetAssistant\x12'.mavio.assistant.v1.GetAssistantRequest\x1a(.mavio.assistant.v1.GetAssistantResponse\"\x18\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/assistant\x90\x02\x01\x12H\n" +
+	"\x03Ask\x12\x1e.mavio.assistant.v1.AskRequest\x1a\x1f.mavio.assistant.v1.AskResponse0\x01\x12\x83\x01\n" +
+	"\bSteerAsk\x12#.mavio.assistant.v1.SteerAskRequest\x1a$.mavio.assistant.v1.SteerAskResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/v1/assistant/runs/{run_id}:steer\x12\x83\x01\n" +
+	"\bAbortAsk\x12#.mavio.assistant.v1.AbortAskRequest\x1a$.mavio.assistant.v1.AbortAskResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/v1/assistant/runs/{run_id}:abort\x12\x99\x01\n" +
+	"\x11StartVoiceSession\x12,.mavio.assistant.v1.StartVoiceSessionRequest\x1a-.mavio.assistant.v1.StartVoiceSessionResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/assistant/voice-sessions\x12\xb3\x01\n" +
+	"\x1aListAssistantConversations\x125.mavio.assistant.v1.ListAssistantConversationsRequest\x1a6.mavio.assistant.v1.ListAssistantConversationsResponse\"&\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/assistant/conversations\x90\x02\x01\x12\xb2\x01\n" +
+	"\x18GetAssistantConversation\x123.mavio.assistant.v1.GetAssistantConversationRequest\x1a4.mavio.assistant.v1.GetAssistantConversationResponse\"+\x82\xd3\xe4\x93\x02\"\x12 /v1/assistant/conversations/{id}\x90\x02\x01\x12\xb8\x01\n" +
+	"\x1bDeleteAssistantConversation\x126.mavio.assistant.v1.DeleteAssistantConversationRequest\x1a7.mavio.assistant.v1.DeleteAssistantConversationResponse\"(\x82\xd3\xe4\x93\x02\"* /v1/assistant/conversations/{id}\x12\x9f\x01\n" +
+	"\x15ListAssistantMemories\x120.mavio.assistant.v1.ListAssistantMemoriesRequest\x1a1.mavio.assistant.v1.ListAssistantMemoriesResponse\"!\x82\xd3\xe4\x93\x02\x18\x12\x16/v1/assistant/memories\x90\x02\x01\x12\xa4\x01\n" +
+	"\x15UpdateAssistantMemory\x120.mavio.assistant.v1.UpdateAssistantMemoryRequest\x1a1.mavio.assistant.v1.UpdateAssistantMemoryResponse\"&\x82\xd3\xe4\x93\x02 :\x01*2\x1b/v1/assistant/memories/{id}\x12\xb1\x01\n" +
+	"\x17DeleteAssistantMemories\x122.mavio.assistant.v1.DeleteAssistantMemoriesRequest\x1a3.mavio.assistant.v1.DeleteAssistantMemoriesResponse\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/v1/assistant/memories:batchDelete\x12\x9c\x01\n" +
+	"\x14GetAssistantSettings\x12/.mavio.assistant.v1.GetAssistantSettingsRequest\x1a0.mavio.assistant.v1.GetAssistantSettingsResponse\"!\x82\xd3\xe4\x93\x02\x18\x12\x16/v1/assistant/settings\x90\x02\x01\x12\xa5\x01\n" +
+	"\x17UpdateAssistantSettings\x122.mavio.assistant.v1.UpdateAssistantSettingsRequest\x1a3.mavio.assistant.v1.UpdateAssistantSettingsResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\x1a\x16/v1/assistant/settingsB\xdd\x01\n" +
 	"\x16com.mavio.assistant.v1B\x0eAssistantProtoP\x01ZIgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/assistant/v1;assistantv1\xa2\x02\x03MAX\xaa\x02\x12Mavio.Assistant.V1\xca\x02\x12Mavio\\Assistant\\V1\xe2\x02\x1eMavio\\Assistant\\V1\\GPBMetadata\xea\x02\x14Mavio::Assistant::V1b\beditionsp\xe8\a"
 
 var file_mavio_assistant_v1_assistant_proto_enumTypes = make([]protoimpl.EnumInfo, 3)

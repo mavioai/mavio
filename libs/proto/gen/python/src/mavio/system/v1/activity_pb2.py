@@ -23,10 +23,11 @@ _sym_db = _symbol_database.Default()
 
 
 from buf.validate import validate_pb2 as buf_dot_validate_dot_validate__pb2
+from google.api import annotations_pb2 as google_dot_api_dot_annotations__pb2
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1emavio/system/v1/activity.proto\x12\x0fmavio.system.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x81\x03\n\x08\x41\x63tivity\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12.\n\x04time\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x04time\x12\x12\n\x04type\x18\x03 \x01(\tR\x04type\x12\x35\n\x08severity\x18\x04 \x01(\x0e\x32\x19.mavio.system.v1.SeverityR\x08severity\x12\x14\n\x05title\x18\x05 \x01(\tR\x05title\x12\x18\n\x07message\x18\x06 \x01(\tR\x07message\x12\x17\n\x07user_id\x18\x07 \x01(\tR\x06userId\x12\x17\n\x07item_id\x18\x08 \x01(\tR\x06itemId\x12I\n\nattributes\x18\t \x03(\x0b\x32).mavio.system.v1.Activity.AttributesEntryR\nattributes\x1a=\n\x0f\x41ttributesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"\xf7\x01\n\x15ListActivitiesRequest\x12\x30\n\x05since\x18\x01 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x05since\x12!\n\x07user_id\x18\x02 \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\x06userId\x12\x46\n\x0cmin_severity\x18\x03 \x01(\x0e\x32\x19.mavio.system.v1.SeverityB\x08\xbaH\x05\x82\x01\x02\x10\x01R\x0bminSeverity\x12 \n\x05limit\x18\x04 \x01(\x05\x42\n\xbaH\x07\x1a\x05\x18\xe8\x07(\x00R\x05limit\x12\x1f\n\x06offset\x18\x05 \x01(\x05\x42\x07\xbaH\x04\x1a\x02(\x00R\x06offset\"i\n\x16ListActivitiesResponse\x12\x39\n\nactivities\x18\x01 \x03(\x0b\x32\x19.mavio.system.v1.ActivityR\nactivities\x12\x14\n\x05total\x18\x02 \x01(\x05R\x05total\"\xae\x01\n\x17ListMyActivitiesRequest\x12\x30\n\x05since\x18\x01 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x05since\x12\x1e\n\x05types\x18\x02 \x03(\tB\x08\xbaH\x05\x92\x01\x02\x10\x64R\x05types\x12 \n\x05limit\x18\x03 \x01(\x05\x42\n\xbaH\x07\x1a\x05\x18\xe8\x07(\x00R\x05limit\x12\x1f\n\x06offset\x18\x04 \x01(\x05\x42\x07\xbaH\x04\x1a\x02(\x00R\x06offset\"k\n\x18ListMyActivitiesResponse\x12\x39\n\nactivities\x18\x01 \x03(\x0b\x32\x19.mavio.system.v1.ActivityR\nactivities\x12\x14\n\x05total\x18\x02 \x01(\x05R\x05total*a\n\x08Severity\x12\x18\n\x14SEVERITY_UNSPECIFIED\x10\x00\x12\x11\n\rSEVERITY_INFO\x10\x01\x12\x14\n\x10SEVERITY_WARNING\x10\x02\x12\x12\n\x0eSEVERITY_ERROR\x10\x03\x32\xe7\x01\n\x0f\x41\x63tivityService\x12\x66\n\x0eListActivities\x12&.mavio.system.v1.ListActivitiesRequest\x1a\'.mavio.system.v1.ListActivitiesResponse\"\x03\x90\x02\x01\x12l\n\x10ListMyActivities\x12(.mavio.system.v1.ListMyActivitiesRequest\x1a).mavio.system.v1.ListMyActivitiesResponse\"\x03\x90\x02\x01\x42\xc7\x01\n\x13\x63om.mavio.system.v1B\rActivityProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1;systemv1\xa2\x02\x03MSX\xaa\x02\x0fMavio.System.V1\xca\x02\x0fMavio\\System\\V1\xe2\x02\x1bMavio\\System\\V1\\GPBMetadata\xea\x02\x11Mavio::System::V1b\x08\x65\x64itionsp\xe8\x07')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1emavio/system/v1/activity.proto\x12\x0fmavio.system.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x81\x03\n\x08\x41\x63tivity\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12.\n\x04time\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x04time\x12\x12\n\x04type\x18\x03 \x01(\tR\x04type\x12\x35\n\x08severity\x18\x04 \x01(\x0e\x32\x19.mavio.system.v1.SeverityR\x08severity\x12\x14\n\x05title\x18\x05 \x01(\tR\x05title\x12\x18\n\x07message\x18\x06 \x01(\tR\x07message\x12\x17\n\x07user_id\x18\x07 \x01(\tR\x06userId\x12\x17\n\x07item_id\x18\x08 \x01(\tR\x06itemId\x12I\n\nattributes\x18\t \x03(\x0b\x32).mavio.system.v1.Activity.AttributesEntryR\nattributes\x1a=\n\x0f\x41ttributesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"\xf7\x01\n\x15ListActivitiesRequest\x12\x30\n\x05since\x18\x01 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x05since\x12!\n\x07user_id\x18\x02 \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\x06userId\x12\x46\n\x0cmin_severity\x18\x03 \x01(\x0e\x32\x19.mavio.system.v1.SeverityB\x08\xbaH\x05\x82\x01\x02\x10\x01R\x0bminSeverity\x12 \n\x05limit\x18\x04 \x01(\x05\x42\n\xbaH\x07\x1a\x05\x18\xe8\x07(\x00R\x05limit\x12\x1f\n\x06offset\x18\x05 \x01(\x05\x42\x07\xbaH\x04\x1a\x02(\x00R\x06offset\"i\n\x16ListActivitiesResponse\x12\x39\n\nactivities\x18\x01 \x03(\x0b\x32\x19.mavio.system.v1.ActivityR\nactivities\x12\x14\n\x05total\x18\x02 \x01(\x05R\x05total\"\xae\x01\n\x17ListMyActivitiesRequest\x12\x30\n\x05since\x18\x01 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x05since\x12\x1e\n\x05types\x18\x02 \x03(\tB\x08\xbaH\x05\x92\x01\x02\x10\x64R\x05types\x12 \n\x05limit\x18\x03 \x01(\x05\x42\n\xbaH\x07\x1a\x05\x18\xe8\x07(\x00R\x05limit\x12\x1f\n\x06offset\x18\x04 \x01(\x05\x42\x07\xbaH\x04\x1a\x02(\x00R\x06offset\"k\n\x18ListMyActivitiesResponse\x12\x39\n\nactivities\x18\x01 \x03(\x0b\x32\x19.mavio.system.v1.ActivityR\nactivities\x12\x14\n\x05total\x18\x02 \x01(\x05R\x05total*a\n\x08Severity\x12\x18\n\x14SEVERITY_UNSPECIFIED\x10\x00\x12\x11\n\rSEVERITY_INFO\x10\x01\x12\x14\n\x10SEVERITY_WARNING\x10\x02\x12\x12\n\x0eSEVERITY_ERROR\x10\x03\x32\xa6\x02\n\x0f\x41\x63tivityService\x12\x83\x01\n\x0eListActivities\x12&.mavio.system.v1.ListActivitiesRequest\x1a\'.mavio.system.v1.ListActivitiesResponse\" \x90\x02\x01\x82\xd3\xe4\x93\x02\x17\x12\x15/v1/system/activities\x12\x8c\x01\n\x10ListMyActivities\x12(.mavio.system.v1.ListMyActivitiesRequest\x1a).mavio.system.v1.ListMyActivitiesResponse\"#\x90\x02\x01\x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/system/activities/meB\xc7\x01\n\x13\x63om.mavio.system.v1B\rActivityProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1;systemv1\xa2\x02\x03MSX\xaa\x02\x0fMavio.System.V1\xca\x02\x0fMavio\\System\\V1\xe2\x02\x1bMavio\\System\\V1\\GPBMetadata\xea\x02\x11Mavio::System::V1b\x08\x65\x64itionsp\xe8\x07')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -51,23 +52,23 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_LISTMYACTIVITIESREQUEST'].fields_by_name['offset']._loaded_options = None
   _globals['_LISTMYACTIVITIESREQUEST'].fields_by_name['offset']._serialized_options = b'\272H\004\032\002(\000'
   _globals['_ACTIVITYSERVICE'].methods_by_name['ListActivities']._loaded_options = None
-  _globals['_ACTIVITYSERVICE'].methods_by_name['ListActivities']._serialized_options = b'\220\002\001'
+  _globals['_ACTIVITYSERVICE'].methods_by_name['ListActivities']._serialized_options = b'\220\002\001\202\323\344\223\002\027\022\025/v1/system/activities'
   _globals['_ACTIVITYSERVICE'].methods_by_name['ListMyActivities']._loaded_options = None
-  _globals['_ACTIVITYSERVICE'].methods_by_name['ListMyActivities']._serialized_options = b'\220\002\001'
-  _globals['_SEVERITY']._serialized_start=1144
-  _globals['_SEVERITY']._serialized_end=1241
-  _globals['_ACTIVITY']._serialized_start=114
-  _globals['_ACTIVITY']._serialized_end=499
-  _globals['_ACTIVITY_ATTRIBUTESENTRY']._serialized_start=438
-  _globals['_ACTIVITY_ATTRIBUTESENTRY']._serialized_end=499
-  _globals['_LISTACTIVITIESREQUEST']._serialized_start=502
-  _globals['_LISTACTIVITIESREQUEST']._serialized_end=749
-  _globals['_LISTACTIVITIESRESPONSE']._serialized_start=751
-  _globals['_LISTACTIVITIESRESPONSE']._serialized_end=856
-  _globals['_LISTMYACTIVITIESREQUEST']._serialized_start=859
-  _globals['_LISTMYACTIVITIESREQUEST']._serialized_end=1033
-  _globals['_LISTMYACTIVITIESRESPONSE']._serialized_start=1035
-  _globals['_LISTMYACTIVITIESRESPONSE']._serialized_end=1142
-  _globals['_ACTIVITYSERVICE']._serialized_start=1244
-  _globals['_ACTIVITYSERVICE']._serialized_end=1475
+  _globals['_ACTIVITYSERVICE'].methods_by_name['ListMyActivities']._serialized_options = b'\220\002\001\202\323\344\223\002\032\022\030/v1/system/activities/me'
+  _globals['_SEVERITY']._serialized_start=1174
+  _globals['_SEVERITY']._serialized_end=1271
+  _globals['_ACTIVITY']._serialized_start=144
+  _globals['_ACTIVITY']._serialized_end=529
+  _globals['_ACTIVITY_ATTRIBUTESENTRY']._serialized_start=468
+  _globals['_ACTIVITY_ATTRIBUTESENTRY']._serialized_end=529
+  _globals['_LISTACTIVITIESREQUEST']._serialized_start=532
+  _globals['_LISTACTIVITIESREQUEST']._serialized_end=779
+  _globals['_LISTACTIVITIESRESPONSE']._serialized_start=781
+  _globals['_LISTACTIVITIESRESPONSE']._serialized_end=886
+  _globals['_LISTMYACTIVITIESREQUEST']._serialized_start=889
+  _globals['_LISTMYACTIVITIESREQUEST']._serialized_end=1063
+  _globals['_LISTMYACTIVITIESRESPONSE']._serialized_start=1065
+  _globals['_LISTMYACTIVITIESRESPONSE']._serialized_end=1172
+  _globals['_ACTIVITYSERVICE']._serialized_start=1274
+  _globals['_ACTIVITYSERVICE']._serialized_end=1568
 # @@protoc_insertion_point(module_scope)

@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.playback.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 import "mavio/library/v1/item.proto";
@@ -16,41 +17,67 @@ service PlaybackService {
   // client plays it directly, remuxed or transcoded, and returns the URLs to
   // play it from. The URLs need no token and work until the playback stops,
   // expires or its sign-in session ends.
-  rpc StartPlayback(StartPlaybackRequest) returns (StartPlaybackResponse);
+  rpc StartPlayback(StartPlaybackRequest) returns (StartPlaybackResponse) {
+    option (google.api.http) = {
+      post: "/v1/playbacks"
+      body: "*"
+    };
+  }
   // ReportProgress records the position of a playback. Playbacks without
   // reports or media requests for a while expire.
-  rpc ReportProgress(ReportProgressRequest) returns (ReportProgressResponse);
+  rpc ReportProgress(ReportProgressRequest) returns (ReportProgressResponse) {
+    option (google.api.http) = {
+      post: "/v1/playbacks/{playback_id}:progress"
+      body: "*"
+    };
+  }
   // StopPlayback ends a playback and saves the resume position or marks the
   // item played.
-  rpc StopPlayback(StopPlaybackRequest) returns (StopPlaybackResponse);
+  rpc StopPlayback(StopPlaybackRequest) returns (StopPlaybackResponse) {
+    option (google.api.http) = {
+      post: "/v1/playbacks/{playback_id}:stop"
+      body: "*"
+    };
+  }
   // SelectSecondarySubtitle remembers the secondary subtitle chosen during
   // a playback for its item; the client draws it from the track's text_url
   // without restarting the playback.
   rpc SelectSecondarySubtitle(SelectSecondarySubtitleRequest) returns (SelectSecondarySubtitleResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      post: "/v1/playbacks/{playback_id}:selectSecondarySubtitle"
+      body: "*"
+    };
   }
   // ListIntros returns the items to play before an item, such as its
   // trailers, as the intro provider plugins pick them; only items the user
   // can play.
   rpc ListIntros(ListIntrosRequest) returns (ListIntrosResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/items/{item_id}/intros"};
   }
   // ListMediaSources returns the media sources an item plays from: its
   // files, as GetItem lists them, then those the media source provider
   // plugins give, probed. StartPlayback plays one by its ID.
   rpc ListMediaSources(ListMediaSourcesRequest) returns (ListMediaSourcesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/items/{item_id}/media-sources"};
   }
   // GetTranscodingSettings returns how transcodes are made, with the
   // hardware accelerations the server's ffmpeg supports. Administrators
   // only.
   rpc GetTranscodingSettings(GetTranscodingSettingsRequest) returns (GetTranscodingSettingsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/playback/settings/transcoding"};
   }
   // UpdateTranscodingSettings replaces the transcoding settings, which
   // transcodes started afterwards use. Administrators only.
   rpc UpdateTranscodingSettings(UpdateTranscodingSettingsRequest) returns (UpdateTranscodingSettingsResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/playback/settings/transcoding"
+      body: "*"
+    };
   }
 }
 
@@ -565,9 +592,17 @@ message UpdateTranscodingSettingsResponse {
 service PlayQueueService {
   rpc GetPlayQueue(GetPlayQueueRequest) returns (GetPlayQueueResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/play-queues"};
   }
-  rpc SavePlayQueue(SavePlayQueueRequest) returns (SavePlayQueueResponse);
-  rpc ClearPlayQueue(ClearPlayQueueRequest) returns (ClearPlayQueueResponse);
+  rpc SavePlayQueue(SavePlayQueueRequest) returns (SavePlayQueueResponse) {
+    option (google.api.http) = {
+      put: "/v1/play-queues"
+      body: "*"
+    };
+  }
+  rpc ClearPlayQueue(ClearPlayQueueRequest) returns (ClearPlayQueueResponse) {
+    option (google.api.http) = {delete: "/v1/play-queues"};
+  }
 }
 
 enum RepeatMode {

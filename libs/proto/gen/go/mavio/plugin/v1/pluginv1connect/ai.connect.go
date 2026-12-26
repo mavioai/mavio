@@ -5,20 +5,11 @@
 package pluginv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// AiGatewayServiceName is the fully-qualified name of the AiGatewayService service.
@@ -27,92 +18,174 @@ const (
 	AgentSessionServiceName = "mavio.plugin.v1.AgentSessionService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// AiGatewayServiceListAiProvidersProcedure is the fully-qualified name of the AiGatewayService's
+	// AiGatewayServiceListAiProvidersProcedure is the procedure name of the AiGatewayService's
 	// ListAiProviders RPC.
 	AiGatewayServiceListAiProvidersProcedure = "/mavio.plugin.v1.AiGatewayService/ListAiProviders"
-	// AiGatewayServiceListAiModelsProcedure is the fully-qualified name of the AiGatewayService's
+	// AiGatewayServiceListAiModelsProcedure is the procedure name of the AiGatewayService's
 	// ListAiModels RPC.
 	AiGatewayServiceListAiModelsProcedure = "/mavio.plugin.v1.AiGatewayService/ListAiModels"
-	// AiGatewayServiceSetAiApiKeyProcedure is the fully-qualified name of the AiGatewayService's
-	// SetAiApiKey RPC.
+	// AiGatewayServiceSetAiApiKeyProcedure is the procedure name of the AiGatewayService's SetAiApiKey
+	// RPC.
 	AiGatewayServiceSetAiApiKeyProcedure = "/mavio.plugin.v1.AiGatewayService/SetAiApiKey"
-	// AiGatewayServiceStartAiLoginProcedure is the fully-qualified name of the AiGatewayService's
+	// AiGatewayServiceStartAiLoginProcedure is the procedure name of the AiGatewayService's
 	// StartAiLogin RPC.
 	AiGatewayServiceStartAiLoginProcedure = "/mavio.plugin.v1.AiGatewayService/StartAiLogin"
-	// AiGatewayServiceGetAiLoginProcedure is the fully-qualified name of the AiGatewayService's
-	// GetAiLogin RPC.
+	// AiGatewayServiceGetAiLoginProcedure is the procedure name of the AiGatewayService's GetAiLogin
+	// RPC.
 	AiGatewayServiceGetAiLoginProcedure = "/mavio.plugin.v1.AiGatewayService/GetAiLogin"
-	// AiGatewayServiceWatchAiLoginProcedure is the fully-qualified name of the AiGatewayService's
+	// AiGatewayServiceWatchAiLoginProcedure is the procedure name of the AiGatewayService's
 	// WatchAiLogin RPC.
 	AiGatewayServiceWatchAiLoginProcedure = "/mavio.plugin.v1.AiGatewayService/WatchAiLogin"
-	// AiGatewayServiceAnswerAiLoginProcedure is the fully-qualified name of the AiGatewayService's
+	// AiGatewayServiceAnswerAiLoginProcedure is the procedure name of the AiGatewayService's
 	// AnswerAiLogin RPC.
 	AiGatewayServiceAnswerAiLoginProcedure = "/mavio.plugin.v1.AiGatewayService/AnswerAiLogin"
-	// AiGatewayServiceCancelAiLoginProcedure is the fully-qualified name of the AiGatewayService's
+	// AiGatewayServiceCancelAiLoginProcedure is the procedure name of the AiGatewayService's
 	// CancelAiLogin RPC.
 	AiGatewayServiceCancelAiLoginProcedure = "/mavio.plugin.v1.AiGatewayService/CancelAiLogin"
-	// AiGatewayServiceLogoutAiProcedure is the fully-qualified name of the AiGatewayService's LogoutAi
-	// RPC.
+	// AiGatewayServiceLogoutAiProcedure is the procedure name of the AiGatewayService's LogoutAi RPC.
 	AiGatewayServiceLogoutAiProcedure = "/mavio.plugin.v1.AiGatewayService/LogoutAi"
-	// AiGatewayServiceCompleteAiProcedure is the fully-qualified name of the AiGatewayService's
-	// CompleteAi RPC.
-	AiGatewayServiceCompleteAiProcedure = "/mavio.plugin.v1.AiGatewayService/CompleteAi"
-	// AiGatewayServiceStreamAiProcedure is the fully-qualified name of the AiGatewayService's StreamAi
+	// AiGatewayServiceCompleteAiProcedure is the procedure name of the AiGatewayService's CompleteAi
 	// RPC.
+	AiGatewayServiceCompleteAiProcedure = "/mavio.plugin.v1.AiGatewayService/CompleteAi"
+	// AiGatewayServiceStreamAiProcedure is the procedure name of the AiGatewayService's StreamAi RPC.
 	AiGatewayServiceStreamAiProcedure = "/mavio.plugin.v1.AiGatewayService/StreamAi"
-	// AgentSessionServiceCreateAgentSessionProcedure is the fully-qualified name of the
-	// AgentSessionService's CreateAgentSession RPC.
+	// AgentSessionServiceCreateAgentSessionProcedure is the procedure name of the AgentSessionService's
+	// CreateAgentSession RPC.
 	AgentSessionServiceCreateAgentSessionProcedure = "/mavio.plugin.v1.AgentSessionService/CreateAgentSession"
-	// AgentSessionServiceListAgentSessionsProcedure is the fully-qualified name of the
-	// AgentSessionService's ListAgentSessions RPC.
+	// AgentSessionServiceListAgentSessionsProcedure is the procedure name of the AgentSessionService's
+	// ListAgentSessions RPC.
 	AgentSessionServiceListAgentSessionsProcedure = "/mavio.plugin.v1.AgentSessionService/ListAgentSessions"
-	// AgentSessionServiceGetAgentSessionProcedure is the fully-qualified name of the
-	// AgentSessionService's GetAgentSession RPC.
+	// AgentSessionServiceGetAgentSessionProcedure is the procedure name of the AgentSessionService's
+	// GetAgentSession RPC.
 	AgentSessionServiceGetAgentSessionProcedure = "/mavio.plugin.v1.AgentSessionService/GetAgentSession"
-	// AgentSessionServiceSendAgentMessageProcedure is the fully-qualified name of the
-	// AgentSessionService's SendAgentMessage RPC.
+	// AgentSessionServiceSendAgentMessageProcedure is the procedure name of the AgentSessionService's
+	// SendAgentMessage RPC.
 	AgentSessionServiceSendAgentMessageProcedure = "/mavio.plugin.v1.AgentSessionService/SendAgentMessage"
-	// AgentSessionServiceStreamAgentMessageProcedure is the fully-qualified name of the
-	// AgentSessionService's StreamAgentMessage RPC.
+	// AgentSessionServiceStreamAgentMessageProcedure is the procedure name of the AgentSessionService's
+	// StreamAgentMessage RPC.
 	AgentSessionServiceStreamAgentMessageProcedure = "/mavio.plugin.v1.AgentSessionService/StreamAgentMessage"
-	// AgentSessionServiceSteerAgentMessageProcedure is the fully-qualified name of the
-	// AgentSessionService's SteerAgentMessage RPC.
+	// AgentSessionServiceSteerAgentMessageProcedure is the procedure name of the AgentSessionService's
+	// SteerAgentMessage RPC.
 	AgentSessionServiceSteerAgentMessageProcedure = "/mavio.plugin.v1.AgentSessionService/SteerAgentMessage"
-	// AgentSessionServiceAbortAgentMessageProcedure is the fully-qualified name of the
-	// AgentSessionService's AbortAgentMessage RPC.
+	// AgentSessionServiceAbortAgentMessageProcedure is the procedure name of the AgentSessionService's
+	// AbortAgentMessage RPC.
 	AgentSessionServiceAbortAgentMessageProcedure = "/mavio.plugin.v1.AgentSessionService/AbortAgentMessage"
-	// AgentSessionServiceDeleteAgentSessionProcedure is the fully-qualified name of the
-	// AgentSessionService's DeleteAgentSession RPC.
+	// AgentSessionServiceDeleteAgentSessionProcedure is the procedure name of the AgentSessionService's
+	// DeleteAgentSession RPC.
 	AgentSessionServiceDeleteAgentSessionProcedure = "/mavio.plugin.v1.AgentSessionService/DeleteAgentSession"
-	// AgentSessionServiceAddAgentMessagesProcedure is the fully-qualified name of the
-	// AgentSessionService's AddAgentMessages RPC.
+	// AgentSessionServiceAddAgentMessagesProcedure is the procedure name of the AgentSessionService's
+	// AddAgentMessages RPC.
 	AgentSessionServiceAddAgentMessagesProcedure = "/mavio.plugin.v1.AgentSessionService/AddAgentMessages"
-	// AgentSessionServiceEndAgentSessionProcedure is the fully-qualified name of the
-	// AgentSessionService's EndAgentSession RPC.
+	// AgentSessionServiceEndAgentSessionProcedure is the procedure name of the AgentSessionService's
+	// EndAgentSession RPC.
 	AgentSessionServiceEndAgentSessionProcedure = "/mavio.plugin.v1.AgentSessionService/EndAgentSession"
-	// AgentSessionServiceWatchAgentToolCallsProcedure is the fully-qualified name of the
+	// AgentSessionServiceWatchAgentToolCallsProcedure is the procedure name of the
 	// AgentSessionService's WatchAgentToolCalls RPC.
 	AgentSessionServiceWatchAgentToolCallsProcedure = "/mavio.plugin.v1.AgentSessionService/WatchAgentToolCalls"
-	// AgentSessionServiceSubmitAgentToolResultProcedure is the fully-qualified name of the
+	// AgentSessionServiceSubmitAgentToolResultProcedure is the procedure name of the
 	// AgentSessionService's SubmitAgentToolResult RPC.
 	AgentSessionServiceSubmitAgentToolResultProcedure = "/mavio.plugin.v1.AgentSessionService/SubmitAgentToolResult"
-	// AgentSessionServiceListAgentMemoriesProcedure is the fully-qualified name of the
-	// AgentSessionService's ListAgentMemories RPC.
+	// AgentSessionServiceListAgentMemoriesProcedure is the procedure name of the AgentSessionService's
+	// ListAgentMemories RPC.
 	AgentSessionServiceListAgentMemoriesProcedure = "/mavio.plugin.v1.AgentSessionService/ListAgentMemories"
-	// AgentSessionServicePutAgentMemoryProcedure is the fully-qualified name of the
-	// AgentSessionService's PutAgentMemory RPC.
+	// AgentSessionServicePutAgentMemoryProcedure is the procedure name of the AgentSessionService's
+	// PutAgentMemory RPC.
 	AgentSessionServicePutAgentMemoryProcedure = "/mavio.plugin.v1.AgentSessionService/PutAgentMemory"
-	// AgentSessionServiceDeleteAgentMemoriesProcedure is the fully-qualified name of the
+	// AgentSessionServiceDeleteAgentMemoriesProcedure is the procedure name of the
 	// AgentSessionService's DeleteAgentMemories RPC.
 	AgentSessionServiceDeleteAgentMemoriesProcedure = "/mavio.plugin.v1.AgentSessionService/DeleteAgentMemories"
+)
+
+var (
+	aiGatewayServiceListAiProvidersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AiGatewayService").Methods().ByName("ListAiProviders"),
+			Procedure:        AiGatewayServiceListAiProvidersProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	aiGatewayServiceListAiModelsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AiGatewayService").Methods().ByName("ListAiModels"),
+			Procedure:        AiGatewayServiceListAiModelsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	aiGatewayServiceSetAiApiKeySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AiGatewayService").Methods().ByName("SetAiApiKey"),
+			Procedure:  AiGatewayServiceSetAiApiKeyProcedure,
+		}
+	})
+	aiGatewayServiceStartAiLoginSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AiGatewayService").Methods().ByName("StartAiLogin"),
+			Procedure:  AiGatewayServiceStartAiLoginProcedure,
+		}
+	})
+	aiGatewayServiceGetAiLoginSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AiGatewayService").Methods().ByName("GetAiLogin"),
+			Procedure:        AiGatewayServiceGetAiLoginProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	aiGatewayServiceWatchAiLoginSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeServer,
+			Schema:           v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AiGatewayService").Methods().ByName("WatchAiLogin"),
+			Procedure:        AiGatewayServiceWatchAiLoginProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	aiGatewayServiceAnswerAiLoginSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AiGatewayService").Methods().ByName("AnswerAiLogin"),
+			Procedure:  AiGatewayServiceAnswerAiLoginProcedure,
+		}
+	})
+	aiGatewayServiceCancelAiLoginSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AiGatewayService").Methods().ByName("CancelAiLogin"),
+			Procedure:  AiGatewayServiceCancelAiLoginProcedure,
+		}
+	})
+	aiGatewayServiceLogoutAiSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AiGatewayService").Methods().ByName("LogoutAi"),
+			Procedure:  AiGatewayServiceLogoutAiProcedure,
+		}
+	})
+	aiGatewayServiceCompleteAiSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AiGatewayService").Methods().ByName("CompleteAi"),
+			Procedure:  AiGatewayServiceCompleteAiProcedure,
+		}
+	})
+	aiGatewayServiceStreamAiSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeServer,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AiGatewayService").Methods().ByName("StreamAi"),
+			Procedure:  AiGatewayServiceStreamAiProcedure,
+		}
+	})
 )
 
 // AiGatewayServiceClient is a client for the mavio.plugin.v1.AiGatewayService service.
@@ -133,7 +206,7 @@ type AiGatewayServiceClient interface {
 	GetAiLogin(context.Context, *v1.GetAiLoginRequest) (*v1.GetAiLoginResponse, error)
 	// WatchAiLogin streams a login's state: as it is, then each time it
 	// changes, until the login ends.
-	WatchAiLogin(context.Context, *v1.WatchAiLoginRequest) (*connect.ServerStreamForClient[v1.WatchAiLoginResponse], error)
+	WatchAiLogin(context.Context, *v1.WatchAiLoginRequest) (AiGatewayServiceWatchAiLoginClientStream, error)
 	// AnswerAiLogin answers a login's prompt.
 	AnswerAiLogin(context.Context, *v1.AnswerAiLoginRequest) (*v1.AnswerAiLoginResponse, error)
 	// CancelAiLogin abandons a login.
@@ -144,197 +217,55 @@ type AiGatewayServiceClient interface {
 	CompleteAi(context.Context, *v1.CompleteAiRequest) (*v1.CompleteAiResponse, error)
 	// StreamAi asks a model for one answer, streamed as the model writes it,
 	// ending with the answer as CompleteAi returns it.
-	StreamAi(context.Context, *v1.StreamAiRequest) (*connect.ServerStreamForClient[v1.StreamAiResponse], error)
+	StreamAi(context.Context, *v1.StreamAiRequest) (AiGatewayServiceStreamAiClientStream, error)
 }
 
 // NewAiGatewayServiceClient constructs a client for the mavio.plugin.v1.AiGatewayService service.
-// By default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped
-// responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewAiGatewayServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) AiGatewayServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	aiGatewayServiceMethods := v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AiGatewayService").Methods()
-	return &aiGatewayServiceClient{
-		listAiProviders: connect.NewClient[v1.ListAiProvidersRequest, v1.ListAiProvidersResponse](
-			httpClient,
-			baseURL+AiGatewayServiceListAiProvidersProcedure,
-			connect.WithSchema(aiGatewayServiceMethods.ByName("ListAiProviders")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listAiModels: connect.NewClient[v1.ListAiModelsRequest, v1.ListAiModelsResponse](
-			httpClient,
-			baseURL+AiGatewayServiceListAiModelsProcedure,
-			connect.WithSchema(aiGatewayServiceMethods.ByName("ListAiModels")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		setAiApiKey: connect.NewClient[v1.SetAiApiKeyRequest, v1.SetAiApiKeyResponse](
-			httpClient,
-			baseURL+AiGatewayServiceSetAiApiKeyProcedure,
-			connect.WithSchema(aiGatewayServiceMethods.ByName("SetAiApiKey")),
-			connect.WithClientOptions(opts...),
-		),
-		startAiLogin: connect.NewClient[v1.StartAiLoginRequest, v1.StartAiLoginResponse](
-			httpClient,
-			baseURL+AiGatewayServiceStartAiLoginProcedure,
-			connect.WithSchema(aiGatewayServiceMethods.ByName("StartAiLogin")),
-			connect.WithClientOptions(opts...),
-		),
-		getAiLogin: connect.NewClient[v1.GetAiLoginRequest, v1.GetAiLoginResponse](
-			httpClient,
-			baseURL+AiGatewayServiceGetAiLoginProcedure,
-			connect.WithSchema(aiGatewayServiceMethods.ByName("GetAiLogin")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		watchAiLogin: connect.NewClient[v1.WatchAiLoginRequest, v1.WatchAiLoginResponse](
-			httpClient,
-			baseURL+AiGatewayServiceWatchAiLoginProcedure,
-			connect.WithSchema(aiGatewayServiceMethods.ByName("WatchAiLogin")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		answerAiLogin: connect.NewClient[v1.AnswerAiLoginRequest, v1.AnswerAiLoginResponse](
-			httpClient,
-			baseURL+AiGatewayServiceAnswerAiLoginProcedure,
-			connect.WithSchema(aiGatewayServiceMethods.ByName("AnswerAiLogin")),
-			connect.WithClientOptions(opts...),
-		),
-		cancelAiLogin: connect.NewClient[v1.CancelAiLoginRequest, v1.CancelAiLoginResponse](
-			httpClient,
-			baseURL+AiGatewayServiceCancelAiLoginProcedure,
-			connect.WithSchema(aiGatewayServiceMethods.ByName("CancelAiLogin")),
-			connect.WithClientOptions(opts...),
-		),
-		logoutAi: connect.NewClient[v1.LogoutAiRequest, v1.LogoutAiResponse](
-			httpClient,
-			baseURL+AiGatewayServiceLogoutAiProcedure,
-			connect.WithSchema(aiGatewayServiceMethods.ByName("LogoutAi")),
-			connect.WithClientOptions(opts...),
-		),
-		completeAi: connect.NewClient[v1.CompleteAiRequest, v1.CompleteAiResponse](
-			httpClient,
-			baseURL+AiGatewayServiceCompleteAiProcedure,
-			connect.WithSchema(aiGatewayServiceMethods.ByName("CompleteAi")),
-			connect.WithClientOptions(opts...),
-		),
-		streamAi: connect.NewClient[v1.StreamAiRequest, v1.StreamAiResponse](
-			httpClient,
-			baseURL+AiGatewayServiceStreamAiProcedure,
-			connect.WithSchema(aiGatewayServiceMethods.ByName("StreamAi")),
-			connect.WithClientOptions(opts...),
-		),
+// Multiple service clients may share a single connect.Client.
+func NewAiGatewayServiceClient(client *connect.Client) AiGatewayServiceClient {
+	return &aiGatewayServiceClient{client: client}
+}
+
+// AiGatewayServiceWatchAiLoginClientStream is the client stream for the AiGatewayService's
+// WatchAiLogin RPC.
+type AiGatewayServiceWatchAiLoginClientStream struct {
+	stream connect.ClientStream
+}
+
+// Receive returns the next response message from the server.
+func (s AiGatewayServiceWatchAiLoginClientStream) Receive() (*v1.WatchAiLoginResponse, error) {
+	var res v1.WatchAiLoginResponse
+	if err := s.stream.Receive(&res); err != nil {
+		return nil, err
 	}
+	return &res, nil
 }
 
-// aiGatewayServiceClient implements AiGatewayServiceClient.
-type aiGatewayServiceClient struct {
-	listAiProviders *connect.Client[v1.ListAiProvidersRequest, v1.ListAiProvidersResponse]
-	listAiModels    *connect.Client[v1.ListAiModelsRequest, v1.ListAiModelsResponse]
-	setAiApiKey     *connect.Client[v1.SetAiApiKeyRequest, v1.SetAiApiKeyResponse]
-	startAiLogin    *connect.Client[v1.StartAiLoginRequest, v1.StartAiLoginResponse]
-	getAiLogin      *connect.Client[v1.GetAiLoginRequest, v1.GetAiLoginResponse]
-	watchAiLogin    *connect.Client[v1.WatchAiLoginRequest, v1.WatchAiLoginResponse]
-	answerAiLogin   *connect.Client[v1.AnswerAiLoginRequest, v1.AnswerAiLoginResponse]
-	cancelAiLogin   *connect.Client[v1.CancelAiLoginRequest, v1.CancelAiLoginResponse]
-	logoutAi        *connect.Client[v1.LogoutAiRequest, v1.LogoutAiResponse]
-	completeAi      *connect.Client[v1.CompleteAiRequest, v1.CompleteAiResponse]
-	streamAi        *connect.Client[v1.StreamAiRequest, v1.StreamAiResponse]
+// Close releases the stream's resources. It is idempotent and is typically deferred to clean up a
+// stream abandoned before io.EOF.
+func (s AiGatewayServiceWatchAiLoginClientStream) Close() error {
+	return s.stream.Close()
 }
 
-// ListAiProviders calls mavio.plugin.v1.AiGatewayService.ListAiProviders.
-func (c *aiGatewayServiceClient) ListAiProviders(ctx context.Context, req *v1.ListAiProvidersRequest) (*v1.ListAiProvidersResponse, error) {
-	response, err := c.listAiProviders.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
+// AiGatewayServiceStreamAiClientStream is the client stream for the AiGatewayService's StreamAi
+// RPC.
+type AiGatewayServiceStreamAiClientStream struct {
+	stream connect.ClientStream
+}
+
+// Receive returns the next response message from the server.
+func (s AiGatewayServiceStreamAiClientStream) Receive() (*v1.StreamAiResponse, error) {
+	var res v1.StreamAiResponse
+	if err := s.stream.Receive(&res); err != nil {
+		return nil, err
 	}
-	return nil, err
+	return &res, nil
 }
 
-// ListAiModels calls mavio.plugin.v1.AiGatewayService.ListAiModels.
-func (c *aiGatewayServiceClient) ListAiModels(ctx context.Context, req *v1.ListAiModelsRequest) (*v1.ListAiModelsResponse, error) {
-	response, err := c.listAiModels.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetAiApiKey calls mavio.plugin.v1.AiGatewayService.SetAiApiKey.
-func (c *aiGatewayServiceClient) SetAiApiKey(ctx context.Context, req *v1.SetAiApiKeyRequest) (*v1.SetAiApiKeyResponse, error) {
-	response, err := c.setAiApiKey.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// StartAiLogin calls mavio.plugin.v1.AiGatewayService.StartAiLogin.
-func (c *aiGatewayServiceClient) StartAiLogin(ctx context.Context, req *v1.StartAiLoginRequest) (*v1.StartAiLoginResponse, error) {
-	response, err := c.startAiLogin.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetAiLogin calls mavio.plugin.v1.AiGatewayService.GetAiLogin.
-func (c *aiGatewayServiceClient) GetAiLogin(ctx context.Context, req *v1.GetAiLoginRequest) (*v1.GetAiLoginResponse, error) {
-	response, err := c.getAiLogin.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// WatchAiLogin calls mavio.plugin.v1.AiGatewayService.WatchAiLogin.
-func (c *aiGatewayServiceClient) WatchAiLogin(ctx context.Context, req *v1.WatchAiLoginRequest) (*connect.ServerStreamForClient[v1.WatchAiLoginResponse], error) {
-	return c.watchAiLogin.CallServerStream(ctx, connect.NewRequest(req))
-}
-
-// AnswerAiLogin calls mavio.plugin.v1.AiGatewayService.AnswerAiLogin.
-func (c *aiGatewayServiceClient) AnswerAiLogin(ctx context.Context, req *v1.AnswerAiLoginRequest) (*v1.AnswerAiLoginResponse, error) {
-	response, err := c.answerAiLogin.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CancelAiLogin calls mavio.plugin.v1.AiGatewayService.CancelAiLogin.
-func (c *aiGatewayServiceClient) CancelAiLogin(ctx context.Context, req *v1.CancelAiLoginRequest) (*v1.CancelAiLoginResponse, error) {
-	response, err := c.cancelAiLogin.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// LogoutAi calls mavio.plugin.v1.AiGatewayService.LogoutAi.
-func (c *aiGatewayServiceClient) LogoutAi(ctx context.Context, req *v1.LogoutAiRequest) (*v1.LogoutAiResponse, error) {
-	response, err := c.logoutAi.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CompleteAi calls mavio.plugin.v1.AiGatewayService.CompleteAi.
-func (c *aiGatewayServiceClient) CompleteAi(ctx context.Context, req *v1.CompleteAiRequest) (*v1.CompleteAiResponse, error) {
-	response, err := c.completeAi.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// StreamAi calls mavio.plugin.v1.AiGatewayService.StreamAi.
-func (c *aiGatewayServiceClient) StreamAi(ctx context.Context, req *v1.StreamAiRequest) (*connect.ServerStreamForClient[v1.StreamAiResponse], error) {
-	return c.streamAi.CallServerStream(ctx, connect.NewRequest(req))
+// Close releases the stream's resources. It is idempotent and is typically deferred to clean up a
+// stream abandoned before io.EOF.
+func (s AiGatewayServiceStreamAiClientStream) Close() error {
+	return s.stream.Close()
 }
 
 // AiGatewayServiceHandler is an implementation of the mavio.plugin.v1.AiGatewayService service.
@@ -355,7 +286,7 @@ type AiGatewayServiceHandler interface {
 	GetAiLogin(context.Context, *v1.GetAiLoginRequest) (*v1.GetAiLoginResponse, error)
 	// WatchAiLogin streams a login's state: as it is, then each time it
 	// changes, until the login ends.
-	WatchAiLogin(context.Context, *v1.WatchAiLoginRequest, *connect.ServerStream[v1.WatchAiLoginResponse]) error
+	WatchAiLogin(context.Context, *v1.WatchAiLoginRequest, AiGatewayServiceWatchAiLoginServerStream) error
 	// AnswerAiLogin answers a login's prompt.
 	AnswerAiLogin(context.Context, *v1.AnswerAiLoginRequest) (*v1.AnswerAiLoginResponse, error)
 	// CancelAiLogin abandons a login.
@@ -366,162 +297,436 @@ type AiGatewayServiceHandler interface {
 	CompleteAi(context.Context, *v1.CompleteAiRequest) (*v1.CompleteAiResponse, error)
 	// StreamAi asks a model for one answer, streamed as the model writes it,
 	// ending with the answer as CompleteAi returns it.
-	StreamAi(context.Context, *v1.StreamAiRequest, *connect.ServerStream[v1.StreamAiResponse]) error
+	StreamAi(context.Context, *v1.StreamAiRequest, AiGatewayServiceStreamAiServerStream) error
 }
 
-// NewAiGatewayServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewAiGatewayServiceHandler(svc AiGatewayServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	aiGatewayServiceMethods := v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AiGatewayService").Methods()
-	aiGatewayServiceListAiProvidersHandler := connect.NewUnaryHandlerSimple(
-		AiGatewayServiceListAiProvidersProcedure,
-		svc.ListAiProviders,
-		connect.WithSchema(aiGatewayServiceMethods.ByName("ListAiProviders")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterAiGatewayServiceHandler registers svc as the mavio.plugin.v1.AiGatewayService
+// implementation on server.
+func RegisterAiGatewayServiceHandler(server *connect.Server, svc AiGatewayServiceHandler) {
+	adapter := aiGatewayServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: aiGatewayServiceListAiProvidersSpec(), Handler: adapter.listAiProviders},
+		connect.Method{Spec: aiGatewayServiceListAiModelsSpec(), Handler: adapter.listAiModels},
+		connect.Method{Spec: aiGatewayServiceSetAiApiKeySpec(), Handler: adapter.setAiApiKey},
+		connect.Method{Spec: aiGatewayServiceStartAiLoginSpec(), Handler: adapter.startAiLogin},
+		connect.Method{Spec: aiGatewayServiceGetAiLoginSpec(), Handler: adapter.getAiLogin},
+		connect.Method{Spec: aiGatewayServiceWatchAiLoginSpec(), Handler: adapter.watchAiLogin},
+		connect.Method{Spec: aiGatewayServiceAnswerAiLoginSpec(), Handler: adapter.answerAiLogin},
+		connect.Method{Spec: aiGatewayServiceCancelAiLoginSpec(), Handler: adapter.cancelAiLogin},
+		connect.Method{Spec: aiGatewayServiceLogoutAiSpec(), Handler: adapter.logoutAi},
+		connect.Method{Spec: aiGatewayServiceCompleteAiSpec(), Handler: adapter.completeAi},
+		connect.Method{Spec: aiGatewayServiceStreamAiSpec(), Handler: adapter.streamAi},
 	)
-	aiGatewayServiceListAiModelsHandler := connect.NewUnaryHandlerSimple(
-		AiGatewayServiceListAiModelsProcedure,
-		svc.ListAiModels,
-		connect.WithSchema(aiGatewayServiceMethods.ByName("ListAiModels")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiGatewayServiceSetAiApiKeyHandler := connect.NewUnaryHandlerSimple(
-		AiGatewayServiceSetAiApiKeyProcedure,
-		svc.SetAiApiKey,
-		connect.WithSchema(aiGatewayServiceMethods.ByName("SetAiApiKey")),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiGatewayServiceStartAiLoginHandler := connect.NewUnaryHandlerSimple(
-		AiGatewayServiceStartAiLoginProcedure,
-		svc.StartAiLogin,
-		connect.WithSchema(aiGatewayServiceMethods.ByName("StartAiLogin")),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiGatewayServiceGetAiLoginHandler := connect.NewUnaryHandlerSimple(
-		AiGatewayServiceGetAiLoginProcedure,
-		svc.GetAiLogin,
-		connect.WithSchema(aiGatewayServiceMethods.ByName("GetAiLogin")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiGatewayServiceWatchAiLoginHandler := connect.NewServerStreamHandlerSimple(
-		AiGatewayServiceWatchAiLoginProcedure,
-		svc.WatchAiLogin,
-		connect.WithSchema(aiGatewayServiceMethods.ByName("WatchAiLogin")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiGatewayServiceAnswerAiLoginHandler := connect.NewUnaryHandlerSimple(
-		AiGatewayServiceAnswerAiLoginProcedure,
-		svc.AnswerAiLogin,
-		connect.WithSchema(aiGatewayServiceMethods.ByName("AnswerAiLogin")),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiGatewayServiceCancelAiLoginHandler := connect.NewUnaryHandlerSimple(
-		AiGatewayServiceCancelAiLoginProcedure,
-		svc.CancelAiLogin,
-		connect.WithSchema(aiGatewayServiceMethods.ByName("CancelAiLogin")),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiGatewayServiceLogoutAiHandler := connect.NewUnaryHandlerSimple(
-		AiGatewayServiceLogoutAiProcedure,
-		svc.LogoutAi,
-		connect.WithSchema(aiGatewayServiceMethods.ByName("LogoutAi")),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiGatewayServiceCompleteAiHandler := connect.NewUnaryHandlerSimple(
-		AiGatewayServiceCompleteAiProcedure,
-		svc.CompleteAi,
-		connect.WithSchema(aiGatewayServiceMethods.ByName("CompleteAi")),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiGatewayServiceStreamAiHandler := connect.NewServerStreamHandlerSimple(
-		AiGatewayServiceStreamAiProcedure,
-		svc.StreamAi,
-		connect.WithSchema(aiGatewayServiceMethods.ByName("StreamAi")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.plugin.v1.AiGatewayService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case AiGatewayServiceListAiProvidersProcedure:
-			aiGatewayServiceListAiProvidersHandler.ServeHTTP(w, r)
-		case AiGatewayServiceListAiModelsProcedure:
-			aiGatewayServiceListAiModelsHandler.ServeHTTP(w, r)
-		case AiGatewayServiceSetAiApiKeyProcedure:
-			aiGatewayServiceSetAiApiKeyHandler.ServeHTTP(w, r)
-		case AiGatewayServiceStartAiLoginProcedure:
-			aiGatewayServiceStartAiLoginHandler.ServeHTTP(w, r)
-		case AiGatewayServiceGetAiLoginProcedure:
-			aiGatewayServiceGetAiLoginHandler.ServeHTTP(w, r)
-		case AiGatewayServiceWatchAiLoginProcedure:
-			aiGatewayServiceWatchAiLoginHandler.ServeHTTP(w, r)
-		case AiGatewayServiceAnswerAiLoginProcedure:
-			aiGatewayServiceAnswerAiLoginHandler.ServeHTTP(w, r)
-		case AiGatewayServiceCancelAiLoginProcedure:
-			aiGatewayServiceCancelAiLoginHandler.ServeHTTP(w, r)
-		case AiGatewayServiceLogoutAiProcedure:
-			aiGatewayServiceLogoutAiHandler.ServeHTTP(w, r)
-		case AiGatewayServiceCompleteAiProcedure:
-			aiGatewayServiceCompleteAiHandler.ServeHTTP(w, r)
-		case AiGatewayServiceStreamAiProcedure:
-			aiGatewayServiceStreamAiHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
+}
+
+// AiGatewayServiceWatchAiLoginServerStream is the server stream for the AiGatewayService's
+// WatchAiLogin RPC.
+type AiGatewayServiceWatchAiLoginServerStream struct {
+	stream connect.ServerStream
+}
+
+// SendHeaders flushes the response headers without a message. The first Send does this implicitly.
+func (s AiGatewayServiceWatchAiLoginServerStream) SendHeaders() error {
+	return s.stream.SendHeaders()
+}
+
+// Send sends a response message to the client.
+func (s AiGatewayServiceWatchAiLoginServerStream) Send(res *v1.WatchAiLoginResponse) error {
+	return s.stream.Send(res)
+}
+
+// AiGatewayServiceStreamAiServerStream is the server stream for the AiGatewayService's StreamAi
+// RPC.
+type AiGatewayServiceStreamAiServerStream struct {
+	stream connect.ServerStream
+}
+
+// SendHeaders flushes the response headers without a message. The first Send does this implicitly.
+func (s AiGatewayServiceStreamAiServerStream) SendHeaders() error {
+	return s.stream.SendHeaders()
+}
+
+// Send sends a response message to the client.
+func (s AiGatewayServiceStreamAiServerStream) Send(res *v1.StreamAiResponse) error {
+	return s.stream.Send(res)
 }
 
 // UnimplementedAiGatewayServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedAiGatewayServiceHandler struct{}
 
 func (UnimplementedAiGatewayServiceHandler) ListAiProviders(context.Context, *v1.ListAiProvidersRequest) (*v1.ListAiProvidersResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AiGatewayService.ListAiProviders is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AiGatewayService.ListAiProviders is not implemented")
 }
 
 func (UnimplementedAiGatewayServiceHandler) ListAiModels(context.Context, *v1.ListAiModelsRequest) (*v1.ListAiModelsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AiGatewayService.ListAiModels is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AiGatewayService.ListAiModels is not implemented")
 }
 
 func (UnimplementedAiGatewayServiceHandler) SetAiApiKey(context.Context, *v1.SetAiApiKeyRequest) (*v1.SetAiApiKeyResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AiGatewayService.SetAiApiKey is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AiGatewayService.SetAiApiKey is not implemented")
 }
 
 func (UnimplementedAiGatewayServiceHandler) StartAiLogin(context.Context, *v1.StartAiLoginRequest) (*v1.StartAiLoginResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AiGatewayService.StartAiLogin is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AiGatewayService.StartAiLogin is not implemented")
 }
 
 func (UnimplementedAiGatewayServiceHandler) GetAiLogin(context.Context, *v1.GetAiLoginRequest) (*v1.GetAiLoginResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AiGatewayService.GetAiLogin is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AiGatewayService.GetAiLogin is not implemented")
 }
 
-func (UnimplementedAiGatewayServiceHandler) WatchAiLogin(context.Context, *v1.WatchAiLoginRequest, *connect.ServerStream[v1.WatchAiLoginResponse]) error {
-	return connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AiGatewayService.WatchAiLogin is not implemented"))
+func (UnimplementedAiGatewayServiceHandler) WatchAiLogin(context.Context, *v1.WatchAiLoginRequest, AiGatewayServiceWatchAiLoginServerStream) error {
+	return connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AiGatewayService.WatchAiLogin is not implemented")
 }
 
 func (UnimplementedAiGatewayServiceHandler) AnswerAiLogin(context.Context, *v1.AnswerAiLoginRequest) (*v1.AnswerAiLoginResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AiGatewayService.AnswerAiLogin is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AiGatewayService.AnswerAiLogin is not implemented")
 }
 
 func (UnimplementedAiGatewayServiceHandler) CancelAiLogin(context.Context, *v1.CancelAiLoginRequest) (*v1.CancelAiLoginResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AiGatewayService.CancelAiLogin is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AiGatewayService.CancelAiLogin is not implemented")
 }
 
 func (UnimplementedAiGatewayServiceHandler) LogoutAi(context.Context, *v1.LogoutAiRequest) (*v1.LogoutAiResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AiGatewayService.LogoutAi is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AiGatewayService.LogoutAi is not implemented")
 }
 
 func (UnimplementedAiGatewayServiceHandler) CompleteAi(context.Context, *v1.CompleteAiRequest) (*v1.CompleteAiResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AiGatewayService.CompleteAi is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AiGatewayService.CompleteAi is not implemented")
 }
 
-func (UnimplementedAiGatewayServiceHandler) StreamAi(context.Context, *v1.StreamAiRequest, *connect.ServerStream[v1.StreamAiResponse]) error {
-	return connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AiGatewayService.StreamAi is not implemented"))
+func (UnimplementedAiGatewayServiceHandler) StreamAi(context.Context, *v1.StreamAiRequest, AiGatewayServiceStreamAiServerStream) error {
+	return connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AiGatewayService.StreamAi is not implemented")
 }
+
+type aiGatewayServiceClient struct {
+	client *connect.Client
+}
+
+func (c *aiGatewayServiceClient) ListAiProviders(ctx context.Context, req *v1.ListAiProvidersRequest) (*v1.ListAiProvidersResponse, error) {
+	var res v1.ListAiProvidersResponse
+	if err := c.client.CallUnary(ctx, aiGatewayServiceListAiProvidersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiGatewayServiceClient) ListAiModels(ctx context.Context, req *v1.ListAiModelsRequest) (*v1.ListAiModelsResponse, error) {
+	var res v1.ListAiModelsResponse
+	if err := c.client.CallUnary(ctx, aiGatewayServiceListAiModelsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiGatewayServiceClient) SetAiApiKey(ctx context.Context, req *v1.SetAiApiKeyRequest) (*v1.SetAiApiKeyResponse, error) {
+	var res v1.SetAiApiKeyResponse
+	if err := c.client.CallUnary(ctx, aiGatewayServiceSetAiApiKeySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiGatewayServiceClient) StartAiLogin(ctx context.Context, req *v1.StartAiLoginRequest) (*v1.StartAiLoginResponse, error) {
+	var res v1.StartAiLoginResponse
+	if err := c.client.CallUnary(ctx, aiGatewayServiceStartAiLoginSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiGatewayServiceClient) GetAiLogin(ctx context.Context, req *v1.GetAiLoginRequest) (*v1.GetAiLoginResponse, error) {
+	var res v1.GetAiLoginResponse
+	if err := c.client.CallUnary(ctx, aiGatewayServiceGetAiLoginSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiGatewayServiceClient) WatchAiLogin(ctx context.Context, req *v1.WatchAiLoginRequest) (AiGatewayServiceWatchAiLoginClientStream, error) {
+	stream, err := c.client.CallServerStream(ctx, aiGatewayServiceWatchAiLoginSpec(), req)
+	if err != nil {
+		return AiGatewayServiceWatchAiLoginClientStream{}, err
+	}
+	return AiGatewayServiceWatchAiLoginClientStream{stream: stream}, nil
+}
+
+func (c *aiGatewayServiceClient) AnswerAiLogin(ctx context.Context, req *v1.AnswerAiLoginRequest) (*v1.AnswerAiLoginResponse, error) {
+	var res v1.AnswerAiLoginResponse
+	if err := c.client.CallUnary(ctx, aiGatewayServiceAnswerAiLoginSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiGatewayServiceClient) CancelAiLogin(ctx context.Context, req *v1.CancelAiLoginRequest) (*v1.CancelAiLoginResponse, error) {
+	var res v1.CancelAiLoginResponse
+	if err := c.client.CallUnary(ctx, aiGatewayServiceCancelAiLoginSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiGatewayServiceClient) LogoutAi(ctx context.Context, req *v1.LogoutAiRequest) (*v1.LogoutAiResponse, error) {
+	var res v1.LogoutAiResponse
+	if err := c.client.CallUnary(ctx, aiGatewayServiceLogoutAiSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiGatewayServiceClient) CompleteAi(ctx context.Context, req *v1.CompleteAiRequest) (*v1.CompleteAiResponse, error) {
+	var res v1.CompleteAiResponse
+	if err := c.client.CallUnary(ctx, aiGatewayServiceCompleteAiSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiGatewayServiceClient) StreamAi(ctx context.Context, req *v1.StreamAiRequest) (AiGatewayServiceStreamAiClientStream, error) {
+	stream, err := c.client.CallServerStream(ctx, aiGatewayServiceStreamAiSpec(), req)
+	if err != nil {
+		return AiGatewayServiceStreamAiClientStream{}, err
+	}
+	return AiGatewayServiceStreamAiClientStream{stream: stream}, nil
+}
+
+type aiGatewayServiceHandler struct{ svc AiGatewayServiceHandler }
+
+func (h aiGatewayServiceHandler) listAiProviders(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListAiProvidersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListAiProviders(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiGatewayServiceHandler) listAiModels(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListAiModelsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListAiModels(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiGatewayServiceHandler) setAiApiKey(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetAiApiKeyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetAiApiKey(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiGatewayServiceHandler) startAiLogin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StartAiLoginRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.StartAiLogin(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiGatewayServiceHandler) getAiLogin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetAiLoginRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetAiLogin(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiGatewayServiceHandler) watchAiLogin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.WatchAiLoginRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	return h.svc.WatchAiLogin(ctx, &req, AiGatewayServiceWatchAiLoginServerStream{stream: stream})
+}
+
+func (h aiGatewayServiceHandler) answerAiLogin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AnswerAiLoginRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AnswerAiLogin(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiGatewayServiceHandler) cancelAiLogin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CancelAiLoginRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CancelAiLogin(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiGatewayServiceHandler) logoutAi(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.LogoutAiRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.LogoutAi(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiGatewayServiceHandler) completeAi(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CompleteAiRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CompleteAi(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiGatewayServiceHandler) streamAi(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StreamAiRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	return h.svc.StreamAi(ctx, &req, AiGatewayServiceStreamAiServerStream{stream: stream})
+}
+
+var (
+	agentSessionServiceCreateAgentSessionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AgentSessionService").Methods().ByName("CreateAgentSession"),
+			Procedure:  AgentSessionServiceCreateAgentSessionProcedure,
+		}
+	})
+	agentSessionServiceListAgentSessionsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AgentSessionService").Methods().ByName("ListAgentSessions"),
+			Procedure:        AgentSessionServiceListAgentSessionsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	agentSessionServiceGetAgentSessionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AgentSessionService").Methods().ByName("GetAgentSession"),
+			Procedure:        AgentSessionServiceGetAgentSessionProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	agentSessionServiceSendAgentMessageSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AgentSessionService").Methods().ByName("SendAgentMessage"),
+			Procedure:  AgentSessionServiceSendAgentMessageProcedure,
+		}
+	})
+	agentSessionServiceStreamAgentMessageSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeServer,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AgentSessionService").Methods().ByName("StreamAgentMessage"),
+			Procedure:  AgentSessionServiceStreamAgentMessageProcedure,
+		}
+	})
+	agentSessionServiceSteerAgentMessageSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AgentSessionService").Methods().ByName("SteerAgentMessage"),
+			Procedure:  AgentSessionServiceSteerAgentMessageProcedure,
+		}
+	})
+	agentSessionServiceAbortAgentMessageSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AgentSessionService").Methods().ByName("AbortAgentMessage"),
+			Procedure:  AgentSessionServiceAbortAgentMessageProcedure,
+		}
+	})
+	agentSessionServiceDeleteAgentSessionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AgentSessionService").Methods().ByName("DeleteAgentSession"),
+			Procedure:  AgentSessionServiceDeleteAgentSessionProcedure,
+		}
+	})
+	agentSessionServiceAddAgentMessagesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AgentSessionService").Methods().ByName("AddAgentMessages"),
+			Procedure:  AgentSessionServiceAddAgentMessagesProcedure,
+		}
+	})
+	agentSessionServiceEndAgentSessionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AgentSessionService").Methods().ByName("EndAgentSession"),
+			Procedure:  AgentSessionServiceEndAgentSessionProcedure,
+		}
+	})
+	agentSessionServiceWatchAgentToolCallsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeServer,
+			Schema:           v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AgentSessionService").Methods().ByName("WatchAgentToolCalls"),
+			Procedure:        AgentSessionServiceWatchAgentToolCallsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	agentSessionServiceSubmitAgentToolResultSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AgentSessionService").Methods().ByName("SubmitAgentToolResult"),
+			Procedure:  AgentSessionServiceSubmitAgentToolResultProcedure,
+		}
+	})
+	agentSessionServiceListAgentMemoriesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AgentSessionService").Methods().ByName("ListAgentMemories"),
+			Procedure:        AgentSessionServiceListAgentMemoriesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	agentSessionServicePutAgentMemorySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AgentSessionService").Methods().ByName("PutAgentMemory"),
+			Procedure:  AgentSessionServicePutAgentMemoryProcedure,
+		}
+	})
+	agentSessionServiceDeleteAgentMemoriesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AgentSessionService").Methods().ByName("DeleteAgentMemories"),
+			Procedure:  AgentSessionServiceDeleteAgentMemoriesProcedure,
+		}
+	})
+)
 
 // AgentSessionServiceClient is a client for the mavio.plugin.v1.AgentSessionService service.
 type AgentSessionServiceClient interface {
@@ -535,7 +740,7 @@ type AgentSessionServiceClient interface {
 	SendAgentMessage(context.Context, *v1.SendAgentMessageRequest) (*v1.SendAgentMessageResponse, error)
 	// StreamAgentMessage sends a message and streams the answer as the model
 	// writes it, ending with the answer as SendAgentMessage returns it.
-	StreamAgentMessage(context.Context, *v1.StreamAgentMessageRequest) (*connect.ServerStreamForClient[v1.StreamAgentMessageResponse], error)
+	StreamAgentMessage(context.Context, *v1.StreamAgentMessageRequest) (AgentSessionServiceStreamAgentMessageClientStream, error)
 	// SteerAgentMessage adds a message to the conversation's run in
 	// progress, which the model reads at the run's next boundary; it fails
 	// with failed_precondition when no run is in progress.
@@ -556,7 +761,7 @@ type AgentSessionServiceClient interface {
 	// waiting first, then each new one. A call waits until
 	// SubmitAgentToolResult answers it, across restarts of the plugin and
 	// of the host; a call repeated after the plugin restarts keeps its ID.
-	WatchAgentToolCalls(context.Context, *v1.WatchAgentToolCallsRequest) (*connect.ServerStreamForClient[v1.WatchAgentToolCallsResponse], error)
+	WatchAgentToolCalls(context.Context, *v1.WatchAgentToolCallsRequest) (AgentSessionServiceWatchAgentToolCallsClientStream, error)
 	// SubmitAgentToolResult answers a call of the host's tools.
 	SubmitAgentToolResult(context.Context, *v1.SubmitAgentToolResultRequest) (*v1.SubmitAgentToolResultResponse, error)
 	// ListAgentMemories lists what the model remembers about an owner.
@@ -568,257 +773,51 @@ type AgentSessionServiceClient interface {
 }
 
 // NewAgentSessionServiceClient constructs a client for the mavio.plugin.v1.AgentSessionService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewAgentSessionServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) AgentSessionServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	agentSessionServiceMethods := v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AgentSessionService").Methods()
-	return &agentSessionServiceClient{
-		createAgentSession: connect.NewClient[v1.CreateAgentSessionRequest, v1.CreateAgentSessionResponse](
-			httpClient,
-			baseURL+AgentSessionServiceCreateAgentSessionProcedure,
-			connect.WithSchema(agentSessionServiceMethods.ByName("CreateAgentSession")),
-			connect.WithClientOptions(opts...),
-		),
-		listAgentSessions: connect.NewClient[v1.ListAgentSessionsRequest, v1.ListAgentSessionsResponse](
-			httpClient,
-			baseURL+AgentSessionServiceListAgentSessionsProcedure,
-			connect.WithSchema(agentSessionServiceMethods.ByName("ListAgentSessions")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getAgentSession: connect.NewClient[v1.GetAgentSessionRequest, v1.GetAgentSessionResponse](
-			httpClient,
-			baseURL+AgentSessionServiceGetAgentSessionProcedure,
-			connect.WithSchema(agentSessionServiceMethods.ByName("GetAgentSession")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		sendAgentMessage: connect.NewClient[v1.SendAgentMessageRequest, v1.SendAgentMessageResponse](
-			httpClient,
-			baseURL+AgentSessionServiceSendAgentMessageProcedure,
-			connect.WithSchema(agentSessionServiceMethods.ByName("SendAgentMessage")),
-			connect.WithClientOptions(opts...),
-		),
-		streamAgentMessage: connect.NewClient[v1.StreamAgentMessageRequest, v1.StreamAgentMessageResponse](
-			httpClient,
-			baseURL+AgentSessionServiceStreamAgentMessageProcedure,
-			connect.WithSchema(agentSessionServiceMethods.ByName("StreamAgentMessage")),
-			connect.WithClientOptions(opts...),
-		),
-		steerAgentMessage: connect.NewClient[v1.SteerAgentMessageRequest, v1.SteerAgentMessageResponse](
-			httpClient,
-			baseURL+AgentSessionServiceSteerAgentMessageProcedure,
-			connect.WithSchema(agentSessionServiceMethods.ByName("SteerAgentMessage")),
-			connect.WithClientOptions(opts...),
-		),
-		abortAgentMessage: connect.NewClient[v1.AbortAgentMessageRequest, v1.AbortAgentMessageResponse](
-			httpClient,
-			baseURL+AgentSessionServiceAbortAgentMessageProcedure,
-			connect.WithSchema(agentSessionServiceMethods.ByName("AbortAgentMessage")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteAgentSession: connect.NewClient[v1.DeleteAgentSessionRequest, v1.DeleteAgentSessionResponse](
-			httpClient,
-			baseURL+AgentSessionServiceDeleteAgentSessionProcedure,
-			connect.WithSchema(agentSessionServiceMethods.ByName("DeleteAgentSession")),
-			connect.WithClientOptions(opts...),
-		),
-		addAgentMessages: connect.NewClient[v1.AddAgentMessagesRequest, v1.AddAgentMessagesResponse](
-			httpClient,
-			baseURL+AgentSessionServiceAddAgentMessagesProcedure,
-			connect.WithSchema(agentSessionServiceMethods.ByName("AddAgentMessages")),
-			connect.WithClientOptions(opts...),
-		),
-		endAgentSession: connect.NewClient[v1.EndAgentSessionRequest, v1.EndAgentSessionResponse](
-			httpClient,
-			baseURL+AgentSessionServiceEndAgentSessionProcedure,
-			connect.WithSchema(agentSessionServiceMethods.ByName("EndAgentSession")),
-			connect.WithClientOptions(opts...),
-		),
-		watchAgentToolCalls: connect.NewClient[v1.WatchAgentToolCallsRequest, v1.WatchAgentToolCallsResponse](
-			httpClient,
-			baseURL+AgentSessionServiceWatchAgentToolCallsProcedure,
-			connect.WithSchema(agentSessionServiceMethods.ByName("WatchAgentToolCalls")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		submitAgentToolResult: connect.NewClient[v1.SubmitAgentToolResultRequest, v1.SubmitAgentToolResultResponse](
-			httpClient,
-			baseURL+AgentSessionServiceSubmitAgentToolResultProcedure,
-			connect.WithSchema(agentSessionServiceMethods.ByName("SubmitAgentToolResult")),
-			connect.WithClientOptions(opts...),
-		),
-		listAgentMemories: connect.NewClient[v1.ListAgentMemoriesRequest, v1.ListAgentMemoriesResponse](
-			httpClient,
-			baseURL+AgentSessionServiceListAgentMemoriesProcedure,
-			connect.WithSchema(agentSessionServiceMethods.ByName("ListAgentMemories")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		putAgentMemory: connect.NewClient[v1.PutAgentMemoryRequest, v1.PutAgentMemoryResponse](
-			httpClient,
-			baseURL+AgentSessionServicePutAgentMemoryProcedure,
-			connect.WithSchema(agentSessionServiceMethods.ByName("PutAgentMemory")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteAgentMemories: connect.NewClient[v1.DeleteAgentMemoriesRequest, v1.DeleteAgentMemoriesResponse](
-			httpClient,
-			baseURL+AgentSessionServiceDeleteAgentMemoriesProcedure,
-			connect.WithSchema(agentSessionServiceMethods.ByName("DeleteAgentMemories")),
-			connect.WithClientOptions(opts...),
-		),
+// service. Multiple service clients may share a single connect.Client.
+func NewAgentSessionServiceClient(client *connect.Client) AgentSessionServiceClient {
+	return &agentSessionServiceClient{client: client}
+}
+
+// AgentSessionServiceStreamAgentMessageClientStream is the client stream for the
+// AgentSessionService's StreamAgentMessage RPC.
+type AgentSessionServiceStreamAgentMessageClientStream struct {
+	stream connect.ClientStream
+}
+
+// Receive returns the next response message from the server.
+func (s AgentSessionServiceStreamAgentMessageClientStream) Receive() (*v1.StreamAgentMessageResponse, error) {
+	var res v1.StreamAgentMessageResponse
+	if err := s.stream.Receive(&res); err != nil {
+		return nil, err
 	}
+	return &res, nil
 }
 
-// agentSessionServiceClient implements AgentSessionServiceClient.
-type agentSessionServiceClient struct {
-	createAgentSession    *connect.Client[v1.CreateAgentSessionRequest, v1.CreateAgentSessionResponse]
-	listAgentSessions     *connect.Client[v1.ListAgentSessionsRequest, v1.ListAgentSessionsResponse]
-	getAgentSession       *connect.Client[v1.GetAgentSessionRequest, v1.GetAgentSessionResponse]
-	sendAgentMessage      *connect.Client[v1.SendAgentMessageRequest, v1.SendAgentMessageResponse]
-	streamAgentMessage    *connect.Client[v1.StreamAgentMessageRequest, v1.StreamAgentMessageResponse]
-	steerAgentMessage     *connect.Client[v1.SteerAgentMessageRequest, v1.SteerAgentMessageResponse]
-	abortAgentMessage     *connect.Client[v1.AbortAgentMessageRequest, v1.AbortAgentMessageResponse]
-	deleteAgentSession    *connect.Client[v1.DeleteAgentSessionRequest, v1.DeleteAgentSessionResponse]
-	addAgentMessages      *connect.Client[v1.AddAgentMessagesRequest, v1.AddAgentMessagesResponse]
-	endAgentSession       *connect.Client[v1.EndAgentSessionRequest, v1.EndAgentSessionResponse]
-	watchAgentToolCalls   *connect.Client[v1.WatchAgentToolCallsRequest, v1.WatchAgentToolCallsResponse]
-	submitAgentToolResult *connect.Client[v1.SubmitAgentToolResultRequest, v1.SubmitAgentToolResultResponse]
-	listAgentMemories     *connect.Client[v1.ListAgentMemoriesRequest, v1.ListAgentMemoriesResponse]
-	putAgentMemory        *connect.Client[v1.PutAgentMemoryRequest, v1.PutAgentMemoryResponse]
-	deleteAgentMemories   *connect.Client[v1.DeleteAgentMemoriesRequest, v1.DeleteAgentMemoriesResponse]
+// Close releases the stream's resources. It is idempotent and is typically deferred to clean up a
+// stream abandoned before io.EOF.
+func (s AgentSessionServiceStreamAgentMessageClientStream) Close() error {
+	return s.stream.Close()
 }
 
-// CreateAgentSession calls mavio.plugin.v1.AgentSessionService.CreateAgentSession.
-func (c *agentSessionServiceClient) CreateAgentSession(ctx context.Context, req *v1.CreateAgentSessionRequest) (*v1.CreateAgentSessionResponse, error) {
-	response, err := c.createAgentSession.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
+// AgentSessionServiceWatchAgentToolCallsClientStream is the client stream for the
+// AgentSessionService's WatchAgentToolCalls RPC.
+type AgentSessionServiceWatchAgentToolCallsClientStream struct {
+	stream connect.ClientStream
+}
+
+// Receive returns the next response message from the server.
+func (s AgentSessionServiceWatchAgentToolCallsClientStream) Receive() (*v1.WatchAgentToolCallsResponse, error) {
+	var res v1.WatchAgentToolCallsResponse
+	if err := s.stream.Receive(&res); err != nil {
+		return nil, err
 	}
-	return nil, err
+	return &res, nil
 }
 
-// ListAgentSessions calls mavio.plugin.v1.AgentSessionService.ListAgentSessions.
-func (c *agentSessionServiceClient) ListAgentSessions(ctx context.Context, req *v1.ListAgentSessionsRequest) (*v1.ListAgentSessionsResponse, error) {
-	response, err := c.listAgentSessions.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetAgentSession calls mavio.plugin.v1.AgentSessionService.GetAgentSession.
-func (c *agentSessionServiceClient) GetAgentSession(ctx context.Context, req *v1.GetAgentSessionRequest) (*v1.GetAgentSessionResponse, error) {
-	response, err := c.getAgentSession.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SendAgentMessage calls mavio.plugin.v1.AgentSessionService.SendAgentMessage.
-func (c *agentSessionServiceClient) SendAgentMessage(ctx context.Context, req *v1.SendAgentMessageRequest) (*v1.SendAgentMessageResponse, error) {
-	response, err := c.sendAgentMessage.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// StreamAgentMessage calls mavio.plugin.v1.AgentSessionService.StreamAgentMessage.
-func (c *agentSessionServiceClient) StreamAgentMessage(ctx context.Context, req *v1.StreamAgentMessageRequest) (*connect.ServerStreamForClient[v1.StreamAgentMessageResponse], error) {
-	return c.streamAgentMessage.CallServerStream(ctx, connect.NewRequest(req))
-}
-
-// SteerAgentMessage calls mavio.plugin.v1.AgentSessionService.SteerAgentMessage.
-func (c *agentSessionServiceClient) SteerAgentMessage(ctx context.Context, req *v1.SteerAgentMessageRequest) (*v1.SteerAgentMessageResponse, error) {
-	response, err := c.steerAgentMessage.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AbortAgentMessage calls mavio.plugin.v1.AgentSessionService.AbortAgentMessage.
-func (c *agentSessionServiceClient) AbortAgentMessage(ctx context.Context, req *v1.AbortAgentMessageRequest) (*v1.AbortAgentMessageResponse, error) {
-	response, err := c.abortAgentMessage.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteAgentSession calls mavio.plugin.v1.AgentSessionService.DeleteAgentSession.
-func (c *agentSessionServiceClient) DeleteAgentSession(ctx context.Context, req *v1.DeleteAgentSessionRequest) (*v1.DeleteAgentSessionResponse, error) {
-	response, err := c.deleteAgentSession.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AddAgentMessages calls mavio.plugin.v1.AgentSessionService.AddAgentMessages.
-func (c *agentSessionServiceClient) AddAgentMessages(ctx context.Context, req *v1.AddAgentMessagesRequest) (*v1.AddAgentMessagesResponse, error) {
-	response, err := c.addAgentMessages.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// EndAgentSession calls mavio.plugin.v1.AgentSessionService.EndAgentSession.
-func (c *agentSessionServiceClient) EndAgentSession(ctx context.Context, req *v1.EndAgentSessionRequest) (*v1.EndAgentSessionResponse, error) {
-	response, err := c.endAgentSession.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// WatchAgentToolCalls calls mavio.plugin.v1.AgentSessionService.WatchAgentToolCalls.
-func (c *agentSessionServiceClient) WatchAgentToolCalls(ctx context.Context, req *v1.WatchAgentToolCallsRequest) (*connect.ServerStreamForClient[v1.WatchAgentToolCallsResponse], error) {
-	return c.watchAgentToolCalls.CallServerStream(ctx, connect.NewRequest(req))
-}
-
-// SubmitAgentToolResult calls mavio.plugin.v1.AgentSessionService.SubmitAgentToolResult.
-func (c *agentSessionServiceClient) SubmitAgentToolResult(ctx context.Context, req *v1.SubmitAgentToolResultRequest) (*v1.SubmitAgentToolResultResponse, error) {
-	response, err := c.submitAgentToolResult.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListAgentMemories calls mavio.plugin.v1.AgentSessionService.ListAgentMemories.
-func (c *agentSessionServiceClient) ListAgentMemories(ctx context.Context, req *v1.ListAgentMemoriesRequest) (*v1.ListAgentMemoriesResponse, error) {
-	response, err := c.listAgentMemories.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// PutAgentMemory calls mavio.plugin.v1.AgentSessionService.PutAgentMemory.
-func (c *agentSessionServiceClient) PutAgentMemory(ctx context.Context, req *v1.PutAgentMemoryRequest) (*v1.PutAgentMemoryResponse, error) {
-	response, err := c.putAgentMemory.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteAgentMemories calls mavio.plugin.v1.AgentSessionService.DeleteAgentMemories.
-func (c *agentSessionServiceClient) DeleteAgentMemories(ctx context.Context, req *v1.DeleteAgentMemoriesRequest) (*v1.DeleteAgentMemoriesResponse, error) {
-	response, err := c.deleteAgentMemories.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// Close releases the stream's resources. It is idempotent and is typically deferred to clean up a
+// stream abandoned before io.EOF.
+func (s AgentSessionServiceWatchAgentToolCallsClientStream) Close() error {
+	return s.stream.Close()
 }
 
 // AgentSessionServiceHandler is an implementation of the mavio.plugin.v1.AgentSessionService
@@ -834,7 +833,7 @@ type AgentSessionServiceHandler interface {
 	SendAgentMessage(context.Context, *v1.SendAgentMessageRequest) (*v1.SendAgentMessageResponse, error)
 	// StreamAgentMessage sends a message and streams the answer as the model
 	// writes it, ending with the answer as SendAgentMessage returns it.
-	StreamAgentMessage(context.Context, *v1.StreamAgentMessageRequest, *connect.ServerStream[v1.StreamAgentMessageResponse]) error
+	StreamAgentMessage(context.Context, *v1.StreamAgentMessageRequest, AgentSessionServiceStreamAgentMessageServerStream) error
 	// SteerAgentMessage adds a message to the conversation's run in
 	// progress, which the model reads at the run's next boundary; it fails
 	// with failed_precondition when no run is in progress.
@@ -855,7 +854,7 @@ type AgentSessionServiceHandler interface {
 	// waiting first, then each new one. A call waits until
 	// SubmitAgentToolResult answers it, across restarts of the plugin and
 	// of the host; a call repeated after the plugin restarts keeps its ID.
-	WatchAgentToolCalls(context.Context, *v1.WatchAgentToolCallsRequest, *connect.ServerStream[v1.WatchAgentToolCallsResponse]) error
+	WatchAgentToolCalls(context.Context, *v1.WatchAgentToolCallsRequest, AgentSessionServiceWatchAgentToolCallsServerStream) error
 	// SubmitAgentToolResult answers a call of the host's tools.
 	SubmitAgentToolResult(context.Context, *v1.SubmitAgentToolResultRequest) (*v1.SubmitAgentToolResultResponse, error)
 	// ListAgentMemories lists what the model remembers about an owner.
@@ -866,204 +865,418 @@ type AgentSessionServiceHandler interface {
 	DeleteAgentMemories(context.Context, *v1.DeleteAgentMemoriesRequest) (*v1.DeleteAgentMemoriesResponse, error)
 }
 
-// NewAgentSessionServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewAgentSessionServiceHandler(svc AgentSessionServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	agentSessionServiceMethods := v1.File_mavio_plugin_v1_ai_proto.Services().ByName("AgentSessionService").Methods()
-	agentSessionServiceCreateAgentSessionHandler := connect.NewUnaryHandlerSimple(
-		AgentSessionServiceCreateAgentSessionProcedure,
-		svc.CreateAgentSession,
-		connect.WithSchema(agentSessionServiceMethods.ByName("CreateAgentSession")),
-		connect.WithHandlerOptions(opts...),
+// RegisterAgentSessionServiceHandler registers svc as the mavio.plugin.v1.AgentSessionService
+// implementation on server.
+func RegisterAgentSessionServiceHandler(server *connect.Server, svc AgentSessionServiceHandler) {
+	adapter := agentSessionServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: agentSessionServiceCreateAgentSessionSpec(), Handler: adapter.createAgentSession},
+		connect.Method{Spec: agentSessionServiceListAgentSessionsSpec(), Handler: adapter.listAgentSessions},
+		connect.Method{Spec: agentSessionServiceGetAgentSessionSpec(), Handler: adapter.getAgentSession},
+		connect.Method{Spec: agentSessionServiceSendAgentMessageSpec(), Handler: adapter.sendAgentMessage},
+		connect.Method{Spec: agentSessionServiceStreamAgentMessageSpec(), Handler: adapter.streamAgentMessage},
+		connect.Method{Spec: agentSessionServiceSteerAgentMessageSpec(), Handler: adapter.steerAgentMessage},
+		connect.Method{Spec: agentSessionServiceAbortAgentMessageSpec(), Handler: adapter.abortAgentMessage},
+		connect.Method{Spec: agentSessionServiceDeleteAgentSessionSpec(), Handler: adapter.deleteAgentSession},
+		connect.Method{Spec: agentSessionServiceAddAgentMessagesSpec(), Handler: adapter.addAgentMessages},
+		connect.Method{Spec: agentSessionServiceEndAgentSessionSpec(), Handler: adapter.endAgentSession},
+		connect.Method{Spec: agentSessionServiceWatchAgentToolCallsSpec(), Handler: adapter.watchAgentToolCalls},
+		connect.Method{Spec: agentSessionServiceSubmitAgentToolResultSpec(), Handler: adapter.submitAgentToolResult},
+		connect.Method{Spec: agentSessionServiceListAgentMemoriesSpec(), Handler: adapter.listAgentMemories},
+		connect.Method{Spec: agentSessionServicePutAgentMemorySpec(), Handler: adapter.putAgentMemory},
+		connect.Method{Spec: agentSessionServiceDeleteAgentMemoriesSpec(), Handler: adapter.deleteAgentMemories},
 	)
-	agentSessionServiceListAgentSessionsHandler := connect.NewUnaryHandlerSimple(
-		AgentSessionServiceListAgentSessionsProcedure,
-		svc.ListAgentSessions,
-		connect.WithSchema(agentSessionServiceMethods.ByName("ListAgentSessions")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	agentSessionServiceGetAgentSessionHandler := connect.NewUnaryHandlerSimple(
-		AgentSessionServiceGetAgentSessionProcedure,
-		svc.GetAgentSession,
-		connect.WithSchema(agentSessionServiceMethods.ByName("GetAgentSession")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	agentSessionServiceSendAgentMessageHandler := connect.NewUnaryHandlerSimple(
-		AgentSessionServiceSendAgentMessageProcedure,
-		svc.SendAgentMessage,
-		connect.WithSchema(agentSessionServiceMethods.ByName("SendAgentMessage")),
-		connect.WithHandlerOptions(opts...),
-	)
-	agentSessionServiceStreamAgentMessageHandler := connect.NewServerStreamHandlerSimple(
-		AgentSessionServiceStreamAgentMessageProcedure,
-		svc.StreamAgentMessage,
-		connect.WithSchema(agentSessionServiceMethods.ByName("StreamAgentMessage")),
-		connect.WithHandlerOptions(opts...),
-	)
-	agentSessionServiceSteerAgentMessageHandler := connect.NewUnaryHandlerSimple(
-		AgentSessionServiceSteerAgentMessageProcedure,
-		svc.SteerAgentMessage,
-		connect.WithSchema(agentSessionServiceMethods.ByName("SteerAgentMessage")),
-		connect.WithHandlerOptions(opts...),
-	)
-	agentSessionServiceAbortAgentMessageHandler := connect.NewUnaryHandlerSimple(
-		AgentSessionServiceAbortAgentMessageProcedure,
-		svc.AbortAgentMessage,
-		connect.WithSchema(agentSessionServiceMethods.ByName("AbortAgentMessage")),
-		connect.WithHandlerOptions(opts...),
-	)
-	agentSessionServiceDeleteAgentSessionHandler := connect.NewUnaryHandlerSimple(
-		AgentSessionServiceDeleteAgentSessionProcedure,
-		svc.DeleteAgentSession,
-		connect.WithSchema(agentSessionServiceMethods.ByName("DeleteAgentSession")),
-		connect.WithHandlerOptions(opts...),
-	)
-	agentSessionServiceAddAgentMessagesHandler := connect.NewUnaryHandlerSimple(
-		AgentSessionServiceAddAgentMessagesProcedure,
-		svc.AddAgentMessages,
-		connect.WithSchema(agentSessionServiceMethods.ByName("AddAgentMessages")),
-		connect.WithHandlerOptions(opts...),
-	)
-	agentSessionServiceEndAgentSessionHandler := connect.NewUnaryHandlerSimple(
-		AgentSessionServiceEndAgentSessionProcedure,
-		svc.EndAgentSession,
-		connect.WithSchema(agentSessionServiceMethods.ByName("EndAgentSession")),
-		connect.WithHandlerOptions(opts...),
-	)
-	agentSessionServiceWatchAgentToolCallsHandler := connect.NewServerStreamHandlerSimple(
-		AgentSessionServiceWatchAgentToolCallsProcedure,
-		svc.WatchAgentToolCalls,
-		connect.WithSchema(agentSessionServiceMethods.ByName("WatchAgentToolCalls")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	agentSessionServiceSubmitAgentToolResultHandler := connect.NewUnaryHandlerSimple(
-		AgentSessionServiceSubmitAgentToolResultProcedure,
-		svc.SubmitAgentToolResult,
-		connect.WithSchema(agentSessionServiceMethods.ByName("SubmitAgentToolResult")),
-		connect.WithHandlerOptions(opts...),
-	)
-	agentSessionServiceListAgentMemoriesHandler := connect.NewUnaryHandlerSimple(
-		AgentSessionServiceListAgentMemoriesProcedure,
-		svc.ListAgentMemories,
-		connect.WithSchema(agentSessionServiceMethods.ByName("ListAgentMemories")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	agentSessionServicePutAgentMemoryHandler := connect.NewUnaryHandlerSimple(
-		AgentSessionServicePutAgentMemoryProcedure,
-		svc.PutAgentMemory,
-		connect.WithSchema(agentSessionServiceMethods.ByName("PutAgentMemory")),
-		connect.WithHandlerOptions(opts...),
-	)
-	agentSessionServiceDeleteAgentMemoriesHandler := connect.NewUnaryHandlerSimple(
-		AgentSessionServiceDeleteAgentMemoriesProcedure,
-		svc.DeleteAgentMemories,
-		connect.WithSchema(agentSessionServiceMethods.ByName("DeleteAgentMemories")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.plugin.v1.AgentSessionService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case AgentSessionServiceCreateAgentSessionProcedure:
-			agentSessionServiceCreateAgentSessionHandler.ServeHTTP(w, r)
-		case AgentSessionServiceListAgentSessionsProcedure:
-			agentSessionServiceListAgentSessionsHandler.ServeHTTP(w, r)
-		case AgentSessionServiceGetAgentSessionProcedure:
-			agentSessionServiceGetAgentSessionHandler.ServeHTTP(w, r)
-		case AgentSessionServiceSendAgentMessageProcedure:
-			agentSessionServiceSendAgentMessageHandler.ServeHTTP(w, r)
-		case AgentSessionServiceStreamAgentMessageProcedure:
-			agentSessionServiceStreamAgentMessageHandler.ServeHTTP(w, r)
-		case AgentSessionServiceSteerAgentMessageProcedure:
-			agentSessionServiceSteerAgentMessageHandler.ServeHTTP(w, r)
-		case AgentSessionServiceAbortAgentMessageProcedure:
-			agentSessionServiceAbortAgentMessageHandler.ServeHTTP(w, r)
-		case AgentSessionServiceDeleteAgentSessionProcedure:
-			agentSessionServiceDeleteAgentSessionHandler.ServeHTTP(w, r)
-		case AgentSessionServiceAddAgentMessagesProcedure:
-			agentSessionServiceAddAgentMessagesHandler.ServeHTTP(w, r)
-		case AgentSessionServiceEndAgentSessionProcedure:
-			agentSessionServiceEndAgentSessionHandler.ServeHTTP(w, r)
-		case AgentSessionServiceWatchAgentToolCallsProcedure:
-			agentSessionServiceWatchAgentToolCallsHandler.ServeHTTP(w, r)
-		case AgentSessionServiceSubmitAgentToolResultProcedure:
-			agentSessionServiceSubmitAgentToolResultHandler.ServeHTTP(w, r)
-		case AgentSessionServiceListAgentMemoriesProcedure:
-			agentSessionServiceListAgentMemoriesHandler.ServeHTTP(w, r)
-		case AgentSessionServicePutAgentMemoryProcedure:
-			agentSessionServicePutAgentMemoryHandler.ServeHTTP(w, r)
-		case AgentSessionServiceDeleteAgentMemoriesProcedure:
-			agentSessionServiceDeleteAgentMemoriesHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
+}
+
+// AgentSessionServiceStreamAgentMessageServerStream is the server stream for the
+// AgentSessionService's StreamAgentMessage RPC.
+type AgentSessionServiceStreamAgentMessageServerStream struct {
+	stream connect.ServerStream
+}
+
+// SendHeaders flushes the response headers without a message. The first Send does this implicitly.
+func (s AgentSessionServiceStreamAgentMessageServerStream) SendHeaders() error {
+	return s.stream.SendHeaders()
+}
+
+// Send sends a response message to the client.
+func (s AgentSessionServiceStreamAgentMessageServerStream) Send(res *v1.StreamAgentMessageResponse) error {
+	return s.stream.Send(res)
+}
+
+// AgentSessionServiceWatchAgentToolCallsServerStream is the server stream for the
+// AgentSessionService's WatchAgentToolCalls RPC.
+type AgentSessionServiceWatchAgentToolCallsServerStream struct {
+	stream connect.ServerStream
+}
+
+// SendHeaders flushes the response headers without a message. The first Send does this implicitly.
+func (s AgentSessionServiceWatchAgentToolCallsServerStream) SendHeaders() error {
+	return s.stream.SendHeaders()
+}
+
+// Send sends a response message to the client.
+func (s AgentSessionServiceWatchAgentToolCallsServerStream) Send(res *v1.WatchAgentToolCallsResponse) error {
+	return s.stream.Send(res)
 }
 
 // UnimplementedAgentSessionServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedAgentSessionServiceHandler struct{}
 
 func (UnimplementedAgentSessionServiceHandler) CreateAgentSession(context.Context, *v1.CreateAgentSessionRequest) (*v1.CreateAgentSessionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AgentSessionService.CreateAgentSession is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AgentSessionService.CreateAgentSession is not implemented")
 }
 
 func (UnimplementedAgentSessionServiceHandler) ListAgentSessions(context.Context, *v1.ListAgentSessionsRequest) (*v1.ListAgentSessionsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AgentSessionService.ListAgentSessions is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AgentSessionService.ListAgentSessions is not implemented")
 }
 
 func (UnimplementedAgentSessionServiceHandler) GetAgentSession(context.Context, *v1.GetAgentSessionRequest) (*v1.GetAgentSessionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AgentSessionService.GetAgentSession is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AgentSessionService.GetAgentSession is not implemented")
 }
 
 func (UnimplementedAgentSessionServiceHandler) SendAgentMessage(context.Context, *v1.SendAgentMessageRequest) (*v1.SendAgentMessageResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AgentSessionService.SendAgentMessage is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AgentSessionService.SendAgentMessage is not implemented")
 }
 
-func (UnimplementedAgentSessionServiceHandler) StreamAgentMessage(context.Context, *v1.StreamAgentMessageRequest, *connect.ServerStream[v1.StreamAgentMessageResponse]) error {
-	return connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AgentSessionService.StreamAgentMessage is not implemented"))
+func (UnimplementedAgentSessionServiceHandler) StreamAgentMessage(context.Context, *v1.StreamAgentMessageRequest, AgentSessionServiceStreamAgentMessageServerStream) error {
+	return connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AgentSessionService.StreamAgentMessage is not implemented")
 }
 
 func (UnimplementedAgentSessionServiceHandler) SteerAgentMessage(context.Context, *v1.SteerAgentMessageRequest) (*v1.SteerAgentMessageResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AgentSessionService.SteerAgentMessage is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AgentSessionService.SteerAgentMessage is not implemented")
 }
 
 func (UnimplementedAgentSessionServiceHandler) AbortAgentMessage(context.Context, *v1.AbortAgentMessageRequest) (*v1.AbortAgentMessageResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AgentSessionService.AbortAgentMessage is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AgentSessionService.AbortAgentMessage is not implemented")
 }
 
 func (UnimplementedAgentSessionServiceHandler) DeleteAgentSession(context.Context, *v1.DeleteAgentSessionRequest) (*v1.DeleteAgentSessionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AgentSessionService.DeleteAgentSession is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AgentSessionService.DeleteAgentSession is not implemented")
 }
 
 func (UnimplementedAgentSessionServiceHandler) AddAgentMessages(context.Context, *v1.AddAgentMessagesRequest) (*v1.AddAgentMessagesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AgentSessionService.AddAgentMessages is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AgentSessionService.AddAgentMessages is not implemented")
 }
 
 func (UnimplementedAgentSessionServiceHandler) EndAgentSession(context.Context, *v1.EndAgentSessionRequest) (*v1.EndAgentSessionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AgentSessionService.EndAgentSession is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AgentSessionService.EndAgentSession is not implemented")
 }
 
-func (UnimplementedAgentSessionServiceHandler) WatchAgentToolCalls(context.Context, *v1.WatchAgentToolCallsRequest, *connect.ServerStream[v1.WatchAgentToolCallsResponse]) error {
-	return connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AgentSessionService.WatchAgentToolCalls is not implemented"))
+func (UnimplementedAgentSessionServiceHandler) WatchAgentToolCalls(context.Context, *v1.WatchAgentToolCallsRequest, AgentSessionServiceWatchAgentToolCallsServerStream) error {
+	return connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AgentSessionService.WatchAgentToolCalls is not implemented")
 }
 
 func (UnimplementedAgentSessionServiceHandler) SubmitAgentToolResult(context.Context, *v1.SubmitAgentToolResultRequest) (*v1.SubmitAgentToolResultResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AgentSessionService.SubmitAgentToolResult is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AgentSessionService.SubmitAgentToolResult is not implemented")
 }
 
 func (UnimplementedAgentSessionServiceHandler) ListAgentMemories(context.Context, *v1.ListAgentMemoriesRequest) (*v1.ListAgentMemoriesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AgentSessionService.ListAgentMemories is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AgentSessionService.ListAgentMemories is not implemented")
 }
 
 func (UnimplementedAgentSessionServiceHandler) PutAgentMemory(context.Context, *v1.PutAgentMemoryRequest) (*v1.PutAgentMemoryResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AgentSessionService.PutAgentMemory is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AgentSessionService.PutAgentMemory is not implemented")
 }
 
 func (UnimplementedAgentSessionServiceHandler) DeleteAgentMemories(context.Context, *v1.DeleteAgentMemoriesRequest) (*v1.DeleteAgentMemoriesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AgentSessionService.DeleteAgentMemories is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AgentSessionService.DeleteAgentMemories is not implemented")
+}
+
+type agentSessionServiceClient struct {
+	client *connect.Client
+}
+
+func (c *agentSessionServiceClient) CreateAgentSession(ctx context.Context, req *v1.CreateAgentSessionRequest) (*v1.CreateAgentSessionResponse, error) {
+	var res v1.CreateAgentSessionResponse
+	if err := c.client.CallUnary(ctx, agentSessionServiceCreateAgentSessionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *agentSessionServiceClient) ListAgentSessions(ctx context.Context, req *v1.ListAgentSessionsRequest) (*v1.ListAgentSessionsResponse, error) {
+	var res v1.ListAgentSessionsResponse
+	if err := c.client.CallUnary(ctx, agentSessionServiceListAgentSessionsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *agentSessionServiceClient) GetAgentSession(ctx context.Context, req *v1.GetAgentSessionRequest) (*v1.GetAgentSessionResponse, error) {
+	var res v1.GetAgentSessionResponse
+	if err := c.client.CallUnary(ctx, agentSessionServiceGetAgentSessionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *agentSessionServiceClient) SendAgentMessage(ctx context.Context, req *v1.SendAgentMessageRequest) (*v1.SendAgentMessageResponse, error) {
+	var res v1.SendAgentMessageResponse
+	if err := c.client.CallUnary(ctx, agentSessionServiceSendAgentMessageSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *agentSessionServiceClient) StreamAgentMessage(ctx context.Context, req *v1.StreamAgentMessageRequest) (AgentSessionServiceStreamAgentMessageClientStream, error) {
+	stream, err := c.client.CallServerStream(ctx, agentSessionServiceStreamAgentMessageSpec(), req)
+	if err != nil {
+		return AgentSessionServiceStreamAgentMessageClientStream{}, err
+	}
+	return AgentSessionServiceStreamAgentMessageClientStream{stream: stream}, nil
+}
+
+func (c *agentSessionServiceClient) SteerAgentMessage(ctx context.Context, req *v1.SteerAgentMessageRequest) (*v1.SteerAgentMessageResponse, error) {
+	var res v1.SteerAgentMessageResponse
+	if err := c.client.CallUnary(ctx, agentSessionServiceSteerAgentMessageSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *agentSessionServiceClient) AbortAgentMessage(ctx context.Context, req *v1.AbortAgentMessageRequest) (*v1.AbortAgentMessageResponse, error) {
+	var res v1.AbortAgentMessageResponse
+	if err := c.client.CallUnary(ctx, agentSessionServiceAbortAgentMessageSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *agentSessionServiceClient) DeleteAgentSession(ctx context.Context, req *v1.DeleteAgentSessionRequest) (*v1.DeleteAgentSessionResponse, error) {
+	var res v1.DeleteAgentSessionResponse
+	if err := c.client.CallUnary(ctx, agentSessionServiceDeleteAgentSessionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *agentSessionServiceClient) AddAgentMessages(ctx context.Context, req *v1.AddAgentMessagesRequest) (*v1.AddAgentMessagesResponse, error) {
+	var res v1.AddAgentMessagesResponse
+	if err := c.client.CallUnary(ctx, agentSessionServiceAddAgentMessagesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *agentSessionServiceClient) EndAgentSession(ctx context.Context, req *v1.EndAgentSessionRequest) (*v1.EndAgentSessionResponse, error) {
+	var res v1.EndAgentSessionResponse
+	if err := c.client.CallUnary(ctx, agentSessionServiceEndAgentSessionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *agentSessionServiceClient) WatchAgentToolCalls(ctx context.Context, req *v1.WatchAgentToolCallsRequest) (AgentSessionServiceWatchAgentToolCallsClientStream, error) {
+	stream, err := c.client.CallServerStream(ctx, agentSessionServiceWatchAgentToolCallsSpec(), req)
+	if err != nil {
+		return AgentSessionServiceWatchAgentToolCallsClientStream{}, err
+	}
+	return AgentSessionServiceWatchAgentToolCallsClientStream{stream: stream}, nil
+}
+
+func (c *agentSessionServiceClient) SubmitAgentToolResult(ctx context.Context, req *v1.SubmitAgentToolResultRequest) (*v1.SubmitAgentToolResultResponse, error) {
+	var res v1.SubmitAgentToolResultResponse
+	if err := c.client.CallUnary(ctx, agentSessionServiceSubmitAgentToolResultSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *agentSessionServiceClient) ListAgentMemories(ctx context.Context, req *v1.ListAgentMemoriesRequest) (*v1.ListAgentMemoriesResponse, error) {
+	var res v1.ListAgentMemoriesResponse
+	if err := c.client.CallUnary(ctx, agentSessionServiceListAgentMemoriesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *agentSessionServiceClient) PutAgentMemory(ctx context.Context, req *v1.PutAgentMemoryRequest) (*v1.PutAgentMemoryResponse, error) {
+	var res v1.PutAgentMemoryResponse
+	if err := c.client.CallUnary(ctx, agentSessionServicePutAgentMemorySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *agentSessionServiceClient) DeleteAgentMemories(ctx context.Context, req *v1.DeleteAgentMemoriesRequest) (*v1.DeleteAgentMemoriesResponse, error) {
+	var res v1.DeleteAgentMemoriesResponse
+	if err := c.client.CallUnary(ctx, agentSessionServiceDeleteAgentMemoriesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type agentSessionServiceHandler struct{ svc AgentSessionServiceHandler }
+
+func (h agentSessionServiceHandler) createAgentSession(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateAgentSessionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateAgentSession(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h agentSessionServiceHandler) listAgentSessions(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListAgentSessionsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListAgentSessions(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h agentSessionServiceHandler) getAgentSession(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetAgentSessionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetAgentSession(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h agentSessionServiceHandler) sendAgentMessage(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SendAgentMessageRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SendAgentMessage(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h agentSessionServiceHandler) streamAgentMessage(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StreamAgentMessageRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	return h.svc.StreamAgentMessage(ctx, &req, AgentSessionServiceStreamAgentMessageServerStream{stream: stream})
+}
+
+func (h agentSessionServiceHandler) steerAgentMessage(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SteerAgentMessageRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SteerAgentMessage(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h agentSessionServiceHandler) abortAgentMessage(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AbortAgentMessageRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AbortAgentMessage(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h agentSessionServiceHandler) deleteAgentSession(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteAgentSessionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteAgentSession(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h agentSessionServiceHandler) addAgentMessages(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AddAgentMessagesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AddAgentMessages(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h agentSessionServiceHandler) endAgentSession(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.EndAgentSessionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.EndAgentSession(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h agentSessionServiceHandler) watchAgentToolCalls(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.WatchAgentToolCallsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	return h.svc.WatchAgentToolCalls(ctx, &req, AgentSessionServiceWatchAgentToolCallsServerStream{stream: stream})
+}
+
+func (h agentSessionServiceHandler) submitAgentToolResult(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SubmitAgentToolResultRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SubmitAgentToolResult(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h agentSessionServiceHandler) listAgentMemories(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListAgentMemoriesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListAgentMemories(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h agentSessionServiceHandler) putAgentMemory(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.PutAgentMemoryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.PutAgentMemory(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h agentSessionServiceHandler) deleteAgentMemories(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteAgentMemoriesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteAgentMemories(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

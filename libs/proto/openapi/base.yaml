@@ -6,20 +6,22 @@ openapi: 3.1.0
 info:
   title: Mavio API
   description: |
-    Mavio's API is a set of [Connect](https://connectrpc.com) services: each
-    method is a `POST` to `/<package>.<Service>/<Method>` with a JSON (or
-    binary protobuf) body, and answers with JSON or a Connect error. The
-    contracts are the `.proto` files in `libs/proto`; gRPC and gRPC-Web
-    clients can use the same paths, and the server answers gRPC reflection.
+    Mavio's HTTP API is exposed as a RESTful JSON API under `/v1/` (transcoded
+    from the Protobuf contracts via [Vanguard](https://connectrpc.com/docs/go/vanguard/))
+    and simultaneously over [Connect](https://connectrpc.com), gRPC and gRPC-Web
+    at `/<package>.<Service>/<Method>`. The contracts are the `.proto` files in
+    `libs/proto`, and the server answers gRPC reflection.
 
-    Sign in with `AuthService/Login` and send the access token it returns as
-    `Authorization: Bearer <token>`. Methods marked as needing no
-    authentication, such as signing in and the health check, take none.
+    Sign in with `POST /v1/auth/login` and send the access token it returns as
+    `Authorization: Bearer <token>`. Endpoints marked as needing no
+    authentication, such as signing in and `GET /v1/system/health`, take none.
 
-    Media bytes are served over plain HTTP: the files of a playback under
-    `/media/`, where the playback ID is the credential, and images under
-    `/images/`, where the image or item ID is. Streaming methods, such as
-    `EventService/Subscribe`, are not listed here.
+    JSON payloads use Protobuf's canonical `lowerCamelCase` field names on both
+    REST and Connect. Media bytes are served over plain HTTP: playback files
+    under `/media/`, images under `/images/`, and backups under
+    `/system/backups/{name}`. Server-streaming RPCs (such as
+    `EventService/Subscribe` and `AssistantService/Ask`) use Connect/gRPC and
+    are not listed in this REST OpenAPI document.
   license:
     name: GPL-3.0-only
     url: https://www.gnu.org/licenses/gpl-3.0.html
@@ -37,7 +39,7 @@ components:
     bearer:
       type: http
       scheme: bearer
-      description: The access token from `AuthService/Login`.
+      description: The access token from `POST /v1/auth/login` (or an API key).
 security:
   - bearer: []
 tags:

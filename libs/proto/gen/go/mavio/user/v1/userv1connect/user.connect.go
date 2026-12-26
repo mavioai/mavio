@@ -5,20 +5,11 @@
 package userv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// UserServiceName is the fully-qualified name of the UserService service.
@@ -27,67 +18,205 @@ const (
 	UserDataServiceName = "mavio.user.v1.UserDataService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// UserServiceListUsersProcedure is the fully-qualified name of the UserService's ListUsers RPC.
+	// UserServiceListUsersProcedure is the procedure name of the UserService's ListUsers RPC.
 	UserServiceListUsersProcedure = "/mavio.user.v1.UserService/ListUsers"
-	// UserServiceGetUserProcedure is the fully-qualified name of the UserService's GetUser RPC.
+	// UserServiceGetUserProcedure is the procedure name of the UserService's GetUser RPC.
 	UserServiceGetUserProcedure = "/mavio.user.v1.UserService/GetUser"
-	// UserServiceGetCurrentUserProcedure is the fully-qualified name of the UserService's
-	// GetCurrentUser RPC.
+	// UserServiceGetCurrentUserProcedure is the procedure name of the UserService's GetCurrentUser RPC.
 	UserServiceGetCurrentUserProcedure = "/mavio.user.v1.UserService/GetCurrentUser"
-	// UserServiceCreateUserProcedure is the fully-qualified name of the UserService's CreateUser RPC.
+	// UserServiceCreateUserProcedure is the procedure name of the UserService's CreateUser RPC.
 	UserServiceCreateUserProcedure = "/mavio.user.v1.UserService/CreateUser"
-	// UserServiceUpdateUserProcedure is the fully-qualified name of the UserService's UpdateUser RPC.
+	// UserServiceUpdateUserProcedure is the procedure name of the UserService's UpdateUser RPC.
 	UserServiceUpdateUserProcedure = "/mavio.user.v1.UserService/UpdateUser"
-	// UserServiceDeleteUserProcedure is the fully-qualified name of the UserService's DeleteUser RPC.
+	// UserServiceDeleteUserProcedure is the procedure name of the UserService's DeleteUser RPC.
 	UserServiceDeleteUserProcedure = "/mavio.user.v1.UserService/DeleteUser"
-	// UserServiceSetPasswordProcedure is the fully-qualified name of the UserService's SetPassword RPC.
+	// UserServiceSetPasswordProcedure is the procedure name of the UserService's SetPassword RPC.
 	UserServiceSetPasswordProcedure = "/mavio.user.v1.UserService/SetPassword"
-	// UserServiceSetPinProcedure is the fully-qualified name of the UserService's SetPin RPC.
+	// UserServiceSetPinProcedure is the procedure name of the UserService's SetPin RPC.
 	UserServiceSetPinProcedure = "/mavio.user.v1.UserService/SetPin"
-	// UserServiceStartPasskeyRegistrationProcedure is the fully-qualified name of the UserService's
+	// UserServiceStartPasskeyRegistrationProcedure is the procedure name of the UserService's
 	// StartPasskeyRegistration RPC.
 	UserServiceStartPasskeyRegistrationProcedure = "/mavio.user.v1.UserService/StartPasskeyRegistration"
-	// UserServiceFinishPasskeyRegistrationProcedure is the fully-qualified name of the UserService's
+	// UserServiceFinishPasskeyRegistrationProcedure is the procedure name of the UserService's
 	// FinishPasskeyRegistration RPC.
 	UserServiceFinishPasskeyRegistrationProcedure = "/mavio.user.v1.UserService/FinishPasskeyRegistration"
-	// UserServiceDeletePasskeyProcedure is the fully-qualified name of the UserService's DeletePasskey
-	// RPC.
+	// UserServiceDeletePasskeyProcedure is the procedure name of the UserService's DeletePasskey RPC.
 	UserServiceDeletePasskeyProcedure = "/mavio.user.v1.UserService/DeletePasskey"
-	// UserServiceStartTotpProcedure is the fully-qualified name of the UserService's StartTotp RPC.
+	// UserServiceStartTotpProcedure is the procedure name of the UserService's StartTotp RPC.
 	UserServiceStartTotpProcedure = "/mavio.user.v1.UserService/StartTotp"
-	// UserServiceConfirmTotpProcedure is the fully-qualified name of the UserService's ConfirmTotp RPC.
+	// UserServiceConfirmTotpProcedure is the procedure name of the UserService's ConfirmTotp RPC.
 	UserServiceConfirmTotpProcedure = "/mavio.user.v1.UserService/ConfirmTotp"
-	// UserServiceDeleteTotpProcedure is the fully-qualified name of the UserService's DeleteTotp RPC.
+	// UserServiceDeleteTotpProcedure is the procedure name of the UserService's DeleteTotp RPC.
 	UserServiceDeleteTotpProcedure = "/mavio.user.v1.UserService/DeleteTotp"
-	// UserServiceUpdatePlaybackPreferencesProcedure is the fully-qualified name of the UserService's
+	// UserServiceUpdatePlaybackPreferencesProcedure is the procedure name of the UserService's
 	// UpdatePlaybackPreferences RPC.
 	UserServiceUpdatePlaybackPreferencesProcedure = "/mavio.user.v1.UserService/UpdatePlaybackPreferences"
-	// UserServiceUpdateSubtitleAppearanceProcedure is the fully-qualified name of the UserService's
+	// UserServiceUpdateSubtitleAppearanceProcedure is the procedure name of the UserService's
 	// UpdateSubtitleAppearance RPC.
 	UserServiceUpdateSubtitleAppearanceProcedure = "/mavio.user.v1.UserService/UpdateSubtitleAppearance"
-	// UserServiceCreateInvitationProcedure is the fully-qualified name of the UserService's
-	// CreateInvitation RPC.
+	// UserServiceCreateInvitationProcedure is the procedure name of the UserService's CreateInvitation
+	// RPC.
 	UserServiceCreateInvitationProcedure = "/mavio.user.v1.UserService/CreateInvitation"
-	// UserServiceListInvitationsProcedure is the fully-qualified name of the UserService's
-	// ListInvitations RPC.
+	// UserServiceListInvitationsProcedure is the procedure name of the UserService's ListInvitations
+	// RPC.
 	UserServiceListInvitationsProcedure = "/mavio.user.v1.UserService/ListInvitations"
-	// UserServiceDeleteInvitationProcedure is the fully-qualified name of the UserService's
-	// DeleteInvitation RPC.
+	// UserServiceDeleteInvitationProcedure is the procedure name of the UserService's DeleteInvitation
+	// RPC.
 	UserServiceDeleteInvitationProcedure = "/mavio.user.v1.UserService/DeleteInvitation"
-	// UserDataServiceGetUserDataProcedure is the fully-qualified name of the UserDataService's
-	// GetUserData RPC.
+	// UserDataServiceGetUserDataProcedure is the procedure name of the UserDataService's GetUserData
+	// RPC.
 	UserDataServiceGetUserDataProcedure = "/mavio.user.v1.UserDataService/GetUserData"
-	// UserDataServiceUpdateUserDataProcedure is the fully-qualified name of the UserDataService's
+	// UserDataServiceUpdateUserDataProcedure is the procedure name of the UserDataService's
 	// UpdateUserData RPC.
 	UserDataServiceUpdateUserDataProcedure = "/mavio.user.v1.UserDataService/UpdateUserData"
+)
+
+var (
+	userServiceListUsersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("ListUsers"),
+			Procedure:        UserServiceListUsersProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	userServiceGetUserSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("GetUser"),
+			Procedure:        UserServiceGetUserProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	userServiceGetCurrentUserSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("GetCurrentUser"),
+			Procedure:        UserServiceGetCurrentUserProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	userServiceCreateUserSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("CreateUser"),
+			Procedure:  UserServiceCreateUserProcedure,
+		}
+	})
+	userServiceUpdateUserSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("UpdateUser"),
+			Procedure:  UserServiceUpdateUserProcedure,
+		}
+	})
+	userServiceDeleteUserSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("DeleteUser"),
+			Procedure:  UserServiceDeleteUserProcedure,
+		}
+	})
+	userServiceSetPasswordSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("SetPassword"),
+			Procedure:  UserServiceSetPasswordProcedure,
+		}
+	})
+	userServiceSetPinSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("SetPin"),
+			Procedure:  UserServiceSetPinProcedure,
+		}
+	})
+	userServiceStartPasskeyRegistrationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("StartPasskeyRegistration"),
+			Procedure:  UserServiceStartPasskeyRegistrationProcedure,
+		}
+	})
+	userServiceFinishPasskeyRegistrationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("FinishPasskeyRegistration"),
+			Procedure:  UserServiceFinishPasskeyRegistrationProcedure,
+		}
+	})
+	userServiceDeletePasskeySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("DeletePasskey"),
+			Procedure:  UserServiceDeletePasskeyProcedure,
+		}
+	})
+	userServiceStartTotpSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("StartTotp"),
+			Procedure:  UserServiceStartTotpProcedure,
+		}
+	})
+	userServiceConfirmTotpSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("ConfirmTotp"),
+			Procedure:  UserServiceConfirmTotpProcedure,
+		}
+	})
+	userServiceDeleteTotpSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("DeleteTotp"),
+			Procedure:  UserServiceDeleteTotpProcedure,
+		}
+	})
+	userServiceUpdatePlaybackPreferencesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("UpdatePlaybackPreferences"),
+			Procedure:  UserServiceUpdatePlaybackPreferencesProcedure,
+		}
+	})
+	userServiceUpdateSubtitleAppearanceSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("UpdateSubtitleAppearance"),
+			Procedure:  UserServiceUpdateSubtitleAppearanceProcedure,
+		}
+	})
+	userServiceCreateInvitationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("CreateInvitation"),
+			Procedure:  UserServiceCreateInvitationProcedure,
+		}
+	})
+	userServiceListInvitationsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("ListInvitations"),
+			Procedure:        UserServiceListInvitationsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	userServiceDeleteInvitationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods().ByName("DeleteInvitation"),
+			Procedure:  UserServiceDeleteInvitationProcedure,
+		}
+	})
 )
 
 // UserServiceClient is a client for the mavio.user.v1.UserService service.
@@ -143,330 +272,10 @@ type UserServiceClient interface {
 	DeleteInvitation(context.Context, *v1.DeleteInvitationRequest) (*v1.DeleteInvitationResponse, error)
 }
 
-// NewUserServiceClient constructs a client for the mavio.user.v1.UserService service. By default,
-// it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and
-// sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC()
-// or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewUserServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) UserServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	userServiceMethods := v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods()
-	return &userServiceClient{
-		listUsers: connect.NewClient[v1.ListUsersRequest, v1.ListUsersResponse](
-			httpClient,
-			baseURL+UserServiceListUsersProcedure,
-			connect.WithSchema(userServiceMethods.ByName("ListUsers")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getUser: connect.NewClient[v1.GetUserRequest, v1.GetUserResponse](
-			httpClient,
-			baseURL+UserServiceGetUserProcedure,
-			connect.WithSchema(userServiceMethods.ByName("GetUser")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getCurrentUser: connect.NewClient[v1.GetCurrentUserRequest, v1.GetCurrentUserResponse](
-			httpClient,
-			baseURL+UserServiceGetCurrentUserProcedure,
-			connect.WithSchema(userServiceMethods.ByName("GetCurrentUser")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		createUser: connect.NewClient[v1.CreateUserRequest, v1.CreateUserResponse](
-			httpClient,
-			baseURL+UserServiceCreateUserProcedure,
-			connect.WithSchema(userServiceMethods.ByName("CreateUser")),
-			connect.WithClientOptions(opts...),
-		),
-		updateUser: connect.NewClient[v1.UpdateUserRequest, v1.UpdateUserResponse](
-			httpClient,
-			baseURL+UserServiceUpdateUserProcedure,
-			connect.WithSchema(userServiceMethods.ByName("UpdateUser")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteUser: connect.NewClient[v1.DeleteUserRequest, v1.DeleteUserResponse](
-			httpClient,
-			baseURL+UserServiceDeleteUserProcedure,
-			connect.WithSchema(userServiceMethods.ByName("DeleteUser")),
-			connect.WithClientOptions(opts...),
-		),
-		setPassword: connect.NewClient[v1.SetPasswordRequest, v1.SetPasswordResponse](
-			httpClient,
-			baseURL+UserServiceSetPasswordProcedure,
-			connect.WithSchema(userServiceMethods.ByName("SetPassword")),
-			connect.WithClientOptions(opts...),
-		),
-		setPin: connect.NewClient[v1.SetPinRequest, v1.SetPinResponse](
-			httpClient,
-			baseURL+UserServiceSetPinProcedure,
-			connect.WithSchema(userServiceMethods.ByName("SetPin")),
-			connect.WithClientOptions(opts...),
-		),
-		startPasskeyRegistration: connect.NewClient[v1.StartPasskeyRegistrationRequest, v1.StartPasskeyRegistrationResponse](
-			httpClient,
-			baseURL+UserServiceStartPasskeyRegistrationProcedure,
-			connect.WithSchema(userServiceMethods.ByName("StartPasskeyRegistration")),
-			connect.WithClientOptions(opts...),
-		),
-		finishPasskeyRegistration: connect.NewClient[v1.FinishPasskeyRegistrationRequest, v1.FinishPasskeyRegistrationResponse](
-			httpClient,
-			baseURL+UserServiceFinishPasskeyRegistrationProcedure,
-			connect.WithSchema(userServiceMethods.ByName("FinishPasskeyRegistration")),
-			connect.WithClientOptions(opts...),
-		),
-		deletePasskey: connect.NewClient[v1.DeletePasskeyRequest, v1.DeletePasskeyResponse](
-			httpClient,
-			baseURL+UserServiceDeletePasskeyProcedure,
-			connect.WithSchema(userServiceMethods.ByName("DeletePasskey")),
-			connect.WithClientOptions(opts...),
-		),
-		startTotp: connect.NewClient[v1.StartTotpRequest, v1.StartTotpResponse](
-			httpClient,
-			baseURL+UserServiceStartTotpProcedure,
-			connect.WithSchema(userServiceMethods.ByName("StartTotp")),
-			connect.WithClientOptions(opts...),
-		),
-		confirmTotp: connect.NewClient[v1.ConfirmTotpRequest, v1.ConfirmTotpResponse](
-			httpClient,
-			baseURL+UserServiceConfirmTotpProcedure,
-			connect.WithSchema(userServiceMethods.ByName("ConfirmTotp")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteTotp: connect.NewClient[v1.DeleteTotpRequest, v1.DeleteTotpResponse](
-			httpClient,
-			baseURL+UserServiceDeleteTotpProcedure,
-			connect.WithSchema(userServiceMethods.ByName("DeleteTotp")),
-			connect.WithClientOptions(opts...),
-		),
-		updatePlaybackPreferences: connect.NewClient[v1.UpdatePlaybackPreferencesRequest, v1.UpdatePlaybackPreferencesResponse](
-			httpClient,
-			baseURL+UserServiceUpdatePlaybackPreferencesProcedure,
-			connect.WithSchema(userServiceMethods.ByName("UpdatePlaybackPreferences")),
-			connect.WithClientOptions(opts...),
-		),
-		updateSubtitleAppearance: connect.NewClient[v1.UpdateSubtitleAppearanceRequest, v1.UpdateSubtitleAppearanceResponse](
-			httpClient,
-			baseURL+UserServiceUpdateSubtitleAppearanceProcedure,
-			connect.WithSchema(userServiceMethods.ByName("UpdateSubtitleAppearance")),
-			connect.WithClientOptions(opts...),
-		),
-		createInvitation: connect.NewClient[v1.CreateInvitationRequest, v1.CreateInvitationResponse](
-			httpClient,
-			baseURL+UserServiceCreateInvitationProcedure,
-			connect.WithSchema(userServiceMethods.ByName("CreateInvitation")),
-			connect.WithClientOptions(opts...),
-		),
-		listInvitations: connect.NewClient[v1.ListInvitationsRequest, v1.ListInvitationsResponse](
-			httpClient,
-			baseURL+UserServiceListInvitationsProcedure,
-			connect.WithSchema(userServiceMethods.ByName("ListInvitations")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		deleteInvitation: connect.NewClient[v1.DeleteInvitationRequest, v1.DeleteInvitationResponse](
-			httpClient,
-			baseURL+UserServiceDeleteInvitationProcedure,
-			connect.WithSchema(userServiceMethods.ByName("DeleteInvitation")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// userServiceClient implements UserServiceClient.
-type userServiceClient struct {
-	listUsers                 *connect.Client[v1.ListUsersRequest, v1.ListUsersResponse]
-	getUser                   *connect.Client[v1.GetUserRequest, v1.GetUserResponse]
-	getCurrentUser            *connect.Client[v1.GetCurrentUserRequest, v1.GetCurrentUserResponse]
-	createUser                *connect.Client[v1.CreateUserRequest, v1.CreateUserResponse]
-	updateUser                *connect.Client[v1.UpdateUserRequest, v1.UpdateUserResponse]
-	deleteUser                *connect.Client[v1.DeleteUserRequest, v1.DeleteUserResponse]
-	setPassword               *connect.Client[v1.SetPasswordRequest, v1.SetPasswordResponse]
-	setPin                    *connect.Client[v1.SetPinRequest, v1.SetPinResponse]
-	startPasskeyRegistration  *connect.Client[v1.StartPasskeyRegistrationRequest, v1.StartPasskeyRegistrationResponse]
-	finishPasskeyRegistration *connect.Client[v1.FinishPasskeyRegistrationRequest, v1.FinishPasskeyRegistrationResponse]
-	deletePasskey             *connect.Client[v1.DeletePasskeyRequest, v1.DeletePasskeyResponse]
-	startTotp                 *connect.Client[v1.StartTotpRequest, v1.StartTotpResponse]
-	confirmTotp               *connect.Client[v1.ConfirmTotpRequest, v1.ConfirmTotpResponse]
-	deleteTotp                *connect.Client[v1.DeleteTotpRequest, v1.DeleteTotpResponse]
-	updatePlaybackPreferences *connect.Client[v1.UpdatePlaybackPreferencesRequest, v1.UpdatePlaybackPreferencesResponse]
-	updateSubtitleAppearance  *connect.Client[v1.UpdateSubtitleAppearanceRequest, v1.UpdateSubtitleAppearanceResponse]
-	createInvitation          *connect.Client[v1.CreateInvitationRequest, v1.CreateInvitationResponse]
-	listInvitations           *connect.Client[v1.ListInvitationsRequest, v1.ListInvitationsResponse]
-	deleteInvitation          *connect.Client[v1.DeleteInvitationRequest, v1.DeleteInvitationResponse]
-}
-
-// ListUsers calls mavio.user.v1.UserService.ListUsers.
-func (c *userServiceClient) ListUsers(ctx context.Context, req *v1.ListUsersRequest) (*v1.ListUsersResponse, error) {
-	response, err := c.listUsers.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetUser calls mavio.user.v1.UserService.GetUser.
-func (c *userServiceClient) GetUser(ctx context.Context, req *v1.GetUserRequest) (*v1.GetUserResponse, error) {
-	response, err := c.getUser.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetCurrentUser calls mavio.user.v1.UserService.GetCurrentUser.
-func (c *userServiceClient) GetCurrentUser(ctx context.Context, req *v1.GetCurrentUserRequest) (*v1.GetCurrentUserResponse, error) {
-	response, err := c.getCurrentUser.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateUser calls mavio.user.v1.UserService.CreateUser.
-func (c *userServiceClient) CreateUser(ctx context.Context, req *v1.CreateUserRequest) (*v1.CreateUserResponse, error) {
-	response, err := c.createUser.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateUser calls mavio.user.v1.UserService.UpdateUser.
-func (c *userServiceClient) UpdateUser(ctx context.Context, req *v1.UpdateUserRequest) (*v1.UpdateUserResponse, error) {
-	response, err := c.updateUser.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteUser calls mavio.user.v1.UserService.DeleteUser.
-func (c *userServiceClient) DeleteUser(ctx context.Context, req *v1.DeleteUserRequest) (*v1.DeleteUserResponse, error) {
-	response, err := c.deleteUser.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetPassword calls mavio.user.v1.UserService.SetPassword.
-func (c *userServiceClient) SetPassword(ctx context.Context, req *v1.SetPasswordRequest) (*v1.SetPasswordResponse, error) {
-	response, err := c.setPassword.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetPin calls mavio.user.v1.UserService.SetPin.
-func (c *userServiceClient) SetPin(ctx context.Context, req *v1.SetPinRequest) (*v1.SetPinResponse, error) {
-	response, err := c.setPin.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// StartPasskeyRegistration calls mavio.user.v1.UserService.StartPasskeyRegistration.
-func (c *userServiceClient) StartPasskeyRegistration(ctx context.Context, req *v1.StartPasskeyRegistrationRequest) (*v1.StartPasskeyRegistrationResponse, error) {
-	response, err := c.startPasskeyRegistration.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// FinishPasskeyRegistration calls mavio.user.v1.UserService.FinishPasskeyRegistration.
-func (c *userServiceClient) FinishPasskeyRegistration(ctx context.Context, req *v1.FinishPasskeyRegistrationRequest) (*v1.FinishPasskeyRegistrationResponse, error) {
-	response, err := c.finishPasskeyRegistration.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeletePasskey calls mavio.user.v1.UserService.DeletePasskey.
-func (c *userServiceClient) DeletePasskey(ctx context.Context, req *v1.DeletePasskeyRequest) (*v1.DeletePasskeyResponse, error) {
-	response, err := c.deletePasskey.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// StartTotp calls mavio.user.v1.UserService.StartTotp.
-func (c *userServiceClient) StartTotp(ctx context.Context, req *v1.StartTotpRequest) (*v1.StartTotpResponse, error) {
-	response, err := c.startTotp.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ConfirmTotp calls mavio.user.v1.UserService.ConfirmTotp.
-func (c *userServiceClient) ConfirmTotp(ctx context.Context, req *v1.ConfirmTotpRequest) (*v1.ConfirmTotpResponse, error) {
-	response, err := c.confirmTotp.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteTotp calls mavio.user.v1.UserService.DeleteTotp.
-func (c *userServiceClient) DeleteTotp(ctx context.Context, req *v1.DeleteTotpRequest) (*v1.DeleteTotpResponse, error) {
-	response, err := c.deleteTotp.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdatePlaybackPreferences calls mavio.user.v1.UserService.UpdatePlaybackPreferences.
-func (c *userServiceClient) UpdatePlaybackPreferences(ctx context.Context, req *v1.UpdatePlaybackPreferencesRequest) (*v1.UpdatePlaybackPreferencesResponse, error) {
-	response, err := c.updatePlaybackPreferences.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateSubtitleAppearance calls mavio.user.v1.UserService.UpdateSubtitleAppearance.
-func (c *userServiceClient) UpdateSubtitleAppearance(ctx context.Context, req *v1.UpdateSubtitleAppearanceRequest) (*v1.UpdateSubtitleAppearanceResponse, error) {
-	response, err := c.updateSubtitleAppearance.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateInvitation calls mavio.user.v1.UserService.CreateInvitation.
-func (c *userServiceClient) CreateInvitation(ctx context.Context, req *v1.CreateInvitationRequest) (*v1.CreateInvitationResponse, error) {
-	response, err := c.createInvitation.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListInvitations calls mavio.user.v1.UserService.ListInvitations.
-func (c *userServiceClient) ListInvitations(ctx context.Context, req *v1.ListInvitationsRequest) (*v1.ListInvitationsResponse, error) {
-	response, err := c.listInvitations.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteInvitation calls mavio.user.v1.UserService.DeleteInvitation.
-func (c *userServiceClient) DeleteInvitation(ctx context.Context, req *v1.DeleteInvitationRequest) (*v1.DeleteInvitationResponse, error) {
-	response, err := c.deleteInvitation.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewUserServiceClient constructs a client for the mavio.user.v1.UserService service. Multiple
+// service clients may share a single connect.Client.
+func NewUserServiceClient(client *connect.Client) UserServiceClient {
+	return &userServiceClient{client: client}
 }
 
 // UserServiceHandler is an implementation of the mavio.user.v1.UserService service.
@@ -522,255 +331,515 @@ type UserServiceHandler interface {
 	DeleteInvitation(context.Context, *v1.DeleteInvitationRequest) (*v1.DeleteInvitationResponse, error)
 }
 
-// NewUserServiceHandler builds an HTTP handler from the service implementation. It returns the path
-// on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewUserServiceHandler(svc UserServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	userServiceMethods := v1.File_mavio_user_v1_user_proto.Services().ByName("UserService").Methods()
-	userServiceListUsersHandler := connect.NewUnaryHandlerSimple(
-		UserServiceListUsersProcedure,
-		svc.ListUsers,
-		connect.WithSchema(userServiceMethods.ByName("ListUsers")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterUserServiceHandler registers svc as the mavio.user.v1.UserService implementation on
+// server.
+func RegisterUserServiceHandler(server *connect.Server, svc UserServiceHandler) {
+	adapter := userServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: userServiceListUsersSpec(), Handler: adapter.listUsers},
+		connect.Method{Spec: userServiceGetUserSpec(), Handler: adapter.getUser},
+		connect.Method{Spec: userServiceGetCurrentUserSpec(), Handler: adapter.getCurrentUser},
+		connect.Method{Spec: userServiceCreateUserSpec(), Handler: adapter.createUser},
+		connect.Method{Spec: userServiceUpdateUserSpec(), Handler: adapter.updateUser},
+		connect.Method{Spec: userServiceDeleteUserSpec(), Handler: adapter.deleteUser},
+		connect.Method{Spec: userServiceSetPasswordSpec(), Handler: adapter.setPassword},
+		connect.Method{Spec: userServiceSetPinSpec(), Handler: adapter.setPin},
+		connect.Method{Spec: userServiceStartPasskeyRegistrationSpec(), Handler: adapter.startPasskeyRegistration},
+		connect.Method{Spec: userServiceFinishPasskeyRegistrationSpec(), Handler: adapter.finishPasskeyRegistration},
+		connect.Method{Spec: userServiceDeletePasskeySpec(), Handler: adapter.deletePasskey},
+		connect.Method{Spec: userServiceStartTotpSpec(), Handler: adapter.startTotp},
+		connect.Method{Spec: userServiceConfirmTotpSpec(), Handler: adapter.confirmTotp},
+		connect.Method{Spec: userServiceDeleteTotpSpec(), Handler: adapter.deleteTotp},
+		connect.Method{Spec: userServiceUpdatePlaybackPreferencesSpec(), Handler: adapter.updatePlaybackPreferences},
+		connect.Method{Spec: userServiceUpdateSubtitleAppearanceSpec(), Handler: adapter.updateSubtitleAppearance},
+		connect.Method{Spec: userServiceCreateInvitationSpec(), Handler: adapter.createInvitation},
+		connect.Method{Spec: userServiceListInvitationsSpec(), Handler: adapter.listInvitations},
+		connect.Method{Spec: userServiceDeleteInvitationSpec(), Handler: adapter.deleteInvitation},
 	)
-	userServiceGetUserHandler := connect.NewUnaryHandlerSimple(
-		UserServiceGetUserProcedure,
-		svc.GetUser,
-		connect.WithSchema(userServiceMethods.ByName("GetUser")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceGetCurrentUserHandler := connect.NewUnaryHandlerSimple(
-		UserServiceGetCurrentUserProcedure,
-		svc.GetCurrentUser,
-		connect.WithSchema(userServiceMethods.ByName("GetCurrentUser")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceCreateUserHandler := connect.NewUnaryHandlerSimple(
-		UserServiceCreateUserProcedure,
-		svc.CreateUser,
-		connect.WithSchema(userServiceMethods.ByName("CreateUser")),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceUpdateUserHandler := connect.NewUnaryHandlerSimple(
-		UserServiceUpdateUserProcedure,
-		svc.UpdateUser,
-		connect.WithSchema(userServiceMethods.ByName("UpdateUser")),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceDeleteUserHandler := connect.NewUnaryHandlerSimple(
-		UserServiceDeleteUserProcedure,
-		svc.DeleteUser,
-		connect.WithSchema(userServiceMethods.ByName("DeleteUser")),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceSetPasswordHandler := connect.NewUnaryHandlerSimple(
-		UserServiceSetPasswordProcedure,
-		svc.SetPassword,
-		connect.WithSchema(userServiceMethods.ByName("SetPassword")),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceSetPinHandler := connect.NewUnaryHandlerSimple(
-		UserServiceSetPinProcedure,
-		svc.SetPin,
-		connect.WithSchema(userServiceMethods.ByName("SetPin")),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceStartPasskeyRegistrationHandler := connect.NewUnaryHandlerSimple(
-		UserServiceStartPasskeyRegistrationProcedure,
-		svc.StartPasskeyRegistration,
-		connect.WithSchema(userServiceMethods.ByName("StartPasskeyRegistration")),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceFinishPasskeyRegistrationHandler := connect.NewUnaryHandlerSimple(
-		UserServiceFinishPasskeyRegistrationProcedure,
-		svc.FinishPasskeyRegistration,
-		connect.WithSchema(userServiceMethods.ByName("FinishPasskeyRegistration")),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceDeletePasskeyHandler := connect.NewUnaryHandlerSimple(
-		UserServiceDeletePasskeyProcedure,
-		svc.DeletePasskey,
-		connect.WithSchema(userServiceMethods.ByName("DeletePasskey")),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceStartTotpHandler := connect.NewUnaryHandlerSimple(
-		UserServiceStartTotpProcedure,
-		svc.StartTotp,
-		connect.WithSchema(userServiceMethods.ByName("StartTotp")),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceConfirmTotpHandler := connect.NewUnaryHandlerSimple(
-		UserServiceConfirmTotpProcedure,
-		svc.ConfirmTotp,
-		connect.WithSchema(userServiceMethods.ByName("ConfirmTotp")),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceDeleteTotpHandler := connect.NewUnaryHandlerSimple(
-		UserServiceDeleteTotpProcedure,
-		svc.DeleteTotp,
-		connect.WithSchema(userServiceMethods.ByName("DeleteTotp")),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceUpdatePlaybackPreferencesHandler := connect.NewUnaryHandlerSimple(
-		UserServiceUpdatePlaybackPreferencesProcedure,
-		svc.UpdatePlaybackPreferences,
-		connect.WithSchema(userServiceMethods.ByName("UpdatePlaybackPreferences")),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceUpdateSubtitleAppearanceHandler := connect.NewUnaryHandlerSimple(
-		UserServiceUpdateSubtitleAppearanceProcedure,
-		svc.UpdateSubtitleAppearance,
-		connect.WithSchema(userServiceMethods.ByName("UpdateSubtitleAppearance")),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceCreateInvitationHandler := connect.NewUnaryHandlerSimple(
-		UserServiceCreateInvitationProcedure,
-		svc.CreateInvitation,
-		connect.WithSchema(userServiceMethods.ByName("CreateInvitation")),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceListInvitationsHandler := connect.NewUnaryHandlerSimple(
-		UserServiceListInvitationsProcedure,
-		svc.ListInvitations,
-		connect.WithSchema(userServiceMethods.ByName("ListInvitations")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceDeleteInvitationHandler := connect.NewUnaryHandlerSimple(
-		UserServiceDeleteInvitationProcedure,
-		svc.DeleteInvitation,
-		connect.WithSchema(userServiceMethods.ByName("DeleteInvitation")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.user.v1.UserService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case UserServiceListUsersProcedure:
-			userServiceListUsersHandler.ServeHTTP(w, r)
-		case UserServiceGetUserProcedure:
-			userServiceGetUserHandler.ServeHTTP(w, r)
-		case UserServiceGetCurrentUserProcedure:
-			userServiceGetCurrentUserHandler.ServeHTTP(w, r)
-		case UserServiceCreateUserProcedure:
-			userServiceCreateUserHandler.ServeHTTP(w, r)
-		case UserServiceUpdateUserProcedure:
-			userServiceUpdateUserHandler.ServeHTTP(w, r)
-		case UserServiceDeleteUserProcedure:
-			userServiceDeleteUserHandler.ServeHTTP(w, r)
-		case UserServiceSetPasswordProcedure:
-			userServiceSetPasswordHandler.ServeHTTP(w, r)
-		case UserServiceSetPinProcedure:
-			userServiceSetPinHandler.ServeHTTP(w, r)
-		case UserServiceStartPasskeyRegistrationProcedure:
-			userServiceStartPasskeyRegistrationHandler.ServeHTTP(w, r)
-		case UserServiceFinishPasskeyRegistrationProcedure:
-			userServiceFinishPasskeyRegistrationHandler.ServeHTTP(w, r)
-		case UserServiceDeletePasskeyProcedure:
-			userServiceDeletePasskeyHandler.ServeHTTP(w, r)
-		case UserServiceStartTotpProcedure:
-			userServiceStartTotpHandler.ServeHTTP(w, r)
-		case UserServiceConfirmTotpProcedure:
-			userServiceConfirmTotpHandler.ServeHTTP(w, r)
-		case UserServiceDeleteTotpProcedure:
-			userServiceDeleteTotpHandler.ServeHTTP(w, r)
-		case UserServiceUpdatePlaybackPreferencesProcedure:
-			userServiceUpdatePlaybackPreferencesHandler.ServeHTTP(w, r)
-		case UserServiceUpdateSubtitleAppearanceProcedure:
-			userServiceUpdateSubtitleAppearanceHandler.ServeHTTP(w, r)
-		case UserServiceCreateInvitationProcedure:
-			userServiceCreateInvitationHandler.ServeHTTP(w, r)
-		case UserServiceListInvitationsProcedure:
-			userServiceListInvitationsHandler.ServeHTTP(w, r)
-		case UserServiceDeleteInvitationProcedure:
-			userServiceDeleteInvitationHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedUserServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedUserServiceHandler struct{}
 
 func (UnimplementedUserServiceHandler) ListUsers(context.Context, *v1.ListUsersRequest) (*v1.ListUsersResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.ListUsers is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.ListUsers is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) GetUser(context.Context, *v1.GetUserRequest) (*v1.GetUserResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.GetUser is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.GetUser is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) GetCurrentUser(context.Context, *v1.GetCurrentUserRequest) (*v1.GetCurrentUserResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.GetCurrentUser is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.GetCurrentUser is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) CreateUser(context.Context, *v1.CreateUserRequest) (*v1.CreateUserResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.CreateUser is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.CreateUser is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) UpdateUser(context.Context, *v1.UpdateUserRequest) (*v1.UpdateUserResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.UpdateUser is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.UpdateUser is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) DeleteUser(context.Context, *v1.DeleteUserRequest) (*v1.DeleteUserResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.DeleteUser is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.DeleteUser is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) SetPassword(context.Context, *v1.SetPasswordRequest) (*v1.SetPasswordResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.SetPassword is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.SetPassword is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) SetPin(context.Context, *v1.SetPinRequest) (*v1.SetPinResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.SetPin is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.SetPin is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) StartPasskeyRegistration(context.Context, *v1.StartPasskeyRegistrationRequest) (*v1.StartPasskeyRegistrationResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.StartPasskeyRegistration is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.StartPasskeyRegistration is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) FinishPasskeyRegistration(context.Context, *v1.FinishPasskeyRegistrationRequest) (*v1.FinishPasskeyRegistrationResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.FinishPasskeyRegistration is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.FinishPasskeyRegistration is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) DeletePasskey(context.Context, *v1.DeletePasskeyRequest) (*v1.DeletePasskeyResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.DeletePasskey is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.DeletePasskey is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) StartTotp(context.Context, *v1.StartTotpRequest) (*v1.StartTotpResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.StartTotp is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.StartTotp is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) ConfirmTotp(context.Context, *v1.ConfirmTotpRequest) (*v1.ConfirmTotpResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.ConfirmTotp is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.ConfirmTotp is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) DeleteTotp(context.Context, *v1.DeleteTotpRequest) (*v1.DeleteTotpResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.DeleteTotp is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.DeleteTotp is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) UpdatePlaybackPreferences(context.Context, *v1.UpdatePlaybackPreferencesRequest) (*v1.UpdatePlaybackPreferencesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.UpdatePlaybackPreferences is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.UpdatePlaybackPreferences is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) UpdateSubtitleAppearance(context.Context, *v1.UpdateSubtitleAppearanceRequest) (*v1.UpdateSubtitleAppearanceResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.UpdateSubtitleAppearance is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.UpdateSubtitleAppearance is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) CreateInvitation(context.Context, *v1.CreateInvitationRequest) (*v1.CreateInvitationResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.CreateInvitation is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.CreateInvitation is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) ListInvitations(context.Context, *v1.ListInvitationsRequest) (*v1.ListInvitationsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.ListInvitations is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.ListInvitations is not implemented")
 }
 
 func (UnimplementedUserServiceHandler) DeleteInvitation(context.Context, *v1.DeleteInvitationRequest) (*v1.DeleteInvitationResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserService.DeleteInvitation is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserService.DeleteInvitation is not implemented")
 }
+
+type userServiceClient struct {
+	client *connect.Client
+}
+
+func (c *userServiceClient) ListUsers(ctx context.Context, req *v1.ListUsersRequest) (*v1.ListUsersResponse, error) {
+	var res v1.ListUsersResponse
+	if err := c.client.CallUnary(ctx, userServiceListUsersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) GetUser(ctx context.Context, req *v1.GetUserRequest) (*v1.GetUserResponse, error) {
+	var res v1.GetUserResponse
+	if err := c.client.CallUnary(ctx, userServiceGetUserSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) GetCurrentUser(ctx context.Context, req *v1.GetCurrentUserRequest) (*v1.GetCurrentUserResponse, error) {
+	var res v1.GetCurrentUserResponse
+	if err := c.client.CallUnary(ctx, userServiceGetCurrentUserSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) CreateUser(ctx context.Context, req *v1.CreateUserRequest) (*v1.CreateUserResponse, error) {
+	var res v1.CreateUserResponse
+	if err := c.client.CallUnary(ctx, userServiceCreateUserSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) UpdateUser(ctx context.Context, req *v1.UpdateUserRequest) (*v1.UpdateUserResponse, error) {
+	var res v1.UpdateUserResponse
+	if err := c.client.CallUnary(ctx, userServiceUpdateUserSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) DeleteUser(ctx context.Context, req *v1.DeleteUserRequest) (*v1.DeleteUserResponse, error) {
+	var res v1.DeleteUserResponse
+	if err := c.client.CallUnary(ctx, userServiceDeleteUserSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) SetPassword(ctx context.Context, req *v1.SetPasswordRequest) (*v1.SetPasswordResponse, error) {
+	var res v1.SetPasswordResponse
+	if err := c.client.CallUnary(ctx, userServiceSetPasswordSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) SetPin(ctx context.Context, req *v1.SetPinRequest) (*v1.SetPinResponse, error) {
+	var res v1.SetPinResponse
+	if err := c.client.CallUnary(ctx, userServiceSetPinSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) StartPasskeyRegistration(ctx context.Context, req *v1.StartPasskeyRegistrationRequest) (*v1.StartPasskeyRegistrationResponse, error) {
+	var res v1.StartPasskeyRegistrationResponse
+	if err := c.client.CallUnary(ctx, userServiceStartPasskeyRegistrationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) FinishPasskeyRegistration(ctx context.Context, req *v1.FinishPasskeyRegistrationRequest) (*v1.FinishPasskeyRegistrationResponse, error) {
+	var res v1.FinishPasskeyRegistrationResponse
+	if err := c.client.CallUnary(ctx, userServiceFinishPasskeyRegistrationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) DeletePasskey(ctx context.Context, req *v1.DeletePasskeyRequest) (*v1.DeletePasskeyResponse, error) {
+	var res v1.DeletePasskeyResponse
+	if err := c.client.CallUnary(ctx, userServiceDeletePasskeySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) StartTotp(ctx context.Context, req *v1.StartTotpRequest) (*v1.StartTotpResponse, error) {
+	var res v1.StartTotpResponse
+	if err := c.client.CallUnary(ctx, userServiceStartTotpSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) ConfirmTotp(ctx context.Context, req *v1.ConfirmTotpRequest) (*v1.ConfirmTotpResponse, error) {
+	var res v1.ConfirmTotpResponse
+	if err := c.client.CallUnary(ctx, userServiceConfirmTotpSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) DeleteTotp(ctx context.Context, req *v1.DeleteTotpRequest) (*v1.DeleteTotpResponse, error) {
+	var res v1.DeleteTotpResponse
+	if err := c.client.CallUnary(ctx, userServiceDeleteTotpSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) UpdatePlaybackPreferences(ctx context.Context, req *v1.UpdatePlaybackPreferencesRequest) (*v1.UpdatePlaybackPreferencesResponse, error) {
+	var res v1.UpdatePlaybackPreferencesResponse
+	if err := c.client.CallUnary(ctx, userServiceUpdatePlaybackPreferencesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) UpdateSubtitleAppearance(ctx context.Context, req *v1.UpdateSubtitleAppearanceRequest) (*v1.UpdateSubtitleAppearanceResponse, error) {
+	var res v1.UpdateSubtitleAppearanceResponse
+	if err := c.client.CallUnary(ctx, userServiceUpdateSubtitleAppearanceSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) CreateInvitation(ctx context.Context, req *v1.CreateInvitationRequest) (*v1.CreateInvitationResponse, error) {
+	var res v1.CreateInvitationResponse
+	if err := c.client.CallUnary(ctx, userServiceCreateInvitationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) ListInvitations(ctx context.Context, req *v1.ListInvitationsRequest) (*v1.ListInvitationsResponse, error) {
+	var res v1.ListInvitationsResponse
+	if err := c.client.CallUnary(ctx, userServiceListInvitationsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) DeleteInvitation(ctx context.Context, req *v1.DeleteInvitationRequest) (*v1.DeleteInvitationResponse, error) {
+	var res v1.DeleteInvitationResponse
+	if err := c.client.CallUnary(ctx, userServiceDeleteInvitationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type userServiceHandler struct{ svc UserServiceHandler }
+
+func (h userServiceHandler) listUsers(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListUsersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListUsers(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) getUser(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetUserRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetUser(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) getCurrentUser(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetCurrentUserRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetCurrentUser(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) createUser(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateUserRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateUser(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) updateUser(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateUserRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateUser(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) deleteUser(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteUserRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteUser(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) setPassword(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetPasswordRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetPassword(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) setPin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetPinRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetPin(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) startPasskeyRegistration(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StartPasskeyRegistrationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.StartPasskeyRegistration(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) finishPasskeyRegistration(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.FinishPasskeyRegistrationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.FinishPasskeyRegistration(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) deletePasskey(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeletePasskeyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeletePasskey(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) startTotp(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StartTotpRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.StartTotp(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) confirmTotp(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ConfirmTotpRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ConfirmTotp(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) deleteTotp(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteTotpRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteTotp(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) updatePlaybackPreferences(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdatePlaybackPreferencesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdatePlaybackPreferences(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) updateSubtitleAppearance(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateSubtitleAppearanceRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateSubtitleAppearance(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) createInvitation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateInvitationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateInvitation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) listInvitations(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListInvitationsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListInvitations(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) deleteInvitation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteInvitationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteInvitation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+var (
+	userDataServiceGetUserDataSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_user_v1_user_proto.Services().ByName("UserDataService").Methods().ByName("GetUserData"),
+			Procedure:        UserDataServiceGetUserDataProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	userDataServiceUpdateUserDataSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_user_v1_user_proto.Services().ByName("UserDataService").Methods().ByName("UpdateUserData"),
+			Procedure:  UserDataServiceUpdateUserDataProcedure,
+		}
+	})
+)
 
 // UserDataServiceClient is a client for the mavio.user.v1.UserDataService service.
 type UserDataServiceClient interface {
@@ -778,55 +847,10 @@ type UserDataServiceClient interface {
 	UpdateUserData(context.Context, *v1.UpdateUserDataRequest) (*v1.UpdateUserDataResponse, error)
 }
 
-// NewUserDataServiceClient constructs a client for the mavio.user.v1.UserDataService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewUserDataServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) UserDataServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	userDataServiceMethods := v1.File_mavio_user_v1_user_proto.Services().ByName("UserDataService").Methods()
-	return &userDataServiceClient{
-		getUserData: connect.NewClient[v1.GetUserDataRequest, v1.GetUserDataResponse](
-			httpClient,
-			baseURL+UserDataServiceGetUserDataProcedure,
-			connect.WithSchema(userDataServiceMethods.ByName("GetUserData")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		updateUserData: connect.NewClient[v1.UpdateUserDataRequest, v1.UpdateUserDataResponse](
-			httpClient,
-			baseURL+UserDataServiceUpdateUserDataProcedure,
-			connect.WithSchema(userDataServiceMethods.ByName("UpdateUserData")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// userDataServiceClient implements UserDataServiceClient.
-type userDataServiceClient struct {
-	getUserData    *connect.Client[v1.GetUserDataRequest, v1.GetUserDataResponse]
-	updateUserData *connect.Client[v1.UpdateUserDataRequest, v1.UpdateUserDataResponse]
-}
-
-// GetUserData calls mavio.user.v1.UserDataService.GetUserData.
-func (c *userDataServiceClient) GetUserData(ctx context.Context, req *v1.GetUserDataRequest) (*v1.GetUserDataResponse, error) {
-	response, err := c.getUserData.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateUserData calls mavio.user.v1.UserDataService.UpdateUserData.
-func (c *userDataServiceClient) UpdateUserData(ctx context.Context, req *v1.UpdateUserDataRequest) (*v1.UpdateUserDataResponse, error) {
-	response, err := c.updateUserData.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewUserDataServiceClient constructs a client for the mavio.user.v1.UserDataService service.
+// Multiple service clients may share a single connect.Client.
+func NewUserDataServiceClient(client *connect.Client) UserDataServiceClient {
+	return &userDataServiceClient{client: client}
 }
 
 // UserDataServiceHandler is an implementation of the mavio.user.v1.UserDataService service.
@@ -835,45 +859,69 @@ type UserDataServiceHandler interface {
 	UpdateUserData(context.Context, *v1.UpdateUserDataRequest) (*v1.UpdateUserDataResponse, error)
 }
 
-// NewUserDataServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewUserDataServiceHandler(svc UserDataServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	userDataServiceMethods := v1.File_mavio_user_v1_user_proto.Services().ByName("UserDataService").Methods()
-	userDataServiceGetUserDataHandler := connect.NewUnaryHandlerSimple(
-		UserDataServiceGetUserDataProcedure,
-		svc.GetUserData,
-		connect.WithSchema(userDataServiceMethods.ByName("GetUserData")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterUserDataServiceHandler registers svc as the mavio.user.v1.UserDataService implementation
+// on server.
+func RegisterUserDataServiceHandler(server *connect.Server, svc UserDataServiceHandler) {
+	adapter := userDataServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: userDataServiceGetUserDataSpec(), Handler: adapter.getUserData},
+		connect.Method{Spec: userDataServiceUpdateUserDataSpec(), Handler: adapter.updateUserData},
 	)
-	userDataServiceUpdateUserDataHandler := connect.NewUnaryHandlerSimple(
-		UserDataServiceUpdateUserDataProcedure,
-		svc.UpdateUserData,
-		connect.WithSchema(userDataServiceMethods.ByName("UpdateUserData")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.user.v1.UserDataService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case UserDataServiceGetUserDataProcedure:
-			userDataServiceGetUserDataHandler.ServeHTTP(w, r)
-		case UserDataServiceUpdateUserDataProcedure:
-			userDataServiceUpdateUserDataHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedUserDataServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedUserDataServiceHandler struct{}
 
 func (UnimplementedUserDataServiceHandler) GetUserData(context.Context, *v1.GetUserDataRequest) (*v1.GetUserDataResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserDataService.GetUserData is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserDataService.GetUserData is not implemented")
 }
 
 func (UnimplementedUserDataServiceHandler) UpdateUserData(context.Context, *v1.UpdateUserDataRequest) (*v1.UpdateUserDataResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.user.v1.UserDataService.UpdateUserData is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.user.v1.UserDataService.UpdateUserData is not implemented")
+}
+
+type userDataServiceClient struct {
+	client *connect.Client
+}
+
+func (c *userDataServiceClient) GetUserData(ctx context.Context, req *v1.GetUserDataRequest) (*v1.GetUserDataResponse, error) {
+	var res v1.GetUserDataResponse
+	if err := c.client.CallUnary(ctx, userDataServiceGetUserDataSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userDataServiceClient) UpdateUserData(ctx context.Context, req *v1.UpdateUserDataRequest) (*v1.UpdateUserDataResponse, error) {
+	var res v1.UpdateUserDataResponse
+	if err := c.client.CallUnary(ctx, userDataServiceUpdateUserDataSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type userDataServiceHandler struct{ svc UserDataServiceHandler }
+
+func (h userDataServiceHandler) getUserData(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetUserDataRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetUserData(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userDataServiceHandler) updateUserData(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateUserDataRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateUserData(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

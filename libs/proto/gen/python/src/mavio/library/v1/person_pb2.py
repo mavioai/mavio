@@ -23,10 +23,11 @@ _sym_db = _symbol_database.Default()
 
 
 from buf.validate import validate_pb2 as buf_dot_validate_dot_validate__pb2
+from google.api import annotations_pb2 as google_dot_api_dot_annotations__pb2
 from mavio.library.v1 import item_pb2 as mavio_dot_library_dot_v1_dot_item__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1dmavio/library/v1/person.proto\x12\x10mavio.library.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1bmavio/library/v1/item.proto\"\x9d\x03\n\x13UpdatePersonRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\x12\x1e\n\x04name\x18\x02 \x01(\tB\n\xbaH\x07r\x05\x10\x01\x18\xac\x02R\x04name\x12%\n\x08overview\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x18\xa0\x9c\x01R\x08overview\x12:\n\x06gender\x18\x04 \x01(\x0e\x32\x18.mavio.library.v1.GenderB\x08\xbaH\x05\x82\x01\x02\x10\x01R\x06gender\x12\x41\n\x07\x61liases\x18\x05 \x03(\x0b\x32\x1d.mavio.library.v1.PersonAliasB\x08\xbaH\x05\x92\x01\x02\x10\x64R\x07\x61liases\x12\x63\n\x0c\x65xternal_ids\x18\x06 \x03(\x0b\x32\x36.mavio.library.v1.UpdatePersonRequest.ExternalIdsEntryB\x08\xbaH\x05\x9a\x01\x02\x10\x14R\x0b\x65xternalIds\x1a>\n\x10\x45xternalIdsEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"H\n\x14UpdatePersonResponse\x12\x30\n\x06person\x18\x01 \x01(\x0b\x32\x18.mavio.library.v1.PersonR\x06person\"h\n\x12MergePeopleRequest\x12(\n\tsource_id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x08sourceId\x12(\n\ttarget_id\x18\x02 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x08targetId\"G\n\x13MergePeopleResponse\x12\x30\n\x06person\x18\x01 \x01(\x0b\x32\x18.mavio.library.v1.PersonR\x06person2\xcf\x01\n\rPersonService\x12\x62\n\x0cUpdatePerson\x12%.mavio.library.v1.UpdatePersonRequest\x1a&.mavio.library.v1.UpdatePersonResponse\"\x03\x90\x02\x02\x12Z\n\x0bMergePeople\x12$.mavio.library.v1.MergePeopleRequest\x1a%.mavio.library.v1.MergePeopleResponseB\xcc\x01\n\x14\x63om.mavio.library.v1B\x0bPersonProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\x08\x65\x64itionsp\xe8\x07')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1dmavio/library/v1/person.proto\x12\x10mavio.library.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bmavio/library/v1/item.proto\"\x9d\x03\n\x13UpdatePersonRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\x12\x1e\n\x04name\x18\x02 \x01(\tB\n\xbaH\x07r\x05\x10\x01\x18\xac\x02R\x04name\x12%\n\x08overview\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x18\xa0\x9c\x01R\x08overview\x12:\n\x06gender\x18\x04 \x01(\x0e\x32\x18.mavio.library.v1.GenderB\x08\xbaH\x05\x82\x01\x02\x10\x01R\x06gender\x12\x41\n\x07\x61liases\x18\x05 \x03(\x0b\x32\x1d.mavio.library.v1.PersonAliasB\x08\xbaH\x05\x92\x01\x02\x10\x64R\x07\x61liases\x12\x63\n\x0c\x65xternal_ids\x18\x06 \x03(\x0b\x32\x36.mavio.library.v1.UpdatePersonRequest.ExternalIdsEntryB\x08\xbaH\x05\x9a\x01\x02\x10\x14R\x0b\x65xternalIds\x1a>\n\x10\x45xternalIdsEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"H\n\x14UpdatePersonResponse\x12\x30\n\x06person\x18\x01 \x01(\x0b\x32\x18.mavio.library.v1.PersonR\x06person\"h\n\x12MergePeopleRequest\x12(\n\tsource_id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x08sourceId\x12(\n\ttarget_id\x18\x02 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x08targetId\"G\n\x13MergePeopleResponse\x12\x30\n\x06person\x18\x01 \x01(\x0b\x32\x18.mavio.library.v1.PersonR\x06person2\x86\x02\n\rPersonService\x12|\n\x0cUpdatePerson\x12%.mavio.library.v1.UpdatePersonRequest\x1a&.mavio.library.v1.UpdatePersonResponse\"\x1d\x90\x02\x02\x82\xd3\xe4\x93\x02\x14\x32\x0f/v1/people/{id}:\x01*\x12w\n\x0bMergePeople\x12$.mavio.library.v1.MergePeopleRequest\x1a%.mavio.library.v1.MergePeopleResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\"\x10/v1/people:merge:\x01*B\xcc\x01\n\x14\x63om.mavio.library.v1B\x0bPersonProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\x08\x65\x64itionsp\xe8\x07')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -53,17 +54,19 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_MERGEPEOPLEREQUEST'].fields_by_name['target_id']._loaded_options = None
   _globals['_MERGEPEOPLEREQUEST'].fields_by_name['target_id']._serialized_options = b'\272H\010r\003\260\001\001\310\001\001'
   _globals['_PERSONSERVICE'].methods_by_name['UpdatePerson']._loaded_options = None
-  _globals['_PERSONSERVICE'].methods_by_name['UpdatePerson']._serialized_options = b'\220\002\002'
-  _globals['_UPDATEPERSONREQUEST']._serialized_start=110
-  _globals['_UPDATEPERSONREQUEST']._serialized_end=523
-  _globals['_UPDATEPERSONREQUEST_EXTERNALIDSENTRY']._serialized_start=461
-  _globals['_UPDATEPERSONREQUEST_EXTERNALIDSENTRY']._serialized_end=523
-  _globals['_UPDATEPERSONRESPONSE']._serialized_start=525
-  _globals['_UPDATEPERSONRESPONSE']._serialized_end=597
-  _globals['_MERGEPEOPLEREQUEST']._serialized_start=599
-  _globals['_MERGEPEOPLEREQUEST']._serialized_end=703
-  _globals['_MERGEPEOPLERESPONSE']._serialized_start=705
-  _globals['_MERGEPEOPLERESPONSE']._serialized_end=776
-  _globals['_PERSONSERVICE']._serialized_start=779
-  _globals['_PERSONSERVICE']._serialized_end=986
+  _globals['_PERSONSERVICE'].methods_by_name['UpdatePerson']._serialized_options = b'\220\002\002\202\323\344\223\002\0242\017/v1/people/{id}:\001*'
+  _globals['_PERSONSERVICE'].methods_by_name['MergePeople']._loaded_options = None
+  _globals['_PERSONSERVICE'].methods_by_name['MergePeople']._serialized_options = b'\202\323\344\223\002\025\"\020/v1/people:merge:\001*'
+  _globals['_UPDATEPERSONREQUEST']._serialized_start=140
+  _globals['_UPDATEPERSONREQUEST']._serialized_end=553
+  _globals['_UPDATEPERSONREQUEST_EXTERNALIDSENTRY']._serialized_start=491
+  _globals['_UPDATEPERSONREQUEST_EXTERNALIDSENTRY']._serialized_end=553
+  _globals['_UPDATEPERSONRESPONSE']._serialized_start=555
+  _globals['_UPDATEPERSONRESPONSE']._serialized_end=627
+  _globals['_MERGEPEOPLEREQUEST']._serialized_start=629
+  _globals['_MERGEPEOPLEREQUEST']._serialized_end=733
+  _globals['_MERGEPEOPLERESPONSE']._serialized_start=735
+  _globals['_MERGEPEOPLERESPONSE']._serialized_end=806
+  _globals['_PERSONSERVICE']._serialized_start=809
+  _globals['_PERSONSERVICE']._serialized_end=1071
 # @@protoc_insertion_point(module_scope)

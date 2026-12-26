@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.acquisition.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 
 // IssueService takes the problems users report with items, as Seerr's
@@ -11,30 +12,51 @@ import "google/protobuf/timestamp.proto";
 service IssueService {
   // CreateIssue reports a problem with an item the caller can access;
   // its message is the first comment.
-  rpc CreateIssue(CreateIssueRequest) returns (CreateIssueResponse);
+  rpc CreateIssue(CreateIssueRequest) returns (CreateIssueResponse) {
+    option (google.api.http) = {
+      post: "/v1/issues"
+      body: "*"
+    };
+  }
   // ListIssues lists the caller's issues, or anyone's for administrators.
   rpc ListIssues(ListIssuesRequest) returns (ListIssuesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/issues"};
   }
   // GetIssue returns an issue of the caller's, or anyone's for
   // administrators.
   rpc GetIssue(GetIssueRequest) returns (GetIssueResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/issues/{id}"};
   }
   // AddComment comments on an issue: its reporter or an administrator.
-  rpc AddComment(AddCommentRequest) returns (AddCommentResponse);
+  rpc AddComment(AddCommentRequest) returns (AddCommentResponse) {
+    option (google.api.http) = {
+      post: "/v1/issues/{id}/comments"
+      body: "*"
+    };
+  }
   // ResolveIssue resolves an issue: its reporter or an administrator.
   rpc ResolveIssue(ResolveIssueRequest) returns (ResolveIssueResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      post: "/v1/issues/{id}:resolve"
+      body: "*"
+    };
   }
   // ReopenIssue reopens an issue: its reporter or an administrator.
   rpc ReopenIssue(ReopenIssueRequest) returns (ReopenIssueResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      post: "/v1/issues/{id}:reopen"
+      body: "*"
+    };
   }
   // DeleteIssue deletes an issue: administrators any, its reporter while
   // nobody else commented on it.
   rpc DeleteIssue(DeleteIssueRequest) returns (DeleteIssueResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {delete: "/v1/issues/{id}"};
   }
 }
 

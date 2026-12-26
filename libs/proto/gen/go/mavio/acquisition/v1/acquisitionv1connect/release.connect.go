@@ -5,43 +5,61 @@
 package acquisitionv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// ReleaseServiceName is the fully-qualified name of the ReleaseService service.
 	ReleaseServiceName = "mavio.acquisition.v1.ReleaseService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// ReleaseServiceListIndexersProcedure is the fully-qualified name of the ReleaseService's
-	// ListIndexers RPC.
+	// ReleaseServiceListIndexersProcedure is the procedure name of the ReleaseService's ListIndexers
+	// RPC.
 	ReleaseServiceListIndexersProcedure = "/mavio.acquisition.v1.ReleaseService/ListIndexers"
-	// ReleaseServiceSearchReleasesProcedure is the fully-qualified name of the ReleaseService's
+	// ReleaseServiceSearchReleasesProcedure is the procedure name of the ReleaseService's
 	// SearchReleases RPC.
 	ReleaseServiceSearchReleasesProcedure = "/mavio.acquisition.v1.ReleaseService/SearchReleases"
-	// ReleaseServiceStreamSearchReleasesProcedure is the fully-qualified name of the ReleaseService's
+	// ReleaseServiceStreamSearchReleasesProcedure is the procedure name of the ReleaseService's
 	// StreamSearchReleases RPC.
 	ReleaseServiceStreamSearchReleasesProcedure = "/mavio.acquisition.v1.ReleaseService/StreamSearchReleases"
+)
+
+var (
+	releaseServiceListIndexersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_release_proto.Services().ByName("ReleaseService").Methods().ByName("ListIndexers"),
+			Procedure:        ReleaseServiceListIndexersProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	releaseServiceSearchReleasesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_release_proto.Services().ByName("ReleaseService").Methods().ByName("SearchReleases"),
+			Procedure:        ReleaseServiceSearchReleasesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	releaseServiceStreamSearchReleasesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeServer,
+			Schema:           v1.File_mavio_acquisition_v1_release_proto.Services().ByName("ReleaseService").Methods().ByName("StreamSearchReleases"),
+			Procedure:        ReleaseServiceStreamSearchReleasesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // ReleaseServiceClient is a client for the mavio.acquisition.v1.ReleaseService service.
@@ -58,72 +76,34 @@ type ReleaseServiceClient interface {
 	// time an indexer has answered with all the releases found so far,
 	// decided on and ordered as SearchReleases orders them, and how many
 	// indexers it still waits for; the last answer waits for none.
-	StreamSearchReleases(context.Context, *v1.StreamSearchReleasesRequest) (*connect.ServerStreamForClient[v1.StreamSearchReleasesResponse], error)
+	StreamSearchReleases(context.Context, *v1.StreamSearchReleasesRequest) (ReleaseServiceStreamSearchReleasesClientStream, error)
 }
 
 // NewReleaseServiceClient constructs a client for the mavio.acquisition.v1.ReleaseService service.
-// By default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped
-// responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewReleaseServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) ReleaseServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	releaseServiceMethods := v1.File_mavio_acquisition_v1_release_proto.Services().ByName("ReleaseService").Methods()
-	return &releaseServiceClient{
-		listIndexers: connect.NewClient[v1.ListIndexersRequest, v1.ListIndexersResponse](
-			httpClient,
-			baseURL+ReleaseServiceListIndexersProcedure,
-			connect.WithSchema(releaseServiceMethods.ByName("ListIndexers")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		searchReleases: connect.NewClient[v1.SearchReleasesRequest, v1.SearchReleasesResponse](
-			httpClient,
-			baseURL+ReleaseServiceSearchReleasesProcedure,
-			connect.WithSchema(releaseServiceMethods.ByName("SearchReleases")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		streamSearchReleases: connect.NewClient[v1.StreamSearchReleasesRequest, v1.StreamSearchReleasesResponse](
-			httpClient,
-			baseURL+ReleaseServiceStreamSearchReleasesProcedure,
-			connect.WithSchema(releaseServiceMethods.ByName("StreamSearchReleases")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
+// Multiple service clients may share a single connect.Client.
+func NewReleaseServiceClient(client *connect.Client) ReleaseServiceClient {
+	return &releaseServiceClient{client: client}
+}
+
+// ReleaseServiceStreamSearchReleasesClientStream is the client stream for the ReleaseService's
+// StreamSearchReleases RPC.
+type ReleaseServiceStreamSearchReleasesClientStream struct {
+	stream connect.ClientStream
+}
+
+// Receive returns the next response message from the server.
+func (s ReleaseServiceStreamSearchReleasesClientStream) Receive() (*v1.StreamSearchReleasesResponse, error) {
+	var res v1.StreamSearchReleasesResponse
+	if err := s.stream.Receive(&res); err != nil {
+		return nil, err
 	}
+	return &res, nil
 }
 
-// releaseServiceClient implements ReleaseServiceClient.
-type releaseServiceClient struct {
-	listIndexers         *connect.Client[v1.ListIndexersRequest, v1.ListIndexersResponse]
-	searchReleases       *connect.Client[v1.SearchReleasesRequest, v1.SearchReleasesResponse]
-	streamSearchReleases *connect.Client[v1.StreamSearchReleasesRequest, v1.StreamSearchReleasesResponse]
-}
-
-// ListIndexers calls mavio.acquisition.v1.ReleaseService.ListIndexers.
-func (c *releaseServiceClient) ListIndexers(ctx context.Context, req *v1.ListIndexersRequest) (*v1.ListIndexersResponse, error) {
-	response, err := c.listIndexers.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SearchReleases calls mavio.acquisition.v1.ReleaseService.SearchReleases.
-func (c *releaseServiceClient) SearchReleases(ctx context.Context, req *v1.SearchReleasesRequest) (*v1.SearchReleasesResponse, error) {
-	response, err := c.searchReleases.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// StreamSearchReleases calls mavio.acquisition.v1.ReleaseService.StreamSearchReleases.
-func (c *releaseServiceClient) StreamSearchReleases(ctx context.Context, req *v1.StreamSearchReleasesRequest) (*connect.ServerStreamForClient[v1.StreamSearchReleasesResponse], error) {
-	return c.streamSearchReleases.CallServerStream(ctx, connect.NewRequest(req))
+// Close releases the stream's resources. It is idempotent and is typically deferred to clean up a
+// stream abandoned before io.EOF.
+func (s ReleaseServiceStreamSearchReleasesClientStream) Close() error {
+	return s.stream.Close()
 }
 
 // ReleaseServiceHandler is an implementation of the mavio.acquisition.v1.ReleaseService service.
@@ -140,62 +120,109 @@ type ReleaseServiceHandler interface {
 	// time an indexer has answered with all the releases found so far,
 	// decided on and ordered as SearchReleases orders them, and how many
 	// indexers it still waits for; the last answer waits for none.
-	StreamSearchReleases(context.Context, *v1.StreamSearchReleasesRequest, *connect.ServerStream[v1.StreamSearchReleasesResponse]) error
+	StreamSearchReleases(context.Context, *v1.StreamSearchReleasesRequest, ReleaseServiceStreamSearchReleasesServerStream) error
 }
 
-// NewReleaseServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewReleaseServiceHandler(svc ReleaseServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	releaseServiceMethods := v1.File_mavio_acquisition_v1_release_proto.Services().ByName("ReleaseService").Methods()
-	releaseServiceListIndexersHandler := connect.NewUnaryHandlerSimple(
-		ReleaseServiceListIndexersProcedure,
-		svc.ListIndexers,
-		connect.WithSchema(releaseServiceMethods.ByName("ListIndexers")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterReleaseServiceHandler registers svc as the mavio.acquisition.v1.ReleaseService
+// implementation on server.
+func RegisterReleaseServiceHandler(server *connect.Server, svc ReleaseServiceHandler) {
+	adapter := releaseServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: releaseServiceListIndexersSpec(), Handler: adapter.listIndexers},
+		connect.Method{Spec: releaseServiceSearchReleasesSpec(), Handler: adapter.searchReleases},
+		connect.Method{Spec: releaseServiceStreamSearchReleasesSpec(), Handler: adapter.streamSearchReleases},
 	)
-	releaseServiceSearchReleasesHandler := connect.NewUnaryHandlerSimple(
-		ReleaseServiceSearchReleasesProcedure,
-		svc.SearchReleases,
-		connect.WithSchema(releaseServiceMethods.ByName("SearchReleases")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	releaseServiceStreamSearchReleasesHandler := connect.NewServerStreamHandlerSimple(
-		ReleaseServiceStreamSearchReleasesProcedure,
-		svc.StreamSearchReleases,
-		connect.WithSchema(releaseServiceMethods.ByName("StreamSearchReleases")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.acquisition.v1.ReleaseService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case ReleaseServiceListIndexersProcedure:
-			releaseServiceListIndexersHandler.ServeHTTP(w, r)
-		case ReleaseServiceSearchReleasesProcedure:
-			releaseServiceSearchReleasesHandler.ServeHTTP(w, r)
-		case ReleaseServiceStreamSearchReleasesProcedure:
-			releaseServiceStreamSearchReleasesHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
+}
+
+// ReleaseServiceStreamSearchReleasesServerStream is the server stream for the ReleaseService's
+// StreamSearchReleases RPC.
+type ReleaseServiceStreamSearchReleasesServerStream struct {
+	stream connect.ServerStream
+}
+
+// SendHeaders flushes the response headers without a message. The first Send does this implicitly.
+func (s ReleaseServiceStreamSearchReleasesServerStream) SendHeaders() error {
+	return s.stream.SendHeaders()
+}
+
+// Send sends a response message to the client.
+func (s ReleaseServiceStreamSearchReleasesServerStream) Send(res *v1.StreamSearchReleasesResponse) error {
+	return s.stream.Send(res)
 }
 
 // UnimplementedReleaseServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedReleaseServiceHandler struct{}
 
 func (UnimplementedReleaseServiceHandler) ListIndexers(context.Context, *v1.ListIndexersRequest) (*v1.ListIndexersResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ReleaseService.ListIndexers is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ReleaseService.ListIndexers is not implemented")
 }
 
 func (UnimplementedReleaseServiceHandler) SearchReleases(context.Context, *v1.SearchReleasesRequest) (*v1.SearchReleasesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ReleaseService.SearchReleases is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ReleaseService.SearchReleases is not implemented")
 }
 
-func (UnimplementedReleaseServiceHandler) StreamSearchReleases(context.Context, *v1.StreamSearchReleasesRequest, *connect.ServerStream[v1.StreamSearchReleasesResponse]) error {
-	return connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ReleaseService.StreamSearchReleases is not implemented"))
+func (UnimplementedReleaseServiceHandler) StreamSearchReleases(context.Context, *v1.StreamSearchReleasesRequest, ReleaseServiceStreamSearchReleasesServerStream) error {
+	return connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ReleaseService.StreamSearchReleases is not implemented")
+}
+
+type releaseServiceClient struct {
+	client *connect.Client
+}
+
+func (c *releaseServiceClient) ListIndexers(ctx context.Context, req *v1.ListIndexersRequest) (*v1.ListIndexersResponse, error) {
+	var res v1.ListIndexersResponse
+	if err := c.client.CallUnary(ctx, releaseServiceListIndexersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *releaseServiceClient) SearchReleases(ctx context.Context, req *v1.SearchReleasesRequest) (*v1.SearchReleasesResponse, error) {
+	var res v1.SearchReleasesResponse
+	if err := c.client.CallUnary(ctx, releaseServiceSearchReleasesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *releaseServiceClient) StreamSearchReleases(ctx context.Context, req *v1.StreamSearchReleasesRequest) (ReleaseServiceStreamSearchReleasesClientStream, error) {
+	stream, err := c.client.CallServerStream(ctx, releaseServiceStreamSearchReleasesSpec(), req)
+	if err != nil {
+		return ReleaseServiceStreamSearchReleasesClientStream{}, err
+	}
+	return ReleaseServiceStreamSearchReleasesClientStream{stream: stream}, nil
+}
+
+type releaseServiceHandler struct{ svc ReleaseServiceHandler }
+
+func (h releaseServiceHandler) listIndexers(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListIndexersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListIndexers(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h releaseServiceHandler) searchReleases(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SearchReleasesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SearchReleases(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h releaseServiceHandler) streamSearchReleases(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StreamSearchReleasesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	return h.svc.StreamSearchReleases(ctx, &req, ReleaseServiceStreamSearchReleasesServerStream{stream: stream})
 }

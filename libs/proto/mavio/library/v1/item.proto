@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.library.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 import "mavio/library/v1/media.proto";
@@ -12,23 +13,28 @@ import "mavio/user/v1/user.proto";
 service ItemService {
   rpc GetItem(GetItemRequest) returns (GetItemResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/items/{id}"};
   }
   rpc ListItems(ListItemsRequest) returns (ListItemsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/items"};
   }
   rpc GetPerson(GetPersonRequest) returns (GetPersonResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/people/{id}"};
   }
   // ListValues lists the genres, tags, studios, artists or production years
   // of the items the caller may access, with the number of items having
   // each.
   rpc ListValues(ListValuesRequest) returns (ListValuesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/items/values"};
   }
   // ListLatestItems lists the items added last to the libraries the caller
   // may access, newest first.
   rpc ListLatestItems(ListLatestItemsRequest) returns (ListLatestItemsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/items/latest"};
   }
   // ListNextUp lists the next episode to watch of each series the caller
   // has played, the series played most recently first. Episodes being
@@ -36,6 +42,7 @@ service ItemService {
   // sorted by last played.
   rpc ListNextUp(ListNextUpRequest) returns (ListNextUpResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/items/next-up"};
   }
   // ListSimilarItems lists the items most like an item, of its kind, in the
   // libraries and rating the caller may access: those sharing the most
@@ -43,16 +50,19 @@ service ItemService {
   // seasons stand for their series.
   rpc ListSimilarItems(ListSimilarItemsRequest) returns (ListSimilarItemsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/items/{id}/similar"};
   }
   // ListPeople lists the people credited on the items the caller may
   // access, with the number of items crediting each.
   rpc ListPeople(ListPeopleRequest) returns (ListPeopleResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/people"};
   }
   // GetLyrics returns the lyrics of a track, read from the lyric file
   // beside it (.elrc, .lrc or .txt).
   rpc GetLyrics(GetLyricsRequest) returns (GetLyricsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/items/{item_id}/lyrics"};
   }
   // ConvertPinyin converts pinyin typed on an on-screen keyboard into
   // Chinese candidates, best first: full pinyin, initials (zh, ch and sh
@@ -61,17 +71,21 @@ service ItemService {
   // dictionary's words.
   rpc ConvertPinyin(ConvertPinyinRequest) returns (ConvertPinyinResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/ime/pinyin"};
   }
   // GetItemDeletePreview returns the files and folders that DeleteItem
   // will permanently remove from storage for an item. Requires admin.
   rpc GetItemDeletePreview(GetItemDeletePreviewRequest) returns (GetItemDeletePreviewResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/items/{item_id}/delete-preview"};
   }
   // DeleteItem permanently deletes an item's media files (and its dedicated
   // folder when exclusive to the item) from local or remote storage and
   // removes the item and its descendants from the library database.
   // Requires admin.
-  rpc DeleteItem(DeleteItemRequest) returns (DeleteItemResponse);
+  rpc DeleteItem(DeleteItemRequest) returns (DeleteItemResponse) {
+    option (google.api.http) = {delete: "/v1/items/{item_id}"};
+  }
 }
 
 enum ItemKind {

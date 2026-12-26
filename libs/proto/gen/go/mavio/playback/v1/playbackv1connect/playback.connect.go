@@ -5,20 +5,11 @@
 package playbackv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/playback/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// PlaybackServiceName is the fully-qualified name of the PlaybackService service.
@@ -27,47 +18,110 @@ const (
 	PlayQueueServiceName = "mavio.playback.v1.PlayQueueService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// PlaybackServiceStartPlaybackProcedure is the fully-qualified name of the PlaybackService's
+	// PlaybackServiceStartPlaybackProcedure is the procedure name of the PlaybackService's
 	// StartPlayback RPC.
 	PlaybackServiceStartPlaybackProcedure = "/mavio.playback.v1.PlaybackService/StartPlayback"
-	// PlaybackServiceReportProgressProcedure is the fully-qualified name of the PlaybackService's
+	// PlaybackServiceReportProgressProcedure is the procedure name of the PlaybackService's
 	// ReportProgress RPC.
 	PlaybackServiceReportProgressProcedure = "/mavio.playback.v1.PlaybackService/ReportProgress"
-	// PlaybackServiceStopPlaybackProcedure is the fully-qualified name of the PlaybackService's
-	// StopPlayback RPC.
+	// PlaybackServiceStopPlaybackProcedure is the procedure name of the PlaybackService's StopPlayback
+	// RPC.
 	PlaybackServiceStopPlaybackProcedure = "/mavio.playback.v1.PlaybackService/StopPlayback"
-	// PlaybackServiceSelectSecondarySubtitleProcedure is the fully-qualified name of the
-	// PlaybackService's SelectSecondarySubtitle RPC.
+	// PlaybackServiceSelectSecondarySubtitleProcedure is the procedure name of the PlaybackService's
+	// SelectSecondarySubtitle RPC.
 	PlaybackServiceSelectSecondarySubtitleProcedure = "/mavio.playback.v1.PlaybackService/SelectSecondarySubtitle"
-	// PlaybackServiceListIntrosProcedure is the fully-qualified name of the PlaybackService's
-	// ListIntros RPC.
+	// PlaybackServiceListIntrosProcedure is the procedure name of the PlaybackService's ListIntros RPC.
 	PlaybackServiceListIntrosProcedure = "/mavio.playback.v1.PlaybackService/ListIntros"
-	// PlaybackServiceListMediaSourcesProcedure is the fully-qualified name of the PlaybackService's
+	// PlaybackServiceListMediaSourcesProcedure is the procedure name of the PlaybackService's
 	// ListMediaSources RPC.
 	PlaybackServiceListMediaSourcesProcedure = "/mavio.playback.v1.PlaybackService/ListMediaSources"
-	// PlaybackServiceGetTranscodingSettingsProcedure is the fully-qualified name of the
-	// PlaybackService's GetTranscodingSettings RPC.
+	// PlaybackServiceGetTranscodingSettingsProcedure is the procedure name of the PlaybackService's
+	// GetTranscodingSettings RPC.
 	PlaybackServiceGetTranscodingSettingsProcedure = "/mavio.playback.v1.PlaybackService/GetTranscodingSettings"
-	// PlaybackServiceUpdateTranscodingSettingsProcedure is the fully-qualified name of the
-	// PlaybackService's UpdateTranscodingSettings RPC.
+	// PlaybackServiceUpdateTranscodingSettingsProcedure is the procedure name of the PlaybackService's
+	// UpdateTranscodingSettings RPC.
 	PlaybackServiceUpdateTranscodingSettingsProcedure = "/mavio.playback.v1.PlaybackService/UpdateTranscodingSettings"
-	// PlayQueueServiceGetPlayQueueProcedure is the fully-qualified name of the PlayQueueService's
+	// PlayQueueServiceGetPlayQueueProcedure is the procedure name of the PlayQueueService's
 	// GetPlayQueue RPC.
 	PlayQueueServiceGetPlayQueueProcedure = "/mavio.playback.v1.PlayQueueService/GetPlayQueue"
-	// PlayQueueServiceSavePlayQueueProcedure is the fully-qualified name of the PlayQueueService's
+	// PlayQueueServiceSavePlayQueueProcedure is the procedure name of the PlayQueueService's
 	// SavePlayQueue RPC.
 	PlayQueueServiceSavePlayQueueProcedure = "/mavio.playback.v1.PlayQueueService/SavePlayQueue"
-	// PlayQueueServiceClearPlayQueueProcedure is the fully-qualified name of the PlayQueueService's
+	// PlayQueueServiceClearPlayQueueProcedure is the procedure name of the PlayQueueService's
 	// ClearPlayQueue RPC.
 	PlayQueueServiceClearPlayQueueProcedure = "/mavio.playback.v1.PlayQueueService/ClearPlayQueue"
+)
+
+var (
+	playbackServiceStartPlaybackSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_playback_v1_playback_proto.Services().ByName("PlaybackService").Methods().ByName("StartPlayback"),
+			Procedure:  PlaybackServiceStartPlaybackProcedure,
+		}
+	})
+	playbackServiceReportProgressSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_playback_v1_playback_proto.Services().ByName("PlaybackService").Methods().ByName("ReportProgress"),
+			Procedure:  PlaybackServiceReportProgressProcedure,
+		}
+	})
+	playbackServiceStopPlaybackSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_playback_v1_playback_proto.Services().ByName("PlaybackService").Methods().ByName("StopPlayback"),
+			Procedure:  PlaybackServiceStopPlaybackProcedure,
+		}
+	})
+	playbackServiceSelectSecondarySubtitleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_playback_v1_playback_proto.Services().ByName("PlaybackService").Methods().ByName("SelectSecondarySubtitle"),
+			Procedure:        PlaybackServiceSelectSecondarySubtitleProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	playbackServiceListIntrosSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_playback_v1_playback_proto.Services().ByName("PlaybackService").Methods().ByName("ListIntros"),
+			Procedure:        PlaybackServiceListIntrosProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	playbackServiceListMediaSourcesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_playback_v1_playback_proto.Services().ByName("PlaybackService").Methods().ByName("ListMediaSources"),
+			Procedure:        PlaybackServiceListMediaSourcesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	playbackServiceGetTranscodingSettingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_playback_v1_playback_proto.Services().ByName("PlaybackService").Methods().ByName("GetTranscodingSettings"),
+			Procedure:        PlaybackServiceGetTranscodingSettingsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	playbackServiceUpdateTranscodingSettingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_playback_v1_playback_proto.Services().ByName("PlaybackService").Methods().ByName("UpdateTranscodingSettings"),
+			Procedure:        PlaybackServiceUpdateTranscodingSettingsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
 )
 
 // PlaybackServiceClient is a client for the mavio.playback.v1.PlaybackService service.
@@ -105,154 +159,9 @@ type PlaybackServiceClient interface {
 }
 
 // NewPlaybackServiceClient constructs a client for the mavio.playback.v1.PlaybackService service.
-// By default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped
-// responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewPlaybackServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) PlaybackServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	playbackServiceMethods := v1.File_mavio_playback_v1_playback_proto.Services().ByName("PlaybackService").Methods()
-	return &playbackServiceClient{
-		startPlayback: connect.NewClient[v1.StartPlaybackRequest, v1.StartPlaybackResponse](
-			httpClient,
-			baseURL+PlaybackServiceStartPlaybackProcedure,
-			connect.WithSchema(playbackServiceMethods.ByName("StartPlayback")),
-			connect.WithClientOptions(opts...),
-		),
-		reportProgress: connect.NewClient[v1.ReportProgressRequest, v1.ReportProgressResponse](
-			httpClient,
-			baseURL+PlaybackServiceReportProgressProcedure,
-			connect.WithSchema(playbackServiceMethods.ByName("ReportProgress")),
-			connect.WithClientOptions(opts...),
-		),
-		stopPlayback: connect.NewClient[v1.StopPlaybackRequest, v1.StopPlaybackResponse](
-			httpClient,
-			baseURL+PlaybackServiceStopPlaybackProcedure,
-			connect.WithSchema(playbackServiceMethods.ByName("StopPlayback")),
-			connect.WithClientOptions(opts...),
-		),
-		selectSecondarySubtitle: connect.NewClient[v1.SelectSecondarySubtitleRequest, v1.SelectSecondarySubtitleResponse](
-			httpClient,
-			baseURL+PlaybackServiceSelectSecondarySubtitleProcedure,
-			connect.WithSchema(playbackServiceMethods.ByName("SelectSecondarySubtitle")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		listIntros: connect.NewClient[v1.ListIntrosRequest, v1.ListIntrosResponse](
-			httpClient,
-			baseURL+PlaybackServiceListIntrosProcedure,
-			connect.WithSchema(playbackServiceMethods.ByName("ListIntros")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listMediaSources: connect.NewClient[v1.ListMediaSourcesRequest, v1.ListMediaSourcesResponse](
-			httpClient,
-			baseURL+PlaybackServiceListMediaSourcesProcedure,
-			connect.WithSchema(playbackServiceMethods.ByName("ListMediaSources")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getTranscodingSettings: connect.NewClient[v1.GetTranscodingSettingsRequest, v1.GetTranscodingSettingsResponse](
-			httpClient,
-			baseURL+PlaybackServiceGetTranscodingSettingsProcedure,
-			connect.WithSchema(playbackServiceMethods.ByName("GetTranscodingSettings")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		updateTranscodingSettings: connect.NewClient[v1.UpdateTranscodingSettingsRequest, v1.UpdateTranscodingSettingsResponse](
-			httpClient,
-			baseURL+PlaybackServiceUpdateTranscodingSettingsProcedure,
-			connect.WithSchema(playbackServiceMethods.ByName("UpdateTranscodingSettings")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// playbackServiceClient implements PlaybackServiceClient.
-type playbackServiceClient struct {
-	startPlayback             *connect.Client[v1.StartPlaybackRequest, v1.StartPlaybackResponse]
-	reportProgress            *connect.Client[v1.ReportProgressRequest, v1.ReportProgressResponse]
-	stopPlayback              *connect.Client[v1.StopPlaybackRequest, v1.StopPlaybackResponse]
-	selectSecondarySubtitle   *connect.Client[v1.SelectSecondarySubtitleRequest, v1.SelectSecondarySubtitleResponse]
-	listIntros                *connect.Client[v1.ListIntrosRequest, v1.ListIntrosResponse]
-	listMediaSources          *connect.Client[v1.ListMediaSourcesRequest, v1.ListMediaSourcesResponse]
-	getTranscodingSettings    *connect.Client[v1.GetTranscodingSettingsRequest, v1.GetTranscodingSettingsResponse]
-	updateTranscodingSettings *connect.Client[v1.UpdateTranscodingSettingsRequest, v1.UpdateTranscodingSettingsResponse]
-}
-
-// StartPlayback calls mavio.playback.v1.PlaybackService.StartPlayback.
-func (c *playbackServiceClient) StartPlayback(ctx context.Context, req *v1.StartPlaybackRequest) (*v1.StartPlaybackResponse, error) {
-	response, err := c.startPlayback.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ReportProgress calls mavio.playback.v1.PlaybackService.ReportProgress.
-func (c *playbackServiceClient) ReportProgress(ctx context.Context, req *v1.ReportProgressRequest) (*v1.ReportProgressResponse, error) {
-	response, err := c.reportProgress.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// StopPlayback calls mavio.playback.v1.PlaybackService.StopPlayback.
-func (c *playbackServiceClient) StopPlayback(ctx context.Context, req *v1.StopPlaybackRequest) (*v1.StopPlaybackResponse, error) {
-	response, err := c.stopPlayback.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SelectSecondarySubtitle calls mavio.playback.v1.PlaybackService.SelectSecondarySubtitle.
-func (c *playbackServiceClient) SelectSecondarySubtitle(ctx context.Context, req *v1.SelectSecondarySubtitleRequest) (*v1.SelectSecondarySubtitleResponse, error) {
-	response, err := c.selectSecondarySubtitle.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListIntros calls mavio.playback.v1.PlaybackService.ListIntros.
-func (c *playbackServiceClient) ListIntros(ctx context.Context, req *v1.ListIntrosRequest) (*v1.ListIntrosResponse, error) {
-	response, err := c.listIntros.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListMediaSources calls mavio.playback.v1.PlaybackService.ListMediaSources.
-func (c *playbackServiceClient) ListMediaSources(ctx context.Context, req *v1.ListMediaSourcesRequest) (*v1.ListMediaSourcesResponse, error) {
-	response, err := c.listMediaSources.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetTranscodingSettings calls mavio.playback.v1.PlaybackService.GetTranscodingSettings.
-func (c *playbackServiceClient) GetTranscodingSettings(ctx context.Context, req *v1.GetTranscodingSettingsRequest) (*v1.GetTranscodingSettingsResponse, error) {
-	response, err := c.getTranscodingSettings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateTranscodingSettings calls mavio.playback.v1.PlaybackService.UpdateTranscodingSettings.
-func (c *playbackServiceClient) UpdateTranscodingSettings(ctx context.Context, req *v1.UpdateTranscodingSettingsRequest) (*v1.UpdateTranscodingSettingsResponse, error) {
-	response, err := c.updateTranscodingSettings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// Multiple service clients may share a single connect.Client.
+func NewPlaybackServiceClient(client *connect.Client) PlaybackServiceClient {
+	return &playbackServiceClient{client: client}
 }
 
 // PlaybackServiceHandler is an implementation of the mavio.playback.v1.PlaybackService service.
@@ -289,124 +198,247 @@ type PlaybackServiceHandler interface {
 	UpdateTranscodingSettings(context.Context, *v1.UpdateTranscodingSettingsRequest) (*v1.UpdateTranscodingSettingsResponse, error)
 }
 
-// NewPlaybackServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewPlaybackServiceHandler(svc PlaybackServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	playbackServiceMethods := v1.File_mavio_playback_v1_playback_proto.Services().ByName("PlaybackService").Methods()
-	playbackServiceStartPlaybackHandler := connect.NewUnaryHandlerSimple(
-		PlaybackServiceStartPlaybackProcedure,
-		svc.StartPlayback,
-		connect.WithSchema(playbackServiceMethods.ByName("StartPlayback")),
-		connect.WithHandlerOptions(opts...),
+// RegisterPlaybackServiceHandler registers svc as the mavio.playback.v1.PlaybackService
+// implementation on server.
+func RegisterPlaybackServiceHandler(server *connect.Server, svc PlaybackServiceHandler) {
+	adapter := playbackServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: playbackServiceStartPlaybackSpec(), Handler: adapter.startPlayback},
+		connect.Method{Spec: playbackServiceReportProgressSpec(), Handler: adapter.reportProgress},
+		connect.Method{Spec: playbackServiceStopPlaybackSpec(), Handler: adapter.stopPlayback},
+		connect.Method{Spec: playbackServiceSelectSecondarySubtitleSpec(), Handler: adapter.selectSecondarySubtitle},
+		connect.Method{Spec: playbackServiceListIntrosSpec(), Handler: adapter.listIntros},
+		connect.Method{Spec: playbackServiceListMediaSourcesSpec(), Handler: adapter.listMediaSources},
+		connect.Method{Spec: playbackServiceGetTranscodingSettingsSpec(), Handler: adapter.getTranscodingSettings},
+		connect.Method{Spec: playbackServiceUpdateTranscodingSettingsSpec(), Handler: adapter.updateTranscodingSettings},
 	)
-	playbackServiceReportProgressHandler := connect.NewUnaryHandlerSimple(
-		PlaybackServiceReportProgressProcedure,
-		svc.ReportProgress,
-		connect.WithSchema(playbackServiceMethods.ByName("ReportProgress")),
-		connect.WithHandlerOptions(opts...),
-	)
-	playbackServiceStopPlaybackHandler := connect.NewUnaryHandlerSimple(
-		PlaybackServiceStopPlaybackProcedure,
-		svc.StopPlayback,
-		connect.WithSchema(playbackServiceMethods.ByName("StopPlayback")),
-		connect.WithHandlerOptions(opts...),
-	)
-	playbackServiceSelectSecondarySubtitleHandler := connect.NewUnaryHandlerSimple(
-		PlaybackServiceSelectSecondarySubtitleProcedure,
-		svc.SelectSecondarySubtitle,
-		connect.WithSchema(playbackServiceMethods.ByName("SelectSecondarySubtitle")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	playbackServiceListIntrosHandler := connect.NewUnaryHandlerSimple(
-		PlaybackServiceListIntrosProcedure,
-		svc.ListIntros,
-		connect.WithSchema(playbackServiceMethods.ByName("ListIntros")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	playbackServiceListMediaSourcesHandler := connect.NewUnaryHandlerSimple(
-		PlaybackServiceListMediaSourcesProcedure,
-		svc.ListMediaSources,
-		connect.WithSchema(playbackServiceMethods.ByName("ListMediaSources")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	playbackServiceGetTranscodingSettingsHandler := connect.NewUnaryHandlerSimple(
-		PlaybackServiceGetTranscodingSettingsProcedure,
-		svc.GetTranscodingSettings,
-		connect.WithSchema(playbackServiceMethods.ByName("GetTranscodingSettings")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	playbackServiceUpdateTranscodingSettingsHandler := connect.NewUnaryHandlerSimple(
-		PlaybackServiceUpdateTranscodingSettingsProcedure,
-		svc.UpdateTranscodingSettings,
-		connect.WithSchema(playbackServiceMethods.ByName("UpdateTranscodingSettings")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.playback.v1.PlaybackService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case PlaybackServiceStartPlaybackProcedure:
-			playbackServiceStartPlaybackHandler.ServeHTTP(w, r)
-		case PlaybackServiceReportProgressProcedure:
-			playbackServiceReportProgressHandler.ServeHTTP(w, r)
-		case PlaybackServiceStopPlaybackProcedure:
-			playbackServiceStopPlaybackHandler.ServeHTTP(w, r)
-		case PlaybackServiceSelectSecondarySubtitleProcedure:
-			playbackServiceSelectSecondarySubtitleHandler.ServeHTTP(w, r)
-		case PlaybackServiceListIntrosProcedure:
-			playbackServiceListIntrosHandler.ServeHTTP(w, r)
-		case PlaybackServiceListMediaSourcesProcedure:
-			playbackServiceListMediaSourcesHandler.ServeHTTP(w, r)
-		case PlaybackServiceGetTranscodingSettingsProcedure:
-			playbackServiceGetTranscodingSettingsHandler.ServeHTTP(w, r)
-		case PlaybackServiceUpdateTranscodingSettingsProcedure:
-			playbackServiceUpdateTranscodingSettingsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedPlaybackServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedPlaybackServiceHandler struct{}
 
 func (UnimplementedPlaybackServiceHandler) StartPlayback(context.Context, *v1.StartPlaybackRequest) (*v1.StartPlaybackResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.playback.v1.PlaybackService.StartPlayback is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.playback.v1.PlaybackService.StartPlayback is not implemented")
 }
 
 func (UnimplementedPlaybackServiceHandler) ReportProgress(context.Context, *v1.ReportProgressRequest) (*v1.ReportProgressResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.playback.v1.PlaybackService.ReportProgress is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.playback.v1.PlaybackService.ReportProgress is not implemented")
 }
 
 func (UnimplementedPlaybackServiceHandler) StopPlayback(context.Context, *v1.StopPlaybackRequest) (*v1.StopPlaybackResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.playback.v1.PlaybackService.StopPlayback is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.playback.v1.PlaybackService.StopPlayback is not implemented")
 }
 
 func (UnimplementedPlaybackServiceHandler) SelectSecondarySubtitle(context.Context, *v1.SelectSecondarySubtitleRequest) (*v1.SelectSecondarySubtitleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.playback.v1.PlaybackService.SelectSecondarySubtitle is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.playback.v1.PlaybackService.SelectSecondarySubtitle is not implemented")
 }
 
 func (UnimplementedPlaybackServiceHandler) ListIntros(context.Context, *v1.ListIntrosRequest) (*v1.ListIntrosResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.playback.v1.PlaybackService.ListIntros is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.playback.v1.PlaybackService.ListIntros is not implemented")
 }
 
 func (UnimplementedPlaybackServiceHandler) ListMediaSources(context.Context, *v1.ListMediaSourcesRequest) (*v1.ListMediaSourcesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.playback.v1.PlaybackService.ListMediaSources is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.playback.v1.PlaybackService.ListMediaSources is not implemented")
 }
 
 func (UnimplementedPlaybackServiceHandler) GetTranscodingSettings(context.Context, *v1.GetTranscodingSettingsRequest) (*v1.GetTranscodingSettingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.playback.v1.PlaybackService.GetTranscodingSettings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.playback.v1.PlaybackService.GetTranscodingSettings is not implemented")
 }
 
 func (UnimplementedPlaybackServiceHandler) UpdateTranscodingSettings(context.Context, *v1.UpdateTranscodingSettingsRequest) (*v1.UpdateTranscodingSettingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.playback.v1.PlaybackService.UpdateTranscodingSettings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.playback.v1.PlaybackService.UpdateTranscodingSettings is not implemented")
 }
+
+type playbackServiceClient struct {
+	client *connect.Client
+}
+
+func (c *playbackServiceClient) StartPlayback(ctx context.Context, req *v1.StartPlaybackRequest) (*v1.StartPlaybackResponse, error) {
+	var res v1.StartPlaybackResponse
+	if err := c.client.CallUnary(ctx, playbackServiceStartPlaybackSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *playbackServiceClient) ReportProgress(ctx context.Context, req *v1.ReportProgressRequest) (*v1.ReportProgressResponse, error) {
+	var res v1.ReportProgressResponse
+	if err := c.client.CallUnary(ctx, playbackServiceReportProgressSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *playbackServiceClient) StopPlayback(ctx context.Context, req *v1.StopPlaybackRequest) (*v1.StopPlaybackResponse, error) {
+	var res v1.StopPlaybackResponse
+	if err := c.client.CallUnary(ctx, playbackServiceStopPlaybackSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *playbackServiceClient) SelectSecondarySubtitle(ctx context.Context, req *v1.SelectSecondarySubtitleRequest) (*v1.SelectSecondarySubtitleResponse, error) {
+	var res v1.SelectSecondarySubtitleResponse
+	if err := c.client.CallUnary(ctx, playbackServiceSelectSecondarySubtitleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *playbackServiceClient) ListIntros(ctx context.Context, req *v1.ListIntrosRequest) (*v1.ListIntrosResponse, error) {
+	var res v1.ListIntrosResponse
+	if err := c.client.CallUnary(ctx, playbackServiceListIntrosSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *playbackServiceClient) ListMediaSources(ctx context.Context, req *v1.ListMediaSourcesRequest) (*v1.ListMediaSourcesResponse, error) {
+	var res v1.ListMediaSourcesResponse
+	if err := c.client.CallUnary(ctx, playbackServiceListMediaSourcesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *playbackServiceClient) GetTranscodingSettings(ctx context.Context, req *v1.GetTranscodingSettingsRequest) (*v1.GetTranscodingSettingsResponse, error) {
+	var res v1.GetTranscodingSettingsResponse
+	if err := c.client.CallUnary(ctx, playbackServiceGetTranscodingSettingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *playbackServiceClient) UpdateTranscodingSettings(ctx context.Context, req *v1.UpdateTranscodingSettingsRequest) (*v1.UpdateTranscodingSettingsResponse, error) {
+	var res v1.UpdateTranscodingSettingsResponse
+	if err := c.client.CallUnary(ctx, playbackServiceUpdateTranscodingSettingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type playbackServiceHandler struct{ svc PlaybackServiceHandler }
+
+func (h playbackServiceHandler) startPlayback(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StartPlaybackRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.StartPlayback(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h playbackServiceHandler) reportProgress(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ReportProgressRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ReportProgress(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h playbackServiceHandler) stopPlayback(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StopPlaybackRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.StopPlayback(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h playbackServiceHandler) selectSecondarySubtitle(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SelectSecondarySubtitleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SelectSecondarySubtitle(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h playbackServiceHandler) listIntros(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListIntrosRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListIntros(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h playbackServiceHandler) listMediaSources(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListMediaSourcesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListMediaSources(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h playbackServiceHandler) getTranscodingSettings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetTranscodingSettingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetTranscodingSettings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h playbackServiceHandler) updateTranscodingSettings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateTranscodingSettingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateTranscodingSettings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+var (
+	playQueueServiceGetPlayQueueSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_playback_v1_playback_proto.Services().ByName("PlayQueueService").Methods().ByName("GetPlayQueue"),
+			Procedure:        PlayQueueServiceGetPlayQueueProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	playQueueServiceSavePlayQueueSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_playback_v1_playback_proto.Services().ByName("PlayQueueService").Methods().ByName("SavePlayQueue"),
+			Procedure:  PlayQueueServiceSavePlayQueueProcedure,
+		}
+	})
+	playQueueServiceClearPlayQueueSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_playback_v1_playback_proto.Services().ByName("PlayQueueService").Methods().ByName("ClearPlayQueue"),
+			Procedure:  PlayQueueServiceClearPlayQueueProcedure,
+		}
+	})
+)
 
 // PlayQueueServiceClient is a client for the mavio.playback.v1.PlayQueueService service.
 type PlayQueueServiceClient interface {
@@ -416,70 +448,9 @@ type PlayQueueServiceClient interface {
 }
 
 // NewPlayQueueServiceClient constructs a client for the mavio.playback.v1.PlayQueueService service.
-// By default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped
-// responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewPlayQueueServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) PlayQueueServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	playQueueServiceMethods := v1.File_mavio_playback_v1_playback_proto.Services().ByName("PlayQueueService").Methods()
-	return &playQueueServiceClient{
-		getPlayQueue: connect.NewClient[v1.GetPlayQueueRequest, v1.GetPlayQueueResponse](
-			httpClient,
-			baseURL+PlayQueueServiceGetPlayQueueProcedure,
-			connect.WithSchema(playQueueServiceMethods.ByName("GetPlayQueue")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		savePlayQueue: connect.NewClient[v1.SavePlayQueueRequest, v1.SavePlayQueueResponse](
-			httpClient,
-			baseURL+PlayQueueServiceSavePlayQueueProcedure,
-			connect.WithSchema(playQueueServiceMethods.ByName("SavePlayQueue")),
-			connect.WithClientOptions(opts...),
-		),
-		clearPlayQueue: connect.NewClient[v1.ClearPlayQueueRequest, v1.ClearPlayQueueResponse](
-			httpClient,
-			baseURL+PlayQueueServiceClearPlayQueueProcedure,
-			connect.WithSchema(playQueueServiceMethods.ByName("ClearPlayQueue")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// playQueueServiceClient implements PlayQueueServiceClient.
-type playQueueServiceClient struct {
-	getPlayQueue   *connect.Client[v1.GetPlayQueueRequest, v1.GetPlayQueueResponse]
-	savePlayQueue  *connect.Client[v1.SavePlayQueueRequest, v1.SavePlayQueueResponse]
-	clearPlayQueue *connect.Client[v1.ClearPlayQueueRequest, v1.ClearPlayQueueResponse]
-}
-
-// GetPlayQueue calls mavio.playback.v1.PlayQueueService.GetPlayQueue.
-func (c *playQueueServiceClient) GetPlayQueue(ctx context.Context, req *v1.GetPlayQueueRequest) (*v1.GetPlayQueueResponse, error) {
-	response, err := c.getPlayQueue.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SavePlayQueue calls mavio.playback.v1.PlayQueueService.SavePlayQueue.
-func (c *playQueueServiceClient) SavePlayQueue(ctx context.Context, req *v1.SavePlayQueueRequest) (*v1.SavePlayQueueResponse, error) {
-	response, err := c.savePlayQueue.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ClearPlayQueue calls mavio.playback.v1.PlayQueueService.ClearPlayQueue.
-func (c *playQueueServiceClient) ClearPlayQueue(ctx context.Context, req *v1.ClearPlayQueueRequest) (*v1.ClearPlayQueueResponse, error) {
-	response, err := c.clearPlayQueue.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// Multiple service clients may share a single connect.Client.
+func NewPlayQueueServiceClient(client *connect.Client) PlayQueueServiceClient {
+	return &playQueueServiceClient{client: client}
 }
 
 // PlayQueueServiceHandler is an implementation of the mavio.playback.v1.PlayQueueService service.
@@ -489,57 +460,94 @@ type PlayQueueServiceHandler interface {
 	ClearPlayQueue(context.Context, *v1.ClearPlayQueueRequest) (*v1.ClearPlayQueueResponse, error)
 }
 
-// NewPlayQueueServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewPlayQueueServiceHandler(svc PlayQueueServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	playQueueServiceMethods := v1.File_mavio_playback_v1_playback_proto.Services().ByName("PlayQueueService").Methods()
-	playQueueServiceGetPlayQueueHandler := connect.NewUnaryHandlerSimple(
-		PlayQueueServiceGetPlayQueueProcedure,
-		svc.GetPlayQueue,
-		connect.WithSchema(playQueueServiceMethods.ByName("GetPlayQueue")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterPlayQueueServiceHandler registers svc as the mavio.playback.v1.PlayQueueService
+// implementation on server.
+func RegisterPlayQueueServiceHandler(server *connect.Server, svc PlayQueueServiceHandler) {
+	adapter := playQueueServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: playQueueServiceGetPlayQueueSpec(), Handler: adapter.getPlayQueue},
+		connect.Method{Spec: playQueueServiceSavePlayQueueSpec(), Handler: adapter.savePlayQueue},
+		connect.Method{Spec: playQueueServiceClearPlayQueueSpec(), Handler: adapter.clearPlayQueue},
 	)
-	playQueueServiceSavePlayQueueHandler := connect.NewUnaryHandlerSimple(
-		PlayQueueServiceSavePlayQueueProcedure,
-		svc.SavePlayQueue,
-		connect.WithSchema(playQueueServiceMethods.ByName("SavePlayQueue")),
-		connect.WithHandlerOptions(opts...),
-	)
-	playQueueServiceClearPlayQueueHandler := connect.NewUnaryHandlerSimple(
-		PlayQueueServiceClearPlayQueueProcedure,
-		svc.ClearPlayQueue,
-		connect.WithSchema(playQueueServiceMethods.ByName("ClearPlayQueue")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.playback.v1.PlayQueueService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case PlayQueueServiceGetPlayQueueProcedure:
-			playQueueServiceGetPlayQueueHandler.ServeHTTP(w, r)
-		case PlayQueueServiceSavePlayQueueProcedure:
-			playQueueServiceSavePlayQueueHandler.ServeHTTP(w, r)
-		case PlayQueueServiceClearPlayQueueProcedure:
-			playQueueServiceClearPlayQueueHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedPlayQueueServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedPlayQueueServiceHandler struct{}
 
 func (UnimplementedPlayQueueServiceHandler) GetPlayQueue(context.Context, *v1.GetPlayQueueRequest) (*v1.GetPlayQueueResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.playback.v1.PlayQueueService.GetPlayQueue is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.playback.v1.PlayQueueService.GetPlayQueue is not implemented")
 }
 
 func (UnimplementedPlayQueueServiceHandler) SavePlayQueue(context.Context, *v1.SavePlayQueueRequest) (*v1.SavePlayQueueResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.playback.v1.PlayQueueService.SavePlayQueue is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.playback.v1.PlayQueueService.SavePlayQueue is not implemented")
 }
 
 func (UnimplementedPlayQueueServiceHandler) ClearPlayQueue(context.Context, *v1.ClearPlayQueueRequest) (*v1.ClearPlayQueueResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.playback.v1.PlayQueueService.ClearPlayQueue is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.playback.v1.PlayQueueService.ClearPlayQueue is not implemented")
+}
+
+type playQueueServiceClient struct {
+	client *connect.Client
+}
+
+func (c *playQueueServiceClient) GetPlayQueue(ctx context.Context, req *v1.GetPlayQueueRequest) (*v1.GetPlayQueueResponse, error) {
+	var res v1.GetPlayQueueResponse
+	if err := c.client.CallUnary(ctx, playQueueServiceGetPlayQueueSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *playQueueServiceClient) SavePlayQueue(ctx context.Context, req *v1.SavePlayQueueRequest) (*v1.SavePlayQueueResponse, error) {
+	var res v1.SavePlayQueueResponse
+	if err := c.client.CallUnary(ctx, playQueueServiceSavePlayQueueSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *playQueueServiceClient) ClearPlayQueue(ctx context.Context, req *v1.ClearPlayQueueRequest) (*v1.ClearPlayQueueResponse, error) {
+	var res v1.ClearPlayQueueResponse
+	if err := c.client.CallUnary(ctx, playQueueServiceClearPlayQueueSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type playQueueServiceHandler struct{ svc PlayQueueServiceHandler }
+
+func (h playQueueServiceHandler) getPlayQueue(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetPlayQueueRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetPlayQueue(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h playQueueServiceHandler) savePlayQueue(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SavePlayQueueRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SavePlayQueue(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h playQueueServiceHandler) clearPlayQueue(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ClearPlayQueueRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ClearPlayQueue(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

@@ -8,6 +8,7 @@ package acquisitionv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -5663,7 +5664,7 @@ var File_mavio_acquisition_v1_download_proto protoreflect.FileDescriptor
 
 const file_mavio_acquisition_v1_download_proto_rawDesc = "" +
 	"\n" +
-	"#mavio/acquisition/v1/download.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"mavio/acquisition/v1/release.proto\"\xc6\x03\n" +
+	"#mavio/acquisition/v1/download.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"mavio/acquisition/v1/release.proto\"\xc6\x03\n" +
 	"\x0eDownloadClient\x12\x1b\n" +
 	"\tplugin_id\x18\x01 \x01(\tR\bpluginId\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x12\n" +
@@ -5891,22 +5892,22 @@ const file_mavio_acquisition_v1_download_proto_rawDesc = "" +
 	"ImportMode\x12\x1b\n" +
 	"\x17IMPORT_MODE_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10IMPORT_MODE_MOVE\x10\x01\x12\x14\n" +
-	"\x10IMPORT_MODE_COPY\x10\x022\xfb\v\n" +
-	"\x0fDownloadService\x12\x7f\n" +
-	"\x13ListDownloadClients\x120.mavio.acquisition.v1.ListDownloadClientsRequest\x1a1.mavio.acquisition.v1.ListDownloadClientsResponse\"\x03\x90\x02\x01\x12b\n" +
-	"\vGrabRelease\x12(.mavio.acquisition.v1.GrabReleaseRequest\x1a).mavio.acquisition.v1.GrabReleaseResponse\x12a\n" +
-	"\tListQueue\x12&.mavio.acquisition.v1.ListQueueRequest\x1a'.mavio.acquisition.v1.ListQueueResponse\"\x03\x90\x02\x01\x12n\n" +
-	"\x0fRemoveFromQueue\x12,.mavio.acquisition.v1.RemoveFromQueueRequest\x1a-.mavio.acquisition.v1.RemoveFromQueueResponse\x12g\n" +
-	"\vListHistory\x12(.mavio.acquisition.v1.ListHistoryRequest\x1a).mavio.acquisition.v1.ListHistoryResponse\"\x03\x90\x02\x01\x12_\n" +
+	"\x10IMPORT_MODE_COPY\x10\x022\x8c\x10\n" +
+	"\x0fDownloadService\x12\x9c\x01\n" +
+	"\x13ListDownloadClients\x120.mavio.acquisition.v1.ListDownloadClientsRequest\x1a1.mavio.acquisition.v1.ListDownloadClientsResponse\" \x82\xd3\xe4\x93\x02\x17\x12\x15/v1/downloads/clients\x90\x02\x01\x12\x81\x01\n" +
+	"\vGrabRelease\x12(.mavio.acquisition.v1.GrabReleaseRequest\x1a).mavio.acquisition.v1.GrabReleaseResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/downloads:grab\x12|\n" +
+	"\tListQueue\x12&.mavio.acquisition.v1.ListQueueRequest\x1a'.mavio.acquisition.v1.ListQueueResponse\"\x1e\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/downloads/queue\x90\x02\x01\x12\x90\x01\n" +
+	"\x0fRemoveFromQueue\x12,.mavio.acquisition.v1.RemoveFromQueueRequest\x1a-.mavio.acquisition.v1.RemoveFromQueueResponse\" \x82\xd3\xe4\x93\x02\x1a*\x18/v1/downloads/queue/{id}\x12\x84\x01\n" +
+	"\vListHistory\x12(.mavio.acquisition.v1.ListHistoryRequest\x1a).mavio.acquisition.v1.ListHistoryResponse\" \x82\xd3\xe4\x93\x02\x17\x12\x15/v1/downloads/history\x90\x02\x01\x12\x9f\x01\n" +
 	"\n" +
-	"MarkFailed\x12'.mavio.acquisition.v1.MarkFailedRequest\x1a(.mavio.acquisition.v1.MarkFailedResponse\x12m\n" +
-	"\rListBlocklist\x12*.mavio.acquisition.v1.ListBlocklistRequest\x1a+.mavio.acquisition.v1.ListBlocklistResponse\"\x03\x90\x02\x01\x12s\n" +
-	"\x0fDeleteBlocklist\x12,.mavio.acquisition.v1.DeleteBlocklistRequest\x1a-.mavio.acquisition.v1.DeleteBlocklistResponse\"\x03\x90\x02\x02\x12v\n" +
-	"\x10ListManualImport\x12-.mavio.acquisition.v1.ListManualImportRequest\x1a..mavio.acquisition.v1.ListManualImportResponse\"\x03\x90\x02\x01\x12e\n" +
-	"\fManualImport\x12).mavio.acquisition.v1.ManualImportRequest\x1a*.mavio.acquisition.v1.ManualImportResponse\x12\x88\x01\n" +
-	"\x16ListUntrackedDownloads\x123.mavio.acquisition.v1.ListUntrackedDownloadsRequest\x1a4.mavio.acquisition.v1.ListUntrackedDownloadsResponse\"\x03\x90\x02\x01\x12\x88\x01\n" +
-	"\x16GetDownloadClientPaths\x123.mavio.acquisition.v1.GetDownloadClientPathsRequest\x1a4.mavio.acquisition.v1.GetDownloadClientPathsResponse\"\x03\x90\x02\x01\x12\x8c\x01\n" +
-	"\x19UpdateDownloadClientPaths\x126.mavio.acquisition.v1.UpdateDownloadClientPathsRequest\x1a7.mavio.acquisition.v1.UpdateDownloadClientPathsResponseB\xea\x01\n" +
+	"MarkFailed\x12'.mavio.acquisition.v1.MarkFailedRequest\x1a(.mavio.acquisition.v1.MarkFailedResponse\">\x82\xd3\xe4\x93\x028:\x01*\"3/v1/downloads/history/{history_event_id}:markFailed\x12\x8c\x01\n" +
+	"\rListBlocklist\x12*.mavio.acquisition.v1.ListBlocklistRequest\x1a+.mavio.acquisition.v1.ListBlocklistResponse\"\"\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/downloads/blocklist\x90\x02\x01\x12\xa1\x01\n" +
+	"\x0fDeleteBlocklist\x12,.mavio.acquisition.v1.DeleteBlocklistRequest\x1a-.mavio.acquisition.v1.DeleteBlocklistResponse\"1\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/downloads/blocklist:batchDelete\x90\x02\x02\x12\x99\x01\n" +
+	"\x10ListManualImport\x12-.mavio.acquisition.v1.ListManualImportRequest\x1a..mavio.acquisition.v1.ListManualImportResponse\"&\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/downloads/manual-import\x90\x02\x01\x12\x8d\x01\n" +
+	"\fManualImport\x12).mavio.acquisition.v1.ManualImportRequest\x1a*.mavio.acquisition.v1.ManualImportResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/v1/downloads/manual-import\x12\xa7\x01\n" +
+	"\x16ListUntrackedDownloads\x123.mavio.acquisition.v1.ListUntrackedDownloadsRequest\x1a4.mavio.acquisition.v1.ListUntrackedDownloadsResponse\"\"\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/downloads/untracked\x90\x02\x01\x12\xc3\x01\n" +
+	"\x16GetDownloadClientPaths\x123.mavio.acquisition.v1.GetDownloadClientPathsRequest\x1a4.mavio.acquisition.v1.GetDownloadClientPathsResponse\">\x82\xd3\xe4\x93\x025\x123/v1/downloads/clients/{plugin_id}/{client_id}/paths\x90\x02\x01\x12\xcc\x01\n" +
+	"\x19UpdateDownloadClientPaths\x126.mavio.acquisition.v1.UpdateDownloadClientPathsRequest\x1a7.mavio.acquisition.v1.UpdateDownloadClientPathsResponse\">\x82\xd3\xe4\x93\x028:\x01*\x1a3/v1/downloads/clients/{plugin_id}/{client_id}/pathsB\xea\x01\n" +
 	"\x18com.mavio.acquisition.v1B\rDownloadProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\beditionsp\xe8\a"
 
 var file_mavio_acquisition_v1_download_proto_enumTypes = make([]protoimpl.EnumInfo, 4)

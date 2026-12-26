@@ -10,6 +10,7 @@ import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v11 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -6724,7 +6725,7 @@ var File_mavio_acquisition_v1_discover_proto protoreflect.FileDescriptor
 
 const file_mavio_acquisition_v1_discover_proto_rawDesc = "" +
 	"\n" +
-	"#mavio/acquisition/v1/discover.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a&mavio/acquisition/v1/import_list.proto\x1a\"mavio/acquisition/v1/profile.proto\x1a\"mavio/acquisition/v1/request.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1fmavio/plugin/v1/discovery.proto\x1a\x1emavio/plugin/v1/metadata.proto\x1a\x1dmavio/plugin/v1/ratings.proto\"1\n" +
+	"#mavio/acquisition/v1/discover.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a&mavio/acquisition/v1/import_list.proto\x1a\"mavio/acquisition/v1/profile.proto\x1a\"mavio/acquisition/v1/request.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1fmavio/plugin/v1/discovery.proto\x1a\x1emavio/plugin/v1/metadata.proto\x1a\x1dmavio/plugin/v1/ratings.proto\"1\n" +
 	"\x13ListCatalogsRequest\x12\x1a\n" +
 	"\blanguage\x18\x01 \x01(\tR\blanguage\"Q\n" +
 	"\x14ListCatalogsResponse\x129\n" +
@@ -7004,19 +7005,19 @@ const file_mavio_acquisition_v1_discover_proto_rawDesc = "" +
 	" MEDIA_STATUS_PARTIALLY_AVAILABLE\x10\x03\x12\x1a\n" +
 	"\x16MEDIA_STATUS_AVAILABLE\x10\x04\x12\x1c\n" +
 	"\x18MEDIA_STATUS_BLOCKLISTED\x10\x05\x12\x18\n" +
-	"\x14MEDIA_STATUS_DELETED\x10\x062\x99\b\n" +
-	"\x0fDiscoverService\x12j\n" +
-	"\fListCatalogs\x12).mavio.acquisition.v1.ListCatalogsRequest\x1a*.mavio.acquisition.v1.ListCatalogsResponse\"\x03\x90\x02\x01\x12^\n" +
-	"\bDiscover\x12%.mavio.acquisition.v1.DiscoverRequest\x1a&.mavio.acquisition.v1.DiscoverResponse\"\x03\x90\x02\x01\x12v\n" +
-	"\x10ListFilterValues\x12-.mavio.acquisition.v1.ListFilterValuesRequest\x1a..mavio.acquisition.v1.ListFilterValuesResponse\"\x03\x90\x02\x01\x12j\n" +
-	"\fSearchTitles\x12).mavio.acquisition.v1.SearchTitlesRequest\x1a*.mavio.acquisition.v1.SearchTitlesResponse\"\x03\x90\x02\x01\x12[\n" +
-	"\aFindJAV\x12$.mavio.acquisition.v1.FindJAVRequest\x1a%.mavio.acquisition.v1.FindJAVResponse\"\x03\x90\x02\x01\x12^\n" +
-	"\bGetTitle\x12%.mavio.acquisition.v1.GetTitleRequest\x1a&.mavio.acquisition.v1.GetTitleResponse\"\x03\x90\x02\x01\x12a\n" +
-	"\tGetSeason\x12&.mavio.acquisition.v1.GetSeasonRequest\x1a'.mavio.acquisition.v1.GetSeasonResponse\"\x03\x90\x02\x01\x12a\n" +
-	"\tGetPerson\x12&.mavio.acquisition.v1.GetPersonRequest\x1a'.mavio.acquisition.v1.GetPersonResponse\"\x03\x90\x02\x01\x12m\n" +
-	"\rGetCollection\x12*.mavio.acquisition.v1.GetCollectionRequest\x1a+.mavio.acquisition.v1.GetCollectionResponse\"\x03\x90\x02\x01\x12d\n" +
+	"\x14MEDIA_STATUS_DELETED\x10\x062\x90\v\n" +
+	"\x0fDiscoverService\x12\x87\x01\n" +
+	"\fListCatalogs\x12).mavio.acquisition.v1.ListCatalogsRequest\x1a*.mavio.acquisition.v1.ListCatalogsResponse\" \x82\xd3\xe4\x93\x02\x17\x12\x15/v1/discover/catalogs\x90\x02\x01\x12r\n" +
+	"\bDiscover\x12%.mavio.acquisition.v1.DiscoverRequest\x1a&.mavio.acquisition.v1.DiscoverResponse\"\x17\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/discover\x90\x02\x01\x12\x98\x01\n" +
+	"\x10ListFilterValues\x12-.mavio.acquisition.v1.ListFilterValuesRequest\x1a..mavio.acquisition.v1.ListFilterValuesResponse\"%\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/discover/filter-values\x90\x02\x01\x12\x85\x01\n" +
+	"\fSearchTitles\x12).mavio.acquisition.v1.SearchTitlesRequest\x1a*.mavio.acquisition.v1.SearchTitlesResponse\"\x1e\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/discover/search\x90\x02\x01\x12s\n" +
+	"\aFindJAV\x12$.mavio.acquisition.v1.FindJAVRequest\x1a%.mavio.acquisition.v1.FindJAVResponse\"\x1b\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/discover/jav\x90\x02\x01\x12\x83\x01\n" +
+	"\bGetTitle\x12%.mavio.acquisition.v1.GetTitleRequest\x1a&.mavio.acquisition.v1.GetTitleResponse\"(\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/discover/titles/{tmdb_id}\x90\x02\x01\x12\x9e\x01\n" +
+	"\tGetSeason\x12&.mavio.acquisition.v1.GetSeasonRequest\x1a'.mavio.acquisition.v1.GetSeasonResponse\"@\x82\xd3\xe4\x93\x027\x125/v1/discover/series/{tmdb_id}/seasons/{season_number}\x90\x02\x01\x12\x86\x01\n" +
+	"\tGetPerson\x12&.mavio.acquisition.v1.GetPersonRequest\x1a'.mavio.acquisition.v1.GetPersonResponse\"(\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/discover/people/{tmdb_id}\x90\x02\x01\x12\xa2\x01\n" +
+	"\rGetCollection\x12*.mavio.acquisition.v1.GetCollectionRequest\x1a+.mavio.acquisition.v1.GetCollectionResponse\"8\x82\xd3\xe4\x93\x02/\x12-/v1/discover/collections/{tmdb_collection_id}\x90\x02\x01\x12\x91\x01\n" +
 	"\n" +
-	"GetRatings\x12'.mavio.acquisition.v1.GetRatingsRequest\x1a(.mavio.acquisition.v1.GetRatingsResponse\"\x03\x90\x02\x01B\xea\x01\n" +
+	"GetRatings\x12'.mavio.acquisition.v1.GetRatingsRequest\x1a(.mavio.acquisition.v1.GetRatingsResponse\"0\x82\xd3\xe4\x93\x02'\x12%/v1/discover/titles/{tmdb_id}/ratings\x90\x02\x01B\xea\x01\n" +
 	"\x18com.mavio.acquisition.v1B\rDiscoverProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\beditionsp\xe8\a"
 
 var file_mavio_acquisition_v1_discover_proto_enumTypes = make([]protoimpl.EnumInfo, 1)

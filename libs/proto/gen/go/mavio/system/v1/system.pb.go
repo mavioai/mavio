@@ -8,6 +8,7 @@ package systemv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -3133,7 +3134,7 @@ var File_mavio_system_v1_system_proto protoreflect.FileDescriptor
 
 const file_mavio_system_v1_system_proto_rawDesc = "" +
 	"\n" +
-	"\x1cmavio/system/v1/system.proto\x12\x0fmavio.system.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x12\n" +
+	"\x1cmavio/system/v1/system.proto\x12\x0fmavio.system.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x12\n" +
 	"\x10GetHealthRequest\"\xbe\x01\n" +
 	"\x11GetHealthResponse\x12A\n" +
 	"\x06status\x18\x01 \x01(\x0e2).mavio.system.v1.GetHealthResponse.StatusR\x06status\x12\x18\n" +
@@ -3250,15 +3251,15 @@ const file_mavio_system_v1_system_proto_rawDesc = "" +
 	"\x0fLOG_LEVEL_DEBUG\x10\x01\x12\x12\n" +
 	"\x0eLOG_LEVEL_INFO\x10\x02\x12\x12\n" +
 	"\x0eLOG_LEVEL_WARN\x10\x03\x12\x13\n" +
-	"\x0fLOG_LEVEL_ERROR\x10\x042\xde\x05\n" +
-	"\rSystemService\x12W\n" +
-	"\tGetHealth\x12!.mavio.system.v1.GetHealthRequest\x1a\".mavio.system.v1.GetHealthResponse\"\x03\x90\x02\x01\x12c\n" +
-	"\rGetSystemInfo\x12%.mavio.system.v1.GetSystemInfoRequest\x1a&.mavio.system.v1.GetSystemInfoResponse\"\x03\x90\x02\x01\x12c\n" +
-	"\rGetSystemLoad\x12%.mavio.system.v1.GetSystemLoadRequest\x1a&.mavio.system.v1.GetSystemLoadResponse\"\x03\x90\x02\x01\x12r\n" +
-	"\x12GetGeneralSettings\x12*.mavio.system.v1.GetGeneralSettingsRequest\x1a+.mavio.system.v1.GetGeneralSettingsResponse\"\x03\x90\x02\x01\x12{\n" +
-	"\x15UpdateGeneralSettings\x12-.mavio.system.v1.UpdateGeneralSettingsRequest\x1a..mavio.system.v1.UpdateGeneralSettingsResponse\"\x03\x90\x02\x02\x12c\n" +
-	"\rListDirectory\x12%.mavio.system.v1.ListDirectoryRequest\x1a&.mavio.system.v1.ListDirectoryResponse\"\x03\x90\x02\x01\x12T\n" +
-	"\bListLogs\x12 .mavio.system.v1.ListLogsRequest\x1a!.mavio.system.v1.ListLogsResponse\"\x03\x90\x02\x01B\xc5\x01\n" +
+	"\x0fLOG_LEVEL_ERROR\x10\x042\xa3\a\n" +
+	"\rSystemService\x12p\n" +
+	"\tGetHealth\x12!.mavio.system.v1.GetHealthRequest\x1a\".mavio.system.v1.GetHealthResponse\"\x1c\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/system/health\x90\x02\x01\x12z\n" +
+	"\rGetSystemInfo\x12%.mavio.system.v1.GetSystemInfoRequest\x1a&.mavio.system.v1.GetSystemInfoResponse\"\x1a\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/system/info\x90\x02\x01\x12z\n" +
+	"\rGetSystemLoad\x12%.mavio.system.v1.GetSystemLoadRequest\x1a&.mavio.system.v1.GetSystemLoadResponse\"\x1a\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/system/load\x90\x02\x01\x12\x95\x01\n" +
+	"\x12GetGeneralSettings\x12*.mavio.system.v1.GetGeneralSettingsRequest\x1a+.mavio.system.v1.GetGeneralSettingsResponse\"&\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/system/settings/general\x90\x02\x01\x12\xa1\x01\n" +
+	"\x15UpdateGeneralSettings\x12-.mavio.system.v1.UpdateGeneralSettingsRequest\x1a..mavio.system.v1.UpdateGeneralSettingsResponse\")\x82\xd3\xe4\x93\x02 :\x01*\x1a\x1b/v1/system/settings/general\x90\x02\x02\x12\x7f\n" +
+	"\rListDirectory\x12%.mavio.system.v1.ListDirectoryRequest\x1a&.mavio.system.v1.ListDirectoryResponse\"\x1f\x82\xd3\xe4\x93\x02\x16\x12\x14/v1/system/directory\x90\x02\x01\x12k\n" +
+	"\bListLogs\x12 .mavio.system.v1.ListLogsRequest\x1a!.mavio.system.v1.ListLogsResponse\"\x1a\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/system/logs\x90\x02\x01B\xc5\x01\n" +
 	"\x13com.mavio.system.v1B\vSystemProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1;systemv1\xa2\x02\x03MSX\xaa\x02\x0fMavio.System.V1\xca\x02\x0fMavio\\System\\V1\xe2\x02\x1bMavio\\System\\V1\\GPBMetadata\xea\x02\x11Mavio::System::V1b\beditionsp\xe8\a"
 
 var file_mavio_system_v1_system_proto_enumTypes = make([]protoimpl.EnumInfo, 2)

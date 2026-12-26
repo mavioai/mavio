@@ -8,6 +8,7 @@ package acquisitionv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -14017,7 +14018,7 @@ var File_mavio_acquisition_v1_subtitle_proto protoreflect.FileDescriptor
 
 const file_mavio_acquisition_v1_subtitle_proto_rawDesc = "" +
 	"\n" +
-	"#mavio/acquisition/v1/subtitle.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x80\x01\n" +
+	"#mavio/acquisition/v1/subtitle.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x80\x01\n" +
 	"\x14SubtitleLanguageSpec\x12%\n" +
 	"\blanguage\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x02\x18#R\blanguage\x12\x16\n" +
 	"\x06forced\x18\x02 \x01(\bR\x06forced\x12)\n" +
@@ -14547,41 +14548,41 @@ const file_mavio_acquisition_v1_subtitle_proto_rawDesc = "" +
 	"\x18SUBTITLE_ACTION_UPLOADED\x10\x05\x12\x1a\n" +
 	"\x16SUBTITLE_ACTION_SYNCED\x10\x06\x12\x1d\n" +
 	"\x19SUBTITLE_ACTION_EXTRACTED\x10\a\x12\x1e\n" +
-	"\x1aSUBTITLE_ACTION_TRANSLATED\x10\b2\xf5!\n" +
-	"\x0fSubtitleService\x12\x82\x01\n" +
-	"\x14ListSubtitleProfiles\x121.mavio.acquisition.v1.ListSubtitleProfilesRequest\x1a2.mavio.acquisition.v1.ListSubtitleProfilesResponse\"\x03\x90\x02\x01\x12\x80\x01\n" +
-	"\x15CreateSubtitleProfile\x122.mavio.acquisition.v1.CreateSubtitleProfileRequest\x1a3.mavio.acquisition.v1.CreateSubtitleProfileResponse\x12\x85\x01\n" +
-	"\x15UpdateSubtitleProfile\x122.mavio.acquisition.v1.UpdateSubtitleProfileRequest\x1a3.mavio.acquisition.v1.UpdateSubtitleProfileResponse\"\x03\x90\x02\x02\x12\x85\x01\n" +
-	"\x15DeleteSubtitleProfile\x122.mavio.acquisition.v1.DeleteSubtitleProfileRequest\x1a3.mavio.acquisition.v1.DeleteSubtitleProfileResponse\"\x03\x90\x02\x02\x12\x85\x01\n" +
-	"\x15AssignSubtitleProfile\x122.mavio.acquisition.v1.AssignSubtitleProfileRequest\x1a3.mavio.acquisition.v1.AssignSubtitleProfileResponse\"\x03\x90\x02\x02\x12\xa0\x01\n" +
-	"\x1eListSubtitleProfileAssignments\x12;.mavio.acquisition.v1.ListSubtitleProfileAssignmentsRequest\x1a<.mavio.acquisition.v1.ListSubtitleProfileAssignmentsResponse\"\x03\x90\x02\x01\x12\x7f\n" +
-	"\x13GetSubtitleSettings\x120.mavio.acquisition.v1.GetSubtitleSettingsRequest\x1a1.mavio.acquisition.v1.GetSubtitleSettingsResponse\"\x03\x90\x02\x01\x12\x88\x01\n" +
-	"\x16UpdateSubtitleSettings\x123.mavio.acquisition.v1.UpdateSubtitleSettingsRequest\x1a4.mavio.acquisition.v1.UpdateSubtitleSettingsResponse\"\x03\x90\x02\x02\x12\x85\x01\n" +
-	"\x15ListSubtitleProviders\x122.mavio.acquisition.v1.ListSubtitleProvidersRequest\x1a3.mavio.acquisition.v1.ListSubtitleProvidersResponse\"\x03\x90\x02\x01\x12\x7f\n" +
-	"\x13ListWantedSubtitles\x120.mavio.acquisition.v1.ListWantedSubtitlesRequest\x1a1.mavio.acquisition.v1.ListWantedSubtitlesResponse\"\x03\x90\x02\x01\x12\x80\x01\n" +
-	"\x15SearchWantedSubtitles\x122.mavio.acquisition.v1.SearchWantedSubtitlesRequest\x1a3.mavio.acquisition.v1.SearchWantedSubtitlesResponse\x12q\n" +
-	"\x10UpgradeSubtitles\x12-.mavio.acquisition.v1.UpgradeSubtitlesRequest\x1a..mavio.acquisition.v1.UpgradeSubtitlesResponse\x12v\n" +
-	"\x10GetItemSubtitles\x12-.mavio.acquisition.v1.GetItemSubtitlesRequest\x1a..mavio.acquisition.v1.GetItemSubtitlesResponse\"\x03\x90\x02\x01\x12\x7f\n" +
-	"\x13SearchItemSubtitles\x120.mavio.acquisition.v1.SearchItemSubtitlesRequest\x1a1.mavio.acquisition.v1.SearchItemSubtitlesResponse\"\x03\x90\x02\x01\x12}\n" +
-	"\x14DownloadItemSubtitle\x121.mavio.acquisition.v1.DownloadItemSubtitleRequest\x1a2.mavio.acquisition.v1.DownloadItemSubtitleResponse\x12k\n" +
-	"\x0eUploadSubtitle\x12+.mavio.acquisition.v1.UploadSubtitleRequest\x1a,.mavio.acquisition.v1.UploadSubtitleResponse\x12n\n" +
-	"\x0fExtractSubtitle\x12,.mavio.acquisition.v1.ExtractSubtitleRequest\x1a-.mavio.acquisition.v1.ExtractSubtitleResponse\x12p\n" +
-	"\x0eDeleteSubtitle\x12+.mavio.acquisition.v1.DeleteSubtitleRequest\x1a,.mavio.acquisition.v1.DeleteSubtitleResponse\"\x03\x90\x02\x02\x12k\n" +
-	"\x0eModifySubtitle\x12+.mavio.acquisition.v1.ModifySubtitleRequest\x1a,.mavio.acquisition.v1.ModifySubtitleResponse\x12e\n" +
-	"\fSyncSubtitle\x12).mavio.acquisition.v1.SyncSubtitleRequest\x1a*.mavio.acquisition.v1.SyncSubtitleResponse\x12t\n" +
-	"\x11TranslateSubtitle\x12..mavio.acquisition.v1.TranslateSubtitleRequest\x1a/.mavio.acquisition.v1.TranslateSubtitleResponse\x12z\n" +
-	"\x13TranscribeSubtitles\x120.mavio.acquisition.v1.TranscribeSubtitlesRequest\x1a1.mavio.acquisition.v1.TranscribeSubtitlesResponse\x12\x94\x01\n" +
-	"\x1aListSubtitleTranscriptions\x127.mavio.acquisition.v1.ListSubtitleTranscriptionsRequest\x1a8.mavio.acquisition.v1.ListSubtitleTranscriptionsResponse\"\x03\x90\x02\x01\x12\x8e\x01\n" +
-	"\x18GetSubtitleTranscription\x125.mavio.acquisition.v1.GetSubtitleTranscriptionRequest\x1a6.mavio.acquisition.v1.GetSubtitleTranscriptionResponse\"\x03\x90\x02\x01\x12\x8f\x01\n" +
-	"\x1aRetrySubtitleTranscription\x127.mavio.acquisition.v1.RetrySubtitleTranscriptionRequest\x1a8.mavio.acquisition.v1.RetrySubtitleTranscriptionResponse\x12\x92\x01\n" +
-	"\x1bCancelSubtitleTranscription\x128.mavio.acquisition.v1.CancelSubtitleTranscriptionRequest\x1a9.mavio.acquisition.v1.CancelSubtitleTranscriptionResponse\x12t\n" +
-	"\x11ProofreadSubtitle\x12..mavio.acquisition.v1.ProofreadSubtitleRequest\x1a/.mavio.acquisition.v1.ProofreadSubtitleResponse\x12\xa6\x01\n" +
-	" GetSubtitleTranslationStatistics\x12=.mavio.acquisition.v1.GetSubtitleTranslationStatisticsRequest\x1a>.mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse\"\x03\x90\x02\x01\x12\x8b\x01\n" +
-	"\x17ListSubtitleTranslators\x124.mavio.acquisition.v1.ListSubtitleTranslatorsRequest\x1a5.mavio.acquisition.v1.ListSubtitleTranslatorsResponse\"\x03\x90\x02\x01\x12t\n" +
-	"\x11BlocklistSubtitle\x12..mavio.acquisition.v1.BlocklistSubtitleRequest\x1a/.mavio.acquisition.v1.BlocklistSubtitleResponse\x12\x7f\n" +
-	"\x13ListSubtitleHistory\x120.mavio.acquisition.v1.ListSubtitleHistoryRequest\x1a1.mavio.acquisition.v1.ListSubtitleHistoryResponse\"\x03\x90\x02\x01\x12\x85\x01\n" +
-	"\x15ListSubtitleBlocklist\x122.mavio.acquisition.v1.ListSubtitleBlocklistRequest\x1a3.mavio.acquisition.v1.ListSubtitleBlocklistResponse\"\x03\x90\x02\x01\x12\x8b\x01\n" +
-	"\x17DeleteSubtitleBlocklist\x124.mavio.acquisition.v1.DeleteSubtitleBlocklistRequest\x1a5.mavio.acquisition.v1.DeleteSubtitleBlocklistResponse\"\x03\x90\x02\x02B\xea\x01\n" +
+	"\x1aSUBTITLE_ACTION_TRANSLATED\x10\b2\xef,\n" +
+	"\x0fSubtitleService\x12\xa0\x01\n" +
+	"\x14ListSubtitleProfiles\x121.mavio.acquisition.v1.ListSubtitleProfilesRequest\x1a2.mavio.acquisition.v1.ListSubtitleProfilesResponse\"!\x82\xd3\xe4\x93\x02\x18\x12\x16/v1/subtitles/profiles\x90\x02\x01\x12\xa3\x01\n" +
+	"\x15CreateSubtitleProfile\x122.mavio.acquisition.v1.CreateSubtitleProfileRequest\x1a3.mavio.acquisition.v1.CreateSubtitleProfileResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v1/subtitles/profiles\x12\xb3\x01\n" +
+	"\x15UpdateSubtitleProfile\x122.mavio.acquisition.v1.UpdateSubtitleProfileRequest\x1a3.mavio.acquisition.v1.UpdateSubtitleProfileResponse\"1\x82\xd3\xe4\x93\x02(:\x01*\x1a#/v1/subtitles/profiles/{profile.id}\x90\x02\x02\x12\xa8\x01\n" +
+	"\x15DeleteSubtitleProfile\x122.mavio.acquisition.v1.DeleteSubtitleProfileRequest\x1a3.mavio.acquisition.v1.DeleteSubtitleProfileResponse\"&\x82\xd3\xe4\x93\x02\x1d*\x1b/v1/subtitles/profiles/{id}\x90\x02\x02\x12\xbd\x01\n" +
+	"\x15AssignSubtitleProfile\x122.mavio.acquisition.v1.AssignSubtitleProfileRequest\x1a3.mavio.acquisition.v1.AssignSubtitleProfileResponse\";\x82\xd3\xe4\x93\x022:\x01*\x1a-/v1/subtitles/profile-assignments/{target_id}\x90\x02\x02\x12\xc9\x01\n" +
+	"\x1eListSubtitleProfileAssignments\x12;.mavio.acquisition.v1.ListSubtitleProfileAssignmentsRequest\x1a<.mavio.acquisition.v1.ListSubtitleProfileAssignmentsResponse\",\x82\xd3\xe4\x93\x02#\x12!/v1/subtitles/profile-assignments\x90\x02\x01\x12\x9d\x01\n" +
+	"\x13GetSubtitleSettings\x120.mavio.acquisition.v1.GetSubtitleSettingsRequest\x1a1.mavio.acquisition.v1.GetSubtitleSettingsResponse\"!\x82\xd3\xe4\x93\x02\x18\x12\x16/v1/subtitles/settings\x90\x02\x01\x12\xa9\x01\n" +
+	"\x16UpdateSubtitleSettings\x123.mavio.acquisition.v1.UpdateSubtitleSettingsRequest\x1a4.mavio.acquisition.v1.UpdateSubtitleSettingsResponse\"$\x82\xd3\xe4\x93\x02\x1b:\x01*\x1a\x16/v1/subtitles/settings\x90\x02\x02\x12\xa4\x01\n" +
+	"\x15ListSubtitleProviders\x122.mavio.acquisition.v1.ListSubtitleProvidersRequest\x1a3.mavio.acquisition.v1.ListSubtitleProvidersResponse\"\"\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/subtitles/providers\x90\x02\x01\x12\x9b\x01\n" +
+	"\x13ListWantedSubtitles\x120.mavio.acquisition.v1.ListWantedSubtitlesRequest\x1a1.mavio.acquisition.v1.ListWantedSubtitlesResponse\"\x1f\x82\xd3\xe4\x93\x02\x16\x12\x14/v1/subtitles/wanted\x90\x02\x01\x12\xa8\x01\n" +
+	"\x15SearchWantedSubtitles\x122.mavio.acquisition.v1.SearchWantedSubtitlesRequest\x1a3.mavio.acquisition.v1.SearchWantedSubtitlesResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/v1/subtitles/wanted:search\x12\x93\x01\n" +
+	"\x10UpgradeSubtitles\x12-.mavio.acquisition.v1.UpgradeSubtitlesRequest\x1a..mavio.acquisition.v1.UpgradeSubtitlesResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/v1/subtitles:upgrade\x12\x9b\x01\n" +
+	"\x10GetItemSubtitles\x12-.mavio.acquisition.v1.GetItemSubtitlesRequest\x1a..mavio.acquisition.v1.GetItemSubtitlesResponse\"(\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/items/{item_id}/subtitles\x90\x02\x01\x12\xae\x01\n" +
+	"\x13SearchItemSubtitles\x120.mavio.acquisition.v1.SearchItemSubtitlesRequest\x1a1.mavio.acquisition.v1.SearchItemSubtitlesResponse\"2\x82\xd3\xe4\x93\x02):\x01*\"$/v1/items/{item_id}/subtitles:search\x90\x02\x01\x12\xb0\x01\n" +
+	"\x14DownloadItemSubtitle\x121.mavio.acquisition.v1.DownloadItemSubtitleRequest\x1a2.mavio.acquisition.v1.DownloadItemSubtitleResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/v1/items/{item_id}/subtitles:download\x12\x9c\x01\n" +
+	"\x0eUploadSubtitle\x12+.mavio.acquisition.v1.UploadSubtitleRequest\x1a,.mavio.acquisition.v1.UploadSubtitleResponse\"/\x82\xd3\xe4\x93\x02):\x01*\"$/v1/items/{item_id}/subtitles:upload\x12\xa0\x01\n" +
+	"\x0fExtractSubtitle\x12,.mavio.acquisition.v1.ExtractSubtitleRequest\x1a-.mavio.acquisition.v1.ExtractSubtitleResponse\"0\x82\xd3\xe4\x93\x02*:\x01*\"%/v1/items/{item_id}/subtitles:extract\x12\x9f\x01\n" +
+	"\x0eDeleteSubtitle\x12+.mavio.acquisition.v1.DeleteSubtitleRequest\x1a,.mavio.acquisition.v1.DeleteSubtitleResponse\"2\x82\xd3\xe4\x93\x02):\x01*\"$/v1/items/{item_id}/subtitles:delete\x90\x02\x02\x12\x9c\x01\n" +
+	"\x0eModifySubtitle\x12+.mavio.acquisition.v1.ModifySubtitleRequest\x1a,.mavio.acquisition.v1.ModifySubtitleResponse\"/\x82\xd3\xe4\x93\x02):\x01*\"$/v1/items/{item_id}/subtitles:modify\x12\x94\x01\n" +
+	"\fSyncSubtitle\x12).mavio.acquisition.v1.SyncSubtitleRequest\x1a*.mavio.acquisition.v1.SyncSubtitleResponse\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/v1/items/{item_id}/subtitles:sync\x12\xa8\x01\n" +
+	"\x11TranslateSubtitle\x12..mavio.acquisition.v1.TranslateSubtitleRequest\x1a/.mavio.acquisition.v1.TranslateSubtitleResponse\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/v1/items/{item_id}/subtitles:translate\x12\xaf\x01\n" +
+	"\x13TranscribeSubtitles\x120.mavio.acquisition.v1.TranscribeSubtitlesRequest\x1a1.mavio.acquisition.v1.TranscribeSubtitlesResponse\"3\x82\xd3\xe4\x93\x02-:\x01*\"(/v1/items/{item_id}/subtitles:transcribe\x12\xb8\x01\n" +
+	"\x1aListSubtitleTranscriptions\x127.mavio.acquisition.v1.ListSubtitleTranscriptionsRequest\x1a8.mavio.acquisition.v1.ListSubtitleTranscriptionsResponse\"'\x82\xd3\xe4\x93\x02\x1e\x12\x1c/v1/subtitles/transcriptions\x90\x02\x01\x12\xbb\x01\n" +
+	"\x18GetSubtitleTranscription\x125.mavio.acquisition.v1.GetSubtitleTranscriptionRequest\x1a6.mavio.acquisition.v1.GetSubtitleTranscriptionResponse\"0\x82\xd3\xe4\x93\x02'\x12%/v1/subtitles/transcriptions/{job_id}\x90\x02\x01\x12\xc7\x01\n" +
+	"\x1aRetrySubtitleTranscription\x127.mavio.acquisition.v1.RetrySubtitleTranscriptionRequest\x1a8.mavio.acquisition.v1.RetrySubtitleTranscriptionResponse\"6\x82\xd3\xe4\x93\x020:\x01*\"+/v1/subtitles/transcriptions/{job_id}:retry\x12\xcb\x01\n" +
+	"\x1bCancelSubtitleTranscription\x128.mavio.acquisition.v1.CancelSubtitleTranscriptionRequest\x1a9.mavio.acquisition.v1.CancelSubtitleTranscriptionResponse\"7\x82\xd3\xe4\x93\x021:\x01*\",/v1/subtitles/transcriptions/{job_id}:cancel\x12\xa8\x01\n" +
+	"\x11ProofreadSubtitle\x12..mavio.acquisition.v1.ProofreadSubtitleRequest\x1a/.mavio.acquisition.v1.ProofreadSubtitleResponse\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/v1/items/{item_id}/subtitles:proofread\x12\xd2\x01\n" +
+	" GetSubtitleTranslationStatistics\x12=.mavio.acquisition.v1.GetSubtitleTranslationStatisticsRequest\x1a>.mavio.acquisition.v1.GetSubtitleTranslationStatisticsResponse\"/\x82\xd3\xe4\x93\x02&\x12$/v1/subtitles/translation-statistics\x90\x02\x01\x12\xac\x01\n" +
+	"\x17ListSubtitleTranslators\x124.mavio.acquisition.v1.ListSubtitleTranslatorsRequest\x1a5.mavio.acquisition.v1.ListSubtitleTranslatorsResponse\"$\x82\xd3\xe4\x93\x02\x1b\x12\x19/v1/subtitles/translators\x90\x02\x01\x12\x98\x01\n" +
+	"\x11BlocklistSubtitle\x12..mavio.acquisition.v1.BlocklistSubtitleRequest\x1a/.mavio.acquisition.v1.BlocklistSubtitleResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/subtitles/blocklist\x12\x9c\x01\n" +
+	"\x13ListSubtitleHistory\x120.mavio.acquisition.v1.ListSubtitleHistoryRequest\x1a1.mavio.acquisition.v1.ListSubtitleHistoryResponse\" \x82\xd3\xe4\x93\x02\x17\x12\x15/v1/subtitles/history\x90\x02\x01\x12\xa4\x01\n" +
+	"\x15ListSubtitleBlocklist\x122.mavio.acquisition.v1.ListSubtitleBlocklistRequest\x1a3.mavio.acquisition.v1.ListSubtitleBlocklistResponse\"\"\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/subtitles/blocklist\x90\x02\x01\x12\xb9\x01\n" +
+	"\x17DeleteSubtitleBlocklist\x124.mavio.acquisition.v1.DeleteSubtitleBlocklistRequest\x1a5.mavio.acquisition.v1.DeleteSubtitleBlocklistResponse\"1\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/subtitles/blocklist:batchDelete\x90\x02\x02B\xea\x01\n" +
 	"\x18com.mavio.acquisition.v1B\rSubtitleProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\beditionsp\xe8\a"
 
 var file_mavio_acquisition_v1_subtitle_proto_enumTypes = make([]protoimpl.EnumInfo, 7)

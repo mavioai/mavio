@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.acquisition.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "mavio/library/v1/item.proto";
 
@@ -13,44 +14,79 @@ service WantedService {
   // item identified by the library's metadata providers, monitored with
   // a quality profile; it fails with ALREADY_EXISTS when the library has
   // the movie.
-  rpc AddMovie(AddMovieRequest) returns (AddMovieResponse);
+  rpc AddMovie(AddMovieRequest) returns (AddMovieResponse) {
+    option (google.api.http) = {
+      post: "/v1/wanted/movies"
+      body: "*"
+    };
+  }
   // AddSeries adds a series to a show library by its TVDB ID, as a
   // virtual item identified by the library's metadata providers, which
   // list its episodes, monitored with a quality profile; it fails with
   // ALREADY_EXISTS when the library has the series.
-  rpc AddSeries(AddSeriesRequest) returns (AddSeriesResponse);
+  rpc AddSeries(AddSeriesRequest) returns (AddSeriesResponse) {
+    option (google.api.http) = {
+      post: "/v1/wanted/series"
+      body: "*"
+    };
+  }
   // AddJAV adds a JAV work to a JAV library by its code, as a virtual
   // item scraped by the library's metadata providers, monitored with a
   // movie quality profile; it fails with ALREADY_EXISTS when the library
   // has the work.
-  rpc AddJAV(AddJAVRequest) returns (AddJAVResponse);
+  rpc AddJAV(AddJAVRequest) returns (AddJAVResponse) {
+    option (google.api.http) = {
+      post: "/v1/wanted/jav"
+      body: "*"
+    };
+  }
   // SetMonitored monitors or unmonitors seasons and episodes, a season
   // taking its episodes along, or applies a monitoring option to the
   // seasons and episodes of wanted series, as Sonarr's season pass.
   rpc SetMonitored(SetMonitoredRequest) returns (SetMonitoredResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      post: "/v1/wanted:setMonitored"
+      body: "*"
+    };
   }
   // GetWanted returns how a movie or series is acquired.
   rpc GetWanted(GetWantedRequest) returns (GetWantedResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/wanted/{item_id}"};
   }
   // UpdateWanted changes how a movie or series is acquired: its
   // monitoring, quality profile and tags, a movie's minimum availability,
   // and a series' monitoring of new items, season folders and type.
   rpc UpdateWanted(UpdateWantedRequest) returns (UpdateWantedResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/wanted/{wanted.item_id}"
+      body: "*"
+    };
   }
   // ListWanted lists the monitored movies or episodes that lack a file,
   // or whose file has not met their profile's cutoff.
   rpc ListWanted(ListWantedRequest) returns (ListWantedResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/wanted"};
   }
   // SearchWanted queues searches for monitored movies or episodes, which
   // grab the best releases they find.
-  rpc SearchWanted(SearchWantedRequest) returns (SearchWantedResponse);
+  rpc SearchWanted(SearchWantedRequest) returns (SearchWantedResponse) {
+    option (google.api.http) = {
+      post: "/v1/wanted:search"
+      body: "*"
+    };
+  }
   // SyncRSS queues an RSS sync: the indexers' recent releases are checked
   // against every monitored movie and episode.
-  rpc SyncRSS(SyncRSSRequest) returns (SyncRSSResponse);
+  rpc SyncRSS(SyncRSSRequest) returns (SyncRSSResponse) {
+    option (google.api.http) = {
+      post: "/v1/wanted:syncRss"
+      body: "*"
+    };
+  }
 }
 
 // MinimumAvailability is when a movie starts to be searched for.

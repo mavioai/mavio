@@ -8,6 +8,7 @@ package acquisitionv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -2055,7 +2056,7 @@ var File_mavio_acquisition_v1_issue_proto protoreflect.FileDescriptor
 
 const file_mavio_acquisition_v1_issue_proto_rawDesc = "" +
 	"\n" +
-	" mavio/acquisition/v1/issue.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe6\x03\n" +
+	" mavio/acquisition/v1/issue.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe6\x03\n" +
 	"\x05Issue\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\aitem_id\x18\x02 \x01(\tR\x06itemId\x123\n" +
@@ -2135,17 +2136,19 @@ const file_mavio_acquisition_v1_issue_proto_rawDesc = "" +
 	"\x15ISSUE_STATUS_RESOLVED\x10\x02*@\n" +
 	"\tIssueSort\x12\x1a\n" +
 	"\x16ISSUE_SORT_UNSPECIFIED\x10\x00\x12\x17\n" +
-	"\x13ISSUE_SORT_MODIFIED\x10\x012\xd7\x05\n" +
-	"\fIssueService\x12b\n" +
-	"\vCreateIssue\x12(.mavio.acquisition.v1.CreateIssueRequest\x1a).mavio.acquisition.v1.CreateIssueResponse\x12d\n" +
+	"\x13ISSUE_SORT_MODIFIED\x10\x012\x99\a\n" +
+	"\fIssueService\x12y\n" +
+	"\vCreateIssue\x12(.mavio.acquisition.v1.CreateIssueRequest\x1a).mavio.acquisition.v1.CreateIssueResponse\"\x15\x82\xd3\xe4\x93\x02\x0f:\x01*\"\n" +
+	"/v1/issues\x12v\n" +
 	"\n" +
-	"ListIssues\x12'.mavio.acquisition.v1.ListIssuesRequest\x1a(.mavio.acquisition.v1.ListIssuesResponse\"\x03\x90\x02\x01\x12^\n" +
-	"\bGetIssue\x12%.mavio.acquisition.v1.GetIssueRequest\x1a&.mavio.acquisition.v1.GetIssueResponse\"\x03\x90\x02\x01\x12_\n" +
+	"ListIssues\x12'.mavio.acquisition.v1.ListIssuesRequest\x1a(.mavio.acquisition.v1.ListIssuesResponse\"\x15\x82\xd3\xe4\x93\x02\f\x12\n" +
+	"/v1/issues\x90\x02\x01\x12u\n" +
+	"\bGetIssue\x12%.mavio.acquisition.v1.GetIssueRequest\x1a&.mavio.acquisition.v1.GetIssueResponse\"\x1a\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/issues/{id}\x90\x02\x01\x12\x84\x01\n" +
 	"\n" +
-	"AddComment\x12'.mavio.acquisition.v1.AddCommentRequest\x1a(.mavio.acquisition.v1.AddCommentResponse\x12j\n" +
-	"\fResolveIssue\x12).mavio.acquisition.v1.ResolveIssueRequest\x1a*.mavio.acquisition.v1.ResolveIssueResponse\"\x03\x90\x02\x02\x12g\n" +
-	"\vReopenIssue\x12(.mavio.acquisition.v1.ReopenIssueRequest\x1a).mavio.acquisition.v1.ReopenIssueResponse\"\x03\x90\x02\x02\x12g\n" +
-	"\vDeleteIssue\x12(.mavio.acquisition.v1.DeleteIssueRequest\x1a).mavio.acquisition.v1.DeleteIssueResponse\"\x03\x90\x02\x02B\xe7\x01\n" +
+	"AddComment\x12'.mavio.acquisition.v1.AddCommentRequest\x1a(.mavio.acquisition.v1.AddCommentResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/issues/{id}/comments\x12\x8c\x01\n" +
+	"\fResolveIssue\x12).mavio.acquisition.v1.ResolveIssueRequest\x1a*.mavio.acquisition.v1.ResolveIssueResponse\"%\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/issues/{id}:resolve\x90\x02\x02\x12\x88\x01\n" +
+	"\vReopenIssue\x12(.mavio.acquisition.v1.ReopenIssueRequest\x1a).mavio.acquisition.v1.ReopenIssueResponse\"$\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v1/issues/{id}:reopen\x90\x02\x02\x12~\n" +
+	"\vDeleteIssue\x12(.mavio.acquisition.v1.DeleteIssueRequest\x1a).mavio.acquisition.v1.DeleteIssueResponse\"\x1a\x82\xd3\xe4\x93\x02\x11*\x0f/v1/issues/{id}\x90\x02\x02B\xe7\x01\n" +
 	"\x18com.mavio.acquisition.v1B\n" +
 	"IssueProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\beditionsp\xe8\a"
 

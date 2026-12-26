@@ -23,10 +23,11 @@ _sym_db = _symbol_database.Default()
 
 
 from buf.validate import validate_pb2 as buf_dot_validate_dot_validate__pb2
+from google.api import annotations_pb2 as google_dot_api_dot_annotations__pb2
 from mavio.library.v1 import item_pb2 as mavio_dot_library_dot_v1_dot_item__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\'mavio/acquisition/v1/library_rule.proto\x12\x14mavio.acquisition.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1bmavio/library/v1/item.proto\"\xce\x03\n\x0bLibraryRule\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x1e\n\x04name\x18\x02 \x01(\tB\n\xbaH\x07r\x05\x10\x01\x18\xc8\x01R\x04name\x12<\n\x04kind\x18\x03 \x01(\x0e\x32\x1a.mavio.library.v1.ItemKindB\x0c\xbaH\t\x82\x01\x06\x10\x01\x18\x01\x18\x02R\x04kind\x12\x18\n\x07\x65nabled\x18\x04 \x01(\x08R\x07\x65nabled\x12.\n\tlanguages\x18\x05 \x03(\tB\x10\xbaH\r\x92\x01\n\x10\x32\"\x06r\x04\x10\x01\x18\x14R\tlanguages\x12.\n\tcountries\x18\x06 \x03(\tB\x10\xbaH\r\x92\x01\n\x10\x64\"\x06r\x04\x10\x01\x18\x14R\tcountries\x12(\n\x06genres\x18\x07 \x03(\tB\x10\xbaH\r\x92\x01\n\x10\x32\"\x06r\x04\x10\x01\x18\x64R\x06genres\x12\'\n\tyear_from\x18\x08 \x01(\x05\x42\n\xbaH\x07\x1a\x05\x18\x8fN(\x00R\x08yearFrom\x12#\n\x07year_to\x18\t \x01(\x05\x42\n\xbaH\x07\x1a\x05\x18\x8fN(\x00R\x06yearTo\x12\'\n\nlibrary_id\x18\n \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\tlibraryId\x12\x36\n\x12quality_profile_id\x18\x0b \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\x10qualityProfileId\"\xab\x01\n\x11LibraryRulePreset\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12.\n\x04kind\x18\x02 \x01(\x0e\x32\x1a.mavio.library.v1.ItemKindR\x04kind\x12\x1c\n\tlanguages\x18\x03 \x03(\tR\tlanguages\x12\x1c\n\tcountries\x18\x04 \x03(\tR\tcountries\x12\x16\n\x06genres\x18\x05 \x03(\tR\x06genres\"\x19\n\x17ListLibraryRulesRequest\"\x96\x01\n\x18ListLibraryRulesResponse\x12\x37\n\x05rules\x18\x01 \x03(\x0b\x32!.mavio.acquisition.v1.LibraryRuleR\x05rules\x12\x41\n\x07presets\x18\x02 \x03(\x0b\x32\'.mavio.acquisition.v1.LibraryRulePresetR\x07presets\"Y\n\x18\x43reateLibraryRuleRequest\x12=\n\x04rule\x18\x01 \x01(\x0b\x32!.mavio.acquisition.v1.LibraryRuleB\x06\xbaH\x03\xc8\x01\x01R\x04rule\"R\n\x19\x43reateLibraryRuleResponse\x12\x35\n\x04rule\x18\x01 \x01(\x0b\x32!.mavio.acquisition.v1.LibraryRuleR\x04rule\"Y\n\x18UpdateLibraryRuleRequest\x12=\n\x04rule\x18\x01 \x01(\x0b\x32!.mavio.acquisition.v1.LibraryRuleB\x06\xbaH\x03\xc8\x01\x01R\x04rule\"R\n\x19UpdateLibraryRuleResponse\x12\x35\n\x04rule\x18\x01 \x01(\x0b\x32!.mavio.acquisition.v1.LibraryRuleR\x04rule\"4\n\x18\x44\x65leteLibraryRuleRequest\x12\x18\n\x02id\x18\x01 \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\x02id\"\x1b\n\x19\x44\x65leteLibraryRuleResponse\"{\n\x1aReorderLibraryRulesRequest\x12<\n\x04kind\x18\x01 \x01(\x0e\x32\x1a.mavio.library.v1.ItemKindB\x0c\xbaH\t\x82\x01\x06\x10\x01\x18\x01\x18\x02R\x04kind\x12\x1f\n\x03ids\x18\x02 \x03(\tB\r\xbaH\n\x92\x01\x07\"\x05r\x03\xb0\x01\x01R\x03ids\"V\n\x1bReorderLibraryRulesResponse\x12\x37\n\x05rules\x18\x01 \x03(\x0b\x32!.mavio.acquisition.v1.LibraryRuleR\x05rules\"y\n\x17MatchLibraryRuleRequest\x12<\n\x04kind\x18\x01 \x01(\x0e\x32\x1a.mavio.library.v1.ItemKindB\x0c\xbaH\t\x82\x01\x06\x10\x01\x18\x01\x18\x02R\x04kind\x12 \n\x07tmdb_id\x18\x02 \x01(\x05\x42\x07\xbaH\x04\x1a\x02 \x00R\x06tmdbId\"\x80\x01\n\x18MatchLibraryRuleResponse\x12\x17\n\x07rule_id\x18\x01 \x01(\tR\x06ruleId\x12\x1d\n\nlibrary_id\x18\x02 \x01(\tR\tlibraryId\x12,\n\x12quality_profile_id\x18\x03 \x01(\tR\x10qualityProfileId2\xf1\x05\n\x12LibraryRuleService\x12v\n\x10ListLibraryRules\x12-.mavio.acquisition.v1.ListLibraryRulesRequest\x1a..mavio.acquisition.v1.ListLibraryRulesResponse\"\x03\x90\x02\x01\x12t\n\x11\x43reateLibraryRule\x12..mavio.acquisition.v1.CreateLibraryRuleRequest\x1a/.mavio.acquisition.v1.CreateLibraryRuleResponse\x12y\n\x11UpdateLibraryRule\x12..mavio.acquisition.v1.UpdateLibraryRuleRequest\x1a/.mavio.acquisition.v1.UpdateLibraryRuleResponse\"\x03\x90\x02\x02\x12y\n\x11\x44\x65leteLibraryRule\x12..mavio.acquisition.v1.DeleteLibraryRuleRequest\x1a/.mavio.acquisition.v1.DeleteLibraryRuleResponse\"\x03\x90\x02\x02\x12\x7f\n\x13ReorderLibraryRules\x12\x30.mavio.acquisition.v1.ReorderLibraryRulesRequest\x1a\x31.mavio.acquisition.v1.ReorderLibraryRulesResponse\"\x03\x90\x02\x02\x12v\n\x10MatchLibraryRule\x12-.mavio.acquisition.v1.MatchLibraryRuleRequest\x1a..mavio.acquisition.v1.MatchLibraryRuleResponse\"\x03\x90\x02\x01\x42\xed\x01\n\x18\x63om.mavio.acquisition.v1B\x10LibraryRuleProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\x08\x65\x64itionsp\xe8\x07')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\'mavio/acquisition/v1/library_rule.proto\x12\x14mavio.acquisition.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bmavio/library/v1/item.proto\"\xce\x03\n\x0bLibraryRule\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x1e\n\x04name\x18\x02 \x01(\tB\n\xbaH\x07r\x05\x10\x01\x18\xc8\x01R\x04name\x12<\n\x04kind\x18\x03 \x01(\x0e\x32\x1a.mavio.library.v1.ItemKindB\x0c\xbaH\t\x82\x01\x06\x10\x01\x18\x01\x18\x02R\x04kind\x12\x18\n\x07\x65nabled\x18\x04 \x01(\x08R\x07\x65nabled\x12.\n\tlanguages\x18\x05 \x03(\tB\x10\xbaH\r\x92\x01\n\x10\x32\"\x06r\x04\x10\x01\x18\x14R\tlanguages\x12.\n\tcountries\x18\x06 \x03(\tB\x10\xbaH\r\x92\x01\n\x10\x64\"\x06r\x04\x10\x01\x18\x14R\tcountries\x12(\n\x06genres\x18\x07 \x03(\tB\x10\xbaH\r\x92\x01\n\x10\x32\"\x06r\x04\x10\x01\x18\x64R\x06genres\x12\'\n\tyear_from\x18\x08 \x01(\x05\x42\n\xbaH\x07\x1a\x05\x18\x8fN(\x00R\x08yearFrom\x12#\n\x07year_to\x18\t \x01(\x05\x42\n\xbaH\x07\x1a\x05\x18\x8fN(\x00R\x06yearTo\x12\'\n\nlibrary_id\x18\n \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\tlibraryId\x12\x36\n\x12quality_profile_id\x18\x0b \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\x10qualityProfileId\"\xab\x01\n\x11LibraryRulePreset\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12.\n\x04kind\x18\x02 \x01(\x0e\x32\x1a.mavio.library.v1.ItemKindR\x04kind\x12\x1c\n\tlanguages\x18\x03 \x03(\tR\tlanguages\x12\x1c\n\tcountries\x18\x04 \x03(\tR\tcountries\x12\x16\n\x06genres\x18\x05 \x03(\tR\x06genres\"\x19\n\x17ListLibraryRulesRequest\"\x96\x01\n\x18ListLibraryRulesResponse\x12\x37\n\x05rules\x18\x01 \x03(\x0b\x32!.mavio.acquisition.v1.LibraryRuleR\x05rules\x12\x41\n\x07presets\x18\x02 \x03(\x0b\x32\'.mavio.acquisition.v1.LibraryRulePresetR\x07presets\"Y\n\x18\x43reateLibraryRuleRequest\x12=\n\x04rule\x18\x01 \x01(\x0b\x32!.mavio.acquisition.v1.LibraryRuleB\x06\xbaH\x03\xc8\x01\x01R\x04rule\"R\n\x19\x43reateLibraryRuleResponse\x12\x35\n\x04rule\x18\x01 \x01(\x0b\x32!.mavio.acquisition.v1.LibraryRuleR\x04rule\"Y\n\x18UpdateLibraryRuleRequest\x12=\n\x04rule\x18\x01 \x01(\x0b\x32!.mavio.acquisition.v1.LibraryRuleB\x06\xbaH\x03\xc8\x01\x01R\x04rule\"R\n\x19UpdateLibraryRuleResponse\x12\x35\n\x04rule\x18\x01 \x01(\x0b\x32!.mavio.acquisition.v1.LibraryRuleR\x04rule\"4\n\x18\x44\x65leteLibraryRuleRequest\x12\x18\n\x02id\x18\x01 \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\x02id\"\x1b\n\x19\x44\x65leteLibraryRuleResponse\"{\n\x1aReorderLibraryRulesRequest\x12<\n\x04kind\x18\x01 \x01(\x0e\x32\x1a.mavio.library.v1.ItemKindB\x0c\xbaH\t\x82\x01\x06\x10\x01\x18\x01\x18\x02R\x04kind\x12\x1f\n\x03ids\x18\x02 \x03(\tB\r\xbaH\n\x92\x01\x07\"\x05r\x03\xb0\x01\x01R\x03ids\"V\n\x1bReorderLibraryRulesResponse\x12\x37\n\x05rules\x18\x01 \x03(\x0b\x32!.mavio.acquisition.v1.LibraryRuleR\x05rules\"y\n\x17MatchLibraryRuleRequest\x12<\n\x04kind\x18\x01 \x01(\x0e\x32\x1a.mavio.library.v1.ItemKindB\x0c\xbaH\t\x82\x01\x06\x10\x01\x18\x01\x18\x02R\x04kind\x12 \n\x07tmdb_id\x18\x02 \x01(\x05\x42\x07\xbaH\x04\x1a\x02 \x00R\x06tmdbId\"\x80\x01\n\x18MatchLibraryRuleResponse\x12\x17\n\x07rule_id\x18\x01 \x01(\tR\x06ruleId\x12\x1d\n\nlibrary_id\x18\x02 \x01(\tR\tlibraryId\x12,\n\x12quality_profile_id\x18\x03 \x01(\tR\x10qualityProfileId2\xb5\x07\n\x12LibraryRuleService\x12\x8f\x01\n\x10ListLibraryRules\x12-.mavio.acquisition.v1.ListLibraryRulesRequest\x1a..mavio.acquisition.v1.ListLibraryRulesResponse\"\x1c\x90\x02\x01\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/library-rules\x12\x92\x01\n\x11\x43reateLibraryRule\x12..mavio.acquisition.v1.CreateLibraryRuleRequest\x1a/.mavio.acquisition.v1.CreateLibraryRuleResponse\"\x1c\x82\xd3\xe4\x93\x02\x16\"\x11/v1/library-rules:\x01*\x12\x9f\x01\n\x11UpdateLibraryRule\x12..mavio.acquisition.v1.UpdateLibraryRuleRequest\x1a/.mavio.acquisition.v1.UpdateLibraryRuleResponse\")\x90\x02\x02\x82\xd3\xe4\x93\x02 \x1a\x1b/v1/library-rules/{rule.id}:\x01*\x12\x97\x01\n\x11\x44\x65leteLibraryRule\x12..mavio.acquisition.v1.DeleteLibraryRuleRequest\x1a/.mavio.acquisition.v1.DeleteLibraryRuleResponse\"!\x90\x02\x02\x82\xd3\xe4\x93\x02\x18*\x16/v1/library-rules/{id}\x12\xa3\x01\n\x13ReorderLibraryRules\x12\x30.mavio.acquisition.v1.ReorderLibraryRulesRequest\x1a\x31.mavio.acquisition.v1.ReorderLibraryRulesResponse\"\'\x90\x02\x02\x82\xd3\xe4\x93\x02\x1e\"\x19/v1/library-rules:reorder:\x01*\x12\x95\x01\n\x10MatchLibraryRule\x12-.mavio.acquisition.v1.MatchLibraryRuleRequest\x1a..mavio.acquisition.v1.MatchLibraryRuleResponse\"\"\x90\x02\x01\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/library-rules:matchB\xed\x01\n\x18\x63om.mavio.acquisition.v1B\x10LibraryRuleProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\x08\x65\x64itionsp\xe8\x07')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -67,43 +68,45 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_MATCHLIBRARYRULEREQUEST'].fields_by_name['tmdb_id']._loaded_options = None
   _globals['_MATCHLIBRARYRULEREQUEST'].fields_by_name['tmdb_id']._serialized_options = b'\272H\004\032\002 \000'
   _globals['_LIBRARYRULESERVICE'].methods_by_name['ListLibraryRules']._loaded_options = None
-  _globals['_LIBRARYRULESERVICE'].methods_by_name['ListLibraryRules']._serialized_options = b'\220\002\001'
+  _globals['_LIBRARYRULESERVICE'].methods_by_name['ListLibraryRules']._serialized_options = b'\220\002\001\202\323\344\223\002\023\022\021/v1/library-rules'
+  _globals['_LIBRARYRULESERVICE'].methods_by_name['CreateLibraryRule']._loaded_options = None
+  _globals['_LIBRARYRULESERVICE'].methods_by_name['CreateLibraryRule']._serialized_options = b'\202\323\344\223\002\026\"\021/v1/library-rules:\001*'
   _globals['_LIBRARYRULESERVICE'].methods_by_name['UpdateLibraryRule']._loaded_options = None
-  _globals['_LIBRARYRULESERVICE'].methods_by_name['UpdateLibraryRule']._serialized_options = b'\220\002\002'
+  _globals['_LIBRARYRULESERVICE'].methods_by_name['UpdateLibraryRule']._serialized_options = b'\220\002\002\202\323\344\223\002 \032\033/v1/library-rules/{rule.id}:\001*'
   _globals['_LIBRARYRULESERVICE'].methods_by_name['DeleteLibraryRule']._loaded_options = None
-  _globals['_LIBRARYRULESERVICE'].methods_by_name['DeleteLibraryRule']._serialized_options = b'\220\002\002'
+  _globals['_LIBRARYRULESERVICE'].methods_by_name['DeleteLibraryRule']._serialized_options = b'\220\002\002\202\323\344\223\002\030*\026/v1/library-rules/{id}'
   _globals['_LIBRARYRULESERVICE'].methods_by_name['ReorderLibraryRules']._loaded_options = None
-  _globals['_LIBRARYRULESERVICE'].methods_by_name['ReorderLibraryRules']._serialized_options = b'\220\002\002'
+  _globals['_LIBRARYRULESERVICE'].methods_by_name['ReorderLibraryRules']._serialized_options = b'\220\002\002\202\323\344\223\002\036\"\031/v1/library-rules:reorder:\001*'
   _globals['_LIBRARYRULESERVICE'].methods_by_name['MatchLibraryRule']._loaded_options = None
-  _globals['_LIBRARYRULESERVICE'].methods_by_name['MatchLibraryRule']._serialized_options = b'\220\002\001'
-  _globals['_LIBRARYRULE']._serialized_start=124
-  _globals['_LIBRARYRULE']._serialized_end=586
-  _globals['_LIBRARYRULEPRESET']._serialized_start=589
-  _globals['_LIBRARYRULEPRESET']._serialized_end=760
-  _globals['_LISTLIBRARYRULESREQUEST']._serialized_start=762
-  _globals['_LISTLIBRARYRULESREQUEST']._serialized_end=787
-  _globals['_LISTLIBRARYRULESRESPONSE']._serialized_start=790
-  _globals['_LISTLIBRARYRULESRESPONSE']._serialized_end=940
-  _globals['_CREATELIBRARYRULEREQUEST']._serialized_start=942
-  _globals['_CREATELIBRARYRULEREQUEST']._serialized_end=1031
-  _globals['_CREATELIBRARYRULERESPONSE']._serialized_start=1033
-  _globals['_CREATELIBRARYRULERESPONSE']._serialized_end=1115
-  _globals['_UPDATELIBRARYRULEREQUEST']._serialized_start=1117
-  _globals['_UPDATELIBRARYRULEREQUEST']._serialized_end=1206
-  _globals['_UPDATELIBRARYRULERESPONSE']._serialized_start=1208
-  _globals['_UPDATELIBRARYRULERESPONSE']._serialized_end=1290
-  _globals['_DELETELIBRARYRULEREQUEST']._serialized_start=1292
-  _globals['_DELETELIBRARYRULEREQUEST']._serialized_end=1344
-  _globals['_DELETELIBRARYRULERESPONSE']._serialized_start=1346
-  _globals['_DELETELIBRARYRULERESPONSE']._serialized_end=1373
-  _globals['_REORDERLIBRARYRULESREQUEST']._serialized_start=1375
-  _globals['_REORDERLIBRARYRULESREQUEST']._serialized_end=1498
-  _globals['_REORDERLIBRARYRULESRESPONSE']._serialized_start=1500
-  _globals['_REORDERLIBRARYRULESRESPONSE']._serialized_end=1586
-  _globals['_MATCHLIBRARYRULEREQUEST']._serialized_start=1588
-  _globals['_MATCHLIBRARYRULEREQUEST']._serialized_end=1709
-  _globals['_MATCHLIBRARYRULERESPONSE']._serialized_start=1712
-  _globals['_MATCHLIBRARYRULERESPONSE']._serialized_end=1840
-  _globals['_LIBRARYRULESERVICE']._serialized_start=1843
-  _globals['_LIBRARYRULESERVICE']._serialized_end=2596
+  _globals['_LIBRARYRULESERVICE'].methods_by_name['MatchLibraryRule']._serialized_options = b'\220\002\001\202\323\344\223\002\031\022\027/v1/library-rules:match'
+  _globals['_LIBRARYRULE']._serialized_start=154
+  _globals['_LIBRARYRULE']._serialized_end=616
+  _globals['_LIBRARYRULEPRESET']._serialized_start=619
+  _globals['_LIBRARYRULEPRESET']._serialized_end=790
+  _globals['_LISTLIBRARYRULESREQUEST']._serialized_start=792
+  _globals['_LISTLIBRARYRULESREQUEST']._serialized_end=817
+  _globals['_LISTLIBRARYRULESRESPONSE']._serialized_start=820
+  _globals['_LISTLIBRARYRULESRESPONSE']._serialized_end=970
+  _globals['_CREATELIBRARYRULEREQUEST']._serialized_start=972
+  _globals['_CREATELIBRARYRULEREQUEST']._serialized_end=1061
+  _globals['_CREATELIBRARYRULERESPONSE']._serialized_start=1063
+  _globals['_CREATELIBRARYRULERESPONSE']._serialized_end=1145
+  _globals['_UPDATELIBRARYRULEREQUEST']._serialized_start=1147
+  _globals['_UPDATELIBRARYRULEREQUEST']._serialized_end=1236
+  _globals['_UPDATELIBRARYRULERESPONSE']._serialized_start=1238
+  _globals['_UPDATELIBRARYRULERESPONSE']._serialized_end=1320
+  _globals['_DELETELIBRARYRULEREQUEST']._serialized_start=1322
+  _globals['_DELETELIBRARYRULEREQUEST']._serialized_end=1374
+  _globals['_DELETELIBRARYRULERESPONSE']._serialized_start=1376
+  _globals['_DELETELIBRARYRULERESPONSE']._serialized_end=1403
+  _globals['_REORDERLIBRARYRULESREQUEST']._serialized_start=1405
+  _globals['_REORDERLIBRARYRULESREQUEST']._serialized_end=1528
+  _globals['_REORDERLIBRARYRULESRESPONSE']._serialized_start=1530
+  _globals['_REORDERLIBRARYRULESRESPONSE']._serialized_end=1616
+  _globals['_MATCHLIBRARYRULEREQUEST']._serialized_start=1618
+  _globals['_MATCHLIBRARYRULEREQUEST']._serialized_end=1739
+  _globals['_MATCHLIBRARYRULERESPONSE']._serialized_start=1742
+  _globals['_MATCHLIBRARYRULERESPONSE']._serialized_end=1870
+  _globals['_LIBRARYRULESERVICE']._serialized_start=1873
+  _globals['_LIBRARYRULESERVICE']._serialized_end=2822
 # @@protoc_insertion_point(module_scope)

@@ -23,9 +23,10 @@ _sym_db = _symbol_database.Default()
 
 
 from buf.validate import validate_pb2 as buf_dot_validate_dot_validate__pb2
+from google.api import annotations_pb2 as google_dot_api_dot_annotations__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\"mavio/system/v1/localization.proto\x12\x0fmavio.system.v1\x1a\x1b\x62uf/validate/validate.proto\"]\n\x07\x43ountry\x12\x12\n\x04\x63ode\x18\x01 \x01(\tR\x04\x63ode\x12*\n\x11three_letter_code\x18\x02 \x01(\tR\x0fthreeLetterCode\x12\x12\n\x04name\x18\x03 \x01(\tR\x04name\"^\n\x08Language\x12\x12\n\x04\x63ode\x18\x01 \x01(\tR\x04\x63ode\x12*\n\x11three_letter_code\x18\x02 \x01(\tR\x0fthreeLetterCode\x12\x12\n\x04name\x18\x03 \x01(\tR\x04name\"2\n\x06Rating\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05score\x18\x02 \x01(\x05R\x05score\"\x16\n\x14ListCountriesRequest\"O\n\x15ListCountriesResponse\x12\x36\n\tcountries\x18\x01 \x03(\x0b\x32\x18.mavio.system.v1.CountryR\tcountries\"\x16\n\x14ListLanguagesRequest\"P\n\x15ListLanguagesResponse\x12\x37\n\tlanguages\x18\x01 \x03(\x0b\x32\x19.mavio.system.v1.LanguageR\tlanguages\"D\n\x12ListRatingsRequest\x12.\n\x07\x63ountry\x18\x01 \x01(\tB\x14\xbaH\x11r\x0f\x32\r^([A-Z]{2})?$R\x07\x63ountry\"H\n\x13ListRatingsResponse\x12\x31\n\x07ratings\x18\x01 \x03(\x0b\x32\x17.mavio.system.v1.RatingR\x07ratings2\xbe\x02\n\x13LocalizationService\x12\x63\n\rListCountries\x12%.mavio.system.v1.ListCountriesRequest\x1a&.mavio.system.v1.ListCountriesResponse\"\x03\x90\x02\x01\x12\x63\n\rListLanguages\x12%.mavio.system.v1.ListLanguagesRequest\x1a&.mavio.system.v1.ListLanguagesResponse\"\x03\x90\x02\x01\x12]\n\x0bListRatings\x12#.mavio.system.v1.ListRatingsRequest\x1a$.mavio.system.v1.ListRatingsResponse\"\x03\x90\x02\x01\x42\xcb\x01\n\x13\x63om.mavio.system.v1B\x11LocalizationProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1;systemv1\xa2\x02\x03MSX\xaa\x02\x0fMavio.System.V1\xca\x02\x0fMavio\\System\\V1\xe2\x02\x1bMavio\\System\\V1\\GPBMetadata\xea\x02\x11Mavio::System::V1b\x08\x65\x64itionsp\xe8\x07')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\"mavio/system/v1/localization.proto\x12\x0fmavio.system.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\"]\n\x07\x43ountry\x12\x12\n\x04\x63ode\x18\x01 \x01(\tR\x04\x63ode\x12*\n\x11three_letter_code\x18\x02 \x01(\tR\x0fthreeLetterCode\x12\x12\n\x04name\x18\x03 \x01(\tR\x04name\"^\n\x08Language\x12\x12\n\x04\x63ode\x18\x01 \x01(\tR\x04\x63ode\x12*\n\x11three_letter_code\x18\x02 \x01(\tR\x0fthreeLetterCode\x12\x12\n\x04name\x18\x03 \x01(\tR\x04name\"2\n\x06Rating\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05score\x18\x02 \x01(\x05R\x05score\"\x16\n\x14ListCountriesRequest\"O\n\x15ListCountriesResponse\x12\x36\n\tcountries\x18\x01 \x03(\x0b\x32\x18.mavio.system.v1.CountryR\tcountries\"\x16\n\x14ListLanguagesRequest\"P\n\x15ListLanguagesResponse\x12\x37\n\tlanguages\x18\x01 \x03(\x0b\x32\x19.mavio.system.v1.LanguageR\tlanguages\"D\n\x12ListRatingsRequest\x12.\n\x07\x63ountry\x18\x01 \x01(\tB\x14\xbaH\x11r\x0f\x32\r^([A-Z]{2})?$R\x07\x63ountry\"H\n\x13ListRatingsResponse\x12\x31\n\x07ratings\x18\x01 \x03(\x0b\x32\x17.mavio.system.v1.RatingR\x07ratings2\xa4\x03\n\x13LocalizationService\x12\x85\x01\n\rListCountries\x12%.mavio.system.v1.ListCountriesRequest\x1a&.mavio.system.v1.ListCountriesResponse\"%\x90\x02\x01\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/localization/countries\x12\x85\x01\n\rListLanguages\x12%.mavio.system.v1.ListLanguagesRequest\x1a&.mavio.system.v1.ListLanguagesResponse\"%\x90\x02\x01\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/localization/languages\x12}\n\x0bListRatings\x12#.mavio.system.v1.ListRatingsRequest\x1a$.mavio.system.v1.ListRatingsResponse\"#\x90\x02\x01\x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/localization/ratingsB\xcb\x01\n\x13\x63om.mavio.system.v1B\x11LocalizationProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1;systemv1\xa2\x02\x03MSX\xaa\x02\x0fMavio.System.V1\xca\x02\x0fMavio\\System\\V1\xe2\x02\x1bMavio\\System\\V1\\GPBMetadata\xea\x02\x11Mavio::System::V1b\x08\x65\x64itionsp\xe8\x07')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -36,29 +37,29 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_LISTRATINGSREQUEST'].fields_by_name['country']._loaded_options = None
   _globals['_LISTRATINGSREQUEST'].fields_by_name['country']._serialized_options = b'\272H\021r\0172\r^([A-Z]{2})?$'
   _globals['_LOCALIZATIONSERVICE'].methods_by_name['ListCountries']._loaded_options = None
-  _globals['_LOCALIZATIONSERVICE'].methods_by_name['ListCountries']._serialized_options = b'\220\002\001'
+  _globals['_LOCALIZATIONSERVICE'].methods_by_name['ListCountries']._serialized_options = b'\220\002\001\202\323\344\223\002\034\022\032/v1/localization/countries'
   _globals['_LOCALIZATIONSERVICE'].methods_by_name['ListLanguages']._loaded_options = None
-  _globals['_LOCALIZATIONSERVICE'].methods_by_name['ListLanguages']._serialized_options = b'\220\002\001'
+  _globals['_LOCALIZATIONSERVICE'].methods_by_name['ListLanguages']._serialized_options = b'\220\002\001\202\323\344\223\002\034\022\032/v1/localization/languages'
   _globals['_LOCALIZATIONSERVICE'].methods_by_name['ListRatings']._loaded_options = None
-  _globals['_LOCALIZATIONSERVICE'].methods_by_name['ListRatings']._serialized_options = b'\220\002\001'
-  _globals['_COUNTRY']._serialized_start=84
-  _globals['_COUNTRY']._serialized_end=177
-  _globals['_LANGUAGE']._serialized_start=179
-  _globals['_LANGUAGE']._serialized_end=273
-  _globals['_RATING']._serialized_start=275
-  _globals['_RATING']._serialized_end=325
-  _globals['_LISTCOUNTRIESREQUEST']._serialized_start=327
-  _globals['_LISTCOUNTRIESREQUEST']._serialized_end=349
-  _globals['_LISTCOUNTRIESRESPONSE']._serialized_start=351
-  _globals['_LISTCOUNTRIESRESPONSE']._serialized_end=430
-  _globals['_LISTLANGUAGESREQUEST']._serialized_start=432
-  _globals['_LISTLANGUAGESREQUEST']._serialized_end=454
-  _globals['_LISTLANGUAGESRESPONSE']._serialized_start=456
-  _globals['_LISTLANGUAGESRESPONSE']._serialized_end=536
-  _globals['_LISTRATINGSREQUEST']._serialized_start=538
-  _globals['_LISTRATINGSREQUEST']._serialized_end=606
-  _globals['_LISTRATINGSRESPONSE']._serialized_start=608
-  _globals['_LISTRATINGSRESPONSE']._serialized_end=680
-  _globals['_LOCALIZATIONSERVICE']._serialized_start=683
-  _globals['_LOCALIZATIONSERVICE']._serialized_end=1001
+  _globals['_LOCALIZATIONSERVICE'].methods_by_name['ListRatings']._serialized_options = b'\220\002\001\202\323\344\223\002\032\022\030/v1/localization/ratings'
+  _globals['_COUNTRY']._serialized_start=114
+  _globals['_COUNTRY']._serialized_end=207
+  _globals['_LANGUAGE']._serialized_start=209
+  _globals['_LANGUAGE']._serialized_end=303
+  _globals['_RATING']._serialized_start=305
+  _globals['_RATING']._serialized_end=355
+  _globals['_LISTCOUNTRIESREQUEST']._serialized_start=357
+  _globals['_LISTCOUNTRIESREQUEST']._serialized_end=379
+  _globals['_LISTCOUNTRIESRESPONSE']._serialized_start=381
+  _globals['_LISTCOUNTRIESRESPONSE']._serialized_end=460
+  _globals['_LISTLANGUAGESREQUEST']._serialized_start=462
+  _globals['_LISTLANGUAGESREQUEST']._serialized_end=484
+  _globals['_LISTLANGUAGESRESPONSE']._serialized_start=486
+  _globals['_LISTLANGUAGESRESPONSE']._serialized_end=566
+  _globals['_LISTRATINGSREQUEST']._serialized_start=568
+  _globals['_LISTRATINGSREQUEST']._serialized_end=636
+  _globals['_LISTRATINGSRESPONSE']._serialized_start=638
+  _globals['_LISTRATINGSRESPONSE']._serialized_end=710
+  _globals['_LOCALIZATIONSERVICE']._serialized_start=713
+  _globals['_LOCALIZATIONSERVICE']._serialized_end=1133
 # @@protoc_insertion_point(module_scope)

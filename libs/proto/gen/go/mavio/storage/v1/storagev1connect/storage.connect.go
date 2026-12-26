@@ -5,70 +5,151 @@
 package storagev1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/storage/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// StorageServiceName is the fully-qualified name of the StorageService service.
 	StorageServiceName = "mavio.storage.v1.StorageService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// StorageServiceListDisksProcedure is the fully-qualified name of the StorageService's ListDisks
-	// RPC.
+	// StorageServiceListDisksProcedure is the procedure name of the StorageService's ListDisks RPC.
 	StorageServiceListDisksProcedure = "/mavio.storage.v1.StorageService/ListDisks"
-	// StorageServiceGetStatusProcedure is the fully-qualified name of the StorageService's GetStatus
-	// RPC.
+	// StorageServiceGetStatusProcedure is the procedure name of the StorageService's GetStatus RPC.
 	StorageServiceGetStatusProcedure = "/mavio.storage.v1.StorageService/GetStatus"
-	// StorageServiceListProvidersProcedure is the fully-qualified name of the StorageService's
-	// ListProviders RPC.
+	// StorageServiceListProvidersProcedure is the procedure name of the StorageService's ListProviders
+	// RPC.
 	StorageServiceListProvidersProcedure = "/mavio.storage.v1.StorageService/ListProviders"
-	// StorageServiceListRemotesProcedure is the fully-qualified name of the StorageService's
-	// ListRemotes RPC.
+	// StorageServiceListRemotesProcedure is the procedure name of the StorageService's ListRemotes RPC.
 	StorageServiceListRemotesProcedure = "/mavio.storage.v1.StorageService/ListRemotes"
-	// StorageServiceCreateRemoteProcedure is the fully-qualified name of the StorageService's
-	// CreateRemote RPC.
+	// StorageServiceCreateRemoteProcedure is the procedure name of the StorageService's CreateRemote
+	// RPC.
 	StorageServiceCreateRemoteProcedure = "/mavio.storage.v1.StorageService/CreateRemote"
-	// StorageServiceUpdateRemoteProcedure is the fully-qualified name of the StorageService's
-	// UpdateRemote RPC.
+	// StorageServiceUpdateRemoteProcedure is the procedure name of the StorageService's UpdateRemote
+	// RPC.
 	StorageServiceUpdateRemoteProcedure = "/mavio.storage.v1.StorageService/UpdateRemote"
-	// StorageServiceContinueRemoteProcedure is the fully-qualified name of the StorageService's
+	// StorageServiceContinueRemoteProcedure is the procedure name of the StorageService's
 	// ContinueRemote RPC.
 	StorageServiceContinueRemoteProcedure = "/mavio.storage.v1.StorageService/ContinueRemote"
-	// StorageServiceDeleteRemoteProcedure is the fully-qualified name of the StorageService's
-	// DeleteRemote RPC.
+	// StorageServiceDeleteRemoteProcedure is the procedure name of the StorageService's DeleteRemote
+	// RPC.
 	StorageServiceDeleteRemoteProcedure = "/mavio.storage.v1.StorageService/DeleteRemote"
-	// StorageServiceListFoldersProcedure is the fully-qualified name of the StorageService's
-	// ListFolders RPC.
+	// StorageServiceListFoldersProcedure is the procedure name of the StorageService's ListFolders RPC.
 	StorageServiceListFoldersProcedure = "/mavio.storage.v1.StorageService/ListFolders"
-	// StorageServiceGetRemoteUsageProcedure is the fully-qualified name of the StorageService's
+	// StorageServiceGetRemoteUsageProcedure is the procedure name of the StorageService's
 	// GetRemoteUsage RPC.
 	StorageServiceGetRemoteUsageProcedure = "/mavio.storage.v1.StorageService/GetRemoteUsage"
-	// StorageServiceGetOfflineDownloadsProcedure is the fully-qualified name of the StorageService's
+	// StorageServiceGetOfflineDownloadsProcedure is the procedure name of the StorageService's
 	// GetOfflineDownloads RPC.
 	StorageServiceGetOfflineDownloadsProcedure = "/mavio.storage.v1.StorageService/GetOfflineDownloads"
-	// StorageServiceUpdateOfflineDownloadsProcedure is the fully-qualified name of the StorageService's
+	// StorageServiceUpdateOfflineDownloadsProcedure is the procedure name of the StorageService's
 	// UpdateOfflineDownloads RPC.
 	StorageServiceUpdateOfflineDownloadsProcedure = "/mavio.storage.v1.StorageService/UpdateOfflineDownloads"
+)
+
+var (
+	storageServiceListDisksSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_storage_v1_storage_proto.Services().ByName("StorageService").Methods().ByName("ListDisks"),
+			Procedure:        StorageServiceListDisksProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	storageServiceGetStatusSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_storage_v1_storage_proto.Services().ByName("StorageService").Methods().ByName("GetStatus"),
+			Procedure:        StorageServiceGetStatusProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	storageServiceListProvidersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_storage_v1_storage_proto.Services().ByName("StorageService").Methods().ByName("ListProviders"),
+			Procedure:        StorageServiceListProvidersProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	storageServiceListRemotesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_storage_v1_storage_proto.Services().ByName("StorageService").Methods().ByName("ListRemotes"),
+			Procedure:        StorageServiceListRemotesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	storageServiceCreateRemoteSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_storage_v1_storage_proto.Services().ByName("StorageService").Methods().ByName("CreateRemote"),
+			Procedure:  StorageServiceCreateRemoteProcedure,
+		}
+	})
+	storageServiceUpdateRemoteSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_storage_v1_storage_proto.Services().ByName("StorageService").Methods().ByName("UpdateRemote"),
+			Procedure:  StorageServiceUpdateRemoteProcedure,
+		}
+	})
+	storageServiceContinueRemoteSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_storage_v1_storage_proto.Services().ByName("StorageService").Methods().ByName("ContinueRemote"),
+			Procedure:  StorageServiceContinueRemoteProcedure,
+		}
+	})
+	storageServiceDeleteRemoteSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_storage_v1_storage_proto.Services().ByName("StorageService").Methods().ByName("DeleteRemote"),
+			Procedure:  StorageServiceDeleteRemoteProcedure,
+		}
+	})
+	storageServiceListFoldersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_storage_v1_storage_proto.Services().ByName("StorageService").Methods().ByName("ListFolders"),
+			Procedure:        StorageServiceListFoldersProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	storageServiceGetRemoteUsageSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_storage_v1_storage_proto.Services().ByName("StorageService").Methods().ByName("GetRemoteUsage"),
+			Procedure:        StorageServiceGetRemoteUsageProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	storageServiceGetOfflineDownloadsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_storage_v1_storage_proto.Services().ByName("StorageService").Methods().ByName("GetOfflineDownloads"),
+			Procedure:        StorageServiceGetOfflineDownloadsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	storageServiceUpdateOfflineDownloadsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_storage_v1_storage_proto.Services().ByName("StorageService").Methods().ByName("UpdateOfflineDownloads"),
+			Procedure:  StorageServiceUpdateOfflineDownloadsProcedure,
+		}
+	})
 )
 
 // StorageServiceClient is a client for the mavio.storage.v1.StorageService service.
@@ -110,221 +191,10 @@ type StorageServiceClient interface {
 	UpdateOfflineDownloads(context.Context, *v1.UpdateOfflineDownloadsRequest) (*v1.UpdateOfflineDownloadsResponse, error)
 }
 
-// NewStorageServiceClient constructs a client for the mavio.storage.v1.StorageService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewStorageServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) StorageServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	storageServiceMethods := v1.File_mavio_storage_v1_storage_proto.Services().ByName("StorageService").Methods()
-	return &storageServiceClient{
-		listDisks: connect.NewClient[v1.ListDisksRequest, v1.ListDisksResponse](
-			httpClient,
-			baseURL+StorageServiceListDisksProcedure,
-			connect.WithSchema(storageServiceMethods.ByName("ListDisks")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getStatus: connect.NewClient[v1.GetStatusRequest, v1.GetStatusResponse](
-			httpClient,
-			baseURL+StorageServiceGetStatusProcedure,
-			connect.WithSchema(storageServiceMethods.ByName("GetStatus")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listProviders: connect.NewClient[v1.ListProvidersRequest, v1.ListProvidersResponse](
-			httpClient,
-			baseURL+StorageServiceListProvidersProcedure,
-			connect.WithSchema(storageServiceMethods.ByName("ListProviders")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listRemotes: connect.NewClient[v1.ListRemotesRequest, v1.ListRemotesResponse](
-			httpClient,
-			baseURL+StorageServiceListRemotesProcedure,
-			connect.WithSchema(storageServiceMethods.ByName("ListRemotes")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		createRemote: connect.NewClient[v1.CreateRemoteRequest, v1.CreateRemoteResponse](
-			httpClient,
-			baseURL+StorageServiceCreateRemoteProcedure,
-			connect.WithSchema(storageServiceMethods.ByName("CreateRemote")),
-			connect.WithClientOptions(opts...),
-		),
-		updateRemote: connect.NewClient[v1.UpdateRemoteRequest, v1.UpdateRemoteResponse](
-			httpClient,
-			baseURL+StorageServiceUpdateRemoteProcedure,
-			connect.WithSchema(storageServiceMethods.ByName("UpdateRemote")),
-			connect.WithClientOptions(opts...),
-		),
-		continueRemote: connect.NewClient[v1.ContinueRemoteRequest, v1.ContinueRemoteResponse](
-			httpClient,
-			baseURL+StorageServiceContinueRemoteProcedure,
-			connect.WithSchema(storageServiceMethods.ByName("ContinueRemote")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteRemote: connect.NewClient[v1.DeleteRemoteRequest, v1.DeleteRemoteResponse](
-			httpClient,
-			baseURL+StorageServiceDeleteRemoteProcedure,
-			connect.WithSchema(storageServiceMethods.ByName("DeleteRemote")),
-			connect.WithClientOptions(opts...),
-		),
-		listFolders: connect.NewClient[v1.ListFoldersRequest, v1.ListFoldersResponse](
-			httpClient,
-			baseURL+StorageServiceListFoldersProcedure,
-			connect.WithSchema(storageServiceMethods.ByName("ListFolders")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getRemoteUsage: connect.NewClient[v1.GetRemoteUsageRequest, v1.GetRemoteUsageResponse](
-			httpClient,
-			baseURL+StorageServiceGetRemoteUsageProcedure,
-			connect.WithSchema(storageServiceMethods.ByName("GetRemoteUsage")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getOfflineDownloads: connect.NewClient[v1.GetOfflineDownloadsRequest, v1.GetOfflineDownloadsResponse](
-			httpClient,
-			baseURL+StorageServiceGetOfflineDownloadsProcedure,
-			connect.WithSchema(storageServiceMethods.ByName("GetOfflineDownloads")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		updateOfflineDownloads: connect.NewClient[v1.UpdateOfflineDownloadsRequest, v1.UpdateOfflineDownloadsResponse](
-			httpClient,
-			baseURL+StorageServiceUpdateOfflineDownloadsProcedure,
-			connect.WithSchema(storageServiceMethods.ByName("UpdateOfflineDownloads")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// storageServiceClient implements StorageServiceClient.
-type storageServiceClient struct {
-	listDisks              *connect.Client[v1.ListDisksRequest, v1.ListDisksResponse]
-	getStatus              *connect.Client[v1.GetStatusRequest, v1.GetStatusResponse]
-	listProviders          *connect.Client[v1.ListProvidersRequest, v1.ListProvidersResponse]
-	listRemotes            *connect.Client[v1.ListRemotesRequest, v1.ListRemotesResponse]
-	createRemote           *connect.Client[v1.CreateRemoteRequest, v1.CreateRemoteResponse]
-	updateRemote           *connect.Client[v1.UpdateRemoteRequest, v1.UpdateRemoteResponse]
-	continueRemote         *connect.Client[v1.ContinueRemoteRequest, v1.ContinueRemoteResponse]
-	deleteRemote           *connect.Client[v1.DeleteRemoteRequest, v1.DeleteRemoteResponse]
-	listFolders            *connect.Client[v1.ListFoldersRequest, v1.ListFoldersResponse]
-	getRemoteUsage         *connect.Client[v1.GetRemoteUsageRequest, v1.GetRemoteUsageResponse]
-	getOfflineDownloads    *connect.Client[v1.GetOfflineDownloadsRequest, v1.GetOfflineDownloadsResponse]
-	updateOfflineDownloads *connect.Client[v1.UpdateOfflineDownloadsRequest, v1.UpdateOfflineDownloadsResponse]
-}
-
-// ListDisks calls mavio.storage.v1.StorageService.ListDisks.
-func (c *storageServiceClient) ListDisks(ctx context.Context, req *v1.ListDisksRequest) (*v1.ListDisksResponse, error) {
-	response, err := c.listDisks.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetStatus calls mavio.storage.v1.StorageService.GetStatus.
-func (c *storageServiceClient) GetStatus(ctx context.Context, req *v1.GetStatusRequest) (*v1.GetStatusResponse, error) {
-	response, err := c.getStatus.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListProviders calls mavio.storage.v1.StorageService.ListProviders.
-func (c *storageServiceClient) ListProviders(ctx context.Context, req *v1.ListProvidersRequest) (*v1.ListProvidersResponse, error) {
-	response, err := c.listProviders.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListRemotes calls mavio.storage.v1.StorageService.ListRemotes.
-func (c *storageServiceClient) ListRemotes(ctx context.Context, req *v1.ListRemotesRequest) (*v1.ListRemotesResponse, error) {
-	response, err := c.listRemotes.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateRemote calls mavio.storage.v1.StorageService.CreateRemote.
-func (c *storageServiceClient) CreateRemote(ctx context.Context, req *v1.CreateRemoteRequest) (*v1.CreateRemoteResponse, error) {
-	response, err := c.createRemote.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateRemote calls mavio.storage.v1.StorageService.UpdateRemote.
-func (c *storageServiceClient) UpdateRemote(ctx context.Context, req *v1.UpdateRemoteRequest) (*v1.UpdateRemoteResponse, error) {
-	response, err := c.updateRemote.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ContinueRemote calls mavio.storage.v1.StorageService.ContinueRemote.
-func (c *storageServiceClient) ContinueRemote(ctx context.Context, req *v1.ContinueRemoteRequest) (*v1.ContinueRemoteResponse, error) {
-	response, err := c.continueRemote.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteRemote calls mavio.storage.v1.StorageService.DeleteRemote.
-func (c *storageServiceClient) DeleteRemote(ctx context.Context, req *v1.DeleteRemoteRequest) (*v1.DeleteRemoteResponse, error) {
-	response, err := c.deleteRemote.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListFolders calls mavio.storage.v1.StorageService.ListFolders.
-func (c *storageServiceClient) ListFolders(ctx context.Context, req *v1.ListFoldersRequest) (*v1.ListFoldersResponse, error) {
-	response, err := c.listFolders.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetRemoteUsage calls mavio.storage.v1.StorageService.GetRemoteUsage.
-func (c *storageServiceClient) GetRemoteUsage(ctx context.Context, req *v1.GetRemoteUsageRequest) (*v1.GetRemoteUsageResponse, error) {
-	response, err := c.getRemoteUsage.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetOfflineDownloads calls mavio.storage.v1.StorageService.GetOfflineDownloads.
-func (c *storageServiceClient) GetOfflineDownloads(ctx context.Context, req *v1.GetOfflineDownloadsRequest) (*v1.GetOfflineDownloadsResponse, error) {
-	response, err := c.getOfflineDownloads.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateOfflineDownloads calls mavio.storage.v1.StorageService.UpdateOfflineDownloads.
-func (c *storageServiceClient) UpdateOfflineDownloads(ctx context.Context, req *v1.UpdateOfflineDownloadsRequest) (*v1.UpdateOfflineDownloadsResponse, error) {
-	response, err := c.updateOfflineDownloads.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewStorageServiceClient constructs a client for the mavio.storage.v1.StorageService service.
+// Multiple service clients may share a single connect.Client.
+func NewStorageServiceClient(client *connect.Client) StorageServiceClient {
+	return &storageServiceClient{client: client}
 }
 
 // StorageServiceHandler is an implementation of the mavio.storage.v1.StorageService service.
@@ -366,171 +236,319 @@ type StorageServiceHandler interface {
 	UpdateOfflineDownloads(context.Context, *v1.UpdateOfflineDownloadsRequest) (*v1.UpdateOfflineDownloadsResponse, error)
 }
 
-// NewStorageServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewStorageServiceHandler(svc StorageServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	storageServiceMethods := v1.File_mavio_storage_v1_storage_proto.Services().ByName("StorageService").Methods()
-	storageServiceListDisksHandler := connect.NewUnaryHandlerSimple(
-		StorageServiceListDisksProcedure,
-		svc.ListDisks,
-		connect.WithSchema(storageServiceMethods.ByName("ListDisks")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterStorageServiceHandler registers svc as the mavio.storage.v1.StorageService implementation
+// on server.
+func RegisterStorageServiceHandler(server *connect.Server, svc StorageServiceHandler) {
+	adapter := storageServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: storageServiceListDisksSpec(), Handler: adapter.listDisks},
+		connect.Method{Spec: storageServiceGetStatusSpec(), Handler: adapter.getStatus},
+		connect.Method{Spec: storageServiceListProvidersSpec(), Handler: adapter.listProviders},
+		connect.Method{Spec: storageServiceListRemotesSpec(), Handler: adapter.listRemotes},
+		connect.Method{Spec: storageServiceCreateRemoteSpec(), Handler: adapter.createRemote},
+		connect.Method{Spec: storageServiceUpdateRemoteSpec(), Handler: adapter.updateRemote},
+		connect.Method{Spec: storageServiceContinueRemoteSpec(), Handler: adapter.continueRemote},
+		connect.Method{Spec: storageServiceDeleteRemoteSpec(), Handler: adapter.deleteRemote},
+		connect.Method{Spec: storageServiceListFoldersSpec(), Handler: adapter.listFolders},
+		connect.Method{Spec: storageServiceGetRemoteUsageSpec(), Handler: adapter.getRemoteUsage},
+		connect.Method{Spec: storageServiceGetOfflineDownloadsSpec(), Handler: adapter.getOfflineDownloads},
+		connect.Method{Spec: storageServiceUpdateOfflineDownloadsSpec(), Handler: adapter.updateOfflineDownloads},
 	)
-	storageServiceGetStatusHandler := connect.NewUnaryHandlerSimple(
-		StorageServiceGetStatusProcedure,
-		svc.GetStatus,
-		connect.WithSchema(storageServiceMethods.ByName("GetStatus")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	storageServiceListProvidersHandler := connect.NewUnaryHandlerSimple(
-		StorageServiceListProvidersProcedure,
-		svc.ListProviders,
-		connect.WithSchema(storageServiceMethods.ByName("ListProviders")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	storageServiceListRemotesHandler := connect.NewUnaryHandlerSimple(
-		StorageServiceListRemotesProcedure,
-		svc.ListRemotes,
-		connect.WithSchema(storageServiceMethods.ByName("ListRemotes")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	storageServiceCreateRemoteHandler := connect.NewUnaryHandlerSimple(
-		StorageServiceCreateRemoteProcedure,
-		svc.CreateRemote,
-		connect.WithSchema(storageServiceMethods.ByName("CreateRemote")),
-		connect.WithHandlerOptions(opts...),
-	)
-	storageServiceUpdateRemoteHandler := connect.NewUnaryHandlerSimple(
-		StorageServiceUpdateRemoteProcedure,
-		svc.UpdateRemote,
-		connect.WithSchema(storageServiceMethods.ByName("UpdateRemote")),
-		connect.WithHandlerOptions(opts...),
-	)
-	storageServiceContinueRemoteHandler := connect.NewUnaryHandlerSimple(
-		StorageServiceContinueRemoteProcedure,
-		svc.ContinueRemote,
-		connect.WithSchema(storageServiceMethods.ByName("ContinueRemote")),
-		connect.WithHandlerOptions(opts...),
-	)
-	storageServiceDeleteRemoteHandler := connect.NewUnaryHandlerSimple(
-		StorageServiceDeleteRemoteProcedure,
-		svc.DeleteRemote,
-		connect.WithSchema(storageServiceMethods.ByName("DeleteRemote")),
-		connect.WithHandlerOptions(opts...),
-	)
-	storageServiceListFoldersHandler := connect.NewUnaryHandlerSimple(
-		StorageServiceListFoldersProcedure,
-		svc.ListFolders,
-		connect.WithSchema(storageServiceMethods.ByName("ListFolders")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	storageServiceGetRemoteUsageHandler := connect.NewUnaryHandlerSimple(
-		StorageServiceGetRemoteUsageProcedure,
-		svc.GetRemoteUsage,
-		connect.WithSchema(storageServiceMethods.ByName("GetRemoteUsage")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	storageServiceGetOfflineDownloadsHandler := connect.NewUnaryHandlerSimple(
-		StorageServiceGetOfflineDownloadsProcedure,
-		svc.GetOfflineDownloads,
-		connect.WithSchema(storageServiceMethods.ByName("GetOfflineDownloads")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	storageServiceUpdateOfflineDownloadsHandler := connect.NewUnaryHandlerSimple(
-		StorageServiceUpdateOfflineDownloadsProcedure,
-		svc.UpdateOfflineDownloads,
-		connect.WithSchema(storageServiceMethods.ByName("UpdateOfflineDownloads")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.storage.v1.StorageService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case StorageServiceListDisksProcedure:
-			storageServiceListDisksHandler.ServeHTTP(w, r)
-		case StorageServiceGetStatusProcedure:
-			storageServiceGetStatusHandler.ServeHTTP(w, r)
-		case StorageServiceListProvidersProcedure:
-			storageServiceListProvidersHandler.ServeHTTP(w, r)
-		case StorageServiceListRemotesProcedure:
-			storageServiceListRemotesHandler.ServeHTTP(w, r)
-		case StorageServiceCreateRemoteProcedure:
-			storageServiceCreateRemoteHandler.ServeHTTP(w, r)
-		case StorageServiceUpdateRemoteProcedure:
-			storageServiceUpdateRemoteHandler.ServeHTTP(w, r)
-		case StorageServiceContinueRemoteProcedure:
-			storageServiceContinueRemoteHandler.ServeHTTP(w, r)
-		case StorageServiceDeleteRemoteProcedure:
-			storageServiceDeleteRemoteHandler.ServeHTTP(w, r)
-		case StorageServiceListFoldersProcedure:
-			storageServiceListFoldersHandler.ServeHTTP(w, r)
-		case StorageServiceGetRemoteUsageProcedure:
-			storageServiceGetRemoteUsageHandler.ServeHTTP(w, r)
-		case StorageServiceGetOfflineDownloadsProcedure:
-			storageServiceGetOfflineDownloadsHandler.ServeHTTP(w, r)
-		case StorageServiceUpdateOfflineDownloadsProcedure:
-			storageServiceUpdateOfflineDownloadsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedStorageServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedStorageServiceHandler struct{}
 
 func (UnimplementedStorageServiceHandler) ListDisks(context.Context, *v1.ListDisksRequest) (*v1.ListDisksResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.storage.v1.StorageService.ListDisks is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.storage.v1.StorageService.ListDisks is not implemented")
 }
 
 func (UnimplementedStorageServiceHandler) GetStatus(context.Context, *v1.GetStatusRequest) (*v1.GetStatusResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.storage.v1.StorageService.GetStatus is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.storage.v1.StorageService.GetStatus is not implemented")
 }
 
 func (UnimplementedStorageServiceHandler) ListProviders(context.Context, *v1.ListProvidersRequest) (*v1.ListProvidersResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.storage.v1.StorageService.ListProviders is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.storage.v1.StorageService.ListProviders is not implemented")
 }
 
 func (UnimplementedStorageServiceHandler) ListRemotes(context.Context, *v1.ListRemotesRequest) (*v1.ListRemotesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.storage.v1.StorageService.ListRemotes is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.storage.v1.StorageService.ListRemotes is not implemented")
 }
 
 func (UnimplementedStorageServiceHandler) CreateRemote(context.Context, *v1.CreateRemoteRequest) (*v1.CreateRemoteResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.storage.v1.StorageService.CreateRemote is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.storage.v1.StorageService.CreateRemote is not implemented")
 }
 
 func (UnimplementedStorageServiceHandler) UpdateRemote(context.Context, *v1.UpdateRemoteRequest) (*v1.UpdateRemoteResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.storage.v1.StorageService.UpdateRemote is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.storage.v1.StorageService.UpdateRemote is not implemented")
 }
 
 func (UnimplementedStorageServiceHandler) ContinueRemote(context.Context, *v1.ContinueRemoteRequest) (*v1.ContinueRemoteResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.storage.v1.StorageService.ContinueRemote is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.storage.v1.StorageService.ContinueRemote is not implemented")
 }
 
 func (UnimplementedStorageServiceHandler) DeleteRemote(context.Context, *v1.DeleteRemoteRequest) (*v1.DeleteRemoteResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.storage.v1.StorageService.DeleteRemote is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.storage.v1.StorageService.DeleteRemote is not implemented")
 }
 
 func (UnimplementedStorageServiceHandler) ListFolders(context.Context, *v1.ListFoldersRequest) (*v1.ListFoldersResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.storage.v1.StorageService.ListFolders is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.storage.v1.StorageService.ListFolders is not implemented")
 }
 
 func (UnimplementedStorageServiceHandler) GetRemoteUsage(context.Context, *v1.GetRemoteUsageRequest) (*v1.GetRemoteUsageResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.storage.v1.StorageService.GetRemoteUsage is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.storage.v1.StorageService.GetRemoteUsage is not implemented")
 }
 
 func (UnimplementedStorageServiceHandler) GetOfflineDownloads(context.Context, *v1.GetOfflineDownloadsRequest) (*v1.GetOfflineDownloadsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.storage.v1.StorageService.GetOfflineDownloads is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.storage.v1.StorageService.GetOfflineDownloads is not implemented")
 }
 
 func (UnimplementedStorageServiceHandler) UpdateOfflineDownloads(context.Context, *v1.UpdateOfflineDownloadsRequest) (*v1.UpdateOfflineDownloadsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.storage.v1.StorageService.UpdateOfflineDownloads is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.storage.v1.StorageService.UpdateOfflineDownloads is not implemented")
+}
+
+type storageServiceClient struct {
+	client *connect.Client
+}
+
+func (c *storageServiceClient) ListDisks(ctx context.Context, req *v1.ListDisksRequest) (*v1.ListDisksResponse, error) {
+	var res v1.ListDisksResponse
+	if err := c.client.CallUnary(ctx, storageServiceListDisksSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *storageServiceClient) GetStatus(ctx context.Context, req *v1.GetStatusRequest) (*v1.GetStatusResponse, error) {
+	var res v1.GetStatusResponse
+	if err := c.client.CallUnary(ctx, storageServiceGetStatusSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *storageServiceClient) ListProviders(ctx context.Context, req *v1.ListProvidersRequest) (*v1.ListProvidersResponse, error) {
+	var res v1.ListProvidersResponse
+	if err := c.client.CallUnary(ctx, storageServiceListProvidersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *storageServiceClient) ListRemotes(ctx context.Context, req *v1.ListRemotesRequest) (*v1.ListRemotesResponse, error) {
+	var res v1.ListRemotesResponse
+	if err := c.client.CallUnary(ctx, storageServiceListRemotesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *storageServiceClient) CreateRemote(ctx context.Context, req *v1.CreateRemoteRequest) (*v1.CreateRemoteResponse, error) {
+	var res v1.CreateRemoteResponse
+	if err := c.client.CallUnary(ctx, storageServiceCreateRemoteSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *storageServiceClient) UpdateRemote(ctx context.Context, req *v1.UpdateRemoteRequest) (*v1.UpdateRemoteResponse, error) {
+	var res v1.UpdateRemoteResponse
+	if err := c.client.CallUnary(ctx, storageServiceUpdateRemoteSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *storageServiceClient) ContinueRemote(ctx context.Context, req *v1.ContinueRemoteRequest) (*v1.ContinueRemoteResponse, error) {
+	var res v1.ContinueRemoteResponse
+	if err := c.client.CallUnary(ctx, storageServiceContinueRemoteSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *storageServiceClient) DeleteRemote(ctx context.Context, req *v1.DeleteRemoteRequest) (*v1.DeleteRemoteResponse, error) {
+	var res v1.DeleteRemoteResponse
+	if err := c.client.CallUnary(ctx, storageServiceDeleteRemoteSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *storageServiceClient) ListFolders(ctx context.Context, req *v1.ListFoldersRequest) (*v1.ListFoldersResponse, error) {
+	var res v1.ListFoldersResponse
+	if err := c.client.CallUnary(ctx, storageServiceListFoldersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *storageServiceClient) GetRemoteUsage(ctx context.Context, req *v1.GetRemoteUsageRequest) (*v1.GetRemoteUsageResponse, error) {
+	var res v1.GetRemoteUsageResponse
+	if err := c.client.CallUnary(ctx, storageServiceGetRemoteUsageSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *storageServiceClient) GetOfflineDownloads(ctx context.Context, req *v1.GetOfflineDownloadsRequest) (*v1.GetOfflineDownloadsResponse, error) {
+	var res v1.GetOfflineDownloadsResponse
+	if err := c.client.CallUnary(ctx, storageServiceGetOfflineDownloadsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *storageServiceClient) UpdateOfflineDownloads(ctx context.Context, req *v1.UpdateOfflineDownloadsRequest) (*v1.UpdateOfflineDownloadsResponse, error) {
+	var res v1.UpdateOfflineDownloadsResponse
+	if err := c.client.CallUnary(ctx, storageServiceUpdateOfflineDownloadsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type storageServiceHandler struct{ svc StorageServiceHandler }
+
+func (h storageServiceHandler) listDisks(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListDisksRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListDisks(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h storageServiceHandler) getStatus(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetStatusRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetStatus(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h storageServiceHandler) listProviders(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListProvidersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListProviders(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h storageServiceHandler) listRemotes(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListRemotesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListRemotes(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h storageServiceHandler) createRemote(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateRemoteRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateRemote(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h storageServiceHandler) updateRemote(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateRemoteRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateRemote(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h storageServiceHandler) continueRemote(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ContinueRemoteRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ContinueRemote(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h storageServiceHandler) deleteRemote(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteRemoteRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteRemote(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h storageServiceHandler) listFolders(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListFoldersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListFolders(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h storageServiceHandler) getRemoteUsage(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetRemoteUsageRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetRemoteUsage(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h storageServiceHandler) getOfflineDownloads(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetOfflineDownloadsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetOfflineDownloads(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h storageServiceHandler) updateOfflineDownloads(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateOfflineDownloadsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateOfflineDownloads(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

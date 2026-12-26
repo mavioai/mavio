@@ -9,6 +9,7 @@ package systemv1
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -2994,7 +2995,7 @@ var File_mavio_system_v1_ai_proto protoreflect.FileDescriptor
 
 const file_mavio_system_v1_ai_proto_rawDesc = "" +
 	"\n" +
-	"\x18mavio/system/v1/ai.proto\x12\x0fmavio.system.v1\x1a\x1bbuf/validate/validate.proto\x1a\x18mavio/plugin/v1/ai.proto\"\x18\n" +
+	"\x18mavio/system/v1/ai.proto\x12\x0fmavio.system.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x18mavio/plugin/v1/ai.proto\"\x18\n" +
 	"\x16ListAiProvidersRequest\"q\n" +
 	"\x17ListAiProvidersResponse\x12\x1b\n" +
 	"\tplugin_id\x18\x01 \x01(\tR\bpluginId\x129\n" +
@@ -3082,27 +3083,27 @@ const file_mavio_system_v1_ai_proto_rawDesc = "" +
 	"\x05event\"5\n" +
 	"\x1bDeleteAiConversationRequest\x12\x16\n" +
 	"\x02id\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x02id\"\x1e\n" +
-	"\x1cDeleteAiConversationResponse2\xe8\x06\n" +
-	"\x11AiProviderService\x12i\n" +
-	"\x0fListAiProviders\x12'.mavio.system.v1.ListAiProvidersRequest\x1a(.mavio.system.v1.ListAiProvidersResponse\"\x03\x90\x02\x01\x12`\n" +
-	"\fListAiModels\x12$.mavio.system.v1.ListAiModelsRequest\x1a%.mavio.system.v1.ListAiModelsResponse\"\x03\x90\x02\x01\x12X\n" +
-	"\vSetAiApiKey\x12#.mavio.system.v1.SetAiApiKeyRequest\x1a$.mavio.system.v1.SetAiApiKeyResponse\x12[\n" +
-	"\fStartAiLogin\x12$.mavio.system.v1.StartAiLoginRequest\x1a%.mavio.system.v1.StartAiLoginResponse\x12Z\n" +
+	"\x1cDeleteAiConversationResponse2\xa0\t\n" +
+	"\x11AiProviderService\x12\x81\x01\n" +
+	"\x0fListAiProviders\x12'.mavio.system.v1.ListAiProvidersRequest\x1a(.mavio.system.v1.ListAiProvidersResponse\"\x1b\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/ai/providers\x90\x02\x01\x12u\n" +
+	"\fListAiModels\x12$.mavio.system.v1.ListAiModelsRequest\x1a%.mavio.system.v1.ListAiModelsResponse\"\x18\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/ai/models\x90\x02\x01\x12\x88\x01\n" +
+	"\vSetAiApiKey\x12#.mavio.system.v1.SetAiApiKeyRequest\x1a$.mavio.system.v1.SetAiApiKeyResponse\".\x82\xd3\xe4\x93\x02(:\x01*\x1a#/v1/ai/providers/{provider}/api-key\x12\x8a\x01\n" +
+	"\fStartAiLogin\x12$.mavio.system.v1.StartAiLoginRequest\x1a%.mavio.system.v1.StartAiLoginResponse\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/v1/ai/providers/{provider}/logins\x12z\n" +
 	"\n" +
-	"GetAiLogin\x12\".mavio.system.v1.GetAiLoginRequest\x1a#.mavio.system.v1.GetAiLoginResponse\"\x03\x90\x02\x01\x12b\n" +
-	"\fWatchAiLogin\x12$.mavio.system.v1.WatchAiLoginRequest\x1a%.mavio.system.v1.WatchAiLoginResponse\"\x03\x90\x02\x010\x01\x12^\n" +
-	"\rAnswerAiLogin\x12%.mavio.system.v1.AnswerAiLoginRequest\x1a&.mavio.system.v1.AnswerAiLoginResponse\x12^\n" +
-	"\rCancelAiLogin\x12%.mavio.system.v1.CancelAiLoginRequest\x1a&.mavio.system.v1.CancelAiLoginResponse\x12O\n" +
-	"\bLogoutAi\x12 .mavio.system.v1.LogoutAiRequest\x1a!.mavio.system.v1.LogoutAiResponse2\xea\a\n" +
-	"\x15AiConversationService\x12\x87\x01\n" +
-	"\x19GetAiConversationSettings\x121.mavio.system.v1.GetAiConversationSettingsRequest\x1a2.mavio.system.v1.GetAiConversationSettingsResponse\"\x03\x90\x02\x01\x12\x8b\x01\n" +
-	"\x1cUpdateAiConversationSettings\x124.mavio.system.v1.UpdateAiConversationSettingsRequest\x1a5.mavio.system.v1.UpdateAiConversationSettingsResponse\x12\x84\x01\n" +
-	"\x18ListAiConversationModels\x120.mavio.system.v1.ListAiConversationModelsRequest\x1a1.mavio.system.v1.ListAiConversationModelsResponse\"\x03\x90\x02\x01\x12s\n" +
-	"\x14CreateAiConversation\x12,.mavio.system.v1.CreateAiConversationRequest\x1a-.mavio.system.v1.CreateAiConversationResponse\x12u\n" +
-	"\x13ListAiConversations\x12+.mavio.system.v1.ListAiConversationsRequest\x1a,.mavio.system.v1.ListAiConversationsResponse\"\x03\x90\x02\x01\x12o\n" +
-	"\x11GetAiConversation\x12).mavio.system.v1.GetAiConversationRequest\x1a*.mavio.system.v1.GetAiConversationResponse\"\x03\x90\x02\x01\x12`\n" +
-	"\rSendAiMessage\x12%.mavio.system.v1.SendAiMessageRequest\x1a&.mavio.system.v1.SendAiMessageResponse0\x01\x12s\n" +
-	"\x14DeleteAiConversation\x12,.mavio.system.v1.DeleteAiConversationRequest\x1a-.mavio.system.v1.DeleteAiConversationResponseB\xc1\x01\n" +
+	"GetAiLogin\x12\".mavio.system.v1.GetAiLoginRequest\x1a#.mavio.system.v1.GetAiLoginResponse\"#\x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/ai/logins/{login_id}\x90\x02\x01\x12b\n" +
+	"\fWatchAiLogin\x12$.mavio.system.v1.WatchAiLoginRequest\x1a%.mavio.system.v1.WatchAiLoginResponse\"\x03\x90\x02\x010\x01\x12\x8a\x01\n" +
+	"\rAnswerAiLogin\x12%.mavio.system.v1.AnswerAiLoginRequest\x1a&.mavio.system.v1.AnswerAiLoginResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/ai/logins/{login_id}:answer\x12\x8a\x01\n" +
+	"\rCancelAiLogin\x12%.mavio.system.v1.CancelAiLoginRequest\x1a&.mavio.system.v1.CancelAiLoginResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/ai/logins/{login_id}:cancel\x12~\n" +
+	"\bLogoutAi\x12 .mavio.system.v1.LogoutAiRequest\x1a!.mavio.system.v1.LogoutAiResponse\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/v1/ai/providers/{provider}:logout2\xe1\t\n" +
+	"\x15AiConversationService\x12\xac\x01\n" +
+	"\x19GetAiConversationSettings\x121.mavio.system.v1.GetAiConversationSettingsRequest\x1a2.mavio.system.v1.GetAiConversationSettingsResponse\"(\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/ai/conversations/settings\x90\x02\x01\x12\xb5\x01\n" +
+	"\x1cUpdateAiConversationSettings\x124.mavio.system.v1.UpdateAiConversationSettingsRequest\x1a5.mavio.system.v1.UpdateAiConversationSettingsResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\x1a\x1d/v1/ai/conversations/settings\x12\xa7\x01\n" +
+	"\x18ListAiConversationModels\x120.mavio.system.v1.ListAiConversationModelsRequest\x1a1.mavio.system.v1.ListAiConversationModelsResponse\"&\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/ai/conversations/models\x90\x02\x01\x12\x94\x01\n" +
+	"\x14CreateAiConversation\x12,.mavio.system.v1.CreateAiConversationRequest\x1a-.mavio.system.v1.CreateAiConversationResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/ai/conversations\x12\x91\x01\n" +
+	"\x13ListAiConversations\x12+.mavio.system.v1.ListAiConversationsRequest\x1a,.mavio.system.v1.ListAiConversationsResponse\"\x1f\x82\xd3\xe4\x93\x02\x16\x12\x14/v1/ai/conversations\x90\x02\x01\x12\x90\x01\n" +
+	"\x11GetAiConversation\x12).mavio.system.v1.GetAiConversationRequest\x1a*.mavio.system.v1.GetAiConversationResponse\"$\x82\xd3\xe4\x93\x02\x1b\x12\x19/v1/ai/conversations/{id}\x90\x02\x01\x12`\n" +
+	"\rSendAiMessage\x12%.mavio.system.v1.SendAiMessageRequest\x1a&.mavio.system.v1.SendAiMessageResponse0\x01\x12\x96\x01\n" +
+	"\x14DeleteAiConversation\x12,.mavio.system.v1.DeleteAiConversationRequest\x1a-.mavio.system.v1.DeleteAiConversationResponse\"!\x82\xd3\xe4\x93\x02\x1b*\x19/v1/ai/conversations/{id}B\xc1\x01\n" +
 	"\x13com.mavio.system.v1B\aAiProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1;systemv1\xa2\x02\x03MSX\xaa\x02\x0fMavio.System.V1\xca\x02\x0fMavio\\System\\V1\xe2\x02\x1bMavio\\System\\V1\\GPBMetadata\xea\x02\x11Mavio::System::V1b\beditionsp\xe8\a"
 
 var file_mavio_system_v1_ai_proto_msgTypes = make([]protoimpl.MessageInfo, 36)

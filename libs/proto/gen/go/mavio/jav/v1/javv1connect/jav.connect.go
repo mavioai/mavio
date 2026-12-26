@@ -5,42 +5,57 @@
 package javv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/jav/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// JAVServiceName is the fully-qualified name of the JAVService service.
 	JAVServiceName = "mavio.jav.v1.JAVService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// JAVServiceGetStateProcedure is the fully-qualified name of the JAVService's GetState RPC.
+	// JAVServiceGetStateProcedure is the procedure name of the JAVService's GetState RPC.
 	JAVServiceGetStateProcedure = "/mavio.jav.v1.JAVService/GetState"
-	// JAVServiceSetAdultPlacementProcedure is the fully-qualified name of the JAVService's
-	// SetAdultPlacement RPC.
+	// JAVServiceSetAdultPlacementProcedure is the procedure name of the JAVService's SetAdultPlacement
+	// RPC.
 	JAVServiceSetAdultPlacementProcedure = "/mavio.jav.v1.JAVService/SetAdultPlacement"
-	// JAVServiceSetDeviceHiddenProcedure is the fully-qualified name of the JAVService's
-	// SetDeviceHidden RPC.
+	// JAVServiceSetDeviceHiddenProcedure is the procedure name of the JAVService's SetDeviceHidden RPC.
 	JAVServiceSetDeviceHiddenProcedure = "/mavio.jav.v1.JAVService/SetDeviceHidden"
+)
+
+var (
+	jAVServiceGetStateSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_jav_v1_jav_proto.Services().ByName("JAVService").Methods().ByName("GetState"),
+			Procedure:        JAVServiceGetStateProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	jAVServiceSetAdultPlacementSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_jav_v1_jav_proto.Services().ByName("JAVService").Methods().ByName("SetAdultPlacement"),
+			Procedure:  JAVServiceSetAdultPlacementProcedure,
+		}
+	})
+	jAVServiceSetDeviceHiddenSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_jav_v1_jav_proto.Services().ByName("JAVService").Methods().ByName("SetDeviceHidden"),
+			Procedure:  JAVServiceSetDeviceHiddenProcedure,
+		}
+	})
 )
 
 // JAVServiceClient is a client for the mavio.jav.v1.JAVService service.
@@ -55,71 +70,10 @@ type JAVServiceClient interface {
 	SetDeviceHidden(context.Context, *v1.SetDeviceHiddenRequest) (*v1.SetDeviceHiddenResponse, error)
 }
 
-// NewJAVServiceClient constructs a client for the mavio.jav.v1.JAVService service. By default, it
-// uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and sends
-// uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or
-// connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewJAVServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) JAVServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	jAVServiceMethods := v1.File_mavio_jav_v1_jav_proto.Services().ByName("JAVService").Methods()
-	return &jAVServiceClient{
-		getState: connect.NewClient[v1.GetStateRequest, v1.GetStateResponse](
-			httpClient,
-			baseURL+JAVServiceGetStateProcedure,
-			connect.WithSchema(jAVServiceMethods.ByName("GetState")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		setAdultPlacement: connect.NewClient[v1.SetAdultPlacementRequest, v1.SetAdultPlacementResponse](
-			httpClient,
-			baseURL+JAVServiceSetAdultPlacementProcedure,
-			connect.WithSchema(jAVServiceMethods.ByName("SetAdultPlacement")),
-			connect.WithClientOptions(opts...),
-		),
-		setDeviceHidden: connect.NewClient[v1.SetDeviceHiddenRequest, v1.SetDeviceHiddenResponse](
-			httpClient,
-			baseURL+JAVServiceSetDeviceHiddenProcedure,
-			connect.WithSchema(jAVServiceMethods.ByName("SetDeviceHidden")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// jAVServiceClient implements JAVServiceClient.
-type jAVServiceClient struct {
-	getState          *connect.Client[v1.GetStateRequest, v1.GetStateResponse]
-	setAdultPlacement *connect.Client[v1.SetAdultPlacementRequest, v1.SetAdultPlacementResponse]
-	setDeviceHidden   *connect.Client[v1.SetDeviceHiddenRequest, v1.SetDeviceHiddenResponse]
-}
-
-// GetState calls mavio.jav.v1.JAVService.GetState.
-func (c *jAVServiceClient) GetState(ctx context.Context, req *v1.GetStateRequest) (*v1.GetStateResponse, error) {
-	response, err := c.getState.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetAdultPlacement calls mavio.jav.v1.JAVService.SetAdultPlacement.
-func (c *jAVServiceClient) SetAdultPlacement(ctx context.Context, req *v1.SetAdultPlacementRequest) (*v1.SetAdultPlacementResponse, error) {
-	response, err := c.setAdultPlacement.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetDeviceHidden calls mavio.jav.v1.JAVService.SetDeviceHidden.
-func (c *jAVServiceClient) SetDeviceHidden(ctx context.Context, req *v1.SetDeviceHiddenRequest) (*v1.SetDeviceHiddenResponse, error) {
-	response, err := c.setDeviceHidden.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewJAVServiceClient constructs a client for the mavio.jav.v1.JAVService service. Multiple service
+// clients may share a single connect.Client.
+func NewJAVServiceClient(client *connect.Client) JAVServiceClient {
+	return &jAVServiceClient{client: client}
 }
 
 // JAVServiceHandler is an implementation of the mavio.jav.v1.JAVService service.
@@ -134,57 +88,93 @@ type JAVServiceHandler interface {
 	SetDeviceHidden(context.Context, *v1.SetDeviceHiddenRequest) (*v1.SetDeviceHiddenResponse, error)
 }
 
-// NewJAVServiceHandler builds an HTTP handler from the service implementation. It returns the path
-// on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewJAVServiceHandler(svc JAVServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	jAVServiceMethods := v1.File_mavio_jav_v1_jav_proto.Services().ByName("JAVService").Methods()
-	jAVServiceGetStateHandler := connect.NewUnaryHandlerSimple(
-		JAVServiceGetStateProcedure,
-		svc.GetState,
-		connect.WithSchema(jAVServiceMethods.ByName("GetState")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterJAVServiceHandler registers svc as the mavio.jav.v1.JAVService implementation on server.
+func RegisterJAVServiceHandler(server *connect.Server, svc JAVServiceHandler) {
+	adapter := jAVServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: jAVServiceGetStateSpec(), Handler: adapter.getState},
+		connect.Method{Spec: jAVServiceSetAdultPlacementSpec(), Handler: adapter.setAdultPlacement},
+		connect.Method{Spec: jAVServiceSetDeviceHiddenSpec(), Handler: adapter.setDeviceHidden},
 	)
-	jAVServiceSetAdultPlacementHandler := connect.NewUnaryHandlerSimple(
-		JAVServiceSetAdultPlacementProcedure,
-		svc.SetAdultPlacement,
-		connect.WithSchema(jAVServiceMethods.ByName("SetAdultPlacement")),
-		connect.WithHandlerOptions(opts...),
-	)
-	jAVServiceSetDeviceHiddenHandler := connect.NewUnaryHandlerSimple(
-		JAVServiceSetDeviceHiddenProcedure,
-		svc.SetDeviceHidden,
-		connect.WithSchema(jAVServiceMethods.ByName("SetDeviceHidden")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.jav.v1.JAVService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case JAVServiceGetStateProcedure:
-			jAVServiceGetStateHandler.ServeHTTP(w, r)
-		case JAVServiceSetAdultPlacementProcedure:
-			jAVServiceSetAdultPlacementHandler.ServeHTTP(w, r)
-		case JAVServiceSetDeviceHiddenProcedure:
-			jAVServiceSetDeviceHiddenHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedJAVServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedJAVServiceHandler struct{}
 
 func (UnimplementedJAVServiceHandler) GetState(context.Context, *v1.GetStateRequest) (*v1.GetStateResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.jav.v1.JAVService.GetState is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.jav.v1.JAVService.GetState is not implemented")
 }
 
 func (UnimplementedJAVServiceHandler) SetAdultPlacement(context.Context, *v1.SetAdultPlacementRequest) (*v1.SetAdultPlacementResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.jav.v1.JAVService.SetAdultPlacement is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.jav.v1.JAVService.SetAdultPlacement is not implemented")
 }
 
 func (UnimplementedJAVServiceHandler) SetDeviceHidden(context.Context, *v1.SetDeviceHiddenRequest) (*v1.SetDeviceHiddenResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.jav.v1.JAVService.SetDeviceHidden is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.jav.v1.JAVService.SetDeviceHidden is not implemented")
+}
+
+type jAVServiceClient struct {
+	client *connect.Client
+}
+
+func (c *jAVServiceClient) GetState(ctx context.Context, req *v1.GetStateRequest) (*v1.GetStateResponse, error) {
+	var res v1.GetStateResponse
+	if err := c.client.CallUnary(ctx, jAVServiceGetStateSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *jAVServiceClient) SetAdultPlacement(ctx context.Context, req *v1.SetAdultPlacementRequest) (*v1.SetAdultPlacementResponse, error) {
+	var res v1.SetAdultPlacementResponse
+	if err := c.client.CallUnary(ctx, jAVServiceSetAdultPlacementSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *jAVServiceClient) SetDeviceHidden(ctx context.Context, req *v1.SetDeviceHiddenRequest) (*v1.SetDeviceHiddenResponse, error) {
+	var res v1.SetDeviceHiddenResponse
+	if err := c.client.CallUnary(ctx, jAVServiceSetDeviceHiddenSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type jAVServiceHandler struct{ svc JAVServiceHandler }
+
+func (h jAVServiceHandler) getState(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetStateRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetState(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h jAVServiceHandler) setAdultPlacement(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetAdultPlacementRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetAdultPlacement(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h jAVServiceHandler) setDeviceHidden(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetDeviceHiddenRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetDeviceHidden(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

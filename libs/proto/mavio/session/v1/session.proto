@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.session.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 import "mavio/library/v1/item.proto";
@@ -32,17 +33,25 @@ service SessionService {
   // everyone.
   rpc ListSessions(ListSessionsRequest) returns (ListSessionsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/sessions"};
   }
   // RevokeSession signs a device out: one of the calling user's, or
   // anyone's for administrators. Other users' devices and plugins' remote
   // devices are NOT_FOUND; the calling device signs out with
   // AuthService.Logout.
-  rpc RevokeSession(RevokeSessionRequest) returns (RevokeSessionResponse);
+  rpc RevokeSession(RevokeSessionRequest) returns (RevokeSessionResponse) {
+    option (google.api.http) = {delete: "/v1/sessions/{id}"};
+  }
   // SendCommand sends a command to an online device of the calling user,
   // or of anyone for administrators, through its event stream, or to a
   // plugin's remote device through its plugin. The device carries it out
   // and reports its playback as usual.
-  rpc SendCommand(SendCommandRequest) returns (SendCommandResponse);
+  rpc SendCommand(SendCommandRequest) returns (SendCommandResponse) {
+    option (google.api.http) = {
+      post: "/v1/sessions/{session_id}:sendCommand"
+      body: "*"
+    };
+  }
 }
 
 message SubscribeRequest {}

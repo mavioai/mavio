@@ -5,20 +5,11 @@
 package systemv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// AiProviderServiceName is the fully-qualified name of the AiProviderService service.
@@ -27,65 +18,134 @@ const (
 	AiConversationServiceName = "mavio.system.v1.AiConversationService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// AiProviderServiceListAiProvidersProcedure is the fully-qualified name of the AiProviderService's
+	// AiProviderServiceListAiProvidersProcedure is the procedure name of the AiProviderService's
 	// ListAiProviders RPC.
 	AiProviderServiceListAiProvidersProcedure = "/mavio.system.v1.AiProviderService/ListAiProviders"
-	// AiProviderServiceListAiModelsProcedure is the fully-qualified name of the AiProviderService's
+	// AiProviderServiceListAiModelsProcedure is the procedure name of the AiProviderService's
 	// ListAiModels RPC.
 	AiProviderServiceListAiModelsProcedure = "/mavio.system.v1.AiProviderService/ListAiModels"
-	// AiProviderServiceSetAiApiKeyProcedure is the fully-qualified name of the AiProviderService's
+	// AiProviderServiceSetAiApiKeyProcedure is the procedure name of the AiProviderService's
 	// SetAiApiKey RPC.
 	AiProviderServiceSetAiApiKeyProcedure = "/mavio.system.v1.AiProviderService/SetAiApiKey"
-	// AiProviderServiceStartAiLoginProcedure is the fully-qualified name of the AiProviderService's
+	// AiProviderServiceStartAiLoginProcedure is the procedure name of the AiProviderService's
 	// StartAiLogin RPC.
 	AiProviderServiceStartAiLoginProcedure = "/mavio.system.v1.AiProviderService/StartAiLogin"
-	// AiProviderServiceGetAiLoginProcedure is the fully-qualified name of the AiProviderService's
-	// GetAiLogin RPC.
+	// AiProviderServiceGetAiLoginProcedure is the procedure name of the AiProviderService's GetAiLogin
+	// RPC.
 	AiProviderServiceGetAiLoginProcedure = "/mavio.system.v1.AiProviderService/GetAiLogin"
-	// AiProviderServiceWatchAiLoginProcedure is the fully-qualified name of the AiProviderService's
+	// AiProviderServiceWatchAiLoginProcedure is the procedure name of the AiProviderService's
 	// WatchAiLogin RPC.
 	AiProviderServiceWatchAiLoginProcedure = "/mavio.system.v1.AiProviderService/WatchAiLogin"
-	// AiProviderServiceAnswerAiLoginProcedure is the fully-qualified name of the AiProviderService's
+	// AiProviderServiceAnswerAiLoginProcedure is the procedure name of the AiProviderService's
 	// AnswerAiLogin RPC.
 	AiProviderServiceAnswerAiLoginProcedure = "/mavio.system.v1.AiProviderService/AnswerAiLogin"
-	// AiProviderServiceCancelAiLoginProcedure is the fully-qualified name of the AiProviderService's
+	// AiProviderServiceCancelAiLoginProcedure is the procedure name of the AiProviderService's
 	// CancelAiLogin RPC.
 	AiProviderServiceCancelAiLoginProcedure = "/mavio.system.v1.AiProviderService/CancelAiLogin"
-	// AiProviderServiceLogoutAiProcedure is the fully-qualified name of the AiProviderService's
-	// LogoutAi RPC.
+	// AiProviderServiceLogoutAiProcedure is the procedure name of the AiProviderService's LogoutAi RPC.
 	AiProviderServiceLogoutAiProcedure = "/mavio.system.v1.AiProviderService/LogoutAi"
-	// AiConversationServiceGetAiConversationSettingsProcedure is the fully-qualified name of the
+	// AiConversationServiceGetAiConversationSettingsProcedure is the procedure name of the
 	// AiConversationService's GetAiConversationSettings RPC.
 	AiConversationServiceGetAiConversationSettingsProcedure = "/mavio.system.v1.AiConversationService/GetAiConversationSettings"
-	// AiConversationServiceUpdateAiConversationSettingsProcedure is the fully-qualified name of the
+	// AiConversationServiceUpdateAiConversationSettingsProcedure is the procedure name of the
 	// AiConversationService's UpdateAiConversationSettings RPC.
 	AiConversationServiceUpdateAiConversationSettingsProcedure = "/mavio.system.v1.AiConversationService/UpdateAiConversationSettings"
-	// AiConversationServiceListAiConversationModelsProcedure is the fully-qualified name of the
+	// AiConversationServiceListAiConversationModelsProcedure is the procedure name of the
 	// AiConversationService's ListAiConversationModels RPC.
 	AiConversationServiceListAiConversationModelsProcedure = "/mavio.system.v1.AiConversationService/ListAiConversationModels"
-	// AiConversationServiceCreateAiConversationProcedure is the fully-qualified name of the
+	// AiConversationServiceCreateAiConversationProcedure is the procedure name of the
 	// AiConversationService's CreateAiConversation RPC.
 	AiConversationServiceCreateAiConversationProcedure = "/mavio.system.v1.AiConversationService/CreateAiConversation"
-	// AiConversationServiceListAiConversationsProcedure is the fully-qualified name of the
+	// AiConversationServiceListAiConversationsProcedure is the procedure name of the
 	// AiConversationService's ListAiConversations RPC.
 	AiConversationServiceListAiConversationsProcedure = "/mavio.system.v1.AiConversationService/ListAiConversations"
-	// AiConversationServiceGetAiConversationProcedure is the fully-qualified name of the
+	// AiConversationServiceGetAiConversationProcedure is the procedure name of the
 	// AiConversationService's GetAiConversation RPC.
 	AiConversationServiceGetAiConversationProcedure = "/mavio.system.v1.AiConversationService/GetAiConversation"
-	// AiConversationServiceSendAiMessageProcedure is the fully-qualified name of the
-	// AiConversationService's SendAiMessage RPC.
+	// AiConversationServiceSendAiMessageProcedure is the procedure name of the AiConversationService's
+	// SendAiMessage RPC.
 	AiConversationServiceSendAiMessageProcedure = "/mavio.system.v1.AiConversationService/SendAiMessage"
-	// AiConversationServiceDeleteAiConversationProcedure is the fully-qualified name of the
+	// AiConversationServiceDeleteAiConversationProcedure is the procedure name of the
 	// AiConversationService's DeleteAiConversation RPC.
 	AiConversationServiceDeleteAiConversationProcedure = "/mavio.system.v1.AiConversationService/DeleteAiConversation"
+)
+
+var (
+	aiProviderServiceListAiProvidersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_ai_proto.Services().ByName("AiProviderService").Methods().ByName("ListAiProviders"),
+			Procedure:        AiProviderServiceListAiProvidersProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	aiProviderServiceListAiModelsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_ai_proto.Services().ByName("AiProviderService").Methods().ByName("ListAiModels"),
+			Procedure:        AiProviderServiceListAiModelsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	aiProviderServiceSetAiApiKeySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_ai_proto.Services().ByName("AiProviderService").Methods().ByName("SetAiApiKey"),
+			Procedure:  AiProviderServiceSetAiApiKeyProcedure,
+		}
+	})
+	aiProviderServiceStartAiLoginSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_ai_proto.Services().ByName("AiProviderService").Methods().ByName("StartAiLogin"),
+			Procedure:  AiProviderServiceStartAiLoginProcedure,
+		}
+	})
+	aiProviderServiceGetAiLoginSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_ai_proto.Services().ByName("AiProviderService").Methods().ByName("GetAiLogin"),
+			Procedure:        AiProviderServiceGetAiLoginProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	aiProviderServiceWatchAiLoginSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeServer,
+			Schema:           v1.File_mavio_system_v1_ai_proto.Services().ByName("AiProviderService").Methods().ByName("WatchAiLogin"),
+			Procedure:        AiProviderServiceWatchAiLoginProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	aiProviderServiceAnswerAiLoginSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_ai_proto.Services().ByName("AiProviderService").Methods().ByName("AnswerAiLogin"),
+			Procedure:  AiProviderServiceAnswerAiLoginProcedure,
+		}
+	})
+	aiProviderServiceCancelAiLoginSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_ai_proto.Services().ByName("AiProviderService").Methods().ByName("CancelAiLogin"),
+			Procedure:  AiProviderServiceCancelAiLoginProcedure,
+		}
+	})
+	aiProviderServiceLogoutAiSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_ai_proto.Services().ByName("AiProviderService").Methods().ByName("LogoutAi"),
+			Procedure:  AiProviderServiceLogoutAiProcedure,
+		}
+	})
 )
 
 // AiProviderServiceClient is a client for the mavio.system.v1.AiProviderService service.
@@ -106,7 +166,7 @@ type AiProviderServiceClient interface {
 	GetAiLogin(context.Context, *v1.GetAiLoginRequest) (*v1.GetAiLoginResponse, error)
 	// WatchAiLogin streams a login's state: as it is, then each time it
 	// changes, until the login ends. Clients follow a login with it.
-	WatchAiLogin(context.Context, *v1.WatchAiLoginRequest) (*connect.ServerStreamForClient[v1.WatchAiLoginResponse], error)
+	WatchAiLogin(context.Context, *v1.WatchAiLoginRequest) (AiProviderServiceWatchAiLoginClientStream, error)
 	// AnswerAiLogin answers a login's prompt.
 	AnswerAiLogin(context.Context, *v1.AnswerAiLoginRequest) (*v1.AnswerAiLoginResponse, error)
 	// CancelAiLogin abandons a login.
@@ -116,165 +176,30 @@ type AiProviderServiceClient interface {
 }
 
 // NewAiProviderServiceClient constructs a client for the mavio.system.v1.AiProviderService service.
-// By default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped
-// responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewAiProviderServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) AiProviderServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	aiProviderServiceMethods := v1.File_mavio_system_v1_ai_proto.Services().ByName("AiProviderService").Methods()
-	return &aiProviderServiceClient{
-		listAiProviders: connect.NewClient[v1.ListAiProvidersRequest, v1.ListAiProvidersResponse](
-			httpClient,
-			baseURL+AiProviderServiceListAiProvidersProcedure,
-			connect.WithSchema(aiProviderServiceMethods.ByName("ListAiProviders")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listAiModels: connect.NewClient[v1.ListAiModelsRequest, v1.ListAiModelsResponse](
-			httpClient,
-			baseURL+AiProviderServiceListAiModelsProcedure,
-			connect.WithSchema(aiProviderServiceMethods.ByName("ListAiModels")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		setAiApiKey: connect.NewClient[v1.SetAiApiKeyRequest, v1.SetAiApiKeyResponse](
-			httpClient,
-			baseURL+AiProviderServiceSetAiApiKeyProcedure,
-			connect.WithSchema(aiProviderServiceMethods.ByName("SetAiApiKey")),
-			connect.WithClientOptions(opts...),
-		),
-		startAiLogin: connect.NewClient[v1.StartAiLoginRequest, v1.StartAiLoginResponse](
-			httpClient,
-			baseURL+AiProviderServiceStartAiLoginProcedure,
-			connect.WithSchema(aiProviderServiceMethods.ByName("StartAiLogin")),
-			connect.WithClientOptions(opts...),
-		),
-		getAiLogin: connect.NewClient[v1.GetAiLoginRequest, v1.GetAiLoginResponse](
-			httpClient,
-			baseURL+AiProviderServiceGetAiLoginProcedure,
-			connect.WithSchema(aiProviderServiceMethods.ByName("GetAiLogin")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		watchAiLogin: connect.NewClient[v1.WatchAiLoginRequest, v1.WatchAiLoginResponse](
-			httpClient,
-			baseURL+AiProviderServiceWatchAiLoginProcedure,
-			connect.WithSchema(aiProviderServiceMethods.ByName("WatchAiLogin")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		answerAiLogin: connect.NewClient[v1.AnswerAiLoginRequest, v1.AnswerAiLoginResponse](
-			httpClient,
-			baseURL+AiProviderServiceAnswerAiLoginProcedure,
-			connect.WithSchema(aiProviderServiceMethods.ByName("AnswerAiLogin")),
-			connect.WithClientOptions(opts...),
-		),
-		cancelAiLogin: connect.NewClient[v1.CancelAiLoginRequest, v1.CancelAiLoginResponse](
-			httpClient,
-			baseURL+AiProviderServiceCancelAiLoginProcedure,
-			connect.WithSchema(aiProviderServiceMethods.ByName("CancelAiLogin")),
-			connect.WithClientOptions(opts...),
-		),
-		logoutAi: connect.NewClient[v1.LogoutAiRequest, v1.LogoutAiResponse](
-			httpClient,
-			baseURL+AiProviderServiceLogoutAiProcedure,
-			connect.WithSchema(aiProviderServiceMethods.ByName("LogoutAi")),
-			connect.WithClientOptions(opts...),
-		),
+// Multiple service clients may share a single connect.Client.
+func NewAiProviderServiceClient(client *connect.Client) AiProviderServiceClient {
+	return &aiProviderServiceClient{client: client}
+}
+
+// AiProviderServiceWatchAiLoginClientStream is the client stream for the AiProviderService's
+// WatchAiLogin RPC.
+type AiProviderServiceWatchAiLoginClientStream struct {
+	stream connect.ClientStream
+}
+
+// Receive returns the next response message from the server.
+func (s AiProviderServiceWatchAiLoginClientStream) Receive() (*v1.WatchAiLoginResponse, error) {
+	var res v1.WatchAiLoginResponse
+	if err := s.stream.Receive(&res); err != nil {
+		return nil, err
 	}
+	return &res, nil
 }
 
-// aiProviderServiceClient implements AiProviderServiceClient.
-type aiProviderServiceClient struct {
-	listAiProviders *connect.Client[v1.ListAiProvidersRequest, v1.ListAiProvidersResponse]
-	listAiModels    *connect.Client[v1.ListAiModelsRequest, v1.ListAiModelsResponse]
-	setAiApiKey     *connect.Client[v1.SetAiApiKeyRequest, v1.SetAiApiKeyResponse]
-	startAiLogin    *connect.Client[v1.StartAiLoginRequest, v1.StartAiLoginResponse]
-	getAiLogin      *connect.Client[v1.GetAiLoginRequest, v1.GetAiLoginResponse]
-	watchAiLogin    *connect.Client[v1.WatchAiLoginRequest, v1.WatchAiLoginResponse]
-	answerAiLogin   *connect.Client[v1.AnswerAiLoginRequest, v1.AnswerAiLoginResponse]
-	cancelAiLogin   *connect.Client[v1.CancelAiLoginRequest, v1.CancelAiLoginResponse]
-	logoutAi        *connect.Client[v1.LogoutAiRequest, v1.LogoutAiResponse]
-}
-
-// ListAiProviders calls mavio.system.v1.AiProviderService.ListAiProviders.
-func (c *aiProviderServiceClient) ListAiProviders(ctx context.Context, req *v1.ListAiProvidersRequest) (*v1.ListAiProvidersResponse, error) {
-	response, err := c.listAiProviders.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListAiModels calls mavio.system.v1.AiProviderService.ListAiModels.
-func (c *aiProviderServiceClient) ListAiModels(ctx context.Context, req *v1.ListAiModelsRequest) (*v1.ListAiModelsResponse, error) {
-	response, err := c.listAiModels.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetAiApiKey calls mavio.system.v1.AiProviderService.SetAiApiKey.
-func (c *aiProviderServiceClient) SetAiApiKey(ctx context.Context, req *v1.SetAiApiKeyRequest) (*v1.SetAiApiKeyResponse, error) {
-	response, err := c.setAiApiKey.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// StartAiLogin calls mavio.system.v1.AiProviderService.StartAiLogin.
-func (c *aiProviderServiceClient) StartAiLogin(ctx context.Context, req *v1.StartAiLoginRequest) (*v1.StartAiLoginResponse, error) {
-	response, err := c.startAiLogin.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetAiLogin calls mavio.system.v1.AiProviderService.GetAiLogin.
-func (c *aiProviderServiceClient) GetAiLogin(ctx context.Context, req *v1.GetAiLoginRequest) (*v1.GetAiLoginResponse, error) {
-	response, err := c.getAiLogin.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// WatchAiLogin calls mavio.system.v1.AiProviderService.WatchAiLogin.
-func (c *aiProviderServiceClient) WatchAiLogin(ctx context.Context, req *v1.WatchAiLoginRequest) (*connect.ServerStreamForClient[v1.WatchAiLoginResponse], error) {
-	return c.watchAiLogin.CallServerStream(ctx, connect.NewRequest(req))
-}
-
-// AnswerAiLogin calls mavio.system.v1.AiProviderService.AnswerAiLogin.
-func (c *aiProviderServiceClient) AnswerAiLogin(ctx context.Context, req *v1.AnswerAiLoginRequest) (*v1.AnswerAiLoginResponse, error) {
-	response, err := c.answerAiLogin.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CancelAiLogin calls mavio.system.v1.AiProviderService.CancelAiLogin.
-func (c *aiProviderServiceClient) CancelAiLogin(ctx context.Context, req *v1.CancelAiLoginRequest) (*v1.CancelAiLoginResponse, error) {
-	response, err := c.cancelAiLogin.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// LogoutAi calls mavio.system.v1.AiProviderService.LogoutAi.
-func (c *aiProviderServiceClient) LogoutAi(ctx context.Context, req *v1.LogoutAiRequest) (*v1.LogoutAiResponse, error) {
-	response, err := c.logoutAi.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// Close releases the stream's resources. It is idempotent and is typically deferred to clean up a
+// stream abandoned before io.EOF.
+func (s AiProviderServiceWatchAiLoginClientStream) Close() error {
+	return s.stream.Close()
 }
 
 // AiProviderServiceHandler is an implementation of the mavio.system.v1.AiProviderService service.
@@ -295,7 +220,7 @@ type AiProviderServiceHandler interface {
 	GetAiLogin(context.Context, *v1.GetAiLoginRequest) (*v1.GetAiLoginResponse, error)
 	// WatchAiLogin streams a login's state: as it is, then each time it
 	// changes, until the login ends. Clients follow a login with it.
-	WatchAiLogin(context.Context, *v1.WatchAiLoginRequest, *connect.ServerStream[v1.WatchAiLoginResponse]) error
+	WatchAiLogin(context.Context, *v1.WatchAiLoginRequest, AiProviderServiceWatchAiLoginServerStream) error
 	// AnswerAiLogin answers a login's prompt.
 	AnswerAiLogin(context.Context, *v1.AnswerAiLoginRequest) (*v1.AnswerAiLoginResponse, error)
 	// CancelAiLogin abandons a login.
@@ -304,135 +229,322 @@ type AiProviderServiceHandler interface {
 	LogoutAi(context.Context, *v1.LogoutAiRequest) (*v1.LogoutAiResponse, error)
 }
 
-// NewAiProviderServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewAiProviderServiceHandler(svc AiProviderServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	aiProviderServiceMethods := v1.File_mavio_system_v1_ai_proto.Services().ByName("AiProviderService").Methods()
-	aiProviderServiceListAiProvidersHandler := connect.NewUnaryHandlerSimple(
-		AiProviderServiceListAiProvidersProcedure,
-		svc.ListAiProviders,
-		connect.WithSchema(aiProviderServiceMethods.ByName("ListAiProviders")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterAiProviderServiceHandler registers svc as the mavio.system.v1.AiProviderService
+// implementation on server.
+func RegisterAiProviderServiceHandler(server *connect.Server, svc AiProviderServiceHandler) {
+	adapter := aiProviderServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: aiProviderServiceListAiProvidersSpec(), Handler: adapter.listAiProviders},
+		connect.Method{Spec: aiProviderServiceListAiModelsSpec(), Handler: adapter.listAiModels},
+		connect.Method{Spec: aiProviderServiceSetAiApiKeySpec(), Handler: adapter.setAiApiKey},
+		connect.Method{Spec: aiProviderServiceStartAiLoginSpec(), Handler: adapter.startAiLogin},
+		connect.Method{Spec: aiProviderServiceGetAiLoginSpec(), Handler: adapter.getAiLogin},
+		connect.Method{Spec: aiProviderServiceWatchAiLoginSpec(), Handler: adapter.watchAiLogin},
+		connect.Method{Spec: aiProviderServiceAnswerAiLoginSpec(), Handler: adapter.answerAiLogin},
+		connect.Method{Spec: aiProviderServiceCancelAiLoginSpec(), Handler: adapter.cancelAiLogin},
+		connect.Method{Spec: aiProviderServiceLogoutAiSpec(), Handler: adapter.logoutAi},
 	)
-	aiProviderServiceListAiModelsHandler := connect.NewUnaryHandlerSimple(
-		AiProviderServiceListAiModelsProcedure,
-		svc.ListAiModels,
-		connect.WithSchema(aiProviderServiceMethods.ByName("ListAiModels")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiProviderServiceSetAiApiKeyHandler := connect.NewUnaryHandlerSimple(
-		AiProviderServiceSetAiApiKeyProcedure,
-		svc.SetAiApiKey,
-		connect.WithSchema(aiProviderServiceMethods.ByName("SetAiApiKey")),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiProviderServiceStartAiLoginHandler := connect.NewUnaryHandlerSimple(
-		AiProviderServiceStartAiLoginProcedure,
-		svc.StartAiLogin,
-		connect.WithSchema(aiProviderServiceMethods.ByName("StartAiLogin")),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiProviderServiceGetAiLoginHandler := connect.NewUnaryHandlerSimple(
-		AiProviderServiceGetAiLoginProcedure,
-		svc.GetAiLogin,
-		connect.WithSchema(aiProviderServiceMethods.ByName("GetAiLogin")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiProviderServiceWatchAiLoginHandler := connect.NewServerStreamHandlerSimple(
-		AiProviderServiceWatchAiLoginProcedure,
-		svc.WatchAiLogin,
-		connect.WithSchema(aiProviderServiceMethods.ByName("WatchAiLogin")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiProviderServiceAnswerAiLoginHandler := connect.NewUnaryHandlerSimple(
-		AiProviderServiceAnswerAiLoginProcedure,
-		svc.AnswerAiLogin,
-		connect.WithSchema(aiProviderServiceMethods.ByName("AnswerAiLogin")),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiProviderServiceCancelAiLoginHandler := connect.NewUnaryHandlerSimple(
-		AiProviderServiceCancelAiLoginProcedure,
-		svc.CancelAiLogin,
-		connect.WithSchema(aiProviderServiceMethods.ByName("CancelAiLogin")),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiProviderServiceLogoutAiHandler := connect.NewUnaryHandlerSimple(
-		AiProviderServiceLogoutAiProcedure,
-		svc.LogoutAi,
-		connect.WithSchema(aiProviderServiceMethods.ByName("LogoutAi")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.system.v1.AiProviderService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case AiProviderServiceListAiProvidersProcedure:
-			aiProviderServiceListAiProvidersHandler.ServeHTTP(w, r)
-		case AiProviderServiceListAiModelsProcedure:
-			aiProviderServiceListAiModelsHandler.ServeHTTP(w, r)
-		case AiProviderServiceSetAiApiKeyProcedure:
-			aiProviderServiceSetAiApiKeyHandler.ServeHTTP(w, r)
-		case AiProviderServiceStartAiLoginProcedure:
-			aiProviderServiceStartAiLoginHandler.ServeHTTP(w, r)
-		case AiProviderServiceGetAiLoginProcedure:
-			aiProviderServiceGetAiLoginHandler.ServeHTTP(w, r)
-		case AiProviderServiceWatchAiLoginProcedure:
-			aiProviderServiceWatchAiLoginHandler.ServeHTTP(w, r)
-		case AiProviderServiceAnswerAiLoginProcedure:
-			aiProviderServiceAnswerAiLoginHandler.ServeHTTP(w, r)
-		case AiProviderServiceCancelAiLoginProcedure:
-			aiProviderServiceCancelAiLoginHandler.ServeHTTP(w, r)
-		case AiProviderServiceLogoutAiProcedure:
-			aiProviderServiceLogoutAiHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
+}
+
+// AiProviderServiceWatchAiLoginServerStream is the server stream for the AiProviderService's
+// WatchAiLogin RPC.
+type AiProviderServiceWatchAiLoginServerStream struct {
+	stream connect.ServerStream
+}
+
+// SendHeaders flushes the response headers without a message. The first Send does this implicitly.
+func (s AiProviderServiceWatchAiLoginServerStream) SendHeaders() error {
+	return s.stream.SendHeaders()
+}
+
+// Send sends a response message to the client.
+func (s AiProviderServiceWatchAiLoginServerStream) Send(res *v1.WatchAiLoginResponse) error {
+	return s.stream.Send(res)
 }
 
 // UnimplementedAiProviderServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedAiProviderServiceHandler struct{}
 
 func (UnimplementedAiProviderServiceHandler) ListAiProviders(context.Context, *v1.ListAiProvidersRequest) (*v1.ListAiProvidersResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.AiProviderService.ListAiProviders is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.AiProviderService.ListAiProviders is not implemented")
 }
 
 func (UnimplementedAiProviderServiceHandler) ListAiModels(context.Context, *v1.ListAiModelsRequest) (*v1.ListAiModelsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.AiProviderService.ListAiModels is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.AiProviderService.ListAiModels is not implemented")
 }
 
 func (UnimplementedAiProviderServiceHandler) SetAiApiKey(context.Context, *v1.SetAiApiKeyRequest) (*v1.SetAiApiKeyResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.AiProviderService.SetAiApiKey is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.AiProviderService.SetAiApiKey is not implemented")
 }
 
 func (UnimplementedAiProviderServiceHandler) StartAiLogin(context.Context, *v1.StartAiLoginRequest) (*v1.StartAiLoginResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.AiProviderService.StartAiLogin is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.AiProviderService.StartAiLogin is not implemented")
 }
 
 func (UnimplementedAiProviderServiceHandler) GetAiLogin(context.Context, *v1.GetAiLoginRequest) (*v1.GetAiLoginResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.AiProviderService.GetAiLogin is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.AiProviderService.GetAiLogin is not implemented")
 }
 
-func (UnimplementedAiProviderServiceHandler) WatchAiLogin(context.Context, *v1.WatchAiLoginRequest, *connect.ServerStream[v1.WatchAiLoginResponse]) error {
-	return connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.AiProviderService.WatchAiLogin is not implemented"))
+func (UnimplementedAiProviderServiceHandler) WatchAiLogin(context.Context, *v1.WatchAiLoginRequest, AiProviderServiceWatchAiLoginServerStream) error {
+	return connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.AiProviderService.WatchAiLogin is not implemented")
 }
 
 func (UnimplementedAiProviderServiceHandler) AnswerAiLogin(context.Context, *v1.AnswerAiLoginRequest) (*v1.AnswerAiLoginResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.AiProviderService.AnswerAiLogin is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.AiProviderService.AnswerAiLogin is not implemented")
 }
 
 func (UnimplementedAiProviderServiceHandler) CancelAiLogin(context.Context, *v1.CancelAiLoginRequest) (*v1.CancelAiLoginResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.AiProviderService.CancelAiLogin is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.AiProviderService.CancelAiLogin is not implemented")
 }
 
 func (UnimplementedAiProviderServiceHandler) LogoutAi(context.Context, *v1.LogoutAiRequest) (*v1.LogoutAiResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.AiProviderService.LogoutAi is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.AiProviderService.LogoutAi is not implemented")
 }
+
+type aiProviderServiceClient struct {
+	client *connect.Client
+}
+
+func (c *aiProviderServiceClient) ListAiProviders(ctx context.Context, req *v1.ListAiProvidersRequest) (*v1.ListAiProvidersResponse, error) {
+	var res v1.ListAiProvidersResponse
+	if err := c.client.CallUnary(ctx, aiProviderServiceListAiProvidersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiProviderServiceClient) ListAiModels(ctx context.Context, req *v1.ListAiModelsRequest) (*v1.ListAiModelsResponse, error) {
+	var res v1.ListAiModelsResponse
+	if err := c.client.CallUnary(ctx, aiProviderServiceListAiModelsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiProviderServiceClient) SetAiApiKey(ctx context.Context, req *v1.SetAiApiKeyRequest) (*v1.SetAiApiKeyResponse, error) {
+	var res v1.SetAiApiKeyResponse
+	if err := c.client.CallUnary(ctx, aiProviderServiceSetAiApiKeySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiProviderServiceClient) StartAiLogin(ctx context.Context, req *v1.StartAiLoginRequest) (*v1.StartAiLoginResponse, error) {
+	var res v1.StartAiLoginResponse
+	if err := c.client.CallUnary(ctx, aiProviderServiceStartAiLoginSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiProviderServiceClient) GetAiLogin(ctx context.Context, req *v1.GetAiLoginRequest) (*v1.GetAiLoginResponse, error) {
+	var res v1.GetAiLoginResponse
+	if err := c.client.CallUnary(ctx, aiProviderServiceGetAiLoginSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiProviderServiceClient) WatchAiLogin(ctx context.Context, req *v1.WatchAiLoginRequest) (AiProviderServiceWatchAiLoginClientStream, error) {
+	stream, err := c.client.CallServerStream(ctx, aiProviderServiceWatchAiLoginSpec(), req)
+	if err != nil {
+		return AiProviderServiceWatchAiLoginClientStream{}, err
+	}
+	return AiProviderServiceWatchAiLoginClientStream{stream: stream}, nil
+}
+
+func (c *aiProviderServiceClient) AnswerAiLogin(ctx context.Context, req *v1.AnswerAiLoginRequest) (*v1.AnswerAiLoginResponse, error) {
+	var res v1.AnswerAiLoginResponse
+	if err := c.client.CallUnary(ctx, aiProviderServiceAnswerAiLoginSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiProviderServiceClient) CancelAiLogin(ctx context.Context, req *v1.CancelAiLoginRequest) (*v1.CancelAiLoginResponse, error) {
+	var res v1.CancelAiLoginResponse
+	if err := c.client.CallUnary(ctx, aiProviderServiceCancelAiLoginSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiProviderServiceClient) LogoutAi(ctx context.Context, req *v1.LogoutAiRequest) (*v1.LogoutAiResponse, error) {
+	var res v1.LogoutAiResponse
+	if err := c.client.CallUnary(ctx, aiProviderServiceLogoutAiSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type aiProviderServiceHandler struct{ svc AiProviderServiceHandler }
+
+func (h aiProviderServiceHandler) listAiProviders(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListAiProvidersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListAiProviders(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiProviderServiceHandler) listAiModels(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListAiModelsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListAiModels(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiProviderServiceHandler) setAiApiKey(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetAiApiKeyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetAiApiKey(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiProviderServiceHandler) startAiLogin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StartAiLoginRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.StartAiLogin(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiProviderServiceHandler) getAiLogin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetAiLoginRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetAiLogin(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiProviderServiceHandler) watchAiLogin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.WatchAiLoginRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	return h.svc.WatchAiLogin(ctx, &req, AiProviderServiceWatchAiLoginServerStream{stream: stream})
+}
+
+func (h aiProviderServiceHandler) answerAiLogin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AnswerAiLoginRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AnswerAiLogin(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiProviderServiceHandler) cancelAiLogin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CancelAiLoginRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CancelAiLogin(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiProviderServiceHandler) logoutAi(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.LogoutAiRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.LogoutAi(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+var (
+	aiConversationServiceGetAiConversationSettingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_ai_proto.Services().ByName("AiConversationService").Methods().ByName("GetAiConversationSettings"),
+			Procedure:        AiConversationServiceGetAiConversationSettingsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	aiConversationServiceUpdateAiConversationSettingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_ai_proto.Services().ByName("AiConversationService").Methods().ByName("UpdateAiConversationSettings"),
+			Procedure:  AiConversationServiceUpdateAiConversationSettingsProcedure,
+		}
+	})
+	aiConversationServiceListAiConversationModelsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_ai_proto.Services().ByName("AiConversationService").Methods().ByName("ListAiConversationModels"),
+			Procedure:        AiConversationServiceListAiConversationModelsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	aiConversationServiceCreateAiConversationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_ai_proto.Services().ByName("AiConversationService").Methods().ByName("CreateAiConversation"),
+			Procedure:  AiConversationServiceCreateAiConversationProcedure,
+		}
+	})
+	aiConversationServiceListAiConversationsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_ai_proto.Services().ByName("AiConversationService").Methods().ByName("ListAiConversations"),
+			Procedure:        AiConversationServiceListAiConversationsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	aiConversationServiceGetAiConversationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_ai_proto.Services().ByName("AiConversationService").Methods().ByName("GetAiConversation"),
+			Procedure:        AiConversationServiceGetAiConversationProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	aiConversationServiceSendAiMessageSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeServer,
+			Schema:     v1.File_mavio_system_v1_ai_proto.Services().ByName("AiConversationService").Methods().ByName("SendAiMessage"),
+			Procedure:  AiConversationServiceSendAiMessageProcedure,
+		}
+	})
+	aiConversationServiceDeleteAiConversationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_ai_proto.Services().ByName("AiConversationService").Methods().ByName("DeleteAiConversation"),
+			Procedure:  AiConversationServiceDeleteAiConversationProcedure,
+		}
+	})
+)
 
 // AiConversationServiceClient is a client for the mavio.system.v1.AiConversationService service.
 type AiConversationServiceClient interface {
@@ -455,156 +567,36 @@ type AiConversationServiceClient interface {
 	GetAiConversation(context.Context, *v1.GetAiConversationRequest) (*v1.GetAiConversationResponse, error)
 	// SendAiMessage sends a message to a conversation and streams the answer
 	// as the model writes it, ending with the answer.
-	SendAiMessage(context.Context, *v1.SendAiMessageRequest) (*connect.ServerStreamForClient[v1.SendAiMessageResponse], error)
+	SendAiMessage(context.Context, *v1.SendAiMessageRequest) (AiConversationServiceSendAiMessageClientStream, error)
 	// DeleteAiConversation deletes a conversation.
 	DeleteAiConversation(context.Context, *v1.DeleteAiConversationRequest) (*v1.DeleteAiConversationResponse, error)
 }
 
 // NewAiConversationServiceClient constructs a client for the mavio.system.v1.AiConversationService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewAiConversationServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) AiConversationServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	aiConversationServiceMethods := v1.File_mavio_system_v1_ai_proto.Services().ByName("AiConversationService").Methods()
-	return &aiConversationServiceClient{
-		getAiConversationSettings: connect.NewClient[v1.GetAiConversationSettingsRequest, v1.GetAiConversationSettingsResponse](
-			httpClient,
-			baseURL+AiConversationServiceGetAiConversationSettingsProcedure,
-			connect.WithSchema(aiConversationServiceMethods.ByName("GetAiConversationSettings")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		updateAiConversationSettings: connect.NewClient[v1.UpdateAiConversationSettingsRequest, v1.UpdateAiConversationSettingsResponse](
-			httpClient,
-			baseURL+AiConversationServiceUpdateAiConversationSettingsProcedure,
-			connect.WithSchema(aiConversationServiceMethods.ByName("UpdateAiConversationSettings")),
-			connect.WithClientOptions(opts...),
-		),
-		listAiConversationModels: connect.NewClient[v1.ListAiConversationModelsRequest, v1.ListAiConversationModelsResponse](
-			httpClient,
-			baseURL+AiConversationServiceListAiConversationModelsProcedure,
-			connect.WithSchema(aiConversationServiceMethods.ByName("ListAiConversationModels")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		createAiConversation: connect.NewClient[v1.CreateAiConversationRequest, v1.CreateAiConversationResponse](
-			httpClient,
-			baseURL+AiConversationServiceCreateAiConversationProcedure,
-			connect.WithSchema(aiConversationServiceMethods.ByName("CreateAiConversation")),
-			connect.WithClientOptions(opts...),
-		),
-		listAiConversations: connect.NewClient[v1.ListAiConversationsRequest, v1.ListAiConversationsResponse](
-			httpClient,
-			baseURL+AiConversationServiceListAiConversationsProcedure,
-			connect.WithSchema(aiConversationServiceMethods.ByName("ListAiConversations")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getAiConversation: connect.NewClient[v1.GetAiConversationRequest, v1.GetAiConversationResponse](
-			httpClient,
-			baseURL+AiConversationServiceGetAiConversationProcedure,
-			connect.WithSchema(aiConversationServiceMethods.ByName("GetAiConversation")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		sendAiMessage: connect.NewClient[v1.SendAiMessageRequest, v1.SendAiMessageResponse](
-			httpClient,
-			baseURL+AiConversationServiceSendAiMessageProcedure,
-			connect.WithSchema(aiConversationServiceMethods.ByName("SendAiMessage")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteAiConversation: connect.NewClient[v1.DeleteAiConversationRequest, v1.DeleteAiConversationResponse](
-			httpClient,
-			baseURL+AiConversationServiceDeleteAiConversationProcedure,
-			connect.WithSchema(aiConversationServiceMethods.ByName("DeleteAiConversation")),
-			connect.WithClientOptions(opts...),
-		),
+// service. Multiple service clients may share a single connect.Client.
+func NewAiConversationServiceClient(client *connect.Client) AiConversationServiceClient {
+	return &aiConversationServiceClient{client: client}
+}
+
+// AiConversationServiceSendAiMessageClientStream is the client stream for the
+// AiConversationService's SendAiMessage RPC.
+type AiConversationServiceSendAiMessageClientStream struct {
+	stream connect.ClientStream
+}
+
+// Receive returns the next response message from the server.
+func (s AiConversationServiceSendAiMessageClientStream) Receive() (*v1.SendAiMessageResponse, error) {
+	var res v1.SendAiMessageResponse
+	if err := s.stream.Receive(&res); err != nil {
+		return nil, err
 	}
+	return &res, nil
 }
 
-// aiConversationServiceClient implements AiConversationServiceClient.
-type aiConversationServiceClient struct {
-	getAiConversationSettings    *connect.Client[v1.GetAiConversationSettingsRequest, v1.GetAiConversationSettingsResponse]
-	updateAiConversationSettings *connect.Client[v1.UpdateAiConversationSettingsRequest, v1.UpdateAiConversationSettingsResponse]
-	listAiConversationModels     *connect.Client[v1.ListAiConversationModelsRequest, v1.ListAiConversationModelsResponse]
-	createAiConversation         *connect.Client[v1.CreateAiConversationRequest, v1.CreateAiConversationResponse]
-	listAiConversations          *connect.Client[v1.ListAiConversationsRequest, v1.ListAiConversationsResponse]
-	getAiConversation            *connect.Client[v1.GetAiConversationRequest, v1.GetAiConversationResponse]
-	sendAiMessage                *connect.Client[v1.SendAiMessageRequest, v1.SendAiMessageResponse]
-	deleteAiConversation         *connect.Client[v1.DeleteAiConversationRequest, v1.DeleteAiConversationResponse]
-}
-
-// GetAiConversationSettings calls mavio.system.v1.AiConversationService.GetAiConversationSettings.
-func (c *aiConversationServiceClient) GetAiConversationSettings(ctx context.Context, req *v1.GetAiConversationSettingsRequest) (*v1.GetAiConversationSettingsResponse, error) {
-	response, err := c.getAiConversationSettings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateAiConversationSettings calls
-// mavio.system.v1.AiConversationService.UpdateAiConversationSettings.
-func (c *aiConversationServiceClient) UpdateAiConversationSettings(ctx context.Context, req *v1.UpdateAiConversationSettingsRequest) (*v1.UpdateAiConversationSettingsResponse, error) {
-	response, err := c.updateAiConversationSettings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListAiConversationModels calls mavio.system.v1.AiConversationService.ListAiConversationModels.
-func (c *aiConversationServiceClient) ListAiConversationModels(ctx context.Context, req *v1.ListAiConversationModelsRequest) (*v1.ListAiConversationModelsResponse, error) {
-	response, err := c.listAiConversationModels.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateAiConversation calls mavio.system.v1.AiConversationService.CreateAiConversation.
-func (c *aiConversationServiceClient) CreateAiConversation(ctx context.Context, req *v1.CreateAiConversationRequest) (*v1.CreateAiConversationResponse, error) {
-	response, err := c.createAiConversation.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListAiConversations calls mavio.system.v1.AiConversationService.ListAiConversations.
-func (c *aiConversationServiceClient) ListAiConversations(ctx context.Context, req *v1.ListAiConversationsRequest) (*v1.ListAiConversationsResponse, error) {
-	response, err := c.listAiConversations.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetAiConversation calls mavio.system.v1.AiConversationService.GetAiConversation.
-func (c *aiConversationServiceClient) GetAiConversation(ctx context.Context, req *v1.GetAiConversationRequest) (*v1.GetAiConversationResponse, error) {
-	response, err := c.getAiConversation.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SendAiMessage calls mavio.system.v1.AiConversationService.SendAiMessage.
-func (c *aiConversationServiceClient) SendAiMessage(ctx context.Context, req *v1.SendAiMessageRequest) (*connect.ServerStreamForClient[v1.SendAiMessageResponse], error) {
-	return c.sendAiMessage.CallServerStream(ctx, connect.NewRequest(req))
-}
-
-// DeleteAiConversation calls mavio.system.v1.AiConversationService.DeleteAiConversation.
-func (c *aiConversationServiceClient) DeleteAiConversation(ctx context.Context, req *v1.DeleteAiConversationRequest) (*v1.DeleteAiConversationResponse, error) {
-	response, err := c.deleteAiConversation.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// Close releases the stream's resources. It is idempotent and is typically deferred to clean up a
+// stream abandoned before io.EOF.
+func (s AiConversationServiceSendAiMessageClientStream) Close() error {
+	return s.stream.Close()
 }
 
 // AiConversationServiceHandler is an implementation of the mavio.system.v1.AiConversationService
@@ -629,125 +621,236 @@ type AiConversationServiceHandler interface {
 	GetAiConversation(context.Context, *v1.GetAiConversationRequest) (*v1.GetAiConversationResponse, error)
 	// SendAiMessage sends a message to a conversation and streams the answer
 	// as the model writes it, ending with the answer.
-	SendAiMessage(context.Context, *v1.SendAiMessageRequest, *connect.ServerStream[v1.SendAiMessageResponse]) error
+	SendAiMessage(context.Context, *v1.SendAiMessageRequest, AiConversationServiceSendAiMessageServerStream) error
 	// DeleteAiConversation deletes a conversation.
 	DeleteAiConversation(context.Context, *v1.DeleteAiConversationRequest) (*v1.DeleteAiConversationResponse, error)
 }
 
-// NewAiConversationServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewAiConversationServiceHandler(svc AiConversationServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	aiConversationServiceMethods := v1.File_mavio_system_v1_ai_proto.Services().ByName("AiConversationService").Methods()
-	aiConversationServiceGetAiConversationSettingsHandler := connect.NewUnaryHandlerSimple(
-		AiConversationServiceGetAiConversationSettingsProcedure,
-		svc.GetAiConversationSettings,
-		connect.WithSchema(aiConversationServiceMethods.ByName("GetAiConversationSettings")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterAiConversationServiceHandler registers svc as the mavio.system.v1.AiConversationService
+// implementation on server.
+func RegisterAiConversationServiceHandler(server *connect.Server, svc AiConversationServiceHandler) {
+	adapter := aiConversationServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: aiConversationServiceGetAiConversationSettingsSpec(), Handler: adapter.getAiConversationSettings},
+		connect.Method{Spec: aiConversationServiceUpdateAiConversationSettingsSpec(), Handler: adapter.updateAiConversationSettings},
+		connect.Method{Spec: aiConversationServiceListAiConversationModelsSpec(), Handler: adapter.listAiConversationModels},
+		connect.Method{Spec: aiConversationServiceCreateAiConversationSpec(), Handler: adapter.createAiConversation},
+		connect.Method{Spec: aiConversationServiceListAiConversationsSpec(), Handler: adapter.listAiConversations},
+		connect.Method{Spec: aiConversationServiceGetAiConversationSpec(), Handler: adapter.getAiConversation},
+		connect.Method{Spec: aiConversationServiceSendAiMessageSpec(), Handler: adapter.sendAiMessage},
+		connect.Method{Spec: aiConversationServiceDeleteAiConversationSpec(), Handler: adapter.deleteAiConversation},
 	)
-	aiConversationServiceUpdateAiConversationSettingsHandler := connect.NewUnaryHandlerSimple(
-		AiConversationServiceUpdateAiConversationSettingsProcedure,
-		svc.UpdateAiConversationSettings,
-		connect.WithSchema(aiConversationServiceMethods.ByName("UpdateAiConversationSettings")),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiConversationServiceListAiConversationModelsHandler := connect.NewUnaryHandlerSimple(
-		AiConversationServiceListAiConversationModelsProcedure,
-		svc.ListAiConversationModels,
-		connect.WithSchema(aiConversationServiceMethods.ByName("ListAiConversationModels")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiConversationServiceCreateAiConversationHandler := connect.NewUnaryHandlerSimple(
-		AiConversationServiceCreateAiConversationProcedure,
-		svc.CreateAiConversation,
-		connect.WithSchema(aiConversationServiceMethods.ByName("CreateAiConversation")),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiConversationServiceListAiConversationsHandler := connect.NewUnaryHandlerSimple(
-		AiConversationServiceListAiConversationsProcedure,
-		svc.ListAiConversations,
-		connect.WithSchema(aiConversationServiceMethods.ByName("ListAiConversations")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiConversationServiceGetAiConversationHandler := connect.NewUnaryHandlerSimple(
-		AiConversationServiceGetAiConversationProcedure,
-		svc.GetAiConversation,
-		connect.WithSchema(aiConversationServiceMethods.ByName("GetAiConversation")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiConversationServiceSendAiMessageHandler := connect.NewServerStreamHandlerSimple(
-		AiConversationServiceSendAiMessageProcedure,
-		svc.SendAiMessage,
-		connect.WithSchema(aiConversationServiceMethods.ByName("SendAiMessage")),
-		connect.WithHandlerOptions(opts...),
-	)
-	aiConversationServiceDeleteAiConversationHandler := connect.NewUnaryHandlerSimple(
-		AiConversationServiceDeleteAiConversationProcedure,
-		svc.DeleteAiConversation,
-		connect.WithSchema(aiConversationServiceMethods.ByName("DeleteAiConversation")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.system.v1.AiConversationService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case AiConversationServiceGetAiConversationSettingsProcedure:
-			aiConversationServiceGetAiConversationSettingsHandler.ServeHTTP(w, r)
-		case AiConversationServiceUpdateAiConversationSettingsProcedure:
-			aiConversationServiceUpdateAiConversationSettingsHandler.ServeHTTP(w, r)
-		case AiConversationServiceListAiConversationModelsProcedure:
-			aiConversationServiceListAiConversationModelsHandler.ServeHTTP(w, r)
-		case AiConversationServiceCreateAiConversationProcedure:
-			aiConversationServiceCreateAiConversationHandler.ServeHTTP(w, r)
-		case AiConversationServiceListAiConversationsProcedure:
-			aiConversationServiceListAiConversationsHandler.ServeHTTP(w, r)
-		case AiConversationServiceGetAiConversationProcedure:
-			aiConversationServiceGetAiConversationHandler.ServeHTTP(w, r)
-		case AiConversationServiceSendAiMessageProcedure:
-			aiConversationServiceSendAiMessageHandler.ServeHTTP(w, r)
-		case AiConversationServiceDeleteAiConversationProcedure:
-			aiConversationServiceDeleteAiConversationHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
+}
+
+// AiConversationServiceSendAiMessageServerStream is the server stream for the
+// AiConversationService's SendAiMessage RPC.
+type AiConversationServiceSendAiMessageServerStream struct {
+	stream connect.ServerStream
+}
+
+// SendHeaders flushes the response headers without a message. The first Send does this implicitly.
+func (s AiConversationServiceSendAiMessageServerStream) SendHeaders() error {
+	return s.stream.SendHeaders()
+}
+
+// Send sends a response message to the client.
+func (s AiConversationServiceSendAiMessageServerStream) Send(res *v1.SendAiMessageResponse) error {
+	return s.stream.Send(res)
 }
 
 // UnimplementedAiConversationServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedAiConversationServiceHandler struct{}
 
 func (UnimplementedAiConversationServiceHandler) GetAiConversationSettings(context.Context, *v1.GetAiConversationSettingsRequest) (*v1.GetAiConversationSettingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.AiConversationService.GetAiConversationSettings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.AiConversationService.GetAiConversationSettings is not implemented")
 }
 
 func (UnimplementedAiConversationServiceHandler) UpdateAiConversationSettings(context.Context, *v1.UpdateAiConversationSettingsRequest) (*v1.UpdateAiConversationSettingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.AiConversationService.UpdateAiConversationSettings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.AiConversationService.UpdateAiConversationSettings is not implemented")
 }
 
 func (UnimplementedAiConversationServiceHandler) ListAiConversationModels(context.Context, *v1.ListAiConversationModelsRequest) (*v1.ListAiConversationModelsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.AiConversationService.ListAiConversationModels is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.AiConversationService.ListAiConversationModels is not implemented")
 }
 
 func (UnimplementedAiConversationServiceHandler) CreateAiConversation(context.Context, *v1.CreateAiConversationRequest) (*v1.CreateAiConversationResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.AiConversationService.CreateAiConversation is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.AiConversationService.CreateAiConversation is not implemented")
 }
 
 func (UnimplementedAiConversationServiceHandler) ListAiConversations(context.Context, *v1.ListAiConversationsRequest) (*v1.ListAiConversationsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.AiConversationService.ListAiConversations is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.AiConversationService.ListAiConversations is not implemented")
 }
 
 func (UnimplementedAiConversationServiceHandler) GetAiConversation(context.Context, *v1.GetAiConversationRequest) (*v1.GetAiConversationResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.AiConversationService.GetAiConversation is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.AiConversationService.GetAiConversation is not implemented")
 }
 
-func (UnimplementedAiConversationServiceHandler) SendAiMessage(context.Context, *v1.SendAiMessageRequest, *connect.ServerStream[v1.SendAiMessageResponse]) error {
-	return connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.AiConversationService.SendAiMessage is not implemented"))
+func (UnimplementedAiConversationServiceHandler) SendAiMessage(context.Context, *v1.SendAiMessageRequest, AiConversationServiceSendAiMessageServerStream) error {
+	return connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.AiConversationService.SendAiMessage is not implemented")
 }
 
 func (UnimplementedAiConversationServiceHandler) DeleteAiConversation(context.Context, *v1.DeleteAiConversationRequest) (*v1.DeleteAiConversationResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.AiConversationService.DeleteAiConversation is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.AiConversationService.DeleteAiConversation is not implemented")
+}
+
+type aiConversationServiceClient struct {
+	client *connect.Client
+}
+
+func (c *aiConversationServiceClient) GetAiConversationSettings(ctx context.Context, req *v1.GetAiConversationSettingsRequest) (*v1.GetAiConversationSettingsResponse, error) {
+	var res v1.GetAiConversationSettingsResponse
+	if err := c.client.CallUnary(ctx, aiConversationServiceGetAiConversationSettingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiConversationServiceClient) UpdateAiConversationSettings(ctx context.Context, req *v1.UpdateAiConversationSettingsRequest) (*v1.UpdateAiConversationSettingsResponse, error) {
+	var res v1.UpdateAiConversationSettingsResponse
+	if err := c.client.CallUnary(ctx, aiConversationServiceUpdateAiConversationSettingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiConversationServiceClient) ListAiConversationModels(ctx context.Context, req *v1.ListAiConversationModelsRequest) (*v1.ListAiConversationModelsResponse, error) {
+	var res v1.ListAiConversationModelsResponse
+	if err := c.client.CallUnary(ctx, aiConversationServiceListAiConversationModelsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiConversationServiceClient) CreateAiConversation(ctx context.Context, req *v1.CreateAiConversationRequest) (*v1.CreateAiConversationResponse, error) {
+	var res v1.CreateAiConversationResponse
+	if err := c.client.CallUnary(ctx, aiConversationServiceCreateAiConversationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiConversationServiceClient) ListAiConversations(ctx context.Context, req *v1.ListAiConversationsRequest) (*v1.ListAiConversationsResponse, error) {
+	var res v1.ListAiConversationsResponse
+	if err := c.client.CallUnary(ctx, aiConversationServiceListAiConversationsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiConversationServiceClient) GetAiConversation(ctx context.Context, req *v1.GetAiConversationRequest) (*v1.GetAiConversationResponse, error) {
+	var res v1.GetAiConversationResponse
+	if err := c.client.CallUnary(ctx, aiConversationServiceGetAiConversationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *aiConversationServiceClient) SendAiMessage(ctx context.Context, req *v1.SendAiMessageRequest) (AiConversationServiceSendAiMessageClientStream, error) {
+	stream, err := c.client.CallServerStream(ctx, aiConversationServiceSendAiMessageSpec(), req)
+	if err != nil {
+		return AiConversationServiceSendAiMessageClientStream{}, err
+	}
+	return AiConversationServiceSendAiMessageClientStream{stream: stream}, nil
+}
+
+func (c *aiConversationServiceClient) DeleteAiConversation(ctx context.Context, req *v1.DeleteAiConversationRequest) (*v1.DeleteAiConversationResponse, error) {
+	var res v1.DeleteAiConversationResponse
+	if err := c.client.CallUnary(ctx, aiConversationServiceDeleteAiConversationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type aiConversationServiceHandler struct{ svc AiConversationServiceHandler }
+
+func (h aiConversationServiceHandler) getAiConversationSettings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetAiConversationSettingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetAiConversationSettings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiConversationServiceHandler) updateAiConversationSettings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateAiConversationSettingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateAiConversationSettings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiConversationServiceHandler) listAiConversationModels(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListAiConversationModelsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListAiConversationModels(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiConversationServiceHandler) createAiConversation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateAiConversationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateAiConversation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiConversationServiceHandler) listAiConversations(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListAiConversationsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListAiConversations(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiConversationServiceHandler) getAiConversation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetAiConversationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetAiConversation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h aiConversationServiceHandler) sendAiMessage(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SendAiMessageRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	return h.svc.SendAiMessage(ctx, &req, AiConversationServiceSendAiMessageServerStream{stream: stream})
+}
+
+func (h aiConversationServiceHandler) deleteAiConversation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteAiConversationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteAiConversation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

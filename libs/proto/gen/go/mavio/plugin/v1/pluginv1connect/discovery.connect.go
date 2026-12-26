@@ -5,52 +5,94 @@
 package pluginv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// DiscoveryProviderServiceName is the fully-qualified name of the DiscoveryProviderService service.
 	DiscoveryProviderServiceName = "mavio.plugin.v1.DiscoveryProviderService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// DiscoveryProviderServiceListCatalogsProcedure is the fully-qualified name of the
+	// DiscoveryProviderServiceListCatalogsProcedure is the procedure name of the
 	// DiscoveryProviderService's ListCatalogs RPC.
 	DiscoveryProviderServiceListCatalogsProcedure = "/mavio.plugin.v1.DiscoveryProviderService/ListCatalogs"
-	// DiscoveryProviderServiceDiscoverProcedure is the fully-qualified name of the
-	// DiscoveryProviderService's Discover RPC.
+	// DiscoveryProviderServiceDiscoverProcedure is the procedure name of the DiscoveryProviderService's
+	// Discover RPC.
 	DiscoveryProviderServiceDiscoverProcedure = "/mavio.plugin.v1.DiscoveryProviderService/Discover"
-	// DiscoveryProviderServiceListFilterValuesProcedure is the fully-qualified name of the
+	// DiscoveryProviderServiceListFilterValuesProcedure is the procedure name of the
 	// DiscoveryProviderService's ListFilterValues RPC.
 	DiscoveryProviderServiceListFilterValuesProcedure = "/mavio.plugin.v1.DiscoveryProviderService/ListFilterValues"
-	// DiscoveryProviderServiceSearchTitlesProcedure is the fully-qualified name of the
+	// DiscoveryProviderServiceSearchTitlesProcedure is the procedure name of the
 	// DiscoveryProviderService's SearchTitles RPC.
 	DiscoveryProviderServiceSearchTitlesProcedure = "/mavio.plugin.v1.DiscoveryProviderService/SearchTitles"
-	// DiscoveryProviderServiceGetPersonProcedure is the fully-qualified name of the
+	// DiscoveryProviderServiceGetPersonProcedure is the procedure name of the
 	// DiscoveryProviderService's GetPerson RPC.
 	DiscoveryProviderServiceGetPersonProcedure = "/mavio.plugin.v1.DiscoveryProviderService/GetPerson"
-	// DiscoveryProviderServiceGetCollectionProcedure is the fully-qualified name of the
+	// DiscoveryProviderServiceGetCollectionProcedure is the procedure name of the
 	// DiscoveryProviderService's GetCollection RPC.
 	DiscoveryProviderServiceGetCollectionProcedure = "/mavio.plugin.v1.DiscoveryProviderService/GetCollection"
+)
+
+var (
+	discoveryProviderServiceListCatalogsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_discovery_proto.Services().ByName("DiscoveryProviderService").Methods().ByName("ListCatalogs"),
+			Procedure:        DiscoveryProviderServiceListCatalogsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	discoveryProviderServiceDiscoverSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_discovery_proto.Services().ByName("DiscoveryProviderService").Methods().ByName("Discover"),
+			Procedure:        DiscoveryProviderServiceDiscoverProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	discoveryProviderServiceListFilterValuesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_discovery_proto.Services().ByName("DiscoveryProviderService").Methods().ByName("ListFilterValues"),
+			Procedure:        DiscoveryProviderServiceListFilterValuesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	discoveryProviderServiceSearchTitlesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_discovery_proto.Services().ByName("DiscoveryProviderService").Methods().ByName("SearchTitles"),
+			Procedure:        DiscoveryProviderServiceSearchTitlesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	discoveryProviderServiceGetPersonSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_discovery_proto.Services().ByName("DiscoveryProviderService").Methods().ByName("GetPerson"),
+			Procedure:        DiscoveryProviderServiceGetPersonProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	discoveryProviderServiceGetCollectionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_discovery_proto.Services().ByName("DiscoveryProviderService").Methods().ByName("GetCollection"),
+			Procedure:        DiscoveryProviderServiceGetCollectionProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // DiscoveryProviderServiceClient is a client for the mavio.plugin.v1.DiscoveryProviderService
@@ -77,123 +119,10 @@ type DiscoveryProviderServiceClient interface {
 }
 
 // NewDiscoveryProviderServiceClient constructs a client for the
-// mavio.plugin.v1.DiscoveryProviderService service. By default, it uses the Connect protocol with
-// the binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To use
-// the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewDiscoveryProviderServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) DiscoveryProviderServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	discoveryProviderServiceMethods := v1.File_mavio_plugin_v1_discovery_proto.Services().ByName("DiscoveryProviderService").Methods()
-	return &discoveryProviderServiceClient{
-		listCatalogs: connect.NewClient[v1.ListCatalogsRequest, v1.ListCatalogsResponse](
-			httpClient,
-			baseURL+DiscoveryProviderServiceListCatalogsProcedure,
-			connect.WithSchema(discoveryProviderServiceMethods.ByName("ListCatalogs")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		discover: connect.NewClient[v1.DiscoverRequest, v1.DiscoverResponse](
-			httpClient,
-			baseURL+DiscoveryProviderServiceDiscoverProcedure,
-			connect.WithSchema(discoveryProviderServiceMethods.ByName("Discover")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listFilterValues: connect.NewClient[v1.ListFilterValuesRequest, v1.ListFilterValuesResponse](
-			httpClient,
-			baseURL+DiscoveryProviderServiceListFilterValuesProcedure,
-			connect.WithSchema(discoveryProviderServiceMethods.ByName("ListFilterValues")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		searchTitles: connect.NewClient[v1.SearchTitlesRequest, v1.SearchTitlesResponse](
-			httpClient,
-			baseURL+DiscoveryProviderServiceSearchTitlesProcedure,
-			connect.WithSchema(discoveryProviderServiceMethods.ByName("SearchTitles")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getPerson: connect.NewClient[v1.GetPersonRequest, v1.GetPersonResponse](
-			httpClient,
-			baseURL+DiscoveryProviderServiceGetPersonProcedure,
-			connect.WithSchema(discoveryProviderServiceMethods.ByName("GetPerson")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getCollection: connect.NewClient[v1.GetCollectionRequest, v1.GetCollectionResponse](
-			httpClient,
-			baseURL+DiscoveryProviderServiceGetCollectionProcedure,
-			connect.WithSchema(discoveryProviderServiceMethods.ByName("GetCollection")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// discoveryProviderServiceClient implements DiscoveryProviderServiceClient.
-type discoveryProviderServiceClient struct {
-	listCatalogs     *connect.Client[v1.ListCatalogsRequest, v1.ListCatalogsResponse]
-	discover         *connect.Client[v1.DiscoverRequest, v1.DiscoverResponse]
-	listFilterValues *connect.Client[v1.ListFilterValuesRequest, v1.ListFilterValuesResponse]
-	searchTitles     *connect.Client[v1.SearchTitlesRequest, v1.SearchTitlesResponse]
-	getPerson        *connect.Client[v1.GetPersonRequest, v1.GetPersonResponse]
-	getCollection    *connect.Client[v1.GetCollectionRequest, v1.GetCollectionResponse]
-}
-
-// ListCatalogs calls mavio.plugin.v1.DiscoveryProviderService.ListCatalogs.
-func (c *discoveryProviderServiceClient) ListCatalogs(ctx context.Context, req *v1.ListCatalogsRequest) (*v1.ListCatalogsResponse, error) {
-	response, err := c.listCatalogs.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// Discover calls mavio.plugin.v1.DiscoveryProviderService.Discover.
-func (c *discoveryProviderServiceClient) Discover(ctx context.Context, req *v1.DiscoverRequest) (*v1.DiscoverResponse, error) {
-	response, err := c.discover.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListFilterValues calls mavio.plugin.v1.DiscoveryProviderService.ListFilterValues.
-func (c *discoveryProviderServiceClient) ListFilterValues(ctx context.Context, req *v1.ListFilterValuesRequest) (*v1.ListFilterValuesResponse, error) {
-	response, err := c.listFilterValues.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SearchTitles calls mavio.plugin.v1.DiscoveryProviderService.SearchTitles.
-func (c *discoveryProviderServiceClient) SearchTitles(ctx context.Context, req *v1.SearchTitlesRequest) (*v1.SearchTitlesResponse, error) {
-	response, err := c.searchTitles.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetPerson calls mavio.plugin.v1.DiscoveryProviderService.GetPerson.
-func (c *discoveryProviderServiceClient) GetPerson(ctx context.Context, req *v1.GetPersonRequest) (*v1.GetPersonResponse, error) {
-	response, err := c.getPerson.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetCollection calls mavio.plugin.v1.DiscoveryProviderService.GetCollection.
-func (c *discoveryProviderServiceClient) GetCollection(ctx context.Context, req *v1.GetCollectionRequest) (*v1.GetCollectionResponse, error) {
-	response, err := c.getCollection.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// mavio.plugin.v1.DiscoveryProviderService service. Multiple service clients may share a single
+// connect.Client.
+func NewDiscoveryProviderServiceClient(client *connect.Client) DiscoveryProviderServiceClient {
+	return &discoveryProviderServiceClient{client: client}
 }
 
 // DiscoveryProviderServiceHandler is an implementation of the
@@ -219,98 +148,171 @@ type DiscoveryProviderServiceHandler interface {
 	GetCollection(context.Context, *v1.GetCollectionRequest) (*v1.GetCollectionResponse, error)
 }
 
-// NewDiscoveryProviderServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewDiscoveryProviderServiceHandler(svc DiscoveryProviderServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	discoveryProviderServiceMethods := v1.File_mavio_plugin_v1_discovery_proto.Services().ByName("DiscoveryProviderService").Methods()
-	discoveryProviderServiceListCatalogsHandler := connect.NewUnaryHandlerSimple(
-		DiscoveryProviderServiceListCatalogsProcedure,
-		svc.ListCatalogs,
-		connect.WithSchema(discoveryProviderServiceMethods.ByName("ListCatalogs")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterDiscoveryProviderServiceHandler registers svc as the
+// mavio.plugin.v1.DiscoveryProviderService implementation on server.
+func RegisterDiscoveryProviderServiceHandler(server *connect.Server, svc DiscoveryProviderServiceHandler) {
+	adapter := discoveryProviderServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: discoveryProviderServiceListCatalogsSpec(), Handler: adapter.listCatalogs},
+		connect.Method{Spec: discoveryProviderServiceDiscoverSpec(), Handler: adapter.discover},
+		connect.Method{Spec: discoveryProviderServiceListFilterValuesSpec(), Handler: adapter.listFilterValues},
+		connect.Method{Spec: discoveryProviderServiceSearchTitlesSpec(), Handler: adapter.searchTitles},
+		connect.Method{Spec: discoveryProviderServiceGetPersonSpec(), Handler: adapter.getPerson},
+		connect.Method{Spec: discoveryProviderServiceGetCollectionSpec(), Handler: adapter.getCollection},
 	)
-	discoveryProviderServiceDiscoverHandler := connect.NewUnaryHandlerSimple(
-		DiscoveryProviderServiceDiscoverProcedure,
-		svc.Discover,
-		connect.WithSchema(discoveryProviderServiceMethods.ByName("Discover")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	discoveryProviderServiceListFilterValuesHandler := connect.NewUnaryHandlerSimple(
-		DiscoveryProviderServiceListFilterValuesProcedure,
-		svc.ListFilterValues,
-		connect.WithSchema(discoveryProviderServiceMethods.ByName("ListFilterValues")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	discoveryProviderServiceSearchTitlesHandler := connect.NewUnaryHandlerSimple(
-		DiscoveryProviderServiceSearchTitlesProcedure,
-		svc.SearchTitles,
-		connect.WithSchema(discoveryProviderServiceMethods.ByName("SearchTitles")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	discoveryProviderServiceGetPersonHandler := connect.NewUnaryHandlerSimple(
-		DiscoveryProviderServiceGetPersonProcedure,
-		svc.GetPerson,
-		connect.WithSchema(discoveryProviderServiceMethods.ByName("GetPerson")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	discoveryProviderServiceGetCollectionHandler := connect.NewUnaryHandlerSimple(
-		DiscoveryProviderServiceGetCollectionProcedure,
-		svc.GetCollection,
-		connect.WithSchema(discoveryProviderServiceMethods.ByName("GetCollection")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.plugin.v1.DiscoveryProviderService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case DiscoveryProviderServiceListCatalogsProcedure:
-			discoveryProviderServiceListCatalogsHandler.ServeHTTP(w, r)
-		case DiscoveryProviderServiceDiscoverProcedure:
-			discoveryProviderServiceDiscoverHandler.ServeHTTP(w, r)
-		case DiscoveryProviderServiceListFilterValuesProcedure:
-			discoveryProviderServiceListFilterValuesHandler.ServeHTTP(w, r)
-		case DiscoveryProviderServiceSearchTitlesProcedure:
-			discoveryProviderServiceSearchTitlesHandler.ServeHTTP(w, r)
-		case DiscoveryProviderServiceGetPersonProcedure:
-			discoveryProviderServiceGetPersonHandler.ServeHTTP(w, r)
-		case DiscoveryProviderServiceGetCollectionProcedure:
-			discoveryProviderServiceGetCollectionHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedDiscoveryProviderServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedDiscoveryProviderServiceHandler struct{}
 
 func (UnimplementedDiscoveryProviderServiceHandler) ListCatalogs(context.Context, *v1.ListCatalogsRequest) (*v1.ListCatalogsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.DiscoveryProviderService.ListCatalogs is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.DiscoveryProviderService.ListCatalogs is not implemented")
 }
 
 func (UnimplementedDiscoveryProviderServiceHandler) Discover(context.Context, *v1.DiscoverRequest) (*v1.DiscoverResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.DiscoveryProviderService.Discover is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.DiscoveryProviderService.Discover is not implemented")
 }
 
 func (UnimplementedDiscoveryProviderServiceHandler) ListFilterValues(context.Context, *v1.ListFilterValuesRequest) (*v1.ListFilterValuesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.DiscoveryProviderService.ListFilterValues is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.DiscoveryProviderService.ListFilterValues is not implemented")
 }
 
 func (UnimplementedDiscoveryProviderServiceHandler) SearchTitles(context.Context, *v1.SearchTitlesRequest) (*v1.SearchTitlesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.DiscoveryProviderService.SearchTitles is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.DiscoveryProviderService.SearchTitles is not implemented")
 }
 
 func (UnimplementedDiscoveryProviderServiceHandler) GetPerson(context.Context, *v1.GetPersonRequest) (*v1.GetPersonResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.DiscoveryProviderService.GetPerson is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.DiscoveryProviderService.GetPerson is not implemented")
 }
 
 func (UnimplementedDiscoveryProviderServiceHandler) GetCollection(context.Context, *v1.GetCollectionRequest) (*v1.GetCollectionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.DiscoveryProviderService.GetCollection is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.DiscoveryProviderService.GetCollection is not implemented")
+}
+
+type discoveryProviderServiceClient struct {
+	client *connect.Client
+}
+
+func (c *discoveryProviderServiceClient) ListCatalogs(ctx context.Context, req *v1.ListCatalogsRequest) (*v1.ListCatalogsResponse, error) {
+	var res v1.ListCatalogsResponse
+	if err := c.client.CallUnary(ctx, discoveryProviderServiceListCatalogsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *discoveryProviderServiceClient) Discover(ctx context.Context, req *v1.DiscoverRequest) (*v1.DiscoverResponse, error) {
+	var res v1.DiscoverResponse
+	if err := c.client.CallUnary(ctx, discoveryProviderServiceDiscoverSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *discoveryProviderServiceClient) ListFilterValues(ctx context.Context, req *v1.ListFilterValuesRequest) (*v1.ListFilterValuesResponse, error) {
+	var res v1.ListFilterValuesResponse
+	if err := c.client.CallUnary(ctx, discoveryProviderServiceListFilterValuesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *discoveryProviderServiceClient) SearchTitles(ctx context.Context, req *v1.SearchTitlesRequest) (*v1.SearchTitlesResponse, error) {
+	var res v1.SearchTitlesResponse
+	if err := c.client.CallUnary(ctx, discoveryProviderServiceSearchTitlesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *discoveryProviderServiceClient) GetPerson(ctx context.Context, req *v1.GetPersonRequest) (*v1.GetPersonResponse, error) {
+	var res v1.GetPersonResponse
+	if err := c.client.CallUnary(ctx, discoveryProviderServiceGetPersonSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *discoveryProviderServiceClient) GetCollection(ctx context.Context, req *v1.GetCollectionRequest) (*v1.GetCollectionResponse, error) {
+	var res v1.GetCollectionResponse
+	if err := c.client.CallUnary(ctx, discoveryProviderServiceGetCollectionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type discoveryProviderServiceHandler struct {
+	svc DiscoveryProviderServiceHandler
+}
+
+func (h discoveryProviderServiceHandler) listCatalogs(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListCatalogsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListCatalogs(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h discoveryProviderServiceHandler) discover(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DiscoverRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Discover(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h discoveryProviderServiceHandler) listFilterValues(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListFilterValuesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListFilterValues(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h discoveryProviderServiceHandler) searchTitles(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SearchTitlesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SearchTitles(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h discoveryProviderServiceHandler) getPerson(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetPersonRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetPerson(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h discoveryProviderServiceHandler) getCollection(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetCollectionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetCollection(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

@@ -5,67 +5,142 @@
 package libraryv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// MetadataServiceName is the fully-qualified name of the MetadataService service.
 	MetadataServiceName = "mavio.library.v1.MetadataService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// MetadataServiceUpdateItemProcedure is the fully-qualified name of the MetadataService's
-	// UpdateItem RPC.
+	// MetadataServiceUpdateItemProcedure is the procedure name of the MetadataService's UpdateItem RPC.
 	MetadataServiceUpdateItemProcedure = "/mavio.library.v1.MetadataService/UpdateItem"
-	// MetadataServiceRefreshItemProcedure is the fully-qualified name of the MetadataService's
-	// RefreshItem RPC.
+	// MetadataServiceRefreshItemProcedure is the procedure name of the MetadataService's RefreshItem
+	// RPC.
 	MetadataServiceRefreshItemProcedure = "/mavio.library.v1.MetadataService/RefreshItem"
-	// MetadataServiceSearchRemoteProcedure is the fully-qualified name of the MetadataService's
-	// SearchRemote RPC.
+	// MetadataServiceSearchRemoteProcedure is the procedure name of the MetadataService's SearchRemote
+	// RPC.
 	MetadataServiceSearchRemoteProcedure = "/mavio.library.v1.MetadataService/SearchRemote"
-	// MetadataServiceIdentifyItemProcedure is the fully-qualified name of the MetadataService's
-	// IdentifyItem RPC.
+	// MetadataServiceIdentifyItemProcedure is the procedure name of the MetadataService's IdentifyItem
+	// RPC.
 	MetadataServiceIdentifyItemProcedure = "/mavio.library.v1.MetadataService/IdentifyItem"
-	// MetadataServiceListRemoteImagesProcedure is the fully-qualified name of the MetadataService's
+	// MetadataServiceListRemoteImagesProcedure is the procedure name of the MetadataService's
 	// ListRemoteImages RPC.
 	MetadataServiceListRemoteImagesProcedure = "/mavio.library.v1.MetadataService/ListRemoteImages"
-	// MetadataServiceSetItemImageProcedure is the fully-qualified name of the MetadataService's
-	// SetItemImage RPC.
+	// MetadataServiceSetItemImageProcedure is the procedure name of the MetadataService's SetItemImage
+	// RPC.
 	MetadataServiceSetItemImageProcedure = "/mavio.library.v1.MetadataService/SetItemImage"
-	// MetadataServiceDeleteItemImageProcedure is the fully-qualified name of the MetadataService's
+	// MetadataServiceDeleteItemImageProcedure is the procedure name of the MetadataService's
 	// DeleteItemImage RPC.
 	MetadataServiceDeleteItemImageProcedure = "/mavio.library.v1.MetadataService/DeleteItemImage"
-	// MetadataServiceSearchRemoteLyricsProcedure is the fully-qualified name of the MetadataService's
+	// MetadataServiceSearchRemoteLyricsProcedure is the procedure name of the MetadataService's
 	// SearchRemoteLyrics RPC.
 	MetadataServiceSearchRemoteLyricsProcedure = "/mavio.library.v1.MetadataService/SearchRemoteLyrics"
-	// MetadataServiceGetRemoteLyricsProcedure is the fully-qualified name of the MetadataService's
+	// MetadataServiceGetRemoteLyricsProcedure is the procedure name of the MetadataService's
 	// GetRemoteLyrics RPC.
 	MetadataServiceGetRemoteLyricsProcedure = "/mavio.library.v1.MetadataService/GetRemoteLyrics"
-	// MetadataServiceDownloadRemoteLyricsProcedure is the fully-qualified name of the MetadataService's
+	// MetadataServiceDownloadRemoteLyricsProcedure is the procedure name of the MetadataService's
 	// DownloadRemoteLyrics RPC.
 	MetadataServiceDownloadRemoteLyricsProcedure = "/mavio.library.v1.MetadataService/DownloadRemoteLyrics"
-	// MetadataServiceListExternalIdKindsProcedure is the fully-qualified name of the MetadataService's
+	// MetadataServiceListExternalIdKindsProcedure is the procedure name of the MetadataService's
 	// ListExternalIdKinds RPC.
 	MetadataServiceListExternalIdKindsProcedure = "/mavio.library.v1.MetadataService/ListExternalIdKinds"
+)
+
+var (
+	metadataServiceUpdateItemSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_metadata_proto.Services().ByName("MetadataService").Methods().ByName("UpdateItem"),
+			Procedure:  MetadataServiceUpdateItemProcedure,
+		}
+	})
+	metadataServiceRefreshItemSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_metadata_proto.Services().ByName("MetadataService").Methods().ByName("RefreshItem"),
+			Procedure:  MetadataServiceRefreshItemProcedure,
+		}
+	})
+	metadataServiceSearchRemoteSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_metadata_proto.Services().ByName("MetadataService").Methods().ByName("SearchRemote"),
+			Procedure:        MetadataServiceSearchRemoteProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	metadataServiceIdentifyItemSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_metadata_proto.Services().ByName("MetadataService").Methods().ByName("IdentifyItem"),
+			Procedure:  MetadataServiceIdentifyItemProcedure,
+		}
+	})
+	metadataServiceListRemoteImagesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_metadata_proto.Services().ByName("MetadataService").Methods().ByName("ListRemoteImages"),
+			Procedure:        MetadataServiceListRemoteImagesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	metadataServiceSetItemImageSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_metadata_proto.Services().ByName("MetadataService").Methods().ByName("SetItemImage"),
+			Procedure:  MetadataServiceSetItemImageProcedure,
+		}
+	})
+	metadataServiceDeleteItemImageSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_metadata_proto.Services().ByName("MetadataService").Methods().ByName("DeleteItemImage"),
+			Procedure:  MetadataServiceDeleteItemImageProcedure,
+		}
+	})
+	metadataServiceSearchRemoteLyricsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_metadata_proto.Services().ByName("MetadataService").Methods().ByName("SearchRemoteLyrics"),
+			Procedure:        MetadataServiceSearchRemoteLyricsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	metadataServiceGetRemoteLyricsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_metadata_proto.Services().ByName("MetadataService").Methods().ByName("GetRemoteLyrics"),
+			Procedure:        MetadataServiceGetRemoteLyricsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	metadataServiceDownloadRemoteLyricsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_metadata_proto.Services().ByName("MetadataService").Methods().ByName("DownloadRemoteLyrics"),
+			Procedure:  MetadataServiceDownloadRemoteLyricsProcedure,
+		}
+	})
+	metadataServiceListExternalIdKindsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_metadata_proto.Services().ByName("MetadataService").Methods().ByName("ListExternalIdKinds"),
+			Procedure:        MetadataServiceListExternalIdKindsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // MetadataServiceClient is a client for the mavio.library.v1.MetadataService service.
@@ -104,203 +179,10 @@ type MetadataServiceClient interface {
 	ListExternalIdKinds(context.Context, *v1.ListExternalIdKindsRequest) (*v1.ListExternalIdKindsResponse, error)
 }
 
-// NewMetadataServiceClient constructs a client for the mavio.library.v1.MetadataService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewMetadataServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) MetadataServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	metadataServiceMethods := v1.File_mavio_library_v1_metadata_proto.Services().ByName("MetadataService").Methods()
-	return &metadataServiceClient{
-		updateItem: connect.NewClient[v1.UpdateItemRequest, v1.UpdateItemResponse](
-			httpClient,
-			baseURL+MetadataServiceUpdateItemProcedure,
-			connect.WithSchema(metadataServiceMethods.ByName("UpdateItem")),
-			connect.WithClientOptions(opts...),
-		),
-		refreshItem: connect.NewClient[v1.RefreshItemRequest, v1.RefreshItemResponse](
-			httpClient,
-			baseURL+MetadataServiceRefreshItemProcedure,
-			connect.WithSchema(metadataServiceMethods.ByName("RefreshItem")),
-			connect.WithClientOptions(opts...),
-		),
-		searchRemote: connect.NewClient[v1.SearchRemoteRequest, v1.SearchRemoteResponse](
-			httpClient,
-			baseURL+MetadataServiceSearchRemoteProcedure,
-			connect.WithSchema(metadataServiceMethods.ByName("SearchRemote")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		identifyItem: connect.NewClient[v1.IdentifyItemRequest, v1.IdentifyItemResponse](
-			httpClient,
-			baseURL+MetadataServiceIdentifyItemProcedure,
-			connect.WithSchema(metadataServiceMethods.ByName("IdentifyItem")),
-			connect.WithClientOptions(opts...),
-		),
-		listRemoteImages: connect.NewClient[v1.ListRemoteImagesRequest, v1.ListRemoteImagesResponse](
-			httpClient,
-			baseURL+MetadataServiceListRemoteImagesProcedure,
-			connect.WithSchema(metadataServiceMethods.ByName("ListRemoteImages")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		setItemImage: connect.NewClient[v1.SetItemImageRequest, v1.SetItemImageResponse](
-			httpClient,
-			baseURL+MetadataServiceSetItemImageProcedure,
-			connect.WithSchema(metadataServiceMethods.ByName("SetItemImage")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteItemImage: connect.NewClient[v1.DeleteItemImageRequest, v1.DeleteItemImageResponse](
-			httpClient,
-			baseURL+MetadataServiceDeleteItemImageProcedure,
-			connect.WithSchema(metadataServiceMethods.ByName("DeleteItemImage")),
-			connect.WithClientOptions(opts...),
-		),
-		searchRemoteLyrics: connect.NewClient[v1.SearchRemoteLyricsRequest, v1.SearchRemoteLyricsResponse](
-			httpClient,
-			baseURL+MetadataServiceSearchRemoteLyricsProcedure,
-			connect.WithSchema(metadataServiceMethods.ByName("SearchRemoteLyrics")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getRemoteLyrics: connect.NewClient[v1.GetRemoteLyricsRequest, v1.GetRemoteLyricsResponse](
-			httpClient,
-			baseURL+MetadataServiceGetRemoteLyricsProcedure,
-			connect.WithSchema(metadataServiceMethods.ByName("GetRemoteLyrics")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		downloadRemoteLyrics: connect.NewClient[v1.DownloadRemoteLyricsRequest, v1.DownloadRemoteLyricsResponse](
-			httpClient,
-			baseURL+MetadataServiceDownloadRemoteLyricsProcedure,
-			connect.WithSchema(metadataServiceMethods.ByName("DownloadRemoteLyrics")),
-			connect.WithClientOptions(opts...),
-		),
-		listExternalIdKinds: connect.NewClient[v1.ListExternalIdKindsRequest, v1.ListExternalIdKindsResponse](
-			httpClient,
-			baseURL+MetadataServiceListExternalIdKindsProcedure,
-			connect.WithSchema(metadataServiceMethods.ByName("ListExternalIdKinds")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// metadataServiceClient implements MetadataServiceClient.
-type metadataServiceClient struct {
-	updateItem           *connect.Client[v1.UpdateItemRequest, v1.UpdateItemResponse]
-	refreshItem          *connect.Client[v1.RefreshItemRequest, v1.RefreshItemResponse]
-	searchRemote         *connect.Client[v1.SearchRemoteRequest, v1.SearchRemoteResponse]
-	identifyItem         *connect.Client[v1.IdentifyItemRequest, v1.IdentifyItemResponse]
-	listRemoteImages     *connect.Client[v1.ListRemoteImagesRequest, v1.ListRemoteImagesResponse]
-	setItemImage         *connect.Client[v1.SetItemImageRequest, v1.SetItemImageResponse]
-	deleteItemImage      *connect.Client[v1.DeleteItemImageRequest, v1.DeleteItemImageResponse]
-	searchRemoteLyrics   *connect.Client[v1.SearchRemoteLyricsRequest, v1.SearchRemoteLyricsResponse]
-	getRemoteLyrics      *connect.Client[v1.GetRemoteLyricsRequest, v1.GetRemoteLyricsResponse]
-	downloadRemoteLyrics *connect.Client[v1.DownloadRemoteLyricsRequest, v1.DownloadRemoteLyricsResponse]
-	listExternalIdKinds  *connect.Client[v1.ListExternalIdKindsRequest, v1.ListExternalIdKindsResponse]
-}
-
-// UpdateItem calls mavio.library.v1.MetadataService.UpdateItem.
-func (c *metadataServiceClient) UpdateItem(ctx context.Context, req *v1.UpdateItemRequest) (*v1.UpdateItemResponse, error) {
-	response, err := c.updateItem.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RefreshItem calls mavio.library.v1.MetadataService.RefreshItem.
-func (c *metadataServiceClient) RefreshItem(ctx context.Context, req *v1.RefreshItemRequest) (*v1.RefreshItemResponse, error) {
-	response, err := c.refreshItem.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SearchRemote calls mavio.library.v1.MetadataService.SearchRemote.
-func (c *metadataServiceClient) SearchRemote(ctx context.Context, req *v1.SearchRemoteRequest) (*v1.SearchRemoteResponse, error) {
-	response, err := c.searchRemote.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// IdentifyItem calls mavio.library.v1.MetadataService.IdentifyItem.
-func (c *metadataServiceClient) IdentifyItem(ctx context.Context, req *v1.IdentifyItemRequest) (*v1.IdentifyItemResponse, error) {
-	response, err := c.identifyItem.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListRemoteImages calls mavio.library.v1.MetadataService.ListRemoteImages.
-func (c *metadataServiceClient) ListRemoteImages(ctx context.Context, req *v1.ListRemoteImagesRequest) (*v1.ListRemoteImagesResponse, error) {
-	response, err := c.listRemoteImages.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetItemImage calls mavio.library.v1.MetadataService.SetItemImage.
-func (c *metadataServiceClient) SetItemImage(ctx context.Context, req *v1.SetItemImageRequest) (*v1.SetItemImageResponse, error) {
-	response, err := c.setItemImage.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteItemImage calls mavio.library.v1.MetadataService.DeleteItemImage.
-func (c *metadataServiceClient) DeleteItemImage(ctx context.Context, req *v1.DeleteItemImageRequest) (*v1.DeleteItemImageResponse, error) {
-	response, err := c.deleteItemImage.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SearchRemoteLyrics calls mavio.library.v1.MetadataService.SearchRemoteLyrics.
-func (c *metadataServiceClient) SearchRemoteLyrics(ctx context.Context, req *v1.SearchRemoteLyricsRequest) (*v1.SearchRemoteLyricsResponse, error) {
-	response, err := c.searchRemoteLyrics.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetRemoteLyrics calls mavio.library.v1.MetadataService.GetRemoteLyrics.
-func (c *metadataServiceClient) GetRemoteLyrics(ctx context.Context, req *v1.GetRemoteLyricsRequest) (*v1.GetRemoteLyricsResponse, error) {
-	response, err := c.getRemoteLyrics.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DownloadRemoteLyrics calls mavio.library.v1.MetadataService.DownloadRemoteLyrics.
-func (c *metadataServiceClient) DownloadRemoteLyrics(ctx context.Context, req *v1.DownloadRemoteLyricsRequest) (*v1.DownloadRemoteLyricsResponse, error) {
-	response, err := c.downloadRemoteLyrics.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListExternalIdKinds calls mavio.library.v1.MetadataService.ListExternalIdKinds.
-func (c *metadataServiceClient) ListExternalIdKinds(ctx context.Context, req *v1.ListExternalIdKindsRequest) (*v1.ListExternalIdKindsResponse, error) {
-	response, err := c.listExternalIdKinds.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewMetadataServiceClient constructs a client for the mavio.library.v1.MetadataService service.
+// Multiple service clients may share a single connect.Client.
+func NewMetadataServiceClient(client *connect.Client) MetadataServiceClient {
+	return &metadataServiceClient{client: client}
 }
 
 // MetadataServiceHandler is an implementation of the mavio.library.v1.MetadataService service.
@@ -339,157 +221,294 @@ type MetadataServiceHandler interface {
 	ListExternalIdKinds(context.Context, *v1.ListExternalIdKindsRequest) (*v1.ListExternalIdKindsResponse, error)
 }
 
-// NewMetadataServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewMetadataServiceHandler(svc MetadataServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	metadataServiceMethods := v1.File_mavio_library_v1_metadata_proto.Services().ByName("MetadataService").Methods()
-	metadataServiceUpdateItemHandler := connect.NewUnaryHandlerSimple(
-		MetadataServiceUpdateItemProcedure,
-		svc.UpdateItem,
-		connect.WithSchema(metadataServiceMethods.ByName("UpdateItem")),
-		connect.WithHandlerOptions(opts...),
+// RegisterMetadataServiceHandler registers svc as the mavio.library.v1.MetadataService
+// implementation on server.
+func RegisterMetadataServiceHandler(server *connect.Server, svc MetadataServiceHandler) {
+	adapter := metadataServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: metadataServiceUpdateItemSpec(), Handler: adapter.updateItem},
+		connect.Method{Spec: metadataServiceRefreshItemSpec(), Handler: adapter.refreshItem},
+		connect.Method{Spec: metadataServiceSearchRemoteSpec(), Handler: adapter.searchRemote},
+		connect.Method{Spec: metadataServiceIdentifyItemSpec(), Handler: adapter.identifyItem},
+		connect.Method{Spec: metadataServiceListRemoteImagesSpec(), Handler: adapter.listRemoteImages},
+		connect.Method{Spec: metadataServiceSetItemImageSpec(), Handler: adapter.setItemImage},
+		connect.Method{Spec: metadataServiceDeleteItemImageSpec(), Handler: adapter.deleteItemImage},
+		connect.Method{Spec: metadataServiceSearchRemoteLyricsSpec(), Handler: adapter.searchRemoteLyrics},
+		connect.Method{Spec: metadataServiceGetRemoteLyricsSpec(), Handler: adapter.getRemoteLyrics},
+		connect.Method{Spec: metadataServiceDownloadRemoteLyricsSpec(), Handler: adapter.downloadRemoteLyrics},
+		connect.Method{Spec: metadataServiceListExternalIdKindsSpec(), Handler: adapter.listExternalIdKinds},
 	)
-	metadataServiceRefreshItemHandler := connect.NewUnaryHandlerSimple(
-		MetadataServiceRefreshItemProcedure,
-		svc.RefreshItem,
-		connect.WithSchema(metadataServiceMethods.ByName("RefreshItem")),
-		connect.WithHandlerOptions(opts...),
-	)
-	metadataServiceSearchRemoteHandler := connect.NewUnaryHandlerSimple(
-		MetadataServiceSearchRemoteProcedure,
-		svc.SearchRemote,
-		connect.WithSchema(metadataServiceMethods.ByName("SearchRemote")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	metadataServiceIdentifyItemHandler := connect.NewUnaryHandlerSimple(
-		MetadataServiceIdentifyItemProcedure,
-		svc.IdentifyItem,
-		connect.WithSchema(metadataServiceMethods.ByName("IdentifyItem")),
-		connect.WithHandlerOptions(opts...),
-	)
-	metadataServiceListRemoteImagesHandler := connect.NewUnaryHandlerSimple(
-		MetadataServiceListRemoteImagesProcedure,
-		svc.ListRemoteImages,
-		connect.WithSchema(metadataServiceMethods.ByName("ListRemoteImages")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	metadataServiceSetItemImageHandler := connect.NewUnaryHandlerSimple(
-		MetadataServiceSetItemImageProcedure,
-		svc.SetItemImage,
-		connect.WithSchema(metadataServiceMethods.ByName("SetItemImage")),
-		connect.WithHandlerOptions(opts...),
-	)
-	metadataServiceDeleteItemImageHandler := connect.NewUnaryHandlerSimple(
-		MetadataServiceDeleteItemImageProcedure,
-		svc.DeleteItemImage,
-		connect.WithSchema(metadataServiceMethods.ByName("DeleteItemImage")),
-		connect.WithHandlerOptions(opts...),
-	)
-	metadataServiceSearchRemoteLyricsHandler := connect.NewUnaryHandlerSimple(
-		MetadataServiceSearchRemoteLyricsProcedure,
-		svc.SearchRemoteLyrics,
-		connect.WithSchema(metadataServiceMethods.ByName("SearchRemoteLyrics")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	metadataServiceGetRemoteLyricsHandler := connect.NewUnaryHandlerSimple(
-		MetadataServiceGetRemoteLyricsProcedure,
-		svc.GetRemoteLyrics,
-		connect.WithSchema(metadataServiceMethods.ByName("GetRemoteLyrics")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	metadataServiceDownloadRemoteLyricsHandler := connect.NewUnaryHandlerSimple(
-		MetadataServiceDownloadRemoteLyricsProcedure,
-		svc.DownloadRemoteLyrics,
-		connect.WithSchema(metadataServiceMethods.ByName("DownloadRemoteLyrics")),
-		connect.WithHandlerOptions(opts...),
-	)
-	metadataServiceListExternalIdKindsHandler := connect.NewUnaryHandlerSimple(
-		MetadataServiceListExternalIdKindsProcedure,
-		svc.ListExternalIdKinds,
-		connect.WithSchema(metadataServiceMethods.ByName("ListExternalIdKinds")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.library.v1.MetadataService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case MetadataServiceUpdateItemProcedure:
-			metadataServiceUpdateItemHandler.ServeHTTP(w, r)
-		case MetadataServiceRefreshItemProcedure:
-			metadataServiceRefreshItemHandler.ServeHTTP(w, r)
-		case MetadataServiceSearchRemoteProcedure:
-			metadataServiceSearchRemoteHandler.ServeHTTP(w, r)
-		case MetadataServiceIdentifyItemProcedure:
-			metadataServiceIdentifyItemHandler.ServeHTTP(w, r)
-		case MetadataServiceListRemoteImagesProcedure:
-			metadataServiceListRemoteImagesHandler.ServeHTTP(w, r)
-		case MetadataServiceSetItemImageProcedure:
-			metadataServiceSetItemImageHandler.ServeHTTP(w, r)
-		case MetadataServiceDeleteItemImageProcedure:
-			metadataServiceDeleteItemImageHandler.ServeHTTP(w, r)
-		case MetadataServiceSearchRemoteLyricsProcedure:
-			metadataServiceSearchRemoteLyricsHandler.ServeHTTP(w, r)
-		case MetadataServiceGetRemoteLyricsProcedure:
-			metadataServiceGetRemoteLyricsHandler.ServeHTTP(w, r)
-		case MetadataServiceDownloadRemoteLyricsProcedure:
-			metadataServiceDownloadRemoteLyricsHandler.ServeHTTP(w, r)
-		case MetadataServiceListExternalIdKindsProcedure:
-			metadataServiceListExternalIdKindsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedMetadataServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedMetadataServiceHandler struct{}
 
 func (UnimplementedMetadataServiceHandler) UpdateItem(context.Context, *v1.UpdateItemRequest) (*v1.UpdateItemResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.MetadataService.UpdateItem is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.MetadataService.UpdateItem is not implemented")
 }
 
 func (UnimplementedMetadataServiceHandler) RefreshItem(context.Context, *v1.RefreshItemRequest) (*v1.RefreshItemResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.MetadataService.RefreshItem is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.MetadataService.RefreshItem is not implemented")
 }
 
 func (UnimplementedMetadataServiceHandler) SearchRemote(context.Context, *v1.SearchRemoteRequest) (*v1.SearchRemoteResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.MetadataService.SearchRemote is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.MetadataService.SearchRemote is not implemented")
 }
 
 func (UnimplementedMetadataServiceHandler) IdentifyItem(context.Context, *v1.IdentifyItemRequest) (*v1.IdentifyItemResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.MetadataService.IdentifyItem is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.MetadataService.IdentifyItem is not implemented")
 }
 
 func (UnimplementedMetadataServiceHandler) ListRemoteImages(context.Context, *v1.ListRemoteImagesRequest) (*v1.ListRemoteImagesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.MetadataService.ListRemoteImages is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.MetadataService.ListRemoteImages is not implemented")
 }
 
 func (UnimplementedMetadataServiceHandler) SetItemImage(context.Context, *v1.SetItemImageRequest) (*v1.SetItemImageResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.MetadataService.SetItemImage is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.MetadataService.SetItemImage is not implemented")
 }
 
 func (UnimplementedMetadataServiceHandler) DeleteItemImage(context.Context, *v1.DeleteItemImageRequest) (*v1.DeleteItemImageResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.MetadataService.DeleteItemImage is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.MetadataService.DeleteItemImage is not implemented")
 }
 
 func (UnimplementedMetadataServiceHandler) SearchRemoteLyrics(context.Context, *v1.SearchRemoteLyricsRequest) (*v1.SearchRemoteLyricsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.MetadataService.SearchRemoteLyrics is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.MetadataService.SearchRemoteLyrics is not implemented")
 }
 
 func (UnimplementedMetadataServiceHandler) GetRemoteLyrics(context.Context, *v1.GetRemoteLyricsRequest) (*v1.GetRemoteLyricsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.MetadataService.GetRemoteLyrics is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.MetadataService.GetRemoteLyrics is not implemented")
 }
 
 func (UnimplementedMetadataServiceHandler) DownloadRemoteLyrics(context.Context, *v1.DownloadRemoteLyricsRequest) (*v1.DownloadRemoteLyricsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.MetadataService.DownloadRemoteLyrics is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.MetadataService.DownloadRemoteLyrics is not implemented")
 }
 
 func (UnimplementedMetadataServiceHandler) ListExternalIdKinds(context.Context, *v1.ListExternalIdKindsRequest) (*v1.ListExternalIdKindsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.MetadataService.ListExternalIdKinds is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.MetadataService.ListExternalIdKinds is not implemented")
+}
+
+type metadataServiceClient struct {
+	client *connect.Client
+}
+
+func (c *metadataServiceClient) UpdateItem(ctx context.Context, req *v1.UpdateItemRequest) (*v1.UpdateItemResponse, error) {
+	var res v1.UpdateItemResponse
+	if err := c.client.CallUnary(ctx, metadataServiceUpdateItemSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *metadataServiceClient) RefreshItem(ctx context.Context, req *v1.RefreshItemRequest) (*v1.RefreshItemResponse, error) {
+	var res v1.RefreshItemResponse
+	if err := c.client.CallUnary(ctx, metadataServiceRefreshItemSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *metadataServiceClient) SearchRemote(ctx context.Context, req *v1.SearchRemoteRequest) (*v1.SearchRemoteResponse, error) {
+	var res v1.SearchRemoteResponse
+	if err := c.client.CallUnary(ctx, metadataServiceSearchRemoteSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *metadataServiceClient) IdentifyItem(ctx context.Context, req *v1.IdentifyItemRequest) (*v1.IdentifyItemResponse, error) {
+	var res v1.IdentifyItemResponse
+	if err := c.client.CallUnary(ctx, metadataServiceIdentifyItemSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *metadataServiceClient) ListRemoteImages(ctx context.Context, req *v1.ListRemoteImagesRequest) (*v1.ListRemoteImagesResponse, error) {
+	var res v1.ListRemoteImagesResponse
+	if err := c.client.CallUnary(ctx, metadataServiceListRemoteImagesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *metadataServiceClient) SetItemImage(ctx context.Context, req *v1.SetItemImageRequest) (*v1.SetItemImageResponse, error) {
+	var res v1.SetItemImageResponse
+	if err := c.client.CallUnary(ctx, metadataServiceSetItemImageSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *metadataServiceClient) DeleteItemImage(ctx context.Context, req *v1.DeleteItemImageRequest) (*v1.DeleteItemImageResponse, error) {
+	var res v1.DeleteItemImageResponse
+	if err := c.client.CallUnary(ctx, metadataServiceDeleteItemImageSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *metadataServiceClient) SearchRemoteLyrics(ctx context.Context, req *v1.SearchRemoteLyricsRequest) (*v1.SearchRemoteLyricsResponse, error) {
+	var res v1.SearchRemoteLyricsResponse
+	if err := c.client.CallUnary(ctx, metadataServiceSearchRemoteLyricsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *metadataServiceClient) GetRemoteLyrics(ctx context.Context, req *v1.GetRemoteLyricsRequest) (*v1.GetRemoteLyricsResponse, error) {
+	var res v1.GetRemoteLyricsResponse
+	if err := c.client.CallUnary(ctx, metadataServiceGetRemoteLyricsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *metadataServiceClient) DownloadRemoteLyrics(ctx context.Context, req *v1.DownloadRemoteLyricsRequest) (*v1.DownloadRemoteLyricsResponse, error) {
+	var res v1.DownloadRemoteLyricsResponse
+	if err := c.client.CallUnary(ctx, metadataServiceDownloadRemoteLyricsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *metadataServiceClient) ListExternalIdKinds(ctx context.Context, req *v1.ListExternalIdKindsRequest) (*v1.ListExternalIdKindsResponse, error) {
+	var res v1.ListExternalIdKindsResponse
+	if err := c.client.CallUnary(ctx, metadataServiceListExternalIdKindsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type metadataServiceHandler struct{ svc MetadataServiceHandler }
+
+func (h metadataServiceHandler) updateItem(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateItemRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateItem(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h metadataServiceHandler) refreshItem(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RefreshItemRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RefreshItem(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h metadataServiceHandler) searchRemote(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SearchRemoteRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SearchRemote(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h metadataServiceHandler) identifyItem(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.IdentifyItemRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.IdentifyItem(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h metadataServiceHandler) listRemoteImages(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListRemoteImagesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListRemoteImages(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h metadataServiceHandler) setItemImage(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetItemImageRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetItemImage(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h metadataServiceHandler) deleteItemImage(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteItemImageRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteItemImage(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h metadataServiceHandler) searchRemoteLyrics(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SearchRemoteLyricsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SearchRemoteLyrics(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h metadataServiceHandler) getRemoteLyrics(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetRemoteLyricsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetRemoteLyrics(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h metadataServiceHandler) downloadRemoteLyrics(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DownloadRemoteLyricsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DownloadRemoteLyrics(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h metadataServiceHandler) listExternalIdKinds(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListExternalIdKindsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListExternalIdKinds(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

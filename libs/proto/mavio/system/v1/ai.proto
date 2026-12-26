@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.system.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "mavio/plugin/v1/ai.proto";
 
 // AiProviderService administers the AI model providers the server's
@@ -15,21 +16,34 @@ service AiProviderService {
   // whether they can be used.
   rpc ListAiProviders(ListAiProvidersRequest) returns (ListAiProvidersResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/ai/providers"};
   }
   // ListAiModels lists the providers' models.
   rpc ListAiModels(ListAiModelsRequest) returns (ListAiModelsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/ai/models"};
   }
   // SetAiApiKey stores a provider's API key, or removes it.
-  rpc SetAiApiKey(SetAiApiKeyRequest) returns (SetAiApiKeyResponse);
+  rpc SetAiApiKey(SetAiApiKeyRequest) returns (SetAiApiKeyResponse) {
+    option (google.api.http) = {
+      put: "/v1/ai/providers/{provider}/api-key"
+      body: "*"
+    };
+  }
   // StartAiLogin starts a provider's OAuth login. Logins to subscriptions
   // (AiProvider.subscription) may break the provider's terms; clients
   // warn of it and leave the choice to the administrator.
-  rpc StartAiLogin(StartAiLoginRequest) returns (StartAiLoginResponse);
+  rpc StartAiLogin(StartAiLoginRequest) returns (StartAiLoginResponse) {
+    option (google.api.http) = {
+      post: "/v1/ai/providers/{provider}/logins"
+      body: "*"
+    };
+  }
   // GetAiLogin returns a login's state: what to show, what it asks and
   // whether it ended.
   rpc GetAiLogin(GetAiLoginRequest) returns (GetAiLoginResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/ai/logins/{login_id}"};
   }
   // WatchAiLogin streams a login's state: as it is, then each time it
   // changes, until the login ends. Clients follow a login with it.
@@ -37,11 +51,26 @@ service AiProviderService {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
   // AnswerAiLogin answers a login's prompt.
-  rpc AnswerAiLogin(AnswerAiLoginRequest) returns (AnswerAiLoginResponse);
+  rpc AnswerAiLogin(AnswerAiLoginRequest) returns (AnswerAiLoginResponse) {
+    option (google.api.http) = {
+      post: "/v1/ai/logins/{login_id}:answer"
+      body: "*"
+    };
+  }
   // CancelAiLogin abandons a login.
-  rpc CancelAiLogin(CancelAiLoginRequest) returns (CancelAiLoginResponse);
+  rpc CancelAiLogin(CancelAiLoginRequest) returns (CancelAiLoginResponse) {
+    option (google.api.http) = {
+      post: "/v1/ai/logins/{login_id}:cancel"
+      body: "*"
+    };
+  }
   // LogoutAi removes a provider's stored credential.
-  rpc LogoutAi(LogoutAiRequest) returns (LogoutAiResponse);
+  rpc LogoutAi(LogoutAiRequest) returns (LogoutAiResponse) {
+    option (google.api.http) = {
+      post: "/v1/ai/providers/{provider}:logout"
+      body: "*"
+    };
+  }
 }
 
 // AiConversationService keeps users' conversations with the models,
@@ -58,32 +87,48 @@ service AiConversationService {
   // whether the caller may; any signed-in user.
   rpc GetAiConversationSettings(GetAiConversationSettingsRequest) returns (GetAiConversationSettingsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/ai/conversations/settings"};
   }
   // UpdateAiConversationSettings changes who may keep conversations;
   // administrators only.
-  rpc UpdateAiConversationSettings(UpdateAiConversationSettingsRequest) returns (UpdateAiConversationSettingsResponse);
+  rpc UpdateAiConversationSettings(UpdateAiConversationSettingsRequest) returns (UpdateAiConversationSettingsResponse) {
+    option (google.api.http) = {
+      put: "/v1/ai/conversations/settings"
+      body: "*"
+    };
+  }
   // ListAiConversationModels lists the models a conversation can be
   // started with: those of the providers that can be used, through the
   // plugin with the AI_GATEWAY capability.
   rpc ListAiConversationModels(ListAiConversationModelsRequest) returns (ListAiConversationModelsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/ai/conversations/models"};
   }
   // CreateAiConversation starts a conversation with a model, the caller's.
-  rpc CreateAiConversation(CreateAiConversationRequest) returns (CreateAiConversationResponse);
+  rpc CreateAiConversation(CreateAiConversationRequest) returns (CreateAiConversationResponse) {
+    option (google.api.http) = {
+      post: "/v1/ai/conversations"
+      body: "*"
+    };
+  }
   // ListAiConversations lists the conversations the caller sees, newest
   // first.
   rpc ListAiConversations(ListAiConversationsRequest) returns (ListAiConversationsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/ai/conversations"};
   }
   // GetAiConversation returns a conversation with its messages.
   rpc GetAiConversation(GetAiConversationRequest) returns (GetAiConversationResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/ai/conversations/{id}"};
   }
   // SendAiMessage sends a message to a conversation and streams the answer
   // as the model writes it, ending with the answer.
   rpc SendAiMessage(SendAiMessageRequest) returns (stream SendAiMessageResponse);
   // DeleteAiConversation deletes a conversation.
-  rpc DeleteAiConversation(DeleteAiConversationRequest) returns (DeleteAiConversationResponse);
+  rpc DeleteAiConversation(DeleteAiConversationRequest) returns (DeleteAiConversationResponse) {
+    option (google.api.http) = {delete: "/v1/ai/conversations/{id}"};
+  }
 }
 
 message ListAiProvidersRequest {}

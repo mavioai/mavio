@@ -5,40 +5,49 @@
 package libraryv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// MetadataReviewServiceName is the fully-qualified name of the MetadataReviewService service.
 	MetadataReviewServiceName = "mavio.library.v1.MetadataReviewService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// MetadataReviewServiceListCandidatesProcedure is the fully-qualified name of the
-	// MetadataReviewService's ListCandidates RPC.
+	// MetadataReviewServiceListCandidatesProcedure is the procedure name of the MetadataReviewService's
+	// ListCandidates RPC.
 	MetadataReviewServiceListCandidatesProcedure = "/mavio.library.v1.MetadataReviewService/ListCandidates"
-	// MetadataReviewServiceReviewCandidateProcedure is the fully-qualified name of the
+	// MetadataReviewServiceReviewCandidateProcedure is the procedure name of the
 	// MetadataReviewService's ReviewCandidate RPC.
 	MetadataReviewServiceReviewCandidateProcedure = "/mavio.library.v1.MetadataReviewService/ReviewCandidate"
+)
+
+var (
+	metadataReviewServiceListCandidatesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_review_proto.Services().ByName("MetadataReviewService").Methods().ByName("ListCandidates"),
+			Procedure:        MetadataReviewServiceListCandidatesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	metadataReviewServiceReviewCandidateSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_review_proto.Services().ByName("MetadataReviewService").Methods().ByName("ReviewCandidate"),
+			Procedure:  MetadataReviewServiceReviewCandidateProcedure,
+		}
+	})
 )
 
 // MetadataReviewServiceClient is a client for the mavio.library.v1.MetadataReviewService service.
@@ -51,54 +60,9 @@ type MetadataReviewServiceClient interface {
 }
 
 // NewMetadataReviewServiceClient constructs a client for the mavio.library.v1.MetadataReviewService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewMetadataReviewServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) MetadataReviewServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	metadataReviewServiceMethods := v1.File_mavio_library_v1_review_proto.Services().ByName("MetadataReviewService").Methods()
-	return &metadataReviewServiceClient{
-		listCandidates: connect.NewClient[v1.ListCandidatesRequest, v1.ListCandidatesResponse](
-			httpClient,
-			baseURL+MetadataReviewServiceListCandidatesProcedure,
-			connect.WithSchema(metadataReviewServiceMethods.ByName("ListCandidates")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		reviewCandidate: connect.NewClient[v1.ReviewCandidateRequest, v1.ReviewCandidateResponse](
-			httpClient,
-			baseURL+MetadataReviewServiceReviewCandidateProcedure,
-			connect.WithSchema(metadataReviewServiceMethods.ByName("ReviewCandidate")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// metadataReviewServiceClient implements MetadataReviewServiceClient.
-type metadataReviewServiceClient struct {
-	listCandidates  *connect.Client[v1.ListCandidatesRequest, v1.ListCandidatesResponse]
-	reviewCandidate *connect.Client[v1.ReviewCandidateRequest, v1.ReviewCandidateResponse]
-}
-
-// ListCandidates calls mavio.library.v1.MetadataReviewService.ListCandidates.
-func (c *metadataReviewServiceClient) ListCandidates(ctx context.Context, req *v1.ListCandidatesRequest) (*v1.ListCandidatesResponse, error) {
-	response, err := c.listCandidates.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ReviewCandidate calls mavio.library.v1.MetadataReviewService.ReviewCandidate.
-func (c *metadataReviewServiceClient) ReviewCandidate(ctx context.Context, req *v1.ReviewCandidateRequest) (*v1.ReviewCandidateResponse, error) {
-	response, err := c.reviewCandidate.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// service. Multiple service clients may share a single connect.Client.
+func NewMetadataReviewServiceClient(client *connect.Client) MetadataReviewServiceClient {
+	return &metadataReviewServiceClient{client: client}
 }
 
 // MetadataReviewServiceHandler is an implementation of the mavio.library.v1.MetadataReviewService
@@ -111,45 +75,69 @@ type MetadataReviewServiceHandler interface {
 	ReviewCandidate(context.Context, *v1.ReviewCandidateRequest) (*v1.ReviewCandidateResponse, error)
 }
 
-// NewMetadataReviewServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewMetadataReviewServiceHandler(svc MetadataReviewServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	metadataReviewServiceMethods := v1.File_mavio_library_v1_review_proto.Services().ByName("MetadataReviewService").Methods()
-	metadataReviewServiceListCandidatesHandler := connect.NewUnaryHandlerSimple(
-		MetadataReviewServiceListCandidatesProcedure,
-		svc.ListCandidates,
-		connect.WithSchema(metadataReviewServiceMethods.ByName("ListCandidates")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterMetadataReviewServiceHandler registers svc as the mavio.library.v1.MetadataReviewService
+// implementation on server.
+func RegisterMetadataReviewServiceHandler(server *connect.Server, svc MetadataReviewServiceHandler) {
+	adapter := metadataReviewServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: metadataReviewServiceListCandidatesSpec(), Handler: adapter.listCandidates},
+		connect.Method{Spec: metadataReviewServiceReviewCandidateSpec(), Handler: adapter.reviewCandidate},
 	)
-	metadataReviewServiceReviewCandidateHandler := connect.NewUnaryHandlerSimple(
-		MetadataReviewServiceReviewCandidateProcedure,
-		svc.ReviewCandidate,
-		connect.WithSchema(metadataReviewServiceMethods.ByName("ReviewCandidate")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.library.v1.MetadataReviewService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case MetadataReviewServiceListCandidatesProcedure:
-			metadataReviewServiceListCandidatesHandler.ServeHTTP(w, r)
-		case MetadataReviewServiceReviewCandidateProcedure:
-			metadataReviewServiceReviewCandidateHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedMetadataReviewServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedMetadataReviewServiceHandler struct{}
 
 func (UnimplementedMetadataReviewServiceHandler) ListCandidates(context.Context, *v1.ListCandidatesRequest) (*v1.ListCandidatesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.MetadataReviewService.ListCandidates is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.MetadataReviewService.ListCandidates is not implemented")
 }
 
 func (UnimplementedMetadataReviewServiceHandler) ReviewCandidate(context.Context, *v1.ReviewCandidateRequest) (*v1.ReviewCandidateResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.MetadataReviewService.ReviewCandidate is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.MetadataReviewService.ReviewCandidate is not implemented")
+}
+
+type metadataReviewServiceClient struct {
+	client *connect.Client
+}
+
+func (c *metadataReviewServiceClient) ListCandidates(ctx context.Context, req *v1.ListCandidatesRequest) (*v1.ListCandidatesResponse, error) {
+	var res v1.ListCandidatesResponse
+	if err := c.client.CallUnary(ctx, metadataReviewServiceListCandidatesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *metadataReviewServiceClient) ReviewCandidate(ctx context.Context, req *v1.ReviewCandidateRequest) (*v1.ReviewCandidateResponse, error) {
+	var res v1.ReviewCandidateResponse
+	if err := c.client.CallUnary(ctx, metadataReviewServiceReviewCandidateSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type metadataReviewServiceHandler struct{ svc MetadataReviewServiceHandler }
+
+func (h metadataReviewServiceHandler) listCandidates(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListCandidatesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListCandidates(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h metadataReviewServiceHandler) reviewCandidate(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ReviewCandidateRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ReviewCandidate(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

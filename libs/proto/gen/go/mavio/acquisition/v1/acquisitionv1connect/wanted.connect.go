@@ -5,56 +5,113 @@
 package acquisitionv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// WantedServiceName is the fully-qualified name of the WantedService service.
 	WantedServiceName = "mavio.acquisition.v1.WantedService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// WantedServiceAddMovieProcedure is the fully-qualified name of the WantedService's AddMovie RPC.
+	// WantedServiceAddMovieProcedure is the procedure name of the WantedService's AddMovie RPC.
 	WantedServiceAddMovieProcedure = "/mavio.acquisition.v1.WantedService/AddMovie"
-	// WantedServiceAddSeriesProcedure is the fully-qualified name of the WantedService's AddSeries RPC.
+	// WantedServiceAddSeriesProcedure is the procedure name of the WantedService's AddSeries RPC.
 	WantedServiceAddSeriesProcedure = "/mavio.acquisition.v1.WantedService/AddSeries"
-	// WantedServiceAddJAVProcedure is the fully-qualified name of the WantedService's AddJAV RPC.
+	// WantedServiceAddJAVProcedure is the procedure name of the WantedService's AddJAV RPC.
 	WantedServiceAddJAVProcedure = "/mavio.acquisition.v1.WantedService/AddJAV"
-	// WantedServiceSetMonitoredProcedure is the fully-qualified name of the WantedService's
-	// SetMonitored RPC.
+	// WantedServiceSetMonitoredProcedure is the procedure name of the WantedService's SetMonitored RPC.
 	WantedServiceSetMonitoredProcedure = "/mavio.acquisition.v1.WantedService/SetMonitored"
-	// WantedServiceGetWantedProcedure is the fully-qualified name of the WantedService's GetWanted RPC.
+	// WantedServiceGetWantedProcedure is the procedure name of the WantedService's GetWanted RPC.
 	WantedServiceGetWantedProcedure = "/mavio.acquisition.v1.WantedService/GetWanted"
-	// WantedServiceUpdateWantedProcedure is the fully-qualified name of the WantedService's
-	// UpdateWanted RPC.
+	// WantedServiceUpdateWantedProcedure is the procedure name of the WantedService's UpdateWanted RPC.
 	WantedServiceUpdateWantedProcedure = "/mavio.acquisition.v1.WantedService/UpdateWanted"
-	// WantedServiceListWantedProcedure is the fully-qualified name of the WantedService's ListWanted
-	// RPC.
+	// WantedServiceListWantedProcedure is the procedure name of the WantedService's ListWanted RPC.
 	WantedServiceListWantedProcedure = "/mavio.acquisition.v1.WantedService/ListWanted"
-	// WantedServiceSearchWantedProcedure is the fully-qualified name of the WantedService's
-	// SearchWanted RPC.
+	// WantedServiceSearchWantedProcedure is the procedure name of the WantedService's SearchWanted RPC.
 	WantedServiceSearchWantedProcedure = "/mavio.acquisition.v1.WantedService/SearchWanted"
-	// WantedServiceSyncRSSProcedure is the fully-qualified name of the WantedService's SyncRSS RPC.
+	// WantedServiceSyncRSSProcedure is the procedure name of the WantedService's SyncRSS RPC.
 	WantedServiceSyncRSSProcedure = "/mavio.acquisition.v1.WantedService/SyncRSS"
+)
+
+var (
+	wantedServiceAddMovieSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_wanted_proto.Services().ByName("WantedService").Methods().ByName("AddMovie"),
+			Procedure:  WantedServiceAddMovieProcedure,
+		}
+	})
+	wantedServiceAddSeriesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_wanted_proto.Services().ByName("WantedService").Methods().ByName("AddSeries"),
+			Procedure:  WantedServiceAddSeriesProcedure,
+		}
+	})
+	wantedServiceAddJAVSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_wanted_proto.Services().ByName("WantedService").Methods().ByName("AddJAV"),
+			Procedure:  WantedServiceAddJAVProcedure,
+		}
+	})
+	wantedServiceSetMonitoredSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_wanted_proto.Services().ByName("WantedService").Methods().ByName("SetMonitored"),
+			Procedure:        WantedServiceSetMonitoredProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	wantedServiceGetWantedSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_wanted_proto.Services().ByName("WantedService").Methods().ByName("GetWanted"),
+			Procedure:        WantedServiceGetWantedProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	wantedServiceUpdateWantedSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_wanted_proto.Services().ByName("WantedService").Methods().ByName("UpdateWanted"),
+			Procedure:        WantedServiceUpdateWantedProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	wantedServiceListWantedSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_wanted_proto.Services().ByName("WantedService").Methods().ByName("ListWanted"),
+			Procedure:        WantedServiceListWantedProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	wantedServiceSearchWantedSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_wanted_proto.Services().ByName("WantedService").Methods().ByName("SearchWanted"),
+			Procedure:  WantedServiceSearchWantedProcedure,
+		}
+	})
+	wantedServiceSyncRSSSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_wanted_proto.Services().ByName("WantedService").Methods().ByName("SyncRSS"),
+			Procedure:  WantedServiceSyncRSSProcedure,
+		}
+	})
 )
 
 // WantedServiceClient is a client for the mavio.acquisition.v1.WantedService service.
@@ -95,170 +152,10 @@ type WantedServiceClient interface {
 	SyncRSS(context.Context, *v1.SyncRSSRequest) (*v1.SyncRSSResponse, error)
 }
 
-// NewWantedServiceClient constructs a client for the mavio.acquisition.v1.WantedService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewWantedServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) WantedServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	wantedServiceMethods := v1.File_mavio_acquisition_v1_wanted_proto.Services().ByName("WantedService").Methods()
-	return &wantedServiceClient{
-		addMovie: connect.NewClient[v1.AddMovieRequest, v1.AddMovieResponse](
-			httpClient,
-			baseURL+WantedServiceAddMovieProcedure,
-			connect.WithSchema(wantedServiceMethods.ByName("AddMovie")),
-			connect.WithClientOptions(opts...),
-		),
-		addSeries: connect.NewClient[v1.AddSeriesRequest, v1.AddSeriesResponse](
-			httpClient,
-			baseURL+WantedServiceAddSeriesProcedure,
-			connect.WithSchema(wantedServiceMethods.ByName("AddSeries")),
-			connect.WithClientOptions(opts...),
-		),
-		addJAV: connect.NewClient[v1.AddJAVRequest, v1.AddJAVResponse](
-			httpClient,
-			baseURL+WantedServiceAddJAVProcedure,
-			connect.WithSchema(wantedServiceMethods.ByName("AddJAV")),
-			connect.WithClientOptions(opts...),
-		),
-		setMonitored: connect.NewClient[v1.SetMonitoredRequest, v1.SetMonitoredResponse](
-			httpClient,
-			baseURL+WantedServiceSetMonitoredProcedure,
-			connect.WithSchema(wantedServiceMethods.ByName("SetMonitored")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		getWanted: connect.NewClient[v1.GetWantedRequest, v1.GetWantedResponse](
-			httpClient,
-			baseURL+WantedServiceGetWantedProcedure,
-			connect.WithSchema(wantedServiceMethods.ByName("GetWanted")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		updateWanted: connect.NewClient[v1.UpdateWantedRequest, v1.UpdateWantedResponse](
-			httpClient,
-			baseURL+WantedServiceUpdateWantedProcedure,
-			connect.WithSchema(wantedServiceMethods.ByName("UpdateWanted")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		listWanted: connect.NewClient[v1.ListWantedRequest, v1.ListWantedResponse](
-			httpClient,
-			baseURL+WantedServiceListWantedProcedure,
-			connect.WithSchema(wantedServiceMethods.ByName("ListWanted")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		searchWanted: connect.NewClient[v1.SearchWantedRequest, v1.SearchWantedResponse](
-			httpClient,
-			baseURL+WantedServiceSearchWantedProcedure,
-			connect.WithSchema(wantedServiceMethods.ByName("SearchWanted")),
-			connect.WithClientOptions(opts...),
-		),
-		syncRSS: connect.NewClient[v1.SyncRSSRequest, v1.SyncRSSResponse](
-			httpClient,
-			baseURL+WantedServiceSyncRSSProcedure,
-			connect.WithSchema(wantedServiceMethods.ByName("SyncRSS")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// wantedServiceClient implements WantedServiceClient.
-type wantedServiceClient struct {
-	addMovie     *connect.Client[v1.AddMovieRequest, v1.AddMovieResponse]
-	addSeries    *connect.Client[v1.AddSeriesRequest, v1.AddSeriesResponse]
-	addJAV       *connect.Client[v1.AddJAVRequest, v1.AddJAVResponse]
-	setMonitored *connect.Client[v1.SetMonitoredRequest, v1.SetMonitoredResponse]
-	getWanted    *connect.Client[v1.GetWantedRequest, v1.GetWantedResponse]
-	updateWanted *connect.Client[v1.UpdateWantedRequest, v1.UpdateWantedResponse]
-	listWanted   *connect.Client[v1.ListWantedRequest, v1.ListWantedResponse]
-	searchWanted *connect.Client[v1.SearchWantedRequest, v1.SearchWantedResponse]
-	syncRSS      *connect.Client[v1.SyncRSSRequest, v1.SyncRSSResponse]
-}
-
-// AddMovie calls mavio.acquisition.v1.WantedService.AddMovie.
-func (c *wantedServiceClient) AddMovie(ctx context.Context, req *v1.AddMovieRequest) (*v1.AddMovieResponse, error) {
-	response, err := c.addMovie.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AddSeries calls mavio.acquisition.v1.WantedService.AddSeries.
-func (c *wantedServiceClient) AddSeries(ctx context.Context, req *v1.AddSeriesRequest) (*v1.AddSeriesResponse, error) {
-	response, err := c.addSeries.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AddJAV calls mavio.acquisition.v1.WantedService.AddJAV.
-func (c *wantedServiceClient) AddJAV(ctx context.Context, req *v1.AddJAVRequest) (*v1.AddJAVResponse, error) {
-	response, err := c.addJAV.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetMonitored calls mavio.acquisition.v1.WantedService.SetMonitored.
-func (c *wantedServiceClient) SetMonitored(ctx context.Context, req *v1.SetMonitoredRequest) (*v1.SetMonitoredResponse, error) {
-	response, err := c.setMonitored.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetWanted calls mavio.acquisition.v1.WantedService.GetWanted.
-func (c *wantedServiceClient) GetWanted(ctx context.Context, req *v1.GetWantedRequest) (*v1.GetWantedResponse, error) {
-	response, err := c.getWanted.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateWanted calls mavio.acquisition.v1.WantedService.UpdateWanted.
-func (c *wantedServiceClient) UpdateWanted(ctx context.Context, req *v1.UpdateWantedRequest) (*v1.UpdateWantedResponse, error) {
-	response, err := c.updateWanted.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListWanted calls mavio.acquisition.v1.WantedService.ListWanted.
-func (c *wantedServiceClient) ListWanted(ctx context.Context, req *v1.ListWantedRequest) (*v1.ListWantedResponse, error) {
-	response, err := c.listWanted.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SearchWanted calls mavio.acquisition.v1.WantedService.SearchWanted.
-func (c *wantedServiceClient) SearchWanted(ctx context.Context, req *v1.SearchWantedRequest) (*v1.SearchWantedResponse, error) {
-	response, err := c.searchWanted.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SyncRSS calls mavio.acquisition.v1.WantedService.SyncRSS.
-func (c *wantedServiceClient) SyncRSS(ctx context.Context, req *v1.SyncRSSRequest) (*v1.SyncRSSResponse, error) {
-	response, err := c.syncRSS.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewWantedServiceClient constructs a client for the mavio.acquisition.v1.WantedService service.
+// Multiple service clients may share a single connect.Client.
+func NewWantedServiceClient(client *connect.Client) WantedServiceClient {
+	return &wantedServiceClient{client: client}
 }
 
 // WantedServiceHandler is an implementation of the mavio.acquisition.v1.WantedService service.
@@ -299,132 +196,244 @@ type WantedServiceHandler interface {
 	SyncRSS(context.Context, *v1.SyncRSSRequest) (*v1.SyncRSSResponse, error)
 }
 
-// NewWantedServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewWantedServiceHandler(svc WantedServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	wantedServiceMethods := v1.File_mavio_acquisition_v1_wanted_proto.Services().ByName("WantedService").Methods()
-	wantedServiceAddMovieHandler := connect.NewUnaryHandlerSimple(
-		WantedServiceAddMovieProcedure,
-		svc.AddMovie,
-		connect.WithSchema(wantedServiceMethods.ByName("AddMovie")),
-		connect.WithHandlerOptions(opts...),
+// RegisterWantedServiceHandler registers svc as the mavio.acquisition.v1.WantedService
+// implementation on server.
+func RegisterWantedServiceHandler(server *connect.Server, svc WantedServiceHandler) {
+	adapter := wantedServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: wantedServiceAddMovieSpec(), Handler: adapter.addMovie},
+		connect.Method{Spec: wantedServiceAddSeriesSpec(), Handler: adapter.addSeries},
+		connect.Method{Spec: wantedServiceAddJAVSpec(), Handler: adapter.addJAV},
+		connect.Method{Spec: wantedServiceSetMonitoredSpec(), Handler: adapter.setMonitored},
+		connect.Method{Spec: wantedServiceGetWantedSpec(), Handler: adapter.getWanted},
+		connect.Method{Spec: wantedServiceUpdateWantedSpec(), Handler: adapter.updateWanted},
+		connect.Method{Spec: wantedServiceListWantedSpec(), Handler: adapter.listWanted},
+		connect.Method{Spec: wantedServiceSearchWantedSpec(), Handler: adapter.searchWanted},
+		connect.Method{Spec: wantedServiceSyncRSSSpec(), Handler: adapter.syncRSS},
 	)
-	wantedServiceAddSeriesHandler := connect.NewUnaryHandlerSimple(
-		WantedServiceAddSeriesProcedure,
-		svc.AddSeries,
-		connect.WithSchema(wantedServiceMethods.ByName("AddSeries")),
-		connect.WithHandlerOptions(opts...),
-	)
-	wantedServiceAddJAVHandler := connect.NewUnaryHandlerSimple(
-		WantedServiceAddJAVProcedure,
-		svc.AddJAV,
-		connect.WithSchema(wantedServiceMethods.ByName("AddJAV")),
-		connect.WithHandlerOptions(opts...),
-	)
-	wantedServiceSetMonitoredHandler := connect.NewUnaryHandlerSimple(
-		WantedServiceSetMonitoredProcedure,
-		svc.SetMonitored,
-		connect.WithSchema(wantedServiceMethods.ByName("SetMonitored")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	wantedServiceGetWantedHandler := connect.NewUnaryHandlerSimple(
-		WantedServiceGetWantedProcedure,
-		svc.GetWanted,
-		connect.WithSchema(wantedServiceMethods.ByName("GetWanted")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	wantedServiceUpdateWantedHandler := connect.NewUnaryHandlerSimple(
-		WantedServiceUpdateWantedProcedure,
-		svc.UpdateWanted,
-		connect.WithSchema(wantedServiceMethods.ByName("UpdateWanted")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	wantedServiceListWantedHandler := connect.NewUnaryHandlerSimple(
-		WantedServiceListWantedProcedure,
-		svc.ListWanted,
-		connect.WithSchema(wantedServiceMethods.ByName("ListWanted")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	wantedServiceSearchWantedHandler := connect.NewUnaryHandlerSimple(
-		WantedServiceSearchWantedProcedure,
-		svc.SearchWanted,
-		connect.WithSchema(wantedServiceMethods.ByName("SearchWanted")),
-		connect.WithHandlerOptions(opts...),
-	)
-	wantedServiceSyncRSSHandler := connect.NewUnaryHandlerSimple(
-		WantedServiceSyncRSSProcedure,
-		svc.SyncRSS,
-		connect.WithSchema(wantedServiceMethods.ByName("SyncRSS")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.acquisition.v1.WantedService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case WantedServiceAddMovieProcedure:
-			wantedServiceAddMovieHandler.ServeHTTP(w, r)
-		case WantedServiceAddSeriesProcedure:
-			wantedServiceAddSeriesHandler.ServeHTTP(w, r)
-		case WantedServiceAddJAVProcedure:
-			wantedServiceAddJAVHandler.ServeHTTP(w, r)
-		case WantedServiceSetMonitoredProcedure:
-			wantedServiceSetMonitoredHandler.ServeHTTP(w, r)
-		case WantedServiceGetWantedProcedure:
-			wantedServiceGetWantedHandler.ServeHTTP(w, r)
-		case WantedServiceUpdateWantedProcedure:
-			wantedServiceUpdateWantedHandler.ServeHTTP(w, r)
-		case WantedServiceListWantedProcedure:
-			wantedServiceListWantedHandler.ServeHTTP(w, r)
-		case WantedServiceSearchWantedProcedure:
-			wantedServiceSearchWantedHandler.ServeHTTP(w, r)
-		case WantedServiceSyncRSSProcedure:
-			wantedServiceSyncRSSHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedWantedServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedWantedServiceHandler struct{}
 
 func (UnimplementedWantedServiceHandler) AddMovie(context.Context, *v1.AddMovieRequest) (*v1.AddMovieResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.WantedService.AddMovie is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.WantedService.AddMovie is not implemented")
 }
 
 func (UnimplementedWantedServiceHandler) AddSeries(context.Context, *v1.AddSeriesRequest) (*v1.AddSeriesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.WantedService.AddSeries is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.WantedService.AddSeries is not implemented")
 }
 
 func (UnimplementedWantedServiceHandler) AddJAV(context.Context, *v1.AddJAVRequest) (*v1.AddJAVResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.WantedService.AddJAV is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.WantedService.AddJAV is not implemented")
 }
 
 func (UnimplementedWantedServiceHandler) SetMonitored(context.Context, *v1.SetMonitoredRequest) (*v1.SetMonitoredResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.WantedService.SetMonitored is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.WantedService.SetMonitored is not implemented")
 }
 
 func (UnimplementedWantedServiceHandler) GetWanted(context.Context, *v1.GetWantedRequest) (*v1.GetWantedResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.WantedService.GetWanted is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.WantedService.GetWanted is not implemented")
 }
 
 func (UnimplementedWantedServiceHandler) UpdateWanted(context.Context, *v1.UpdateWantedRequest) (*v1.UpdateWantedResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.WantedService.UpdateWanted is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.WantedService.UpdateWanted is not implemented")
 }
 
 func (UnimplementedWantedServiceHandler) ListWanted(context.Context, *v1.ListWantedRequest) (*v1.ListWantedResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.WantedService.ListWanted is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.WantedService.ListWanted is not implemented")
 }
 
 func (UnimplementedWantedServiceHandler) SearchWanted(context.Context, *v1.SearchWantedRequest) (*v1.SearchWantedResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.WantedService.SearchWanted is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.WantedService.SearchWanted is not implemented")
 }
 
 func (UnimplementedWantedServiceHandler) SyncRSS(context.Context, *v1.SyncRSSRequest) (*v1.SyncRSSResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.WantedService.SyncRSS is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.WantedService.SyncRSS is not implemented")
+}
+
+type wantedServiceClient struct {
+	client *connect.Client
+}
+
+func (c *wantedServiceClient) AddMovie(ctx context.Context, req *v1.AddMovieRequest) (*v1.AddMovieResponse, error) {
+	var res v1.AddMovieResponse
+	if err := c.client.CallUnary(ctx, wantedServiceAddMovieSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *wantedServiceClient) AddSeries(ctx context.Context, req *v1.AddSeriesRequest) (*v1.AddSeriesResponse, error) {
+	var res v1.AddSeriesResponse
+	if err := c.client.CallUnary(ctx, wantedServiceAddSeriesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *wantedServiceClient) AddJAV(ctx context.Context, req *v1.AddJAVRequest) (*v1.AddJAVResponse, error) {
+	var res v1.AddJAVResponse
+	if err := c.client.CallUnary(ctx, wantedServiceAddJAVSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *wantedServiceClient) SetMonitored(ctx context.Context, req *v1.SetMonitoredRequest) (*v1.SetMonitoredResponse, error) {
+	var res v1.SetMonitoredResponse
+	if err := c.client.CallUnary(ctx, wantedServiceSetMonitoredSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *wantedServiceClient) GetWanted(ctx context.Context, req *v1.GetWantedRequest) (*v1.GetWantedResponse, error) {
+	var res v1.GetWantedResponse
+	if err := c.client.CallUnary(ctx, wantedServiceGetWantedSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *wantedServiceClient) UpdateWanted(ctx context.Context, req *v1.UpdateWantedRequest) (*v1.UpdateWantedResponse, error) {
+	var res v1.UpdateWantedResponse
+	if err := c.client.CallUnary(ctx, wantedServiceUpdateWantedSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *wantedServiceClient) ListWanted(ctx context.Context, req *v1.ListWantedRequest) (*v1.ListWantedResponse, error) {
+	var res v1.ListWantedResponse
+	if err := c.client.CallUnary(ctx, wantedServiceListWantedSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *wantedServiceClient) SearchWanted(ctx context.Context, req *v1.SearchWantedRequest) (*v1.SearchWantedResponse, error) {
+	var res v1.SearchWantedResponse
+	if err := c.client.CallUnary(ctx, wantedServiceSearchWantedSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *wantedServiceClient) SyncRSS(ctx context.Context, req *v1.SyncRSSRequest) (*v1.SyncRSSResponse, error) {
+	var res v1.SyncRSSResponse
+	if err := c.client.CallUnary(ctx, wantedServiceSyncRSSSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type wantedServiceHandler struct{ svc WantedServiceHandler }
+
+func (h wantedServiceHandler) addMovie(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AddMovieRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AddMovie(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h wantedServiceHandler) addSeries(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AddSeriesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AddSeries(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h wantedServiceHandler) addJAV(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AddJAVRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AddJAV(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h wantedServiceHandler) setMonitored(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetMonitoredRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetMonitored(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h wantedServiceHandler) getWanted(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetWantedRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetWanted(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h wantedServiceHandler) updateWanted(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateWantedRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateWanted(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h wantedServiceHandler) listWanted(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListWantedRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListWanted(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h wantedServiceHandler) searchWanted(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SearchWantedRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SearchWanted(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h wantedServiceHandler) syncRSS(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SyncRSSRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SyncRSS(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

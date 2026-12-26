@@ -23,9 +23,10 @@ _sym_db = _symbol_database.Default()
 
 
 from buf.validate import validate_pb2 as buf_dot_validate_dot_validate__pb2
+from google.api import annotations_pb2 as google_dot_api_dot_annotations__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1cmavio/library/v1/genre.proto\x12\x10mavio.library.v1\x1a\x1b\x62uf/validate/validate.proto\"\xe7\x01\n\x05Genre\x12\x1c\n\x03key\x18\x01 \x01(\tB\n\xbaH\x07r\x05\x10\x03\x18\xc8\x01R\x03key\x12\x44\n\x05names\x18\x02 \x03(\x0b\x32\".mavio.library.v1.Genre.NamesEntryB\n\xbaH\x07\x9a\x01\x04\x08\x01\x10\x32R\x05names\x12,\n\x07\x61liases\x18\x03 \x03(\tB\x12\xbaH\x0f\x92\x01\x0c\x10\xc8\x01\"\x07r\x05\x10\x01\x18\xc8\x01R\x07\x61liases\x12\x12\n\x04name\x18\x04 \x01(\tR\x04name\x1a\x38\n\nNamesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"4\n\x11ListGenresRequest\x12\x1f\n\x06prefix\x18\x01 \x01(\tB\x07\xbaH\x04r\x02\x18\x64R\x06prefix\"E\n\x12ListGenresResponse\x12/\n\x06genres\x18\x01 \x03(\x0b\x32\x17.mavio.library.v1.GenreR\x06genres\"K\n\x12UpdateGenreRequest\x12\x35\n\x05genre\x18\x01 \x01(\x0b\x32\x17.mavio.library.v1.GenreB\x06\xbaH\x03\xc8\x01\x01R\x05genre\"D\n\x13UpdateGenreResponse\x12-\n\x05genre\x18\x01 \x01(\x0b\x32\x17.mavio.library.v1.GenreR\x05genre2\xcd\x01\n\x0cGenreService\x12\\\n\nListGenres\x12#.mavio.library.v1.ListGenresRequest\x1a$.mavio.library.v1.ListGenresResponse\"\x03\x90\x02\x01\x12_\n\x0bUpdateGenre\x12$.mavio.library.v1.UpdateGenreRequest\x1a%.mavio.library.v1.UpdateGenreResponse\"\x03\x90\x02\x02\x42\xcb\x01\n\x14\x63om.mavio.library.v1B\nGenreProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\x08\x65\x64itionsp\xe8\x07')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1cmavio/library/v1/genre.proto\x12\x10mavio.library.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\"\xe7\x01\n\x05Genre\x12\x1c\n\x03key\x18\x01 \x01(\tB\n\xbaH\x07r\x05\x10\x03\x18\xc8\x01R\x03key\x12\x44\n\x05names\x18\x02 \x03(\x0b\x32\".mavio.library.v1.Genre.NamesEntryB\n\xbaH\x07\x9a\x01\x04\x08\x01\x10\x32R\x05names\x12,\n\x07\x61liases\x18\x03 \x03(\tB\x12\xbaH\x0f\x92\x01\x0c\x10\xc8\x01\"\x07r\x05\x10\x01\x18\xc8\x01R\x07\x61liases\x12\x12\n\x04name\x18\x04 \x01(\tR\x04name\x1a\x38\n\nNamesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"4\n\x11ListGenresRequest\x12\x1f\n\x06prefix\x18\x01 \x01(\tB\x07\xbaH\x04r\x02\x18\x64R\x06prefix\"E\n\x12ListGenresResponse\x12/\n\x06genres\x18\x01 \x03(\x0b\x32\x17.mavio.library.v1.GenreR\x06genres\"K\n\x12UpdateGenreRequest\x12\x35\n\x05genre\x18\x01 \x01(\x0b\x32\x17.mavio.library.v1.GenreB\x06\xbaH\x03\xc8\x01\x01R\x05genre\"D\n\x13UpdateGenreResponse\x12-\n\x05genre\x18\x01 \x01(\x0b\x32\x17.mavio.library.v1.GenreR\x05genre2\xf4\x01\n\x0cGenreService\x12n\n\nListGenres\x12#.mavio.library.v1.ListGenresRequest\x1a$.mavio.library.v1.ListGenresResponse\"\x15\x90\x02\x01\x82\xd3\xe4\x93\x02\x0c\x12\n/v1/genres\x12t\n\x0bUpdateGenre\x12$.mavio.library.v1.UpdateGenreRequest\x1a%.mavio.library.v1.UpdateGenreResponse\"\x18\x90\x02\x02\x82\xd3\xe4\x93\x02\x0f\x1a\n/v1/genres:\x01*B\xcb\x01\n\x14\x63om.mavio.library.v1B\nGenreProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\x08\x65\x64itionsp\xe8\x07')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -46,21 +47,21 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_UPDATEGENREREQUEST'].fields_by_name['genre']._loaded_options = None
   _globals['_UPDATEGENREREQUEST'].fields_by_name['genre']._serialized_options = b'\272H\003\310\001\001'
   _globals['_GENRESERVICE'].methods_by_name['ListGenres']._loaded_options = None
-  _globals['_GENRESERVICE'].methods_by_name['ListGenres']._serialized_options = b'\220\002\001'
+  _globals['_GENRESERVICE'].methods_by_name['ListGenres']._serialized_options = b'\220\002\001\202\323\344\223\002\014\022\n/v1/genres'
   _globals['_GENRESERVICE'].methods_by_name['UpdateGenre']._loaded_options = None
-  _globals['_GENRESERVICE'].methods_by_name['UpdateGenre']._serialized_options = b'\220\002\002'
-  _globals['_GENRE']._serialized_start=80
-  _globals['_GENRE']._serialized_end=311
-  _globals['_GENRE_NAMESENTRY']._serialized_start=255
-  _globals['_GENRE_NAMESENTRY']._serialized_end=311
-  _globals['_LISTGENRESREQUEST']._serialized_start=313
-  _globals['_LISTGENRESREQUEST']._serialized_end=365
-  _globals['_LISTGENRESRESPONSE']._serialized_start=367
-  _globals['_LISTGENRESRESPONSE']._serialized_end=436
-  _globals['_UPDATEGENREREQUEST']._serialized_start=438
-  _globals['_UPDATEGENREREQUEST']._serialized_end=513
-  _globals['_UPDATEGENRERESPONSE']._serialized_start=515
-  _globals['_UPDATEGENRERESPONSE']._serialized_end=583
-  _globals['_GENRESERVICE']._serialized_start=586
-  _globals['_GENRESERVICE']._serialized_end=791
+  _globals['_GENRESERVICE'].methods_by_name['UpdateGenre']._serialized_options = b'\220\002\002\202\323\344\223\002\017\032\n/v1/genres:\001*'
+  _globals['_GENRE']._serialized_start=110
+  _globals['_GENRE']._serialized_end=341
+  _globals['_GENRE_NAMESENTRY']._serialized_start=285
+  _globals['_GENRE_NAMESENTRY']._serialized_end=341
+  _globals['_LISTGENRESREQUEST']._serialized_start=343
+  _globals['_LISTGENRESREQUEST']._serialized_end=395
+  _globals['_LISTGENRESRESPONSE']._serialized_start=397
+  _globals['_LISTGENRESRESPONSE']._serialized_end=466
+  _globals['_UPDATEGENREREQUEST']._serialized_start=468
+  _globals['_UPDATEGENREREQUEST']._serialized_end=543
+  _globals['_UPDATEGENRERESPONSE']._serialized_start=545
+  _globals['_UPDATEGENRERESPONSE']._serialized_end=613
+  _globals['_GENRESERVICE']._serialized_start=616
+  _globals['_GENRESERVICE']._serialized_end=860
 # @@protoc_insertion_point(module_scope)

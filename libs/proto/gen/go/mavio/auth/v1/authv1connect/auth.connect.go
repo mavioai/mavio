@@ -5,100 +5,260 @@
 package authv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/auth/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// AuthServiceName is the fully-qualified name of the AuthService service.
 	AuthServiceName = "mavio.auth.v1.AuthService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// AuthServiceGetAuthInfoProcedure is the fully-qualified name of the AuthService's GetAuthInfo RPC.
+	// AuthServiceGetAuthInfoProcedure is the procedure name of the AuthService's GetAuthInfo RPC.
 	AuthServiceGetAuthInfoProcedure = "/mavio.auth.v1.AuthService/GetAuthInfo"
-	// AuthServiceCreateFirstUserProcedure is the fully-qualified name of the AuthService's
-	// CreateFirstUser RPC.
+	// AuthServiceCreateFirstUserProcedure is the procedure name of the AuthService's CreateFirstUser
+	// RPC.
 	AuthServiceCreateFirstUserProcedure = "/mavio.auth.v1.AuthService/CreateFirstUser"
-	// AuthServiceLoginProcedure is the fully-qualified name of the AuthService's Login RPC.
+	// AuthServiceLoginProcedure is the procedure name of the AuthService's Login RPC.
 	AuthServiceLoginProcedure = "/mavio.auth.v1.AuthService/Login"
-	// AuthServiceStartPasskeySignInProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceStartPasskeySignInProcedure is the procedure name of the AuthService's
 	// StartPasskeySignIn RPC.
 	AuthServiceStartPasskeySignInProcedure = "/mavio.auth.v1.AuthService/StartPasskeySignIn"
-	// AuthServiceFinishPasskeySignInProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceFinishPasskeySignInProcedure is the procedure name of the AuthService's
 	// FinishPasskeySignIn RPC.
 	AuthServiceFinishPasskeySignInProcedure = "/mavio.auth.v1.AuthService/FinishPasskeySignIn"
-	// AuthServiceStartRefreshProcedure is the fully-qualified name of the AuthService's StartRefresh
-	// RPC.
+	// AuthServiceStartRefreshProcedure is the procedure name of the AuthService's StartRefresh RPC.
 	AuthServiceStartRefreshProcedure = "/mavio.auth.v1.AuthService/StartRefresh"
-	// AuthServiceRefreshSessionProcedure is the fully-qualified name of the AuthService's
-	// RefreshSession RPC.
+	// AuthServiceRefreshSessionProcedure is the procedure name of the AuthService's RefreshSession RPC.
 	AuthServiceRefreshSessionProcedure = "/mavio.auth.v1.AuthService/RefreshSession"
-	// AuthServiceLogoutProcedure is the fully-qualified name of the AuthService's Logout RPC.
+	// AuthServiceLogoutProcedure is the procedure name of the AuthService's Logout RPC.
 	AuthServiceLogoutProcedure = "/mavio.auth.v1.AuthService/Logout"
-	// AuthServiceStartQuickConnectProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceStartQuickConnectProcedure is the procedure name of the AuthService's
 	// StartQuickConnect RPC.
 	AuthServiceStartQuickConnectProcedure = "/mavio.auth.v1.AuthService/StartQuickConnect"
-	// AuthServiceGetQuickConnectStateProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceGetQuickConnectStateProcedure is the procedure name of the AuthService's
 	// GetQuickConnectState RPC.
 	AuthServiceGetQuickConnectStateProcedure = "/mavio.auth.v1.AuthService/GetQuickConnectState"
-	// AuthServiceAuthorizeQuickConnectProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceAuthorizeQuickConnectProcedure is the procedure name of the AuthService's
 	// AuthorizeQuickConnect RPC.
 	AuthServiceAuthorizeQuickConnectProcedure = "/mavio.auth.v1.AuthService/AuthorizeQuickConnect"
-	// AuthServiceLoginWithQuickConnectProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceLoginWithQuickConnectProcedure is the procedure name of the AuthService's
 	// LoginWithQuickConnect RPC.
 	AuthServiceLoginWithQuickConnectProcedure = "/mavio.auth.v1.AuthService/LoginWithQuickConnect"
-	// AuthServiceCreateApiKeyProcedure is the fully-qualified name of the AuthService's CreateApiKey
-	// RPC.
+	// AuthServiceCreateApiKeyProcedure is the procedure name of the AuthService's CreateApiKey RPC.
 	AuthServiceCreateApiKeyProcedure = "/mavio.auth.v1.AuthService/CreateApiKey"
-	// AuthServiceListApiKeysProcedure is the fully-qualified name of the AuthService's ListApiKeys RPC.
+	// AuthServiceListApiKeysProcedure is the procedure name of the AuthService's ListApiKeys RPC.
 	AuthServiceListApiKeysProcedure = "/mavio.auth.v1.AuthService/ListApiKeys"
-	// AuthServiceRevokeApiKeyProcedure is the fully-qualified name of the AuthService's RevokeApiKey
-	// RPC.
+	// AuthServiceRevokeApiKeyProcedure is the procedure name of the AuthService's RevokeApiKey RPC.
 	AuthServiceRevokeApiKeyProcedure = "/mavio.auth.v1.AuthService/RevokeApiKey"
-	// AuthServiceForgotPasswordProcedure is the fully-qualified name of the AuthService's
-	// ForgotPassword RPC.
+	// AuthServiceForgotPasswordProcedure is the procedure name of the AuthService's ForgotPassword RPC.
 	AuthServiceForgotPasswordProcedure = "/mavio.auth.v1.AuthService/ForgotPassword"
-	// AuthServiceResetPasswordProcedure is the fully-qualified name of the AuthService's ResetPassword
-	// RPC.
+	// AuthServiceResetPasswordProcedure is the procedure name of the AuthService's ResetPassword RPC.
 	AuthServiceResetPasswordProcedure = "/mavio.auth.v1.AuthService/ResetPassword"
-	// AuthServiceGetInvitationProcedure is the fully-qualified name of the AuthService's GetInvitation
-	// RPC.
+	// AuthServiceGetInvitationProcedure is the procedure name of the AuthService's GetInvitation RPC.
 	AuthServiceGetInvitationProcedure = "/mavio.auth.v1.AuthService/GetInvitation"
-	// AuthServiceStartInvitationPasskeyProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceStartInvitationPasskeyProcedure is the procedure name of the AuthService's
 	// StartInvitationPasskey RPC.
 	AuthServiceStartInvitationPasskeyProcedure = "/mavio.auth.v1.AuthService/StartInvitationPasskey"
-	// AuthServiceAcceptInvitationProcedure is the fully-qualified name of the AuthService's
-	// AcceptInvitation RPC.
+	// AuthServiceAcceptInvitationProcedure is the procedure name of the AuthService's AcceptInvitation
+	// RPC.
 	AuthServiceAcceptInvitationProcedure = "/mavio.auth.v1.AuthService/AcceptInvitation"
-	// AuthServiceListSwitchableUsersProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceListSwitchableUsersProcedure is the procedure name of the AuthService's
 	// ListSwitchableUsers RPC.
 	AuthServiceListSwitchableUsersProcedure = "/mavio.auth.v1.AuthService/ListSwitchableUsers"
-	// AuthServiceSwitchUserProcedure is the fully-qualified name of the AuthService's SwitchUser RPC.
+	// AuthServiceSwitchUserProcedure is the procedure name of the AuthService's SwitchUser RPC.
 	AuthServiceSwitchUserProcedure = "/mavio.auth.v1.AuthService/SwitchUser"
-	// AuthServiceStartSignInProcedure is the fully-qualified name of the AuthService's StartSignIn RPC.
+	// AuthServiceStartSignInProcedure is the procedure name of the AuthService's StartSignIn RPC.
 	AuthServiceStartSignInProcedure = "/mavio.auth.v1.AuthService/StartSignIn"
-	// AuthServiceSignInWithAssertionProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceSignInWithAssertionProcedure is the procedure name of the AuthService's
 	// SignInWithAssertion RPC.
 	AuthServiceSignInWithAssertionProcedure = "/mavio.auth.v1.AuthService/SignInWithAssertion"
+)
+
+var (
+	authServiceGetAuthInfoSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("GetAuthInfo"),
+			Procedure:        AuthServiceGetAuthInfoProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	authServiceCreateFirstUserSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("CreateFirstUser"),
+			Procedure:  AuthServiceCreateFirstUserProcedure,
+		}
+	})
+	authServiceLoginSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("Login"),
+			Procedure:  AuthServiceLoginProcedure,
+		}
+	})
+	authServiceStartPasskeySignInSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("StartPasskeySignIn"),
+			Procedure:  AuthServiceStartPasskeySignInProcedure,
+		}
+	})
+	authServiceFinishPasskeySignInSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("FinishPasskeySignIn"),
+			Procedure:  AuthServiceFinishPasskeySignInProcedure,
+		}
+	})
+	authServiceStartRefreshSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("StartRefresh"),
+			Procedure:  AuthServiceStartRefreshProcedure,
+		}
+	})
+	authServiceRefreshSessionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("RefreshSession"),
+			Procedure:  AuthServiceRefreshSessionProcedure,
+		}
+	})
+	authServiceLogoutSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("Logout"),
+			Procedure:  AuthServiceLogoutProcedure,
+		}
+	})
+	authServiceStartQuickConnectSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("StartQuickConnect"),
+			Procedure:  AuthServiceStartQuickConnectProcedure,
+		}
+	})
+	authServiceGetQuickConnectStateSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("GetQuickConnectState"),
+			Procedure:        AuthServiceGetQuickConnectStateProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	authServiceAuthorizeQuickConnectSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("AuthorizeQuickConnect"),
+			Procedure:  AuthServiceAuthorizeQuickConnectProcedure,
+		}
+	})
+	authServiceLoginWithQuickConnectSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("LoginWithQuickConnect"),
+			Procedure:  AuthServiceLoginWithQuickConnectProcedure,
+		}
+	})
+	authServiceCreateApiKeySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("CreateApiKey"),
+			Procedure:  AuthServiceCreateApiKeyProcedure,
+		}
+	})
+	authServiceListApiKeysSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("ListApiKeys"),
+			Procedure:        AuthServiceListApiKeysProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	authServiceRevokeApiKeySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("RevokeApiKey"),
+			Procedure:  AuthServiceRevokeApiKeyProcedure,
+		}
+	})
+	authServiceForgotPasswordSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("ForgotPassword"),
+			Procedure:  AuthServiceForgotPasswordProcedure,
+		}
+	})
+	authServiceResetPasswordSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("ResetPassword"),
+			Procedure:  AuthServiceResetPasswordProcedure,
+		}
+	})
+	authServiceGetInvitationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("GetInvitation"),
+			Procedure:        AuthServiceGetInvitationProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	authServiceStartInvitationPasskeySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("StartInvitationPasskey"),
+			Procedure:  AuthServiceStartInvitationPasskeyProcedure,
+		}
+	})
+	authServiceAcceptInvitationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("AcceptInvitation"),
+			Procedure:  AuthServiceAcceptInvitationProcedure,
+		}
+	})
+	authServiceListSwitchableUsersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("ListSwitchableUsers"),
+			Procedure:        AuthServiceListSwitchableUsersProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	authServiceSwitchUserSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("SwitchUser"),
+			Procedure:  AuthServiceSwitchUserProcedure,
+		}
+	})
+	authServiceStartSignInSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("StartSignIn"),
+			Procedure:  AuthServiceStartSignInProcedure,
+		}
+	})
+	authServiceSignInWithAssertionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("SignInWithAssertion"),
+			Procedure:  AuthServiceSignInWithAssertionProcedure,
+		}
+	})
 )
 
 // AuthServiceClient is a client for the mavio.auth.v1.AuthService service.
@@ -222,411 +382,10 @@ type AuthServiceClient interface {
 	SignInWithAssertion(context.Context, *v1.SignInWithAssertionRequest) (*v1.SignInWithAssertionResponse, error)
 }
 
-// NewAuthServiceClient constructs a client for the mavio.auth.v1.AuthService service. By default,
-// it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and
-// sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC()
-// or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewAuthServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) AuthServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	authServiceMethods := v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods()
-	return &authServiceClient{
-		getAuthInfo: connect.NewClient[v1.GetAuthInfoRequest, v1.GetAuthInfoResponse](
-			httpClient,
-			baseURL+AuthServiceGetAuthInfoProcedure,
-			connect.WithSchema(authServiceMethods.ByName("GetAuthInfo")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		createFirstUser: connect.NewClient[v1.CreateFirstUserRequest, v1.CreateFirstUserResponse](
-			httpClient,
-			baseURL+AuthServiceCreateFirstUserProcedure,
-			connect.WithSchema(authServiceMethods.ByName("CreateFirstUser")),
-			connect.WithClientOptions(opts...),
-		),
-		login: connect.NewClient[v1.LoginRequest, v1.LoginResponse](
-			httpClient,
-			baseURL+AuthServiceLoginProcedure,
-			connect.WithSchema(authServiceMethods.ByName("Login")),
-			connect.WithClientOptions(opts...),
-		),
-		startPasskeySignIn: connect.NewClient[v1.StartPasskeySignInRequest, v1.StartPasskeySignInResponse](
-			httpClient,
-			baseURL+AuthServiceStartPasskeySignInProcedure,
-			connect.WithSchema(authServiceMethods.ByName("StartPasskeySignIn")),
-			connect.WithClientOptions(opts...),
-		),
-		finishPasskeySignIn: connect.NewClient[v1.FinishPasskeySignInRequest, v1.FinishPasskeySignInResponse](
-			httpClient,
-			baseURL+AuthServiceFinishPasskeySignInProcedure,
-			connect.WithSchema(authServiceMethods.ByName("FinishPasskeySignIn")),
-			connect.WithClientOptions(opts...),
-		),
-		startRefresh: connect.NewClient[v1.StartRefreshRequest, v1.StartRefreshResponse](
-			httpClient,
-			baseURL+AuthServiceStartRefreshProcedure,
-			connect.WithSchema(authServiceMethods.ByName("StartRefresh")),
-			connect.WithClientOptions(opts...),
-		),
-		refreshSession: connect.NewClient[v1.RefreshSessionRequest, v1.RefreshSessionResponse](
-			httpClient,
-			baseURL+AuthServiceRefreshSessionProcedure,
-			connect.WithSchema(authServiceMethods.ByName("RefreshSession")),
-			connect.WithClientOptions(opts...),
-		),
-		logout: connect.NewClient[v1.LogoutRequest, v1.LogoutResponse](
-			httpClient,
-			baseURL+AuthServiceLogoutProcedure,
-			connect.WithSchema(authServiceMethods.ByName("Logout")),
-			connect.WithClientOptions(opts...),
-		),
-		startQuickConnect: connect.NewClient[v1.StartQuickConnectRequest, v1.StartQuickConnectResponse](
-			httpClient,
-			baseURL+AuthServiceStartQuickConnectProcedure,
-			connect.WithSchema(authServiceMethods.ByName("StartQuickConnect")),
-			connect.WithClientOptions(opts...),
-		),
-		getQuickConnectState: connect.NewClient[v1.GetQuickConnectStateRequest, v1.GetQuickConnectStateResponse](
-			httpClient,
-			baseURL+AuthServiceGetQuickConnectStateProcedure,
-			connect.WithSchema(authServiceMethods.ByName("GetQuickConnectState")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		authorizeQuickConnect: connect.NewClient[v1.AuthorizeQuickConnectRequest, v1.AuthorizeQuickConnectResponse](
-			httpClient,
-			baseURL+AuthServiceAuthorizeQuickConnectProcedure,
-			connect.WithSchema(authServiceMethods.ByName("AuthorizeQuickConnect")),
-			connect.WithClientOptions(opts...),
-		),
-		loginWithQuickConnect: connect.NewClient[v1.LoginWithQuickConnectRequest, v1.LoginWithQuickConnectResponse](
-			httpClient,
-			baseURL+AuthServiceLoginWithQuickConnectProcedure,
-			connect.WithSchema(authServiceMethods.ByName("LoginWithQuickConnect")),
-			connect.WithClientOptions(opts...),
-		),
-		createApiKey: connect.NewClient[v1.CreateApiKeyRequest, v1.CreateApiKeyResponse](
-			httpClient,
-			baseURL+AuthServiceCreateApiKeyProcedure,
-			connect.WithSchema(authServiceMethods.ByName("CreateApiKey")),
-			connect.WithClientOptions(opts...),
-		),
-		listApiKeys: connect.NewClient[v1.ListApiKeysRequest, v1.ListApiKeysResponse](
-			httpClient,
-			baseURL+AuthServiceListApiKeysProcedure,
-			connect.WithSchema(authServiceMethods.ByName("ListApiKeys")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		revokeApiKey: connect.NewClient[v1.RevokeApiKeyRequest, v1.RevokeApiKeyResponse](
-			httpClient,
-			baseURL+AuthServiceRevokeApiKeyProcedure,
-			connect.WithSchema(authServiceMethods.ByName("RevokeApiKey")),
-			connect.WithClientOptions(opts...),
-		),
-		forgotPassword: connect.NewClient[v1.ForgotPasswordRequest, v1.ForgotPasswordResponse](
-			httpClient,
-			baseURL+AuthServiceForgotPasswordProcedure,
-			connect.WithSchema(authServiceMethods.ByName("ForgotPassword")),
-			connect.WithClientOptions(opts...),
-		),
-		resetPassword: connect.NewClient[v1.ResetPasswordRequest, v1.ResetPasswordResponse](
-			httpClient,
-			baseURL+AuthServiceResetPasswordProcedure,
-			connect.WithSchema(authServiceMethods.ByName("ResetPassword")),
-			connect.WithClientOptions(opts...),
-		),
-		getInvitation: connect.NewClient[v1.GetInvitationRequest, v1.GetInvitationResponse](
-			httpClient,
-			baseURL+AuthServiceGetInvitationProcedure,
-			connect.WithSchema(authServiceMethods.ByName("GetInvitation")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		startInvitationPasskey: connect.NewClient[v1.StartInvitationPasskeyRequest, v1.StartInvitationPasskeyResponse](
-			httpClient,
-			baseURL+AuthServiceStartInvitationPasskeyProcedure,
-			connect.WithSchema(authServiceMethods.ByName("StartInvitationPasskey")),
-			connect.WithClientOptions(opts...),
-		),
-		acceptInvitation: connect.NewClient[v1.AcceptInvitationRequest, v1.AcceptInvitationResponse](
-			httpClient,
-			baseURL+AuthServiceAcceptInvitationProcedure,
-			connect.WithSchema(authServiceMethods.ByName("AcceptInvitation")),
-			connect.WithClientOptions(opts...),
-		),
-		listSwitchableUsers: connect.NewClient[v1.ListSwitchableUsersRequest, v1.ListSwitchableUsersResponse](
-			httpClient,
-			baseURL+AuthServiceListSwitchableUsersProcedure,
-			connect.WithSchema(authServiceMethods.ByName("ListSwitchableUsers")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		switchUser: connect.NewClient[v1.SwitchUserRequest, v1.SwitchUserResponse](
-			httpClient,
-			baseURL+AuthServiceSwitchUserProcedure,
-			connect.WithSchema(authServiceMethods.ByName("SwitchUser")),
-			connect.WithClientOptions(opts...),
-		),
-		startSignIn: connect.NewClient[v1.StartSignInRequest, v1.StartSignInResponse](
-			httpClient,
-			baseURL+AuthServiceStartSignInProcedure,
-			connect.WithSchema(authServiceMethods.ByName("StartSignIn")),
-			connect.WithClientOptions(opts...),
-		),
-		signInWithAssertion: connect.NewClient[v1.SignInWithAssertionRequest, v1.SignInWithAssertionResponse](
-			httpClient,
-			baseURL+AuthServiceSignInWithAssertionProcedure,
-			connect.WithSchema(authServiceMethods.ByName("SignInWithAssertion")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// authServiceClient implements AuthServiceClient.
-type authServiceClient struct {
-	getAuthInfo            *connect.Client[v1.GetAuthInfoRequest, v1.GetAuthInfoResponse]
-	createFirstUser        *connect.Client[v1.CreateFirstUserRequest, v1.CreateFirstUserResponse]
-	login                  *connect.Client[v1.LoginRequest, v1.LoginResponse]
-	startPasskeySignIn     *connect.Client[v1.StartPasskeySignInRequest, v1.StartPasskeySignInResponse]
-	finishPasskeySignIn    *connect.Client[v1.FinishPasskeySignInRequest, v1.FinishPasskeySignInResponse]
-	startRefresh           *connect.Client[v1.StartRefreshRequest, v1.StartRefreshResponse]
-	refreshSession         *connect.Client[v1.RefreshSessionRequest, v1.RefreshSessionResponse]
-	logout                 *connect.Client[v1.LogoutRequest, v1.LogoutResponse]
-	startQuickConnect      *connect.Client[v1.StartQuickConnectRequest, v1.StartQuickConnectResponse]
-	getQuickConnectState   *connect.Client[v1.GetQuickConnectStateRequest, v1.GetQuickConnectStateResponse]
-	authorizeQuickConnect  *connect.Client[v1.AuthorizeQuickConnectRequest, v1.AuthorizeQuickConnectResponse]
-	loginWithQuickConnect  *connect.Client[v1.LoginWithQuickConnectRequest, v1.LoginWithQuickConnectResponse]
-	createApiKey           *connect.Client[v1.CreateApiKeyRequest, v1.CreateApiKeyResponse]
-	listApiKeys            *connect.Client[v1.ListApiKeysRequest, v1.ListApiKeysResponse]
-	revokeApiKey           *connect.Client[v1.RevokeApiKeyRequest, v1.RevokeApiKeyResponse]
-	forgotPassword         *connect.Client[v1.ForgotPasswordRequest, v1.ForgotPasswordResponse]
-	resetPassword          *connect.Client[v1.ResetPasswordRequest, v1.ResetPasswordResponse]
-	getInvitation          *connect.Client[v1.GetInvitationRequest, v1.GetInvitationResponse]
-	startInvitationPasskey *connect.Client[v1.StartInvitationPasskeyRequest, v1.StartInvitationPasskeyResponse]
-	acceptInvitation       *connect.Client[v1.AcceptInvitationRequest, v1.AcceptInvitationResponse]
-	listSwitchableUsers    *connect.Client[v1.ListSwitchableUsersRequest, v1.ListSwitchableUsersResponse]
-	switchUser             *connect.Client[v1.SwitchUserRequest, v1.SwitchUserResponse]
-	startSignIn            *connect.Client[v1.StartSignInRequest, v1.StartSignInResponse]
-	signInWithAssertion    *connect.Client[v1.SignInWithAssertionRequest, v1.SignInWithAssertionResponse]
-}
-
-// GetAuthInfo calls mavio.auth.v1.AuthService.GetAuthInfo.
-func (c *authServiceClient) GetAuthInfo(ctx context.Context, req *v1.GetAuthInfoRequest) (*v1.GetAuthInfoResponse, error) {
-	response, err := c.getAuthInfo.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateFirstUser calls mavio.auth.v1.AuthService.CreateFirstUser.
-func (c *authServiceClient) CreateFirstUser(ctx context.Context, req *v1.CreateFirstUserRequest) (*v1.CreateFirstUserResponse, error) {
-	response, err := c.createFirstUser.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// Login calls mavio.auth.v1.AuthService.Login.
-func (c *authServiceClient) Login(ctx context.Context, req *v1.LoginRequest) (*v1.LoginResponse, error) {
-	response, err := c.login.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// StartPasskeySignIn calls mavio.auth.v1.AuthService.StartPasskeySignIn.
-func (c *authServiceClient) StartPasskeySignIn(ctx context.Context, req *v1.StartPasskeySignInRequest) (*v1.StartPasskeySignInResponse, error) {
-	response, err := c.startPasskeySignIn.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// FinishPasskeySignIn calls mavio.auth.v1.AuthService.FinishPasskeySignIn.
-func (c *authServiceClient) FinishPasskeySignIn(ctx context.Context, req *v1.FinishPasskeySignInRequest) (*v1.FinishPasskeySignInResponse, error) {
-	response, err := c.finishPasskeySignIn.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// StartRefresh calls mavio.auth.v1.AuthService.StartRefresh.
-func (c *authServiceClient) StartRefresh(ctx context.Context, req *v1.StartRefreshRequest) (*v1.StartRefreshResponse, error) {
-	response, err := c.startRefresh.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RefreshSession calls mavio.auth.v1.AuthService.RefreshSession.
-func (c *authServiceClient) RefreshSession(ctx context.Context, req *v1.RefreshSessionRequest) (*v1.RefreshSessionResponse, error) {
-	response, err := c.refreshSession.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// Logout calls mavio.auth.v1.AuthService.Logout.
-func (c *authServiceClient) Logout(ctx context.Context, req *v1.LogoutRequest) (*v1.LogoutResponse, error) {
-	response, err := c.logout.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// StartQuickConnect calls mavio.auth.v1.AuthService.StartQuickConnect.
-func (c *authServiceClient) StartQuickConnect(ctx context.Context, req *v1.StartQuickConnectRequest) (*v1.StartQuickConnectResponse, error) {
-	response, err := c.startQuickConnect.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetQuickConnectState calls mavio.auth.v1.AuthService.GetQuickConnectState.
-func (c *authServiceClient) GetQuickConnectState(ctx context.Context, req *v1.GetQuickConnectStateRequest) (*v1.GetQuickConnectStateResponse, error) {
-	response, err := c.getQuickConnectState.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AuthorizeQuickConnect calls mavio.auth.v1.AuthService.AuthorizeQuickConnect.
-func (c *authServiceClient) AuthorizeQuickConnect(ctx context.Context, req *v1.AuthorizeQuickConnectRequest) (*v1.AuthorizeQuickConnectResponse, error) {
-	response, err := c.authorizeQuickConnect.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// LoginWithQuickConnect calls mavio.auth.v1.AuthService.LoginWithQuickConnect.
-func (c *authServiceClient) LoginWithQuickConnect(ctx context.Context, req *v1.LoginWithQuickConnectRequest) (*v1.LoginWithQuickConnectResponse, error) {
-	response, err := c.loginWithQuickConnect.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateApiKey calls mavio.auth.v1.AuthService.CreateApiKey.
-func (c *authServiceClient) CreateApiKey(ctx context.Context, req *v1.CreateApiKeyRequest) (*v1.CreateApiKeyResponse, error) {
-	response, err := c.createApiKey.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListApiKeys calls mavio.auth.v1.AuthService.ListApiKeys.
-func (c *authServiceClient) ListApiKeys(ctx context.Context, req *v1.ListApiKeysRequest) (*v1.ListApiKeysResponse, error) {
-	response, err := c.listApiKeys.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RevokeApiKey calls mavio.auth.v1.AuthService.RevokeApiKey.
-func (c *authServiceClient) RevokeApiKey(ctx context.Context, req *v1.RevokeApiKeyRequest) (*v1.RevokeApiKeyResponse, error) {
-	response, err := c.revokeApiKey.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ForgotPassword calls mavio.auth.v1.AuthService.ForgotPassword.
-func (c *authServiceClient) ForgotPassword(ctx context.Context, req *v1.ForgotPasswordRequest) (*v1.ForgotPasswordResponse, error) {
-	response, err := c.forgotPassword.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ResetPassword calls mavio.auth.v1.AuthService.ResetPassword.
-func (c *authServiceClient) ResetPassword(ctx context.Context, req *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error) {
-	response, err := c.resetPassword.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetInvitation calls mavio.auth.v1.AuthService.GetInvitation.
-func (c *authServiceClient) GetInvitation(ctx context.Context, req *v1.GetInvitationRequest) (*v1.GetInvitationResponse, error) {
-	response, err := c.getInvitation.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// StartInvitationPasskey calls mavio.auth.v1.AuthService.StartInvitationPasskey.
-func (c *authServiceClient) StartInvitationPasskey(ctx context.Context, req *v1.StartInvitationPasskeyRequest) (*v1.StartInvitationPasskeyResponse, error) {
-	response, err := c.startInvitationPasskey.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AcceptInvitation calls mavio.auth.v1.AuthService.AcceptInvitation.
-func (c *authServiceClient) AcceptInvitation(ctx context.Context, req *v1.AcceptInvitationRequest) (*v1.AcceptInvitationResponse, error) {
-	response, err := c.acceptInvitation.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListSwitchableUsers calls mavio.auth.v1.AuthService.ListSwitchableUsers.
-func (c *authServiceClient) ListSwitchableUsers(ctx context.Context, req *v1.ListSwitchableUsersRequest) (*v1.ListSwitchableUsersResponse, error) {
-	response, err := c.listSwitchableUsers.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SwitchUser calls mavio.auth.v1.AuthService.SwitchUser.
-func (c *authServiceClient) SwitchUser(ctx context.Context, req *v1.SwitchUserRequest) (*v1.SwitchUserResponse, error) {
-	response, err := c.switchUser.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// StartSignIn calls mavio.auth.v1.AuthService.StartSignIn.
-func (c *authServiceClient) StartSignIn(ctx context.Context, req *v1.StartSignInRequest) (*v1.StartSignInResponse, error) {
-	response, err := c.startSignIn.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SignInWithAssertion calls mavio.auth.v1.AuthService.SignInWithAssertion.
-func (c *authServiceClient) SignInWithAssertion(ctx context.Context, req *v1.SignInWithAssertionRequest) (*v1.SignInWithAssertionResponse, error) {
-	response, err := c.signInWithAssertion.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewAuthServiceClient constructs a client for the mavio.auth.v1.AuthService service. Multiple
+// service clients may share a single connect.Client.
+func NewAuthServiceClient(client *connect.Client) AuthServiceClient {
+	return &authServiceClient{client: client}
 }
 
 // AuthServiceHandler is an implementation of the mavio.auth.v1.AuthService service.
@@ -750,313 +509,619 @@ type AuthServiceHandler interface {
 	SignInWithAssertion(context.Context, *v1.SignInWithAssertionRequest) (*v1.SignInWithAssertionResponse, error)
 }
 
-// NewAuthServiceHandler builds an HTTP handler from the service implementation. It returns the path
-// on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewAuthServiceHandler(svc AuthServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	authServiceMethods := v1.File_mavio_auth_v1_auth_proto.Services().ByName("AuthService").Methods()
-	authServiceGetAuthInfoHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceGetAuthInfoProcedure,
-		svc.GetAuthInfo,
-		connect.WithSchema(authServiceMethods.ByName("GetAuthInfo")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterAuthServiceHandler registers svc as the mavio.auth.v1.AuthService implementation on
+// server.
+func RegisterAuthServiceHandler(server *connect.Server, svc AuthServiceHandler) {
+	adapter := authServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: authServiceGetAuthInfoSpec(), Handler: adapter.getAuthInfo},
+		connect.Method{Spec: authServiceCreateFirstUserSpec(), Handler: adapter.createFirstUser},
+		connect.Method{Spec: authServiceLoginSpec(), Handler: adapter.login},
+		connect.Method{Spec: authServiceStartPasskeySignInSpec(), Handler: adapter.startPasskeySignIn},
+		connect.Method{Spec: authServiceFinishPasskeySignInSpec(), Handler: adapter.finishPasskeySignIn},
+		connect.Method{Spec: authServiceStartRefreshSpec(), Handler: adapter.startRefresh},
+		connect.Method{Spec: authServiceRefreshSessionSpec(), Handler: adapter.refreshSession},
+		connect.Method{Spec: authServiceLogoutSpec(), Handler: adapter.logout},
+		connect.Method{Spec: authServiceStartQuickConnectSpec(), Handler: adapter.startQuickConnect},
+		connect.Method{Spec: authServiceGetQuickConnectStateSpec(), Handler: adapter.getQuickConnectState},
+		connect.Method{Spec: authServiceAuthorizeQuickConnectSpec(), Handler: adapter.authorizeQuickConnect},
+		connect.Method{Spec: authServiceLoginWithQuickConnectSpec(), Handler: adapter.loginWithQuickConnect},
+		connect.Method{Spec: authServiceCreateApiKeySpec(), Handler: adapter.createApiKey},
+		connect.Method{Spec: authServiceListApiKeysSpec(), Handler: adapter.listApiKeys},
+		connect.Method{Spec: authServiceRevokeApiKeySpec(), Handler: adapter.revokeApiKey},
+		connect.Method{Spec: authServiceForgotPasswordSpec(), Handler: adapter.forgotPassword},
+		connect.Method{Spec: authServiceResetPasswordSpec(), Handler: adapter.resetPassword},
+		connect.Method{Spec: authServiceGetInvitationSpec(), Handler: adapter.getInvitation},
+		connect.Method{Spec: authServiceStartInvitationPasskeySpec(), Handler: adapter.startInvitationPasskey},
+		connect.Method{Spec: authServiceAcceptInvitationSpec(), Handler: adapter.acceptInvitation},
+		connect.Method{Spec: authServiceListSwitchableUsersSpec(), Handler: adapter.listSwitchableUsers},
+		connect.Method{Spec: authServiceSwitchUserSpec(), Handler: adapter.switchUser},
+		connect.Method{Spec: authServiceStartSignInSpec(), Handler: adapter.startSignIn},
+		connect.Method{Spec: authServiceSignInWithAssertionSpec(), Handler: adapter.signInWithAssertion},
 	)
-	authServiceCreateFirstUserHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceCreateFirstUserProcedure,
-		svc.CreateFirstUser,
-		connect.WithSchema(authServiceMethods.ByName("CreateFirstUser")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceLoginHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceLoginProcedure,
-		svc.Login,
-		connect.WithSchema(authServiceMethods.ByName("Login")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceStartPasskeySignInHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceStartPasskeySignInProcedure,
-		svc.StartPasskeySignIn,
-		connect.WithSchema(authServiceMethods.ByName("StartPasskeySignIn")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceFinishPasskeySignInHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceFinishPasskeySignInProcedure,
-		svc.FinishPasskeySignIn,
-		connect.WithSchema(authServiceMethods.ByName("FinishPasskeySignIn")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceStartRefreshHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceStartRefreshProcedure,
-		svc.StartRefresh,
-		connect.WithSchema(authServiceMethods.ByName("StartRefresh")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceRefreshSessionHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceRefreshSessionProcedure,
-		svc.RefreshSession,
-		connect.WithSchema(authServiceMethods.ByName("RefreshSession")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceLogoutHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceLogoutProcedure,
-		svc.Logout,
-		connect.WithSchema(authServiceMethods.ByName("Logout")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceStartQuickConnectHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceStartQuickConnectProcedure,
-		svc.StartQuickConnect,
-		connect.WithSchema(authServiceMethods.ByName("StartQuickConnect")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceGetQuickConnectStateHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceGetQuickConnectStateProcedure,
-		svc.GetQuickConnectState,
-		connect.WithSchema(authServiceMethods.ByName("GetQuickConnectState")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceAuthorizeQuickConnectHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceAuthorizeQuickConnectProcedure,
-		svc.AuthorizeQuickConnect,
-		connect.WithSchema(authServiceMethods.ByName("AuthorizeQuickConnect")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceLoginWithQuickConnectHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceLoginWithQuickConnectProcedure,
-		svc.LoginWithQuickConnect,
-		connect.WithSchema(authServiceMethods.ByName("LoginWithQuickConnect")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceCreateApiKeyHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceCreateApiKeyProcedure,
-		svc.CreateApiKey,
-		connect.WithSchema(authServiceMethods.ByName("CreateApiKey")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceListApiKeysHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceListApiKeysProcedure,
-		svc.ListApiKeys,
-		connect.WithSchema(authServiceMethods.ByName("ListApiKeys")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceRevokeApiKeyHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceRevokeApiKeyProcedure,
-		svc.RevokeApiKey,
-		connect.WithSchema(authServiceMethods.ByName("RevokeApiKey")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceForgotPasswordHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceForgotPasswordProcedure,
-		svc.ForgotPassword,
-		connect.WithSchema(authServiceMethods.ByName("ForgotPassword")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceResetPasswordHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceResetPasswordProcedure,
-		svc.ResetPassword,
-		connect.WithSchema(authServiceMethods.ByName("ResetPassword")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceGetInvitationHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceGetInvitationProcedure,
-		svc.GetInvitation,
-		connect.WithSchema(authServiceMethods.ByName("GetInvitation")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceStartInvitationPasskeyHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceStartInvitationPasskeyProcedure,
-		svc.StartInvitationPasskey,
-		connect.WithSchema(authServiceMethods.ByName("StartInvitationPasskey")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceAcceptInvitationHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceAcceptInvitationProcedure,
-		svc.AcceptInvitation,
-		connect.WithSchema(authServiceMethods.ByName("AcceptInvitation")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceListSwitchableUsersHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceListSwitchableUsersProcedure,
-		svc.ListSwitchableUsers,
-		connect.WithSchema(authServiceMethods.ByName("ListSwitchableUsers")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceSwitchUserHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceSwitchUserProcedure,
-		svc.SwitchUser,
-		connect.WithSchema(authServiceMethods.ByName("SwitchUser")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceStartSignInHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceStartSignInProcedure,
-		svc.StartSignIn,
-		connect.WithSchema(authServiceMethods.ByName("StartSignIn")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceSignInWithAssertionHandler := connect.NewUnaryHandlerSimple(
-		AuthServiceSignInWithAssertionProcedure,
-		svc.SignInWithAssertion,
-		connect.WithSchema(authServiceMethods.ByName("SignInWithAssertion")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.auth.v1.AuthService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case AuthServiceGetAuthInfoProcedure:
-			authServiceGetAuthInfoHandler.ServeHTTP(w, r)
-		case AuthServiceCreateFirstUserProcedure:
-			authServiceCreateFirstUserHandler.ServeHTTP(w, r)
-		case AuthServiceLoginProcedure:
-			authServiceLoginHandler.ServeHTTP(w, r)
-		case AuthServiceStartPasskeySignInProcedure:
-			authServiceStartPasskeySignInHandler.ServeHTTP(w, r)
-		case AuthServiceFinishPasskeySignInProcedure:
-			authServiceFinishPasskeySignInHandler.ServeHTTP(w, r)
-		case AuthServiceStartRefreshProcedure:
-			authServiceStartRefreshHandler.ServeHTTP(w, r)
-		case AuthServiceRefreshSessionProcedure:
-			authServiceRefreshSessionHandler.ServeHTTP(w, r)
-		case AuthServiceLogoutProcedure:
-			authServiceLogoutHandler.ServeHTTP(w, r)
-		case AuthServiceStartQuickConnectProcedure:
-			authServiceStartQuickConnectHandler.ServeHTTP(w, r)
-		case AuthServiceGetQuickConnectStateProcedure:
-			authServiceGetQuickConnectStateHandler.ServeHTTP(w, r)
-		case AuthServiceAuthorizeQuickConnectProcedure:
-			authServiceAuthorizeQuickConnectHandler.ServeHTTP(w, r)
-		case AuthServiceLoginWithQuickConnectProcedure:
-			authServiceLoginWithQuickConnectHandler.ServeHTTP(w, r)
-		case AuthServiceCreateApiKeyProcedure:
-			authServiceCreateApiKeyHandler.ServeHTTP(w, r)
-		case AuthServiceListApiKeysProcedure:
-			authServiceListApiKeysHandler.ServeHTTP(w, r)
-		case AuthServiceRevokeApiKeyProcedure:
-			authServiceRevokeApiKeyHandler.ServeHTTP(w, r)
-		case AuthServiceForgotPasswordProcedure:
-			authServiceForgotPasswordHandler.ServeHTTP(w, r)
-		case AuthServiceResetPasswordProcedure:
-			authServiceResetPasswordHandler.ServeHTTP(w, r)
-		case AuthServiceGetInvitationProcedure:
-			authServiceGetInvitationHandler.ServeHTTP(w, r)
-		case AuthServiceStartInvitationPasskeyProcedure:
-			authServiceStartInvitationPasskeyHandler.ServeHTTP(w, r)
-		case AuthServiceAcceptInvitationProcedure:
-			authServiceAcceptInvitationHandler.ServeHTTP(w, r)
-		case AuthServiceListSwitchableUsersProcedure:
-			authServiceListSwitchableUsersHandler.ServeHTTP(w, r)
-		case AuthServiceSwitchUserProcedure:
-			authServiceSwitchUserHandler.ServeHTTP(w, r)
-		case AuthServiceStartSignInProcedure:
-			authServiceStartSignInHandler.ServeHTTP(w, r)
-		case AuthServiceSignInWithAssertionProcedure:
-			authServiceSignInWithAssertionHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedAuthServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedAuthServiceHandler struct{}
 
 func (UnimplementedAuthServiceHandler) GetAuthInfo(context.Context, *v1.GetAuthInfoRequest) (*v1.GetAuthInfoResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.GetAuthInfo is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.GetAuthInfo is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) CreateFirstUser(context.Context, *v1.CreateFirstUserRequest) (*v1.CreateFirstUserResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.CreateFirstUser is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.CreateFirstUser is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) Login(context.Context, *v1.LoginRequest) (*v1.LoginResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.Login is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.Login is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) StartPasskeySignIn(context.Context, *v1.StartPasskeySignInRequest) (*v1.StartPasskeySignInResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.StartPasskeySignIn is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.StartPasskeySignIn is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) FinishPasskeySignIn(context.Context, *v1.FinishPasskeySignInRequest) (*v1.FinishPasskeySignInResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.FinishPasskeySignIn is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.FinishPasskeySignIn is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) StartRefresh(context.Context, *v1.StartRefreshRequest) (*v1.StartRefreshResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.StartRefresh is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.StartRefresh is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) RefreshSession(context.Context, *v1.RefreshSessionRequest) (*v1.RefreshSessionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.RefreshSession is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.RefreshSession is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) Logout(context.Context, *v1.LogoutRequest) (*v1.LogoutResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.Logout is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.Logout is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) StartQuickConnect(context.Context, *v1.StartQuickConnectRequest) (*v1.StartQuickConnectResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.StartQuickConnect is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.StartQuickConnect is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) GetQuickConnectState(context.Context, *v1.GetQuickConnectStateRequest) (*v1.GetQuickConnectStateResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.GetQuickConnectState is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.GetQuickConnectState is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) AuthorizeQuickConnect(context.Context, *v1.AuthorizeQuickConnectRequest) (*v1.AuthorizeQuickConnectResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.AuthorizeQuickConnect is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.AuthorizeQuickConnect is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) LoginWithQuickConnect(context.Context, *v1.LoginWithQuickConnectRequest) (*v1.LoginWithQuickConnectResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.LoginWithQuickConnect is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.LoginWithQuickConnect is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) CreateApiKey(context.Context, *v1.CreateApiKeyRequest) (*v1.CreateApiKeyResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.CreateApiKey is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.CreateApiKey is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) ListApiKeys(context.Context, *v1.ListApiKeysRequest) (*v1.ListApiKeysResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.ListApiKeys is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.ListApiKeys is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) RevokeApiKey(context.Context, *v1.RevokeApiKeyRequest) (*v1.RevokeApiKeyResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.RevokeApiKey is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.RevokeApiKey is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) ForgotPassword(context.Context, *v1.ForgotPasswordRequest) (*v1.ForgotPasswordResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.ForgotPassword is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.ForgotPassword is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) ResetPassword(context.Context, *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.ResetPassword is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.ResetPassword is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) GetInvitation(context.Context, *v1.GetInvitationRequest) (*v1.GetInvitationResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.GetInvitation is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.GetInvitation is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) StartInvitationPasskey(context.Context, *v1.StartInvitationPasskeyRequest) (*v1.StartInvitationPasskeyResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.StartInvitationPasskey is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.StartInvitationPasskey is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) AcceptInvitation(context.Context, *v1.AcceptInvitationRequest) (*v1.AcceptInvitationResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.AcceptInvitation is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.AcceptInvitation is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) ListSwitchableUsers(context.Context, *v1.ListSwitchableUsersRequest) (*v1.ListSwitchableUsersResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.ListSwitchableUsers is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.ListSwitchableUsers is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) SwitchUser(context.Context, *v1.SwitchUserRequest) (*v1.SwitchUserResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.SwitchUser is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.SwitchUser is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) StartSignIn(context.Context, *v1.StartSignInRequest) (*v1.StartSignInResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.StartSignIn is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.StartSignIn is not implemented")
 }
 
 func (UnimplementedAuthServiceHandler) SignInWithAssertion(context.Context, *v1.SignInWithAssertionRequest) (*v1.SignInWithAssertionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.auth.v1.AuthService.SignInWithAssertion is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.auth.v1.AuthService.SignInWithAssertion is not implemented")
+}
+
+type authServiceClient struct {
+	client *connect.Client
+}
+
+func (c *authServiceClient) GetAuthInfo(ctx context.Context, req *v1.GetAuthInfoRequest) (*v1.GetAuthInfoResponse, error) {
+	var res v1.GetAuthInfoResponse
+	if err := c.client.CallUnary(ctx, authServiceGetAuthInfoSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) CreateFirstUser(ctx context.Context, req *v1.CreateFirstUserRequest) (*v1.CreateFirstUserResponse, error) {
+	var res v1.CreateFirstUserResponse
+	if err := c.client.CallUnary(ctx, authServiceCreateFirstUserSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) Login(ctx context.Context, req *v1.LoginRequest) (*v1.LoginResponse, error) {
+	var res v1.LoginResponse
+	if err := c.client.CallUnary(ctx, authServiceLoginSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) StartPasskeySignIn(ctx context.Context, req *v1.StartPasskeySignInRequest) (*v1.StartPasskeySignInResponse, error) {
+	var res v1.StartPasskeySignInResponse
+	if err := c.client.CallUnary(ctx, authServiceStartPasskeySignInSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) FinishPasskeySignIn(ctx context.Context, req *v1.FinishPasskeySignInRequest) (*v1.FinishPasskeySignInResponse, error) {
+	var res v1.FinishPasskeySignInResponse
+	if err := c.client.CallUnary(ctx, authServiceFinishPasskeySignInSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) StartRefresh(ctx context.Context, req *v1.StartRefreshRequest) (*v1.StartRefreshResponse, error) {
+	var res v1.StartRefreshResponse
+	if err := c.client.CallUnary(ctx, authServiceStartRefreshSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) RefreshSession(ctx context.Context, req *v1.RefreshSessionRequest) (*v1.RefreshSessionResponse, error) {
+	var res v1.RefreshSessionResponse
+	if err := c.client.CallUnary(ctx, authServiceRefreshSessionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) Logout(ctx context.Context, req *v1.LogoutRequest) (*v1.LogoutResponse, error) {
+	var res v1.LogoutResponse
+	if err := c.client.CallUnary(ctx, authServiceLogoutSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) StartQuickConnect(ctx context.Context, req *v1.StartQuickConnectRequest) (*v1.StartQuickConnectResponse, error) {
+	var res v1.StartQuickConnectResponse
+	if err := c.client.CallUnary(ctx, authServiceStartQuickConnectSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) GetQuickConnectState(ctx context.Context, req *v1.GetQuickConnectStateRequest) (*v1.GetQuickConnectStateResponse, error) {
+	var res v1.GetQuickConnectStateResponse
+	if err := c.client.CallUnary(ctx, authServiceGetQuickConnectStateSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) AuthorizeQuickConnect(ctx context.Context, req *v1.AuthorizeQuickConnectRequest) (*v1.AuthorizeQuickConnectResponse, error) {
+	var res v1.AuthorizeQuickConnectResponse
+	if err := c.client.CallUnary(ctx, authServiceAuthorizeQuickConnectSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) LoginWithQuickConnect(ctx context.Context, req *v1.LoginWithQuickConnectRequest) (*v1.LoginWithQuickConnectResponse, error) {
+	var res v1.LoginWithQuickConnectResponse
+	if err := c.client.CallUnary(ctx, authServiceLoginWithQuickConnectSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) CreateApiKey(ctx context.Context, req *v1.CreateApiKeyRequest) (*v1.CreateApiKeyResponse, error) {
+	var res v1.CreateApiKeyResponse
+	if err := c.client.CallUnary(ctx, authServiceCreateApiKeySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) ListApiKeys(ctx context.Context, req *v1.ListApiKeysRequest) (*v1.ListApiKeysResponse, error) {
+	var res v1.ListApiKeysResponse
+	if err := c.client.CallUnary(ctx, authServiceListApiKeysSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) RevokeApiKey(ctx context.Context, req *v1.RevokeApiKeyRequest) (*v1.RevokeApiKeyResponse, error) {
+	var res v1.RevokeApiKeyResponse
+	if err := c.client.CallUnary(ctx, authServiceRevokeApiKeySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) ForgotPassword(ctx context.Context, req *v1.ForgotPasswordRequest) (*v1.ForgotPasswordResponse, error) {
+	var res v1.ForgotPasswordResponse
+	if err := c.client.CallUnary(ctx, authServiceForgotPasswordSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) ResetPassword(ctx context.Context, req *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error) {
+	var res v1.ResetPasswordResponse
+	if err := c.client.CallUnary(ctx, authServiceResetPasswordSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) GetInvitation(ctx context.Context, req *v1.GetInvitationRequest) (*v1.GetInvitationResponse, error) {
+	var res v1.GetInvitationResponse
+	if err := c.client.CallUnary(ctx, authServiceGetInvitationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) StartInvitationPasskey(ctx context.Context, req *v1.StartInvitationPasskeyRequest) (*v1.StartInvitationPasskeyResponse, error) {
+	var res v1.StartInvitationPasskeyResponse
+	if err := c.client.CallUnary(ctx, authServiceStartInvitationPasskeySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) AcceptInvitation(ctx context.Context, req *v1.AcceptInvitationRequest) (*v1.AcceptInvitationResponse, error) {
+	var res v1.AcceptInvitationResponse
+	if err := c.client.CallUnary(ctx, authServiceAcceptInvitationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) ListSwitchableUsers(ctx context.Context, req *v1.ListSwitchableUsersRequest) (*v1.ListSwitchableUsersResponse, error) {
+	var res v1.ListSwitchableUsersResponse
+	if err := c.client.CallUnary(ctx, authServiceListSwitchableUsersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) SwitchUser(ctx context.Context, req *v1.SwitchUserRequest) (*v1.SwitchUserResponse, error) {
+	var res v1.SwitchUserResponse
+	if err := c.client.CallUnary(ctx, authServiceSwitchUserSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) StartSignIn(ctx context.Context, req *v1.StartSignInRequest) (*v1.StartSignInResponse, error) {
+	var res v1.StartSignInResponse
+	if err := c.client.CallUnary(ctx, authServiceStartSignInSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) SignInWithAssertion(ctx context.Context, req *v1.SignInWithAssertionRequest) (*v1.SignInWithAssertionResponse, error) {
+	var res v1.SignInWithAssertionResponse
+	if err := c.client.CallUnary(ctx, authServiceSignInWithAssertionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type authServiceHandler struct{ svc AuthServiceHandler }
+
+func (h authServiceHandler) getAuthInfo(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetAuthInfoRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetAuthInfo(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) createFirstUser(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateFirstUserRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateFirstUser(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) login(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.LoginRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Login(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) startPasskeySignIn(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StartPasskeySignInRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.StartPasskeySignIn(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) finishPasskeySignIn(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.FinishPasskeySignInRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.FinishPasskeySignIn(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) startRefresh(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StartRefreshRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.StartRefresh(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) refreshSession(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RefreshSessionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RefreshSession(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) logout(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.LogoutRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Logout(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) startQuickConnect(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StartQuickConnectRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.StartQuickConnect(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) getQuickConnectState(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetQuickConnectStateRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetQuickConnectState(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) authorizeQuickConnect(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AuthorizeQuickConnectRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AuthorizeQuickConnect(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) loginWithQuickConnect(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.LoginWithQuickConnectRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.LoginWithQuickConnect(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) createApiKey(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateApiKeyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateApiKey(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) listApiKeys(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListApiKeysRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListApiKeys(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) revokeApiKey(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RevokeApiKeyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RevokeApiKey(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) forgotPassword(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ForgotPasswordRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ForgotPassword(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) resetPassword(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ResetPasswordRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ResetPassword(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) getInvitation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetInvitationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetInvitation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) startInvitationPasskey(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StartInvitationPasskeyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.StartInvitationPasskey(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) acceptInvitation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AcceptInvitationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AcceptInvitation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) listSwitchableUsers(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListSwitchableUsersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListSwitchableUsers(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) switchUser(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SwitchUserRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SwitchUser(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) startSignIn(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StartSignInRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.StartSignIn(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) signInWithAssertion(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SignInWithAssertionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SignInWithAssertion(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

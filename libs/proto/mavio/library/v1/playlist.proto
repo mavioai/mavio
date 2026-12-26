@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.library.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "mavio/library/v1/item.proto";
 
 // PlaylistService manages the caller's playlists: ordered lists of media
@@ -13,21 +14,50 @@ import "mavio/library/v1/item.proto";
 service PlaylistService {
   rpc ListPlaylists(ListPlaylistsRequest) returns (ListPlaylistsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/playlists"};
   }
   // ListPlaylistEntries lists a playlist's entries in order, leaving out
   // items the caller may no longer access.
   rpc ListPlaylistEntries(ListPlaylistEntriesRequest) returns (ListPlaylistEntriesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/playlists/{id}/entries"};
   }
-  rpc CreatePlaylist(CreatePlaylistRequest) returns (CreatePlaylistResponse);
-  rpc UpdatePlaylist(UpdatePlaylistRequest) returns (UpdatePlaylistResponse);
-  rpc DeletePlaylist(DeletePlaylistRequest) returns (DeletePlaylistResponse);
+  rpc CreatePlaylist(CreatePlaylistRequest) returns (CreatePlaylistResponse) {
+    option (google.api.http) = {
+      post: "/v1/playlists"
+      body: "*"
+    };
+  }
+  rpc UpdatePlaylist(UpdatePlaylistRequest) returns (UpdatePlaylistResponse) {
+    option (google.api.http) = {
+      patch: "/v1/playlists/{id}"
+      body: "*"
+    };
+  }
+  rpc DeletePlaylist(DeletePlaylistRequest) returns (DeletePlaylistResponse) {
+    option (google.api.http) = {delete: "/v1/playlists/{id}"};
+  }
   // AddToPlaylist inserts entries for items; a series, season, album or
   // other container adds its playable items in order.
-  rpc AddToPlaylist(AddToPlaylistRequest) returns (AddToPlaylistResponse);
-  rpc RemoveFromPlaylist(RemoveFromPlaylistRequest) returns (RemoveFromPlaylistResponse);
+  rpc AddToPlaylist(AddToPlaylistRequest) returns (AddToPlaylistResponse) {
+    option (google.api.http) = {
+      post: "/v1/playlists/{id}/entries:add"
+      body: "*"
+    };
+  }
+  rpc RemoveFromPlaylist(RemoveFromPlaylistRequest) returns (RemoveFromPlaylistResponse) {
+    option (google.api.http) = {
+      post: "/v1/playlists/{id}/entries:remove"
+      body: "*"
+    };
+  }
   // MovePlaylistEntry moves an entry to another position.
-  rpc MovePlaylistEntry(MovePlaylistEntryRequest) returns (MovePlaylistEntryResponse);
+  rpc MovePlaylistEntry(MovePlaylistEntryRequest) returns (MovePlaylistEntryResponse) {
+    option (google.api.http) = {
+      post: "/v1/playlists/{id}/entries/{entry_id}:move"
+      body: "*"
+    };
+  }
 }
 
 // PlaylistEntry is an item at a position of a playlist.
@@ -165,11 +195,30 @@ message MovePlaylistEntryResponse {}
 // SmartPlaylistService manages rule-driven dynamic playlists (including
 // Navidrome .nsp imports).
 service SmartPlaylistService {
-  rpc CreateSmartPlaylist(CreateSmartPlaylistRequest) returns (CreateSmartPlaylistResponse);
-  rpc UpdateSmartPlaylist(UpdateSmartPlaylistRequest) returns (UpdateSmartPlaylistResponse);
-  rpc ImportNavidromeSmartPlaylist(ImportNavidromeSmartPlaylistRequest) returns (ImportNavidromeSmartPlaylistResponse);
+  rpc CreateSmartPlaylist(CreateSmartPlaylistRequest) returns (CreateSmartPlaylistResponse) {
+    option (google.api.http) = {
+      post: "/v1/smart-playlists"
+      body: "*"
+    };
+  }
+  rpc UpdateSmartPlaylist(UpdateSmartPlaylistRequest) returns (UpdateSmartPlaylistResponse) {
+    option (google.api.http) = {
+      patch: "/v1/smart-playlists/{id}"
+      body: "*"
+    };
+  }
+  rpc ImportNavidromeSmartPlaylist(ImportNavidromeSmartPlaylistRequest) returns (ImportNavidromeSmartPlaylistResponse) {
+    option (google.api.http) = {
+      post: "/v1/smart-playlists:importNavidrome"
+      body: "*"
+    };
+  }
   rpc EvaluateSmartPlaylist(EvaluateSmartPlaylistRequest) returns (EvaluateSmartPlaylistResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {
+      post: "/v1/smart-playlists:evaluate"
+      body: "*"
+    };
   }
 }
 

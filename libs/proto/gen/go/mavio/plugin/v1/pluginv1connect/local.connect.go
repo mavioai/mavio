@@ -5,20 +5,11 @@
 package pluginv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// LocalMetadataServiceName is the fully-qualified name of the LocalMetadataService service.
@@ -27,20 +18,31 @@ const (
 	MetadataSaverServiceName = "mavio.plugin.v1.MetadataSaverService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// LocalMetadataServiceReadMetadataProcedure is the fully-qualified name of the
-	// LocalMetadataService's ReadMetadata RPC.
+	// LocalMetadataServiceReadMetadataProcedure is the procedure name of the LocalMetadataService's
+	// ReadMetadata RPC.
 	LocalMetadataServiceReadMetadataProcedure = "/mavio.plugin.v1.LocalMetadataService/ReadMetadata"
-	// MetadataSaverServiceSaveMetadataProcedure is the fully-qualified name of the
-	// MetadataSaverService's SaveMetadata RPC.
+	// MetadataSaverServiceSaveMetadataProcedure is the procedure name of the MetadataSaverService's
+	// SaveMetadata RPC.
 	MetadataSaverServiceSaveMetadataProcedure = "/mavio.plugin.v1.MetadataSaverService/SaveMetadata"
+)
+
+var (
+	localMetadataServiceReadMetadataSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_local_proto.Services().ByName("LocalMetadataService").Methods().ByName("ReadMetadata"),
+			Procedure:        LocalMetadataServiceReadMetadataProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // LocalMetadataServiceClient is a client for the mavio.plugin.v1.LocalMetadataService service.
@@ -50,38 +52,9 @@ type LocalMetadataServiceClient interface {
 }
 
 // NewLocalMetadataServiceClient constructs a client for the mavio.plugin.v1.LocalMetadataService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewLocalMetadataServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) LocalMetadataServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	localMetadataServiceMethods := v1.File_mavio_plugin_v1_local_proto.Services().ByName("LocalMetadataService").Methods()
-	return &localMetadataServiceClient{
-		readMetadata: connect.NewClient[v1.ReadMetadataRequest, v1.ReadMetadataResponse](
-			httpClient,
-			baseURL+LocalMetadataServiceReadMetadataProcedure,
-			connect.WithSchema(localMetadataServiceMethods.ByName("ReadMetadata")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// localMetadataServiceClient implements LocalMetadataServiceClient.
-type localMetadataServiceClient struct {
-	readMetadata *connect.Client[v1.ReadMetadataRequest, v1.ReadMetadataResponse]
-}
-
-// ReadMetadata calls mavio.plugin.v1.LocalMetadataService.ReadMetadata.
-func (c *localMetadataServiceClient) ReadMetadata(ctx context.Context, req *v1.ReadMetadataRequest) (*v1.ReadMetadataResponse, error) {
-	response, err := c.readMetadata.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// service. Multiple service clients may share a single connect.Client.
+func NewLocalMetadataServiceClient(client *connect.Client) LocalMetadataServiceClient {
+	return &localMetadataServiceClient{client: client}
 }
 
 // LocalMetadataServiceHandler is an implementation of the mavio.plugin.v1.LocalMetadataService
@@ -91,36 +64,57 @@ type LocalMetadataServiceHandler interface {
 	ReadMetadata(context.Context, *v1.ReadMetadataRequest) (*v1.ReadMetadataResponse, error)
 }
 
-// NewLocalMetadataServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewLocalMetadataServiceHandler(svc LocalMetadataServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	localMetadataServiceMethods := v1.File_mavio_plugin_v1_local_proto.Services().ByName("LocalMetadataService").Methods()
-	localMetadataServiceReadMetadataHandler := connect.NewUnaryHandlerSimple(
-		LocalMetadataServiceReadMetadataProcedure,
-		svc.ReadMetadata,
-		connect.WithSchema(localMetadataServiceMethods.ByName("ReadMetadata")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterLocalMetadataServiceHandler registers svc as the mavio.plugin.v1.LocalMetadataService
+// implementation on server.
+func RegisterLocalMetadataServiceHandler(server *connect.Server, svc LocalMetadataServiceHandler) {
+	adapter := localMetadataServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: localMetadataServiceReadMetadataSpec(), Handler: adapter.readMetadata},
 	)
-	return "/mavio.plugin.v1.LocalMetadataService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case LocalMetadataServiceReadMetadataProcedure:
-			localMetadataServiceReadMetadataHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedLocalMetadataServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedLocalMetadataServiceHandler struct{}
 
 func (UnimplementedLocalMetadataServiceHandler) ReadMetadata(context.Context, *v1.ReadMetadataRequest) (*v1.ReadMetadataResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.LocalMetadataService.ReadMetadata is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.LocalMetadataService.ReadMetadata is not implemented")
 }
+
+type localMetadataServiceClient struct {
+	client *connect.Client
+}
+
+func (c *localMetadataServiceClient) ReadMetadata(ctx context.Context, req *v1.ReadMetadataRequest) (*v1.ReadMetadataResponse, error) {
+	var res v1.ReadMetadataResponse
+	if err := c.client.CallUnary(ctx, localMetadataServiceReadMetadataSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type localMetadataServiceHandler struct{ svc LocalMetadataServiceHandler }
+
+func (h localMetadataServiceHandler) readMetadata(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ReadMetadataRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ReadMetadata(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+var (
+	metadataSaverServiceSaveMetadataSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_local_proto.Services().ByName("MetadataSaverService").Methods().ByName("SaveMetadata"),
+			Procedure:  MetadataSaverServiceSaveMetadataProcedure,
+		}
+	})
+)
 
 // MetadataSaverServiceClient is a client for the mavio.plugin.v1.MetadataSaverService service.
 type MetadataSaverServiceClient interface {
@@ -129,37 +123,9 @@ type MetadataSaverServiceClient interface {
 }
 
 // NewMetadataSaverServiceClient constructs a client for the mavio.plugin.v1.MetadataSaverService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewMetadataSaverServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) MetadataSaverServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	metadataSaverServiceMethods := v1.File_mavio_plugin_v1_local_proto.Services().ByName("MetadataSaverService").Methods()
-	return &metadataSaverServiceClient{
-		saveMetadata: connect.NewClient[v1.SaveMetadataRequest, v1.SaveMetadataResponse](
-			httpClient,
-			baseURL+MetadataSaverServiceSaveMetadataProcedure,
-			connect.WithSchema(metadataSaverServiceMethods.ByName("SaveMetadata")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// metadataSaverServiceClient implements MetadataSaverServiceClient.
-type metadataSaverServiceClient struct {
-	saveMetadata *connect.Client[v1.SaveMetadataRequest, v1.SaveMetadataResponse]
-}
-
-// SaveMetadata calls mavio.plugin.v1.MetadataSaverService.SaveMetadata.
-func (c *metadataSaverServiceClient) SaveMetadata(ctx context.Context, req *v1.SaveMetadataRequest) (*v1.SaveMetadataResponse, error) {
-	response, err := c.saveMetadata.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// service. Multiple service clients may share a single connect.Client.
+func NewMetadataSaverServiceClient(client *connect.Client) MetadataSaverServiceClient {
+	return &metadataSaverServiceClient{client: client}
 }
 
 // MetadataSaverServiceHandler is an implementation of the mavio.plugin.v1.MetadataSaverService
@@ -169,32 +135,44 @@ type MetadataSaverServiceHandler interface {
 	SaveMetadata(context.Context, *v1.SaveMetadataRequest) (*v1.SaveMetadataResponse, error)
 }
 
-// NewMetadataSaverServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewMetadataSaverServiceHandler(svc MetadataSaverServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	metadataSaverServiceMethods := v1.File_mavio_plugin_v1_local_proto.Services().ByName("MetadataSaverService").Methods()
-	metadataSaverServiceSaveMetadataHandler := connect.NewUnaryHandlerSimple(
-		MetadataSaverServiceSaveMetadataProcedure,
-		svc.SaveMetadata,
-		connect.WithSchema(metadataSaverServiceMethods.ByName("SaveMetadata")),
-		connect.WithHandlerOptions(opts...),
+// RegisterMetadataSaverServiceHandler registers svc as the mavio.plugin.v1.MetadataSaverService
+// implementation on server.
+func RegisterMetadataSaverServiceHandler(server *connect.Server, svc MetadataSaverServiceHandler) {
+	adapter := metadataSaverServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: metadataSaverServiceSaveMetadataSpec(), Handler: adapter.saveMetadata},
 	)
-	return "/mavio.plugin.v1.MetadataSaverService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case MetadataSaverServiceSaveMetadataProcedure:
-			metadataSaverServiceSaveMetadataHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedMetadataSaverServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedMetadataSaverServiceHandler struct{}
 
 func (UnimplementedMetadataSaverServiceHandler) SaveMetadata(context.Context, *v1.SaveMetadataRequest) (*v1.SaveMetadataResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.MetadataSaverService.SaveMetadata is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.MetadataSaverService.SaveMetadata is not implemented")
+}
+
+type metadataSaverServiceClient struct {
+	client *connect.Client
+}
+
+func (c *metadataSaverServiceClient) SaveMetadata(ctx context.Context, req *v1.SaveMetadataRequest) (*v1.SaveMetadataResponse, error) {
+	var res v1.SaveMetadataResponse
+	if err := c.client.CallUnary(ctx, metadataSaverServiceSaveMetadataSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type metadataSaverServiceHandler struct{ svc MetadataSaverServiceHandler }
+
+func (h metadataSaverServiceHandler) saveMetadata(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SaveMetadataRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SaveMetadata(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.acquisition.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "mavio/library/v1/item.proto";
 
 // LibraryRuleService keeps the library rules that choose where a movie or
@@ -14,25 +15,41 @@ service LibraryRuleService {
   // default categories as presets to create rules from.
   rpc ListLibraryRules(ListLibraryRulesRequest) returns (ListLibraryRulesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/library-rules"};
   }
   // CreateLibraryRule puts the rule last of its kind.
-  rpc CreateLibraryRule(CreateLibraryRuleRequest) returns (CreateLibraryRuleResponse);
+  rpc CreateLibraryRule(CreateLibraryRuleRequest) returns (CreateLibraryRuleResponse) {
+    option (google.api.http) = {
+      post: "/v1/library-rules"
+      body: "*"
+    };
+  }
   // UpdateLibraryRule keeps the rule's kind and position.
   rpc UpdateLibraryRule(UpdateLibraryRuleRequest) returns (UpdateLibraryRuleResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/library-rules/{rule.id}"
+      body: "*"
+    };
   }
   rpc DeleteLibraryRule(DeleteLibraryRuleRequest) returns (DeleteLibraryRuleResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {delete: "/v1/library-rules/{id}"};
   }
   // ReorderLibraryRules orders every rule of a kind.
   rpc ReorderLibraryRules(ReorderLibraryRulesRequest) returns (ReorderLibraryRulesResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      post: "/v1/library-rules:reorder"
+      body: "*"
+    };
   }
   // MatchLibraryRule returns where a title would go: the library and
   // quality profile of the first rule that holds, else of the request
   // settings.
   rpc MatchLibraryRule(MatchLibraryRuleRequest) returns (MatchLibraryRuleResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/library-rules:match"};
   }
 }
 

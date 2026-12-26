@@ -8,6 +8,7 @@ package libraryv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -3229,7 +3230,7 @@ var File_mavio_library_v1_library_proto protoreflect.FileDescriptor
 
 const file_mavio_library_v1_library_proto_rawDesc = "" +
 	"\n" +
-	"\x1emavio/library/v1/library.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe6\v\n" +
+	"\x1emavio/library/v1/library.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe6\v\n" +
 	"\aLibrary\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x121\n" +
@@ -3384,15 +3385,15 @@ const file_mavio_library_v1_library_proto_rawDesc = "" +
 	"\x11HUB_KIND_STARRING\x10\f\x12\x18\n" +
 	"\x14HUB_KIND_DIRECTED_BY\x10\r\x12\x1f\n" +
 	"\x1bHUB_KIND_AVAILABLE_REQUESTS\x10\x0e\x12\x15\n" +
-	"\x11HUB_KIND_TRENDING\x10\x0f2\xd7\x04\n" +
-	"\x0eLibraryService\x12e\n" +
-	"\rListLibraries\x12&.mavio.library.v1.ListLibrariesRequest\x1a'.mavio.library.v1.ListLibrariesResponse\"\x03\x90\x02\x01\x12\\\n" +
+	"\x11HUB_KIND_TRENDING\x10\x0f2\xff\x05\n" +
+	"\x0eLibraryService\x12z\n" +
+	"\rListLibraries\x12&.mavio.library.v1.ListLibrariesRequest\x1a'.mavio.library.v1.ListLibrariesResponse\"\x18\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/libraries\x90\x02\x01\x12v\n" +
 	"\n" +
-	"GetLibrary\x12#.mavio.library.v1.GetLibraryRequest\x1a$.mavio.library.v1.GetLibraryResponse\"\x03\x90\x02\x01\x12`\n" +
-	"\rCreateLibrary\x12&.mavio.library.v1.CreateLibraryRequest\x1a'.mavio.library.v1.CreateLibraryResponse\x12`\n" +
-	"\rUpdateLibrary\x12&.mavio.library.v1.UpdateLibraryRequest\x1a'.mavio.library.v1.UpdateLibraryResponse\x12`\n" +
-	"\rDeleteLibrary\x12&.mavio.library.v1.DeleteLibraryRequest\x1a'.mavio.library.v1.DeleteLibraryResponse\x12Z\n" +
-	"\vScanLibrary\x12$.mavio.library.v1.ScanLibraryRequest\x1a%.mavio.library.v1.ScanLibraryResponseB\xcd\x01\n" +
+	"GetLibrary\x12#.mavio.library.v1.GetLibraryRequest\x1a$.mavio.library.v1.GetLibraryResponse\"\x1d\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/libraries/{id}\x90\x02\x01\x12z\n" +
+	"\rCreateLibrary\x12&.mavio.library.v1.CreateLibraryRequest\x1a'.mavio.library.v1.CreateLibraryResponse\"\x18\x82\xd3\xe4\x93\x02\x12:\x01*\"\r/v1/libraries\x12\x7f\n" +
+	"\rUpdateLibrary\x12&.mavio.library.v1.UpdateLibraryRequest\x1a'.mavio.library.v1.UpdateLibraryResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\x1a\x12/v1/libraries/{id}\x12|\n" +
+	"\rDeleteLibrary\x12&.mavio.library.v1.DeleteLibraryRequest\x1a'.mavio.library.v1.DeleteLibraryResponse\"\x1a\x82\xd3\xe4\x93\x02\x14*\x12/v1/libraries/{id}\x12~\n" +
+	"\vScanLibrary\x12$.mavio.library.v1.ScanLibraryRequest\x1a%.mavio.library.v1.ScanLibraryResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/libraries/{id}:scanB\xcd\x01\n" +
 	"\x14com.mavio.library.v1B\fLibraryProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\beditionsp\xe8\a"
 
 var file_mavio_library_v1_library_proto_enumTypes = make([]protoimpl.EnumInfo, 4)

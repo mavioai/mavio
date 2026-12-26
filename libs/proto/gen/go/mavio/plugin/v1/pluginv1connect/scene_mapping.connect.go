@@ -5,20 +5,11 @@
 package pluginv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// SceneMappingProviderServiceName is the fully-qualified name of the SceneMappingProviderService
@@ -26,23 +17,50 @@ const (
 	SceneMappingProviderServiceName = "mavio.plugin.v1.SceneMappingProviderService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// SceneMappingProviderServiceListSceneMappingsProcedure is the fully-qualified name of the
+	// SceneMappingProviderServiceListSceneMappingsProcedure is the procedure name of the
 	// SceneMappingProviderService's ListSceneMappings RPC.
 	SceneMappingProviderServiceListSceneMappingsProcedure = "/mavio.plugin.v1.SceneMappingProviderService/ListSceneMappings"
-	// SceneMappingProviderServiceListDailySeriesProcedure is the fully-qualified name of the
+	// SceneMappingProviderServiceListDailySeriesProcedure is the procedure name of the
 	// SceneMappingProviderService's ListDailySeries RPC.
 	SceneMappingProviderServiceListDailySeriesProcedure = "/mavio.plugin.v1.SceneMappingProviderService/ListDailySeries"
-	// SceneMappingProviderServiceGetSceneNumberingProcedure is the fully-qualified name of the
+	// SceneMappingProviderServiceGetSceneNumberingProcedure is the procedure name of the
 	// SceneMappingProviderService's GetSceneNumbering RPC.
 	SceneMappingProviderServiceGetSceneNumberingProcedure = "/mavio.plugin.v1.SceneMappingProviderService/GetSceneNumbering"
+)
+
+var (
+	sceneMappingProviderServiceListSceneMappingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_scene_mapping_proto.Services().ByName("SceneMappingProviderService").Methods().ByName("ListSceneMappings"),
+			Procedure:        SceneMappingProviderServiceListSceneMappingsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	sceneMappingProviderServiceListDailySeriesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_scene_mapping_proto.Services().ByName("SceneMappingProviderService").Methods().ByName("ListDailySeries"),
+			Procedure:        SceneMappingProviderServiceListDailySeriesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	sceneMappingProviderServiceGetSceneNumberingSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_scene_mapping_proto.Services().ByName("SceneMappingProviderService").Methods().ByName("GetSceneNumbering"),
+			Procedure:        SceneMappingProviderServiceGetSceneNumberingProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // SceneMappingProviderServiceClient is a client for the mavio.plugin.v1.SceneMappingProviderService
@@ -58,73 +76,10 @@ type SceneMappingProviderServiceClient interface {
 }
 
 // NewSceneMappingProviderServiceClient constructs a client for the
-// mavio.plugin.v1.SceneMappingProviderService service. By default, it uses the Connect protocol
-// with the binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To
-// use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb()
-// options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewSceneMappingProviderServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) SceneMappingProviderServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	sceneMappingProviderServiceMethods := v1.File_mavio_plugin_v1_scene_mapping_proto.Services().ByName("SceneMappingProviderService").Methods()
-	return &sceneMappingProviderServiceClient{
-		listSceneMappings: connect.NewClient[v1.ListSceneMappingsRequest, v1.ListSceneMappingsResponse](
-			httpClient,
-			baseURL+SceneMappingProviderServiceListSceneMappingsProcedure,
-			connect.WithSchema(sceneMappingProviderServiceMethods.ByName("ListSceneMappings")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listDailySeries: connect.NewClient[v1.ListDailySeriesRequest, v1.ListDailySeriesResponse](
-			httpClient,
-			baseURL+SceneMappingProviderServiceListDailySeriesProcedure,
-			connect.WithSchema(sceneMappingProviderServiceMethods.ByName("ListDailySeries")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getSceneNumbering: connect.NewClient[v1.GetSceneNumberingRequest, v1.GetSceneNumberingResponse](
-			httpClient,
-			baseURL+SceneMappingProviderServiceGetSceneNumberingProcedure,
-			connect.WithSchema(sceneMappingProviderServiceMethods.ByName("GetSceneNumbering")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// sceneMappingProviderServiceClient implements SceneMappingProviderServiceClient.
-type sceneMappingProviderServiceClient struct {
-	listSceneMappings *connect.Client[v1.ListSceneMappingsRequest, v1.ListSceneMappingsResponse]
-	listDailySeries   *connect.Client[v1.ListDailySeriesRequest, v1.ListDailySeriesResponse]
-	getSceneNumbering *connect.Client[v1.GetSceneNumberingRequest, v1.GetSceneNumberingResponse]
-}
-
-// ListSceneMappings calls mavio.plugin.v1.SceneMappingProviderService.ListSceneMappings.
-func (c *sceneMappingProviderServiceClient) ListSceneMappings(ctx context.Context, req *v1.ListSceneMappingsRequest) (*v1.ListSceneMappingsResponse, error) {
-	response, err := c.listSceneMappings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListDailySeries calls mavio.plugin.v1.SceneMappingProviderService.ListDailySeries.
-func (c *sceneMappingProviderServiceClient) ListDailySeries(ctx context.Context, req *v1.ListDailySeriesRequest) (*v1.ListDailySeriesResponse, error) {
-	response, err := c.listDailySeries.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetSceneNumbering calls mavio.plugin.v1.SceneMappingProviderService.GetSceneNumbering.
-func (c *sceneMappingProviderServiceClient) GetSceneNumbering(ctx context.Context, req *v1.GetSceneNumberingRequest) (*v1.GetSceneNumberingResponse, error) {
-	response, err := c.getSceneNumbering.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// mavio.plugin.v1.SceneMappingProviderService service. Multiple service clients may share a single
+// connect.Client.
+func NewSceneMappingProviderServiceClient(client *connect.Client) SceneMappingProviderServiceClient {
+	return &sceneMappingProviderServiceClient{client: client}
 }
 
 // SceneMappingProviderServiceHandler is an implementation of the
@@ -139,59 +94,96 @@ type SceneMappingProviderServiceHandler interface {
 	GetSceneNumbering(context.Context, *v1.GetSceneNumberingRequest) (*v1.GetSceneNumberingResponse, error)
 }
 
-// NewSceneMappingProviderServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewSceneMappingProviderServiceHandler(svc SceneMappingProviderServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	sceneMappingProviderServiceMethods := v1.File_mavio_plugin_v1_scene_mapping_proto.Services().ByName("SceneMappingProviderService").Methods()
-	sceneMappingProviderServiceListSceneMappingsHandler := connect.NewUnaryHandlerSimple(
-		SceneMappingProviderServiceListSceneMappingsProcedure,
-		svc.ListSceneMappings,
-		connect.WithSchema(sceneMappingProviderServiceMethods.ByName("ListSceneMappings")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterSceneMappingProviderServiceHandler registers svc as the
+// mavio.plugin.v1.SceneMappingProviderService implementation on server.
+func RegisterSceneMappingProviderServiceHandler(server *connect.Server, svc SceneMappingProviderServiceHandler) {
+	adapter := sceneMappingProviderServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: sceneMappingProviderServiceListSceneMappingsSpec(), Handler: adapter.listSceneMappings},
+		connect.Method{Spec: sceneMappingProviderServiceListDailySeriesSpec(), Handler: adapter.listDailySeries},
+		connect.Method{Spec: sceneMappingProviderServiceGetSceneNumberingSpec(), Handler: adapter.getSceneNumbering},
 	)
-	sceneMappingProviderServiceListDailySeriesHandler := connect.NewUnaryHandlerSimple(
-		SceneMappingProviderServiceListDailySeriesProcedure,
-		svc.ListDailySeries,
-		connect.WithSchema(sceneMappingProviderServiceMethods.ByName("ListDailySeries")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	sceneMappingProviderServiceGetSceneNumberingHandler := connect.NewUnaryHandlerSimple(
-		SceneMappingProviderServiceGetSceneNumberingProcedure,
-		svc.GetSceneNumbering,
-		connect.WithSchema(sceneMappingProviderServiceMethods.ByName("GetSceneNumbering")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.plugin.v1.SceneMappingProviderService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case SceneMappingProviderServiceListSceneMappingsProcedure:
-			sceneMappingProviderServiceListSceneMappingsHandler.ServeHTTP(w, r)
-		case SceneMappingProviderServiceListDailySeriesProcedure:
-			sceneMappingProviderServiceListDailySeriesHandler.ServeHTTP(w, r)
-		case SceneMappingProviderServiceGetSceneNumberingProcedure:
-			sceneMappingProviderServiceGetSceneNumberingHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedSceneMappingProviderServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedSceneMappingProviderServiceHandler struct{}
 
 func (UnimplementedSceneMappingProviderServiceHandler) ListSceneMappings(context.Context, *v1.ListSceneMappingsRequest) (*v1.ListSceneMappingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.SceneMappingProviderService.ListSceneMappings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.SceneMappingProviderService.ListSceneMappings is not implemented")
 }
 
 func (UnimplementedSceneMappingProviderServiceHandler) ListDailySeries(context.Context, *v1.ListDailySeriesRequest) (*v1.ListDailySeriesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.SceneMappingProviderService.ListDailySeries is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.SceneMappingProviderService.ListDailySeries is not implemented")
 }
 
 func (UnimplementedSceneMappingProviderServiceHandler) GetSceneNumbering(context.Context, *v1.GetSceneNumberingRequest) (*v1.GetSceneNumberingResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.SceneMappingProviderService.GetSceneNumbering is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.SceneMappingProviderService.GetSceneNumbering is not implemented")
+}
+
+type sceneMappingProviderServiceClient struct {
+	client *connect.Client
+}
+
+func (c *sceneMappingProviderServiceClient) ListSceneMappings(ctx context.Context, req *v1.ListSceneMappingsRequest) (*v1.ListSceneMappingsResponse, error) {
+	var res v1.ListSceneMappingsResponse
+	if err := c.client.CallUnary(ctx, sceneMappingProviderServiceListSceneMappingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *sceneMappingProviderServiceClient) ListDailySeries(ctx context.Context, req *v1.ListDailySeriesRequest) (*v1.ListDailySeriesResponse, error) {
+	var res v1.ListDailySeriesResponse
+	if err := c.client.CallUnary(ctx, sceneMappingProviderServiceListDailySeriesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *sceneMappingProviderServiceClient) GetSceneNumbering(ctx context.Context, req *v1.GetSceneNumberingRequest) (*v1.GetSceneNumberingResponse, error) {
+	var res v1.GetSceneNumberingResponse
+	if err := c.client.CallUnary(ctx, sceneMappingProviderServiceGetSceneNumberingSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type sceneMappingProviderServiceHandler struct {
+	svc SceneMappingProviderServiceHandler
+}
+
+func (h sceneMappingProviderServiceHandler) listSceneMappings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListSceneMappingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListSceneMappings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h sceneMappingProviderServiceHandler) listDailySeries(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListDailySeriesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListDailySeries(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h sceneMappingProviderServiceHandler) getSceneNumbering(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetSceneNumberingRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetSceneNumbering(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

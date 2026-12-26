@@ -9,6 +9,7 @@ package musicv1
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -6404,7 +6405,7 @@ var File_mavio_music_v1_music_proto protoreflect.FileDescriptor
 
 const file_mavio_music_v1_music_proto_rawDesc = "" +
 	"\n" +
-	"\x1amavio/music/v1/music.proto\x12\x0emavio.music.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\"\xb6\x01\n" +
+	"\x1amavio/music/v1/music.proto\x12\x0emavio.music.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\"\xb6\x01\n" +
 	"\x10UserLibraryEntry\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\aitem_id\x18\x02 \x01(\tR\x06itemId\x12*\n" +
@@ -6634,35 +6635,35 @@ const file_mavio_music_v1_music_proto_rawDesc = "" +
 	"\x11MusicLibraryScope\x12#\n" +
 	"\x1fMUSIC_LIBRARY_SCOPE_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aMUSIC_LIBRARY_SCOPE_SERVER\x10\x01\x12 \n" +
-	"\x1cMUSIC_LIBRARY_SCOPE_PERSONAL\x10\x022\xf8\t\n" +
-	"\x13MusicLibraryService\x12m\n" +
-	"\x11GetMyMusicLibrary\x12(.mavio.music.v1.GetMyMusicLibraryRequest\x1a).mavio.music.v1.GetMyMusicLibraryResponse\"\x03\x90\x02\x01\x12n\n" +
-	"\x13AddToMyMusicLibrary\x12*.mavio.music.v1.AddToMyMusicLibraryRequest\x1a+.mavio.music.v1.AddToMyMusicLibraryResponse\x12}\n" +
-	"\x18RemoveFromMyMusicLibrary\x12/.mavio.music.v1.RemoveFromMyMusicLibraryRequest\x1a0.mavio.music.v1.RemoveFromMyMusicLibraryResponse\x12q\n" +
-	"\x14SetMusicLibraryScope\x12+.mavio.music.v1.SetMusicLibraryScopeRequest\x1a,.mavio.music.v1.SetMusicLibraryScopeResponse\x12j\n" +
-	"\x10GetTrackAnalysis\x12'.mavio.music.v1.GetTrackAnalysisRequest\x1a(.mavio.music.v1.GetTrackAnalysisResponse\"\x03\x90\x02\x01\x12^\n" +
-	"\fGetSongRadio\x12#.mavio.music.v1.GetSongRadioRequest\x1a$.mavio.music.v1.GetSongRadioResponse\"\x03\x90\x02\x01\x12d\n" +
-	"\x0eBridgeTwoSongs\x12%.mavio.music.v1.BridgeTwoSongsRequest\x1a&.mavio.music.v1.BridgeTwoSongsResponse\"\x03\x90\x02\x01\x12j\n" +
-	"\x10FindSimilarByEar\x12'.mavio.music.v1.FindSimilarByEarRequest\x1a(.mavio.music.v1.FindSimilarByEarResponse\"\x03\x90\x02\x01\x12\x82\x01\n" +
-	"\x18PreviewLibraryManagement\x12/.mavio.music.v1.PreviewLibraryManagementRequest\x1a0.mavio.music.v1.PreviewLibraryManagementResponse\"\x03\x90\x02\x01\x12w\n" +
-	"\x16ApplyLibraryManagement\x12-.mavio.music.v1.ApplyLibraryManagementRequest\x1a..mavio.music.v1.ApplyLibraryManagementResponse\x12t\n" +
-	"\x15UndoLibraryManagement\x12,.mavio.music.v1.UndoLibraryManagementRequest\x1a-.mavio.music.v1.UndoLibraryManagementResponse2\xa8\x04\n" +
-	"\vFlowService\x12U\n" +
-	"\tListFlows\x12 .mavio.music.v1.ListFlowsRequest\x1a!.mavio.music.v1.ListFlowsResponse\"\x03\x90\x02\x01\x12S\n" +
+	"\x1cMUSIC_LIBRARY_SCOPE_PERSONAL\x10\x022\xd8\r\n" +
+	"\x13MusicLibraryService\x12\x89\x01\n" +
+	"\x11GetMyMusicLibrary\x12(.mavio.music.v1.GetMyMusicLibraryRequest\x1a).mavio.music.v1.GetMyMusicLibraryResponse\"\x1f\x82\xd3\xe4\x93\x02\x16\x12\x14/v1/music/my-library\x90\x02\x01\x12\x95\x01\n" +
+	"\x13AddToMyMusicLibrary\x12*.mavio.music.v1.AddToMyMusicLibraryRequest\x1a+.mavio.music.v1.AddToMyMusicLibraryResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/music/my-library/items\x12\xab\x01\n" +
+	"\x18RemoveFromMyMusicLibrary\x12/.mavio.music.v1.RemoveFromMyMusicLibraryRequest\x1a0.mavio.music.v1.RemoveFromMyMusicLibraryResponse\",\x82\xd3\xe4\x93\x02&*$/v1/music/my-library/items/{item_id}\x12\x98\x01\n" +
+	"\x14SetMusicLibraryScope\x12+.mavio.music.v1.SetMusicLibraryScopeRequest\x1a,.mavio.music.v1.SetMusicLibraryScopeResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/v1/music/my-library/scope\x12\x95\x01\n" +
+	"\x10GetTrackAnalysis\x12'.mavio.music.v1.GetTrackAnalysisRequest\x1a(.mavio.music.v1.GetTrackAnalysisResponse\".\x82\xd3\xe4\x93\x02%\x12#/v1/music/tracks/{item_id}/analysis\x90\x02\x01\x12\x8b\x01\n" +
+	"\fGetSongRadio\x12#.mavio.music.v1.GetSongRadioRequest\x1a$.mavio.music.v1.GetSongRadioResponse\"0\x82\xd3\xe4\x93\x02'\x12%/v1/music/tracks/{seed_item_id}/radio\x90\x02\x01\x12\x83\x01\n" +
+	"\x0eBridgeTwoSongs\x12%.mavio.music.v1.BridgeTwoSongsRequest\x1a&.mavio.music.v1.BridgeTwoSongsResponse\"\"\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/music/tracks:bridge\x90\x02\x01\x12\xa0\x01\n" +
+	"\x10FindSimilarByEar\x12'.mavio.music.v1.FindSimilarByEarRequest\x1a(.mavio.music.v1.FindSimilarByEarResponse\"9\x82\xd3\xe4\x93\x020\x12./v1/music/tracks/{seed_item_id}/similar-by-ear\x90\x02\x01\x12\xa6\x01\n" +
+	"\x18PreviewLibraryManagement\x12/.mavio.music.v1.PreviewLibraryManagementRequest\x1a0.mavio.music.v1.PreviewLibraryManagementResponse\"'\x82\xd3\xe4\x93\x02\x1e\x12\x1c/v1/music/management/preview\x90\x02\x01\x12\xae\x01\n" +
+	"\x16ApplyLibraryManagement\x12-.mavio.music.v1.ApplyLibraryManagementRequest\x1a..mavio.music.v1.ApplyLibraryManagementResponse\"5\x82\xd3\xe4\x93\x02/:\x01*\"*/v1/music/management/plans/{plan_id}:apply\x12\xaa\x01\n" +
+	"\x15UndoLibraryManagement\x12,.mavio.music.v1.UndoLibraryManagementRequest\x1a-.mavio.music.v1.UndoLibraryManagementResponse\"4\x82\xd3\xe4\x93\x02.:\x01*\")/v1/music/management/undos/{undo_id}:undo2\x83\x06\n" +
+	"\vFlowService\x12l\n" +
+	"\tListFlows\x12 .mavio.music.v1.ListFlowsRequest\x1a!.mavio.music.v1.ListFlowsResponse\"\x1a\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/music/flows\x90\x02\x01\x12o\n" +
 	"\n" +
-	"CreateFlow\x12!.mavio.music.v1.CreateFlowRequest\x1a\".mavio.music.v1.CreateFlowResponse\x12S\n" +
+	"CreateFlow\x12!.mavio.music.v1.CreateFlowRequest\x1a\".mavio.music.v1.CreateFlowResponse\"\x1a\x82\xd3\xe4\x93\x02\x14:\x01*\"\x0f/v1/music/flows\x12t\n" +
 	"\n" +
-	"UpdateFlow\x12!.mavio.music.v1.UpdateFlowRequest\x1a\".mavio.music.v1.UpdateFlowResponse\x12S\n" +
+	"UpdateFlow\x12!.mavio.music.v1.UpdateFlowRequest\x1a\".mavio.music.v1.UpdateFlowResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*2\x14/v1/music/flows/{id}\x12q\n" +
 	"\n" +
-	"DeleteFlow\x12!.mavio.music.v1.DeleteFlowRequest\x1a\".mavio.music.v1.DeleteFlowResponse\x12\\\n" +
-	"\rRotateFlowNow\x12$.mavio.music.v1.RotateFlowNowRequest\x1a%.mavio.music.v1.RotateFlowNowResponse\x12e\n" +
-	"\x10PromoteFlowTrack\x12'.mavio.music.v1.PromoteFlowTrackRequest\x1a(.mavio.music.v1.PromoteFlowTrackResponse2\xac\x04\n" +
-	"\x11MusicStatsService\x12b\n" +
-	"\x0fRecordPlayEvent\x12&.mavio.music.v1.RecordPlayEventRequest\x1a'.mavio.music.v1.RecordPlayEventResponse\x12a\n" +
-	"\rGetMusicStats\x12$.mavio.music.v1.GetMusicStatsRequest\x1a%.mavio.music.v1.GetMusicStatsResponse\"\x03\x90\x02\x01\x12g\n" +
-	"\x0fGetTasteProfile\x12&.mavio.music.v1.GetTasteProfileRequest\x1a'.mavio.music.v1.GetTasteProfileResponse\"\x03\x90\x02\x01\x12n\n" +
-	"\x13RebuildTasteProfile\x12*.mavio.music.v1.RebuildTasteProfileRequest\x1a+.mavio.music.v1.RebuildTasteProfileResponse\x12w\n" +
-	"\x16ImportListeningHistory\x12-.mavio.music.v1.ImportListeningHistoryRequest\x1a..mavio.music.v1.ImportListeningHistoryResponseB\xbd\x01\n" +
+	"DeleteFlow\x12!.mavio.music.v1.DeleteFlowRequest\x1a\".mavio.music.v1.DeleteFlowResponse\"\x1c\x82\xd3\xe4\x93\x02\x16*\x14/v1/music/flows/{id}\x12\x84\x01\n" +
+	"\rRotateFlowNow\x12$.mavio.music.v1.RotateFlowNowRequest\x1a%.mavio.music.v1.RotateFlowNowResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/v1/music/flows/{id}:rotate\x12\xa4\x01\n" +
+	"\x10PromoteFlowTrack\x12'.mavio.music.v1.PromoteFlowTrackRequest\x1a(.mavio.music.v1.PromoteFlowTrackResponse\"=\x82\xd3\xe4\x93\x027:\x01*\"2/v1/music/flows/{flow_id}/tracks/{item_id}:promote2\xe4\x05\n" +
+	"\x11MusicStatsService\x12\x8a\x01\n" +
+	"\x0fRecordPlayEvent\x12&.mavio.music.v1.RecordPlayEventRequest\x1a'.mavio.music.v1.RecordPlayEventResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/v1/music/stats/play-events\x12x\n" +
+	"\rGetMusicStats\x12$.mavio.music.v1.GetMusicStatsRequest\x1a%.mavio.music.v1.GetMusicStatsResponse\"\x1a\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/music/stats\x90\x02\x01\x12\x86\x01\n" +
+	"\x0fGetTasteProfile\x12&.mavio.music.v1.GetTasteProfileRequest\x1a'.mavio.music.v1.GetTasteProfileResponse\"\"\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/music/taste-profile\x90\x02\x01\x12\x9a\x01\n" +
+	"\x13RebuildTasteProfile\x12*.mavio.music.v1.RebuildTasteProfileRequest\x1a+.mavio.music.v1.RebuildTasteProfileResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/music/taste-profile:rebuild\x12\xa1\x01\n" +
+	"\x16ImportListeningHistory\x12-.mavio.music.v1.ImportListeningHistoryRequest\x1a..mavio.music.v1.ImportListeningHistoryResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/v1/music/stats:importHistoryB\xbd\x01\n" +
 	"\x12com.mavio.music.v1B\n" +
 	"MusicProtoP\x01ZAgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1;musicv1\xa2\x02\x03MMX\xaa\x02\x0eMavio.Music.V1\xca\x02\x0eMavio\\Music\\V1\xe2\x02\x1aMavio\\Music\\V1\\GPBMetadata\xea\x02\x10Mavio::Music::V1b\beditionsp\xe8\a"
 

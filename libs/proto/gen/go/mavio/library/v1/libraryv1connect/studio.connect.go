@@ -5,48 +5,77 @@
 package libraryv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// StudioServiceName is the fully-qualified name of the StudioService service.
 	StudioServiceName = "mavio.library.v1.StudioService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// StudioServiceListStudiosProcedure is the fully-qualified name of the StudioService's ListStudios
-	// RPC.
+	// StudioServiceListStudiosProcedure is the procedure name of the StudioService's ListStudios RPC.
 	StudioServiceListStudiosProcedure = "/mavio.library.v1.StudioService/ListStudios"
-	// StudioServiceGetStudioProcedure is the fully-qualified name of the StudioService's GetStudio RPC.
+	// StudioServiceGetStudioProcedure is the procedure name of the StudioService's GetStudio RPC.
 	StudioServiceGetStudioProcedure = "/mavio.library.v1.StudioService/GetStudio"
-	// StudioServiceUpdateStudioProcedure is the fully-qualified name of the StudioService's
-	// UpdateStudio RPC.
+	// StudioServiceUpdateStudioProcedure is the procedure name of the StudioService's UpdateStudio RPC.
 	StudioServiceUpdateStudioProcedure = "/mavio.library.v1.StudioService/UpdateStudio"
-	// StudioServiceMergeStudiosProcedure is the fully-qualified name of the StudioService's
-	// MergeStudios RPC.
+	// StudioServiceMergeStudiosProcedure is the procedure name of the StudioService's MergeStudios RPC.
 	StudioServiceMergeStudiosProcedure = "/mavio.library.v1.StudioService/MergeStudios"
-	// StudioServiceDeleteStudioProcedure is the fully-qualified name of the StudioService's
-	// DeleteStudio RPC.
+	// StudioServiceDeleteStudioProcedure is the procedure name of the StudioService's DeleteStudio RPC.
 	StudioServiceDeleteStudioProcedure = "/mavio.library.v1.StudioService/DeleteStudio"
+)
+
+var (
+	studioServiceListStudiosSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_studio_proto.Services().ByName("StudioService").Methods().ByName("ListStudios"),
+			Procedure:        StudioServiceListStudiosProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	studioServiceGetStudioSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_studio_proto.Services().ByName("StudioService").Methods().ByName("GetStudio"),
+			Procedure:        StudioServiceGetStudioProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	studioServiceUpdateStudioSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_studio_proto.Services().ByName("StudioService").Methods().ByName("UpdateStudio"),
+			Procedure:        StudioServiceUpdateStudioProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	studioServiceMergeStudiosSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_studio_proto.Services().ByName("StudioService").Methods().ByName("MergeStudios"),
+			Procedure:  StudioServiceMergeStudiosProcedure,
+		}
+	})
+	studioServiceDeleteStudioSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_studio_proto.Services().ByName("StudioService").Methods().ByName("DeleteStudio"),
+			Procedure:        StudioServiceDeleteStudioProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
 )
 
 // StudioServiceClient is a client for the mavio.library.v1.StudioService service.
@@ -63,106 +92,10 @@ type StudioServiceClient interface {
 	DeleteStudio(context.Context, *v1.DeleteStudioRequest) (*v1.DeleteStudioResponse, error)
 }
 
-// NewStudioServiceClient constructs a client for the mavio.library.v1.StudioService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewStudioServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) StudioServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	studioServiceMethods := v1.File_mavio_library_v1_studio_proto.Services().ByName("StudioService").Methods()
-	return &studioServiceClient{
-		listStudios: connect.NewClient[v1.ListStudiosRequest, v1.ListStudiosResponse](
-			httpClient,
-			baseURL+StudioServiceListStudiosProcedure,
-			connect.WithSchema(studioServiceMethods.ByName("ListStudios")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getStudio: connect.NewClient[v1.GetStudioRequest, v1.GetStudioResponse](
-			httpClient,
-			baseURL+StudioServiceGetStudioProcedure,
-			connect.WithSchema(studioServiceMethods.ByName("GetStudio")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		updateStudio: connect.NewClient[v1.UpdateStudioRequest, v1.UpdateStudioResponse](
-			httpClient,
-			baseURL+StudioServiceUpdateStudioProcedure,
-			connect.WithSchema(studioServiceMethods.ByName("UpdateStudio")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		mergeStudios: connect.NewClient[v1.MergeStudiosRequest, v1.MergeStudiosResponse](
-			httpClient,
-			baseURL+StudioServiceMergeStudiosProcedure,
-			connect.WithSchema(studioServiceMethods.ByName("MergeStudios")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteStudio: connect.NewClient[v1.DeleteStudioRequest, v1.DeleteStudioResponse](
-			httpClient,
-			baseURL+StudioServiceDeleteStudioProcedure,
-			connect.WithSchema(studioServiceMethods.ByName("DeleteStudio")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// studioServiceClient implements StudioServiceClient.
-type studioServiceClient struct {
-	listStudios  *connect.Client[v1.ListStudiosRequest, v1.ListStudiosResponse]
-	getStudio    *connect.Client[v1.GetStudioRequest, v1.GetStudioResponse]
-	updateStudio *connect.Client[v1.UpdateStudioRequest, v1.UpdateStudioResponse]
-	mergeStudios *connect.Client[v1.MergeStudiosRequest, v1.MergeStudiosResponse]
-	deleteStudio *connect.Client[v1.DeleteStudioRequest, v1.DeleteStudioResponse]
-}
-
-// ListStudios calls mavio.library.v1.StudioService.ListStudios.
-func (c *studioServiceClient) ListStudios(ctx context.Context, req *v1.ListStudiosRequest) (*v1.ListStudiosResponse, error) {
-	response, err := c.listStudios.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetStudio calls mavio.library.v1.StudioService.GetStudio.
-func (c *studioServiceClient) GetStudio(ctx context.Context, req *v1.GetStudioRequest) (*v1.GetStudioResponse, error) {
-	response, err := c.getStudio.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateStudio calls mavio.library.v1.StudioService.UpdateStudio.
-func (c *studioServiceClient) UpdateStudio(ctx context.Context, req *v1.UpdateStudioRequest) (*v1.UpdateStudioResponse, error) {
-	response, err := c.updateStudio.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// MergeStudios calls mavio.library.v1.StudioService.MergeStudios.
-func (c *studioServiceClient) MergeStudios(ctx context.Context, req *v1.MergeStudiosRequest) (*v1.MergeStudiosResponse, error) {
-	response, err := c.mergeStudios.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteStudio calls mavio.library.v1.StudioService.DeleteStudio.
-func (c *studioServiceClient) DeleteStudio(ctx context.Context, req *v1.DeleteStudioRequest) (*v1.DeleteStudioResponse, error) {
-	response, err := c.deleteStudio.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewStudioServiceClient constructs a client for the mavio.library.v1.StudioService service.
+// Multiple service clients may share a single connect.Client.
+func NewStudioServiceClient(client *connect.Client) StudioServiceClient {
+	return &studioServiceClient{client: client}
 }
 
 // StudioServiceHandler is an implementation of the mavio.library.v1.StudioService service.
@@ -179,84 +112,144 @@ type StudioServiceHandler interface {
 	DeleteStudio(context.Context, *v1.DeleteStudioRequest) (*v1.DeleteStudioResponse, error)
 }
 
-// NewStudioServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewStudioServiceHandler(svc StudioServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	studioServiceMethods := v1.File_mavio_library_v1_studio_proto.Services().ByName("StudioService").Methods()
-	studioServiceListStudiosHandler := connect.NewUnaryHandlerSimple(
-		StudioServiceListStudiosProcedure,
-		svc.ListStudios,
-		connect.WithSchema(studioServiceMethods.ByName("ListStudios")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterStudioServiceHandler registers svc as the mavio.library.v1.StudioService implementation
+// on server.
+func RegisterStudioServiceHandler(server *connect.Server, svc StudioServiceHandler) {
+	adapter := studioServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: studioServiceListStudiosSpec(), Handler: adapter.listStudios},
+		connect.Method{Spec: studioServiceGetStudioSpec(), Handler: adapter.getStudio},
+		connect.Method{Spec: studioServiceUpdateStudioSpec(), Handler: adapter.updateStudio},
+		connect.Method{Spec: studioServiceMergeStudiosSpec(), Handler: adapter.mergeStudios},
+		connect.Method{Spec: studioServiceDeleteStudioSpec(), Handler: adapter.deleteStudio},
 	)
-	studioServiceGetStudioHandler := connect.NewUnaryHandlerSimple(
-		StudioServiceGetStudioProcedure,
-		svc.GetStudio,
-		connect.WithSchema(studioServiceMethods.ByName("GetStudio")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	studioServiceUpdateStudioHandler := connect.NewUnaryHandlerSimple(
-		StudioServiceUpdateStudioProcedure,
-		svc.UpdateStudio,
-		connect.WithSchema(studioServiceMethods.ByName("UpdateStudio")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	studioServiceMergeStudiosHandler := connect.NewUnaryHandlerSimple(
-		StudioServiceMergeStudiosProcedure,
-		svc.MergeStudios,
-		connect.WithSchema(studioServiceMethods.ByName("MergeStudios")),
-		connect.WithHandlerOptions(opts...),
-	)
-	studioServiceDeleteStudioHandler := connect.NewUnaryHandlerSimple(
-		StudioServiceDeleteStudioProcedure,
-		svc.DeleteStudio,
-		connect.WithSchema(studioServiceMethods.ByName("DeleteStudio")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.library.v1.StudioService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case StudioServiceListStudiosProcedure:
-			studioServiceListStudiosHandler.ServeHTTP(w, r)
-		case StudioServiceGetStudioProcedure:
-			studioServiceGetStudioHandler.ServeHTTP(w, r)
-		case StudioServiceUpdateStudioProcedure:
-			studioServiceUpdateStudioHandler.ServeHTTP(w, r)
-		case StudioServiceMergeStudiosProcedure:
-			studioServiceMergeStudiosHandler.ServeHTTP(w, r)
-		case StudioServiceDeleteStudioProcedure:
-			studioServiceDeleteStudioHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedStudioServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedStudioServiceHandler struct{}
 
 func (UnimplementedStudioServiceHandler) ListStudios(context.Context, *v1.ListStudiosRequest) (*v1.ListStudiosResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.StudioService.ListStudios is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.StudioService.ListStudios is not implemented")
 }
 
 func (UnimplementedStudioServiceHandler) GetStudio(context.Context, *v1.GetStudioRequest) (*v1.GetStudioResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.StudioService.GetStudio is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.StudioService.GetStudio is not implemented")
 }
 
 func (UnimplementedStudioServiceHandler) UpdateStudio(context.Context, *v1.UpdateStudioRequest) (*v1.UpdateStudioResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.StudioService.UpdateStudio is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.StudioService.UpdateStudio is not implemented")
 }
 
 func (UnimplementedStudioServiceHandler) MergeStudios(context.Context, *v1.MergeStudiosRequest) (*v1.MergeStudiosResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.StudioService.MergeStudios is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.StudioService.MergeStudios is not implemented")
 }
 
 func (UnimplementedStudioServiceHandler) DeleteStudio(context.Context, *v1.DeleteStudioRequest) (*v1.DeleteStudioResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.StudioService.DeleteStudio is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.StudioService.DeleteStudio is not implemented")
+}
+
+type studioServiceClient struct {
+	client *connect.Client
+}
+
+func (c *studioServiceClient) ListStudios(ctx context.Context, req *v1.ListStudiosRequest) (*v1.ListStudiosResponse, error) {
+	var res v1.ListStudiosResponse
+	if err := c.client.CallUnary(ctx, studioServiceListStudiosSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *studioServiceClient) GetStudio(ctx context.Context, req *v1.GetStudioRequest) (*v1.GetStudioResponse, error) {
+	var res v1.GetStudioResponse
+	if err := c.client.CallUnary(ctx, studioServiceGetStudioSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *studioServiceClient) UpdateStudio(ctx context.Context, req *v1.UpdateStudioRequest) (*v1.UpdateStudioResponse, error) {
+	var res v1.UpdateStudioResponse
+	if err := c.client.CallUnary(ctx, studioServiceUpdateStudioSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *studioServiceClient) MergeStudios(ctx context.Context, req *v1.MergeStudiosRequest) (*v1.MergeStudiosResponse, error) {
+	var res v1.MergeStudiosResponse
+	if err := c.client.CallUnary(ctx, studioServiceMergeStudiosSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *studioServiceClient) DeleteStudio(ctx context.Context, req *v1.DeleteStudioRequest) (*v1.DeleteStudioResponse, error) {
+	var res v1.DeleteStudioResponse
+	if err := c.client.CallUnary(ctx, studioServiceDeleteStudioSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type studioServiceHandler struct{ svc StudioServiceHandler }
+
+func (h studioServiceHandler) listStudios(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListStudiosRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListStudios(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h studioServiceHandler) getStudio(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetStudioRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetStudio(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h studioServiceHandler) updateStudio(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateStudioRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateStudio(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h studioServiceHandler) mergeStudios(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.MergeStudiosRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.MergeStudios(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h studioServiceHandler) deleteStudio(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteStudioRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteStudio(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

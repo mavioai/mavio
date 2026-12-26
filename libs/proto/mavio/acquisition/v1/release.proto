@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.acquisition.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 
 // ReleaseService searches the indexers of the indexer provider plugins for
@@ -13,6 +14,7 @@ service ReleaseService {
   // configured.
   rpc ListIndexers(ListIndexersRequest) returns (ListIndexersResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/indexers"};
   }
   // SearchReleases searches indexers for a movie, series, season or episode
   // of the library (a series season by season, but its specials), by the IDs and numbers each indexer can search by and else by
@@ -20,6 +22,10 @@ service ReleaseService {
   // releases when given neither.
   rpc SearchReleases(SearchReleasesRequest) returns (SearchReleasesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {
+      post: "/v1/releases:search"
+      body: "*"
+    };
   }
   // StreamSearchReleases searches as SearchReleases does, answering each
   // time an indexer has answered with all the releases found so far,

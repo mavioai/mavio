@@ -5,49 +5,81 @@
 package pluginv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// IndexerProviderServiceName is the fully-qualified name of the IndexerProviderService service.
 	IndexerProviderServiceName = "mavio.plugin.v1.IndexerProviderService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// IndexerProviderServiceListDefinitionsProcedure is the fully-qualified name of the
+	// IndexerProviderServiceListDefinitionsProcedure is the procedure name of the
 	// IndexerProviderService's ListDefinitions RPC.
 	IndexerProviderServiceListDefinitionsProcedure = "/mavio.plugin.v1.IndexerProviderService/ListDefinitions"
-	// IndexerProviderServiceListIndexersProcedure is the fully-qualified name of the
-	// IndexerProviderService's ListIndexers RPC.
+	// IndexerProviderServiceListIndexersProcedure is the procedure name of the IndexerProviderService's
+	// ListIndexers RPC.
 	IndexerProviderServiceListIndexersProcedure = "/mavio.plugin.v1.IndexerProviderService/ListIndexers"
-	// IndexerProviderServiceTestIndexerProcedure is the fully-qualified name of the
-	// IndexerProviderService's TestIndexer RPC.
+	// IndexerProviderServiceTestIndexerProcedure is the procedure name of the IndexerProviderService's
+	// TestIndexer RPC.
 	IndexerProviderServiceTestIndexerProcedure = "/mavio.plugin.v1.IndexerProviderService/TestIndexer"
-	// IndexerProviderServiceSearchReleasesProcedure is the fully-qualified name of the
+	// IndexerProviderServiceSearchReleasesProcedure is the procedure name of the
 	// IndexerProviderService's SearchReleases RPC.
 	IndexerProviderServiceSearchReleasesProcedure = "/mavio.plugin.v1.IndexerProviderService/SearchReleases"
-	// IndexerProviderServiceGetReleaseFileProcedure is the fully-qualified name of the
+	// IndexerProviderServiceGetReleaseFileProcedure is the procedure name of the
 	// IndexerProviderService's GetReleaseFile RPC.
 	IndexerProviderServiceGetReleaseFileProcedure = "/mavio.plugin.v1.IndexerProviderService/GetReleaseFile"
+)
+
+var (
+	indexerProviderServiceListDefinitionsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_indexer_proto.Services().ByName("IndexerProviderService").Methods().ByName("ListDefinitions"),
+			Procedure:        IndexerProviderServiceListDefinitionsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	indexerProviderServiceListIndexersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_indexer_proto.Services().ByName("IndexerProviderService").Methods().ByName("ListIndexers"),
+			Procedure:        IndexerProviderServiceListIndexersProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	indexerProviderServiceTestIndexerSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_indexer_proto.Services().ByName("IndexerProviderService").Methods().ByName("TestIndexer"),
+			Procedure:  IndexerProviderServiceTestIndexerProcedure,
+		}
+	})
+	indexerProviderServiceSearchReleasesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_indexer_proto.Services().ByName("IndexerProviderService").Methods().ByName("SearchReleases"),
+			Procedure:        IndexerProviderServiceSearchReleasesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	indexerProviderServiceGetReleaseFileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_indexer_proto.Services().ByName("IndexerProviderService").Methods().ByName("GetReleaseFile"),
+			Procedure:  IndexerProviderServiceGetReleaseFileProcedure,
+		}
+	})
 )
 
 // IndexerProviderServiceClient is a client for the mavio.plugin.v1.IndexerProviderService service.
@@ -69,104 +101,10 @@ type IndexerProviderServiceClient interface {
 }
 
 // NewIndexerProviderServiceClient constructs a client for the
-// mavio.plugin.v1.IndexerProviderService service. By default, it uses the Connect protocol with the
-// binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To use the
-// gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewIndexerProviderServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) IndexerProviderServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	indexerProviderServiceMethods := v1.File_mavio_plugin_v1_indexer_proto.Services().ByName("IndexerProviderService").Methods()
-	return &indexerProviderServiceClient{
-		listDefinitions: connect.NewClient[v1.ListDefinitionsRequest, v1.ListDefinitionsResponse](
-			httpClient,
-			baseURL+IndexerProviderServiceListDefinitionsProcedure,
-			connect.WithSchema(indexerProviderServiceMethods.ByName("ListDefinitions")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listIndexers: connect.NewClient[v1.ListIndexersRequest, v1.ListIndexersResponse](
-			httpClient,
-			baseURL+IndexerProviderServiceListIndexersProcedure,
-			connect.WithSchema(indexerProviderServiceMethods.ByName("ListIndexers")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		testIndexer: connect.NewClient[v1.TestIndexerRequest, v1.TestIndexerResponse](
-			httpClient,
-			baseURL+IndexerProviderServiceTestIndexerProcedure,
-			connect.WithSchema(indexerProviderServiceMethods.ByName("TestIndexer")),
-			connect.WithClientOptions(opts...),
-		),
-		searchReleases: connect.NewClient[v1.SearchReleasesRequest, v1.SearchReleasesResponse](
-			httpClient,
-			baseURL+IndexerProviderServiceSearchReleasesProcedure,
-			connect.WithSchema(indexerProviderServiceMethods.ByName("SearchReleases")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getReleaseFile: connect.NewClient[v1.GetReleaseFileRequest, v1.GetReleaseFileResponse](
-			httpClient,
-			baseURL+IndexerProviderServiceGetReleaseFileProcedure,
-			connect.WithSchema(indexerProviderServiceMethods.ByName("GetReleaseFile")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// indexerProviderServiceClient implements IndexerProviderServiceClient.
-type indexerProviderServiceClient struct {
-	listDefinitions *connect.Client[v1.ListDefinitionsRequest, v1.ListDefinitionsResponse]
-	listIndexers    *connect.Client[v1.ListIndexersRequest, v1.ListIndexersResponse]
-	testIndexer     *connect.Client[v1.TestIndexerRequest, v1.TestIndexerResponse]
-	searchReleases  *connect.Client[v1.SearchReleasesRequest, v1.SearchReleasesResponse]
-	getReleaseFile  *connect.Client[v1.GetReleaseFileRequest, v1.GetReleaseFileResponse]
-}
-
-// ListDefinitions calls mavio.plugin.v1.IndexerProviderService.ListDefinitions.
-func (c *indexerProviderServiceClient) ListDefinitions(ctx context.Context, req *v1.ListDefinitionsRequest) (*v1.ListDefinitionsResponse, error) {
-	response, err := c.listDefinitions.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListIndexers calls mavio.plugin.v1.IndexerProviderService.ListIndexers.
-func (c *indexerProviderServiceClient) ListIndexers(ctx context.Context, req *v1.ListIndexersRequest) (*v1.ListIndexersResponse, error) {
-	response, err := c.listIndexers.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// TestIndexer calls mavio.plugin.v1.IndexerProviderService.TestIndexer.
-func (c *indexerProviderServiceClient) TestIndexer(ctx context.Context, req *v1.TestIndexerRequest) (*v1.TestIndexerResponse, error) {
-	response, err := c.testIndexer.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SearchReleases calls mavio.plugin.v1.IndexerProviderService.SearchReleases.
-func (c *indexerProviderServiceClient) SearchReleases(ctx context.Context, req *v1.SearchReleasesRequest) (*v1.SearchReleasesResponse, error) {
-	response, err := c.searchReleases.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetReleaseFile calls mavio.plugin.v1.IndexerProviderService.GetReleaseFile.
-func (c *indexerProviderServiceClient) GetReleaseFile(ctx context.Context, req *v1.GetReleaseFileRequest) (*v1.GetReleaseFileResponse, error) {
-	response, err := c.getReleaseFile.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// mavio.plugin.v1.IndexerProviderService service. Multiple service clients may share a single
+// connect.Client.
+func NewIndexerProviderServiceClient(client *connect.Client) IndexerProviderServiceClient {
+	return &indexerProviderServiceClient{client: client}
 }
 
 // IndexerProviderServiceHandler is an implementation of the mavio.plugin.v1.IndexerProviderService
@@ -188,83 +126,144 @@ type IndexerProviderServiceHandler interface {
 	GetReleaseFile(context.Context, *v1.GetReleaseFileRequest) (*v1.GetReleaseFileResponse, error)
 }
 
-// NewIndexerProviderServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewIndexerProviderServiceHandler(svc IndexerProviderServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	indexerProviderServiceMethods := v1.File_mavio_plugin_v1_indexer_proto.Services().ByName("IndexerProviderService").Methods()
-	indexerProviderServiceListDefinitionsHandler := connect.NewUnaryHandlerSimple(
-		IndexerProviderServiceListDefinitionsProcedure,
-		svc.ListDefinitions,
-		connect.WithSchema(indexerProviderServiceMethods.ByName("ListDefinitions")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterIndexerProviderServiceHandler registers svc as the mavio.plugin.v1.IndexerProviderService
+// implementation on server.
+func RegisterIndexerProviderServiceHandler(server *connect.Server, svc IndexerProviderServiceHandler) {
+	adapter := indexerProviderServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: indexerProviderServiceListDefinitionsSpec(), Handler: adapter.listDefinitions},
+		connect.Method{Spec: indexerProviderServiceListIndexersSpec(), Handler: adapter.listIndexers},
+		connect.Method{Spec: indexerProviderServiceTestIndexerSpec(), Handler: adapter.testIndexer},
+		connect.Method{Spec: indexerProviderServiceSearchReleasesSpec(), Handler: adapter.searchReleases},
+		connect.Method{Spec: indexerProviderServiceGetReleaseFileSpec(), Handler: adapter.getReleaseFile},
 	)
-	indexerProviderServiceListIndexersHandler := connect.NewUnaryHandlerSimple(
-		IndexerProviderServiceListIndexersProcedure,
-		svc.ListIndexers,
-		connect.WithSchema(indexerProviderServiceMethods.ByName("ListIndexers")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	indexerProviderServiceTestIndexerHandler := connect.NewUnaryHandlerSimple(
-		IndexerProviderServiceTestIndexerProcedure,
-		svc.TestIndexer,
-		connect.WithSchema(indexerProviderServiceMethods.ByName("TestIndexer")),
-		connect.WithHandlerOptions(opts...),
-	)
-	indexerProviderServiceSearchReleasesHandler := connect.NewUnaryHandlerSimple(
-		IndexerProviderServiceSearchReleasesProcedure,
-		svc.SearchReleases,
-		connect.WithSchema(indexerProviderServiceMethods.ByName("SearchReleases")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	indexerProviderServiceGetReleaseFileHandler := connect.NewUnaryHandlerSimple(
-		IndexerProviderServiceGetReleaseFileProcedure,
-		svc.GetReleaseFile,
-		connect.WithSchema(indexerProviderServiceMethods.ByName("GetReleaseFile")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.plugin.v1.IndexerProviderService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case IndexerProviderServiceListDefinitionsProcedure:
-			indexerProviderServiceListDefinitionsHandler.ServeHTTP(w, r)
-		case IndexerProviderServiceListIndexersProcedure:
-			indexerProviderServiceListIndexersHandler.ServeHTTP(w, r)
-		case IndexerProviderServiceTestIndexerProcedure:
-			indexerProviderServiceTestIndexerHandler.ServeHTTP(w, r)
-		case IndexerProviderServiceSearchReleasesProcedure:
-			indexerProviderServiceSearchReleasesHandler.ServeHTTP(w, r)
-		case IndexerProviderServiceGetReleaseFileProcedure:
-			indexerProviderServiceGetReleaseFileHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedIndexerProviderServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedIndexerProviderServiceHandler struct{}
 
 func (UnimplementedIndexerProviderServiceHandler) ListDefinitions(context.Context, *v1.ListDefinitionsRequest) (*v1.ListDefinitionsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.IndexerProviderService.ListDefinitions is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.IndexerProviderService.ListDefinitions is not implemented")
 }
 
 func (UnimplementedIndexerProviderServiceHandler) ListIndexers(context.Context, *v1.ListIndexersRequest) (*v1.ListIndexersResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.IndexerProviderService.ListIndexers is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.IndexerProviderService.ListIndexers is not implemented")
 }
 
 func (UnimplementedIndexerProviderServiceHandler) TestIndexer(context.Context, *v1.TestIndexerRequest) (*v1.TestIndexerResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.IndexerProviderService.TestIndexer is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.IndexerProviderService.TestIndexer is not implemented")
 }
 
 func (UnimplementedIndexerProviderServiceHandler) SearchReleases(context.Context, *v1.SearchReleasesRequest) (*v1.SearchReleasesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.IndexerProviderService.SearchReleases is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.IndexerProviderService.SearchReleases is not implemented")
 }
 
 func (UnimplementedIndexerProviderServiceHandler) GetReleaseFile(context.Context, *v1.GetReleaseFileRequest) (*v1.GetReleaseFileResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.IndexerProviderService.GetReleaseFile is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.IndexerProviderService.GetReleaseFile is not implemented")
+}
+
+type indexerProviderServiceClient struct {
+	client *connect.Client
+}
+
+func (c *indexerProviderServiceClient) ListDefinitions(ctx context.Context, req *v1.ListDefinitionsRequest) (*v1.ListDefinitionsResponse, error) {
+	var res v1.ListDefinitionsResponse
+	if err := c.client.CallUnary(ctx, indexerProviderServiceListDefinitionsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *indexerProviderServiceClient) ListIndexers(ctx context.Context, req *v1.ListIndexersRequest) (*v1.ListIndexersResponse, error) {
+	var res v1.ListIndexersResponse
+	if err := c.client.CallUnary(ctx, indexerProviderServiceListIndexersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *indexerProviderServiceClient) TestIndexer(ctx context.Context, req *v1.TestIndexerRequest) (*v1.TestIndexerResponse, error) {
+	var res v1.TestIndexerResponse
+	if err := c.client.CallUnary(ctx, indexerProviderServiceTestIndexerSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *indexerProviderServiceClient) SearchReleases(ctx context.Context, req *v1.SearchReleasesRequest) (*v1.SearchReleasesResponse, error) {
+	var res v1.SearchReleasesResponse
+	if err := c.client.CallUnary(ctx, indexerProviderServiceSearchReleasesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *indexerProviderServiceClient) GetReleaseFile(ctx context.Context, req *v1.GetReleaseFileRequest) (*v1.GetReleaseFileResponse, error) {
+	var res v1.GetReleaseFileResponse
+	if err := c.client.CallUnary(ctx, indexerProviderServiceGetReleaseFileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type indexerProviderServiceHandler struct{ svc IndexerProviderServiceHandler }
+
+func (h indexerProviderServiceHandler) listDefinitions(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListDefinitionsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListDefinitions(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h indexerProviderServiceHandler) listIndexers(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListIndexersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListIndexers(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h indexerProviderServiceHandler) testIndexer(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.TestIndexerRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.TestIndexer(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h indexerProviderServiceHandler) searchReleases(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SearchReleasesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SearchReleases(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h indexerProviderServiceHandler) getReleaseFile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetReleaseFileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetReleaseFile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

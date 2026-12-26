@@ -9,6 +9,7 @@ package systemv1
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -4357,7 +4358,7 @@ var File_mavio_system_v1_plugin_proto protoreflect.FileDescriptor
 
 const file_mavio_system_v1_plugin_proto_rawDesc = "" +
 	"\n" +
-	"\x1cmavio/system/v1/plugin.proto\x12\x0fmavio.system.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1fmavio/plugin/v1/container.proto\x1a\x1cmavio/plugin/v1/plugin.proto\"\xbe\x01\n" +
+	"\x1cmavio/system/v1/plugin.proto\x12\x0fmavio.system.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1fmavio/plugin/v1/container.proto\x1a\x1cmavio/plugin/v1/plugin.proto\"\xbe\x01\n" +
 	"\x06Plugin\x125\n" +
 	"\bmanifest\x18\x01 \x01(\v2\x19.mavio.plugin.v1.ManifestR\bmanifest\x122\n" +
 	"\x05state\x18\x02 \x01(\x0e2\x1c.mavio.system.v1.PluginStateR\x05state\x12\x14\n" +
@@ -4511,24 +4512,24 @@ const file_mavio_system_v1_plugin_proto_rawDesc = "" +
 	"\x12PLUGIN_STATE_READY\x10\x01\x12\x1d\n" +
 	"\x19PLUGIN_STATE_UNCONFIGURED\x10\x02\x12\x17\n" +
 	"\x13PLUGIN_STATE_FAILED\x10\x03\x12\x19\n" +
-	"\x15PLUGIN_STATE_DISABLED\x10\x042\xe6\r\n" +
-	"\x17PluginManagementService\x12]\n" +
-	"\vListPlugins\x12#.mavio.system.v1.ListPluginsRequest\x1a$.mavio.system.v1.ListPluginsResponse\"\x03\x90\x02\x01\x12i\n" +
-	"\x0fGetPluginConfig\x12'.mavio.system.v1.GetPluginConfigRequest\x1a(.mavio.system.v1.GetPluginConfigResponse\"\x03\x90\x02\x01\x12d\n" +
-	"\x0fSetPluginConfig\x12'.mavio.system.v1.SetPluginConfigRequest\x1a(.mavio.system.v1.SetPluginConfigResponse\x12\x81\x01\n" +
-	"\x17ListPluginConfigOptions\x12/.mavio.system.v1.ListPluginConfigOptionsRequest\x1a0.mavio.system.v1.ListPluginConfigOptionsResponse\"\x03\x90\x02\x01\x12o\n" +
-	"\x11GetPluginCatalogs\x12).mavio.system.v1.GetPluginCatalogsRequest\x1a*.mavio.system.v1.GetPluginCatalogsResponse\"\x03\x90\x02\x01\x12x\n" +
-	"\x14UpdatePluginCatalogs\x12,.mavio.system.v1.UpdatePluginCatalogsRequest\x1a-.mavio.system.v1.UpdatePluginCatalogsResponse\"\x03\x90\x02\x02\x12r\n" +
-	"\x12ListCatalogPlugins\x12*.mavio.system.v1.ListCatalogPluginsRequest\x1a+.mavio.system.v1.ListCatalogPluginsResponse\"\x03\x90\x02\x01\x12^\n" +
-	"\rInstallPlugin\x12%.mavio.system.v1.InstallPluginRequest\x1a&.mavio.system.v1.InstallPluginResponse\x12d\n" +
-	"\x0fUninstallPlugin\x12'.mavio.system.v1.UninstallPluginRequest\x1a(.mavio.system.v1.UninstallPluginResponse\x12g\n" +
-	"\x10SetPluginEnabled\x12(.mavio.system.v1.SetPluginEnabledRequest\x1a).mavio.system.v1.SetPluginEnabledResponse\x12^\n" +
-	"\rRestartPlugin\x12%.mavio.system.v1.RestartPluginRequest\x1a&.mavio.system.v1.RestartPluginResponse\x12u\n" +
-	"\x13GetContainerRuntime\x12+.mavio.system.v1.GetContainerRuntimeRequest\x1a,.mavio.system.v1.GetContainerRuntimeResponse\"\x03\x90\x02\x01\x12x\n" +
-	"\x14ListPluginContainers\x12,.mavio.system.v1.ListPluginContainersRequest\x1a-.mavio.system.v1.ListPluginContainersResponse\"\x03\x90\x02\x01\x12m\n" +
-	"\x12SetPluginContainer\x12*.mavio.system.v1.SetPluginContainerRequest\x1a+.mavio.system.v1.SetPluginContainerResponse\x12f\n" +
-	"\x0eListContainers\x12&.mavio.system.v1.ListContainersRequest\x1a'.mavio.system.v1.ListContainersResponse\"\x03\x90\x02\x01\x12a\n" +
-	"\x0eSetPluginProxy\x12&.mavio.system.v1.SetPluginProxyRequest\x1a'.mavio.system.v1.SetPluginProxyResponseB\xc5\x01\n" +
+	"\x15PLUGIN_STATE_DISABLED\x10\x042\xd6\x12\n" +
+	"\x17PluginManagementService\x12p\n" +
+	"\vListPlugins\x12#.mavio.system.v1.ListPluginsRequest\x1a$.mavio.system.v1.ListPluginsResponse\"\x16\x82\xd3\xe4\x93\x02\r\x12\v/v1/plugins\x90\x02\x01\x12\x8f\x01\n" +
+	"\x0fGetPluginConfig\x12'.mavio.system.v1.GetPluginConfigRequest\x1a(.mavio.system.v1.GetPluginConfigResponse\")\x82\xd3\xe4\x93\x02 \x12\x1e/v1/plugins/{plugin_id}/config\x90\x02\x01\x12\x8f\x01\n" +
+	"\x0fSetPluginConfig\x12'.mavio.system.v1.SetPluginConfigRequest\x1a(.mavio.system.v1.SetPluginConfigResponse\")\x82\xd3\xe4\x93\x02#:\x01*\x1a\x1e/v1/plugins/{plugin_id}/config\x12\xaf\x01\n" +
+	"\x17ListPluginConfigOptions\x12/.mavio.system.v1.ListPluginConfigOptionsRequest\x1a0.mavio.system.v1.ListPluginConfigOptionsResponse\"1\x82\xd3\xe4\x93\x02(\x12&/v1/plugins/{plugin_id}/config/options\x90\x02\x01\x12\x8a\x01\n" +
+	"\x11GetPluginCatalogs\x12).mavio.system.v1.GetPluginCatalogsRequest\x1a*.mavio.system.v1.GetPluginCatalogsResponse\"\x1e\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/plugin-catalogs\x90\x02\x01\x12\x96\x01\n" +
+	"\x14UpdatePluginCatalogs\x12,.mavio.system.v1.UpdatePluginCatalogsRequest\x1a-.mavio.system.v1.UpdatePluginCatalogsResponse\"!\x82\xd3\xe4\x93\x02\x18:\x01*\x1a\x13/v1/plugin-catalogs\x90\x02\x02\x12\x95\x01\n" +
+	"\x12ListCatalogPlugins\x12*.mavio.system.v1.ListCatalogPluginsRequest\x1a+.mavio.system.v1.ListCatalogPluginsResponse\"&\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/plugin-catalogs/plugins\x90\x02\x01\x12\x8a\x01\n" +
+	"\rInstallPlugin\x12%.mavio.system.v1.InstallPluginRequest\x1a&.mavio.system.v1.InstallPluginResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/plugins/{plugin_id}:install\x12\x85\x01\n" +
+	"\x0fUninstallPlugin\x12'.mavio.system.v1.UninstallPluginRequest\x1a(.mavio.system.v1.UninstallPluginResponse\"\x1f\x82\xd3\xe4\x93\x02\x19*\x17/v1/plugins/{plugin_id}\x12\x96\x01\n" +
+	"\x10SetPluginEnabled\x12(.mavio.system.v1.SetPluginEnabledRequest\x1a).mavio.system.v1.SetPluginEnabledResponse\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/v1/plugins/{plugin_id}:setEnabled\x12\x8a\x01\n" +
+	"\rRestartPlugin\x12%.mavio.system.v1.RestartPluginRequest\x1a&.mavio.system.v1.RestartPluginResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/plugins/{plugin_id}:restart\x12\x9a\x01\n" +
+	"\x13GetContainerRuntime\x12+.mavio.system.v1.GetContainerRuntimeRequest\x1a,.mavio.system.v1.GetContainerRuntimeResponse\"(\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/system/containers/runtime\x90\x02\x01\x12\xa2\x01\n" +
+	"\x14ListPluginContainers\x12,.mavio.system.v1.ListPluginContainersRequest\x1a-.mavio.system.v1.ListPluginContainersResponse\"-\x82\xd3\xe4\x93\x02$\x12\"/v1/plugins/{plugin_id}/containers\x90\x02\x01\x12\xa3\x01\n" +
+	"\x12SetPluginContainer\x12*.mavio.system.v1.SetPluginContainerRequest\x1a+.mavio.system.v1.SetPluginContainerResponse\"4\x82\xd3\xe4\x93\x02.:\x01*\x1a)/v1/plugins/{plugin_id}/containers/{name}\x12\x83\x01\n" +
+	"\x0eListContainers\x12&.mavio.system.v1.ListContainersRequest\x1a'.mavio.system.v1.ListContainersResponse\" \x82\xd3\xe4\x93\x02\x17\x12\x15/v1/system/containers\x90\x02\x01\x12\x8b\x01\n" +
+	"\x0eSetPluginProxy\x12&.mavio.system.v1.SetPluginProxyRequest\x1a'.mavio.system.v1.SetPluginProxyResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\x1a\x1d/v1/plugins/{plugin_id}/proxyB\xc5\x01\n" +
 	"\x13com.mavio.system.v1B\vPluginProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1;systemv1\xa2\x02\x03MSX\xaa\x02\x0fMavio.System.V1\xca\x02\x0fMavio\\System\\V1\xe2\x02\x1bMavio\\System\\V1\\GPBMetadata\xea\x02\x11Mavio::System::V1b\beditionsp\xe8\a"
 
 var file_mavio_system_v1_plugin_proto_enumTypes = make([]protoimpl.EnumInfo, 1)

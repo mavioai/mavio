@@ -12,6 +12,7 @@ import (
 	v13 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/playback/v1"
 	v12 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -3615,7 +3616,7 @@ var File_mavio_session_v1_session_proto protoreflect.FileDescriptor
 
 const file_mavio_session_v1_session_proto_rawDesc = "" +
 	"\n" +
-	"\x1emavio/session/v1/session.proto\x12\x10mavio.session.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1emavio/library/v1/library.proto\x1a mavio/playback/v1/playback.proto\x1a\x1fmavio/session/v1/syncplay.proto\x1a\x1emavio/system/v1/activity.proto\x1a\x1cmavio/system/v1/plugin.proto\x1a\x18mavio/user/v1/user.proto\"\x12\n" +
+	"\x1emavio/session/v1/session.proto\x12\x10mavio.session.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1emavio/library/v1/library.proto\x1a mavio/playback/v1/playback.proto\x1a\x1fmavio/session/v1/syncplay.proto\x1a\x1emavio/system/v1/activity.proto\x1a\x1cmavio/system/v1/plugin.proto\x1a\x18mavio/user/v1/user.proto\"\x12\n" +
 	"\x10SubscribeRequest\"B\n" +
 	"\x11SubscribeResponse\x12-\n" +
 	"\x05event\x18\x01 \x01(\v2\x17.mavio.session.v1.EventR\x05event\"\xdd\x06\n" +
@@ -3749,11 +3750,11 @@ const file_mavio_session_v1_session_proto_rawDesc = "" +
 	"\x17PLAY_STATE_COMMAND_NEXT\x10\x04\x12\x1f\n" +
 	"\x1bPLAY_STATE_COMMAND_PREVIOUS\x10\x052f\n" +
 	"\fEventService\x12V\n" +
-	"\tSubscribe\x12\".mavio.session.v1.SubscribeRequest\x1a#.mavio.session.v1.SubscribeResponse0\x012\xb2\x02\n" +
-	"\x0eSessionService\x12b\n" +
-	"\fListSessions\x12%.mavio.session.v1.ListSessionsRequest\x1a&.mavio.session.v1.ListSessionsResponse\"\x03\x90\x02\x01\x12`\n" +
-	"\rRevokeSession\x12&.mavio.session.v1.RevokeSessionRequest\x1a'.mavio.session.v1.RevokeSessionResponse\x12Z\n" +
-	"\vSendCommand\x12$.mavio.session.v1.SendCommandRequest\x1a%.mavio.session.v1.SendCommandResponseB\xcd\x01\n" +
+	"\tSubscribe\x12\".mavio.session.v1.SubscribeRequest\x1a#.mavio.session.v1.SubscribeResponse0\x012\x94\x03\n" +
+	"\x0eSessionService\x12v\n" +
+	"\fListSessions\x12%.mavio.session.v1.ListSessionsRequest\x1a&.mavio.session.v1.ListSessionsResponse\"\x17\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/sessions\x90\x02\x01\x12{\n" +
+	"\rRevokeSession\x12&.mavio.session.v1.RevokeSessionRequest\x1a'.mavio.session.v1.RevokeSessionResponse\"\x19\x82\xd3\xe4\x93\x02\x13*\x11/v1/sessions/{id}\x12\x8c\x01\n" +
+	"\vSendCommand\x12$.mavio.session.v1.SendCommandRequest\x1a%.mavio.session.v1.SendCommandResponse\"0\x82\xd3\xe4\x93\x02*:\x01*\"%/v1/sessions/{session_id}:sendCommandB\xcd\x01\n" +
 	"\x14com.mavio.session.v1B\fSessionProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/session/v1;sessionv1\xa2\x02\x03MSX\xaa\x02\x10Mavio.Session.V1\xca\x02\x10Mavio\\Session\\V1\xe2\x02\x1cMavio\\Session\\V1\\GPBMetadata\xea\x02\x12Mavio::Session::V1b\beditionsp\xe8\a"
 
 var file_mavio_session_v1_session_proto_enumTypes = make([]protoimpl.EnumInfo, 2)

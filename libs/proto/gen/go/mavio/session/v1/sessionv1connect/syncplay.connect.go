@@ -5,83 +5,198 @@
 package sessionv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/session/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// SyncPlayServiceName is the fully-qualified name of the SyncPlayService service.
 	SyncPlayServiceName = "mavio.session.v1.SyncPlayService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// SyncPlayServiceGetTimeProcedure is the fully-qualified name of the SyncPlayService's GetTime RPC.
+	// SyncPlayServiceGetTimeProcedure is the procedure name of the SyncPlayService's GetTime RPC.
 	SyncPlayServiceGetTimeProcedure = "/mavio.session.v1.SyncPlayService/GetTime"
-	// SyncPlayServiceListGroupsProcedure is the fully-qualified name of the SyncPlayService's
-	// ListGroups RPC.
+	// SyncPlayServiceListGroupsProcedure is the procedure name of the SyncPlayService's ListGroups RPC.
 	SyncPlayServiceListGroupsProcedure = "/mavio.session.v1.SyncPlayService/ListGroups"
-	// SyncPlayServiceCreateGroupProcedure is the fully-qualified name of the SyncPlayService's
-	// CreateGroup RPC.
+	// SyncPlayServiceCreateGroupProcedure is the procedure name of the SyncPlayService's CreateGroup
+	// RPC.
 	SyncPlayServiceCreateGroupProcedure = "/mavio.session.v1.SyncPlayService/CreateGroup"
-	// SyncPlayServiceJoinGroupProcedure is the fully-qualified name of the SyncPlayService's JoinGroup
-	// RPC.
+	// SyncPlayServiceJoinGroupProcedure is the procedure name of the SyncPlayService's JoinGroup RPC.
 	SyncPlayServiceJoinGroupProcedure = "/mavio.session.v1.SyncPlayService/JoinGroup"
-	// SyncPlayServiceLeaveGroupProcedure is the fully-qualified name of the SyncPlayService's
-	// LeaveGroup RPC.
+	// SyncPlayServiceLeaveGroupProcedure is the procedure name of the SyncPlayService's LeaveGroup RPC.
 	SyncPlayServiceLeaveGroupProcedure = "/mavio.session.v1.SyncPlayService/LeaveGroup"
-	// SyncPlayServiceSetQueueProcedure is the fully-qualified name of the SyncPlayService's SetQueue
-	// RPC.
+	// SyncPlayServiceSetQueueProcedure is the procedure name of the SyncPlayService's SetQueue RPC.
 	SyncPlayServiceSetQueueProcedure = "/mavio.session.v1.SyncPlayService/SetQueue"
-	// SyncPlayServicePauseProcedure is the fully-qualified name of the SyncPlayService's Pause RPC.
+	// SyncPlayServicePauseProcedure is the procedure name of the SyncPlayService's Pause RPC.
 	SyncPlayServicePauseProcedure = "/mavio.session.v1.SyncPlayService/Pause"
-	// SyncPlayServiceUnpauseProcedure is the fully-qualified name of the SyncPlayService's Unpause RPC.
+	// SyncPlayServiceUnpauseProcedure is the procedure name of the SyncPlayService's Unpause RPC.
 	SyncPlayServiceUnpauseProcedure = "/mavio.session.v1.SyncPlayService/Unpause"
-	// SyncPlayServiceSeekProcedure is the fully-qualified name of the SyncPlayService's Seek RPC.
+	// SyncPlayServiceSeekProcedure is the procedure name of the SyncPlayService's Seek RPC.
 	SyncPlayServiceSeekProcedure = "/mavio.session.v1.SyncPlayService/Seek"
-	// SyncPlayServiceStopProcedure is the fully-qualified name of the SyncPlayService's Stop RPC.
+	// SyncPlayServiceStopProcedure is the procedure name of the SyncPlayService's Stop RPC.
 	SyncPlayServiceStopProcedure = "/mavio.session.v1.SyncPlayService/Stop"
-	// SyncPlayServiceNextItemProcedure is the fully-qualified name of the SyncPlayService's NextItem
-	// RPC.
+	// SyncPlayServiceNextItemProcedure is the procedure name of the SyncPlayService's NextItem RPC.
 	SyncPlayServiceNextItemProcedure = "/mavio.session.v1.SyncPlayService/NextItem"
-	// SyncPlayServicePreviousItemProcedure is the fully-qualified name of the SyncPlayService's
-	// PreviousItem RPC.
+	// SyncPlayServicePreviousItemProcedure is the procedure name of the SyncPlayService's PreviousItem
+	// RPC.
 	SyncPlayServicePreviousItemProcedure = "/mavio.session.v1.SyncPlayService/PreviousItem"
-	// SyncPlayServiceAddToQueueProcedure is the fully-qualified name of the SyncPlayService's
-	// AddToQueue RPC.
+	// SyncPlayServiceAddToQueueProcedure is the procedure name of the SyncPlayService's AddToQueue RPC.
 	SyncPlayServiceAddToQueueProcedure = "/mavio.session.v1.SyncPlayService/AddToQueue"
-	// SyncPlayServiceRemoveFromQueueProcedure is the fully-qualified name of the SyncPlayService's
+	// SyncPlayServiceRemoveFromQueueProcedure is the procedure name of the SyncPlayService's
 	// RemoveFromQueue RPC.
 	SyncPlayServiceRemoveFromQueueProcedure = "/mavio.session.v1.SyncPlayService/RemoveFromQueue"
-	// SyncPlayServiceMoveQueueEntryProcedure is the fully-qualified name of the SyncPlayService's
+	// SyncPlayServiceMoveQueueEntryProcedure is the procedure name of the SyncPlayService's
 	// MoveQueueEntry RPC.
 	SyncPlayServiceMoveQueueEntryProcedure = "/mavio.session.v1.SyncPlayService/MoveQueueEntry"
-	// SyncPlayServiceSetCurrentEntryProcedure is the fully-qualified name of the SyncPlayService's
+	// SyncPlayServiceSetCurrentEntryProcedure is the procedure name of the SyncPlayService's
 	// SetCurrentEntry RPC.
 	SyncPlayServiceSetCurrentEntryProcedure = "/mavio.session.v1.SyncPlayService/SetCurrentEntry"
-	// SyncPlayServiceReportStateProcedure is the fully-qualified name of the SyncPlayService's
-	// ReportState RPC.
+	// SyncPlayServiceReportStateProcedure is the procedure name of the SyncPlayService's ReportState
+	// RPC.
 	SyncPlayServiceReportStateProcedure = "/mavio.session.v1.SyncPlayService/ReportState"
-	// SyncPlayServiceReportPingProcedure is the fully-qualified name of the SyncPlayService's
-	// ReportPing RPC.
+	// SyncPlayServiceReportPingProcedure is the procedure name of the SyncPlayService's ReportPing RPC.
 	SyncPlayServiceReportPingProcedure = "/mavio.session.v1.SyncPlayService/ReportPing"
+)
+
+var (
+	syncPlayServiceGetTimeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("GetTime"),
+			Procedure:        SyncPlayServiceGetTimeProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	syncPlayServiceListGroupsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("ListGroups"),
+			Procedure:        SyncPlayServiceListGroupsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	syncPlayServiceCreateGroupSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("CreateGroup"),
+			Procedure:  SyncPlayServiceCreateGroupProcedure,
+		}
+	})
+	syncPlayServiceJoinGroupSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("JoinGroup"),
+			Procedure:  SyncPlayServiceJoinGroupProcedure,
+		}
+	})
+	syncPlayServiceLeaveGroupSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("LeaveGroup"),
+			Procedure:  SyncPlayServiceLeaveGroupProcedure,
+		}
+	})
+	syncPlayServiceSetQueueSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("SetQueue"),
+			Procedure:  SyncPlayServiceSetQueueProcedure,
+		}
+	})
+	syncPlayServicePauseSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("Pause"),
+			Procedure:  SyncPlayServicePauseProcedure,
+		}
+	})
+	syncPlayServiceUnpauseSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("Unpause"),
+			Procedure:  SyncPlayServiceUnpauseProcedure,
+		}
+	})
+	syncPlayServiceSeekSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("Seek"),
+			Procedure:  SyncPlayServiceSeekProcedure,
+		}
+	})
+	syncPlayServiceStopSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("Stop"),
+			Procedure:  SyncPlayServiceStopProcedure,
+		}
+	})
+	syncPlayServiceNextItemSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("NextItem"),
+			Procedure:  SyncPlayServiceNextItemProcedure,
+		}
+	})
+	syncPlayServicePreviousItemSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("PreviousItem"),
+			Procedure:  SyncPlayServicePreviousItemProcedure,
+		}
+	})
+	syncPlayServiceAddToQueueSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("AddToQueue"),
+			Procedure:  SyncPlayServiceAddToQueueProcedure,
+		}
+	})
+	syncPlayServiceRemoveFromQueueSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("RemoveFromQueue"),
+			Procedure:  SyncPlayServiceRemoveFromQueueProcedure,
+		}
+	})
+	syncPlayServiceMoveQueueEntrySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("MoveQueueEntry"),
+			Procedure:  SyncPlayServiceMoveQueueEntryProcedure,
+		}
+	})
+	syncPlayServiceSetCurrentEntrySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("SetCurrentEntry"),
+			Procedure:  SyncPlayServiceSetCurrentEntryProcedure,
+		}
+	})
+	syncPlayServiceReportStateSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("ReportState"),
+			Procedure:  SyncPlayServiceReportStateProcedure,
+		}
+	})
+	syncPlayServiceReportPingSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods().ByName("ReportPing"),
+			Procedure:  SyncPlayServiceReportPingProcedure,
+		}
+	})
 )
 
 // SyncPlayServiceClient is a client for the mavio.session.v1.SyncPlayService service.
@@ -127,312 +242,10 @@ type SyncPlayServiceClient interface {
 	ReportPing(context.Context, *v1.ReportPingRequest) (*v1.ReportPingResponse, error)
 }
 
-// NewSyncPlayServiceClient constructs a client for the mavio.session.v1.SyncPlayService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewSyncPlayServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) SyncPlayServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	syncPlayServiceMethods := v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods()
-	return &syncPlayServiceClient{
-		getTime: connect.NewClient[v1.GetTimeRequest, v1.GetTimeResponse](
-			httpClient,
-			baseURL+SyncPlayServiceGetTimeProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("GetTime")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listGroups: connect.NewClient[v1.ListGroupsRequest, v1.ListGroupsResponse](
-			httpClient,
-			baseURL+SyncPlayServiceListGroupsProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("ListGroups")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		createGroup: connect.NewClient[v1.CreateGroupRequest, v1.CreateGroupResponse](
-			httpClient,
-			baseURL+SyncPlayServiceCreateGroupProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("CreateGroup")),
-			connect.WithClientOptions(opts...),
-		),
-		joinGroup: connect.NewClient[v1.JoinGroupRequest, v1.JoinGroupResponse](
-			httpClient,
-			baseURL+SyncPlayServiceJoinGroupProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("JoinGroup")),
-			connect.WithClientOptions(opts...),
-		),
-		leaveGroup: connect.NewClient[v1.LeaveGroupRequest, v1.LeaveGroupResponse](
-			httpClient,
-			baseURL+SyncPlayServiceLeaveGroupProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("LeaveGroup")),
-			connect.WithClientOptions(opts...),
-		),
-		setQueue: connect.NewClient[v1.SetQueueRequest, v1.SetQueueResponse](
-			httpClient,
-			baseURL+SyncPlayServiceSetQueueProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("SetQueue")),
-			connect.WithClientOptions(opts...),
-		),
-		pause: connect.NewClient[v1.PauseRequest, v1.PauseResponse](
-			httpClient,
-			baseURL+SyncPlayServicePauseProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("Pause")),
-			connect.WithClientOptions(opts...),
-		),
-		unpause: connect.NewClient[v1.UnpauseRequest, v1.UnpauseResponse](
-			httpClient,
-			baseURL+SyncPlayServiceUnpauseProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("Unpause")),
-			connect.WithClientOptions(opts...),
-		),
-		seek: connect.NewClient[v1.SeekRequest, v1.SeekResponse](
-			httpClient,
-			baseURL+SyncPlayServiceSeekProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("Seek")),
-			connect.WithClientOptions(opts...),
-		),
-		stop: connect.NewClient[v1.StopRequest, v1.StopResponse](
-			httpClient,
-			baseURL+SyncPlayServiceStopProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("Stop")),
-			connect.WithClientOptions(opts...),
-		),
-		nextItem: connect.NewClient[v1.NextItemRequest, v1.NextItemResponse](
-			httpClient,
-			baseURL+SyncPlayServiceNextItemProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("NextItem")),
-			connect.WithClientOptions(opts...),
-		),
-		previousItem: connect.NewClient[v1.PreviousItemRequest, v1.PreviousItemResponse](
-			httpClient,
-			baseURL+SyncPlayServicePreviousItemProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("PreviousItem")),
-			connect.WithClientOptions(opts...),
-		),
-		addToQueue: connect.NewClient[v1.AddToQueueRequest, v1.AddToQueueResponse](
-			httpClient,
-			baseURL+SyncPlayServiceAddToQueueProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("AddToQueue")),
-			connect.WithClientOptions(opts...),
-		),
-		removeFromQueue: connect.NewClient[v1.RemoveFromQueueRequest, v1.RemoveFromQueueResponse](
-			httpClient,
-			baseURL+SyncPlayServiceRemoveFromQueueProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("RemoveFromQueue")),
-			connect.WithClientOptions(opts...),
-		),
-		moveQueueEntry: connect.NewClient[v1.MoveQueueEntryRequest, v1.MoveQueueEntryResponse](
-			httpClient,
-			baseURL+SyncPlayServiceMoveQueueEntryProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("MoveQueueEntry")),
-			connect.WithClientOptions(opts...),
-		),
-		setCurrentEntry: connect.NewClient[v1.SetCurrentEntryRequest, v1.SetCurrentEntryResponse](
-			httpClient,
-			baseURL+SyncPlayServiceSetCurrentEntryProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("SetCurrentEntry")),
-			connect.WithClientOptions(opts...),
-		),
-		reportState: connect.NewClient[v1.ReportStateRequest, v1.ReportStateResponse](
-			httpClient,
-			baseURL+SyncPlayServiceReportStateProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("ReportState")),
-			connect.WithClientOptions(opts...),
-		),
-		reportPing: connect.NewClient[v1.ReportPingRequest, v1.ReportPingResponse](
-			httpClient,
-			baseURL+SyncPlayServiceReportPingProcedure,
-			connect.WithSchema(syncPlayServiceMethods.ByName("ReportPing")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// syncPlayServiceClient implements SyncPlayServiceClient.
-type syncPlayServiceClient struct {
-	getTime         *connect.Client[v1.GetTimeRequest, v1.GetTimeResponse]
-	listGroups      *connect.Client[v1.ListGroupsRequest, v1.ListGroupsResponse]
-	createGroup     *connect.Client[v1.CreateGroupRequest, v1.CreateGroupResponse]
-	joinGroup       *connect.Client[v1.JoinGroupRequest, v1.JoinGroupResponse]
-	leaveGroup      *connect.Client[v1.LeaveGroupRequest, v1.LeaveGroupResponse]
-	setQueue        *connect.Client[v1.SetQueueRequest, v1.SetQueueResponse]
-	pause           *connect.Client[v1.PauseRequest, v1.PauseResponse]
-	unpause         *connect.Client[v1.UnpauseRequest, v1.UnpauseResponse]
-	seek            *connect.Client[v1.SeekRequest, v1.SeekResponse]
-	stop            *connect.Client[v1.StopRequest, v1.StopResponse]
-	nextItem        *connect.Client[v1.NextItemRequest, v1.NextItemResponse]
-	previousItem    *connect.Client[v1.PreviousItemRequest, v1.PreviousItemResponse]
-	addToQueue      *connect.Client[v1.AddToQueueRequest, v1.AddToQueueResponse]
-	removeFromQueue *connect.Client[v1.RemoveFromQueueRequest, v1.RemoveFromQueueResponse]
-	moveQueueEntry  *connect.Client[v1.MoveQueueEntryRequest, v1.MoveQueueEntryResponse]
-	setCurrentEntry *connect.Client[v1.SetCurrentEntryRequest, v1.SetCurrentEntryResponse]
-	reportState     *connect.Client[v1.ReportStateRequest, v1.ReportStateResponse]
-	reportPing      *connect.Client[v1.ReportPingRequest, v1.ReportPingResponse]
-}
-
-// GetTime calls mavio.session.v1.SyncPlayService.GetTime.
-func (c *syncPlayServiceClient) GetTime(ctx context.Context, req *v1.GetTimeRequest) (*v1.GetTimeResponse, error) {
-	response, err := c.getTime.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListGroups calls mavio.session.v1.SyncPlayService.ListGroups.
-func (c *syncPlayServiceClient) ListGroups(ctx context.Context, req *v1.ListGroupsRequest) (*v1.ListGroupsResponse, error) {
-	response, err := c.listGroups.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateGroup calls mavio.session.v1.SyncPlayService.CreateGroup.
-func (c *syncPlayServiceClient) CreateGroup(ctx context.Context, req *v1.CreateGroupRequest) (*v1.CreateGroupResponse, error) {
-	response, err := c.createGroup.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// JoinGroup calls mavio.session.v1.SyncPlayService.JoinGroup.
-func (c *syncPlayServiceClient) JoinGroup(ctx context.Context, req *v1.JoinGroupRequest) (*v1.JoinGroupResponse, error) {
-	response, err := c.joinGroup.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// LeaveGroup calls mavio.session.v1.SyncPlayService.LeaveGroup.
-func (c *syncPlayServiceClient) LeaveGroup(ctx context.Context, req *v1.LeaveGroupRequest) (*v1.LeaveGroupResponse, error) {
-	response, err := c.leaveGroup.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetQueue calls mavio.session.v1.SyncPlayService.SetQueue.
-func (c *syncPlayServiceClient) SetQueue(ctx context.Context, req *v1.SetQueueRequest) (*v1.SetQueueResponse, error) {
-	response, err := c.setQueue.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// Pause calls mavio.session.v1.SyncPlayService.Pause.
-func (c *syncPlayServiceClient) Pause(ctx context.Context, req *v1.PauseRequest) (*v1.PauseResponse, error) {
-	response, err := c.pause.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// Unpause calls mavio.session.v1.SyncPlayService.Unpause.
-func (c *syncPlayServiceClient) Unpause(ctx context.Context, req *v1.UnpauseRequest) (*v1.UnpauseResponse, error) {
-	response, err := c.unpause.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// Seek calls mavio.session.v1.SyncPlayService.Seek.
-func (c *syncPlayServiceClient) Seek(ctx context.Context, req *v1.SeekRequest) (*v1.SeekResponse, error) {
-	response, err := c.seek.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// Stop calls mavio.session.v1.SyncPlayService.Stop.
-func (c *syncPlayServiceClient) Stop(ctx context.Context, req *v1.StopRequest) (*v1.StopResponse, error) {
-	response, err := c.stop.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// NextItem calls mavio.session.v1.SyncPlayService.NextItem.
-func (c *syncPlayServiceClient) NextItem(ctx context.Context, req *v1.NextItemRequest) (*v1.NextItemResponse, error) {
-	response, err := c.nextItem.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// PreviousItem calls mavio.session.v1.SyncPlayService.PreviousItem.
-func (c *syncPlayServiceClient) PreviousItem(ctx context.Context, req *v1.PreviousItemRequest) (*v1.PreviousItemResponse, error) {
-	response, err := c.previousItem.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AddToQueue calls mavio.session.v1.SyncPlayService.AddToQueue.
-func (c *syncPlayServiceClient) AddToQueue(ctx context.Context, req *v1.AddToQueueRequest) (*v1.AddToQueueResponse, error) {
-	response, err := c.addToQueue.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RemoveFromQueue calls mavio.session.v1.SyncPlayService.RemoveFromQueue.
-func (c *syncPlayServiceClient) RemoveFromQueue(ctx context.Context, req *v1.RemoveFromQueueRequest) (*v1.RemoveFromQueueResponse, error) {
-	response, err := c.removeFromQueue.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// MoveQueueEntry calls mavio.session.v1.SyncPlayService.MoveQueueEntry.
-func (c *syncPlayServiceClient) MoveQueueEntry(ctx context.Context, req *v1.MoveQueueEntryRequest) (*v1.MoveQueueEntryResponse, error) {
-	response, err := c.moveQueueEntry.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetCurrentEntry calls mavio.session.v1.SyncPlayService.SetCurrentEntry.
-func (c *syncPlayServiceClient) SetCurrentEntry(ctx context.Context, req *v1.SetCurrentEntryRequest) (*v1.SetCurrentEntryResponse, error) {
-	response, err := c.setCurrentEntry.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ReportState calls mavio.session.v1.SyncPlayService.ReportState.
-func (c *syncPlayServiceClient) ReportState(ctx context.Context, req *v1.ReportStateRequest) (*v1.ReportStateResponse, error) {
-	response, err := c.reportState.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ReportPing calls mavio.session.v1.SyncPlayService.ReportPing.
-func (c *syncPlayServiceClient) ReportPing(ctx context.Context, req *v1.ReportPingRequest) (*v1.ReportPingResponse, error) {
-	response, err := c.reportPing.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewSyncPlayServiceClient constructs a client for the mavio.session.v1.SyncPlayService service.
+// Multiple service clients may share a single connect.Client.
+func NewSyncPlayServiceClient(client *connect.Client) SyncPlayServiceClient {
+	return &syncPlayServiceClient{client: client}
 }
 
 // SyncPlayServiceHandler is an implementation of the mavio.session.v1.SyncPlayService service.
@@ -478,238 +291,469 @@ type SyncPlayServiceHandler interface {
 	ReportPing(context.Context, *v1.ReportPingRequest) (*v1.ReportPingResponse, error)
 }
 
-// NewSyncPlayServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewSyncPlayServiceHandler(svc SyncPlayServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	syncPlayServiceMethods := v1.File_mavio_session_v1_syncplay_proto.Services().ByName("SyncPlayService").Methods()
-	syncPlayServiceGetTimeHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServiceGetTimeProcedure,
-		svc.GetTime,
-		connect.WithSchema(syncPlayServiceMethods.ByName("GetTime")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterSyncPlayServiceHandler registers svc as the mavio.session.v1.SyncPlayService
+// implementation on server.
+func RegisterSyncPlayServiceHandler(server *connect.Server, svc SyncPlayServiceHandler) {
+	adapter := syncPlayServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: syncPlayServiceGetTimeSpec(), Handler: adapter.getTime},
+		connect.Method{Spec: syncPlayServiceListGroupsSpec(), Handler: adapter.listGroups},
+		connect.Method{Spec: syncPlayServiceCreateGroupSpec(), Handler: adapter.createGroup},
+		connect.Method{Spec: syncPlayServiceJoinGroupSpec(), Handler: adapter.joinGroup},
+		connect.Method{Spec: syncPlayServiceLeaveGroupSpec(), Handler: adapter.leaveGroup},
+		connect.Method{Spec: syncPlayServiceSetQueueSpec(), Handler: adapter.setQueue},
+		connect.Method{Spec: syncPlayServicePauseSpec(), Handler: adapter.pause},
+		connect.Method{Spec: syncPlayServiceUnpauseSpec(), Handler: adapter.unpause},
+		connect.Method{Spec: syncPlayServiceSeekSpec(), Handler: adapter.seek},
+		connect.Method{Spec: syncPlayServiceStopSpec(), Handler: adapter.stop},
+		connect.Method{Spec: syncPlayServiceNextItemSpec(), Handler: adapter.nextItem},
+		connect.Method{Spec: syncPlayServicePreviousItemSpec(), Handler: adapter.previousItem},
+		connect.Method{Spec: syncPlayServiceAddToQueueSpec(), Handler: adapter.addToQueue},
+		connect.Method{Spec: syncPlayServiceRemoveFromQueueSpec(), Handler: adapter.removeFromQueue},
+		connect.Method{Spec: syncPlayServiceMoveQueueEntrySpec(), Handler: adapter.moveQueueEntry},
+		connect.Method{Spec: syncPlayServiceSetCurrentEntrySpec(), Handler: adapter.setCurrentEntry},
+		connect.Method{Spec: syncPlayServiceReportStateSpec(), Handler: adapter.reportState},
+		connect.Method{Spec: syncPlayServiceReportPingSpec(), Handler: adapter.reportPing},
 	)
-	syncPlayServiceListGroupsHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServiceListGroupsProcedure,
-		svc.ListGroups,
-		connect.WithSchema(syncPlayServiceMethods.ByName("ListGroups")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	syncPlayServiceCreateGroupHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServiceCreateGroupProcedure,
-		svc.CreateGroup,
-		connect.WithSchema(syncPlayServiceMethods.ByName("CreateGroup")),
-		connect.WithHandlerOptions(opts...),
-	)
-	syncPlayServiceJoinGroupHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServiceJoinGroupProcedure,
-		svc.JoinGroup,
-		connect.WithSchema(syncPlayServiceMethods.ByName("JoinGroup")),
-		connect.WithHandlerOptions(opts...),
-	)
-	syncPlayServiceLeaveGroupHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServiceLeaveGroupProcedure,
-		svc.LeaveGroup,
-		connect.WithSchema(syncPlayServiceMethods.ByName("LeaveGroup")),
-		connect.WithHandlerOptions(opts...),
-	)
-	syncPlayServiceSetQueueHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServiceSetQueueProcedure,
-		svc.SetQueue,
-		connect.WithSchema(syncPlayServiceMethods.ByName("SetQueue")),
-		connect.WithHandlerOptions(opts...),
-	)
-	syncPlayServicePauseHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServicePauseProcedure,
-		svc.Pause,
-		connect.WithSchema(syncPlayServiceMethods.ByName("Pause")),
-		connect.WithHandlerOptions(opts...),
-	)
-	syncPlayServiceUnpauseHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServiceUnpauseProcedure,
-		svc.Unpause,
-		connect.WithSchema(syncPlayServiceMethods.ByName("Unpause")),
-		connect.WithHandlerOptions(opts...),
-	)
-	syncPlayServiceSeekHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServiceSeekProcedure,
-		svc.Seek,
-		connect.WithSchema(syncPlayServiceMethods.ByName("Seek")),
-		connect.WithHandlerOptions(opts...),
-	)
-	syncPlayServiceStopHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServiceStopProcedure,
-		svc.Stop,
-		connect.WithSchema(syncPlayServiceMethods.ByName("Stop")),
-		connect.WithHandlerOptions(opts...),
-	)
-	syncPlayServiceNextItemHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServiceNextItemProcedure,
-		svc.NextItem,
-		connect.WithSchema(syncPlayServiceMethods.ByName("NextItem")),
-		connect.WithHandlerOptions(opts...),
-	)
-	syncPlayServicePreviousItemHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServicePreviousItemProcedure,
-		svc.PreviousItem,
-		connect.WithSchema(syncPlayServiceMethods.ByName("PreviousItem")),
-		connect.WithHandlerOptions(opts...),
-	)
-	syncPlayServiceAddToQueueHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServiceAddToQueueProcedure,
-		svc.AddToQueue,
-		connect.WithSchema(syncPlayServiceMethods.ByName("AddToQueue")),
-		connect.WithHandlerOptions(opts...),
-	)
-	syncPlayServiceRemoveFromQueueHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServiceRemoveFromQueueProcedure,
-		svc.RemoveFromQueue,
-		connect.WithSchema(syncPlayServiceMethods.ByName("RemoveFromQueue")),
-		connect.WithHandlerOptions(opts...),
-	)
-	syncPlayServiceMoveQueueEntryHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServiceMoveQueueEntryProcedure,
-		svc.MoveQueueEntry,
-		connect.WithSchema(syncPlayServiceMethods.ByName("MoveQueueEntry")),
-		connect.WithHandlerOptions(opts...),
-	)
-	syncPlayServiceSetCurrentEntryHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServiceSetCurrentEntryProcedure,
-		svc.SetCurrentEntry,
-		connect.WithSchema(syncPlayServiceMethods.ByName("SetCurrentEntry")),
-		connect.WithHandlerOptions(opts...),
-	)
-	syncPlayServiceReportStateHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServiceReportStateProcedure,
-		svc.ReportState,
-		connect.WithSchema(syncPlayServiceMethods.ByName("ReportState")),
-		connect.WithHandlerOptions(opts...),
-	)
-	syncPlayServiceReportPingHandler := connect.NewUnaryHandlerSimple(
-		SyncPlayServiceReportPingProcedure,
-		svc.ReportPing,
-		connect.WithSchema(syncPlayServiceMethods.ByName("ReportPing")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.session.v1.SyncPlayService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case SyncPlayServiceGetTimeProcedure:
-			syncPlayServiceGetTimeHandler.ServeHTTP(w, r)
-		case SyncPlayServiceListGroupsProcedure:
-			syncPlayServiceListGroupsHandler.ServeHTTP(w, r)
-		case SyncPlayServiceCreateGroupProcedure:
-			syncPlayServiceCreateGroupHandler.ServeHTTP(w, r)
-		case SyncPlayServiceJoinGroupProcedure:
-			syncPlayServiceJoinGroupHandler.ServeHTTP(w, r)
-		case SyncPlayServiceLeaveGroupProcedure:
-			syncPlayServiceLeaveGroupHandler.ServeHTTP(w, r)
-		case SyncPlayServiceSetQueueProcedure:
-			syncPlayServiceSetQueueHandler.ServeHTTP(w, r)
-		case SyncPlayServicePauseProcedure:
-			syncPlayServicePauseHandler.ServeHTTP(w, r)
-		case SyncPlayServiceUnpauseProcedure:
-			syncPlayServiceUnpauseHandler.ServeHTTP(w, r)
-		case SyncPlayServiceSeekProcedure:
-			syncPlayServiceSeekHandler.ServeHTTP(w, r)
-		case SyncPlayServiceStopProcedure:
-			syncPlayServiceStopHandler.ServeHTTP(w, r)
-		case SyncPlayServiceNextItemProcedure:
-			syncPlayServiceNextItemHandler.ServeHTTP(w, r)
-		case SyncPlayServicePreviousItemProcedure:
-			syncPlayServicePreviousItemHandler.ServeHTTP(w, r)
-		case SyncPlayServiceAddToQueueProcedure:
-			syncPlayServiceAddToQueueHandler.ServeHTTP(w, r)
-		case SyncPlayServiceRemoveFromQueueProcedure:
-			syncPlayServiceRemoveFromQueueHandler.ServeHTTP(w, r)
-		case SyncPlayServiceMoveQueueEntryProcedure:
-			syncPlayServiceMoveQueueEntryHandler.ServeHTTP(w, r)
-		case SyncPlayServiceSetCurrentEntryProcedure:
-			syncPlayServiceSetCurrentEntryHandler.ServeHTTP(w, r)
-		case SyncPlayServiceReportStateProcedure:
-			syncPlayServiceReportStateHandler.ServeHTTP(w, r)
-		case SyncPlayServiceReportPingProcedure:
-			syncPlayServiceReportPingHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedSyncPlayServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedSyncPlayServiceHandler struct{}
 
 func (UnimplementedSyncPlayServiceHandler) GetTime(context.Context, *v1.GetTimeRequest) (*v1.GetTimeResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.GetTime is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.GetTime is not implemented")
 }
 
 func (UnimplementedSyncPlayServiceHandler) ListGroups(context.Context, *v1.ListGroupsRequest) (*v1.ListGroupsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.ListGroups is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.ListGroups is not implemented")
 }
 
 func (UnimplementedSyncPlayServiceHandler) CreateGroup(context.Context, *v1.CreateGroupRequest) (*v1.CreateGroupResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.CreateGroup is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.CreateGroup is not implemented")
 }
 
 func (UnimplementedSyncPlayServiceHandler) JoinGroup(context.Context, *v1.JoinGroupRequest) (*v1.JoinGroupResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.JoinGroup is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.JoinGroup is not implemented")
 }
 
 func (UnimplementedSyncPlayServiceHandler) LeaveGroup(context.Context, *v1.LeaveGroupRequest) (*v1.LeaveGroupResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.LeaveGroup is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.LeaveGroup is not implemented")
 }
 
 func (UnimplementedSyncPlayServiceHandler) SetQueue(context.Context, *v1.SetQueueRequest) (*v1.SetQueueResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.SetQueue is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.SetQueue is not implemented")
 }
 
 func (UnimplementedSyncPlayServiceHandler) Pause(context.Context, *v1.PauseRequest) (*v1.PauseResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.Pause is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.Pause is not implemented")
 }
 
 func (UnimplementedSyncPlayServiceHandler) Unpause(context.Context, *v1.UnpauseRequest) (*v1.UnpauseResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.Unpause is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.Unpause is not implemented")
 }
 
 func (UnimplementedSyncPlayServiceHandler) Seek(context.Context, *v1.SeekRequest) (*v1.SeekResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.Seek is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.Seek is not implemented")
 }
 
 func (UnimplementedSyncPlayServiceHandler) Stop(context.Context, *v1.StopRequest) (*v1.StopResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.Stop is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.Stop is not implemented")
 }
 
 func (UnimplementedSyncPlayServiceHandler) NextItem(context.Context, *v1.NextItemRequest) (*v1.NextItemResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.NextItem is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.NextItem is not implemented")
 }
 
 func (UnimplementedSyncPlayServiceHandler) PreviousItem(context.Context, *v1.PreviousItemRequest) (*v1.PreviousItemResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.PreviousItem is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.PreviousItem is not implemented")
 }
 
 func (UnimplementedSyncPlayServiceHandler) AddToQueue(context.Context, *v1.AddToQueueRequest) (*v1.AddToQueueResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.AddToQueue is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.AddToQueue is not implemented")
 }
 
 func (UnimplementedSyncPlayServiceHandler) RemoveFromQueue(context.Context, *v1.RemoveFromQueueRequest) (*v1.RemoveFromQueueResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.RemoveFromQueue is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.RemoveFromQueue is not implemented")
 }
 
 func (UnimplementedSyncPlayServiceHandler) MoveQueueEntry(context.Context, *v1.MoveQueueEntryRequest) (*v1.MoveQueueEntryResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.MoveQueueEntry is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.MoveQueueEntry is not implemented")
 }
 
 func (UnimplementedSyncPlayServiceHandler) SetCurrentEntry(context.Context, *v1.SetCurrentEntryRequest) (*v1.SetCurrentEntryResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.SetCurrentEntry is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.SetCurrentEntry is not implemented")
 }
 
 func (UnimplementedSyncPlayServiceHandler) ReportState(context.Context, *v1.ReportStateRequest) (*v1.ReportStateResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.ReportState is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.ReportState is not implemented")
 }
 
 func (UnimplementedSyncPlayServiceHandler) ReportPing(context.Context, *v1.ReportPingRequest) (*v1.ReportPingResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SyncPlayService.ReportPing is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SyncPlayService.ReportPing is not implemented")
+}
+
+type syncPlayServiceClient struct {
+	client *connect.Client
+}
+
+func (c *syncPlayServiceClient) GetTime(ctx context.Context, req *v1.GetTimeRequest) (*v1.GetTimeResponse, error) {
+	var res v1.GetTimeResponse
+	if err := c.client.CallUnary(ctx, syncPlayServiceGetTimeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *syncPlayServiceClient) ListGroups(ctx context.Context, req *v1.ListGroupsRequest) (*v1.ListGroupsResponse, error) {
+	var res v1.ListGroupsResponse
+	if err := c.client.CallUnary(ctx, syncPlayServiceListGroupsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *syncPlayServiceClient) CreateGroup(ctx context.Context, req *v1.CreateGroupRequest) (*v1.CreateGroupResponse, error) {
+	var res v1.CreateGroupResponse
+	if err := c.client.CallUnary(ctx, syncPlayServiceCreateGroupSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *syncPlayServiceClient) JoinGroup(ctx context.Context, req *v1.JoinGroupRequest) (*v1.JoinGroupResponse, error) {
+	var res v1.JoinGroupResponse
+	if err := c.client.CallUnary(ctx, syncPlayServiceJoinGroupSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *syncPlayServiceClient) LeaveGroup(ctx context.Context, req *v1.LeaveGroupRequest) (*v1.LeaveGroupResponse, error) {
+	var res v1.LeaveGroupResponse
+	if err := c.client.CallUnary(ctx, syncPlayServiceLeaveGroupSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *syncPlayServiceClient) SetQueue(ctx context.Context, req *v1.SetQueueRequest) (*v1.SetQueueResponse, error) {
+	var res v1.SetQueueResponse
+	if err := c.client.CallUnary(ctx, syncPlayServiceSetQueueSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *syncPlayServiceClient) Pause(ctx context.Context, req *v1.PauseRequest) (*v1.PauseResponse, error) {
+	var res v1.PauseResponse
+	if err := c.client.CallUnary(ctx, syncPlayServicePauseSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *syncPlayServiceClient) Unpause(ctx context.Context, req *v1.UnpauseRequest) (*v1.UnpauseResponse, error) {
+	var res v1.UnpauseResponse
+	if err := c.client.CallUnary(ctx, syncPlayServiceUnpauseSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *syncPlayServiceClient) Seek(ctx context.Context, req *v1.SeekRequest) (*v1.SeekResponse, error) {
+	var res v1.SeekResponse
+	if err := c.client.CallUnary(ctx, syncPlayServiceSeekSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *syncPlayServiceClient) Stop(ctx context.Context, req *v1.StopRequest) (*v1.StopResponse, error) {
+	var res v1.StopResponse
+	if err := c.client.CallUnary(ctx, syncPlayServiceStopSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *syncPlayServiceClient) NextItem(ctx context.Context, req *v1.NextItemRequest) (*v1.NextItemResponse, error) {
+	var res v1.NextItemResponse
+	if err := c.client.CallUnary(ctx, syncPlayServiceNextItemSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *syncPlayServiceClient) PreviousItem(ctx context.Context, req *v1.PreviousItemRequest) (*v1.PreviousItemResponse, error) {
+	var res v1.PreviousItemResponse
+	if err := c.client.CallUnary(ctx, syncPlayServicePreviousItemSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *syncPlayServiceClient) AddToQueue(ctx context.Context, req *v1.AddToQueueRequest) (*v1.AddToQueueResponse, error) {
+	var res v1.AddToQueueResponse
+	if err := c.client.CallUnary(ctx, syncPlayServiceAddToQueueSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *syncPlayServiceClient) RemoveFromQueue(ctx context.Context, req *v1.RemoveFromQueueRequest) (*v1.RemoveFromQueueResponse, error) {
+	var res v1.RemoveFromQueueResponse
+	if err := c.client.CallUnary(ctx, syncPlayServiceRemoveFromQueueSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *syncPlayServiceClient) MoveQueueEntry(ctx context.Context, req *v1.MoveQueueEntryRequest) (*v1.MoveQueueEntryResponse, error) {
+	var res v1.MoveQueueEntryResponse
+	if err := c.client.CallUnary(ctx, syncPlayServiceMoveQueueEntrySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *syncPlayServiceClient) SetCurrentEntry(ctx context.Context, req *v1.SetCurrentEntryRequest) (*v1.SetCurrentEntryResponse, error) {
+	var res v1.SetCurrentEntryResponse
+	if err := c.client.CallUnary(ctx, syncPlayServiceSetCurrentEntrySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *syncPlayServiceClient) ReportState(ctx context.Context, req *v1.ReportStateRequest) (*v1.ReportStateResponse, error) {
+	var res v1.ReportStateResponse
+	if err := c.client.CallUnary(ctx, syncPlayServiceReportStateSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *syncPlayServiceClient) ReportPing(ctx context.Context, req *v1.ReportPingRequest) (*v1.ReportPingResponse, error) {
+	var res v1.ReportPingResponse
+	if err := c.client.CallUnary(ctx, syncPlayServiceReportPingSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type syncPlayServiceHandler struct{ svc SyncPlayServiceHandler }
+
+func (h syncPlayServiceHandler) getTime(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetTimeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetTime(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h syncPlayServiceHandler) listGroups(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListGroupsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListGroups(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h syncPlayServiceHandler) createGroup(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateGroupRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateGroup(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h syncPlayServiceHandler) joinGroup(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.JoinGroupRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.JoinGroup(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h syncPlayServiceHandler) leaveGroup(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.LeaveGroupRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.LeaveGroup(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h syncPlayServiceHandler) setQueue(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetQueueRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetQueue(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h syncPlayServiceHandler) pause(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.PauseRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Pause(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h syncPlayServiceHandler) unpause(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UnpauseRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Unpause(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h syncPlayServiceHandler) seek(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SeekRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Seek(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h syncPlayServiceHandler) stop(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StopRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Stop(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h syncPlayServiceHandler) nextItem(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.NextItemRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.NextItem(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h syncPlayServiceHandler) previousItem(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.PreviousItemRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.PreviousItem(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h syncPlayServiceHandler) addToQueue(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AddToQueueRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AddToQueue(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h syncPlayServiceHandler) removeFromQueue(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RemoveFromQueueRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RemoveFromQueue(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h syncPlayServiceHandler) moveQueueEntry(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.MoveQueueEntryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.MoveQueueEntry(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h syncPlayServiceHandler) setCurrentEntry(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetCurrentEntryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetCurrentEntry(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h syncPlayServiceHandler) reportState(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ReportStateRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ReportState(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h syncPlayServiceHandler) reportPing(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ReportPingRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ReportPing(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.system.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 
@@ -12,14 +13,21 @@ service TaskService {
   // ListTasks lists the tasks with their last and next runs.
   rpc ListTasks(ListTasksRequest) returns (ListTasksResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/system/tasks"};
   }
   // RunTask queues a task to run now; a run already queued is not queued
   // again. One asked for while a run is running is queued, and runs after
   // it.
-  rpc RunTask(RunTaskRequest) returns (RunTaskResponse);
+  rpc RunTask(RunTaskRequest) returns (RunTaskResponse) {
+    option (google.api.http) = {
+      post: "/v1/system/tasks/{id}:run"
+      body: "*"
+    };
+  }
   // ListJobs lists the jobs of the job queue, most recently created first.
   rpc ListJobs(ListJobsRequest) returns (ListJobsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/system/jobs"};
   }
 }
 

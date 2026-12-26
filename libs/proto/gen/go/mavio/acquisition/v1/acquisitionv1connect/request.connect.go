@@ -5,81 +5,195 @@
 package acquisitionv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// RequestServiceName is the fully-qualified name of the RequestService service.
 	RequestServiceName = "mavio.acquisition.v1.RequestService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// RequestServiceCreateRequestProcedure is the fully-qualified name of the RequestService's
-	// CreateRequest RPC.
-	RequestServiceCreateRequestProcedure = "/mavio.acquisition.v1.RequestService/CreateRequest"
-	// RequestServiceListRequestsProcedure is the fully-qualified name of the RequestService's
-	// ListRequests RPC.
-	RequestServiceListRequestsProcedure = "/mavio.acquisition.v1.RequestService/ListRequests"
-	// RequestServiceGetRequestProcedure is the fully-qualified name of the RequestService's GetRequest
+	// RequestServiceCreateRequestProcedure is the procedure name of the RequestService's CreateRequest
 	// RPC.
+	RequestServiceCreateRequestProcedure = "/mavio.acquisition.v1.RequestService/CreateRequest"
+	// RequestServiceListRequestsProcedure is the procedure name of the RequestService's ListRequests
+	// RPC.
+	RequestServiceListRequestsProcedure = "/mavio.acquisition.v1.RequestService/ListRequests"
+	// RequestServiceGetRequestProcedure is the procedure name of the RequestService's GetRequest RPC.
 	RequestServiceGetRequestProcedure = "/mavio.acquisition.v1.RequestService/GetRequest"
-	// RequestServiceUpdateRequestProcedure is the fully-qualified name of the RequestService's
-	// UpdateRequest RPC.
+	// RequestServiceUpdateRequestProcedure is the procedure name of the RequestService's UpdateRequest
+	// RPC.
 	RequestServiceUpdateRequestProcedure = "/mavio.acquisition.v1.RequestService/UpdateRequest"
-	// RequestServiceDeleteRequestProcedure is the fully-qualified name of the RequestService's
-	// DeleteRequest RPC.
+	// RequestServiceDeleteRequestProcedure is the procedure name of the RequestService's DeleteRequest
+	// RPC.
 	RequestServiceDeleteRequestProcedure = "/mavio.acquisition.v1.RequestService/DeleteRequest"
-	// RequestServiceApproveRequestProcedure is the fully-qualified name of the RequestService's
+	// RequestServiceApproveRequestProcedure is the procedure name of the RequestService's
 	// ApproveRequest RPC.
 	RequestServiceApproveRequestProcedure = "/mavio.acquisition.v1.RequestService/ApproveRequest"
-	// RequestServiceDeclineRequestProcedure is the fully-qualified name of the RequestService's
+	// RequestServiceDeclineRequestProcedure is the procedure name of the RequestService's
 	// DeclineRequest RPC.
 	RequestServiceDeclineRequestProcedure = "/mavio.acquisition.v1.RequestService/DeclineRequest"
-	// RequestServiceRetryRequestProcedure is the fully-qualified name of the RequestService's
-	// RetryRequest RPC.
-	RequestServiceRetryRequestProcedure = "/mavio.acquisition.v1.RequestService/RetryRequest"
-	// RequestServiceGetQuotaProcedure is the fully-qualified name of the RequestService's GetQuota RPC.
-	RequestServiceGetQuotaProcedure = "/mavio.acquisition.v1.RequestService/GetQuota"
-	// RequestServiceBlockTitleProcedure is the fully-qualified name of the RequestService's BlockTitle
+	// RequestServiceRetryRequestProcedure is the procedure name of the RequestService's RetryRequest
 	// RPC.
+	RequestServiceRetryRequestProcedure = "/mavio.acquisition.v1.RequestService/RetryRequest"
+	// RequestServiceGetQuotaProcedure is the procedure name of the RequestService's GetQuota RPC.
+	RequestServiceGetQuotaProcedure = "/mavio.acquisition.v1.RequestService/GetQuota"
+	// RequestServiceBlockTitleProcedure is the procedure name of the RequestService's BlockTitle RPC.
 	RequestServiceBlockTitleProcedure = "/mavio.acquisition.v1.RequestService/BlockTitle"
-	// RequestServiceUnblockTitleProcedure is the fully-qualified name of the RequestService's
-	// UnblockTitle RPC.
+	// RequestServiceUnblockTitleProcedure is the procedure name of the RequestService's UnblockTitle
+	// RPC.
 	RequestServiceUnblockTitleProcedure = "/mavio.acquisition.v1.RequestService/UnblockTitle"
-	// RequestServiceListBlockedTitlesProcedure is the fully-qualified name of the RequestService's
+	// RequestServiceListBlockedTitlesProcedure is the procedure name of the RequestService's
 	// ListBlockedTitles RPC.
 	RequestServiceListBlockedTitlesProcedure = "/mavio.acquisition.v1.RequestService/ListBlockedTitles"
-	// RequestServiceBlockCollectionProcedure is the fully-qualified name of the RequestService's
+	// RequestServiceBlockCollectionProcedure is the procedure name of the RequestService's
 	// BlockCollection RPC.
 	RequestServiceBlockCollectionProcedure = "/mavio.acquisition.v1.RequestService/BlockCollection"
-	// RequestServiceUnblockCollectionProcedure is the fully-qualified name of the RequestService's
+	// RequestServiceUnblockCollectionProcedure is the procedure name of the RequestService's
 	// UnblockCollection RPC.
 	RequestServiceUnblockCollectionProcedure = "/mavio.acquisition.v1.RequestService/UnblockCollection"
-	// RequestServiceGetRequestSettingsProcedure is the fully-qualified name of the RequestService's
+	// RequestServiceGetRequestSettingsProcedure is the procedure name of the RequestService's
 	// GetRequestSettings RPC.
 	RequestServiceGetRequestSettingsProcedure = "/mavio.acquisition.v1.RequestService/GetRequestSettings"
-	// RequestServiceUpdateRequestSettingsProcedure is the fully-qualified name of the RequestService's
+	// RequestServiceUpdateRequestSettingsProcedure is the procedure name of the RequestService's
 	// UpdateRequestSettings RPC.
 	RequestServiceUpdateRequestSettingsProcedure = "/mavio.acquisition.v1.RequestService/UpdateRequestSettings"
+)
+
+var (
+	requestServiceCreateRequestSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods().ByName("CreateRequest"),
+			Procedure:  RequestServiceCreateRequestProcedure,
+		}
+	})
+	requestServiceListRequestsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods().ByName("ListRequests"),
+			Procedure:        RequestServiceListRequestsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	requestServiceGetRequestSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods().ByName("GetRequest"),
+			Procedure:        RequestServiceGetRequestProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	requestServiceUpdateRequestSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods().ByName("UpdateRequest"),
+			Procedure:        RequestServiceUpdateRequestProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	requestServiceDeleteRequestSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods().ByName("DeleteRequest"),
+			Procedure:        RequestServiceDeleteRequestProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	requestServiceApproveRequestSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods().ByName("ApproveRequest"),
+			Procedure:  RequestServiceApproveRequestProcedure,
+		}
+	})
+	requestServiceDeclineRequestSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods().ByName("DeclineRequest"),
+			Procedure:  RequestServiceDeclineRequestProcedure,
+		}
+	})
+	requestServiceRetryRequestSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods().ByName("RetryRequest"),
+			Procedure:  RequestServiceRetryRequestProcedure,
+		}
+	})
+	requestServiceGetQuotaSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods().ByName("GetQuota"),
+			Procedure:        RequestServiceGetQuotaProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	requestServiceBlockTitleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods().ByName("BlockTitle"),
+			Procedure:  RequestServiceBlockTitleProcedure,
+		}
+	})
+	requestServiceUnblockTitleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods().ByName("UnblockTitle"),
+			Procedure:        RequestServiceUnblockTitleProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	requestServiceListBlockedTitlesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods().ByName("ListBlockedTitles"),
+			Procedure:        RequestServiceListBlockedTitlesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	requestServiceBlockCollectionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods().ByName("BlockCollection"),
+			Procedure:  RequestServiceBlockCollectionProcedure,
+		}
+	})
+	requestServiceUnblockCollectionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods().ByName("UnblockCollection"),
+			Procedure:        RequestServiceUnblockCollectionProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	requestServiceGetRequestSettingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods().ByName("GetRequestSettings"),
+			Procedure:        RequestServiceGetRequestSettingsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	requestServiceUpdateRequestSettingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods().ByName("UpdateRequestSettings"),
+			Procedure:        RequestServiceUpdateRequestSettingsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
 )
 
 // RequestServiceClient is a client for the mavio.acquisition.v1.RequestService service.
@@ -140,287 +254,9 @@ type RequestServiceClient interface {
 }
 
 // NewRequestServiceClient constructs a client for the mavio.acquisition.v1.RequestService service.
-// By default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped
-// responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewRequestServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) RequestServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	requestServiceMethods := v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods()
-	return &requestServiceClient{
-		createRequest: connect.NewClient[v1.CreateRequestRequest, v1.CreateRequestResponse](
-			httpClient,
-			baseURL+RequestServiceCreateRequestProcedure,
-			connect.WithSchema(requestServiceMethods.ByName("CreateRequest")),
-			connect.WithClientOptions(opts...),
-		),
-		listRequests: connect.NewClient[v1.ListRequestsRequest, v1.ListRequestsResponse](
-			httpClient,
-			baseURL+RequestServiceListRequestsProcedure,
-			connect.WithSchema(requestServiceMethods.ByName("ListRequests")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getRequest: connect.NewClient[v1.GetRequestRequest, v1.GetRequestResponse](
-			httpClient,
-			baseURL+RequestServiceGetRequestProcedure,
-			connect.WithSchema(requestServiceMethods.ByName("GetRequest")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		updateRequest: connect.NewClient[v1.UpdateRequestRequest, v1.UpdateRequestResponse](
-			httpClient,
-			baseURL+RequestServiceUpdateRequestProcedure,
-			connect.WithSchema(requestServiceMethods.ByName("UpdateRequest")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		deleteRequest: connect.NewClient[v1.DeleteRequestRequest, v1.DeleteRequestResponse](
-			httpClient,
-			baseURL+RequestServiceDeleteRequestProcedure,
-			connect.WithSchema(requestServiceMethods.ByName("DeleteRequest")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		approveRequest: connect.NewClient[v1.ApproveRequestRequest, v1.ApproveRequestResponse](
-			httpClient,
-			baseURL+RequestServiceApproveRequestProcedure,
-			connect.WithSchema(requestServiceMethods.ByName("ApproveRequest")),
-			connect.WithClientOptions(opts...),
-		),
-		declineRequest: connect.NewClient[v1.DeclineRequestRequest, v1.DeclineRequestResponse](
-			httpClient,
-			baseURL+RequestServiceDeclineRequestProcedure,
-			connect.WithSchema(requestServiceMethods.ByName("DeclineRequest")),
-			connect.WithClientOptions(opts...),
-		),
-		retryRequest: connect.NewClient[v1.RetryRequestRequest, v1.RetryRequestResponse](
-			httpClient,
-			baseURL+RequestServiceRetryRequestProcedure,
-			connect.WithSchema(requestServiceMethods.ByName("RetryRequest")),
-			connect.WithClientOptions(opts...),
-		),
-		getQuota: connect.NewClient[v1.GetQuotaRequest, v1.GetQuotaResponse](
-			httpClient,
-			baseURL+RequestServiceGetQuotaProcedure,
-			connect.WithSchema(requestServiceMethods.ByName("GetQuota")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		blockTitle: connect.NewClient[v1.BlockTitleRequest, v1.BlockTitleResponse](
-			httpClient,
-			baseURL+RequestServiceBlockTitleProcedure,
-			connect.WithSchema(requestServiceMethods.ByName("BlockTitle")),
-			connect.WithClientOptions(opts...),
-		),
-		unblockTitle: connect.NewClient[v1.UnblockTitleRequest, v1.UnblockTitleResponse](
-			httpClient,
-			baseURL+RequestServiceUnblockTitleProcedure,
-			connect.WithSchema(requestServiceMethods.ByName("UnblockTitle")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		listBlockedTitles: connect.NewClient[v1.ListBlockedTitlesRequest, v1.ListBlockedTitlesResponse](
-			httpClient,
-			baseURL+RequestServiceListBlockedTitlesProcedure,
-			connect.WithSchema(requestServiceMethods.ByName("ListBlockedTitles")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		blockCollection: connect.NewClient[v1.BlockCollectionRequest, v1.BlockCollectionResponse](
-			httpClient,
-			baseURL+RequestServiceBlockCollectionProcedure,
-			connect.WithSchema(requestServiceMethods.ByName("BlockCollection")),
-			connect.WithClientOptions(opts...),
-		),
-		unblockCollection: connect.NewClient[v1.UnblockCollectionRequest, v1.UnblockCollectionResponse](
-			httpClient,
-			baseURL+RequestServiceUnblockCollectionProcedure,
-			connect.WithSchema(requestServiceMethods.ByName("UnblockCollection")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		getRequestSettings: connect.NewClient[v1.GetRequestSettingsRequest, v1.GetRequestSettingsResponse](
-			httpClient,
-			baseURL+RequestServiceGetRequestSettingsProcedure,
-			connect.WithSchema(requestServiceMethods.ByName("GetRequestSettings")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		updateRequestSettings: connect.NewClient[v1.UpdateRequestSettingsRequest, v1.UpdateRequestSettingsResponse](
-			httpClient,
-			baseURL+RequestServiceUpdateRequestSettingsProcedure,
-			connect.WithSchema(requestServiceMethods.ByName("UpdateRequestSettings")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// requestServiceClient implements RequestServiceClient.
-type requestServiceClient struct {
-	createRequest         *connect.Client[v1.CreateRequestRequest, v1.CreateRequestResponse]
-	listRequests          *connect.Client[v1.ListRequestsRequest, v1.ListRequestsResponse]
-	getRequest            *connect.Client[v1.GetRequestRequest, v1.GetRequestResponse]
-	updateRequest         *connect.Client[v1.UpdateRequestRequest, v1.UpdateRequestResponse]
-	deleteRequest         *connect.Client[v1.DeleteRequestRequest, v1.DeleteRequestResponse]
-	approveRequest        *connect.Client[v1.ApproveRequestRequest, v1.ApproveRequestResponse]
-	declineRequest        *connect.Client[v1.DeclineRequestRequest, v1.DeclineRequestResponse]
-	retryRequest          *connect.Client[v1.RetryRequestRequest, v1.RetryRequestResponse]
-	getQuota              *connect.Client[v1.GetQuotaRequest, v1.GetQuotaResponse]
-	blockTitle            *connect.Client[v1.BlockTitleRequest, v1.BlockTitleResponse]
-	unblockTitle          *connect.Client[v1.UnblockTitleRequest, v1.UnblockTitleResponse]
-	listBlockedTitles     *connect.Client[v1.ListBlockedTitlesRequest, v1.ListBlockedTitlesResponse]
-	blockCollection       *connect.Client[v1.BlockCollectionRequest, v1.BlockCollectionResponse]
-	unblockCollection     *connect.Client[v1.UnblockCollectionRequest, v1.UnblockCollectionResponse]
-	getRequestSettings    *connect.Client[v1.GetRequestSettingsRequest, v1.GetRequestSettingsResponse]
-	updateRequestSettings *connect.Client[v1.UpdateRequestSettingsRequest, v1.UpdateRequestSettingsResponse]
-}
-
-// CreateRequest calls mavio.acquisition.v1.RequestService.CreateRequest.
-func (c *requestServiceClient) CreateRequest(ctx context.Context, req *v1.CreateRequestRequest) (*v1.CreateRequestResponse, error) {
-	response, err := c.createRequest.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListRequests calls mavio.acquisition.v1.RequestService.ListRequests.
-func (c *requestServiceClient) ListRequests(ctx context.Context, req *v1.ListRequestsRequest) (*v1.ListRequestsResponse, error) {
-	response, err := c.listRequests.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetRequest calls mavio.acquisition.v1.RequestService.GetRequest.
-func (c *requestServiceClient) GetRequest(ctx context.Context, req *v1.GetRequestRequest) (*v1.GetRequestResponse, error) {
-	response, err := c.getRequest.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateRequest calls mavio.acquisition.v1.RequestService.UpdateRequest.
-func (c *requestServiceClient) UpdateRequest(ctx context.Context, req *v1.UpdateRequestRequest) (*v1.UpdateRequestResponse, error) {
-	response, err := c.updateRequest.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteRequest calls mavio.acquisition.v1.RequestService.DeleteRequest.
-func (c *requestServiceClient) DeleteRequest(ctx context.Context, req *v1.DeleteRequestRequest) (*v1.DeleteRequestResponse, error) {
-	response, err := c.deleteRequest.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ApproveRequest calls mavio.acquisition.v1.RequestService.ApproveRequest.
-func (c *requestServiceClient) ApproveRequest(ctx context.Context, req *v1.ApproveRequestRequest) (*v1.ApproveRequestResponse, error) {
-	response, err := c.approveRequest.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeclineRequest calls mavio.acquisition.v1.RequestService.DeclineRequest.
-func (c *requestServiceClient) DeclineRequest(ctx context.Context, req *v1.DeclineRequestRequest) (*v1.DeclineRequestResponse, error) {
-	response, err := c.declineRequest.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RetryRequest calls mavio.acquisition.v1.RequestService.RetryRequest.
-func (c *requestServiceClient) RetryRequest(ctx context.Context, req *v1.RetryRequestRequest) (*v1.RetryRequestResponse, error) {
-	response, err := c.retryRequest.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetQuota calls mavio.acquisition.v1.RequestService.GetQuota.
-func (c *requestServiceClient) GetQuota(ctx context.Context, req *v1.GetQuotaRequest) (*v1.GetQuotaResponse, error) {
-	response, err := c.getQuota.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// BlockTitle calls mavio.acquisition.v1.RequestService.BlockTitle.
-func (c *requestServiceClient) BlockTitle(ctx context.Context, req *v1.BlockTitleRequest) (*v1.BlockTitleResponse, error) {
-	response, err := c.blockTitle.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UnblockTitle calls mavio.acquisition.v1.RequestService.UnblockTitle.
-func (c *requestServiceClient) UnblockTitle(ctx context.Context, req *v1.UnblockTitleRequest) (*v1.UnblockTitleResponse, error) {
-	response, err := c.unblockTitle.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListBlockedTitles calls mavio.acquisition.v1.RequestService.ListBlockedTitles.
-func (c *requestServiceClient) ListBlockedTitles(ctx context.Context, req *v1.ListBlockedTitlesRequest) (*v1.ListBlockedTitlesResponse, error) {
-	response, err := c.listBlockedTitles.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// BlockCollection calls mavio.acquisition.v1.RequestService.BlockCollection.
-func (c *requestServiceClient) BlockCollection(ctx context.Context, req *v1.BlockCollectionRequest) (*v1.BlockCollectionResponse, error) {
-	response, err := c.blockCollection.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UnblockCollection calls mavio.acquisition.v1.RequestService.UnblockCollection.
-func (c *requestServiceClient) UnblockCollection(ctx context.Context, req *v1.UnblockCollectionRequest) (*v1.UnblockCollectionResponse, error) {
-	response, err := c.unblockCollection.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetRequestSettings calls mavio.acquisition.v1.RequestService.GetRequestSettings.
-func (c *requestServiceClient) GetRequestSettings(ctx context.Context, req *v1.GetRequestSettingsRequest) (*v1.GetRequestSettingsResponse, error) {
-	response, err := c.getRequestSettings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateRequestSettings calls mavio.acquisition.v1.RequestService.UpdateRequestSettings.
-func (c *requestServiceClient) UpdateRequestSettings(ctx context.Context, req *v1.UpdateRequestSettingsRequest) (*v1.UpdateRequestSettingsResponse, error) {
-	response, err := c.updateRequestSettings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// Multiple service clients may share a single connect.Client.
+func NewRequestServiceClient(client *connect.Client) RequestServiceClient {
+	return &requestServiceClient{client: client}
 }
 
 // RequestServiceHandler is an implementation of the mavio.acquisition.v1.RequestService service.
@@ -480,222 +316,419 @@ type RequestServiceHandler interface {
 	UpdateRequestSettings(context.Context, *v1.UpdateRequestSettingsRequest) (*v1.UpdateRequestSettingsResponse, error)
 }
 
-// NewRequestServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewRequestServiceHandler(svc RequestServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	requestServiceMethods := v1.File_mavio_acquisition_v1_request_proto.Services().ByName("RequestService").Methods()
-	requestServiceCreateRequestHandler := connect.NewUnaryHandlerSimple(
-		RequestServiceCreateRequestProcedure,
-		svc.CreateRequest,
-		connect.WithSchema(requestServiceMethods.ByName("CreateRequest")),
-		connect.WithHandlerOptions(opts...),
+// RegisterRequestServiceHandler registers svc as the mavio.acquisition.v1.RequestService
+// implementation on server.
+func RegisterRequestServiceHandler(server *connect.Server, svc RequestServiceHandler) {
+	adapter := requestServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: requestServiceCreateRequestSpec(), Handler: adapter.createRequest},
+		connect.Method{Spec: requestServiceListRequestsSpec(), Handler: adapter.listRequests},
+		connect.Method{Spec: requestServiceGetRequestSpec(), Handler: adapter.getRequest},
+		connect.Method{Spec: requestServiceUpdateRequestSpec(), Handler: adapter.updateRequest},
+		connect.Method{Spec: requestServiceDeleteRequestSpec(), Handler: adapter.deleteRequest},
+		connect.Method{Spec: requestServiceApproveRequestSpec(), Handler: adapter.approveRequest},
+		connect.Method{Spec: requestServiceDeclineRequestSpec(), Handler: adapter.declineRequest},
+		connect.Method{Spec: requestServiceRetryRequestSpec(), Handler: adapter.retryRequest},
+		connect.Method{Spec: requestServiceGetQuotaSpec(), Handler: adapter.getQuota},
+		connect.Method{Spec: requestServiceBlockTitleSpec(), Handler: adapter.blockTitle},
+		connect.Method{Spec: requestServiceUnblockTitleSpec(), Handler: adapter.unblockTitle},
+		connect.Method{Spec: requestServiceListBlockedTitlesSpec(), Handler: adapter.listBlockedTitles},
+		connect.Method{Spec: requestServiceBlockCollectionSpec(), Handler: adapter.blockCollection},
+		connect.Method{Spec: requestServiceUnblockCollectionSpec(), Handler: adapter.unblockCollection},
+		connect.Method{Spec: requestServiceGetRequestSettingsSpec(), Handler: adapter.getRequestSettings},
+		connect.Method{Spec: requestServiceUpdateRequestSettingsSpec(), Handler: adapter.updateRequestSettings},
 	)
-	requestServiceListRequestsHandler := connect.NewUnaryHandlerSimple(
-		RequestServiceListRequestsProcedure,
-		svc.ListRequests,
-		connect.WithSchema(requestServiceMethods.ByName("ListRequests")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	requestServiceGetRequestHandler := connect.NewUnaryHandlerSimple(
-		RequestServiceGetRequestProcedure,
-		svc.GetRequest,
-		connect.WithSchema(requestServiceMethods.ByName("GetRequest")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	requestServiceUpdateRequestHandler := connect.NewUnaryHandlerSimple(
-		RequestServiceUpdateRequestProcedure,
-		svc.UpdateRequest,
-		connect.WithSchema(requestServiceMethods.ByName("UpdateRequest")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	requestServiceDeleteRequestHandler := connect.NewUnaryHandlerSimple(
-		RequestServiceDeleteRequestProcedure,
-		svc.DeleteRequest,
-		connect.WithSchema(requestServiceMethods.ByName("DeleteRequest")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	requestServiceApproveRequestHandler := connect.NewUnaryHandlerSimple(
-		RequestServiceApproveRequestProcedure,
-		svc.ApproveRequest,
-		connect.WithSchema(requestServiceMethods.ByName("ApproveRequest")),
-		connect.WithHandlerOptions(opts...),
-	)
-	requestServiceDeclineRequestHandler := connect.NewUnaryHandlerSimple(
-		RequestServiceDeclineRequestProcedure,
-		svc.DeclineRequest,
-		connect.WithSchema(requestServiceMethods.ByName("DeclineRequest")),
-		connect.WithHandlerOptions(opts...),
-	)
-	requestServiceRetryRequestHandler := connect.NewUnaryHandlerSimple(
-		RequestServiceRetryRequestProcedure,
-		svc.RetryRequest,
-		connect.WithSchema(requestServiceMethods.ByName("RetryRequest")),
-		connect.WithHandlerOptions(opts...),
-	)
-	requestServiceGetQuotaHandler := connect.NewUnaryHandlerSimple(
-		RequestServiceGetQuotaProcedure,
-		svc.GetQuota,
-		connect.WithSchema(requestServiceMethods.ByName("GetQuota")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	requestServiceBlockTitleHandler := connect.NewUnaryHandlerSimple(
-		RequestServiceBlockTitleProcedure,
-		svc.BlockTitle,
-		connect.WithSchema(requestServiceMethods.ByName("BlockTitle")),
-		connect.WithHandlerOptions(opts...),
-	)
-	requestServiceUnblockTitleHandler := connect.NewUnaryHandlerSimple(
-		RequestServiceUnblockTitleProcedure,
-		svc.UnblockTitle,
-		connect.WithSchema(requestServiceMethods.ByName("UnblockTitle")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	requestServiceListBlockedTitlesHandler := connect.NewUnaryHandlerSimple(
-		RequestServiceListBlockedTitlesProcedure,
-		svc.ListBlockedTitles,
-		connect.WithSchema(requestServiceMethods.ByName("ListBlockedTitles")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	requestServiceBlockCollectionHandler := connect.NewUnaryHandlerSimple(
-		RequestServiceBlockCollectionProcedure,
-		svc.BlockCollection,
-		connect.WithSchema(requestServiceMethods.ByName("BlockCollection")),
-		connect.WithHandlerOptions(opts...),
-	)
-	requestServiceUnblockCollectionHandler := connect.NewUnaryHandlerSimple(
-		RequestServiceUnblockCollectionProcedure,
-		svc.UnblockCollection,
-		connect.WithSchema(requestServiceMethods.ByName("UnblockCollection")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	requestServiceGetRequestSettingsHandler := connect.NewUnaryHandlerSimple(
-		RequestServiceGetRequestSettingsProcedure,
-		svc.GetRequestSettings,
-		connect.WithSchema(requestServiceMethods.ByName("GetRequestSettings")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	requestServiceUpdateRequestSettingsHandler := connect.NewUnaryHandlerSimple(
-		RequestServiceUpdateRequestSettingsProcedure,
-		svc.UpdateRequestSettings,
-		connect.WithSchema(requestServiceMethods.ByName("UpdateRequestSettings")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.acquisition.v1.RequestService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case RequestServiceCreateRequestProcedure:
-			requestServiceCreateRequestHandler.ServeHTTP(w, r)
-		case RequestServiceListRequestsProcedure:
-			requestServiceListRequestsHandler.ServeHTTP(w, r)
-		case RequestServiceGetRequestProcedure:
-			requestServiceGetRequestHandler.ServeHTTP(w, r)
-		case RequestServiceUpdateRequestProcedure:
-			requestServiceUpdateRequestHandler.ServeHTTP(w, r)
-		case RequestServiceDeleteRequestProcedure:
-			requestServiceDeleteRequestHandler.ServeHTTP(w, r)
-		case RequestServiceApproveRequestProcedure:
-			requestServiceApproveRequestHandler.ServeHTTP(w, r)
-		case RequestServiceDeclineRequestProcedure:
-			requestServiceDeclineRequestHandler.ServeHTTP(w, r)
-		case RequestServiceRetryRequestProcedure:
-			requestServiceRetryRequestHandler.ServeHTTP(w, r)
-		case RequestServiceGetQuotaProcedure:
-			requestServiceGetQuotaHandler.ServeHTTP(w, r)
-		case RequestServiceBlockTitleProcedure:
-			requestServiceBlockTitleHandler.ServeHTTP(w, r)
-		case RequestServiceUnblockTitleProcedure:
-			requestServiceUnblockTitleHandler.ServeHTTP(w, r)
-		case RequestServiceListBlockedTitlesProcedure:
-			requestServiceListBlockedTitlesHandler.ServeHTTP(w, r)
-		case RequestServiceBlockCollectionProcedure:
-			requestServiceBlockCollectionHandler.ServeHTTP(w, r)
-		case RequestServiceUnblockCollectionProcedure:
-			requestServiceUnblockCollectionHandler.ServeHTTP(w, r)
-		case RequestServiceGetRequestSettingsProcedure:
-			requestServiceGetRequestSettingsHandler.ServeHTTP(w, r)
-		case RequestServiceUpdateRequestSettingsProcedure:
-			requestServiceUpdateRequestSettingsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedRequestServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedRequestServiceHandler struct{}
 
 func (UnimplementedRequestServiceHandler) CreateRequest(context.Context, *v1.CreateRequestRequest) (*v1.CreateRequestResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.RequestService.CreateRequest is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.RequestService.CreateRequest is not implemented")
 }
 
 func (UnimplementedRequestServiceHandler) ListRequests(context.Context, *v1.ListRequestsRequest) (*v1.ListRequestsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.RequestService.ListRequests is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.RequestService.ListRequests is not implemented")
 }
 
 func (UnimplementedRequestServiceHandler) GetRequest(context.Context, *v1.GetRequestRequest) (*v1.GetRequestResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.RequestService.GetRequest is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.RequestService.GetRequest is not implemented")
 }
 
 func (UnimplementedRequestServiceHandler) UpdateRequest(context.Context, *v1.UpdateRequestRequest) (*v1.UpdateRequestResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.RequestService.UpdateRequest is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.RequestService.UpdateRequest is not implemented")
 }
 
 func (UnimplementedRequestServiceHandler) DeleteRequest(context.Context, *v1.DeleteRequestRequest) (*v1.DeleteRequestResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.RequestService.DeleteRequest is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.RequestService.DeleteRequest is not implemented")
 }
 
 func (UnimplementedRequestServiceHandler) ApproveRequest(context.Context, *v1.ApproveRequestRequest) (*v1.ApproveRequestResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.RequestService.ApproveRequest is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.RequestService.ApproveRequest is not implemented")
 }
 
 func (UnimplementedRequestServiceHandler) DeclineRequest(context.Context, *v1.DeclineRequestRequest) (*v1.DeclineRequestResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.RequestService.DeclineRequest is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.RequestService.DeclineRequest is not implemented")
 }
 
 func (UnimplementedRequestServiceHandler) RetryRequest(context.Context, *v1.RetryRequestRequest) (*v1.RetryRequestResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.RequestService.RetryRequest is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.RequestService.RetryRequest is not implemented")
 }
 
 func (UnimplementedRequestServiceHandler) GetQuota(context.Context, *v1.GetQuotaRequest) (*v1.GetQuotaResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.RequestService.GetQuota is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.RequestService.GetQuota is not implemented")
 }
 
 func (UnimplementedRequestServiceHandler) BlockTitle(context.Context, *v1.BlockTitleRequest) (*v1.BlockTitleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.RequestService.BlockTitle is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.RequestService.BlockTitle is not implemented")
 }
 
 func (UnimplementedRequestServiceHandler) UnblockTitle(context.Context, *v1.UnblockTitleRequest) (*v1.UnblockTitleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.RequestService.UnblockTitle is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.RequestService.UnblockTitle is not implemented")
 }
 
 func (UnimplementedRequestServiceHandler) ListBlockedTitles(context.Context, *v1.ListBlockedTitlesRequest) (*v1.ListBlockedTitlesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.RequestService.ListBlockedTitles is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.RequestService.ListBlockedTitles is not implemented")
 }
 
 func (UnimplementedRequestServiceHandler) BlockCollection(context.Context, *v1.BlockCollectionRequest) (*v1.BlockCollectionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.RequestService.BlockCollection is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.RequestService.BlockCollection is not implemented")
 }
 
 func (UnimplementedRequestServiceHandler) UnblockCollection(context.Context, *v1.UnblockCollectionRequest) (*v1.UnblockCollectionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.RequestService.UnblockCollection is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.RequestService.UnblockCollection is not implemented")
 }
 
 func (UnimplementedRequestServiceHandler) GetRequestSettings(context.Context, *v1.GetRequestSettingsRequest) (*v1.GetRequestSettingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.RequestService.GetRequestSettings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.RequestService.GetRequestSettings is not implemented")
 }
 
 func (UnimplementedRequestServiceHandler) UpdateRequestSettings(context.Context, *v1.UpdateRequestSettingsRequest) (*v1.UpdateRequestSettingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.RequestService.UpdateRequestSettings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.RequestService.UpdateRequestSettings is not implemented")
+}
+
+type requestServiceClient struct {
+	client *connect.Client
+}
+
+func (c *requestServiceClient) CreateRequest(ctx context.Context, req *v1.CreateRequestRequest) (*v1.CreateRequestResponse, error) {
+	var res v1.CreateRequestResponse
+	if err := c.client.CallUnary(ctx, requestServiceCreateRequestSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *requestServiceClient) ListRequests(ctx context.Context, req *v1.ListRequestsRequest) (*v1.ListRequestsResponse, error) {
+	var res v1.ListRequestsResponse
+	if err := c.client.CallUnary(ctx, requestServiceListRequestsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *requestServiceClient) GetRequest(ctx context.Context, req *v1.GetRequestRequest) (*v1.GetRequestResponse, error) {
+	var res v1.GetRequestResponse
+	if err := c.client.CallUnary(ctx, requestServiceGetRequestSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *requestServiceClient) UpdateRequest(ctx context.Context, req *v1.UpdateRequestRequest) (*v1.UpdateRequestResponse, error) {
+	var res v1.UpdateRequestResponse
+	if err := c.client.CallUnary(ctx, requestServiceUpdateRequestSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *requestServiceClient) DeleteRequest(ctx context.Context, req *v1.DeleteRequestRequest) (*v1.DeleteRequestResponse, error) {
+	var res v1.DeleteRequestResponse
+	if err := c.client.CallUnary(ctx, requestServiceDeleteRequestSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *requestServiceClient) ApproveRequest(ctx context.Context, req *v1.ApproveRequestRequest) (*v1.ApproveRequestResponse, error) {
+	var res v1.ApproveRequestResponse
+	if err := c.client.CallUnary(ctx, requestServiceApproveRequestSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *requestServiceClient) DeclineRequest(ctx context.Context, req *v1.DeclineRequestRequest) (*v1.DeclineRequestResponse, error) {
+	var res v1.DeclineRequestResponse
+	if err := c.client.CallUnary(ctx, requestServiceDeclineRequestSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *requestServiceClient) RetryRequest(ctx context.Context, req *v1.RetryRequestRequest) (*v1.RetryRequestResponse, error) {
+	var res v1.RetryRequestResponse
+	if err := c.client.CallUnary(ctx, requestServiceRetryRequestSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *requestServiceClient) GetQuota(ctx context.Context, req *v1.GetQuotaRequest) (*v1.GetQuotaResponse, error) {
+	var res v1.GetQuotaResponse
+	if err := c.client.CallUnary(ctx, requestServiceGetQuotaSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *requestServiceClient) BlockTitle(ctx context.Context, req *v1.BlockTitleRequest) (*v1.BlockTitleResponse, error) {
+	var res v1.BlockTitleResponse
+	if err := c.client.CallUnary(ctx, requestServiceBlockTitleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *requestServiceClient) UnblockTitle(ctx context.Context, req *v1.UnblockTitleRequest) (*v1.UnblockTitleResponse, error) {
+	var res v1.UnblockTitleResponse
+	if err := c.client.CallUnary(ctx, requestServiceUnblockTitleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *requestServiceClient) ListBlockedTitles(ctx context.Context, req *v1.ListBlockedTitlesRequest) (*v1.ListBlockedTitlesResponse, error) {
+	var res v1.ListBlockedTitlesResponse
+	if err := c.client.CallUnary(ctx, requestServiceListBlockedTitlesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *requestServiceClient) BlockCollection(ctx context.Context, req *v1.BlockCollectionRequest) (*v1.BlockCollectionResponse, error) {
+	var res v1.BlockCollectionResponse
+	if err := c.client.CallUnary(ctx, requestServiceBlockCollectionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *requestServiceClient) UnblockCollection(ctx context.Context, req *v1.UnblockCollectionRequest) (*v1.UnblockCollectionResponse, error) {
+	var res v1.UnblockCollectionResponse
+	if err := c.client.CallUnary(ctx, requestServiceUnblockCollectionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *requestServiceClient) GetRequestSettings(ctx context.Context, req *v1.GetRequestSettingsRequest) (*v1.GetRequestSettingsResponse, error) {
+	var res v1.GetRequestSettingsResponse
+	if err := c.client.CallUnary(ctx, requestServiceGetRequestSettingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *requestServiceClient) UpdateRequestSettings(ctx context.Context, req *v1.UpdateRequestSettingsRequest) (*v1.UpdateRequestSettingsResponse, error) {
+	var res v1.UpdateRequestSettingsResponse
+	if err := c.client.CallUnary(ctx, requestServiceUpdateRequestSettingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type requestServiceHandler struct{ svc RequestServiceHandler }
+
+func (h requestServiceHandler) createRequest(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateRequestRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateRequest(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h requestServiceHandler) listRequests(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListRequestsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListRequests(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h requestServiceHandler) getRequest(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetRequestRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetRequest(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h requestServiceHandler) updateRequest(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateRequestRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateRequest(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h requestServiceHandler) deleteRequest(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteRequestRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteRequest(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h requestServiceHandler) approveRequest(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ApproveRequestRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ApproveRequest(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h requestServiceHandler) declineRequest(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeclineRequestRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeclineRequest(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h requestServiceHandler) retryRequest(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RetryRequestRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RetryRequest(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h requestServiceHandler) getQuota(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetQuotaRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetQuota(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h requestServiceHandler) blockTitle(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.BlockTitleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.BlockTitle(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h requestServiceHandler) unblockTitle(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UnblockTitleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UnblockTitle(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h requestServiceHandler) listBlockedTitles(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListBlockedTitlesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListBlockedTitles(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h requestServiceHandler) blockCollection(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.BlockCollectionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.BlockCollection(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h requestServiceHandler) unblockCollection(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UnblockCollectionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UnblockCollection(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h requestServiceHandler) getRequestSettings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetRequestSettingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetRequestSettings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h requestServiceHandler) updateRequestSettings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateRequestSettingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateRequestSettings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

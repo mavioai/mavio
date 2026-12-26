@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.system.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 
 // ActivityService lists the activity log: sign-ins, playbacks, changes to
@@ -11,12 +12,14 @@ service ActivityService {
   // ListActivities lists everyone's activities. Administrators only.
   rpc ListActivities(ListActivitiesRequest) returns (ListActivitiesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/system/activities"};
   }
   // ListMyActivities lists the caller's own activities, their
   // notifications: such as their requests approved, declined or
   // available, and comments on their issues. Signed-in users.
   rpc ListMyActivities(ListMyActivitiesRequest) returns (ListMyActivitiesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/system/activities/me"};
   }
 }
 

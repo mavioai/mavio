@@ -5,44 +5,69 @@
 package hubv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/hub/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// HubServiceName is the fully-qualified name of the HubService service.
 	HubServiceName = "mavio.hub.v1.HubService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// HubServiceListHubsProcedure is the fully-qualified name of the HubService's ListHubs RPC.
+	// HubServiceListHubsProcedure is the procedure name of the HubService's ListHubs RPC.
 	HubServiceListHubsProcedure = "/mavio.hub.v1.HubService/ListHubs"
-	// HubServiceGetHubProcedure is the fully-qualified name of the HubService's GetHub RPC.
+	// HubServiceGetHubProcedure is the procedure name of the HubService's GetHub RPC.
 	HubServiceGetHubProcedure = "/mavio.hub.v1.HubService/GetHub"
-	// HubServiceGetHomeLayoutProcedure is the fully-qualified name of the HubService's GetHomeLayout
-	// RPC.
+	// HubServiceGetHomeLayoutProcedure is the procedure name of the HubService's GetHomeLayout RPC.
 	HubServiceGetHomeLayoutProcedure = "/mavio.hub.v1.HubService/GetHomeLayout"
-	// HubServiceUpdateHomeLayoutProcedure is the fully-qualified name of the HubService's
-	// UpdateHomeLayout RPC.
+	// HubServiceUpdateHomeLayoutProcedure is the procedure name of the HubService's UpdateHomeLayout
+	// RPC.
 	HubServiceUpdateHomeLayoutProcedure = "/mavio.hub.v1.HubService/UpdateHomeLayout"
+)
+
+var (
+	hubServiceListHubsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_hub_v1_hub_proto.Services().ByName("HubService").Methods().ByName("ListHubs"),
+			Procedure:        HubServiceListHubsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	hubServiceGetHubSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_hub_v1_hub_proto.Services().ByName("HubService").Methods().ByName("GetHub"),
+			Procedure:        HubServiceGetHubProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	hubServiceGetHomeLayoutSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_hub_v1_hub_proto.Services().ByName("HubService").Methods().ByName("GetHomeLayout"),
+			Procedure:        HubServiceGetHomeLayoutProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	hubServiceUpdateHomeLayoutSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_hub_v1_hub_proto.Services().ByName("HubService").Methods().ByName("UpdateHomeLayout"),
+			Procedure:        HubServiceUpdateHomeLayoutProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
 )
 
 // HubServiceClient is a client for the mavio.hub.v1.HubService service.
@@ -61,90 +86,10 @@ type HubServiceClient interface {
 	UpdateHomeLayout(context.Context, *v1.UpdateHomeLayoutRequest) (*v1.UpdateHomeLayoutResponse, error)
 }
 
-// NewHubServiceClient constructs a client for the mavio.hub.v1.HubService service. By default, it
-// uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and sends
-// uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or
-// connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewHubServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) HubServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	hubServiceMethods := v1.File_mavio_hub_v1_hub_proto.Services().ByName("HubService").Methods()
-	return &hubServiceClient{
-		listHubs: connect.NewClient[v1.ListHubsRequest, v1.ListHubsResponse](
-			httpClient,
-			baseURL+HubServiceListHubsProcedure,
-			connect.WithSchema(hubServiceMethods.ByName("ListHubs")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getHub: connect.NewClient[v1.GetHubRequest, v1.GetHubResponse](
-			httpClient,
-			baseURL+HubServiceGetHubProcedure,
-			connect.WithSchema(hubServiceMethods.ByName("GetHub")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getHomeLayout: connect.NewClient[v1.GetHomeLayoutRequest, v1.GetHomeLayoutResponse](
-			httpClient,
-			baseURL+HubServiceGetHomeLayoutProcedure,
-			connect.WithSchema(hubServiceMethods.ByName("GetHomeLayout")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		updateHomeLayout: connect.NewClient[v1.UpdateHomeLayoutRequest, v1.UpdateHomeLayoutResponse](
-			httpClient,
-			baseURL+HubServiceUpdateHomeLayoutProcedure,
-			connect.WithSchema(hubServiceMethods.ByName("UpdateHomeLayout")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// hubServiceClient implements HubServiceClient.
-type hubServiceClient struct {
-	listHubs         *connect.Client[v1.ListHubsRequest, v1.ListHubsResponse]
-	getHub           *connect.Client[v1.GetHubRequest, v1.GetHubResponse]
-	getHomeLayout    *connect.Client[v1.GetHomeLayoutRequest, v1.GetHomeLayoutResponse]
-	updateHomeLayout *connect.Client[v1.UpdateHomeLayoutRequest, v1.UpdateHomeLayoutResponse]
-}
-
-// ListHubs calls mavio.hub.v1.HubService.ListHubs.
-func (c *hubServiceClient) ListHubs(ctx context.Context, req *v1.ListHubsRequest) (*v1.ListHubsResponse, error) {
-	response, err := c.listHubs.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetHub calls mavio.hub.v1.HubService.GetHub.
-func (c *hubServiceClient) GetHub(ctx context.Context, req *v1.GetHubRequest) (*v1.GetHubResponse, error) {
-	response, err := c.getHub.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetHomeLayout calls mavio.hub.v1.HubService.GetHomeLayout.
-func (c *hubServiceClient) GetHomeLayout(ctx context.Context, req *v1.GetHomeLayoutRequest) (*v1.GetHomeLayoutResponse, error) {
-	response, err := c.getHomeLayout.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateHomeLayout calls mavio.hub.v1.HubService.UpdateHomeLayout.
-func (c *hubServiceClient) UpdateHomeLayout(ctx context.Context, req *v1.UpdateHomeLayoutRequest) (*v1.UpdateHomeLayoutResponse, error) {
-	response, err := c.updateHomeLayout.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewHubServiceClient constructs a client for the mavio.hub.v1.HubService service. Multiple service
+// clients may share a single connect.Client.
+func NewHubServiceClient(client *connect.Client) HubServiceClient {
+	return &hubServiceClient{client: client}
 }
 
 // HubServiceHandler is an implementation of the mavio.hub.v1.HubService service.
@@ -163,72 +108,118 @@ type HubServiceHandler interface {
 	UpdateHomeLayout(context.Context, *v1.UpdateHomeLayoutRequest) (*v1.UpdateHomeLayoutResponse, error)
 }
 
-// NewHubServiceHandler builds an HTTP handler from the service implementation. It returns the path
-// on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewHubServiceHandler(svc HubServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	hubServiceMethods := v1.File_mavio_hub_v1_hub_proto.Services().ByName("HubService").Methods()
-	hubServiceListHubsHandler := connect.NewUnaryHandlerSimple(
-		HubServiceListHubsProcedure,
-		svc.ListHubs,
-		connect.WithSchema(hubServiceMethods.ByName("ListHubs")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterHubServiceHandler registers svc as the mavio.hub.v1.HubService implementation on server.
+func RegisterHubServiceHandler(server *connect.Server, svc HubServiceHandler) {
+	adapter := hubServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: hubServiceListHubsSpec(), Handler: adapter.listHubs},
+		connect.Method{Spec: hubServiceGetHubSpec(), Handler: adapter.getHub},
+		connect.Method{Spec: hubServiceGetHomeLayoutSpec(), Handler: adapter.getHomeLayout},
+		connect.Method{Spec: hubServiceUpdateHomeLayoutSpec(), Handler: adapter.updateHomeLayout},
 	)
-	hubServiceGetHubHandler := connect.NewUnaryHandlerSimple(
-		HubServiceGetHubProcedure,
-		svc.GetHub,
-		connect.WithSchema(hubServiceMethods.ByName("GetHub")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	hubServiceGetHomeLayoutHandler := connect.NewUnaryHandlerSimple(
-		HubServiceGetHomeLayoutProcedure,
-		svc.GetHomeLayout,
-		connect.WithSchema(hubServiceMethods.ByName("GetHomeLayout")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	hubServiceUpdateHomeLayoutHandler := connect.NewUnaryHandlerSimple(
-		HubServiceUpdateHomeLayoutProcedure,
-		svc.UpdateHomeLayout,
-		connect.WithSchema(hubServiceMethods.ByName("UpdateHomeLayout")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.hub.v1.HubService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case HubServiceListHubsProcedure:
-			hubServiceListHubsHandler.ServeHTTP(w, r)
-		case HubServiceGetHubProcedure:
-			hubServiceGetHubHandler.ServeHTTP(w, r)
-		case HubServiceGetHomeLayoutProcedure:
-			hubServiceGetHomeLayoutHandler.ServeHTTP(w, r)
-		case HubServiceUpdateHomeLayoutProcedure:
-			hubServiceUpdateHomeLayoutHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedHubServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedHubServiceHandler struct{}
 
 func (UnimplementedHubServiceHandler) ListHubs(context.Context, *v1.ListHubsRequest) (*v1.ListHubsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.hub.v1.HubService.ListHubs is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.hub.v1.HubService.ListHubs is not implemented")
 }
 
 func (UnimplementedHubServiceHandler) GetHub(context.Context, *v1.GetHubRequest) (*v1.GetHubResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.hub.v1.HubService.GetHub is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.hub.v1.HubService.GetHub is not implemented")
 }
 
 func (UnimplementedHubServiceHandler) GetHomeLayout(context.Context, *v1.GetHomeLayoutRequest) (*v1.GetHomeLayoutResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.hub.v1.HubService.GetHomeLayout is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.hub.v1.HubService.GetHomeLayout is not implemented")
 }
 
 func (UnimplementedHubServiceHandler) UpdateHomeLayout(context.Context, *v1.UpdateHomeLayoutRequest) (*v1.UpdateHomeLayoutResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.hub.v1.HubService.UpdateHomeLayout is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.hub.v1.HubService.UpdateHomeLayout is not implemented")
+}
+
+type hubServiceClient struct {
+	client *connect.Client
+}
+
+func (c *hubServiceClient) ListHubs(ctx context.Context, req *v1.ListHubsRequest) (*v1.ListHubsResponse, error) {
+	var res v1.ListHubsResponse
+	if err := c.client.CallUnary(ctx, hubServiceListHubsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *hubServiceClient) GetHub(ctx context.Context, req *v1.GetHubRequest) (*v1.GetHubResponse, error) {
+	var res v1.GetHubResponse
+	if err := c.client.CallUnary(ctx, hubServiceGetHubSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *hubServiceClient) GetHomeLayout(ctx context.Context, req *v1.GetHomeLayoutRequest) (*v1.GetHomeLayoutResponse, error) {
+	var res v1.GetHomeLayoutResponse
+	if err := c.client.CallUnary(ctx, hubServiceGetHomeLayoutSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *hubServiceClient) UpdateHomeLayout(ctx context.Context, req *v1.UpdateHomeLayoutRequest) (*v1.UpdateHomeLayoutResponse, error) {
+	var res v1.UpdateHomeLayoutResponse
+	if err := c.client.CallUnary(ctx, hubServiceUpdateHomeLayoutSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type hubServiceHandler struct{ svc HubServiceHandler }
+
+func (h hubServiceHandler) listHubs(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListHubsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListHubs(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h hubServiceHandler) getHub(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetHubRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetHub(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h hubServiceHandler) getHomeLayout(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetHomeLayoutRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetHomeLayout(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h hubServiceHandler) updateHomeLayout(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateHomeLayoutRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateHomeLayout(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

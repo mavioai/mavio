@@ -5,53 +5,103 @@
 package systemv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// SystemServiceName is the fully-qualified name of the SystemService service.
 	SystemServiceName = "mavio.system.v1.SystemService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// SystemServiceGetHealthProcedure is the fully-qualified name of the SystemService's GetHealth RPC.
+	// SystemServiceGetHealthProcedure is the procedure name of the SystemService's GetHealth RPC.
 	SystemServiceGetHealthProcedure = "/mavio.system.v1.SystemService/GetHealth"
-	// SystemServiceGetSystemInfoProcedure is the fully-qualified name of the SystemService's
-	// GetSystemInfo RPC.
+	// SystemServiceGetSystemInfoProcedure is the procedure name of the SystemService's GetSystemInfo
+	// RPC.
 	SystemServiceGetSystemInfoProcedure = "/mavio.system.v1.SystemService/GetSystemInfo"
-	// SystemServiceGetSystemLoadProcedure is the fully-qualified name of the SystemService's
-	// GetSystemLoad RPC.
+	// SystemServiceGetSystemLoadProcedure is the procedure name of the SystemService's GetSystemLoad
+	// RPC.
 	SystemServiceGetSystemLoadProcedure = "/mavio.system.v1.SystemService/GetSystemLoad"
-	// SystemServiceGetGeneralSettingsProcedure is the fully-qualified name of the SystemService's
+	// SystemServiceGetGeneralSettingsProcedure is the procedure name of the SystemService's
 	// GetGeneralSettings RPC.
 	SystemServiceGetGeneralSettingsProcedure = "/mavio.system.v1.SystemService/GetGeneralSettings"
-	// SystemServiceUpdateGeneralSettingsProcedure is the fully-qualified name of the SystemService's
+	// SystemServiceUpdateGeneralSettingsProcedure is the procedure name of the SystemService's
 	// UpdateGeneralSettings RPC.
 	SystemServiceUpdateGeneralSettingsProcedure = "/mavio.system.v1.SystemService/UpdateGeneralSettings"
-	// SystemServiceListDirectoryProcedure is the fully-qualified name of the SystemService's
-	// ListDirectory RPC.
+	// SystemServiceListDirectoryProcedure is the procedure name of the SystemService's ListDirectory
+	// RPC.
 	SystemServiceListDirectoryProcedure = "/mavio.system.v1.SystemService/ListDirectory"
-	// SystemServiceListLogsProcedure is the fully-qualified name of the SystemService's ListLogs RPC.
+	// SystemServiceListLogsProcedure is the procedure name of the SystemService's ListLogs RPC.
 	SystemServiceListLogsProcedure = "/mavio.system.v1.SystemService/ListLogs"
+)
+
+var (
+	systemServiceGetHealthSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_system_proto.Services().ByName("SystemService").Methods().ByName("GetHealth"),
+			Procedure:        SystemServiceGetHealthProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	systemServiceGetSystemInfoSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_system_proto.Services().ByName("SystemService").Methods().ByName("GetSystemInfo"),
+			Procedure:        SystemServiceGetSystemInfoProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	systemServiceGetSystemLoadSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_system_proto.Services().ByName("SystemService").Methods().ByName("GetSystemLoad"),
+			Procedure:        SystemServiceGetSystemLoadProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	systemServiceGetGeneralSettingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_system_proto.Services().ByName("SystemService").Methods().ByName("GetGeneralSettings"),
+			Procedure:        SystemServiceGetGeneralSettingsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	systemServiceUpdateGeneralSettingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_system_proto.Services().ByName("SystemService").Methods().ByName("UpdateGeneralSettings"),
+			Procedure:        SystemServiceUpdateGeneralSettingsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	systemServiceListDirectorySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_system_proto.Services().ByName("SystemService").Methods().ByName("ListDirectory"),
+			Procedure:        SystemServiceListDirectoryProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	systemServiceListLogsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_system_proto.Services().ByName("SystemService").Methods().ByName("ListLogs"),
+			Procedure:        SystemServiceListLogsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // SystemServiceClient is a client for the mavio.system.v1.SystemService service.
@@ -82,141 +132,10 @@ type SystemServiceClient interface {
 	ListLogs(context.Context, *v1.ListLogsRequest) (*v1.ListLogsResponse, error)
 }
 
-// NewSystemServiceClient constructs a client for the mavio.system.v1.SystemService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewSystemServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) SystemServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	systemServiceMethods := v1.File_mavio_system_v1_system_proto.Services().ByName("SystemService").Methods()
-	return &systemServiceClient{
-		getHealth: connect.NewClient[v1.GetHealthRequest, v1.GetHealthResponse](
-			httpClient,
-			baseURL+SystemServiceGetHealthProcedure,
-			connect.WithSchema(systemServiceMethods.ByName("GetHealth")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getSystemInfo: connect.NewClient[v1.GetSystemInfoRequest, v1.GetSystemInfoResponse](
-			httpClient,
-			baseURL+SystemServiceGetSystemInfoProcedure,
-			connect.WithSchema(systemServiceMethods.ByName("GetSystemInfo")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getSystemLoad: connect.NewClient[v1.GetSystemLoadRequest, v1.GetSystemLoadResponse](
-			httpClient,
-			baseURL+SystemServiceGetSystemLoadProcedure,
-			connect.WithSchema(systemServiceMethods.ByName("GetSystemLoad")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getGeneralSettings: connect.NewClient[v1.GetGeneralSettingsRequest, v1.GetGeneralSettingsResponse](
-			httpClient,
-			baseURL+SystemServiceGetGeneralSettingsProcedure,
-			connect.WithSchema(systemServiceMethods.ByName("GetGeneralSettings")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		updateGeneralSettings: connect.NewClient[v1.UpdateGeneralSettingsRequest, v1.UpdateGeneralSettingsResponse](
-			httpClient,
-			baseURL+SystemServiceUpdateGeneralSettingsProcedure,
-			connect.WithSchema(systemServiceMethods.ByName("UpdateGeneralSettings")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		listDirectory: connect.NewClient[v1.ListDirectoryRequest, v1.ListDirectoryResponse](
-			httpClient,
-			baseURL+SystemServiceListDirectoryProcedure,
-			connect.WithSchema(systemServiceMethods.ByName("ListDirectory")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listLogs: connect.NewClient[v1.ListLogsRequest, v1.ListLogsResponse](
-			httpClient,
-			baseURL+SystemServiceListLogsProcedure,
-			connect.WithSchema(systemServiceMethods.ByName("ListLogs")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// systemServiceClient implements SystemServiceClient.
-type systemServiceClient struct {
-	getHealth             *connect.Client[v1.GetHealthRequest, v1.GetHealthResponse]
-	getSystemInfo         *connect.Client[v1.GetSystemInfoRequest, v1.GetSystemInfoResponse]
-	getSystemLoad         *connect.Client[v1.GetSystemLoadRequest, v1.GetSystemLoadResponse]
-	getGeneralSettings    *connect.Client[v1.GetGeneralSettingsRequest, v1.GetGeneralSettingsResponse]
-	updateGeneralSettings *connect.Client[v1.UpdateGeneralSettingsRequest, v1.UpdateGeneralSettingsResponse]
-	listDirectory         *connect.Client[v1.ListDirectoryRequest, v1.ListDirectoryResponse]
-	listLogs              *connect.Client[v1.ListLogsRequest, v1.ListLogsResponse]
-}
-
-// GetHealth calls mavio.system.v1.SystemService.GetHealth.
-func (c *systemServiceClient) GetHealth(ctx context.Context, req *v1.GetHealthRequest) (*v1.GetHealthResponse, error) {
-	response, err := c.getHealth.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetSystemInfo calls mavio.system.v1.SystemService.GetSystemInfo.
-func (c *systemServiceClient) GetSystemInfo(ctx context.Context, req *v1.GetSystemInfoRequest) (*v1.GetSystemInfoResponse, error) {
-	response, err := c.getSystemInfo.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetSystemLoad calls mavio.system.v1.SystemService.GetSystemLoad.
-func (c *systemServiceClient) GetSystemLoad(ctx context.Context, req *v1.GetSystemLoadRequest) (*v1.GetSystemLoadResponse, error) {
-	response, err := c.getSystemLoad.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetGeneralSettings calls mavio.system.v1.SystemService.GetGeneralSettings.
-func (c *systemServiceClient) GetGeneralSettings(ctx context.Context, req *v1.GetGeneralSettingsRequest) (*v1.GetGeneralSettingsResponse, error) {
-	response, err := c.getGeneralSettings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateGeneralSettings calls mavio.system.v1.SystemService.UpdateGeneralSettings.
-func (c *systemServiceClient) UpdateGeneralSettings(ctx context.Context, req *v1.UpdateGeneralSettingsRequest) (*v1.UpdateGeneralSettingsResponse, error) {
-	response, err := c.updateGeneralSettings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListDirectory calls mavio.system.v1.SystemService.ListDirectory.
-func (c *systemServiceClient) ListDirectory(ctx context.Context, req *v1.ListDirectoryRequest) (*v1.ListDirectoryResponse, error) {
-	response, err := c.listDirectory.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListLogs calls mavio.system.v1.SystemService.ListLogs.
-func (c *systemServiceClient) ListLogs(ctx context.Context, req *v1.ListLogsRequest) (*v1.ListLogsResponse, error) {
-	response, err := c.listLogs.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewSystemServiceClient constructs a client for the mavio.system.v1.SystemService service.
+// Multiple service clients may share a single connect.Client.
+func NewSystemServiceClient(client *connect.Client) SystemServiceClient {
+	return &systemServiceClient{client: client}
 }
 
 // SystemServiceHandler is an implementation of the mavio.system.v1.SystemService service.
@@ -247,111 +166,194 @@ type SystemServiceHandler interface {
 	ListLogs(context.Context, *v1.ListLogsRequest) (*v1.ListLogsResponse, error)
 }
 
-// NewSystemServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewSystemServiceHandler(svc SystemServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	systemServiceMethods := v1.File_mavio_system_v1_system_proto.Services().ByName("SystemService").Methods()
-	systemServiceGetHealthHandler := connect.NewUnaryHandlerSimple(
-		SystemServiceGetHealthProcedure,
-		svc.GetHealth,
-		connect.WithSchema(systemServiceMethods.ByName("GetHealth")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterSystemServiceHandler registers svc as the mavio.system.v1.SystemService implementation on
+// server.
+func RegisterSystemServiceHandler(server *connect.Server, svc SystemServiceHandler) {
+	adapter := systemServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: systemServiceGetHealthSpec(), Handler: adapter.getHealth},
+		connect.Method{Spec: systemServiceGetSystemInfoSpec(), Handler: adapter.getSystemInfo},
+		connect.Method{Spec: systemServiceGetSystemLoadSpec(), Handler: adapter.getSystemLoad},
+		connect.Method{Spec: systemServiceGetGeneralSettingsSpec(), Handler: adapter.getGeneralSettings},
+		connect.Method{Spec: systemServiceUpdateGeneralSettingsSpec(), Handler: adapter.updateGeneralSettings},
+		connect.Method{Spec: systemServiceListDirectorySpec(), Handler: adapter.listDirectory},
+		connect.Method{Spec: systemServiceListLogsSpec(), Handler: adapter.listLogs},
 	)
-	systemServiceGetSystemInfoHandler := connect.NewUnaryHandlerSimple(
-		SystemServiceGetSystemInfoProcedure,
-		svc.GetSystemInfo,
-		connect.WithSchema(systemServiceMethods.ByName("GetSystemInfo")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	systemServiceGetSystemLoadHandler := connect.NewUnaryHandlerSimple(
-		SystemServiceGetSystemLoadProcedure,
-		svc.GetSystemLoad,
-		connect.WithSchema(systemServiceMethods.ByName("GetSystemLoad")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	systemServiceGetGeneralSettingsHandler := connect.NewUnaryHandlerSimple(
-		SystemServiceGetGeneralSettingsProcedure,
-		svc.GetGeneralSettings,
-		connect.WithSchema(systemServiceMethods.ByName("GetGeneralSettings")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	systemServiceUpdateGeneralSettingsHandler := connect.NewUnaryHandlerSimple(
-		SystemServiceUpdateGeneralSettingsProcedure,
-		svc.UpdateGeneralSettings,
-		connect.WithSchema(systemServiceMethods.ByName("UpdateGeneralSettings")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	systemServiceListDirectoryHandler := connect.NewUnaryHandlerSimple(
-		SystemServiceListDirectoryProcedure,
-		svc.ListDirectory,
-		connect.WithSchema(systemServiceMethods.ByName("ListDirectory")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	systemServiceListLogsHandler := connect.NewUnaryHandlerSimple(
-		SystemServiceListLogsProcedure,
-		svc.ListLogs,
-		connect.WithSchema(systemServiceMethods.ByName("ListLogs")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.system.v1.SystemService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case SystemServiceGetHealthProcedure:
-			systemServiceGetHealthHandler.ServeHTTP(w, r)
-		case SystemServiceGetSystemInfoProcedure:
-			systemServiceGetSystemInfoHandler.ServeHTTP(w, r)
-		case SystemServiceGetSystemLoadProcedure:
-			systemServiceGetSystemLoadHandler.ServeHTTP(w, r)
-		case SystemServiceGetGeneralSettingsProcedure:
-			systemServiceGetGeneralSettingsHandler.ServeHTTP(w, r)
-		case SystemServiceUpdateGeneralSettingsProcedure:
-			systemServiceUpdateGeneralSettingsHandler.ServeHTTP(w, r)
-		case SystemServiceListDirectoryProcedure:
-			systemServiceListDirectoryHandler.ServeHTTP(w, r)
-		case SystemServiceListLogsProcedure:
-			systemServiceListLogsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedSystemServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedSystemServiceHandler struct{}
 
 func (UnimplementedSystemServiceHandler) GetHealth(context.Context, *v1.GetHealthRequest) (*v1.GetHealthResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.SystemService.GetHealth is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.SystemService.GetHealth is not implemented")
 }
 
 func (UnimplementedSystemServiceHandler) GetSystemInfo(context.Context, *v1.GetSystemInfoRequest) (*v1.GetSystemInfoResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.SystemService.GetSystemInfo is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.SystemService.GetSystemInfo is not implemented")
 }
 
 func (UnimplementedSystemServiceHandler) GetSystemLoad(context.Context, *v1.GetSystemLoadRequest) (*v1.GetSystemLoadResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.SystemService.GetSystemLoad is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.SystemService.GetSystemLoad is not implemented")
 }
 
 func (UnimplementedSystemServiceHandler) GetGeneralSettings(context.Context, *v1.GetGeneralSettingsRequest) (*v1.GetGeneralSettingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.SystemService.GetGeneralSettings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.SystemService.GetGeneralSettings is not implemented")
 }
 
 func (UnimplementedSystemServiceHandler) UpdateGeneralSettings(context.Context, *v1.UpdateGeneralSettingsRequest) (*v1.UpdateGeneralSettingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.SystemService.UpdateGeneralSettings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.SystemService.UpdateGeneralSettings is not implemented")
 }
 
 func (UnimplementedSystemServiceHandler) ListDirectory(context.Context, *v1.ListDirectoryRequest) (*v1.ListDirectoryResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.SystemService.ListDirectory is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.SystemService.ListDirectory is not implemented")
 }
 
 func (UnimplementedSystemServiceHandler) ListLogs(context.Context, *v1.ListLogsRequest) (*v1.ListLogsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.SystemService.ListLogs is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.SystemService.ListLogs is not implemented")
+}
+
+type systemServiceClient struct {
+	client *connect.Client
+}
+
+func (c *systemServiceClient) GetHealth(ctx context.Context, req *v1.GetHealthRequest) (*v1.GetHealthResponse, error) {
+	var res v1.GetHealthResponse
+	if err := c.client.CallUnary(ctx, systemServiceGetHealthSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *systemServiceClient) GetSystemInfo(ctx context.Context, req *v1.GetSystemInfoRequest) (*v1.GetSystemInfoResponse, error) {
+	var res v1.GetSystemInfoResponse
+	if err := c.client.CallUnary(ctx, systemServiceGetSystemInfoSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *systemServiceClient) GetSystemLoad(ctx context.Context, req *v1.GetSystemLoadRequest) (*v1.GetSystemLoadResponse, error) {
+	var res v1.GetSystemLoadResponse
+	if err := c.client.CallUnary(ctx, systemServiceGetSystemLoadSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *systemServiceClient) GetGeneralSettings(ctx context.Context, req *v1.GetGeneralSettingsRequest) (*v1.GetGeneralSettingsResponse, error) {
+	var res v1.GetGeneralSettingsResponse
+	if err := c.client.CallUnary(ctx, systemServiceGetGeneralSettingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *systemServiceClient) UpdateGeneralSettings(ctx context.Context, req *v1.UpdateGeneralSettingsRequest) (*v1.UpdateGeneralSettingsResponse, error) {
+	var res v1.UpdateGeneralSettingsResponse
+	if err := c.client.CallUnary(ctx, systemServiceUpdateGeneralSettingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *systemServiceClient) ListDirectory(ctx context.Context, req *v1.ListDirectoryRequest) (*v1.ListDirectoryResponse, error) {
+	var res v1.ListDirectoryResponse
+	if err := c.client.CallUnary(ctx, systemServiceListDirectorySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *systemServiceClient) ListLogs(ctx context.Context, req *v1.ListLogsRequest) (*v1.ListLogsResponse, error) {
+	var res v1.ListLogsResponse
+	if err := c.client.CallUnary(ctx, systemServiceListLogsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type systemServiceHandler struct{ svc SystemServiceHandler }
+
+func (h systemServiceHandler) getHealth(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetHealthRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetHealth(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h systemServiceHandler) getSystemInfo(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetSystemInfoRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetSystemInfo(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h systemServiceHandler) getSystemLoad(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetSystemLoadRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetSystemLoad(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h systemServiceHandler) getGeneralSettings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetGeneralSettingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetGeneralSettings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h systemServiceHandler) updateGeneralSettings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateGeneralSettingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateGeneralSettings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h systemServiceHandler) listDirectory(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListDirectoryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListDirectory(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h systemServiceHandler) listLogs(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListLogsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListLogs(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.library.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "mavio/library/v1/item.proto";
 
 // PersonService edits people. Administrators only.
@@ -11,11 +12,20 @@ service PersonService {
   // external IDs; it locks them from refreshes.
   rpc UpdatePerson(UpdatePersonRequest) returns (UpdatePersonResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      patch: "/v1/people/{id}"
+      body: "*"
+    };
   }
   // MergePeople merges a person into another: their aliases, external
   // IDs, credits, images and follows go to the target, their name becomes
   // an alias, and they are deleted.
-  rpc MergePeople(MergePeopleRequest) returns (MergePeopleResponse);
+  rpc MergePeople(MergePeopleRequest) returns (MergePeopleResponse) {
+    option (google.api.http) = {
+      post: "/v1/people:merge"
+      body: "*"
+    };
+  }
 }
 
 message UpdatePersonRequest {

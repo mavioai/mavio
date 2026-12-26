@@ -5,55 +5,103 @@
 package acquisitionv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// ImportListServiceName is the fully-qualified name of the ImportListService service.
 	ImportListServiceName = "mavio.acquisition.v1.ImportListService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// ImportListServiceListImportListSourcesProcedure is the fully-qualified name of the
-	// ImportListService's ListImportListSources RPC.
+	// ImportListServiceListImportListSourcesProcedure is the procedure name of the ImportListService's
+	// ListImportListSources RPC.
 	ImportListServiceListImportListSourcesProcedure = "/mavio.acquisition.v1.ImportListService/ListImportListSources"
-	// ImportListServiceListImportListsProcedure is the fully-qualified name of the ImportListService's
+	// ImportListServiceListImportListsProcedure is the procedure name of the ImportListService's
 	// ListImportLists RPC.
 	ImportListServiceListImportListsProcedure = "/mavio.acquisition.v1.ImportListService/ListImportLists"
-	// ImportListServiceCreateImportListProcedure is the fully-qualified name of the ImportListService's
+	// ImportListServiceCreateImportListProcedure is the procedure name of the ImportListService's
 	// CreateImportList RPC.
 	ImportListServiceCreateImportListProcedure = "/mavio.acquisition.v1.ImportListService/CreateImportList"
-	// ImportListServiceUpdateImportListProcedure is the fully-qualified name of the ImportListService's
+	// ImportListServiceUpdateImportListProcedure is the procedure name of the ImportListService's
 	// UpdateImportList RPC.
 	ImportListServiceUpdateImportListProcedure = "/mavio.acquisition.v1.ImportListService/UpdateImportList"
-	// ImportListServiceDeleteImportListProcedure is the fully-qualified name of the ImportListService's
+	// ImportListServiceDeleteImportListProcedure is the procedure name of the ImportListService's
 	// DeleteImportList RPC.
 	ImportListServiceDeleteImportListProcedure = "/mavio.acquisition.v1.ImportListService/DeleteImportList"
-	// ImportListServiceSyncImportListProcedure is the fully-qualified name of the ImportListService's
+	// ImportListServiceSyncImportListProcedure is the procedure name of the ImportListService's
 	// SyncImportList RPC.
 	ImportListServiceSyncImportListProcedure = "/mavio.acquisition.v1.ImportListService/SyncImportList"
-	// ImportListServiceFetchImportListPageProcedure is the fully-qualified name of the
-	// ImportListService's FetchImportListPage RPC.
+	// ImportListServiceFetchImportListPageProcedure is the procedure name of the ImportListService's
+	// FetchImportListPage RPC.
 	ImportListServiceFetchImportListPageProcedure = "/mavio.acquisition.v1.ImportListService/FetchImportListPage"
+)
+
+var (
+	importListServiceListImportListSourcesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_import_list_proto.Services().ByName("ImportListService").Methods().ByName("ListImportListSources"),
+			Procedure:        ImportListServiceListImportListSourcesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	importListServiceListImportListsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_import_list_proto.Services().ByName("ImportListService").Methods().ByName("ListImportLists"),
+			Procedure:        ImportListServiceListImportListsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	importListServiceCreateImportListSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_import_list_proto.Services().ByName("ImportListService").Methods().ByName("CreateImportList"),
+			Procedure:  ImportListServiceCreateImportListProcedure,
+		}
+	})
+	importListServiceUpdateImportListSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_import_list_proto.Services().ByName("ImportListService").Methods().ByName("UpdateImportList"),
+			Procedure:        ImportListServiceUpdateImportListProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	importListServiceDeleteImportListSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_import_list_proto.Services().ByName("ImportListService").Methods().ByName("DeleteImportList"),
+			Procedure:        ImportListServiceDeleteImportListProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	importListServiceSyncImportListSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_acquisition_v1_import_list_proto.Services().ByName("ImportListService").Methods().ByName("SyncImportList"),
+			Procedure:  ImportListServiceSyncImportListProcedure,
+		}
+	})
+	importListServiceFetchImportListPageSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_import_list_proto.Services().ByName("ImportListService").Methods().ByName("FetchImportListPage"),
+			Procedure:        ImportListServiceFetchImportListPageProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // ImportListServiceClient is a client for the mavio.acquisition.v1.ImportListService service.
@@ -74,138 +122,9 @@ type ImportListServiceClient interface {
 }
 
 // NewImportListServiceClient constructs a client for the mavio.acquisition.v1.ImportListService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewImportListServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) ImportListServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	importListServiceMethods := v1.File_mavio_acquisition_v1_import_list_proto.Services().ByName("ImportListService").Methods()
-	return &importListServiceClient{
-		listImportListSources: connect.NewClient[v1.ListImportListSourcesRequest, v1.ListImportListSourcesResponse](
-			httpClient,
-			baseURL+ImportListServiceListImportListSourcesProcedure,
-			connect.WithSchema(importListServiceMethods.ByName("ListImportListSources")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listImportLists: connect.NewClient[v1.ListImportListsRequest, v1.ListImportListsResponse](
-			httpClient,
-			baseURL+ImportListServiceListImportListsProcedure,
-			connect.WithSchema(importListServiceMethods.ByName("ListImportLists")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		createImportList: connect.NewClient[v1.CreateImportListRequest, v1.CreateImportListResponse](
-			httpClient,
-			baseURL+ImportListServiceCreateImportListProcedure,
-			connect.WithSchema(importListServiceMethods.ByName("CreateImportList")),
-			connect.WithClientOptions(opts...),
-		),
-		updateImportList: connect.NewClient[v1.UpdateImportListRequest, v1.UpdateImportListResponse](
-			httpClient,
-			baseURL+ImportListServiceUpdateImportListProcedure,
-			connect.WithSchema(importListServiceMethods.ByName("UpdateImportList")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		deleteImportList: connect.NewClient[v1.DeleteImportListRequest, v1.DeleteImportListResponse](
-			httpClient,
-			baseURL+ImportListServiceDeleteImportListProcedure,
-			connect.WithSchema(importListServiceMethods.ByName("DeleteImportList")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		syncImportList: connect.NewClient[v1.SyncImportListRequest, v1.SyncImportListResponse](
-			httpClient,
-			baseURL+ImportListServiceSyncImportListProcedure,
-			connect.WithSchema(importListServiceMethods.ByName("SyncImportList")),
-			connect.WithClientOptions(opts...),
-		),
-		fetchImportListPage: connect.NewClient[v1.FetchImportListPageRequest, v1.FetchImportListPageResponse](
-			httpClient,
-			baseURL+ImportListServiceFetchImportListPageProcedure,
-			connect.WithSchema(importListServiceMethods.ByName("FetchImportListPage")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// importListServiceClient implements ImportListServiceClient.
-type importListServiceClient struct {
-	listImportListSources *connect.Client[v1.ListImportListSourcesRequest, v1.ListImportListSourcesResponse]
-	listImportLists       *connect.Client[v1.ListImportListsRequest, v1.ListImportListsResponse]
-	createImportList      *connect.Client[v1.CreateImportListRequest, v1.CreateImportListResponse]
-	updateImportList      *connect.Client[v1.UpdateImportListRequest, v1.UpdateImportListResponse]
-	deleteImportList      *connect.Client[v1.DeleteImportListRequest, v1.DeleteImportListResponse]
-	syncImportList        *connect.Client[v1.SyncImportListRequest, v1.SyncImportListResponse]
-	fetchImportListPage   *connect.Client[v1.FetchImportListPageRequest, v1.FetchImportListPageResponse]
-}
-
-// ListImportListSources calls mavio.acquisition.v1.ImportListService.ListImportListSources.
-func (c *importListServiceClient) ListImportListSources(ctx context.Context, req *v1.ListImportListSourcesRequest) (*v1.ListImportListSourcesResponse, error) {
-	response, err := c.listImportListSources.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListImportLists calls mavio.acquisition.v1.ImportListService.ListImportLists.
-func (c *importListServiceClient) ListImportLists(ctx context.Context, req *v1.ListImportListsRequest) (*v1.ListImportListsResponse, error) {
-	response, err := c.listImportLists.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateImportList calls mavio.acquisition.v1.ImportListService.CreateImportList.
-func (c *importListServiceClient) CreateImportList(ctx context.Context, req *v1.CreateImportListRequest) (*v1.CreateImportListResponse, error) {
-	response, err := c.createImportList.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateImportList calls mavio.acquisition.v1.ImportListService.UpdateImportList.
-func (c *importListServiceClient) UpdateImportList(ctx context.Context, req *v1.UpdateImportListRequest) (*v1.UpdateImportListResponse, error) {
-	response, err := c.updateImportList.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteImportList calls mavio.acquisition.v1.ImportListService.DeleteImportList.
-func (c *importListServiceClient) DeleteImportList(ctx context.Context, req *v1.DeleteImportListRequest) (*v1.DeleteImportListResponse, error) {
-	response, err := c.deleteImportList.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SyncImportList calls mavio.acquisition.v1.ImportListService.SyncImportList.
-func (c *importListServiceClient) SyncImportList(ctx context.Context, req *v1.SyncImportListRequest) (*v1.SyncImportListResponse, error) {
-	response, err := c.syncImportList.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// FetchImportListPage calls mavio.acquisition.v1.ImportListService.FetchImportListPage.
-func (c *importListServiceClient) FetchImportListPage(ctx context.Context, req *v1.FetchImportListPageRequest) (*v1.FetchImportListPageResponse, error) {
-	response, err := c.fetchImportListPage.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// service. Multiple service clients may share a single connect.Client.
+func NewImportListServiceClient(client *connect.Client) ImportListServiceClient {
+	return &importListServiceClient{client: client}
 }
 
 // ImportListServiceHandler is an implementation of the mavio.acquisition.v1.ImportListService
@@ -226,109 +145,194 @@ type ImportListServiceHandler interface {
 	FetchImportListPage(context.Context, *v1.FetchImportListPageRequest) (*v1.FetchImportListPageResponse, error)
 }
 
-// NewImportListServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewImportListServiceHandler(svc ImportListServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	importListServiceMethods := v1.File_mavio_acquisition_v1_import_list_proto.Services().ByName("ImportListService").Methods()
-	importListServiceListImportListSourcesHandler := connect.NewUnaryHandlerSimple(
-		ImportListServiceListImportListSourcesProcedure,
-		svc.ListImportListSources,
-		connect.WithSchema(importListServiceMethods.ByName("ListImportListSources")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterImportListServiceHandler registers svc as the mavio.acquisition.v1.ImportListService
+// implementation on server.
+func RegisterImportListServiceHandler(server *connect.Server, svc ImportListServiceHandler) {
+	adapter := importListServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: importListServiceListImportListSourcesSpec(), Handler: adapter.listImportListSources},
+		connect.Method{Spec: importListServiceListImportListsSpec(), Handler: adapter.listImportLists},
+		connect.Method{Spec: importListServiceCreateImportListSpec(), Handler: adapter.createImportList},
+		connect.Method{Spec: importListServiceUpdateImportListSpec(), Handler: adapter.updateImportList},
+		connect.Method{Spec: importListServiceDeleteImportListSpec(), Handler: adapter.deleteImportList},
+		connect.Method{Spec: importListServiceSyncImportListSpec(), Handler: adapter.syncImportList},
+		connect.Method{Spec: importListServiceFetchImportListPageSpec(), Handler: adapter.fetchImportListPage},
 	)
-	importListServiceListImportListsHandler := connect.NewUnaryHandlerSimple(
-		ImportListServiceListImportListsProcedure,
-		svc.ListImportLists,
-		connect.WithSchema(importListServiceMethods.ByName("ListImportLists")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	importListServiceCreateImportListHandler := connect.NewUnaryHandlerSimple(
-		ImportListServiceCreateImportListProcedure,
-		svc.CreateImportList,
-		connect.WithSchema(importListServiceMethods.ByName("CreateImportList")),
-		connect.WithHandlerOptions(opts...),
-	)
-	importListServiceUpdateImportListHandler := connect.NewUnaryHandlerSimple(
-		ImportListServiceUpdateImportListProcedure,
-		svc.UpdateImportList,
-		connect.WithSchema(importListServiceMethods.ByName("UpdateImportList")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	importListServiceDeleteImportListHandler := connect.NewUnaryHandlerSimple(
-		ImportListServiceDeleteImportListProcedure,
-		svc.DeleteImportList,
-		connect.WithSchema(importListServiceMethods.ByName("DeleteImportList")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	importListServiceSyncImportListHandler := connect.NewUnaryHandlerSimple(
-		ImportListServiceSyncImportListProcedure,
-		svc.SyncImportList,
-		connect.WithSchema(importListServiceMethods.ByName("SyncImportList")),
-		connect.WithHandlerOptions(opts...),
-	)
-	importListServiceFetchImportListPageHandler := connect.NewUnaryHandlerSimple(
-		ImportListServiceFetchImportListPageProcedure,
-		svc.FetchImportListPage,
-		connect.WithSchema(importListServiceMethods.ByName("FetchImportListPage")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.acquisition.v1.ImportListService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case ImportListServiceListImportListSourcesProcedure:
-			importListServiceListImportListSourcesHandler.ServeHTTP(w, r)
-		case ImportListServiceListImportListsProcedure:
-			importListServiceListImportListsHandler.ServeHTTP(w, r)
-		case ImportListServiceCreateImportListProcedure:
-			importListServiceCreateImportListHandler.ServeHTTP(w, r)
-		case ImportListServiceUpdateImportListProcedure:
-			importListServiceUpdateImportListHandler.ServeHTTP(w, r)
-		case ImportListServiceDeleteImportListProcedure:
-			importListServiceDeleteImportListHandler.ServeHTTP(w, r)
-		case ImportListServiceSyncImportListProcedure:
-			importListServiceSyncImportListHandler.ServeHTTP(w, r)
-		case ImportListServiceFetchImportListPageProcedure:
-			importListServiceFetchImportListPageHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedImportListServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedImportListServiceHandler struct{}
 
 func (UnimplementedImportListServiceHandler) ListImportListSources(context.Context, *v1.ListImportListSourcesRequest) (*v1.ListImportListSourcesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ImportListService.ListImportListSources is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ImportListService.ListImportListSources is not implemented")
 }
 
 func (UnimplementedImportListServiceHandler) ListImportLists(context.Context, *v1.ListImportListsRequest) (*v1.ListImportListsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ImportListService.ListImportLists is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ImportListService.ListImportLists is not implemented")
 }
 
 func (UnimplementedImportListServiceHandler) CreateImportList(context.Context, *v1.CreateImportListRequest) (*v1.CreateImportListResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ImportListService.CreateImportList is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ImportListService.CreateImportList is not implemented")
 }
 
 func (UnimplementedImportListServiceHandler) UpdateImportList(context.Context, *v1.UpdateImportListRequest) (*v1.UpdateImportListResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ImportListService.UpdateImportList is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ImportListService.UpdateImportList is not implemented")
 }
 
 func (UnimplementedImportListServiceHandler) DeleteImportList(context.Context, *v1.DeleteImportListRequest) (*v1.DeleteImportListResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ImportListService.DeleteImportList is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ImportListService.DeleteImportList is not implemented")
 }
 
 func (UnimplementedImportListServiceHandler) SyncImportList(context.Context, *v1.SyncImportListRequest) (*v1.SyncImportListResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ImportListService.SyncImportList is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ImportListService.SyncImportList is not implemented")
 }
 
 func (UnimplementedImportListServiceHandler) FetchImportListPage(context.Context, *v1.FetchImportListPageRequest) (*v1.FetchImportListPageResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.ImportListService.FetchImportListPage is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.ImportListService.FetchImportListPage is not implemented")
+}
+
+type importListServiceClient struct {
+	client *connect.Client
+}
+
+func (c *importListServiceClient) ListImportListSources(ctx context.Context, req *v1.ListImportListSourcesRequest) (*v1.ListImportListSourcesResponse, error) {
+	var res v1.ListImportListSourcesResponse
+	if err := c.client.CallUnary(ctx, importListServiceListImportListSourcesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *importListServiceClient) ListImportLists(ctx context.Context, req *v1.ListImportListsRequest) (*v1.ListImportListsResponse, error) {
+	var res v1.ListImportListsResponse
+	if err := c.client.CallUnary(ctx, importListServiceListImportListsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *importListServiceClient) CreateImportList(ctx context.Context, req *v1.CreateImportListRequest) (*v1.CreateImportListResponse, error) {
+	var res v1.CreateImportListResponse
+	if err := c.client.CallUnary(ctx, importListServiceCreateImportListSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *importListServiceClient) UpdateImportList(ctx context.Context, req *v1.UpdateImportListRequest) (*v1.UpdateImportListResponse, error) {
+	var res v1.UpdateImportListResponse
+	if err := c.client.CallUnary(ctx, importListServiceUpdateImportListSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *importListServiceClient) DeleteImportList(ctx context.Context, req *v1.DeleteImportListRequest) (*v1.DeleteImportListResponse, error) {
+	var res v1.DeleteImportListResponse
+	if err := c.client.CallUnary(ctx, importListServiceDeleteImportListSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *importListServiceClient) SyncImportList(ctx context.Context, req *v1.SyncImportListRequest) (*v1.SyncImportListResponse, error) {
+	var res v1.SyncImportListResponse
+	if err := c.client.CallUnary(ctx, importListServiceSyncImportListSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *importListServiceClient) FetchImportListPage(ctx context.Context, req *v1.FetchImportListPageRequest) (*v1.FetchImportListPageResponse, error) {
+	var res v1.FetchImportListPageResponse
+	if err := c.client.CallUnary(ctx, importListServiceFetchImportListPageSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type importListServiceHandler struct{ svc ImportListServiceHandler }
+
+func (h importListServiceHandler) listImportListSources(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListImportListSourcesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListImportListSources(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h importListServiceHandler) listImportLists(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListImportListsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListImportLists(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h importListServiceHandler) createImportList(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateImportListRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateImportList(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h importListServiceHandler) updateImportList(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateImportListRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateImportList(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h importListServiceHandler) deleteImportList(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteImportListRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteImportList(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h importListServiceHandler) syncImportList(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SyncImportListRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SyncImportList(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h importListServiceHandler) fetchImportListPage(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.FetchImportListPageRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.FetchImportListPage(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

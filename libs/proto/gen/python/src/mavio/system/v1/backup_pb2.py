@@ -23,10 +23,11 @@ _sym_db = _symbol_database.Default()
 
 
 from buf.validate import validate_pb2 as buf_dot_validate_dot_validate__pb2
+from google.api import annotations_pb2 as google_dot_api_dot_annotations__pb2
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1cmavio/system/v1/backup.proto\x12\x0fmavio.system.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x92\x01\n\x06\x42\x61\x63kup\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n\nsize_bytes\x18\x02 \x01(\x03R\tsizeBytes\x12;\n\x0b\x63reate_time\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\ncreateTime\x12\x18\n\x07version\x18\x04 \x01(\tR\x07version\"\x15\n\x13\x43reateBackupRequest\"G\n\x14\x43reateBackupResponse\x12/\n\x06\x62\x61\x63kup\x18\x01 \x01(\x0b\x32\x17.mavio.system.v1.BackupR\x06\x62\x61\x63kup\"\x14\n\x12ListBackupsRequest\"H\n\x13ListBackupsResponse\x12\x31\n\x07\x62\x61\x63kups\x18\x01 \x03(\x0b\x32\x17.mavio.system.v1.BackupR\x07\x62\x61\x63kups\"K\n\x13\x44\x65leteBackupRequest\x12\x34\n\x04name\x18\x01 \x01(\tB \xbaH\x1dr\x18\x32\x16^[A-Za-z0-9._-]+\\.zip$\xc8\x01\x01R\x04name\"\x16\n\x14\x44\x65leteBackupResponse2\xa8\x02\n\rBackupService\x12[\n\x0c\x43reateBackup\x12$.mavio.system.v1.CreateBackupRequest\x1a%.mavio.system.v1.CreateBackupResponse\x12]\n\x0bListBackups\x12#.mavio.system.v1.ListBackupsRequest\x1a$.mavio.system.v1.ListBackupsResponse\"\x03\x90\x02\x01\x12[\n\x0c\x44\x65leteBackup\x12$.mavio.system.v1.DeleteBackupRequest\x1a%.mavio.system.v1.DeleteBackupResponseB\xc5\x01\n\x13\x63om.mavio.system.v1B\x0b\x42\x61\x63kupProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1;systemv1\xa2\x02\x03MSX\xaa\x02\x0fMavio.System.V1\xca\x02\x0fMavio\\System\\V1\xe2\x02\x1bMavio\\System\\V1\\GPBMetadata\xea\x02\x11Mavio::System::V1b\x08\x65\x64itionsp\xe8\x07')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1cmavio/system/v1/backup.proto\x12\x0fmavio.system.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x92\x01\n\x06\x42\x61\x63kup\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n\nsize_bytes\x18\x02 \x01(\x03R\tsizeBytes\x12;\n\x0b\x63reate_time\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\ncreateTime\x12\x18\n\x07version\x18\x04 \x01(\tR\x07version\"\x15\n\x13\x43reateBackupRequest\"G\n\x14\x43reateBackupResponse\x12/\n\x06\x62\x61\x63kup\x18\x01 \x01(\x0b\x32\x17.mavio.system.v1.BackupR\x06\x62\x61\x63kup\"\x14\n\x12ListBackupsRequest\"H\n\x13ListBackupsResponse\x12\x31\n\x07\x62\x61\x63kups\x18\x01 \x03(\x0b\x32\x17.mavio.system.v1.BackupR\x07\x62\x61\x63kups\"K\n\x13\x44\x65leteBackupRequest\x12\x34\n\x04name\x18\x01 \x01(\tB \xbaH\x1dr\x18\x32\x16^[A-Za-z0-9._-]+\\.zip$\xc8\x01\x01R\x04name\"\x16\n\x14\x44\x65leteBackupResponse2\x84\x03\n\rBackupService\x12z\n\x0c\x43reateBackup\x12$.mavio.system.v1.CreateBackupRequest\x1a%.mavio.system.v1.CreateBackupResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\"\x12/v1/system/backups:\x01*\x12w\n\x0bListBackups\x12#.mavio.system.v1.ListBackupsRequest\x1a$.mavio.system.v1.ListBackupsResponse\"\x1d\x90\x02\x01\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/system/backups\x12~\n\x0c\x44\x65leteBackup\x12$.mavio.system.v1.DeleteBackupRequest\x1a%.mavio.system.v1.DeleteBackupResponse\"!\x82\xd3\xe4\x93\x02\x1b*\x19/v1/system/backups/{name}B\xc5\x01\n\x13\x63om.mavio.system.v1B\x0b\x42\x61\x63kupProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1;systemv1\xa2\x02\x03MSX\xaa\x02\x0fMavio.System.V1\xca\x02\x0fMavio\\System\\V1\xe2\x02\x1bMavio\\System\\V1\\GPBMetadata\xea\x02\x11Mavio::System::V1b\x08\x65\x64itionsp\xe8\x07')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -36,22 +37,26 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._serialized_options = b'\n\023com.mavio.system.v1B\013BackupProtoP\001ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1;systemv1\242\002\003MSX\252\002\017Mavio.System.V1\312\002\017Mavio\\System\\V1\342\002\033Mavio\\System\\V1\\GPBMetadata\352\002\021Mavio::System::V1'
   _globals['_DELETEBACKUPREQUEST'].fields_by_name['name']._loaded_options = None
   _globals['_DELETEBACKUPREQUEST'].fields_by_name['name']._serialized_options = b'\272H\035r\0302\026^[A-Za-z0-9._-]+\\.zip$\310\001\001'
+  _globals['_BACKUPSERVICE'].methods_by_name['CreateBackup']._loaded_options = None
+  _globals['_BACKUPSERVICE'].methods_by_name['CreateBackup']._serialized_options = b'\202\323\344\223\002\027\"\022/v1/system/backups:\001*'
   _globals['_BACKUPSERVICE'].methods_by_name['ListBackups']._loaded_options = None
-  _globals['_BACKUPSERVICE'].methods_by_name['ListBackups']._serialized_options = b'\220\002\001'
-  _globals['_BACKUP']._serialized_start=112
-  _globals['_BACKUP']._serialized_end=258
-  _globals['_CREATEBACKUPREQUEST']._serialized_start=260
-  _globals['_CREATEBACKUPREQUEST']._serialized_end=281
-  _globals['_CREATEBACKUPRESPONSE']._serialized_start=283
-  _globals['_CREATEBACKUPRESPONSE']._serialized_end=354
-  _globals['_LISTBACKUPSREQUEST']._serialized_start=356
-  _globals['_LISTBACKUPSREQUEST']._serialized_end=376
-  _globals['_LISTBACKUPSRESPONSE']._serialized_start=378
-  _globals['_LISTBACKUPSRESPONSE']._serialized_end=450
-  _globals['_DELETEBACKUPREQUEST']._serialized_start=452
-  _globals['_DELETEBACKUPREQUEST']._serialized_end=527
-  _globals['_DELETEBACKUPRESPONSE']._serialized_start=529
-  _globals['_DELETEBACKUPRESPONSE']._serialized_end=551
-  _globals['_BACKUPSERVICE']._serialized_start=554
-  _globals['_BACKUPSERVICE']._serialized_end=850
+  _globals['_BACKUPSERVICE'].methods_by_name['ListBackups']._serialized_options = b'\220\002\001\202\323\344\223\002\024\022\022/v1/system/backups'
+  _globals['_BACKUPSERVICE'].methods_by_name['DeleteBackup']._loaded_options = None
+  _globals['_BACKUPSERVICE'].methods_by_name['DeleteBackup']._serialized_options = b'\202\323\344\223\002\033*\031/v1/system/backups/{name}'
+  _globals['_BACKUP']._serialized_start=142
+  _globals['_BACKUP']._serialized_end=288
+  _globals['_CREATEBACKUPREQUEST']._serialized_start=290
+  _globals['_CREATEBACKUPREQUEST']._serialized_end=311
+  _globals['_CREATEBACKUPRESPONSE']._serialized_start=313
+  _globals['_CREATEBACKUPRESPONSE']._serialized_end=384
+  _globals['_LISTBACKUPSREQUEST']._serialized_start=386
+  _globals['_LISTBACKUPSREQUEST']._serialized_end=406
+  _globals['_LISTBACKUPSRESPONSE']._serialized_start=408
+  _globals['_LISTBACKUPSRESPONSE']._serialized_end=480
+  _globals['_DELETEBACKUPREQUEST']._serialized_start=482
+  _globals['_DELETEBACKUPREQUEST']._serialized_end=557
+  _globals['_DELETEBACKUPRESPONSE']._serialized_start=559
+  _globals['_DELETEBACKUPRESPONSE']._serialized_end=581
+  _globals['_BACKUPSERVICE']._serialized_start=584
+  _globals['_BACKUPSERVICE']._serialized_end=972
 # @@protoc_insertion_point(module_scope)

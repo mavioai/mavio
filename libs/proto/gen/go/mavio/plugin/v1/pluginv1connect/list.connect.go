@@ -5,40 +5,50 @@
 package pluginv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// ListProviderServiceName is the fully-qualified name of the ListProviderService service.
 	ListProviderServiceName = "mavio.plugin.v1.ListProviderService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// ListProviderServiceListSourcesProcedure is the fully-qualified name of the ListProviderService's
+	// ListProviderServiceListSourcesProcedure is the procedure name of the ListProviderService's
 	// ListSources RPC.
 	ListProviderServiceListSourcesProcedure = "/mavio.plugin.v1.ListProviderService/ListSources"
-	// ListProviderServiceFetchListProcedure is the fully-qualified name of the ListProviderService's
+	// ListProviderServiceFetchListProcedure is the procedure name of the ListProviderService's
 	// FetchList RPC.
 	ListProviderServiceFetchListProcedure = "/mavio.plugin.v1.ListProviderService/FetchList"
+)
+
+var (
+	listProviderServiceListSourcesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_list_proto.Services().ByName("ListProviderService").Methods().ByName("ListSources"),
+			Procedure:        ListProviderServiceListSourcesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	listProviderServiceFetchListSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_list_proto.Services().ByName("ListProviderService").Methods().ByName("FetchList"),
+			Procedure:        ListProviderServiceFetchListProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // ListProviderServiceClient is a client for the mavio.plugin.v1.ListProviderService service.
@@ -51,55 +61,9 @@ type ListProviderServiceClient interface {
 }
 
 // NewListProviderServiceClient constructs a client for the mavio.plugin.v1.ListProviderService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewListProviderServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) ListProviderServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	listProviderServiceMethods := v1.File_mavio_plugin_v1_list_proto.Services().ByName("ListProviderService").Methods()
-	return &listProviderServiceClient{
-		listSources: connect.NewClient[v1.ListSourcesRequest, v1.ListSourcesResponse](
-			httpClient,
-			baseURL+ListProviderServiceListSourcesProcedure,
-			connect.WithSchema(listProviderServiceMethods.ByName("ListSources")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		fetchList: connect.NewClient[v1.FetchListRequest, v1.FetchListResponse](
-			httpClient,
-			baseURL+ListProviderServiceFetchListProcedure,
-			connect.WithSchema(listProviderServiceMethods.ByName("FetchList")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// listProviderServiceClient implements ListProviderServiceClient.
-type listProviderServiceClient struct {
-	listSources *connect.Client[v1.ListSourcesRequest, v1.ListSourcesResponse]
-	fetchList   *connect.Client[v1.FetchListRequest, v1.FetchListResponse]
-}
-
-// ListSources calls mavio.plugin.v1.ListProviderService.ListSources.
-func (c *listProviderServiceClient) ListSources(ctx context.Context, req *v1.ListSourcesRequest) (*v1.ListSourcesResponse, error) {
-	response, err := c.listSources.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// FetchList calls mavio.plugin.v1.ListProviderService.FetchList.
-func (c *listProviderServiceClient) FetchList(ctx context.Context, req *v1.FetchListRequest) (*v1.FetchListResponse, error) {
-	response, err := c.fetchList.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// service. Multiple service clients may share a single connect.Client.
+func NewListProviderServiceClient(client *connect.Client) ListProviderServiceClient {
+	return &listProviderServiceClient{client: client}
 }
 
 // ListProviderServiceHandler is an implementation of the mavio.plugin.v1.ListProviderService
@@ -112,46 +76,69 @@ type ListProviderServiceHandler interface {
 	FetchList(context.Context, *v1.FetchListRequest) (*v1.FetchListResponse, error)
 }
 
-// NewListProviderServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewListProviderServiceHandler(svc ListProviderServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	listProviderServiceMethods := v1.File_mavio_plugin_v1_list_proto.Services().ByName("ListProviderService").Methods()
-	listProviderServiceListSourcesHandler := connect.NewUnaryHandlerSimple(
-		ListProviderServiceListSourcesProcedure,
-		svc.ListSources,
-		connect.WithSchema(listProviderServiceMethods.ByName("ListSources")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterListProviderServiceHandler registers svc as the mavio.plugin.v1.ListProviderService
+// implementation on server.
+func RegisterListProviderServiceHandler(server *connect.Server, svc ListProviderServiceHandler) {
+	adapter := listProviderServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: listProviderServiceListSourcesSpec(), Handler: adapter.listSources},
+		connect.Method{Spec: listProviderServiceFetchListSpec(), Handler: adapter.fetchList},
 	)
-	listProviderServiceFetchListHandler := connect.NewUnaryHandlerSimple(
-		ListProviderServiceFetchListProcedure,
-		svc.FetchList,
-		connect.WithSchema(listProviderServiceMethods.ByName("FetchList")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.plugin.v1.ListProviderService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case ListProviderServiceListSourcesProcedure:
-			listProviderServiceListSourcesHandler.ServeHTTP(w, r)
-		case ListProviderServiceFetchListProcedure:
-			listProviderServiceFetchListHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedListProviderServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedListProviderServiceHandler struct{}
 
 func (UnimplementedListProviderServiceHandler) ListSources(context.Context, *v1.ListSourcesRequest) (*v1.ListSourcesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.ListProviderService.ListSources is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.ListProviderService.ListSources is not implemented")
 }
 
 func (UnimplementedListProviderServiceHandler) FetchList(context.Context, *v1.FetchListRequest) (*v1.FetchListResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.ListProviderService.FetchList is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.ListProviderService.FetchList is not implemented")
+}
+
+type listProviderServiceClient struct {
+	client *connect.Client
+}
+
+func (c *listProviderServiceClient) ListSources(ctx context.Context, req *v1.ListSourcesRequest) (*v1.ListSourcesResponse, error) {
+	var res v1.ListSourcesResponse
+	if err := c.client.CallUnary(ctx, listProviderServiceListSourcesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *listProviderServiceClient) FetchList(ctx context.Context, req *v1.FetchListRequest) (*v1.FetchListResponse, error) {
+	var res v1.FetchListResponse
+	if err := c.client.CallUnary(ctx, listProviderServiceFetchListSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type listProviderServiceHandler struct{ svc ListProviderServiceHandler }
+
+func (h listProviderServiceHandler) listSources(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListSourcesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListSources(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h listProviderServiceHandler) fetchList(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.FetchListRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.FetchList(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

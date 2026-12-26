@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.acquisition.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 import "mavio/acquisition/v1/release.proto";
 import "mavio/acquisition/v1/settings.proto";
@@ -18,77 +19,135 @@ service ProfileService {
   // changed.
   rpc ListQualityDefinitions(ListQualityDefinitionsRequest) returns (ListQualityDefinitionsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/acquisition/quality-definitions"};
   }
   // UpdateQualityDefinitions changes the sizes of qualities of a kind.
   rpc UpdateQualityDefinitions(UpdateQualityDefinitionsRequest) returns (UpdateQualityDefinitionsResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/acquisition/quality-definitions"
+      body: "*"
+    };
   }
 
   rpc ListQualityProfiles(ListQualityProfilesRequest) returns (ListQualityProfilesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/acquisition/quality-profiles"};
   }
-  rpc CreateQualityProfile(CreateQualityProfileRequest) returns (CreateQualityProfileResponse);
+  rpc CreateQualityProfile(CreateQualityProfileRequest) returns (CreateQualityProfileResponse) {
+    option (google.api.http) = {
+      post: "/v1/acquisition/quality-profiles"
+      body: "*"
+    };
+  }
   rpc UpdateQualityProfile(UpdateQualityProfileRequest) returns (UpdateQualityProfileResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/acquisition/quality-profiles/{profile.id}"
+      body: "*"
+    };
   }
   // DeleteQualityProfile fails with FAILED_PRECONDITION while movies or
   // series use the profile.
   rpc DeleteQualityProfile(DeleteQualityProfileRequest) returns (DeleteQualityProfileResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {delete: "/v1/acquisition/quality-profiles/{id}"};
   }
 
   rpc ListCustomFormats(ListCustomFormatsRequest) returns (ListCustomFormatsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/acquisition/custom-formats"};
   }
-  rpc CreateCustomFormat(CreateCustomFormatRequest) returns (CreateCustomFormatResponse);
+  rpc CreateCustomFormat(CreateCustomFormatRequest) returns (CreateCustomFormatResponse) {
+    option (google.api.http) = {
+      post: "/v1/acquisition/custom-formats"
+      body: "*"
+    };
+  }
   rpc UpdateCustomFormat(UpdateCustomFormatRequest) returns (UpdateCustomFormatResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/acquisition/custom-formats/{format.id}"
+      body: "*"
+    };
   }
   // DeleteCustomFormat also removes the format's scores from profiles.
   rpc DeleteCustomFormat(DeleteCustomFormatRequest) returns (DeleteCustomFormatResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {delete: "/v1/acquisition/custom-formats/{id}"};
   }
 
   // ListDelayProfiles lists the delay profiles by order, the default
   // last.
   rpc ListDelayProfiles(ListDelayProfilesRequest) returns (ListDelayProfilesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/acquisition/delay-profiles"};
   }
   // CreateDelayProfile adds a profile before the default one.
-  rpc CreateDelayProfile(CreateDelayProfileRequest) returns (CreateDelayProfileResponse);
+  rpc CreateDelayProfile(CreateDelayProfileRequest) returns (CreateDelayProfileResponse) {
+    option (google.api.http) = {
+      post: "/v1/acquisition/delay-profiles"
+      body: "*"
+    };
+  }
   rpc UpdateDelayProfile(UpdateDelayProfileRequest) returns (UpdateDelayProfileResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/acquisition/delay-profiles/{profile.id}"
+      body: "*"
+    };
   }
   // DeleteDelayProfile fails with FAILED_PRECONDITION for the default
   // profile.
   rpc DeleteDelayProfile(DeleteDelayProfileRequest) returns (DeleteDelayProfileResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {delete: "/v1/acquisition/delay-profiles/{id}"};
   }
   // ReorderDelayProfiles orders the profiles other than the default one.
   rpc ReorderDelayProfiles(ReorderDelayProfilesRequest) returns (ReorderDelayProfilesResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      post: "/v1/acquisition/delay-profiles:reorder"
+      body: "*"
+    };
   }
 
   rpc ListReleaseProfiles(ListReleaseProfilesRequest) returns (ListReleaseProfilesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/acquisition/release-profiles"};
   }
-  rpc CreateReleaseProfile(CreateReleaseProfileRequest) returns (CreateReleaseProfileResponse);
+  rpc CreateReleaseProfile(CreateReleaseProfileRequest) returns (CreateReleaseProfileResponse) {
+    option (google.api.http) = {
+      post: "/v1/acquisition/release-profiles"
+      body: "*"
+    };
+  }
   rpc UpdateReleaseProfile(UpdateReleaseProfileRequest) returns (UpdateReleaseProfileResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/acquisition/release-profiles/{profile.id}"
+      body: "*"
+    };
   }
   rpc DeleteReleaseProfile(DeleteReleaseProfileRequest) returns (DeleteReleaseProfileResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {delete: "/v1/acquisition/release-profiles/{id}"};
   }
 
   // GetAcquisitionSettings returns how releases are chosen, downloaded
   // and imported, and how files are named. Administrators only.
   rpc GetAcquisitionSettings(GetAcquisitionSettingsRequest) returns (GetAcquisitionSettingsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/acquisition/settings"};
   }
   // UpdateAcquisitionSettings replaces the acquisition settings and
   // applies them at once. Administrators only.
   rpc UpdateAcquisitionSettings(UpdateAcquisitionSettingsRequest) returns (UpdateAcquisitionSettingsResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/acquisition/settings"
+      body: "*"
+    };
   }
 }
 

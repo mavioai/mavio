@@ -23,12 +23,13 @@ _sym_db = _symbol_database.Default()
 
 
 from buf.validate import validate_pb2 as buf_dot_validate_dot_validate__pb2
+from google.api import annotations_pb2 as google_dot_api_dot_annotations__pb2
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 from mavio.library.v1 import item_pb2 as mavio_dot_library_dot_v1_dot_item__pb2
 from mavio.plugin.v1 import list_pb2 as mavio_dot_plugin_dot_v1_dot_list__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n&mavio/acquisition/v1/import_list.proto\x12\x14mavio.acquisition.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1amavio/plugin/v1/list.proto\"\x85\x01\n\x10ImportListSource\x12\x1b\n\tplugin_id\x18\x01 \x01(\tR\x08pluginId\x12\x1f\n\x0bplugin_name\x18\x02 \x01(\tR\npluginName\x12\x33\n\x06source\x18\x03 \x01(\x0b\x32\x1b.mavio.plugin.v1.ListSourceR\x06source\"\x1e\n\x1cListImportListSourcesRequest\"a\n\x1dListImportListSourcesResponse\x12@\n\x07sources\x18\x01 \x03(\x0b\x32&.mavio.acquisition.v1.ImportListSourceR\x07sources\"\xf0\x06\n\nImportList\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12>\n\x04kind\x18\x02 \x01(\x0e\x32\x1a.mavio.library.v1.ItemKindB\x0e\xbaH\x0b\x82\x01\x08\x10\x01\x18\x01\x18\x02\x18\x11R\x04kind\x12\x1e\n\x04name\x18\x03 \x01(\tB\n\xbaH\x07r\x05\x10\x01\x18\xc8\x01R\x04name\x12\'\n\tplugin_id\x18\x04 \x01(\tB\n\xbaH\x07r\x05\x10\x01\x18\xc8\x01R\x08pluginId\x12\"\n\x06source\x18\x05 \x01(\tB\n\xbaH\x07r\x05\x10\x01\x18\xc8\x01R\x06source\x12[\n\x0bparams_json\x18\x06 \x03(\x0b\x32\x30.mavio.acquisition.v1.ImportList.ParamsJsonEntryB\x08\xbaH\x05\x9a\x01\x02\x10\x32R\nparamsJson\x12\'\n\nsubject_id\x18\x07 \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\tsubjectId\x12\'\n\nlibrary_id\x18\x08 \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\tlibraryId\x12\x36\n\x12quality_profile_id\x18\t \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\x10qualityProfileId\x12\"\n\x04tags\x18\n \x03(\tB\x0e\xbaH\x0b\x92\x01\x08\"\x06r\x04\x10\x01\x18\x64R\x04tags\x12M\n\x07monitor\x18\x0b \x01(\x0e\x32\'.mavio.acquisition.v1.ImportListMonitorB\n\xbaH\x07\x82\x01\x04\x10\x01 \x00R\x07monitor\x12\"\n\rsearch_on_add\x18\x0c \x01(\x08R\x0bsearchOnAdd\x12\x30\n\x05\x61\x66ter\x18\r \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x05\x61\x66ter\x12\x18\n\x07\x65nabled\x18\x0e \x01(\x08R\x07\x65nabled\x12@\n\x0elast_sync_time\x18\x0f \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x0clastSyncTime\x12\x1d\n\nlast_error\x18\x10 \x01(\tR\tlastError\x12;\n\x0b\x63reate_time\x18\x11 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\ncreateTime\x1a=\n\x0fParamsJsonEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"[\n\x16ListImportListsRequest\x12\'\n\nsubject_id\x18\x01 \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\tsubjectId\x12\x18\n\x07\x66ollows\x18\x02 \x01(\x08R\x07\x66ollows\"^\n\x17ListImportListsResponse\x12\x43\n\x0cimport_lists\x18\x01 \x03(\x0b\x32 .mavio.acquisition.v1.ImportListR\x0bimportLists\"d\n\x17\x43reateImportListRequest\x12I\n\x0bimport_list\x18\x01 \x01(\x0b\x32 .mavio.acquisition.v1.ImportListB\x06\xbaH\x03\xc8\x01\x01R\nimportList\"]\n\x18\x43reateImportListResponse\x12\x41\n\x0bimport_list\x18\x01 \x01(\x0b\x32 .mavio.acquisition.v1.ImportListR\nimportList\"d\n\x17UpdateImportListRequest\x12I\n\x0bimport_list\x18\x01 \x01(\x0b\x32 .mavio.acquisition.v1.ImportListB\x06\xbaH\x03\xc8\x01\x01R\nimportList\"]\n\x18UpdateImportListResponse\x12\x41\n\x0bimport_list\x18\x01 \x01(\x0b\x32 .mavio.acquisition.v1.ImportListR\nimportList\"6\n\x17\x44\x65leteImportListRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\"\x1a\n\x18\x44\x65leteImportListResponse\"4\n\x15SyncImportListRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\".\n\x16SyncImportListResponse\x12\x14\n\x05\x61\x64\x64\x65\x64\x18\x01 \x01(\x05R\x05\x61\x64\x64\x65\x64\"\xb3\x02\n\x1a\x46\x65tchImportListPageRequest\x12\'\n\tplugin_id\x18\x01 \x01(\tB\n\xbaH\x07r\x05\x10\x01\x18\xc8\x01R\x08pluginId\x12\"\n\x06source\x18\x02 \x01(\tB\n\xbaH\x07r\x05\x10\x01\x18\xc8\x01R\x06source\x12k\n\x0bparams_json\x18\x03 \x03(\x0b\x32@.mavio.acquisition.v1.FetchImportListPageRequest.ParamsJsonEntryB\x08\xbaH\x05\x9a\x01\x02\x10\x32R\nparamsJson\x12\x1c\n\x04page\x18\x04 \x01(\tB\x08\xbaH\x05r\x03\x18\xc8\x01R\x04page\x1a=\n\x0fParamsJsonEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"\x8e\x01\n\x0fImportListEntry\x12\x30\n\x05\x65ntry\x18\x01 \x01(\x0b\x32\x1a.mavio.plugin.v1.ListEntryR\x05\x65ntry\x12\x17\n\x07item_id\x18\x02 \x01(\tR\x06itemId\x12\x16\n\x06wanted\x18\x03 \x01(\x08R\x06wanted\x12\x18\n\x07\x62locked\x18\x04 \x01(\x08R\x07\x62locked\"{\n\x1b\x46\x65tchImportListPageResponse\x12?\n\x07\x65ntries\x18\x01 \x03(\x0b\x32%.mavio.acquisition.v1.ImportListEntryR\x07\x65ntries\x12\x1b\n\tnext_page\x18\x02 \x01(\tR\x08nextPage*v\n\x11ImportListMonitor\x12#\n\x1fIMPORT_LIST_MONITOR_UNSPECIFIED\x10\x00\x12\x1c\n\x18IMPORT_LIST_MONITOR_NONE\x10\x01\x12\x1e\n\x1aIMPORT_LIST_MONITOR_WANTED\x10\x02\x32\xe1\x06\n\x11ImportListService\x12\x85\x01\n\x15ListImportListSources\x12\x32.mavio.acquisition.v1.ListImportListSourcesRequest\x1a\x33.mavio.acquisition.v1.ListImportListSourcesResponse\"\x03\x90\x02\x01\x12s\n\x0fListImportLists\x12,.mavio.acquisition.v1.ListImportListsRequest\x1a-.mavio.acquisition.v1.ListImportListsResponse\"\x03\x90\x02\x01\x12q\n\x10\x43reateImportList\x12-.mavio.acquisition.v1.CreateImportListRequest\x1a..mavio.acquisition.v1.CreateImportListResponse\x12v\n\x10UpdateImportList\x12-.mavio.acquisition.v1.UpdateImportListRequest\x1a..mavio.acquisition.v1.UpdateImportListResponse\"\x03\x90\x02\x02\x12v\n\x10\x44\x65leteImportList\x12-.mavio.acquisition.v1.DeleteImportListRequest\x1a..mavio.acquisition.v1.DeleteImportListResponse\"\x03\x90\x02\x02\x12k\n\x0eSyncImportList\x12+.mavio.acquisition.v1.SyncImportListRequest\x1a,.mavio.acquisition.v1.SyncImportListResponse\x12\x7f\n\x13\x46\x65tchImportListPage\x12\x30.mavio.acquisition.v1.FetchImportListPageRequest\x1a\x31.mavio.acquisition.v1.FetchImportListPageResponse\"\x03\x90\x02\x01\x42\xec\x01\n\x18\x63om.mavio.acquisition.v1B\x0fImportListProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\x08\x65\x64itionsp\xe8\x07')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n&mavio/acquisition/v1/import_list.proto\x12\x14mavio.acquisition.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1amavio/plugin/v1/list.proto\"\x85\x01\n\x10ImportListSource\x12\x1b\n\tplugin_id\x18\x01 \x01(\tR\x08pluginId\x12\x1f\n\x0bplugin_name\x18\x02 \x01(\tR\npluginName\x12\x33\n\x06source\x18\x03 \x01(\x0b\x32\x1b.mavio.plugin.v1.ListSourceR\x06source\"\x1e\n\x1cListImportListSourcesRequest\"a\n\x1dListImportListSourcesResponse\x12@\n\x07sources\x18\x01 \x03(\x0b\x32&.mavio.acquisition.v1.ImportListSourceR\x07sources\"\xf0\x06\n\nImportList\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12>\n\x04kind\x18\x02 \x01(\x0e\x32\x1a.mavio.library.v1.ItemKindB\x0e\xbaH\x0b\x82\x01\x08\x10\x01\x18\x01\x18\x02\x18\x11R\x04kind\x12\x1e\n\x04name\x18\x03 \x01(\tB\n\xbaH\x07r\x05\x10\x01\x18\xc8\x01R\x04name\x12\'\n\tplugin_id\x18\x04 \x01(\tB\n\xbaH\x07r\x05\x10\x01\x18\xc8\x01R\x08pluginId\x12\"\n\x06source\x18\x05 \x01(\tB\n\xbaH\x07r\x05\x10\x01\x18\xc8\x01R\x06source\x12[\n\x0bparams_json\x18\x06 \x03(\x0b\x32\x30.mavio.acquisition.v1.ImportList.ParamsJsonEntryB\x08\xbaH\x05\x9a\x01\x02\x10\x32R\nparamsJson\x12\'\n\nsubject_id\x18\x07 \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\tsubjectId\x12\'\n\nlibrary_id\x18\x08 \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\tlibraryId\x12\x36\n\x12quality_profile_id\x18\t \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\x10qualityProfileId\x12\"\n\x04tags\x18\n \x03(\tB\x0e\xbaH\x0b\x92\x01\x08\"\x06r\x04\x10\x01\x18\x64R\x04tags\x12M\n\x07monitor\x18\x0b \x01(\x0e\x32\'.mavio.acquisition.v1.ImportListMonitorB\n\xbaH\x07\x82\x01\x04\x10\x01 \x00R\x07monitor\x12\"\n\rsearch_on_add\x18\x0c \x01(\x08R\x0bsearchOnAdd\x12\x30\n\x05\x61\x66ter\x18\r \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x05\x61\x66ter\x12\x18\n\x07\x65nabled\x18\x0e \x01(\x08R\x07\x65nabled\x12@\n\x0elast_sync_time\x18\x0f \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x0clastSyncTime\x12\x1d\n\nlast_error\x18\x10 \x01(\tR\tlastError\x12;\n\x0b\x63reate_time\x18\x11 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\ncreateTime\x1a=\n\x0fParamsJsonEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"[\n\x16ListImportListsRequest\x12\'\n\nsubject_id\x18\x01 \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\tsubjectId\x12\x18\n\x07\x66ollows\x18\x02 \x01(\x08R\x07\x66ollows\"^\n\x17ListImportListsResponse\x12\x43\n\x0cimport_lists\x18\x01 \x03(\x0b\x32 .mavio.acquisition.v1.ImportListR\x0bimportLists\"d\n\x17\x43reateImportListRequest\x12I\n\x0bimport_list\x18\x01 \x01(\x0b\x32 .mavio.acquisition.v1.ImportListB\x06\xbaH\x03\xc8\x01\x01R\nimportList\"]\n\x18\x43reateImportListResponse\x12\x41\n\x0bimport_list\x18\x01 \x01(\x0b\x32 .mavio.acquisition.v1.ImportListR\nimportList\"d\n\x17UpdateImportListRequest\x12I\n\x0bimport_list\x18\x01 \x01(\x0b\x32 .mavio.acquisition.v1.ImportListB\x06\xbaH\x03\xc8\x01\x01R\nimportList\"]\n\x18UpdateImportListResponse\x12\x41\n\x0bimport_list\x18\x01 \x01(\x0b\x32 .mavio.acquisition.v1.ImportListR\nimportList\"6\n\x17\x44\x65leteImportListRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\"\x1a\n\x18\x44\x65leteImportListResponse\"4\n\x15SyncImportListRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\".\n\x16SyncImportListResponse\x12\x14\n\x05\x61\x64\x64\x65\x64\x18\x01 \x01(\x05R\x05\x61\x64\x64\x65\x64\"\xb3\x02\n\x1a\x46\x65tchImportListPageRequest\x12\'\n\tplugin_id\x18\x01 \x01(\tB\n\xbaH\x07r\x05\x10\x01\x18\xc8\x01R\x08pluginId\x12\"\n\x06source\x18\x02 \x01(\tB\n\xbaH\x07r\x05\x10\x01\x18\xc8\x01R\x06source\x12k\n\x0bparams_json\x18\x03 \x03(\x0b\x32@.mavio.acquisition.v1.FetchImportListPageRequest.ParamsJsonEntryB\x08\xbaH\x05\x9a\x01\x02\x10\x32R\nparamsJson\x12\x1c\n\x04page\x18\x04 \x01(\tB\x08\xbaH\x05r\x03\x18\xc8\x01R\x04page\x1a=\n\x0fParamsJsonEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"\x8e\x01\n\x0fImportListEntry\x12\x30\n\x05\x65ntry\x18\x01 \x01(\x0b\x32\x1a.mavio.plugin.v1.ListEntryR\x05\x65ntry\x12\x17\n\x07item_id\x18\x02 \x01(\tR\x06itemId\x12\x16\n\x06wanted\x18\x03 \x01(\x08R\x06wanted\x12\x18\n\x07\x62locked\x18\x04 \x01(\x08R\x07\x62locked\"{\n\x1b\x46\x65tchImportListPageResponse\x12?\n\x07\x65ntries\x18\x01 \x03(\x0b\x32%.mavio.acquisition.v1.ImportListEntryR\x07\x65ntries\x12\x1b\n\tnext_page\x18\x02 \x01(\tR\x08nextPage*v\n\x11ImportListMonitor\x12#\n\x1fIMPORT_LIST_MONITOR_UNSPECIFIED\x10\x00\x12\x1c\n\x18IMPORT_LIST_MONITOR_NONE\x10\x01\x12\x1e\n\x1aIMPORT_LIST_MONITOR_WANTED\x10\x02\x32\xd1\x08\n\x11ImportListService\x12\xa5\x01\n\x15ListImportListSources\x12\x32.mavio.acquisition.v1.ListImportListSourcesRequest\x1a\x33.mavio.acquisition.v1.ListImportListSourcesResponse\"#\x90\x02\x01\x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/import-lists/sources\x12\x8b\x01\n\x0fListImportLists\x12,.mavio.acquisition.v1.ListImportListsRequest\x1a-.mavio.acquisition.v1.ListImportListsResponse\"\x1b\x90\x02\x01\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/import-lists\x12\x8e\x01\n\x10\x43reateImportList\x12-.mavio.acquisition.v1.CreateImportListRequest\x1a..mavio.acquisition.v1.CreateImportListResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\"\x10/v1/import-lists:\x01*\x12\xa2\x01\n\x10UpdateImportList\x12-.mavio.acquisition.v1.UpdateImportListRequest\x1a..mavio.acquisition.v1.UpdateImportListResponse\"/\x90\x02\x02\x82\xd3\xe4\x93\x02&\x1a!/v1/import-lists/{import_list.id}:\x01*\x12\x93\x01\n\x10\x44\x65leteImportList\x12-.mavio.acquisition.v1.DeleteImportListRequest\x1a..mavio.acquisition.v1.DeleteImportListResponse\" \x90\x02\x02\x82\xd3\xe4\x93\x02\x17*\x15/v1/import-lists/{id}\x12\x92\x01\n\x0eSyncImportList\x12+.mavio.acquisition.v1.SyncImportListRequest\x1a,.mavio.acquisition.v1.SyncImportListResponse\"%\x82\xd3\xe4\x93\x02\x1f\"\x1a/v1/import-lists/{id}:sync:\x01*\x12\xa4\x01\n\x13\x46\x65tchImportListPage\x12\x30.mavio.acquisition.v1.FetchImportListPageRequest\x1a\x31.mavio.acquisition.v1.FetchImportListPageResponse\"(\x90\x02\x01\x82\xd3\xe4\x93\x02\x1f\"\x1a/v1/import-lists:fetchPage:\x01*B\xec\x01\n\x18\x63om.mavio.acquisition.v1B\x0fImportListProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\x08\x65\x64itionsp\xe8\x07')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -79,55 +80,59 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_FETCHIMPORTLISTPAGEREQUEST'].fields_by_name['page']._loaded_options = None
   _globals['_FETCHIMPORTLISTPAGEREQUEST'].fields_by_name['page']._serialized_options = b'\272H\005r\003\030\310\001'
   _globals['_IMPORTLISTSERVICE'].methods_by_name['ListImportListSources']._loaded_options = None
-  _globals['_IMPORTLISTSERVICE'].methods_by_name['ListImportListSources']._serialized_options = b'\220\002\001'
+  _globals['_IMPORTLISTSERVICE'].methods_by_name['ListImportListSources']._serialized_options = b'\220\002\001\202\323\344\223\002\032\022\030/v1/import-lists/sources'
   _globals['_IMPORTLISTSERVICE'].methods_by_name['ListImportLists']._loaded_options = None
-  _globals['_IMPORTLISTSERVICE'].methods_by_name['ListImportLists']._serialized_options = b'\220\002\001'
+  _globals['_IMPORTLISTSERVICE'].methods_by_name['ListImportLists']._serialized_options = b'\220\002\001\202\323\344\223\002\022\022\020/v1/import-lists'
+  _globals['_IMPORTLISTSERVICE'].methods_by_name['CreateImportList']._loaded_options = None
+  _globals['_IMPORTLISTSERVICE'].methods_by_name['CreateImportList']._serialized_options = b'\202\323\344\223\002\025\"\020/v1/import-lists:\001*'
   _globals['_IMPORTLISTSERVICE'].methods_by_name['UpdateImportList']._loaded_options = None
-  _globals['_IMPORTLISTSERVICE'].methods_by_name['UpdateImportList']._serialized_options = b'\220\002\002'
+  _globals['_IMPORTLISTSERVICE'].methods_by_name['UpdateImportList']._serialized_options = b'\220\002\002\202\323\344\223\002&\032!/v1/import-lists/{import_list.id}:\001*'
   _globals['_IMPORTLISTSERVICE'].methods_by_name['DeleteImportList']._loaded_options = None
-  _globals['_IMPORTLISTSERVICE'].methods_by_name['DeleteImportList']._serialized_options = b'\220\002\002'
+  _globals['_IMPORTLISTSERVICE'].methods_by_name['DeleteImportList']._serialized_options = b'\220\002\002\202\323\344\223\002\027*\025/v1/import-lists/{id}'
+  _globals['_IMPORTLISTSERVICE'].methods_by_name['SyncImportList']._loaded_options = None
+  _globals['_IMPORTLISTSERVICE'].methods_by_name['SyncImportList']._serialized_options = b'\202\323\344\223\002\037\"\032/v1/import-lists/{id}:sync:\001*'
   _globals['_IMPORTLISTSERVICE'].methods_by_name['FetchImportListPage']._loaded_options = None
-  _globals['_IMPORTLISTSERVICE'].methods_by_name['FetchImportListPage']._serialized_options = b'\220\002\001'
-  _globals['_IMPORTLISTMONITOR']._serialized_start=2682
-  _globals['_IMPORTLISTMONITOR']._serialized_end=2800
-  _globals['_IMPORTLISTSOURCE']._serialized_start=184
-  _globals['_IMPORTLISTSOURCE']._serialized_end=317
-  _globals['_LISTIMPORTLISTSOURCESREQUEST']._serialized_start=319
-  _globals['_LISTIMPORTLISTSOURCESREQUEST']._serialized_end=349
-  _globals['_LISTIMPORTLISTSOURCESRESPONSE']._serialized_start=351
-  _globals['_LISTIMPORTLISTSOURCESRESPONSE']._serialized_end=448
-  _globals['_IMPORTLIST']._serialized_start=451
-  _globals['_IMPORTLIST']._serialized_end=1331
-  _globals['_IMPORTLIST_PARAMSJSONENTRY']._serialized_start=1270
-  _globals['_IMPORTLIST_PARAMSJSONENTRY']._serialized_end=1331
-  _globals['_LISTIMPORTLISTSREQUEST']._serialized_start=1333
-  _globals['_LISTIMPORTLISTSREQUEST']._serialized_end=1424
-  _globals['_LISTIMPORTLISTSRESPONSE']._serialized_start=1426
-  _globals['_LISTIMPORTLISTSRESPONSE']._serialized_end=1520
-  _globals['_CREATEIMPORTLISTREQUEST']._serialized_start=1522
-  _globals['_CREATEIMPORTLISTREQUEST']._serialized_end=1622
-  _globals['_CREATEIMPORTLISTRESPONSE']._serialized_start=1624
-  _globals['_CREATEIMPORTLISTRESPONSE']._serialized_end=1717
-  _globals['_UPDATEIMPORTLISTREQUEST']._serialized_start=1719
-  _globals['_UPDATEIMPORTLISTREQUEST']._serialized_end=1819
-  _globals['_UPDATEIMPORTLISTRESPONSE']._serialized_start=1821
-  _globals['_UPDATEIMPORTLISTRESPONSE']._serialized_end=1914
-  _globals['_DELETEIMPORTLISTREQUEST']._serialized_start=1916
-  _globals['_DELETEIMPORTLISTREQUEST']._serialized_end=1970
-  _globals['_DELETEIMPORTLISTRESPONSE']._serialized_start=1972
-  _globals['_DELETEIMPORTLISTRESPONSE']._serialized_end=1998
-  _globals['_SYNCIMPORTLISTREQUEST']._serialized_start=2000
-  _globals['_SYNCIMPORTLISTREQUEST']._serialized_end=2052
-  _globals['_SYNCIMPORTLISTRESPONSE']._serialized_start=2054
-  _globals['_SYNCIMPORTLISTRESPONSE']._serialized_end=2100
-  _globals['_FETCHIMPORTLISTPAGEREQUEST']._serialized_start=2103
-  _globals['_FETCHIMPORTLISTPAGEREQUEST']._serialized_end=2410
-  _globals['_FETCHIMPORTLISTPAGEREQUEST_PARAMSJSONENTRY']._serialized_start=1270
-  _globals['_FETCHIMPORTLISTPAGEREQUEST_PARAMSJSONENTRY']._serialized_end=1331
-  _globals['_IMPORTLISTENTRY']._serialized_start=2413
-  _globals['_IMPORTLISTENTRY']._serialized_end=2555
-  _globals['_FETCHIMPORTLISTPAGERESPONSE']._serialized_start=2557
-  _globals['_FETCHIMPORTLISTPAGERESPONSE']._serialized_end=2680
-  _globals['_IMPORTLISTSERVICE']._serialized_start=2803
-  _globals['_IMPORTLISTSERVICE']._serialized_end=3668
+  _globals['_IMPORTLISTSERVICE'].methods_by_name['FetchImportListPage']._serialized_options = b'\220\002\001\202\323\344\223\002\037\"\032/v1/import-lists:fetchPage:\001*'
+  _globals['_IMPORTLISTMONITOR']._serialized_start=2712
+  _globals['_IMPORTLISTMONITOR']._serialized_end=2830
+  _globals['_IMPORTLISTSOURCE']._serialized_start=214
+  _globals['_IMPORTLISTSOURCE']._serialized_end=347
+  _globals['_LISTIMPORTLISTSOURCESREQUEST']._serialized_start=349
+  _globals['_LISTIMPORTLISTSOURCESREQUEST']._serialized_end=379
+  _globals['_LISTIMPORTLISTSOURCESRESPONSE']._serialized_start=381
+  _globals['_LISTIMPORTLISTSOURCESRESPONSE']._serialized_end=478
+  _globals['_IMPORTLIST']._serialized_start=481
+  _globals['_IMPORTLIST']._serialized_end=1361
+  _globals['_IMPORTLIST_PARAMSJSONENTRY']._serialized_start=1300
+  _globals['_IMPORTLIST_PARAMSJSONENTRY']._serialized_end=1361
+  _globals['_LISTIMPORTLISTSREQUEST']._serialized_start=1363
+  _globals['_LISTIMPORTLISTSREQUEST']._serialized_end=1454
+  _globals['_LISTIMPORTLISTSRESPONSE']._serialized_start=1456
+  _globals['_LISTIMPORTLISTSRESPONSE']._serialized_end=1550
+  _globals['_CREATEIMPORTLISTREQUEST']._serialized_start=1552
+  _globals['_CREATEIMPORTLISTREQUEST']._serialized_end=1652
+  _globals['_CREATEIMPORTLISTRESPONSE']._serialized_start=1654
+  _globals['_CREATEIMPORTLISTRESPONSE']._serialized_end=1747
+  _globals['_UPDATEIMPORTLISTREQUEST']._serialized_start=1749
+  _globals['_UPDATEIMPORTLISTREQUEST']._serialized_end=1849
+  _globals['_UPDATEIMPORTLISTRESPONSE']._serialized_start=1851
+  _globals['_UPDATEIMPORTLISTRESPONSE']._serialized_end=1944
+  _globals['_DELETEIMPORTLISTREQUEST']._serialized_start=1946
+  _globals['_DELETEIMPORTLISTREQUEST']._serialized_end=2000
+  _globals['_DELETEIMPORTLISTRESPONSE']._serialized_start=2002
+  _globals['_DELETEIMPORTLISTRESPONSE']._serialized_end=2028
+  _globals['_SYNCIMPORTLISTREQUEST']._serialized_start=2030
+  _globals['_SYNCIMPORTLISTREQUEST']._serialized_end=2082
+  _globals['_SYNCIMPORTLISTRESPONSE']._serialized_start=2084
+  _globals['_SYNCIMPORTLISTRESPONSE']._serialized_end=2130
+  _globals['_FETCHIMPORTLISTPAGEREQUEST']._serialized_start=2133
+  _globals['_FETCHIMPORTLISTPAGEREQUEST']._serialized_end=2440
+  _globals['_FETCHIMPORTLISTPAGEREQUEST_PARAMSJSONENTRY']._serialized_start=1300
+  _globals['_FETCHIMPORTLISTPAGEREQUEST_PARAMSJSONENTRY']._serialized_end=1361
+  _globals['_IMPORTLISTENTRY']._serialized_start=2443
+  _globals['_IMPORTLISTENTRY']._serialized_end=2585
+  _globals['_FETCHIMPORTLISTPAGERESPONSE']._serialized_start=2587
+  _globals['_FETCHIMPORTLISTPAGERESPONSE']._serialized_end=2710
+  _globals['_IMPORTLISTSERVICE']._serialized_start=2833
+  _globals['_IMPORTLISTSERVICE']._serialized_end=3938
 # @@protoc_insertion_point(module_scope)

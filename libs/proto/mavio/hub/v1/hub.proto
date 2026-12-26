@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.hub.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "mavio/acquisition/v1/discover.proto";
 import "mavio/library/v1/item.proto";
 import "mavio/library/v1/library.proto";
@@ -20,21 +21,28 @@ service HubService {
   // with their first items.
   rpc ListHubs(ListHubsRequest) returns (ListHubsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/hubs"};
   }
   // GetHub lists a page of a hub's items.
   rpc GetHub(GetHubRequest) returns (GetHubResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/hubs/{id}"};
   }
   // GetHomeLayout returns the calling user's choice of Home's libraries
   // and hidden hubs.
   rpc GetHomeLayout(GetHomeLayoutRequest) returns (GetHomeLayoutResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/home-layout"};
   }
   // UpdateHomeLayout replaces the calling user's choice of Home's
   // libraries and hidden hubs. Libraries the user may not access fail
   // with INVALID_ARGUMENT.
   rpc UpdateHomeLayout(UpdateHomeLayoutRequest) returns (UpdateHomeLayoutResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/home-layout"
+      body: "*"
+    };
   }
 }
 

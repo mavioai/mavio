@@ -5,63 +5,132 @@
 package acquisitionv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// DiscoverServiceName is the fully-qualified name of the DiscoverService service.
 	DiscoverServiceName = "mavio.acquisition.v1.DiscoverService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// DiscoverServiceListCatalogsProcedure is the fully-qualified name of the DiscoverService's
-	// ListCatalogs RPC.
-	DiscoverServiceListCatalogsProcedure = "/mavio.acquisition.v1.DiscoverService/ListCatalogs"
-	// DiscoverServiceDiscoverProcedure is the fully-qualified name of the DiscoverService's Discover
+	// DiscoverServiceListCatalogsProcedure is the procedure name of the DiscoverService's ListCatalogs
 	// RPC.
+	DiscoverServiceListCatalogsProcedure = "/mavio.acquisition.v1.DiscoverService/ListCatalogs"
+	// DiscoverServiceDiscoverProcedure is the procedure name of the DiscoverService's Discover RPC.
 	DiscoverServiceDiscoverProcedure = "/mavio.acquisition.v1.DiscoverService/Discover"
-	// DiscoverServiceListFilterValuesProcedure is the fully-qualified name of the DiscoverService's
+	// DiscoverServiceListFilterValuesProcedure is the procedure name of the DiscoverService's
 	// ListFilterValues RPC.
 	DiscoverServiceListFilterValuesProcedure = "/mavio.acquisition.v1.DiscoverService/ListFilterValues"
-	// DiscoverServiceSearchTitlesProcedure is the fully-qualified name of the DiscoverService's
-	// SearchTitles RPC.
+	// DiscoverServiceSearchTitlesProcedure is the procedure name of the DiscoverService's SearchTitles
+	// RPC.
 	DiscoverServiceSearchTitlesProcedure = "/mavio.acquisition.v1.DiscoverService/SearchTitles"
-	// DiscoverServiceFindJAVProcedure is the fully-qualified name of the DiscoverService's FindJAV RPC.
+	// DiscoverServiceFindJAVProcedure is the procedure name of the DiscoverService's FindJAV RPC.
 	DiscoverServiceFindJAVProcedure = "/mavio.acquisition.v1.DiscoverService/FindJAV"
-	// DiscoverServiceGetTitleProcedure is the fully-qualified name of the DiscoverService's GetTitle
-	// RPC.
+	// DiscoverServiceGetTitleProcedure is the procedure name of the DiscoverService's GetTitle RPC.
 	DiscoverServiceGetTitleProcedure = "/mavio.acquisition.v1.DiscoverService/GetTitle"
-	// DiscoverServiceGetSeasonProcedure is the fully-qualified name of the DiscoverService's GetSeason
-	// RPC.
+	// DiscoverServiceGetSeasonProcedure is the procedure name of the DiscoverService's GetSeason RPC.
 	DiscoverServiceGetSeasonProcedure = "/mavio.acquisition.v1.DiscoverService/GetSeason"
-	// DiscoverServiceGetPersonProcedure is the fully-qualified name of the DiscoverService's GetPerson
-	// RPC.
+	// DiscoverServiceGetPersonProcedure is the procedure name of the DiscoverService's GetPerson RPC.
 	DiscoverServiceGetPersonProcedure = "/mavio.acquisition.v1.DiscoverService/GetPerson"
-	// DiscoverServiceGetCollectionProcedure is the fully-qualified name of the DiscoverService's
+	// DiscoverServiceGetCollectionProcedure is the procedure name of the DiscoverService's
 	// GetCollection RPC.
 	DiscoverServiceGetCollectionProcedure = "/mavio.acquisition.v1.DiscoverService/GetCollection"
-	// DiscoverServiceGetRatingsProcedure is the fully-qualified name of the DiscoverService's
-	// GetRatings RPC.
+	// DiscoverServiceGetRatingsProcedure is the procedure name of the DiscoverService's GetRatings RPC.
 	DiscoverServiceGetRatingsProcedure = "/mavio.acquisition.v1.DiscoverService/GetRatings"
+)
+
+var (
+	discoverServiceListCatalogsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_discover_proto.Services().ByName("DiscoverService").Methods().ByName("ListCatalogs"),
+			Procedure:        DiscoverServiceListCatalogsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	discoverServiceDiscoverSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_discover_proto.Services().ByName("DiscoverService").Methods().ByName("Discover"),
+			Procedure:        DiscoverServiceDiscoverProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	discoverServiceListFilterValuesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_discover_proto.Services().ByName("DiscoverService").Methods().ByName("ListFilterValues"),
+			Procedure:        DiscoverServiceListFilterValuesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	discoverServiceSearchTitlesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_discover_proto.Services().ByName("DiscoverService").Methods().ByName("SearchTitles"),
+			Procedure:        DiscoverServiceSearchTitlesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	discoverServiceFindJAVSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_discover_proto.Services().ByName("DiscoverService").Methods().ByName("FindJAV"),
+			Procedure:        DiscoverServiceFindJAVProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	discoverServiceGetTitleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_discover_proto.Services().ByName("DiscoverService").Methods().ByName("GetTitle"),
+			Procedure:        DiscoverServiceGetTitleProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	discoverServiceGetSeasonSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_discover_proto.Services().ByName("DiscoverService").Methods().ByName("GetSeason"),
+			Procedure:        DiscoverServiceGetSeasonProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	discoverServiceGetPersonSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_discover_proto.Services().ByName("DiscoverService").Methods().ByName("GetPerson"),
+			Procedure:        DiscoverServiceGetPersonProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	discoverServiceGetCollectionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_discover_proto.Services().ByName("DiscoverService").Methods().ByName("GetCollection"),
+			Procedure:        DiscoverServiceGetCollectionProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	discoverServiceGetRatingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_acquisition_v1_discover_proto.Services().ByName("DiscoverService").Methods().ByName("GetRatings"),
+			Procedure:        DiscoverServiceGetRatingsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // DiscoverServiceClient is a client for the mavio.acquisition.v1.DiscoverService service.
@@ -107,191 +176,9 @@ type DiscoverServiceClient interface {
 }
 
 // NewDiscoverServiceClient constructs a client for the mavio.acquisition.v1.DiscoverService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewDiscoverServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) DiscoverServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	discoverServiceMethods := v1.File_mavio_acquisition_v1_discover_proto.Services().ByName("DiscoverService").Methods()
-	return &discoverServiceClient{
-		listCatalogs: connect.NewClient[v1.ListCatalogsRequest, v1.ListCatalogsResponse](
-			httpClient,
-			baseURL+DiscoverServiceListCatalogsProcedure,
-			connect.WithSchema(discoverServiceMethods.ByName("ListCatalogs")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		discover: connect.NewClient[v1.DiscoverRequest, v1.DiscoverResponse](
-			httpClient,
-			baseURL+DiscoverServiceDiscoverProcedure,
-			connect.WithSchema(discoverServiceMethods.ByName("Discover")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listFilterValues: connect.NewClient[v1.ListFilterValuesRequest, v1.ListFilterValuesResponse](
-			httpClient,
-			baseURL+DiscoverServiceListFilterValuesProcedure,
-			connect.WithSchema(discoverServiceMethods.ByName("ListFilterValues")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		searchTitles: connect.NewClient[v1.SearchTitlesRequest, v1.SearchTitlesResponse](
-			httpClient,
-			baseURL+DiscoverServiceSearchTitlesProcedure,
-			connect.WithSchema(discoverServiceMethods.ByName("SearchTitles")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		findJAV: connect.NewClient[v1.FindJAVRequest, v1.FindJAVResponse](
-			httpClient,
-			baseURL+DiscoverServiceFindJAVProcedure,
-			connect.WithSchema(discoverServiceMethods.ByName("FindJAV")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getTitle: connect.NewClient[v1.GetTitleRequest, v1.GetTitleResponse](
-			httpClient,
-			baseURL+DiscoverServiceGetTitleProcedure,
-			connect.WithSchema(discoverServiceMethods.ByName("GetTitle")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getSeason: connect.NewClient[v1.GetSeasonRequest, v1.GetSeasonResponse](
-			httpClient,
-			baseURL+DiscoverServiceGetSeasonProcedure,
-			connect.WithSchema(discoverServiceMethods.ByName("GetSeason")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getPerson: connect.NewClient[v1.GetPersonRequest, v1.GetPersonResponse](
-			httpClient,
-			baseURL+DiscoverServiceGetPersonProcedure,
-			connect.WithSchema(discoverServiceMethods.ByName("GetPerson")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getCollection: connect.NewClient[v1.GetCollectionRequest, v1.GetCollectionResponse](
-			httpClient,
-			baseURL+DiscoverServiceGetCollectionProcedure,
-			connect.WithSchema(discoverServiceMethods.ByName("GetCollection")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getRatings: connect.NewClient[v1.GetRatingsRequest, v1.GetRatingsResponse](
-			httpClient,
-			baseURL+DiscoverServiceGetRatingsProcedure,
-			connect.WithSchema(discoverServiceMethods.ByName("GetRatings")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// discoverServiceClient implements DiscoverServiceClient.
-type discoverServiceClient struct {
-	listCatalogs     *connect.Client[v1.ListCatalogsRequest, v1.ListCatalogsResponse]
-	discover         *connect.Client[v1.DiscoverRequest, v1.DiscoverResponse]
-	listFilterValues *connect.Client[v1.ListFilterValuesRequest, v1.ListFilterValuesResponse]
-	searchTitles     *connect.Client[v1.SearchTitlesRequest, v1.SearchTitlesResponse]
-	findJAV          *connect.Client[v1.FindJAVRequest, v1.FindJAVResponse]
-	getTitle         *connect.Client[v1.GetTitleRequest, v1.GetTitleResponse]
-	getSeason        *connect.Client[v1.GetSeasonRequest, v1.GetSeasonResponse]
-	getPerson        *connect.Client[v1.GetPersonRequest, v1.GetPersonResponse]
-	getCollection    *connect.Client[v1.GetCollectionRequest, v1.GetCollectionResponse]
-	getRatings       *connect.Client[v1.GetRatingsRequest, v1.GetRatingsResponse]
-}
-
-// ListCatalogs calls mavio.acquisition.v1.DiscoverService.ListCatalogs.
-func (c *discoverServiceClient) ListCatalogs(ctx context.Context, req *v1.ListCatalogsRequest) (*v1.ListCatalogsResponse, error) {
-	response, err := c.listCatalogs.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// Discover calls mavio.acquisition.v1.DiscoverService.Discover.
-func (c *discoverServiceClient) Discover(ctx context.Context, req *v1.DiscoverRequest) (*v1.DiscoverResponse, error) {
-	response, err := c.discover.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListFilterValues calls mavio.acquisition.v1.DiscoverService.ListFilterValues.
-func (c *discoverServiceClient) ListFilterValues(ctx context.Context, req *v1.ListFilterValuesRequest) (*v1.ListFilterValuesResponse, error) {
-	response, err := c.listFilterValues.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SearchTitles calls mavio.acquisition.v1.DiscoverService.SearchTitles.
-func (c *discoverServiceClient) SearchTitles(ctx context.Context, req *v1.SearchTitlesRequest) (*v1.SearchTitlesResponse, error) {
-	response, err := c.searchTitles.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// FindJAV calls mavio.acquisition.v1.DiscoverService.FindJAV.
-func (c *discoverServiceClient) FindJAV(ctx context.Context, req *v1.FindJAVRequest) (*v1.FindJAVResponse, error) {
-	response, err := c.findJAV.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetTitle calls mavio.acquisition.v1.DiscoverService.GetTitle.
-func (c *discoverServiceClient) GetTitle(ctx context.Context, req *v1.GetTitleRequest) (*v1.GetTitleResponse, error) {
-	response, err := c.getTitle.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetSeason calls mavio.acquisition.v1.DiscoverService.GetSeason.
-func (c *discoverServiceClient) GetSeason(ctx context.Context, req *v1.GetSeasonRequest) (*v1.GetSeasonResponse, error) {
-	response, err := c.getSeason.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetPerson calls mavio.acquisition.v1.DiscoverService.GetPerson.
-func (c *discoverServiceClient) GetPerson(ctx context.Context, req *v1.GetPersonRequest) (*v1.GetPersonResponse, error) {
-	response, err := c.getPerson.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetCollection calls mavio.acquisition.v1.DiscoverService.GetCollection.
-func (c *discoverServiceClient) GetCollection(ctx context.Context, req *v1.GetCollectionRequest) (*v1.GetCollectionResponse, error) {
-	response, err := c.getCollection.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetRatings calls mavio.acquisition.v1.DiscoverService.GetRatings.
-func (c *discoverServiceClient) GetRatings(ctx context.Context, req *v1.GetRatingsRequest) (*v1.GetRatingsResponse, error) {
-	response, err := c.getRatings.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// service. Multiple service clients may share a single connect.Client.
+func NewDiscoverServiceClient(client *connect.Client) DiscoverServiceClient {
+	return &discoverServiceClient{client: client}
 }
 
 // DiscoverServiceHandler is an implementation of the mavio.acquisition.v1.DiscoverService service.
@@ -336,150 +223,269 @@ type DiscoverServiceHandler interface {
 	GetRatings(context.Context, *v1.GetRatingsRequest) (*v1.GetRatingsResponse, error)
 }
 
-// NewDiscoverServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewDiscoverServiceHandler(svc DiscoverServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	discoverServiceMethods := v1.File_mavio_acquisition_v1_discover_proto.Services().ByName("DiscoverService").Methods()
-	discoverServiceListCatalogsHandler := connect.NewUnaryHandlerSimple(
-		DiscoverServiceListCatalogsProcedure,
-		svc.ListCatalogs,
-		connect.WithSchema(discoverServiceMethods.ByName("ListCatalogs")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterDiscoverServiceHandler registers svc as the mavio.acquisition.v1.DiscoverService
+// implementation on server.
+func RegisterDiscoverServiceHandler(server *connect.Server, svc DiscoverServiceHandler) {
+	adapter := discoverServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: discoverServiceListCatalogsSpec(), Handler: adapter.listCatalogs},
+		connect.Method{Spec: discoverServiceDiscoverSpec(), Handler: adapter.discover},
+		connect.Method{Spec: discoverServiceListFilterValuesSpec(), Handler: adapter.listFilterValues},
+		connect.Method{Spec: discoverServiceSearchTitlesSpec(), Handler: adapter.searchTitles},
+		connect.Method{Spec: discoverServiceFindJAVSpec(), Handler: adapter.findJAV},
+		connect.Method{Spec: discoverServiceGetTitleSpec(), Handler: adapter.getTitle},
+		connect.Method{Spec: discoverServiceGetSeasonSpec(), Handler: adapter.getSeason},
+		connect.Method{Spec: discoverServiceGetPersonSpec(), Handler: adapter.getPerson},
+		connect.Method{Spec: discoverServiceGetCollectionSpec(), Handler: adapter.getCollection},
+		connect.Method{Spec: discoverServiceGetRatingsSpec(), Handler: adapter.getRatings},
 	)
-	discoverServiceDiscoverHandler := connect.NewUnaryHandlerSimple(
-		DiscoverServiceDiscoverProcedure,
-		svc.Discover,
-		connect.WithSchema(discoverServiceMethods.ByName("Discover")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	discoverServiceListFilterValuesHandler := connect.NewUnaryHandlerSimple(
-		DiscoverServiceListFilterValuesProcedure,
-		svc.ListFilterValues,
-		connect.WithSchema(discoverServiceMethods.ByName("ListFilterValues")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	discoverServiceSearchTitlesHandler := connect.NewUnaryHandlerSimple(
-		DiscoverServiceSearchTitlesProcedure,
-		svc.SearchTitles,
-		connect.WithSchema(discoverServiceMethods.ByName("SearchTitles")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	discoverServiceFindJAVHandler := connect.NewUnaryHandlerSimple(
-		DiscoverServiceFindJAVProcedure,
-		svc.FindJAV,
-		connect.WithSchema(discoverServiceMethods.ByName("FindJAV")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	discoverServiceGetTitleHandler := connect.NewUnaryHandlerSimple(
-		DiscoverServiceGetTitleProcedure,
-		svc.GetTitle,
-		connect.WithSchema(discoverServiceMethods.ByName("GetTitle")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	discoverServiceGetSeasonHandler := connect.NewUnaryHandlerSimple(
-		DiscoverServiceGetSeasonProcedure,
-		svc.GetSeason,
-		connect.WithSchema(discoverServiceMethods.ByName("GetSeason")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	discoverServiceGetPersonHandler := connect.NewUnaryHandlerSimple(
-		DiscoverServiceGetPersonProcedure,
-		svc.GetPerson,
-		connect.WithSchema(discoverServiceMethods.ByName("GetPerson")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	discoverServiceGetCollectionHandler := connect.NewUnaryHandlerSimple(
-		DiscoverServiceGetCollectionProcedure,
-		svc.GetCollection,
-		connect.WithSchema(discoverServiceMethods.ByName("GetCollection")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	discoverServiceGetRatingsHandler := connect.NewUnaryHandlerSimple(
-		DiscoverServiceGetRatingsProcedure,
-		svc.GetRatings,
-		connect.WithSchema(discoverServiceMethods.ByName("GetRatings")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.acquisition.v1.DiscoverService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case DiscoverServiceListCatalogsProcedure:
-			discoverServiceListCatalogsHandler.ServeHTTP(w, r)
-		case DiscoverServiceDiscoverProcedure:
-			discoverServiceDiscoverHandler.ServeHTTP(w, r)
-		case DiscoverServiceListFilterValuesProcedure:
-			discoverServiceListFilterValuesHandler.ServeHTTP(w, r)
-		case DiscoverServiceSearchTitlesProcedure:
-			discoverServiceSearchTitlesHandler.ServeHTTP(w, r)
-		case DiscoverServiceFindJAVProcedure:
-			discoverServiceFindJAVHandler.ServeHTTP(w, r)
-		case DiscoverServiceGetTitleProcedure:
-			discoverServiceGetTitleHandler.ServeHTTP(w, r)
-		case DiscoverServiceGetSeasonProcedure:
-			discoverServiceGetSeasonHandler.ServeHTTP(w, r)
-		case DiscoverServiceGetPersonProcedure:
-			discoverServiceGetPersonHandler.ServeHTTP(w, r)
-		case DiscoverServiceGetCollectionProcedure:
-			discoverServiceGetCollectionHandler.ServeHTTP(w, r)
-		case DiscoverServiceGetRatingsProcedure:
-			discoverServiceGetRatingsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedDiscoverServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedDiscoverServiceHandler struct{}
 
 func (UnimplementedDiscoverServiceHandler) ListCatalogs(context.Context, *v1.ListCatalogsRequest) (*v1.ListCatalogsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.DiscoverService.ListCatalogs is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.DiscoverService.ListCatalogs is not implemented")
 }
 
 func (UnimplementedDiscoverServiceHandler) Discover(context.Context, *v1.DiscoverRequest) (*v1.DiscoverResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.DiscoverService.Discover is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.DiscoverService.Discover is not implemented")
 }
 
 func (UnimplementedDiscoverServiceHandler) ListFilterValues(context.Context, *v1.ListFilterValuesRequest) (*v1.ListFilterValuesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.DiscoverService.ListFilterValues is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.DiscoverService.ListFilterValues is not implemented")
 }
 
 func (UnimplementedDiscoverServiceHandler) SearchTitles(context.Context, *v1.SearchTitlesRequest) (*v1.SearchTitlesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.DiscoverService.SearchTitles is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.DiscoverService.SearchTitles is not implemented")
 }
 
 func (UnimplementedDiscoverServiceHandler) FindJAV(context.Context, *v1.FindJAVRequest) (*v1.FindJAVResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.DiscoverService.FindJAV is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.DiscoverService.FindJAV is not implemented")
 }
 
 func (UnimplementedDiscoverServiceHandler) GetTitle(context.Context, *v1.GetTitleRequest) (*v1.GetTitleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.DiscoverService.GetTitle is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.DiscoverService.GetTitle is not implemented")
 }
 
 func (UnimplementedDiscoverServiceHandler) GetSeason(context.Context, *v1.GetSeasonRequest) (*v1.GetSeasonResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.DiscoverService.GetSeason is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.DiscoverService.GetSeason is not implemented")
 }
 
 func (UnimplementedDiscoverServiceHandler) GetPerson(context.Context, *v1.GetPersonRequest) (*v1.GetPersonResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.DiscoverService.GetPerson is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.DiscoverService.GetPerson is not implemented")
 }
 
 func (UnimplementedDiscoverServiceHandler) GetCollection(context.Context, *v1.GetCollectionRequest) (*v1.GetCollectionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.DiscoverService.GetCollection is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.DiscoverService.GetCollection is not implemented")
 }
 
 func (UnimplementedDiscoverServiceHandler) GetRatings(context.Context, *v1.GetRatingsRequest) (*v1.GetRatingsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.acquisition.v1.DiscoverService.GetRatings is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.acquisition.v1.DiscoverService.GetRatings is not implemented")
+}
+
+type discoverServiceClient struct {
+	client *connect.Client
+}
+
+func (c *discoverServiceClient) ListCatalogs(ctx context.Context, req *v1.ListCatalogsRequest) (*v1.ListCatalogsResponse, error) {
+	var res v1.ListCatalogsResponse
+	if err := c.client.CallUnary(ctx, discoverServiceListCatalogsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *discoverServiceClient) Discover(ctx context.Context, req *v1.DiscoverRequest) (*v1.DiscoverResponse, error) {
+	var res v1.DiscoverResponse
+	if err := c.client.CallUnary(ctx, discoverServiceDiscoverSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *discoverServiceClient) ListFilterValues(ctx context.Context, req *v1.ListFilterValuesRequest) (*v1.ListFilterValuesResponse, error) {
+	var res v1.ListFilterValuesResponse
+	if err := c.client.CallUnary(ctx, discoverServiceListFilterValuesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *discoverServiceClient) SearchTitles(ctx context.Context, req *v1.SearchTitlesRequest) (*v1.SearchTitlesResponse, error) {
+	var res v1.SearchTitlesResponse
+	if err := c.client.CallUnary(ctx, discoverServiceSearchTitlesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *discoverServiceClient) FindJAV(ctx context.Context, req *v1.FindJAVRequest) (*v1.FindJAVResponse, error) {
+	var res v1.FindJAVResponse
+	if err := c.client.CallUnary(ctx, discoverServiceFindJAVSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *discoverServiceClient) GetTitle(ctx context.Context, req *v1.GetTitleRequest) (*v1.GetTitleResponse, error) {
+	var res v1.GetTitleResponse
+	if err := c.client.CallUnary(ctx, discoverServiceGetTitleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *discoverServiceClient) GetSeason(ctx context.Context, req *v1.GetSeasonRequest) (*v1.GetSeasonResponse, error) {
+	var res v1.GetSeasonResponse
+	if err := c.client.CallUnary(ctx, discoverServiceGetSeasonSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *discoverServiceClient) GetPerson(ctx context.Context, req *v1.GetPersonRequest) (*v1.GetPersonResponse, error) {
+	var res v1.GetPersonResponse
+	if err := c.client.CallUnary(ctx, discoverServiceGetPersonSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *discoverServiceClient) GetCollection(ctx context.Context, req *v1.GetCollectionRequest) (*v1.GetCollectionResponse, error) {
+	var res v1.GetCollectionResponse
+	if err := c.client.CallUnary(ctx, discoverServiceGetCollectionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *discoverServiceClient) GetRatings(ctx context.Context, req *v1.GetRatingsRequest) (*v1.GetRatingsResponse, error) {
+	var res v1.GetRatingsResponse
+	if err := c.client.CallUnary(ctx, discoverServiceGetRatingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type discoverServiceHandler struct{ svc DiscoverServiceHandler }
+
+func (h discoverServiceHandler) listCatalogs(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListCatalogsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListCatalogs(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h discoverServiceHandler) discover(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DiscoverRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Discover(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h discoverServiceHandler) listFilterValues(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListFilterValuesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListFilterValues(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h discoverServiceHandler) searchTitles(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SearchTitlesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SearchTitles(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h discoverServiceHandler) findJAV(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.FindJAVRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.FindJAV(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h discoverServiceHandler) getTitle(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetTitleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetTitle(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h discoverServiceHandler) getSeason(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetSeasonRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetSeason(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h discoverServiceHandler) getPerson(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetPersonRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetPerson(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h discoverServiceHandler) getCollection(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetCollectionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetCollection(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h discoverServiceHandler) getRatings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetRatingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetRatings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

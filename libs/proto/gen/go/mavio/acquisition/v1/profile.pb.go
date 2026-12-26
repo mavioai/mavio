@@ -8,6 +8,7 @@ package acquisitionv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -4573,7 +4574,7 @@ var File_mavio_acquisition_v1_profile_proto protoreflect.FileDescriptor
 
 const file_mavio_acquisition_v1_profile_proto_rawDesc = "" +
 	"\n" +
-	"\"mavio/acquisition/v1/profile.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\"mavio/acquisition/v1/release.proto\x1a#mavio/acquisition/v1/settings.proto\"\xdb\x01\n" +
+	"\"mavio/acquisition/v1/profile.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\"mavio/acquisition/v1/release.proto\x1a#mavio/acquisition/v1/settings.proto\"\xdb\x01\n" +
 	"\x11QualityDefinition\x12\x18\n" +
 	"\aquality\x18\x01 \x01(\x05R\aquality\x12\x1f\n" +
 	"\x05title\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18dR\x05title\x12)\n" +
@@ -4737,29 +4738,29 @@ const file_mavio_acquisition_v1_profile_proto_rawDesc = "" +
 	"\x1cCUSTOM_FORMAT_SPEC_KIND_YEAR\x10\n" +
 	"\x12(\n" +
 	"$CUSTOM_FORMAT_SPEC_KIND_RELEASE_TYPE\x10\v\x12#\n" +
-	"\x1fCUSTOM_FORMAT_SPEC_KIND_VARIANT\x10\f2\xc4\x15\n" +
-	"\x0eProfileService\x12\x88\x01\n" +
-	"\x16ListQualityDefinitions\x123.mavio.acquisition.v1.ListQualityDefinitionsRequest\x1a4.mavio.acquisition.v1.ListQualityDefinitionsResponse\"\x03\x90\x02\x01\x12\x8e\x01\n" +
-	"\x18UpdateQualityDefinitions\x125.mavio.acquisition.v1.UpdateQualityDefinitionsRequest\x1a6.mavio.acquisition.v1.UpdateQualityDefinitionsResponse\"\x03\x90\x02\x02\x12\x7f\n" +
-	"\x13ListQualityProfiles\x120.mavio.acquisition.v1.ListQualityProfilesRequest\x1a1.mavio.acquisition.v1.ListQualityProfilesResponse\"\x03\x90\x02\x01\x12}\n" +
-	"\x14CreateQualityProfile\x121.mavio.acquisition.v1.CreateQualityProfileRequest\x1a2.mavio.acquisition.v1.CreateQualityProfileResponse\x12\x82\x01\n" +
-	"\x14UpdateQualityProfile\x121.mavio.acquisition.v1.UpdateQualityProfileRequest\x1a2.mavio.acquisition.v1.UpdateQualityProfileResponse\"\x03\x90\x02\x02\x12\x82\x01\n" +
-	"\x14DeleteQualityProfile\x121.mavio.acquisition.v1.DeleteQualityProfileRequest\x1a2.mavio.acquisition.v1.DeleteQualityProfileResponse\"\x03\x90\x02\x02\x12y\n" +
-	"\x11ListCustomFormats\x12..mavio.acquisition.v1.ListCustomFormatsRequest\x1a/.mavio.acquisition.v1.ListCustomFormatsResponse\"\x03\x90\x02\x01\x12w\n" +
-	"\x12CreateCustomFormat\x12/.mavio.acquisition.v1.CreateCustomFormatRequest\x1a0.mavio.acquisition.v1.CreateCustomFormatResponse\x12|\n" +
-	"\x12UpdateCustomFormat\x12/.mavio.acquisition.v1.UpdateCustomFormatRequest\x1a0.mavio.acquisition.v1.UpdateCustomFormatResponse\"\x03\x90\x02\x02\x12|\n" +
-	"\x12DeleteCustomFormat\x12/.mavio.acquisition.v1.DeleteCustomFormatRequest\x1a0.mavio.acquisition.v1.DeleteCustomFormatResponse\"\x03\x90\x02\x02\x12y\n" +
-	"\x11ListDelayProfiles\x12..mavio.acquisition.v1.ListDelayProfilesRequest\x1a/.mavio.acquisition.v1.ListDelayProfilesResponse\"\x03\x90\x02\x01\x12w\n" +
-	"\x12CreateDelayProfile\x12/.mavio.acquisition.v1.CreateDelayProfileRequest\x1a0.mavio.acquisition.v1.CreateDelayProfileResponse\x12|\n" +
-	"\x12UpdateDelayProfile\x12/.mavio.acquisition.v1.UpdateDelayProfileRequest\x1a0.mavio.acquisition.v1.UpdateDelayProfileResponse\"\x03\x90\x02\x02\x12|\n" +
-	"\x12DeleteDelayProfile\x12/.mavio.acquisition.v1.DeleteDelayProfileRequest\x1a0.mavio.acquisition.v1.DeleteDelayProfileResponse\"\x03\x90\x02\x02\x12\x82\x01\n" +
-	"\x14ReorderDelayProfiles\x121.mavio.acquisition.v1.ReorderDelayProfilesRequest\x1a2.mavio.acquisition.v1.ReorderDelayProfilesResponse\"\x03\x90\x02\x02\x12\x7f\n" +
-	"\x13ListReleaseProfiles\x120.mavio.acquisition.v1.ListReleaseProfilesRequest\x1a1.mavio.acquisition.v1.ListReleaseProfilesResponse\"\x03\x90\x02\x01\x12}\n" +
-	"\x14CreateReleaseProfile\x121.mavio.acquisition.v1.CreateReleaseProfileRequest\x1a2.mavio.acquisition.v1.CreateReleaseProfileResponse\x12\x82\x01\n" +
-	"\x14UpdateReleaseProfile\x121.mavio.acquisition.v1.UpdateReleaseProfileRequest\x1a2.mavio.acquisition.v1.UpdateReleaseProfileResponse\"\x03\x90\x02\x02\x12\x82\x01\n" +
-	"\x14DeleteReleaseProfile\x121.mavio.acquisition.v1.DeleteReleaseProfileRequest\x1a2.mavio.acquisition.v1.DeleteReleaseProfileResponse\"\x03\x90\x02\x02\x12\x88\x01\n" +
-	"\x16GetAcquisitionSettings\x123.mavio.acquisition.v1.GetAcquisitionSettingsRequest\x1a4.mavio.acquisition.v1.GetAcquisitionSettingsResponse\"\x03\x90\x02\x01\x12\x91\x01\n" +
-	"\x19UpdateAcquisitionSettings\x126.mavio.acquisition.v1.UpdateAcquisitionSettingsRequest\x1a7.mavio.acquisition.v1.UpdateAcquisitionSettingsResponse\"\x03\x90\x02\x02B\xe9\x01\n" +
+	"\x1fCUSTOM_FORMAT_SPEC_KIND_VARIANT\x10\f2\xf4\x1c\n" +
+	"\x0eProfileService\x12\xb3\x01\n" +
+	"\x16ListQualityDefinitions\x123.mavio.acquisition.v1.ListQualityDefinitionsRequest\x1a4.mavio.acquisition.v1.ListQualityDefinitionsResponse\".\x82\xd3\xe4\x93\x02%\x12#/v1/acquisition/quality-definitions\x90\x02\x01\x12\xbc\x01\n" +
+	"\x18UpdateQualityDefinitions\x125.mavio.acquisition.v1.UpdateQualityDefinitionsRequest\x1a6.mavio.acquisition.v1.UpdateQualityDefinitionsResponse\"1\x82\xd3\xe4\x93\x02(:\x01*\x1a#/v1/acquisition/quality-definitions\x90\x02\x02\x12\xa7\x01\n" +
+	"\x13ListQualityProfiles\x120.mavio.acquisition.v1.ListQualityProfilesRequest\x1a1.mavio.acquisition.v1.ListQualityProfilesResponse\"+\x82\xd3\xe4\x93\x02\"\x12 /v1/acquisition/quality-profiles\x90\x02\x01\x12\xaa\x01\n" +
+	"\x14CreateQualityProfile\x121.mavio.acquisition.v1.CreateQualityProfileRequest\x1a2.mavio.acquisition.v1.CreateQualityProfileResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /v1/acquisition/quality-profiles\x12\xba\x01\n" +
+	"\x14UpdateQualityProfile\x121.mavio.acquisition.v1.UpdateQualityProfileRequest\x1a2.mavio.acquisition.v1.UpdateQualityProfileResponse\";\x82\xd3\xe4\x93\x022:\x01*\x1a-/v1/acquisition/quality-profiles/{profile.id}\x90\x02\x02\x12\xaf\x01\n" +
+	"\x14DeleteQualityProfile\x121.mavio.acquisition.v1.DeleteQualityProfileRequest\x1a2.mavio.acquisition.v1.DeleteQualityProfileResponse\"0\x82\xd3\xe4\x93\x02'*%/v1/acquisition/quality-profiles/{id}\x90\x02\x02\x12\x9f\x01\n" +
+	"\x11ListCustomFormats\x12..mavio.acquisition.v1.ListCustomFormatsRequest\x1a/.mavio.acquisition.v1.ListCustomFormatsResponse\")\x82\xd3\xe4\x93\x02 \x12\x1e/v1/acquisition/custom-formats\x90\x02\x01\x12\xa2\x01\n" +
+	"\x12CreateCustomFormat\x12/.mavio.acquisition.v1.CreateCustomFormatRequest\x1a0.mavio.acquisition.v1.CreateCustomFormatResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/v1/acquisition/custom-formats\x12\xb1\x01\n" +
+	"\x12UpdateCustomFormat\x12/.mavio.acquisition.v1.UpdateCustomFormatRequest\x1a0.mavio.acquisition.v1.UpdateCustomFormatResponse\"8\x82\xd3\xe4\x93\x02/:\x01*\x1a*/v1/acquisition/custom-formats/{format.id}\x90\x02\x02\x12\xa7\x01\n" +
+	"\x12DeleteCustomFormat\x12/.mavio.acquisition.v1.DeleteCustomFormatRequest\x1a0.mavio.acquisition.v1.DeleteCustomFormatResponse\".\x82\xd3\xe4\x93\x02%*#/v1/acquisition/custom-formats/{id}\x90\x02\x02\x12\x9f\x01\n" +
+	"\x11ListDelayProfiles\x12..mavio.acquisition.v1.ListDelayProfilesRequest\x1a/.mavio.acquisition.v1.ListDelayProfilesResponse\")\x82\xd3\xe4\x93\x02 \x12\x1e/v1/acquisition/delay-profiles\x90\x02\x01\x12\xa2\x01\n" +
+	"\x12CreateDelayProfile\x12/.mavio.acquisition.v1.CreateDelayProfileRequest\x1a0.mavio.acquisition.v1.CreateDelayProfileResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/v1/acquisition/delay-profiles\x12\xb2\x01\n" +
+	"\x12UpdateDelayProfile\x12/.mavio.acquisition.v1.UpdateDelayProfileRequest\x1a0.mavio.acquisition.v1.UpdateDelayProfileResponse\"9\x82\xd3\xe4\x93\x020:\x01*\x1a+/v1/acquisition/delay-profiles/{profile.id}\x90\x02\x02\x12\xa7\x01\n" +
+	"\x12DeleteDelayProfile\x12/.mavio.acquisition.v1.DeleteDelayProfileRequest\x1a0.mavio.acquisition.v1.DeleteDelayProfileResponse\".\x82\xd3\xe4\x93\x02%*#/v1/acquisition/delay-profiles/{id}\x90\x02\x02\x12\xb3\x01\n" +
+	"\x14ReorderDelayProfiles\x121.mavio.acquisition.v1.ReorderDelayProfilesRequest\x1a2.mavio.acquisition.v1.ReorderDelayProfilesResponse\"4\x82\xd3\xe4\x93\x02+:\x01*\"&/v1/acquisition/delay-profiles:reorder\x90\x02\x02\x12\xa7\x01\n" +
+	"\x13ListReleaseProfiles\x120.mavio.acquisition.v1.ListReleaseProfilesRequest\x1a1.mavio.acquisition.v1.ListReleaseProfilesResponse\"+\x82\xd3\xe4\x93\x02\"\x12 /v1/acquisition/release-profiles\x90\x02\x01\x12\xaa\x01\n" +
+	"\x14CreateReleaseProfile\x121.mavio.acquisition.v1.CreateReleaseProfileRequest\x1a2.mavio.acquisition.v1.CreateReleaseProfileResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /v1/acquisition/release-profiles\x12\xba\x01\n" +
+	"\x14UpdateReleaseProfile\x121.mavio.acquisition.v1.UpdateReleaseProfileRequest\x1a2.mavio.acquisition.v1.UpdateReleaseProfileResponse\";\x82\xd3\xe4\x93\x022:\x01*\x1a-/v1/acquisition/release-profiles/{profile.id}\x90\x02\x02\x12\xaf\x01\n" +
+	"\x14DeleteReleaseProfile\x121.mavio.acquisition.v1.DeleteReleaseProfileRequest\x1a2.mavio.acquisition.v1.DeleteReleaseProfileResponse\"0\x82\xd3\xe4\x93\x02'*%/v1/acquisition/release-profiles/{id}\x90\x02\x02\x12\xa8\x01\n" +
+	"\x16GetAcquisitionSettings\x123.mavio.acquisition.v1.GetAcquisitionSettingsRequest\x1a4.mavio.acquisition.v1.GetAcquisitionSettingsResponse\"#\x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/acquisition/settings\x90\x02\x01\x12\xb4\x01\n" +
+	"\x19UpdateAcquisitionSettings\x126.mavio.acquisition.v1.UpdateAcquisitionSettingsRequest\x1a7.mavio.acquisition.v1.UpdateAcquisitionSettingsResponse\"&\x82\xd3\xe4\x93\x02\x1d:\x01*\x1a\x18/v1/acquisition/settings\x90\x02\x02B\xe9\x01\n" +
 	"\x18com.mavio.acquisition.v1B\fProfileProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\beditionsp\xe8\a"
 
 var file_mavio_acquisition_v1_profile_proto_enumTypes = make([]protoimpl.EnumInfo, 2)

@@ -5,40 +5,47 @@
 package libraryv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// PersonServiceName is the fully-qualified name of the PersonService service.
 	PersonServiceName = "mavio.library.v1.PersonService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// PersonServiceUpdatePersonProcedure is the fully-qualified name of the PersonService's
-	// UpdatePerson RPC.
+	// PersonServiceUpdatePersonProcedure is the procedure name of the PersonService's UpdatePerson RPC.
 	PersonServiceUpdatePersonProcedure = "/mavio.library.v1.PersonService/UpdatePerson"
-	// PersonServiceMergePeopleProcedure is the fully-qualified name of the PersonService's MergePeople
-	// RPC.
+	// PersonServiceMergePeopleProcedure is the procedure name of the PersonService's MergePeople RPC.
 	PersonServiceMergePeopleProcedure = "/mavio.library.v1.PersonService/MergePeople"
+)
+
+var (
+	personServiceUpdatePersonSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_library_v1_person_proto.Services().ByName("PersonService").Methods().ByName("UpdatePerson"),
+			Procedure:        PersonServiceUpdatePersonProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	personServiceMergePeopleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_library_v1_person_proto.Services().ByName("PersonService").Methods().ByName("MergePeople"),
+			Procedure:  PersonServiceMergePeopleProcedure,
+		}
+	})
 )
 
 // PersonServiceClient is a client for the mavio.library.v1.PersonService service.
@@ -52,55 +59,10 @@ type PersonServiceClient interface {
 	MergePeople(context.Context, *v1.MergePeopleRequest) (*v1.MergePeopleResponse, error)
 }
 
-// NewPersonServiceClient constructs a client for the mavio.library.v1.PersonService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewPersonServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) PersonServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	personServiceMethods := v1.File_mavio_library_v1_person_proto.Services().ByName("PersonService").Methods()
-	return &personServiceClient{
-		updatePerson: connect.NewClient[v1.UpdatePersonRequest, v1.UpdatePersonResponse](
-			httpClient,
-			baseURL+PersonServiceUpdatePersonProcedure,
-			connect.WithSchema(personServiceMethods.ByName("UpdatePerson")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		mergePeople: connect.NewClient[v1.MergePeopleRequest, v1.MergePeopleResponse](
-			httpClient,
-			baseURL+PersonServiceMergePeopleProcedure,
-			connect.WithSchema(personServiceMethods.ByName("MergePeople")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// personServiceClient implements PersonServiceClient.
-type personServiceClient struct {
-	updatePerson *connect.Client[v1.UpdatePersonRequest, v1.UpdatePersonResponse]
-	mergePeople  *connect.Client[v1.MergePeopleRequest, v1.MergePeopleResponse]
-}
-
-// UpdatePerson calls mavio.library.v1.PersonService.UpdatePerson.
-func (c *personServiceClient) UpdatePerson(ctx context.Context, req *v1.UpdatePersonRequest) (*v1.UpdatePersonResponse, error) {
-	response, err := c.updatePerson.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// MergePeople calls mavio.library.v1.PersonService.MergePeople.
-func (c *personServiceClient) MergePeople(ctx context.Context, req *v1.MergePeopleRequest) (*v1.MergePeopleResponse, error) {
-	response, err := c.mergePeople.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewPersonServiceClient constructs a client for the mavio.library.v1.PersonService service.
+// Multiple service clients may share a single connect.Client.
+func NewPersonServiceClient(client *connect.Client) PersonServiceClient {
+	return &personServiceClient{client: client}
 }
 
 // PersonServiceHandler is an implementation of the mavio.library.v1.PersonService service.
@@ -114,45 +76,69 @@ type PersonServiceHandler interface {
 	MergePeople(context.Context, *v1.MergePeopleRequest) (*v1.MergePeopleResponse, error)
 }
 
-// NewPersonServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewPersonServiceHandler(svc PersonServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	personServiceMethods := v1.File_mavio_library_v1_person_proto.Services().ByName("PersonService").Methods()
-	personServiceUpdatePersonHandler := connect.NewUnaryHandlerSimple(
-		PersonServiceUpdatePersonProcedure,
-		svc.UpdatePerson,
-		connect.WithSchema(personServiceMethods.ByName("UpdatePerson")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
+// RegisterPersonServiceHandler registers svc as the mavio.library.v1.PersonService implementation
+// on server.
+func RegisterPersonServiceHandler(server *connect.Server, svc PersonServiceHandler) {
+	adapter := personServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: personServiceUpdatePersonSpec(), Handler: adapter.updatePerson},
+		connect.Method{Spec: personServiceMergePeopleSpec(), Handler: adapter.mergePeople},
 	)
-	personServiceMergePeopleHandler := connect.NewUnaryHandlerSimple(
-		PersonServiceMergePeopleProcedure,
-		svc.MergePeople,
-		connect.WithSchema(personServiceMethods.ByName("MergePeople")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.library.v1.PersonService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case PersonServiceUpdatePersonProcedure:
-			personServiceUpdatePersonHandler.ServeHTTP(w, r)
-		case PersonServiceMergePeopleProcedure:
-			personServiceMergePeopleHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedPersonServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedPersonServiceHandler struct{}
 
 func (UnimplementedPersonServiceHandler) UpdatePerson(context.Context, *v1.UpdatePersonRequest) (*v1.UpdatePersonResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.PersonService.UpdatePerson is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.PersonService.UpdatePerson is not implemented")
 }
 
 func (UnimplementedPersonServiceHandler) MergePeople(context.Context, *v1.MergePeopleRequest) (*v1.MergePeopleResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.library.v1.PersonService.MergePeople is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.library.v1.PersonService.MergePeople is not implemented")
+}
+
+type personServiceClient struct {
+	client *connect.Client
+}
+
+func (c *personServiceClient) UpdatePerson(ctx context.Context, req *v1.UpdatePersonRequest) (*v1.UpdatePersonResponse, error) {
+	var res v1.UpdatePersonResponse
+	if err := c.client.CallUnary(ctx, personServiceUpdatePersonSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *personServiceClient) MergePeople(ctx context.Context, req *v1.MergePeopleRequest) (*v1.MergePeopleResponse, error) {
+	var res v1.MergePeopleResponse
+	if err := c.client.CallUnary(ctx, personServiceMergePeopleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type personServiceHandler struct{ svc PersonServiceHandler }
+
+func (h personServiceHandler) updatePerson(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdatePersonRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdatePerson(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h personServiceHandler) mergePeople(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.MergePeopleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.MergePeople(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

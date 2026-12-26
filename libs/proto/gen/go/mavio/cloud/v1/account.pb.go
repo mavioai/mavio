@@ -8,6 +8,7 @@ package cloudv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -4057,7 +4058,7 @@ var File_mavio_cloud_v1_account_proto protoreflect.FileDescriptor
 
 const file_mavio_cloud_v1_account_proto_rawDesc = "" +
 	"\n" +
-	"\x1cmavio/cloud/v1/account.proto\x12\x0emavio.cloud.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1amavio/cloud/v1/cloud.proto\"\xb6\x03\n" +
+	"\x1cmavio/cloud/v1/account.proto\x12\x0emavio.cloud.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1amavio/cloud/v1/cloud.proto\"\xb6\x03\n" +
 	"\x06Server\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -4196,29 +4197,29 @@ const file_mavio_cloud_v1_account_proto_rawDesc = "" +
 	"\x19DeclineInvitationResponse\"9\n" +
 	"\x12LeaveServerRequest\x12#\n" +
 	"\tserver_id\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\bserverId\"\x15\n" +
-	"\x13LeaveServerResponse2\x9e\x0f\n" +
-	"\x0eAccountService\x12X\n" +
+	"\x13LeaveServerResponse2\xa8\x16\n" +
+	"\x0eAccountService\x12q\n" +
 	"\n" +
-	"GetAccount\x12!.mavio.cloud.v1.GetAccountRequest\x1a\".mavio.cloud.v1.GetAccountResponse\"\x03\x90\x02\x01\x12h\n" +
-	"\x11ReportCompromised\x12(.mavio.cloud.v1.ReportCompromisedRequest\x1a).mavio.cloud.v1.ReportCompromisedResponse\x12b\n" +
-	"\x0fCreateClaimCode\x12&.mavio.cloud.v1.CreateClaimCodeRequest\x1a'.mavio.cloud.v1.CreateClaimCodeResponse\x12[\n" +
-	"\vListServers\x12\".mavio.cloud.v1.ListServersRequest\x1a#.mavio.cloud.v1.ListServersResponse\"\x03\x90\x02\x01\x12Y\n" +
-	"\fRemoveServer\x12#.mavio.cloud.v1.RemoveServerRequest\x1a$.mavio.cloud.v1.RemoveServerResponse\x12b\n" +
-	"\x0fCreateAssertion\x12&.mavio.cloud.v1.CreateAssertionRequest\x1a'.mavio.cloud.v1.CreateAssertionResponse\x12z\n" +
-	"\x17CreateAuthorizationCode\x12..mavio.cloud.v1.CreateAuthorizationCodeRequest\x1a/.mavio.cloud.v1.CreateAuthorizationCodeResponse\x12\x7f\n" +
-	"\x17GetAuthorizationRequest\x12..mavio.cloud.v1.GetAuthorizationRequestRequest\x1a/.mavio.cloud.v1.GetAuthorizationRequestResponse\"\x03\x90\x02\x01\x12\x83\x01\n" +
-	"\x1aAnswerAuthorizationRequest\x121.mavio.cloud.v1.AnswerAuthorizationRequestRequest\x1a2.mavio.cloud.v1.AnswerAuthorizationRequestResponse\x12[\n" +
-	"\vGetLinkCode\x12\".mavio.cloud.v1.GetLinkCodeRequest\x1a#.mavio.cloud.v1.GetLinkCodeResponse\"\x03\x90\x02\x01\x12_\n" +
-	"\x0eAnswerLinkCode\x12%.mavio.cloud.v1.AnswerLinkCodeRequest\x1a&.mavio.cloud.v1.AnswerLinkCodeResponse\x12h\n" +
-	"\x11CreateRelayTicket\x12(.mavio.cloud.v1.CreateRelayTicketRequest\x1a).mavio.cloud.v1.CreateRelayTicketResponse\x12X\n" +
+	"GetAccount\x12!.mavio.cloud.v1.GetAccountRequest\x1a\".mavio.cloud.v1.GetAccountResponse\"\x1c\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/cloud/account\x90\x02\x01\x12\x98\x01\n" +
+	"\x11ReportCompromised\x12(.mavio.cloud.v1.ReportCompromisedRequest\x1a).mavio.cloud.v1.ReportCompromisedResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/cloud/account:reportCompromised\x12\x84\x01\n" +
+	"\x0fCreateClaimCode\x12&.mavio.cloud.v1.CreateClaimCodeRequest\x1a'.mavio.cloud.v1.CreateClaimCodeResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/v1/cloud/claim-codes\x12t\n" +
+	"\vListServers\x12\".mavio.cloud.v1.ListServersRequest\x1a#.mavio.cloud.v1.ListServersResponse\"\x1c\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/cloud/servers\x90\x02\x01\x12\x80\x01\n" +
+	"\fRemoveServer\x12#.mavio.cloud.v1.RemoveServerRequest\x1a$.mavio.cloud.v1.RemoveServerResponse\"%\x82\xd3\xe4\x93\x02\x1f*\x1d/v1/cloud/servers/{server_id}\x12\x97\x01\n" +
+	"\x0fCreateAssertion\x12&.mavio.cloud.v1.CreateAssertionRequest\x1a'.mavio.cloud.v1.CreateAssertionResponse\"3\x82\xd3\xe4\x93\x02-:\x01*\"(/v1/cloud/servers/{server_id}/assertions\x12\xa4\x01\n" +
+	"\x17CreateAuthorizationCode\x12..mavio.cloud.v1.CreateAuthorizationCodeRequest\x1a/.mavio.cloud.v1.CreateAuthorizationCodeResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/v1/cloud/authorization-codes\x12\xbf\x01\n" +
+	"\x17GetAuthorizationRequest\x12..mavio.cloud.v1.GetAuthorizationRequestRequest\x1a/.mavio.cloud.v1.GetAuthorizationRequestResponse\"C\x82\xd3\xe4\x93\x02:\x128/v1/cloud/authorization-requests/{authorization_request}\x90\x02\x01\x12\xcf\x01\n" +
+	"\x1aAnswerAuthorizationRequest\x121.mavio.cloud.v1.AnswerAuthorizationRequestRequest\x1a2.mavio.cloud.v1.AnswerAuthorizationRequestResponse\"J\x82\xd3\xe4\x93\x02D:\x01*\"?/v1/cloud/authorization-requests/{authorization_request}:answer\x12\x83\x01\n" +
+	"\vGetLinkCode\x12\".mavio.cloud.v1.GetLinkCodeRequest\x1a#.mavio.cloud.v1.GetLinkCodeResponse\"+\x82\xd3\xe4\x93\x02\"\x12 /v1/cloud/link-codes/{user_code}\x90\x02\x01\x12\x93\x01\n" +
+	"\x0eAnswerLinkCode\x12%.mavio.cloud.v1.AnswerLinkCodeRequest\x1a&.mavio.cloud.v1.AnswerLinkCodeResponse\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/v1/cloud/link-codes/{user_code}:answer\x12\xa0\x01\n" +
+	"\x11CreateRelayTicket\x12(.mavio.cloud.v1.CreateRelayTicketRequest\x1a).mavio.cloud.v1.CreateRelayTicketResponse\"6\x82\xd3\xe4\x93\x020:\x01*\"+/v1/cloud/servers/{server_id}/relay-tickets\x12\x84\x01\n" +
 	"\n" +
-	"ListAccess\x12!.mavio.cloud.v1.ListAccessRequest\x1a\".mavio.cloud.v1.ListAccessResponse\"\x03\x90\x02\x01\x12V\n" +
-	"\vGrantAccess\x12\".mavio.cloud.v1.GrantAccessRequest\x1a#.mavio.cloud.v1.GrantAccessResponse\x12Y\n" +
-	"\fRevokeAccess\x12#.mavio.cloud.v1.RevokeAccessRequest\x1a$.mavio.cloud.v1.RevokeAccessResponse\x12g\n" +
-	"\x0fListInvitations\x12&.mavio.cloud.v1.ListInvitationsRequest\x1a'.mavio.cloud.v1.ListInvitationsResponse\"\x03\x90\x02\x01\x12e\n" +
-	"\x10AcceptInvitation\x12'.mavio.cloud.v1.AcceptInvitationRequest\x1a(.mavio.cloud.v1.AcceptInvitationResponse\x12h\n" +
-	"\x11DeclineInvitation\x12(.mavio.cloud.v1.DeclineInvitationRequest\x1a).mavio.cloud.v1.DeclineInvitationResponse\x12V\n" +
-	"\vLeaveServer\x12\".mavio.cloud.v1.LeaveServerRequest\x1a#.mavio.cloud.v1.LeaveServerResponseB\xbf\x01\n" +
+	"ListAccess\x12!.mavio.cloud.v1.ListAccessRequest\x1a\".mavio.cloud.v1.ListAccessResponse\"/\x82\xd3\xe4\x93\x02&\x12$/v1/cloud/servers/{server_id}/access\x90\x02\x01\x12\x87\x01\n" +
+	"\vGrantAccess\x12\".mavio.cloud.v1.GrantAccessRequest\x1a#.mavio.cloud.v1.GrantAccessResponse\"/\x82\xd3\xe4\x93\x02):\x01*\"$/v1/cloud/servers/{server_id}/access\x12\x94\x01\n" +
+	"\fRevokeAccess\x12#.mavio.cloud.v1.RevokeAccessRequest\x1a$.mavio.cloud.v1.RevokeAccessResponse\"9\x82\xd3\xe4\x93\x023*1/v1/cloud/servers/{server_id}/access/{account_id}\x12\x84\x01\n" +
+	"\x0fListInvitations\x12&.mavio.cloud.v1.ListInvitationsRequest\x1a'.mavio.cloud.v1.ListInvitationsResponse\" \x82\xd3\xe4\x93\x02\x17\x12\x15/v1/cloud/invitations\x90\x02\x01\x12\x9a\x01\n" +
+	"\x10AcceptInvitation\x12'.mavio.cloud.v1.AcceptInvitationRequest\x1a(.mavio.cloud.v1.AcceptInvitationResponse\"3\x82\xd3\xe4\x93\x02-:\x01*\"(/v1/cloud/invitations/{server_id}:accept\x12\x9e\x01\n" +
+	"\x11DeclineInvitation\x12(.mavio.cloud.v1.DeclineInvitationRequest\x1a).mavio.cloud.v1.DeclineInvitationResponse\"4\x82\xd3\xe4\x93\x02.:\x01*\")/v1/cloud/invitations/{server_id}:decline\x12\x86\x01\n" +
+	"\vLeaveServer\x12\".mavio.cloud.v1.LeaveServerRequest\x1a#.mavio.cloud.v1.LeaveServerResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/cloud/servers/{server_id}:leaveB\xbf\x01\n" +
 	"\x12com.mavio.cloud.v1B\fAccountProtoP\x01ZAgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/cloud/v1;cloudv1\xa2\x02\x03MCX\xaa\x02\x0eMavio.Cloud.V1\xca\x02\x0eMavio\\Cloud\\V1\xe2\x02\x1aMavio\\Cloud\\V1\\GPBMetadata\xea\x02\x10Mavio::Cloud::V1b\beditionsp\xe8\a"
 
 var file_mavio_cloud_v1_account_proto_msgTypes = make([]protoimpl.MessageInfo, 42)

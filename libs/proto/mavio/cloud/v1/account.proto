@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.cloud.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "mavio/cloud/v1/cloud.proto";
 
@@ -16,40 +17,65 @@ service AccountService {
   // GetAccount gives the signed-in account.
   rpc GetAccount(GetAccountRequest) returns (GetAccountResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cloud/account"};
   }
   // ReportCompromised ends every mavio.dev session of the account and has
   // its servers end its sessions too.
-  rpc ReportCompromised(ReportCompromisedRequest) returns (ReportCompromisedResponse);
+  rpc ReportCompromised(ReportCompromisedRequest) returns (ReportCompromisedResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/account:reportCompromised"
+      body: "*"
+    };
+  }
   // CreateClaimCode gives a code that claims a server for the account
   // (ServerService.ClaimServer), valid for ten minutes.
-  rpc CreateClaimCode(CreateClaimCodeRequest) returns (CreateClaimCodeResponse);
+  rpc CreateClaimCode(CreateClaimCodeRequest) returns (CreateClaimCodeResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/claim-codes"
+      body: "*"
+    };
+  }
   // ListServers gives the servers the account administers or has access
   // to.
   rpc ListServers(ListServersRequest) returns (ListServersResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cloud/servers"};
   }
   // RemoveServer removes a server the account administers from mavio.dev,
   // with its access records; the server itself is unchanged
   // (docs/accounts.md §2.1).
-  rpc RemoveServer(RemoveServerRequest) returns (RemoveServerResponse);
+  rpc RemoveServer(RemoveServerRequest) returns (RemoveServerResponse) {
+    option (google.api.http) = {delete: "/v1/cloud/servers/{server_id}"};
+  }
   // CreateAssertion gives a sign-in assertion of the account for one of
   // its servers and the device that signs in (docs/accounts.md §5.5). A
   // server the account neither administers nor has access to is
   // PERMISSION_DENIED.
-  rpc CreateAssertion(CreateAssertionRequest) returns (CreateAssertionResponse);
+  rpc CreateAssertion(CreateAssertionRequest) returns (CreateAssertionResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/servers/{server_id}/assertions"
+      body: "*"
+    };
+  }
   // CreateAuthorizationCode approves app.mavio.dev or one of Mavio's apps
   // signing the account in (docs/accounts.md §6): the code it gives, sent
   // back to the redirect URI, is exchanged within a minute at
   // /api/oauth/token with the PKCE verifier for a session of the device
   // key. A server's web UI signs in with an authorization request the
   // server pushed instead.
-  rpc CreateAuthorizationCode(CreateAuthorizationCodeRequest) returns (CreateAuthorizationCodeResponse);
+  rpc CreateAuthorizationCode(CreateAuthorizationCodeRequest) returns (CreateAuthorizationCodeResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/authorization-codes"
+      body: "*"
+    };
+  }
   // GetAuthorizationRequest gives the server and the web UI of an
   // authorization request a server pushed (ServerService.CreateAuthorizationRequest)
   // for the account to approve. An unknown, answered or expired request
   // is NOT_FOUND.
   rpc GetAuthorizationRequest(GetAuthorizationRequestRequest) returns (GetAuthorizationRequestResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cloud/authorization-requests/{authorization_request}"};
   }
   // AnswerAuthorizationRequest approves an authorization request, or
   // declines it, and gives the URL the browser goes to next: the
@@ -58,45 +84,85 @@ service AccountService {
   // which must be a full account; any other request signs in only the
   // server's administrator, and other accounts are PERMISSION_DENIED. An
   // unknown, answered or expired request is NOT_FOUND.
-  rpc AnswerAuthorizationRequest(AnswerAuthorizationRequestRequest) returns (AnswerAuthorizationRequestResponse);
+  rpc AnswerAuthorizationRequest(AnswerAuthorizationRequestRequest) returns (AnswerAuthorizationRequestResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/authorization-requests/{authorization_request}:answer"
+      body: "*"
+    };
+  }
   // GetLinkCode gives what the device showing a code at mavio.dev/link
   // signs in to. An unknown or expired code is NOT_FOUND.
   rpc GetLinkCode(GetLinkCodeRequest) returns (GetLinkCodeResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cloud/link-codes/{user_code}"};
   }
   // AnswerLinkCode signs the device showing a code in to the account, or
   // refuses it. A server's web UI signs in only the server's
   // administrator, and other accounts are PERMISSION_DENIED.
-  rpc AnswerLinkCode(AnswerLinkCodeRequest) returns (AnswerLinkCodeResponse);
+  rpc AnswerLinkCode(AnswerLinkCodeRequest) returns (AnswerLinkCodeResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/link-codes/{user_code}:answer"
+      body: "*"
+    };
+  }
   // CreateRelayTicket gives the name a client reaches one of the
   // account's servers at through the relay of the server's region
   // (docs/mavio-dev.md §5), valid for a few minutes. A server the account
   // has no access to is PERMISSION_DENIED; one keeping no relay
   // connection is FAILED_PRECONDITION, as is a viewer without an
   // effective Mavio Pass whose server's administrator has none either.
-  rpc CreateRelayTicket(CreateRelayTicketRequest) returns (CreateRelayTicketResponse);
+  rpc CreateRelayTicket(CreateRelayTicketRequest) returns (CreateRelayTicketResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/servers/{server_id}/relay-tickets"
+      body: "*"
+    };
+  }
   // ListAccess gives the access records of a server the account
   // administers, invitations included.
   rpc ListAccess(ListAccessRequest) returns (ListAccessResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cloud/servers/{server_id}/access"};
   }
   // GrantAccess gives an account access to a server the caller
   // administers, or changes its record. A new record is an invitation
   // until the account accepts it.
-  rpc GrantAccess(GrantAccessRequest) returns (GrantAccessResponse);
+  rpc GrantAccess(GrantAccessRequest) returns (GrantAccessResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/servers/{server_id}/access"
+      body: "*"
+    };
+  }
   // RevokeAccess removes an account's record from a server the caller
   // administers, or withdraws its invitation.
-  rpc RevokeAccess(RevokeAccessRequest) returns (RevokeAccessResponse);
+  rpc RevokeAccess(RevokeAccessRequest) returns (RevokeAccessResponse) {
+    option (google.api.http) = {delete: "/v1/cloud/servers/{server_id}/access/{account_id}"};
+  }
   // ListInvitations gives the account's invitations.
   rpc ListInvitations(ListInvitationsRequest) returns (ListInvitationsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cloud/invitations"};
   }
   // AcceptInvitation makes an invitation's record take effect.
-  rpc AcceptInvitation(AcceptInvitationRequest) returns (AcceptInvitationResponse);
+  rpc AcceptInvitation(AcceptInvitationRequest) returns (AcceptInvitationResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/invitations/{server_id}:accept"
+      body: "*"
+    };
+  }
   // DeclineInvitation removes an invitation.
-  rpc DeclineInvitation(DeclineInvitationRequest) returns (DeclineInvitationResponse);
+  rpc DeclineInvitation(DeclineInvitationRequest) returns (DeclineInvitationResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/invitations/{server_id}:decline"
+      body: "*"
+    };
+  }
   // LeaveServer removes the account's own record from a server.
-  rpc LeaveServer(LeaveServerRequest) returns (LeaveServerResponse);
+  rpc LeaveServer(LeaveServerRequest) returns (LeaveServerResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/servers/{server_id}:leave"
+      body: "*"
+    };
+  }
 }
 
 // Server is a claimed server as its administrator and members see it.

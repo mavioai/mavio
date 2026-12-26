@@ -9,6 +9,7 @@ package libraryv1
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -8727,7 +8728,7 @@ var File_mavio_library_v1_item_proto protoreflect.FileDescriptor
 
 const file_mavio_library_v1_item_proto_rawDesc = "" +
 	"\n" +
-	"\x1bmavio/library/v1/item.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cmavio/library/v1/media.proto\x1a\x18mavio/user/v1/user.proto\"\x9d\x17\n" +
+	"\x1bmavio/library/v1/item.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cmavio/library/v1/media.proto\x1a\x18mavio/user/v1/user.proto\"\x9d\x17\n" +
 	"\x04Item\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -9184,24 +9185,25 @@ const file_mavio_library_v1_item_proto_rawDesc = "" +
 	"\x12SEGMENT_KIND_OUTRO\x10\x02\x12\x16\n" +
 	"\x12SEGMENT_KIND_RECAP\x10\x03\x12\x18\n" +
 	"\x14SEGMENT_KIND_PREVIEW\x10\x04\x12\x1b\n" +
-	"\x17SEGMENT_KIND_COMMERCIAL\x10\x052\xa6\t\n" +
-	"\vItemService\x12S\n" +
-	"\aGetItem\x12 .mavio.library.v1.GetItemRequest\x1a!.mavio.library.v1.GetItemResponse\"\x03\x90\x02\x01\x12Y\n" +
-	"\tListItems\x12\".mavio.library.v1.ListItemsRequest\x1a#.mavio.library.v1.ListItemsResponse\"\x03\x90\x02\x01\x12Y\n" +
-	"\tGetPerson\x12\".mavio.library.v1.GetPersonRequest\x1a#.mavio.library.v1.GetPersonResponse\"\x03\x90\x02\x01\x12\\\n" +
+	"\x17SEGMENT_KIND_COMMERCIAL\x10\x052\xdf\v\n" +
+	"\vItemService\x12i\n" +
+	"\aGetItem\x12 .mavio.library.v1.GetItemRequest\x1a!.mavio.library.v1.GetItemResponse\"\x19\x82\xd3\xe4\x93\x02\x10\x12\x0e/v1/items/{id}\x90\x02\x01\x12j\n" +
+	"\tListItems\x12\".mavio.library.v1.ListItemsRequest\x1a#.mavio.library.v1.ListItemsResponse\"\x14\x82\xd3\xe4\x93\x02\v\x12\t/v1/items\x90\x02\x01\x12p\n" +
+	"\tGetPerson\x12\".mavio.library.v1.GetPersonRequest\x1a#.mavio.library.v1.GetPersonResponse\"\x1a\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/people/{id}\x90\x02\x01\x12t\n" +
 	"\n" +
-	"ListValues\x12#.mavio.library.v1.ListValuesRequest\x1a$.mavio.library.v1.ListValuesResponse\"\x03\x90\x02\x01\x12k\n" +
-	"\x0fListLatestItems\x12(.mavio.library.v1.ListLatestItemsRequest\x1a).mavio.library.v1.ListLatestItemsResponse\"\x03\x90\x02\x01\x12\\\n" +
+	"ListValues\x12#.mavio.library.v1.ListValuesRequest\x1a$.mavio.library.v1.ListValuesResponse\"\x1b\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/items/values\x90\x02\x01\x12\x83\x01\n" +
+	"\x0fListLatestItems\x12(.mavio.library.v1.ListLatestItemsRequest\x1a).mavio.library.v1.ListLatestItemsResponse\"\x1b\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/items/latest\x90\x02\x01\x12u\n" +
 	"\n" +
-	"ListNextUp\x12#.mavio.library.v1.ListNextUpRequest\x1a$.mavio.library.v1.ListNextUpResponse\"\x03\x90\x02\x01\x12n\n" +
-	"\x10ListSimilarItems\x12).mavio.library.v1.ListSimilarItemsRequest\x1a*.mavio.library.v1.ListSimilarItemsResponse\"\x03\x90\x02\x01\x12\\\n" +
+	"ListNextUp\x12#.mavio.library.v1.ListNextUpRequest\x1a$.mavio.library.v1.ListNextUpResponse\"\x1c\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/items/next-up\x90\x02\x01\x12\x8c\x01\n" +
+	"\x10ListSimilarItems\x12).mavio.library.v1.ListSimilarItemsRequest\x1a*.mavio.library.v1.ListSimilarItemsResponse\"!\x82\xd3\xe4\x93\x02\x18\x12\x16/v1/items/{id}/similar\x90\x02\x01\x12n\n" +
 	"\n" +
-	"ListPeople\x12#.mavio.library.v1.ListPeopleRequest\x1a$.mavio.library.v1.ListPeopleResponse\"\x03\x90\x02\x01\x12Y\n" +
-	"\tGetLyrics\x12\".mavio.library.v1.GetLyricsRequest\x1a#.mavio.library.v1.GetLyricsResponse\"\x03\x90\x02\x01\x12e\n" +
-	"\rConvertPinyin\x12&.mavio.library.v1.ConvertPinyinRequest\x1a'.mavio.library.v1.ConvertPinyinResponse\"\x03\x90\x02\x01\x12z\n" +
-	"\x14GetItemDeletePreview\x12-.mavio.library.v1.GetItemDeletePreviewRequest\x1a..mavio.library.v1.GetItemDeletePreviewResponse\"\x03\x90\x02\x01\x12W\n" +
+	"ListPeople\x12#.mavio.library.v1.ListPeopleRequest\x1a$.mavio.library.v1.ListPeopleResponse\"\x15\x82\xd3\xe4\x93\x02\f\x12\n" +
+	"/v1/people\x90\x02\x01\x12{\n" +
+	"\tGetLyrics\x12\".mavio.library.v1.GetLyricsRequest\x1a#.mavio.library.v1.GetLyricsResponse\"%\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/items/{item_id}/lyrics\x90\x02\x01\x12{\n" +
+	"\rConvertPinyin\x12&.mavio.library.v1.ConvertPinyinRequest\x1a'.mavio.library.v1.ConvertPinyinResponse\"\x19\x82\xd3\xe4\x93\x02\x10\x12\x0e/v1/ime/pinyin\x90\x02\x01\x12\xa4\x01\n" +
+	"\x14GetItemDeletePreview\x12-.mavio.library.v1.GetItemDeletePreviewRequest\x1a..mavio.library.v1.GetItemDeletePreviewResponse\"-\x82\xd3\xe4\x93\x02$\x12\"/v1/items/{item_id}/delete-preview\x90\x02\x01\x12t\n" +
 	"\n" +
-	"DeleteItem\x12#.mavio.library.v1.DeleteItemRequest\x1a$.mavio.library.v1.DeleteItemResponseB\xca\x01\n" +
+	"DeleteItem\x12#.mavio.library.v1.DeleteItemRequest\x1a$.mavio.library.v1.DeleteItemResponse\"\x1b\x82\xd3\xe4\x93\x02\x15*\x13/v1/items/{item_id}B\xca\x01\n" +
 	"\x14com.mavio.library.v1B\tItemProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\beditionsp\xe8\a"
 
 var file_mavio_library_v1_item_proto_enumTypes = make([]protoimpl.EnumInfo, 14)

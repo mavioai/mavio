@@ -9,6 +9,7 @@ package cloudv1
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -3302,7 +3303,7 @@ var File_mavio_cloud_v1_cloud_proto protoreflect.FileDescriptor
 
 const file_mavio_cloud_v1_cloud_proto_rawDesc = "" +
 	"\n" +
-	"\x1amavio/cloud/v1/cloud.proto\x12\x0emavio.cloud.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18mavio/user/v1/user.proto\"\xcf\x01\n" +
+	"\x1amavio/cloud/v1/cloud.proto\x12\x0emavio.cloud.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18mavio/user/v1/user.proto\"\xcf\x01\n" +
 	"\aAccount\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\tuser_name\x18\x02 \x01(\tR\buserName\x12!\n" +
@@ -3415,19 +3416,19 @@ const file_mavio_cloud_v1_cloud_proto_rawDesc = "" +
 	"\vAccountKind\x12\x1c\n" +
 	"\x18ACCOUNT_KIND_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11ACCOUNT_KIND_FULL\x10\x01\x12\x18\n" +
-	"\x14ACCOUNT_KIND_MANAGED\x10\x022\xb0\b\n" +
-	"\rServerService\x12\x83\x01\n" +
-	"\x1aCreateAuthorizationRequest\x121.mavio.cloud.v1.CreateAuthorizationRequestRequest\x1a2.mavio.cloud.v1.CreateAuthorizationRequestResponse\x12V\n" +
-	"\vClaimServer\x12\".mavio.cloud.v1.ClaimServerRequest\x1a#.mavio.cloud.v1.ClaimServerResponse\x12[\n" +
-	"\vListChanges\x12\".mavio.cloud.v1.ListChangesRequest\x1a#.mavio.cloud.v1.ListChangesResponse\"\x03\x90\x02\x01\x12j\n" +
-	"\x10PublishLibraries\x12'.mavio.cloud.v1.PublishLibrariesRequest\x1a(.mavio.cloud.v1.PublishLibrariesResponse\"\x03\x90\x02\x02\x12p\n" +
-	"\x12PublishConnections\x12).mavio.cloud.v1.PublishConnectionsRequest\x1a*.mavio.cloud.v1.PublishConnectionsResponse\"\x03\x90\x02\x02\x12j\n" +
-	"\x10SetAcmeChallenge\x12'.mavio.cloud.v1.SetAcmeChallengeRequest\x1a(.mavio.cloud.v1.SetAcmeChallengeResponse\"\x03\x90\x02\x02\x12p\n" +
-	"\x12ClearAcmeChallenge\x12).mavio.cloud.v1.ClearAcmeChallengeRequest\x1a*.mavio.cloud.v1.ClearAcmeChallengeResponse\"\x03\x90\x02\x02\x12h\n" +
-	"\x11CreateAcmeBinding\x12(.mavio.cloud.v1.CreateAcmeBindingRequest\x1a).mavio.cloud.v1.CreateAcmeBindingResponse\x12X\n" +
+	"\x14ACCOUNT_KIND_MANAGED\x10\x022\xb5\v\n" +
+	"\rServerService\x12\xb7\x01\n" +
+	"\x1aCreateAuthorizationRequest\x121.mavio.cloud.v1.CreateAuthorizationRequestRequest\x1a2.mavio.cloud.v1.CreateAuthorizationRequestResponse\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/v1/cloud/server/authorization-requests\x12y\n" +
+	"\vClaimServer\x12\".mavio.cloud.v1.ClaimServerRequest\x1a#.mavio.cloud.v1.ClaimServerResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v1/cloud/server:claim\x12{\n" +
+	"\vListChanges\x12\".mavio.cloud.v1.ListChangesRequest\x1a#.mavio.cloud.v1.ListChangesResponse\"#\x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/cloud/server/changes\x90\x02\x01\x12\x8f\x01\n" +
+	"\x10PublishLibraries\x12'.mavio.cloud.v1.PublishLibrariesRequest\x1a(.mavio.cloud.v1.PublishLibrariesResponse\"(\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/v1/cloud/server/libraries\x90\x02\x02\x12\x97\x01\n" +
+	"\x12PublishConnections\x12).mavio.cloud.v1.PublishConnectionsRequest\x1a*.mavio.cloud.v1.PublishConnectionsResponse\"*\x82\xd3\xe4\x93\x02!:\x01*\x1a\x1c/v1/cloud/server/connections\x90\x02\x02\x12\x94\x01\n" +
+	"\x10SetAcmeChallenge\x12'.mavio.cloud.v1.SetAcmeChallengeRequest\x1a(.mavio.cloud.v1.SetAcmeChallengeResponse\"-\x82\xd3\xe4\x93\x02$:\x01*\x1a\x1f/v1/cloud/server/acme-challenge\x90\x02\x02\x12\x97\x01\n" +
+	"\x12ClearAcmeChallenge\x12).mavio.cloud.v1.ClearAcmeChallengeRequest\x1a*.mavio.cloud.v1.ClearAcmeChallengeResponse\"*\x82\xd3\xe4\x93\x02!*\x1f/v1/cloud/server/acme-challenge\x90\x02\x02\x12\x93\x01\n" +
+	"\x11CreateAcmeBinding\x12(.mavio.cloud.v1.CreateAcmeBindingRequest\x1a).mavio.cloud.v1.CreateAcmeBindingResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/v1/cloud/server/acme-bindings\x12p\n" +
 	"\n" +
-	"ListRelays\x12!.mavio.cloud.v1.ListRelaysRequest\x1a\".mavio.cloud.v1.ListRelaysResponse\"\x03\x90\x02\x01\x12d\n" +
-	"\x0eSetRelayRegion\x12%.mavio.cloud.v1.SetRelayRegionRequest\x1a&.mavio.cloud.v1.SetRelayRegionResponse\"\x03\x90\x02\x02B\xbd\x01\n" +
+	"ListRelays\x12!.mavio.cloud.v1.ListRelaysRequest\x1a\".mavio.cloud.v1.ListRelaysResponse\"\x1b\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/cloud/relays\x90\x02\x01\x12\x8c\x01\n" +
+	"\x0eSetRelayRegion\x12%.mavio.cloud.v1.SetRelayRegionRequest\x1a&.mavio.cloud.v1.SetRelayRegionResponse\"+\x82\xd3\xe4\x93\x02\":\x01*\x1a\x1d/v1/cloud/server/relay-region\x90\x02\x02B\xbd\x01\n" +
 	"\x12com.mavio.cloud.v1B\n" +
 	"CloudProtoP\x01ZAgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/cloud/v1;cloudv1\xa2\x02\x03MCX\xaa\x02\x0eMavio.Cloud.V1\xca\x02\x0eMavio\\Cloud\\V1\xe2\x02\x1aMavio\\Cloud\\V1\\GPBMetadata\xea\x02\x10Mavio::Cloud::V1b\beditionsp\xe8\a"
 

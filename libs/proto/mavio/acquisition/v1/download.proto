@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.acquisition.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 import "mavio/acquisition/v1/release.proto";
@@ -15,29 +16,49 @@ service DownloadService {
   // provider has configured.
   rpc ListDownloadClients(ListDownloadClientsRequest) returns (ListDownloadClientsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/downloads/clients"};
   }
   // GrabRelease sends a release SearchReleases found for a movie to a
   // download client, whatever its decision rejected, and tracks it.
-  rpc GrabRelease(GrabReleaseRequest) returns (GrabReleaseResponse);
+  rpc GrabRelease(GrabReleaseRequest) returns (GrabReleaseResponse) {
+    option (google.api.http) = {
+      post: "/v1/downloads:grab"
+      body: "*"
+    };
+  }
   // ListQueue lists the tracked downloads, with what their clients last
   // told of them.
   rpc ListQueue(ListQueueRequest) returns (ListQueueResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/downloads/queue"};
   }
   // RemoveFromQueue stops tracking a download, optionally removing it
   // from its client, blocklisting its release and searching again.
-  rpc RemoveFromQueue(RemoveFromQueueRequest) returns (RemoveFromQueueResponse);
+  rpc RemoveFromQueue(RemoveFromQueueRequest) returns (RemoveFromQueueResponse) {
+    option (google.api.http) = {delete: "/v1/downloads/queue/{id}"};
+  }
   rpc ListHistory(ListHistoryRequest) returns (ListHistoryResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/downloads/history"};
   }
   // MarkFailed marks the download of a grab as failed: its release is
   // blocklisted and, as the settings say, searched for again.
-  rpc MarkFailed(MarkFailedRequest) returns (MarkFailedResponse);
+  rpc MarkFailed(MarkFailedRequest) returns (MarkFailedResponse) {
+    option (google.api.http) = {
+      post: "/v1/downloads/history/{history_event_id}:markFailed"
+      body: "*"
+    };
+  }
   rpc ListBlocklist(ListBlocklistRequest) returns (ListBlocklistResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/downloads/blocklist"};
   }
   rpc DeleteBlocklist(DeleteBlocklistRequest) returns (DeleteBlocklistResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      post: "/v1/downloads/blocklist:batchDelete"
+      body: "*"
+    };
   }
   // ListManualImport lists the video files of a tracked movie download,
   // or of a folder that is not one, with the movie each is for, the
@@ -47,27 +68,40 @@ service DownloadService {
   // holds, as Sonarr's.
   rpc ListManualImport(ListManualImportRequest) returns (ListManualImportResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/downloads/manual-import"};
   }
   // ManualImport imports a video file of a tracked movie download, or of
   // a folder that is not one, for the movie chosen whatever the import
   // specifications reject, and completes a tracked download; or a file
   // of a folder for episodes of a wanted series.
-  rpc ManualImport(ManualImportRequest) returns (ManualImportResponse);
+  rpc ManualImport(ManualImportRequest) returns (ManualImportResponse) {
+    option (google.api.http) = {
+      post: "/v1/downloads/manual-import"
+      body: "*"
+    };
+  }
   // ListUntrackedDownloads lists the completed downloads of the clients
   // in their categories for movies and series that no grab tracks, with
   // where the server reads each, for a manual import of their files.
   rpc ListUntrackedDownloads(ListUntrackedDownloadsRequest) returns (ListUntrackedDownloadsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/downloads/untracked"};
   }
   // GetDownloadClientPaths returns the folders a download client puts
   // completed downloads in, with where the server reads each, as
   // Radarr's remote path mappings of the client's host.
   rpc GetDownloadClientPaths(GetDownloadClientPathsRequest) returns (GetDownloadClientPathsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/downloads/clients/{plugin_id}/{client_id}/paths"};
   }
   // UpdateDownloadClientPaths replaces where the server reads the
   // folders of a download client.
-  rpc UpdateDownloadClientPaths(UpdateDownloadClientPathsRequest) returns (UpdateDownloadClientPathsResponse);
+  rpc UpdateDownloadClientPaths(UpdateDownloadClientPathsRequest) returns (UpdateDownloadClientPathsResponse) {
+    option (google.api.http) = {
+      put: "/v1/downloads/clients/{plugin_id}/{client_id}/paths"
+      body: "*"
+    };
+  }
 }
 
 // DownloadClient is a download client a plugin has configured.

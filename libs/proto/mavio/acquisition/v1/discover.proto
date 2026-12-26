@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.acquisition.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "mavio/acquisition/v1/import_list.proto";
 import "mavio/acquisition/v1/profile.proto";
 import "mavio/acquisition/v1/request.proto";
@@ -21,20 +22,24 @@ service DiscoverService {
   // ListCatalogs lists the catalogs of every discovery provider.
   rpc ListCatalogs(ListCatalogsRequest) returns (ListCatalogsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/discover/catalogs"};
   }
   // Discover lists a page of a catalog's titles.
   rpc Discover(DiscoverRequest) returns (DiscoverResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/discover"};
   }
   // ListFilterValues lists the values a catalog's filter takes, such as
   // genres, or the keywords and studios matching a query.
   rpc ListFilterValues(ListFilterValuesRequest) returns (ListFilterValuesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/discover/filter-values"};
   }
   // SearchTitles finds movies and series by name through a discovery
   // provider, as Seerr's /search, marked as Discover marks them.
   rpc SearchTitles(SearchTitlesRequest) returns (SearchTitlesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/discover/search"};
   }
   // FindJAV finds a JAV work by its code through the plugins giving JAV's
   // metadata, for a search whose text is a code, marked with whether a
@@ -42,6 +47,7 @@ service DiscoverService {
   // other text, and for a caller who does not see adult content.
   rpc FindJAV(FindJAVRequest) returns (FindJAVResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/discover/jav"};
   }
   // GetTitle returns a movie or series by its TMDB ID, as the metadata
   // providers tell it, with what the server has of it and of each of its
@@ -50,12 +56,14 @@ service DiscoverService {
   // caller's limit, and NOT_FOUND when no metadata provider knows it.
   rpc GetTitle(GetTitleRequest) returns (GetTitleResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/discover/titles/{tmdb_id}"};
   }
   // GetSeason lists the episodes of a season of a series, as Seerr's
   // season of a series' page. It fails as GetTitle does, and with
   // NOT_FOUND when no episode lister knows the season.
   rpc GetSeason(GetSeasonRequest) returns (GetSeasonResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/discover/series/{tmdb_id}/seasons/{season_number}"};
   }
   // GetPerson tells of a person by their TMDB ID with the movies and
   // series they are credited on, marked as Discover's titles, as Seerr's
@@ -63,18 +71,21 @@ service DiscoverService {
   // them.
   rpc GetPerson(GetPersonRequest) returns (GetPersonResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/discover/people/{tmdb_id}"};
   }
   // GetCollection tells of a collection of movies by its TMDB ID with its
   // parts marked as Discover's titles, as Seerr's collection page. It
   // fails with NOT_FOUND when no discovery provider knows it.
   rpc GetCollection(GetCollectionRequest) returns (GetCollectionResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/discover/collections/{tmdb_collection_id}"};
   }
   // GetRatings tells the scores the ratings providers know of a movie or
   // series, such as Rotten Tomatoes' and IMDb's, as Seerr shows them
   // beside TMDB's; none when they know none.
   rpc GetRatings(GetRatingsRequest) returns (GetRatingsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/discover/titles/{tmdb_id}/ratings"};
   }
 }
 

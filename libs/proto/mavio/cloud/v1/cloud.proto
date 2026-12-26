@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.cloud.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "mavio/user/v1/user.proto";
 
@@ -24,7 +25,12 @@ service ServerService {
   // which becomes its administrator (docs/accounts.md §3.2), and the
   // server then fetches the outcome with ClaimServer; any other request
   // needs a claimed server and signs in only its administrator.
-  rpc CreateAuthorizationRequest(CreateAuthorizationRequestRequest) returns (CreateAuthorizationRequestResponse);
+  rpc CreateAuthorizationRequest(CreateAuthorizationRequestRequest) returns (CreateAuthorizationRequestResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/server/authorization-requests"
+      body: "*"
+    };
+  }
   // ClaimServer gives the account that claimed the server, which becomes
   // its administrator: with a claim code from mavio.dev/claim, it claims
   // the server for the code's account, and with an authorization request
@@ -34,16 +40,26 @@ service ServerService {
   // request, with INVALID_ARGUMENT.
   // Claiming a server again, after its command line unclaimed it, keeps
   // its changes.
-  rpc ClaimServer(ClaimServerRequest) returns (ClaimServerResponse);
+  rpc ClaimServer(ClaimServerRequest) returns (ClaimServerResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/server:claim"
+      body: "*"
+    };
+  }
   // ListChanges gives the server's changes after a cursor, oldest first.
   rpc ListChanges(ListChangesRequest) returns (ListChangesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cloud/server/changes"};
   }
   // PublishLibraries replaces the libraries mavio.dev knows of the
   // server, which access records name, so that administrators edit access
   // from anywhere.
   rpc PublishLibraries(PublishLibrariesRequest) returns (PublishLibrariesResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/cloud/server/libraries"
+      body: "*"
+    };
   }
   // PublishConnections replaces the URLs clients reach the server at,
   // which mavio.dev gives the accounts that reach it, and checks whether
@@ -51,6 +67,10 @@ service ServerService {
   // (docs/mavio-dev.md §4.3).
   rpc PublishConnections(PublishConnectionsRequest) returns (PublishConnectionsResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/cloud/server/connections"
+      body: "*"
+    };
   }
   // SetAcmeChallenge publishes the TXT values of the server's ACME DNS-01
   // challenge at <ID>.acme.mavio.dev, the target of
@@ -58,25 +78,40 @@ service ServerService {
   // (docs/mavio-dev.md §4.2).
   rpc SetAcmeChallenge(SetAcmeChallengeRequest) returns (SetAcmeChallengeResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/cloud/server/acme-challenge"
+      body: "*"
+    };
   }
   // ClearAcmeChallenge removes the TXT values once the challenge is done.
   rpc ClearAcmeChallenge(ClearAcmeChallengeRequest) returns (ClearAcmeChallengeResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {delete: "/v1/cloud/server/acme-challenge"};
   }
   // CreateAcmeBinding gives an external account binding, which a
   // certificate authority requiring one, such as Google Trust Services,
   // needs to register the server's ACME account.
-  rpc CreateAcmeBinding(CreateAcmeBindingRequest) returns (CreateAcmeBindingResponse);
+  rpc CreateAcmeBinding(CreateAcmeBindingRequest) returns (CreateAcmeBindingResponse) {
+    option (google.api.http) = {
+      post: "/v1/cloud/server/acme-bindings"
+      body: "*"
+    };
+  }
   // ListRelays gives mavio.dev's relays, one per region, for the server to
   // keep a connection to the nearest (docs/mavio-dev.md §5).
   rpc ListRelays(ListRelaysRequest) returns (ListRelaysResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/cloud/relays"};
   }
   // SetRelayRegion records the region of the relay the server keeps a
   // connection to; empty when it keeps none, and no tickets are given for
   // it then.
   rpc SetRelayRegion(SetRelayRegionRequest) returns (SetRelayRegionResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/cloud/server/relay-region"
+      body: "*"
+    };
   }
 }
 

@@ -23,11 +23,12 @@ _sym_db = _symbol_database.Default()
 
 
 from buf.validate import validate_pb2 as buf_dot_validate_dot_validate__pb2
+from google.api import annotations_pb2 as google_dot_api_dot_annotations__pb2
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 from mavio.library.v1 import item_pb2 as mavio_dot_library_dot_v1_dot_item__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1dmavio/library/v1/studio.proto\x12\x10mavio.library.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\"\xf7\x03\n\x06Studio\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12<\n\x04kind\x18\x02 \x01(\x0e\x32\x1c.mavio.library.v1.StudioKindB\n\xbaH\x07\x82\x01\x04\x10\x01 \x00R\x04kind\x12\x1e\n\x04name\x18\x03 \x01(\tB\n\xbaH\x07r\x05\x10\x01\x18\xac\x02R\x04name\x12-\n\roriginal_name\x18\x04 \x01(\tB\x08\xbaH\x05r\x03\x18\xac\x02R\x0coriginalName\x12+\n\x07\x61liases\x18\x05 \x03(\tB\x11\xbaH\x0e\x92\x01\x0b\x10\x64\"\x07r\x05\x10\x01\x18\xac\x02R\x07\x61liases\x12V\n\x0c\x65xternal_ids\x18\x06 \x03(\x0b\x32).mavio.library.v1.Studio.ExternalIdsEntryB\x08\xbaH\x05\x9a\x01\x02\x10\x14R\x0b\x65xternalIds\x12/\n\x06images\x18\x07 \x03(\x0b\x32\x17.mavio.library.v1.ImageR\x06images\x12;\n\x0b\x63reate_time\x18\x08 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\ncreateTime\x12\x1d\n\nitem_count\x18\t \x01(\x05R\titemCount\x1a>\n\x10\x45xternalIdsEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"\xbe\x01\n\x12ListStudiosRequest\x12\x43\n\x05kinds\x18\x01 \x03(\x0e\x32\x1c.mavio.library.v1.StudioKindB\x0f\xbaH\x0c\x92\x01\t\"\x07\x82\x01\x04\x10\x01 \x00R\x05kinds\x12 \n\x06search\x18\x02 \x01(\tB\x08\xbaH\x05r\x03\x18\xc8\x01R\x06search\x12 \n\x05limit\x18\x03 \x01(\x05\x42\n\xbaH\x07\x1a\x05\x18\xe8\x07(\x00R\x05limit\x12\x1f\n\x06offset\x18\x04 \x01(\x05\x42\x07\xbaH\x04\x1a\x02(\x00R\x06offset\"_\n\x13ListStudiosResponse\x12\x32\n\x07studios\x18\x01 \x03(\x0b\x32\x18.mavio.library.v1.StudioR\x07studios\x12\x14\n\x05total\x18\x02 \x01(\x05R\x05total\"/\n\x10GetStudioRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\"E\n\x11GetStudioResponse\x12\x30\n\x06studio\x18\x01 \x01(\x0b\x32\x18.mavio.library.v1.StudioR\x06studio\"O\n\x13UpdateStudioRequest\x12\x38\n\x06studio\x18\x01 \x01(\x0b\x32\x18.mavio.library.v1.StudioB\x06\xbaH\x03\xc8\x01\x01R\x06studio\"H\n\x14UpdateStudioResponse\x12\x30\n\x06studio\x18\x01 \x01(\x0b\x32\x18.mavio.library.v1.StudioR\x06studio\"i\n\x13MergeStudiosRequest\x12(\n\tsource_id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x08sourceId\x12(\n\ttarget_id\x18\x02 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x08targetId\"H\n\x14MergeStudiosResponse\x12\x30\n\x06studio\x18\x01 \x01(\x0b\x32\x18.mavio.library.v1.StudioR\x06studio\"2\n\x13\x44\x65leteStudioRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\"\x16\n\x14\x44\x65leteStudioResponse2\xf2\x03\n\rStudioService\x12_\n\x0bListStudios\x12$.mavio.library.v1.ListStudiosRequest\x1a%.mavio.library.v1.ListStudiosResponse\"\x03\x90\x02\x01\x12Y\n\tGetStudio\x12\".mavio.library.v1.GetStudioRequest\x1a#.mavio.library.v1.GetStudioResponse\"\x03\x90\x02\x01\x12\x62\n\x0cUpdateStudio\x12%.mavio.library.v1.UpdateStudioRequest\x1a&.mavio.library.v1.UpdateStudioResponse\"\x03\x90\x02\x02\x12]\n\x0cMergeStudios\x12%.mavio.library.v1.MergeStudiosRequest\x1a&.mavio.library.v1.MergeStudiosResponse\x12\x62\n\x0c\x44\x65leteStudio\x12%.mavio.library.v1.DeleteStudioRequest\x1a&.mavio.library.v1.DeleteStudioResponse\"\x03\x90\x02\x02\x42\xcc\x01\n\x14\x63om.mavio.library.v1B\x0bStudioProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\x08\x65\x64itionsp\xe8\x07')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1dmavio/library/v1/studio.proto\x12\x10mavio.library.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\"\xf7\x03\n\x06Studio\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12<\n\x04kind\x18\x02 \x01(\x0e\x32\x1c.mavio.library.v1.StudioKindB\n\xbaH\x07\x82\x01\x04\x10\x01 \x00R\x04kind\x12\x1e\n\x04name\x18\x03 \x01(\tB\n\xbaH\x07r\x05\x10\x01\x18\xac\x02R\x04name\x12-\n\roriginal_name\x18\x04 \x01(\tB\x08\xbaH\x05r\x03\x18\xac\x02R\x0coriginalName\x12+\n\x07\x61liases\x18\x05 \x03(\tB\x11\xbaH\x0e\x92\x01\x0b\x10\x64\"\x07r\x05\x10\x01\x18\xac\x02R\x07\x61liases\x12V\n\x0c\x65xternal_ids\x18\x06 \x03(\x0b\x32).mavio.library.v1.Studio.ExternalIdsEntryB\x08\xbaH\x05\x9a\x01\x02\x10\x14R\x0b\x65xternalIds\x12/\n\x06images\x18\x07 \x03(\x0b\x32\x17.mavio.library.v1.ImageR\x06images\x12;\n\x0b\x63reate_time\x18\x08 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\ncreateTime\x12\x1d\n\nitem_count\x18\t \x01(\x05R\titemCount\x1a>\n\x10\x45xternalIdsEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"\xbe\x01\n\x12ListStudiosRequest\x12\x43\n\x05kinds\x18\x01 \x03(\x0e\x32\x1c.mavio.library.v1.StudioKindB\x0f\xbaH\x0c\x92\x01\t\"\x07\x82\x01\x04\x10\x01 \x00R\x05kinds\x12 \n\x06search\x18\x02 \x01(\tB\x08\xbaH\x05r\x03\x18\xc8\x01R\x06search\x12 \n\x05limit\x18\x03 \x01(\x05\x42\n\xbaH\x07\x1a\x05\x18\xe8\x07(\x00R\x05limit\x12\x1f\n\x06offset\x18\x04 \x01(\x05\x42\x07\xbaH\x04\x1a\x02(\x00R\x06offset\"_\n\x13ListStudiosResponse\x12\x32\n\x07studios\x18\x01 \x03(\x0b\x32\x18.mavio.library.v1.StudioR\x07studios\x12\x14\n\x05total\x18\x02 \x01(\x05R\x05total\"/\n\x10GetStudioRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\"E\n\x11GetStudioResponse\x12\x30\n\x06studio\x18\x01 \x01(\x0b\x32\x18.mavio.library.v1.StudioR\x06studio\"O\n\x13UpdateStudioRequest\x12\x38\n\x06studio\x18\x01 \x01(\x0b\x32\x18.mavio.library.v1.StudioB\x06\xbaH\x03\xc8\x01\x01R\x06studio\"H\n\x14UpdateStudioResponse\x12\x30\n\x06studio\x18\x01 \x01(\x0b\x32\x18.mavio.library.v1.StudioR\x06studio\"i\n\x13MergeStudiosRequest\x12(\n\tsource_id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x08sourceId\x12(\n\ttarget_id\x18\x02 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x08targetId\"H\n\x14MergeStudiosResponse\x12\x30\n\x06studio\x18\x01 \x01(\x0b\x32\x18.mavio.library.v1.StudioR\x06studio\"2\n\x13\x44\x65leteStudioRequest\x12\x1b\n\x02id\x18\x01 \x01(\tB\x0b\xbaH\x08r\x03\xb0\x01\x01\xc8\x01\x01R\x02id\"\x16\n\x14\x44\x65leteStudioResponse2\xf6\x04\n\rStudioService\x12r\n\x0bListStudios\x12$.mavio.library.v1.ListStudiosRequest\x1a%.mavio.library.v1.ListStudiosResponse\"\x16\x90\x02\x01\x82\xd3\xe4\x93\x02\r\x12\x0b/v1/studios\x12q\n\tGetStudio\x12\".mavio.library.v1.GetStudioRequest\x1a#.mavio.library.v1.GetStudioResponse\"\x1b\x90\x02\x01\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/studios/{id}\x12\x84\x01\n\x0cUpdateStudio\x12%.mavio.library.v1.UpdateStudioRequest\x1a&.mavio.library.v1.UpdateStudioResponse\"%\x90\x02\x02\x82\xd3\xe4\x93\x02\x1c\x1a\x17/v1/studios/{studio.id}:\x01*\x12{\n\x0cMergeStudios\x12%.mavio.library.v1.MergeStudiosRequest\x1a&.mavio.library.v1.MergeStudiosResponse\"\x1c\x82\xd3\xe4\x93\x02\x16\"\x11/v1/studios:merge:\x01*\x12z\n\x0c\x44\x65leteStudio\x12%.mavio.library.v1.DeleteStudioRequest\x1a&.mavio.library.v1.DeleteStudioResponse\"\x1b\x90\x02\x02\x82\xd3\xe4\x93\x02\x12*\x10/v1/studios/{id}B\xcc\x01\n\x14\x63om.mavio.library.v1B\x0bStudioProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\x08\x65\x64itionsp\xe8\x07')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -66,37 +67,39 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_DELETESTUDIOREQUEST'].fields_by_name['id']._loaded_options = None
   _globals['_DELETESTUDIOREQUEST'].fields_by_name['id']._serialized_options = b'\272H\010r\003\260\001\001\310\001\001'
   _globals['_STUDIOSERVICE'].methods_by_name['ListStudios']._loaded_options = None
-  _globals['_STUDIOSERVICE'].methods_by_name['ListStudios']._serialized_options = b'\220\002\001'
+  _globals['_STUDIOSERVICE'].methods_by_name['ListStudios']._serialized_options = b'\220\002\001\202\323\344\223\002\r\022\013/v1/studios'
   _globals['_STUDIOSERVICE'].methods_by_name['GetStudio']._loaded_options = None
-  _globals['_STUDIOSERVICE'].methods_by_name['GetStudio']._serialized_options = b'\220\002\001'
+  _globals['_STUDIOSERVICE'].methods_by_name['GetStudio']._serialized_options = b'\220\002\001\202\323\344\223\002\022\022\020/v1/studios/{id}'
   _globals['_STUDIOSERVICE'].methods_by_name['UpdateStudio']._loaded_options = None
-  _globals['_STUDIOSERVICE'].methods_by_name['UpdateStudio']._serialized_options = b'\220\002\002'
+  _globals['_STUDIOSERVICE'].methods_by_name['UpdateStudio']._serialized_options = b'\220\002\002\202\323\344\223\002\034\032\027/v1/studios/{studio.id}:\001*'
+  _globals['_STUDIOSERVICE'].methods_by_name['MergeStudios']._loaded_options = None
+  _globals['_STUDIOSERVICE'].methods_by_name['MergeStudios']._serialized_options = b'\202\323\344\223\002\026\"\021/v1/studios:merge:\001*'
   _globals['_STUDIOSERVICE'].methods_by_name['DeleteStudio']._loaded_options = None
-  _globals['_STUDIOSERVICE'].methods_by_name['DeleteStudio']._serialized_options = b'\220\002\002'
-  _globals['_STUDIO']._serialized_start=143
-  _globals['_STUDIO']._serialized_end=646
-  _globals['_STUDIO_EXTERNALIDSENTRY']._serialized_start=584
-  _globals['_STUDIO_EXTERNALIDSENTRY']._serialized_end=646
-  _globals['_LISTSTUDIOSREQUEST']._serialized_start=649
-  _globals['_LISTSTUDIOSREQUEST']._serialized_end=839
-  _globals['_LISTSTUDIOSRESPONSE']._serialized_start=841
-  _globals['_LISTSTUDIOSRESPONSE']._serialized_end=936
-  _globals['_GETSTUDIOREQUEST']._serialized_start=938
-  _globals['_GETSTUDIOREQUEST']._serialized_end=985
-  _globals['_GETSTUDIORESPONSE']._serialized_start=987
-  _globals['_GETSTUDIORESPONSE']._serialized_end=1056
-  _globals['_UPDATESTUDIOREQUEST']._serialized_start=1058
-  _globals['_UPDATESTUDIOREQUEST']._serialized_end=1137
-  _globals['_UPDATESTUDIORESPONSE']._serialized_start=1139
-  _globals['_UPDATESTUDIORESPONSE']._serialized_end=1211
-  _globals['_MERGESTUDIOSREQUEST']._serialized_start=1213
-  _globals['_MERGESTUDIOSREQUEST']._serialized_end=1318
-  _globals['_MERGESTUDIOSRESPONSE']._serialized_start=1320
-  _globals['_MERGESTUDIOSRESPONSE']._serialized_end=1392
-  _globals['_DELETESTUDIOREQUEST']._serialized_start=1394
-  _globals['_DELETESTUDIOREQUEST']._serialized_end=1444
-  _globals['_DELETESTUDIORESPONSE']._serialized_start=1446
-  _globals['_DELETESTUDIORESPONSE']._serialized_end=1468
-  _globals['_STUDIOSERVICE']._serialized_start=1471
-  _globals['_STUDIOSERVICE']._serialized_end=1969
+  _globals['_STUDIOSERVICE'].methods_by_name['DeleteStudio']._serialized_options = b'\220\002\002\202\323\344\223\002\022*\020/v1/studios/{id}'
+  _globals['_STUDIO']._serialized_start=173
+  _globals['_STUDIO']._serialized_end=676
+  _globals['_STUDIO_EXTERNALIDSENTRY']._serialized_start=614
+  _globals['_STUDIO_EXTERNALIDSENTRY']._serialized_end=676
+  _globals['_LISTSTUDIOSREQUEST']._serialized_start=679
+  _globals['_LISTSTUDIOSREQUEST']._serialized_end=869
+  _globals['_LISTSTUDIOSRESPONSE']._serialized_start=871
+  _globals['_LISTSTUDIOSRESPONSE']._serialized_end=966
+  _globals['_GETSTUDIOREQUEST']._serialized_start=968
+  _globals['_GETSTUDIOREQUEST']._serialized_end=1015
+  _globals['_GETSTUDIORESPONSE']._serialized_start=1017
+  _globals['_GETSTUDIORESPONSE']._serialized_end=1086
+  _globals['_UPDATESTUDIOREQUEST']._serialized_start=1088
+  _globals['_UPDATESTUDIOREQUEST']._serialized_end=1167
+  _globals['_UPDATESTUDIORESPONSE']._serialized_start=1169
+  _globals['_UPDATESTUDIORESPONSE']._serialized_end=1241
+  _globals['_MERGESTUDIOSREQUEST']._serialized_start=1243
+  _globals['_MERGESTUDIOSREQUEST']._serialized_end=1348
+  _globals['_MERGESTUDIOSRESPONSE']._serialized_start=1350
+  _globals['_MERGESTUDIOSRESPONSE']._serialized_end=1422
+  _globals['_DELETESTUDIOREQUEST']._serialized_start=1424
+  _globals['_DELETESTUDIOREQUEST']._serialized_end=1474
+  _globals['_DELETESTUDIORESPONSE']._serialized_start=1476
+  _globals['_DELETESTUDIORESPONSE']._serialized_end=1498
+  _globals['_STUDIOSERVICE']._serialized_start=1501
+  _globals['_STUDIOSERVICE']._serialized_end=2131
 # @@protoc_insertion_point(module_scope)

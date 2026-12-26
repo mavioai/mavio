@@ -8,6 +8,7 @@ package libraryv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -479,7 +480,7 @@ var File_mavio_library_v1_person_proto protoreflect.FileDescriptor
 
 const file_mavio_library_v1_person_proto_rawDesc = "" +
 	"\n" +
-	"\x1dmavio/library/v1/person.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1bmavio/library/v1/item.proto\"\x9d\x03\n" +
+	"\x1dmavio/library/v1/person.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bmavio/library/v1/item.proto\"\x9d\x03\n" +
 	"\x13UpdatePersonRequest\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x02id\x12\x1e\n" +
 	"\x04name\x18\x02 \x01(\tB\n" +
@@ -497,10 +498,10 @@ const file_mavio_library_v1_person_proto_rawDesc = "" +
 	"\tsource_id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\bsourceId\x12(\n" +
 	"\ttarget_id\x18\x02 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\btargetId\"G\n" +
 	"\x13MergePeopleResponse\x120\n" +
-	"\x06person\x18\x01 \x01(\v2\x18.mavio.library.v1.PersonR\x06person2\xcf\x01\n" +
-	"\rPersonService\x12b\n" +
-	"\fUpdatePerson\x12%.mavio.library.v1.UpdatePersonRequest\x1a&.mavio.library.v1.UpdatePersonResponse\"\x03\x90\x02\x02\x12Z\n" +
-	"\vMergePeople\x12$.mavio.library.v1.MergePeopleRequest\x1a%.mavio.library.v1.MergePeopleResponseB\xcc\x01\n" +
+	"\x06person\x18\x01 \x01(\v2\x18.mavio.library.v1.PersonR\x06person2\x86\x02\n" +
+	"\rPersonService\x12|\n" +
+	"\fUpdatePerson\x12%.mavio.library.v1.UpdatePersonRequest\x1a&.mavio.library.v1.UpdatePersonResponse\"\x1d\x82\xd3\xe4\x93\x02\x14:\x01*2\x0f/v1/people/{id}\x90\x02\x02\x12w\n" +
+	"\vMergePeople\x12$.mavio.library.v1.MergePeopleRequest\x1a%.mavio.library.v1.MergePeopleResponse\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/people:mergeB\xcc\x01\n" +
 	"\x14com.mavio.library.v1B\vPersonProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\beditionsp\xe8\a"
 
 var file_mavio_library_v1_person_proto_msgTypes = make([]protoimpl.MessageInfo, 5)

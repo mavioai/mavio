@@ -5,20 +5,11 @@
 package pluginv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// MediaSegmentProviderServiceName is the fully-qualified name of the MediaSegmentProviderService
@@ -26,17 +17,28 @@ const (
 	MediaSegmentProviderServiceName = "mavio.plugin.v1.MediaSegmentProviderService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// MediaSegmentProviderServiceGetSegmentsProcedure is the fully-qualified name of the
+	// MediaSegmentProviderServiceGetSegmentsProcedure is the procedure name of the
 	// MediaSegmentProviderService's GetSegments RPC.
 	MediaSegmentProviderServiceGetSegmentsProcedure = "/mavio.plugin.v1.MediaSegmentProviderService/GetSegments"
+)
+
+var (
+	mediaSegmentProviderServiceGetSegmentsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_segment_proto.Services().ByName("MediaSegmentProviderService").Methods().ByName("GetSegments"),
+			Procedure:        MediaSegmentProviderServiceGetSegmentsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // MediaSegmentProviderServiceClient is a client for the mavio.plugin.v1.MediaSegmentProviderService
@@ -46,39 +48,10 @@ type MediaSegmentProviderServiceClient interface {
 }
 
 // NewMediaSegmentProviderServiceClient constructs a client for the
-// mavio.plugin.v1.MediaSegmentProviderService service. By default, it uses the Connect protocol
-// with the binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To
-// use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb()
-// options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewMediaSegmentProviderServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) MediaSegmentProviderServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	mediaSegmentProviderServiceMethods := v1.File_mavio_plugin_v1_segment_proto.Services().ByName("MediaSegmentProviderService").Methods()
-	return &mediaSegmentProviderServiceClient{
-		getSegments: connect.NewClient[v1.GetSegmentsRequest, v1.GetSegmentsResponse](
-			httpClient,
-			baseURL+MediaSegmentProviderServiceGetSegmentsProcedure,
-			connect.WithSchema(mediaSegmentProviderServiceMethods.ByName("GetSegments")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// mediaSegmentProviderServiceClient implements MediaSegmentProviderServiceClient.
-type mediaSegmentProviderServiceClient struct {
-	getSegments *connect.Client[v1.GetSegmentsRequest, v1.GetSegmentsResponse]
-}
-
-// GetSegments calls mavio.plugin.v1.MediaSegmentProviderService.GetSegments.
-func (c *mediaSegmentProviderServiceClient) GetSegments(ctx context.Context, req *v1.GetSegmentsRequest) (*v1.GetSegmentsResponse, error) {
-	response, err := c.getSegments.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// mavio.plugin.v1.MediaSegmentProviderService service. Multiple service clients may share a single
+// connect.Client.
+func NewMediaSegmentProviderServiceClient(client *connect.Client) MediaSegmentProviderServiceClient {
+	return &mediaSegmentProviderServiceClient{client: client}
 }
 
 // MediaSegmentProviderServiceHandler is an implementation of the
@@ -87,33 +60,46 @@ type MediaSegmentProviderServiceHandler interface {
 	GetSegments(context.Context, *v1.GetSegmentsRequest) (*v1.GetSegmentsResponse, error)
 }
 
-// NewMediaSegmentProviderServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewMediaSegmentProviderServiceHandler(svc MediaSegmentProviderServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	mediaSegmentProviderServiceMethods := v1.File_mavio_plugin_v1_segment_proto.Services().ByName("MediaSegmentProviderService").Methods()
-	mediaSegmentProviderServiceGetSegmentsHandler := connect.NewUnaryHandlerSimple(
-		MediaSegmentProviderServiceGetSegmentsProcedure,
-		svc.GetSegments,
-		connect.WithSchema(mediaSegmentProviderServiceMethods.ByName("GetSegments")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterMediaSegmentProviderServiceHandler registers svc as the
+// mavio.plugin.v1.MediaSegmentProviderService implementation on server.
+func RegisterMediaSegmentProviderServiceHandler(server *connect.Server, svc MediaSegmentProviderServiceHandler) {
+	adapter := mediaSegmentProviderServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: mediaSegmentProviderServiceGetSegmentsSpec(), Handler: adapter.getSegments},
 	)
-	return "/mavio.plugin.v1.MediaSegmentProviderService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case MediaSegmentProviderServiceGetSegmentsProcedure:
-			mediaSegmentProviderServiceGetSegmentsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedMediaSegmentProviderServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedMediaSegmentProviderServiceHandler struct{}
 
 func (UnimplementedMediaSegmentProviderServiceHandler) GetSegments(context.Context, *v1.GetSegmentsRequest) (*v1.GetSegmentsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.MediaSegmentProviderService.GetSegments is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.MediaSegmentProviderService.GetSegments is not implemented")
+}
+
+type mediaSegmentProviderServiceClient struct {
+	client *connect.Client
+}
+
+func (c *mediaSegmentProviderServiceClient) GetSegments(ctx context.Context, req *v1.GetSegmentsRequest) (*v1.GetSegmentsResponse, error) {
+	var res v1.GetSegmentsResponse
+	if err := c.client.CallUnary(ctx, mediaSegmentProviderServiceGetSegmentsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type mediaSegmentProviderServiceHandler struct {
+	svc MediaSegmentProviderServiceHandler
+}
+
+func (h mediaSegmentProviderServiceHandler) getSegments(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetSegmentsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetSegments(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

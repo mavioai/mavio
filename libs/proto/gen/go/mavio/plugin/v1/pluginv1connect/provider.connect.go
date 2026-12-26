@@ -5,20 +5,11 @@
 package pluginv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// AuthProviderServiceName is the fully-qualified name of the AuthProviderService service.
@@ -27,19 +18,29 @@ const (
 	NotifierServiceName = "mavio.plugin.v1.NotifierService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// AuthProviderServiceAuthenticateProcedure is the fully-qualified name of the AuthProviderService's
+	// AuthProviderServiceAuthenticateProcedure is the procedure name of the AuthProviderService's
 	// Authenticate RPC.
 	AuthProviderServiceAuthenticateProcedure = "/mavio.plugin.v1.AuthProviderService/Authenticate"
-	// NotifierServiceNotifyProcedure is the fully-qualified name of the NotifierService's Notify RPC.
+	// NotifierServiceNotifyProcedure is the procedure name of the NotifierService's Notify RPC.
 	NotifierServiceNotifyProcedure = "/mavio.plugin.v1.NotifierService/Notify"
+)
+
+var (
+	authProviderServiceAuthenticateSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_provider_proto.Services().ByName("AuthProviderService").Methods().ByName("Authenticate"),
+			Procedure:  AuthProviderServiceAuthenticateProcedure,
+		}
+	})
 )
 
 // AuthProviderServiceClient is a client for the mavio.plugin.v1.AuthProviderService service.
@@ -48,37 +49,9 @@ type AuthProviderServiceClient interface {
 }
 
 // NewAuthProviderServiceClient constructs a client for the mavio.plugin.v1.AuthProviderService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewAuthProviderServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) AuthProviderServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	authProviderServiceMethods := v1.File_mavio_plugin_v1_provider_proto.Services().ByName("AuthProviderService").Methods()
-	return &authProviderServiceClient{
-		authenticate: connect.NewClient[v1.AuthenticateRequest, v1.AuthenticateResponse](
-			httpClient,
-			baseURL+AuthProviderServiceAuthenticateProcedure,
-			connect.WithSchema(authProviderServiceMethods.ByName("Authenticate")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// authProviderServiceClient implements AuthProviderServiceClient.
-type authProviderServiceClient struct {
-	authenticate *connect.Client[v1.AuthenticateRequest, v1.AuthenticateResponse]
-}
-
-// Authenticate calls mavio.plugin.v1.AuthProviderService.Authenticate.
-func (c *authProviderServiceClient) Authenticate(ctx context.Context, req *v1.AuthenticateRequest) (*v1.AuthenticateResponse, error) {
-	response, err := c.authenticate.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// service. Multiple service clients may share a single connect.Client.
+func NewAuthProviderServiceClient(client *connect.Client) AuthProviderServiceClient {
+	return &authProviderServiceClient{client: client}
 }
 
 // AuthProviderServiceHandler is an implementation of the mavio.plugin.v1.AuthProviderService
@@ -87,73 +60,67 @@ type AuthProviderServiceHandler interface {
 	Authenticate(context.Context, *v1.AuthenticateRequest) (*v1.AuthenticateResponse, error)
 }
 
-// NewAuthProviderServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewAuthProviderServiceHandler(svc AuthProviderServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	authProviderServiceMethods := v1.File_mavio_plugin_v1_provider_proto.Services().ByName("AuthProviderService").Methods()
-	authProviderServiceAuthenticateHandler := connect.NewUnaryHandlerSimple(
-		AuthProviderServiceAuthenticateProcedure,
-		svc.Authenticate,
-		connect.WithSchema(authProviderServiceMethods.ByName("Authenticate")),
-		connect.WithHandlerOptions(opts...),
+// RegisterAuthProviderServiceHandler registers svc as the mavio.plugin.v1.AuthProviderService
+// implementation on server.
+func RegisterAuthProviderServiceHandler(server *connect.Server, svc AuthProviderServiceHandler) {
+	adapter := authProviderServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: authProviderServiceAuthenticateSpec(), Handler: adapter.authenticate},
 	)
-	return "/mavio.plugin.v1.AuthProviderService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case AuthProviderServiceAuthenticateProcedure:
-			authProviderServiceAuthenticateHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedAuthProviderServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedAuthProviderServiceHandler struct{}
 
 func (UnimplementedAuthProviderServiceHandler) Authenticate(context.Context, *v1.AuthenticateRequest) (*v1.AuthenticateResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.AuthProviderService.Authenticate is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.AuthProviderService.Authenticate is not implemented")
 }
+
+type authProviderServiceClient struct {
+	client *connect.Client
+}
+
+func (c *authProviderServiceClient) Authenticate(ctx context.Context, req *v1.AuthenticateRequest) (*v1.AuthenticateResponse, error) {
+	var res v1.AuthenticateResponse
+	if err := c.client.CallUnary(ctx, authProviderServiceAuthenticateSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type authProviderServiceHandler struct{ svc AuthProviderServiceHandler }
+
+func (h authProviderServiceHandler) authenticate(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AuthenticateRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Authenticate(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+var (
+	notifierServiceNotifySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_provider_proto.Services().ByName("NotifierService").Methods().ByName("Notify"),
+			Procedure:  NotifierServiceNotifyProcedure,
+		}
+	})
+)
 
 // NotifierServiceClient is a client for the mavio.plugin.v1.NotifierService service.
 type NotifierServiceClient interface {
 	Notify(context.Context, *v1.NotifyRequest) (*v1.NotifyResponse, error)
 }
 
-// NewNotifierServiceClient constructs a client for the mavio.plugin.v1.NotifierService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewNotifierServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) NotifierServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	notifierServiceMethods := v1.File_mavio_plugin_v1_provider_proto.Services().ByName("NotifierService").Methods()
-	return &notifierServiceClient{
-		notify: connect.NewClient[v1.NotifyRequest, v1.NotifyResponse](
-			httpClient,
-			baseURL+NotifierServiceNotifyProcedure,
-			connect.WithSchema(notifierServiceMethods.ByName("Notify")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// notifierServiceClient implements NotifierServiceClient.
-type notifierServiceClient struct {
-	notify *connect.Client[v1.NotifyRequest, v1.NotifyResponse]
-}
-
-// Notify calls mavio.plugin.v1.NotifierService.Notify.
-func (c *notifierServiceClient) Notify(ctx context.Context, req *v1.NotifyRequest) (*v1.NotifyResponse, error) {
-	response, err := c.notify.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewNotifierServiceClient constructs a client for the mavio.plugin.v1.NotifierService service.
+// Multiple service clients may share a single connect.Client.
+func NewNotifierServiceClient(client *connect.Client) NotifierServiceClient {
+	return &notifierServiceClient{client: client}
 }
 
 // NotifierServiceHandler is an implementation of the mavio.plugin.v1.NotifierService service.
@@ -161,32 +128,44 @@ type NotifierServiceHandler interface {
 	Notify(context.Context, *v1.NotifyRequest) (*v1.NotifyResponse, error)
 }
 
-// NewNotifierServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewNotifierServiceHandler(svc NotifierServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	notifierServiceMethods := v1.File_mavio_plugin_v1_provider_proto.Services().ByName("NotifierService").Methods()
-	notifierServiceNotifyHandler := connect.NewUnaryHandlerSimple(
-		NotifierServiceNotifyProcedure,
-		svc.Notify,
-		connect.WithSchema(notifierServiceMethods.ByName("Notify")),
-		connect.WithHandlerOptions(opts...),
+// RegisterNotifierServiceHandler registers svc as the mavio.plugin.v1.NotifierService
+// implementation on server.
+func RegisterNotifierServiceHandler(server *connect.Server, svc NotifierServiceHandler) {
+	adapter := notifierServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: notifierServiceNotifySpec(), Handler: adapter.notify},
 	)
-	return "/mavio.plugin.v1.NotifierService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case NotifierServiceNotifyProcedure:
-			notifierServiceNotifyHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedNotifierServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedNotifierServiceHandler struct{}
 
 func (UnimplementedNotifierServiceHandler) Notify(context.Context, *v1.NotifyRequest) (*v1.NotifyResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.plugin.v1.NotifierService.Notify is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.NotifierService.Notify is not implemented")
+}
+
+type notifierServiceClient struct {
+	client *connect.Client
+}
+
+func (c *notifierServiceClient) Notify(ctx context.Context, req *v1.NotifyRequest) (*v1.NotifyResponse, error) {
+	var res v1.NotifyResponse
+	if err := c.client.CallUnary(ctx, notifierServiceNotifySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type notifierServiceHandler struct{ svc NotifierServiceHandler }
+
+func (h notifierServiceHandler) notify(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.NotifyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Notify(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

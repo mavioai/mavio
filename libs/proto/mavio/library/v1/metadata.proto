@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.library.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
@@ -15,46 +16,81 @@ import "mavio/library/v1/item.proto";
 // next to the media as NFO files and image files.
 service MetadataService {
   // UpdateItem changes the fields of an item named by the update mask.
-  rpc UpdateItem(UpdateItemRequest) returns (UpdateItemResponse);
+  rpc UpdateItem(UpdateItemRequest) returns (UpdateItemResponse) {
+    option (google.api.http) = {
+      patch: "/v1/items/{id}"
+      body: "*"
+    };
+  }
   // RefreshItem reads an item's metadata again from its local files and
   // the providers, sparing locked fields.
-  rpc RefreshItem(RefreshItemRequest) returns (RefreshItemResponse);
+  rpc RefreshItem(RefreshItemRequest) returns (RefreshItemResponse) {
+    option (google.api.http) = {
+      post: "/v1/items/{id}:refresh"
+      body: "*"
+    };
+  }
   // SearchRemote searches the providers for what an item may be.
   rpc SearchRemote(SearchRemoteRequest) returns (SearchRemoteResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {
+      post: "/v1/metadata:search"
+      body: "*"
+    };
   }
   // IdentifyItem sets an item's external IDs to a search result's and
   // replaces its metadata and images with what the providers know of
   // them, sparing locked fields.
-  rpc IdentifyItem(IdentifyItemRequest) returns (IdentifyItemResponse);
+  rpc IdentifyItem(IdentifyItemRequest) returns (IdentifyItemResponse) {
+    option (google.api.http) = {
+      post: "/v1/items/{item_id}:identify"
+      body: "*"
+    };
+  }
   // ListRemoteImages lists the images the providers have of an item.
   rpc ListRemoteImages(ListRemoteImagesRequest) returns (ListRemoteImagesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/items/{item_id}/remote-images"};
   }
   // SetItemImage makes an image, downloaded from a URL or uploaded, the
   // item's image of a kind; it replaces the first image of that kind.
-  rpc SetItemImage(SetItemImageRequest) returns (SetItemImageResponse);
+  rpc SetItemImage(SetItemImageRequest) returns (SetItemImageResponse) {
+    option (google.api.http) = {
+      post: "/v1/items/{item_id}/images"
+      body: "*"
+    };
+  }
   // DeleteItemImage removes an image of an item, and its file when it lies
   // in the library's folders.
-  rpc DeleteItemImage(DeleteItemImageRequest) returns (DeleteItemImageResponse);
+  rpc DeleteItemImage(DeleteItemImageRequest) returns (DeleteItemImageResponse) {
+    option (google.api.http) = {delete: "/v1/items/{item_id}/images/{image_id}"};
+  }
   // SearchRemoteLyrics asks the lyrics providers for lyrics of a track;
   // administrators only.
   rpc SearchRemoteLyrics(SearchRemoteLyricsRequest) returns (SearchRemoteLyricsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/items/{item_id}/remote-lyrics"};
   }
   // GetRemoteLyrics returns lyrics SearchRemoteLyrics found, as GetLyrics
   // reads them, without saving them; administrators only.
   rpc GetRemoteLyrics(GetRemoteLyricsRequest) returns (GetRemoteLyricsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/items/{item_id}/remote-lyrics:preview"};
   }
   // DownloadRemoteLyrics saves lyrics SearchRemoteLyrics found beside the
   // track, as .lrc when synced and .txt otherwise, replacing its other
   // lyric files; administrators only.
-  rpc DownloadRemoteLyrics(DownloadRemoteLyricsRequest) returns (DownloadRemoteLyricsResponse);
+  rpc DownloadRemoteLyrics(DownloadRemoteLyricsRequest) returns (DownloadRemoteLyricsResponse) {
+    option (google.api.http) = {
+      post: "/v1/items/{item_id}/remote-lyrics:download"
+      body: "*"
+    };
+  }
   // ListExternalIdKinds lists the kinds of external IDs items and persons
   // carry: the built-in ones and those plugins declare.
   rpc ListExternalIdKinds(ListExternalIdKindsRequest) returns (ListExternalIdKindsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/metadata/external-id-kinds"};
   }
 }
 

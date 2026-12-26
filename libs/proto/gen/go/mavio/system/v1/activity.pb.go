@@ -8,6 +8,7 @@ package systemv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -920,7 +921,7 @@ var File_mavio_system_v1_activity_proto protoreflect.FileDescriptor
 
 const file_mavio_system_v1_activity_proto_rawDesc = "" +
 	"\n" +
-	"\x1emavio/system/v1/activity.proto\x12\x0fmavio.system.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x81\x03\n" +
+	"\x1emavio/system/v1/activity.proto\x12\x0fmavio.system.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x81\x03\n" +
 	"\bActivity\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12.\n" +
 	"\x04time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x04time\x12\x12\n" +
@@ -963,10 +964,10 @@ const file_mavio_system_v1_activity_proto_rawDesc = "" +
 	"\x14SEVERITY_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rSEVERITY_INFO\x10\x01\x12\x14\n" +
 	"\x10SEVERITY_WARNING\x10\x02\x12\x12\n" +
-	"\x0eSEVERITY_ERROR\x10\x032\xe7\x01\n" +
-	"\x0fActivityService\x12f\n" +
-	"\x0eListActivities\x12&.mavio.system.v1.ListActivitiesRequest\x1a'.mavio.system.v1.ListActivitiesResponse\"\x03\x90\x02\x01\x12l\n" +
-	"\x10ListMyActivities\x12(.mavio.system.v1.ListMyActivitiesRequest\x1a).mavio.system.v1.ListMyActivitiesResponse\"\x03\x90\x02\x01B\xc7\x01\n" +
+	"\x0eSEVERITY_ERROR\x10\x032\xa6\x02\n" +
+	"\x0fActivityService\x12\x83\x01\n" +
+	"\x0eListActivities\x12&.mavio.system.v1.ListActivitiesRequest\x1a'.mavio.system.v1.ListActivitiesResponse\" \x82\xd3\xe4\x93\x02\x17\x12\x15/v1/system/activities\x90\x02\x01\x12\x8c\x01\n" +
+	"\x10ListMyActivities\x12(.mavio.system.v1.ListMyActivitiesRequest\x1a).mavio.system.v1.ListMyActivitiesResponse\"#\x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/system/activities/me\x90\x02\x01B\xc7\x01\n" +
 	"\x13com.mavio.system.v1B\rActivityProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1;systemv1\xa2\x02\x03MSX\xaa\x02\x0fMavio.System.V1\xca\x02\x0fMavio\\System\\V1\xe2\x02\x1bMavio\\System\\V1\\GPBMetadata\xea\x02\x11Mavio::System::V1b\beditionsp\xe8\a"
 
 var file_mavio_system_v1_activity_proto_enumTypes = make([]protoimpl.EnumInfo, 1)

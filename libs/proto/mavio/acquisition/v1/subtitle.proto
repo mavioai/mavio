@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.acquisition.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 
@@ -15,148 +16,255 @@ service SubtitleService {
   // ListSubtitleProfiles lists the subtitle profiles by name.
   rpc ListSubtitleProfiles(ListSubtitleProfilesRequest) returns (ListSubtitleProfilesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/subtitles/profiles"};
   }
   // CreateSubtitleProfile fails with ALREADY_EXISTS when a profile has the
   // name.
-  rpc CreateSubtitleProfile(CreateSubtitleProfileRequest) returns (CreateSubtitleProfileResponse);
+  rpc CreateSubtitleProfile(CreateSubtitleProfileRequest) returns (CreateSubtitleProfileResponse) {
+    option (google.api.http) = {
+      post: "/v1/subtitles/profiles"
+      body: "*"
+    };
+  }
   rpc UpdateSubtitleProfile(UpdateSubtitleProfileRequest) returns (UpdateSubtitleProfileResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/subtitles/profiles/{profile.id}"
+      body: "*"
+    };
   }
   // DeleteSubtitleProfile deletes a profile and its assignments.
   rpc DeleteSubtitleProfile(DeleteSubtitleProfileRequest) returns (DeleteSubtitleProfileResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {delete: "/v1/subtitles/profiles/{id}"};
   }
   // AssignSubtitleProfile assigns a profile to a library, a movie or a
   // series, or removes the assignment; the movies and episodes it covers
   // are searched for the subtitles they now lack.
   rpc AssignSubtitleProfile(AssignSubtitleProfileRequest) returns (AssignSubtitleProfileResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/subtitles/profile-assignments/{target_id}"
+      body: "*"
+    };
   }
   // ListSubtitleProfileAssignments lists the profiles assigned to
   // libraries, movies and series.
   rpc ListSubtitleProfileAssignments(ListSubtitleProfileAssignmentsRequest) returns (ListSubtitleProfileAssignmentsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/subtitles/profile-assignments"};
   }
 
   rpc GetSubtitleSettings(GetSubtitleSettingsRequest) returns (GetSubtitleSettingsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/subtitles/settings"};
   }
   // UpdateSubtitleSettings replaces the settings and applies them at once.
   rpc UpdateSubtitleSettings(UpdateSubtitleSettingsRequest) returns (UpdateSubtitleSettingsResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/subtitles/settings"
+      body: "*"
+    };
   }
 
   // ListSubtitleProviders lists the providers of the subtitle provider
   // plugins, with their state.
   rpc ListSubtitleProviders(ListSubtitleProvidersRequest) returns (ListSubtitleProvidersResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/subtitles/providers"};
   }
 
   // ListWantedSubtitles lists the movies or episodes lacking subtitles
   // their profiles want.
   rpc ListWantedSubtitles(ListWantedSubtitlesRequest) returns (ListWantedSubtitlesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/subtitles/wanted"};
   }
   // SearchWantedSubtitles queues searches of the subtitles movies or
   // episodes lack, which download the best subtitles found.
-  rpc SearchWantedSubtitles(SearchWantedSubtitlesRequest) returns (SearchWantedSubtitlesResponse);
+  rpc SearchWantedSubtitles(SearchWantedSubtitlesRequest) returns (SearchWantedSubtitlesResponse) {
+    option (google.api.http) = {
+      post: "/v1/subtitles/wanted:search"
+      body: "*"
+    };
+  }
   // UpgradeSubtitles queues a search for better subtitles than those
   // recently downloaded below their maximum score.
-  rpc UpgradeSubtitles(UpgradeSubtitlesRequest) returns (UpgradeSubtitlesResponse);
+  rpc UpgradeSubtitles(UpgradeSubtitlesRequest) returns (UpgradeSubtitlesResponse) {
+    option (google.api.http) = {
+      post: "/v1/subtitles:upgrade"
+      body: "*"
+    };
+  }
 
   // GetItemSubtitles returns a movie's or episode's subtitles: its
   // profile, the subtitles it has and those it lacks.
   rpc GetItemSubtitles(GetItemSubtitlesRequest) returns (GetItemSubtitlesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/items/{item_id}/subtitles"};
   }
   // SearchItemSubtitles asks the providers for a movie's or episode's
   // subtitles, scored, best first, without downloading any.
   rpc SearchItemSubtitles(SearchItemSubtitlesRequest) returns (SearchItemSubtitlesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {
+      post: "/v1/items/{item_id}/subtitles:search"
+      body: "*"
+    };
   }
   // DownloadItemSubtitle downloads a subtitle SearchItemSubtitles found
   // and saves it beside the video.
-  rpc DownloadItemSubtitle(DownloadItemSubtitleRequest) returns (DownloadItemSubtitleResponse);
+  rpc DownloadItemSubtitle(DownloadItemSubtitleRequest) returns (DownloadItemSubtitleResponse) {
+    option (google.api.http) = {
+      post: "/v1/items/{item_id}/subtitles:download"
+      body: "*"
+    };
+  }
   // UploadSubtitle saves a subtitle file beside a movie's or episode's
   // video.
-  rpc UploadSubtitle(UploadSubtitleRequest) returns (UploadSubtitleResponse);
+  rpc UploadSubtitle(UploadSubtitleRequest) returns (UploadSubtitleResponse) {
+    option (google.api.http) = {
+      post: "/v1/items/{item_id}/subtitles:upload"
+      body: "*"
+    };
+  }
   // ExtractSubtitle saves an embedded text subtitle stream of a movie's or
   // episode's video as a subtitle file, from playback's extraction cache.
   // Videos on cloud storage are refused (FAILED_PRECONDITION): their
   // embedded subtitles are never extracted.
-  rpc ExtractSubtitle(ExtractSubtitleRequest) returns (ExtractSubtitleResponse);
+  rpc ExtractSubtitle(ExtractSubtitleRequest) returns (ExtractSubtitleResponse) {
+    option (google.api.http) = {
+      post: "/v1/items/{item_id}/subtitles:extract"
+      body: "*"
+    };
+  }
   // DeleteSubtitle deletes a subtitle file of a movie or episode.
   rpc DeleteSubtitle(DeleteSubtitleRequest) returns (DeleteSubtitleResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      post: "/v1/items/{item_id}/subtitles:delete"
+      body: "*"
+    };
   }
   // ModifySubtitle applies mods to a subtitle file of a movie or episode.
-  rpc ModifySubtitle(ModifySubtitleRequest) returns (ModifySubtitleResponse);
+  rpc ModifySubtitle(ModifySubtitleRequest) returns (ModifySubtitleResponse) {
+    option (google.api.http) = {
+      post: "/v1/items/{item_id}/subtitles:modify"
+      body: "*"
+    };
+  }
   // SyncSubtitle synchronizes a subtitle file of a movie or episode with
   // its audio, or with another subtitle file; against the audio only on
   // local and network storage.
-  rpc SyncSubtitle(SyncSubtitleRequest) returns (SyncSubtitleResponse);
+  rpc SyncSubtitle(SyncSubtitleRequest) returns (SyncSubtitleResponse) {
+    option (google.api.http) = {
+      post: "/v1/items/{item_id}/subtitles:sync"
+      body: "*"
+    };
+  }
   // TranslateSubtitle queues the translation of a subtitle of a movie or
   // episode into another language, as Lingarr's: an external subtitle
   // file, or an embedded text subtitle stream from playback's extraction
   // cache (refused on cloud storage, as ExtractSubtitle), translated by an
   // AI model or a translator plugin. The translation is saved as a
   // subtitle file.
-  rpc TranslateSubtitle(TranslateSubtitleRequest) returns (TranslateSubtitleResponse);
+  rpc TranslateSubtitle(TranslateSubtitleRequest) returns (TranslateSubtitleResponse) {
+    option (google.api.http) = {
+      post: "/v1/items/{item_id}/subtitles:translate"
+      body: "*"
+    };
+  }
   // TranscribeSubtitles queues the transcription of a movie's, JAV work's
   // or episode's first audio stream by a transcriber, in the language
   // spoken (as tagged, else detected), saved as a subtitle file, and then
   // its translation into other languages as TranslateSubtitle's. Asked for
   // by hand, it reads videos on cloud storage too: all of the video, once.
   // An item is transcribed once at a time.
-  rpc TranscribeSubtitles(TranscribeSubtitlesRequest) returns (TranscribeSubtitlesResponse);
+  rpc TranscribeSubtitles(TranscribeSubtitlesRequest) returns (TranscribeSubtitlesResponse) {
+    option (google.api.http) = {
+      post: "/v1/items/{item_id}/subtitles:transcribe"
+      body: "*"
+    };
+  }
   // ListSubtitleTranscriptions lists the transcriptions asked for by hand,
   // most recently asked for first, with how far each went.
   rpc ListSubtitleTranscriptions(ListSubtitleTranscriptionsRequest) returns (ListSubtitleTranscriptionsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/subtitles/transcriptions"};
   }
   // GetSubtitleTranscription returns a transcription asked for by hand by
   // its job's ID; NOT_FOUND once its job is purged.
   rpc GetSubtitleTranscription(GetSubtitleTranscriptionRequest) returns (GetSubtitleTranscriptionResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/subtitles/transcriptions/{job_id}"};
   }
   // RetrySubtitleTranscription asks again for a transcription that failed,
   // as a new job resuming with what it left, or starting again from a
   // step, or for one that succeeded, as a new job starting again from
   // reading the audio whatever the step; INVALID_ARGUMENT when it has not
   // finished.
-  rpc RetrySubtitleTranscription(RetrySubtitleTranscriptionRequest) returns (RetrySubtitleTranscriptionResponse);
+  rpc RetrySubtitleTranscription(RetrySubtitleTranscriptionRequest) returns (RetrySubtitleTranscriptionResponse) {
+    option (google.api.http) = {
+      post: "/v1/subtitles/transcriptions/{job_id}:retry"
+      body: "*"
+    };
+  }
   // CancelSubtitleTranscription stops a transcription that has not
   // finished, failing its job without retries and removing what it did;
   // INVALID_ARGUMENT when it has finished.
-  rpc CancelSubtitleTranscription(CancelSubtitleTranscriptionRequest) returns (CancelSubtitleTranscriptionResponse);
+  rpc CancelSubtitleTranscription(CancelSubtitleTranscriptionRequest) returns (CancelSubtitleTranscriptionResponse) {
+    option (google.api.http) = {
+      post: "/v1/subtitles/transcriptions/{job_id}:cancel"
+      body: "*"
+    };
+  }
   // ProofreadSubtitle queues the proofreading of a translation by an AI
   // model, as Lingarr's: each cue's translation is compared with the
   // subtitle it was translated from and corrected.
-  rpc ProofreadSubtitle(ProofreadSubtitleRequest) returns (ProofreadSubtitleResponse);
+  rpc ProofreadSubtitle(ProofreadSubtitleRequest) returns (ProofreadSubtitleResponse) {
+    option (google.api.http) = {
+      post: "/v1/items/{item_id}/subtitles:proofread"
+      body: "*"
+    };
+  }
   // GetSubtitleTranslationStatistics sums up the translations of the
   // subtitle history, as Lingarr's statistics.
   rpc GetSubtitleTranslationStatistics(GetSubtitleTranslationStatisticsRequest) returns (GetSubtitleTranslationStatisticsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/subtitles/translation-statistics"};
   }
   // ListSubtitleTranslators lists the translators of the subtitle
   // translator plugins.
   rpc ListSubtitleTranslators(ListSubtitleTranslatorsRequest) returns (ListSubtitleTranslatorsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/subtitles/translators"};
   }
   // BlocklistSubtitle blocklists the subtitle a history event downloaded,
   // deletes its file and searches for another.
-  rpc BlocklistSubtitle(BlocklistSubtitleRequest) returns (BlocklistSubtitleResponse);
+  rpc BlocklistSubtitle(BlocklistSubtitleRequest) returns (BlocklistSubtitleResponse) {
+    option (google.api.http) = {
+      post: "/v1/subtitles/blocklist"
+      body: "*"
+    };
+  }
 
   rpc ListSubtitleHistory(ListSubtitleHistoryRequest) returns (ListSubtitleHistoryResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/subtitles/history"};
   }
   rpc ListSubtitleBlocklist(ListSubtitleBlocklistRequest) returns (ListSubtitleBlocklistResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/subtitles/blocklist"};
   }
   // DeleteSubtitleBlocklist deletes entries, or every entry when ids is
   // empty and all is set.
   rpc DeleteSubtitleBlocklist(DeleteSubtitleBlocklistRequest) returns (DeleteSubtitleBlocklistResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      post: "/v1/subtitles/blocklist:batchDelete"
+      body: "*"
+    };
   }
 }
 

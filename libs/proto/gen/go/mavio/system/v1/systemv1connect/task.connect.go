@@ -5,40 +5,57 @@
 package systemv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// TaskServiceName is the fully-qualified name of the TaskService service.
 	TaskServiceName = "mavio.system.v1.TaskService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// TaskServiceListTasksProcedure is the fully-qualified name of the TaskService's ListTasks RPC.
+	// TaskServiceListTasksProcedure is the procedure name of the TaskService's ListTasks RPC.
 	TaskServiceListTasksProcedure = "/mavio.system.v1.TaskService/ListTasks"
-	// TaskServiceRunTaskProcedure is the fully-qualified name of the TaskService's RunTask RPC.
+	// TaskServiceRunTaskProcedure is the procedure name of the TaskService's RunTask RPC.
 	TaskServiceRunTaskProcedure = "/mavio.system.v1.TaskService/RunTask"
-	// TaskServiceListJobsProcedure is the fully-qualified name of the TaskService's ListJobs RPC.
+	// TaskServiceListJobsProcedure is the procedure name of the TaskService's ListJobs RPC.
 	TaskServiceListJobsProcedure = "/mavio.system.v1.TaskService/ListJobs"
+)
+
+var (
+	taskServiceListTasksSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_task_proto.Services().ByName("TaskService").Methods().ByName("ListTasks"),
+			Procedure:        TaskServiceListTasksProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	taskServiceRunTaskSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_task_proto.Services().ByName("TaskService").Methods().ByName("RunTask"),
+			Procedure:  TaskServiceRunTaskProcedure,
+		}
+	})
+	taskServiceListJobsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_task_proto.Services().ByName("TaskService").Methods().ByName("ListJobs"),
+			Procedure:        TaskServiceListJobsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // TaskServiceClient is a client for the mavio.system.v1.TaskService service.
@@ -53,72 +70,10 @@ type TaskServiceClient interface {
 	ListJobs(context.Context, *v1.ListJobsRequest) (*v1.ListJobsResponse, error)
 }
 
-// NewTaskServiceClient constructs a client for the mavio.system.v1.TaskService service. By default,
-// it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and
-// sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC()
-// or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewTaskServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) TaskServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	taskServiceMethods := v1.File_mavio_system_v1_task_proto.Services().ByName("TaskService").Methods()
-	return &taskServiceClient{
-		listTasks: connect.NewClient[v1.ListTasksRequest, v1.ListTasksResponse](
-			httpClient,
-			baseURL+TaskServiceListTasksProcedure,
-			connect.WithSchema(taskServiceMethods.ByName("ListTasks")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		runTask: connect.NewClient[v1.RunTaskRequest, v1.RunTaskResponse](
-			httpClient,
-			baseURL+TaskServiceRunTaskProcedure,
-			connect.WithSchema(taskServiceMethods.ByName("RunTask")),
-			connect.WithClientOptions(opts...),
-		),
-		listJobs: connect.NewClient[v1.ListJobsRequest, v1.ListJobsResponse](
-			httpClient,
-			baseURL+TaskServiceListJobsProcedure,
-			connect.WithSchema(taskServiceMethods.ByName("ListJobs")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// taskServiceClient implements TaskServiceClient.
-type taskServiceClient struct {
-	listTasks *connect.Client[v1.ListTasksRequest, v1.ListTasksResponse]
-	runTask   *connect.Client[v1.RunTaskRequest, v1.RunTaskResponse]
-	listJobs  *connect.Client[v1.ListJobsRequest, v1.ListJobsResponse]
-}
-
-// ListTasks calls mavio.system.v1.TaskService.ListTasks.
-func (c *taskServiceClient) ListTasks(ctx context.Context, req *v1.ListTasksRequest) (*v1.ListTasksResponse, error) {
-	response, err := c.listTasks.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RunTask calls mavio.system.v1.TaskService.RunTask.
-func (c *taskServiceClient) RunTask(ctx context.Context, req *v1.RunTaskRequest) (*v1.RunTaskResponse, error) {
-	response, err := c.runTask.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListJobs calls mavio.system.v1.TaskService.ListJobs.
-func (c *taskServiceClient) ListJobs(ctx context.Context, req *v1.ListJobsRequest) (*v1.ListJobsResponse, error) {
-	response, err := c.listJobs.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewTaskServiceClient constructs a client for the mavio.system.v1.TaskService service. Multiple
+// service clients may share a single connect.Client.
+func NewTaskServiceClient(client *connect.Client) TaskServiceClient {
+	return &taskServiceClient{client: client}
 }
 
 // TaskServiceHandler is an implementation of the mavio.system.v1.TaskService service.
@@ -133,58 +88,94 @@ type TaskServiceHandler interface {
 	ListJobs(context.Context, *v1.ListJobsRequest) (*v1.ListJobsResponse, error)
 }
 
-// NewTaskServiceHandler builds an HTTP handler from the service implementation. It returns the path
-// on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewTaskServiceHandler(svc TaskServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	taskServiceMethods := v1.File_mavio_system_v1_task_proto.Services().ByName("TaskService").Methods()
-	taskServiceListTasksHandler := connect.NewUnaryHandlerSimple(
-		TaskServiceListTasksProcedure,
-		svc.ListTasks,
-		connect.WithSchema(taskServiceMethods.ByName("ListTasks")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterTaskServiceHandler registers svc as the mavio.system.v1.TaskService implementation on
+// server.
+func RegisterTaskServiceHandler(server *connect.Server, svc TaskServiceHandler) {
+	adapter := taskServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: taskServiceListTasksSpec(), Handler: adapter.listTasks},
+		connect.Method{Spec: taskServiceRunTaskSpec(), Handler: adapter.runTask},
+		connect.Method{Spec: taskServiceListJobsSpec(), Handler: adapter.listJobs},
 	)
-	taskServiceRunTaskHandler := connect.NewUnaryHandlerSimple(
-		TaskServiceRunTaskProcedure,
-		svc.RunTask,
-		connect.WithSchema(taskServiceMethods.ByName("RunTask")),
-		connect.WithHandlerOptions(opts...),
-	)
-	taskServiceListJobsHandler := connect.NewUnaryHandlerSimple(
-		TaskServiceListJobsProcedure,
-		svc.ListJobs,
-		connect.WithSchema(taskServiceMethods.ByName("ListJobs")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.system.v1.TaskService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case TaskServiceListTasksProcedure:
-			taskServiceListTasksHandler.ServeHTTP(w, r)
-		case TaskServiceRunTaskProcedure:
-			taskServiceRunTaskHandler.ServeHTTP(w, r)
-		case TaskServiceListJobsProcedure:
-			taskServiceListJobsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedTaskServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedTaskServiceHandler struct{}
 
 func (UnimplementedTaskServiceHandler) ListTasks(context.Context, *v1.ListTasksRequest) (*v1.ListTasksResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.TaskService.ListTasks is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.TaskService.ListTasks is not implemented")
 }
 
 func (UnimplementedTaskServiceHandler) RunTask(context.Context, *v1.RunTaskRequest) (*v1.RunTaskResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.TaskService.RunTask is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.TaskService.RunTask is not implemented")
 }
 
 func (UnimplementedTaskServiceHandler) ListJobs(context.Context, *v1.ListJobsRequest) (*v1.ListJobsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.TaskService.ListJobs is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.TaskService.ListJobs is not implemented")
+}
+
+type taskServiceClient struct {
+	client *connect.Client
+}
+
+func (c *taskServiceClient) ListTasks(ctx context.Context, req *v1.ListTasksRequest) (*v1.ListTasksResponse, error) {
+	var res v1.ListTasksResponse
+	if err := c.client.CallUnary(ctx, taskServiceListTasksSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *taskServiceClient) RunTask(ctx context.Context, req *v1.RunTaskRequest) (*v1.RunTaskResponse, error) {
+	var res v1.RunTaskResponse
+	if err := c.client.CallUnary(ctx, taskServiceRunTaskSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *taskServiceClient) ListJobs(ctx context.Context, req *v1.ListJobsRequest) (*v1.ListJobsResponse, error) {
+	var res v1.ListJobsResponse
+	if err := c.client.CallUnary(ctx, taskServiceListJobsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type taskServiceHandler struct{ svc TaskServiceHandler }
+
+func (h taskServiceHandler) listTasks(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListTasksRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListTasks(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h taskServiceHandler) runTask(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RunTaskRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RunTask(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h taskServiceHandler) listJobs(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListJobsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListJobs(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

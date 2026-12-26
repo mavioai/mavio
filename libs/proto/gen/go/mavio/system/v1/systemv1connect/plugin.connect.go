@@ -5,82 +5,197 @@
 package systemv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// PluginManagementServiceName is the fully-qualified name of the PluginManagementService service.
 	PluginManagementServiceName = "mavio.system.v1.PluginManagementService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// PluginManagementServiceListPluginsProcedure is the fully-qualified name of the
+	// PluginManagementServiceListPluginsProcedure is the procedure name of the
 	// PluginManagementService's ListPlugins RPC.
 	PluginManagementServiceListPluginsProcedure = "/mavio.system.v1.PluginManagementService/ListPlugins"
-	// PluginManagementServiceGetPluginConfigProcedure is the fully-qualified name of the
+	// PluginManagementServiceGetPluginConfigProcedure is the procedure name of the
 	// PluginManagementService's GetPluginConfig RPC.
 	PluginManagementServiceGetPluginConfigProcedure = "/mavio.system.v1.PluginManagementService/GetPluginConfig"
-	// PluginManagementServiceSetPluginConfigProcedure is the fully-qualified name of the
+	// PluginManagementServiceSetPluginConfigProcedure is the procedure name of the
 	// PluginManagementService's SetPluginConfig RPC.
 	PluginManagementServiceSetPluginConfigProcedure = "/mavio.system.v1.PluginManagementService/SetPluginConfig"
-	// PluginManagementServiceListPluginConfigOptionsProcedure is the fully-qualified name of the
+	// PluginManagementServiceListPluginConfigOptionsProcedure is the procedure name of the
 	// PluginManagementService's ListPluginConfigOptions RPC.
 	PluginManagementServiceListPluginConfigOptionsProcedure = "/mavio.system.v1.PluginManagementService/ListPluginConfigOptions"
-	// PluginManagementServiceGetPluginCatalogsProcedure is the fully-qualified name of the
+	// PluginManagementServiceGetPluginCatalogsProcedure is the procedure name of the
 	// PluginManagementService's GetPluginCatalogs RPC.
 	PluginManagementServiceGetPluginCatalogsProcedure = "/mavio.system.v1.PluginManagementService/GetPluginCatalogs"
-	// PluginManagementServiceUpdatePluginCatalogsProcedure is the fully-qualified name of the
+	// PluginManagementServiceUpdatePluginCatalogsProcedure is the procedure name of the
 	// PluginManagementService's UpdatePluginCatalogs RPC.
 	PluginManagementServiceUpdatePluginCatalogsProcedure = "/mavio.system.v1.PluginManagementService/UpdatePluginCatalogs"
-	// PluginManagementServiceListCatalogPluginsProcedure is the fully-qualified name of the
+	// PluginManagementServiceListCatalogPluginsProcedure is the procedure name of the
 	// PluginManagementService's ListCatalogPlugins RPC.
 	PluginManagementServiceListCatalogPluginsProcedure = "/mavio.system.v1.PluginManagementService/ListCatalogPlugins"
-	// PluginManagementServiceInstallPluginProcedure is the fully-qualified name of the
+	// PluginManagementServiceInstallPluginProcedure is the procedure name of the
 	// PluginManagementService's InstallPlugin RPC.
 	PluginManagementServiceInstallPluginProcedure = "/mavio.system.v1.PluginManagementService/InstallPlugin"
-	// PluginManagementServiceUninstallPluginProcedure is the fully-qualified name of the
+	// PluginManagementServiceUninstallPluginProcedure is the procedure name of the
 	// PluginManagementService's UninstallPlugin RPC.
 	PluginManagementServiceUninstallPluginProcedure = "/mavio.system.v1.PluginManagementService/UninstallPlugin"
-	// PluginManagementServiceSetPluginEnabledProcedure is the fully-qualified name of the
+	// PluginManagementServiceSetPluginEnabledProcedure is the procedure name of the
 	// PluginManagementService's SetPluginEnabled RPC.
 	PluginManagementServiceSetPluginEnabledProcedure = "/mavio.system.v1.PluginManagementService/SetPluginEnabled"
-	// PluginManagementServiceRestartPluginProcedure is the fully-qualified name of the
+	// PluginManagementServiceRestartPluginProcedure is the procedure name of the
 	// PluginManagementService's RestartPlugin RPC.
 	PluginManagementServiceRestartPluginProcedure = "/mavio.system.v1.PluginManagementService/RestartPlugin"
-	// PluginManagementServiceGetContainerRuntimeProcedure is the fully-qualified name of the
+	// PluginManagementServiceGetContainerRuntimeProcedure is the procedure name of the
 	// PluginManagementService's GetContainerRuntime RPC.
 	PluginManagementServiceGetContainerRuntimeProcedure = "/mavio.system.v1.PluginManagementService/GetContainerRuntime"
-	// PluginManagementServiceListPluginContainersProcedure is the fully-qualified name of the
+	// PluginManagementServiceListPluginContainersProcedure is the procedure name of the
 	// PluginManagementService's ListPluginContainers RPC.
 	PluginManagementServiceListPluginContainersProcedure = "/mavio.system.v1.PluginManagementService/ListPluginContainers"
-	// PluginManagementServiceSetPluginContainerProcedure is the fully-qualified name of the
+	// PluginManagementServiceSetPluginContainerProcedure is the procedure name of the
 	// PluginManagementService's SetPluginContainer RPC.
 	PluginManagementServiceSetPluginContainerProcedure = "/mavio.system.v1.PluginManagementService/SetPluginContainer"
-	// PluginManagementServiceListContainersProcedure is the fully-qualified name of the
+	// PluginManagementServiceListContainersProcedure is the procedure name of the
 	// PluginManagementService's ListContainers RPC.
 	PluginManagementServiceListContainersProcedure = "/mavio.system.v1.PluginManagementService/ListContainers"
-	// PluginManagementServiceSetPluginProxyProcedure is the fully-qualified name of the
+	// PluginManagementServiceSetPluginProxyProcedure is the procedure name of the
 	// PluginManagementService's SetPluginProxy RPC.
 	PluginManagementServiceSetPluginProxyProcedure = "/mavio.system.v1.PluginManagementService/SetPluginProxy"
+)
+
+var (
+	pluginManagementServiceListPluginsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods().ByName("ListPlugins"),
+			Procedure:        PluginManagementServiceListPluginsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	pluginManagementServiceGetPluginConfigSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods().ByName("GetPluginConfig"),
+			Procedure:        PluginManagementServiceGetPluginConfigProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	pluginManagementServiceSetPluginConfigSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods().ByName("SetPluginConfig"),
+			Procedure:  PluginManagementServiceSetPluginConfigProcedure,
+		}
+	})
+	pluginManagementServiceListPluginConfigOptionsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods().ByName("ListPluginConfigOptions"),
+			Procedure:        PluginManagementServiceListPluginConfigOptionsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	pluginManagementServiceGetPluginCatalogsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods().ByName("GetPluginCatalogs"),
+			Procedure:        PluginManagementServiceGetPluginCatalogsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	pluginManagementServiceUpdatePluginCatalogsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods().ByName("UpdatePluginCatalogs"),
+			Procedure:        PluginManagementServiceUpdatePluginCatalogsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
+	pluginManagementServiceListCatalogPluginsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods().ByName("ListCatalogPlugins"),
+			Procedure:        PluginManagementServiceListCatalogPluginsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	pluginManagementServiceInstallPluginSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods().ByName("InstallPlugin"),
+			Procedure:  PluginManagementServiceInstallPluginProcedure,
+		}
+	})
+	pluginManagementServiceUninstallPluginSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods().ByName("UninstallPlugin"),
+			Procedure:  PluginManagementServiceUninstallPluginProcedure,
+		}
+	})
+	pluginManagementServiceSetPluginEnabledSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods().ByName("SetPluginEnabled"),
+			Procedure:  PluginManagementServiceSetPluginEnabledProcedure,
+		}
+	})
+	pluginManagementServiceRestartPluginSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods().ByName("RestartPlugin"),
+			Procedure:  PluginManagementServiceRestartPluginProcedure,
+		}
+	})
+	pluginManagementServiceGetContainerRuntimeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods().ByName("GetContainerRuntime"),
+			Procedure:        PluginManagementServiceGetContainerRuntimeProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	pluginManagementServiceListPluginContainersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods().ByName("ListPluginContainers"),
+			Procedure:        PluginManagementServiceListPluginContainersProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	pluginManagementServiceSetPluginContainerSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods().ByName("SetPluginContainer"),
+			Procedure:  PluginManagementServiceSetPluginContainerProcedure,
+		}
+	})
+	pluginManagementServiceListContainersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods().ByName("ListContainers"),
+			Procedure:        PluginManagementServiceListContainersProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	pluginManagementServiceSetPluginProxySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods().ByName("SetPluginProxy"),
+			Procedure:  PluginManagementServiceSetPluginProxyProcedure,
+		}
+	})
 )
 
 // PluginManagementServiceClient is a client for the mavio.system.v1.PluginManagementService
@@ -144,286 +259,10 @@ type PluginManagementServiceClient interface {
 }
 
 // NewPluginManagementServiceClient constructs a client for the
-// mavio.system.v1.PluginManagementService service. By default, it uses the Connect protocol with
-// the binary Protobuf Codec, asks for gzipped responses, and sends uncompressed requests. To use
-// the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewPluginManagementServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) PluginManagementServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	pluginManagementServiceMethods := v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods()
-	return &pluginManagementServiceClient{
-		listPlugins: connect.NewClient[v1.ListPluginsRequest, v1.ListPluginsResponse](
-			httpClient,
-			baseURL+PluginManagementServiceListPluginsProcedure,
-			connect.WithSchema(pluginManagementServiceMethods.ByName("ListPlugins")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getPluginConfig: connect.NewClient[v1.GetPluginConfigRequest, v1.GetPluginConfigResponse](
-			httpClient,
-			baseURL+PluginManagementServiceGetPluginConfigProcedure,
-			connect.WithSchema(pluginManagementServiceMethods.ByName("GetPluginConfig")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		setPluginConfig: connect.NewClient[v1.SetPluginConfigRequest, v1.SetPluginConfigResponse](
-			httpClient,
-			baseURL+PluginManagementServiceSetPluginConfigProcedure,
-			connect.WithSchema(pluginManagementServiceMethods.ByName("SetPluginConfig")),
-			connect.WithClientOptions(opts...),
-		),
-		listPluginConfigOptions: connect.NewClient[v1.ListPluginConfigOptionsRequest, v1.ListPluginConfigOptionsResponse](
-			httpClient,
-			baseURL+PluginManagementServiceListPluginConfigOptionsProcedure,
-			connect.WithSchema(pluginManagementServiceMethods.ByName("ListPluginConfigOptions")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		getPluginCatalogs: connect.NewClient[v1.GetPluginCatalogsRequest, v1.GetPluginCatalogsResponse](
-			httpClient,
-			baseURL+PluginManagementServiceGetPluginCatalogsProcedure,
-			connect.WithSchema(pluginManagementServiceMethods.ByName("GetPluginCatalogs")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		updatePluginCatalogs: connect.NewClient[v1.UpdatePluginCatalogsRequest, v1.UpdatePluginCatalogsResponse](
-			httpClient,
-			baseURL+PluginManagementServiceUpdatePluginCatalogsProcedure,
-			connect.WithSchema(pluginManagementServiceMethods.ByName("UpdatePluginCatalogs")),
-			connect.WithIdempotency(connect.IdempotencyIdempotent),
-			connect.WithClientOptions(opts...),
-		),
-		listCatalogPlugins: connect.NewClient[v1.ListCatalogPluginsRequest, v1.ListCatalogPluginsResponse](
-			httpClient,
-			baseURL+PluginManagementServiceListCatalogPluginsProcedure,
-			connect.WithSchema(pluginManagementServiceMethods.ByName("ListCatalogPlugins")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		installPlugin: connect.NewClient[v1.InstallPluginRequest, v1.InstallPluginResponse](
-			httpClient,
-			baseURL+PluginManagementServiceInstallPluginProcedure,
-			connect.WithSchema(pluginManagementServiceMethods.ByName("InstallPlugin")),
-			connect.WithClientOptions(opts...),
-		),
-		uninstallPlugin: connect.NewClient[v1.UninstallPluginRequest, v1.UninstallPluginResponse](
-			httpClient,
-			baseURL+PluginManagementServiceUninstallPluginProcedure,
-			connect.WithSchema(pluginManagementServiceMethods.ByName("UninstallPlugin")),
-			connect.WithClientOptions(opts...),
-		),
-		setPluginEnabled: connect.NewClient[v1.SetPluginEnabledRequest, v1.SetPluginEnabledResponse](
-			httpClient,
-			baseURL+PluginManagementServiceSetPluginEnabledProcedure,
-			connect.WithSchema(pluginManagementServiceMethods.ByName("SetPluginEnabled")),
-			connect.WithClientOptions(opts...),
-		),
-		restartPlugin: connect.NewClient[v1.RestartPluginRequest, v1.RestartPluginResponse](
-			httpClient,
-			baseURL+PluginManagementServiceRestartPluginProcedure,
-			connect.WithSchema(pluginManagementServiceMethods.ByName("RestartPlugin")),
-			connect.WithClientOptions(opts...),
-		),
-		getContainerRuntime: connect.NewClient[v1.GetContainerRuntimeRequest, v1.GetContainerRuntimeResponse](
-			httpClient,
-			baseURL+PluginManagementServiceGetContainerRuntimeProcedure,
-			connect.WithSchema(pluginManagementServiceMethods.ByName("GetContainerRuntime")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		listPluginContainers: connect.NewClient[v1.ListPluginContainersRequest, v1.ListPluginContainersResponse](
-			httpClient,
-			baseURL+PluginManagementServiceListPluginContainersProcedure,
-			connect.WithSchema(pluginManagementServiceMethods.ByName("ListPluginContainers")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		setPluginContainer: connect.NewClient[v1.SetPluginContainerRequest, v1.SetPluginContainerResponse](
-			httpClient,
-			baseURL+PluginManagementServiceSetPluginContainerProcedure,
-			connect.WithSchema(pluginManagementServiceMethods.ByName("SetPluginContainer")),
-			connect.WithClientOptions(opts...),
-		),
-		listContainers: connect.NewClient[v1.ListContainersRequest, v1.ListContainersResponse](
-			httpClient,
-			baseURL+PluginManagementServiceListContainersProcedure,
-			connect.WithSchema(pluginManagementServiceMethods.ByName("ListContainers")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		setPluginProxy: connect.NewClient[v1.SetPluginProxyRequest, v1.SetPluginProxyResponse](
-			httpClient,
-			baseURL+PluginManagementServiceSetPluginProxyProcedure,
-			connect.WithSchema(pluginManagementServiceMethods.ByName("SetPluginProxy")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// pluginManagementServiceClient implements PluginManagementServiceClient.
-type pluginManagementServiceClient struct {
-	listPlugins             *connect.Client[v1.ListPluginsRequest, v1.ListPluginsResponse]
-	getPluginConfig         *connect.Client[v1.GetPluginConfigRequest, v1.GetPluginConfigResponse]
-	setPluginConfig         *connect.Client[v1.SetPluginConfigRequest, v1.SetPluginConfigResponse]
-	listPluginConfigOptions *connect.Client[v1.ListPluginConfigOptionsRequest, v1.ListPluginConfigOptionsResponse]
-	getPluginCatalogs       *connect.Client[v1.GetPluginCatalogsRequest, v1.GetPluginCatalogsResponse]
-	updatePluginCatalogs    *connect.Client[v1.UpdatePluginCatalogsRequest, v1.UpdatePluginCatalogsResponse]
-	listCatalogPlugins      *connect.Client[v1.ListCatalogPluginsRequest, v1.ListCatalogPluginsResponse]
-	installPlugin           *connect.Client[v1.InstallPluginRequest, v1.InstallPluginResponse]
-	uninstallPlugin         *connect.Client[v1.UninstallPluginRequest, v1.UninstallPluginResponse]
-	setPluginEnabled        *connect.Client[v1.SetPluginEnabledRequest, v1.SetPluginEnabledResponse]
-	restartPlugin           *connect.Client[v1.RestartPluginRequest, v1.RestartPluginResponse]
-	getContainerRuntime     *connect.Client[v1.GetContainerRuntimeRequest, v1.GetContainerRuntimeResponse]
-	listPluginContainers    *connect.Client[v1.ListPluginContainersRequest, v1.ListPluginContainersResponse]
-	setPluginContainer      *connect.Client[v1.SetPluginContainerRequest, v1.SetPluginContainerResponse]
-	listContainers          *connect.Client[v1.ListContainersRequest, v1.ListContainersResponse]
-	setPluginProxy          *connect.Client[v1.SetPluginProxyRequest, v1.SetPluginProxyResponse]
-}
-
-// ListPlugins calls mavio.system.v1.PluginManagementService.ListPlugins.
-func (c *pluginManagementServiceClient) ListPlugins(ctx context.Context, req *v1.ListPluginsRequest) (*v1.ListPluginsResponse, error) {
-	response, err := c.listPlugins.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetPluginConfig calls mavio.system.v1.PluginManagementService.GetPluginConfig.
-func (c *pluginManagementServiceClient) GetPluginConfig(ctx context.Context, req *v1.GetPluginConfigRequest) (*v1.GetPluginConfigResponse, error) {
-	response, err := c.getPluginConfig.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetPluginConfig calls mavio.system.v1.PluginManagementService.SetPluginConfig.
-func (c *pluginManagementServiceClient) SetPluginConfig(ctx context.Context, req *v1.SetPluginConfigRequest) (*v1.SetPluginConfigResponse, error) {
-	response, err := c.setPluginConfig.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListPluginConfigOptions calls mavio.system.v1.PluginManagementService.ListPluginConfigOptions.
-func (c *pluginManagementServiceClient) ListPluginConfigOptions(ctx context.Context, req *v1.ListPluginConfigOptionsRequest) (*v1.ListPluginConfigOptionsResponse, error) {
-	response, err := c.listPluginConfigOptions.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetPluginCatalogs calls mavio.system.v1.PluginManagementService.GetPluginCatalogs.
-func (c *pluginManagementServiceClient) GetPluginCatalogs(ctx context.Context, req *v1.GetPluginCatalogsRequest) (*v1.GetPluginCatalogsResponse, error) {
-	response, err := c.getPluginCatalogs.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdatePluginCatalogs calls mavio.system.v1.PluginManagementService.UpdatePluginCatalogs.
-func (c *pluginManagementServiceClient) UpdatePluginCatalogs(ctx context.Context, req *v1.UpdatePluginCatalogsRequest) (*v1.UpdatePluginCatalogsResponse, error) {
-	response, err := c.updatePluginCatalogs.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListCatalogPlugins calls mavio.system.v1.PluginManagementService.ListCatalogPlugins.
-func (c *pluginManagementServiceClient) ListCatalogPlugins(ctx context.Context, req *v1.ListCatalogPluginsRequest) (*v1.ListCatalogPluginsResponse, error) {
-	response, err := c.listCatalogPlugins.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// InstallPlugin calls mavio.system.v1.PluginManagementService.InstallPlugin.
-func (c *pluginManagementServiceClient) InstallPlugin(ctx context.Context, req *v1.InstallPluginRequest) (*v1.InstallPluginResponse, error) {
-	response, err := c.installPlugin.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UninstallPlugin calls mavio.system.v1.PluginManagementService.UninstallPlugin.
-func (c *pluginManagementServiceClient) UninstallPlugin(ctx context.Context, req *v1.UninstallPluginRequest) (*v1.UninstallPluginResponse, error) {
-	response, err := c.uninstallPlugin.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetPluginEnabled calls mavio.system.v1.PluginManagementService.SetPluginEnabled.
-func (c *pluginManagementServiceClient) SetPluginEnabled(ctx context.Context, req *v1.SetPluginEnabledRequest) (*v1.SetPluginEnabledResponse, error) {
-	response, err := c.setPluginEnabled.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RestartPlugin calls mavio.system.v1.PluginManagementService.RestartPlugin.
-func (c *pluginManagementServiceClient) RestartPlugin(ctx context.Context, req *v1.RestartPluginRequest) (*v1.RestartPluginResponse, error) {
-	response, err := c.restartPlugin.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetContainerRuntime calls mavio.system.v1.PluginManagementService.GetContainerRuntime.
-func (c *pluginManagementServiceClient) GetContainerRuntime(ctx context.Context, req *v1.GetContainerRuntimeRequest) (*v1.GetContainerRuntimeResponse, error) {
-	response, err := c.getContainerRuntime.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListPluginContainers calls mavio.system.v1.PluginManagementService.ListPluginContainers.
-func (c *pluginManagementServiceClient) ListPluginContainers(ctx context.Context, req *v1.ListPluginContainersRequest) (*v1.ListPluginContainersResponse, error) {
-	response, err := c.listPluginContainers.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetPluginContainer calls mavio.system.v1.PluginManagementService.SetPluginContainer.
-func (c *pluginManagementServiceClient) SetPluginContainer(ctx context.Context, req *v1.SetPluginContainerRequest) (*v1.SetPluginContainerResponse, error) {
-	response, err := c.setPluginContainer.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListContainers calls mavio.system.v1.PluginManagementService.ListContainers.
-func (c *pluginManagementServiceClient) ListContainers(ctx context.Context, req *v1.ListContainersRequest) (*v1.ListContainersResponse, error) {
-	response, err := c.listContainers.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetPluginProxy calls mavio.system.v1.PluginManagementService.SetPluginProxy.
-func (c *pluginManagementServiceClient) SetPluginProxy(ctx context.Context, req *v1.SetPluginProxyRequest) (*v1.SetPluginProxyResponse, error) {
-	response, err := c.setPluginProxy.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// mavio.system.v1.PluginManagementService service. Multiple service clients may share a single
+// connect.Client.
+func NewPluginManagementServiceClient(client *connect.Client) PluginManagementServiceClient {
+	return &pluginManagementServiceClient{client: client}
 }
 
 // PluginManagementServiceHandler is an implementation of the
@@ -486,221 +325,421 @@ type PluginManagementServiceHandler interface {
 	SetPluginProxy(context.Context, *v1.SetPluginProxyRequest) (*v1.SetPluginProxyResponse, error)
 }
 
-// NewPluginManagementServiceHandler builds an HTTP handler from the service implementation. It
-// returns the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewPluginManagementServiceHandler(svc PluginManagementServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	pluginManagementServiceMethods := v1.File_mavio_system_v1_plugin_proto.Services().ByName("PluginManagementService").Methods()
-	pluginManagementServiceListPluginsHandler := connect.NewUnaryHandlerSimple(
-		PluginManagementServiceListPluginsProcedure,
-		svc.ListPlugins,
-		connect.WithSchema(pluginManagementServiceMethods.ByName("ListPlugins")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterPluginManagementServiceHandler registers svc as the
+// mavio.system.v1.PluginManagementService implementation on server.
+func RegisterPluginManagementServiceHandler(server *connect.Server, svc PluginManagementServiceHandler) {
+	adapter := pluginManagementServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: pluginManagementServiceListPluginsSpec(), Handler: adapter.listPlugins},
+		connect.Method{Spec: pluginManagementServiceGetPluginConfigSpec(), Handler: adapter.getPluginConfig},
+		connect.Method{Spec: pluginManagementServiceSetPluginConfigSpec(), Handler: adapter.setPluginConfig},
+		connect.Method{Spec: pluginManagementServiceListPluginConfigOptionsSpec(), Handler: adapter.listPluginConfigOptions},
+		connect.Method{Spec: pluginManagementServiceGetPluginCatalogsSpec(), Handler: adapter.getPluginCatalogs},
+		connect.Method{Spec: pluginManagementServiceUpdatePluginCatalogsSpec(), Handler: adapter.updatePluginCatalogs},
+		connect.Method{Spec: pluginManagementServiceListCatalogPluginsSpec(), Handler: adapter.listCatalogPlugins},
+		connect.Method{Spec: pluginManagementServiceInstallPluginSpec(), Handler: adapter.installPlugin},
+		connect.Method{Spec: pluginManagementServiceUninstallPluginSpec(), Handler: adapter.uninstallPlugin},
+		connect.Method{Spec: pluginManagementServiceSetPluginEnabledSpec(), Handler: adapter.setPluginEnabled},
+		connect.Method{Spec: pluginManagementServiceRestartPluginSpec(), Handler: adapter.restartPlugin},
+		connect.Method{Spec: pluginManagementServiceGetContainerRuntimeSpec(), Handler: adapter.getContainerRuntime},
+		connect.Method{Spec: pluginManagementServiceListPluginContainersSpec(), Handler: adapter.listPluginContainers},
+		connect.Method{Spec: pluginManagementServiceSetPluginContainerSpec(), Handler: adapter.setPluginContainer},
+		connect.Method{Spec: pluginManagementServiceListContainersSpec(), Handler: adapter.listContainers},
+		connect.Method{Spec: pluginManagementServiceSetPluginProxySpec(), Handler: adapter.setPluginProxy},
 	)
-	pluginManagementServiceGetPluginConfigHandler := connect.NewUnaryHandlerSimple(
-		PluginManagementServiceGetPluginConfigProcedure,
-		svc.GetPluginConfig,
-		connect.WithSchema(pluginManagementServiceMethods.ByName("GetPluginConfig")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	pluginManagementServiceSetPluginConfigHandler := connect.NewUnaryHandlerSimple(
-		PluginManagementServiceSetPluginConfigProcedure,
-		svc.SetPluginConfig,
-		connect.WithSchema(pluginManagementServiceMethods.ByName("SetPluginConfig")),
-		connect.WithHandlerOptions(opts...),
-	)
-	pluginManagementServiceListPluginConfigOptionsHandler := connect.NewUnaryHandlerSimple(
-		PluginManagementServiceListPluginConfigOptionsProcedure,
-		svc.ListPluginConfigOptions,
-		connect.WithSchema(pluginManagementServiceMethods.ByName("ListPluginConfigOptions")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	pluginManagementServiceGetPluginCatalogsHandler := connect.NewUnaryHandlerSimple(
-		PluginManagementServiceGetPluginCatalogsProcedure,
-		svc.GetPluginCatalogs,
-		connect.WithSchema(pluginManagementServiceMethods.ByName("GetPluginCatalogs")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	pluginManagementServiceUpdatePluginCatalogsHandler := connect.NewUnaryHandlerSimple(
-		PluginManagementServiceUpdatePluginCatalogsProcedure,
-		svc.UpdatePluginCatalogs,
-		connect.WithSchema(pluginManagementServiceMethods.ByName("UpdatePluginCatalogs")),
-		connect.WithIdempotency(connect.IdempotencyIdempotent),
-		connect.WithHandlerOptions(opts...),
-	)
-	pluginManagementServiceListCatalogPluginsHandler := connect.NewUnaryHandlerSimple(
-		PluginManagementServiceListCatalogPluginsProcedure,
-		svc.ListCatalogPlugins,
-		connect.WithSchema(pluginManagementServiceMethods.ByName("ListCatalogPlugins")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	pluginManagementServiceInstallPluginHandler := connect.NewUnaryHandlerSimple(
-		PluginManagementServiceInstallPluginProcedure,
-		svc.InstallPlugin,
-		connect.WithSchema(pluginManagementServiceMethods.ByName("InstallPlugin")),
-		connect.WithHandlerOptions(opts...),
-	)
-	pluginManagementServiceUninstallPluginHandler := connect.NewUnaryHandlerSimple(
-		PluginManagementServiceUninstallPluginProcedure,
-		svc.UninstallPlugin,
-		connect.WithSchema(pluginManagementServiceMethods.ByName("UninstallPlugin")),
-		connect.WithHandlerOptions(opts...),
-	)
-	pluginManagementServiceSetPluginEnabledHandler := connect.NewUnaryHandlerSimple(
-		PluginManagementServiceSetPluginEnabledProcedure,
-		svc.SetPluginEnabled,
-		connect.WithSchema(pluginManagementServiceMethods.ByName("SetPluginEnabled")),
-		connect.WithHandlerOptions(opts...),
-	)
-	pluginManagementServiceRestartPluginHandler := connect.NewUnaryHandlerSimple(
-		PluginManagementServiceRestartPluginProcedure,
-		svc.RestartPlugin,
-		connect.WithSchema(pluginManagementServiceMethods.ByName("RestartPlugin")),
-		connect.WithHandlerOptions(opts...),
-	)
-	pluginManagementServiceGetContainerRuntimeHandler := connect.NewUnaryHandlerSimple(
-		PluginManagementServiceGetContainerRuntimeProcedure,
-		svc.GetContainerRuntime,
-		connect.WithSchema(pluginManagementServiceMethods.ByName("GetContainerRuntime")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	pluginManagementServiceListPluginContainersHandler := connect.NewUnaryHandlerSimple(
-		PluginManagementServiceListPluginContainersProcedure,
-		svc.ListPluginContainers,
-		connect.WithSchema(pluginManagementServiceMethods.ByName("ListPluginContainers")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	pluginManagementServiceSetPluginContainerHandler := connect.NewUnaryHandlerSimple(
-		PluginManagementServiceSetPluginContainerProcedure,
-		svc.SetPluginContainer,
-		connect.WithSchema(pluginManagementServiceMethods.ByName("SetPluginContainer")),
-		connect.WithHandlerOptions(opts...),
-	)
-	pluginManagementServiceListContainersHandler := connect.NewUnaryHandlerSimple(
-		PluginManagementServiceListContainersProcedure,
-		svc.ListContainers,
-		connect.WithSchema(pluginManagementServiceMethods.ByName("ListContainers")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
-	)
-	pluginManagementServiceSetPluginProxyHandler := connect.NewUnaryHandlerSimple(
-		PluginManagementServiceSetPluginProxyProcedure,
-		svc.SetPluginProxy,
-		connect.WithSchema(pluginManagementServiceMethods.ByName("SetPluginProxy")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.system.v1.PluginManagementService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case PluginManagementServiceListPluginsProcedure:
-			pluginManagementServiceListPluginsHandler.ServeHTTP(w, r)
-		case PluginManagementServiceGetPluginConfigProcedure:
-			pluginManagementServiceGetPluginConfigHandler.ServeHTTP(w, r)
-		case PluginManagementServiceSetPluginConfigProcedure:
-			pluginManagementServiceSetPluginConfigHandler.ServeHTTP(w, r)
-		case PluginManagementServiceListPluginConfigOptionsProcedure:
-			pluginManagementServiceListPluginConfigOptionsHandler.ServeHTTP(w, r)
-		case PluginManagementServiceGetPluginCatalogsProcedure:
-			pluginManagementServiceGetPluginCatalogsHandler.ServeHTTP(w, r)
-		case PluginManagementServiceUpdatePluginCatalogsProcedure:
-			pluginManagementServiceUpdatePluginCatalogsHandler.ServeHTTP(w, r)
-		case PluginManagementServiceListCatalogPluginsProcedure:
-			pluginManagementServiceListCatalogPluginsHandler.ServeHTTP(w, r)
-		case PluginManagementServiceInstallPluginProcedure:
-			pluginManagementServiceInstallPluginHandler.ServeHTTP(w, r)
-		case PluginManagementServiceUninstallPluginProcedure:
-			pluginManagementServiceUninstallPluginHandler.ServeHTTP(w, r)
-		case PluginManagementServiceSetPluginEnabledProcedure:
-			pluginManagementServiceSetPluginEnabledHandler.ServeHTTP(w, r)
-		case PluginManagementServiceRestartPluginProcedure:
-			pluginManagementServiceRestartPluginHandler.ServeHTTP(w, r)
-		case PluginManagementServiceGetContainerRuntimeProcedure:
-			pluginManagementServiceGetContainerRuntimeHandler.ServeHTTP(w, r)
-		case PluginManagementServiceListPluginContainersProcedure:
-			pluginManagementServiceListPluginContainersHandler.ServeHTTP(w, r)
-		case PluginManagementServiceSetPluginContainerProcedure:
-			pluginManagementServiceSetPluginContainerHandler.ServeHTTP(w, r)
-		case PluginManagementServiceListContainersProcedure:
-			pluginManagementServiceListContainersHandler.ServeHTTP(w, r)
-		case PluginManagementServiceSetPluginProxyProcedure:
-			pluginManagementServiceSetPluginProxyHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedPluginManagementServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedPluginManagementServiceHandler struct{}
 
 func (UnimplementedPluginManagementServiceHandler) ListPlugins(context.Context, *v1.ListPluginsRequest) (*v1.ListPluginsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.PluginManagementService.ListPlugins is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.PluginManagementService.ListPlugins is not implemented")
 }
 
 func (UnimplementedPluginManagementServiceHandler) GetPluginConfig(context.Context, *v1.GetPluginConfigRequest) (*v1.GetPluginConfigResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.PluginManagementService.GetPluginConfig is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.PluginManagementService.GetPluginConfig is not implemented")
 }
 
 func (UnimplementedPluginManagementServiceHandler) SetPluginConfig(context.Context, *v1.SetPluginConfigRequest) (*v1.SetPluginConfigResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.PluginManagementService.SetPluginConfig is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.PluginManagementService.SetPluginConfig is not implemented")
 }
 
 func (UnimplementedPluginManagementServiceHandler) ListPluginConfigOptions(context.Context, *v1.ListPluginConfigOptionsRequest) (*v1.ListPluginConfigOptionsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.PluginManagementService.ListPluginConfigOptions is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.PluginManagementService.ListPluginConfigOptions is not implemented")
 }
 
 func (UnimplementedPluginManagementServiceHandler) GetPluginCatalogs(context.Context, *v1.GetPluginCatalogsRequest) (*v1.GetPluginCatalogsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.PluginManagementService.GetPluginCatalogs is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.PluginManagementService.GetPluginCatalogs is not implemented")
 }
 
 func (UnimplementedPluginManagementServiceHandler) UpdatePluginCatalogs(context.Context, *v1.UpdatePluginCatalogsRequest) (*v1.UpdatePluginCatalogsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.PluginManagementService.UpdatePluginCatalogs is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.PluginManagementService.UpdatePluginCatalogs is not implemented")
 }
 
 func (UnimplementedPluginManagementServiceHandler) ListCatalogPlugins(context.Context, *v1.ListCatalogPluginsRequest) (*v1.ListCatalogPluginsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.PluginManagementService.ListCatalogPlugins is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.PluginManagementService.ListCatalogPlugins is not implemented")
 }
 
 func (UnimplementedPluginManagementServiceHandler) InstallPlugin(context.Context, *v1.InstallPluginRequest) (*v1.InstallPluginResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.PluginManagementService.InstallPlugin is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.PluginManagementService.InstallPlugin is not implemented")
 }
 
 func (UnimplementedPluginManagementServiceHandler) UninstallPlugin(context.Context, *v1.UninstallPluginRequest) (*v1.UninstallPluginResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.PluginManagementService.UninstallPlugin is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.PluginManagementService.UninstallPlugin is not implemented")
 }
 
 func (UnimplementedPluginManagementServiceHandler) SetPluginEnabled(context.Context, *v1.SetPluginEnabledRequest) (*v1.SetPluginEnabledResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.PluginManagementService.SetPluginEnabled is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.PluginManagementService.SetPluginEnabled is not implemented")
 }
 
 func (UnimplementedPluginManagementServiceHandler) RestartPlugin(context.Context, *v1.RestartPluginRequest) (*v1.RestartPluginResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.PluginManagementService.RestartPlugin is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.PluginManagementService.RestartPlugin is not implemented")
 }
 
 func (UnimplementedPluginManagementServiceHandler) GetContainerRuntime(context.Context, *v1.GetContainerRuntimeRequest) (*v1.GetContainerRuntimeResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.PluginManagementService.GetContainerRuntime is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.PluginManagementService.GetContainerRuntime is not implemented")
 }
 
 func (UnimplementedPluginManagementServiceHandler) ListPluginContainers(context.Context, *v1.ListPluginContainersRequest) (*v1.ListPluginContainersResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.PluginManagementService.ListPluginContainers is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.PluginManagementService.ListPluginContainers is not implemented")
 }
 
 func (UnimplementedPluginManagementServiceHandler) SetPluginContainer(context.Context, *v1.SetPluginContainerRequest) (*v1.SetPluginContainerResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.PluginManagementService.SetPluginContainer is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.PluginManagementService.SetPluginContainer is not implemented")
 }
 
 func (UnimplementedPluginManagementServiceHandler) ListContainers(context.Context, *v1.ListContainersRequest) (*v1.ListContainersResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.PluginManagementService.ListContainers is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.PluginManagementService.ListContainers is not implemented")
 }
 
 func (UnimplementedPluginManagementServiceHandler) SetPluginProxy(context.Context, *v1.SetPluginProxyRequest) (*v1.SetPluginProxyResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.system.v1.PluginManagementService.SetPluginProxy is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.system.v1.PluginManagementService.SetPluginProxy is not implemented")
+}
+
+type pluginManagementServiceClient struct {
+	client *connect.Client
+}
+
+func (c *pluginManagementServiceClient) ListPlugins(ctx context.Context, req *v1.ListPluginsRequest) (*v1.ListPluginsResponse, error) {
+	var res v1.ListPluginsResponse
+	if err := c.client.CallUnary(ctx, pluginManagementServiceListPluginsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *pluginManagementServiceClient) GetPluginConfig(ctx context.Context, req *v1.GetPluginConfigRequest) (*v1.GetPluginConfigResponse, error) {
+	var res v1.GetPluginConfigResponse
+	if err := c.client.CallUnary(ctx, pluginManagementServiceGetPluginConfigSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *pluginManagementServiceClient) SetPluginConfig(ctx context.Context, req *v1.SetPluginConfigRequest) (*v1.SetPluginConfigResponse, error) {
+	var res v1.SetPluginConfigResponse
+	if err := c.client.CallUnary(ctx, pluginManagementServiceSetPluginConfigSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *pluginManagementServiceClient) ListPluginConfigOptions(ctx context.Context, req *v1.ListPluginConfigOptionsRequest) (*v1.ListPluginConfigOptionsResponse, error) {
+	var res v1.ListPluginConfigOptionsResponse
+	if err := c.client.CallUnary(ctx, pluginManagementServiceListPluginConfigOptionsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *pluginManagementServiceClient) GetPluginCatalogs(ctx context.Context, req *v1.GetPluginCatalogsRequest) (*v1.GetPluginCatalogsResponse, error) {
+	var res v1.GetPluginCatalogsResponse
+	if err := c.client.CallUnary(ctx, pluginManagementServiceGetPluginCatalogsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *pluginManagementServiceClient) UpdatePluginCatalogs(ctx context.Context, req *v1.UpdatePluginCatalogsRequest) (*v1.UpdatePluginCatalogsResponse, error) {
+	var res v1.UpdatePluginCatalogsResponse
+	if err := c.client.CallUnary(ctx, pluginManagementServiceUpdatePluginCatalogsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *pluginManagementServiceClient) ListCatalogPlugins(ctx context.Context, req *v1.ListCatalogPluginsRequest) (*v1.ListCatalogPluginsResponse, error) {
+	var res v1.ListCatalogPluginsResponse
+	if err := c.client.CallUnary(ctx, pluginManagementServiceListCatalogPluginsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *pluginManagementServiceClient) InstallPlugin(ctx context.Context, req *v1.InstallPluginRequest) (*v1.InstallPluginResponse, error) {
+	var res v1.InstallPluginResponse
+	if err := c.client.CallUnary(ctx, pluginManagementServiceInstallPluginSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *pluginManagementServiceClient) UninstallPlugin(ctx context.Context, req *v1.UninstallPluginRequest) (*v1.UninstallPluginResponse, error) {
+	var res v1.UninstallPluginResponse
+	if err := c.client.CallUnary(ctx, pluginManagementServiceUninstallPluginSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *pluginManagementServiceClient) SetPluginEnabled(ctx context.Context, req *v1.SetPluginEnabledRequest) (*v1.SetPluginEnabledResponse, error) {
+	var res v1.SetPluginEnabledResponse
+	if err := c.client.CallUnary(ctx, pluginManagementServiceSetPluginEnabledSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *pluginManagementServiceClient) RestartPlugin(ctx context.Context, req *v1.RestartPluginRequest) (*v1.RestartPluginResponse, error) {
+	var res v1.RestartPluginResponse
+	if err := c.client.CallUnary(ctx, pluginManagementServiceRestartPluginSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *pluginManagementServiceClient) GetContainerRuntime(ctx context.Context, req *v1.GetContainerRuntimeRequest) (*v1.GetContainerRuntimeResponse, error) {
+	var res v1.GetContainerRuntimeResponse
+	if err := c.client.CallUnary(ctx, pluginManagementServiceGetContainerRuntimeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *pluginManagementServiceClient) ListPluginContainers(ctx context.Context, req *v1.ListPluginContainersRequest) (*v1.ListPluginContainersResponse, error) {
+	var res v1.ListPluginContainersResponse
+	if err := c.client.CallUnary(ctx, pluginManagementServiceListPluginContainersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *pluginManagementServiceClient) SetPluginContainer(ctx context.Context, req *v1.SetPluginContainerRequest) (*v1.SetPluginContainerResponse, error) {
+	var res v1.SetPluginContainerResponse
+	if err := c.client.CallUnary(ctx, pluginManagementServiceSetPluginContainerSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *pluginManagementServiceClient) ListContainers(ctx context.Context, req *v1.ListContainersRequest) (*v1.ListContainersResponse, error) {
+	var res v1.ListContainersResponse
+	if err := c.client.CallUnary(ctx, pluginManagementServiceListContainersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *pluginManagementServiceClient) SetPluginProxy(ctx context.Context, req *v1.SetPluginProxyRequest) (*v1.SetPluginProxyResponse, error) {
+	var res v1.SetPluginProxyResponse
+	if err := c.client.CallUnary(ctx, pluginManagementServiceSetPluginProxySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type pluginManagementServiceHandler struct {
+	svc PluginManagementServiceHandler
+}
+
+func (h pluginManagementServiceHandler) listPlugins(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListPluginsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListPlugins(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h pluginManagementServiceHandler) getPluginConfig(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetPluginConfigRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetPluginConfig(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h pluginManagementServiceHandler) setPluginConfig(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetPluginConfigRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetPluginConfig(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h pluginManagementServiceHandler) listPluginConfigOptions(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListPluginConfigOptionsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListPluginConfigOptions(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h pluginManagementServiceHandler) getPluginCatalogs(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetPluginCatalogsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetPluginCatalogs(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h pluginManagementServiceHandler) updatePluginCatalogs(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdatePluginCatalogsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdatePluginCatalogs(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h pluginManagementServiceHandler) listCatalogPlugins(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListCatalogPluginsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListCatalogPlugins(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h pluginManagementServiceHandler) installPlugin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.InstallPluginRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.InstallPlugin(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h pluginManagementServiceHandler) uninstallPlugin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UninstallPluginRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UninstallPlugin(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h pluginManagementServiceHandler) setPluginEnabled(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetPluginEnabledRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetPluginEnabled(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h pluginManagementServiceHandler) restartPlugin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RestartPluginRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RestartPlugin(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h pluginManagementServiceHandler) getContainerRuntime(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetContainerRuntimeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetContainerRuntime(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h pluginManagementServiceHandler) listPluginContainers(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListPluginContainersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListPluginContainers(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h pluginManagementServiceHandler) setPluginContainer(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetPluginContainerRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetPluginContainer(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h pluginManagementServiceHandler) listContainers(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListContainersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListContainers(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h pluginManagementServiceHandler) setPluginProxy(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetPluginProxyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetPluginProxy(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

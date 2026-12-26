@@ -8,6 +8,7 @@ package libraryv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -444,7 +445,7 @@ var File_mavio_library_v1_genre_proto protoreflect.FileDescriptor
 
 const file_mavio_library_v1_genre_proto_rawDesc = "" +
 	"\n" +
-	"\x1cmavio/library/v1/genre.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\"\xe7\x01\n" +
+	"\x1cmavio/library/v1/genre.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\"\xe7\x01\n" +
 	"\x05Genre\x12\x1c\n" +
 	"\x03key\x18\x01 \x01(\tB\n" +
 	"\xbaH\ar\x05\x10\x03\x18\xc8\x01R\x03key\x12D\n" +
@@ -463,11 +464,13 @@ const file_mavio_library_v1_genre_proto_rawDesc = "" +
 	"\x12UpdateGenreRequest\x125\n" +
 	"\x05genre\x18\x01 \x01(\v2\x17.mavio.library.v1.GenreB\x06\xbaH\x03\xc8\x01\x01R\x05genre\"D\n" +
 	"\x13UpdateGenreResponse\x12-\n" +
-	"\x05genre\x18\x01 \x01(\v2\x17.mavio.library.v1.GenreR\x05genre2\xcd\x01\n" +
-	"\fGenreService\x12\\\n" +
+	"\x05genre\x18\x01 \x01(\v2\x17.mavio.library.v1.GenreR\x05genre2\xf4\x01\n" +
+	"\fGenreService\x12n\n" +
 	"\n" +
-	"ListGenres\x12#.mavio.library.v1.ListGenresRequest\x1a$.mavio.library.v1.ListGenresResponse\"\x03\x90\x02\x01\x12_\n" +
-	"\vUpdateGenre\x12$.mavio.library.v1.UpdateGenreRequest\x1a%.mavio.library.v1.UpdateGenreResponse\"\x03\x90\x02\x02B\xcb\x01\n" +
+	"ListGenres\x12#.mavio.library.v1.ListGenresRequest\x1a$.mavio.library.v1.ListGenresResponse\"\x15\x82\xd3\xe4\x93\x02\f\x12\n" +
+	"/v1/genres\x90\x02\x01\x12t\n" +
+	"\vUpdateGenre\x12$.mavio.library.v1.UpdateGenreRequest\x1a%.mavio.library.v1.UpdateGenreResponse\"\x18\x82\xd3\xe4\x93\x02\x0f:\x01*\x1a\n" +
+	"/v1/genres\x90\x02\x02B\xcb\x01\n" +
 	"\x14com.mavio.library.v1B\n" +
 	"GenreProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\beditionsp\xe8\a"
 

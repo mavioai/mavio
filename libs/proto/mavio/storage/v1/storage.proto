@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.storage.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 
 // StorageService tells of the disks of the server's computer, and
 // configures the rclone remotes that library folders may lie on, as
@@ -14,39 +15,62 @@ service StorageService {
   // system's own file systems nor its hidden volumes are listed.
   rpc ListDisks(ListDisksRequest) returns (ListDisksResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/storage/disks"};
   }
   // GetStatus tells whether the server reaches an rcd.
   rpc GetStatus(GetStatusRequest) returns (GetStatusResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/storage/status"};
   }
   // ListProviders lists the kinds of remotes and the settings each takes,
   // from which clients build their forms.
   rpc ListProviders(ListProvidersRequest) returns (ListProvidersResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/storage/providers"};
   }
   // ListRemotes lists the configured remotes.
   rpc ListRemotes(ListRemotesRequest) returns (ListRemotesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/storage/remotes"};
   }
   // CreateRemote configures a remote. Providers that need more, such as an
   // OAuth token, ask a question, which ContinueRemote answers.
-  rpc CreateRemote(CreateRemoteRequest) returns (CreateRemoteResponse);
+  rpc CreateRemote(CreateRemoteRequest) returns (CreateRemoteResponse) {
+    option (google.api.http) = {
+      post: "/v1/storage/remotes"
+      body: "*"
+    };
+  }
   // UpdateRemote changes settings of a remote.
-  rpc UpdateRemote(UpdateRemoteRequest) returns (UpdateRemoteResponse);
+  rpc UpdateRemote(UpdateRemoteRequest) returns (UpdateRemoteResponse) {
+    option (google.api.http) = {
+      put: "/v1/storage/remotes/{name}"
+      body: "*"
+    };
+  }
   // ContinueRemote answers the question of a remote's configuration.
-  rpc ContinueRemote(ContinueRemoteRequest) returns (ContinueRemoteResponse);
+  rpc ContinueRemote(ContinueRemoteRequest) returns (ContinueRemoteResponse) {
+    option (google.api.http) = {
+      post: "/v1/storage/remotes/{name}:continue"
+      body: "*"
+    };
+  }
   // DeleteRemote removes a remote's configuration. Libraries on it become
   // unreadable; their items are kept until a scan finds it again.
-  rpc DeleteRemote(DeleteRemoteRequest) returns (DeleteRemoteResponse);
+  rpc DeleteRemote(DeleteRemoteRequest) returns (DeleteRemoteResponse) {
+    option (google.api.http) = {delete: "/v1/storage/remotes/{name}"};
+  }
   // ListFolders lists the folders of a folder of a remote, for choosing
   // library folders.
   rpc ListFolders(ListFoldersRequest) returns (ListFoldersResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/storage/folders"};
   }
   // GetRemoteUsage tells how much of a remote is used, as its backend tells;
   // remotes whose backend does not fail with UNIMPLEMENTED.
   rpc GetRemoteUsage(GetRemoteUsageRequest) returns (GetRemoteUsageResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/storage/remotes/{remote}/usage"};
   }
   // GetOfflineDownloads tells of a remote's offline downloads: whether its
   // backend makes them, and their settings. A remote's offline downloads
@@ -54,10 +78,16 @@ service StorageService {
   // sends it magnet links.
   rpc GetOfflineDownloads(GetOfflineDownloadsRequest) returns (GetOfflineDownloadsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/storage/remotes/{remote}/offline-downloads"};
   }
   // UpdateOfflineDownloads replaces a remote's offline download settings,
   // or removes them. Removing the remote removes them too.
-  rpc UpdateOfflineDownloads(UpdateOfflineDownloadsRequest) returns (UpdateOfflineDownloadsResponse);
+  rpc UpdateOfflineDownloads(UpdateOfflineDownloadsRequest) returns (UpdateOfflineDownloadsResponse) {
+    option (google.api.http) = {
+      put: "/v1/storage/remotes/{remote}/offline-downloads"
+      body: "*"
+    };
+  }
 }
 
 message ListDisksRequest {}

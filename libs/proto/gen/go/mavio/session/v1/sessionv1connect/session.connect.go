@@ -5,20 +5,11 @@
 package sessionv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/session/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// EventServiceName is the fully-qualified name of the EventService service.
@@ -27,25 +18,34 @@ const (
 	SessionServiceName = "mavio.session.v1.SessionService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// EventServiceSubscribeProcedure is the fully-qualified name of the EventService's Subscribe RPC.
+	// EventServiceSubscribeProcedure is the procedure name of the EventService's Subscribe RPC.
 	EventServiceSubscribeProcedure = "/mavio.session.v1.EventService/Subscribe"
-	// SessionServiceListSessionsProcedure is the fully-qualified name of the SessionService's
-	// ListSessions RPC.
+	// SessionServiceListSessionsProcedure is the procedure name of the SessionService's ListSessions
+	// RPC.
 	SessionServiceListSessionsProcedure = "/mavio.session.v1.SessionService/ListSessions"
-	// SessionServiceRevokeSessionProcedure is the fully-qualified name of the SessionService's
-	// RevokeSession RPC.
+	// SessionServiceRevokeSessionProcedure is the procedure name of the SessionService's RevokeSession
+	// RPC.
 	SessionServiceRevokeSessionProcedure = "/mavio.session.v1.SessionService/RevokeSession"
-	// SessionServiceSendCommandProcedure is the fully-qualified name of the SessionService's
-	// SendCommand RPC.
+	// SessionServiceSendCommandProcedure is the procedure name of the SessionService's SendCommand RPC.
 	SessionServiceSendCommandProcedure = "/mavio.session.v1.SessionService/SendCommand"
+)
+
+var (
+	eventServiceSubscribeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeServer,
+			Schema:     v1.File_mavio_session_v1_session_proto.Services().ByName("EventService").Methods().ByName("Subscribe"),
+			Procedure:  EventServiceSubscribeProcedure,
+		}
+	})
 )
 
 // EventServiceClient is a client for the mavio.session.v1.EventService service.
@@ -55,37 +55,33 @@ type EventServiceClient interface {
 	// 30 seconds. While subscribed, the device is online: it can be
 	// controlled remotely and join SyncPlay groups. A device subscribing
 	// again replaces its earlier stream, which ends.
-	Subscribe(context.Context, *v1.SubscribeRequest) (*connect.ServerStreamForClient[v1.SubscribeResponse], error)
+	Subscribe(context.Context, *v1.SubscribeRequest) (EventServiceSubscribeClientStream, error)
 }
 
-// NewEventServiceClient constructs a client for the mavio.session.v1.EventService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewEventServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) EventServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	eventServiceMethods := v1.File_mavio_session_v1_session_proto.Services().ByName("EventService").Methods()
-	return &eventServiceClient{
-		subscribe: connect.NewClient[v1.SubscribeRequest, v1.SubscribeResponse](
-			httpClient,
-			baseURL+EventServiceSubscribeProcedure,
-			connect.WithSchema(eventServiceMethods.ByName("Subscribe")),
-			connect.WithClientOptions(opts...),
-		),
+// NewEventServiceClient constructs a client for the mavio.session.v1.EventService service. Multiple
+// service clients may share a single connect.Client.
+func NewEventServiceClient(client *connect.Client) EventServiceClient {
+	return &eventServiceClient{client: client}
+}
+
+// EventServiceSubscribeClientStream is the client stream for the EventService's Subscribe RPC.
+type EventServiceSubscribeClientStream struct {
+	stream connect.ClientStream
+}
+
+// Receive returns the next response message from the server.
+func (s EventServiceSubscribeClientStream) Receive() (*v1.SubscribeResponse, error) {
+	var res v1.SubscribeResponse
+	if err := s.stream.Receive(&res); err != nil {
+		return nil, err
 	}
+	return &res, nil
 }
 
-// eventServiceClient implements EventServiceClient.
-type eventServiceClient struct {
-	subscribe *connect.Client[v1.SubscribeRequest, v1.SubscribeResponse]
-}
-
-// Subscribe calls mavio.session.v1.EventService.Subscribe.
-func (c *eventServiceClient) Subscribe(ctx context.Context, req *v1.SubscribeRequest) (*connect.ServerStreamForClient[v1.SubscribeResponse], error) {
-	return c.subscribe.CallServerStream(ctx, connect.NewRequest(req))
+// Close releases the stream's resources. It is idempotent and is typically deferred to clean up a
+// stream abandoned before io.EOF.
+func (s EventServiceSubscribeClientStream) Close() error {
+	return s.stream.Close()
 }
 
 // EventServiceHandler is an implementation of the mavio.session.v1.EventService service.
@@ -95,38 +91,86 @@ type EventServiceHandler interface {
 	// 30 seconds. While subscribed, the device is online: it can be
 	// controlled remotely and join SyncPlay groups. A device subscribing
 	// again replaces its earlier stream, which ends.
-	Subscribe(context.Context, *v1.SubscribeRequest, *connect.ServerStream[v1.SubscribeResponse]) error
+	Subscribe(context.Context, *v1.SubscribeRequest, EventServiceSubscribeServerStream) error
 }
 
-// NewEventServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewEventServiceHandler(svc EventServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	eventServiceMethods := v1.File_mavio_session_v1_session_proto.Services().ByName("EventService").Methods()
-	eventServiceSubscribeHandler := connect.NewServerStreamHandlerSimple(
-		EventServiceSubscribeProcedure,
-		svc.Subscribe,
-		connect.WithSchema(eventServiceMethods.ByName("Subscribe")),
-		connect.WithHandlerOptions(opts...),
+// RegisterEventServiceHandler registers svc as the mavio.session.v1.EventService implementation on
+// server.
+func RegisterEventServiceHandler(server *connect.Server, svc EventServiceHandler) {
+	adapter := eventServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: eventServiceSubscribeSpec(), Handler: adapter.subscribe},
 	)
-	return "/mavio.session.v1.EventService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case EventServiceSubscribeProcedure:
-			eventServiceSubscribeHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
+}
+
+// EventServiceSubscribeServerStream is the server stream for the EventService's Subscribe RPC.
+type EventServiceSubscribeServerStream struct {
+	stream connect.ServerStream
+}
+
+// SendHeaders flushes the response headers without a message. The first Send does this implicitly.
+func (s EventServiceSubscribeServerStream) SendHeaders() error {
+	return s.stream.SendHeaders()
+}
+
+// Send sends a response message to the client.
+func (s EventServiceSubscribeServerStream) Send(res *v1.SubscribeResponse) error {
+	return s.stream.Send(res)
 }
 
 // UnimplementedEventServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedEventServiceHandler struct{}
 
-func (UnimplementedEventServiceHandler) Subscribe(context.Context, *v1.SubscribeRequest, *connect.ServerStream[v1.SubscribeResponse]) error {
-	return connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.EventService.Subscribe is not implemented"))
+func (UnimplementedEventServiceHandler) Subscribe(context.Context, *v1.SubscribeRequest, EventServiceSubscribeServerStream) error {
+	return connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.EventService.Subscribe is not implemented")
 }
+
+type eventServiceClient struct {
+	client *connect.Client
+}
+
+func (c *eventServiceClient) Subscribe(ctx context.Context, req *v1.SubscribeRequest) (EventServiceSubscribeClientStream, error) {
+	stream, err := c.client.CallServerStream(ctx, eventServiceSubscribeSpec(), req)
+	if err != nil {
+		return EventServiceSubscribeClientStream{}, err
+	}
+	return EventServiceSubscribeClientStream{stream: stream}, nil
+}
+
+type eventServiceHandler struct{ svc EventServiceHandler }
+
+func (h eventServiceHandler) subscribe(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SubscribeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	return h.svc.Subscribe(ctx, &req, EventServiceSubscribeServerStream{stream: stream})
+}
+
+var (
+	sessionServiceListSessionsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_session_v1_session_proto.Services().ByName("SessionService").Methods().ByName("ListSessions"),
+			Procedure:        SessionServiceListSessionsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	sessionServiceRevokeSessionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_session_proto.Services().ByName("SessionService").Methods().ByName("RevokeSession"),
+			Procedure:  SessionServiceRevokeSessionProcedure,
+		}
+	})
+	sessionServiceSendCommandSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_session_v1_session_proto.Services().ByName("SessionService").Methods().ByName("SendCommand"),
+			Procedure:  SessionServiceSendCommandProcedure,
+		}
+	})
+)
 
 // SessionServiceClient is a client for the mavio.session.v1.SessionService service.
 type SessionServiceClient interface {
@@ -147,71 +191,10 @@ type SessionServiceClient interface {
 	SendCommand(context.Context, *v1.SendCommandRequest) (*v1.SendCommandResponse, error)
 }
 
-// NewSessionServiceClient constructs a client for the mavio.session.v1.SessionService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewSessionServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) SessionServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	sessionServiceMethods := v1.File_mavio_session_v1_session_proto.Services().ByName("SessionService").Methods()
-	return &sessionServiceClient{
-		listSessions: connect.NewClient[v1.ListSessionsRequest, v1.ListSessionsResponse](
-			httpClient,
-			baseURL+SessionServiceListSessionsProcedure,
-			connect.WithSchema(sessionServiceMethods.ByName("ListSessions")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		revokeSession: connect.NewClient[v1.RevokeSessionRequest, v1.RevokeSessionResponse](
-			httpClient,
-			baseURL+SessionServiceRevokeSessionProcedure,
-			connect.WithSchema(sessionServiceMethods.ByName("RevokeSession")),
-			connect.WithClientOptions(opts...),
-		),
-		sendCommand: connect.NewClient[v1.SendCommandRequest, v1.SendCommandResponse](
-			httpClient,
-			baseURL+SessionServiceSendCommandProcedure,
-			connect.WithSchema(sessionServiceMethods.ByName("SendCommand")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// sessionServiceClient implements SessionServiceClient.
-type sessionServiceClient struct {
-	listSessions  *connect.Client[v1.ListSessionsRequest, v1.ListSessionsResponse]
-	revokeSession *connect.Client[v1.RevokeSessionRequest, v1.RevokeSessionResponse]
-	sendCommand   *connect.Client[v1.SendCommandRequest, v1.SendCommandResponse]
-}
-
-// ListSessions calls mavio.session.v1.SessionService.ListSessions.
-func (c *sessionServiceClient) ListSessions(ctx context.Context, req *v1.ListSessionsRequest) (*v1.ListSessionsResponse, error) {
-	response, err := c.listSessions.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RevokeSession calls mavio.session.v1.SessionService.RevokeSession.
-func (c *sessionServiceClient) RevokeSession(ctx context.Context, req *v1.RevokeSessionRequest) (*v1.RevokeSessionResponse, error) {
-	response, err := c.revokeSession.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SendCommand calls mavio.session.v1.SessionService.SendCommand.
-func (c *sessionServiceClient) SendCommand(ctx context.Context, req *v1.SendCommandRequest) (*v1.SendCommandResponse, error) {
-	response, err := c.sendCommand.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewSessionServiceClient constructs a client for the mavio.session.v1.SessionService service.
+// Multiple service clients may share a single connect.Client.
+func NewSessionServiceClient(client *connect.Client) SessionServiceClient {
+	return &sessionServiceClient{client: client}
 }
 
 // SessionServiceHandler is an implementation of the mavio.session.v1.SessionService service.
@@ -233,57 +216,94 @@ type SessionServiceHandler interface {
 	SendCommand(context.Context, *v1.SendCommandRequest) (*v1.SendCommandResponse, error)
 }
 
-// NewSessionServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewSessionServiceHandler(svc SessionServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	sessionServiceMethods := v1.File_mavio_session_v1_session_proto.Services().ByName("SessionService").Methods()
-	sessionServiceListSessionsHandler := connect.NewUnaryHandlerSimple(
-		SessionServiceListSessionsProcedure,
-		svc.ListSessions,
-		connect.WithSchema(sessionServiceMethods.ByName("ListSessions")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterSessionServiceHandler registers svc as the mavio.session.v1.SessionService implementation
+// on server.
+func RegisterSessionServiceHandler(server *connect.Server, svc SessionServiceHandler) {
+	adapter := sessionServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: sessionServiceListSessionsSpec(), Handler: adapter.listSessions},
+		connect.Method{Spec: sessionServiceRevokeSessionSpec(), Handler: adapter.revokeSession},
+		connect.Method{Spec: sessionServiceSendCommandSpec(), Handler: adapter.sendCommand},
 	)
-	sessionServiceRevokeSessionHandler := connect.NewUnaryHandlerSimple(
-		SessionServiceRevokeSessionProcedure,
-		svc.RevokeSession,
-		connect.WithSchema(sessionServiceMethods.ByName("RevokeSession")),
-		connect.WithHandlerOptions(opts...),
-	)
-	sessionServiceSendCommandHandler := connect.NewUnaryHandlerSimple(
-		SessionServiceSendCommandProcedure,
-		svc.SendCommand,
-		connect.WithSchema(sessionServiceMethods.ByName("SendCommand")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.session.v1.SessionService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case SessionServiceListSessionsProcedure:
-			sessionServiceListSessionsHandler.ServeHTTP(w, r)
-		case SessionServiceRevokeSessionProcedure:
-			sessionServiceRevokeSessionHandler.ServeHTTP(w, r)
-		case SessionServiceSendCommandProcedure:
-			sessionServiceSendCommandHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedSessionServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedSessionServiceHandler struct{}
 
 func (UnimplementedSessionServiceHandler) ListSessions(context.Context, *v1.ListSessionsRequest) (*v1.ListSessionsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SessionService.ListSessions is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SessionService.ListSessions is not implemented")
 }
 
 func (UnimplementedSessionServiceHandler) RevokeSession(context.Context, *v1.RevokeSessionRequest) (*v1.RevokeSessionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SessionService.RevokeSession is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SessionService.RevokeSession is not implemented")
 }
 
 func (UnimplementedSessionServiceHandler) SendCommand(context.Context, *v1.SendCommandRequest) (*v1.SendCommandResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.session.v1.SessionService.SendCommand is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.session.v1.SessionService.SendCommand is not implemented")
+}
+
+type sessionServiceClient struct {
+	client *connect.Client
+}
+
+func (c *sessionServiceClient) ListSessions(ctx context.Context, req *v1.ListSessionsRequest) (*v1.ListSessionsResponse, error) {
+	var res v1.ListSessionsResponse
+	if err := c.client.CallUnary(ctx, sessionServiceListSessionsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *sessionServiceClient) RevokeSession(ctx context.Context, req *v1.RevokeSessionRequest) (*v1.RevokeSessionResponse, error) {
+	var res v1.RevokeSessionResponse
+	if err := c.client.CallUnary(ctx, sessionServiceRevokeSessionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *sessionServiceClient) SendCommand(ctx context.Context, req *v1.SendCommandRequest) (*v1.SendCommandResponse, error) {
+	var res v1.SendCommandResponse
+	if err := c.client.CallUnary(ctx, sessionServiceSendCommandSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type sessionServiceHandler struct{ svc SessionServiceHandler }
+
+func (h sessionServiceHandler) listSessions(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListSessionsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListSessions(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h sessionServiceHandler) revokeSession(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RevokeSessionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RevokeSession(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h sessionServiceHandler) sendCommand(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SendCommandRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SendCommand(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

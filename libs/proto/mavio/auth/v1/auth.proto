@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.auth.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "mavio/user/v1/user.proto";
 
@@ -24,11 +25,17 @@ service AuthService {
   // GetAuthInfo tells clients how to sign in.
   rpc GetAuthInfo(GetAuthInfoRequest) returns (GetAuthInfoResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/auth/info"};
   }
   // CreateFirstUser sets up a server in standalone mode: it chooses the
   // mode, creates the administrator and signs it in. It fails with
   // FAILED_PRECONDITION once the server's mode is chosen.
-  rpc CreateFirstUser(CreateFirstUserRequest) returns (CreateFirstUserResponse);
+  rpc CreateFirstUser(CreateFirstUserRequest) returns (CreateFirstUserResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/first-user"
+      body: "*"
+    };
+  }
   // Login signs a device in with a password, replacing its previous
   // session. Wrong credentials and disabled users fail with
   // UNAUTHENTICATED; a user with TOTP needs its code, and fails with
@@ -36,85 +43,161 @@ service AuthService {
   // three failures for a name or from an address, each failure locks them
   // out twice as long as the one before, from a second up to 15 minutes,
   // and sign-ins fail with RESOURCE_EXHAUSTED meanwhile.
-  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc Login(LoginRequest) returns (LoginResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/login"
+      body: "*"
+    };
+  }
   // StartPasskeySignIn begins signing in with a passkey at the origin of
   // the request (its Origin header), which must be HTTPS, or HTTP on
   // localhost, at a host name; the ceremony lasts five minutes.
-  rpc StartPasskeySignIn(StartPasskeySignInRequest) returns (StartPasskeySignInResponse);
+  rpc StartPasskeySignIn(StartPasskeySignInRequest) returns (StartPasskeySignInResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/passkey:start"
+      body: "*"
+    };
+  }
   // FinishPasskeySignIn signs a device in with the passkey's response,
   // which names its user. A passkey needs no TOTP code; one that does not
   // verify fails with UNAUTHENTICATED.
-  rpc FinishPasskeySignIn(FinishPasskeySignInRequest) returns (FinishPasskeySignInResponse);
+  rpc FinishPasskeySignIn(FinishPasskeySignInRequest) returns (FinishPasskeySignInResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/passkey:finish"
+      body: "*"
+    };
+  }
   // StartRefresh gives a session's device a nonce to sign for
   // RefreshSession, valid for two minutes. Unknown sessions are
   // UNAUTHENTICATED.
-  rpc StartRefresh(StartRefreshRequest) returns (StartRefreshResponse);
+  rpc StartRefresh(StartRefreshRequest) returns (StartRefreshResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/refresh:start"
+      body: "*"
+    };
+  }
   // RefreshSession issues a new access token for the device's signature of
   // the nonce: Ed25519 over "mavio-session-refresh-v1", a zero byte, the
   // session ID's 16 bytes and the nonce. A wrong signature, a used or
   // expired nonce, a disabled user and a session idle for longer than the
   // server's session_idle_days are UNAUTHENTICATED; the device then signs
   // in again.
-  rpc RefreshSession(RefreshSessionRequest) returns (RefreshSessionResponse);
+  rpc RefreshSession(RefreshSessionRequest) returns (RefreshSessionResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/refresh"
+      body: "*"
+    };
+  }
   // Logout ends the calling session.
-  rpc Logout(LogoutRequest) returns (LogoutResponse);
+  rpc Logout(LogoutRequest) returns (LogoutResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/logout"
+      body: "*"
+    };
+  }
   // StartQuickConnect begins signing a device in from a signed-in one
   // (Quick Connect): the new device shows the code, a signed-in user
   // enters it with AuthorizeQuickConnect, and the new device, polling
   // GetQuickConnectState, then signs in with LoginWithQuickConnect as that
   // user. The request expires after ten minutes, or one minute after it
   // was authorized.
-  rpc StartQuickConnect(StartQuickConnectRequest) returns (StartQuickConnectResponse);
+  rpc StartQuickConnect(StartQuickConnectRequest) returns (StartQuickConnectResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/quick-connect"
+      body: "*"
+    };
+  }
   // GetQuickConnectState tells whether a request was authorized; unknown
   // and expired requests are NOT_FOUND.
   rpc GetQuickConnectState(GetQuickConnectStateRequest) returns (GetQuickConnectStateResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/auth/quick-connect"};
   }
   // AuthorizeQuickConnect signs the device waiting with the code in as the
   // calling user.
-  rpc AuthorizeQuickConnect(AuthorizeQuickConnectRequest) returns (AuthorizeQuickConnectResponse);
+  rpc AuthorizeQuickConnect(AuthorizeQuickConnectRequest) returns (AuthorizeQuickConnectResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/quick-connect:authorize"
+      body: "*"
+    };
+  }
   // LoginWithQuickConnect gives the authorized device its access token,
   // once.
-  rpc LoginWithQuickConnect(LoginWithQuickConnectRequest) returns (LoginWithQuickConnectResponse);
+  rpc LoginWithQuickConnect(LoginWithQuickConnectRequest) returns (LoginWithQuickConnectResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/quick-connect:login"
+      body: "*"
+    };
+  }
   // CreateApiKey makes a token an integration calls the API with, as the
   // administrator creating it; the token is returned once. Administrators
   // only.
-  rpc CreateApiKey(CreateApiKeyRequest) returns (CreateApiKeyResponse);
+  rpc CreateApiKey(CreateApiKeyRequest) returns (CreateApiKeyResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/api-keys"
+      body: "*"
+    };
+  }
   // ListApiKeys lists every API key. Administrators only.
   rpc ListApiKeys(ListApiKeysRequest) returns (ListApiKeysResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/auth/api-keys"};
   }
   // RevokeApiKey deletes an API key. Administrators only.
-  rpc RevokeApiKey(RevokeApiKeyRequest) returns (RevokeApiKeyResponse);
+  rpc RevokeApiKey(RevokeApiKeyRequest) returns (RevokeApiKeyResponse) {
+    option (google.api.http) = {delete: "/v1/auth/api-keys/{id}"};
+  }
   // ForgotPassword has the password reset plugin chosen in the server
   // settings deliver a PIN to the user, which resets the password within
   // 30 minutes. It answers the same whether or not the user exists.
-  rpc ForgotPassword(ForgotPasswordRequest) returns (ForgotPasswordResponse);
+  rpc ForgotPassword(ForgotPasswordRequest) returns (ForgotPasswordResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/password:forgot"
+      body: "*"
+    };
+  }
   // ResetPassword sets a new password with the PIN ForgotPassword
   // delivered, and ends the user's sessions.
-  rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse);
+  rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/password:reset"
+      body: "*"
+    };
+  }
   // GetInvitation describes an invitation link before it is accepted.
   // Unknown, used up and expired invitations are NOT_FOUND.
   rpc GetInvitation(GetInvitationRequest) returns (GetInvitationResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/auth/invitations/{token}"};
   }
   // StartInvitationPasskey begins creating the passkey of the member an
   // invitation creates, at the origin of the request as
   // UserService.StartPasskeyRegistration does; AcceptInvitation finishes
   // it.
-  rpc StartInvitationPasskey(StartInvitationPasskeyRequest) returns (StartInvitationPasskeyResponse);
+  rpc StartInvitationPasskey(StartInvitationPasskeyRequest) returns (StartInvitationPasskeyResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/invitations/{token}:startPasskey"
+      body: "*"
+    };
+  }
   // AcceptInvitation creates a member with a password or a passkey, or
   // converts the invitation's managed user into one, and signs the device
   // in as it. An invitation used up or expired meanwhile is NOT_FOUND; a
   // taken name is ALREADY_EXISTS; a passkey that does not verify is
   // INVALID_ARGUMENT.
-  rpc AcceptInvitation(AcceptInvitationRequest) returns (AcceptInvitationResponse);
+  rpc AcceptInvitation(AcceptInvitationRequest) returns (AcceptInvitationResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/invitations/{token}:accept"
+      body: "*"
+    };
+  }
   // ListSwitchableUsers lists the enabled users the calling session may
   // switch to: on a session signed in as the administrator, or switched
   // from one, every user (docs/accounts.md §4.4). Other sessions are
   // PERMISSION_DENIED.
   rpc ListSwitchableUsers(ListSwitchableUsersRequest) returns (ListSwitchableUsersResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/auth/switchable-users"};
   }
   // SwitchUser makes the calling session the given user's: its access
   // token and refreshes then act as that user, and the session can still
@@ -124,7 +207,12 @@ service AuthService {
   // before, as Login does, with RESOURCE_EXHAUSTED meanwhile. Streams the
   // session opened before switching keep their user, so the client opens
   // them again.
-  rpc SwitchUser(SwitchUserRequest) returns (SwitchUserResponse);
+  rpc SwitchUser(SwitchUserRequest) returns (SwitchUserResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/switch-user"
+      body: "*"
+    };
+  }
   // StartSignIn starts signing a Mavio account in to the server's web UI
   // (docs/accounts.md §6): the server pushes the web UI's authorization
   // request to mavio.dev, signed with its identity key, and returns the
@@ -136,7 +224,12 @@ service AuthService {
   // account signs in with SignInWithAssertion. It fails with
   // FAILED_PRECONDITION when the server is standalone and UNAVAILABLE when
   // mavio.dev cannot be reached.
-  rpc StartSignIn(StartSignInRequest) returns (StartSignInResponse);
+  rpc StartSignIn(StartSignInRequest) returns (StartSignInResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/sign-in:start"
+      body: "*"
+    };
+  }
   // SignInWithAssertion signs a device in to a server in mavio.dev mode
   // with a sign-in assertion mavio.dev issued for the server and the
   // device's key, replacing the device's previous session. The device
@@ -147,7 +240,12 @@ service AuthService {
   // server that a sign-in is claiming, it first asks mavio.dev for the
   // account that approved it, and fails with UNAVAILABLE when mavio.dev
   // cannot be reached.
-  rpc SignInWithAssertion(SignInWithAssertionRequest) returns (SignInWithAssertionResponse);
+  rpc SignInWithAssertion(SignInWithAssertionRequest) returns (SignInWithAssertionResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/sign-in:assertion"
+      body: "*"
+    };
+  }
 }
 
 // Device identifies a client installation.

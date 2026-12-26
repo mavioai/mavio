@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.system.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 
 // ProxyService manages the server's proxies, which plugins reach sites
@@ -14,31 +15,54 @@ service ProxyService {
   // ListProxies lists the system proxy, then the others ordered by name.
   rpc ListProxies(ListProxiesRequest) returns (ListProxiesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/proxies"};
   }
   // CreateProxy adds a proxy. A proxy of the same name, ignoring case, or
   // of the same host, port and username, whatever its kind, is
   // ALREADY_EXISTS, naming it.
-  rpc CreateProxy(CreateProxyRequest) returns (CreateProxyResponse);
+  rpc CreateProxy(CreateProxyRequest) returns (CreateProxyResponse) {
+    option (google.api.http) = {
+      post: "/v1/proxies"
+      body: "*"
+    };
+  }
   // UpdateProxy replaces a proxy, keeping its password when none is given;
   // duplicates are refused as by CreateProxy, and the system proxy is
   // INVALID_ARGUMENT.
-  rpc UpdateProxy(UpdateProxyRequest) returns (UpdateProxyResponse);
+  rpc UpdateProxy(UpdateProxyRequest) returns (UpdateProxyResponse) {
+    option (google.api.http) = {
+      put: "/v1/proxies/{proxy.id}"
+      body: "*"
+    };
+  }
   // DeleteProxy deletes a proxy; plugins configured with it fail what
   // uses it until configured otherwise. The system proxy is not stored and
   // cannot be deleted.
-  rpc DeleteProxy(DeleteProxyRequest) returns (DeleteProxyResponse);
+  rpc DeleteProxy(DeleteProxyRequest) returns (DeleteProxyResponse) {
+    option (google.api.http) = {delete: "/v1/proxies/{id}"};
+  }
   // TestProxy fetches a URL through a stored proxy, the system proxy
   // (directly when it sets none) or an unsaved proxy.
-  rpc TestProxy(TestProxyRequest) returns (TestProxyResponse);
+  rpc TestProxy(TestProxyRequest) returns (TestProxyResponse) {
+    option (google.api.http) = {
+      post: "/v1/proxies:test"
+      body: "*"
+    };
+  }
   // GetOutboundProxies returns the proxies the server's own HTTP requests
   // go through.
   rpc GetOutboundProxies(GetOutboundProxiesRequest) returns (GetOutboundProxiesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/proxies/outbound"};
   }
   // UpdateOutboundProxies replaces them; a proxy that does not exist is
   // INVALID_ARGUMENT.
   rpc UpdateOutboundProxies(UpdateOutboundProxiesRequest) returns (UpdateOutboundProxiesResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/proxies/outbound"
+      body: "*"
+    };
   }
 }
 

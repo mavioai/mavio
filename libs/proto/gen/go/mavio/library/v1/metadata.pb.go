@@ -8,6 +8,7 @@ package libraryv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -4019,7 +4020,7 @@ var File_mavio_library_v1_metadata_proto protoreflect.FileDescriptor
 
 const file_mavio_library_v1_metadata_proto_rawDesc = "" +
 	"\n" +
-	"\x1fmavio/library/v1/metadata.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\"\x98\r\n" +
+	"\x1fmavio/library/v1/metadata.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\"\x98\r\n" +
 	"\fItemMetadata\x12\x1c\n" +
 	"\x04name\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\xf4\x03R\x04name\x12%\n" +
 	"\tsort_name\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\xf4\x03R\bsortName\x12/\n" +
@@ -4163,20 +4164,20 @@ const file_mavio_library_v1_metadata_proto_rawDesc = "" +
 	"\apersons\x18\x04 \x01(\bR\apersons\x12\x1b\n" +
 	"\tplugin_id\x18\x05 \x01(\tR\bpluginId\"U\n" +
 	"\x1bListExternalIdKindsResponse\x126\n" +
-	"\x05kinds\x18\x01 \x03(\v2 .mavio.library.v1.ExternalIdKindR\x05kinds2\x93\t\n" +
-	"\x0fMetadataService\x12W\n" +
+	"\x05kinds\x18\x01 \x03(\v2 .mavio.library.v1.ExternalIdKindR\x05kinds2\xd7\f\n" +
+	"\x0fMetadataService\x12r\n" +
 	"\n" +
-	"UpdateItem\x12#.mavio.library.v1.UpdateItemRequest\x1a$.mavio.library.v1.UpdateItemResponse\x12Z\n" +
-	"\vRefreshItem\x12$.mavio.library.v1.RefreshItemRequest\x1a%.mavio.library.v1.RefreshItemResponse\x12b\n" +
-	"\fSearchRemote\x12%.mavio.library.v1.SearchRemoteRequest\x1a&.mavio.library.v1.SearchRemoteResponse\"\x03\x90\x02\x01\x12]\n" +
-	"\fIdentifyItem\x12%.mavio.library.v1.IdentifyItemRequest\x1a&.mavio.library.v1.IdentifyItemResponse\x12n\n" +
-	"\x10ListRemoteImages\x12).mavio.library.v1.ListRemoteImagesRequest\x1a*.mavio.library.v1.ListRemoteImagesResponse\"\x03\x90\x02\x01\x12]\n" +
-	"\fSetItemImage\x12%.mavio.library.v1.SetItemImageRequest\x1a&.mavio.library.v1.SetItemImageResponse\x12f\n" +
-	"\x0fDeleteItemImage\x12(.mavio.library.v1.DeleteItemImageRequest\x1a).mavio.library.v1.DeleteItemImageResponse\x12t\n" +
-	"\x12SearchRemoteLyrics\x12+.mavio.library.v1.SearchRemoteLyricsRequest\x1a,.mavio.library.v1.SearchRemoteLyricsResponse\"\x03\x90\x02\x01\x12k\n" +
-	"\x0fGetRemoteLyrics\x12(.mavio.library.v1.GetRemoteLyricsRequest\x1a).mavio.library.v1.GetRemoteLyricsResponse\"\x03\x90\x02\x01\x12u\n" +
-	"\x14DownloadRemoteLyrics\x12-.mavio.library.v1.DownloadRemoteLyricsRequest\x1a..mavio.library.v1.DownloadRemoteLyricsResponse\x12w\n" +
-	"\x13ListExternalIdKinds\x12,.mavio.library.v1.ListExternalIdKindsRequest\x1a-.mavio.library.v1.ListExternalIdKindsResponse\"\x03\x90\x02\x01B\xce\x01\n" +
+	"UpdateItem\x12#.mavio.library.v1.UpdateItemRequest\x1a$.mavio.library.v1.UpdateItemResponse\"\x19\x82\xd3\xe4\x93\x02\x13:\x01*2\x0e/v1/items/{id}\x12}\n" +
+	"\vRefreshItem\x12$.mavio.library.v1.RefreshItemRequest\x1a%.mavio.library.v1.RefreshItemResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v1/items/{id}:refresh\x12\x80\x01\n" +
+	"\fSearchRemote\x12%.mavio.library.v1.SearchRemoteRequest\x1a&.mavio.library.v1.SearchRemoteResponse\"!\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/v1/metadata:search\x90\x02\x01\x12\x86\x01\n" +
+	"\fIdentifyItem\x12%.mavio.library.v1.IdentifyItemRequest\x1a&.mavio.library.v1.IdentifyItemResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/items/{item_id}:identify\x12\x97\x01\n" +
+	"\x10ListRemoteImages\x12).mavio.library.v1.ListRemoteImagesRequest\x1a*.mavio.library.v1.ListRemoteImagesResponse\",\x82\xd3\xe4\x93\x02#\x12!/v1/items/{item_id}/remote-images\x90\x02\x01\x12\x84\x01\n" +
+	"\fSetItemImage\x12%.mavio.library.v1.SetItemImageRequest\x1a&.mavio.library.v1.SetItemImageResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/items/{item_id}/images\x12\x95\x01\n" +
+	"\x0fDeleteItemImage\x12(.mavio.library.v1.DeleteItemImageRequest\x1a).mavio.library.v1.DeleteItemImageResponse\"-\x82\xd3\xe4\x93\x02'*%/v1/items/{item_id}/images/{image_id}\x12\x9d\x01\n" +
+	"\x12SearchRemoteLyrics\x12+.mavio.library.v1.SearchRemoteLyricsRequest\x1a,.mavio.library.v1.SearchRemoteLyricsResponse\",\x82\xd3\xe4\x93\x02#\x12!/v1/items/{item_id}/remote-lyrics\x90\x02\x01\x12\x9c\x01\n" +
+	"\x0fGetRemoteLyrics\x12(.mavio.library.v1.GetRemoteLyricsRequest\x1a).mavio.library.v1.GetRemoteLyricsResponse\"4\x82\xd3\xe4\x93\x02+\x12)/v1/items/{item_id}/remote-lyrics:preview\x90\x02\x01\x12\xac\x01\n" +
+	"\x14DownloadRemoteLyrics\x12-.mavio.library.v1.DownloadRemoteLyricsRequest\x1a..mavio.library.v1.DownloadRemoteLyricsResponse\"5\x82\xd3\xe4\x93\x02/:\x01*\"*/v1/items/{item_id}/remote-lyrics:download\x12\x9d\x01\n" +
+	"\x13ListExternalIdKinds\x12,.mavio.library.v1.ListExternalIdKindsRequest\x1a-.mavio.library.v1.ListExternalIdKindsResponse\")\x82\xd3\xe4\x93\x02 \x12\x1e/v1/metadata/external-id-kinds\x90\x02\x01B\xce\x01\n" +
 	"\x14com.mavio.library.v1B\rMetadataProtoP\x01ZEgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1;libraryv1\xa2\x02\x03MLX\xaa\x02\x10Mavio.Library.V1\xca\x02\x10Mavio\\Library\\V1\xe2\x02\x1cMavio\\Library\\V1\\GPBMetadata\xea\x02\x12Mavio::Library::V1b\beditionsp\xe8\a"
 
 var file_mavio_library_v1_metadata_proto_msgTypes = make([]protoimpl.MessageInfo, 31)

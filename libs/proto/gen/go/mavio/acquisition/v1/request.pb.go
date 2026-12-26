@@ -8,6 +8,7 @@ package acquisitionv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -4945,7 +4946,7 @@ var File_mavio_acquisition_v1_request_proto protoreflect.FileDescriptor
 
 const file_mavio_acquisition_v1_request_proto_rawDesc = "" +
 	"\n" +
-	"\"mavio/acquisition/v1/request.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"mavio/acquisition/v1/profile.proto\x1a!mavio/acquisition/v1/wanted.proto\"\x8d\x01\n" +
+	"\"mavio/acquisition/v1/request.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"mavio/acquisition/v1/profile.proto\x1a!mavio/acquisition/v1/wanted.proto\"\x8d\x01\n" +
 	"\rSeasonRequest\x12#\n" +
 	"\rseason_number\x18\x01 \x01(\x05R\fseasonNumber\x12;\n" +
 	"\x06status\x18\x02 \x01(\x0e2#.mavio.acquisition.v1.RequestStatusR\x06status\x12\x1a\n" +
@@ -5125,26 +5126,26 @@ const file_mavio_acquisition_v1_request_proto_rawDesc = "" +
 	"\x12BlockedTitleSource\x12$\n" +
 	" BLOCKED_TITLE_SOURCE_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bBLOCKED_TITLE_SOURCE_MANUAL\x10\x01\x12\x1d\n" +
-	"\x19BLOCKED_TITLE_SOURCE_TAGS\x10\x022\x84\x0e\n" +
-	"\x0eRequestService\x12h\n" +
-	"\rCreateRequest\x12*.mavio.acquisition.v1.CreateRequestRequest\x1a+.mavio.acquisition.v1.CreateRequestResponse\x12j\n" +
-	"\fListRequests\x12).mavio.acquisition.v1.ListRequestsRequest\x1a*.mavio.acquisition.v1.ListRequestsResponse\"\x03\x90\x02\x01\x12d\n" +
+	"\x19BLOCKED_TITLE_SOURCE_TAGS\x10\x022\xab\x12\n" +
+	"\x0eRequestService\x12\x81\x01\n" +
+	"\rCreateRequest\x12*.mavio.acquisition.v1.CreateRequestRequest\x1a+.mavio.acquisition.v1.CreateRequestResponse\"\x17\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/v1/requests\x12~\n" +
+	"\fListRequests\x12).mavio.acquisition.v1.ListRequestsRequest\x1a*.mavio.acquisition.v1.ListRequestsResponse\"\x17\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/requests\x90\x02\x01\x12}\n" +
 	"\n" +
-	"GetRequest\x12'.mavio.acquisition.v1.GetRequestRequest\x1a(.mavio.acquisition.v1.GetRequestResponse\"\x03\x90\x02\x01\x12m\n" +
-	"\rUpdateRequest\x12*.mavio.acquisition.v1.UpdateRequestRequest\x1a+.mavio.acquisition.v1.UpdateRequestResponse\"\x03\x90\x02\x02\x12m\n" +
-	"\rDeleteRequest\x12*.mavio.acquisition.v1.DeleteRequestRequest\x1a+.mavio.acquisition.v1.DeleteRequestResponse\"\x03\x90\x02\x02\x12k\n" +
-	"\x0eApproveRequest\x12+.mavio.acquisition.v1.ApproveRequestRequest\x1a,.mavio.acquisition.v1.ApproveRequestResponse\x12k\n" +
-	"\x0eDeclineRequest\x12+.mavio.acquisition.v1.DeclineRequestRequest\x1a,.mavio.acquisition.v1.DeclineRequestResponse\x12e\n" +
-	"\fRetryRequest\x12).mavio.acquisition.v1.RetryRequestRequest\x1a*.mavio.acquisition.v1.RetryRequestResponse\x12^\n" +
-	"\bGetQuota\x12%.mavio.acquisition.v1.GetQuotaRequest\x1a&.mavio.acquisition.v1.GetQuotaResponse\"\x03\x90\x02\x01\x12_\n" +
+	"GetRequest\x12'.mavio.acquisition.v1.GetRequestRequest\x1a(.mavio.acquisition.v1.GetRequestResponse\"\x1c\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/requests/{id}\x90\x02\x01\x12\x89\x01\n" +
+	"\rUpdateRequest\x12*.mavio.acquisition.v1.UpdateRequestRequest\x1a+.mavio.acquisition.v1.UpdateRequestResponse\"\x1f\x82\xd3\xe4\x93\x02\x16:\x01*2\x11/v1/requests/{id}\x90\x02\x02\x12\x86\x01\n" +
+	"\rDeleteRequest\x12*.mavio.acquisition.v1.DeleteRequestRequest\x1a+.mavio.acquisition.v1.DeleteRequestResponse\"\x1c\x82\xd3\xe4\x93\x02\x13*\x11/v1/requests/{id}\x90\x02\x02\x12\x91\x01\n" +
+	"\x0eApproveRequest\x12+.mavio.acquisition.v1.ApproveRequestRequest\x1a,.mavio.acquisition.v1.ApproveRequestResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/requests/{id}:approve\x12\x91\x01\n" +
+	"\x0eDeclineRequest\x12+.mavio.acquisition.v1.DeclineRequestRequest\x1a,.mavio.acquisition.v1.DeclineRequestResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/requests/{id}:decline\x12\x89\x01\n" +
+	"\fRetryRequest\x12).mavio.acquisition.v1.RetryRequestRequest\x1a*.mavio.acquisition.v1.RetryRequestResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/requests/{id}:retry\x12x\n" +
+	"\bGetQuota\x12%.mavio.acquisition.v1.GetQuotaRequest\x1a&.mavio.acquisition.v1.GetQuotaResponse\"\x1d\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/requests/quota\x90\x02\x01\x12\x87\x01\n" +
 	"\n" +
-	"BlockTitle\x12'.mavio.acquisition.v1.BlockTitleRequest\x1a(.mavio.acquisition.v1.BlockTitleResponse\x12j\n" +
-	"\fUnblockTitle\x12).mavio.acquisition.v1.UnblockTitleRequest\x1a*.mavio.acquisition.v1.UnblockTitleResponse\"\x03\x90\x02\x02\x12y\n" +
-	"\x11ListBlockedTitles\x12..mavio.acquisition.v1.ListBlockedTitlesRequest\x1a/.mavio.acquisition.v1.ListBlockedTitlesResponse\"\x03\x90\x02\x01\x12n\n" +
-	"\x0fBlockCollection\x12,.mavio.acquisition.v1.BlockCollectionRequest\x1a-.mavio.acquisition.v1.BlockCollectionResponse\x12y\n" +
-	"\x11UnblockCollection\x12..mavio.acquisition.v1.UnblockCollectionRequest\x1a/.mavio.acquisition.v1.UnblockCollectionResponse\"\x03\x90\x02\x02\x12|\n" +
-	"\x12GetRequestSettings\x12/.mavio.acquisition.v1.GetRequestSettingsRequest\x1a0.mavio.acquisition.v1.GetRequestSettingsResponse\"\x03\x90\x02\x01\x12\x85\x01\n" +
-	"\x15UpdateRequestSettings\x122.mavio.acquisition.v1.UpdateRequestSettingsRequest\x1a3.mavio.acquisition.v1.UpdateRequestSettingsResponse\"\x03\x90\x02\x02B\xe9\x01\n" +
+	"BlockTitle\x12'.mavio.acquisition.v1.BlockTitleRequest\x1a(.mavio.acquisition.v1.BlockTitleResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/v1/requests/blocked-titles\x12\x98\x01\n" +
+	"\fUnblockTitle\x12).mavio.acquisition.v1.UnblockTitleRequest\x1a*.mavio.acquisition.v1.UnblockTitleResponse\"1\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/requests/blocked-titles:unblock\x90\x02\x02\x12\x9c\x01\n" +
+	"\x11ListBlockedTitles\x12..mavio.acquisition.v1.ListBlockedTitlesRequest\x1a/.mavio.acquisition.v1.ListBlockedTitlesResponse\"&\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/requests/blocked-titles\x90\x02\x01\x12\x9b\x01\n" +
+	"\x0fBlockCollection\x12,.mavio.acquisition.v1.BlockCollectionRequest\x1a-.mavio.acquisition.v1.BlockCollectionResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /v1/requests/blocked-collections\x12\xac\x01\n" +
+	"\x11UnblockCollection\x12..mavio.acquisition.v1.UnblockCollectionRequest\x1a/.mavio.acquisition.v1.UnblockCollectionResponse\"6\x82\xd3\xe4\x93\x02-:\x01*\"(/v1/requests/blocked-collections:unblock\x90\x02\x02\x12\x99\x01\n" +
+	"\x12GetRequestSettings\x12/.mavio.acquisition.v1.GetRequestSettingsRequest\x1a0.mavio.acquisition.v1.GetRequestSettingsResponse\" \x82\xd3\xe4\x93\x02\x17\x12\x15/v1/requests/settings\x90\x02\x01\x12\xa5\x01\n" +
+	"\x15UpdateRequestSettings\x122.mavio.acquisition.v1.UpdateRequestSettingsRequest\x1a3.mavio.acquisition.v1.UpdateRequestSettingsResponse\"#\x82\xd3\xe4\x93\x02\x1a:\x01*\x1a\x15/v1/requests/settings\x90\x02\x02B\xe9\x01\n" +
 	"\x18com.mavio.acquisition.v1B\fRequestProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\beditionsp\xe8\a"
 
 var file_mavio_acquisition_v1_request_proto_enumTypes = make([]protoimpl.EnumInfo, 3)

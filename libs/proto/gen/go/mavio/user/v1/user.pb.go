@@ -8,6 +8,7 @@ package userv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -6708,7 +6709,7 @@ var File_mavio_user_v1_user_proto protoreflect.FileDescriptor
 
 const file_mavio_user_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\x18mavio/user/v1/user.proto\x12\rmavio.user.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf6\x04\n" +
+	"\x18mavio/user/v1/user.proto\x12\rmavio.user.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf6\x04\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12#\n" +
@@ -6981,34 +6982,34 @@ const file_mavio_user_v1_user_proto_rawDesc = "" +
 	"\vAssOverride\x12\x1c\n" +
 	"\x18ASS_OVERRIDE_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12ASS_OVERRIDE_SCALE\x10\x01\x12\x16\n" +
-	"\x12ASS_OVERRIDE_FORCE\x10\x022\xab\x0e\n" +
-	"\vUserService\x12S\n" +
-	"\tListUsers\x12\x1f.mavio.user.v1.ListUsersRequest\x1a .mavio.user.v1.ListUsersResponse\"\x03\x90\x02\x01\x12M\n" +
-	"\aGetUser\x12\x1d.mavio.user.v1.GetUserRequest\x1a\x1e.mavio.user.v1.GetUserResponse\"\x03\x90\x02\x01\x12b\n" +
-	"\x0eGetCurrentUser\x12$.mavio.user.v1.GetCurrentUserRequest\x1a%.mavio.user.v1.GetCurrentUserResponse\"\x03\x90\x02\x01\x12Q\n" +
+	"\x12ASS_OVERRIDE_FORCE\x10\x022\x93\x13\n" +
+	"\vUserService\x12d\n" +
+	"\tListUsers\x12\x1f.mavio.user.v1.ListUsersRequest\x1a .mavio.user.v1.ListUsersResponse\"\x14\x82\xd3\xe4\x93\x02\v\x12\t/v1/users\x90\x02\x01\x12c\n" +
+	"\aGetUser\x12\x1d.mavio.user.v1.GetUserRequest\x1a\x1e.mavio.user.v1.GetUserResponse\"\x19\x82\xd3\xe4\x93\x02\x10\x12\x0e/v1/users/{id}\x90\x02\x01\x12v\n" +
+	"\x0eGetCurrentUser\x12$.mavio.user.v1.GetCurrentUserRequest\x1a%.mavio.user.v1.GetCurrentUserResponse\"\x17\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/users/me\x90\x02\x01\x12g\n" +
 	"\n" +
-	"CreateUser\x12 .mavio.user.v1.CreateUserRequest\x1a!.mavio.user.v1.CreateUserResponse\x12Q\n" +
+	"CreateUser\x12 .mavio.user.v1.CreateUserRequest\x1a!.mavio.user.v1.CreateUserResponse\"\x14\x82\xd3\xe4\x93\x02\x0e:\x01*\"\t/v1/users\x12l\n" +
 	"\n" +
-	"UpdateUser\x12 .mavio.user.v1.UpdateUserRequest\x1a!.mavio.user.v1.UpdateUserResponse\x12Q\n" +
+	"UpdateUser\x12 .mavio.user.v1.UpdateUserRequest\x1a!.mavio.user.v1.UpdateUserResponse\"\x19\x82\xd3\xe4\x93\x02\x13:\x01*2\x0e/v1/users/{id}\x12i\n" +
 	"\n" +
-	"DeleteUser\x12 .mavio.user.v1.DeleteUserRequest\x1a!.mavio.user.v1.DeleteUserResponse\x12T\n" +
-	"\vSetPassword\x12!.mavio.user.v1.SetPasswordRequest\x1a\".mavio.user.v1.SetPasswordResponse\x12E\n" +
-	"\x06SetPin\x12\x1c.mavio.user.v1.SetPinRequest\x1a\x1d.mavio.user.v1.SetPinResponse\x12{\n" +
-	"\x18StartPasskeyRegistration\x12..mavio.user.v1.StartPasskeyRegistrationRequest\x1a/.mavio.user.v1.StartPasskeyRegistrationResponse\x12~\n" +
-	"\x19FinishPasskeyRegistration\x12/.mavio.user.v1.FinishPasskeyRegistrationRequest\x1a0.mavio.user.v1.FinishPasskeyRegistrationResponse\x12Z\n" +
-	"\rDeletePasskey\x12#.mavio.user.v1.DeletePasskeyRequest\x1a$.mavio.user.v1.DeletePasskeyResponse\x12N\n" +
-	"\tStartTotp\x12\x1f.mavio.user.v1.StartTotpRequest\x1a .mavio.user.v1.StartTotpResponse\x12T\n" +
-	"\vConfirmTotp\x12!.mavio.user.v1.ConfirmTotpRequest\x1a\".mavio.user.v1.ConfirmTotpResponse\x12Q\n" +
+	"DeleteUser\x12 .mavio.user.v1.DeleteUserRequest\x1a!.mavio.user.v1.DeleteUserResponse\"\x16\x82\xd3\xe4\x93\x02\x10*\x0e/v1/users/{id}\x12v\n" +
+	"\vSetPassword\x12!.mavio.user.v1.SetPasswordRequest\x1a\".mavio.user.v1.SetPasswordResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/v1/users:setPassword\x12b\n" +
+	"\x06SetPin\x12\x1c.mavio.user.v1.SetPinRequest\x1a\x1d.mavio.user.v1.SetPinResponse\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/users:setPin\x12\xa3\x01\n" +
+	"\x18StartPasskeyRegistration\x12..mavio.user.v1.StartPasskeyRegistrationRequest\x1a/.mavio.user.v1.StartPasskeyRegistrationResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/v1/users/me/passkeys:start\x12\xa7\x01\n" +
+	"\x19FinishPasskeyRegistration\x12/.mavio.user.v1.FinishPasskeyRegistrationRequest\x1a0.mavio.user.v1.FinishPasskeyRegistrationResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/users/me/passkeys:finish\x12~\n" +
+	"\rDeletePasskey\x12#.mavio.user.v1.DeletePasskeyRequest\x1a$.mavio.user.v1.DeletePasskeyResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/users:deletePasskey\x12r\n" +
+	"\tStartTotp\x12\x1f.mavio.user.v1.StartTotpRequest\x1a .mavio.user.v1.StartTotpResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/users/me/totp:start\x12z\n" +
+	"\vConfirmTotp\x12!.mavio.user.v1.ConfirmTotpRequest\x1a\".mavio.user.v1.ConfirmTotpResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/users/me/totp:confirm\x12r\n" +
 	"\n" +
-	"DeleteTotp\x12 .mavio.user.v1.DeleteTotpRequest\x1a!.mavio.user.v1.DeleteTotpResponse\x12~\n" +
-	"\x19UpdatePlaybackPreferences\x12/.mavio.user.v1.UpdatePlaybackPreferencesRequest\x1a0.mavio.user.v1.UpdatePlaybackPreferencesResponse\x12{\n" +
-	"\x18UpdateSubtitleAppearance\x12..mavio.user.v1.UpdateSubtitleAppearanceRequest\x1a/.mavio.user.v1.UpdateSubtitleAppearanceResponse\x12c\n" +
-	"\x10CreateInvitation\x12&.mavio.user.v1.CreateInvitationRequest\x1a'.mavio.user.v1.CreateInvitationResponse\x12e\n" +
-	"\x0fListInvitations\x12%.mavio.user.v1.ListInvitationsRequest\x1a&.mavio.user.v1.ListInvitationsResponse\"\x03\x90\x02\x01\x12c\n" +
-	"\x10DeleteInvitation\x12&.mavio.user.v1.DeleteInvitationRequest\x1a'.mavio.user.v1.DeleteInvitationResponse2\xcb\x01\n" +
-	"\x0fUserDataService\x12Y\n" +
-	"\vGetUserData\x12!.mavio.user.v1.GetUserDataRequest\x1a\".mavio.user.v1.GetUserDataResponse\"\x03\x90\x02\x01\x12]\n" +
-	"\x0eUpdateUserData\x12$.mavio.user.v1.UpdateUserDataRequest\x1a%.mavio.user.v1.UpdateUserDataResponseB\xb5\x01\n" +
+	"DeleteTotp\x12 .mavio.user.v1.DeleteTotpRequest\x1a!.mavio.user.v1.DeleteTotpResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/users:deleteTotp\x12\xac\x01\n" +
+	"\x19UpdatePlaybackPreferences\x12/.mavio.user.v1.UpdatePlaybackPreferencesRequest\x1a0.mavio.user.v1.UpdatePlaybackPreferencesResponse\",\x82\xd3\xe4\x93\x02&:\x01*\x1a!/v1/users/me/playback-preferences\x12\xa8\x01\n" +
+	"\x18UpdateSubtitleAppearance\x12..mavio.user.v1.UpdateSubtitleAppearanceRequest\x1a/.mavio.user.v1.UpdateSubtitleAppearanceResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\x1a /v1/users/me/subtitle-appearance\x12\x85\x01\n" +
+	"\x10CreateInvitation\x12&.mavio.user.v1.CreateInvitationRequest\x1a'.mavio.user.v1.CreateInvitationResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/v1/users/invitations\x12\x82\x01\n" +
+	"\x0fListInvitations\x12%.mavio.user.v1.ListInvitationsRequest\x1a&.mavio.user.v1.ListInvitationsResponse\" \x82\xd3\xe4\x93\x02\x17\x12\x15/v1/users/invitations\x90\x02\x01\x12\x87\x01\n" +
+	"\x10DeleteInvitation\x12&.mavio.user.v1.DeleteInvitationRequest\x1a'.mavio.user.v1.DeleteInvitationResponse\"\"\x82\xd3\xe4\x93\x02\x1c*\x1a/v1/users/invitations/{id}2\x85\x02\n" +
+	"\x0fUserDataService\x12n\n" +
+	"\vGetUserData\x12!.mavio.user.v1.GetUserDataRequest\x1a\".mavio.user.v1.GetUserDataResponse\"\x18\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/user-data\x90\x02\x01\x12\x81\x01\n" +
+	"\x0eUpdateUserData\x12$.mavio.user.v1.UpdateUserDataRequest\x1a%.mavio.user.v1.UpdateUserDataResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*2\x17/v1/user-data/{item_id}B\xb5\x01\n" +
 	"\x11com.mavio.user.v1B\tUserProtoP\x01Z?github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1;userv1\xa2\x02\x03MUX\xaa\x02\rMavio.User.V1\xca\x02\rMavio\\User\\V1\xe2\x02\x19Mavio\\User\\V1\\GPBMetadata\xea\x02\x0fMavio::User::V1b\beditionsp\xe8\a"
 
 var file_mavio_user_v1_user_proto_enumTypes = make([]protoimpl.EnumInfo, 7)

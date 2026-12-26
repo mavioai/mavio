@@ -3,6 +3,7 @@ edition = "2023";
 package mavio.library.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "mavio/library/v1/item.proto";
 
@@ -12,21 +13,33 @@ import "mavio/library/v1/item.proto";
 service StudioService {
   rpc ListStudios(ListStudiosRequest) returns (ListStudiosResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/studios"};
   }
   rpc GetStudio(GetStudioRequest) returns (GetStudioResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/studios/{id}"};
   }
   // UpdateStudio replaces a studio's names, aliases and external IDs; it
   // fails with ALREADY_EXISTS when another studio has one of the IDs.
   rpc UpdateStudio(UpdateStudioRequest) returns (UpdateStudioResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/studios/{studio.id}"
+      body: "*"
+    };
   }
   // MergeStudios merges a studio into another: its names, external IDs,
   // items, follows and logo go to the target, and it is deleted.
-  rpc MergeStudios(MergeStudiosRequest) returns (MergeStudiosResponse);
+  rpc MergeStudios(MergeStudiosRequest) returns (MergeStudiosResponse) {
+    option (google.api.http) = {
+      post: "/v1/studios:merge"
+      body: "*"
+    };
+  }
   // DeleteStudio deletes a studio, removing it from its items.
   rpc DeleteStudio(DeleteStudioRequest) returns (DeleteStudioResponse) {
     option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {delete: "/v1/studios/{id}"};
   }
 }
 

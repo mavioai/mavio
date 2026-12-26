@@ -10,6 +10,7 @@ import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v11 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1996,7 +1997,7 @@ var File_mavio_acquisition_v1_import_list_proto protoreflect.FileDescriptor
 
 const file_mavio_acquisition_v1_import_list_proto_rawDesc = "" +
 	"\n" +
-	"&mavio/acquisition/v1/import_list.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1amavio/plugin/v1/list.proto\"\x85\x01\n" +
+	"&mavio/acquisition/v1/import_list.proto\x12\x14mavio.acquisition.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1amavio/plugin/v1/list.proto\"\x85\x01\n" +
 	"\x10ImportListSource\x12\x1b\n" +
 	"\tplugin_id\x18\x01 \x01(\tR\bpluginId\x12\x1f\n" +
 	"\vplugin_name\x18\x02 \x01(\tR\n" +
@@ -2084,15 +2085,15 @@ const file_mavio_acquisition_v1_import_list_proto_rawDesc = "" +
 	"\x11ImportListMonitor\x12#\n" +
 	"\x1fIMPORT_LIST_MONITOR_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18IMPORT_LIST_MONITOR_NONE\x10\x01\x12\x1e\n" +
-	"\x1aIMPORT_LIST_MONITOR_WANTED\x10\x022\xe1\x06\n" +
-	"\x11ImportListService\x12\x85\x01\n" +
-	"\x15ListImportListSources\x122.mavio.acquisition.v1.ListImportListSourcesRequest\x1a3.mavio.acquisition.v1.ListImportListSourcesResponse\"\x03\x90\x02\x01\x12s\n" +
-	"\x0fListImportLists\x12,.mavio.acquisition.v1.ListImportListsRequest\x1a-.mavio.acquisition.v1.ListImportListsResponse\"\x03\x90\x02\x01\x12q\n" +
-	"\x10CreateImportList\x12-.mavio.acquisition.v1.CreateImportListRequest\x1a..mavio.acquisition.v1.CreateImportListResponse\x12v\n" +
-	"\x10UpdateImportList\x12-.mavio.acquisition.v1.UpdateImportListRequest\x1a..mavio.acquisition.v1.UpdateImportListResponse\"\x03\x90\x02\x02\x12v\n" +
-	"\x10DeleteImportList\x12-.mavio.acquisition.v1.DeleteImportListRequest\x1a..mavio.acquisition.v1.DeleteImportListResponse\"\x03\x90\x02\x02\x12k\n" +
-	"\x0eSyncImportList\x12+.mavio.acquisition.v1.SyncImportListRequest\x1a,.mavio.acquisition.v1.SyncImportListResponse\x12\x7f\n" +
-	"\x13FetchImportListPage\x120.mavio.acquisition.v1.FetchImportListPageRequest\x1a1.mavio.acquisition.v1.FetchImportListPageResponse\"\x03\x90\x02\x01B\xec\x01\n" +
+	"\x1aIMPORT_LIST_MONITOR_WANTED\x10\x022\xd1\b\n" +
+	"\x11ImportListService\x12\xa5\x01\n" +
+	"\x15ListImportListSources\x122.mavio.acquisition.v1.ListImportListSourcesRequest\x1a3.mavio.acquisition.v1.ListImportListSourcesResponse\"#\x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/import-lists/sources\x90\x02\x01\x12\x8b\x01\n" +
+	"\x0fListImportLists\x12,.mavio.acquisition.v1.ListImportListsRequest\x1a-.mavio.acquisition.v1.ListImportListsResponse\"\x1b\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/import-lists\x90\x02\x01\x12\x8e\x01\n" +
+	"\x10CreateImportList\x12-.mavio.acquisition.v1.CreateImportListRequest\x1a..mavio.acquisition.v1.CreateImportListResponse\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/import-lists\x12\xa2\x01\n" +
+	"\x10UpdateImportList\x12-.mavio.acquisition.v1.UpdateImportListRequest\x1a..mavio.acquisition.v1.UpdateImportListResponse\"/\x82\xd3\xe4\x93\x02&:\x01*\x1a!/v1/import-lists/{import_list.id}\x90\x02\x02\x12\x93\x01\n" +
+	"\x10DeleteImportList\x12-.mavio.acquisition.v1.DeleteImportListRequest\x1a..mavio.acquisition.v1.DeleteImportListResponse\" \x82\xd3\xe4\x93\x02\x17*\x15/v1/import-lists/{id}\x90\x02\x02\x12\x92\x01\n" +
+	"\x0eSyncImportList\x12+.mavio.acquisition.v1.SyncImportListRequest\x1a,.mavio.acquisition.v1.SyncImportListResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/import-lists/{id}:sync\x12\xa4\x01\n" +
+	"\x13FetchImportListPage\x120.mavio.acquisition.v1.FetchImportListPageRequest\x1a1.mavio.acquisition.v1.FetchImportListPageResponse\"(\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/import-lists:fetchPage\x90\x02\x01B\xec\x01\n" +
 	"\x18com.mavio.acquisition.v1B\x0fImportListProtoP\x01ZMgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/acquisition/v1;acquisitionv1\xa2\x02\x03MAX\xaa\x02\x14Mavio.Acquisition.V1\xca\x02\x14Mavio\\Acquisition\\V1\xe2\x02 Mavio\\Acquisition\\V1\\GPBMetadata\xea\x02\x16Mavio::Acquisition::V1b\beditionsp\xe8\a"
 
 var file_mavio_acquisition_v1_import_list_proto_enumTypes = make([]protoimpl.EnumInfo, 1)

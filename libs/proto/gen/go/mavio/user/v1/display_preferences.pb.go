@@ -8,6 +8,7 @@ package userv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -552,7 +553,7 @@ var File_mavio_user_v1_display_preferences_proto protoreflect.FileDescriptor
 
 const file_mavio_user_v1_display_preferences_proto_rawDesc = "" +
 	"\n" +
-	"'mavio/user/v1/display_preferences.proto\x12\rmavio.user.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xff\x01\n" +
+	"'mavio/user/v1/display_preferences.proto\x12\rmavio.user.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xff\x01\n" +
 	"\x12DisplayPreferences\x12\x16\n" +
 	"\x06client\x18\x01 \x01(\tR\x06client\x12\x12\n" +
 	"\x04view\x18\x02 \x01(\tR\x04view\x12E\n" +
@@ -579,10 +580,10 @@ const file_mavio_user_v1_display_preferences_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"d\n" +
 	"\x1dSetDisplayPreferencesResponse\x12C\n" +
-	"\vpreferences\x18\x01 \x01(\v2!.mavio.user.v1.DisplayPreferencesR\vpreferences2\x8d\x02\n" +
-	"\x19DisplayPreferencesService\x12w\n" +
-	"\x15GetDisplayPreferences\x12+.mavio.user.v1.GetDisplayPreferencesRequest\x1a,.mavio.user.v1.GetDisplayPreferencesResponse\"\x03\x90\x02\x01\x12w\n" +
-	"\x15SetDisplayPreferences\x12+.mavio.user.v1.SetDisplayPreferencesRequest\x1a,.mavio.user.v1.SetDisplayPreferencesResponse\"\x03\x90\x02\x02B\xc3\x01\n" +
+	"\vpreferences\x18\x01 \x01(\v2!.mavio.user.v1.DisplayPreferencesR\vpreferences2\xe2\x02\n" +
+	"\x19DisplayPreferencesService\x12\x9f\x01\n" +
+	"\x15GetDisplayPreferences\x12+.mavio.user.v1.GetDisplayPreferencesRequest\x1a,.mavio.user.v1.GetDisplayPreferencesResponse\"+\x82\xd3\xe4\x93\x02\"\x12 /v1/users/me/display-preferences\x90\x02\x01\x12\xa2\x01\n" +
+	"\x15SetDisplayPreferences\x12+.mavio.user.v1.SetDisplayPreferencesRequest\x1a,.mavio.user.v1.SetDisplayPreferencesResponse\".\x82\xd3\xe4\x93\x02%:\x01*\x1a /v1/users/me/display-preferences\x90\x02\x02B\xc3\x01\n" +
 	"\x11com.mavio.user.v1B\x17DisplayPreferencesProtoP\x01Z?github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1;userv1\xa2\x02\x03MUX\xaa\x02\rMavio.User.V1\xca\x02\rMavio\\User\\V1\xe2\x02\x19Mavio\\User\\V1\\GPBMetadata\xea\x02\x0fMavio::User::V1b\beditionsp\xe8\a"
 
 var file_mavio_user_v1_display_preferences_proto_msgTypes = make([]protoimpl.MessageInfo, 7)

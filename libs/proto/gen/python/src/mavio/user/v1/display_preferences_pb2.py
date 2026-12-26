@@ -23,10 +23,11 @@ _sym_db = _symbol_database.Default()
 
 
 from buf.validate import validate_pb2 as buf_dot_validate_dot_validate__pb2
+from google.api import annotations_pb2 as google_dot_api_dot_annotations__pb2
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\'mavio/user/v1/display_preferences.proto\x12\rmavio.user.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xff\x01\n\x12\x44isplayPreferences\x12\x16\n\x06\x63lient\x18\x01 \x01(\tR\x06\x63lient\x12\x12\n\x04view\x18\x02 \x01(\tR\x04view\x12\x45\n\x06values\x18\x03 \x03(\x0b\x32-.mavio.user.v1.DisplayPreferences.ValuesEntryR\x06values\x12;\n\x0bupdate_time\x18\x04 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nupdateTime\x1a\x39\n\x0bValuesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"h\n\x1cGetDisplayPreferencesRequest\x12%\n\x06\x63lient\x18\x01 \x01(\tB\r\xbaH\nr\x05\x10\x01\x18\xc8\x01\xc8\x01\x01R\x06\x63lient\x12!\n\x04view\x18\x02 \x01(\tB\r\xbaH\nr\x05\x10\x01\x18\xc8\x01\xc8\x01\x01R\x04view\"d\n\x1dGetDisplayPreferencesResponse\x12\x43\n\x0bpreferences\x18\x01 \x01(\x0b\x32!.mavio.user.v1.DisplayPreferencesR\x0bpreferences\"\x8f\x02\n\x1cSetDisplayPreferencesRequest\x12%\n\x06\x63lient\x18\x01 \x01(\tB\r\xbaH\nr\x05\x10\x01\x18\xc8\x01\xc8\x01\x01R\x06\x63lient\x12!\n\x04view\x18\x02 \x01(\tB\r\xbaH\nr\x05\x10\x01\x18\xc8\x01\xc8\x01\x01R\x04view\x12j\n\x06values\x18\x03 \x03(\x0b\x32\x37.mavio.user.v1.SetDisplayPreferencesRequest.ValuesEntryB\x19\xbaH\x16\x9a\x01\x13\x10\xc8\x01\"\x07r\x05\x10\x01\x18\xc8\x01*\x05r\x03(\x80@R\x06values\x1a\x39\n\x0bValuesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"d\n\x1dSetDisplayPreferencesResponse\x12\x43\n\x0bpreferences\x18\x01 \x01(\x0b\x32!.mavio.user.v1.DisplayPreferencesR\x0bpreferences2\x8d\x02\n\x19\x44isplayPreferencesService\x12w\n\x15GetDisplayPreferences\x12+.mavio.user.v1.GetDisplayPreferencesRequest\x1a,.mavio.user.v1.GetDisplayPreferencesResponse\"\x03\x90\x02\x01\x12w\n\x15SetDisplayPreferences\x12+.mavio.user.v1.SetDisplayPreferencesRequest\x1a,.mavio.user.v1.SetDisplayPreferencesResponse\"\x03\x90\x02\x02\x42\xc3\x01\n\x11\x63om.mavio.user.v1B\x17\x44isplayPreferencesProtoP\x01Z?github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1;userv1\xa2\x02\x03MUX\xaa\x02\rMavio.User.V1\xca\x02\rMavio\\User\\V1\xe2\x02\x19Mavio\\User\\V1\\GPBMetadata\xea\x02\x0fMavio::User::V1b\x08\x65\x64itionsp\xe8\x07')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\'mavio/user/v1/display_preferences.proto\x12\rmavio.user.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xff\x01\n\x12\x44isplayPreferences\x12\x16\n\x06\x63lient\x18\x01 \x01(\tR\x06\x63lient\x12\x12\n\x04view\x18\x02 \x01(\tR\x04view\x12\x45\n\x06values\x18\x03 \x03(\x0b\x32-.mavio.user.v1.DisplayPreferences.ValuesEntryR\x06values\x12;\n\x0bupdate_time\x18\x04 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nupdateTime\x1a\x39\n\x0bValuesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"h\n\x1cGetDisplayPreferencesRequest\x12%\n\x06\x63lient\x18\x01 \x01(\tB\r\xbaH\nr\x05\x10\x01\x18\xc8\x01\xc8\x01\x01R\x06\x63lient\x12!\n\x04view\x18\x02 \x01(\tB\r\xbaH\nr\x05\x10\x01\x18\xc8\x01\xc8\x01\x01R\x04view\"d\n\x1dGetDisplayPreferencesResponse\x12\x43\n\x0bpreferences\x18\x01 \x01(\x0b\x32!.mavio.user.v1.DisplayPreferencesR\x0bpreferences\"\x8f\x02\n\x1cSetDisplayPreferencesRequest\x12%\n\x06\x63lient\x18\x01 \x01(\tB\r\xbaH\nr\x05\x10\x01\x18\xc8\x01\xc8\x01\x01R\x06\x63lient\x12!\n\x04view\x18\x02 \x01(\tB\r\xbaH\nr\x05\x10\x01\x18\xc8\x01\xc8\x01\x01R\x04view\x12j\n\x06values\x18\x03 \x03(\x0b\x32\x37.mavio.user.v1.SetDisplayPreferencesRequest.ValuesEntryB\x19\xbaH\x16\x9a\x01\x13\x10\xc8\x01\"\x07r\x05\x10\x01\x18\xc8\x01*\x05r\x03(\x80@R\x06values\x1a\x39\n\x0bValuesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"d\n\x1dSetDisplayPreferencesResponse\x12\x43\n\x0bpreferences\x18\x01 \x01(\x0b\x32!.mavio.user.v1.DisplayPreferencesR\x0bpreferences2\xe2\x02\n\x19\x44isplayPreferencesService\x12\x9f\x01\n\x15GetDisplayPreferences\x12+.mavio.user.v1.GetDisplayPreferencesRequest\x1a,.mavio.user.v1.GetDisplayPreferencesResponse\"+\x90\x02\x01\x82\xd3\xe4\x93\x02\"\x12 /v1/users/me/display-preferences\x12\xa2\x01\n\x15SetDisplayPreferences\x12+.mavio.user.v1.SetDisplayPreferencesRequest\x1a,.mavio.user.v1.SetDisplayPreferencesResponse\".\x90\x02\x02\x82\xd3\xe4\x93\x02%\x1a /v1/users/me/display-preferences:\x01*B\xc3\x01\n\x11\x63om.mavio.user.v1B\x17\x44isplayPreferencesProtoP\x01Z?github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1;userv1\xa2\x02\x03MUX\xaa\x02\rMavio.User.V1\xca\x02\rMavio\\User\\V1\xe2\x02\x19Mavio\\User\\V1\\GPBMetadata\xea\x02\x0fMavio::User::V1b\x08\x65\x64itionsp\xe8\x07')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -49,23 +50,23 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_SETDISPLAYPREFERENCESREQUEST'].fields_by_name['values']._loaded_options = None
   _globals['_SETDISPLAYPREFERENCESREQUEST'].fields_by_name['values']._serialized_options = b'\272H\026\232\001\023\020\310\001\"\007r\005\020\001\030\310\001*\005r\003(\200@'
   _globals['_DISPLAYPREFERENCESSERVICE'].methods_by_name['GetDisplayPreferences']._loaded_options = None
-  _globals['_DISPLAYPREFERENCESSERVICE'].methods_by_name['GetDisplayPreferences']._serialized_options = b'\220\002\001'
+  _globals['_DISPLAYPREFERENCESSERVICE'].methods_by_name['GetDisplayPreferences']._serialized_options = b'\220\002\001\202\323\344\223\002\"\022 /v1/users/me/display-preferences'
   _globals['_DISPLAYPREFERENCESSERVICE'].methods_by_name['SetDisplayPreferences']._loaded_options = None
-  _globals['_DISPLAYPREFERENCESSERVICE'].methods_by_name['SetDisplayPreferences']._serialized_options = b'\220\002\002'
-  _globals['_DISPLAYPREFERENCES']._serialized_start=121
-  _globals['_DISPLAYPREFERENCES']._serialized_end=376
-  _globals['_DISPLAYPREFERENCES_VALUESENTRY']._serialized_start=319
-  _globals['_DISPLAYPREFERENCES_VALUESENTRY']._serialized_end=376
-  _globals['_GETDISPLAYPREFERENCESREQUEST']._serialized_start=378
-  _globals['_GETDISPLAYPREFERENCESREQUEST']._serialized_end=482
-  _globals['_GETDISPLAYPREFERENCESRESPONSE']._serialized_start=484
-  _globals['_GETDISPLAYPREFERENCESRESPONSE']._serialized_end=584
-  _globals['_SETDISPLAYPREFERENCESREQUEST']._serialized_start=587
-  _globals['_SETDISPLAYPREFERENCESREQUEST']._serialized_end=858
-  _globals['_SETDISPLAYPREFERENCESREQUEST_VALUESENTRY']._serialized_start=319
-  _globals['_SETDISPLAYPREFERENCESREQUEST_VALUESENTRY']._serialized_end=376
-  _globals['_SETDISPLAYPREFERENCESRESPONSE']._serialized_start=860
-  _globals['_SETDISPLAYPREFERENCESRESPONSE']._serialized_end=960
-  _globals['_DISPLAYPREFERENCESSERVICE']._serialized_start=963
-  _globals['_DISPLAYPREFERENCESSERVICE']._serialized_end=1232
+  _globals['_DISPLAYPREFERENCESSERVICE'].methods_by_name['SetDisplayPreferences']._serialized_options = b'\220\002\002\202\323\344\223\002%\032 /v1/users/me/display-preferences:\001*'
+  _globals['_DISPLAYPREFERENCES']._serialized_start=151
+  _globals['_DISPLAYPREFERENCES']._serialized_end=406
+  _globals['_DISPLAYPREFERENCES_VALUESENTRY']._serialized_start=349
+  _globals['_DISPLAYPREFERENCES_VALUESENTRY']._serialized_end=406
+  _globals['_GETDISPLAYPREFERENCESREQUEST']._serialized_start=408
+  _globals['_GETDISPLAYPREFERENCESREQUEST']._serialized_end=512
+  _globals['_GETDISPLAYPREFERENCESRESPONSE']._serialized_start=514
+  _globals['_GETDISPLAYPREFERENCESRESPONSE']._serialized_end=614
+  _globals['_SETDISPLAYPREFERENCESREQUEST']._serialized_start=617
+  _globals['_SETDISPLAYPREFERENCESREQUEST']._serialized_end=888
+  _globals['_SETDISPLAYPREFERENCESREQUEST_VALUESENTRY']._serialized_start=349
+  _globals['_SETDISPLAYPREFERENCESREQUEST_VALUESENTRY']._serialized_end=406
+  _globals['_SETDISPLAYPREFERENCESRESPONSE']._serialized_start=890
+  _globals['_SETDISPLAYPREFERENCESRESPONSE']._serialized_end=990
+  _globals['_DISPLAYPREFERENCESSERVICE']._serialized_start=993
+  _globals['_DISPLAYPREFERENCESSERVICE']._serialized_end=1347
 # @@protoc_insertion_point(module_scope)

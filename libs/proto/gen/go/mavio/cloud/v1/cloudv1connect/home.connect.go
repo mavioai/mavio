@@ -5,20 +5,11 @@
 package cloudv1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/cloud/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// FriendServiceName is the fully-qualified name of the FriendService service.
@@ -27,60 +18,86 @@ const (
 	HomeServiceName = "mavio.cloud.v1.HomeService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// FriendServiceListFriendsProcedure is the fully-qualified name of the FriendService's ListFriends
-	// RPC.
+	// FriendServiceListFriendsProcedure is the procedure name of the FriendService's ListFriends RPC.
 	FriendServiceListFriendsProcedure = "/mavio.cloud.v1.FriendService/ListFriends"
-	// FriendServiceAddFriendProcedure is the fully-qualified name of the FriendService's AddFriend RPC.
+	// FriendServiceAddFriendProcedure is the procedure name of the FriendService's AddFriend RPC.
 	FriendServiceAddFriendProcedure = "/mavio.cloud.v1.FriendService/AddFriend"
-	// FriendServiceAcceptFriendProcedure is the fully-qualified name of the FriendService's
-	// AcceptFriend RPC.
+	// FriendServiceAcceptFriendProcedure is the procedure name of the FriendService's AcceptFriend RPC.
 	FriendServiceAcceptFriendProcedure = "/mavio.cloud.v1.FriendService/AcceptFriend"
-	// FriendServiceRemoveFriendProcedure is the fully-qualified name of the FriendService's
-	// RemoveFriend RPC.
+	// FriendServiceRemoveFriendProcedure is the procedure name of the FriendService's RemoveFriend RPC.
 	FriendServiceRemoveFriendProcedure = "/mavio.cloud.v1.FriendService/RemoveFriend"
-	// HomeServiceGetHomeProcedure is the fully-qualified name of the HomeService's GetHome RPC.
+	// HomeServiceGetHomeProcedure is the procedure name of the HomeService's GetHome RPC.
 	HomeServiceGetHomeProcedure = "/mavio.cloud.v1.HomeService/GetHome"
-	// HomeServiceCreateHomeProcedure is the fully-qualified name of the HomeService's CreateHome RPC.
+	// HomeServiceCreateHomeProcedure is the procedure name of the HomeService's CreateHome RPC.
 	HomeServiceCreateHomeProcedure = "/mavio.cloud.v1.HomeService/CreateHome"
-	// HomeServiceDissolveHomeProcedure is the fully-qualified name of the HomeService's DissolveHome
-	// RPC.
+	// HomeServiceDissolveHomeProcedure is the procedure name of the HomeService's DissolveHome RPC.
 	HomeServiceDissolveHomeProcedure = "/mavio.cloud.v1.HomeService/DissolveHome"
-	// HomeServiceInviteToHomeProcedure is the fully-qualified name of the HomeService's InviteToHome
-	// RPC.
+	// HomeServiceInviteToHomeProcedure is the procedure name of the HomeService's InviteToHome RPC.
 	HomeServiceInviteToHomeProcedure = "/mavio.cloud.v1.HomeService/InviteToHome"
-	// HomeServiceCancelHomeInvitationProcedure is the fully-qualified name of the HomeService's
+	// HomeServiceCancelHomeInvitationProcedure is the procedure name of the HomeService's
 	// CancelHomeInvitation RPC.
 	HomeServiceCancelHomeInvitationProcedure = "/mavio.cloud.v1.HomeService/CancelHomeInvitation"
-	// HomeServiceAcceptHomeInvitationProcedure is the fully-qualified name of the HomeService's
+	// HomeServiceAcceptHomeInvitationProcedure is the procedure name of the HomeService's
 	// AcceptHomeInvitation RPC.
 	HomeServiceAcceptHomeInvitationProcedure = "/mavio.cloud.v1.HomeService/AcceptHomeInvitation"
-	// HomeServiceDeclineHomeInvitationProcedure is the fully-qualified name of the HomeService's
+	// HomeServiceDeclineHomeInvitationProcedure is the procedure name of the HomeService's
 	// DeclineHomeInvitation RPC.
 	HomeServiceDeclineHomeInvitationProcedure = "/mavio.cloud.v1.HomeService/DeclineHomeInvitation"
-	// HomeServiceLeaveHomeProcedure is the fully-qualified name of the HomeService's LeaveHome RPC.
+	// HomeServiceLeaveHomeProcedure is the procedure name of the HomeService's LeaveHome RPC.
 	HomeServiceLeaveHomeProcedure = "/mavio.cloud.v1.HomeService/LeaveHome"
-	// HomeServiceRemoveMemberProcedure is the fully-qualified name of the HomeService's RemoveMember
-	// RPC.
+	// HomeServiceRemoveMemberProcedure is the procedure name of the HomeService's RemoveMember RPC.
 	HomeServiceRemoveMemberProcedure = "/mavio.cloud.v1.HomeService/RemoveMember"
-	// HomeServiceCreateManagedAccountProcedure is the fully-qualified name of the HomeService's
+	// HomeServiceCreateManagedAccountProcedure is the procedure name of the HomeService's
 	// CreateManagedAccount RPC.
 	HomeServiceCreateManagedAccountProcedure = "/mavio.cloud.v1.HomeService/CreateManagedAccount"
-	// HomeServiceUpdateManagedAccountProcedure is the fully-qualified name of the HomeService's
+	// HomeServiceUpdateManagedAccountProcedure is the procedure name of the HomeService's
 	// UpdateManagedAccount RPC.
 	HomeServiceUpdateManagedAccountProcedure = "/mavio.cloud.v1.HomeService/UpdateManagedAccount"
-	// HomeServiceConvertManagedAccountProcedure is the fully-qualified name of the HomeService's
+	// HomeServiceConvertManagedAccountProcedure is the procedure name of the HomeService's
 	// ConvertManagedAccount RPC.
 	HomeServiceConvertManagedAccountProcedure = "/mavio.cloud.v1.HomeService/ConvertManagedAccount"
-	// HomeServiceSetPinProcedure is the fully-qualified name of the HomeService's SetPin RPC.
+	// HomeServiceSetPinProcedure is the procedure name of the HomeService's SetPin RPC.
 	HomeServiceSetPinProcedure = "/mavio.cloud.v1.HomeService/SetPin"
+)
+
+var (
+	friendServiceListFriendsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_cloud_v1_home_proto.Services().ByName("FriendService").Methods().ByName("ListFriends"),
+			Procedure:        FriendServiceListFriendsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	friendServiceAddFriendSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_home_proto.Services().ByName("FriendService").Methods().ByName("AddFriend"),
+			Procedure:  FriendServiceAddFriendProcedure,
+		}
+	})
+	friendServiceAcceptFriendSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_home_proto.Services().ByName("FriendService").Methods().ByName("AcceptFriend"),
+			Procedure:  FriendServiceAcceptFriendProcedure,
+		}
+	})
+	friendServiceRemoveFriendSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_home_proto.Services().ByName("FriendService").Methods().ByName("RemoveFriend"),
+			Procedure:  FriendServiceRemoveFriendProcedure,
+		}
+	})
 )
 
 // FriendServiceClient is a client for the mavio.cloud.v1.FriendService service.
@@ -97,87 +114,10 @@ type FriendServiceClient interface {
 	RemoveFriend(context.Context, *v1.RemoveFriendRequest) (*v1.RemoveFriendResponse, error)
 }
 
-// NewFriendServiceClient constructs a client for the mavio.cloud.v1.FriendService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewFriendServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) FriendServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	friendServiceMethods := v1.File_mavio_cloud_v1_home_proto.Services().ByName("FriendService").Methods()
-	return &friendServiceClient{
-		listFriends: connect.NewClient[v1.ListFriendsRequest, v1.ListFriendsResponse](
-			httpClient,
-			baseURL+FriendServiceListFriendsProcedure,
-			connect.WithSchema(friendServiceMethods.ByName("ListFriends")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		addFriend: connect.NewClient[v1.AddFriendRequest, v1.AddFriendResponse](
-			httpClient,
-			baseURL+FriendServiceAddFriendProcedure,
-			connect.WithSchema(friendServiceMethods.ByName("AddFriend")),
-			connect.WithClientOptions(opts...),
-		),
-		acceptFriend: connect.NewClient[v1.AcceptFriendRequest, v1.AcceptFriendResponse](
-			httpClient,
-			baseURL+FriendServiceAcceptFriendProcedure,
-			connect.WithSchema(friendServiceMethods.ByName("AcceptFriend")),
-			connect.WithClientOptions(opts...),
-		),
-		removeFriend: connect.NewClient[v1.RemoveFriendRequest, v1.RemoveFriendResponse](
-			httpClient,
-			baseURL+FriendServiceRemoveFriendProcedure,
-			connect.WithSchema(friendServiceMethods.ByName("RemoveFriend")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// friendServiceClient implements FriendServiceClient.
-type friendServiceClient struct {
-	listFriends  *connect.Client[v1.ListFriendsRequest, v1.ListFriendsResponse]
-	addFriend    *connect.Client[v1.AddFriendRequest, v1.AddFriendResponse]
-	acceptFriend *connect.Client[v1.AcceptFriendRequest, v1.AcceptFriendResponse]
-	removeFriend *connect.Client[v1.RemoveFriendRequest, v1.RemoveFriendResponse]
-}
-
-// ListFriends calls mavio.cloud.v1.FriendService.ListFriends.
-func (c *friendServiceClient) ListFriends(ctx context.Context, req *v1.ListFriendsRequest) (*v1.ListFriendsResponse, error) {
-	response, err := c.listFriends.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AddFriend calls mavio.cloud.v1.FriendService.AddFriend.
-func (c *friendServiceClient) AddFriend(ctx context.Context, req *v1.AddFriendRequest) (*v1.AddFriendResponse, error) {
-	response, err := c.addFriend.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AcceptFriend calls mavio.cloud.v1.FriendService.AcceptFriend.
-func (c *friendServiceClient) AcceptFriend(ctx context.Context, req *v1.AcceptFriendRequest) (*v1.AcceptFriendResponse, error) {
-	response, err := c.acceptFriend.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RemoveFriend calls mavio.cloud.v1.FriendService.RemoveFriend.
-func (c *friendServiceClient) RemoveFriend(ctx context.Context, req *v1.RemoveFriendRequest) (*v1.RemoveFriendResponse, error) {
-	response, err := c.removeFriend.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewFriendServiceClient constructs a client for the mavio.cloud.v1.FriendService service. Multiple
+// service clients may share a single connect.Client.
+func NewFriendServiceClient(client *connect.Client) FriendServiceClient {
+	return &friendServiceClient{client: client}
 }
 
 // FriendServiceHandler is an implementation of the mavio.cloud.v1.FriendService service.
@@ -194,72 +134,217 @@ type FriendServiceHandler interface {
 	RemoveFriend(context.Context, *v1.RemoveFriendRequest) (*v1.RemoveFriendResponse, error)
 }
 
-// NewFriendServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewFriendServiceHandler(svc FriendServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	friendServiceMethods := v1.File_mavio_cloud_v1_home_proto.Services().ByName("FriendService").Methods()
-	friendServiceListFriendsHandler := connect.NewUnaryHandlerSimple(
-		FriendServiceListFriendsProcedure,
-		svc.ListFriends,
-		connect.WithSchema(friendServiceMethods.ByName("ListFriends")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterFriendServiceHandler registers svc as the mavio.cloud.v1.FriendService implementation on
+// server.
+func RegisterFriendServiceHandler(server *connect.Server, svc FriendServiceHandler) {
+	adapter := friendServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: friendServiceListFriendsSpec(), Handler: adapter.listFriends},
+		connect.Method{Spec: friendServiceAddFriendSpec(), Handler: adapter.addFriend},
+		connect.Method{Spec: friendServiceAcceptFriendSpec(), Handler: adapter.acceptFriend},
+		connect.Method{Spec: friendServiceRemoveFriendSpec(), Handler: adapter.removeFriend},
 	)
-	friendServiceAddFriendHandler := connect.NewUnaryHandlerSimple(
-		FriendServiceAddFriendProcedure,
-		svc.AddFriend,
-		connect.WithSchema(friendServiceMethods.ByName("AddFriend")),
-		connect.WithHandlerOptions(opts...),
-	)
-	friendServiceAcceptFriendHandler := connect.NewUnaryHandlerSimple(
-		FriendServiceAcceptFriendProcedure,
-		svc.AcceptFriend,
-		connect.WithSchema(friendServiceMethods.ByName("AcceptFriend")),
-		connect.WithHandlerOptions(opts...),
-	)
-	friendServiceRemoveFriendHandler := connect.NewUnaryHandlerSimple(
-		FriendServiceRemoveFriendProcedure,
-		svc.RemoveFriend,
-		connect.WithSchema(friendServiceMethods.ByName("RemoveFriend")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.cloud.v1.FriendService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case FriendServiceListFriendsProcedure:
-			friendServiceListFriendsHandler.ServeHTTP(w, r)
-		case FriendServiceAddFriendProcedure:
-			friendServiceAddFriendHandler.ServeHTTP(w, r)
-		case FriendServiceAcceptFriendProcedure:
-			friendServiceAcceptFriendHandler.ServeHTTP(w, r)
-		case FriendServiceRemoveFriendProcedure:
-			friendServiceRemoveFriendHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedFriendServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedFriendServiceHandler struct{}
 
 func (UnimplementedFriendServiceHandler) ListFriends(context.Context, *v1.ListFriendsRequest) (*v1.ListFriendsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.FriendService.ListFriends is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.FriendService.ListFriends is not implemented")
 }
 
 func (UnimplementedFriendServiceHandler) AddFriend(context.Context, *v1.AddFriendRequest) (*v1.AddFriendResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.FriendService.AddFriend is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.FriendService.AddFriend is not implemented")
 }
 
 func (UnimplementedFriendServiceHandler) AcceptFriend(context.Context, *v1.AcceptFriendRequest) (*v1.AcceptFriendResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.FriendService.AcceptFriend is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.FriendService.AcceptFriend is not implemented")
 }
 
 func (UnimplementedFriendServiceHandler) RemoveFriend(context.Context, *v1.RemoveFriendRequest) (*v1.RemoveFriendResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.FriendService.RemoveFriend is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.FriendService.RemoveFriend is not implemented")
 }
+
+type friendServiceClient struct {
+	client *connect.Client
+}
+
+func (c *friendServiceClient) ListFriends(ctx context.Context, req *v1.ListFriendsRequest) (*v1.ListFriendsResponse, error) {
+	var res v1.ListFriendsResponse
+	if err := c.client.CallUnary(ctx, friendServiceListFriendsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *friendServiceClient) AddFriend(ctx context.Context, req *v1.AddFriendRequest) (*v1.AddFriendResponse, error) {
+	var res v1.AddFriendResponse
+	if err := c.client.CallUnary(ctx, friendServiceAddFriendSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *friendServiceClient) AcceptFriend(ctx context.Context, req *v1.AcceptFriendRequest) (*v1.AcceptFriendResponse, error) {
+	var res v1.AcceptFriendResponse
+	if err := c.client.CallUnary(ctx, friendServiceAcceptFriendSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *friendServiceClient) RemoveFriend(ctx context.Context, req *v1.RemoveFriendRequest) (*v1.RemoveFriendResponse, error) {
+	var res v1.RemoveFriendResponse
+	if err := c.client.CallUnary(ctx, friendServiceRemoveFriendSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type friendServiceHandler struct{ svc FriendServiceHandler }
+
+func (h friendServiceHandler) listFriends(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListFriendsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListFriends(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h friendServiceHandler) addFriend(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AddFriendRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AddFriend(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h friendServiceHandler) acceptFriend(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AcceptFriendRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AcceptFriend(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h friendServiceHandler) removeFriend(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RemoveFriendRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RemoveFriend(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+var (
+	homeServiceGetHomeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_cloud_v1_home_proto.Services().ByName("HomeService").Methods().ByName("GetHome"),
+			Procedure:        HomeServiceGetHomeProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	homeServiceCreateHomeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_home_proto.Services().ByName("HomeService").Methods().ByName("CreateHome"),
+			Procedure:  HomeServiceCreateHomeProcedure,
+		}
+	})
+	homeServiceDissolveHomeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_home_proto.Services().ByName("HomeService").Methods().ByName("DissolveHome"),
+			Procedure:  HomeServiceDissolveHomeProcedure,
+		}
+	})
+	homeServiceInviteToHomeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_home_proto.Services().ByName("HomeService").Methods().ByName("InviteToHome"),
+			Procedure:  HomeServiceInviteToHomeProcedure,
+		}
+	})
+	homeServiceCancelHomeInvitationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_home_proto.Services().ByName("HomeService").Methods().ByName("CancelHomeInvitation"),
+			Procedure:  HomeServiceCancelHomeInvitationProcedure,
+		}
+	})
+	homeServiceAcceptHomeInvitationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_home_proto.Services().ByName("HomeService").Methods().ByName("AcceptHomeInvitation"),
+			Procedure:  HomeServiceAcceptHomeInvitationProcedure,
+		}
+	})
+	homeServiceDeclineHomeInvitationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_home_proto.Services().ByName("HomeService").Methods().ByName("DeclineHomeInvitation"),
+			Procedure:  HomeServiceDeclineHomeInvitationProcedure,
+		}
+	})
+	homeServiceLeaveHomeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_home_proto.Services().ByName("HomeService").Methods().ByName("LeaveHome"),
+			Procedure:  HomeServiceLeaveHomeProcedure,
+		}
+	})
+	homeServiceRemoveMemberSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_home_proto.Services().ByName("HomeService").Methods().ByName("RemoveMember"),
+			Procedure:  HomeServiceRemoveMemberProcedure,
+		}
+	})
+	homeServiceCreateManagedAccountSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_home_proto.Services().ByName("HomeService").Methods().ByName("CreateManagedAccount"),
+			Procedure:  HomeServiceCreateManagedAccountProcedure,
+		}
+	})
+	homeServiceUpdateManagedAccountSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_home_proto.Services().ByName("HomeService").Methods().ByName("UpdateManagedAccount"),
+			Procedure:  HomeServiceUpdateManagedAccountProcedure,
+		}
+	})
+	homeServiceConvertManagedAccountSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_home_proto.Services().ByName("HomeService").Methods().ByName("ConvertManagedAccount"),
+			Procedure:  HomeServiceConvertManagedAccountProcedure,
+		}
+	})
+	homeServiceSetPinSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_cloud_v1_home_proto.Services().ByName("HomeService").Methods().ByName("SetPin"),
+			Procedure:  HomeServiceSetPinProcedure,
+		}
+	})
+)
 
 // HomeServiceClient is a client for the mavio.cloud.v1.HomeService service.
 type HomeServiceClient interface {
@@ -301,231 +386,10 @@ type HomeServiceClient interface {
 	SetPin(context.Context, *v1.SetPinRequest) (*v1.SetPinResponse, error)
 }
 
-// NewHomeServiceClient constructs a client for the mavio.cloud.v1.HomeService service. By default,
-// it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and
-// sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC()
-// or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewHomeServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) HomeServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	homeServiceMethods := v1.File_mavio_cloud_v1_home_proto.Services().ByName("HomeService").Methods()
-	return &homeServiceClient{
-		getHome: connect.NewClient[v1.GetHomeRequest, v1.GetHomeResponse](
-			httpClient,
-			baseURL+HomeServiceGetHomeProcedure,
-			connect.WithSchema(homeServiceMethods.ByName("GetHome")),
-			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-			connect.WithClientOptions(opts...),
-		),
-		createHome: connect.NewClient[v1.CreateHomeRequest, v1.CreateHomeResponse](
-			httpClient,
-			baseURL+HomeServiceCreateHomeProcedure,
-			connect.WithSchema(homeServiceMethods.ByName("CreateHome")),
-			connect.WithClientOptions(opts...),
-		),
-		dissolveHome: connect.NewClient[v1.DissolveHomeRequest, v1.DissolveHomeResponse](
-			httpClient,
-			baseURL+HomeServiceDissolveHomeProcedure,
-			connect.WithSchema(homeServiceMethods.ByName("DissolveHome")),
-			connect.WithClientOptions(opts...),
-		),
-		inviteToHome: connect.NewClient[v1.InviteToHomeRequest, v1.InviteToHomeResponse](
-			httpClient,
-			baseURL+HomeServiceInviteToHomeProcedure,
-			connect.WithSchema(homeServiceMethods.ByName("InviteToHome")),
-			connect.WithClientOptions(opts...),
-		),
-		cancelHomeInvitation: connect.NewClient[v1.CancelHomeInvitationRequest, v1.CancelHomeInvitationResponse](
-			httpClient,
-			baseURL+HomeServiceCancelHomeInvitationProcedure,
-			connect.WithSchema(homeServiceMethods.ByName("CancelHomeInvitation")),
-			connect.WithClientOptions(opts...),
-		),
-		acceptHomeInvitation: connect.NewClient[v1.AcceptHomeInvitationRequest, v1.AcceptHomeInvitationResponse](
-			httpClient,
-			baseURL+HomeServiceAcceptHomeInvitationProcedure,
-			connect.WithSchema(homeServiceMethods.ByName("AcceptHomeInvitation")),
-			connect.WithClientOptions(opts...),
-		),
-		declineHomeInvitation: connect.NewClient[v1.DeclineHomeInvitationRequest, v1.DeclineHomeInvitationResponse](
-			httpClient,
-			baseURL+HomeServiceDeclineHomeInvitationProcedure,
-			connect.WithSchema(homeServiceMethods.ByName("DeclineHomeInvitation")),
-			connect.WithClientOptions(opts...),
-		),
-		leaveHome: connect.NewClient[v1.LeaveHomeRequest, v1.LeaveHomeResponse](
-			httpClient,
-			baseURL+HomeServiceLeaveHomeProcedure,
-			connect.WithSchema(homeServiceMethods.ByName("LeaveHome")),
-			connect.WithClientOptions(opts...),
-		),
-		removeMember: connect.NewClient[v1.RemoveMemberRequest, v1.RemoveMemberResponse](
-			httpClient,
-			baseURL+HomeServiceRemoveMemberProcedure,
-			connect.WithSchema(homeServiceMethods.ByName("RemoveMember")),
-			connect.WithClientOptions(opts...),
-		),
-		createManagedAccount: connect.NewClient[v1.CreateManagedAccountRequest, v1.CreateManagedAccountResponse](
-			httpClient,
-			baseURL+HomeServiceCreateManagedAccountProcedure,
-			connect.WithSchema(homeServiceMethods.ByName("CreateManagedAccount")),
-			connect.WithClientOptions(opts...),
-		),
-		updateManagedAccount: connect.NewClient[v1.UpdateManagedAccountRequest, v1.UpdateManagedAccountResponse](
-			httpClient,
-			baseURL+HomeServiceUpdateManagedAccountProcedure,
-			connect.WithSchema(homeServiceMethods.ByName("UpdateManagedAccount")),
-			connect.WithClientOptions(opts...),
-		),
-		convertManagedAccount: connect.NewClient[v1.ConvertManagedAccountRequest, v1.ConvertManagedAccountResponse](
-			httpClient,
-			baseURL+HomeServiceConvertManagedAccountProcedure,
-			connect.WithSchema(homeServiceMethods.ByName("ConvertManagedAccount")),
-			connect.WithClientOptions(opts...),
-		),
-		setPin: connect.NewClient[v1.SetPinRequest, v1.SetPinResponse](
-			httpClient,
-			baseURL+HomeServiceSetPinProcedure,
-			connect.WithSchema(homeServiceMethods.ByName("SetPin")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// homeServiceClient implements HomeServiceClient.
-type homeServiceClient struct {
-	getHome               *connect.Client[v1.GetHomeRequest, v1.GetHomeResponse]
-	createHome            *connect.Client[v1.CreateHomeRequest, v1.CreateHomeResponse]
-	dissolveHome          *connect.Client[v1.DissolveHomeRequest, v1.DissolveHomeResponse]
-	inviteToHome          *connect.Client[v1.InviteToHomeRequest, v1.InviteToHomeResponse]
-	cancelHomeInvitation  *connect.Client[v1.CancelHomeInvitationRequest, v1.CancelHomeInvitationResponse]
-	acceptHomeInvitation  *connect.Client[v1.AcceptHomeInvitationRequest, v1.AcceptHomeInvitationResponse]
-	declineHomeInvitation *connect.Client[v1.DeclineHomeInvitationRequest, v1.DeclineHomeInvitationResponse]
-	leaveHome             *connect.Client[v1.LeaveHomeRequest, v1.LeaveHomeResponse]
-	removeMember          *connect.Client[v1.RemoveMemberRequest, v1.RemoveMemberResponse]
-	createManagedAccount  *connect.Client[v1.CreateManagedAccountRequest, v1.CreateManagedAccountResponse]
-	updateManagedAccount  *connect.Client[v1.UpdateManagedAccountRequest, v1.UpdateManagedAccountResponse]
-	convertManagedAccount *connect.Client[v1.ConvertManagedAccountRequest, v1.ConvertManagedAccountResponse]
-	setPin                *connect.Client[v1.SetPinRequest, v1.SetPinResponse]
-}
-
-// GetHome calls mavio.cloud.v1.HomeService.GetHome.
-func (c *homeServiceClient) GetHome(ctx context.Context, req *v1.GetHomeRequest) (*v1.GetHomeResponse, error) {
-	response, err := c.getHome.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateHome calls mavio.cloud.v1.HomeService.CreateHome.
-func (c *homeServiceClient) CreateHome(ctx context.Context, req *v1.CreateHomeRequest) (*v1.CreateHomeResponse, error) {
-	response, err := c.createHome.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DissolveHome calls mavio.cloud.v1.HomeService.DissolveHome.
-func (c *homeServiceClient) DissolveHome(ctx context.Context, req *v1.DissolveHomeRequest) (*v1.DissolveHomeResponse, error) {
-	response, err := c.dissolveHome.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// InviteToHome calls mavio.cloud.v1.HomeService.InviteToHome.
-func (c *homeServiceClient) InviteToHome(ctx context.Context, req *v1.InviteToHomeRequest) (*v1.InviteToHomeResponse, error) {
-	response, err := c.inviteToHome.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CancelHomeInvitation calls mavio.cloud.v1.HomeService.CancelHomeInvitation.
-func (c *homeServiceClient) CancelHomeInvitation(ctx context.Context, req *v1.CancelHomeInvitationRequest) (*v1.CancelHomeInvitationResponse, error) {
-	response, err := c.cancelHomeInvitation.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// AcceptHomeInvitation calls mavio.cloud.v1.HomeService.AcceptHomeInvitation.
-func (c *homeServiceClient) AcceptHomeInvitation(ctx context.Context, req *v1.AcceptHomeInvitationRequest) (*v1.AcceptHomeInvitationResponse, error) {
-	response, err := c.acceptHomeInvitation.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeclineHomeInvitation calls mavio.cloud.v1.HomeService.DeclineHomeInvitation.
-func (c *homeServiceClient) DeclineHomeInvitation(ctx context.Context, req *v1.DeclineHomeInvitationRequest) (*v1.DeclineHomeInvitationResponse, error) {
-	response, err := c.declineHomeInvitation.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// LeaveHome calls mavio.cloud.v1.HomeService.LeaveHome.
-func (c *homeServiceClient) LeaveHome(ctx context.Context, req *v1.LeaveHomeRequest) (*v1.LeaveHomeResponse, error) {
-	response, err := c.leaveHome.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// RemoveMember calls mavio.cloud.v1.HomeService.RemoveMember.
-func (c *homeServiceClient) RemoveMember(ctx context.Context, req *v1.RemoveMemberRequest) (*v1.RemoveMemberResponse, error) {
-	response, err := c.removeMember.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// CreateManagedAccount calls mavio.cloud.v1.HomeService.CreateManagedAccount.
-func (c *homeServiceClient) CreateManagedAccount(ctx context.Context, req *v1.CreateManagedAccountRequest) (*v1.CreateManagedAccountResponse, error) {
-	response, err := c.createManagedAccount.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// UpdateManagedAccount calls mavio.cloud.v1.HomeService.UpdateManagedAccount.
-func (c *homeServiceClient) UpdateManagedAccount(ctx context.Context, req *v1.UpdateManagedAccountRequest) (*v1.UpdateManagedAccountResponse, error) {
-	response, err := c.updateManagedAccount.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ConvertManagedAccount calls mavio.cloud.v1.HomeService.ConvertManagedAccount.
-func (c *homeServiceClient) ConvertManagedAccount(ctx context.Context, req *v1.ConvertManagedAccountRequest) (*v1.ConvertManagedAccountResponse, error) {
-	response, err := c.convertManagedAccount.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// SetPin calls mavio.cloud.v1.HomeService.SetPin.
-func (c *homeServiceClient) SetPin(ctx context.Context, req *v1.SetPinRequest) (*v1.SetPinResponse, error) {
-	response, err := c.setPin.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
+// NewHomeServiceClient constructs a client for the mavio.cloud.v1.HomeService service. Multiple
+// service clients may share a single connect.Client.
+func NewHomeServiceClient(client *connect.Client) HomeServiceClient {
+	return &homeServiceClient{client: client}
 }
 
 // HomeServiceHandler is an implementation of the mavio.cloud.v1.HomeService service.
@@ -568,177 +432,344 @@ type HomeServiceHandler interface {
 	SetPin(context.Context, *v1.SetPinRequest) (*v1.SetPinResponse, error)
 }
 
-// NewHomeServiceHandler builds an HTTP handler from the service implementation. It returns the path
-// on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewHomeServiceHandler(svc HomeServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	homeServiceMethods := v1.File_mavio_cloud_v1_home_proto.Services().ByName("HomeService").Methods()
-	homeServiceGetHomeHandler := connect.NewUnaryHandlerSimple(
-		HomeServiceGetHomeProcedure,
-		svc.GetHome,
-		connect.WithSchema(homeServiceMethods.ByName("GetHome")),
-		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
-		connect.WithHandlerOptions(opts...),
+// RegisterHomeServiceHandler registers svc as the mavio.cloud.v1.HomeService implementation on
+// server.
+func RegisterHomeServiceHandler(server *connect.Server, svc HomeServiceHandler) {
+	adapter := homeServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: homeServiceGetHomeSpec(), Handler: adapter.getHome},
+		connect.Method{Spec: homeServiceCreateHomeSpec(), Handler: adapter.createHome},
+		connect.Method{Spec: homeServiceDissolveHomeSpec(), Handler: adapter.dissolveHome},
+		connect.Method{Spec: homeServiceInviteToHomeSpec(), Handler: adapter.inviteToHome},
+		connect.Method{Spec: homeServiceCancelHomeInvitationSpec(), Handler: adapter.cancelHomeInvitation},
+		connect.Method{Spec: homeServiceAcceptHomeInvitationSpec(), Handler: adapter.acceptHomeInvitation},
+		connect.Method{Spec: homeServiceDeclineHomeInvitationSpec(), Handler: adapter.declineHomeInvitation},
+		connect.Method{Spec: homeServiceLeaveHomeSpec(), Handler: adapter.leaveHome},
+		connect.Method{Spec: homeServiceRemoveMemberSpec(), Handler: adapter.removeMember},
+		connect.Method{Spec: homeServiceCreateManagedAccountSpec(), Handler: adapter.createManagedAccount},
+		connect.Method{Spec: homeServiceUpdateManagedAccountSpec(), Handler: adapter.updateManagedAccount},
+		connect.Method{Spec: homeServiceConvertManagedAccountSpec(), Handler: adapter.convertManagedAccount},
+		connect.Method{Spec: homeServiceSetPinSpec(), Handler: adapter.setPin},
 	)
-	homeServiceCreateHomeHandler := connect.NewUnaryHandlerSimple(
-		HomeServiceCreateHomeProcedure,
-		svc.CreateHome,
-		connect.WithSchema(homeServiceMethods.ByName("CreateHome")),
-		connect.WithHandlerOptions(opts...),
-	)
-	homeServiceDissolveHomeHandler := connect.NewUnaryHandlerSimple(
-		HomeServiceDissolveHomeProcedure,
-		svc.DissolveHome,
-		connect.WithSchema(homeServiceMethods.ByName("DissolveHome")),
-		connect.WithHandlerOptions(opts...),
-	)
-	homeServiceInviteToHomeHandler := connect.NewUnaryHandlerSimple(
-		HomeServiceInviteToHomeProcedure,
-		svc.InviteToHome,
-		connect.WithSchema(homeServiceMethods.ByName("InviteToHome")),
-		connect.WithHandlerOptions(opts...),
-	)
-	homeServiceCancelHomeInvitationHandler := connect.NewUnaryHandlerSimple(
-		HomeServiceCancelHomeInvitationProcedure,
-		svc.CancelHomeInvitation,
-		connect.WithSchema(homeServiceMethods.ByName("CancelHomeInvitation")),
-		connect.WithHandlerOptions(opts...),
-	)
-	homeServiceAcceptHomeInvitationHandler := connect.NewUnaryHandlerSimple(
-		HomeServiceAcceptHomeInvitationProcedure,
-		svc.AcceptHomeInvitation,
-		connect.WithSchema(homeServiceMethods.ByName("AcceptHomeInvitation")),
-		connect.WithHandlerOptions(opts...),
-	)
-	homeServiceDeclineHomeInvitationHandler := connect.NewUnaryHandlerSimple(
-		HomeServiceDeclineHomeInvitationProcedure,
-		svc.DeclineHomeInvitation,
-		connect.WithSchema(homeServiceMethods.ByName("DeclineHomeInvitation")),
-		connect.WithHandlerOptions(opts...),
-	)
-	homeServiceLeaveHomeHandler := connect.NewUnaryHandlerSimple(
-		HomeServiceLeaveHomeProcedure,
-		svc.LeaveHome,
-		connect.WithSchema(homeServiceMethods.ByName("LeaveHome")),
-		connect.WithHandlerOptions(opts...),
-	)
-	homeServiceRemoveMemberHandler := connect.NewUnaryHandlerSimple(
-		HomeServiceRemoveMemberProcedure,
-		svc.RemoveMember,
-		connect.WithSchema(homeServiceMethods.ByName("RemoveMember")),
-		connect.WithHandlerOptions(opts...),
-	)
-	homeServiceCreateManagedAccountHandler := connect.NewUnaryHandlerSimple(
-		HomeServiceCreateManagedAccountProcedure,
-		svc.CreateManagedAccount,
-		connect.WithSchema(homeServiceMethods.ByName("CreateManagedAccount")),
-		connect.WithHandlerOptions(opts...),
-	)
-	homeServiceUpdateManagedAccountHandler := connect.NewUnaryHandlerSimple(
-		HomeServiceUpdateManagedAccountProcedure,
-		svc.UpdateManagedAccount,
-		connect.WithSchema(homeServiceMethods.ByName("UpdateManagedAccount")),
-		connect.WithHandlerOptions(opts...),
-	)
-	homeServiceConvertManagedAccountHandler := connect.NewUnaryHandlerSimple(
-		HomeServiceConvertManagedAccountProcedure,
-		svc.ConvertManagedAccount,
-		connect.WithSchema(homeServiceMethods.ByName("ConvertManagedAccount")),
-		connect.WithHandlerOptions(opts...),
-	)
-	homeServiceSetPinHandler := connect.NewUnaryHandlerSimple(
-		HomeServiceSetPinProcedure,
-		svc.SetPin,
-		connect.WithSchema(homeServiceMethods.ByName("SetPin")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/mavio.cloud.v1.HomeService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case HomeServiceGetHomeProcedure:
-			homeServiceGetHomeHandler.ServeHTTP(w, r)
-		case HomeServiceCreateHomeProcedure:
-			homeServiceCreateHomeHandler.ServeHTTP(w, r)
-		case HomeServiceDissolveHomeProcedure:
-			homeServiceDissolveHomeHandler.ServeHTTP(w, r)
-		case HomeServiceInviteToHomeProcedure:
-			homeServiceInviteToHomeHandler.ServeHTTP(w, r)
-		case HomeServiceCancelHomeInvitationProcedure:
-			homeServiceCancelHomeInvitationHandler.ServeHTTP(w, r)
-		case HomeServiceAcceptHomeInvitationProcedure:
-			homeServiceAcceptHomeInvitationHandler.ServeHTTP(w, r)
-		case HomeServiceDeclineHomeInvitationProcedure:
-			homeServiceDeclineHomeInvitationHandler.ServeHTTP(w, r)
-		case HomeServiceLeaveHomeProcedure:
-			homeServiceLeaveHomeHandler.ServeHTTP(w, r)
-		case HomeServiceRemoveMemberProcedure:
-			homeServiceRemoveMemberHandler.ServeHTTP(w, r)
-		case HomeServiceCreateManagedAccountProcedure:
-			homeServiceCreateManagedAccountHandler.ServeHTTP(w, r)
-		case HomeServiceUpdateManagedAccountProcedure:
-			homeServiceUpdateManagedAccountHandler.ServeHTTP(w, r)
-		case HomeServiceConvertManagedAccountProcedure:
-			homeServiceConvertManagedAccountHandler.ServeHTTP(w, r)
-		case HomeServiceSetPinProcedure:
-			homeServiceSetPinHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedHomeServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedHomeServiceHandler struct{}
 
 func (UnimplementedHomeServiceHandler) GetHome(context.Context, *v1.GetHomeRequest) (*v1.GetHomeResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.HomeService.GetHome is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.HomeService.GetHome is not implemented")
 }
 
 func (UnimplementedHomeServiceHandler) CreateHome(context.Context, *v1.CreateHomeRequest) (*v1.CreateHomeResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.HomeService.CreateHome is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.HomeService.CreateHome is not implemented")
 }
 
 func (UnimplementedHomeServiceHandler) DissolveHome(context.Context, *v1.DissolveHomeRequest) (*v1.DissolveHomeResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.HomeService.DissolveHome is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.HomeService.DissolveHome is not implemented")
 }
 
 func (UnimplementedHomeServiceHandler) InviteToHome(context.Context, *v1.InviteToHomeRequest) (*v1.InviteToHomeResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.HomeService.InviteToHome is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.HomeService.InviteToHome is not implemented")
 }
 
 func (UnimplementedHomeServiceHandler) CancelHomeInvitation(context.Context, *v1.CancelHomeInvitationRequest) (*v1.CancelHomeInvitationResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.HomeService.CancelHomeInvitation is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.HomeService.CancelHomeInvitation is not implemented")
 }
 
 func (UnimplementedHomeServiceHandler) AcceptHomeInvitation(context.Context, *v1.AcceptHomeInvitationRequest) (*v1.AcceptHomeInvitationResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.HomeService.AcceptHomeInvitation is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.HomeService.AcceptHomeInvitation is not implemented")
 }
 
 func (UnimplementedHomeServiceHandler) DeclineHomeInvitation(context.Context, *v1.DeclineHomeInvitationRequest) (*v1.DeclineHomeInvitationResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.HomeService.DeclineHomeInvitation is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.HomeService.DeclineHomeInvitation is not implemented")
 }
 
 func (UnimplementedHomeServiceHandler) LeaveHome(context.Context, *v1.LeaveHomeRequest) (*v1.LeaveHomeResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.HomeService.LeaveHome is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.HomeService.LeaveHome is not implemented")
 }
 
 func (UnimplementedHomeServiceHandler) RemoveMember(context.Context, *v1.RemoveMemberRequest) (*v1.RemoveMemberResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.HomeService.RemoveMember is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.HomeService.RemoveMember is not implemented")
 }
 
 func (UnimplementedHomeServiceHandler) CreateManagedAccount(context.Context, *v1.CreateManagedAccountRequest) (*v1.CreateManagedAccountResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.HomeService.CreateManagedAccount is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.HomeService.CreateManagedAccount is not implemented")
 }
 
 func (UnimplementedHomeServiceHandler) UpdateManagedAccount(context.Context, *v1.UpdateManagedAccountRequest) (*v1.UpdateManagedAccountResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.HomeService.UpdateManagedAccount is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.HomeService.UpdateManagedAccount is not implemented")
 }
 
 func (UnimplementedHomeServiceHandler) ConvertManagedAccount(context.Context, *v1.ConvertManagedAccountRequest) (*v1.ConvertManagedAccountResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.HomeService.ConvertManagedAccount is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.HomeService.ConvertManagedAccount is not implemented")
 }
 
 func (UnimplementedHomeServiceHandler) SetPin(context.Context, *v1.SetPinRequest) (*v1.SetPinResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mavio.cloud.v1.HomeService.SetPin is not implemented"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.cloud.v1.HomeService.SetPin is not implemented")
+}
+
+type homeServiceClient struct {
+	client *connect.Client
+}
+
+func (c *homeServiceClient) GetHome(ctx context.Context, req *v1.GetHomeRequest) (*v1.GetHomeResponse, error) {
+	var res v1.GetHomeResponse
+	if err := c.client.CallUnary(ctx, homeServiceGetHomeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *homeServiceClient) CreateHome(ctx context.Context, req *v1.CreateHomeRequest) (*v1.CreateHomeResponse, error) {
+	var res v1.CreateHomeResponse
+	if err := c.client.CallUnary(ctx, homeServiceCreateHomeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *homeServiceClient) DissolveHome(ctx context.Context, req *v1.DissolveHomeRequest) (*v1.DissolveHomeResponse, error) {
+	var res v1.DissolveHomeResponse
+	if err := c.client.CallUnary(ctx, homeServiceDissolveHomeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *homeServiceClient) InviteToHome(ctx context.Context, req *v1.InviteToHomeRequest) (*v1.InviteToHomeResponse, error) {
+	var res v1.InviteToHomeResponse
+	if err := c.client.CallUnary(ctx, homeServiceInviteToHomeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *homeServiceClient) CancelHomeInvitation(ctx context.Context, req *v1.CancelHomeInvitationRequest) (*v1.CancelHomeInvitationResponse, error) {
+	var res v1.CancelHomeInvitationResponse
+	if err := c.client.CallUnary(ctx, homeServiceCancelHomeInvitationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *homeServiceClient) AcceptHomeInvitation(ctx context.Context, req *v1.AcceptHomeInvitationRequest) (*v1.AcceptHomeInvitationResponse, error) {
+	var res v1.AcceptHomeInvitationResponse
+	if err := c.client.CallUnary(ctx, homeServiceAcceptHomeInvitationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *homeServiceClient) DeclineHomeInvitation(ctx context.Context, req *v1.DeclineHomeInvitationRequest) (*v1.DeclineHomeInvitationResponse, error) {
+	var res v1.DeclineHomeInvitationResponse
+	if err := c.client.CallUnary(ctx, homeServiceDeclineHomeInvitationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *homeServiceClient) LeaveHome(ctx context.Context, req *v1.LeaveHomeRequest) (*v1.LeaveHomeResponse, error) {
+	var res v1.LeaveHomeResponse
+	if err := c.client.CallUnary(ctx, homeServiceLeaveHomeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *homeServiceClient) RemoveMember(ctx context.Context, req *v1.RemoveMemberRequest) (*v1.RemoveMemberResponse, error) {
+	var res v1.RemoveMemberResponse
+	if err := c.client.CallUnary(ctx, homeServiceRemoveMemberSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *homeServiceClient) CreateManagedAccount(ctx context.Context, req *v1.CreateManagedAccountRequest) (*v1.CreateManagedAccountResponse, error) {
+	var res v1.CreateManagedAccountResponse
+	if err := c.client.CallUnary(ctx, homeServiceCreateManagedAccountSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *homeServiceClient) UpdateManagedAccount(ctx context.Context, req *v1.UpdateManagedAccountRequest) (*v1.UpdateManagedAccountResponse, error) {
+	var res v1.UpdateManagedAccountResponse
+	if err := c.client.CallUnary(ctx, homeServiceUpdateManagedAccountSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *homeServiceClient) ConvertManagedAccount(ctx context.Context, req *v1.ConvertManagedAccountRequest) (*v1.ConvertManagedAccountResponse, error) {
+	var res v1.ConvertManagedAccountResponse
+	if err := c.client.CallUnary(ctx, homeServiceConvertManagedAccountSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *homeServiceClient) SetPin(ctx context.Context, req *v1.SetPinRequest) (*v1.SetPinResponse, error) {
+	var res v1.SetPinResponse
+	if err := c.client.CallUnary(ctx, homeServiceSetPinSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type homeServiceHandler struct{ svc HomeServiceHandler }
+
+func (h homeServiceHandler) getHome(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetHomeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetHome(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h homeServiceHandler) createHome(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateHomeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateHome(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h homeServiceHandler) dissolveHome(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DissolveHomeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DissolveHome(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h homeServiceHandler) inviteToHome(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.InviteToHomeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.InviteToHome(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h homeServiceHandler) cancelHomeInvitation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CancelHomeInvitationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CancelHomeInvitation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h homeServiceHandler) acceptHomeInvitation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AcceptHomeInvitationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AcceptHomeInvitation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h homeServiceHandler) declineHomeInvitation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeclineHomeInvitationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeclineHomeInvitation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h homeServiceHandler) leaveHome(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.LeaveHomeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.LeaveHome(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h homeServiceHandler) removeMember(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RemoveMemberRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RemoveMember(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h homeServiceHandler) createManagedAccount(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateManagedAccountRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateManagedAccount(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h homeServiceHandler) updateManagedAccount(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateManagedAccountRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateManagedAccount(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h homeServiceHandler) convertManagedAccount(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ConvertManagedAccountRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ConvertManagedAccount(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h homeServiceHandler) setPin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetPinRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetPin(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }
