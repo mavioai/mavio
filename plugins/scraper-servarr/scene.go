@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -206,7 +206,7 @@ func (p *plugin) GetSceneNumbering(ctx context.Context, req *pluginv1.GetSceneNu
 	}
 	var mappings []xemMapping
 	if err := p.getXEM(ctx, "/all", url.Values{"id": {strconv.Itoa(tvdbID)}, "origin": {"tvdb"}}, &mappings); err != nil {
-		return nil, connect.NewError(connect.CodeUnavailable, err)
+		return nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 	}
 	var episodes []*pluginv1.SceneNumbering
 	for _, m := range mappings {

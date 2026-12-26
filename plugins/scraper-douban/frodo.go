@@ -29,7 +29,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 )
 
 // The APIs' base URLs.
@@ -216,7 +216,7 @@ func (f *frodo) fetch(ctx context.Context, key string, ttl time.Duration, build 
 	until := f.until
 	f.mu.Unlock()
 	if now.Before(until) {
-		return nil, connect.NewError(connect.CodeUnavailable, fmt.Errorf("%w: cooling down until %s", errRateLimited, until.Format(time.RFC3339)))
+		return nil, connect.Errorf(connect.CodeUnavailable, "%v: cooling down until %s", errRateLimited, until.Format(time.RFC3339)).WithCause(errRateLimited)
 	}
 
 	req, err := build()
@@ -236,7 +236,7 @@ func (f *frodo) fetch(ctx context.Context, key string, ttl time.Duration, build 
 		if errors.Is(err, errRateLimited) {
 			wait := f.limited()
 			slog.WarnContext(ctx, "douban limits requests; cooling down", "request", key, "wait", wait)
-			return nil, connect.NewError(connect.CodeUnavailable, fmt.Errorf("%s: %w", key, err))
+			return nil, connect.Errorf(connect.CodeUnavailable, "%s: %v", key, err).WithCause(err)
 		}
 		return nil, fmt.Errorf("%s: %w", key, err)
 	}

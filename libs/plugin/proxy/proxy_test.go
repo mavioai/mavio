@@ -14,7 +14,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 )
@@ -223,7 +223,7 @@ func TestList(t *testing.T) {
 	if got, err := List(t.Context(), l, ""); err != nil || len(got) != 0 || l.asked != nil {
 		t.Errorf("List of none got = %v, %v, asked %v; want = nothing asked", got, err, l.asked)
 	}
-	l = &lister{err: connect.NewError(connect.CodePermissionDenied, nil)}
+	l = &lister{err: connect.NewError(connect.CodePermissionDenied, "")}
 	if _, err := List(t.Context(), l, "a"); connect.CodeOf(err) != connect.CodePermissionDenied {
 		t.Errorf("List denied got = %v, want = permission denied", err)
 	}

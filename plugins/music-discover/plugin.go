@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
@@ -47,10 +47,10 @@ var (
 
 func init() {
 	p := newPlugin()
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewDiscoveryProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewListProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewEventConsumerServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterDiscoveryProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterListProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterEventConsumerServiceHandler(guest.Server(), p)
 }
 
 type config struct {
@@ -90,7 +90,7 @@ func (p *plugin) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*
 	var cfg config
 	if req.GetConfigJson() != "" {
 		if err := json.Unmarshal([]byte(req.GetConfigJson()), &cfg); err != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("configuration: %w", err))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "configuration: %v", err).WithCause(err)
 		}
 	}
 	if strings.TrimSpace(cfg.Region) == "" {
@@ -182,7 +182,7 @@ func (p *plugin) Discover(ctx context.Context, req *pluginv1.DiscoverRequest) (*
 	case "lastfm_top_artists":
 		return p.lastfmChartArtists(ctx)
 	default:
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("unknown catalog %q", req.GetCatalog()))
+		return nil, connect.Errorf(connect.CodeNotFound, "unknown catalog %q", req.GetCatalog())
 	}
 }
 
@@ -440,11 +440,11 @@ func (p *plugin) SearchTitles(ctx context.Context, req *pluginv1.SearchTitlesReq
 }
 
 func (p *plugin) GetPerson(context.Context, *pluginv1.GetPersonRequest) (*pluginv1.GetPersonResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, fmt.Errorf("people not supported"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "people not supported")
 }
 
 func (p *plugin) GetCollection(context.Context, *pluginv1.GetCollectionRequest) (*pluginv1.GetCollectionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, fmt.Errorf("collections not supported"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "collections not supported")
 }
 
 func (p *plugin) ListSources(context.Context, *pluginv1.ListSourcesRequest) (*pluginv1.ListSourcesResponse, error) {
@@ -463,7 +463,7 @@ func (p *plugin) ListSources(context.Context, *pluginv1.ListSourcesRequest) (*pl
 
 func (p *plugin) FetchList(ctx context.Context, req *pluginv1.FetchListRequest) (*pluginv1.FetchListResponse, error) {
 	if req.GetSource() != "lb_fresh_releases" {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("unknown list source %q", req.GetSource()))
+		return nil, connect.Errorf(connect.CodeNotFound, "unknown list source %q", req.GetSource())
 	}
 	disc, err := p.listenBrainzFreshReleases(ctx)
 	if err != nil {

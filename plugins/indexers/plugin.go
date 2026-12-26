@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"log/slog"
 	"path/filepath"
@@ -11,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/libs/plugin/challenge"
@@ -222,10 +221,10 @@ func (p *plugin) Describe(context.Context, *pluginv1.DescribeRequest) (*pluginv1
 func (p *plugin) Configure(ctx context.Context, req *pluginv1.ConfigureRequest) (*pluginv1.ConfigureResponse, error) {
 	var c config
 	if err := json.Unmarshal([]byte(req.GetConfigJson()), &c); err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	if err := c.validate(); err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	var ids []string
 	for _, ic := range c.Indexers {
@@ -236,7 +235,7 @@ func (p *plugin) Configure(ctx context.Context, req *pluginv1.ConfigureRequest) 
 	if h != nil {
 		var err error
 		if proxies, err = proxy.List(ctx, h, ids...); err != nil {
-			return nil, connect.NewError(connect.CodeUnavailable, err)
+			return nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 		}
 	}
 	p.halt()
@@ -414,5 +413,5 @@ func (p *plugin) indexer(id string) (*configured, error) {
 			return c, nil
 		}
 	}
-	return nil, connect.NewError(connect.CodeNotFound, errors.New("unknown indexer "+id))
+	return nil, connect.NewError(connect.CodeNotFound, "unknown indexer "+id)
 }

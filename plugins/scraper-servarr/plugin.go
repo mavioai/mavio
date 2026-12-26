@@ -41,11 +41,11 @@ var shipped = func() *pluginv1.Manifest {
 
 func init() {
 	p := newPlugin()
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewMetadataProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewEpisodeListProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewDiscoveryProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewSceneMappingProviderServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterMetadataProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterEpisodeListProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterDiscoveryProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterSceneMappingProviderServiceHandler(guest.Server(), p)
 }
 
 // The services' base URLs.

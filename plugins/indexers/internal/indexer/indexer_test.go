@@ -12,7 +12,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/libs/plugin/challenge"
@@ -488,8 +488,8 @@ func TestSolveChallenge(t *testing.T) {
 		want   error
 	}{
 		{"no solver", nil, ErrCloudflare},
-		{"no solver plugin", &fakeSolver{err: connect.NewError(connect.CodeUnavailable, errors.New("no solver"))}, ErrCloudflare},
-		{"failed", &fakeSolver{err: connect.NewError(connect.CodeDeadlineExceeded, errors.New("timeout"))}, challenge.ErrUnsolved},
+		{"no solver plugin", &fakeSolver{err: connect.NewError(connect.CodeUnavailable, "no solver")}, ErrCloudflare},
+		{"failed", &fakeSolver{err: connect.NewError(connect.CodeDeadlineExceeded, "timeout")}, challenge.ErrUnsolved},
 		{"solved", &fakeSolver{agent: "Solved/1"}, nil},
 	} {
 		t.Run(tt.name, func(t *testing.T) {

@@ -28,8 +28,8 @@ func main() {
 	defer cancel()
 	p := newPlugin(ctx, log, Version, &http.Client{}, guest.HostClient)
 	defer p.close()
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewChallengeSolverServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterChallengeSolverServiceHandler(guest.Server(), p)
 	if err := process.Serve(ctx, ID); err != nil {
 		log.Error("serve", "err", err)
 		os.Exit(1)

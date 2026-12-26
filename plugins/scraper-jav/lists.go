@@ -3,13 +3,11 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
-	"fmt"
 	"regexp"
 	"strconv"
 	"strings"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/libs/core"
@@ -93,29 +91,29 @@ func (p *plugin) FetchList(ctx context.Context, req *pluginv1.FetchListRequest) 
 		sort = dmm.SortBestSelling
 	case listNew:
 	default:
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("unknown list %q", req.GetSource()))
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "unknown list %q", req.GetSource())
 	}
 	id := param(req, "id")
 	if filter != "" && id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("list without a FANZA ID"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "list without a FANZA ID")
 	}
 	offset := 0
 	if req.GetPage() != "" {
 		var err error
 		if offset, err = strconv.Atoi(req.GetPage()); err != nil || offset < 0 {
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("page %q", req.GetPage()))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "page %q", req.GetPage())
 		}
 	}
 	q := p.current()
 	if _, ok := q.sites[dmm.Config.Name]; !ok {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("DMM is disabled"))
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "DMM is disabled")
 	}
 	listed, more, err := dmm.List(ctx, q.sess, sort, filter, id, offset, listPage)
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
-		return nil, connect.NewError(connect.CodeUnavailable, err)
+		return nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 	}
 	noCompilations, noVR := param(req, "exclude_compilations") != "false", param(req, "exclude_vr") != "false"
 	out := pluginv1.FetchListResponse_builder{}.Build()

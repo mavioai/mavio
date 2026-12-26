@@ -1,10 +1,10 @@
 // Package guest is the plugin-side SDK. A plugin registers the Connect
-// handlers of the services it implements with Handle, and the runtime entry
+// handlers of the services it implements on Server(), and the runtime entry
 // point — guest/wasm or guest/process — serves them:
 //
 //	func init() {
-//		guest.Handle(pluginv1connect.NewPluginServiceHandler(&lifecycle{}))
-//		guest.Handle(pluginv1connect.NewMetadataProviderServiceHandler(&provider{}))
+//		pluginv1connect.RegisterPluginServiceHandler(guest.Server(), &lifecycle{})
+//		pluginv1connect.RegisterMetadataProviderServiceHandler(guest.Server(), &provider{})
 //	}
 //
 // The same handler code builds for both runtimes. A plugin declaring
@@ -16,6 +16,9 @@ import (
 	"net/http"
 	"os"
 	"sync"
+
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 
 	"github.com/mavioai/mavio/libs/plugin/internal/abi"
 	"github.com/mavioai/mavio/libs/plugin/internal/proc"
@@ -36,7 +39,9 @@ const (
 
 var (
 	mu         sync.RWMutex
+	server     = connect.NewServer()
 	mux        = http.NewServeMux()
+	mountOnce  sync.Once
 	httpClient = http.DefaultClient
 	hostClient = &http.Client{Transport: noHost{}}
 )
@@ -47,8 +52,13 @@ func (noHost) RoundTrip(*http.Request) (*http.Response, error) {
 	return nil, errors.New("guest: the host API is not available outside a Mavio host")
 }
 
-// Handle registers the handler for a path, in the form returned by the
-// generated New…ServiceHandler constructors.
+// Server returns the Connect server on which a plugin registers its
+// service handlers via the generated Register…ServiceHandler functions.
+func Server() *connect.Server {
+	return server
+}
+
+// Handle registers an HTTP handler for path.
 func Handle(path string, h http.Handler) {
 	mu.Lock()
 	defer mu.Unlock()
@@ -66,6 +76,11 @@ func HandleHTTP(h http.Handler) {
 
 // Handler returns the handler serving all registered services.
 func Handler() http.Handler {
+	mountOnce.Do(func() {
+		mu.Lock()
+		defer mu.Unlock()
+		connecthttp.Mount(mux, server)
+	})
 	mu.RLock()
 	defer mu.RUnlock()
 	return mux
@@ -90,6 +105,17 @@ func HostClient() *http.Client {
 	mu.RLock()
 	defer mu.RUnlock()
 	return hostClient
+}
+
+// HostConnectClient returns a Connect client targeting HostURL through
+// HostClient.
+func HostConnectClient(interceptors ...connect.ClientInterceptor) *connect.Client {
+	return ConnectClient(HostClient(), HostURL, interceptors...)
+}
+
+// ConnectClient returns a Connect client targeting baseURL through c.
+func ConnectClient(c connecthttp.HTTPClient, baseURL string, interceptors ...connect.ClientInterceptor) *connect.Client {
+	return connect.NewClient(connecthttp.NewTransport(c, baseURL), interceptors...)
 }
 
 // SetHostClient replaces the client returned by HostClient. Runtime entry

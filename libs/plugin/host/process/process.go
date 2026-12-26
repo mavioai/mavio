@@ -32,7 +32,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/plugin/internal/clients"
 	"github.com/mavioai/mavio/libs/plugin/internal/loglevel"
@@ -140,7 +140,7 @@ func Start(ctx context.Context, path string, m *pluginv1.Manifest, opts Options)
 		req = req.Clone(req.Context())
 		req.Header.Set("Authorization", proc.AuthScheme+p.token)
 		return h2.RoundTrip(req)
-	})}, "http://plugin", m, connect.WithInterceptors(p.waitReady()))
+	})}, "http://plugin", m, p.waitReady())
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_HTTP_HANDLER) {
 		p.routes = clients.Routes(roundTripper(func(req *http.Request) (*http.Response, error) {
 			req.Header.Set(proc.TokenHeader, p.token)
@@ -286,21 +286,21 @@ type roundTripper func(*http.Request) (*http.Response, error)
 func (f roundTripper) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
 // waitReady holds calls while the plugin is restarting.
-func (p *Plugin) waitReady() connect.UnaryInterceptorFunc {
-	return func(next connect.UnaryFunc) connect.UnaryFunc {
-		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
+func (p *Plugin) waitReady() connect.ClientInterceptor {
+	return func(next connect.ClientFunc) connect.ClientFunc {
+		return func(ctx context.Context, spec connect.Spec) (connect.ClientStream, error) {
 			p.mu.Lock()
 			ready, closing := p.ready, p.closing
 			p.mu.Unlock()
 			if closing {
-				return nil, connect.NewError(connect.CodeUnavailable, errors.New("plugin closed"))
+				return nil, connect.NewError(connect.CodeUnavailable, "plugin closed")
 			}
 			select {
 			case <-ready:
 			case <-ctx.Done():
 				return nil, ctx.Err()
 			}
-			return next(ctx, req)
+			return next(ctx, spec)
 		}
 	}
 }

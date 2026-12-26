@@ -16,7 +16,7 @@ import (
 	"strings"
 	"sync"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
@@ -39,8 +39,8 @@ var shipped = func() *pluginv1.Manifest {
 
 func main() {
 	p := newPlugin()
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewMediaSourceProviderServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterMediaSourceProviderServiceHandler(guest.Server(), p)
 	guest.HandleHTTP(p.httpHandler())
 	if err := process.Serve(context.Background(), shipped.GetId()); err != nil {
 		log.Fatal(err)
@@ -83,7 +83,7 @@ func (p *plugin) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*
 	var cfg config
 	if req.GetConfigJson() != "" {
 		if err := json.Unmarshal([]byte(req.GetConfigJson()), &cfg); err != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("configuration: %w", err))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "configuration: %v", err).WithCause(err)
 		}
 	}
 	p.mu.Lock()

@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -121,7 +121,7 @@ func (p *plugin) SearchSubtitles(ctx context.Context, req *pluginv1.SearchSubtit
 	}
 	wg.Wait()
 	if err := ctx.Err(); err != nil {
-		return nil, connect.NewError(connect.CodeCanceled, err)
+		return nil, connect.NewError(connect.CodeCanceled, err.Error()).WithCause(err)
 	}
 	return pluginv1.SearchSubtitlesResponse_builder{Subtitles: subs, Failures: failures}.Build(), nil
 }
@@ -154,7 +154,7 @@ func supported(def *provider.Definition, langs []provider.Language) []provider.L
 func (p *plugin) DownloadSubtitle(ctx context.Context, req *pluginv1.DownloadSubtitleRequest) (*pluginv1.DownloadSubtitleResponse, error) {
 	cp, err := p.lookup(req.GetProvider())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, err)
+		return nil, connect.NewError(connect.CodeFailedPrecondition, err.Error()).WithCause(err)
 	}
 	if st, ok := p.throttle.Throttled(cp.def.Name); ok {
 		return pluginv1.DownloadSubtitleResponse_builder{Failure: pluginv1.SubtitleProviderFailure_builder{
@@ -168,7 +168,7 @@ func (p *plugin) DownloadSubtitle(ctx context.Context, req *pluginv1.DownloadSub
 	f, err := cp.provider.Download(ctx, video(req.GetVideo()), req.GetId())
 	if err != nil {
 		if ctx.Err() != nil {
-			return nil, connect.NewError(connect.CodeCanceled, ctx.Err())
+			return nil, connect.NewError(connect.CodeCanceled, ctx.Err().Error())
 		}
 		return pluginv1.DownloadSubtitleResponse_builder{Failure: p.fail(ctx, cp.def, err)}.Build(), nil
 	}

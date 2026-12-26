@@ -32,9 +32,9 @@ func main() {
 		log.Error("start", "err", err)
 		os.Exit(1)
 	}
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewSubtitleProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewSubtitleTranslatorServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterSubtitleProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterSubtitleTranslatorServiceHandler(guest.Server(), p)
 	if err := process.Serve(ctx, ID); err != nil {
 		log.Error("serve", "err", err)
 		os.Exit(1)

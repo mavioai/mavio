@@ -3,7 +3,7 @@ module github.com/mavioai/mavio/plugins/speech
 go 1.27.5
 
 require (
-	connectrpc.com/connect v1.21.0
+	connectrpc.com/connect/v2 v2.2.0
 	github.com/anyascii/go v0.3.3
 	github.com/coder/websocket v1.8.17
 	github.com/ebitengine/purego v0.11.3

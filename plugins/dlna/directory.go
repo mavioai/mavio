@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/protobuf/proto"
 
@@ -110,11 +110,11 @@ type browser struct {
 
 func (p *plugin) newBrowser(r *http.Request) *browser {
 	c, set, info, _ := p.state()
-	client := hostClient(c.User, "")
+	client := guest.ConnectClient(hostClient(c.User, ""), guest.HostURL)
 	return &browser{
 		p: p, user: c.User, root: p.requestRoot(r), profile: set.Match(profile.Device{Header: r.Header}),
-		items: libraryv1connect.NewItemServiceClient(client, guest.HostURL),
-		libs:  libraryv1connect.NewLibraryServiceClient(client, guest.HostURL),
+		items: libraryv1connect.NewItemServiceClient(client),
+		libs:  libraryv1connect.NewLibraryServiceClient(client),
 		name:  p.friendlyName(c, info),
 	}
 }

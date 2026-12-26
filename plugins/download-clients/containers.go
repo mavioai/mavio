@@ -84,7 +84,7 @@ func (p *plugin) containers(ctx context.Context) map[string]*pluginv1.ContainerS
 	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	resp, err := pluginv1connect.NewHostServiceClient(p.host(), guest.HostURL).ListContainers(ctx, &pluginv1.ListContainersRequest{})
+	resp, err := pluginv1connect.NewHostServiceClient(guest.ConnectClient(p.host(), guest.HostURL)).ListContainers(ctx, &pluginv1.ListContainersRequest{})
 	if err != nil {
 		p.log.Warn("list container dependencies", "err", err)
 		return nil

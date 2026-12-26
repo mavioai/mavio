@@ -17,7 +17,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
@@ -42,12 +42,12 @@ const defaultAPIBase = "https://music.163.com"
 
 func init() {
 	p := newPlugin()
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewMetadataProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewDiscoveryProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewListProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewLyricsProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewMediaSourceProviderServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterMetadataProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterDiscoveryProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterListProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterLyricsProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterMediaSourceProviderServiceHandler(guest.Server(), p)
 	guest.HandleHTTP(p.httpHandler())
 }
 
@@ -79,7 +79,7 @@ func (p *plugin) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*
 	var cfg config
 	if req.GetConfigJson() != "" {
 		if err := json.Unmarshal([]byte(req.GetConfigJson()), &cfg); err != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("configuration: %w", err))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "configuration: %v", err).WithCause(err)
 		}
 	}
 	cfg.APIBase = strings.TrimSuffix(strings.TrimSpace(cfg.APIBase), "/")
@@ -348,7 +348,7 @@ func (p *plugin) fetchPlaylistTracks(ctx context.Context, playlistID string) ([]
 func (p *plugin) Discover(ctx context.Context, req *pluginv1.DiscoverRequest) (*pluginv1.DiscoverResponse, error) {
 	chart, ok := neteaseCharts[req.GetCatalog()]
 	if !ok {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("unknown catalog %q", req.GetCatalog()))
+		return nil, connect.Errorf(connect.CodeNotFound, "unknown catalog %q", req.GetCatalog())
 	}
 	tracks, err := p.fetchPlaylistTracks(ctx, chart.id)
 	if err != nil {
@@ -407,11 +407,11 @@ func (p *plugin) SearchTitles(ctx context.Context, req *pluginv1.SearchTitlesReq
 }
 
 func (p *plugin) GetPerson(context.Context, *pluginv1.GetPersonRequest) (*pluginv1.GetPersonResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, fmt.Errorf("people not supported"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "people not supported")
 }
 
 func (p *plugin) GetCollection(context.Context, *pluginv1.GetCollectionRequest) (*pluginv1.GetCollectionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, fmt.Errorf("collections not supported"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "collections not supported")
 }
 
 func (p *plugin) ListSources(context.Context, *pluginv1.ListSourcesRequest) (*pluginv1.ListSourcesResponse, error) {
@@ -483,7 +483,7 @@ func (p *plugin) SearchLyrics(ctx context.Context, req *pluginv1.SearchLyricsReq
 func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyricsRequest) (*pluginv1.DownloadLyricsResponse, error) {
 	id := strings.TrimSpace(req.GetId())
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("missing song id"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "missing song id")
 	}
 	raw, err := p.doGet(ctx, "/api/song/lyric?id="+url.QueryEscape(id)+"&lv=-1&tv=-1&rv=-1&yv=-1", "")
 	if err != nil {
@@ -502,7 +502,7 @@ func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyric
 	}
 	content := strings.TrimSpace(payload.LRC.Lyric)
 	if content == "" {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no lyrics found for %s", id))
+		return nil, connect.Errorf(connect.CodeNotFound, "no lyrics found for %s", id)
 	}
 	return pluginv1.DownloadLyricsResponse_builder{
 		Content: proto.String(content),

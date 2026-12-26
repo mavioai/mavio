@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -13,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
 
@@ -47,27 +46,27 @@ func (s *stream) start() time.Duration { return s.resp.GetStartPosition().AsDura
 // startStream starts playing an item for a profile, acting as a user and,
 // when set, a device.
 func (p *plugin) startStream(ctx context.Context, user, device, itemID string, prof *profile.Profile, start time.Duration) (*stream, error) {
-	client := hostClient(user, device)
-	got, err := libraryv1connect.NewItemServiceClient(client, guest.HostURL).GetItem(ctx, libraryv1.GetItemRequest_builder{Id: proto.String(itemID)}.Build())
+	client := guest.ConnectClient(hostClient(user, device), guest.HostURL)
+	got, err := libraryv1connect.NewItemServiceClient(client).GetItem(ctx, libraryv1.GetItemRequest_builder{Id: proto.String(itemID)}.Build())
 	if err != nil {
 		return nil, err
 	}
 	kind := mediaKind(got.GetItem().GetKind())
 	if kind != "video" && kind != "audio" || len(got.GetMediaSources()) == 0 {
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("%q is not playable", got.GetItem().GetName()))
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "%q is not playable", got.GetItem().GetName())
 	}
 	req := playbackv1.StartPlaybackRequest_builder{ItemId: proto.String(itemID), Capabilities: prof.ClientCapabilities()}
 	if start > 0 {
 		req.StartPosition = durationpb.New(start)
 	}
-	playbacks := playbackv1connect.NewPlaybackServiceClient(client, guest.HostURL)
+	playbacks := playbackv1connect.NewPlaybackServiceClient(client)
 	resp, err := playbacks.StartPlayback(ctx, req.Build())
 	if err != nil {
 		return nil, err
 	}
 	if strings.HasSuffix(resp.GetUrl(), ".m3u8") {
 		_, _ = playbacks.StopPlayback(ctx, playbackv1.StopPlaybackRequest_builder{PlaybackId: proto.String(resp.GetPlaybackId())}.Build())
-		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("profile %q streams HLS, which DLNA devices do not play", prof.Name))
+		return nil, connect.Errorf(connect.CodeFailedPrecondition, "profile %q streams HLS, which DLNA devices do not play", prof.Name)
 	}
 	ms := got.GetMediaSources()[0]
 	for _, m := range got.GetMediaSources() {
@@ -96,13 +95,13 @@ func (s *stream) stop(ctx context.Context, position time.Duration) error {
 	if position >= 0 {
 		req.Position = durationpb.New(position)
 	}
-	_, err := playbackv1connect.NewPlaybackServiceClient(hostClient(s.user, s.device), guest.HostURL).StopPlayback(ctx, req.Build())
+	_, err := playbackv1connect.NewPlaybackServiceClient(guest.ConnectClient(hostClient(s.user, s.device), guest.HostURL)).StopPlayback(ctx, req.Build())
 	return err
 }
 
 // report tells the server where a stream's playback is.
 func (s *stream) report(ctx context.Context, position time.Duration, paused bool) error {
-	_, err := playbackv1connect.NewPlaybackServiceClient(hostClient(s.user, s.device), guest.HostURL).ReportProgress(ctx,
+	_, err := playbackv1connect.NewPlaybackServiceClient(guest.ConnectClient(hostClient(s.user, s.device), guest.HostURL)).ReportProgress(ctx,
 		playbackv1.ReportProgressRequest_builder{
 			PlaybackId: proto.String(s.resp.GetPlaybackId()), Position: durationpb.New(max(position, 0)), Paused: proto.Bool(paused),
 		}.Build())

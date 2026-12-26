@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/libs/plugin/challenge"
@@ -170,7 +170,7 @@ func (p *plugin) hostService() hostService {
 		return p.api
 	}
 	if hc := p.hostClient(); hc != nil {
-		return pluginv1connect.NewHostServiceClient(hc, guest.HostURL)
+		return pluginv1connect.NewHostServiceClient(guest.ConnectClient(hc, guest.HostURL))
 	}
 	return nil
 }
@@ -191,10 +191,10 @@ func (p *plugin) network(ctx context.Context, c config) (web.Config, error) {
 	}
 	proxies, err := proxy.List(ctx, h, id)
 	if err != nil {
-		return w, connect.NewError(connect.CodeUnavailable, err)
+		return w, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 	}
 	if w.Proxy = proxies[id]; w.Proxy == nil {
-		return w, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("proxy %s: %w", id, proxy.ErrNotFound))
+		return w, connect.Errorf(connect.CodeFailedPrecondition, "proxy %s: %v", id, proxy.ErrNotFound)
 	}
 	return w, nil
 }
@@ -225,7 +225,7 @@ func (p *plugin) Describe(context.Context, *pluginv1.DescribeRequest) (*pluginv1
 func (p *plugin) Configure(ctx context.Context, req *pluginv1.ConfigureRequest) (*pluginv1.ConfigureResponse, error) {
 	var c config
 	if err := json.Unmarshal([]byte(req.GetConfigJson()), &c); err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	w, err := p.network(ctx, c)
 	if err != nil {
@@ -239,7 +239,7 @@ func (p *plugin) Configure(ctx context.Context, req *pluginv1.ConfigureRequest) 
 		// pitchers, but never through a challenge solver.
 		var err error
 		if solver, err = captcha.New(*c.Captcha, p.client(unsolved), p.log.With("captcha", c.Captcha.Service)); err != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("captcha: %w", err))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "captcha: %v", err).WithCause(err)
 		}
 	}
 	enabled, seen := map[string]*configured{}, map[string]bool{}
@@ -247,9 +247,9 @@ func (p *plugin) Configure(ctx context.Context, req *pluginv1.ConfigureRequest) 
 		def, ok := p.byName[pc.Name]
 		switch {
 		case !ok:
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("providers[%d]: unknown provider %q", i, pc.Name))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "providers[%d]: unknown provider %q", i, pc.Name)
 		case seen[pc.Name]:
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("providers[%d]: provider %q is repeated", i, pc.Name))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "providers[%d]: provider %q is repeated", i, pc.Name)
 		}
 		seen[pc.Name] = true
 		if !pc.Enabled {
@@ -290,9 +290,9 @@ func (p *plugin) configureTranslators(c config, w web.Config) (map[string]*confi
 		def, ok := p.translatorByName[tc.Name]
 		switch {
 		case !ok:
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("translators[%d]: unknown translator %q", i, tc.Name))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "translators[%d]: unknown translator %q", i, tc.Name)
 		case seen[tc.Name]:
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("translators[%d]: translator %q is repeated", i, tc.Name))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "translators[%d]: translator %q is repeated", i, tc.Name)
 		}
 		seen[tc.Name] = true
 		if !tc.Enabled {

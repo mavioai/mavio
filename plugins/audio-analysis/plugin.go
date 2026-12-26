@@ -13,7 +13,7 @@ import (
 	"slices"
 	"sync"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
@@ -36,9 +36,9 @@ var shipped = func() *pluginv1.Manifest {
 
 func main() {
 	p := newPlugin()
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewTaskRunnerServiceHandler(p))
-	guest.Handle(pluginv1connect.NewEventConsumerServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterTaskRunnerServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterEventConsumerServiceHandler(guest.Server(), p)
 	guest.HandleHTTP(p.httpHandler())
 	if err := process.Serve(context.Background(), shipped.GetId()); err != nil {
 		log.Fatal(err)
@@ -71,7 +71,7 @@ func (p *plugin) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*
 	var cfg config
 	if req.GetConfigJson() != "" {
 		if err := json.Unmarshal([]byte(req.GetConfigJson()), &cfg); err != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("configuration: %w", err))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "configuration: %v", err).WithCause(err)
 		}
 	}
 	if cfg.MaxConcurrency <= 0 {
@@ -93,7 +93,7 @@ func (p *plugin) Shutdown(context.Context, *pluginv1.ShutdownRequest) (*pluginv1
 
 func (p *plugin) RunTask(_ context.Context, req *pluginv1.RunTaskRequest) (*pluginv1.RunTaskResponse, error) {
 	if req.GetTaskId() != "analyze-embeddings" {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("unknown task %q", req.GetTaskId()))
+		return nil, connect.Errorf(connect.CodeNotFound, "unknown task %q", req.GetTaskId())
 	}
 	p.mu.RLock()
 	n := len(p.embeddings)

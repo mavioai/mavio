@@ -10,11 +10,10 @@ import (
 	"context"
 	_ "embed"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"sync"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
@@ -45,8 +44,8 @@ var defaultAPIKey = ""
 
 func init() {
 	p := &plugin{baseURL: defaultBaseURL}
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewMetadataProviderServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterMetadataProviderServiceHandler(guest.Server(), p)
 }
 
 // config is the plugin's configuration, as described by the manifest's
@@ -55,7 +54,7 @@ type config struct {
 	APIKey string `json:"api_key"`
 }
 
-var errUnconfigured = connect.NewError(connect.CodeFailedPrecondition, errors.New("no TheAudioDB API key is configured"))
+var errUnconfigured = connect.NewError(connect.CodeFailedPrecondition, "no TheAudioDB API key is configured")
 
 // plugin implements the lifecycle and metadata provider services.
 type plugin struct {
@@ -72,7 +71,7 @@ func (p *plugin) Describe(context.Context, *pluginv1.DescribeRequest) (*pluginv1
 func (p *plugin) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*pluginv1.ConfigureResponse, error) {
 	var cfg config
 	if err := json.Unmarshal([]byte(req.GetConfigJson()), &cfg); err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("configuration: %w", err))
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "configuration: %v", err).WithCause(err)
 	}
 	p.mu.Lock()
 	p.cfg = cfg

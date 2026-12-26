@@ -29,11 +29,11 @@ func main() {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	p := newPlugin(log, Version, guest.DataDir(), lazyHost{}, sites())
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewMetadataProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewImageProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewGenreProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewListProviderServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterMetadataProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterImageProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterGenreProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterListProviderServiceHandler(guest.Server(), p)
 	if err := process.Serve(ctx, ID); err != nil {
 		log.Error("serve", "err", err)
 		os.Exit(1)
@@ -44,7 +44,7 @@ func main() {
 type lazyHost struct{}
 
 func (lazyHost) client() pluginv1connect.HostServiceClient {
-	return pluginv1connect.NewHostServiceClient(guest.HostClient(), guest.HostURL)
+	return pluginv1connect.NewHostServiceClient(guest.HostConnectClient())
 }
 
 // ListProxies implements proxy.Lister.

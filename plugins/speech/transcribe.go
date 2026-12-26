@@ -10,8 +10,6 @@ import (
 	"context"
 	"encoding/binary"
 	"encoding/json"
-	"errors"
-	"fmt"
 	"io"
 	"log/slog"
 	"math"
@@ -24,7 +22,7 @@ import (
 	"time"
 	"unicode"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/mavioai/mavio/libs/plugin/guest"
@@ -360,12 +358,12 @@ func (t *transcriptionService) findEngine(id string) (engineConfig, map[string]a
 			return e, svc.values(e.Settings), nil
 		}
 	}
-	return engineConfig{}, nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no transcriber %q", id))
+	return engineConfig{}, nil, connect.Errorf(connect.CodeNotFound, "no transcriber %q", id)
 }
 
 func (t *transcriptionService) fetchAudio(ctx context.Context, audio *pluginv1.SpeechAudio) ([]byte, error) {
 	if audio == nil || audio.GetUrl() == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("audio url is required"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "audio url is required")
 	}
 	u := audio.GetUrl()
 	if strings.HasPrefix(u, "/") {
@@ -373,19 +371,19 @@ func (t *transcriptionService) fetchAudio(ctx context.Context, audio *pluginv1.S
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeUnavailable, fmt.Errorf("read the audio: %w", err))
+		return nil, connect.Errorf(connect.CodeUnavailable, "read the audio: %v", err).WithCause(err)
 	}
 	resp, err := t.host.Do(req)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeUnavailable, fmt.Errorf("read the audio: %w", err))
+		return nil, connect.Errorf(connect.CodeUnavailable, "read the audio: %v", err).WithCause(err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, connect.NewError(connect.CodeUnavailable, fmt.Errorf("read the audio: status %d", resp.StatusCode))
+		return nil, connect.Errorf(connect.CodeUnavailable, "read the audio: status %d", resp.StatusCode)
 	}
 	pcm, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeUnavailable, fmt.Errorf("read the audio: %w", err))
+		return nil, connect.Errorf(connect.CodeUnavailable, "read the audio: %v", err).WithCause(err)
 	}
 	if audio.HasLimit() && audio.GetLimit() != nil {
 		maxBytes := int(audio.GetLimit().AsDuration().Seconds()*sttRate) * sttBytesPerSample
@@ -402,11 +400,11 @@ func (t *transcriptionService) resolveSettings(ctx context.Context, eng engineCo
 	}
 	base, err := t.models.speaches.baseURL()
 	if err != nil {
-		return nil, connect.NewError(connect.CodeUnavailable, err)
+		return nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 	}
 	model := strSetting(settings, "model")
 	if !t.models.speaches.has(ctx, model) {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("the Whisper model %s is not downloaded", model))
+		return nil, connect.Errorf(connect.CodeFailedPrecondition, "the Whisper model %s is not downloaded", model)
 	}
 	return map[string]any{
 		"base_url":   base,
@@ -487,7 +485,7 @@ func buildTranscribeResponse(detected string, segments []timedSegment) *pluginv1
 func (t *transcriptionService) transcribeMLX(ctx context.Context, settings map[string]any, pcm []byte, language string, translate bool, prompt string, align bool, vadPCM []byte) (string, []timedSegment, error) {
 	model := strSetting(settings, "model")
 	if !t.models.mlx.modelReady(model) {
-		return "", nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("the MLX Whisper model %s is not downloaded", model))
+		return "", nil, connect.Errorf(connect.CodeFailedPrecondition, "the MLX Whisper model %s is not downloaded", model)
 	}
 	detected := ""
 	var out []timedSegment
@@ -502,7 +500,7 @@ func (t *transcriptionService) transcribeMLX(ctx context.Context, settings map[s
 		}
 		d, said, err := t.models.mlx.transcribePCM(ctx, model, chunk, language, translate, prompt, vadChunk)
 		if err != nil {
-			return "", nil, connect.NewError(connect.CodeUnavailable, err)
+			return "", nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 		}
 		if detected == "" {
 			detected = d
@@ -550,11 +548,11 @@ func (t *transcriptionService) DetectSpeechLanguage(ctx context.Context, req *pl
 	if eng.Service == mlxServiceName {
 		model := strSetting(settings, "model")
 		if !t.models.mlx.modelReady(model) {
-			return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("the MLX Whisper model %s is not downloaded", model))
+			return nil, connect.Errorf(connect.CodeFailedPrecondition, "the MLX Whisper model %s is not downloaded", model)
 		}
 		detected, _, err := t.models.mlx.transcribePCM(ctx, model, pcm, "", false, "", nil)
 		if err != nil {
-			return nil, connect.NewError(connect.CodeUnavailable, err)
+			return nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 		}
 		return pluginv1.DetectSpeechLanguageResponse_builder{
 			Language: new(tagOf(detected)),
@@ -650,7 +648,7 @@ func (t *transcriptionService) postTranscription(ctx context.Context, endpoint, 
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, &body)
 	if err != nil {
-		return 0, nil, connect.NewError(connect.CodeUnavailable, fmt.Errorf("transcription: %w", err))
+		return 0, nil, connect.Errorf(connect.CodeUnavailable, "transcription: %v", err).WithCause(err)
 	}
 	req.Header.Set("Content-Type", mw.FormDataContentType())
 	if apiKey != "" {
@@ -658,12 +656,12 @@ func (t *transcriptionService) postTranscription(ctx context.Context, endpoint, 
 	}
 	resp, err := t.cloud.Do(req)
 	if err != nil {
-		return 0, nil, connect.NewError(connect.CodeUnavailable, fmt.Errorf("transcription: %w", err))
+		return 0, nil, connect.Errorf(connect.CodeUnavailable, "transcription: %v", err).WithCause(err)
 	}
 	defer resp.Body.Close()
 	raw, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return resp.StatusCode, nil, connect.NewError(connect.CodeUnavailable, fmt.Errorf("transcription: %w", err))
+		return resp.StatusCode, nil, connect.Errorf(connect.CodeUnavailable, "transcription: %v", err).WithCause(err)
 	}
 	return resp.StatusCode, raw, nil
 }
@@ -685,7 +683,7 @@ func checkTranscriptionStatus(status int, raw []byte) error {
 	if len(snippet) > 200 {
 		snippet = snippet[:200]
 	}
-	return connect.NewError(code, fmt.Errorf("transcription: %d %s", status, snippet))
+	return connect.Errorf(code, "transcription: %d %s", status, snippet)
 }
 
 func parseVerboseSegments(body map[string]any, clipDur, offsetS float64) []timedSegment {

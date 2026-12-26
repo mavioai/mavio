@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -215,7 +215,7 @@ func (p *plugin) systemProxy(ctx context.Context) (map[string]*pluginv1.Proxy, e
 	}
 	proxies, err := proxy.List(ctx, h, proxy.SystemID)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeUnavailable, err)
+		return nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 	}
 	return proxies, nil
 }
@@ -229,7 +229,7 @@ const searchTimeout = 90 * time.Second
 func (p *plugin) SearchReleases(ctx context.Context, req *pluginv1.SearchReleasesRequest) (*pluginv1.SearchReleasesResponse, error) {
 	q, err := query(req)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	p.mu.RLock()
 	var targets []*configured
@@ -406,9 +406,9 @@ func (p *plugin) GetReleaseFile(ctx context.Context, req *pluginv1.GetReleaseFil
 	data, err := c.ix.Download(ctx, req.GetDownloadUrl())
 	if err != nil {
 		if errors.Is(err, indexer.ErrReleaseUnavailable) {
-			return nil, connect.NewError(connect.CodeNotFound, err)
+			return nil, connect.NewError(connect.CodeNotFound, err.Error()).WithCause(err)
 		}
-		return nil, connect.NewError(connect.CodeUnavailable, err)
+		return nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 	}
 	if bytes.HasPrefix(data, []byte("magnet:")) {
 		return pluginv1.GetReleaseFileResponse_builder{MagnetUrl: proto.String(string(data))}.Build(), nil

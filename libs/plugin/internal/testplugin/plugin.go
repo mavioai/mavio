@@ -79,7 +79,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/libs/plugin/guest"
@@ -94,27 +94,28 @@ const (
 )
 
 func init() {
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(&lifecycle{}))
-	guest.Handle(pluginv1connect.NewMetadataProviderServiceHandler(&provider{}))
-	guest.Handle(pluginv1connect.NewTaskRunnerServiceHandler(tasks{}))
-	guest.Handle(pluginv1connect.NewEventConsumerServiceHandler(consumer{}))
-	guest.Handle(pluginv1connect.NewDeviceControllerServiceHandler(devices{}))
-	guest.Handle(pluginv1connect.NewImageProviderServiceHandler(images{}))
-	guest.Handle(pluginv1connect.NewLocalMetadataServiceHandler(local{}))
-	guest.Handle(pluginv1connect.NewMetadataSaverServiceHandler(local{}))
-	guest.Handle(pluginv1connect.NewMetadataProcessorServiceHandler(processor{}))
-	guest.Handle(pluginv1connect.NewLyricsProviderServiceHandler(lyrics{}))
-	guest.Handle(pluginv1connect.NewResolverServiceHandler(resolver{}))
-	guest.Handle(pluginv1connect.NewIntroProviderServiceHandler(intros{}))
-	guest.Handle(pluginv1connect.NewImageGeneratorServiceHandler(generator{}))
-	guest.Handle(pluginv1connect.NewMediaSourceProviderServiceHandler(sources{}))
-	guest.Handle(pluginv1connect.NewPasswordResetServiceHandler(resets{}))
-	guest.Handle(pluginv1connect.NewEpisodeListProviderServiceHandler(episodes{}))
-	guest.Handle(pluginv1connect.NewDiscoveryProviderServiceHandler(discovery{}))
-	guest.Handle(pluginv1connect.NewSceneMappingProviderServiceHandler(scene{}))
-	guest.Handle(pluginv1connect.NewIndexerProviderServiceHandler(indexers{}))
-	guest.Handle(pluginv1connect.NewDownloadClientProviderServiceHandler(downloads{}))
-	guest.Handle(pluginv1connect.NewRatingsProviderServiceHandler(ratings{}))
+	s := guest.Server()
+	pluginv1connect.RegisterPluginServiceHandler(s, &lifecycle{})
+	pluginv1connect.RegisterMetadataProviderServiceHandler(s, &provider{})
+	pluginv1connect.RegisterTaskRunnerServiceHandler(s, tasks{})
+	pluginv1connect.RegisterEventConsumerServiceHandler(s, consumer{})
+	pluginv1connect.RegisterDeviceControllerServiceHandler(s, devices{})
+	pluginv1connect.RegisterImageProviderServiceHandler(s, images{})
+	pluginv1connect.RegisterLocalMetadataServiceHandler(s, local{})
+	pluginv1connect.RegisterMetadataSaverServiceHandler(s, local{})
+	pluginv1connect.RegisterMetadataProcessorServiceHandler(s, processor{})
+	pluginv1connect.RegisterLyricsProviderServiceHandler(s, lyrics{})
+	pluginv1connect.RegisterResolverServiceHandler(s, resolver{})
+	pluginv1connect.RegisterIntroProviderServiceHandler(s, intros{})
+	pluginv1connect.RegisterImageGeneratorServiceHandler(s, generator{})
+	pluginv1connect.RegisterMediaSourceProviderServiceHandler(s, sources{})
+	pluginv1connect.RegisterPasswordResetServiceHandler(s, resets{})
+	pluginv1connect.RegisterEpisodeListProviderServiceHandler(s, episodes{})
+	pluginv1connect.RegisterDiscoveryProviderServiceHandler(s, discovery{})
+	pluginv1connect.RegisterSceneMappingProviderServiceHandler(s, scene{})
+	pluginv1connect.RegisterIndexerProviderServiceHandler(s, indexers{})
+	pluginv1connect.RegisterDownloadClientProviderServiceHandler(s, downloads{})
+	pluginv1connect.RegisterRatingsProviderServiceHandler(s, ratings{})
 	routes := http.NewServeMux()
 	routes.HandleFunc("/echo", func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
@@ -319,7 +320,7 @@ func (indexers) SearchReleases(_ context.Context, req *pluginv1.SearchReleasesRe
 // GetReleaseFile serves "torrent".
 func (indexers) GetReleaseFile(_ context.Context, req *pluginv1.GetReleaseFileRequest) (*pluginv1.GetReleaseFileResponse, error) {
 	if req.GetIndexerId() != "test" {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("no such indexer"))
+		return nil, connect.NewError(connect.CodeNotFound, "no such indexer")
 	}
 	return pluginv1.GetReleaseFileResponse_builder{Data: []byte("torrent"), ContentType: proto.String("application/x-bittorrent")}.Build(), nil
 }
@@ -446,7 +447,7 @@ type devices struct{}
 
 func (devices) SendCommand(_ context.Context, req *pluginv1.SendCommandRequest) (*pluginv1.SendCommandResponse, error) {
 	if req.GetDeviceId() != "tv" || !req.GetCommand().HasPlay() {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("%s cannot do that for %s", req.GetDeviceId(), req.GetUserName()))
+		return nil, connect.Errorf(connect.CodeNotFound, "%s cannot do that for %s", req.GetDeviceId(), req.GetUserName())
 	}
 	return &pluginv1.SendCommandResponse{}, nil
 }
@@ -469,7 +470,7 @@ func (tasks) RunTask(_ context.Context, req *pluginv1.RunTaskRequest) (*pluginv1
 		time.Sleep(2 * time.Second)
 		return pluginv1.RunTaskResponse_builder{Message: proto.String("slept")}.Build(), nil
 	}
-	return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no task %s", req.GetTaskId()))
+	return nil, connect.Errorf(connect.CodeNotFound, "no task %s", req.GetTaskId())
 }
 
 var (
@@ -486,7 +487,7 @@ func (lifecycle) Describe(context.Context, *pluginv1.DescribeRequest) (*pluginv1
 
 func (lifecycle) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*pluginv1.ConfigureResponse, error) {
 	if strings.Contains(req.GetConfigJson(), "reject") {
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("configuration rejected"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "configuration rejected")
 	}
 	mu.Lock()
 	config = req.GetConfigJson()
@@ -525,7 +526,7 @@ func (provider) Search(ctx context.Context, req *pluginv1.SearchRequest) (*plugi
 	case strings.HasPrefix(name, "fetch:"):
 		resp, err := guest.HTTPClient().Get(strings.TrimPrefix(name, "fetch:"))
 		if err != nil {
-			return nil, connect.NewError(connect.CodePermissionDenied, err)
+			return nil, connect.NewError(connect.CodePermissionDenied, err.Error()).WithCause(err)
 		}
 		body, _ := io.ReadAll(resp.Body)
 		resp.Body.Close()
@@ -533,7 +534,7 @@ func (provider) Search(ctx context.Context, req *pluginv1.SearchRequest) (*plugi
 	case strings.HasPrefix(name, "host:"):
 		resp, err := guest.HostClient().Get(guest.HostURL + strings.TrimPrefix(name, "host:"))
 		if err != nil {
-			return nil, connect.NewError(connect.CodeUnavailable, err)
+			return nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 		}
 		body, _ := io.ReadAll(resp.Body)
 		resp.Body.Close()

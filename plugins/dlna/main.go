@@ -31,9 +31,9 @@ func main() {
 		log.Error("start", "err", err)
 		os.Exit(1)
 	}
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewEventConsumerServiceHandler(p))
-	guest.Handle(pluginv1connect.NewDeviceControllerServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterEventConsumerServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterDeviceControllerServiceHandler(guest.Server(), p)
 	guest.HandleHTTP(p.routes())
 	err = process.Serve(ctx, ID)
 	p.halt()

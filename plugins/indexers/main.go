@@ -29,7 +29,7 @@ func main() {
 	defer cancel()
 	host := func() hostService {
 		if c := guest.HostClient(); c != nil {
-			return pluginv1connect.NewHostServiceClient(c, guest.HostURL)
+			return pluginv1connect.NewHostServiceClient(guest.ConnectClient(c, guest.HostURL))
 		}
 		return nil
 	}
@@ -38,8 +38,8 @@ func main() {
 		log.Error("start", "err", err)
 		os.Exit(1)
 	}
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewIndexerProviderServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterIndexerProviderServiceHandler(guest.Server(), p)
 	err = process.Serve(ctx, ID)
 	p.halt()
 	if err != nil {

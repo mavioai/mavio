@@ -7,13 +7,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
 	"sync"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	ws "github.com/coder/websocket"
 
 	"github.com/mavioai/mavio/libs/plugin/guest"
@@ -119,9 +118,9 @@ func (s *speechState) pick(ctx context.Context, engines []engineConfig, kind map
 		what = "recognizer"
 	}
 	if id != "" {
-		return engineConfig{}, serviceDef{}, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("no %s %q is ready", what, id))
+		return engineConfig{}, serviceDef{}, connect.Errorf(connect.CodeFailedPrecondition, "no %s %q is ready", what, id)
 	}
-	return engineConfig{}, serviceDef{}, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("no %s is ready for %q", what, language))
+	return engineConfig{}, serviceDef{}, connect.Errorf(connect.CodeFailedPrecondition, "no %s is ready for %q", what, language)
 }
 
 func (s *speechState) missing(ctx context.Context) []modelRef {
@@ -235,11 +234,11 @@ func (s *sessionsService) servicesOf(ctx context.Context, req *pluginv1.OpenVoic
 	spec := sessionSpec{language: lang, hints: hints}
 	sttProc, err := sttDef.make(sttDef.values(rec.Settings), spec, s.speech.models)
 	if err != nil {
-		return sessionServices{}, connect.NewError(connect.CodeUnavailable, err)
+		return sessionServices{}, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 	}
 	ttsProc, err := ttsDef.make(ttsDef.values(voice.Settings), spec, s.speech.models)
 	if err != nil {
-		return sessionServices{}, connect.NewError(connect.CodeUnavailable, err)
+		return sessionServices{}, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 	}
 	return sessionServices{stt: sttProc, tts: ttsProc}, nil
 }
@@ -283,7 +282,7 @@ func (s *sessionsService) ListVoiceServices(ctx context.Context, _ *pluginv1.Lis
 
 func (s *sessionsService) OpenVoiceSession(_ context.Context, req *pluginv1.OpenVoiceSessionRequest) (*pluginv1.OpenVoiceSessionResponse, error) {
 	if req.GetSessionId() == "" || req.GetSessionToken() == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("a session needs its ID and token"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "a session needs its ID and token")
 	}
 	s.mu.Lock()
 	s.opened[req.GetSessionId()] = req
@@ -381,7 +380,7 @@ func newTasksService(speech *speechState, hostHTTP *http.Client, log *slog.Logge
 	}
 	var hostClient pluginv1connect.HostServiceClient
 	if hostHTTP != nil {
-		hostClient = pluginv1connect.NewHostServiceClient(hostHTTP, guest.HostURL)
+		hostClient = pluginv1connect.NewHostServiceClient(guest.ConnectClient(hostHTTP, guest.HostURL))
 	}
 	return &tasksService{speech: speech, host: hostClient, log: log}
 }
@@ -412,7 +411,7 @@ func (t *tasksService) reportProgress(ctx context.Context, fraction float64, sta
 
 func (t *tasksService) RunTask(ctx context.Context, req *pluginv1.RunTaskRequest) (*pluginv1.RunTaskResponse, error) {
 	if req.GetTaskId() != downloadTaskID {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no task %q", req.GetTaskId()))
+		return nil, connect.Errorf(connect.CodeNotFound, "no task %q", req.GetTaskId())
 	}
 	done, err := t.download(ctx, t.reportProgress)
 	if err != nil {
@@ -462,7 +461,7 @@ func newPlugin(ctx context.Context, o pluginOptions) (*pipecatPlugin, error) {
 	transcription := newTranscriptionService(o.host, nil, models, speech.catalog, speech.getConfig, log)
 	var hostClient pluginv1connect.HostServiceClient
 	if o.host != nil {
-		hostClient = pluginv1connect.NewHostServiceClient(o.host, guest.HostURL)
+		hostClient = pluginv1connect.NewHostServiceClient(guest.ConnectClient(o.host, guest.HostURL))
 	}
 	return &pipecatPlugin{
 		speech:        speech,
@@ -487,7 +486,7 @@ func (p *pipecatPlugin) Describe(_ context.Context, _ *pluginv1.DescribeRequest)
 func (p *pipecatPlugin) Configure(ctx context.Context, req *pluginv1.ConfigureRequest) (*pluginv1.ConfigureResponse, error) {
 	cfg, err := parseConfig(req.GetConfigJson(), p.speech.catalog)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("configuration: %w", err))
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "configuration: %v", err).WithCause(err)
 	}
 	p.speech.setConfig(cfg)
 	p.speech.models.speaches.refresh(ctx)

@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"golang.org/x/text/encoding"
 	"golang.org/x/text/encoding/htmlindex"
 

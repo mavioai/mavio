@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 )
@@ -108,14 +108,14 @@ func TestTransportUnsolved(t *testing.T) {
 		_, _ = io.WriteString(w, "<title>Just a moment...</title>")
 	}))
 	defer site.Close()
-	s := &solver{err: connect.NewError(connect.CodeDeadlineExceeded, nil)}
+	s := &solver{err: connect.NewError(connect.CodeDeadlineExceeded, "")}
 	_, err := (&http.Client{Transport: &Transport{Next: http.DefaultTransport, Solver: s}}).Get(site.URL)
 	if err == nil || !strings.Contains(err.Error(), ErrUnsolved.Error()) {
 		t.Errorf("got = %v, want = ErrUnsolved", err)
 	}
 	// Without a solver, or without a solver plugin, the challenge is
 	// returned.
-	for _, s := range []Solver{nil, &solver{err: connect.NewError(connect.CodeUnavailable, nil)}} {
+	for _, s := range []Solver{nil, &solver{err: connect.NewError(connect.CodeUnavailable, "")}} {
 		resp, err := (&http.Client{Transport: &Transport{Next: http.DefaultTransport, Solver: s}}).Get(site.URL)
 		if err != nil {
 			t.Fatalf("solver %v: got = %v, want = 503", s, err)

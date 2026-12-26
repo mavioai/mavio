@@ -2,12 +2,10 @@ package main
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"strconv"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -68,7 +66,7 @@ func (p *plugin) Discover(ctx context.Context, req *pluginv1.DiscoverRequest) (*
 		}
 	}
 	if c == nil {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("unknown catalog %q", req.GetCatalog()))
+		return nil, connect.Errorf(connect.CodeNotFound, "unknown catalog %q", req.GetCatalog())
 	}
 	if k := req.GetMediaKind(); k != pluginv1.MediaKind_MEDIA_KIND_UNSPECIFIED && k != pluginv1.MediaKind_MEDIA_KIND_MOVIE {
 		return pluginv1.DiscoverResponse_builder{Page: proto.Int32(1), TotalPages: proto.Int32(1), TotalResults: proto.Int32(0)}.Build(), nil
@@ -155,18 +153,18 @@ func (m radarrMovie) discovered() *pluginv1.DiscoveredTitle {
 // SearchTitles is not offered: searches go to providers searching TMDB,
 // as Seerr's do.
 func (p *plugin) SearchTitles(context.Context, *pluginv1.SearchTitlesRequest) (*pluginv1.SearchTitlesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scraper-servarr does not search titles"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "scraper-servarr does not search titles")
 }
 
 // GetPerson is not offered: people are told by providers knowing TMDB.
 func (p *plugin) GetPerson(context.Context, *pluginv1.GetPersonRequest) (*pluginv1.GetPersonResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scraper-servarr does not know people"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "scraper-servarr does not know people")
 }
 
 // GetCollection is not offered: collections are told by providers knowing
 // TMDB.
 func (p *plugin) GetCollection(context.Context, *pluginv1.GetCollectionRequest) (*pluginv1.GetCollectionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scraper-servarr does not know collections"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "scraper-servarr does not know collections")
 }
 
 // ListFilterValues lists no values: the catalogs take no filters with

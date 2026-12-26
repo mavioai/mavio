@@ -3,14 +3,13 @@ package main
 import (
 	"cmp"
 	"context"
-	"errors"
 	"fmt"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -184,7 +183,7 @@ func searchRelease(c *configured, r client.SearchResult, req *pluginv1.SearchRel
 // is its download.
 func (p *plugin) GetReleaseFile(_ context.Context, req *pluginv1.GetReleaseFileRequest) (*pluginv1.GetReleaseFileResponse, error) {
 	if _, ok := amule.ParseLink(req.GetDownloadUrl()); !ok {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("not an eD2k file link"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "not an eD2k file link")
 	}
 	return pluginv1.GetReleaseFileResponse_builder{Ed2KUrl: proto.String(req.GetDownloadUrl())}.Build(), nil
 }

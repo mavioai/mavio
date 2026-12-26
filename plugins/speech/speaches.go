@@ -42,7 +42,7 @@ func newSpeachesClient(hostHTTP *http.Client, address string, log *slog.Logger) 
 	}
 	var hostClient pluginv1connect.HostServiceClient
 	if hostHTTP != nil {
-		hostClient = pluginv1connect.NewHostServiceClient(hostHTTP, guest.HostURL)
+		hostClient = pluginv1connect.NewHostServiceClient(guest.ConnectClient(hostHTTP, guest.HostURL))
 	}
 	return &speachesClient{
 		host:       hostClient,

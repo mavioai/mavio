@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"github.com/Pi-in-Go/PiG/ai"
 	cm "github.com/Pi-in-Go/PiG/codemode"
 	"github.com/Pi-in-Go/PiG/durable"
@@ -201,7 +201,7 @@ func (p *agentPlugin) Describe(_ context.Context, _ *pluginv1.DescribeRequest) (
 func (p *agentPlugin) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*pluginv1.ConfigureResponse, error) {
 	cfg, err := parseConfig(req.GetConfigJson(), p.builtIn)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	providers := make([]*ai.ModelsProvider, 0, len(cfg.Providers))
 	nextCustom := make(map[string]bool, len(cfg.Providers))

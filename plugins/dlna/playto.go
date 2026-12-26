@@ -16,7 +16,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/libs/plugin/guest"
@@ -422,7 +422,7 @@ func (rs *renderers) publish(ctx context.Context) {
 }
 
 func setDevices(ctx context.Context, list []*pluginv1.Device) error {
-	host := pluginv1connect.NewHostServiceClient(guest.HostClient(), guest.HostURL)
+	host := pluginv1connect.NewHostServiceClient(guest.HostConnectClient())
 	_, err := host.SetDevices(ctx, pluginv1.SetDevicesRequest_builder{Devices: list}.Build())
 	return err
 }
@@ -446,7 +446,7 @@ func (p *plugin) SendCommand(ctx context.Context, req *pluginv1.SendCommandReque
 	p.mu.Unlock()
 	d, ok := rs.device(req.GetDeviceId())
 	if !ok {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no renderer %q", req.GetDeviceId()))
+		return nil, connect.Errorf(connect.CodeNotFound, "no renderer %q", req.GetDeviceId())
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -456,7 +456,7 @@ func (p *plugin) SendCommand(ctx context.Context, req *pluginv1.SendCommandReque
 	case cmd.HasPlay():
 		play := cmd.GetPlay()
 		if len(play.GetItemIds()) == 0 || int(play.GetStartIndex()) >= len(play.GetItemIds()) {
-			return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("no item to play"))
+			return nil, connect.NewError(connect.CodeInvalidArgument, "no item to play")
 		}
 		d.end(ctx, d.position)
 		d.queue, d.index = play.GetItemIds(), int(play.GetStartIndex())
@@ -468,11 +468,11 @@ func (p *plugin) SendCommand(ctx context.Context, req *pluginv1.SendCommandReque
 	case cmd.HasVolume():
 		err = d.volume(ctx, cmd.GetVolume())
 	default:
-		return nil, connect.NewError(connect.CodeUnimplemented, errors.New("DLNA renderers take no such command"))
+		return nil, connect.NewError(connect.CodeUnimplemented, "DLNA renderers take no such command")
 	}
 	if err != nil {
 		if _, ok := errors.AsType[*connect.Error](err); !ok {
-			err = connect.NewError(connect.CodeUnavailable, err)
+			err = connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 		}
 		return nil, err
 	}
@@ -564,7 +564,7 @@ func (d *renderer) gone() {
 
 func (d *renderer) playState(ctx context.Context, c pluginv1.PlayStateCommand) error {
 	if d.cur == nil && c != pluginv1.PlayStateCommand_PLAY_STATE_COMMAND_STOP {
-		return connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("%s plays nothing", d.name))
+		return connect.Errorf(connect.CodeFailedPrecondition, "%s plays nothing", d.name)
 	}
 	switch c {
 	case pluginv1.PlayStateCommand_PLAY_STATE_COMMAND_PAUSE:
@@ -590,21 +590,21 @@ func (d *renderer) playState(ctx context.Context, c pluginv1.PlayStateCommand) e
 			i = d.index - 1
 		}
 		if i < 0 || i >= len(d.queue) {
-			return connect.NewError(connect.CodeFailedPrecondition, errors.New("no such item in the queue"))
+			return connect.NewError(connect.CodeFailedPrecondition, "no such item in the queue")
 		}
 		user := d.cur.user
 		d.end(ctx, d.position)
 		d.index = i
 		return d.start(ctx, user, 0)
 	}
-	return connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("play state command %v", c))
+	return connect.Errorf(connect.CodeInvalidArgument, "play state command %v", c)
 }
 
 // seek moves the playback: renderers seek in files, transcodes start
 // again there.
 func (d *renderer) seek(ctx context.Context, position time.Duration) error {
 	if d.cur == nil {
-		return connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("%s plays nothing", d.name))
+		return connect.Errorf(connect.CodeFailedPrecondition, "%s plays nothing", d.name)
 	}
 	if d.cur.direct {
 		_, err := d.transportCall(ctx, "Seek", upnp.Arg{Name: "Unit", Value: "REL_TIME"}, upnp.Arg{Name: "Target", Value: clock(position)})
@@ -621,7 +621,7 @@ func (d *renderer) seek(ctx context.Context, position time.Duration) error {
 
 func (d *renderer) volume(ctx context.Context, v *pluginv1.Volume) error {
 	if d.rendering == "" {
-		return connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("%s has no volume control", d.name))
+		return connect.Errorf(connect.CodeFailedPrecondition, "%s has no volume control", d.name)
 	}
 	master := upnp.Arg{Name: "Channel", Value: "Master"}
 	if v.HasLevel() {

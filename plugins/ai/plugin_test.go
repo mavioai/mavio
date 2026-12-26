@@ -3,7 +3,9 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -16,7 +18,8 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/Pi-in-Go/PiG/ai"
 	"github.com/Pi-in-Go/PiG/durable/storage/sqlite/node"
 
@@ -54,10 +57,12 @@ func startTestPlugin(t *testing.T, providers []*ai.ModelsProvider, dataDir strin
 	if err != nil {
 		t.Fatalf("openPlugin: %v", err)
 	}
+	cs := connect.NewServer()
+	pluginv1connect.RegisterPluginServiceHandler(cs, p)
+	pluginv1connect.RegisterAiGatewayServiceHandler(cs, p.gateway)
+	pluginv1connect.RegisterAgentSessionServiceHandler(cs, p.sessions)
 	mux := http.NewServeMux()
-	mux.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	mux.Handle(pluginv1connect.NewAiGatewayServiceHandler(p.gateway))
-	mux.Handle(pluginv1connect.NewAgentSessionServiceHandler(p.sessions))
+	connecthttp.Mount(mux, cs)
 	var protocols http.Protocols
 	protocols.SetHTTP1(true)
 	protocols.SetUnencryptedHTTP2(true)
@@ -67,12 +72,13 @@ func startTestPlugin(t *testing.T, providers []*ai.ModelsProvider, dataDir strin
 	var clientProtocols http.Protocols
 	clientProtocols.SetUnencryptedHTTP2(true)
 	client := &http.Client{Transport: &http.Transport{Protocols: &clientProtocols}}
+	cc := connect.NewClient(connecthttp.NewTransport(client, srv.URL))
 	th := &testHarness{
 		plugin:    p,
 		server:    srv,
-		lifecycle: pluginv1connect.NewPluginServiceClient(client, srv.URL),
-		aiClient:  pluginv1connect.NewAiGatewayServiceClient(client, srv.URL),
-		agents:    pluginv1connect.NewAgentSessionServiceClient(client, srv.URL),
+		lifecycle: pluginv1connect.NewPluginServiceClient(cc),
+		aiClient:  pluginv1connect.NewAiGatewayServiceClient(cc),
+		agents:    pluginv1connect.NewAgentSessionServiceClient(cc),
 	}
 	t.Cleanup(func() { th.close(t) })
 	return th
@@ -298,16 +304,19 @@ func TestGatewayStreamsCompletions(t *testing.T) {
 	}
 	var texts []string
 	var done *pluginv1.CompleteAiResponse
-	for stream.Receive() {
-		ev := stream.Msg()
+	for {
+		ev, err := stream.Receive()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
 		if ev.HasText() {
 			texts = append(texts, ev.GetText())
 		} else if ev.HasDone() {
 			done = ev.GetDone()
 		}
-	}
-	if err := stream.Err(); err != nil {
-		t.Fatal(err)
 	}
 	if len(texts) <= 1 {
 		t.Errorf("len(texts) = %d, want > 1", len(texts))
@@ -321,9 +330,14 @@ func TestGatewayStreamsCompletions(t *testing.T) {
 
 	errStream, err := th.aiClient.StreamAi(ctx, pluginv1.StreamAiRequest_builder{Completion: comp}.Build())
 	if err == nil {
-		for errStream.Receive() {
+		for {
+			if _, err = errStream.Receive(); err != nil {
+				if errors.Is(err, io.EOF) {
+					err = nil
+				}
+				break
+			}
 		}
-		err = errStream.Err()
 	}
 	if got := errCode(err); got != connect.CodeUnavailable {
 		t.Errorf("error stream code = %v, want Unavailable", got)
@@ -480,14 +494,22 @@ func TestGatewayRelaysOAuthLogins(t *testing.T) {
 		t.Fatal(err)
 	}
 	var login *pluginv1.WatchAiLoginResponse
-	for watch.Receive() {
-		login = watch.Msg()
+	var watchErr error
+	for {
+		msg, err := watch.Receive()
+		if err != nil {
+			if !errors.Is(err, io.EOF) {
+				watchErr = err
+			}
+			break
+		}
+		login = msg
 		if login.GetPrompt() != nil {
 			break
 		}
 	}
 	if login == nil || login.GetPrompt() == nil {
-		t.Fatalf("expected prompt, err = %v", watch.Err())
+		t.Fatalf("expected prompt, err = %v", watchErr)
 	}
 	if login.GetState() != pluginv1.AiLoginState_AI_LOGIN_STATE_RUNNING {
 		t.Errorf("state = %v, want RUNNING", login.GetState())
@@ -519,11 +541,15 @@ func TestGatewayRelaysOAuthLogins(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for watch.Receive() {
-		login = watch.Msg()
-	}
-	if err := watch.Err(); err != nil {
-		t.Fatal(err)
+	for {
+		msg, err := watch.Receive()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		login = msg
 	}
 	if login.GetState() != pluginv1.AiLoginState_AI_LOGIN_STATE_SUCCEEDED {
 		t.Errorf("final state = %v, want SUCCEEDED", login.GetState())
@@ -531,9 +557,14 @@ func TestGatewayRelaysOAuthLogins(t *testing.T) {
 
 	missingWatch, err := th.aiClient.WatchAiLogin(ctx, pluginv1.WatchAiLoginRequest_builder{LoginId: new("missing")}.Build())
 	if err == nil {
-		for missingWatch.Receive() {
+		for {
+			if _, err = missingWatch.Receive(); err != nil {
+				if errors.Is(err, io.EOF) {
+					err = nil
+				}
+				break
+			}
 		}
-		err = missingWatch.Err()
 	}
 	if errCode(err) != connect.CodeNotFound {
 		t.Errorf("missing login code = %v, want NotFound", errCode(err))
@@ -575,8 +606,12 @@ func TestGatewayCancelsLogins(t *testing.T) {
 		t.Fatal(err)
 	}
 	var state pluginv1.AiLoginState
-	for watch.Receive() {
-		state = watch.Msg().GetState()
+	for {
+		msg, err := watch.Receive()
+		if err != nil {
+			break
+		}
+		state = msg.GetState()
 	}
 	if state != pluginv1.AiLoginState_AI_LOGIN_STATE_CANCELED {
 		t.Errorf("state = %v, want CANCELED", state)
@@ -599,8 +634,12 @@ func TestGatewayCancelsRunningLoginWhenAnotherStarts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for w1.Receive() {
-		if w1.Msg().GetPrompt() != nil {
+	for {
+		msg, err := w1.Receive()
+		if err != nil {
+			break
+		}
+		if msg.GetPrompt() != nil {
 			break
 		}
 	}
@@ -615,8 +654,12 @@ func TestGatewayCancelsRunningLoginWhenAnotherStarts(t *testing.T) {
 		t.Fatal(err)
 	}
 	var state1 pluginv1.AiLoginState
-	for w1End.Receive() {
-		state1 = w1End.Msg().GetState()
+	for {
+		msg, err := w1End.Receive()
+		if err != nil {
+			break
+		}
+		state1 = msg.GetState()
 	}
 	if state1 != pluginv1.AiLoginState_AI_LOGIN_STATE_CANCELED {
 		t.Errorf("first login state = %v, want CANCELED", state1)
@@ -628,8 +671,11 @@ func TestGatewayCancelsRunningLoginWhenAnotherStarts(t *testing.T) {
 	}
 	var state2 pluginv1.AiLoginState
 	answered := false
-	for w2.Receive() {
-		msg := w2.Msg()
+	for {
+		msg, err := w2.Receive()
+		if err != nil {
+			break
+		}
 		state2 = msg.GetState()
 		if !answered && msg.GetPrompt() != nil {
 			answered = true
@@ -877,16 +923,19 @@ func TestSessionsStreamAnswers(t *testing.T) {
 	}
 	var texts []string
 	var done *pluginv1.SendAgentMessageResponse
-	for stream.Receive() {
-		ev := stream.Msg()
+	for {
+		ev, err := stream.Receive()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
 		if ev.HasText() {
 			texts = append(texts, ev.GetText())
 		} else if ev.HasDone() {
 			done = ev.GetDone()
 		}
-	}
-	if err := stream.Err(); err != nil {
-		t.Fatal(err)
 	}
 	const want = "The capital of France is Paris."
 	if done == nil || done.GetAnswer().GetText() != want {
@@ -905,9 +954,14 @@ func TestSessionsStreamAnswers(t *testing.T) {
 		Message: pluginv1.SendAgentMessageRequest_builder{SessionId: new("nope"), Text: new("Hi")}.Build(),
 	}.Build())
 	if err == nil {
-		for miss.Receive() {
+		for {
+			if _, err = miss.Receive(); err != nil {
+				if errors.Is(err, io.EOF) {
+					err = nil
+				}
+				break
+			}
 		}
-		err = miss.Err()
 	}
 	if errCode(err) != connect.CodeNotFound {
 		t.Errorf("missing stream code = %v, want NotFound", errCode(err))
@@ -1003,8 +1057,12 @@ func startHostToolWatcher(t *testing.T, agents pluginv1connect.AgentSessionServi
 			return
 		}
 		defer stream.Close()
-		for stream.Receive() {
-			handle(stream.Msg().GetCall())
+		for {
+			msg, err := stream.Receive()
+			if err != nil {
+				break
+			}
+			handle(msg.GetCall())
 		}
 	}()
 	return func() {
@@ -1047,16 +1105,19 @@ func TestHostToolsMultiCallAnswer(t *testing.T) {
 	}
 	var texts []string
 	var done *pluginv1.SendAgentMessageResponse
-	for stream.Receive() {
-		ev := stream.Msg()
+	for {
+		ev, err := stream.Receive()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
 		if ev.HasText() {
 			texts = append(texts, ev.GetText())
 		} else if ev.HasDone() {
 			done = ev.GetDone()
 		}
-	}
-	if err := stream.Err(); err != nil {
-		t.Fatal(err)
 	}
 	const want = "Let me look.\n\nFound it.\n\nIt is in your library."
 	if done == nil || done.GetAnswer().GetText() != want {

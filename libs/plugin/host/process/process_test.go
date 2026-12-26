@@ -12,6 +12,8 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/libs/plugin/internal/proc"
@@ -60,7 +62,11 @@ func serveTCP(addr string) error {
 		return err
 	}
 	p := &tcpPlugin{done: make(chan struct{})}
-	path, h := pluginv1connect.NewPluginServiceHandler(p)
+	s := connect.NewServer()
+	pluginv1connect.RegisterPluginServiceHandler(s, p)
+	mux := http.NewServeMux()
+	connecthttp.Mount(mux, s)
+	path := "/" + pluginv1connect.PluginServiceName + "/"
 	token := proc.AuthScheme + os.Getenv(proc.EnvToken)
 	var protocols http.Protocols
 	protocols.SetUnencryptedHTTP2(true)
@@ -69,7 +75,7 @@ func serveTCP(addr string) error {
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}
-		h.ServeHTTP(w, r)
+		mux.ServeHTTP(w, r)
 	})}
 	go func() { _ = srv.Serve(ln) }()
 	if addr == "" {

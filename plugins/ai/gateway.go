@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"github.com/Pi-in-Go/PiG/ai"
 
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -38,7 +38,7 @@ var _ pluginv1connect.AiGatewayServiceHandler = (*gatewayService)(nil)
 func (g *gatewayService) provider(id string) (*ai.ModelsProvider, error) {
 	p := g.models.GetProvider(id)
 	if p == nil {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no AI provider %s", id))
+		return nil, connect.Errorf(connect.CodeNotFound, "no AI provider %s", id)
 	}
 	return p, nil
 }
@@ -50,7 +50,7 @@ func (g *gatewayService) ListAiProviders(ctx context.Context, _ *pluginv1.ListAi
 	for _, p := range all {
 		stored, err := g.credentials.Read(ctx, p.ID)
 		if err != nil && errors.Is(err, context.Canceled) {
-			return nil, connect.NewError(connect.CodeCanceled, err)
+			return nil, connect.NewError(connect.CodeCanceled, err.Error()).WithCause(err)
 		}
 		check, _ := g.models.CheckAuth(ctx, p.ID)
 
@@ -135,7 +135,7 @@ func (g *gatewayService) SetAiApiKey(ctx context.Context, req *pluginv1.SetAiApi
 		return nil, err
 	}
 	if p.Auth.APIKey == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("%s takes no API key", p.ID))
+		return nil, connect.Errorf(connect.CodeFailedPrecondition, "%s takes no API key", p.ID)
 	}
 	if req.GetKey() == "" {
 		stored, err := g.credentials.Read(ctx, p.ID)
@@ -171,7 +171,7 @@ func (g *gatewayService) StartAiLogin(_ context.Context, req *pluginv1.StartAiLo
 		return nil, err
 	}
 	if p.Auth.OAuth == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("%s has no OAuth login; set its API key", p.ID))
+		return nil, connect.Errorf(connect.CodeFailedPrecondition, "%s has no OAuth login; set its API key", p.ID)
 	}
 	loginID := g.logins.start(p.ID, ai.CredentialOAuth)
 	return pluginv1.StartAiLoginResponse_builder{LoginId: new(loginID)}.Build(), nil
@@ -180,7 +180,7 @@ func (g *gatewayService) StartAiLogin(_ context.Context, req *pluginv1.StartAiLo
 func (g *gatewayService) GetAiLogin(_ context.Context, req *pluginv1.GetAiLoginRequest) (*pluginv1.GetAiLoginResponse, error) {
 	v, ok := g.logins.get(req.GetLoginId())
 	if !ok {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no login %s", req.GetLoginId()))
+		return nil, connect.Errorf(connect.CodeNotFound, "no login %s", req.GetLoginId())
 	}
 	state, events, prompt, errMsg := protoLoginParts(v)
 	return pluginv1.GetAiLoginResponse_builder{
@@ -191,7 +191,7 @@ func (g *gatewayService) GetAiLogin(_ context.Context, req *pluginv1.GetAiLoginR
 	}.Build(), nil
 }
 
-func (g *gatewayService) WatchAiLogin(ctx context.Context, req *pluginv1.WatchAiLoginRequest, stream *connect.ServerStream[pluginv1.WatchAiLoginResponse]) error {
+func (g *gatewayService) WatchAiLogin(ctx context.Context, req *pluginv1.WatchAiLoginRequest, stream pluginv1connect.AiGatewayServiceWatchAiLoginServerStream) error {
 	found, err := g.logins.watch(ctx, req.GetLoginId(), func(v loginView) error {
 		state, events, prompt, errMsg := protoLoginParts(v)
 		return stream.Send(pluginv1.WatchAiLoginResponse_builder{
@@ -205,21 +205,21 @@ func (g *gatewayService) WatchAiLogin(ctx context.Context, req *pluginv1.WatchAi
 		return err
 	}
 	if !found {
-		return connect.NewError(connect.CodeNotFound, fmt.Errorf("no login %s", req.GetLoginId()))
+		return connect.Errorf(connect.CodeNotFound, "no login %s", req.GetLoginId())
 	}
 	return nil
 }
 
 func (g *gatewayService) AnswerAiLogin(_ context.Context, req *pluginv1.AnswerAiLoginRequest) (*pluginv1.AnswerAiLoginResponse, error) {
 	if !g.logins.answer(req.GetLoginId(), req.GetPromptId(), req.GetValue()) {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("login %s does not wait for prompt %s", req.GetLoginId(), req.GetPromptId()))
+		return nil, connect.Errorf(connect.CodeFailedPrecondition, "login %s does not wait for prompt %s", req.GetLoginId(), req.GetPromptId())
 	}
 	return &pluginv1.AnswerAiLoginResponse{}, nil
 }
 
 func (g *gatewayService) CancelAiLogin(_ context.Context, req *pluginv1.CancelAiLoginRequest) (*pluginv1.CancelAiLoginResponse, error) {
 	if !g.logins.cancel(req.GetLoginId()) {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no login %s", req.GetLoginId()))
+		return nil, connect.Errorf(connect.CodeNotFound, "no login %s", req.GetLoginId())
 	}
 	return &pluginv1.CancelAiLoginResponse{}, nil
 }
@@ -241,15 +241,15 @@ func (g *gatewayService) CompleteAi(ctx context.Context, req *pluginv1.CompleteA
 	}
 	answer := g.models.CompleteSimple(ctx, c.model, c.context, c.options)
 	if answer == nil {
-		return nil, connect.NewError(connect.CodeUnavailable, errors.New("the model returned no answer"))
+		return nil, connect.NewError(connect.CodeUnavailable, "the model returned no answer")
 	}
 	return buildCompletionResponse(req, answer)
 }
 
-func (g *gatewayService) StreamAi(ctx context.Context, req *pluginv1.StreamAiRequest, stream *connect.ServerStream[pluginv1.StreamAiResponse]) error {
+func (g *gatewayService) StreamAi(ctx context.Context, req *pluginv1.StreamAiRequest, stream pluginv1connect.AiGatewayServiceStreamAiServerStream) error {
 	comp := req.GetCompletion()
 	if comp == nil {
-		return connect.NewError(connect.CodeInvalidArgument, errors.New("completion is required"))
+		return connect.NewError(connect.CodeInvalidArgument, "completion is required")
 	}
 	c, err := buildCompletion(ctx, g.models, comp)
 	if err != nil {
@@ -274,7 +274,7 @@ func (g *gatewayService) StreamAi(ctx context.Context, req *pluginv1.StreamAiReq
 		}
 	}
 	if answer == nil {
-		return connect.NewError(connect.CodeUnavailable, errors.New("the model's answer ended early"))
+		return connect.NewError(connect.CodeUnavailable, "the model's answer ended early")
 	}
 	done, err := buildCompletionResponse(comp, answer)
 	if err != nil {
@@ -292,7 +292,7 @@ type completionSpec struct {
 func buildCompletion(ctx context.Context, models *ai.Models, req *pluginv1.CompleteAiRequest) (completionSpec, error) {
 	m := models.GetModel(req.GetProvider(), req.GetModel())
 	if m == nil {
-		return completionSpec{}, connect.NewError(connect.CodeNotFound, fmt.Errorf("no model %s/%s", req.GetProvider(), req.GetModel()))
+		return completionSpec{}, connect.Errorf(connect.CodeNotFound, "no model %s/%s", req.GetProvider(), req.GetModel())
 	}
 	nowMs := time.Now().UnixMilli()
 	msgs := make([]ai.Message, 0, len(req.GetMessages()))
@@ -318,10 +318,10 @@ func buildCompletion(ctx context.Context, models *ai.Models, req *pluginv1.Compl
 	if req.GetOutputSchema() != "" {
 		var params map[string]any
 		if err := json.Unmarshal([]byte(req.GetOutputSchema()), &params); err != nil {
-			return completionSpec{}, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("output_schema: %w", err))
+			return completionSpec{}, connect.Errorf(connect.CodeInvalidArgument, "output_schema: %v", err).WithCause(err)
 		}
 		if params == nil {
-			return completionSpec{}, connect.NewError(connect.CodeInvalidArgument, errors.New("output_schema: must be a JSON object"))
+			return completionSpec{}, connect.NewError(connect.CodeInvalidArgument, "output_schema: must be a JSON object")
 		}
 		tool := ai.ToolSchema{
 			Name:        outputTool,
@@ -348,7 +348,7 @@ func buildCompletion(ctx context.Context, models *ai.Models, req *pluginv1.Compl
 		return completionSpec{}, connectErrorFrom(err)
 	}
 	if check == nil {
-		return completionSpec{}, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("no credential for %s", m.ProviderMeta.ProviderID))
+		return completionSpec{}, connect.Errorf(connect.CodeUnauthenticated, "no credential for %s", m.ProviderMeta.ProviderID)
 	}
 	opts := ai.StreamOptions{
 		Signal: ctx,
@@ -383,7 +383,7 @@ func buildCompletionResponse(req *pluginv1.CompleteAiRequest, answer *ai.Assista
 			if err != nil {
 				raw, err = json.Marshal(tc.Arguments)
 				if err != nil {
-					return nil, connect.NewError(connect.CodeUnknown, fmt.Errorf("encode tool output: %w", err))
+					return nil, connect.Errorf(connect.CodeUnknown, "encode tool output: %v", err).WithCause(err)
 				}
 			}
 			outputJSON = string(raw)
@@ -395,11 +395,11 @@ func buildCompletionResponse(req *pluginv1.CompleteAiRequest, answer *ai.Assista
 			trimmed := codeFencePattern.ReplaceAllString(txt, "")
 			var parsed any
 			if err := json.Unmarshal([]byte(trimmed), &parsed); err != nil {
-				return nil, connect.NewError(connect.CodeUnknown, errors.New("the model did not answer with the output schema"))
+				return nil, connect.NewError(connect.CodeUnknown, "the model did not answer with the output schema")
 			}
 			norm, err := json.Marshal(parsed)
 			if err != nil {
-				return nil, connect.NewError(connect.CodeUnknown, errors.New("the model did not answer with the output schema"))
+				return nil, connect.NewError(connect.CodeUnknown, "the model did not answer with the output schema")
 			}
 			outputJSON = string(norm)
 		}
@@ -418,15 +418,15 @@ func completionFailure(m *ai.AssistantMessage) error {
 		msg = fmt.Sprintf("the model stopped: %s", m.StopReason)
 	}
 	if m.StopReason == ai.StopReasonAborted {
-		return connect.NewError(connect.CodeCanceled, errors.New(msg))
+		return connect.NewError(connect.CodeCanceled, msg)
 	}
 	if ai.IsContextOverflow(*m, 0) {
-		return connect.NewError(connect.CodeInvalidArgument, errors.New(msg))
+		return connect.NewError(connect.CodeInvalidArgument, msg)
 	}
 	if ai.IsRetryableAssistantError(*m) {
-		return connect.NewError(connect.CodeUnavailable, errors.New(msg))
+		return connect.NewError(connect.CodeUnavailable, msg)
 	}
-	return connect.NewError(connect.CodeUnknown, errors.New(msg))
+	return connect.NewError(connect.CodeUnknown, msg)
 }
 
 func assistantText(m *ai.AssistantMessage) string {
@@ -609,7 +609,7 @@ func connectErrorFrom(err error) error {
 		return ce
 	}
 	if errors.Is(err, context.Canceled) {
-		return connect.NewError(connect.CodeCanceled, err)
+		return connect.NewError(connect.CodeCanceled, err.Error()).WithCause(err)
 	}
-	return connect.NewError(connect.CodeUnknown, err)
+	return connect.NewError(connect.CodeUnknown, err.Error()).WithCause(err)
 }

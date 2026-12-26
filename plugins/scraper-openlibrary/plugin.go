@@ -39,8 +39,8 @@ const (
 
 func init() {
 	p := &plugin{baseURL: defaultBaseURL, coversURL: defaultCoversURL}
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewMetadataProviderServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterMetadataProviderServiceHandler(guest.Server(), p)
 }
 
 // plugin implements the lifecycle and metadata provider services.

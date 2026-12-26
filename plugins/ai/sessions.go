@@ -7,7 +7,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"maps"
@@ -17,7 +16,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"github.com/Pi-in-Go/PiG/ai"
 	"github.com/Pi-in-Go/PiG/chord"
 	"github.com/Pi-in-Go/PiG/durable"
@@ -202,18 +201,18 @@ func (s *sessionsService) find(ctx context.Context, id string) (sessionInfo, har
 	}
 	info, ok := idx[id]
 	if !ok {
-		return sessionInfo{}, nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no agent session %s", id))
+		return sessionInfo{}, nil, connect.Errorf(connect.CodeNotFound, "no agent session %s", id)
 	}
 	convID, err := parseConversationID(id)
 	if err != nil {
-		return sessionInfo{}, nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no agent session %s", id))
+		return sessionInfo{}, nil, connect.Errorf(connect.CodeNotFound, "no agent session %s", id)
 	}
 	conv, err := s.harness.Conversation(ctx, convID)
 	if err != nil {
 		return sessionInfo{}, nil, connectErrorFrom(err)
 	}
 	if conv == nil {
-		return sessionInfo{}, nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no agent session %s", id))
+		return sessionInfo{}, nil, connect.Errorf(connect.CodeNotFound, "no agent session %s", id)
 	}
 	return info, conv, nil
 }
@@ -224,7 +223,7 @@ func (s *sessionsService) open(ctx context.Context, id string) (sessionInfo, har
 		return sessionInfo{}, nil, err
 	}
 	if info.Ended {
-		return sessionInfo{}, nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("agent session %s has ended", id))
+		return sessionInfo{}, nil, connect.Errorf(connect.CodeFailedPrecondition, "agent session %s has ended", id)
 	}
 	return info, conv, nil
 }
@@ -338,10 +337,10 @@ func (s *sessionsService) answer(ctx context.Context, id string, conv harness.Co
 				})
 			}
 		}
-		return nil, connect.NewError(connect.CodeUnavailable, fmt.Errorf("the model did not answer: %s", why))
+		return nil, connect.Errorf(connect.CodeUnavailable, "the model did not answer: %s", why)
 	}
 	if settled.Answer == nil {
-		return nil, connect.NewError(connect.CodeInternal, errors.New("the answer is missing"))
+		return nil, connect.NewError(connect.CodeInternal, "the answer is missing")
 	}
 	rawEntry, err := conv.Commit(bg, func(tx durable.Tx) (any, error) {
 		return durable.TxEntry(tx, durable.AssistantEntry, *settled.Answer)
@@ -357,7 +356,7 @@ func (s *sessionsService) answer(ctx context.Context, id string, conv harness.Co
 		}
 	}
 	if ans == nil {
-		return nil, connect.NewError(connect.CodeInternal, errors.New("the answer is missing"))
+		return nil, connect.NewError(connect.CodeInternal, "the answer is missing")
 	}
 	var said []ai.AssistantMessage
 	if settled.Entry != nil {
@@ -442,10 +441,10 @@ func (s *sessionsService) consolidate(ctx context.Context, id string) error {
 func (s *sessionsService) CreateAgentSession(ctx context.Context, req *pluginv1.CreateAgentSessionRequest) (*pluginv1.CreateAgentSessionResponse, error) {
 	tools := convertHostTools(req.GetTools())
 	if err := checkTools(tools); err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	if req.GetMemory() && req.GetOwner() == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("memory needs an owner"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "memory needs an owner")
 	}
 	exts := make([]*durable.Extension, 0, 3)
 	if len(tools) > 0 {
@@ -460,7 +459,7 @@ func (s *sessionsService) CreateAgentSession(ctx context.Context, req *pluginv1.
 	}
 	if req.GetCodeMode() {
 		if s.codemode == nil {
-			return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("code mode is not available"))
+			return nil, connect.NewError(connect.CodeFailedPrecondition, "code mode is not available")
 		}
 		exts = append(exts, s.codemode)
 	}
@@ -594,7 +593,7 @@ func (s *sessionsService) GetAgentSession(_ context.Context, req *pluginv1.GetAg
 	}
 	convID, err := parseConversationID(req.GetId())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeNotFound, err)
+		return nil, connect.NewError(connect.CodeNotFound, err.Error()).WithCause(err)
 	}
 	unanswered, err := durable.Snapshot(bg, s.harness, unansweredDoc, convID)
 	if err != nil {
@@ -631,10 +630,10 @@ func (s *sessionsService) SendAgentMessage(ctx context.Context, req *pluginv1.Se
 	return s.answer(ctx, req.GetSessionId(), conv, settled)
 }
 
-func (s *sessionsService) StreamAgentMessage(ctx context.Context, req *pluginv1.StreamAgentMessageRequest, stream *connect.ServerStream[pluginv1.StreamAgentMessageResponse]) error {
+func (s *sessionsService) StreamAgentMessage(ctx context.Context, req *pluginv1.StreamAgentMessageRequest, stream pluginv1connect.AgentSessionServiceStreamAgentMessageServerStream) error {
 	msg := req.GetMessage()
 	if msg == nil {
-		return connect.NewError(connect.CodeInvalidArgument, errors.New("message is required"))
+		return connect.NewError(connect.CodeInvalidArgument, "message is required")
 	}
 	conv, sub, settle, err := s.submit(ctx, msg)
 	if err != nil {
@@ -643,7 +642,7 @@ func (s *sessionsService) StreamAgentMessage(ctx context.Context, req *pluginv1.
 	convID, err := parseConversationID(msg.GetSessionId())
 	if err != nil {
 		settle()
-		return connect.NewError(connect.CodeNotFound, err)
+		return connect.NewError(connect.CodeNotFound, err.Error()).WithCause(err)
 	}
 
 	watch, err := durable.WatchDoc(ctx, s.harness, harness.LiveDoc, convID)
@@ -755,7 +754,7 @@ func (s *sessionsService) StreamAgentMessage(ctx context.Context, req *pluginv1.
 			}
 			return stream.Send(pluginv1.StreamAgentMessageResponse_builder{Done: res.resp}.Build())
 		case <-ctx.Done():
-			return connect.NewError(connect.CodeCanceled, ctx.Err())
+			return connect.NewError(connect.CodeCanceled, ctx.Err().Error())
 		}
 	}
 }
@@ -765,7 +764,7 @@ func (s *sessionsService) SteerAgentMessage(ctx context.Context, req *pluginv1.S
 	active := s.running[req.GetSessionId()] > 0
 	s.runMu.Unlock()
 	if !active {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("no message of %s is in progress", req.GetSessionId()))
+		return nil, connect.Errorf(connect.CodeFailedPrecondition, "no message of %s is in progress", req.GetSessionId())
 	}
 	_, conv, err := s.open(ctx, req.GetSessionId())
 	if err != nil {
@@ -836,7 +835,7 @@ func (s *sessionsService) AddAgentMessages(ctx context.Context, req *pluginv1.Ad
 	added := make([]ai.Message, 0, len(req.GetMessages()))
 	for _, msg := range req.GetMessages() {
 		if msg.GetText() == "" {
-			return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("a message has no text"))
+			return nil, connect.NewError(connect.CodeInvalidArgument, "a message has no text")
 		}
 		ts := s.now().UnixMilli()
 		if msg.GetTime() != nil {
@@ -858,7 +857,7 @@ func (s *sessionsService) AddAgentMessages(ctx context.Context, req *pluginv1.Ad
 				Timestamp:  ts,
 			})
 		default:
-			return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("messages are the user's or the assistant's"))
+			return nil, connect.NewError(connect.CodeInvalidArgument, "messages are the user's or the assistant's")
 		}
 	}
 	draft := durable.SubmissionDraft{
@@ -892,7 +891,7 @@ func (s *sessionsService) EndAgentSession(_ context.Context, req *pluginv1.EndAg
 	}
 	convID, err := parseConversationID(req.GetId())
 	if err != nil {
-		return nil, connect.NewError(connect.CodeNotFound, err)
+		return nil, connect.NewError(connect.CodeNotFound, err.Error()).WithCause(err)
 	}
 	meta, err := durable.Snapshot(bg, s.harness, sessionMetaDoc, convID)
 	if err != nil {
@@ -926,7 +925,7 @@ func (s *sessionsService) EndAgentSession(_ context.Context, req *pluginv1.EndAg
 	return &pluginv1.EndAgentSessionResponse{}, nil
 }
 
-func (s *sessionsService) WatchAgentToolCalls(ctx context.Context, _ *pluginv1.WatchAgentToolCallsRequest, stream *connect.ServerStream[pluginv1.WatchAgentToolCallsResponse]) error {
+func (s *sessionsService) WatchAgentToolCalls(ctx context.Context, _ *pluginv1.WatchAgentToolCallsRequest, stream pluginv1connect.AgentSessionServiceWatchAgentToolCallsServerStream) error {
 	return s.calls.watch(ctx, func(call *pluginv1.AgentToolCall) error {
 		return stream.Send(pluginv1.WatchAgentToolCallsResponse_builder{Call: call}.Build())
 	})
@@ -1021,10 +1020,10 @@ func (s *sessionsService) PutAgentMemory(_ context.Context, req *pluginv1.PutAge
 	}
 	res := resAny.(putResult)
 	if res.notFound {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no memory %s", req.GetId()))
+		return nil, connect.Errorf(connect.CodeNotFound, "no memory %s", req.GetId())
 	}
 	if res.exhausted {
-		return nil, connect.NewError(connect.CodeResourceExhausted, fmt.Errorf("at most %d memories are kept", maxMemories))
+		return nil, connect.Errorf(connect.CodeResourceExhausted, "at most %d memories are kept", maxMemories)
 	}
 	return pluginv1.PutAgentMemoryResponse_builder{Memory: protoMemory(id, *res.entry)}.Build(), nil
 }

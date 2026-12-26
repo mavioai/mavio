@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -16,7 +15,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/libs/plugin/guest"
@@ -153,17 +152,17 @@ func (p *plugin) Describe(context.Context, *pluginv1.DescribeRequest) (*pluginv1
 func (p *plugin) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*pluginv1.ConfigureResponse, error) {
 	var c config
 	if err := json.Unmarshal([]byte(req.GetConfigJson()), &c); err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	if strings.TrimSpace(c.User) == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("name the user whose libraries are served"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "name the user whose libraries are served")
 	}
 	set, err := profile.NewSet(c.Profiles)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	if _, err := ssdp.Interfaces(c.Interfaces); err != nil && len(c.Interfaces) > 0 {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	p.restart(c, set)
 	return &pluginv1.ConfigureResponse{}, nil
@@ -255,7 +254,7 @@ func (p *plugin) run(ctx context.Context, c config, r *renderers) {
 // serverInfo asks the host how the server is reached, retrying until it
 // answers or ctx ends.
 func (p *plugin) serverInfo(ctx context.Context) (serverInfo, error) {
-	host := pluginv1connect.NewHostServiceClient(guest.HostClient(), guest.HostURL)
+	host := pluginv1connect.NewHostServiceClient(guest.HostConnectClient())
 	for wait := time.Second; ; wait = min(2*wait, time.Minute) {
 		resp, err := host.GetServerInfo(ctx, &pluginv1.GetServerInfoRequest{})
 		if err == nil {

@@ -41,9 +41,9 @@ func main() {
 		}
 	}()
 
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewAiGatewayServiceHandler(p.gateway))
-	guest.Handle(pluginv1connect.NewAgentSessionServiceHandler(p.sessions))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterAiGatewayServiceHandler(guest.Server(), p.gateway)
+	pluginv1connect.RegisterAgentSessionServiceHandler(guest.Server(), p.sessions)
 
 	if err := process.Serve(ctx, ID); err != nil {
 		log.Error("serve", "err", err)

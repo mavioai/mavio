@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	ws "github.com/coder/websocket"
 	"github.com/greatacademy/pipego/frames"
 	"github.com/greatacademy/pipego/pipeline"

@@ -10,12 +10,11 @@ import (
 	"cmp"
 	"context"
 	"errors"
-	"fmt"
 	"net/url"
 	"strconv"
 	"strings"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -127,7 +126,7 @@ func (p *plugin) ListCatalogs(_ context.Context, req *pluginv1.ListCatalogsReque
 func (p *plugin) Discover(ctx context.Context, req *pluginv1.DiscoverRequest) (*pluginv1.DiscoverResponse, error) {
 	c, ok := collectionOf(req.GetCatalog())
 	if !ok {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("unknown catalog %q", req.GetCatalog()))
+		return nil, connect.Errorf(connect.CodeNotFound, "unknown catalog %q", req.GetCatalog())
 	}
 	page := max(req.GetPage(), 1)
 	if k := req.GetMediaKind(); k != pluginv1.MediaKind_MEDIA_KIND_UNSPECIFIED && k != c.media {
@@ -182,17 +181,17 @@ func (p *plugin) ListFilterValues(context.Context, *pluginv1.ListFilterValuesReq
 // SearchTitles is not offered: searches go to providers searching TMDB,
 // whose IDs the host's titles carry.
 func (p *plugin) SearchTitles(context.Context, *pluginv1.SearchTitlesRequest) (*pluginv1.SearchTitlesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scraper-douban does not search titles"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "scraper-douban does not search titles")
 }
 
 // GetPerson is not offered.
 func (p *plugin) GetPerson(context.Context, *pluginv1.GetPersonRequest) (*pluginv1.GetPersonResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scraper-douban does not know people"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "scraper-douban does not know people")
 }
 
 // GetCollection is not offered: Douban's collections are catalogs.
 func (p *plugin) GetCollection(context.Context, *pluginv1.GetCollectionRequest) (*pluginv1.GetCollectionResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scraper-douban does not know collections of movies"))
+	return nil, connect.NewError(connect.CodeUnimplemented, "scraper-douban does not know collections of movies")
 }
 
 // listPageSize is how many entries a page of an import list holds.
@@ -215,13 +214,13 @@ func (p *plugin) ListSources(context.Context, *pluginv1.ListSourcesRequest) (*pl
 func (p *plugin) FetchList(ctx context.Context, req *pluginv1.FetchListRequest) (*pluginv1.FetchListResponse, error) {
 	c, ok := collectionOf(req.GetSource())
 	if !ok {
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("unknown list %q", req.GetSource()))
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "unknown list %q", req.GetSource())
 	}
 	start := 0
 	if token := req.GetPage(); token != "" {
 		n, err := strconv.Atoi(token)
 		if err != nil || n < 0 {
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("page %q", token))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "page %q", token)
 		}
 		start = n
 	}

@@ -13,13 +13,12 @@ import (
 	"context"
 	_ "embed"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"sync"
 	"sync/atomic"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
@@ -43,12 +42,12 @@ var shipped = func() *pluginv1.Manifest {
 
 func init() {
 	p := &plugin{baseURL: defaultBaseURL, radarrToken: radarrToken, mavioKey: mavioKey}
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewMetadataProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewEpisodeListProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewDiscoveryProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewListProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewGenreProviderServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterMetadataProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterEpisodeListProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterDiscoveryProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterListProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterGenreProviderServiceHandler(guest.Server(), p)
 }
 
 // config is the plugin's configuration, as described by the manifest's
@@ -72,8 +71,7 @@ const radarrToken = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIxYTczNzMzMD
 // token; release builds set it with -ldflags "-X main.mavioKey=…".
 var mavioKey string
 
-var errUnconfigured = connect.NewError(connect.CodeFailedPrecondition,
-	errors.New("TMDB rejected Radarr's token and this build has no key of its own; configure a TMDB API key"))
+var errUnconfigured = connect.NewError(connect.CodeFailedPrecondition, "TMDB rejected Radarr's token and this build has no key of its own; configure a TMDB API key")
 
 // plugin implements the lifecycle, metadata provider, episode list
 // provider and discovery provider services.
@@ -99,7 +97,7 @@ func (p *plugin) Describe(context.Context, *pluginv1.DescribeRequest) (*pluginv1
 func (p *plugin) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*pluginv1.ConfigureResponse, error) {
 	var cfg config
 	if err := json.Unmarshal([]byte(req.GetConfigJson()), &cfg); err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("configuration: %w", err))
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "configuration: %v", err).WithCause(err)
 	}
 	p.mu.Lock()
 	p.cfg = cfg

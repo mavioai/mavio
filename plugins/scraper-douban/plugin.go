@@ -39,11 +39,11 @@ var shipped = func() *pluginv1.Manifest {
 
 func init() {
 	p := &plugin{frodo: newFrodo(guest.HTTPClient, time.Now)}
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewMetadataProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewRatingsProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewDiscoveryProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewListProviderServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterMetadataProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterRatingsProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterDiscoveryProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterListProviderServiceHandler(guest.Server(), p)
 }
 
 // plugin implements the lifecycle, metadata provider, ratings provider,

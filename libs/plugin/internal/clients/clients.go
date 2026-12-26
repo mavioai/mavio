@@ -3,7 +3,8 @@
 package clients
 
 import (
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 
 	"github.com/mavioai/mavio/libs/plugin/manifest"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -50,103 +51,104 @@ type Set struct {
 }
 
 // New builds the clients for m over c.
-func New(c connect.HTTPClient, baseURL string, m *pluginv1.Manifest, opts ...connect.ClientOption) Set {
-	s := Set{manifest: m, lifecycle: pluginv1connect.NewPluginServiceClient(c, baseURL, opts...)}
+func New(c connecthttp.HTTPClient, baseURL string, m *pluginv1.Manifest, interceptors ...connect.ClientInterceptor) Set {
+	client := connect.NewClient(connecthttp.NewTransport(c, baseURL), interceptors...)
+	s := Set{manifest: m, lifecycle: pluginv1connect.NewPluginServiceClient(client)}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_METADATA_PROVIDER) {
-		s.metadata = pluginv1connect.NewMetadataProviderServiceClient(c, baseURL, opts...)
+		s.metadata = pluginv1connect.NewMetadataProviderServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_AUTH_PROVIDER) {
-		s.auth = pluginv1connect.NewAuthProviderServiceClient(c, baseURL, opts...)
+		s.auth = pluginv1connect.NewAuthProviderServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_NOTIFIER) {
-		s.notifier = pluginv1connect.NewNotifierServiceClient(c, baseURL, opts...)
+		s.notifier = pluginv1connect.NewNotifierServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_SUBTITLE_PROVIDER) {
-		s.subtitles = pluginv1connect.NewSubtitleProviderServiceClient(c, baseURL, opts...)
+		s.subtitles = pluginv1connect.NewSubtitleProviderServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_SEGMENT_PROVIDER) {
-		s.segments = pluginv1connect.NewMediaSegmentProviderServiceClient(c, baseURL, opts...)
+		s.segments = pluginv1connect.NewMediaSegmentProviderServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_TASK_RUNNER) {
-		s.tasks = pluginv1connect.NewTaskRunnerServiceClient(c, baseURL, opts...)
+		s.tasks = pluginv1connect.NewTaskRunnerServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_EVENT_CONSUMER) {
-		s.events = pluginv1connect.NewEventConsumerServiceClient(c, baseURL, opts...)
+		s.events = pluginv1connect.NewEventConsumerServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_DEVICE_CONTROLLER) {
-		s.devices = pluginv1connect.NewDeviceControllerServiceClient(c, baseURL, opts...)
+		s.devices = pluginv1connect.NewDeviceControllerServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_IMAGE_PROVIDER) {
-		s.images = pluginv1connect.NewImageProviderServiceClient(c, baseURL, opts...)
+		s.images = pluginv1connect.NewImageProviderServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_LOCAL_METADATA) {
-		s.local = pluginv1connect.NewLocalMetadataServiceClient(c, baseURL, opts...)
+		s.local = pluginv1connect.NewLocalMetadataServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_METADATA_SAVER) {
-		s.saver = pluginv1connect.NewMetadataSaverServiceClient(c, baseURL, opts...)
+		s.saver = pluginv1connect.NewMetadataSaverServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_METADATA_PROCESSOR) {
-		s.processor = pluginv1connect.NewMetadataProcessorServiceClient(c, baseURL, opts...)
+		s.processor = pluginv1connect.NewMetadataProcessorServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_LYRICS_PROVIDER) {
-		s.lyrics = pluginv1connect.NewLyricsProviderServiceClient(c, baseURL, opts...)
+		s.lyrics = pluginv1connect.NewLyricsProviderServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_RESOLVER) {
-		s.resolver = pluginv1connect.NewResolverServiceClient(c, baseURL, opts...)
+		s.resolver = pluginv1connect.NewResolverServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_INTRO_PROVIDER) {
-		s.intros = pluginv1connect.NewIntroProviderServiceClient(c, baseURL, opts...)
+		s.intros = pluginv1connect.NewIntroProviderServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_IMAGE_GENERATOR) {
-		s.generator = pluginv1connect.NewImageGeneratorServiceClient(c, baseURL, opts...)
+		s.generator = pluginv1connect.NewImageGeneratorServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_MEDIA_SOURCE_PROVIDER) {
-		s.sources = pluginv1connect.NewMediaSourceProviderServiceClient(c, baseURL, opts...)
+		s.sources = pluginv1connect.NewMediaSourceProviderServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_PASSWORD_RESET) {
-		s.reset = pluginv1connect.NewPasswordResetServiceClient(c, baseURL, opts...)
+		s.reset = pluginv1connect.NewPasswordResetServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_EPISODE_LIST_PROVIDER) {
-		s.episodes = pluginv1connect.NewEpisodeListProviderServiceClient(c, baseURL, opts...)
+		s.episodes = pluginv1connect.NewEpisodeListProviderServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_DISCOVERY_PROVIDER) {
-		s.discovery = pluginv1connect.NewDiscoveryProviderServiceClient(c, baseURL, opts...)
+		s.discovery = pluginv1connect.NewDiscoveryProviderServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_SCENE_MAPPING_PROVIDER) {
-		s.scene = pluginv1connect.NewSceneMappingProviderServiceClient(c, baseURL, opts...)
+		s.scene = pluginv1connect.NewSceneMappingProviderServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_INDEXER_PROVIDER) {
-		s.indexers = pluginv1connect.NewIndexerProviderServiceClient(c, baseURL, opts...)
+		s.indexers = pluginv1connect.NewIndexerProviderServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_DOWNLOAD_CLIENT_PROVIDER) {
-		s.downloads = pluginv1connect.NewDownloadClientProviderServiceClient(c, baseURL, opts...)
+		s.downloads = pluginv1connect.NewDownloadClientProviderServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_SUBTITLE_TRANSLATOR) {
-		s.translate = pluginv1connect.NewSubtitleTranslatorServiceClient(c, baseURL, opts...)
+		s.translate = pluginv1connect.NewSubtitleTranslatorServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_AI_GATEWAY) {
-		s.ai = pluginv1connect.NewAiGatewayServiceClient(c, baseURL, opts...)
+		s.ai = pluginv1connect.NewAiGatewayServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_AGENT_SESSION) {
-		s.agents = pluginv1connect.NewAgentSessionServiceClient(c, baseURL, opts...)
+		s.agents = pluginv1connect.NewAgentSessionServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_RATINGS_PROVIDER) {
-		s.ratings = pluginv1connect.NewRatingsProviderServiceClient(c, baseURL, opts...)
+		s.ratings = pluginv1connect.NewRatingsProviderServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_SPEECH_TO_TEXT) {
-		s.speech = pluginv1connect.NewSpeechToTextServiceClient(c, baseURL, opts...)
+		s.speech = pluginv1connect.NewSpeechToTextServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_VOICE_SESSION) {
-		s.sessions = pluginv1connect.NewVoiceSessionServiceClient(c, baseURL, opts...)
+		s.sessions = pluginv1connect.NewVoiceSessionServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_CHALLENGE_SOLVER) {
-		s.solvers = pluginv1connect.NewChallengeSolverServiceClient(c, baseURL, opts...)
+		s.solvers = pluginv1connect.NewChallengeSolverServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_LIST_PROVIDER) {
-		s.lists = pluginv1connect.NewListProviderServiceClient(c, baseURL, opts...)
+		s.lists = pluginv1connect.NewListProviderServiceClient(client)
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_GENRE_PROVIDER) {
-		s.genres = pluginv1connect.NewGenreProviderServiceClient(c, baseURL, opts...)
+		s.genres = pluginv1connect.NewGenreProviderServiceClient(client)
 	}
 	return s
 }

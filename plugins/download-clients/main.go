@@ -33,9 +33,9 @@ func main() {
 		log.Error("start", "err", err)
 		os.Exit(1)
 	}
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewDownloadClientProviderServiceHandler(p))
-	guest.Handle(pluginv1connect.NewIndexerProviderServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterDownloadClientProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterIndexerProviderServiceHandler(guest.Server(), p)
 	if err := process.Serve(ctx, ID); err != nil {
 		log.Error("serve", "err", err)
 		os.Exit(1)

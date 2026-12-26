@@ -16,7 +16,7 @@ import (
 	"strings"
 	"sync"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
@@ -51,7 +51,7 @@ const (
 
 func main() {
 	p := newPlugin()
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
 	guest.HandleHTTP(p.httpHandler())
 	if err := process.Serve(context.Background(), shipped.GetId()); err != nil {
 		log.Fatal(err)
@@ -88,7 +88,7 @@ func (p *plugin) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*
 	var cfg config
 	if req.GetConfigJson() != "" {
 		if err := json.Unmarshal([]byte(req.GetConfigJson()), &cfg); err != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("configuration: %w", err))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "configuration: %v", err).WithCause(err)
 		}
 	}
 	p.mu.Lock()
@@ -116,12 +116,13 @@ func (p *plugin) initHostClients() {
 	if hc == nil {
 		return
 	}
-	p.items = libraryv1connect.NewItemServiceClient(hc, base)
-	p.libraries = libraryv1connect.NewLibraryServiceClient(hc, base)
-	p.playlists = libraryv1connect.NewPlaylistServiceClient(hc, base)
-	p.playQueues = playbackv1connect.NewPlayQueueServiceClient(hc, base)
-	p.musicLib = musicv1connect.NewMusicLibraryServiceClient(hc, base)
-	p.musicStats = musicv1connect.NewMusicStatsServiceClient(hc, base)
+	cc := guest.ConnectClient(hc, base)
+	p.items = libraryv1connect.NewItemServiceClient(cc)
+	p.libraries = libraryv1connect.NewLibraryServiceClient(cc)
+	p.playlists = libraryv1connect.NewPlaylistServiceClient(cc)
+	p.playQueues = playbackv1connect.NewPlayQueueServiceClient(cc)
+	p.musicLib = musicv1connect.NewMusicLibraryServiceClient(cc)
+	p.musicStats = musicv1connect.NewMusicStatsServiceClient(cc)
 }
 
 func writeSubsonic(w http.ResponseWriter, r *http.Request, body map[string]any) {

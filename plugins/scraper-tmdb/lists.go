@@ -4,14 +4,12 @@ import (
 	"cmp"
 	"context"
 	"encoding/json"
-	"errors"
-	"fmt"
 	"net/url"
 	"slices"
 	"strconv"
 	"strings"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -75,12 +73,12 @@ func (p *plugin) FetchList(ctx context.Context, req *pluginv1.FetchListRequest) 
 	}
 	id, ok := parseTMDBID(param(req, "id"))
 	if !ok {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("list without a TMDB ID"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "list without a TMDB ID")
 	}
 	page := 1
 	if req.GetPage() != "" {
 		if page, err = strconv.Atoi(req.GetPage()); err != nil || page < 1 {
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("page %q", req.GetPage()))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "page %q", req.GetPage())
 		}
 	}
 	q := url.Values{}
@@ -146,7 +144,7 @@ func (p *plugin) FetchList(ctx context.Context, req *pluginv1.FetchListRequest) 
 		}
 		return out, nil
 	}
-	return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("unknown list %q", req.GetSource()))
+	return nil, connect.Errorf(connect.CodeInvalidArgument, "unknown list %q", req.GetSource())
 }
 
 // listPage lists titles each once, their roles joined, newest first and

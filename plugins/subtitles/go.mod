@@ -3,7 +3,7 @@ module github.com/mavioai/mavio/plugins/subtitles
 go 1.27.5
 
 require (
-	connectrpc.com/connect v1.21.0
+	connectrpc.com/connect/v2 v2.2.0
 	github.com/andybalholm/cascadia v1.3.4
 	github.com/bodgit/sevenzip v1.6.5
 	github.com/mavioai/mavio/libs/jav v0.0.0
@@ -23,6 +23,7 @@ require (
 	github.com/andybalholm/brotli v1.2.2 // indirect
 	github.com/bodgit/plumbing v1.3.0 // indirect
 	github.com/bodgit/windows v1.0.1 // indirect
+	github.com/coder/websocket v1.8.15 // indirect
 	github.com/dlclark/regexp2 v1.12.0 // indirect
 	github.com/hashicorp/golang-lru/v2 v2.0.7 // indirect
 	github.com/klauspost/compress v1.19.0 // indirect

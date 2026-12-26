@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -107,7 +107,7 @@ func (p *plugin) Discover(ctx context.Context, req *pluginv1.DiscoverRequest) (*
 	case catalogCollection:
 		return s.collection(ctx, req.GetExternalIds()[keyTMDBCollection], q)
 	default:
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("unknown catalog %q", req.GetCatalog()))
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "unknown catalog %q", req.GetCatalog())
 	}
 	if req.GetRegion() != "" && !series {
 		q.Set("region", req.GetRegion())
@@ -140,7 +140,7 @@ func (p *plugin) Discover(ctx context.Context, req *pluginv1.DiscoverRequest) (*
 func (s session) collection(ctx context.Context, id string, q url.Values) (*pluginv1.DiscoverResponse, error) {
 	n, ok := parseTMDBID(id)
 	if !ok {
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("collection catalog without a %s ID", keyTMDBCollection))
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "collection catalog without a %s ID", keyTMDBCollection)
 	}
 	q.Del("page")
 	var c tmdbCollection
@@ -370,7 +370,7 @@ func (p *plugin) ListFilterValues(ctx context.Context, req *pluginv1.ListFilterV
 		}
 		return resp, nil
 	default:
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("filter %v has no values", req.GetFilter()))
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "filter %v has no values", req.GetFilter())
 	}
 	if err != nil {
 		return nil, err

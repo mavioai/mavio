@@ -44,8 +44,8 @@ const (
 
 func init() {
 	p := &plugin{http: guest.HTTPClient(), algolia: algoliaURL, radarr: radarrMetadataURL}
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewRatingsProviderServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterRatingsProviderServiceHandler(guest.Server(), p)
 }
 
 // plugin implements the lifecycle and ratings provider services.

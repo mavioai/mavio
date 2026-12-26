@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net/http"
 	"path/filepath"
@@ -12,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/libs/core"
@@ -126,7 +125,7 @@ func (p *plugin) Configure(ctx context.Context, req *pluginv1.ConfigureRequest) 
 	var c config
 	if s := req.GetConfigJson(); s != "" {
 		if err := json.Unmarshal([]byte(s), &c); err != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, err)
+			return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 		}
 	}
 	hc, err := p.client(ctx, c)
@@ -150,10 +149,10 @@ func (p *plugin) client(ctx context.Context, c config) (*http.Client, error) {
 	if id := c.proxyID(); id != "" && p.host != nil {
 		proxies, err := proxy.List(ctx, p.host, id)
 		if err != nil {
-			return nil, connect.NewError(connect.CodeUnavailable, err)
+			return nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 		}
 		if px = proxies[id]; px == nil {
-			return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("proxy %s: %w", id, proxy.ErrNotFound))
+			return nil, connect.Errorf(connect.CodeFailedPrecondition, "proxy %s: %v", id, proxy.ErrNotFound)
 		}
 	}
 	var rt http.RoundTripper = proxy.Transport(px, proxy.Bypass(exclude))
@@ -191,7 +190,7 @@ func (p *plugin) lookupWork(ctx context.Context, l *pluginv1.Lookup) (w work, fo
 		if ctx.Err() != nil {
 			return work{}, false, err
 		}
-		return work{}, false, connect.NewError(connect.CodeUnavailable, err)
+		return work{}, false, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
 	}
 	return work{Work: s, code: c.Display}, true, nil
 }

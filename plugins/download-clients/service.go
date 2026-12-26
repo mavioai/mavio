@@ -4,13 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"maps"
 	"slices"
 	"strings"
 	"sync"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -167,7 +166,7 @@ func (p *plugin) AddDownload(ctx context.Context, req *pluginv1.AddDownloadReque
 	if c.def.Protocol == client.Usenet && len(req.GetData()) > 0 {
 		// Radarr's UsenetClientBase validates the NZB before sending it.
 		if err := client.ValidateNZB(req.GetData()); err != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("%s: %w", req.GetTitle(), err))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "%s: %v", req.GetTitle(), err).WithCause(err)
 		}
 	}
 	d := req.GetDetails()
@@ -197,7 +196,7 @@ func (p *plugin) AddDownload(ctx context.Context, req *pluginv1.AddDownloadReque
 	}
 	if sel := req.GetSelectedFiles(); len(sel) > 0 {
 		if !c.def.SelectsFiles || len(req.GetData()) == 0 {
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("%s selects files only of torrent files", c.name()))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "%s selects files only of torrent files", c.name())
 		}
 		for _, i := range sel {
 			r.SelectedFiles = append(r.SelectedFiles, int(i))
@@ -218,21 +217,21 @@ func (p *plugin) failure(c *configured, err error) error {
 	var unavailable *client.UnavailableError
 	switch {
 	case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
-		return connect.NewError(connect.CodeCanceled, err)
+		return connect.NewError(connect.CodeCanceled, err.Error()).WithCause(err)
 	case errors.Is(err, client.ErrMagnetNotSupported), errors.Is(err, client.ErrNotSupported):
-		return connect.NewError(connect.CodeUnimplemented, err)
+		return connect.NewError(connect.CodeUnimplemented, err.Error()).WithCause(err)
 	case errors.Is(err, client.ErrReleaseRejected), errors.Is(err, client.ErrReleaseBlocked):
-		return connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("%s: %w", c.name(), err))
+		return connect.Errorf(connect.CodeFailedPrecondition, "%s: %v", c.name(), err).WithCause(err)
 	case errors.Is(err, client.ErrInvalidNZB):
-		return connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("%s: %w", c.name(), err))
+		return connect.Errorf(connect.CodeInvalidArgument, "%s: %v", c.name(), err).WithCause(err)
 	case errors.As(err, &auth):
 		p.statuses.RecordFailure(c.cfg.ID, err.Error())
-		return connect.NewError(connect.CodePermissionDenied, fmt.Errorf("%s: %w", c.name(), err))
+		return connect.Errorf(connect.CodePermissionDenied, "%s: %v", c.name(), err).WithCause(err)
 	case errors.As(err, &unavailable):
 		p.statuses.RecordFailure(c.cfg.ID, err.Error())
-		return connect.NewError(connect.CodeUnavailable, fmt.Errorf("%s: %w", c.name(), err))
+		return connect.Errorf(connect.CodeUnavailable, "%s: %v", c.name(), err).WithCause(err)
 	}
-	return connect.NewError(connect.CodeInternal, fmt.Errorf("%s: %w", c.name(), err))
+	return connect.Errorf(connect.CodeInternal, "%s: %v", c.name(), err).WithCause(err)
 }
 
 // ListDownloads implements DownloadClientProviderService. Each client
@@ -359,7 +358,7 @@ func (p *plugin) GetDownload(ctx context.Context, req *pluginv1.GetDownloadReque
 		return nil, err
 	}
 	if !ok {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("download %s not found in %s", req.GetDownloadId(), c.name()))
+		return nil, connect.Errorf(connect.CodeNotFound, "download %s not found in %s", req.GetDownloadId(), c.name())
 	}
 	if imp, ok := c.client.(client.Importer); ok {
 		if it, err = imp.ImportItem(ctx, it, c.options()); err != nil {
@@ -393,7 +392,7 @@ func (p *plugin) MarkDownloadImported(ctx context.Context, req *pluginv1.MarkDow
 	}
 	m, ok := c.client.(client.Marker)
 	if !ok {
-		return nil, connect.NewError(connect.CodeUnimplemented, fmt.Errorf("%s does not support marking items as imported", c.def.Name))
+		return nil, connect.Errorf(connect.CodeUnimplemented, "%s does not support marking items as imported", c.def.Name)
 	}
 	it, _, err := p.item(ctx, c, req.GetDownloadId())
 	if err != nil {

@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/libs/plugin/guest"
@@ -144,7 +144,7 @@ func (p *plugin) Configure(ctx context.Context, req *pluginv1.ConfigureRequest) 
 	var c config
 	if s := req.GetConfigJson(); s != "" {
 		if err := json.Unmarshal([]byte(s), &c); err != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, err)
+			return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 		}
 	}
 	if len(c.Solvers) == 0 {
@@ -160,9 +160,9 @@ func (p *plugin) Configure(ctx context.Context, req *pluginv1.ConfigureRequest) 
 	for i, sc := range c.Solvers {
 		switch {
 		case sc.Name != FlareSolverr:
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("solvers[%d]: unknown %q", i, sc.Name))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "solvers[%d]: unknown %q", i, sc.Name)
 		case seen[sc.Name]:
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("solvers[%d]: %q is repeated", i, sc.Name))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "solvers[%d]: %q is repeated", i, sc.Name)
 		}
 		seen[sc.Name] = true
 		if sc.Enabled != nil && !*sc.Enabled {
@@ -239,7 +239,7 @@ func (p *plugin) containers(ctx context.Context) map[string]*pluginv1.ContainerS
 	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	resp, err := pluginv1connect.NewHostServiceClient(p.host(), guest.HostURL).ListContainers(ctx, &pluginv1.ListContainersRequest{})
+	resp, err := pluginv1connect.NewHostServiceClient(guest.ConnectClient(p.host(), guest.HostURL)).ListContainers(ctx, &pluginv1.ListContainersRequest{})
 	if err != nil {
 		p.log.Warn("list container dependencies", "err", err)
 		return nil
@@ -258,14 +258,14 @@ func (p *plugin) Solve(ctx context.Context, req *pluginv1.SolveRequest) (*plugin
 	post := c.GetMethod() == http.MethodPost
 	if post && c.GetContentType() != "" {
 		if mt, _, err := mime.ParseMediaType(c.GetContentType()); err != nil || mt != "application/x-www-form-urlencoded" {
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("FlareSolverr posts only forms, not %q", c.GetContentType()))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "FlareSolverr posts only forms, not %q", c.GetContentType())
 		}
 	}
 	p.mu.RLock()
 	solvers := p.solvers
 	p.mu.RUnlock()
 	if len(solvers) == 0 {
-		return nil, connect.NewError(connect.CodeUnavailable, errors.New("no solver is enabled"))
+		return nil, connect.NewError(connect.CodeUnavailable, "no solver is enabled")
 	}
 	var errs []error
 	for _, s := range solvers {
@@ -275,7 +275,7 @@ func (p *plugin) Solve(ctx context.Context, req *pluginv1.SolveRequest) (*plugin
 		}
 		px, err := flareProxy(req.GetProxy(), s.managed)
 		if err != nil {
-			return nil, connect.NewError(connect.CodeFailedPrecondition, err)
+			return nil, connect.NewError(connect.CodeFailedPrecondition, err.Error()).WithCause(err)
 		}
 		timeout := s.timeout
 		if t := c.GetTimeoutSeconds(); t > 0 {
@@ -296,7 +296,7 @@ func (p *plugin) Solve(ctx context.Context, req *pluginv1.SolveRequest) (*plugin
 		p.log.WarnContext(ctx, "solve challenge", "solver", s.name, "url", c.GetUrl(), "err", err)
 		errs = append(errs, fmt.Errorf("%s: %w", s.name, err))
 	}
-	return nil, connect.NewError(connect.CodeUnavailable, errors.Join(errs...))
+	return nil, connect.NewError(connect.CodeUnavailable, errors.Join(errs...).Error())
 }
 
 func solution(sol flaresolverr.Solution, solver string) *pluginv1.ChallengeSolution {

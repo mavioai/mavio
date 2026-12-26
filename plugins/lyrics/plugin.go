@@ -18,7 +18,7 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
@@ -43,8 +43,8 @@ const defaultBaseURL = "https://lrclib.net"
 
 func init() {
 	p := &plugin{baseURL: defaultBaseURL}
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewLyricsProviderServiceHandler(p))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterLyricsProviderServiceHandler(guest.Server(), p)
 }
 
 type config struct {
@@ -65,7 +65,7 @@ func (p *plugin) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*
 	var cfg config
 	if req.GetConfigJson() != "" {
 		if err := json.Unmarshal([]byte(req.GetConfigJson()), &cfg); err != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("configuration: %w", err))
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "configuration: %v", err).WithCause(err)
 		}
 	}
 	p.mu.Lock()
@@ -220,7 +220,7 @@ func (p *plugin) SearchLyrics(ctx context.Context, req *pluginv1.SearchLyricsReq
 func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyricsRequest) (*pluginv1.DownloadLyricsResponse, error) {
 	id := strings.TrimSpace(req.GetId())
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("missing lyrics id"))
+		return nil, connect.NewError(connect.CodeInvalidArgument, "missing lyrics id")
 	}
 	httpClient, base := p.client()
 	httpReq, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/api/get/"+url.PathEscape(id), nil)
@@ -234,7 +234,7 @@ func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyric
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode == http.StatusNotFound {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("lyrics %s not found", id))
+		return nil, connect.Errorf(connect.CodeNotFound, "lyrics %s not found", id)
 	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("lrclib get status %d", resp.StatusCode)

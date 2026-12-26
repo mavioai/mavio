@@ -44,10 +44,10 @@ func main() {
 	}
 	defer p.close(context.Background())
 
-	guest.Handle(pluginv1connect.NewPluginServiceHandler(p))
-	guest.Handle(pluginv1connect.NewVoiceSessionServiceHandler(p.sessions))
-	guest.Handle(pluginv1connect.NewSpeechToTextServiceHandler(p.transcription))
-	guest.Handle(pluginv1connect.NewTaskRunnerServiceHandler(p.tasks))
+	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterVoiceSessionServiceHandler(guest.Server(), p.sessions)
+	pluginv1connect.RegisterSpeechToTextServiceHandler(guest.Server(), p.transcription)
+	pluginv1connect.RegisterTaskRunnerServiceHandler(guest.Server(), p.tasks)
 	guest.Handle("GET "+voicePrefix+"{session_id}", http.HandlerFunc(p.sessions.handleWebSocket))
 
 	if err := process.Serve(ctx, ID); err != nil {

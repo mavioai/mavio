@@ -2,9 +2,8 @@ package main
 
 import (
 	"context"
-	"fmt"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -61,10 +60,10 @@ func (p *plugin) TranslateSubtitleLines(ctx context.Context, req *pluginv1.Trans
 	ct := p.translators[req.GetTranslator()]
 	p.mu.RUnlock()
 	if ct == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("%s: translator not enabled", req.GetTranslator()))
+		return nil, connect.Errorf(connect.CodeFailedPrecondition, "%s: translator not enabled", req.GetTranslator())
 	}
 	if ct.err != nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, ct.err)
+		return nil, connect.NewError(connect.CodeFailedPrecondition, ct.err.Error()).WithCause(ct.err)
 	}
 	m := req.GetMedia()
 	tr := &translator.Request{
@@ -78,13 +77,13 @@ func (p *plugin) TranslateSubtitleLines(ctx context.Context, req *pluginv1.Trans
 	lines, err := ct.translator.Translate(ctx, tr)
 	if err != nil {
 		if ctx.Err() != nil {
-			return nil, connect.NewError(connect.CodeCanceled, ctx.Err())
+			return nil, connect.NewError(connect.CodeCanceled, ctx.Err().Error())
 		}
 		p.log.WarnContext(ctx, "translate subtitle", "translator", ct.def.Name, "err", err)
-		return nil, connect.NewError(translateCode(err), err)
+		return nil, connect.NewError(translateCode(err), err.Error()).WithCause(err)
 	}
 	if len(lines) != len(req.GetLines()) {
-		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("%s translated %d lines of %d", ct.def.Name, len(lines), len(req.GetLines())))
+		return nil, connect.Errorf(connect.CodeInternal, "%s translated %d lines of %d", ct.def.Name, len(lines), len(req.GetLines()))
 	}
 	return pluginv1.TranslateSubtitleLinesResponse_builder{Lines: lines, Credit: proto.String(ct.translator.Credit())}.Build(), nil
 }
