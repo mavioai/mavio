@@ -52,7 +52,7 @@ const (
 	accountLoginPollMax     = 5 * time.Minute
 	accountLoginMinInterval = 1 * time.Second
 	accountLoginMaxInterval = 15 * time.Second
-	accountCallTimeout      = 20 * time.Second
+	accountCallTimeout      = 15 * time.Second
 )
 
 type accountLoginSession struct {
@@ -311,6 +311,9 @@ func (s *AccountLinkService) StartLinkedAccountLogin(ctx context.Context, req *u
 		Method:   proto.String(req.GetMethod()),
 	}.Build())
 	if err != nil {
+		if errors.Is(err, context.DeadlineExceeded) || connect.CodeOf(err) == connect.CodeDeadlineExceeded || strings.Contains(err.Error(), "deadline exceeded") {
+			return nil, connect.NewError(connect.CodeUnavailable, "The service did not respond in time. Check your network or plugin proxy settings and try again.")
+		}
 		return nil, connectError(ctx, err)
 	}
 	step := resp.GetStep()

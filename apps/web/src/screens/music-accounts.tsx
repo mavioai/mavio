@@ -315,11 +315,11 @@ function AccountCard({
               </div>
             </>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-              <span className="type-footnote text-text-secondary">
+            <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+              <span className="min-w-0 flex-1 type-footnote text-text-secondary">
                 {t("musicAccounts.sharedTitle")} · {t("musicAccounts.sharedFallbackDetail")}
               </span>
-              <Button variant="secondary" onClick={() => setLoginTarget({ shared: true })}>
+              <Button variant="secondary" className="shrink-0" onClick={() => setLoginTarget({ shared: true })}>
                 {t("musicAccounts.connectShared")}
               </Button>
             </div>
