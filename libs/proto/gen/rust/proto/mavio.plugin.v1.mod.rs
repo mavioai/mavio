@@ -7,6 +7,7 @@ include!("mavio.plugin.v1.discovery.rs");
 include!("mavio.plugin.v1.ratings.rs");
 include!("mavio.plugin.v1.ai.rs");
 include!("mavio.plugin.v1.voice.rs");
+include!("mavio.plugin.v1.account_link.rs");
 include!("mavio.plugin.v1.proxy.rs");
 include!("mavio.plugin.v1.challenge.rs");
 include!("mavio.plugin.v1.container.rs");
@@ -56,6 +57,7 @@ pub mod __buffa {
         include!("mavio.plugin.v1.ratings.__view.rs");
         include!("mavio.plugin.v1.ai.__view.rs");
         include!("mavio.plugin.v1.voice.__view.rs");
+        include!("mavio.plugin.v1.account_link.__view.rs");
         include!("mavio.plugin.v1.proxy.__view.rs");
         include!("mavio.plugin.v1.challenge.__view.rs");
         include!("mavio.plugin.v1.container.__view.rs");
@@ -579,6 +581,94 @@ pub use self::__buffa::view::CloseVoiceSessionRequestOwnedView;
 pub use self::__buffa::view::CloseVoiceSessionResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::CloseVoiceSessionResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountLoginMethodView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountLoginMethodOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountProviderInfoView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountProviderInfoOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountProfileView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountProfileOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountDiagnosticView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountDiagnosticOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountLoginQRView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountLoginQROwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountLoginDeviceCodeView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountLoginDeviceCodeOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountLoginURLView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountLoginURLOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountLoginPromptView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountLoginPromptOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountCredentialResultView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountCredentialResultOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountLoginStepView;
+#[doc(inline)]
+pub use self::__buffa::view::AccountLoginStepOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListAccountProvidersRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListAccountProvidersRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListAccountProvidersResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListAccountProvidersResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::StartAccountLoginRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::StartAccountLoginRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::StartAccountLoginResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::StartAccountLoginResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::PollAccountLoginRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::PollAccountLoginRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::PollAccountLoginResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::PollAccountLoginResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AnswerAccountLoginRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::AnswerAccountLoginRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AnswerAccountLoginResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::AnswerAccountLoginResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::VerifyAccountRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::VerifyAccountRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::VerifyAccountResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::VerifyAccountResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::RefreshAccountRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::RefreshAccountRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::RefreshAccountResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::RefreshAccountResponseOwnedView;
 #[doc(inline)]
 pub use self::__buffa::view::ProxyView;
 #[doc(inline)]

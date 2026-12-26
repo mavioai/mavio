@@ -1,0 +1,199 @@
+edition = "2023";
+
+package mavio.user.v1;
+
+import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "mavio/plugin/v1/account_link.proto";
+
+// AccountLinkService lets every signed-in user connect and manage external
+// service accounts exposed by plugins with CAPABILITY_ACCOUNT_LINK (such as
+// music platforms and scrobblers). Administrators may additionally bind a
+// family shared fallback account per provider.
+service AccountLinkService {
+  // ListLinkedAccounts lists all linkable plugin providers along with the
+  // calling user's connection status and shared fallback status.
+  rpc ListLinkedAccounts(ListLinkedAccountsRequest) returns (ListLinkedAccountsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/linked-accounts"};
+  }
+  // StartLinkedAccountLogin begins an interactive login flow (QR code, device
+  // code, OAuth URL, SMS, token or cookie import) for a plugin provider.
+  rpc StartLinkedAccountLogin(StartLinkedAccountLoginRequest) returns (StartLinkedAccountLoginResponse) {
+    option (google.api.http) = {
+      post: "/v1/linked-accounts/{plugin_id}/{provider}:login"
+      body: "*"
+    };
+  }
+  // GetLinkedAccountLogin returns the current sanitized snapshot of an active
+  // or recently finished login session.
+  rpc GetLinkedAccountLogin(GetLinkedAccountLoginRequest) returns (GetLinkedAccountLoginResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/linked-accounts/logins/{login_id}"};
+  }
+  // WatchLinkedAccountLogin streams sanitized login state updates until the
+  // session completes, expires, fails or is canceled.
+  rpc WatchLinkedAccountLogin(WatchLinkedAccountLoginRequest) returns (stream WatchLinkedAccountLoginResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // AnswerLinkedAccountLogin submits the user's answer to a prompt emitted by
+  // an active login session.
+  rpc AnswerLinkedAccountLogin(AnswerLinkedAccountLoginRequest) returns (AnswerLinkedAccountLoginResponse) {
+    option (google.api.http) = {
+      post: "/v1/linked-accounts/logins/{login_id}:answer"
+      body: "*"
+    };
+  }
+  // CancelLinkedAccountLogin cancels an active login session.
+  rpc CancelLinkedAccountLogin(CancelLinkedAccountLoginRequest) returns (CancelLinkedAccountLoginResponse) {
+    option (google.api.http) = {
+      post: "/v1/linked-accounts/logins/{login_id}:cancel"
+      body: "*"
+    };
+  }
+  // DisconnectLinkedAccount removes the calling user's stored credential (or
+  // the family shared credential when shared=true by an administrator).
+  rpc DisconnectLinkedAccount(DisconnectLinkedAccountRequest) returns (DisconnectLinkedAccountResponse) {
+    option (google.api.http) = {delete: "/v1/linked-accounts/{plugin_id}/{provider}"};
+  }
+  // VerifyLinkedAccount validates the stored credential (or plugin environment
+  // diagnostics when unlinked) and refreshes cached profile/VIP metadata.
+  rpc VerifyLinkedAccount(VerifyLinkedAccountRequest) returns (VerifyLinkedAccountResponse) {
+    option (google.api.http) = {
+      post: "/v1/linked-accounts/{plugin_id}/{provider}:verify"
+      body: "*"
+    };
+  }
+  // SetSharedAccountFallback toggles whether household members without a
+  // personal account fall back to the shared account (administrator only).
+  rpc SetSharedAccountFallback(SetSharedAccountFallbackRequest) returns (SetSharedAccountFallbackResponse) {
+    option (google.api.http) = {
+      put: "/v1/linked-accounts/{plugin_id}/{provider}/shared-fallback"
+      body: "*"
+    };
+  }
+}
+
+message LinkedAccount {
+  string plugin_id = 1;
+  string plugin_name = 2;
+  mavio.plugin.v1.AccountProviderInfo provider = 3;
+  // Calling user's personal account status.
+  mavio.plugin.v1.AccountStatus status = 4;
+  mavio.plugin.v1.AccountProfile profile = 5;
+  google.protobuf.Timestamp expires_at = 6;
+  google.protobuf.Timestamp checked_at = 7;
+  string status_message = 8;
+  repeated mavio.plugin.v1.AccountDiagnostic diagnostics = 9;
+  // True when the user has no personal account and is actively covered by the
+  // shared family account.
+  bool using_shared_fallback = 10;
+  mavio.plugin.v1.AccountStatus shared_status = 11;
+  mavio.plugin.v1.AccountProfile shared_profile = 12;
+  bool allow_shared_fallback = 13;
+  google.protobuf.Timestamp shared_expires_at = 14;
+}
+
+// LinkedAccountLoginState is the client-facing, secret-stripped login state.
+message LinkedAccountLoginState {
+  string login_id = 1;
+  string plugin_id = 2;
+  string provider = 3;
+  string method = 4;
+  bool shared = 5;
+  mavio.plugin.v1.AccountLoginStepStatus status = 6;
+  mavio.plugin.v1.AccountLoginQR qr = 7;
+  mavio.plugin.v1.AccountLoginDeviceCode device_code = 8;
+  mavio.plugin.v1.AccountLoginURL url = 9;
+  mavio.plugin.v1.AccountLoginPrompt prompt = 10;
+  mavio.plugin.v1.AccountProfile scanned_profile = 11;
+  mavio.plugin.v1.AccountProfile connected_profile = 12;
+  string message = 13;
+  string error = 14;
+}
+
+message ListLinkedAccountsRequest {
+  // Optional category filter, e.g. "music".
+  string category = 1;
+}
+
+message ListLinkedAccountsResponse {
+  repeated LinkedAccount accounts = 1;
+}
+
+message StartLinkedAccountLoginRequest {
+  string plugin_id = 1 [(buf.validate.field).required = true];
+  string provider = 2 [(buf.validate.field).required = true];
+  string method = 3 [(buf.validate.field).required = true];
+  // Administrator only: bind the family shared fallback account instead of a
+  // personal account.
+  bool shared = 4;
+}
+
+message StartLinkedAccountLoginResponse {
+  string login_id = 1;
+  LinkedAccountLoginState state = 2;
+}
+
+message GetLinkedAccountLoginRequest {
+  string login_id = 1 [(buf.validate.field).required = true];
+}
+
+message GetLinkedAccountLoginResponse {
+  LinkedAccountLoginState state = 1;
+}
+
+message WatchLinkedAccountLoginRequest {
+  string login_id = 1 [(buf.validate.field).required = true];
+}
+
+message WatchLinkedAccountLoginResponse {
+  LinkedAccountLoginState state = 1;
+}
+
+message AnswerLinkedAccountLoginRequest {
+  string login_id = 1 [(buf.validate.field).required = true];
+  string prompt_id = 2 [(buf.validate.field).required = true];
+  string value = 3;
+}
+
+message AnswerLinkedAccountLoginResponse {
+  LinkedAccountLoginState state = 1;
+}
+
+message CancelLinkedAccountLoginRequest {
+  string login_id = 1 [(buf.validate.field).required = true];
+}
+
+message CancelLinkedAccountLoginResponse {}
+
+message DisconnectLinkedAccountRequest {
+  string plugin_id = 1 [(buf.validate.field).required = true];
+  string provider = 2 [(buf.validate.field).required = true];
+  // Administrator only: disconnect the family shared account.
+  bool shared = 3;
+}
+
+message DisconnectLinkedAccountResponse {}
+
+message VerifyLinkedAccountRequest {
+  string plugin_id = 1 [(buf.validate.field).required = true];
+  string provider = 2 [(buf.validate.field).required = true];
+  // Administrator only: verify the family shared account.
+  bool shared = 3;
+}
+
+message VerifyLinkedAccountResponse {
+  LinkedAccount account = 1;
+}
+
+message SetSharedAccountFallbackRequest {
+  string plugin_id = 1 [(buf.validate.field).required = true];
+  string provider = 2 [(buf.validate.field).required = true];
+  bool allow_shared_fallback = 3;
+}
+
+message SetSharedAccountFallbackResponse {
+  LinkedAccount account = 1;
+}

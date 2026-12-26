@@ -135,6 +135,8 @@ pub enum Capability {
     CAPABILITY_LIST_PROVIDER = 33i32,
     /// Implements GenreProviderService.
     CAPABILITY_GENRE_PROVIDER = 34i32,
+    /// Implements AccountLinkService for interactive external account linking.
+    CAPABILITY_ACCOUNT_LINK = 35i32,
 }
 impl Capability {
     ///Idiomatic alias for [`Self::CAPABILITY_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -239,6 +241,9 @@ impl Capability {
     ///Idiomatic alias for [`Self::CAPABILITY_GENRE_PROVIDER`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const GenreProvider: Self = Self::CAPABILITY_GENRE_PROVIDER;
+    ///Idiomatic alias for [`Self::CAPABILITY_ACCOUNT_LINK`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const AccountLink: Self = Self::CAPABILITY_ACCOUNT_LINK;
 }
 impl ::core::default::Default for Capability {
     fn default() -> Self {
@@ -286,6 +291,7 @@ impl ::buffa::Enumeration for Capability {
             32i32 => ::core::option::Option::Some(Self::CAPABILITY_VOICE_SESSION),
             33i32 => ::core::option::Option::Some(Self::CAPABILITY_LIST_PROVIDER),
             34i32 => ::core::option::Option::Some(Self::CAPABILITY_GENRE_PROVIDER),
+            35i32 => ::core::option::Option::Some(Self::CAPABILITY_ACCOUNT_LINK),
             _ => ::core::option::Option::None,
         }
     }
@@ -332,6 +338,7 @@ impl ::buffa::Enumeration for Capability {
             Self::CAPABILITY_VOICE_SESSION => "CAPABILITY_VOICE_SESSION",
             Self::CAPABILITY_LIST_PROVIDER => "CAPABILITY_LIST_PROVIDER",
             Self::CAPABILITY_GENRE_PROVIDER => "CAPABILITY_GENRE_PROVIDER",
+            Self::CAPABILITY_ACCOUNT_LINK => "CAPABILITY_ACCOUNT_LINK",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -438,6 +445,9 @@ impl ::buffa::Enumeration for Capability {
             "CAPABILITY_GENRE_PROVIDER" => {
                 ::core::option::Option::Some(Self::CAPABILITY_GENRE_PROVIDER)
             }
+            "CAPABILITY_ACCOUNT_LINK" => {
+                ::core::option::Option::Some(Self::CAPABILITY_ACCOUNT_LINK)
+            }
             _ => ::core::option::Option::None,
         }
     }
@@ -477,6 +487,7 @@ impl ::buffa::Enumeration for Capability {
             Self::CAPABILITY_VOICE_SESSION,
             Self::CAPABILITY_LIST_PROVIDER,
             Self::CAPABILITY_GENRE_PROVIDER,
+            Self::CAPABILITY_ACCOUNT_LINK,
         ]
     }
 }
