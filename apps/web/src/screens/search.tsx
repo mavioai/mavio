@@ -436,7 +436,7 @@ function Results({ q, results, tv }: { q: string; results: SearchResults[]; tv: 
   // The titles the first server that discovers finds, to request.
   const discovery = useDiscovery(discoverLanguage);
   const found = useSearchTitles(discovery.catalogs.length > 0 ? discovery.server : undefined, q, discoverLanguage);
-  const all = titlesOf(found.data?.pages);
+  const all = titlesOf(found.data?.pages).filter((title) => tmdbOf(title) > 0);
   const titles = tv ? all.filter(notable) : all;
   const jav = useFindJAV(q, discoverLanguage);
   const works = jav.works.filter(({ server, work }) => !results.some((r) => r.server.id === server.id && r.items.some((it) => it.id === work.itemId)));

@@ -202,7 +202,7 @@ export function CatalogShelf({
 }) {
   const { tv } = usePrefs();
   const q = useCatalog(server, row.catalog.id, row.mediaKind, discoverLanguage, tmdbId, filters);
-  const titles = q.data?.pages[0]?.titles ?? [];
+  const titles = (q.data?.pages[0]?.titles ?? []).filter((title) => tmdbOf(title) > 0);
   if (q.isError || (q.isSuccess && titles.length === 0)) return null;
   const kind = row.mediaKind === MediaKind.UNSPECIFIED ? undefined : kindParam(row.mediaKind);
   const all = (className?: string, children: ReactNode = t("home.more")) =>

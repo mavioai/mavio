@@ -42,6 +42,25 @@ func (s *Service) discoveryProviders() []DiscoveryProvider {
 	return s.Discovery()
 }
 
+func isMusicMediaKind(k pluginv1.MediaKind) bool {
+	return k == pluginv1.MediaKind_MEDIA_KIND_MUSIC_ARTIST ||
+		k == pluginv1.MediaKind_MEDIA_KIND_MUSIC_ALBUM ||
+		k == pluginv1.MediaKind_MEDIA_KIND_TRACK
+}
+
+func isVideoCatalog(c *pluginv1.Catalog) bool {
+	kinds := c.GetMediaKinds()
+	if len(kinds) == 0 {
+		return true
+	}
+	for _, k := range kinds {
+		if !isMusicMediaKind(k) {
+			return true
+		}
+	}
+	return false
+}
+
 // Catalogs lists the catalogs of every discovery provider, as Seerr's
 // discover sliders; a provider failing is left out.
 func (s *Service) Catalogs(ctx context.Context, language string) ([]Catalog, error) {
@@ -56,6 +75,9 @@ func (s *Service) Catalogs(ctx context.Context, language string) ([]Catalog, err
 			continue
 		}
 		for _, c := range res.GetCatalogs() {
+			if !isVideoCatalog(c) {
+				continue
+			}
 			out = append(out, Catalog{ID: p.ID + "/" + c.GetId(), PluginID: p.ID, Catalog: c})
 		}
 	}
@@ -199,7 +221,7 @@ func (s *Service) Search(ctx context.Context, caller core.User, pluginID string,
 func (s *Service) page(ctx context.Context, u *core.User, pluginID string, titles []*pluginv1.DiscoveredTitle, page, pages, total int, rate bool) (DiscoverPage, error) {
 	out := DiscoverPage{Page: page, TotalPages: pages, PluginID: pluginID}
 	for _, t := range titles {
-		if t.GetAdult() {
+		if t.GetAdult() || isMusicMediaKind(t.GetMediaKind()) {
 			out.Hidden++
 			continue
 		}

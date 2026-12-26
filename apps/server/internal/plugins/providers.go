@@ -519,11 +519,15 @@ func (m *Manager) IndexerProviders() []releases.Provider {
 	return out
 }
 
-// DiscoveryProviders returns the discovery providers among the ready
-// plugins.
+// DiscoveryProviders returns the video discovery providers among the ready
+// plugins. Music discovery plugins (CATEGORY_MUSIC) serve the dedicated
+// music surface rather than TMDB-backed movie/series discovery and search.
 func (m *Manager) DiscoveryProviders() []requests.DiscoveryProvider {
 	var out []requests.DiscoveryProvider
 	for _, id := range m.withCapability(pluginv1.Capability_CAPABILITY_DISCOVERY_PROVIDER) {
+		if man, ok := m.Manifest(id); ok && man.GetCategory() == pluginv1.Category_CATEGORY_MUSIC {
+			continue
+		}
 		if pl, ok := m.running(id); ok && pl.Discovery() != nil {
 			out = append(out, requests.DiscoveryProvider{ID: id, Client: pl.Discovery()})
 		}
