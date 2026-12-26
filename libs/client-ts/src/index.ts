@@ -2,6 +2,11 @@
 // clients over connect-es, one per server the user is signed in to, and
 // the TanStack Query hooks the screens use.
 export {
+  useLinkedAccountActions,
+  useLinkedAccountLogin,
+  useLinkedAccounts,
+} from "./account-link.ts";
+export {
   type AccountActionInput,
   type AccountActionName,
   accountActions,

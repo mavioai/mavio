@@ -10711,6 +10711,420 @@
         }
       }
     },
+    "settings.musicAccounts": {
+      "comment": "Settings section for linking external music service accounts.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music Accounts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐账号"
+          }
+        }
+      }
+    },
+    "settings.musicAccountsMessage": {
+      "comment": "Explanation under the Music Accounts title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect NetEase Cloud Music, QQ Music, YouTube Music, ListenBrainz and Last.fm for personal playlists, full playback and scrobbling. All credentials are encrypted on the server."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "绑定网易云音乐、QQ 音乐、YouTube Music、ListenBrainz 与 Last.fm，以同步个人歌单、解锁完整试听和听歌记录同步。所有凭据均在服务端加密存储。"
+          }
+        }
+      }
+    },
+    "musicAccounts.empty": {
+      "comment": "Empty state when no music plugins with account linking are running.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No music account plugins are currently running. Install NetEase Cloud Music, QQ Music, YouTube Music or Music Discovery in Plugins."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前没有运行中的音乐账号插件。请在「插件」中安装并启用网易云音乐、QQ 音乐、YouTube Music 或音乐发现插件。"
+          }
+        }
+      }
+    },
+    "musicAccounts.connect": {
+      "comment": "Button to start linking a personal account.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "绑定账号"
+          }
+        }
+      }
+    },
+    "musicAccounts.reconnect": {
+      "comment": "Button to reconnect an existing or expired account.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnect"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新登录"
+          }
+        }
+      }
+    },
+    "musicAccounts.disconnect": {
+      "comment": "Button to remove a linked account.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解绑"
+          }
+        }
+      }
+    },
+    "musicAccounts.verify": {
+      "comment": "Button to verify account status and run diagnostics.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verify"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检测状态"
+          }
+        }
+      }
+    },
+    "musicAccounts.connected": {
+      "comment": "Status badge for a connected account.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已连接"
+          }
+        }
+      }
+    },
+    "musicAccounts.usingShared": {
+      "comment": "Status badge when a user inherits the administrator's shared account.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Using family shared account"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用家庭共享账号"
+          }
+        }
+      }
+    },
+    "musicAccounts.expired": {
+      "comment": "Status badge for an expired account.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expired — reconnect required"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已过期，请重新登录"
+          }
+        }
+      }
+    },
+    "musicAccounts.anonymous": {
+      "comment": "Status label when no personal or shared account is connected.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not linked (anonymous mode)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未绑定（匿名可用）"
+          }
+        }
+      }
+    },
+    "musicAccounts.sharedTitle": {
+      "comment": "Section title for administrator family shared fallback settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Family Shared Account (Admin)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "家庭共享账号（管理员）"
+          }
+        }
+      }
+    },
+    "musicAccounts.sharedFallback": {
+      "comment": "Switch label allowing unlinked household members to fall back to the shared account.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share with family members"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向家庭成员共享兜底"
+          }
+        }
+      }
+    },
+    "musicAccounts.sharedFallbackDetail": {
+      "comment": "Helper text for family shared fallback toggle.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Household members without their own linked account automatically use this shared account. Personal accounts always take priority."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未绑定个人账号的家庭成员将自动使用此共享账号；成员绑定自己的账号后始终优先使用个人账号。"
+          }
+        }
+      }
+    },
+    "musicAccounts.connectShared": {
+      "comment": "Admin button to link a shared family account.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect Shared Account"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "绑定共享账号"
+          }
+        }
+      }
+    },
+    "musicAccounts.disconnectShared": {
+      "comment": "Admin button to disconnect a shared family account.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect Shared"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解绑共享账号"
+          }
+        }
+      }
+    },
+    "musicAccounts.advancedMethods": {
+      "comment": "Collapsible heading for manual cookie or token login methods.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advanced / Manual Fallback"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高级 / 手动回退方式"
+          }
+        }
+      }
+    },
+    "musicAccounts.chooseMethod": {
+      "comment": "Label above login method tabs.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose sign-in method"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择登录方式"
+          }
+        }
+      }
+    },
+    "musicAccounts.refreshQr": {
+      "comment": "Button to request a fresh QR code after expiry.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh QR Code"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新二维码"
+          }
+        }
+      }
+    },
+    "musicAccounts.scannedConfirm": {
+      "comment": "Status message when QR code is scanned.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanned — please confirm on your phone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已扫码，请在手机上确认登录"
+          }
+        }
+      }
+    },
+    "musicAccounts.uploadFile": {
+      "comment": "Button to load cookies.txt from a local file.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load from file"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从文件导入"
+          }
+        }
+      }
+    },
+    "musicAccounts.diagnostics": {
+      "comment": "Heading for account and environment diagnostics.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "环境诊断"
+          }
+        }
+      }
+    },
+    "musicAccounts.manageLink": {
+      "comment": "Shortcut button in Music screen header to manage linked music accounts.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music Accounts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐账号"
+          }
+        }
+      }
+    },
     "settings.thisBrowser": {
       "comment": "Marks the session of this browser in the devices list.",
       "extractionState": "manual",

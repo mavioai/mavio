@@ -1917,6 +1917,75 @@ public enum MavioStrings {
     /// Explanation under the Devices title.
     public static var settingsDevicesMessage: String { NSLocalizedString("settings.devicesMessage", bundle: .module, comment: "") }
 
+    /// Settings section for linking external music service accounts.
+    public static var settingsMusicAccounts: String { NSLocalizedString("settings.musicAccounts", bundle: .module, comment: "") }
+
+    /// Explanation under the Music Accounts title.
+    public static var settingsMusicAccountsMessage: String { NSLocalizedString("settings.musicAccountsMessage", bundle: .module, comment: "") }
+
+    /// Empty state when no music plugins with account linking are running.
+    public static var musicAccountsEmpty: String { NSLocalizedString("musicAccounts.empty", bundle: .module, comment: "") }
+
+    /// Button to start linking a personal account.
+    public static var musicAccountsConnect: String { NSLocalizedString("musicAccounts.connect", bundle: .module, comment: "") }
+
+    /// Button to reconnect an existing or expired account.
+    public static var musicAccountsReconnect: String { NSLocalizedString("musicAccounts.reconnect", bundle: .module, comment: "") }
+
+    /// Button to remove a linked account.
+    public static var musicAccountsDisconnect: String { NSLocalizedString("musicAccounts.disconnect", bundle: .module, comment: "") }
+
+    /// Button to verify account status and run diagnostics.
+    public static var musicAccountsVerify: String { NSLocalizedString("musicAccounts.verify", bundle: .module, comment: "") }
+
+    /// Status badge for a connected account.
+    public static var musicAccountsConnected: String { NSLocalizedString("musicAccounts.connected", bundle: .module, comment: "") }
+
+    /// Status badge when a user inherits the administrator's shared account.
+    public static var musicAccountsUsingShared: String { NSLocalizedString("musicAccounts.usingShared", bundle: .module, comment: "") }
+
+    /// Status badge for an expired account.
+    public static var musicAccountsExpired: String { NSLocalizedString("musicAccounts.expired", bundle: .module, comment: "") }
+
+    /// Status label when no personal or shared account is connected.
+    public static var musicAccountsAnonymous: String { NSLocalizedString("musicAccounts.anonymous", bundle: .module, comment: "") }
+
+    /// Section title for administrator family shared fallback settings.
+    public static var musicAccountsSharedTitle: String { NSLocalizedString("musicAccounts.sharedTitle", bundle: .module, comment: "") }
+
+    /// Switch label allowing unlinked household members to fall back to the shared account.
+    public static var musicAccountsSharedFallback: String { NSLocalizedString("musicAccounts.sharedFallback", bundle: .module, comment: "") }
+
+    /// Helper text for family shared fallback toggle.
+    public static var musicAccountsSharedFallbackDetail: String { NSLocalizedString("musicAccounts.sharedFallbackDetail", bundle: .module, comment: "") }
+
+    /// Admin button to link a shared family account.
+    public static var musicAccountsConnectShared: String { NSLocalizedString("musicAccounts.connectShared", bundle: .module, comment: "") }
+
+    /// Admin button to disconnect a shared family account.
+    public static var musicAccountsDisconnectShared: String { NSLocalizedString("musicAccounts.disconnectShared", bundle: .module, comment: "") }
+
+    /// Collapsible heading for manual cookie or token login methods.
+    public static var musicAccountsAdvancedMethods: String { NSLocalizedString("musicAccounts.advancedMethods", bundle: .module, comment: "") }
+
+    /// Label above login method tabs.
+    public static var musicAccountsChooseMethod: String { NSLocalizedString("musicAccounts.chooseMethod", bundle: .module, comment: "") }
+
+    /// Button to request a fresh QR code after expiry.
+    public static var musicAccountsRefreshQr: String { NSLocalizedString("musicAccounts.refreshQr", bundle: .module, comment: "") }
+
+    /// Status message when QR code is scanned.
+    public static var musicAccountsScannedConfirm: String { NSLocalizedString("musicAccounts.scannedConfirm", bundle: .module, comment: "") }
+
+    /// Button to load cookies.txt from a local file.
+    public static var musicAccountsUploadFile: String { NSLocalizedString("musicAccounts.uploadFile", bundle: .module, comment: "") }
+
+    /// Heading for account and environment diagnostics.
+    public static var musicAccountsDiagnostics: String { NSLocalizedString("musicAccounts.diagnostics", bundle: .module, comment: "") }
+
+    /// Shortcut button in Music screen header to manage linked music accounts.
+    public static var musicAccountsManageLink: String { NSLocalizedString("musicAccounts.manageLink", bundle: .module, comment: "") }
+
     /// Marks the session of this browser in the devices list.
     public static var settingsThisBrowser: String { NSLocalizedString("settings.thisBrowser", bundle: .module, comment: "") }
 

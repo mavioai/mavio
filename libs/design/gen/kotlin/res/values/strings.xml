@@ -1193,6 +1193,52 @@
     <string name="settings_devices">Devices</string>
     <!-- Explanation under the Devices title. -->
     <string name="settings_devices_message">The devices signed in to this server as you.</string>
+    <!-- Settings section for linking external music service accounts. -->
+    <string name="settings_music_accounts">Music Accounts</string>
+    <!-- Explanation under the Music Accounts title. -->
+    <string name="settings_music_accounts_message">Connect NetEase Cloud Music, QQ Music, YouTube Music, ListenBrainz and Last.fm for personal playlists, full playback and scrobbling. All credentials are encrypted on the server.</string>
+    <!-- Empty state when no music plugins with account linking are running. -->
+    <string name="music_accounts_empty">No music account plugins are currently running. Install NetEase Cloud Music, QQ Music, YouTube Music or Music Discovery in Plugins.</string>
+    <!-- Button to start linking a personal account. -->
+    <string name="music_accounts_connect">Connect</string>
+    <!-- Button to reconnect an existing or expired account. -->
+    <string name="music_accounts_reconnect">Reconnect</string>
+    <!-- Button to remove a linked account. -->
+    <string name="music_accounts_disconnect">Disconnect</string>
+    <!-- Button to verify account status and run diagnostics. -->
+    <string name="music_accounts_verify">Verify</string>
+    <!-- Status badge for a connected account. -->
+    <string name="music_accounts_connected">Connected</string>
+    <!-- Status badge when a user inherits the administrator's shared account. -->
+    <string name="music_accounts_using_shared">Using family shared account</string>
+    <!-- Status badge for an expired account. -->
+    <string name="music_accounts_expired">Expired — reconnect required</string>
+    <!-- Status label when no personal or shared account is connected. -->
+    <string name="music_accounts_anonymous">Not linked (anonymous mode)</string>
+    <!-- Section title for administrator family shared fallback settings. -->
+    <string name="music_accounts_shared_title">Family Shared Account (Admin)</string>
+    <!-- Switch label allowing unlinked household members to fall back to the shared account. -->
+    <string name="music_accounts_shared_fallback">Share with family members</string>
+    <!-- Helper text for family shared fallback toggle. -->
+    <string name="music_accounts_shared_fallback_detail">Household members without their own linked account automatically use this shared account. Personal accounts always take priority.</string>
+    <!-- Admin button to link a shared family account. -->
+    <string name="music_accounts_connect_shared">Connect Shared Account</string>
+    <!-- Admin button to disconnect a shared family account. -->
+    <string name="music_accounts_disconnect_shared">Disconnect Shared</string>
+    <!-- Collapsible heading for manual cookie or token login methods. -->
+    <string name="music_accounts_advanced_methods">Advanced / Manual Fallback</string>
+    <!-- Label above login method tabs. -->
+    <string name="music_accounts_choose_method">Choose sign-in method</string>
+    <!-- Button to request a fresh QR code after expiry. -->
+    <string name="music_accounts_refresh_qr">Refresh QR Code</string>
+    <!-- Status message when QR code is scanned. -->
+    <string name="music_accounts_scanned_confirm">Scanned — please confirm on your phone</string>
+    <!-- Button to load cookies.txt from a local file. -->
+    <string name="music_accounts_upload_file">Load from file</string>
+    <!-- Heading for account and environment diagnostics. -->
+    <string name="music_accounts_diagnostics">Diagnostics</string>
+    <!-- Shortcut button in Music screen header to manage linked music accounts. -->
+    <string name="music_accounts_manage_link">Music Accounts</string>
     <!-- Marks the session of this browser in the devices list. -->
     <string name="settings_this_browser">This browser</string>
     <!-- Settings section of where adult content appears for the user on a server, and whether this device hides it. -->

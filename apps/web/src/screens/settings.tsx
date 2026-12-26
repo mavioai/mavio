@@ -69,6 +69,7 @@ import { ProxiesSection } from "./admin/proxies.tsx";
 import { TranscodingSection } from "./admin/transcoding.tsx";
 import { UsersSection } from "./admin/users.tsx";
 import { PluginsSection } from "./plugins.tsx";
+import { MusicAccountsSection } from "./music-accounts.tsx";
 import { RemoteDialog } from "./remote.tsx";
 import { Security, SwitchUser } from "./security.tsx";
 import { isMenu, isTool, type MenuId, menuOf, menuSections, toolLooks, tools } from "./settings-menus.ts";
@@ -78,7 +79,7 @@ import { FriendsGroups, HomeGroups, MavioAccountGroups, SharingGroups, useHasMav
 /** Where the settings are, which the pages of the sections read. */
 export type { SettingsSearch } from "../search-params.ts";
 
-type SectionId = "appearance" | "playback" | "assistant" | "account" | "home" | "friends" | "sharing" | "overview" | "activity" | "general" | "devices" | "adult" | "issues" | "libraries" | "users" | "transcoding" | "storage" | "acquisition" | "wanted" | "downloads" | "subtitles" | "ai" | "conversations" | "plugins" | "tasks" | "backups" | "logs" | "api-keys" | "proxies" | "indexer-search" | "about";
+type SectionId = "appearance" | "playback" | "assistant" | "account" | "home" | "friends" | "sharing" | "overview" | "activity" | "general" | "devices" | "music-accounts" | "adult" | "issues" | "libraries" | "users" | "transcoding" | "storage" | "acquisition" | "wanted" | "downloads" | "subtitles" | "ai" | "conversations" | "plugins" | "tasks" | "backups" | "logs" | "api-keys" | "proxies" | "indexer-search" | "about";
 
 const sections: Record<SectionId, { icon: IconName; color: string; title: () => string; admin?: boolean; mavio?: boolean; full?: boolean; conversations?: boolean; adult?: boolean }> = {
   appearance: { icon: "appearance", color: "#5E5CE6", title: () => t("settings.appearance") },
@@ -92,6 +93,7 @@ const sections: Record<SectionId, { icon: IconName; color: string; title: () => 
   activity: { icon: "activity", color: "#FF2D55", title: () => t("settings.activity"), admin: true },
   general: { icon: "settings", color: "#8E8E93", title: () => t("settings.general"), admin: true },
   devices: { icon: "devices", color: "#32ADE6", title: () => t("settings.devices") },
+  "music-accounts": { icon: "music", color: "#FA2D48", title: () => t("settings.musicAccounts") },
   // Where the server has JAV and allows the user adult content.
   adult: { icon: "lock", color: "#FF3B30", title: () => t("settings.adult"), adult: true },
   issues: { icon: "error", color: "#FF9500", title: () => t("settings.issues") },
@@ -144,7 +146,7 @@ const allGroups: { title?: () => string; entries: Entry[]; server?: boolean; too
   { title: () => t("settings.thisDevice"), entries: ["appearance", "playback", "assistant"] },
   // The Mavio account's, at mavio.dev.
   { title: () => t("settings.accountGroup"), entries: ["home", "friends", "sharing"] },
-  { title: () => t("settings.serverGroup"), entries: ["overview", "general", "users", "devices", "adult", "media", "acquiring", "ai", "conversations", "plugins", "proxies", "maintenance"], server: true },
+  { title: () => t("settings.serverGroup"), entries: ["overview", "general", "users", "devices", "music-accounts", "adult", "media", "acquiring", "ai", "conversations", "plugins", "proxies", "maintenance"], server: true },
   { title: () => t("settings.about"), entries: ["about"] },
 ];
 
@@ -647,6 +649,8 @@ function SectionView({ id, chosen }: { id: SectionId; chosen: Chosen | undefined
       return chosen?.admin && <TasksSection key={chosen.server.id} server={chosen.server} />;
     case "devices":
       return chosen && <DevicesSection key={chosen.server.id} server={chosen.server} admin={chosen.admin} />;
+    case "music-accounts":
+      return chosen && <MusicAccountsSection key={chosen.server.id} server={chosen.server} admin={chosen.admin} />;
     case "adult":
       return chosen?.adult && <AdultSection key={chosen.server.id} server={chosen.server} admin={chosen.admin} />;
     case "issues":

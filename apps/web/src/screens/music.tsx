@@ -15,6 +15,7 @@ import {
   useFlowActions,
   useFlows,
   useLibraries,
+  useLinkedAccounts,
   useMusicLibraryActions,
   useMusicStats,
   useMusicStatsActions,
@@ -29,6 +30,7 @@ import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
 import { SmartRuleGroupSchema, SmartRuleSchema } from "@mavio/proto/mavio/library/v1/playlist_pb";
 import { MusicLibraryScope } from "@mavio/proto/mavio/music/v1/music_pb";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
 import { t } from "../i18n.ts";
@@ -62,6 +64,11 @@ export function MusicScreen() {
   const server = activeEntry!.server;
   const libraryIds = activeEntry!.libraryIds;
   const isAdmin = adminServers.some((s) => s.id === server.id);
+  const linkedAccounts = useLinkedAccounts(server, "music");
+  const linkedCount = (linkedAccounts.data ?? []).filter(
+    (a) => a.status === 2 || a.status === 3 || a.usingSharedFallback,
+  ).length;
+  const totalLinkable = (linkedAccounts.data ?? []).length;
 
   const tabs: { id: MusicTab; label: string }[] = [
     { id: "forYou", label: t("music.tabForYou") },
@@ -93,20 +100,36 @@ export function MusicScreen() {
             </button>
           ))}
         </div>
-        {musicServers.length > 1 && (
-          <select
-            value={server.id}
-            onChange={(e) => setSelectedServerId(e.target.value)}
-            aria-label="Server"
-            className="ms-auto rounded-md bg-fill px-3 py-1.5 type-callout"
-          >
-            {musicServers.map((m) => (
-              <option key={m.server.id} value={m.server.id}>
-                {m.server.name}
-              </option>
-            ))}
-          </select>
-        )}
+        <div className="ms-auto flex items-center gap-2">
+          {totalLinkable > 0 && (
+            <Link
+              to="/settings/$section"
+              params={{ section: "music-accounts" }}
+              search={{ server: server.id }}
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-md bg-fill px-3 type-callout font-medium text-on-background transition hover:bg-fill-selected"
+            >
+              <Icon name="profile" size={15} />
+              <span>{t("musicAccounts.manageLink")}</span>
+              <span className="rounded-full bg-surface-overlay px-1.5 py-0.5 type-caption2 text-text-secondary">
+                {linkedCount}/{totalLinkable}
+              </span>
+            </Link>
+          )}
+          {musicServers.length > 1 && (
+            <select
+              value={server.id}
+              onChange={(e) => setSelectedServerId(e.target.value)}
+              aria-label="Server"
+              className="rounded-md bg-fill px-3 py-1.5 type-callout"
+            >
+              {musicServers.map((m) => (
+                <option key={m.server.id} value={m.server.id}>
+                  {m.server.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
       </header>
 
       {tab === "forYou" && <ForYouTab server={server} />}
