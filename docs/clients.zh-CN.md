@@ -377,6 +377,17 @@ flowchart LR
 
 各播放器自行绘制外观：网页用 `::cue` 与其覆盖层上的 CSS，以及 JASSUB 的样式；Apple 应用用 `AVPlayerItem.textStyleRules` 与自己的覆盖层，SSA 用 libass；Android 用 Media3 的 `CaptionStyleCompat`；libmpv（Android 与桌面）用其 `sub-*` 选项，由核心的 `SubtitleAppearance::mpv_options` 给出。mpv 把次字幕作为其 `secondary-sid` 绘制：核心把次字幕的 WebVTT 转成按次字幕字号与颜色的 ASS 轨道（`SecondarySubtitle::mpv_ass`），播放器以文件添加它并保留其样式（`secondary-sub-ass-override=no`），再把主字幕抬到其上方（`mpv_primary_margin`）。Media3 在主字幕之下的第二个 `SubtitleView` 中绘制它，并抬高主字幕的底部内边距；Apple 应用把它排在主字幕的字幕行之下，主字幕由 libass 或 AVPlayer 绘制时则单独显示在底部。
 
+#### 6.3.37 音乐设置
+音乐（`/settings/music`）作为设置的「服务器」分组中的单一入口向所有已登录用户显示，沿用与「获取」「字幕」一致的概览 + 分层子页（`?music=...`）结构。主页直接呈现高频开关——默认曲库视角（全服曲库 / 我的曲库，随账号同步）、EBU R128 响度归一化、智能淡入淡出秒数与队尾自动续播（Song Radio）——其下以带实时摘要的入口进入各专题子页：
+* **外部账号与服务（`?music=accounts`）**：统一的 `CAPABILITY_ACCOUNT_LINK` 账号管理（[插件 §8.18](plugins.zh-CN.md#818-外部账号关联capability_account_link)），覆盖网易云音乐、QQ 音乐、YouTube Music、ListenBrainz 与 Last.fm 的扫码 / 设备码 / OAuth / 短信 / Token / `cookies.txt` 登录、环境诊断以及管理员家庭共享兜底。
+* **音质与均衡器（`?music=audio`）**：本设备持久化的音频串流音质上限（原始无损 / 320k / 192k / 128k）、EBU R128 响度归一化、淡入淡出秒数、10 段 EQ 预设与自定义增益、自动续播与迷你播放器默认形态（底栏 / 胶囊），与运行中的 `AudioEngine` 实时联动。
+* **歌词与显示（`?music=lyrics`）**：本设备持久化的逐字卡拉 OK 高亮、双语翻译行、罗马音行、歌词字号以及封面流光背景开关。
+* **发现品味与屏蔽（`?music=taste`）**：账号级的默认曲库视角、服务端计算的品味分组展示与一键重建品味画像。
+* **听歌记录与历史导入（`?music=history`）**：面向所有用户开放的外部听歌历史导入（文件上传或粘贴 Spotify JSON / ListenBrainz JSON / CSV 以冷启动推荐）以及 Scrobble 账号快捷入口。
+* **服务器管理（仅管理员可见）**：
+  * **音乐插件与容器状态（`?music=plugins`）**：集中展示已安装的 `CATEGORY_MUSIC` 及音乐元数据插件、关联容器（`bgutil-pot`、`slskd`）的运行状态与配置直达入口。
+  * **曲库整理与标签写回（`?music=manage`）**：将 Picard 风格 Dry-Run 差异预览、应用与撤销工具从听歌主界面迁入设置页，保持音乐空间专注于听歌体验。
+
 ### 6.4 组件
 核心组件在 `libs/design/components.md` 中一次规定——结构、状态（默认、获得焦点、按下、加载、观看进度、已看完）、各设备形态的尺寸与所用 tokens——再在各平台原生实现；共享的是规范，不是代码。它们包括海报与缩略图卡片、横向列表、详情页头部与详情页、剧集卡片与剧集行、人物卡片、音轨与字幕选择器，空、错误与离线状态，以及助手的光球与卡片。电视为每张卡片增加获得焦点状态（放大与阴影）。更改在哪里进行——原地、提示框、对话框、Sheet 或独立的页面——遵循 `libs/design/components.zh-CN.md` 的“编辑的呈现”，各客户端相同：列表中的条目从不在原地展开为表单，新增与编辑在列表之上打开对话框或 Sheet。控件遵循各平台自己的：原生应用用 SwiftUI 与 Compose 的，Web 用 `src/controls` 绘制的（§4.1），形状取自 Apple 的——毛玻璃弹出层、绿色开关、分段控件；十六个选项及以上的选择框（电视模式除外）打开的弹出层可输入搜索选项，Apple 应用的同样如此：iPhone 和 iPad 上是一个可搜索的页面，Mac 上是一个弹出框。其尺寸与字号阶梯一致：桌面宽度以下用手机的尺寸——按钮高 36 px，与选择框同高，电视上高 44 px——达到桌面宽度后（TV 模式除外）用 macOS 常规控件的尺寸——按钮高 28 px、左右内边距 12 px，输入框与选择框高 28 px，开关 38 × 22，复选框 16，菜单项高 28。
 

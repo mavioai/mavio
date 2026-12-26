@@ -113,7 +113,7 @@ flowchart TB
 * **多插件协同补齐**：
   1. `scraper-musicbrainz`（`METADATA_PROVIDER`，`metadataKinds: [MUSIC_ARTIST, MUSIC_ALBUM, TRACK]`）负责权威曲目表、发行组、版本、厂牌、ISRC 与 Cover Art Archive 封面；
   2. `scraper-theaudiodb`（`METADATA_PROVIDER`，`metadataKinds: [MUSIC_ARTIST, MUSIC_ALBUM]`）补齐艺人简介与专辑评论，`scraper-fanart`（`IMAGE_PROVIDER`，`metadataKinds` 含 `MUSIC_ARTIST` 与 `MUSIC_ALBUM`）依据 MBID 补齐背景图、Logo 与光盘图——三者均通过 `metadataKinds` 与影视/图书/JAV 库自动隔离；
-  3. 可选独立平台插件 `music-netease` 与 `music-qq` 补齐华语/东亚元数据、歌手别名、曲目热度及原生逐字双语歌词（`yrc`/`tlyric`/`romalrc`、`qrc`），`music-youtube` 提供 YouTube Music 榜单、关联电台、歌词与试听——各平台在自身插件内共享同一代理与统一的 `CAPABILITY_ACCOUNT_LINK` 登录能力（[插件平台 §8.18](plugins.zh-CN.md#818-外部账号关联capability_account_link)），由每位用户在「设置 → 音乐账号」中自主绑定（并支持管理员开启家庭共享兜底）；
+  3. 可选独立平台插件 `music-netease` 与 `music-qq` 补齐华语/东亚元数据、歌手别名、曲目热度及原生逐字双语歌词（`yrc`/`tlyric`/`romalrc`、`qrc`），`music-youtube` 提供 YouTube Music 榜单、关联电台、歌词与试听——各平台在自身插件内共享同一代理与统一的 `CAPABILITY_ACCOUNT_LINK` 登录能力（[插件平台 §8.18](plugins.zh-CN.md#818-外部账号关联capability_account_link)），由每位用户在专属「设置 → 音乐」（`/settings/music`，[客户端 §6.3.37](clients.zh-CN.md#6337-音乐设置)）中连同音质、EQ、歌词、品味、历史导入及管理员插件/曲库整理统一管理；
   4. `music-discover` 补充 ListenBrainz / Last.fm 曲目热度、相似艺人、新专雷达、Apple Music RSS / iTunes 榜单、附近巡演与按用户 Scrobble；
   5. `lyrics` 从 LRCLIB 等开放源免登检索同步/逐字歌词（并与已安装平台插件的 `LYRICS_PROVIDER` 按媒体库提供者顺序协同），按设置写回 `.lrc` / `.elrc`；当用户开启歌词翻译时，复用服务端的 `SUBTITLE_TRANSLATOR` / `AI_GATEWAY`（`plugins/ai`）为外语歌词生成双语翻译行。
 
