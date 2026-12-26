@@ -27,6 +27,10 @@ import (
 const (
 	// minFetch is the least a read that misses has fetched.
 	minFetch = 256 << 10
+	// firstWrite is the first chunk size a new HTTP range request publishes
+	// so players probing headers or Cues wake immediately instead of waiting
+	// for a full blockWrite; it then grows (64 KiB -> 256 KiB -> 1 MiB).
+	firstWrite = 64 << 10
 	// blockWrite is how much a downloader writes to disk at a time.
 	blockWrite = 1 << 20
 	// chunkMin and chunkMax bound the ranges a downloader requests: each
@@ -1111,8 +1115,10 @@ func (d *downloader) download(pos, n int64, etag, url string) (err error) {
 	it.mu.Unlock()
 
 	buf := make([]byte, blockWrite)
+	step := int64(firstWrite)
 	for n > 0 {
-		k, err := io.ReadFull(body, buf[:min(int64(len(buf)), n)])
+		want := min(step, int64(len(buf)), n)
+		k, err := io.ReadFull(body, buf[:want])
 		if k > 0 {
 			if _, werr := f.WriteAt(buf[:k], pos); werr != nil {
 				return werr
@@ -1143,6 +1149,9 @@ func (d *downloader) download(pos, n int64, etag, url string) (err error) {
 				// The reader went away: the rest of the request is
 				// left unread.
 				return nil
+			}
+			if step < blockWrite {
+				step = min(step*4, blockWrite)
 			}
 		}
 		if err != nil {

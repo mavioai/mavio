@@ -10,6 +10,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import dev.mavio.core.DeviceProfile
@@ -59,7 +60,22 @@ fun createPlayer(
                 .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
                 // A decoder that fails to start gives way to the next.
                 .setEnableDecoderFallback(true)
-            ExoPlayer.Builder(context, renderers).build().apply {
+            val loadControl = DefaultLoadControl.Builder()
+                // Start rendering after 500 ms of buffered media instead of
+                // ExoPlayer's 2.5 s default so high-bitrate 4K cloud streams
+                // show the first frame sooner, while keeping full steady-state
+                // and rebuffer headroom.
+                .setBufferDurationsMs(
+                    DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
+                    DefaultLoadControl.DEFAULT_MAX_BUFFER_MS,
+                    500,
+                    2_000,
+                )
+                .build()
+            ExoPlayer.Builder(context, renderers)
+                .setLoadControl(loadControl)
+                .build()
+                .apply {
                 // Off unless a subtitle was picked; chooseTracks picks it.
                 trackSelectionParameters = trackSelectionParameters.buildUpon()
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, (info.subtitleStreamIndex ?: -1) < 0)

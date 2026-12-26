@@ -643,6 +643,54 @@ func TestBlockCacheStreamPauses(t *testing.T) {
 	}
 }
 
+func TestBlockCacheFirstWriteWakesEarly(t *testing.T) {
+	// A small cold read (e.g., container header or MKV Cues) must wake as
+	// soon as firstWrite (64 KiB) arrives instead of waiting for blockWrite
+	// (1 MiB) to finish downloading.
+	const size = 2 << 20
+	data := make([]byte, size)
+	for i := range data {
+		data[i] = byte(i)
+	}
+	release := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("ETag", `"v1"`)
+		w.Header().Set("Content-Range", fmt.Sprintf("bytes 0-%d/%d", blockWrite-1, size))
+		w.Header().Set("Content-Length", fmt.Sprintf("%d", blockWrite))
+		w.WriteHeader(http.StatusPartialContent)
+		_, _ = w.Write(data[:firstWrite])
+		if fl, ok := w.(http.Flusher); ok {
+			fl.Flush()
+		}
+		select {
+		case <-release:
+		case <-r.Context().Done():
+			return
+		}
+		_, _ = w.Write(data[firstWrite:blockWrite])
+	}))
+	defer srv.Close()
+
+	bc := newTestCache(t, srv.URL, t.TempDir(), 1<<30)
+	it, err := bc.open("early", srv.URL+"/obj", size, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer it.release()
+
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	got := make([]byte, firstWrite)
+	if _, err := it.ReadAt(ctx, nil, got, 0, 0); err != nil {
+		close(release)
+		t.Fatalf("ReadAt(firstWrite) blocked waiting for full blockWrite: %v", err)
+	}
+	close(release)
+	if !bytes.Equal(got, data[:firstWrite]) {
+		t.Fatal("ReadAt(firstWrite) returned wrong bytes")
+	}
+}
+
 // quiet waits for the downloaders of it to end.
 func quiet(t *testing.T, it *blockItem) {
 	t.Helper()

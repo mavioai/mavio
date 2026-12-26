@@ -21,6 +21,10 @@ const (
 	// the bytes.
 	prefetchAhead = 30 * time.Second
 	maxPrefetch   = 256 << 20
+	// headPrefetch and tailPrefetch warm the container header (EBML/moov)
+	// and trailing index (MKV Cues / trailing moov) for direct play.
+	headPrefetch = 1 << 20
+	tailPrefetch = 256 << 10
 )
 
 // sourcePrefetch fetches a playback's source ahead of its reads. Its open
@@ -66,7 +70,22 @@ func (m *Manager) startPrefetch(ctx context.Context, p *Playback) {
 			s.close()
 			return
 		}
-		s.ahead(p.StartPosition)
+		if p.HLS() {
+			s.ahead(p.StartPosition)
+			return
+		}
+		// Direct play on remote storage: warm the trailing index (MKV Cues /
+		// trailing MP4 moov) and head concurrently using the cache's two
+		// downloader slots so the player hits warm data on its initial probes
+		// without competing with a blocking index scan.
+		if s.size > tailPrefetch {
+			s.pf.Prefetch(s.size-tailPrefetch, s.size)
+		}
+		if p.StartPosition <= 0 {
+			s.ahead(0)
+		} else {
+			s.pf.Prefetch(0, min(headPrefetch, s.size))
+		}
 	}()
 }
 
@@ -78,9 +97,10 @@ func (m *Manager) openPrefetch(ctx context.Context, p *Playback) (*sourcePrefetc
 	if !ok {
 		return nil, errors.New("source outside its library")
 	}
-	// The index reads are few and small, and most hit what the probe
-	// left in the cache.
-	ctx = core.WithReadIntent(ctx, core.ReadIntent{Kind: core.ReadBackground})
+	// Prefetch runs for an active playback starting now, so it uses
+	// ReadPlayback priority instead of ReadBackground (avoiding priority
+	// inversion and downloader contention with the player's own reads).
+	ctx = core.WithReadIntent(ctx, core.ReadIntent{Kind: core.ReadPlayback, Bitrate: ms.Bitrate})
 	st, err := m.cfg.Storages.Open(ctx, p.root)
 	if err != nil {
 		return nil, err
@@ -103,8 +123,13 @@ func (m *Manager) openPrefetch(ctx context.Context, p *Playback) (*sourcePrefetc
 		return nil, err
 	}
 	s := &sourcePrefetch{f: f, pf: pf, st: st, size: info.Size(), duration: ms.Duration}
-	if d, err := keyframes.FromIndex(f, s.size); err == nil && d.Offsets != nil && slices.IsSorted(d.Keyframes) && slices.IsSorted(d.Offsets) {
-		s.keyframes, s.offsets = d.Keyframes, d.Offsets
+	// Only HLS segment prefetching needs exact keyframe byte offsets; direct
+	// play lets the player parse the container directly without racing on an
+	// extra synchronous index read at startup.
+	if p.HLS() {
+		if d, err := keyframes.FromIndex(f, s.size); err == nil && d.Offsets != nil && slices.IsSorted(d.Keyframes) && slices.IsSorted(d.Offsets) {
+			s.keyframes, s.offsets = d.Keyframes, d.Offsets
+		}
 	}
 	return s, nil
 }
