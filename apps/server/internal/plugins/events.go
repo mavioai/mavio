@@ -8,6 +8,7 @@ import (
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/plugin/manifest"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -64,11 +65,42 @@ func (m *Manager) Wants(eventType string) bool {
 }
 
 // consume delivers a batch to a plugin; a plugin that is not ready drops
-// it.
+// it. For plugins declaring CAPABILITY_ACCOUNT_LINK, events are grouped by
+// user so each batch carries that user's resolved external credentials.
 func (m *Manager) consume(ctx context.Context, id string, events []core.Activity) error {
 	pl, ok := m.running(id)
 	if !ok || pl.Events() == nil {
 		m.log.DebugContext(ctx, "dropped events of a plugin that is not ready", "plugin", id, "count", len(events))
+		return nil
+	}
+	if manifest.HasCapability(pl.Manifest(), pluginv1.Capability_CAPABILITY_ACCOUNT_LINK) {
+		byUser := map[core.ID][]core.Activity{}
+		var order []core.ID
+		for _, ev := range events {
+			if _, seen := byUser[ev.UserID]; !seen {
+				order = append(order, ev.UserID)
+			}
+			byUser[ev.UserID] = append(byUser[ev.UserID], ev)
+		}
+		for _, uid := range order {
+			batch := byUser[uid]
+			req := &pluginv1.ConsumeRequest{}
+			list := make([]*pluginv1.Event, len(batch))
+			for i := range batch {
+				list[i] = eventToProto(&batch[i])
+			}
+			req.SetEvents(list)
+			callCtx := ctx
+			if !uid.IsZero() {
+				callCtx = auth.WithPrincipal(callCtx, auth.Principal{User: core.User{ID: uid}})
+			}
+			callCtx, cancel := context.WithTimeout(callCtx, eventTimeout)
+			_, err := pl.Events().Consume(callCtx, req)
+			cancel()
+			if err != nil {
+				return err
+			}
+		}
 		return nil
 	}
 	req := &pluginv1.ConsumeRequest{}

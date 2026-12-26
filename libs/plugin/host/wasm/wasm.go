@@ -25,6 +25,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"connectrpc.com/connect/v2"
 	"github.com/tetratelabs/wazero"
 	"github.com/tetratelabs/wazero/api"
 	"github.com/tetratelabs/wazero/imports/wasi_snapshot_preview1"
@@ -67,7 +68,9 @@ type Options struct {
 	// AllowHost lets a plugin fetch hosts its manifest does not name,
 	// such as its container dependencies'; nil allows none.
 	AllowHost func(ctx context.Context, plugin, host string) bool
-	Logger    *slog.Logger
+	// ClientInterceptors wrap outbound Connect RPCs to this plugin.
+	ClientInterceptors []connect.ClientInterceptor
+	Logger             *slog.Logger
 }
 
 // fetchingKey is the context key of the plugin a fetch is for.
@@ -163,7 +166,7 @@ func Open(ctx context.Context, path string, m *pluginv1.Manifest, opts Options) 
 		_ = p.runtime.Close(ctx)
 		return nil, err
 	}
-	p.Set = clients.New(&http.Client{Transport: p}, "http://plugin", m)
+	p.Set = clients.New(&http.Client{Transport: p}, "http://plugin", m, opts.ClientInterceptors...)
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_HTTP_HANDLER) {
 		p.routes = clients.Routes(p, abi.MaxHTTPBody, p.log)
 	}

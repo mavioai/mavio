@@ -166,6 +166,9 @@ type Options struct {
 	// Assistant serves AssistantService and its listening and speech
 	// routes; nil serves none.
 	Assistant *assistant.Service
+	// AccountLink serves AccountLinkService; nil creates one over Store and
+	// Identity without running plugins.
+	AccountLink *rpc.AccountLinkService
 	// Dev serves the development player at /dev/player.
 	Dev bool
 }
@@ -308,6 +311,15 @@ func Handler(opts Options) (http.Handler, error) {
 	userData := rpc.NewUserDataService(opts.Store)
 	userv1connect.RegisterUserDataServiceHandler(publicServer, userData)
 	userv1connect.RegisterDisplayPreferencesServiceHandler(publicServer, rpc.NewDisplayPreferencesService(opts.Store))
+	accountLink := opts.AccountLink
+	if accountLink == nil {
+		accountLink = &rpc.AccountLinkService{
+			Store:    opts.Store,
+			Sealer:   auth.NewCredentialSealer(opts.Identity.Derive(auth.PluginAccountKeyPurpose)),
+			Activity: opts.Activity,
+		}
+	}
+	userv1connect.RegisterAccountLinkServiceHandler(publicServer, accountLink)
 	playbackService := rpc.NewPlaybackService(opts.Playbacks, opts.Store)
 	playbackService.Intros = opts.Intros
 	playbackService.Settings, playbackService.Accelerations, playbackService.Activity = opts.Settings, opts.Accelerations, opts.Activity
@@ -470,7 +482,7 @@ var services = []string{
 	storagev1connect.StorageServiceName,
 	systemv1connect.SystemServiceName, systemv1connect.PluginManagementServiceName, systemv1connect.ProxyServiceName, systemv1connect.TaskServiceName, systemv1connect.ActivityServiceName,
 	systemv1connect.BackupServiceName, systemv1connect.LocalizationServiceName, systemv1connect.AiProviderServiceName, systemv1connect.AiConversationServiceName,
-	userv1connect.UserServiceName, userv1connect.UserDataServiceName, userv1connect.DisplayPreferencesServiceName,
+	userv1connect.UserServiceName, userv1connect.UserDataServiceName, userv1connect.DisplayPreferencesServiceName, userv1connect.AccountLinkServiceName,
 }
 
 // Serve serves h on ln until ctx is canceled, then shuts down gracefully.

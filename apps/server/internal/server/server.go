@@ -24,6 +24,7 @@ import (
 	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/apps/server/internal/assistant"
 	"github.com/mavioai/mavio/apps/server/internal/assistant/intent"
+	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/apps/server/internal/backup"
 	"github.com/mavioai/mavio/apps/server/internal/certs"
 	"github.com/mavioai/mavio/apps/server/internal/cloud"
@@ -317,12 +318,19 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 			return rpc.PluginProxy(set.Get(), wasm.FetchingPlugin(r.Context()))
 		})}
 	}
+	accountLink := &rpc.AccountLinkService{
+		Store:    db,
+		Sealer:   auth.NewCredentialSealer(key.Derive(auth.PluginAccountKeyPurpose)),
+		Activity: activityLog,
+		Logger:   log,
+	}
 	plugs, err := plugins.Open(ctx, plugins.Config{
 		Dir: cfg.PluginDir, Dev: cfg.PluginDev, CacheDir: pluginCache, Store: db, Logger: log, HostAPI: hostAPI, ConfigureLater: true,
 		Client:  outbound(5*time.Minute, func(p *core.OutboundProxies) string { return p.PluginCatalogs }),
 		DataDir: cfg.PluginDataDir, DeviceID: identity.DeviceID(key.ID()), Fetch: pluginFetch, Activity: activityLog, DevicesChanged: hub.SharedSessionsChanged,
 		Catalogs: func() []string { return set.Get().PluginCatalogs }, Containers: deps, Env: users.env, Track: cfg.track("plugin"),
-		Disabled: set.Get().DisabledPlugins,
+		ResolveAccountCredentials: accountLink.ResolveCredentials,
+		Disabled:                  set.Get().DisabledPlugins,
 		SaveDisabled: func(ctx context.Context, ids []string) error {
 			_, err := set.Change(ctx, func(s *core.ServerSettings) error {
 				s.DisabledPlugins = ids
@@ -334,6 +342,26 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 	if err != nil {
 		return err
 	}
+	accountLink.Plugins = func() []rpc.AccountLinkPlugin {
+		raw := plugs.AccountLinkPlugins()
+		out := make([]rpc.AccountLinkPlugin, len(raw))
+		for i, p := range raw {
+			out[i] = rpc.AccountLinkPlugin{ID: p.ID, Name: p.Name, Client: p.Client}
+		}
+		return out
+	}
+	go func() {
+		ticker := time.NewTicker(30 * time.Minute)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				accountLink.RefreshExpiring(ctx)
+			}
+		}
+	}()
 	started.Store(plugs)
 	deps.Bind(plugs)
 	proxyService.Bind(plugs)
@@ -566,8 +594,8 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 	})
 	defer func() { _ = helper.Close() }()
 	h, err := httpserver.Handler(httpserver.Options{
-		Assistant: helper,
-		Version:   cfg.Version, Store: db, Identity: key, Hub: hub, Database: raw.Dialect(), FFmpegVersion: ffmpegVersion, Playbacks: playbacks,
+		Assistant: helper, AccountLink: accountLink,
+		Version: cfg.Version, Store: db, Identity: key, Hub: hub, Database: raw.Dialect(), FFmpegVersion: ffmpegVersion, Playbacks: playbacks,
 		Images: imageServer, Plugins: plugs, JAVAvailable: plugs.JAVAvailable, Devices: plugs, Containers: deps, Proxies: proxyService, PluginProxyChanged: users.pluginChanged, Refresher: refresher, Storage: classifier, Storages: storages, Remotes: rc.Service(offline, rcDown),
 		Subtitles: subFiles, SubtitleRuntime: subs,
 		Lyrics:   lyrics,

@@ -653,3 +653,28 @@ func (m *Manager) ListProviders() []acquisition.ListProvider {
 	}
 	return out
 }
+
+// AccountLinkPlugin is a ready plugin implementing CAPABILITY_ACCOUNT_LINK.
+type AccountLinkPlugin struct {
+	ID     string
+	Name   string
+	Client pluginv1connect.AccountLinkServiceClient
+}
+
+// AccountLinkPlugins returns the ready plugins implementing CAPABILITY_ACCOUNT_LINK,
+// sorted by ID.
+func (m *Manager) AccountLinkPlugins() []AccountLinkPlugin {
+	ids := m.withCapability(pluginv1.Capability_CAPABILITY_ACCOUNT_LINK)
+	slices.Sort(ids)
+	var out []AccountLinkPlugin
+	for _, id := range ids {
+		if pl, ok := m.running(id); ok && pl.AccountLink() != nil {
+			name := pl.Manifest().GetName()
+			if name == "" {
+				name = id
+			}
+			out = append(out, AccountLinkPlugin{ID: id, Name: name, Client: pl.AccountLink()})
+		}
+	}
+	return out
+}

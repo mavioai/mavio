@@ -242,6 +242,9 @@ func (s *UserService) DeleteUser(ctx context.Context, req *userv1.DeleteUserRequ
 		if mavioDev && !u.Disabled {
 			return connect.NewError(connect.CodeFailedPrecondition, "the account has access to the server; revoke it at mavio.dev first")
 		}
+		if err := tx.PluginAccounts().DeleteByUser(ctx, u.ID); err != nil {
+			return err
+		}
 		return tx.Users().Delete(ctx, u.ID)
 	})
 	if err != nil {

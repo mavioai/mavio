@@ -61,6 +61,7 @@ var UserBoundProcedures = []string{
 	userv1connect.UserServiceUpdatePlaybackPreferencesProcedure,
 	userv1connect.UserDataServiceName,
 	userv1connect.DisplayPreferencesServiceName,
+	userv1connect.AccountLinkServiceName,
 	playbackv1connect.PlaybackServiceName,
 	libraryv1connect.PlaylistServiceName,
 	acquisitionv1connect.RequestServiceCreateRequestProcedure,

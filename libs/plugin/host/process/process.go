@@ -63,8 +63,10 @@ type Options struct {
 	DeviceID string
 	// Track records each process started, by its process ID, until it
 	// exits and the returned function is called; nil records none.
-	Track  func(pid int) (done func())
-	Logger *slog.Logger
+	Track func(pid int) (done func())
+	// ClientInterceptors wrap outbound Connect RPCs to this plugin.
+	ClientInterceptors []connect.ClientInterceptor
+	Logger             *slog.Logger
 }
 
 // Plugin is a supervised plugin process. It implements host.Plugin.
@@ -136,11 +138,12 @@ func Start(ctx context.Context, path string, m *pluginv1.Manifest, opts Options)
 		}
 	}
 	h2 := p.dialer()
+	interceptors := append([]connect.ClientInterceptor{p.waitReady()}, opts.ClientInterceptors...)
 	p.Set = clients.New(&http.Client{Transport: roundTripper(func(req *http.Request) (*http.Response, error) {
 		req = req.Clone(req.Context())
 		req.Header.Set("Authorization", proc.AuthScheme+p.token)
 		return h2.RoundTrip(req)
-	})}, "http://plugin", m, p.waitReady())
+	})}, "http://plugin", m, interceptors...)
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_HTTP_HANDLER) {
 		p.routes = clients.Routes(roundTripper(func(req *http.Request) (*http.Response, error) {
 			req.Header.Set(proc.TokenHeader, p.token)

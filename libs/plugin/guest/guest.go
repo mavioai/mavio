@@ -12,6 +12,9 @@
 package guest
 
 import (
+	"context"
+	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"os"
@@ -149,4 +152,52 @@ func SetHTTPClient(c *http.Client) {
 	mu.Lock()
 	defer mu.Unlock()
 	httpClient = c
+}
+
+// AccountUserID returns the Mavio user ID whose external account credentials
+// were resolved for this RPC, or empty when using a shared fallback account or
+// anonymous mode.
+func AccountUserID(ctx context.Context) string {
+	ci, ok := connect.CallInfoForServerContext(ctx)
+	if !ok {
+		return ""
+	}
+	return ci.RequestHeader().Get(abi.AccountUserIDHeader)
+}
+
+// AccountCredential returns the raw decrypted JSON credential resolved by the
+// host for provider on this RPC, or (nil, false) when the caller has no linked
+// (or shared fallback) account for that provider.
+func AccountCredential(ctx context.Context, provider string) ([]byte, bool) {
+	ci, ok := connect.CallInfoForServerContext(ctx)
+	if !ok {
+		return nil, false
+	}
+	enc := ci.RequestHeader().Get(abi.AccountCredentialsHeader)
+	if enc == "" {
+		return nil, false
+	}
+	raw, err := base64.StdEncoding.DecodeString(enc)
+	if err != nil {
+		return nil, false
+	}
+	var m map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return nil, false
+	}
+	v, ok := m[provider]
+	if !ok || len(v) == 0 || string(v) == "null" {
+		return nil, false
+	}
+	return v, true
+}
+
+// DecodeAccountCredential unmarshals the resolved credential JSON for provider
+// into dst. It returns false if no credential was provided or decoding failed.
+func DecodeAccountCredential(ctx context.Context, provider string, dst any) bool {
+	raw, ok := AccountCredential(ctx, provider)
+	if !ok {
+		return false
+	}
+	return json.Unmarshal(raw, dst) == nil
 }

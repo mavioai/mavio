@@ -3,6 +3,7 @@ package plugins
 import (
 	"cmp"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -122,6 +123,10 @@ type Config struct {
 	// Containers runs the plugins' managed container dependencies while
 	// the plugins run; nil runs none.
 	Containers ContainerHooks
+	// ResolveAccountCredentials resolves the calling user's (or shared fallback)
+	// decrypted external account credentials for plugins declaring
+	// CAPABILITY_ACCOUNT_LINK; nil resolves none.
+	ResolveAccountCredentials func(ctx context.Context, pluginID string) (string, map[string]json.RawMessage)
 	// Now is the clock of task schedules; nil means time.Now.
 	Now    func() time.Time
 	Logger *slog.Logger
@@ -229,6 +234,16 @@ func Open(ctx context.Context, cfg Config) (*Manager, error) {
 		DataDir:  cfg.DataDir,
 		DeviceID: cfg.DeviceID,
 		Env:      cfg.Env,
+	}
+	if cfg.ResolveAccountCredentials != nil {
+		m.opts.ClientInterceptors = func(man *pluginv1.Manifest) []connect.ClientInterceptor {
+			if !manifest.HasCapability(man, pluginv1.Capability_CAPABILITY_ACCOUNT_LINK) {
+				return nil
+			}
+			return []connect.ClientInterceptor{
+				host.AccountCredentialsInterceptor(man.GetId(), cfg.ResolveAccountCredentials),
+			}
+		}
 	}
 	if cfg.HostAPI != nil {
 		m.opts.HostAPI = func(man *pluginv1.Manifest) http.Handler {

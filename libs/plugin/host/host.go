@@ -4,6 +4,8 @@ package host
 
 import (
 	"context"
+	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
@@ -11,10 +13,14 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"time"
+
+	"connectrpc.com/connect/v2"
 
 	"github.com/mavioai/mavio/libs/plugin/host/process"
 	"github.com/mavioai/mavio/libs/plugin/host/wasm"
+	"github.com/mavioai/mavio/libs/plugin/internal/abi"
 	"github.com/mavioai/mavio/libs/plugin/manifest"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1/pluginv1connect"
@@ -57,6 +63,7 @@ type Plugin interface {
 	VoiceSessions() pluginv1connect.VoiceSessionServiceClient
 	Lists() pluginv1connect.ListProviderServiceClient
 	Genres() pluginv1connect.GenreProviderServiceClient
+	AccountLink() pluginv1connect.AccountLinkServiceClient
 	// Dial connects to the plugin's socket once it serves, for the
 	// WebSockets the host opens on it, such as voice sessions'; Authorize
 	// adds the plugin's credentials to the request opening one. WASM
@@ -91,6 +98,39 @@ type Options struct {
 	// DeviceID is the UUID both runtimes pass plugins in MAVIO_DEVICE_ID
 	// for the host's machine; empty passes none.
 	DeviceID string
+	// ClientInterceptors returns Connect client interceptors for calls to the
+	// plugin described by m; nil adds none.
+	ClientInterceptors func(m *pluginv1.Manifest) []connect.ClientInterceptor
+}
+
+// AccountCredentialsInterceptor returns a Connect client interceptor that
+// resolves per-user (or shared fallback) external credentials for pluginID and
+// attaches them as request headers on capability RPCs.
+func AccountCredentialsInterceptor(pluginID string, resolve func(ctx context.Context, pluginID string) (userID string, creds map[string]json.RawMessage)) connect.ClientInterceptor {
+	return func(next connect.ClientFunc) connect.ClientFunc {
+		return func(ctx context.Context, spec connect.Spec) (connect.ClientStream, error) {
+			if resolve != nil &&
+				!strings.HasPrefix(spec.Procedure, "/"+pluginv1connect.PluginServiceName+"/") &&
+				!strings.HasPrefix(spec.Procedure, "/"+pluginv1connect.AccountLinkServiceName+"/") {
+				userID, creds := resolve(ctx, pluginID)
+				if userID != "" || len(creds) > 0 {
+					ci, ok := connect.CallInfoForClientContext(ctx)
+					if !ok {
+						ctx, ci = connect.NewClientContext(ctx)
+					}
+					if userID != "" {
+						ci.RequestHeader().Set(abi.AccountUserIDHeader, userID)
+					}
+					if len(creds) > 0 {
+						if raw, err := json.Marshal(creds); err == nil {
+							ci.RequestHeader().Set(abi.AccountCredentialsHeader, base64.StdEncoding.EncodeToString(raw))
+						}
+					}
+				}
+			}
+			return next(ctx, spec)
+		}
+	}
 }
 
 // WithCallTimeout returns ctx bounding the calls made with it by d instead
@@ -131,6 +171,11 @@ func Open(ctx context.Context, dir string, opts Options) (Plugin, error) {
 	}
 	if opts.DeviceID != "" {
 		opts.WASM.DeviceID, opts.Process.DeviceID = opts.DeviceID, opts.DeviceID
+	}
+	if opts.ClientInterceptors != nil {
+		ci := opts.ClientInterceptors(m)
+		opts.WASM.ClientInterceptors = append(slices.Clip(opts.WASM.ClientInterceptors), ci...)
+		opts.Process.ClientInterceptors = append(slices.Clip(opts.Process.ClientInterceptors), ci...)
 	}
 	var p Plugin
 	switch m.GetRuntime() {

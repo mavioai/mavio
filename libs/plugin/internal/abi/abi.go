@@ -44,6 +44,17 @@ const HTTPPrefix = "/_mavio/http"
 // routes, which are buffered.
 const MaxHTTPBody = 16 << 20
 
+// Headers carrying resolved external-account credentials from host to plugins
+// implementing CAPABILITY_ACCOUNT_LINK.
+const (
+	// AccountUserIDHeader names the user whose personal credentials are active
+	// (empty when falling back to a family shared account or anonymous mode).
+	AccountUserIDHeader = "Mavio-Account-User-Id"
+	// AccountCredentialsHeader holds a base64-encoded JSON object mapping
+	// provider IDs to their decrypted credential JSON objects.
+	AccountCredentialsHeader = "Mavio-Account-Credentials"
+)
+
 // ErrMalformed reports an envelope that cannot be decoded.
 var ErrMalformed = errors.New("abi: malformed envelope")
 
