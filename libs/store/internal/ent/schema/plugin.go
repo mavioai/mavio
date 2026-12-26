@@ -58,3 +58,41 @@ func (PluginContainer) Fields() []ent.Field {
 func (PluginContainer) Indexes() []ent.Index {
 	return []ent.Index{index.Fields("plugin_id", "name").Unique()}
 }
+
+// PluginAccount holds the schema of core.PluginAccountCredential.
+type PluginAccount struct{ ent.Schema }
+
+// Annotations of PluginAccount.
+func (PluginAccount) Annotations() []schema.Annotation {
+	return []schema.Annotation{entsql.Annotation{Table: "plugin_account_credentials"}}
+}
+
+// Fields of PluginAccount.
+func (PluginAccount) Fields() []ent.Field {
+	return []ent.Field{
+		idField(),
+		field.String("plugin_id").Immutable(),
+		field.String("provider").Immutable(),
+		field.String("scope").Immutable(),
+		field.String("user_id").Default(""),
+		field.Text("sealed_credential").Default("").Sensitive(),
+		field.Text("profile_json").Default(""),
+		field.String("status").Default("connected"),
+		field.Text("status_message").Default(""),
+		field.Bool("allow_shared_fallback").Default(false),
+		field.Bool("renewable").Default(false),
+		field.Time("expires_at").Optional().Nillable(),
+		field.Time("checked_at").Optional().Nillable(),
+		field.Time("created_at").Default(time.Now).Immutable(),
+		field.Time("updated_at").Default(time.Now),
+	}
+}
+
+// Indexes of PluginAccount.
+func (PluginAccount) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("plugin_id", "provider", "scope").Unique(),
+		index.Fields("user_id"),
+		index.Fields("plugin_id"),
+	}
+}

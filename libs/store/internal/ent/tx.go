@@ -94,6 +94,8 @@ type Tx struct {
 	PlayEvent *PlayEventClient
 	// PlayQueue is the client for interacting with the PlayQueue builders.
 	PlayQueue *PlayQueueClient
+	// PluginAccount is the client for interacting with the PluginAccount builders.
+	PluginAccount *PluginAccountClient
 	// PluginConfig is the client for interacting with the PluginConfig builders.
 	PluginConfig *PluginConfigClient
 	// PluginContainer is the client for interacting with the PluginContainer builders.
@@ -312,6 +314,7 @@ func (tx *Tx) init() {
 	tx.PersonAlias = NewPersonAliasClient(tx.config)
 	tx.PlayEvent = NewPlayEventClient(tx.config)
 	tx.PlayQueue = NewPlayQueueClient(tx.config)
+	tx.PluginAccount = NewPluginAccountClient(tx.config)
 	tx.PluginConfig = NewPluginConfigClient(tx.config)
 	tx.PluginContainer = NewPluginContainerClient(tx.config)
 	tx.Proxy = NewProxyClient(tx.config)

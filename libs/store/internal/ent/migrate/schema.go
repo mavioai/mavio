@@ -1609,6 +1609,47 @@ var (
 			},
 		},
 	}
+	// PluginAccountCredentialsColumns holds the columns for the "plugin_account_credentials" table.
+	PluginAccountCredentialsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "plugin_id", Type: field.TypeString},
+		{Name: "provider", Type: field.TypeString},
+		{Name: "scope", Type: field.TypeString},
+		{Name: "user_id", Type: field.TypeString, Default: ""},
+		{Name: "sealed_credential", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "profile_json", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "status", Type: field.TypeString, Default: "connected"},
+		{Name: "status_message", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "allow_shared_fallback", Type: field.TypeBool, Default: false},
+		{Name: "renewable", Type: field.TypeBool, Default: false},
+		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
+		{Name: "checked_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// PluginAccountCredentialsTable holds the schema information for the "plugin_account_credentials" table.
+	PluginAccountCredentialsTable = &schema.Table{
+		Name:       "plugin_account_credentials",
+		Columns:    PluginAccountCredentialsColumns,
+		PrimaryKey: []*schema.Column{PluginAccountCredentialsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "pluginaccount_plugin_id_provider_scope",
+				Unique:  true,
+				Columns: []*schema.Column{PluginAccountCredentialsColumns[1], PluginAccountCredentialsColumns[2], PluginAccountCredentialsColumns[3]},
+			},
+			{
+				Name:    "pluginaccount_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{PluginAccountCredentialsColumns[4]},
+			},
+			{
+				Name:    "pluginaccount_plugin_id",
+				Unique:  false,
+				Columns: []*schema.Column{PluginAccountCredentialsColumns[1]},
+			},
+		},
+	}
 	// PluginConfigsColumns holds the columns for the "plugin_configs" table.
 	PluginConfigsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -2358,6 +2399,7 @@ var (
 		PersonAliasesTable,
 		PlayEventsTable,
 		PlayQueuesTable,
+		PluginAccountCredentialsTable,
 		PluginConfigsTable,
 		PluginContainersTable,
 		ProxiesTable,
@@ -2549,6 +2591,9 @@ func init() {
 	PlayQueuesTable.ForeignKeys[0].RefTable = UsersTable
 	PlayQueuesTable.Annotation = &entsql.Annotation{
 		Table: "play_queues",
+	}
+	PluginAccountCredentialsTable.Annotation = &entsql.Annotation{
+		Table: "plugin_account_credentials",
 	}
 	PluginConfigsTable.Annotation = &entsql.Annotation{
 		Table: "plugin_configs",

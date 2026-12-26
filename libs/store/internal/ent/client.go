@@ -57,6 +57,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
+	"github.com/mavioai/mavio/libs/store/internal/ent/pluginaccount"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/plugincontainer"
 	"github.com/mavioai/mavio/libs/store/internal/ent/proxy"
@@ -169,6 +170,8 @@ type Client struct {
 	PlayEvent *PlayEventClient
 	// PlayQueue is the client for interacting with the PlayQueue builders.
 	PlayQueue *PlayQueueClient
+	// PluginAccount is the client for interacting with the PluginAccount builders.
+	PluginAccount *PluginAccountClient
 	// PluginConfig is the client for interacting with the PluginConfig builders.
 	PluginConfig *PluginConfigClient
 	// PluginContainer is the client for interacting with the PluginContainer builders.
@@ -267,6 +270,7 @@ func (c *Client) init() {
 	c.PersonAlias = NewPersonAliasClient(c.config)
 	c.PlayEvent = NewPlayEventClient(c.config)
 	c.PlayQueue = NewPlayQueueClient(c.config)
+	c.PluginAccount = NewPluginAccountClient(c.config)
 	c.PluginConfig = NewPluginConfigClient(c.config)
 	c.PluginContainer = NewPluginContainerClient(c.config)
 	c.Proxy = NewProxyClient(c.config)
@@ -423,6 +427,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		PersonAlias:               NewPersonAliasClient(cfg),
 		PlayEvent:                 NewPlayEventClient(cfg),
 		PlayQueue:                 NewPlayQueueClient(cfg),
+		PluginAccount:             NewPluginAccountClient(cfg),
 		PluginConfig:              NewPluginConfigClient(cfg),
 		PluginContainer:           NewPluginContainerClient(cfg),
 		Proxy:                     NewProxyClient(cfg),
@@ -506,6 +511,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		PersonAlias:               NewPersonAliasClient(cfg),
 		PlayEvent:                 NewPlayEventClient(cfg),
 		PlayQueue:                 NewPlayQueueClient(cfg),
+		PluginAccount:             NewPluginAccountClient(cfg),
 		PluginConfig:              NewPluginConfigClient(cfg),
 		PluginContainer:           NewPluginContainerClient(cfg),
 		Proxy:                     NewProxyClient(cfg),
@@ -566,12 +572,12 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Item, c.ItemLink, c.ItemLocalization, c.ItemValue, c.Job, c.Library,
 		c.LibraryRule, c.MediaSegment, c.MediaSource, c.MetadataCandidate,
 		c.MusicTasteProfile, c.PendingRelease, c.Person, c.PersonAlias, c.PlayEvent,
-		c.PlayQueue, c.PluginConfig, c.PluginContainer, c.Proxy, c.QualityDefinition,
-		c.QualityProfile, c.ReleaseProfile, c.Request, c.Setting, c.StorageJob,
-		c.Studio, c.StudioName, c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent,
-		c.SubtitleProfile, c.SubtitleProfileAssignment, c.SubtitleSearchAttempt,
-		c.SubtitleWanted, c.TitleRule, c.Trickplay, c.User, c.UserData,
-		c.UserLibraryEntry, c.Wanted,
+		c.PlayQueue, c.PluginAccount, c.PluginConfig, c.PluginContainer, c.Proxy,
+		c.QualityDefinition, c.QualityProfile, c.ReleaseProfile, c.Request, c.Setting,
+		c.StorageJob, c.Studio, c.StudioName, c.SubtitleBlocklistEntry,
+		c.SubtitleHistoryEvent, c.SubtitleProfile, c.SubtitleProfileAssignment,
+		c.SubtitleSearchAttempt, c.SubtitleWanted, c.TitleRule, c.Trickplay, c.User,
+		c.UserData, c.UserLibraryEntry, c.Wanted,
 	} {
 		n.Use(hooks...)
 	}
@@ -589,12 +595,12 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Item, c.ItemLink, c.ItemLocalization, c.ItemValue, c.Job, c.Library,
 		c.LibraryRule, c.MediaSegment, c.MediaSource, c.MetadataCandidate,
 		c.MusicTasteProfile, c.PendingRelease, c.Person, c.PersonAlias, c.PlayEvent,
-		c.PlayQueue, c.PluginConfig, c.PluginContainer, c.Proxy, c.QualityDefinition,
-		c.QualityProfile, c.ReleaseProfile, c.Request, c.Setting, c.StorageJob,
-		c.Studio, c.StudioName, c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent,
-		c.SubtitleProfile, c.SubtitleProfileAssignment, c.SubtitleSearchAttempt,
-		c.SubtitleWanted, c.TitleRule, c.Trickplay, c.User, c.UserData,
-		c.UserLibraryEntry, c.Wanted,
+		c.PlayQueue, c.PluginAccount, c.PluginConfig, c.PluginContainer, c.Proxy,
+		c.QualityDefinition, c.QualityProfile, c.ReleaseProfile, c.Request, c.Setting,
+		c.StorageJob, c.Studio, c.StudioName, c.SubtitleBlocklistEntry,
+		c.SubtitleHistoryEvent, c.SubtitleProfile, c.SubtitleProfileAssignment,
+		c.SubtitleSearchAttempt, c.SubtitleWanted, c.TitleRule, c.Trickplay, c.User,
+		c.UserData, c.UserLibraryEntry, c.Wanted,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -685,6 +691,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.PlayEvent.mutate(ctx, m)
 	case *PlayQueueMutation:
 		return c.PlayQueue.mutate(ctx, m)
+	case *PluginAccountMutation:
+		return c.PluginAccount.mutate(ctx, m)
 	case *PluginConfigMutation:
 		return c.PluginConfig.mutate(ctx, m)
 	case *PluginContainerMutation:
@@ -7485,6 +7493,139 @@ func (c *PlayQueueClient) mutate(ctx context.Context, m *PlayQueueMutation) (Val
 	}
 }
 
+// PluginAccountClient is a client for the PluginAccount schema.
+type PluginAccountClient struct {
+	config
+}
+
+// NewPluginAccountClient returns a client for the PluginAccount from the given config.
+func NewPluginAccountClient(c config) *PluginAccountClient {
+	return &PluginAccountClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `pluginaccount.Hooks(f(g(h())))`.
+func (c *PluginAccountClient) Use(hooks ...Hook) {
+	c.hooks.PluginAccount = append(c.hooks.PluginAccount, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `pluginaccount.Intercept(f(g(h())))`.
+func (c *PluginAccountClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PluginAccount = append(c.inters.PluginAccount, interceptors...)
+}
+
+// Create returns a builder for creating a PluginAccount entity.
+func (c *PluginAccountClient) Create() *PluginAccountCreate {
+	mutation := newPluginAccountMutation(c.config, OpCreate)
+	return &PluginAccountCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PluginAccount entities.
+func (c *PluginAccountClient) CreateBulk(builders ...*PluginAccountCreate) *PluginAccountCreateBulk {
+	return &PluginAccountCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PluginAccountClient) MapCreateBulk(slice any, setFunc func(*PluginAccountCreate, int)) *PluginAccountCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PluginAccountCreateBulk{err: fmt.Errorf("calling to PluginAccountClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PluginAccountCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PluginAccountCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PluginAccount.
+func (c *PluginAccountClient) Update() *PluginAccountUpdate {
+	mutation := newPluginAccountMutation(c.config, OpUpdate)
+	return &PluginAccountUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PluginAccountClient) UpdateOne(_m *PluginAccount) *PluginAccountUpdateOne {
+	mutation := newPluginAccountMutation(c.config, OpUpdateOne, withPluginAccount(_m))
+	return &PluginAccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PluginAccountClient) UpdateOneID(id core.ID) *PluginAccountUpdateOne {
+	mutation := newPluginAccountMutation(c.config, OpUpdateOne, withPluginAccountID(id))
+	return &PluginAccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PluginAccount.
+func (c *PluginAccountClient) Delete() *PluginAccountDelete {
+	mutation := newPluginAccountMutation(c.config, OpDelete)
+	return &PluginAccountDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PluginAccountClient) DeleteOne(_m *PluginAccount) *PluginAccountDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PluginAccountClient) DeleteOneID(id core.ID) *PluginAccountDeleteOne {
+	builder := c.Delete().Where(pluginaccount.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PluginAccountDeleteOne{builder}
+}
+
+// Query returns a query builder for PluginAccount.
+func (c *PluginAccountClient) Query() *PluginAccountQuery {
+	return &PluginAccountQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePluginAccount},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PluginAccount entity by its id.
+func (c *PluginAccountClient) Get(ctx context.Context, id core.ID) (*PluginAccount, error) {
+	return c.Query().Where(pluginaccount.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PluginAccountClient) GetX(ctx context.Context, id core.ID) *PluginAccount {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PluginAccountClient) Hooks() []Hook {
+	return c.hooks.PluginAccount
+}
+
+// Interceptors returns the client interceptors.
+func (c *PluginAccountClient) Interceptors() []Interceptor {
+	return c.inters.PluginAccount
+}
+
+func (c *PluginAccountClient) mutate(ctx context.Context, m *PluginAccountMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PluginAccountCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PluginAccountUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PluginAccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PluginAccountDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PluginAccount mutation op: %q", m.Op())
+	}
+}
+
 // PluginConfigClient is a client for the PluginConfig schema.
 type PluginConfigClient struct {
 	config
@@ -11145,12 +11286,12 @@ type (
 		GenreAlias, HistoryEvent, Image, ImportList, Invitation, Issue, IssueComment,
 		Item, ItemLink, ItemLocalization, ItemValue, Job, Library, LibraryRule,
 		MediaSegment, MediaSource, MetadataCandidate, MusicTasteProfile,
-		PendingRelease, Person, PersonAlias, PlayEvent, PlayQueue, PluginConfig,
-		PluginContainer, Proxy, QualityDefinition, QualityProfile, ReleaseProfile,
-		Request, Setting, StorageJob, Studio, StudioName, SubtitleBlocklistEntry,
-		SubtitleHistoryEvent, SubtitleProfile, SubtitleProfileAssignment,
-		SubtitleSearchAttempt, SubtitleWanted, TitleRule, Trickplay, User, UserData,
-		UserLibraryEntry, Wanted []ent.Hook
+		PendingRelease, Person, PersonAlias, PlayEvent, PlayQueue, PluginAccount,
+		PluginConfig, PluginContainer, Proxy, QualityDefinition, QualityProfile,
+		ReleaseProfile, Request, Setting, StorageJob, Studio, StudioName,
+		SubtitleBlocklistEntry, SubtitleHistoryEvent, SubtitleProfile,
+		SubtitleProfileAssignment, SubtitleSearchAttempt, SubtitleWanted, TitleRule,
+		Trickplay, User, UserData, UserLibraryEntry, Wanted []ent.Hook
 	}
 	inters struct {
 		APIKey, Activity, AudioAnalysis, AuthSession, BlockedTitle, BlocklistEntry,
@@ -11159,11 +11300,11 @@ type (
 		GenreAlias, HistoryEvent, Image, ImportList, Invitation, Issue, IssueComment,
 		Item, ItemLink, ItemLocalization, ItemValue, Job, Library, LibraryRule,
 		MediaSegment, MediaSource, MetadataCandidate, MusicTasteProfile,
-		PendingRelease, Person, PersonAlias, PlayEvent, PlayQueue, PluginConfig,
-		PluginContainer, Proxy, QualityDefinition, QualityProfile, ReleaseProfile,
-		Request, Setting, StorageJob, Studio, StudioName, SubtitleBlocklistEntry,
-		SubtitleHistoryEvent, SubtitleProfile, SubtitleProfileAssignment,
-		SubtitleSearchAttempt, SubtitleWanted, TitleRule, Trickplay, User, UserData,
-		UserLibraryEntry, Wanted []ent.Interceptor
+		PendingRelease, Person, PersonAlias, PlayEvent, PlayQueue, PluginAccount,
+		PluginConfig, PluginContainer, Proxy, QualityDefinition, QualityProfile,
+		ReleaseProfile, Request, Setting, StorageJob, Studio, StudioName,
+		SubtitleBlocklistEntry, SubtitleHistoryEvent, SubtitleProfile,
+		SubtitleProfileAssignment, SubtitleSearchAttempt, SubtitleWanted, TitleRule,
+		Trickplay, User, UserData, UserLibraryEntry, Wanted []ent.Interceptor
 	}
 )

@@ -99,3 +99,69 @@ func (c *PluginContainer) Validate() error {
 	}
 	return nil
 }
+
+// SharedAccountScope is the scope key used for an administrator-managed family
+// shared fallback account; personal accounts use the user's UUID string.
+const SharedAccountScope = "shared"
+
+// PluginAccountStatus describes the state of a stored plugin account link.
+type PluginAccountStatus string
+
+const (
+	// PluginAccountDisconnected means no active credential is stored (e.g., a
+	// shared-fallback policy row kept without an active shared credential).
+	PluginAccountDisconnected PluginAccountStatus = "disconnected"
+	// PluginAccountConnected means the stored credential is valid.
+	PluginAccountConnected PluginAccountStatus = "connected"
+	// PluginAccountExpiring means the credential is nearing expiry.
+	PluginAccountExpiring PluginAccountStatus = "expiring"
+	// PluginAccountExpired means the credential expired and requires re-login.
+	PluginAccountExpired PluginAccountStatus = "expired"
+	// PluginAccountError means verification failed due to an error.
+	PluginAccountError PluginAccountStatus = "error"
+)
+
+// PluginAccountCredential holds an encrypted external-service credential
+// linked through a plugin implementing CAPABILITY_ACCOUNT_LINK.
+type PluginAccountCredential struct {
+	PluginID string
+	Provider string
+	// Scope is SharedAccountScope for a family shared account or UserID.String()
+	// for a user's personal account.
+	Scope  string
+	UserID ID
+	// SealedCredential is the AES-GCM encrypted credential JSON; empty when
+	// storing only a shared-fallback preference.
+	SealedCredential string
+	// ProfileJSON is cached non-secret display metadata (display name, avatar,
+	// tier, subtitle) encoded as JSON.
+	ProfileJSON         string
+	Status              PluginAccountStatus
+	StatusMessage       string
+	AllowSharedFallback bool
+	Renewable           bool
+	ExpiresAt           *time.Time
+	CheckedAt           *time.Time
+	CreatedAt           time.Time
+	UpdatedAt           time.Time
+}
+
+// Validate checks the stored account credential's invariants.
+func (a *PluginAccountCredential) Validate() error {
+	switch {
+	case a.PluginID == "":
+		return fmt.Errorf("%w: plugin account requires a plugin ID", ErrInvalid)
+	case a.Provider == "":
+		return fmt.Errorf("%w: plugin account requires a provider", ErrInvalid)
+	case a.Scope == "":
+		return fmt.Errorf("%w: plugin account requires a scope", ErrInvalid)
+	case a.Scope != SharedAccountScope && a.UserID.IsZero():
+		return fmt.Errorf("%w: personal plugin account requires a user ID", ErrInvalid)
+	case a.ProfileJSON != "" && !json.Valid([]byte(a.ProfileJSON)):
+		return fmt.Errorf("%w: profile JSON of plugin %s provider %s is invalid", ErrInvalid, a.PluginID, a.Provider)
+	}
+	if a.Status == "" {
+		a.Status = PluginAccountConnected
+	}
+	return nil
+}

@@ -501,6 +501,18 @@ func (f PlayQueueFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, e
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PlayQueueMutation", m)
 }
 
+// The PluginAccountFunc type is an adapter to allow the use of ordinary
+// function as PluginAccount mutator.
+type PluginAccountFunc func(context.Context, *ent.PluginAccountMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PluginAccountFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PluginAccountMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PluginAccountMutation", m)
+}
+
 // The PluginConfigFunc type is an adapter to allow the use of ordinary
 // function as PluginConfig mutator.
 type PluginConfigFunc func(context.Context, *ent.PluginConfigMutation) (ent.Value, error)

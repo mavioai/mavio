@@ -47,6 +47,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
+	"github.com/mavioai/mavio/libs/store/internal/ent/pluginaccount"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/plugincontainer"
 	"github.com/mavioai/mavio/libs/store/internal/ent/proxy"
@@ -1104,6 +1105,48 @@ func init() {
 	playqueueDescID := playqueueFields[0].Descriptor()
 	// playqueue.DefaultID holds the default value on creation for the id field.
 	playqueue.DefaultID = playqueueDescID.Default.(func() core.ID)
+	pluginaccountFields := schema.PluginAccount{}.Fields()
+	_ = pluginaccountFields
+	// pluginaccountDescUserID is the schema descriptor for user_id field.
+	pluginaccountDescUserID := pluginaccountFields[4].Descriptor()
+	// pluginaccount.DefaultUserID holds the default value on creation for the user_id field.
+	pluginaccount.DefaultUserID = pluginaccountDescUserID.Default.(string)
+	// pluginaccountDescSealedCredential is the schema descriptor for sealed_credential field.
+	pluginaccountDescSealedCredential := pluginaccountFields[5].Descriptor()
+	// pluginaccount.DefaultSealedCredential holds the default value on creation for the sealed_credential field.
+	pluginaccount.DefaultSealedCredential = pluginaccountDescSealedCredential.Default.(string)
+	// pluginaccountDescProfileJSON is the schema descriptor for profile_json field.
+	pluginaccountDescProfileJSON := pluginaccountFields[6].Descriptor()
+	// pluginaccount.DefaultProfileJSON holds the default value on creation for the profile_json field.
+	pluginaccount.DefaultProfileJSON = pluginaccountDescProfileJSON.Default.(string)
+	// pluginaccountDescStatus is the schema descriptor for status field.
+	pluginaccountDescStatus := pluginaccountFields[7].Descriptor()
+	// pluginaccount.DefaultStatus holds the default value on creation for the status field.
+	pluginaccount.DefaultStatus = pluginaccountDescStatus.Default.(string)
+	// pluginaccountDescStatusMessage is the schema descriptor for status_message field.
+	pluginaccountDescStatusMessage := pluginaccountFields[8].Descriptor()
+	// pluginaccount.DefaultStatusMessage holds the default value on creation for the status_message field.
+	pluginaccount.DefaultStatusMessage = pluginaccountDescStatusMessage.Default.(string)
+	// pluginaccountDescAllowSharedFallback is the schema descriptor for allow_shared_fallback field.
+	pluginaccountDescAllowSharedFallback := pluginaccountFields[9].Descriptor()
+	// pluginaccount.DefaultAllowSharedFallback holds the default value on creation for the allow_shared_fallback field.
+	pluginaccount.DefaultAllowSharedFallback = pluginaccountDescAllowSharedFallback.Default.(bool)
+	// pluginaccountDescRenewable is the schema descriptor for renewable field.
+	pluginaccountDescRenewable := pluginaccountFields[10].Descriptor()
+	// pluginaccount.DefaultRenewable holds the default value on creation for the renewable field.
+	pluginaccount.DefaultRenewable = pluginaccountDescRenewable.Default.(bool)
+	// pluginaccountDescCreatedAt is the schema descriptor for created_at field.
+	pluginaccountDescCreatedAt := pluginaccountFields[13].Descriptor()
+	// pluginaccount.DefaultCreatedAt holds the default value on creation for the created_at field.
+	pluginaccount.DefaultCreatedAt = pluginaccountDescCreatedAt.Default.(func() time.Time)
+	// pluginaccountDescUpdatedAt is the schema descriptor for updated_at field.
+	pluginaccountDescUpdatedAt := pluginaccountFields[14].Descriptor()
+	// pluginaccount.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	pluginaccount.DefaultUpdatedAt = pluginaccountDescUpdatedAt.Default.(func() time.Time)
+	// pluginaccountDescID is the schema descriptor for id field.
+	pluginaccountDescID := pluginaccountFields[0].Descriptor()
+	// pluginaccount.DefaultID holds the default value on creation for the id field.
+	pluginaccount.DefaultID = pluginaccountDescID.Default.(func() core.ID)
 	pluginconfigFields := schema.PluginConfig{}.Fields()
 	_ = pluginconfigFields
 	// pluginconfigDescUpdatedAt is the schema descriptor for updated_at field.

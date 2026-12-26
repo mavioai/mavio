@@ -129,6 +129,9 @@ type PlayEvent func(*sql.Selector)
 // PlayQueue is the predicate function for playqueue builders.
 type PlayQueue func(*sql.Selector)
 
+// PluginAccount is the predicate function for pluginaccount builders.
+type PluginAccount func(*sql.Selector)
+
 // PluginConfig is the predicate function for pluginconfig builders.
 type PluginConfig func(*sql.Selector)
 

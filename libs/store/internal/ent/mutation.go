@@ -53,6 +53,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
+	"github.com/mavioai/mavio/libs/store/internal/ent/pluginaccount"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/plugincontainer"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
@@ -129,6 +130,7 @@ const (
 	TypePersonAlias               = "PersonAlias"
 	TypePlayEvent                 = "PlayEvent"
 	TypePlayQueue                 = "PlayQueue"
+	TypePluginAccount             = "PluginAccount"
 	TypePluginConfig              = "PluginConfig"
 	TypePluginContainer           = "PluginContainer"
 	TypeProxy                     = "Proxy"
@@ -45924,6 +45926,1081 @@ func (m *PlayQueueMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown PlayQueue edge %s", name)
+}
+
+// PluginAccountMutation represents an operation that mutates the PluginAccount nodes in the graph.
+type PluginAccountMutation struct {
+	config
+	op                    Op
+	typ                   string
+	id                    *core.ID
+	plugin_id             *string
+	provider              *string
+	scope                 *string
+	user_id               *string
+	sealed_credential     *string
+	profile_json          *string
+	status                *string
+	status_message        *string
+	allow_shared_fallback *bool
+	renewable             *bool
+	expires_at            *time.Time
+	checked_at            *time.Time
+	created_at            *time.Time
+	updated_at            *time.Time
+	clearedFields         map[string]struct{}
+	done                  bool
+	oldValue              func(context.Context) (*PluginAccount, error)
+	predicates            []predicate.PluginAccount
+}
+
+var _ ent.Mutation = (*PluginAccountMutation)(nil)
+
+// pluginaccountOption allows management of the mutation configuration using functional options.
+type pluginaccountOption func(*PluginAccountMutation)
+
+// newPluginAccountMutation creates new mutation for the PluginAccount entity.
+func newPluginAccountMutation(c config, op Op, opts ...pluginaccountOption) *PluginAccountMutation {
+	m := &PluginAccountMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePluginAccount,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPluginAccountID sets the ID field of the mutation.
+func withPluginAccountID(id core.ID) pluginaccountOption {
+	return func(m *PluginAccountMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PluginAccount
+		)
+		m.oldValue = func(ctx context.Context) (*PluginAccount, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PluginAccount.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPluginAccount sets the old PluginAccount of the mutation.
+func withPluginAccount(node *PluginAccount) pluginaccountOption {
+	return func(m *PluginAccountMutation) {
+		m.oldValue = func(context.Context) (*PluginAccount, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PluginAccountMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PluginAccountMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PluginAccount entities.
+func (m *PluginAccountMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PluginAccountMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PluginAccountMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PluginAccount.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetPluginID sets the "plugin_id" field.
+func (m *PluginAccountMutation) SetPluginID(s string) {
+	m.plugin_id = &s
+}
+
+// PluginID returns the value of the "plugin_id" field in the mutation.
+func (m *PluginAccountMutation) PluginID() (r string, exists bool) {
+	v := m.plugin_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPluginID returns the old "plugin_id" field's value of the PluginAccount entity.
+// If the PluginAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PluginAccountMutation) OldPluginID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPluginID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPluginID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPluginID: %w", err)
+	}
+	return oldValue.PluginID, nil
+}
+
+// ResetPluginID resets all changes to the "plugin_id" field.
+func (m *PluginAccountMutation) ResetPluginID() {
+	m.plugin_id = nil
+}
+
+// SetProvider sets the "provider" field.
+func (m *PluginAccountMutation) SetProvider(s string) {
+	m.provider = &s
+}
+
+// Provider returns the value of the "provider" field in the mutation.
+func (m *PluginAccountMutation) Provider() (r string, exists bool) {
+	v := m.provider
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProvider returns the old "provider" field's value of the PluginAccount entity.
+// If the PluginAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PluginAccountMutation) OldProvider(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProvider is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProvider requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProvider: %w", err)
+	}
+	return oldValue.Provider, nil
+}
+
+// ResetProvider resets all changes to the "provider" field.
+func (m *PluginAccountMutation) ResetProvider() {
+	m.provider = nil
+}
+
+// SetScope sets the "scope" field.
+func (m *PluginAccountMutation) SetScope(s string) {
+	m.scope = &s
+}
+
+// Scope returns the value of the "scope" field in the mutation.
+func (m *PluginAccountMutation) Scope() (r string, exists bool) {
+	v := m.scope
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldScope returns the old "scope" field's value of the PluginAccount entity.
+// If the PluginAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PluginAccountMutation) OldScope(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldScope is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldScope requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldScope: %w", err)
+	}
+	return oldValue.Scope, nil
+}
+
+// ResetScope resets all changes to the "scope" field.
+func (m *PluginAccountMutation) ResetScope() {
+	m.scope = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *PluginAccountMutation) SetUserID(s string) {
+	m.user_id = &s
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *PluginAccountMutation) UserID() (r string, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the PluginAccount entity.
+// If the PluginAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PluginAccountMutation) OldUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *PluginAccountMutation) ResetUserID() {
+	m.user_id = nil
+}
+
+// SetSealedCredential sets the "sealed_credential" field.
+func (m *PluginAccountMutation) SetSealedCredential(s string) {
+	m.sealed_credential = &s
+}
+
+// SealedCredential returns the value of the "sealed_credential" field in the mutation.
+func (m *PluginAccountMutation) SealedCredential() (r string, exists bool) {
+	v := m.sealed_credential
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSealedCredential returns the old "sealed_credential" field's value of the PluginAccount entity.
+// If the PluginAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PluginAccountMutation) OldSealedCredential(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSealedCredential is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSealedCredential requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSealedCredential: %w", err)
+	}
+	return oldValue.SealedCredential, nil
+}
+
+// ResetSealedCredential resets all changes to the "sealed_credential" field.
+func (m *PluginAccountMutation) ResetSealedCredential() {
+	m.sealed_credential = nil
+}
+
+// SetProfileJSON sets the "profile_json" field.
+func (m *PluginAccountMutation) SetProfileJSON(s string) {
+	m.profile_json = &s
+}
+
+// ProfileJSON returns the value of the "profile_json" field in the mutation.
+func (m *PluginAccountMutation) ProfileJSON() (r string, exists bool) {
+	v := m.profile_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProfileJSON returns the old "profile_json" field's value of the PluginAccount entity.
+// If the PluginAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PluginAccountMutation) OldProfileJSON(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProfileJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProfileJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProfileJSON: %w", err)
+	}
+	return oldValue.ProfileJSON, nil
+}
+
+// ResetProfileJSON resets all changes to the "profile_json" field.
+func (m *PluginAccountMutation) ResetProfileJSON() {
+	m.profile_json = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *PluginAccountMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *PluginAccountMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the PluginAccount entity.
+// If the PluginAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PluginAccountMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *PluginAccountMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetStatusMessage sets the "status_message" field.
+func (m *PluginAccountMutation) SetStatusMessage(s string) {
+	m.status_message = &s
+}
+
+// StatusMessage returns the value of the "status_message" field in the mutation.
+func (m *PluginAccountMutation) StatusMessage() (r string, exists bool) {
+	v := m.status_message
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatusMessage returns the old "status_message" field's value of the PluginAccount entity.
+// If the PluginAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PluginAccountMutation) OldStatusMessage(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatusMessage is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatusMessage requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatusMessage: %w", err)
+	}
+	return oldValue.StatusMessage, nil
+}
+
+// ResetStatusMessage resets all changes to the "status_message" field.
+func (m *PluginAccountMutation) ResetStatusMessage() {
+	m.status_message = nil
+}
+
+// SetAllowSharedFallback sets the "allow_shared_fallback" field.
+func (m *PluginAccountMutation) SetAllowSharedFallback(b bool) {
+	m.allow_shared_fallback = &b
+}
+
+// AllowSharedFallback returns the value of the "allow_shared_fallback" field in the mutation.
+func (m *PluginAccountMutation) AllowSharedFallback() (r bool, exists bool) {
+	v := m.allow_shared_fallback
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAllowSharedFallback returns the old "allow_shared_fallback" field's value of the PluginAccount entity.
+// If the PluginAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PluginAccountMutation) OldAllowSharedFallback(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAllowSharedFallback is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAllowSharedFallback requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAllowSharedFallback: %w", err)
+	}
+	return oldValue.AllowSharedFallback, nil
+}
+
+// ResetAllowSharedFallback resets all changes to the "allow_shared_fallback" field.
+func (m *PluginAccountMutation) ResetAllowSharedFallback() {
+	m.allow_shared_fallback = nil
+}
+
+// SetRenewable sets the "renewable" field.
+func (m *PluginAccountMutation) SetRenewable(b bool) {
+	m.renewable = &b
+}
+
+// Renewable returns the value of the "renewable" field in the mutation.
+func (m *PluginAccountMutation) Renewable() (r bool, exists bool) {
+	v := m.renewable
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRenewable returns the old "renewable" field's value of the PluginAccount entity.
+// If the PluginAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PluginAccountMutation) OldRenewable(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRenewable is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRenewable requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRenewable: %w", err)
+	}
+	return oldValue.Renewable, nil
+}
+
+// ResetRenewable resets all changes to the "renewable" field.
+func (m *PluginAccountMutation) ResetRenewable() {
+	m.renewable = nil
+}
+
+// SetExpiresAt sets the "expires_at" field.
+func (m *PluginAccountMutation) SetExpiresAt(t time.Time) {
+	m.expires_at = &t
+}
+
+// ExpiresAt returns the value of the "expires_at" field in the mutation.
+func (m *PluginAccountMutation) ExpiresAt() (r time.Time, exists bool) {
+	v := m.expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the PluginAccount entity.
+// If the PluginAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PluginAccountMutation) OldExpiresAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// ClearExpiresAt clears the value of the "expires_at" field.
+func (m *PluginAccountMutation) ClearExpiresAt() {
+	m.expires_at = nil
+	m.clearedFields[pluginaccount.FieldExpiresAt] = struct{}{}
+}
+
+// ExpiresAtCleared returns if the "expires_at" field was cleared in this mutation.
+func (m *PluginAccountMutation) ExpiresAtCleared() bool {
+	_, ok := m.clearedFields[pluginaccount.FieldExpiresAt]
+	return ok
+}
+
+// ResetExpiresAt resets all changes to the "expires_at" field.
+func (m *PluginAccountMutation) ResetExpiresAt() {
+	m.expires_at = nil
+	delete(m.clearedFields, pluginaccount.FieldExpiresAt)
+}
+
+// SetCheckedAt sets the "checked_at" field.
+func (m *PluginAccountMutation) SetCheckedAt(t time.Time) {
+	m.checked_at = &t
+}
+
+// CheckedAt returns the value of the "checked_at" field in the mutation.
+func (m *PluginAccountMutation) CheckedAt() (r time.Time, exists bool) {
+	v := m.checked_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCheckedAt returns the old "checked_at" field's value of the PluginAccount entity.
+// If the PluginAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PluginAccountMutation) OldCheckedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCheckedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCheckedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCheckedAt: %w", err)
+	}
+	return oldValue.CheckedAt, nil
+}
+
+// ClearCheckedAt clears the value of the "checked_at" field.
+func (m *PluginAccountMutation) ClearCheckedAt() {
+	m.checked_at = nil
+	m.clearedFields[pluginaccount.FieldCheckedAt] = struct{}{}
+}
+
+// CheckedAtCleared returns if the "checked_at" field was cleared in this mutation.
+func (m *PluginAccountMutation) CheckedAtCleared() bool {
+	_, ok := m.clearedFields[pluginaccount.FieldCheckedAt]
+	return ok
+}
+
+// ResetCheckedAt resets all changes to the "checked_at" field.
+func (m *PluginAccountMutation) ResetCheckedAt() {
+	m.checked_at = nil
+	delete(m.clearedFields, pluginaccount.FieldCheckedAt)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PluginAccountMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PluginAccountMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PluginAccount entity.
+// If the PluginAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PluginAccountMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PluginAccountMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PluginAccountMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PluginAccountMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PluginAccount entity.
+// If the PluginAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PluginAccountMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PluginAccountMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the PluginAccountMutation builder.
+func (m *PluginAccountMutation) Where(ps ...predicate.PluginAccount) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PluginAccountMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PluginAccountMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PluginAccount, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PluginAccountMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PluginAccountMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PluginAccount).
+func (m *PluginAccountMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PluginAccountMutation) Fields() []string {
+	fields := make([]string, 0, 14)
+	if m.plugin_id != nil {
+		fields = append(fields, pluginaccount.FieldPluginID)
+	}
+	if m.provider != nil {
+		fields = append(fields, pluginaccount.FieldProvider)
+	}
+	if m.scope != nil {
+		fields = append(fields, pluginaccount.FieldScope)
+	}
+	if m.user_id != nil {
+		fields = append(fields, pluginaccount.FieldUserID)
+	}
+	if m.sealed_credential != nil {
+		fields = append(fields, pluginaccount.FieldSealedCredential)
+	}
+	if m.profile_json != nil {
+		fields = append(fields, pluginaccount.FieldProfileJSON)
+	}
+	if m.status != nil {
+		fields = append(fields, pluginaccount.FieldStatus)
+	}
+	if m.status_message != nil {
+		fields = append(fields, pluginaccount.FieldStatusMessage)
+	}
+	if m.allow_shared_fallback != nil {
+		fields = append(fields, pluginaccount.FieldAllowSharedFallback)
+	}
+	if m.renewable != nil {
+		fields = append(fields, pluginaccount.FieldRenewable)
+	}
+	if m.expires_at != nil {
+		fields = append(fields, pluginaccount.FieldExpiresAt)
+	}
+	if m.checked_at != nil {
+		fields = append(fields, pluginaccount.FieldCheckedAt)
+	}
+	if m.created_at != nil {
+		fields = append(fields, pluginaccount.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, pluginaccount.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PluginAccountMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case pluginaccount.FieldPluginID:
+		return m.PluginID()
+	case pluginaccount.FieldProvider:
+		return m.Provider()
+	case pluginaccount.FieldScope:
+		return m.Scope()
+	case pluginaccount.FieldUserID:
+		return m.UserID()
+	case pluginaccount.FieldSealedCredential:
+		return m.SealedCredential()
+	case pluginaccount.FieldProfileJSON:
+		return m.ProfileJSON()
+	case pluginaccount.FieldStatus:
+		return m.Status()
+	case pluginaccount.FieldStatusMessage:
+		return m.StatusMessage()
+	case pluginaccount.FieldAllowSharedFallback:
+		return m.AllowSharedFallback()
+	case pluginaccount.FieldRenewable:
+		return m.Renewable()
+	case pluginaccount.FieldExpiresAt:
+		return m.ExpiresAt()
+	case pluginaccount.FieldCheckedAt:
+		return m.CheckedAt()
+	case pluginaccount.FieldCreatedAt:
+		return m.CreatedAt()
+	case pluginaccount.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PluginAccountMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case pluginaccount.FieldPluginID:
+		return m.OldPluginID(ctx)
+	case pluginaccount.FieldProvider:
+		return m.OldProvider(ctx)
+	case pluginaccount.FieldScope:
+		return m.OldScope(ctx)
+	case pluginaccount.FieldUserID:
+		return m.OldUserID(ctx)
+	case pluginaccount.FieldSealedCredential:
+		return m.OldSealedCredential(ctx)
+	case pluginaccount.FieldProfileJSON:
+		return m.OldProfileJSON(ctx)
+	case pluginaccount.FieldStatus:
+		return m.OldStatus(ctx)
+	case pluginaccount.FieldStatusMessage:
+		return m.OldStatusMessage(ctx)
+	case pluginaccount.FieldAllowSharedFallback:
+		return m.OldAllowSharedFallback(ctx)
+	case pluginaccount.FieldRenewable:
+		return m.OldRenewable(ctx)
+	case pluginaccount.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	case pluginaccount.FieldCheckedAt:
+		return m.OldCheckedAt(ctx)
+	case pluginaccount.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case pluginaccount.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PluginAccount field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PluginAccountMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case pluginaccount.FieldPluginID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPluginID(v)
+		return nil
+	case pluginaccount.FieldProvider:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProvider(v)
+		return nil
+	case pluginaccount.FieldScope:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetScope(v)
+		return nil
+	case pluginaccount.FieldUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case pluginaccount.FieldSealedCredential:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSealedCredential(v)
+		return nil
+	case pluginaccount.FieldProfileJSON:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProfileJSON(v)
+		return nil
+	case pluginaccount.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case pluginaccount.FieldStatusMessage:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatusMessage(v)
+		return nil
+	case pluginaccount.FieldAllowSharedFallback:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAllowSharedFallback(v)
+		return nil
+	case pluginaccount.FieldRenewable:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRenewable(v)
+		return nil
+	case pluginaccount.FieldExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpiresAt(v)
+		return nil
+	case pluginaccount.FieldCheckedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCheckedAt(v)
+		return nil
+	case pluginaccount.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case pluginaccount.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PluginAccount field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PluginAccountMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PluginAccountMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PluginAccountMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown PluginAccount numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PluginAccountMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(pluginaccount.FieldExpiresAt) {
+		fields = append(fields, pluginaccount.FieldExpiresAt)
+	}
+	if m.FieldCleared(pluginaccount.FieldCheckedAt) {
+		fields = append(fields, pluginaccount.FieldCheckedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PluginAccountMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PluginAccountMutation) ClearField(name string) error {
+	switch name {
+	case pluginaccount.FieldExpiresAt:
+		m.ClearExpiresAt()
+		return nil
+	case pluginaccount.FieldCheckedAt:
+		m.ClearCheckedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PluginAccount nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PluginAccountMutation) ResetField(name string) error {
+	switch name {
+	case pluginaccount.FieldPluginID:
+		m.ResetPluginID()
+		return nil
+	case pluginaccount.FieldProvider:
+		m.ResetProvider()
+		return nil
+	case pluginaccount.FieldScope:
+		m.ResetScope()
+		return nil
+	case pluginaccount.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case pluginaccount.FieldSealedCredential:
+		m.ResetSealedCredential()
+		return nil
+	case pluginaccount.FieldProfileJSON:
+		m.ResetProfileJSON()
+		return nil
+	case pluginaccount.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case pluginaccount.FieldStatusMessage:
+		m.ResetStatusMessage()
+		return nil
+	case pluginaccount.FieldAllowSharedFallback:
+		m.ResetAllowSharedFallback()
+		return nil
+	case pluginaccount.FieldRenewable:
+		m.ResetRenewable()
+		return nil
+	case pluginaccount.FieldExpiresAt:
+		m.ResetExpiresAt()
+		return nil
+	case pluginaccount.FieldCheckedAt:
+		m.ResetCheckedAt()
+		return nil
+	case pluginaccount.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case pluginaccount.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PluginAccount field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PluginAccountMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PluginAccountMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PluginAccountMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PluginAccountMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PluginAccountMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PluginAccountMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PluginAccountMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PluginAccount unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PluginAccountMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PluginAccount edge %s", name)
 }
 
 // PluginConfigMutation represents an operation that mutates the PluginConfig nodes in the graph.

@@ -53,6 +53,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
+	"github.com/mavioai/mavio/libs/store/internal/ent/pluginaccount"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/plugincontainer"
 	"github.com/mavioai/mavio/libs/store/internal/ent/proxy"
@@ -177,6 +178,7 @@ func checkColumn(t, c string) error {
 			personalias.Table:               personalias.ValidColumn,
 			playevent.Table:                 playevent.ValidColumn,
 			playqueue.Table:                 playqueue.ValidColumn,
+			pluginaccount.Table:             pluginaccount.ValidColumn,
 			pluginconfig.Table:              pluginconfig.ValidColumn,
 			plugincontainer.Table:           plugincontainer.ValidColumn,
 			proxy.Table:                     proxy.ValidColumn,

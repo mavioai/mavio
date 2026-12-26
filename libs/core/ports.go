@@ -25,6 +25,7 @@ type Store interface {
 	Scans() ScanRepository
 	PluginConfigs() PluginConfigRepository
 	PluginContainers() PluginContainerRepository
+	PluginAccounts() PluginAccountRepository
 	DisplayPreferences() DisplayPreferencesRepository
 	Settings() SettingsRepository
 	APIKeys() APIKeyRepository
@@ -492,4 +493,23 @@ type FlowRepository interface {
 type MusicTasteRepository interface {
 	Get(ctx context.Context, userID ID) (MusicTasteProfile, error)
 	Put(ctx context.Context, p *MusicTasteProfile) error
+}
+
+// PluginAccountRepository stores encrypted external account credentials managed
+// on behalf of plugins implementing CAPABILITY_ACCOUNT_LINK.
+type PluginAccountRepository interface {
+	Get(ctx context.Context, pluginID, provider, scope string) (PluginAccountCredential, error)
+	// ListForScope returns all account credentials matching the given scopes
+	// (for example, a user's ID and SharedAccountScope).
+	ListForScopes(ctx context.Context, scopes ...string) ([]PluginAccountCredential, error)
+	// ListByPlugin returns all account credentials for a plugin matching the
+	// given scopes; empty scopes returns every row for the plugin.
+	ListByPlugin(ctx context.Context, pluginID string, scopes ...string) ([]PluginAccountCredential, error)
+	// ListRenewable returns connected/expiring renewable credentials whose
+	// expiry is on or before before.
+	ListRenewable(ctx context.Context, before time.Time) ([]PluginAccountCredential, error)
+	Put(ctx context.Context, cred *PluginAccountCredential) error
+	Delete(ctx context.Context, pluginID, provider, scope string) error
+	DeleteByPlugin(ctx context.Context, pluginID string) error
+	DeleteByUser(ctx context.Context, userID ID) error
 }

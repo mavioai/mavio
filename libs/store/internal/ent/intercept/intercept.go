@@ -49,6 +49,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
+	"github.com/mavioai/mavio/libs/store/internal/ent/pluginaccount"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/plugincontainer"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
@@ -1238,6 +1239,33 @@ func (f TraversePlayQueue) Traverse(ctx context.Context, q ent.Query) error {
 	return fmt.Errorf("unexpected query type %T. expect *ent.PlayQueueQuery", q)
 }
 
+// The PluginAccountFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PluginAccountFunc func(context.Context, *ent.PluginAccountQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PluginAccountFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PluginAccountQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PluginAccountQuery", q)
+}
+
+// The TraversePluginAccount type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePluginAccount func(context.Context, *ent.PluginAccountQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePluginAccount) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePluginAccount) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PluginAccountQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PluginAccountQuery", q)
+}
+
 // The PluginConfigFunc type is an adapter to allow the use of ordinary function as a Querier.
 type PluginConfigFunc func(context.Context, *ent.PluginConfigQuery) (ent.Value, error)
 
@@ -1944,6 +1972,8 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.PlayEventQuery, predicate.PlayEvent, playevent.OrderOption]{typ: ent.TypePlayEvent, tq: q}, nil
 	case *ent.PlayQueueQuery:
 		return &query[*ent.PlayQueueQuery, predicate.PlayQueue, playqueue.OrderOption]{typ: ent.TypePlayQueue, tq: q}, nil
+	case *ent.PluginAccountQuery:
+		return &query[*ent.PluginAccountQuery, predicate.PluginAccount, pluginaccount.OrderOption]{typ: ent.TypePluginAccount, tq: q}, nil
 	case *ent.PluginConfigQuery:
 		return &query[*ent.PluginConfigQuery, predicate.PluginConfig, pluginconfig.OrderOption]{typ: ent.TypePluginConfig, tq: q}, nil
 	case *ent.PluginContainerQuery:
