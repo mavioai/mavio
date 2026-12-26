@@ -36,6 +36,8 @@ type qqCredential struct {
 	RefreshKey   string `json:"refresh_key,omitempty"`
 	RefreshToken string `json:"refresh_token,omitempty"`
 	LoginType    string `json:"login_type,omitempty"` // "qq", "wechat", "cookie"
+	Nick         string `json:"nick,omitempty"`
+	AvatarURL    string `json:"avatar_url,omitempty"`
 }
 
 type qqLoginState struct {
@@ -183,24 +185,112 @@ func parseQQCookieInput(raw string) qqCredential {
 	}
 }
 
+func normalizeAvatarURL(u string) string {
+	u = strings.TrimSpace(u)
+	if strings.HasPrefix(u, "//") {
+		return "https:" + u
+	}
+	if strings.HasPrefix(u, "http://") {
+		return "https://" + strings.TrimPrefix(u, "http://")
+	}
+	return u
+}
+
+func (p *plugin) fetchQQHomepageProfile(ctx context.Context, cred qqCredential) (nick, avatar, tier string, expired, ok bool) {
+	_, lyricBase := p.bases()
+	u := fmt.Sprintf("%s/rsc/fcgi-bin/fcg_get_profile_homepage.fcg?format=json&cid=205360838&reqfrom=1&reqtype=0&g_tk=%d", lyricBase, qqGTK(cred.MusicKey))
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	if err != nil {
+		return "", "", "", false, false
+	}
+	req.Header.Set("Referer", "https://y.qq.com/")
+	req.Header.Set("Origin", "https://y.qq.com")
+	req.Header.Set("User-Agent", qqBrowserUA)
+	if cred.Cookie != "" {
+		req.Header.Set("Cookie", cred.Cookie)
+	}
+	resp, err := p.client().Do(req)
+	if err != nil {
+		return "", "", "", false, false
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", "", "", false, false
+	}
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if err != nil {
+		return "", "", "", false, false
+	}
+	var res struct {
+		Code int `json:"code"`
+		Data struct {
+			Creator struct {
+				Nick    string `json:"nick"`
+				HeadPic string `json:"headpic"`
+				LvInfo  []struct {
+					IconURL string `json:"iconurl"`
+				} `json:"lvinfo"`
+			} `json:"creator"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(raw, &res); err != nil {
+		return "", "", "", false, false
+	}
+	if res.Code == 1000 || res.Code == -1001 {
+		return "", "", "", true, false
+	}
+	if res.Code != 0 {
+		return "", "", "", false, false
+	}
+	nick = strings.TrimSpace(res.Data.Creator.Nick)
+	avatar = normalizeAvatarURL(res.Data.Creator.HeadPic)
+	tier = "Free"
+	for _, lv := range res.Data.Creator.LvInfo {
+		icon := strings.ToLower(lv.IconURL)
+		if icon == "" || strings.Contains(icon, "_g.") || strings.Contains(icon, "gray") || strings.Contains(icon, "grey") || strings.Contains(icon, "expire") {
+			continue
+		}
+		if strings.Contains(icon, "svip") {
+			tier = "SVIP"
+			break
+		}
+		if strings.Contains(icon, "vip") {
+			tier = "VIP"
+		}
+	}
+	return nick, avatar, tier, false, nick != "" || avatar != ""
+}
+
 func (p *plugin) fetchQQProfile(ctx context.Context, cred qqCredential) (*pluginv1.AccountProfile, bool, error) {
 	if cred.Cookie == "" && cred.MusicKey == "" {
 		return nil, false, nil
 	}
 	uinNum, _ := strconv.ParseInt(cred.UIN, 10, 64)
+	comm := map[string]any{
+		"uin":      cred.UIN,
+		"authst":   cred.MusicKey,
+		"ct":       24,
+		"cv":       0,
+		"platform": "yqq",
+		"g_tk":     qqGTK(cred.MusicKey),
+	}
+	if cred.LoginType == "wechat" || strings.Contains(cred.Cookie, "login_type=2") || strings.Contains(cred.Cookie, "wxuin=") {
+		comm["tmeAppID"] = "qqmusic"
+		comm["tmeLoginType"] = "1"
+	}
 	body := map[string]any{
-		"comm": map[string]any{
-			"uin":    cred.UIN,
-			"authst": cred.MusicKey,
-			"ct":     24,
-			"cv":     0,
-		},
+		"comm": comm,
 		"req_0": map[string]any{
-			"module": "music.UserInfo.UserInfoServer",
+			"module": "music.UserInfo.userInfoServer",
 			"method": "GetUserBaseInfo",
 			"param": map[string]any{
 				"vec_uin": []int64{uinNum},
 			},
+		},
+		"req_1": map[string]any{
+			"module": "music.UserInfo.userInfoServer",
+			"method": "GetLoginUserInfo",
+			"param":  map[string]any{},
 		},
 	}
 	raw, err := p.postMusicuWithCookie(ctx, body, cred.Cookie)
@@ -221,6 +311,19 @@ func (p *plugin) fetchQQProfile(ctx context.Context, cred qqCredential) (*plugin
 				} `json:"map_user"`
 			} `json:"data"`
 		} `json:"req_0"`
+		Req1 struct {
+			Code int `json:"code"`
+			Data struct {
+				Nick     string `json:"nick"`
+				HeadURL  string `json:"headurl"`
+				HeadPic  string `json:"headpic"`
+				Logo     string `json:"logo"`
+				Vip      int    `json:"vip"`
+				GreenVip int    `json:"greenvip"`
+				SuperVip int    `json:"supervip"`
+				SVip     int    `json:"svip"`
+			} `json:"data"`
+		} `json:"req_1"`
 	}
 	if err := json.Unmarshal(raw, &resp); err != nil {
 		return nil, false, err
@@ -228,42 +331,115 @@ func (p *plugin) fetchQQProfile(ctx context.Context, cred qqCredential) (*plugin
 	if resp.Code != 0 {
 		return nil, false, nil
 	}
-	if resp.Req0.Code == 1000 || resp.Req0.Code == -1001 {
-		return nil, false, nil
-	}
-	for uid, u := range resp.Req0.Data.MapUser {
-		tier := "Free"
+
+	var nick, avatar, tier string
+	for _, u := range resp.Req0.Data.MapUser {
+		nick = strings.TrimSpace(u.Nick)
+		avatar = normalizeAvatarURL(u.HeadURL)
+		tier = "Free"
 		switch {
 		case u.SuperVip > 0:
 			tier = "SVIP"
 		case u.GreenVip > 0 || u.Vip > 0:
 			tier = "VIP"
 		}
-		name := u.Nick
-		if name == "" {
-			name = "QQ " + uid
+		break
+	}
+	if nick == "" && resp.Req1.Code == 0 {
+		nick = strings.TrimSpace(resp.Req1.Data.Nick)
+		if avatar == "" {
+			avatar = normalizeAvatarURL(firstNonEmpty(resp.Req1.Data.HeadURL, resp.Req1.Data.HeadPic, resp.Req1.Data.Logo))
+		}
+		if tier == "" && (nick != "" || resp.Req1.Data.Vip > 0 || resp.Req1.Data.GreenVip > 0 || resp.Req1.Data.SuperVip > 0 || resp.Req1.Data.SVip > 0) {
+			tier = "Free"
+			switch {
+			case resp.Req1.Data.SuperVip > 0 || resp.Req1.Data.SVip > 0:
+				tier = "SVIP"
+			case resp.Req1.Data.GreenVip > 0 || resp.Req1.Data.Vip > 0:
+				tier = "VIP"
+			}
+		}
+	}
+
+	// Enrich with c.y.qq.com profile homepage (works reliably for both WeChat and QQ cookies
+	// and carries active VIP/SVIP level badges).
+	var hpExpired bool
+	if nick == "" || avatar == "" || tier == "" {
+		hpNick, hpAvatar, hpTier, exp, ok := p.fetchQQHomepageProfile(ctx, cred)
+		hpExpired = exp
+		if ok {
+			if nick == "" {
+				nick = hpNick
+			}
+			if avatar == "" {
+				avatar = hpAvatar
+			}
+			if tier == "" || (tier == "Free" && hpTier != "" && hpTier != "Free") {
+				tier = hpTier
+			}
+		}
+	}
+
+	// If both userInfoServer and homepage report auth error (code 1000 / -1001), session expired.
+	authFailed := (resp.Req0.Code == 1000 || resp.Req0.Code == -1001) &&
+		(resp.Req1.Code == 1000 || resp.Req1.Code == -1001 || resp.Req1.Code == 0 && nick == "")
+	if hpExpired && nick == "" {
+		return nil, false, nil
+	}
+	if authFailed && nick == "" {
+		return nil, false, nil
+	}
+
+	if nick == "" {
+		nick = strings.TrimSpace(cred.Nick)
+	}
+	if avatar == "" {
+		avatar = normalizeAvatarURL(cred.AvatarURL)
+	}
+	if nick != "" {
+		if tier == "" {
+			tier = "Connected"
+		}
+		subtitle := ""
+		if cred.LoginType == "wechat" || strings.Contains(cred.Cookie, "login_type=2") {
+			subtitle = "WeChat"
+		} else if cred.UIN != "" {
+			subtitle = "QQ " + cred.UIN
 		}
 		return pluginv1.AccountProfile_builder{
-			AccountId:   proto.String(uid),
-			DisplayName: proto.String(name),
-			AvatarUrl:   proto.String(u.HeadURL),
+			AccountId:   proto.String(cred.UIN),
+			DisplayName: proto.String(nick),
+			AvatarUrl:   proto.String(avatar),
 			Tier:        proto.String(tier),
-			Subtitle:    proto.String("QQ " + uid),
+			Subtitle:    proto.String(subtitle),
 		}.Build(), true, nil
 	}
-	// If cookie has valid qm_keyst/qqmusic_key and musicu returned code 0 without error, accept basic profile.
+
+	// If cookie has valid qm_keyst/qqmusic_key and endpoints returned no auth error, accept basic profile.
 	if cred.MusicKey != "" {
 		name := "QQ Music User"
-		if cred.UIN != "" {
+		if cred.LoginType == "wechat" || strings.Contains(cred.Cookie, "login_type=2") {
+			name = "WeChat User"
+		} else if cred.UIN != "" {
 			name = "QQ " + cred.UIN
 		}
 		return pluginv1.AccountProfile_builder{
 			AccountId:   proto.String(cred.UIN),
 			DisplayName: proto.String(name),
+			AvatarUrl:   proto.String(avatar),
 			Tier:        proto.String("Connected"),
 		}.Build(), true, nil
 	}
 	return nil, false, nil
+}
+
+func firstNonEmpty(vals ...string) string {
+	for _, v := range vals {
+		if s := strings.TrimSpace(v); s != "" {
+			return s
+		}
+	}
+	return ""
 }
 
 type qqLoginExchangeResult struct {
@@ -379,9 +555,11 @@ func (p *plugin) parseMusicuLoginResp(raw []byte, cookies []*http.Cookie, loginT
 			RefreshKey:   refreshKey,
 			RefreshToken: refreshToken,
 			LoginType:    loginType,
+			Nick:         strings.TrimSpace(d.Nick),
+			AvatarURL:    normalizeAvatarURL(d.Logo),
 		},
-		Nick:      d.Nick,
-		Logo:      d.Logo,
+		Nick:      strings.TrimSpace(d.Nick),
+		Logo:      normalizeAvatarURL(d.Logo),
 		ExpiresIn: d.KeyExpiresIn,
 	}, nil
 }

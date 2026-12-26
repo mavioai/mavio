@@ -286,3 +286,54 @@ func TestQQMusicQQQROAuthExchangeFlow(t *testing.T) {
 		t.Fatalf("got credential = %s, want Q_H_L_qq_key_888", got)
 	}
 }
+
+func TestQQMusicVerifyWeChatHomepageProfile(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/cgi-bin/musicu.fcg":
+			// Simulate userInfoServer returning empty map_user for a 64-bit WeChat musicid.
+			_, _ = w.Write([]byte(`{"code":0,"req_0":{"code":0,"data":{}},"req_1":{"code":0,"data":{}}}`))
+		case "/rsc/fcgi-bin/fcg_get_profile_homepage.fcg":
+			_, _ = w.Write([]byte(`{
+				"code": 0,
+				"data": {
+					"creator": {
+						"nick": "微信音乐人",
+						"headpic": "http://thirdwx.qlogo.cn/mmopen/avatar.jpg",
+						"lvinfo": [
+							{"iconurl": "https://y.qq.com/music/icon/v1/h5/nsvip6.png"}
+						]
+					}
+				}
+			}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	p := newPlugin()
+	p.httpClient = srv.Client()
+	p.cfg.APIBase = srv.URL
+	p.cfg.LyricBase = srv.URL
+
+	resp, err := p.VerifyAccount(t.Context(), pluginv1.VerifyAccountRequest_builder{
+		Provider:       proto.String("qq"),
+		CredentialJson: proto.String(`{"cookie":"uin=1152921504963077137; qm_keyst=Q_H_L_wx; login_type=2","uin":"1152921504963077137","musickey":"Q_H_L_wx","login_type":"wechat"}`),
+	}.Build())
+	if err != nil {
+		t.Fatalf("VerifyAccount err=%v", err)
+	}
+	if resp.GetStatus() != pluginv1.AccountStatus_ACCOUNT_STATUS_CONNECTED {
+		t.Fatalf("got status = %v, want CONNECTED", resp.GetStatus())
+	}
+	if got := resp.GetProfile().GetDisplayName(); got != "微信音乐人" {
+		t.Fatalf("got name = %q, want 微信音乐人", got)
+	}
+	if got := resp.GetProfile().GetAvatarUrl(); got != "https://thirdwx.qlogo.cn/mmopen/avatar.jpg" {
+		t.Fatalf("got avatar = %q, want https avatar", got)
+	}
+	if got := resp.GetProfile().GetTier(); got != "SVIP" {
+		t.Fatalf("got tier = %q, want SVIP", got)
+	}
+}
