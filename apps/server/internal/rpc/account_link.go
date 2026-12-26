@@ -50,9 +50,10 @@ var _ userv1connect.AccountLinkServiceHandler = (*AccountLinkService)(nil)
 const (
 	accountLoginMaxAge      = 10 * time.Minute
 	accountLoginPollMax     = 5 * time.Minute
-	accountLoginMinInterval = 1 * time.Second
+	accountLoginMinInterval = 300 * time.Millisecond
 	accountLoginMaxInterval = 15 * time.Second
 	accountCallTimeout      = 15 * time.Second
+	accountPollTimeout      = 35 * time.Second
 )
 
 type accountLoginSession struct {
@@ -807,7 +808,7 @@ func (s *AccountLinkService) startPolling(sess *accountLoginSession, interval ti
 			pluginState := sess.pluginState
 			sess.mu.Unlock()
 
-			callCtx, callCancel := context.WithTimeout(pollCtx, accountCallTimeout)
+			callCtx, callCancel := context.WithTimeout(pollCtx, accountPollTimeout)
 			resp, err := sess.client.PollAccountLogin(callCtx, pluginv1.PollAccountLoginRequest_builder{
 				Provider: proto.String(sess.provider),
 				Method:   proto.String(sess.method),

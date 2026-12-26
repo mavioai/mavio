@@ -42,9 +42,11 @@
       "y.gtimg.cn",
       "*.stream.qqmusic.qq.com",
       "ssl.ptlogin2.qq.com",
+      "ssl.ptlogin2.graph.qq.com",
       "ptlogin2.qq.com",
       "graph.qq.com",
       "open.weixin.qq.com",
+      "long.open.weixin.qq.com",
       "lp.open.weixin.qq.com"
     ]
   },

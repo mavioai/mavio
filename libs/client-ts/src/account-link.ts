@@ -6,6 +6,7 @@ import {
   type LinkedAccount,
   type LinkedAccountLoginState,
 } from "@mavio/proto/mavio/user/v1/account_link_pb";
+import { AccountLoginStepStatus } from "@mavio/proto/mavio/plugin/v1/account_link_pb";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
@@ -85,7 +86,12 @@ export function useLinkedAccountLogin(
         for await (const msg of servers
           .client(AccountLinkService, server)
           .watchLinkedAccountLogin({ loginId }, { signal: abort.signal })) {
-          if (msg.state) setState({ login: msg.state });
+          if (msg.state) {
+            setState({ login: msg.state });
+            if (msg.state.status === AccountLoginStepStatus.SUCCEEDED) {
+              void qc.invalidateQueries({ queryKey: serverKey(server.id, "linkedAccounts") });
+            }
+          }
         }
       } catch (error) {
         if (!abort.signal.aborted) setState((s) => ({ ...s, error }));

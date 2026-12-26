@@ -101,3 +101,103 @@ func TestQQMusicSearchChartLyricsAndAccountLink(t *testing.T) {
 		t.Fatalf("RefreshAccount = %+v, err=%v", ref, err)
 	}
 }
+
+func TestQQMusicWeChatQRLoginFlow(t *testing.T) {
+	var wxPolls atomic.Int32
+	var sawLast404 atomic.Bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/connect/qrconnect":
+			_, _ = w.Write([]byte(`<html><img src="/connect/qrcode/wx-uuid-42"/></html>`))
+		case "/connect/qrcode/wx-uuid-42":
+			_, _ = w.Write([]byte("\x89PNG\r\n\x1a\nwx-qr"))
+		case "/connect/l/qrconnect":
+			if r.URL.Query().Get("uuid") != "wx-uuid-42" {
+				http.Error(w, "bad uuid", http.StatusBadRequest)
+				return
+			}
+			switch wxPolls.Add(1) {
+			case 1:
+				_, _ = w.Write([]byte(`window.wx_errcode=408;window.wx_code='';`))
+			case 2:
+				_, _ = w.Write([]byte(`window.wx_errcode=404;window.wx_code='';`))
+			default:
+				if r.URL.Query().Get("last") == "404" {
+					sawLast404.Store(true)
+				}
+				_, _ = w.Write([]byte(`window.wx_errcode=405;window.wx_code='wx_auth_code_999';`))
+			}
+		case "/cgi-bin/musicu.fcg":
+			http.SetCookie(w, &http.Cookie{Name: "qm_keyst", Value: "Q_H_L_wx_key_777"})
+			_, _ = w.Write([]byte(`{
+				"code": 0,
+				"req": {
+					"code": 0,
+					"data": {
+						"str_musicid": "998877",
+						"musickey": "Q_H_L_wx_key_777",
+						"refresh_key": "rk_1",
+						"refresh_token": "rt_1",
+						"nick": "WeChatListener",
+						"logo": "https://img.example/wx.png",
+						"keyExpiresIn": 86400
+					}
+				},
+				"req_0": {"code": 0, "data": {"map_user": {"998877": {"nick": "WeChatListener", "headurl": "https://img.example/wx.png", "greenvip": 1}}}}
+			}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	p := newPlugin()
+	p.httpClient = srv.Client()
+	p.cfg.APIBase = srv.URL
+	p.wxOpenEP = srv.URL
+	p.wxLpEP = srv.URL
+
+	st, err := p.StartAccountLogin(t.Context(), pluginv1.StartAccountLoginRequest_builder{
+		Provider: proto.String("qq"),
+		Method:   proto.String("qr_wechat"),
+	}.Build())
+	if err != nil || len(st.GetStep().GetQr().GetImagePng()) == 0 {
+		t.Fatalf("StartAccountLogin qr_wechat = %+v, err=%v", st, err)
+	}
+	// Poll 1: 408 -> PENDING
+	p1, err := p.PollAccountLogin(t.Context(), pluginv1.PollAccountLoginRequest_builder{
+		Provider: proto.String("qq"),
+		Method:   proto.String("qr_wechat"),
+		State:    proto.String(st.GetStep().GetState()),
+	}.Build())
+	if err != nil || p1.GetStep().GetStatus() != pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_PENDING {
+		t.Fatalf("Poll1 = %+v, err=%v", p1, err)
+	}
+	// Poll 2: 404 -> SCANNED (stores last=404 in state)
+	p2, err := p.PollAccountLogin(t.Context(), pluginv1.PollAccountLoginRequest_builder{
+		Provider: proto.String("qq"),
+		Method:   proto.String("qr_wechat"),
+		State:    proto.String(p1.GetStep().GetState()),
+	}.Build())
+	if err != nil || p2.GetStep().GetStatus() != pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_SCANNED {
+		t.Fatalf("Poll2 = %+v, err=%v", p2, err)
+	}
+	// Poll 3: passes &last=404 -> 405 + wx_code -> music.login.LoginServer.Login -> SUCCEEDED
+	p3, err := p.PollAccountLogin(t.Context(), pluginv1.PollAccountLoginRequest_builder{
+		Provider: proto.String("qq"),
+		Method:   proto.String("qr_wechat"),
+		State:    proto.String(p2.GetStep().GetState()),
+	}.Build())
+	if err != nil || p3.GetStep().GetStatus() != pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_SUCCEEDED {
+		t.Fatalf("Poll3 = %+v, err=%v", p3, err)
+	}
+	if !sawLast404.Load() {
+		t.Fatalf("expected Poll3 after 404 to include &last=404 query param")
+	}
+	if got := p3.GetStep().GetResult().GetProfile().GetDisplayName(); got != "WeChatListener" {
+		t.Fatalf("got profile name = %q, want = %q", got, "WeChatListener")
+	}
+	if got := p3.GetStep().GetResult().GetCredentialJson(); !strings.Contains(got, "Q_H_L_wx_key_777") {
+		t.Fatalf("got credential = %s, want musickey Q_H_L_wx_key_777", got)
+	}
+}
