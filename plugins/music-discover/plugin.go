@@ -51,6 +51,7 @@ func init() {
 	pluginv1connect.RegisterDiscoveryProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterListProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterEventConsumerServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterAccountLinkServiceHandler(guest.Server(), p)
 }
 
 type config struct {
@@ -484,9 +485,9 @@ func (p *plugin) FetchList(ctx context.Context, req *pluginv1.FetchListRequest) 
 }
 
 // Consume receives playback.completed events and scrobbles music tracks to
-// ListenBrainz and/or Last.fm when the user has configured tokens.
+// ListenBrainz and/or Last.fm using the user's linked credentials (or plugin config fallback).
 func (p *plugin) Consume(ctx context.Context, req *pluginv1.ConsumeRequest) (*pluginv1.ConsumeResponse, error) {
-	cfg := p.config()
+	lbToken, lfmSK := p.resolvedScrobbleCreds(ctx)
 	lfmKey, lfmSecret := p.lastfmKey()
 	for _, ev := range req.GetEvents() {
 		if ev.GetType() != "playback.completed" {
@@ -497,11 +498,11 @@ func (p *plugin) Consume(ctx context.Context, req *pluginv1.ConsumeRequest) (*pl
 			continue
 		}
 		ts := time.Now().Unix()
-		if cfg.ListenBrainzToken != "" {
-			_ = p.scrobbleListenBrainz(ctx, cfg.ListenBrainzToken, attrs["artist"], attrs["title"], attrs["album"], ts)
+		if lbToken != "" {
+			_ = p.scrobbleListenBrainz(ctx, lbToken, attrs["artist"], attrs["title"], attrs["album"], ts)
 		}
-		if lfmKey != "" && lfmSecret != "" && cfg.LastfmSessionKey != "" {
-			_ = p.scrobbleLastfm(ctx, lfmKey, lfmSecret, cfg.LastfmSessionKey, attrs["artist"], attrs["title"], attrs["album"], ts)
+		if lfmKey != "" && lfmSecret != "" && lfmSK != "" {
+			_ = p.scrobbleLastfm(ctx, lfmKey, lfmSecret, lfmSK, attrs["artist"], attrs["title"], attrs["album"], ts)
 		}
 	}
 	return &pluginv1.ConsumeResponse{}, nil

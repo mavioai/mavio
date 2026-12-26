@@ -5,7 +5,6 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	_ "embed"
 	"encoding/base64"
@@ -53,7 +52,7 @@ func init() {
 	pluginv1connect.RegisterListProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterLyricsProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterMediaSourceProviderServiceHandler(guest.Server(), p)
-	guest.HandleHTTP(p.httpHandler())
+	pluginv1connect.RegisterAccountLinkServiceHandler(guest.Server(), p)
 }
 
 type config struct {
@@ -63,16 +62,17 @@ type config struct {
 }
 
 type plugin struct {
-	mu          sync.RWMutex
-	cfg         config
-	userCookies map[string]string
-	httpClient  *http.Client
+	mu         sync.RWMutex
+	cfg        config
+	httpClient *http.Client
+	qqLoginEP  string
+	wxOpenEP   string
+	wxLpEP     string
 }
 
 func newPlugin() *plugin {
 	return &plugin{
-		cfg:         config{APIBase: defaultAPIBase, LyricBase: defaultLyricBase},
-		userCookies: map[string]string{},
+		cfg: config{APIBase: defaultAPIBase, LyricBase: defaultLyricBase},
 	}
 }
 
@@ -122,42 +122,8 @@ func (p *plugin) bases() (apiBase, lyricBase string) {
 	return p.cfg.APIBase, p.cfg.LyricBase
 }
 
-func (p *plugin) cookieFor(userID string) string {
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-	if userID != "" {
-		if c, ok := p.userCookies[userID]; ok && c != "" {
-			return c
-		}
-	}
-	return p.cfg.Cookie
-}
-
-func (p *plugin) postMusicu(ctx context.Context, body map[string]any, userID string) ([]byte, error) {
-	apiBase, _ := p.bases()
-	rawBody, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, apiBase+"/cgi-bin/musicu.fcg", bytes.NewReader(rawBody))
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Referer", "https://y.qq.com/")
-	req.Header.Set("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36")
-	if c := p.cookieFor(userID); c != "" {
-		req.Header.Set("Cookie", c)
-	}
-	resp, err := p.client().Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("qqmusic status %d", resp.StatusCode)
-	}
-	return io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+func (p *plugin) postMusicu(ctx context.Context, body map[string]any) ([]byte, error) {
+	return p.postMusicuWithCookie(ctx, body, p.resolvedCred(ctx).Cookie)
 }
 
 type qqSong struct {
@@ -212,7 +178,7 @@ func (p *plugin) searchSongs(ctx context.Context, query string, limit int) ([]qq
 				"search_type":  0,
 			},
 		},
-	}, "")
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -322,7 +288,7 @@ func (p *plugin) fetchChart(ctx context.Context, topID int) ([]qqSong, error) {
 				"num":    50,
 			},
 		},
-	}, "")
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -511,6 +477,11 @@ func (p *plugin) GetMediaSources(ctx context.Context, req *pluginv1.GetMediaSour
 	if mid == "" {
 		return &pluginv1.GetMediaSourcesResponse{}, nil
 	}
+	cred := p.resolvedCred(ctx)
+	uin := cred.UIN
+	if uin == "" {
+		uin = "0"
+	}
 	raw, err := p.postMusicu(ctx, map[string]any{
 		"req_0": map[string]any{
 			"module": "vkey.GetVkeyServer",
@@ -519,12 +490,12 @@ func (p *plugin) GetMediaSources(ctx context.Context, req *pluginv1.GetMediaSour
 				"guid":      "mavio",
 				"songmid":   []string{mid},
 				"songtype":  []int{0},
-				"uin":       "0",
+				"uin":       uin,
 				"loginflag": 1,
 				"platform":  "20",
 			},
 		},
-	}, "")
+	})
 	if err != nil {
 		return &pluginv1.GetMediaSourcesResponse{}, nil
 	}
@@ -557,46 +528,6 @@ func (p *plugin) GetMediaSources(ctx context.Context, req *pluginv1.GetMediaSour
 		}.Build())
 	}
 	return pluginv1.GetMediaSourcesResponse_builder{Sources: sources}.Build(), nil
-}
-
-func (p *plugin) httpHandler() http.Handler {
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /settings", func(w http.ResponseWriter, r *http.Request) {
-		uid := r.Header.Get("Mavio-User-Id")
-		loggedIn := p.cookieFor(uid) != ""
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_, _ = fmt.Fprintf(w, `<!doctype html><html><head><meta charset="utf-8"><title>QQ Music</title></head>
-<body style="font-family:system-ui,sans-serif;padding:20px;max-width:560px">
-<h2>QQ Music Account</h2>
-<p>Status: <strong>%s</strong> (anonymous charts, metadata and lyrics work without signing in).</p>
-<form method="POST" action="cookie">
-<label>Personal Cookie:<br>
-<textarea name="cookie" rows="3" style="width:100%%;margin:8px 0"></textarea></label><br>
-<button type="submit">Save Cookie for My Account</button>
-</form></body></html>`, map[bool]string{true: "Connected", false: "Anonymous"}[loggedIn])
-	})
-	mux.HandleFunc("POST /cookie", func(w http.ResponseWriter, r *http.Request) {
-		uid := r.Header.Get("Mavio-User-Id")
-		if err := r.ParseForm(); err != nil {
-			http.Error(w, "invalid form", http.StatusBadRequest)
-			return
-		}
-		cookie := strings.TrimSpace(r.FormValue("cookie"))
-		p.mu.Lock()
-		if uid != "" {
-			if cookie == "" {
-				delete(p.userCookies, uid)
-			} else {
-				p.userCookies[uid] = cookie
-			}
-		} else {
-			p.cfg.Cookie = cookie
-		}
-		p.mu.Unlock()
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"ok":true}`))
-	})
-	return mux
 }
 
 func parseYear(date string) int {

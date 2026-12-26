@@ -44,7 +44,7 @@ func main() {
 	pluginv1connect.RegisterDiscoveryProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterListProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterMediaSourceProviderServiceHandler(guest.Server(), p)
-	guest.HandleHTTP(p.httpHandler())
+	pluginv1connect.RegisterAccountLinkServiceHandler(guest.Server(), p)
 	if err := process.Serve(context.Background(), shipped.GetId()); err != nil {
 		log.Fatal(err)
 	}
@@ -55,14 +55,18 @@ type config struct {
 	Proxy                  string `json:"proxy"`
 	CookiesTxt             string `json:"cookies_txt"`
 	POToken                string `json:"po_token"`
+	OAuthClientID          string `json:"oauth_client_id"`
+	OAuthClientSecret      string `json:"oauth_client_secret"`
 	EnableFallbackDownload bool   `json:"enable_fallback_download"`
 }
 
 type plugin struct {
-	mu          sync.RWMutex
-	cfg         config
-	httpClient  *http.Client
-	innertubeEP string
+	mu             sync.RWMutex
+	cfg            config
+	httpClient     *http.Client
+	innertubeEP    string
+	oauthEP        string
+	bgutilOverride string
 }
 
 func newPlugin() *plugin {
@@ -134,6 +138,7 @@ func (p *plugin) innertubeSearch(ctx context.Context, query string) ([]ytSearchI
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Origin", "https://music.youtube.com")
+	applyInnertubeAuth(req, p.resolvedCred(ctx))
 	resp, err := p.httpClient.Do(req)
 	if err != nil {
 		return nil, err
@@ -331,12 +336,21 @@ func (p *plugin) resolveDirectAudioURL(ctx context.Context, videoID string) (str
 	p.mu.RLock()
 	cfg := p.cfg
 	p.mu.RUnlock()
+	cred := p.resolvedCred(ctx)
 	args := []string{"-f", "bestaudio[ext=m4a]/bestaudio", "-g", "--no-playlist"}
 	if cfg.Proxy != "" {
 		args = append(args, "--proxy", cfg.Proxy)
 	}
-	if cfg.POToken != "" {
+	if bg := p.bgutilURL(ctx); bg != "" {
+		args = append(args, "--extractor-args", "youtubepot-bgutilhttp:base_url="+bg)
+	} else if cfg.POToken != "" {
 		args = append(args, "--extractor-args", "youtube:po_token=web+"+cfg.POToken)
+	}
+	if cred.CookiesTxt != "" {
+		if cookiePath, cleanup, err := writeTempCookies(cred.CookiesTxt); err == nil {
+			defer cleanup()
+			args = append(args, "--cookies", cookiePath)
+		}
 	}
 	args = append(args, "https://music.youtube.com/watch?v="+videoID)
 	out, err := exec.CommandContext(ctx, cfg.YtDlpPath, args...).Output()
@@ -367,21 +381,4 @@ func (p *plugin) GetMediaSources(ctx context.Context, req *pluginv1.GetMediaSour
 			}.Build(),
 		},
 	}.Build(), nil
-}
-
-func (p *plugin) httpHandler() http.Handler {
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /settings", func(w http.ResponseWriter, _ *http.Request) {
-		p.mu.RLock()
-		cfg := p.cfg
-		p.mu.RUnlock()
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_, _ = fmt.Fprintf(w, `<!doctype html><html><head><meta charset="utf-8"><title>YouTube Music</title></head>
-<body style="font-family:system-ui,sans-serif;padding:20px;max-width:560px">
-<h2>YouTube Music Plugin</h2>
-<p>Proxy: <code>%s</code> · Fallback Download: <strong>%v</strong></p>
-<p>Configure Proxy, Netscape cookies.txt, PO Token and fallback download in the plugin settings form.</p>
-</body></html>`, cfg.Proxy, cfg.EnableFallbackDownload)
-	})
-	return mux
 }

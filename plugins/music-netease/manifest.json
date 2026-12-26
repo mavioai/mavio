@@ -14,14 +14,13 @@
     "CAPABILITY_LIST_PROVIDER",
     "CAPABILITY_LYRICS_PROVIDER",
     "CAPABILITY_MEDIA_SOURCE_PROVIDER",
-    "CAPABILITY_HTTP_HANDLER"
+    "CAPABILITY_ACCOUNT_LINK"
   ],
   "metadataKinds": [
     "MEDIA_KIND_MUSIC_ARTIST",
     "MEDIA_KIND_MUSIC_ALBUM",
     "MEDIA_KIND_TRACK"
   ],
-  "configPage": "settings",
   "externalIdKinds": [
     {
       "key": "netease",

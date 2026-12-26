@@ -1,0 +1,689 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha1"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"os/exec"
+	"strings"
+	"time"
+
+	"connectrpc.com/connect/v2"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
+
+	"github.com/mavioai/mavio/libs/plugin/guest"
+	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
+	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1/pluginv1connect"
+)
+
+const (
+	defaultGoogleOAuthBase = "https://oauth2.googleapis.com"
+	youtubeOAuthScope      = "https://www.googleapis.com/auth/youtube"
+	// Public YouTube TV / Limited Input Device client credentials; administrators
+	// may override via plugin configuration if desired.
+	defaultYTTVClientID     = "861556708454-d6dlm3lh05idd8njs1ero2njhs8p6245.apps.googleusercontent.com"
+	defaultYTTVClientSecret = "S4jrWvThNwzSAayKak3EzG36"
+)
+
+type youtubeCredential struct {
+	Kind         string `json:"kind"` // "oauth" or "cookies"
+	AccessToken  string `json:"access_token,omitempty"`
+	RefreshToken string `json:"refresh_token,omitempty"`
+	CookiesTxt   string `json:"cookies_txt,omitempty"`
+	AccountName  string `json:"account_name,omitempty"`
+}
+
+type ytDeviceState struct {
+	DeviceCode string `json:"device_code"`
+	Interval   int32  `json:"interval"`
+}
+
+func (p *plugin) oauthBase() string {
+	if p.oauthEP != "" {
+		return p.oauthEP
+	}
+	return defaultGoogleOAuthBase
+}
+
+func (p *plugin) oauthClientCreds() (clientID, clientSecret string) {
+	p.mu.RLock()
+	cfg := p.cfg
+	p.mu.RUnlock()
+	clientID = strings.TrimSpace(cfg.OAuthClientID)
+	clientSecret = strings.TrimSpace(cfg.OAuthClientSecret)
+	if clientID == "" {
+		clientID = defaultYTTVClientID
+	}
+	if clientSecret == "" {
+		clientSecret = defaultYTTVClientSecret
+	}
+	return clientID, clientSecret
+}
+
+func (p *plugin) resolvedCred(ctx context.Context) youtubeCredential {
+	var cred youtubeCredential
+	if guest.DecodeAccountCredential(ctx, "youtube", &cred) && (cred.AccessToken != "" || cred.CookiesTxt != "") {
+		return cred
+	}
+	p.mu.RLock()
+	cookiesTxt := p.cfg.CookiesTxt
+	p.mu.RUnlock()
+	if strings.TrimSpace(cookiesTxt) != "" {
+		return youtubeCredential{Kind: "cookies", CookiesTxt: cookiesTxt}
+	}
+	return youtubeCredential{}
+}
+
+func (p *plugin) bgutilURL(ctx context.Context) string {
+	if p.bgutilOverride != "" {
+		return p.bgutilOverride
+	}
+	client := pluginv1connect.NewHostServiceClient(guest.HostConnectClient())
+	callCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	resp, err := client.ListContainers(callCtx, &pluginv1.ListContainersRequest{})
+	if err != nil {
+		return ""
+	}
+	for _, c := range resp.GetContainers() {
+		if c.GetName() == "bgutil-pot" && c.GetAddress() != "" {
+			return strings.TrimSuffix(c.GetAddress(), "/")
+		}
+	}
+	return ""
+}
+
+// applyInnertubeAuth adds Bearer OAuth or Netscape SAPISIDHASH cookie headers.
+func applyInnertubeAuth(req *http.Request, cred youtubeCredential) {
+	if cred.AccessToken != "" {
+		req.Header.Set("Authorization", "Bearer "+cred.AccessToken)
+		return
+	}
+	if cred.CookiesTxt != "" {
+		cookieHeader, sapisid := parseNetscapeCookies(cred.CookiesTxt)
+		if cookieHeader != "" {
+			req.Header.Set("Cookie", cookieHeader)
+		}
+		if sapisid != "" {
+			ts := time.Now().Unix()
+			h := sha1.Sum([]byte(fmt.Sprintf("%d %s https://music.youtube.com", ts, sapisid)))
+			req.Header.Set("Authorization", fmt.Sprintf("SAPISIDHASH %d_%s", ts, hex.EncodeToString(h[:])))
+		}
+	}
+}
+
+func parseNetscapeCookies(txt string) (header string, sapisid string) {
+	var pairs []string
+	for _, line := range strings.Split(txt, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		parts := strings.Split(line, "\t")
+		if len(parts) < 7 {
+			continue
+		}
+		domain, name, val := parts[0], parts[5], parts[6]
+		if !strings.Contains(domain, "youtube.com") && !strings.Contains(domain, "google.com") {
+			continue
+		}
+		pairs = append(pairs, name+"="+val)
+		if name == "SAPISID" || (sapisid == "" && name == "__Secure-3PAPISID") {
+			sapisid = val
+		}
+	}
+	return strings.Join(pairs, "; "), sapisid
+}
+
+func (p *plugin) fetchYouTubeProfile(ctx context.Context, cred youtubeCredential) (*pluginv1.AccountProfile, bool) {
+	body, _ := json.Marshal(map[string]any{
+		"context": map[string]any{
+			"client": map[string]any{
+				"clientName":    "WEB_REMIX",
+				"clientVersion": "1.20250101.01.00",
+			},
+		},
+	})
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.innertubeEP+"/account/account_menu?prettyPrint=false", bytes.NewReader(body))
+	if err != nil {
+		return nil, false
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Origin", "https://music.youtube.com")
+	applyInnertubeAuth(req, cred)
+	resp, err := p.httpClient.Do(req)
+	if err != nil {
+		return nil, false
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, false
+	}
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
+	if err != nil {
+		return nil, false
+	}
+	name, handle, avatar := extractAccountMenuProfile(raw)
+	if name == "" {
+		return nil, false
+	}
+	tier := "Connected"
+	if strings.Contains(string(raw), "Premium") {
+		tier = "Premium"
+	}
+	return pluginv1.AccountProfile_builder{
+		DisplayName: proto.String(name),
+		AvatarUrl:   proto.String(avatar),
+		Tier:        proto.String(tier),
+		Subtitle:    proto.String(handle),
+	}.Build(), true
+}
+
+func extractAccountMenuProfile(raw []byte) (name, handle, avatar string) {
+	var parsed any
+	if err := json.Unmarshal(raw, &parsed); err != nil {
+		return "", "", ""
+	}
+	var walk func(v any)
+	walk = func(v any) {
+		switch m := v.(type) {
+		case map[string]any:
+			if hdr, ok := m["activeAccountHeaderRenderer"].(map[string]any); ok {
+				name = extractRunsText(hdr["accountName"])
+				handle = extractRunsText(hdr["channelHandle"])
+				if photo, ok := hdr["accountPhoto"].(map[string]any); ok {
+					if thumbs, ok := photo["thumbnails"].([]any); ok && len(thumbs) > 0 {
+						if t, ok := thumbs[len(thumbs)-1].(map[string]any); ok {
+							avatar, _ = t["url"].(string)
+						}
+					}
+				}
+				return
+			}
+			for _, c := range m {
+				if name != "" {
+					return
+				}
+				walk(c)
+			}
+		case []any:
+			for _, c := range m {
+				if name != "" {
+					return
+				}
+				walk(c)
+			}
+		}
+	}
+	walk(parsed)
+	return name, handle, avatar
+}
+
+func extractRunsText(v any) string {
+	m, ok := v.(map[string]any)
+	if !ok {
+		return ""
+	}
+	if s, ok := m["simpleText"].(string); ok {
+		return s
+	}
+	if runs, ok := m["runs"].([]any); ok {
+		var sb strings.Builder
+		for _, r := range runs {
+			if rm, ok := r.(map[string]any); ok {
+				if t, ok := rm["text"].(string); ok {
+					sb.WriteString(t)
+				}
+			}
+		}
+		return sb.String()
+	}
+	return ""
+}
+
+// ============================================================================
+// AccountLinkService
+// ============================================================================
+
+func (p *plugin) ListAccountProviders(context.Context, *pluginv1.ListAccountProvidersRequest) (*pluginv1.ListAccountProvidersResponse, error) {
+	return pluginv1.ListAccountProvidersResponse_builder{
+		Providers: []*pluginv1.AccountProviderInfo{
+			pluginv1.AccountProviderInfo_builder{
+				Id:             proto.String("youtube"),
+				Name:           proto.String("YouTube Music"),
+				Description:    proto.String("Sign in with YouTube TV Device Code for personal playlists and recommendations, or import browser cookies.txt for yt-dlp playback."),
+				Category:       proto.String("music"),
+				SupportsShared: proto.Bool(true),
+				Methods: []*pluginv1.AccountLoginMethod{
+					pluginv1.AccountLoginMethod_builder{
+						Id:          proto.String("device_code"),
+						Name:        proto.String("YouTube TV Code"),
+						Kind:        pluginv1.AccountLoginMethodKind_ACCOUNT_LOGIN_METHOD_KIND_DEVICE_CODE.Enum(),
+						Description: proto.String("Sign in at google.com/device with an 8-character code and automatic token refresh"),
+					}.Build(),
+					pluginv1.AccountLoginMethod_builder{
+						Id:          proto.String("cookies_txt"),
+						Name:        proto.String("Browser cookies.txt"),
+						Kind:        pluginv1.AccountLoginMethodKind_ACCOUNT_LOGIN_METHOD_KIND_COOKIES_FILE.Enum(),
+						Description: proto.String("Upload or paste Netscape cookies.txt exported from music.youtube.com (also used by yt-dlp)"),
+					}.Build(),
+				},
+			}.Build(),
+		},
+	}.Build(), nil
+}
+
+func (p *plugin) StartAccountLogin(ctx context.Context, req *pluginv1.StartAccountLoginRequest) (*pluginv1.StartAccountLoginResponse, error) {
+	if req.GetProvider() != "youtube" {
+		return nil, connect.Errorf(connect.CodeNotFound, "unknown provider %q", req.GetProvider())
+	}
+	switch req.GetMethod() {
+	case "device_code":
+		clientID, _ := p.oauthClientCreds()
+		form := url.Values{}
+		form.Set("client_id", clientID)
+		form.Set("scope", youtubeOAuthScope)
+		httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, p.oauthBase()+"/device/code", strings.NewReader(form.Encode()))
+		if err != nil {
+			return nil, err
+		}
+		httpReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		resp, err := p.httpClient.Do(httpReq)
+		if err != nil {
+			return nil, connect.Errorf(connect.CodeUnavailable, "request YouTube device code: %v", err).WithCause(err)
+		}
+		defer resp.Body.Close()
+		raw, _ := io.ReadAll(io.LimitReader(resp.Body, 256<<10))
+		var payload struct {
+			DeviceCode      string `json:"device_code"`
+			UserCode        string `json:"user_code"`
+			VerificationURL string `json:"verification_url"`
+			Interval        int32  `json:"interval"`
+			Error           string `json:"error"`
+			ErrorDesc       string `json:"error_description"`
+		}
+		if err := json.Unmarshal(raw, &payload); err != nil || payload.DeviceCode == "" || payload.UserCode == "" {
+			msg := payload.ErrorDesc
+			if msg == "" {
+				msg = payload.Error
+			}
+			if msg == "" {
+				msg = "Google OAuth did not return a device code (configure custom OAuth Client ID/Secret in plugin settings or use cookies.txt)"
+			}
+			return pluginv1.StartAccountLoginResponse_builder{
+				Step: pluginv1.AccountLoginStep_builder{
+					Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
+					Error:  proto.String(msg),
+				}.Build(),
+			}.Build(), nil
+		}
+		interval := payload.Interval
+		if interval < 5 {
+			interval = 5
+		}
+		verURL := payload.VerificationURL
+		if verURL == "" {
+			verURL = "https://www.google.com/device"
+		}
+		stRaw, _ := json.Marshal(ytDeviceState{DeviceCode: payload.DeviceCode, Interval: interval})
+		return pluginv1.StartAccountLoginResponse_builder{
+			Step: pluginv1.AccountLoginStep_builder{
+				Status:      pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_PENDING.Enum(),
+				State:       proto.String(string(stRaw)),
+				PollAfterMs: proto.Int32(interval * 1000),
+				DeviceCode: pluginv1.AccountLoginDeviceCode_builder{
+					VerificationUrl: proto.String(verURL),
+					UserCode:        proto.String(payload.UserCode),
+					QrContent:       proto.String(verURL),
+				}.Build(),
+				Message: proto.String("Open the link or scan the QR code and enter the code above."),
+			}.Build(),
+		}.Build(), nil
+
+	case "cookies_txt":
+		return pluginv1.StartAccountLoginResponse_builder{
+			Step: pluginv1.AccountLoginStep_builder{
+				Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_PROMPT.Enum(),
+				Prompt: pluginv1.AccountLoginPrompt_builder{
+					Id:          proto.String("cookies_txt"),
+					Message:     proto.String("Upload or paste your Netscape cookies.txt"),
+					Placeholder: proto.String("# Netscape HTTP Cookie File\n.youtube.com\tTRUE\t/\tTRUE\t..."),
+					Secret:      proto.Bool(true),
+					Multiline:   proto.Bool(true),
+					AcceptFile:  proto.String(".txt"),
+					Help:        proto.String("Export cookies from music.youtube.com using a browser cookies.txt extension (preferably from a fresh incognito window). Stored encrypted at rest."),
+				}.Build(),
+			}.Build(),
+		}.Build(), nil
+
+	default:
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "unsupported login method %q", req.GetMethod())
+	}
+}
+
+func (p *plugin) PollAccountLogin(ctx context.Context, req *pluginv1.PollAccountLoginRequest) (*pluginv1.PollAccountLoginResponse, error) {
+	if req.GetProvider() != "youtube" || req.GetMethod() != "device_code" {
+		return nil, connect.NewError(connect.CodeInvalidArgument, "polling is only supported for device_code login")
+	}
+	var st ytDeviceState
+	if err := json.Unmarshal([]byte(req.GetState()), &st); err != nil || st.DeviceCode == "" {
+		return nil, connect.NewError(connect.CodeInvalidArgument, "invalid device code state")
+	}
+	clientID, clientSecret := p.oauthClientCreds()
+	form := url.Values{}
+	form.Set("client_id", clientID)
+	form.Set("client_secret", clientSecret)
+	form.Set("device_code", st.DeviceCode)
+	form.Set("grant_type", "urn:ietf:params:oauth:grant-type:device_code")
+	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, p.oauthBase()+"/token", strings.NewReader(form.Encode()))
+	if err != nil {
+		return nil, err
+	}
+	httpReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	resp, err := p.httpClient.Do(httpReq)
+	if err != nil {
+		return nil, connect.Errorf(connect.CodeUnavailable, "poll Google token: %v", err).WithCause(err)
+	}
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 256<<10))
+	var payload struct {
+		AccessToken  string `json:"access_token"`
+		RefreshToken string `json:"refresh_token"`
+		ExpiresIn    int64  `json:"expires_in"`
+		Error        string `json:"error"`
+		ErrorDesc    string `json:"error_description"`
+	}
+	_ = json.Unmarshal(raw, &payload)
+
+	switch payload.Error {
+	case "authorization_pending":
+		return pluginv1.PollAccountLoginResponse_builder{
+			Step: pluginv1.AccountLoginStep_builder{
+				Status:      pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_PENDING.Enum(),
+				State:       proto.String(req.GetState()),
+				PollAfterMs: proto.Int32(max(st.Interval, 5) * 1000),
+				Message:     proto.String("Waiting for authorization..."),
+			}.Build(),
+		}.Build(), nil
+	case "slow_down":
+		st.Interval += 5
+		nextState, _ := json.Marshal(st)
+		return pluginv1.PollAccountLoginResponse_builder{
+			Step: pluginv1.AccountLoginStep_builder{
+				Status:      pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_PENDING.Enum(),
+				State:       proto.String(string(nextState)),
+				PollAfterMs: proto.Int32(st.Interval * 1000),
+				Message:     proto.String("Waiting for authorization..."),
+			}.Build(),
+		}.Build(), nil
+	case "expired_token":
+		return pluginv1.PollAccountLoginResponse_builder{
+			Step: pluginv1.AccountLoginStep_builder{
+				Status:  pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_EXPIRED.Enum(),
+				Message: proto.String("Device code expired. Start again for a fresh code."),
+			}.Build(),
+		}.Build(), nil
+	case "":
+		if payload.AccessToken == "" {
+			return pluginv1.PollAccountLoginResponse_builder{
+				Step: pluginv1.AccountLoginStep_builder{
+					Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
+					Error:  proto.String("Google returned an empty access token"),
+				}.Build(),
+			}.Build(), nil
+		}
+		cred := youtubeCredential{
+			Kind:         "oauth",
+			AccessToken:  payload.AccessToken,
+			RefreshToken: payload.RefreshToken,
+		}
+		prof, ok := p.fetchYouTubeProfile(ctx, cred)
+		if !ok {
+			prof = pluginv1.AccountProfile_builder{DisplayName: proto.String("YouTube Music Account"), Tier: proto.String("OAuth")}.Build()
+		}
+		cred.AccountName = prof.GetDisplayName()
+		credRaw, _ := json.Marshal(cred)
+		expSec := payload.ExpiresIn
+		if expSec <= 0 {
+			expSec = 3600
+		}
+		return pluginv1.PollAccountLoginResponse_builder{
+			Step: pluginv1.AccountLoginStep_builder{
+				Status:  pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_SUCCEEDED.Enum(),
+				Message: proto.String("Connected to YouTube Music"),
+				Result: pluginv1.AccountCredentialResult_builder{
+					CredentialJson: proto.String(string(credRaw)),
+					Profile:        prof,
+					Renewable:      proto.Bool(payload.RefreshToken != ""),
+					ExpiresAt:      timestamppb.New(time.Now().Add(time.Duration(expSec) * time.Second)),
+				}.Build(),
+			}.Build(),
+		}.Build(), nil
+	default:
+		msg := payload.ErrorDesc
+		if msg == "" {
+			msg = payload.Error
+		}
+		return pluginv1.PollAccountLoginResponse_builder{
+			Step: pluginv1.AccountLoginStep_builder{
+				Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
+				Error:  proto.String(msg),
+			}.Build(),
+		}.Build(), nil
+	}
+}
+
+func (p *plugin) AnswerAccountLogin(ctx context.Context, req *pluginv1.AnswerAccountLoginRequest) (*pluginv1.AnswerAccountLoginResponse, error) {
+	if req.GetProvider() != "youtube" || req.GetMethod() != "cookies_txt" {
+		return nil, connect.NewError(connect.CodeInvalidArgument, "unsupported prompt method")
+	}
+	txt := strings.TrimSpace(req.GetValue())
+	header, sapisid := parseNetscapeCookies(txt)
+	if header == "" || sapisid == "" {
+		return pluginv1.AnswerAccountLoginResponse_builder{
+			Step: pluginv1.AccountLoginStep_builder{
+				Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
+				Error:  proto.String("Invalid cookies.txt — make sure it is in Netscape tab-separated format and includes YouTube login cookies (SAPISID / __Secure-3PAPISID)."),
+			}.Build(),
+		}.Build(), nil
+	}
+	cred := youtubeCredential{Kind: "cookies", CookiesTxt: txt}
+	prof, ok := p.fetchYouTubeProfile(ctx, cred)
+	if !ok {
+		prof = pluginv1.AccountProfile_builder{
+			DisplayName: proto.String("YouTube Music (cookies.txt)"),
+			Tier:        proto.String("Cookies"),
+		}.Build()
+	}
+	cred.AccountName = prof.GetDisplayName()
+	raw, _ := json.Marshal(cred)
+	return pluginv1.AnswerAccountLoginResponse_builder{
+		Step: pluginv1.AccountLoginStep_builder{
+			Status:  pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_SUCCEEDED.Enum(),
+			Message: proto.String("YouTube Music cookies saved"),
+			Result: pluginv1.AccountCredentialResult_builder{
+				CredentialJson: proto.String(string(raw)),
+				Profile:        prof,
+				ExpiresAt:      timestamppb.New(time.Now().Add(30 * 24 * time.Hour)),
+			}.Build(),
+		}.Build(),
+	}.Build(), nil
+}
+
+func (p *plugin) buildDiagnostics(ctx context.Context, cred youtubeCredential) []*pluginv1.AccountDiagnostic {
+	p.mu.RLock()
+	cfg := p.cfg
+	p.mu.RUnlock()
+
+	var diags []*pluginv1.AccountDiagnostic
+	// yt-dlp version check
+	ytOut, ytErr := exec.CommandContext(ctx, cfg.YtDlpPath, "--version").Output()
+	if ytErr == nil {
+		diags = append(diags, pluginv1.AccountDiagnostic_builder{
+			Key: proto.String("yt_dlp"), Label: proto.String("yt-dlp"), Value: proto.String(strings.TrimSpace(string(ytOut))), Ok: proto.Bool(true),
+		}.Build())
+	} else {
+		diags = append(diags, pluginv1.AccountDiagnostic_builder{
+			Key: proto.String("yt_dlp"), Label: proto.String("yt-dlp"), Value: proto.String("Not found in PATH"), Ok: proto.Bool(false),
+		}.Build())
+	}
+	// PO Token provider status
+	if bg := p.bgutilURL(ctx); bg != "" {
+		diags = append(diags, pluginv1.AccountDiagnostic_builder{
+			Key: proto.String("po_token"), Label: proto.String("PO Token"), Value: proto.String("Automatic (bgutil-pot container)"), Ok: proto.Bool(true),
+		}.Build())
+	} else if cfg.POToken != "" {
+		diags = append(diags, pluginv1.AccountDiagnostic_builder{
+			Key: proto.String("po_token"), Label: proto.String("PO Token"), Value: proto.String("Configured manually"), Ok: proto.Bool(true),
+		}.Build())
+	} else {
+		diags = append(diags, pluginv1.AccountDiagnostic_builder{
+			Key: proto.String("po_token"), Label: proto.String("PO Token"), Value: proto.String("Not configured (optional bgutil-pot container recommended)"), Ok: proto.Bool(false),
+		}.Build())
+	}
+	// Proxy status
+	proxyVal := "Direct"
+	if cfg.Proxy != "" {
+		proxyVal = "Configured"
+	}
+	diags = append(diags, pluginv1.AccountDiagnostic_builder{
+		Key: proto.String("proxy"), Label: proto.String("Proxy"), Value: proto.String(proxyVal), Ok: proto.Bool(true),
+	}.Build())
+	// Auth mode
+	authVal := "Anonymous"
+	if cred.Kind == "oauth" && cred.AccessToken != "" {
+		authVal = "YouTube TV OAuth"
+	} else if cred.CookiesTxt != "" {
+		authVal = "Browser cookies.txt"
+	}
+	diags = append(diags, pluginv1.AccountDiagnostic_builder{
+		Key: proto.String("auth"), Label: proto.String("Authentication"), Value: proto.String(authVal), Ok: proto.Bool(authVal != "Anonymous"),
+	}.Build())
+	return diags
+}
+
+func (p *plugin) VerifyAccount(ctx context.Context, req *pluginv1.VerifyAccountRequest) (*pluginv1.VerifyAccountResponse, error) {
+	if req.GetProvider() != "youtube" {
+		return nil, connect.Errorf(connect.CodeNotFound, "unknown provider %q", req.GetProvider())
+	}
+	var cred youtubeCredential
+	_ = json.Unmarshal([]byte(req.GetCredentialJson()), &cred)
+	diags := p.buildDiagnostics(ctx, cred)
+	if cred.AccessToken == "" && cred.CookiesTxt == "" {
+		return pluginv1.VerifyAccountResponse_builder{
+			Status:      pluginv1.AccountStatus_ACCOUNT_STATUS_DISCONNECTED.Enum(),
+			Message:     proto.String("Anonymous InnerTube active; link an account for personal playlists or cookies.txt playback."),
+			Diagnostics: diags,
+		}.Build(), nil
+	}
+	if prof, ok := p.fetchYouTubeProfile(ctx, cred); ok {
+		return pluginv1.VerifyAccountResponse_builder{
+			Status:      pluginv1.AccountStatus_ACCOUNT_STATUS_CONNECTED.Enum(),
+			Profile:     prof,
+			Message:     proto.String("YouTube Music account verified"),
+			Diagnostics: diags,
+		}.Build(), nil
+	}
+	// If OAuth failed but has refresh_token, try refreshing transparently.
+	if cred.Kind == "oauth" && cred.RefreshToken != "" {
+		if ref, err := p.RefreshAccount(ctx, pluginv1.RefreshAccountRequest_builder{
+			Provider:       proto.String("youtube"),
+			CredentialJson: proto.String(req.GetCredentialJson()),
+		}.Build()); err == nil {
+			return pluginv1.VerifyAccountResponse_builder{
+				Status:                  pluginv1.AccountStatus_ACCOUNT_STATUS_CONNECTED.Enum(),
+				Profile:                 ref.GetProfile(),
+				RefreshedCredentialJson: proto.String(ref.GetCredentialJson()),
+				ExpiresAt:               ref.GetExpiresAt(),
+				Message:                 proto.String("Refreshed OAuth token and verified"),
+				Diagnostics:             diags,
+			}.Build(), nil
+		}
+	}
+	return pluginv1.VerifyAccountResponse_builder{
+		Status:      pluginv1.AccountStatus_ACCOUNT_STATUS_EXPIRED.Enum(),
+		Message:     proto.String("Stored credentials could not authenticate with YouTube Music; please reconnect."),
+		Diagnostics: diags,
+	}.Build(), nil
+}
+
+func (p *plugin) RefreshAccount(ctx context.Context, req *pluginv1.RefreshAccountRequest) (*pluginv1.RefreshAccountResponse, error) {
+	var cred youtubeCredential
+	if err := json.Unmarshal([]byte(req.GetCredentialJson()), &cred); err != nil || cred.RefreshToken == "" {
+		return nil, connect.NewError(connect.CodeUnauthenticated, "no OAuth refresh token stored")
+	}
+	clientID, clientSecret := p.oauthClientCreds()
+	form := url.Values{}
+	form.Set("client_id", clientID)
+	form.Set("client_secret", clientSecret)
+	form.Set("refresh_token", cred.RefreshToken)
+	form.Set("grant_type", "refresh_token")
+	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, p.oauthBase()+"/token", strings.NewReader(form.Encode()))
+	if err != nil {
+		return nil, err
+	}
+	httpReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	resp, err := p.httpClient.Do(httpReq)
+	if err != nil {
+		return nil, connect.Errorf(connect.CodeUnavailable, "refresh Google OAuth token: %v", err).WithCause(err)
+	}
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 256<<10))
+	var payload struct {
+		AccessToken string `json:"access_token"`
+		ExpiresIn   int64  `json:"expires_in"`
+		Error       string `json:"error"`
+	}
+	_ = json.Unmarshal(raw, &payload)
+	if payload.AccessToken == "" {
+		return nil, connect.NewError(connect.CodeUnauthenticated, "Google OAuth refresh token revoked or expired")
+	}
+	cred.AccessToken = payload.AccessToken
+	prof, ok := p.fetchYouTubeProfile(ctx, cred)
+	if !ok && cred.AccountName != "" {
+		prof = pluginv1.AccountProfile_builder{DisplayName: proto.String(cred.AccountName), Tier: proto.String("OAuth")}.Build()
+	}
+	credJSON, _ := json.Marshal(cred)
+	expSec := payload.ExpiresIn
+	if expSec <= 0 {
+		expSec = 3600
+	}
+	return pluginv1.RefreshAccountResponse_builder{
+		CredentialJson: proto.String(string(credJSON)),
+		Profile:        prof,
+		ExpiresAt:      timestamppb.New(time.Now().Add(time.Duration(expSec) * time.Second)),
+	}.Build(), nil
+}
+
+// writeTempCookies writes cookiesTxt to a 0600 temp file and returns its path + cleanup func.
+func writeTempCookies(cookiesTxt string) (string, func(), error) {
+	f, err := os.CreateTemp("", "mavio-yt-cookies-*.txt")
+	if err != nil {
+		return "", nil, err
+	}
+	path := f.Name()
+	cleanup := func() { _ = os.Remove(path) }
+	if err := os.Chmod(path, 0o600); err != nil {
+		_ = f.Close()
+		cleanup()
+		return "", nil, err
+	}
+	if _, err := f.WriteString(cookiesTxt); err != nil {
+		_ = f.Close()
+		cleanup()
+		return "", nil, err
+	}
+	if err := f.Close(); err != nil {
+		cleanup()
+		return "", nil, err
+	}
+	return path, cleanup, nil
+}

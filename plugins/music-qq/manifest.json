@@ -14,14 +14,13 @@
     "CAPABILITY_LIST_PROVIDER",
     "CAPABILITY_LYRICS_PROVIDER",
     "CAPABILITY_MEDIA_SOURCE_PROVIDER",
-    "CAPABILITY_HTTP_HANDLER"
+    "CAPABILITY_ACCOUNT_LINK"
   ],
   "metadataKinds": [
     "MEDIA_KIND_MUSIC_ARTIST",
     "MEDIA_KIND_MUSIC_ALBUM",
     "MEDIA_KIND_TRACK"
   ],
-  "configPage": "settings",
   "externalIdKinds": [
     {
       "key": "qqmusic",
@@ -37,9 +36,16 @@
   "permissions": {
     "httpHosts": [
       "u.y.qq.com",
+      "u6.y.qq.com",
       "c.y.qq.com",
+      "y.qq.com",
       "y.gtimg.cn",
-      "*.stream.qqmusic.qq.com"
+      "*.stream.qqmusic.qq.com",
+      "ssl.ptlogin2.qq.com",
+      "ptlogin2.qq.com",
+      "graph.qq.com",
+      "open.weixin.qq.com",
+      "lp.open.weixin.qq.com"
     ]
   },
   "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"api_base\":{\"title\":\"API Base URL\",\"type\":\"string\",\"format\":\"uri\",\"default\":\"https://u.y.qq.com\",\"description\":\"QQ Music musicu API base URL\"},\"lyric_base\":{\"title\":\"Lyrics API Base URL\",\"type\":\"string\",\"format\":\"uri\",\"default\":\"https://c.y.qq.com\",\"description\":\"QQ Music lyrics API base URL\"},\"cookie\":{\"title\":\"Default Cookie\",\"type\":\"string\",\"description\":\"Optional fallback cookie when no per-user cookie is saved\"}},\"additionalProperties\":false}",

@@ -13,14 +13,13 @@
     "CAPABILITY_DISCOVERY_PROVIDER",
     "CAPABILITY_LIST_PROVIDER",
     "CAPABILITY_MEDIA_SOURCE_PROVIDER",
-    "CAPABILITY_HTTP_HANDLER"
+    "CAPABILITY_ACCOUNT_LINK"
   ],
   "metadataKinds": [
     "MEDIA_KIND_MUSIC_ARTIST",
     "MEDIA_KIND_MUSIC_ALBUM",
     "MEDIA_KIND_TRACK"
   ],
-  "configPage": "settings",
   "externalIdKinds": [
     {
       "key": "youtube",
@@ -30,8 +29,18 @@
     }
   ],
   "permissions": {
-    "httpHosts": ["music.youtube.com", "www.youtube.com", "i.ytimg.com"]
+    "httpHosts": ["music.youtube.com", "www.youtube.com", "i.ytimg.com", "oauth2.googleapis.com"]
   },
-  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"ytdlp_path\":{\"title\":\"yt-dlp Binary Path\",\"type\":\"string\",\"default\":\"yt-dlp\"},\"proxy\":{\"title\":\"HTTP/SOCKS Proxy\",\"type\":\"string\",\"description\":\"Optional proxy URL shared across InnerTube and yt-dlp\"},\"cookies_txt\":{\"title\":\"Netscape cookies.txt Content\",\"type\":\"string\",\"description\":\"Optional YouTube cookies for age-restricted or bot-checked tracks\"},\"po_token\":{\"title\":\"PO Token\",\"type\":\"string\",\"description\":\"Optional YouTube Proof-of-Origin token\"},\"enable_fallback_download\":{\"title\":\"Enable Fallback Download\",\"type\":\"boolean\",\"default\":false,\"description\":\"Opt-in lowest-priority download fallback when no lossless source is available\"}},\"additionalProperties\":false}",
+  "containers": [
+    {
+      "name": "bgutil-pot",
+      "description": "Automatic YouTube Proof-of-Origin (PO) token provider for yt-dlp",
+      "image": "docker.io/brainicism/bgutil-ytdlp-pot-provider:1.2.2@sha256:99e6c198fd55f910004a344c80515905bf8368173d41435b67a0148d9cb2a5e9",
+      "port": 4416,
+      "healthPath": "/ping",
+      "memoryMib": 512
+    }
+  ],
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"ytdlp_path\":{\"title\":\"yt-dlp Binary Path\",\"type\":\"string\",\"default\":\"yt-dlp\"},\"proxy\":{\"title\":\"HTTP/SOCKS Proxy\",\"type\":\"string\",\"description\":\"Optional proxy URL shared across InnerTube and yt-dlp\"},\"cookies_txt\":{\"title\":\"Netscape cookies.txt Content\",\"type\":\"string\",\"description\":\"Optional fallback YouTube cookies when no account is linked\"},\"po_token\":{\"title\":\"PO Token\",\"type\":\"string\",\"description\":\"Optional manual YouTube Proof-of-Origin token (not needed when bgutil-pot container is running)\"},\"oauth_client_id\":{\"title\":\"OAuth Client ID\",\"type\":\"string\",\"description\":\"Optional custom Google TV OAuth Client ID for Device Code login\"},\"oauth_client_secret\":{\"title\":\"OAuth Client Secret\",\"type\":\"string\",\"description\":\"Optional custom Google TV OAuth Client Secret for Device Code login\"},\"enable_fallback_download\":{\"title\":\"Enable Fallback Download\",\"type\":\"boolean\",\"default\":false,\"description\":\"Opt-in lowest-priority download fallback when no lossless source is available\"}},\"additionalProperties\":false}",
   "apiVersion": "1.0"
 }

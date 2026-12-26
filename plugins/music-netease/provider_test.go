@@ -3,8 +3,8 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"google.golang.org/protobuf/proto"
@@ -12,7 +12,8 @@ import (
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 )
 
-func TestNetEaseMetadataLyricsDiscoveryAndUserCookieIsolation(t *testing.T) {
+func TestNetEaseMetadataLyricsDiscoveryAndAccountLink(t *testing.T) {
+	var qrPolls atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case strings.HasPrefix(r.URL.Path, "/api/search/get/web"):
@@ -23,6 +24,22 @@ func TestNetEaseMetadataLyricsDiscoveryAndUserCookieIsolation(t *testing.T) {
 			_, _ = w.Write([]byte(`{"playlist":{"tracks":[{"id":186016,"name":"晴天","ar":[{"id":6452,"name":"周杰伦"}],"al":{"id":18905,"name":"叶惠美","picUrl":"https://p1.music.126.net/cover.jpg"}}]}}`))
 		case strings.HasPrefix(r.URL.Path, "/api/song/enhance/player/url"):
 			_, _ = w.Write([]byte(`{"data":[{"id":186016,"url":"https://m7.music.126.net/preview.mp3","br":320000}]}`))
+		case r.URL.Path == "/weapi/login/qrcode/unikey":
+			_, _ = w.Write([]byte(`{"code":200,"unikey":"test-key-123"}`))
+		case r.URL.Path == "/weapi/login/qrcode/client/login":
+			switch qrPolls.Add(1) {
+			case 1:
+				_, _ = w.Write([]byte(`{"code":802,"nickname":"JayFan","avatarUrl":"https://p1.music.126.net/a.jpg"}`))
+			default:
+				http.SetCookie(w, &http.Cookie{Name: "MUSIC_U", Value: "vip-token-xyz"})
+				_, _ = w.Write([]byte(`{"code":803,"message":"授权登陆成功"}`))
+			}
+		case r.URL.Path == "/weapi/nuser/account/get":
+			if !strings.Contains(r.Header.Get("Cookie"), "MUSIC_U=vip-token-xyz") {
+				_, _ = w.Write([]byte(`{"code":200,"profile":null}`))
+				return
+			}
+			_, _ = w.Write([]byte(`{"code":200,"account":{"id":999,"vipType":11},"profile":{"userId":999,"nickname":"JayFan","avatarUrl":"https://p1.music.126.net/a.jpg","vipType":11}}`))
 		default:
 			http.NotFound(w, r)
 		}
@@ -52,18 +69,38 @@ func TestNetEaseMetadataLyricsDiscoveryAndUserCookieIsolation(t *testing.T) {
 		t.Fatalf("GetMediaSources = %+v, err=%v", ms, err)
 	}
 
-	// Verify per-user cookie isolation via Mavio-User-Id header.
-	h := p.httpHandler()
-	form := url.Values{"cookie": {"MUSIC_U=userA-secret"}}
-	req := httptest.NewRequest(http.MethodPost, "/cookie", strings.NewReader(form.Encode()))
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.Header.Set("Mavio-User-Id", "user-A")
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, req)
-	if rec.Code != http.StatusOK {
-		t.Fatalf("POST /cookie status = %d", rec.Code)
+	// Test QR login flow: Start -> Poll (802 scanned) -> Poll (803 succeeded) -> Verify.
+	startResp, err := p.StartAccountLogin(t.Context(), pluginv1.StartAccountLoginRequest_builder{
+		Provider: proto.String("netease"),
+		Method:   proto.String("qr"),
+	}.Build())
+	if err != nil || !strings.Contains(startResp.GetStep().GetQr().GetContent(), "test-key-123") {
+		t.Fatalf("StartAccountLogin QR = %+v, err=%v", startResp, err)
 	}
-	if p.cookieFor("user-A") != "MUSIC_U=userA-secret" || p.cookieFor("user-B") != "" {
-		t.Fatalf("cookie isolation broken: A=%q B=%q", p.cookieFor("user-A"), p.cookieFor("user-B"))
+	poll1, err := p.PollAccountLogin(t.Context(), pluginv1.PollAccountLoginRequest_builder{
+		Provider: proto.String("netease"),
+		Method:   proto.String("qr"),
+		State:    proto.String(startResp.GetStep().GetState()),
+	}.Build())
+	if err != nil || poll1.GetStep().GetStatus() != pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_SCANNED || poll1.GetStep().GetScannedProfile().GetDisplayName() != "JayFan" {
+		t.Fatalf("Poll1 = %+v, err=%v", poll1, err)
+	}
+	poll2, err := p.PollAccountLogin(t.Context(), pluginv1.PollAccountLoginRequest_builder{
+		Provider: proto.String("netease"),
+		Method:   proto.String("qr"),
+		State:    proto.String(poll1.GetStep().GetState()),
+	}.Build())
+	if err != nil || poll2.GetStep().GetStatus() != pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_SUCCEEDED {
+		t.Fatalf("Poll2 = %+v, err=%v", poll2, err)
+	}
+	if poll2.GetStep().GetResult().GetProfile().GetTier() != "VIP" {
+		t.Fatalf("expected VIP tier, got %+v", poll2.GetStep().GetResult().GetProfile())
+	}
+	ver, err := p.VerifyAccount(t.Context(), pluginv1.VerifyAccountRequest_builder{
+		Provider:       proto.String("netease"),
+		CredentialJson: proto.String(poll2.GetStep().GetResult().GetCredentialJson()),
+	}.Build())
+	if err != nil || ver.GetStatus() != pluginv1.AccountStatus_ACCOUNT_STATUS_CONNECTED {
+		t.Fatalf("VerifyAccount = %+v, err=%v", ver, err)
 	}
 }

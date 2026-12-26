@@ -48,7 +48,7 @@ func init() {
 	pluginv1connect.RegisterListProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterLyricsProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterMediaSourceProviderServiceHandler(guest.Server(), p)
-	guest.HandleHTTP(p.httpHandler())
+	pluginv1connect.RegisterAccountLinkServiceHandler(guest.Server(), p)
 }
 
 type config struct {
@@ -58,16 +58,14 @@ type config struct {
 }
 
 type plugin struct {
-	mu          sync.RWMutex
-	cfg         config
-	userCookies map[string]string // Mavio-User-Id -> cookie
-	httpClient  *http.Client
+	mu         sync.RWMutex
+	cfg        config
+	httpClient *http.Client
 }
 
 func newPlugin() *plugin {
 	return &plugin{
-		cfg:         config{APIBase: defaultAPIBase, PreferredQuality: "exhigh"},
-		userCookies: map[string]string{},
+		cfg: config{APIBase: defaultAPIBase, PreferredQuality: "exhigh"},
 	}
 }
 
@@ -116,25 +114,14 @@ func (p *plugin) apiBase() string {
 	return p.cfg.APIBase
 }
 
-func (p *plugin) cookieFor(userID string) string {
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-	if userID != "" {
-		if c, ok := p.userCookies[userID]; ok && c != "" {
-			return c
-		}
-	}
-	return p.cfg.Cookie
-}
-
-func (p *plugin) doGet(ctx context.Context, endpoint, userID string) ([]byte, error) {
+func (p *plugin) doGet(ctx context.Context, endpoint string) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, p.apiBase()+endpoint, nil)
 	if err != nil {
 		return nil, err
 	}
 	req.Header.Set("Referer", "https://music.163.com/")
 	req.Header.Set("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36")
-	if c := p.cookieFor(userID); c != "" {
+	if c := p.resolvedCookie(ctx); c != "" {
 		req.Header.Set("Cookie", c)
 	}
 	resp, err := p.client().Do(req)
@@ -222,7 +209,7 @@ func (p *plugin) searchSongs(ctx context.Context, query string, limit int) ([]ne
 	params.Set("s", query)
 	params.Set("type", "1")
 	params.Set("limit", strconv.Itoa(limit))
-	raw, err := p.doGet(ctx, "/api/search/get/web?"+params.Encode(), "")
+	raw, err := p.doGet(ctx, "/api/search/get/web?"+params.Encode())
 	if err != nil {
 		return nil, err
 	}
@@ -278,7 +265,7 @@ func (p *plugin) GetMetadata(ctx context.Context, req *pluginv1.GetMetadataReque
 	if id == "" {
 		return pluginv1.GetMetadataResponse_builder{Found: proto.Bool(false)}.Build(), nil
 	}
-	raw, err := p.doGet(ctx, "/api/song/detail?ids=["+url.QueryEscape(id)+"]", "")
+	raw, err := p.doGet(ctx, "/api/song/detail?ids=["+url.QueryEscape(id)+"]")
 	if err != nil {
 		return pluginv1.GetMetadataResponse_builder{Found: proto.Bool(false)}.Build(), nil
 	}
@@ -330,7 +317,7 @@ func (p *plugin) ListCatalogs(context.Context, *pluginv1.ListCatalogsRequest) (*
 }
 
 func (p *plugin) fetchPlaylistTracks(ctx context.Context, playlistID string) ([]neteaseSong, error) {
-	raw, err := p.doGet(ctx, "/api/v6/playlist/detail?id="+url.QueryEscape(playlistID)+"&n=50", "")
+	raw, err := p.doGet(ctx, "/api/v6/playlist/detail?id="+url.QueryEscape(playlistID)+"&n=50")
 	if err != nil {
 		return nil, err
 	}
@@ -485,7 +472,7 @@ func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyric
 	if id == "" {
 		return nil, connect.NewError(connect.CodeInvalidArgument, "missing song id")
 	}
-	raw, err := p.doGet(ctx, "/api/song/lyric?id="+url.QueryEscape(id)+"&lv=-1&tv=-1&rv=-1&yv=-1", "")
+	raw, err := p.doGet(ctx, "/api/song/lyric?id="+url.QueryEscape(id)+"&lv=-1&tv=-1&rv=-1&yv=-1")
 	if err != nil {
 		return nil, err
 	}
@@ -522,7 +509,7 @@ func (p *plugin) GetMediaSources(ctx context.Context, req *pluginv1.GetMediaSour
 	if id == "" {
 		return &pluginv1.GetMediaSourcesResponse{}, nil
 	}
-	raw, err := p.doGet(ctx, "/api/song/enhance/player/url?ids=["+url.QueryEscape(id)+"]&br=320000", "")
+	raw, err := p.doGet(ctx, "/api/song/enhance/player/url?ids=["+url.QueryEscape(id)+"]&br=320000")
 	if err != nil {
 		return &pluginv1.GetMediaSourcesResponse{}, nil
 	}
@@ -548,56 +535,4 @@ func (p *plugin) GetMediaSources(ctx context.Context, req *pluginv1.GetMediaSour
 		}.Build())
 	}
 	return pluginv1.GetMediaSourcesResponse_builder{Sources: sources}.Build(), nil
-}
-
-// ============================================================================
-// HTTP Handler (Per-User QR/Cookie Login config_page)
-// ============================================================================
-
-func (p *plugin) httpHandler() http.Handler {
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /settings", func(w http.ResponseWriter, r *http.Request) {
-		uid := r.Header.Get("Mavio-User-Id")
-		loggedIn := p.cookieFor(uid) != ""
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_, _ = fmt.Fprintf(w, `<!doctype html><html><head><meta charset="utf-8"><title>NetEase Cloud Music</title></head>
-<body style="font-family:system-ui,sans-serif;padding:20px;max-width:560px">
-<h2>NetEase Cloud Music Account</h2>
-<p>Status: <strong>%s</strong> (anonymous charts, metadata and lyrics always work without signing in).</p>
-<form method="POST" action="cookie">
-<label>Personal Cookie (<code>MUSIC_U=...</code>):<br>
-<textarea name="cookie" rows="3" style="width:100%%;margin:8px 0"></textarea></label><br>
-<button type="submit">Save Cookie for My Account</button>
-</form></body></html>`, map[bool]string{true: "Connected", false: "Anonymous"}[loggedIn])
-	})
-	mux.HandleFunc("POST /cookie", func(w http.ResponseWriter, r *http.Request) {
-		uid := r.Header.Get("Mavio-User-Id")
-		if err := r.ParseForm(); err != nil {
-			http.Error(w, "invalid form", http.StatusBadRequest)
-			return
-		}
-		cookie := strings.TrimSpace(r.FormValue("cookie"))
-		p.mu.Lock()
-		if uid != "" {
-			if cookie == "" {
-				delete(p.userCookies, uid)
-			} else {
-				p.userCookies[uid] = cookie
-			}
-		} else {
-			p.cfg.Cookie = cookie
-		}
-		p.mu.Unlock()
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"ok":true}`))
-	})
-	mux.HandleFunc("GET /status", func(w http.ResponseWriter, r *http.Request) {
-		uid := r.Header.Get("Mavio-User-Id")
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"logged_in": p.cookieFor(uid) != "",
-			"user_id":   uid,
-		})
-	})
-	return mux
 }

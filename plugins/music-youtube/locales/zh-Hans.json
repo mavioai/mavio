@@ -1,9 +1,18 @@
 {
   "YouTube Music": "YouTube Music",
   "YouTube Music discovery, charts, playlist sync, zero-disk preview streaming via yt-dlp, and optional lowest-priority fallback downloads with unified proxy, Cookie and PO Token support.": "YouTube Music 发现、榜单、歌单同步、基于 yt-dlp 的零落盘试听流，以及可选最低优先级兜底下载，统一管理代理、Cookie 与 PO Token。",
+  "Automatic YouTube Proof-of-Origin (PO) token provider for yt-dlp": "为 yt-dlp 自动生成 YouTube PO Token 的辅助容器",
   "yt-dlp Binary Path": "yt-dlp 可执行文件路径",
   "HTTP/SOCKS Proxy": "HTTP/SOCKS 代理",
+  "Optional proxy URL shared across InnerTube and yt-dlp": "InnerTube 与 yt-dlp 共用的可选代理地址",
   "Netscape cookies.txt Content": "Netscape cookies.txt 内容",
+  "Optional fallback YouTube cookies when no account is linked": "未关联账号时的可选兜底 YouTube cookies.txt",
   "PO Token": "PO Token",
-  "Enable Fallback Download": "启用兜底下载"
+  "Optional manual YouTube Proof-of-Origin token (not needed when bgutil-pot container is running)": "可选手动填写的 YouTube PO Token（运行 bgutil-pot 容器时无需填写）",
+  "OAuth Client ID": "OAuth Client ID",
+  "Optional custom Google TV OAuth Client ID for Device Code login": "可选自定义 Google TV 设备码登录 OAuth Client ID",
+  "OAuth Client Secret": "OAuth Client Secret",
+  "Optional custom Google TV OAuth Client Secret for Device Code login": "可选自定义 Google TV 设备码登录 OAuth Client Secret",
+  "Enable Fallback Download": "启用兜底下载",
+  "Opt-in lowest-priority download fallback when no lossless source is available": "无无损音源时作为最低优先级兜底下载（默认关闭）"
 }

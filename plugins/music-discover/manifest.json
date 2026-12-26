@@ -11,7 +11,8 @@
   "capabilities": [
     "CAPABILITY_DISCOVERY_PROVIDER",
     "CAPABILITY_LIST_PROVIDER",
-    "CAPABILITY_EVENT_CONSUMER"
+    "CAPABILITY_EVENT_CONSUMER",
+    "CAPABILITY_ACCOUNT_LINK"
   ],
   "permissions": {
     "httpHosts": [
