@@ -1349,8 +1349,18 @@
     <string name="music_accounts_scanned_confirm">Scanned — please confirm on your phone</string>
     <!-- Button to load cookies.txt from a local file. -->
     <string name="music_accounts_upload_file">Load from file</string>
-    <!-- Heading for account and environment diagnostics. -->
+    <!-- Heading and button label for account and environment diagnostics. -->
     <string name="music_accounts_diagnostics">Diagnostics</string>
+    <!-- Section title for streaming music platforms (NetEase, QQ, YouTube Music). -->
+    <string name="music_accounts_platforms_group">Music Platforms</string>
+    <!-- Section title for personal scrobbling services (ListenBrainz, Last.fm). -->
+    <string name="music_accounts_scrobblers_group">Scrobbling &amp; Discovery</string>
+    <!-- Link to open the plugin's configuration page. -->
+    <string name="music_accounts_configure_plugin">Plugin Settings</string>
+    <!-- Loading label shown while initiating a QR or OAuth login flow. -->
+    <string name="music_accounts_loading_login">Preparing sign-in…</string>
+    <!-- Button to retry a failed login attempt. -->
+    <string name="music_accounts_retry">Retry</string>
     <!-- Shortcut button in Music screen header to manage linked music accounts. -->
     <string name="music_accounts_manage_link">Music Accounts</string>
     <!-- Marks the session of this browser in the devices list. -->

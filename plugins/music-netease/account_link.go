@@ -111,6 +111,50 @@ func rsaNoPaddingHex(msg []byte) (string, error) {
 	return h, nil
 }
 
+func (p *plugin) postAPIForm(ctx context.Context, path string, form url.Values, cookie string) ([]byte, []*http.Cookie, error) {
+	var lastErr error
+	for attempt := range 2 {
+		if attempt > 0 && ctx.Err() != nil {
+			break
+		}
+		reqCtx, cancel := context.WithTimeout(ctx, 8*time.Second)
+		req, err := http.NewRequestWithContext(reqCtx, http.MethodPost, p.apiBase()+path, strings.NewReader(form.Encode()))
+		if err != nil {
+			cancel()
+			return nil, nil, err
+		}
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.Header.Set("Referer", "https://music.163.com/")
+		req.Header.Set("Origin", "https://music.163.com")
+		req.Header.Set("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36")
+		ck := "os=pc; appver=2.9.7"
+		if cookie != "" {
+			ck = cookie + "; " + ck
+		}
+		req.Header.Set("Cookie", ck)
+		resp, err := p.client().Do(req)
+		if err != nil {
+			cancel()
+			lastErr = err
+			continue
+		}
+		body, readErr := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+		cookies := resp.Cookies()
+		_ = resp.Body.Close()
+		cancel()
+		if readErr != nil {
+			lastErr = readErr
+			continue
+		}
+		if resp.StatusCode != http.StatusOK {
+			lastErr = fmt.Errorf("netease status %d", resp.StatusCode)
+			continue
+		}
+		return body, cookies, nil
+	}
+	return nil, nil, lastErr
+}
+
 func (p *plugin) postWeapi(ctx context.Context, path string, payload any, cookie string) ([]byte, []*http.Cookie, error) {
 	params, encSecKey, err := weapiEncrypt(payload)
 	if err != nil {
@@ -119,30 +163,7 @@ func (p *plugin) postWeapi(ctx context.Context, path string, payload any, cookie
 	form := url.Values{}
 	form.Set("params", params)
 	form.Set("encSecKey", encSecKey)
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.apiBase()+path, strings.NewReader(form.Encode()))
-	if err != nil {
-		return nil, nil, err
-	}
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.Header.Set("Referer", "https://music.163.com/")
-	req.Header.Set("Origin", "https://music.163.com")
-	req.Header.Set("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36")
-	if cookie != "" {
-		req.Header.Set("Cookie", cookie)
-	}
-	resp, err := p.client().Do(req)
-	if err != nil {
-		return nil, nil, err
-	}
-	defer resp.Body.Close()
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
-	if err != nil {
-		return nil, nil, err
-	}
-	if resp.StatusCode != http.StatusOK {
-		return body, resp.Cookies(), fmt.Errorf("netease status %d", resp.StatusCode)
-	}
-	return body, resp.Cookies(), nil
+	return p.postAPIForm(ctx, path, form, cookie)
 }
 
 func (p *plugin) resolvedCookie(ctx context.Context) string {
@@ -297,9 +318,19 @@ func (p *plugin) StartAccountLogin(ctx context.Context, req *pluginv1.StartAccou
 	}
 	switch req.GetMethod() {
 	case "qr":
-		body, _, err := p.postWeapi(ctx, "/weapi/login/qrcode/unikey", map[string]any{"type": 1}, "")
+		form := url.Values{}
+		form.Set("type", "1")
+		body, _, err := p.postAPIForm(ctx, "/api/login/qrcode/unikey", form, "")
 		if err != nil {
-			return nil, connect.Errorf(connect.CodeUnavailable, "request QR code: %v", err).WithCause(err)
+			body, _, err = p.postWeapi(ctx, "/weapi/login/qrcode/unikey", map[string]any{"type": 1}, "")
+		}
+		if err != nil {
+			return pluginv1.StartAccountLoginResponse_builder{
+				Step: pluginv1.AccountLoginStep_builder{
+					Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
+					Error:  proto.String("Unable to reach NetEase Cloud Music (" + err.Error() + "). Check your network or plugin proxy settings and try again."),
+				}.Build(),
+			}.Build(), nil
 		}
 		var resp struct {
 			Code   int    `json:"code"`
@@ -363,12 +394,26 @@ func (p *plugin) PollAccountLogin(ctx context.Context, req *pluginv1.PollAccount
 	if err := json.Unmarshal([]byte(req.GetState()), &st); err != nil || st.Unikey == "" {
 		return nil, connect.NewError(connect.CodeInvalidArgument, "invalid login state")
 	}
-	body, cookies, err := p.postWeapi(ctx, "/weapi/login/qrcode/client/login", map[string]any{
-		"type": 1,
-		"key":  st.Unikey,
-	}, "")
+	form := url.Values{}
+	form.Set("type", "1")
+	form.Set("key", st.Unikey)
+	body, cookies, err := p.postAPIForm(ctx, "/api/login/qrcode/client/login", form, "")
 	if err != nil {
-		return nil, connect.Errorf(connect.CodeUnavailable, "poll QR login: %v", err).WithCause(err)
+		body, cookies, err = p.postWeapi(ctx, "/weapi/login/qrcode/client/login", map[string]any{
+			"type": 1,
+			"key":  st.Unikey,
+		}, "")
+	}
+	if err != nil {
+		// Transient network hiccup while polling: keep the QR code alive and retry next poll.
+		return pluginv1.PollAccountLoginResponse_builder{
+			Step: pluginv1.AccountLoginStep_builder{
+				Status:      pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_PENDING.Enum(),
+				State:       proto.String(req.GetState()),
+				PollAfterMs: proto.Int32(3000),
+				Message:     proto.String("Waiting for scan..."),
+			}.Build(),
+		}.Build(), nil
 	}
 	var resp struct {
 		Code      int    `json:"code"`

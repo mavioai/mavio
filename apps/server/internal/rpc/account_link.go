@@ -260,6 +260,13 @@ func (s *AccountLinkService) ListLinkedAccounts(ctx context.Context, req *userv1
 		}
 	}
 	slices.SortFunc(out, func(a, b *userv1.LinkedAccount) int {
+		// Show streaming platforms (supports_shared) before personal scrobblers.
+		if a.GetProvider().GetSupportsShared() != b.GetProvider().GetSupportsShared() {
+			if a.GetProvider().GetSupportsShared() {
+				return -1
+			}
+			return 1
+		}
 		if a.GetPluginId() != b.GetPluginId() {
 			return strings.Compare(a.GetPluginId(), b.GetPluginId())
 		}
@@ -685,6 +692,28 @@ func (s *AccountLinkService) applyStep(ctx context.Context, sess *accountLoginSe
 		}
 	}
 
+	// Preserve QR / DeviceCode / URL payloads across poll updates that omit them
+	// (e.g. QQ ptqrshow PNG bytes or YouTube device code while polling).
+	sess.mu.Lock()
+	prev := sess.state
+	sess.mu.Unlock()
+
+	qr := step.GetQr()
+	deviceCode := step.GetDeviceCode()
+	loginURL := step.GetUrl()
+	if prev != nil && step.GetStatus() != pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_SUCCEEDED &&
+		step.GetStatus() != pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_PROMPT {
+		if qr == nil {
+			qr = prev.GetQr()
+		}
+		if deviceCode == nil {
+			deviceCode = prev.GetDeviceCode()
+		}
+		if loginURL == nil {
+			loginURL = prev.GetUrl()
+		}
+	}
+
 	sanitized := userv1.LinkedAccountLoginState_builder{
 		LoginId:          proto.String(sess.id),
 		PluginId:         proto.String(sess.pluginID),
@@ -692,9 +721,9 @@ func (s *AccountLinkService) applyStep(ctx context.Context, sess *accountLoginSe
 		Method:           proto.String(sess.method),
 		Shared:           proto.Bool(sess.shared),
 		Status:           step.GetStatus().Enum(),
-		Qr:               step.GetQr(),
-		DeviceCode:       step.GetDeviceCode(),
-		Url:              step.GetUrl(),
+		Qr:               qr,
+		DeviceCode:       deviceCode,
+		Url:              loginURL,
 		Prompt:           step.GetPrompt(),
 		ScannedProfile:   step.GetScannedProfile(),
 		ConnectedProfile: connectedProfile,

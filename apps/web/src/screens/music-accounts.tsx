@@ -16,6 +16,7 @@ import {
   AccountStatus,
 } from "@mavio/proto/mavio/plugin/v1/account_link_pb";
 import type { LinkedAccount, LinkedAccountLoginState } from "@mavio/proto/mavio/user/v1/account_link_pb";
+import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { Confirm, Sheet } from "../controls/dialog.tsx";
@@ -26,6 +27,14 @@ import { Icon } from "../icon.tsx";
 import { QRCodeOf } from "../qr.tsx";
 import { Avatar, Button, Group, Row } from "../ui.tsx";
 import { Page } from "./admin/common.tsx";
+
+const providerBrand: Record<string, { bg: string; badge: string }> = {
+  netease: { bg: "#E60026", badge: "云" },
+  qq: { bg: "#31C27C", badge: "QQ" },
+  youtube: { bg: "#FF0000", badge: "YT" },
+  listenbrainz: { bg: "#EB743B", badge: "LB" },
+  lastfm: { bg: "#D51007", badge: "fm" },
+};
 
 /** External music accounts sub-page (visible to all signed-in users). */
 export function MusicAccountsSection({
@@ -39,6 +48,8 @@ export function MusicAccountsSection({
 }) {
   const accounts = useLinkedAccounts(server, "music");
   const list = accounts.data ?? [];
+  const platforms = list.filter((a) => a.provider?.supportsShared);
+  const scrobblers = list.filter((a) => !a.provider?.supportsShared);
 
   return (
     <Page title={t("settings.musicAccounts")} message={t("settings.musicAccountsMessage")} back={back}>
@@ -48,14 +59,38 @@ export function MusicAccountsSection({
           <p className="px-4 py-4 type-callout text-text-secondary">{t("musicAccounts.empty")}</p>
         </Group>
       )}
-      {list.map((acct) => (
-        <AccountCard
-          key={`${acct.pluginId}:${acct.provider?.id ?? ""}`}
-          server={server}
-          account={acct}
-          admin={admin}
-        />
-      ))}
+
+      {platforms.length > 0 && (
+        <div className="flex flex-col gap-5">
+          <h3 className="px-1 type-footnote font-semibold tracking-wide text-text-secondary uppercase">
+            {t("musicAccounts.platformsGroup")}
+          </h3>
+          {platforms.map((acct) => (
+            <AccountCard
+              key={`${acct.pluginId}:${acct.provider?.id ?? ""}`}
+              server={server}
+              account={acct}
+              admin={admin}
+            />
+          ))}
+        </div>
+      )}
+
+      {scrobblers.length > 0 && (
+        <div className="flex flex-col gap-5">
+          <h3 className="px-1 type-footnote font-semibold tracking-wide text-text-secondary uppercase">
+            {t("musicAccounts.scrobblersGroup")}
+          </h3>
+          {scrobblers.map((acct) => (
+            <AccountCard
+              key={`${acct.pluginId}:${acct.provider?.id ?? ""}`}
+              server={server}
+              account={acct}
+              admin={admin}
+            />
+          ))}
+        </div>
+      )}
     </Page>
   );
 }
@@ -76,6 +111,30 @@ function statusMeta(acct: LinkedAccount): { label: string; tone: string } {
       }
       return { label: t("musicAccounts.anonymous"), tone: "text-text-secondary" };
   }
+}
+
+function ProviderBadge({ providerId, name, avatarUrl }: { providerId: string; name: string; avatarUrl?: string }) {
+  if (avatarUrl) {
+    return (
+      <img
+        src={avatarUrl}
+        alt={name}
+        className="size-10 shrink-0 rounded-full object-cover bg-fill"
+      />
+    );
+  }
+  const brand = providerBrand[providerId];
+  if (brand) {
+    return (
+      <span
+        className="flex size-10 shrink-0 items-center justify-center rounded-xl text-xs font-bold tracking-tight text-white shadow-level1"
+        style={{ background: brand.bg }}
+      >
+        {brand.badge}
+      </span>
+    );
+  }
+  return <Avatar name={name} size={40} />;
 }
 
 function AccountCard({
@@ -103,6 +162,18 @@ function AccountCard({
   const meta = statusMeta(account);
   const profile = account.profile;
   const expDate = account.expiresAt ? timestampDate(account.expiresAt) : undefined;
+  const hasEnvDiagnostics = provider.id === "youtube";
+  const showVerifyBtn = hasPersonal || hasEnvDiagnostics;
+
+  const subtitleParts = [
+    profile?.subtitle,
+    expDate ? `Expires ${expDate.toLocaleDateString()}` : undefined,
+    verifyMsg || account.statusMessage,
+  ].filter(Boolean);
+  const subtitle =
+    subtitleParts.length > 0
+      ? subtitleParts.join(" · ")
+      : provider.description || (account.pluginName !== provider.name ? account.pluginName : "");
 
   const runVerify = (shared: boolean) => {
     setVerifyMsg("");
@@ -120,25 +191,22 @@ function AccountCard({
   };
 
   return (
-    <Group title={provider.name} footer={provider.description || undefined}>
-      <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3">
-        <div className="flex min-w-0 items-center gap-3">
-          {profile?.avatarUrl ? (
-            <img
-              src={profile.avatarUrl}
-              alt={profile.displayName || provider.name}
-              className="size-10 shrink-0 rounded-full object-cover bg-fill"
-            />
-          ) : (
-            <Avatar name={profile?.displayName || provider.name} size={40} />
-          )}
-          <div className="min-w-0">
+    <Group>
+      <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5">
+        <div className="flex min-w-0 flex-1 items-center gap-3.5">
+          <ProviderBadge
+            providerId={provider.id}
+            name={profile?.displayName || provider.name}
+            avatarUrl={profile?.avatarUrl}
+          />
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="truncate type-headline">
-                {profile?.displayName ||
-                  (account.usingSharedFallback && account.sharedProfile?.displayName
-                    ? account.sharedProfile.displayName
-                    : provider.name)}
+                {profile?.displayName
+                  ? `${provider.name} · ${profile.displayName}`
+                  : account.usingSharedFallback && account.sharedProfile?.displayName
+                    ? `${provider.name} · ${account.sharedProfile.displayName}`
+                    : provider.name}
               </span>
               {profile?.tier && (
                 <span className="rounded-full bg-accent/15 px-2 py-0.5 type-caption2 font-semibold text-accent-text">
@@ -147,15 +215,7 @@ function AccountCard({
               )}
               <span className={`type-caption1 font-medium ${meta.tone}`}>{meta.label}</span>
             </div>
-            <p className="truncate type-footnote text-text-secondary">
-              {[
-                profile?.subtitle,
-                expDate ? `Expires ${expDate.toLocaleDateString()}` : undefined,
-                verifyMsg || account.statusMessage,
-              ]
-                .filter(Boolean)
-                .join(" · ") || account.pluginName}
-            </p>
+            {subtitle && <p className="mt-0.5 type-footnote text-text-secondary">{subtitle}</p>}
           </div>
         </div>
 
@@ -163,13 +223,19 @@ function AccountCard({
           <Button variant={isConnected ? "secondary" : "primary"} onClick={() => setLoginTarget({ shared: false })}>
             {hasPersonal ? t("musicAccounts.reconnect") : t("musicAccounts.connect")}
           </Button>
-          <Button
-            variant="secondary"
-            disabled={actions.verify.isPending}
-            onClick={() => runVerify(false)}
-          >
-            {actions.verify.isPending ? "…" : t("musicAccounts.verify")}
-          </Button>
+          {showVerifyBtn && (
+            <Button
+              variant="secondary"
+              disabled={actions.verify.isPending}
+              onClick={() => runVerify(false)}
+            >
+              {actions.verify.isPending
+                ? "…"
+                : hasPersonal
+                  ? t("musicAccounts.verify")
+                  : t("musicAccounts.diagnostics")}
+            </Button>
+          )}
           {hasPersonal && (
             <Button
               variant="plain"
@@ -188,12 +254,26 @@ function AccountCard({
 
       {diagnostics.length > 0 && (
         <div className="px-4 py-3 bg-surface-raised/40">
-          <p className="mb-2 type-caption1 font-semibold text-text-secondary">{t("musicAccounts.diagnostics")}</p>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="type-caption1 font-semibold text-text-secondary">{t("musicAccounts.diagnostics")}</p>
+            {admin && (
+              <Link
+                to="/settings/$section"
+                params={{ section: "plugins" }}
+                search={{ server: server.id, plugin: account.pluginId }}
+                className="type-caption1 font-medium text-accent-text hover:underline"
+              >
+                {t("musicAccounts.configurePlugin")} →
+              </Link>
+            )}
+          </div>
           <div className="grid gap-1.5 sm:grid-cols-2">
             {diagnostics.map((d) => (
               <div key={d.key} className="flex items-center justify-between gap-2 rounded-lg bg-surface px-3 py-1.5 type-footnote">
-                <span className="text-text-secondary">{d.label}</span>
-                <span className={`truncate font-medium ${d.ok ? "text-success" : "text-warning"}`}>{d.value}</span>
+                <span className="shrink-0 text-text-secondary">{d.label}</span>
+                <span className={`truncate font-medium ${d.ok ? "text-success" : "text-warning"}`} title={d.value}>
+                  {d.value}
+                </span>
               </div>
             ))}
           </div>
@@ -202,41 +282,29 @@ function AccountCard({
 
       {admin && provider.supportsShared && (
         <>
-          <Row
-            label={t("musicAccounts.sharedFallback")}
-            detail={
-              hasShared && account.sharedProfile?.displayName
-                ? `${account.sharedProfile.displayName}${account.sharedProfile.tier ? ` (${account.sharedProfile.tier})` : ""} · ${t("musicAccounts.sharedFallbackDetail")}`
-                : t("musicAccounts.sharedFallbackDetail")
-            }
-          >
-            <Switch
-              on={account.allowSharedFallback}
-              disabled={actions.setSharedFallback.isPending}
-              label={t("musicAccounts.sharedFallback")}
-              onChange={(allowSharedFallback) =>
-                actions.setSharedFallback.mutate({
-                  pluginId: account.pluginId,
-                  provider: provider.id,
-                  allowSharedFallback,
-                })
-              }
-            />
-          </Row>
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-            <span className="type-footnote text-text-secondary">
-              {t("musicAccounts.sharedTitle")}:{" "}
-              <strong className="text-on-background">
-                {hasShared
-                  ? account.sharedProfile?.displayName || t("musicAccounts.connected")
-                  : t("musicAccounts.anonymous")}
-              </strong>
-            </span>
-            <div className="flex items-center gap-2">
-              <Button variant="secondary" onClick={() => setLoginTarget({ shared: true })}>
-                {hasShared ? t("musicAccounts.reconnect") : t("musicAccounts.connectShared")}
-              </Button>
-              {hasShared && (
+          {hasShared ? (
+            <>
+              <Row
+                label={t("musicAccounts.sharedFallback")}
+                detail={`${account.sharedProfile?.displayName || t("musicAccounts.connected")}${account.sharedProfile?.tier ? ` (${account.sharedProfile.tier})` : ""} · ${t("musicAccounts.sharedFallbackDetail")}`}
+              >
+                <Switch
+                  on={account.allowSharedFallback}
+                  disabled={actions.setSharedFallback.isPending}
+                  label={t("musicAccounts.sharedFallback")}
+                  onChange={(allowSharedFallback) =>
+                    actions.setSharedFallback.mutate({
+                      pluginId: account.pluginId,
+                      provider: provider.id,
+                      allowSharedFallback,
+                    })
+                  }
+                />
+              </Row>
+              <div className="flex flex-wrap items-center justify-end gap-2 px-4 py-2">
+                <Button variant="secondary" onClick={() => setLoginTarget({ shared: true })}>
+                  {t("musicAccounts.reconnect")}
+                </Button>
                 <Button
                   variant="plain"
                   className="text-danger"
@@ -244,9 +312,18 @@ function AccountCard({
                 >
                   {t("musicAccounts.disconnectShared")}
                 </Button>
-              )}
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+              <span className="type-footnote text-text-secondary">
+                {t("musicAccounts.sharedTitle")} · {t("musicAccounts.sharedFallbackDetail")}
+              </span>
+              <Button variant="secondary" onClick={() => setLoginTarget({ shared: true })}>
+                {t("musicAccounts.connectShared")}
+              </Button>
             </div>
-          </div>
+          )}
         </>
       )}
 
@@ -258,6 +335,7 @@ function AccountCard({
           providerName={provider.name}
           methods={provider.methods}
           shared={loginTarget.shared}
+          admin={admin}
           onClose={() => setLoginTarget(null)}
         />
       )}
@@ -265,7 +343,7 @@ function AccountCard({
       {confirmDisconnect && (
         <Confirm
           title={confirmDisconnect.shared ? t("musicAccounts.disconnectShared") : t("musicAccounts.disconnect")}
-          message={`${provider.name}`}
+          message={provider.name}
           action={t("musicAccounts.disconnect")}
           busy={actions.disconnect.isPending}
           onCancel={() => setConfirmDisconnect(null)}
@@ -289,6 +367,7 @@ export function AccountLoginSheet({
   providerName,
   methods,
   shared,
+  admin,
   onClose,
 }: {
   server: ServerEntry;
@@ -297,6 +376,7 @@ export function AccountLoginSheet({
   providerName: string;
   methods: AccountLoginMethod[];
   shared: boolean;
+  admin?: boolean;
   onClose: () => void;
 }) {
   const actions = useLinkedAccountActions(server);
@@ -313,15 +393,17 @@ export function AccountLoginSheet({
   const { login, error: streamError } = useLinkedAccountLogin(server, session?.loginId, session?.initial);
   const current = login ?? session?.initial;
   const status = current?.status;
+  const starting = actions.startLogin.isPending;
   const running =
-    !!session?.loginId &&
-    status !== AccountLoginStepStatus.SUCCEEDED &&
-    status !== AccountLoginStepStatus.FAILED &&
-    status !== AccountLoginStepStatus.EXPIRED &&
-    !streamError;
+    starting ||
+    (!!session?.loginId &&
+      status !== AccountLoginStepStatus.SUCCEEDED &&
+      status !== AccountLoginStepStatus.FAILED &&
+      status !== AccountLoginStepStatus.EXPIRED &&
+      !streamError);
 
   const startMethod = (methodId: string) => {
-    if (session?.loginId && running) {
+    if (session?.loginId && !starting) {
       actions.cancelLogin.mutate(session.loginId);
     }
     setActiveMethod(methodId);
@@ -339,7 +421,6 @@ export function AccountLoginSheet({
     );
   };
 
-  // Start the primary recommended method automatically on open.
   useEffect(() => {
     if (defaultMethod?.id) {
       startMethod(defaultMethod.id);
@@ -387,6 +468,7 @@ export function AccountLoginSheet({
   };
 
   const title = shared ? `${providerName} · ${t("musicAccounts.sharedTitle")}` : providerName;
+  const hasError = status === AccountLoginStepStatus.FAILED || !!actions.startLogin.error || !!streamError;
 
   return (
     <Sheet title={title} onClose={close}>
@@ -411,12 +493,15 @@ export function AccountLoginSheet({
         )}
 
         <div className="flex flex-col divide-y divide-border overflow-hidden rounded-[14px] bg-surface">
-          {actions.startLogin.isPending && (
-            <p className="px-4 py-6 text-center type-callout text-text-secondary">…</p>
+          {starting && (
+            <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
+              <div className="size-6 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+              <p className="type-callout text-text-secondary">{t("musicAccounts.loadingLogin")}</p>
+            </div>
           )}
 
           {/* QR Code View */}
-          {current?.qr && status !== AccountLoginStepStatus.SUCCEEDED && (
+          {!starting && current?.qr && status !== AccountLoginStepStatus.SUCCEEDED && (
             <div className="flex flex-col items-center gap-3 px-4 py-5 text-center">
               <div className="relative rounded-[16px] bg-white p-3 shadow-level1">
                 {pngDataUrl ? (
@@ -453,7 +538,7 @@ export function AccountLoginSheet({
           )}
 
           {/* Device Code View (YouTube TV OAuth) */}
-          {current?.deviceCode && status !== AccountLoginStepStatus.SUCCEEDED && (
+          {!starting && current?.deviceCode && status !== AccountLoginStepStatus.SUCCEEDED && (
             <div className="flex flex-col items-center gap-3 px-4 py-5 text-center">
               <p className="type-callout text-text-secondary">{t("ai.enterCode")}</p>
               <div className="flex items-center gap-2">
@@ -489,23 +574,36 @@ export function AccountLoginSheet({
             </div>
           )}
 
-          {/* OAuth URL View (Last.fm) */}
-          {current?.url && status !== AccountLoginStepStatus.SUCCEEDED && (
-            <div className="flex flex-col gap-2 px-4 py-4">
-              {current.url.instructions && <p className="type-callout">{current.url.instructions}</p>}
-              <a
-                href={current.url.url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-9 items-center self-start rounded-md bg-accent px-4 type-headline text-white transition hover:opacity-90"
-              >
-                {t("ai.openPage")}
-              </a>
+          {/* External Link View (ListenBrainz settings / Last.fm OAuth) */}
+          {!starting && current?.url && status !== AccountLoginStepStatus.SUCCEEDED && (
+            <div className="flex flex-col gap-2.5 px-4 py-4">
+              {current.url.instructions && <p className="type-callout text-text-secondary">{current.url.instructions}</p>}
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={current.url.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-8 items-center rounded-md bg-fill px-3.5 type-callout font-semibold text-accent-text transition hover:bg-fill-selected"
+                >
+                  {t("ai.openPage")} ↗
+                </a>
+                {admin && (providerId === "lastfm" || providerId === "youtube") && (
+                  <Link
+                    to="/settings/$section"
+                    params={{ section: "plugins" }}
+                    search={{ server: server.id, plugin: pluginId }}
+                    onClick={close}
+                    className="inline-flex min-h-8 items-center rounded-md bg-fill px-3.5 type-callout font-medium text-text-secondary transition hover:bg-fill-selected hover:text-on-background"
+                  >
+                    {t("musicAccounts.configurePlugin")}
+                  </Link>
+                )}
+              </div>
             </div>
           )}
 
           {/* Prompt View (SMS, Token, Cookie, cookies.txt) */}
-          {current?.prompt && status === AccountLoginStepStatus.PROMPT && (
+          {!starting && current?.prompt && status === AccountLoginStepStatus.PROMPT && (
             <div className="flex flex-col gap-3 px-4 py-4">
               <p className="type-headline">{current.prompt.message}</p>
               {current.prompt.help && <p className="type-footnote text-text-secondary">{current.prompt.help}</p>}
@@ -550,49 +648,64 @@ export function AccountLoginSheet({
             </div>
           )}
 
-          {/* Status & Terminal Feedback */}
-          {current?.message && status !== AccountLoginStepStatus.FAILED && (
-            <p className="px-4 py-3 type-callout text-text-secondary">{current.message}</p>
+          {/* Status Message */}
+          {!starting && current?.message && status !== AccountLoginStepStatus.FAILED && status !== AccountLoginStepStatus.SUCCEEDED && (
+            <p className="px-4 py-3 text-center type-footnote text-text-secondary">{current.message}</p>
           )}
 
+          {/* Success State */}
           {status === AccountLoginStepStatus.SUCCEEDED && (
             <div className="flex items-center gap-3 px-4 py-4">
-              {current?.connectedProfile?.avatarUrl ? (
-                <img
-                  src={current.connectedProfile.avatarUrl}
-                  alt=""
-                  className="size-10 rounded-full object-cover"
-                />
-              ) : (
-                <Avatar name={current?.connectedProfile?.displayName || providerName} size={40} />
-              )}
+              <ProviderBadge
+                providerId={providerId}
+                name={current?.connectedProfile?.displayName || providerName}
+                avatarUrl={current?.connectedProfile?.avatarUrl}
+              />
               <div>
                 <p className="type-headline text-success">
                   {current?.connectedProfile?.displayName || t("musicAccounts.connected")}
                 </p>
-                {current?.connectedProfile?.tier && (
-                  <p className="type-footnote text-text-secondary">{current.connectedProfile.tier}</p>
+                <p className="type-footnote text-text-secondary">
+                  {[current?.connectedProfile?.tier, current?.message].filter(Boolean).join(" · ") ||
+                    t("musicAccounts.connected")}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Error + Retry */}
+          {hasError && (
+            <div className="flex flex-col gap-3 px-4 py-4">
+              <p className="type-callout break-words text-danger">
+                {current?.error ||
+                  (actions.startLogin.error ? errorMessage(actions.startLogin.error) : undefined) ||
+                  (streamError ? errorMessage(streamError) : undefined) ||
+                  t("ai.loginFailed")}
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant="secondary" onClick={() => startMethod(activeMethod)}>
+                  {t("musicAccounts.retry")}
+                </Button>
+                {admin && (
+                  <Link
+                    to="/settings/$section"
+                    params={{ section: "plugins" }}
+                    search={{ server: server.id, plugin: pluginId }}
+                    onClick={close}
+                    className="inline-flex min-h-8 items-center rounded-md bg-fill px-3 type-callout font-medium text-accent-text hover:bg-fill-selected"
+                  >
+                    {t("musicAccounts.configurePlugin")}
+                  </Link>
                 )}
               </div>
             </div>
           )}
 
-          {status === AccountLoginStepStatus.FAILED && (
-            <div className="flex flex-col gap-2 px-4 py-3">
-              <p className="type-callout break-words text-danger">{current?.error || t("ai.loginFailed")}</p>
-              <Button variant="secondary" className="self-start" onClick={() => startMethod(activeMethod)}>
-                {t("musicAccounts.reconnect")}
-              </Button>
-            </div>
+          {actions.answerLogin.error != null && (
+            <p className="px-4 py-3 type-callout break-words text-danger">
+              {errorMessage(actions.answerLogin.error)}
+            </p>
           )}
-
-          {[actions.startLogin.error, actions.answerLogin.error, streamError]
-            .filter((e) => e != null)
-            .map((e, i) => (
-              <p key={i} className="px-4 py-3 type-callout break-words text-danger">
-                {errorMessage(e)}
-              </p>
-            ))}
         </div>
 
         {/* Collapsed Advanced / Manual Fallback Methods */}

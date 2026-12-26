@@ -37,6 +37,8 @@ func TestYouTubeAccountLinkDeviceCodeCookiesAndRefresh(t *testing.T) {
 	p.oauthEP = srv.URL
 	p.innertubeEP = srv.URL
 	p.bgutilOverride = "http://127.0.0.1:4416"
+	p.cfg.OAuthClientID = "test-client-id"
+	p.cfg.OAuthClientSecret = "test-client-secret"
 
 	start, err := p.StartAccountLogin(t.Context(), pluginv1.StartAccountLoginRequest_builder{
 		Provider: proto.String("youtube"),

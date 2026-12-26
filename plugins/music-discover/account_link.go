@@ -141,12 +141,16 @@ func (p *plugin) StartAccountLogin(ctx context.Context, req *pluginv1.StartAccou
 		return pluginv1.StartAccountLoginResponse_builder{
 			Step: pluginv1.AccountLoginStep_builder{
 				Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_PROMPT.Enum(),
+				Url: pluginv1.AccountLoginURL_builder{
+					Url:          proto.String("https://listenbrainz.org/settings/"),
+					Instructions: proto.String("Open your ListenBrainz settings page to copy your User Token, then paste it below."),
+				}.Build(),
 				Prompt: pluginv1.AccountLoginPrompt_builder{
 					Id:          proto.String("token"),
-					Message:     proto.String("Paste your ListenBrainz User Token"),
+					Message:     proto.String("ListenBrainz User Token"),
 					Placeholder: proto.String("xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"),
 					Secret:      proto.Bool(true),
-					Help:        proto.String("Copy your User Token from https://listenbrainz.org/settings/ — Mavio verifies it immediately and detects your username."),
+					Help:        proto.String("Mavio validates the token live and automatically detects your ListenBrainz username."),
 				}.Build(),
 			}.Build(),
 		}.Build(), nil
@@ -207,9 +211,13 @@ func (p *plugin) StartAccountLogin(ctx context.Context, req *pluginv1.StartAccou
 			return pluginv1.StartAccountLoginResponse_builder{
 				Step: pluginv1.AccountLoginStep_builder{
 					Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_PROMPT.Enum(),
+					Url: pluginv1.AccountLoginURL_builder{
+						Url:          proto.String("https://www.last.fm/api/account/create"),
+						Instructions: proto.String("For one-click browser sign-in, an administrator can add a free Last.fm API Key & Shared Secret in the Music Discovery plugin settings. Or paste an existing Session Key below."),
+					}.Build(),
 					Prompt: pluginv1.AccountLoginPrompt_builder{
 						Id:          proto.String("session_key"),
-						Message:     proto.String("Paste your Last.fm Session Key"),
+						Message:     proto.String("Last.fm Session Key"),
 						Placeholder: proto.String("32-character session key"),
 						Secret:      proto.Bool(true),
 					}.Build(),

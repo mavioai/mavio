@@ -12116,7 +12116,7 @@
       }
     },
     "musicAccounts.diagnostics": {
-      "comment": "Heading for account and environment diagnostics.",
+      "comment": "Heading and button label for account and environment diagnostics.",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -12129,6 +12129,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "环境诊断"
+          }
+        }
+      }
+    },
+    "musicAccounts.platformsGroup": {
+      "comment": "Section title for streaming music platforms (NetEase, QQ, YouTube Music).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music Platforms"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐平台"
+          }
+        }
+      }
+    },
+    "musicAccounts.scrobblersGroup": {
+      "comment": "Section title for personal scrobbling services (ListenBrainz, Last.fm).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobbling & Discovery"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "听歌记录与发现"
+          }
+        }
+      }
+    },
+    "musicAccounts.configurePlugin": {
+      "comment": "Link to open the plugin's configuration page.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugin Settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "插件设置"
+          }
+        }
+      }
+    },
+    "musicAccounts.loadingLogin": {
+      "comment": "Loading label shown while initiating a QR or OAuth login flow.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing sign-in…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在准备登录…"
+          }
+        }
+      }
+    },
+    "musicAccounts.retry": {
+      "comment": "Button to retry a failed login attempt.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试"
           }
         }
       }

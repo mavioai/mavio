@@ -2153,8 +2153,23 @@ public enum MavioStrings {
     /// Button to load cookies.txt from a local file.
     public static var musicAccountsUploadFile: String { NSLocalizedString("musicAccounts.uploadFile", bundle: .module, comment: "") }
 
-    /// Heading for account and environment diagnostics.
+    /// Heading and button label for account and environment diagnostics.
     public static var musicAccountsDiagnostics: String { NSLocalizedString("musicAccounts.diagnostics", bundle: .module, comment: "") }
+
+    /// Section title for streaming music platforms (NetEase, QQ, YouTube Music).
+    public static var musicAccountsPlatformsGroup: String { NSLocalizedString("musicAccounts.platformsGroup", bundle: .module, comment: "") }
+
+    /// Section title for personal scrobbling services (ListenBrainz, Last.fm).
+    public static var musicAccountsScrobblersGroup: String { NSLocalizedString("musicAccounts.scrobblersGroup", bundle: .module, comment: "") }
+
+    /// Link to open the plugin's configuration page.
+    public static var musicAccountsConfigurePlugin: String { NSLocalizedString("musicAccounts.configurePlugin", bundle: .module, comment: "") }
+
+    /// Loading label shown while initiating a QR or OAuth login flow.
+    public static var musicAccountsLoadingLogin: String { NSLocalizedString("musicAccounts.loadingLogin", bundle: .module, comment: "") }
+
+    /// Button to retry a failed login attempt.
+    public static var musicAccountsRetry: String { NSLocalizedString("musicAccounts.retry", bundle: .module, comment: "") }
 
     /// Shortcut button in Music screen header to manage linked music accounts.
     public static var musicAccountsManageLink: String { NSLocalizedString("musicAccounts.manageLink", bundle: .module, comment: "") }

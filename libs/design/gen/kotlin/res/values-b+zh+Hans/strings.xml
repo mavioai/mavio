@@ -682,6 +682,11 @@
     <string name="music_accounts_scanned_confirm">已扫码，请在手机上确认登录</string>
     <string name="music_accounts_upload_file">从文件导入</string>
     <string name="music_accounts_diagnostics">环境诊断</string>
+    <string name="music_accounts_platforms_group">音乐平台</string>
+    <string name="music_accounts_scrobblers_group">听歌记录与发现</string>
+    <string name="music_accounts_configure_plugin">插件设置</string>
+    <string name="music_accounts_loading_login">正在准备登录…</string>
+    <string name="music_accounts_retry">重试</string>
     <string name="music_accounts_manage_link">音乐账号</string>
     <string name="settings_this_browser">这个浏览器</string>
     <string name="settings_adult">成人内容</string>

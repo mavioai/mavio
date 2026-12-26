@@ -24,9 +24,9 @@ func TestNetEaseMetadataLyricsDiscoveryAndAccountLink(t *testing.T) {
 			_, _ = w.Write([]byte(`{"playlist":{"tracks":[{"id":186016,"name":"晴天","ar":[{"id":6452,"name":"周杰伦"}],"al":{"id":18905,"name":"叶惠美","picUrl":"https://p1.music.126.net/cover.jpg"}}]}}`))
 		case strings.HasPrefix(r.URL.Path, "/api/song/enhance/player/url"):
 			_, _ = w.Write([]byte(`{"data":[{"id":186016,"url":"https://m7.music.126.net/preview.mp3","br":320000}]}`))
-		case r.URL.Path == "/weapi/login/qrcode/unikey":
+		case r.URL.Path == "/api/login/qrcode/unikey" || r.URL.Path == "/weapi/login/qrcode/unikey":
 			_, _ = w.Write([]byte(`{"code":200,"unikey":"test-key-123"}`))
-		case r.URL.Path == "/weapi/login/qrcode/client/login":
+		case r.URL.Path == "/api/login/qrcode/client/login" || r.URL.Path == "/weapi/login/qrcode/client/login":
 			switch qrPolls.Add(1) {
 			case 1:
 				_, _ = w.Write([]byte(`{"code":802,"nickname":"JayFan","avatarUrl":"https://p1.music.126.net/a.jpg"}`))

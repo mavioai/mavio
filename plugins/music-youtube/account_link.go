@@ -27,10 +27,6 @@ import (
 const (
 	defaultGoogleOAuthBase = "https://oauth2.googleapis.com"
 	youtubeOAuthScope      = "https://www.googleapis.com/auth/youtube"
-	// Public YouTube TV / Limited Input Device client credentials; administrators
-	// may override via plugin configuration if desired.
-	defaultYTTVClientID     = "861556708454-d6dlm3lh05idd8njs1ero2njhs8p6245.apps.googleusercontent.com"
-	defaultYTTVClientSecret = "S4jrWvThNwzSAayKak3EzG36"
 )
 
 type youtubeCredential struct {
@@ -57,15 +53,7 @@ func (p *plugin) oauthClientCreds() (clientID, clientSecret string) {
 	p.mu.RLock()
 	cfg := p.cfg
 	p.mu.RUnlock()
-	clientID = strings.TrimSpace(cfg.OAuthClientID)
-	clientSecret = strings.TrimSpace(cfg.OAuthClientSecret)
-	if clientID == "" {
-		clientID = defaultYTTVClientID
-	}
-	if clientSecret == "" {
-		clientSecret = defaultYTTVClientSecret
-	}
-	return clientID, clientSecret
+	return strings.TrimSpace(cfg.OAuthClientID), strings.TrimSpace(cfg.OAuthClientSecret)
 }
 
 func (p *plugin) resolvedCred(ctx context.Context) youtubeCredential {
@@ -254,28 +242,36 @@ func extractRunsText(v any) string {
 // ============================================================================
 
 func (p *plugin) ListAccountProviders(context.Context, *pluginv1.ListAccountProvidersRequest) (*pluginv1.ListAccountProvidersResponse, error) {
+	clientID, clientSecret := p.oauthClientCreds()
+	hasOAuth := clientID != "" && clientSecret != ""
+	methods := []*pluginv1.AccountLoginMethod{
+		pluginv1.AccountLoginMethod_builder{
+			Id:          proto.String("cookies_txt"),
+			Name:        proto.String("Browser cookies.txt"),
+			Kind:        pluginv1.AccountLoginMethodKind_ACCOUNT_LOGIN_METHOD_KIND_COOKIES_FILE.Enum(),
+			Description: proto.String("Upload or paste Netscape cookies.txt exported from music.youtube.com (powers playlists and yt-dlp playback)"),
+		}.Build(),
+		pluginv1.AccountLoginMethod_builder{
+			Id:          proto.String("device_code"),
+			Name:        proto.String("YouTube TV Code (OAuth)"),
+			Kind:        pluginv1.AccountLoginMethodKind_ACCOUNT_LOGIN_METHOD_KIND_DEVICE_CODE.Enum(),
+			Description: proto.String("Sign in at google.com/device with automatic token refresh (requires OAuth Client ID/Secret in plugin settings)"),
+			Advanced:    proto.Bool(!hasOAuth),
+		}.Build(),
+	}
+	if hasOAuth {
+		// When custom Google TV OAuth is configured, promote it ahead of cookies.txt.
+		methods[0], methods[1] = methods[1], methods[0]
+	}
 	return pluginv1.ListAccountProvidersResponse_builder{
 		Providers: []*pluginv1.AccountProviderInfo{
 			pluginv1.AccountProviderInfo_builder{
 				Id:             proto.String("youtube"),
 				Name:           proto.String("YouTube Music"),
-				Description:    proto.String("Sign in with YouTube TV Device Code for personal playlists and recommendations, or import browser cookies.txt for yt-dlp playback."),
+				Description:    proto.String("Import browser cookies.txt (recommended for instant playlists & yt-dlp playback), or configure Google TV OAuth in plugin settings."),
 				Category:       proto.String("music"),
 				SupportsShared: proto.Bool(true),
-				Methods: []*pluginv1.AccountLoginMethod{
-					pluginv1.AccountLoginMethod_builder{
-						Id:          proto.String("device_code"),
-						Name:        proto.String("YouTube TV Code"),
-						Kind:        pluginv1.AccountLoginMethodKind_ACCOUNT_LOGIN_METHOD_KIND_DEVICE_CODE.Enum(),
-						Description: proto.String("Sign in at google.com/device with an 8-character code and automatic token refresh"),
-					}.Build(),
-					pluginv1.AccountLoginMethod_builder{
-						Id:          proto.String("cookies_txt"),
-						Name:        proto.String("Browser cookies.txt"),
-						Kind:        pluginv1.AccountLoginMethodKind_ACCOUNT_LOGIN_METHOD_KIND_COOKIES_FILE.Enum(),
-						Description: proto.String("Upload or paste Netscape cookies.txt exported from music.youtube.com (also used by yt-dlp)"),
-					}.Build(),
-				},
+				Methods:        methods,
 			}.Build(),
 		},
 	}.Build(), nil
@@ -287,7 +283,15 @@ func (p *plugin) StartAccountLogin(ctx context.Context, req *pluginv1.StartAccou
 	}
 	switch req.GetMethod() {
 	case "device_code":
-		clientID, _ := p.oauthClientCreds()
+		clientID, clientSecret := p.oauthClientCreds()
+		if clientID == "" || clientSecret == "" {
+			return pluginv1.StartAccountLoginResponse_builder{
+				Step: pluginv1.AccountLoginStep_builder{
+					Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
+					Error:  proto.String("YouTube TV Device Code login requires a Google Cloud OAuth Client ID & Secret (type: TVs and Limited Input devices) in the YouTube Music plugin settings. Use Browser cookies.txt for instant setup without Google Cloud."),
+				}.Build(),
+			}.Build(), nil
+		}
 		form := url.Values{}
 		form.Set("client_id", clientID)
 		form.Set("scope", youtubeOAuthScope)

@@ -641,6 +641,11 @@ export type MessageKey =
   | 'musicAccounts.scannedConfirm'
   | 'musicAccounts.uploadFile'
   | 'musicAccounts.diagnostics'
+  | 'musicAccounts.platformsGroup'
+  | 'musicAccounts.scrobblersGroup'
+  | 'musicAccounts.configurePlugin'
+  | 'musicAccounts.loadingLogin'
+  | 'musicAccounts.retry'
   | 'musicAccounts.manageLink'
   | 'settings.thisBrowser'
   | 'settings.adult'
@@ -3753,6 +3758,11 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "musicAccounts.scannedConfirm": "Scanned — please confirm on your phone",
     "musicAccounts.uploadFile": "Load from file",
     "musicAccounts.diagnostics": "Diagnostics",
+    "musicAccounts.platformsGroup": "Music Platforms",
+    "musicAccounts.scrobblersGroup": "Scrobbling & Discovery",
+    "musicAccounts.configurePlugin": "Plugin Settings",
+    "musicAccounts.loadingLogin": "Preparing sign-in…",
+    "musicAccounts.retry": "Retry",
     "musicAccounts.manageLink": "Music Accounts",
     "settings.thisBrowser": "This browser",
     "settings.adult": "Adult Content",
@@ -6863,6 +6873,11 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "musicAccounts.scannedConfirm": "已扫码，请在手机上确认登录",
     "musicAccounts.uploadFile": "从文件导入",
     "musicAccounts.diagnostics": "环境诊断",
+    "musicAccounts.platformsGroup": "音乐平台",
+    "musicAccounts.scrobblersGroup": "听歌记录与发现",
+    "musicAccounts.configurePlugin": "插件设置",
+    "musicAccounts.loadingLogin": "正在准备登录…",
+    "musicAccounts.retry": "重试",
     "musicAccounts.manageLink": "音乐账号",
     "settings.thisBrowser": "这个浏览器",
     "settings.adult": "成人内容",
