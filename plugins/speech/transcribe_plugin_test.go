@@ -126,6 +126,36 @@ func TestTranscriptionEndToEnd(t *testing.T) {
 	if det.GetLanguage() != "en" {
 		t.Errorf("detected = %q, want en", det.GetLanguage())
 	}
+
+	// Silence / hallucination-only clips must return "" so the caller tries another audio window
+	// instead of accepting Whisper's default "en" prior.
+	hallucSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"language": "English",
+			"segments": []map[string]any{
+				{"start": 0.0, "end": 1.5, "text": "Thank you for watching"},
+			},
+		})
+	}))
+	defer hallucSrv.Close()
+	cfgHalluc := pluginConfig{
+		Transcribers: []engineConfig{{
+			ID: "t1", Service: "openai", Name: "Cloud", Enabled: true,
+			Settings: map[string]any{"base_url": hallucSrv.URL + "/v1", "model": "whisper-1"},
+		}},
+	}
+	svcHalluc := newTranscriptionService(audioSrv.Client(), hallucSrv.Client(), models, defaultCatalog(), func() pluginConfig { return cfgHalluc }, nil)
+	detEmpty, err := svcHalluc.DetectSpeechLanguage(ctx, pluginv1.DetectSpeechLanguageRequest_builder{
+		Transcriber: new("t1"),
+		Audio:       pluginv1.SpeechAudio_builder{Url: new(audioSrv.URL + "/audio")}.Build(),
+	}.Build())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if detEmpty.GetLanguage() != "" {
+		t.Errorf("detected on hallucination-only clip = %q, want empty", detEmpty.GetLanguage())
+	}
 }
 
 func TestVoiceSessionWebSocketFlow(t *testing.T) {

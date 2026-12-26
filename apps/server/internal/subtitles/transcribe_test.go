@@ -364,10 +364,11 @@ func TestTranscribeByHand(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The video's audio is served though it is on cloud storage, and
-	// transcribed in the language it is tagged with.
-	if len(f.transcribed) != 1 || !strings.Contains(f.transcribed[0], "/subtitles/audio/") || !strings.Contains(f.transcribed[0], "?stream=0 en ") || len(f.detections) != 0 {
-		t.Errorf("transcribed = %q with %d detections, want the English audio", f.transcribed, len(f.detections))
+	// The video's audio is served though it is on cloud storage; language
+	// detection listens to the audio first and falls back to the stream tag
+	// only when detection returns nothing.
+	if len(f.transcribed) != 1 || !strings.Contains(f.transcribed[0], "/subtitles/audio/") || !strings.Contains(f.transcribed[0], "?stream=0 en ") || len(f.detections) == 0 {
+		t.Errorf("transcribed = %q with %d detections, want English audio after detection", f.transcribed, len(f.detections))
 	}
 	if ev.Action != core.SubtitleManual || ev.Language.Language != "en" || ev.Provider != "transcription/dev.mavio.speech/whisper" {
 		t.Errorf("event = %+v, want an English transcription by whisper", ev)
@@ -405,10 +406,38 @@ func TestTranscribeByHand(t *testing.T) {
 	}
 }
 
+func TestTranscribeDetectsAudioLanguageOverWrongStreamTag(t *testing.T) {
+	e := newEnv(t)
+	e.rt.FFmpeg, e.rt.WorkDir = "ffmpeg", t.TempDir()
+	fakeAudio(e.rt, 60*time.Second)
+	f := &fakeTranscriber{lang: "ja"}
+	jaWhisper := pluginv1.TranscriberInfo_builder{
+		Id: proto.String("whisper"), Name: proto.String("Whisper"), Service: proto.String("whisper"),
+		Enabled: proto.Bool(true), Ready: proto.Bool(true),
+		Languages: []string{"en", "ja", "zh"}, Translates: proto.Bool(true),
+	}.Build()
+	e.rt.Transcribers = newTranscriber(f, jaWhisper).r.Transcribers
+
+	// e.movie's container audio stream is tagged "eng", yet Whisper detects "ja".
+	ev, err := e.rt.Transcribe(e.ctx, TranscribePayload{ItemID: e.movie.ID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(f.detections) == 0 {
+		t.Fatalf("expected Whisper audio language detection to run, got 0 detections")
+	}
+	if ev.Language.Language != "ja" {
+		t.Errorf("got language = %q, want = %q (detected from audio, overriding wrong eng tag)", ev.Language.Language, "ja")
+	}
+	if len(f.transcribed) != 1 || !strings.Contains(f.transcribed[0], " ja ") {
+		t.Errorf("transcribed = %q, want ja", f.transcribed)
+	}
+}
+
 func TestTranscribeResumes(t *testing.T) {
 	e := newEnv(t)
 	e.rt.FFmpeg, e.rt.WorkDir, e.rt.retryDelay = "ffmpeg", t.TempDir(), time.Millisecond
-	f := &fakeTranscriber{}
+	f := &fakeTranscriber{lang: "en"}
 	e.rt.Transcribers = newTranscriber(f, whisperInfo()).r.Transcribers
 	e.rt.speechOf = allSpeech
 	// The video's audio is a whole segment, written a little long, and a
@@ -417,6 +446,17 @@ func TestTranscribeResumes(t *testing.T) {
 	var mu sync.Mutex
 	var reads []int
 	fail := true
+	count := func(start int) int {
+		mu.Lock()
+		defer mu.Unlock()
+		n := 0
+		for _, r := range reads {
+			if r == start {
+				n++
+			}
+		}
+		return n
+	}
 	e.rt.extract = func(_ context.Context, _ string, start, seconds int, out string) error {
 		mu.Lock()
 		reads = append(reads, start)
@@ -429,6 +469,17 @@ func TestTranscribeResumes(t *testing.T) {
 		case start == 0:
 			return os.WriteFile(out, make([]byte, segmentBytes+100), 0o644)
 		case failing:
+			// Let segment 0 finish language detection and transcription before
+			// the final failing read of segment 1 cancels the errgroup.
+			if start == 600 && count(600) == segmentTries {
+				deadline := time.Now().Add(5 * time.Second)
+				for time.Now().Before(deadline) {
+					if matches, _ := filepath.Glob(filepath.Join(e.rt.WorkDir, "*", "transcription.*.srt")); len(matches) > 0 {
+						break
+					}
+					time.Sleep(time.Millisecond)
+				}
+			}
 			_ = os.WriteFile(out, []byte("partial"), 0o644)
 			return errors.New("cloud read failed")
 		case start == 600:
@@ -436,17 +487,6 @@ func TestTranscribeResumes(t *testing.T) {
 		default:
 			return os.WriteFile(out, nil, 0o644)
 		}
-	}
-	count := func(start int) int {
-		mu.Lock()
-		defer mu.Unlock()
-		n := 0
-		for _, r := range reads {
-			if r == start {
-				n++
-			}
-		}
-		return n
 	}
 	p := TranscribePayload{ItemID: e.movie.ID}
 	payload, err := json.Marshal(p)

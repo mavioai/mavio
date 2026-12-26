@@ -248,7 +248,7 @@ func (r *Runtime) transcribeDirect(ctx context.Context, t *target, p TranscribeP
 	audioURL := r.grantAudio(t)
 	defer r.revoke(audioURL)
 	prog.start(&prog.Language, "")
-	audio, err := r.spokenLanguage(ctx, t, rec, audioURL, nil)
+	audio, err := r.spokenLanguage(ctx, t, rec, list, audioURL, nil)
 	if err != nil {
 		return core.SubtitleHistoryEvent{}, err
 	}
@@ -313,7 +313,7 @@ func (r *Runtime) transcribeWork(ctx context.Context, t *target, p TranscribePay
 // into the work folder, then saves the transcription.
 func (r *Runtime) transcribeRead(ctx context.Context, t *target, p TranscribePayload, rec speech.Transcriber, list []speech.Transcriber, w *work, a *audioRead, audioURL string, prog *progress, s *core.SubtitleSettings) (core.SubtitleHistoryEvent, error) {
 	prog.start(&prog.Language, "")
-	audio, err := r.spokenLanguage(ctx, t, rec, audioURL, a)
+	audio, err := r.spokenLanguage(ctx, t, rec, list, audioURL, a)
 	if err != nil {
 		return core.SubtitleHistoryEvent{}, err
 	}
@@ -641,19 +641,20 @@ func detectFrom(ctx context.Context, a *audioRead) ([]time.Duration, error) {
 	}
 }
 
-// spokenLanguage returns the language of the first audio stream of the
-// target's video: its tag, or as the transcriber detects it when the tag
-// is missing or says nothing.
-func (r *Runtime) spokenLanguage(ctx context.Context, t *target, rec speech.Transcriber, audioURL string, a *audioRead) (string, error) {
+// spokenLanguage returns the language spoken in the first audio stream of
+// the target's video as detected from the audio itself by the broadest
+// transcriber. Container language tags are notoriously wrong on rip/encode
+// files (e.g. Japanese audio tagged "eng"), so the stream's tag is used
+// only as a fallback when no speech language could be detected from audio.
+func (r *Runtime) spokenLanguage(ctx context.Context, t *target, rec speech.Transcriber, list []speech.Transcriber, audioURL string, a *audioRead) (string, error) {
 	src := t.source()
 	i := slices.IndexFunc(src.Streams, isAudio)
 	if i < 0 {
 		return "", fmt.Errorf("%w: %s has no audio", core.ErrInvalid, t.item.Name)
 	}
-	if code := src.Streams[i].Language; code != "" && !slices.Contains(ambiguousCodes, strings.ToLower(code)) {
-		if l := spoken(code); l != "" {
-			return l, nil
-		}
+	detector := rec
+	if d, ok := speech.Detector(list); ok {
+		detector = d
 	}
 	starts := detectStarts(t.source().Duration)
 	if a != nil {
@@ -662,12 +663,17 @@ func (r *Runtime) spokenLanguage(ctx context.Context, t *target, rec speech.Tran
 			return "", err
 		}
 	}
-	l, err := r.detectAt(ctx, rec, audioURL, starts)
+	l, err := r.detectAt(ctx, detector, audioURL, starts)
 	if err != nil {
 		return "", fmt.Errorf("detect the language of %s: %w", t.item.Name, err)
 	}
-	if l == "" {
-		return "", fmt.Errorf("%w: the language spoken in %s was not detected", ErrUnavailable, t.item.Name)
+	if l != "" {
+		return l, nil
 	}
-	return l, nil
+	if code := src.Streams[i].Language; code != "" && !slices.Contains(ambiguousCodes, strings.ToLower(code)) {
+		if fallback := spoken(code); fallback != "" {
+			return fallback, nil
+		}
+	}
+	return "", fmt.Errorf("%w: the language spoken in %s was not detected", ErrUnavailable, t.item.Name)
 }

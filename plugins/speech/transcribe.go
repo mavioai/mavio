@@ -550,9 +550,12 @@ func (t *transcriptionService) DetectSpeechLanguage(ctx context.Context, req *pl
 		if !t.models.mlx.modelReady(model) {
 			return nil, connect.Errorf(connect.CodeFailedPrecondition, "the MLX Whisper model %s is not downloaded", model)
 		}
-		detected, _, err := t.models.mlx.transcribePCM(ctx, model, pcm, "", false, "", nil)
+		detected, segs, err := t.models.mlx.transcribePCM(ctx, model, pcm, "", false, "", nil)
 		if err != nil {
 			return nil, connect.NewError(connect.CodeUnavailable, err.Error()).WithCause(err)
+		}
+		if len(segs) == 0 {
+			detected = ""
 		}
 		return pluginv1.DetectSpeechLanguageResponse_builder{
 			Language: new(tagOf(detected)),
@@ -562,9 +565,12 @@ func (t *transcriptionService) DetectSpeechLanguage(ctx context.Context, req *pl
 	if err != nil {
 		return nil, err
 	}
-	detected, _, err := t.transcribeOpenAI(ctx, resolved, pcm, "", false, "", false, true, nil)
+	detected, segs, err := t.transcribeOpenAI(ctx, resolved, pcm, "", false, "", false, true, nil)
 	if err != nil {
 		return nil, err
+	}
+	if len(segs) == 0 {
+		detected = ""
 	}
 	return pluginv1.DetectSpeechLanguageResponse_builder{
 		Language: new(tagOf(detected)),
