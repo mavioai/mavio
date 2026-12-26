@@ -155,7 +155,7 @@ GOWORK=off go mod tidy
 ### 4.1 Protobuf 与 Connect
 * 契约源文件在 `libs/proto/mavio/<domain>/v1/`，使用 `edition = "2023"`；包名为 `mavio.<domain>.v1`。
 * `buf generate`（配置见 `libs/proto/buf.gen.yaml`）以 `default_api_level=API_OPAQUE` 运行 `protoc-gen-go`（通过 Getter/Setter 访问字段），以 `simple` 运行 `protoc-gen-connect-go`（handler 直接收发消息）。managed 模式把 `go_package` 设置在 `github.com/mavioai/mavio/libs/proto/gen/go` 之下。
-* 同一次运行还生成 `libs/proto/openapi/gen/mavio.openapi.json`，即服务端所提供服务的 OpenAPI 文档，由 `protoc-gen-connect-openapi` 合并 `openapi/base.yaml`（说明、Bearer 认证、普通 HTTP 媒体路由）。它通过 `go run` 以 `buf.gen.yaml` 中固定的版本运行，使其依赖不进入第三方插件所导入的 go.mod；`openapi` 包嵌入该文档，文档与 `gen/` 一样提交。
+* 同一次运行还生成 `libs/proto/openapi/gen/mavio.openapi.json`，即服务端 `google.api.http` 绑定的 OpenAPI 3.1 REST 文档，由 `connectrpc.com/protoc-gen-connect-openapi` 合并 `openapi/base.yaml`（说明、Bearer 认证、普通 HTTP 媒体路由）。它通过 `go run` 以 `buf.gen.yaml` 中固定的版本运行，使其依赖不进入第三方插件所导入的 go.mod；`openapi` 包嵌入该文档，文档与 `gen/` 一样提交。
 * 同一次运行还用 `protoc-gen-es` 把 TypeScript 生成到 `gen/ts`（protobuf-es 消息，以及 connect-es 使用的服务描述；`libs/proto` 同时是导出它们的 npm 包 `@mavio/proto`），用 `protoc-gen-buffa`（消息，在 `gen/rust/proto`）与 `protoc-gen-connect-rust`（客户端，在 `gen/rust/connect`）把 Rust 生成到 `gen/rust`，每棵树的 `mod.rs` 由 `protoc-gen-buffa-packaging` 生成。`libs/client-rust` 的 crate `mavio-api` 包含这两棵 Rust 树。
 * 同一次运行还用 protoc 内置的 `python` 与 `pyi` 生成器（protoc 由 mise 固定在 `mavio-proto` 所需 protobuf 运行时的版本）以及 `protoc-gen-connect-python`（由 `uv run` 从 `mavio-proto` 的开发依赖组运行，版本与其 connect-python 一致）把 Python 生成到 `gen/python`，即 uv workspace 的包 `mavio-proto`，由 Python SDK 与插件导入。
 * 修改 `.proto` 后运行 `pnpm nx run proto:generate`，并**提交生成的 `gen/` 代码**。不要手动编辑 `gen/` 下的文件。
@@ -176,7 +176,7 @@ go run ./internal/cmd/migrategen -dialect postgres -name <名称>  # 会启动 P
 审核两份迁移，并与 schema 修改一起提交。已合并的迁移文件不得修改，只能追加新迁移。方言专属查询放在 `libs/store/queries/<dialect>/` 中，由 `sqlc`（版本锁定在 `mise.toml`）在 `store:generate` 中生成。
 
 ### 4.3 插件
-插件用 `guest.Handle` 注册 Connect handler，并在构建时选择运行时（见[架构 §7.4](architecture.zh-CN.md#74-插件-sdk-结构)）：
+插件将 Connect v2 handler 注册到 `guest.Server()`，并在构建时选择运行时（见[架构 §7.4](architecture.zh-CN.md#74-插件-sdk-结构)）：
 
 ```bash
 GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared -o plugin.wasm .   # WASM 运行时

@@ -147,8 +147,9 @@ Every Go project has these inferred Nx targets: `build` (`CGO_ENABLED=0`), `test
 
 ## Protobuf / Connect Conventions
 - Contract sources live in `libs/proto/mavio/<domain>/v1/` and use `edition = "2023"`; the package name is `mavio.<domain>.v1`.
-- Go code is generated with the Opaque API (`default_api_level=API_OPAQUE`, fields accessed through getters/setters), and Connect uses `simple` signatures (handlers take and return messages directly, without a `connect.Request` wrapper).
-- After changing a `.proto`, run `pnpm nx run proto:generate` and **commit the generated `gen/` code**, and on macOS `pnpm nx run apple:generate` for the Swift messages; CI checks that generated code is up to date. Never edit files under `gen/` by hand.
+- Go code is generated with the Opaque API (`default_api_level=API_OPAQUE`, fields accessed through getters/setters) and **Connect v2** (`connectrpc.com/connect/v2`, unwrapped message signatures, `connect.NewServer` + `Register*ServiceHandler` + `connecthttp.Mount`).
+- Every unary public server RPC and `mavio.cloud.v1` RPC must carry a `google.api.http` binding (`/v1/...`, `/v1/cloud/...`), enforced by `libs/proto/api_test.go`. The server exposes the REST surface under `/v1/` via **Vanguard** (`connectrpc.com/vanguard`) directly over the Connect v2 server using Protobuf's canonical `lowerCamelCase` JSON field names.
+- After changing a `.proto`, run `pnpm nx run proto:generate` and **commit the generated `gen/` and `openapi/gen/` code**, and on macOS `pnpm nx run apple:generate` for the Swift messages; CI checks that generated code is up to date. Never edit files under `gen/` or `openapi/gen/` by hand.
 - `buf lint` (STANDARD) and `buf breaking` (FILE) must pass. Published field numbers must never be reused; breaking changes go into a new `v2` package.
 - Read-only RPCs are annotated with `option idempotency_level = NO_SIDE_EFFECTS;`.
 - Validate requests with protovalidate annotations; rules apply only to set fields, so mark mandatory fields `(buf.validate.field).required = true`.

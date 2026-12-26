@@ -147,8 +147,9 @@ pnpm nx show projects                              # 列出项目（名称 = 目
 
 ## Protobuf / Connect 约定
 - 契约源文件在 `libs/proto/mavio/<domain>/v1/`，使用 `edition = "2023"`；包名为 `mavio.<domain>.v1`。
-- Go 代码生成使用 Opaque API（`default_api_level=API_OPAQUE`，通过 Getter/Setter 访问字段），Connect 使用 `simple` 签名（handler 直接收发消息，不再包一层 `connect.Request`）。
-- 修改 `.proto` 后运行 `pnpm nx run proto:generate`，并**提交生成的 `gen/` 代码**，在 macOS 上还要运行 `pnpm nx run apple:generate` 生成 Swift 消息；CI 会检查生成代码是否最新。不要手动编辑 `gen/` 下的文件。
+- Go 代码生成使用 Opaque API（`default_api_level=API_OPAQUE`，通过 Getter/Setter 访问字段）与 **Connect v2**（`connectrpc.com/connect/v2`，原生直传消息签名，`connect.NewServer` + `Register*ServiceHandler` + `connecthttp.Mount`）。
+- 所有公开服务端一元 RPC 与 `mavio.cloud.v1` 一元 RPC 必须声明 `google.api.http` 绑定（`/v1/...`、`/v1/cloud/...`），由 `libs/proto/api_test.go` 强制校验。服务端通过 **Vanguard**（`connectrpc.com/vanguard`）在 `/v1/` 下直接对 Connect v2 服务提供 REST JSON 接口，与 Connect 统一采用 Protobuf 默认的 `lowerCamelCase` 字段命名。
+- 修改 `.proto` 后运行 `pnpm nx run proto:generate`，并**提交生成的 `gen/` 与 `openapi/gen/` 代码**，在 macOS 上还要运行 `pnpm nx run apple:generate` 生成 Swift 消息；CI 会检查生成代码是否最新。不要手动编辑 `gen/` 或 `openapi/gen/` 下的文件。
 - 必须通过 `buf lint`（STANDARD）和 `buf breaking`（FILE）。已发布的字段编号不得复用；需要破坏性变更时新增 `v2` 包。
 - 只读 RPC 标注 `option idempotency_level = NO_SIDE_EFFECTS;`。
 - 用 protovalidate 注解校验请求；规则只对已设置的字段生效，因此必填字段要标注 `(buf.validate.field).required = true`。
