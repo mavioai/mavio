@@ -3,13 +3,18 @@
 // Charts & Radio, Multi-kind Search, Liked Songs, Album, Artist, and Playlist detail pages.
 import {
   formatTrackTime,
+  isUnauthenticated,
   type ServerEntry,
+  sizedMusicCover,
   useBrowseMusicCatalog,
+  useCheckOnlineLiked,
   useLibraries,
+  useManageOnlinePlaylist,
   useMusicCatalogs,
   useMusicDiscovery,
   useOnlineAlbum,
   useOnlineArtist,
+  useOnlineMusicBrowse,
   useOnlineMusicHome,
   useOnlinePlaylist,
   useOnlineUserLibrary,
@@ -20,13 +25,18 @@ import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
 import type {
   OnlineMusicAlbum,
   OnlineMusicArtist,
+  OnlineMusicLink,
+  OnlineMusicPlatform,
   OnlineMusicPlaylist,
+  OnlineMusicSection,
   OnlineMusicStation,
   OnlineMusicTrack,
 } from "@mavio/proto/mavio/music/v1/music_pb";
 import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 
+import { Confirm, Sheet } from "../controls/dialog.tsx";
+import { input } from "../controls/styles.ts";
 import { discoverLanguage, t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { isOnlineTrackId, onlineTrackId, useMusicPlayer } from "../music/music-context.tsx";
@@ -38,6 +48,16 @@ function useActiveMusicServer(): { server?: ServerEntry; pending: boolean } {
   const libraries = useLibraries();
   const localServer = libraries.find((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC))?.server;
   return { server: online.server ?? localServer, pending: online.pending && !localServer };
+}
+
+/** Shared self-declared platform capability map (backed by cached GetOnlineMusicHome). */
+function useMusicPlatformMap(server: ServerEntry | undefined): Map<string, OnlineMusicPlatform> {
+  const home = useOnlineMusicHome(server, "", discoverLanguage, !!server);
+  return useMemo(() => {
+    const m = new Map<string, OnlineMusicPlatform>();
+    for (const p of home.data?.platforms ?? []) m.set(p.pluginId, p);
+    return m;
+  }, [home.data?.platforms]);
 }
 
 function formatPlayCount(n: bigint | number): string {
@@ -90,6 +110,7 @@ export function MusicDiscoverScreen() {
   const playlistSections = sections.filter((s) => s.kind === "playlists" && s.playlists.length > 0);
   const albumSections = sections.filter((s) => s.kind === "albums" && s.albums.length > 0);
   const stationSections = sections.filter((s) => s.kind === "stations" && s.stations.length > 0);
+  const linkSections = sections.filter((s) => s.kind === "links" && s.links.length > 0);
   const trackSections = sections.filter((s) => s.kind === "tracks" && s.tracks.length > 0);
   const catalogs = (catalogsQuery.data?.catalogs ?? []).filter((c) => !pluginFilter || c.pluginId === pluginFilter);
 
@@ -138,10 +159,7 @@ export function MusicDiscoverScreen() {
       {/* Featured Playlists Shelves */}
       {playlistSections.map((sec) => (
         <section key={sec.id} className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="type-title2">{sec.title}</h2>
-            <span className="rounded-full bg-fill px-2.5 py-0.5 type-caption text-text-secondary">{sec.pluginName}</span>
-          </div>
+          <SectionHeading section={sec} />
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {sec.playlists.slice(0, 12).map((pl) => (
               <PlaylistCard key={`${pl.pluginId}:${pl.id}`} playlist={pl} />
@@ -153,13 +171,22 @@ export function MusicDiscoverScreen() {
       {/* New Albums Shelves */}
       {albumSections.map((sec) => (
         <section key={sec.id} className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="type-title2">{sec.title}</h2>
-            <span className="rounded-full bg-fill px-2.5 py-0.5 type-caption text-text-secondary">{sec.pluginName}</span>
-          </div>
+          <SectionHeading section={sec} />
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {sec.albums.slice(0, 12).map((alb) => (
               <AlbumCard key={`${alb.pluginId}:${alb.id}`} album={alb} />
+            ))}
+          </div>
+        </section>
+      ))}
+
+      {/* Platform-published Browse Channels (Links) */}
+      {linkSections.map((sec) => (
+        <section key={sec.id} className="flex flex-col gap-3">
+          <SectionHeading section={sec} />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {sec.links.map((ln) => (
+              <ChannelLinkCard key={`${ln.pluginId}:${ln.page}`} link={ln} />
             ))}
           </div>
         </section>
@@ -185,12 +212,23 @@ export function MusicDiscoverScreen() {
       {/* Additional Track Sections (e.g. YouTube Trending) */}
       {trackSections.map((sec) => (
         <section key={sec.id} className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <h2 className="type-title2">{sec.title}</h2>
-            <Button variant="secondary" onClick={() => player.playOnlineTracks(server, sec.tracks, 0)}>
-              <Icon name="play" fill size={14} />
-              {t("music.playAll")}
-            </Button>
+            <div className="flex items-center gap-2">
+              {sec.morePage && (
+                <Link
+                  to="/music/browse/$pluginId/$page"
+                  params={{ pluginId: sec.pluginId, page: sec.morePage }}
+                  className="type-callout font-medium text-accent-text hover:underline"
+                >
+                  {t("music.browseMore")}
+                </Link>
+              )}
+              <Button variant="secondary" onClick={() => player.playOnlineTracks(server, sec.tracks, 0)}>
+                <Icon name="play" fill size={14} />
+                {t("music.playAll")}
+              </Button>
+            </div>
           </div>
           <MusicTrackTable server={server} tracks={sec.tracks.slice(0, 10)} numbered />
         </section>
@@ -244,9 +282,9 @@ function DailyPicksHeroCard({
   const now = new Date();
   const dayNum = now.getDate();
   const dateLabel = now.toLocaleDateString(discoverLanguage || undefined, { month: "long", day: "numeric", weekday: "short" });
-  const leadCover = tracks[0]?.coverUrl || undefined;
-  const secondCover = tracks[1]?.coverUrl || undefined;
-  const thirdCover = tracks[2]?.coverUrl || undefined;
+  const leadCover = sizedMusicCover(tracks[0]?.coverUrl, 500);
+  const secondCover = sizedMusicCover(tracks[1]?.coverUrl, 300);
+  const thirdCover = sizedMusicCover(tracks[2]?.coverUrl, 300);
   const artistsPreview = [...new Set(tracks.map((tr) => tr.artist).filter(Boolean))].slice(0, 4).join(" · ");
 
   const isPlayingDaily = useMemo(() => {
@@ -326,7 +364,7 @@ function DailyPicksHeroCard({
                   active ? "bg-white/20" : "bg-white/[0.06] hover:bg-white/14"
                 }`}
               >
-                <Artwork src={tr.coverUrl || undefined} alt={tr.title} icon="music" className="size-9 shrink-0 rounded-lg" />
+                <Artwork src={sizedMusicCover(tr.coverUrl, 100)} alt={tr.title} icon="music" className="size-9 shrink-0 rounded-lg" />
                 <div className="min-w-0 flex-1">
                   <div className="truncate type-footnote font-semibold text-white">{tr.title}</div>
                   <div className="truncate text-[11px] text-white/65">{tr.artist || tr.pluginName}</div>
@@ -532,13 +570,19 @@ export function MusicSearchScreen() {
   if (pending) return <Loading />;
   if (!server) return <StatusView icon="search" title={t("nav.search")} message={t("state.empty")} />;
 
-  const kinds = [
+  const selectedPlatform = pluginFilter ? platforms.find((p) => p.pluginId === pluginFilter) : undefined;
+  const allowedKinds =
+    selectedPlatform && selectedPlatform.searchKinds.length > 0
+      ? new Set(["all", ...selectedPlatform.searchKinds])
+      : undefined;
+  const allKinds = [
     { id: "all", label: t("music.searchAll") },
     { id: "tracks", label: t("music.searchTracks") },
     { id: "artists", label: t("music.searchArtists") },
     { id: "albums", label: t("music.searchAlbums") },
     { id: "playlists", label: t("music.searchPlaylists") },
   ];
+  const kinds = allowedKinds ? allKinds.filter((k) => allowedKinds.has(k.id)) : allKinds;
 
   const tracks = res.data?.tracks ?? [];
   const artists = res.data?.artists ?? [];
@@ -785,6 +829,7 @@ export function MusicAlbumScreen() {
   const { pluginId, albumId } = useParams({ strict: false }) as { pluginId: string; albumId: string };
   const { server, pending } = useActiveMusicServer();
   const player = useMusicPlayer();
+  const platforms = useMusicPlatformMap(server);
   const q = useOnlineAlbum(server, pluginId, albumId, discoverLanguage, !!server);
   const fav = useSetOnlineFavorite(server);
   const [savedOverride, setSavedOverride] = useState<boolean>();
@@ -795,12 +840,13 @@ export function MusicAlbumScreen() {
   const alb = q.data.album;
   const tracks = q.data.tracks;
   const isSaved = savedOverride ?? alb.saved;
+  const canSave = !!platforms.get(alb.pluginId)?.supportsSaveAlbum;
 
   return (
     <div className="flex flex-col gap-8 px-margin pt-6 pb-32">
       <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-end">
         <Artwork
-          src={alb.imageUrl || undefined}
+          src={sizedMusicCover(alb.imageUrl, 600)}
           alt={alb.name}
           icon="music"
           className="size-48 shrink-0 rounded-2xl shadow-level3 sm:size-52"
@@ -844,17 +890,27 @@ export function MusicAlbumScreen() {
                 </Button>
               </>
             )}
-            <Button
-              variant="secondary"
-              onClick={() => {
-                const next = !isSaved;
-                setSavedOverride(next);
-                fav.mutate({ pluginId: alb.pluginId, kind: "album", id: alb.id, favorite: next });
-              }}
-            >
-              <Icon name={isSaved ? "check" : "add"} size={15} />
-              {isSaved ? t("music.saved") : t("music.save")}
-            </Button>
+            {canSave && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  const next = !isSaved;
+                  setSavedOverride(next);
+                  fav.mutate(
+                    { pluginId: alb.pluginId, kind: "album", id: alb.id, favorite: next },
+                    {
+                      onError: (err) => {
+                        setSavedOverride(!next);
+                        if (isUnauthenticated(err)) player.promptPlatformSignIn(server, alb.pluginId);
+                      },
+                    },
+                  );
+                }}
+              >
+                <Icon name={isSaved ? "check" : "add"} size={15} />
+                {isSaved ? t("music.saved") : t("music.save")}
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -872,6 +928,7 @@ export function MusicArtistScreen() {
   const { pluginId, artistId } = useParams({ strict: false }) as { pluginId: string; artistId: string };
   const { server, pending } = useActiveMusicServer();
   const player = useMusicPlayer();
+  const platforms = useMusicPlatformMap(server);
   const q = useOnlineArtist(server, pluginId, artistId, discoverLanguage, !!server);
   const fav = useSetOnlineFavorite(server);
   const [followingOverride, setFollowingOverride] = useState<boolean>();
@@ -884,13 +941,14 @@ export function MusicArtistScreen() {
   const tracks = q.data.tracks;
   const albums = q.data.albums;
   const isFollowing = followingOverride ?? ar.following;
+  const canFollow = !!platforms.get(ar.pluginId)?.supportsFollowArtist;
   const activeTab = tracks.length === 0 ? "albums" : albums.length === 0 ? "tracks" : tab;
 
   return (
     <div className="flex flex-col gap-8 px-margin pt-6 pb-32">
       <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-end">
         <Artwork
-          src={ar.imageUrl || undefined}
+          src={sizedMusicCover(ar.imageUrl, 500)}
           alt={ar.name}
           icon="profile"
           className="size-40 shrink-0 rounded-full shadow-level3 sm:size-44"
@@ -909,17 +967,27 @@ export function MusicArtistScreen() {
                 {t("music.playAll")}
               </Button>
             )}
-            <Button
-              variant="secondary"
-              onClick={() => {
-                const next = !isFollowing;
-                setFollowingOverride(next);
-                fav.mutate({ pluginId: ar.pluginId, kind: "artist", id: ar.id, favorite: next });
-              }}
-            >
-              <Icon name={isFollowing ? "check" : "add"} size={15} />
-              {isFollowing ? t("music.following") : t("music.follow")}
-            </Button>
+            {canFollow && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  const next = !isFollowing;
+                  setFollowingOverride(next);
+                  fav.mutate(
+                    { pluginId: ar.pluginId, kind: "artist", id: ar.id, favorite: next },
+                    {
+                      onError: (err) => {
+                        setFollowingOverride(!next);
+                        if (isUnauthenticated(err)) player.promptPlatformSignIn(server, ar.pluginId);
+                      },
+                    },
+                  );
+                }}
+              >
+                <Icon name={isFollowing ? "check" : "add"} size={15} />
+                {isFollowing ? t("music.following") : t("music.follow")}
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -970,11 +1038,18 @@ export function MusicArtistScreen() {
 
 export function MusicPlaylistScreen() {
   const { pluginId, playlistId } = useParams({ strict: false }) as { pluginId: string; playlistId: string };
+  const navigate = useNavigate();
   const { server, pending } = useActiveMusicServer();
   const player = useMusicPlayer();
+  const platforms = useMusicPlatformMap(server);
   const q = useOnlinePlaylist(server, pluginId, playlistId, discoverLanguage, !!server);
+  const userLib = useOnlineUserLibrary(server, pluginId, discoverLanguage, !!server);
   const fav = useSetOnlineFavorite(server);
+  const manage = useManageOnlinePlaylist(server);
   const [savedOverride, setSavedOverride] = useState<boolean>();
+  const [renaming, setRenaming] = useState(false);
+  const [renameText, setRenameText] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   if (pending || q.isPending) return <Loading />;
   if (!server || !q.data?.playlist) return <StatusView icon="playlists" title={t("music.searchPlaylists")} message={t("state.empty")} />;
@@ -982,12 +1057,18 @@ export function MusicPlaylistScreen() {
   const pl = q.data.playlist;
   const tracks = q.data.tracks;
   const isSaved = savedOverride ?? pl.saved;
+  const ownedEntry = (userLib.data?.myPlaylists ?? []).find((p) => p.pluginId === pl.pluginId && p.id === pl.id);
+  const isMine = pl.mine || !!ownedEntry;
+  const isFixed = pl.fixed || !!ownedEntry?.fixed;
+  const plat = platforms.get(pl.pluginId);
+  const canSave = !isMine && !!plat?.supportsSavePlaylist;
+  const canManage = isMine && !isFixed && !!plat?.supportsManagePlaylists;
 
   return (
     <div className="flex flex-col gap-8 px-margin pt-6 pb-32">
       <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-end">
         <Artwork
-          src={pl.imageUrl || undefined}
+          src={sizedMusicCover(pl.imageUrl, 600)}
           alt={pl.name}
           icon="playlists"
           className="size-48 shrink-0 rounded-2xl shadow-level3 sm:size-52"
@@ -1020,24 +1101,229 @@ export function MusicPlaylistScreen() {
                 </Button>
               </>
             )}
-            {!pl.mine && (
+            {canSave && (
               <Button
                 variant="secondary"
                 onClick={() => {
                   const next = !isSaved;
                   setSavedOverride(next);
-                  fav.mutate({ pluginId: pl.pluginId, kind: "playlist", id: pl.id, favorite: next });
+                  fav.mutate(
+                    { pluginId: pl.pluginId, kind: "playlist", id: pl.id, favorite: next },
+                    {
+                      onError: (err) => {
+                        setSavedOverride(!next);
+                        if (isUnauthenticated(err)) player.promptPlatformSignIn(server, pl.pluginId);
+                      },
+                    },
+                  );
                 }}
               >
                 <Icon name={isSaved ? "check" : "add"} size={15} />
                 {isSaved ? t("music.saved") : t("music.save")}
               </Button>
             )}
+            {canManage && (
+              <>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setRenameText(pl.name);
+                    setRenaming(true);
+                  }}
+                >
+                  {t("music.renamePlaylist")}
+                </Button>
+                <Button variant="plain" className="text-danger" onClick={() => setConfirmDelete(true)}>
+                  {t("music.deletePlaylist")}
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </div>
 
-      <MusicTrackTable server={server} tracks={tracks} numbered />
+      <MusicTrackTable
+        server={server}
+        tracks={tracks}
+        numbered
+        removableFromPlaylist={canManage ? { pluginId: pl.pluginId, playlistId: pl.id } : undefined}
+      />
+
+      {renaming && (
+        <Sheet title={t("music.renamePlaylist")} onClose={() => setRenaming(false)}>
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const nextName = renameText.trim();
+              if (!nextName || manage.isPending) return;
+              manage.mutate(
+                { pluginId: pl.pluginId, action: "rename", playlistId: pl.id, name: nextName },
+                {
+                  onSuccess: () => setRenaming(false),
+                  onError: (err) => {
+                    if (isUnauthenticated(err)) {
+                      setRenaming(false);
+                      player.promptPlatformSignIn(server, pl.pluginId);
+                    }
+                  },
+                },
+              );
+            }}
+          >
+            <input
+              type="text"
+              value={renameText}
+              onChange={(e) => setRenameText(e.target.value)}
+              placeholder={t("music.playlistNamePlaceholder")}
+              className={input}
+              autoFocus
+            />
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setRenaming(false)}>
+                {t("action.cancel")}
+              </Button>
+              <Button type="submit" disabled={!renameText.trim() || manage.isPending}>
+                {t("action.save")}
+              </Button>
+            </div>
+          </form>
+        </Sheet>
+      )}
+
+      {confirmDelete && (
+        <Confirm
+          title={t("music.deletePlaylist")}
+          message={pl.name}
+          action={t("action.delete")}
+          busy={manage.isPending}
+          onConfirm={() => {
+            manage.mutate(
+              { pluginId: pl.pluginId, action: "delete", playlistId: pl.id },
+              {
+                onSuccess: () => {
+                  setConfirmDelete(false);
+                  void navigate({ to: "/music" });
+                },
+                onError: (err) => {
+                  setConfirmDelete(false);
+                  if (isUnauthenticated(err)) player.promptPlatformSignIn(server, pl.pluginId);
+                },
+              },
+            );
+          }}
+          onCancel={() => setConfirmDelete(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+// ============================================================================
+// 8. Generic Plugin Browse Channel (/music/browse/$pluginId/$page)
+// ============================================================================
+
+export function MusicBrowseScreen() {
+  const { pluginId, page } = useParams({ strict: false }) as { pluginId: string; page: string };
+  const { server, pending } = useActiveMusicServer();
+  const player = useMusicPlayer();
+  const q = useOnlineMusicBrowse(server, pluginId, page, discoverLanguage, !!server);
+
+  if (pending || q.isPending) return <Loading />;
+  if (!server || !q.data) return <StatusView icon="discover" title={t("music.exploreChannels")} message={t("state.empty")} />;
+
+  const data = q.data;
+  return (
+    <div className="flex flex-col gap-8 px-margin pt-6 pb-32">
+      <header className="flex flex-col items-start gap-5 sm:flex-row sm:items-end">
+        {data.imageUrl && (
+          <Artwork
+            src={sizedMusicCover(data.imageUrl, 400)}
+            alt={data.title}
+            icon="discover"
+            className="size-36 shrink-0 rounded-2xl shadow-level2"
+          />
+        )}
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{data.title || page}</h1>
+          {data.subtitle && <p className="type-callout text-text-secondary">{data.subtitle}</p>}
+          {data.description && <p className="max-w-2xl type-footnote text-text-secondary">{data.description}</p>}
+        </div>
+      </header>
+
+      {data.sections.map((sec) => (
+        <section key={sec.id} className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              {sec.title && sec.title !== data.title && <h2 className="type-title2">{sec.title}</h2>}
+              {sec.subtitle && <p className="type-footnote text-text-secondary">{sec.subtitle}</p>}
+            </div>
+            <div className="flex items-center gap-2">
+              {sec.morePage && (
+                <Link
+                  to="/music/browse/$pluginId/$page"
+                  params={{ pluginId: sec.pluginId, page: sec.morePage }}
+                  className="type-callout font-medium text-accent-text hover:underline"
+                >
+                  {t("music.browseMore")}
+                </Link>
+              )}
+              {sec.tracks.length > 0 && (
+                <Button variant="secondary" onClick={() => player.playOnlineTracks(server, sec.tracks, 0)}>
+                  <Icon name="play" fill size={14} />
+                  {t("music.playAll")}
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {sec.playlists.length > 0 && (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+              {sec.playlists.map((pl) => (
+                <PlaylistCard key={`${pl.pluginId}:${pl.id}`} playlist={pl} />
+              ))}
+            </div>
+          )}
+          {sec.albums.length > 0 && (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+              {sec.albums.map((alb) => (
+                <AlbumCard key={`${alb.pluginId}:${alb.id}`} album={alb} />
+              ))}
+            </div>
+          )}
+          {sec.artists.length > 0 && (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
+              {sec.artists.map((ar) => (
+                <ArtistCard key={`${ar.pluginId}:${ar.id}`} artist={ar} />
+              ))}
+            </div>
+          )}
+          {sec.stations.length > 0 && (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {sec.stations.map((st) => (
+                <StationCard key={`${st.pluginId}:${st.id}`} server={server} station={st} />
+              ))}
+            </div>
+          )}
+          {sec.links.length > 0 && (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {sec.links.map((ln) => (
+                <ChannelLinkCard key={`${ln.pluginId}:${ln.page}`} link={ln} />
+              ))}
+            </div>
+          )}
+          {sec.tracks.length > 0 && <MusicTrackTable server={server} tracks={sec.tracks} numbered />}
+          {sec.playlists.length === 0 &&
+            sec.albums.length === 0 &&
+            sec.artists.length === 0 &&
+            sec.stations.length === 0 &&
+            sec.links.length === 0 &&
+            sec.tracks.length === 0 &&
+            sec.emptyMessage && (
+              <p className="rounded-2xl bg-surface p-8 text-center type-callout text-text-secondary">{sec.emptyMessage}</p>
+            )}
+        </section>
+      ))}
     </div>
   );
 }
@@ -1045,6 +1331,48 @@ export function MusicPlaylistScreen() {
 // ============================================================================
 // Shared Visual Cards & Track Table
 // ============================================================================
+
+function SectionHeading({ section }: { section: OnlineMusicSection }) {
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center gap-2.5">
+        <h2 className="type-title2">{section.title}</h2>
+        <span className="rounded-full bg-fill px-2.5 py-0.5 type-caption text-text-secondary">{section.pluginName}</span>
+      </div>
+      {section.morePage && (
+        <Link
+          to="/music/browse/$pluginId/$page"
+          params={{ pluginId: section.pluginId, page: section.morePage }}
+          className="type-callout font-medium text-accent-text hover:underline"
+        >
+          {t("music.browseMore")}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function ChannelLinkCard({ link }: { link: OnlineMusicLink }) {
+  return (
+    <Link
+      to="/music/browse/$pluginId/$page"
+      params={{ pluginId: link.pluginId, page: link.page }}
+      className="group relative flex items-center gap-3.5 overflow-hidden rounded-2xl border border-border/70 bg-surface p-3.5 transition hover:border-accent/40 hover:bg-fill/60"
+    >
+      <Artwork
+        src={sizedMusicCover(link.imageUrl, 150)}
+        alt={link.title}
+        icon="discover"
+        className="size-12 shrink-0 rounded-xl shadow-level1"
+      />
+      <div className="min-w-0 flex-1">
+        <div className="truncate type-callout font-semibold group-hover:text-accent-text">{link.title}</div>
+        {link.subtitle && <div className="mt-0.5 line-clamp-1 type-caption text-text-secondary">{link.subtitle}</div>}
+      </div>
+      <Icon name="forward" size={16} className="shrink-0 text-text-tertiary group-hover:text-accent-text" />
+    </Link>
+  );
+}
 
 function PlaylistCard({ playlist }: { playlist: OnlineMusicPlaylist }) {
   return (
@@ -1054,7 +1382,7 @@ function PlaylistCard({ playlist }: { playlist: OnlineMusicPlaylist }) {
       className="group flex flex-col gap-2"
     >
       <div className="relative aspect-square overflow-hidden rounded-2xl bg-fill shadow-level1 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:shadow-level2">
-        <Artwork src={playlist.imageUrl || undefined} alt={playlist.name} icon="playlists" className="aspect-square w-full rounded-2xl" />
+        <Artwork src={sizedMusicCover(playlist.imageUrl, 300)} alt={playlist.name} icon="playlists" className="aspect-square w-full rounded-2xl" />
         {playlist.playCount > 0n && (
           <span className="absolute top-2 right-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-md">
             {formatPlayCount(playlist.playCount)}
@@ -1080,7 +1408,7 @@ function AlbumCard({ album }: { album: OnlineMusicAlbum }) {
       className="group flex flex-col gap-2"
     >
       <div className="relative aspect-square overflow-hidden rounded-2xl bg-fill shadow-level1 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:shadow-level2">
-        <Artwork src={album.imageUrl || undefined} alt={album.name} icon="music" className="aspect-square w-full rounded-2xl" />
+        <Artwork src={sizedMusicCover(album.imageUrl, 300)} alt={album.name} icon="music" className="aspect-square w-full rounded-2xl" />
         <span className="absolute right-2.5 bottom-2.5 flex size-10 items-center justify-center rounded-full bg-accent text-on-accent opacity-0 shadow-level2 transition-opacity group-hover:opacity-100">
           <Icon name="play" fill size={18} />
         </span>
@@ -1101,7 +1429,7 @@ function ArtistCard({ artist }: { artist: OnlineMusicArtist }) {
       className="group flex flex-col items-center gap-2.5 rounded-2xl p-3 text-center transition hover:bg-fill/60"
     >
       <Artwork
-        src={artist.imageUrl || undefined}
+        src={sizedMusicCover(artist.imageUrl, 300)}
         alt={artist.name}
         icon="profile"
         className="aspect-square w-full max-w-32 rounded-full shadow-level1 transition-transform duration-300 group-hover:scale-[1.03]"
@@ -1128,7 +1456,7 @@ function StationCard({ server, station }: { server: ServerEntry; station: Online
       }`}
     >
       <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-fill">
-        <Artwork src={station.imageUrl || undefined} alt={station.name} icon="audio" className="size-16 rounded-xl" />
+        <Artwork src={sizedMusicCover(station.imageUrl, 150)} alt={station.name} icon="audio" className="size-16 rounded-xl" />
         <span
           className={`absolute inset-0 flex items-center justify-center bg-black/40 text-white transition-opacity ${
             active ? "opacity-100" : "opacity-0 group-hover:opacity-100"
@@ -1148,153 +1476,272 @@ function StationCard({ server, station }: { server: ServerEntry; station: Online
   );
 }
 
-/** High-density interactive track table with artist/album links, local badge, and bidirectional like. */
+/** High-density interactive track table with batch liked check, playlist add/remove, local badge, and capability-driven likes. */
 export function MusicTrackTable({
   server,
   tracks,
   numbered = false,
+  removableFromPlaylist,
 }: {
   server: ServerEntry;
   tracks: OnlineMusicTrack[];
   numbered?: boolean;
+  removableFromPlaylist?: { pluginId: string; playlistId: string };
 }) {
   const player = useMusicPlayer();
+  const platforms = useMusicPlatformMap(server);
   const fav = useSetOnlineFavorite(server);
+  const manage = useManageOnlinePlaylist(server);
+  const userLib = useOnlineUserLibrary(server, "", discoverLanguage, !!server);
   const [likedMap, setLikedMap] = useState<Record<string, boolean>>({});
+  const [pickerTrack, setPickerTrack] = useState<OnlineMusicTrack | null>(null);
   const playableTracks = useMemo(() => tracks.filter((tr) => tr.kind !== "artist"), [tracks]);
 
+  const likeQueries = useMemo(
+    () =>
+      tracks
+        .filter((tr) => !tr.liked && platforms.get(tr.pluginId)?.supportsLikeTrack && tr.externalId)
+        .map((tr) => ({ pluginId: tr.pluginId, trackId: tr.externalId })),
+    [platforms, tracks],
+  );
+  const checkedLiked = useCheckOnlineLiked(server, likeQueries, likeQueries.length > 0);
+  const checkedMap = checkedLiked.data ?? {};
+
+  const writablePlaylistsFor = (pluginId: string) =>
+    (userLib.data?.myPlaylists ?? []).filter((pl) => pl.pluginId === pluginId && !pl.fixed);
+
   return (
-    <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/80 bg-surface">
-      {tracks.map((tr, i) => {
-        const trackItemId = onlineTrackId(tr);
-        const isActive = isOnlineTrackId(player.current?.id) && player.current?.id === trackItemId;
-        const playableIdx = playableTracks.indexOf(tr);
-        const liked = likedMap[trackItemId] ?? player.onlineMeta[trackItemId]?.liked ?? tr.liked;
-        const canLike = tr.pluginId === "dev.mavio.music-qq" || tr.pluginId === "dev.mavio.music-netease";
-        return (
-          <div
-            key={`${tr.pluginId}:${tr.externalIdKey}:${tr.externalId}:${i}`}
-            className={`group flex items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-fill/65 ${
-              isActive ? "bg-fill-selected/70" : ""
-            }`}
-          >
-            {numbered && (
-              <span className="w-6 shrink-0 text-right type-footnote font-semibold text-text-tertiary tabular-nums">
-                {i + 1}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                if (playableIdx >= 0) player.playOnlineTracks(server, playableTracks, playableIdx);
-                else player.playOnlineTracks(server, [tr], 0);
-              }}
-              className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-fill"
-              aria-label={t("player.play")}
+    <>
+      <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/80 bg-surface">
+        {tracks.map((tr, i) => {
+          const trackItemId = onlineTrackId(tr);
+          const isActive = isOnlineTrackId(player.current?.id) && player.current?.id === trackItemId;
+          const playableIdx = playableTracks.indexOf(tr);
+          const checkKey = `${tr.pluginId}:${tr.externalId}`;
+          const liked = likedMap[trackItemId] ?? player.onlineMeta[trackItemId]?.liked ?? (tr.liked || !!checkedMap[checkKey]);
+          const plat = platforms.get(tr.pluginId);
+          const canLike = !!plat?.supportsLikeTrack;
+          const canAddToPlaylist = !!plat?.supportsManagePlaylists && writablePlaylistsFor(tr.pluginId).length > 0;
+          const isUnavailable = tr.unavailable && !tr.localItemId;
+
+          return (
+            <div
+              key={`${tr.pluginId}:${tr.externalIdKey}:${tr.externalId}:${i}`}
+              className={`group flex items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-fill/65 ${
+                isActive ? "bg-fill-selected/70" : ""
+              } ${isUnavailable ? "opacity-55" : ""}`}
             >
-              <Artwork src={tr.coverUrl || undefined} alt={tr.title} icon="music" className="size-11 rounded-lg" />
-              <span
-                className={`absolute inset-0 flex items-center justify-center bg-black/45 text-white transition-opacity ${
-                  isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-                }`}
-              >
-                <Icon name={isActive && player.playing ? "pause" : "play"} fill size={17} />
-              </span>
-            </button>
-
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (playableIdx >= 0) player.playOnlineTracks(server, playableTracks, playableIdx);
-                    else player.playOnlineTracks(server, [tr], 0);
-                  }}
-                  className={`truncate text-left type-callout font-semibold hover:underline ${isActive ? "text-accent-text" : ""}`}
-                >
-                  {tr.title}
-                </button>
-                {tr.localItemId && (
-                  <span className="shrink-0 rounded bg-accent/15 px-1.5 py-0.5 text-[10px] font-semibold text-accent-text">
-                    {t("music.localLossless")}
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-1 truncate type-footnote text-text-secondary">
-                {tr.artist &&
-                  (tr.artistId ? (
-                    <Link
-                      to="/music/artist/$pluginId/$artistId"
-                      params={{ pluginId: tr.pluginId, artistId: tr.artistId }}
-                      className="truncate hover:text-on-background hover:underline"
-                    >
-                      {tr.artist}
-                    </Link>
-                  ) : (
-                    <span className="truncate">{tr.artist}</span>
-                  ))}
-                {tr.album && (
-                  <>
-                    <span className="opacity-50">·</span>
-                    {tr.albumId ? (
-                      <Link
-                        to="/music/album/$pluginId/$albumId"
-                        params={{ pluginId: tr.pluginId, albumId: tr.albumId }}
-                        className="hidden truncate hover:text-on-background hover:underline sm:inline"
-                      >
-                        {tr.album}
-                      </Link>
-                    ) : (
-                      <span className="hidden truncate sm:inline">{tr.album}</span>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
-
-            {tr.durationMs > 0n && (
-              <span className="hidden shrink-0 type-caption text-text-tertiary tabular-nums md:inline">
-                {formatTrackTime(Number(tr.durationMs))}
-              </span>
-            )}
-
-            <span className="hidden shrink-0 rounded-full bg-fill px-2.5 py-0.5 type-caption text-text-secondary lg:inline-block">
-              {tr.pluginName}
-            </span>
-
-            {canLike && (
+              {numbered && (
+                <span className="w-6 shrink-0 text-right type-footnote font-semibold text-text-tertiary tabular-nums">
+                  {i + 1}
+                </span>
+              )}
               <button
                 type="button"
-                aria-label={liked ? t("music.unlike") : t("music.like")}
+                disabled={isUnavailable}
                 onClick={() => {
-                  const next = !liked;
-                  setLikedMap((m) => ({ ...m, [trackItemId]: next }));
-                  fav.mutate(
-                    { pluginId: tr.pluginId, kind: "track", id: tr.externalId, favorite: next },
-                    { onError: () => setLikedMap((m) => ({ ...m, [trackItemId]: !next })) },
+                  if (playableIdx >= 0) player.playOnlineTracks(server, playableTracks, playableIdx);
+                  else player.playOnlineTracks(server, [tr], 0);
+                }}
+                className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-fill disabled:cursor-not-allowed"
+                aria-label={t("player.play")}
+              >
+                <Artwork src={sizedMusicCover(tr.coverUrl, 100)} alt={tr.title} icon="music" className="size-11 rounded-lg" />
+                {!isUnavailable && (
+                  <span
+                    className={`absolute inset-0 flex items-center justify-center bg-black/45 text-white transition-opacity ${
+                      isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                    }`}
+                  >
+                    <Icon name={isActive && player.playing ? "pause" : "play"} fill size={17} />
+                  </span>
+                )}
+              </button>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={isUnavailable}
+                    onClick={() => {
+                      if (playableIdx >= 0) player.playOnlineTracks(server, playableTracks, playableIdx);
+                      else player.playOnlineTracks(server, [tr], 0);
+                    }}
+                    className={`truncate text-left type-callout font-semibold hover:underline disabled:cursor-not-allowed disabled:no-underline ${
+                      isActive ? "text-accent-text" : ""
+                    }`}
+                  >
+                    {tr.title}
+                  </button>
+                  {tr.localItemId && (
+                    <span className="shrink-0 rounded bg-accent/15 px-1.5 py-0.5 text-[10px] font-semibold text-accent-text">
+                      {t("music.localLossless")}
+                    </span>
+                  )}
+                  {isUnavailable && (
+                    <span className="shrink-0 rounded bg-fill px-1.5 py-0.5 text-[10px] font-medium text-text-tertiary">
+                      {t("music.unavailable")}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-1 truncate type-footnote text-text-secondary">
+                  {tr.artist &&
+                    (tr.artistId ? (
+                      <Link
+                        to="/music/artist/$pluginId/$artistId"
+                        params={{ pluginId: tr.pluginId, artistId: tr.artistId }}
+                        className="truncate hover:text-on-background hover:underline"
+                      >
+                        {tr.artist}
+                      </Link>
+                    ) : (
+                      <span className="truncate">{tr.artist}</span>
+                    ))}
+                  {tr.album && (
+                    <>
+                      <span className="opacity-50">·</span>
+                      {tr.albumId ? (
+                        <Link
+                          to="/music/album/$pluginId/$albumId"
+                          params={{ pluginId: tr.pluginId, albumId: tr.albumId }}
+                          className="hidden truncate hover:text-on-background hover:underline sm:inline"
+                        >
+                          {tr.album}
+                        </Link>
+                      ) : (
+                        <span className="hidden truncate sm:inline">{tr.album}</span>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {tr.durationMs > 0n && (
+                <span className="hidden shrink-0 type-caption text-text-tertiary tabular-nums md:inline">
+                  {formatTrackTime(Number(tr.durationMs))}
+                </span>
+              )}
+
+              <span className="hidden shrink-0 rounded-full bg-fill px-2.5 py-0.5 type-caption text-text-secondary lg:inline-block">
+                {tr.pluginName}
+              </span>
+
+              {canLike && (
+                <button
+                  type="button"
+                  aria-label={liked ? t("music.unlike") : t("music.like")}
+                  onClick={() => {
+                    const next = !liked;
+                    setLikedMap((m) => ({ ...m, [trackItemId]: next }));
+                    fav.mutate(
+                      { pluginId: tr.pluginId, kind: "track", id: tr.externalId, favorite: next },
+                      {
+                        onError: (err) => {
+                          setLikedMap((m) => ({ ...m, [trackItemId]: !next }));
+                          if (isUnauthenticated(err)) player.promptPlatformSignIn(server, tr.pluginId);
+                        },
+                      },
+                    );
+                  }}
+                  className={`flex size-8 shrink-0 items-center justify-center rounded-full transition hover:bg-fill ${
+                    liked ? "text-danger" : "text-text-tertiary opacity-60 hover:opacity-100"
+                  }`}
+                >
+                  <Icon name="favorite" fill={liked} size={15} />
+                </button>
+              )}
+
+              {canAddToPlaylist && (
+                <button
+                  type="button"
+                  onClick={() => setPickerTrack(tr)}
+                  aria-label={t("music.addToPlaylist")}
+                  title={t("music.addToPlaylist")}
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full text-text-secondary opacity-70 hover:bg-fill hover:text-on-background hover:opacity-100"
+                >
+                  <Icon name="playlists" size={15} />
+                </button>
+              )}
+
+              {removableFromPlaylist && removableFromPlaylist.pluginId === tr.pluginId && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    manage.mutate(
+                      {
+                        pluginId: removableFromPlaylist.pluginId,
+                        action: "remove_tracks",
+                        playlistId: removableFromPlaylist.playlistId,
+                        trackIds: [tr.externalId],
+                      },
+                      {
+                        onError: (err) => {
+                          if (isUnauthenticated(err)) player.promptPlatformSignIn(server, tr.pluginId);
+                        },
+                      },
+                    )
+                  }
+                  aria-label={t("music.removeFromPlaylist")}
+                  title={t("music.removeFromPlaylist")}
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full text-text-tertiary opacity-0 transition hover:bg-fill hover:text-danger group-hover:opacity-100"
+                >
+                  <Icon name="close" size={14} />
+                </button>
+              )}
+
+              <button
+                type="button"
+                disabled={isUnavailable}
+                onClick={() => player.enqueueOnline(server, [tr])}
+                aria-label={t("music.queue")}
+                title={t("music.queue")}
+                className="flex size-8 shrink-0 items-center justify-center rounded-full text-text-secondary hover:bg-fill hover:text-on-background disabled:opacity-30"
+              >
+                <Icon name="add" size={16} />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+
+      {pickerTrack && (
+        <Sheet title={t("music.addToPlaylist")} onClose={() => setPickerTrack(null)}>
+          <div className="flex flex-col gap-1.5">
+            {writablePlaylistsFor(pickerTrack.pluginId).map((pl) => (
+              <button
+                key={`${pl.pluginId}:${pl.id}`}
+                type="button"
+                disabled={manage.isPending}
+                onClick={() => {
+                  manage.mutate(
+                    {
+                      pluginId: pl.pluginId,
+                      action: "add_tracks",
+                      playlistId: pl.id,
+                      trackIds: [pickerTrack.externalId],
+                    },
+                    {
+                      onSuccess: () => setPickerTrack(null),
+                      onError: (err) => {
+                        setPickerTrack(null);
+                        if (isUnauthenticated(err)) player.promptPlatformSignIn(server, pl.pluginId);
+                      },
+                    },
                   );
                 }}
-                className={`flex size-8 shrink-0 items-center justify-center rounded-full transition hover:bg-fill ${
-                  liked ? "text-danger" : "text-text-tertiary opacity-60 hover:opacity-100"
-                }`}
+                className="flex items-center gap-3 rounded-xl px-3 py-2 text-left transition hover:bg-fill"
               >
-                <Icon name="favorite" fill={liked} size={15} />
+                <Artwork src={sizedMusicCover(pl.imageUrl, 80)} alt={pl.name} icon="playlists" className="size-10 shrink-0 rounded-lg" />
+                <div className="min-w-0 flex-1">
+                  <div className="truncate type-callout font-semibold">{pl.name}</div>
+                  <div className="truncate type-caption text-text-secondary">{pl.pluginName}</div>
+                </div>
               </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => player.enqueueOnline(server, [tr])}
-              aria-label={t("music.queue")}
-              title={t("music.queue")}
-              className="flex size-8 shrink-0 items-center justify-center rounded-full text-text-secondary hover:bg-fill hover:text-on-background"
-            >
-              <Icon name="add" size={16} />
-            </button>
+            ))}
           </div>
-        );
-      })}
-    </div>
+        </Sheet>
+      )}
+    </>
   );
 }
 

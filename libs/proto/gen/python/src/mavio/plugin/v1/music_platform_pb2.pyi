@@ -6,6 +6,75 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 
 DESCRIPTOR: _descriptor.FileDescriptor
 
+class MusicHeaderRule(_message.Message):
+    __slots__ = ("hosts", "kinds", "headers")
+    class HeadersEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: str
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
+    HOSTS_FIELD_NUMBER: _ClassVar[int]
+    KINDS_FIELD_NUMBER: _ClassVar[int]
+    HEADERS_FIELD_NUMBER: _ClassVar[int]
+    hosts: _containers.RepeatedScalarFieldContainer[str]
+    kinds: _containers.RepeatedScalarFieldContainer[str]
+    headers: _containers.ScalarMap[str, str]
+    def __init__(self, hosts: _Optional[_Iterable[str]] = ..., kinds: _Optional[_Iterable[str]] = ..., headers: _Optional[_Mapping[str, str]] = ...) -> None: ...
+
+class MusicPlatformCapabilities(_message.Message):
+    __slots__ = ("daily_picks", "browse", "search_kinds", "album", "artist", "playlist", "user_library", "stations", "comments", "like_track", "save_album", "follow_artist", "save_playlist", "manage_playlists", "post_comment", "like_comment", "stream", "request_headers")
+    DAILY_PICKS_FIELD_NUMBER: _ClassVar[int]
+    BROWSE_FIELD_NUMBER: _ClassVar[int]
+    SEARCH_KINDS_FIELD_NUMBER: _ClassVar[int]
+    ALBUM_FIELD_NUMBER: _ClassVar[int]
+    ARTIST_FIELD_NUMBER: _ClassVar[int]
+    PLAYLIST_FIELD_NUMBER: _ClassVar[int]
+    USER_LIBRARY_FIELD_NUMBER: _ClassVar[int]
+    STATIONS_FIELD_NUMBER: _ClassVar[int]
+    COMMENTS_FIELD_NUMBER: _ClassVar[int]
+    LIKE_TRACK_FIELD_NUMBER: _ClassVar[int]
+    SAVE_ALBUM_FIELD_NUMBER: _ClassVar[int]
+    FOLLOW_ARTIST_FIELD_NUMBER: _ClassVar[int]
+    SAVE_PLAYLIST_FIELD_NUMBER: _ClassVar[int]
+    MANAGE_PLAYLISTS_FIELD_NUMBER: _ClassVar[int]
+    POST_COMMENT_FIELD_NUMBER: _ClassVar[int]
+    LIKE_COMMENT_FIELD_NUMBER: _ClassVar[int]
+    STREAM_FIELD_NUMBER: _ClassVar[int]
+    REQUEST_HEADERS_FIELD_NUMBER: _ClassVar[int]
+    daily_picks: bool
+    browse: bool
+    search_kinds: _containers.RepeatedScalarFieldContainer[str]
+    album: bool
+    artist: bool
+    playlist: bool
+    user_library: bool
+    stations: bool
+    comments: bool
+    like_track: bool
+    save_album: bool
+    follow_artist: bool
+    save_playlist: bool
+    manage_playlists: bool
+    post_comment: bool
+    like_comment: bool
+    stream: bool
+    request_headers: _containers.RepeatedCompositeFieldContainer[MusicHeaderRule]
+    def __init__(self, daily_picks: _Optional[bool] = ..., browse: _Optional[bool] = ..., search_kinds: _Optional[_Iterable[str]] = ..., album: _Optional[bool] = ..., artist: _Optional[bool] = ..., playlist: _Optional[bool] = ..., user_library: _Optional[bool] = ..., stations: _Optional[bool] = ..., comments: _Optional[bool] = ..., like_track: _Optional[bool] = ..., save_album: _Optional[bool] = ..., follow_artist: _Optional[bool] = ..., save_playlist: _Optional[bool] = ..., manage_playlists: _Optional[bool] = ..., post_comment: _Optional[bool] = ..., like_comment: _Optional[bool] = ..., stream: _Optional[bool] = ..., request_headers: _Optional[_Iterable[_Union[MusicHeaderRule, _Mapping]]] = ...) -> None: ...
+
+class MusicLink(_message.Message):
+    __slots__ = ("title", "subtitle", "image_url", "page")
+    TITLE_FIELD_NUMBER: _ClassVar[int]
+    SUBTITLE_FIELD_NUMBER: _ClassVar[int]
+    IMAGE_URL_FIELD_NUMBER: _ClassVar[int]
+    PAGE_FIELD_NUMBER: _ClassVar[int]
+    title: str
+    subtitle: str
+    image_url: str
+    page: str
+    def __init__(self, title: _Optional[str] = ..., subtitle: _Optional[str] = ..., image_url: _Optional[str] = ..., page: _Optional[str] = ...) -> None: ...
+
 class MusicArtistRef(_message.Message):
     __slots__ = ("id", "name", "image_url", "following", "bio")
     ID_FIELD_NUMBER: _ClassVar[int]
@@ -101,7 +170,7 @@ class MusicStationRef(_message.Message):
     def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., description: _Optional[str] = ..., image_url: _Optional[str] = ...) -> None: ...
 
 class MusicSection(_message.Message):
-    __slots__ = ("id", "title", "subtitle", "kind", "tracks", "albums", "artists", "playlists", "stations")
+    __slots__ = ("id", "title", "subtitle", "kind", "tracks", "albums", "artists", "playlists", "stations", "more_page", "links", "empty_message")
     ID_FIELD_NUMBER: _ClassVar[int]
     TITLE_FIELD_NUMBER: _ClassVar[int]
     SUBTITLE_FIELD_NUMBER: _ClassVar[int]
@@ -111,6 +180,9 @@ class MusicSection(_message.Message):
     ARTISTS_FIELD_NUMBER: _ClassVar[int]
     PLAYLISTS_FIELD_NUMBER: _ClassVar[int]
     STATIONS_FIELD_NUMBER: _ClassVar[int]
+    MORE_PAGE_FIELD_NUMBER: _ClassVar[int]
+    LINKS_FIELD_NUMBER: _ClassVar[int]
+    EMPTY_MESSAGE_FIELD_NUMBER: _ClassVar[int]
     id: str
     title: str
     subtitle: str
@@ -120,7 +192,10 @@ class MusicSection(_message.Message):
     artists: _containers.RepeatedCompositeFieldContainer[MusicArtistRef]
     playlists: _containers.RepeatedCompositeFieldContainer[MusicPlaylistRef]
     stations: _containers.RepeatedCompositeFieldContainer[MusicStationRef]
-    def __init__(self, id: _Optional[str] = ..., title: _Optional[str] = ..., subtitle: _Optional[str] = ..., kind: _Optional[str] = ..., tracks: _Optional[_Iterable[_Union[MusicTrack, _Mapping]]] = ..., albums: _Optional[_Iterable[_Union[MusicAlbumRef, _Mapping]]] = ..., artists: _Optional[_Iterable[_Union[MusicArtistRef, _Mapping]]] = ..., playlists: _Optional[_Iterable[_Union[MusicPlaylistRef, _Mapping]]] = ..., stations: _Optional[_Iterable[_Union[MusicStationRef, _Mapping]]] = ...) -> None: ...
+    more_page: str
+    links: _containers.RepeatedCompositeFieldContainer[MusicLink]
+    empty_message: str
+    def __init__(self, id: _Optional[str] = ..., title: _Optional[str] = ..., subtitle: _Optional[str] = ..., kind: _Optional[str] = ..., tracks: _Optional[_Iterable[_Union[MusicTrack, _Mapping]]] = ..., albums: _Optional[_Iterable[_Union[MusicAlbumRef, _Mapping]]] = ..., artists: _Optional[_Iterable[_Union[MusicArtistRef, _Mapping]]] = ..., playlists: _Optional[_Iterable[_Union[MusicPlaylistRef, _Mapping]]] = ..., stations: _Optional[_Iterable[_Union[MusicStationRef, _Mapping]]] = ..., more_page: _Optional[str] = ..., links: _Optional[_Iterable[_Union[MusicLink, _Mapping]]] = ..., empty_message: _Optional[str] = ...) -> None: ...
 
 class MusicComment(_message.Message):
     __slots__ = ("id", "author", "avatar_url", "text", "time_ms", "likes", "liked", "hot")
@@ -142,6 +217,16 @@ class MusicComment(_message.Message):
     hot: bool
     def __init__(self, id: _Optional[str] = ..., author: _Optional[str] = ..., avatar_url: _Optional[str] = ..., text: _Optional[str] = ..., time_ms: _Optional[int] = ..., likes: _Optional[int] = ..., liked: _Optional[bool] = ..., hot: _Optional[bool] = ...) -> None: ...
 
+class GetMusicCapabilitiesRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class GetMusicCapabilitiesResponse(_message.Message):
+    __slots__ = ("capabilities",)
+    CAPABILITIES_FIELD_NUMBER: _ClassVar[int]
+    capabilities: MusicPlatformCapabilities
+    def __init__(self, capabilities: _Optional[_Union[MusicPlatformCapabilities, _Mapping]] = ...) -> None: ...
+
 class GetMusicHomeRequest(_message.Message):
     __slots__ = ("language",)
     LANGUAGE_FIELD_NUMBER: _ClassVar[int]
@@ -153,6 +238,28 @@ class GetMusicHomeResponse(_message.Message):
     SECTIONS_FIELD_NUMBER: _ClassVar[int]
     sections: _containers.RepeatedCompositeFieldContainer[MusicSection]
     def __init__(self, sections: _Optional[_Iterable[_Union[MusicSection, _Mapping]]] = ...) -> None: ...
+
+class GetMusicBrowseRequest(_message.Message):
+    __slots__ = ("page", "language")
+    PAGE_FIELD_NUMBER: _ClassVar[int]
+    LANGUAGE_FIELD_NUMBER: _ClassVar[int]
+    page: str
+    language: str
+    def __init__(self, page: _Optional[str] = ..., language: _Optional[str] = ...) -> None: ...
+
+class GetMusicBrowseResponse(_message.Message):
+    __slots__ = ("title", "subtitle", "image_url", "description", "sections")
+    TITLE_FIELD_NUMBER: _ClassVar[int]
+    SUBTITLE_FIELD_NUMBER: _ClassVar[int]
+    IMAGE_URL_FIELD_NUMBER: _ClassVar[int]
+    DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
+    SECTIONS_FIELD_NUMBER: _ClassVar[int]
+    title: str
+    subtitle: str
+    image_url: str
+    description: str
+    sections: _containers.RepeatedCompositeFieldContainer[MusicSection]
+    def __init__(self, title: _Optional[str] = ..., subtitle: _Optional[str] = ..., image_url: _Optional[str] = ..., description: _Optional[str] = ..., sections: _Optional[_Iterable[_Union[MusicSection, _Mapping]]] = ...) -> None: ...
 
 class SearchMusicPlatformRequest(_message.Message):
     __slots__ = ("query", "kind", "offset", "limit", "language")
@@ -307,6 +414,73 @@ class SetMusicFavoriteResponse(_message.Message):
     FAVORITE_FIELD_NUMBER: _ClassVar[int]
     favorite: bool
     def __init__(self, favorite: _Optional[bool] = ...) -> None: ...
+
+class CheckMusicLikedRequest(_message.Message):
+    __slots__ = ("track_ids",)
+    TRACK_IDS_FIELD_NUMBER: _ClassVar[int]
+    track_ids: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, track_ids: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class CheckMusicLikedResponse(_message.Message):
+    __slots__ = ("liked",)
+    class LikedEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: bool
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[bool] = ...) -> None: ...
+    LIKED_FIELD_NUMBER: _ClassVar[int]
+    liked: _containers.ScalarMap[str, bool]
+    def __init__(self, liked: _Optional[_Mapping[str, bool]] = ...) -> None: ...
+
+class ManageMusicPlaylistRequest(_message.Message):
+    __slots__ = ("action", "playlist_id", "name", "track_ids")
+    ACTION_FIELD_NUMBER: _ClassVar[int]
+    PLAYLIST_ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    TRACK_IDS_FIELD_NUMBER: _ClassVar[int]
+    action: str
+    playlist_id: str
+    name: str
+    track_ids: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, action: _Optional[str] = ..., playlist_id: _Optional[str] = ..., name: _Optional[str] = ..., track_ids: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class ManageMusicPlaylistResponse(_message.Message):
+    __slots__ = ("playlist",)
+    PLAYLIST_FIELD_NUMBER: _ClassVar[int]
+    playlist: MusicPlaylistRef
+    def __init__(self, playlist: _Optional[_Union[MusicPlaylistRef, _Mapping]] = ...) -> None: ...
+
+class PostMusicCommentRequest(_message.Message):
+    __slots__ = ("track_id", "text")
+    TRACK_ID_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    track_id: str
+    text: str
+    def __init__(self, track_id: _Optional[str] = ..., text: _Optional[str] = ...) -> None: ...
+
+class PostMusicCommentResponse(_message.Message):
+    __slots__ = ("comment",)
+    COMMENT_FIELD_NUMBER: _ClassVar[int]
+    comment: MusicComment
+    def __init__(self, comment: _Optional[_Union[MusicComment, _Mapping]] = ...) -> None: ...
+
+class LikeMusicCommentRequest(_message.Message):
+    __slots__ = ("track_id", "comment_id", "like")
+    TRACK_ID_FIELD_NUMBER: _ClassVar[int]
+    COMMENT_ID_FIELD_NUMBER: _ClassVar[int]
+    LIKE_FIELD_NUMBER: _ClassVar[int]
+    track_id: str
+    comment_id: str
+    like: bool
+    def __init__(self, track_id: _Optional[str] = ..., comment_id: _Optional[str] = ..., like: _Optional[bool] = ...) -> None: ...
+
+class LikeMusicCommentResponse(_message.Message):
+    __slots__ = ("liked",)
+    LIKED_FIELD_NUMBER: _ClassVar[int]
+    liked: bool
+    def __init__(self, liked: _Optional[bool] = ...) -> None: ...
 
 class GetMusicStreamRequest(_message.Message):
     __slots__ = ("track_id", "quality")

@@ -24,9 +24,15 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
+	// MusicPlatformServiceGetMusicCapabilitiesProcedure is the procedure name of the
+	// MusicPlatformService's GetMusicCapabilities RPC.
+	MusicPlatformServiceGetMusicCapabilitiesProcedure = "/mavio.plugin.v1.MusicPlatformService/GetMusicCapabilities"
 	// MusicPlatformServiceGetMusicHomeProcedure is the procedure name of the MusicPlatformService's
 	// GetMusicHome RPC.
 	MusicPlatformServiceGetMusicHomeProcedure = "/mavio.plugin.v1.MusicPlatformService/GetMusicHome"
+	// MusicPlatformServiceGetMusicBrowseProcedure is the procedure name of the MusicPlatformService's
+	// GetMusicBrowse RPC.
+	MusicPlatformServiceGetMusicBrowseProcedure = "/mavio.plugin.v1.MusicPlatformService/GetMusicBrowse"
 	// MusicPlatformServiceSearchMusicPlatformProcedure is the procedure name of the
 	// MusicPlatformService's SearchMusicPlatform RPC.
 	MusicPlatformServiceSearchMusicPlatformProcedure = "/mavio.plugin.v1.MusicPlatformService/SearchMusicPlatform"
@@ -51,17 +57,45 @@ const (
 	// MusicPlatformServiceSetMusicFavoriteProcedure is the procedure name of the MusicPlatformService's
 	// SetMusicFavorite RPC.
 	MusicPlatformServiceSetMusicFavoriteProcedure = "/mavio.plugin.v1.MusicPlatformService/SetMusicFavorite"
+	// MusicPlatformServiceCheckMusicLikedProcedure is the procedure name of the MusicPlatformService's
+	// CheckMusicLiked RPC.
+	MusicPlatformServiceCheckMusicLikedProcedure = "/mavio.plugin.v1.MusicPlatformService/CheckMusicLiked"
+	// MusicPlatformServiceManageMusicPlaylistProcedure is the procedure name of the
+	// MusicPlatformService's ManageMusicPlaylist RPC.
+	MusicPlatformServiceManageMusicPlaylistProcedure = "/mavio.plugin.v1.MusicPlatformService/ManageMusicPlaylist"
+	// MusicPlatformServicePostMusicCommentProcedure is the procedure name of the MusicPlatformService's
+	// PostMusicComment RPC.
+	MusicPlatformServicePostMusicCommentProcedure = "/mavio.plugin.v1.MusicPlatformService/PostMusicComment"
+	// MusicPlatformServiceLikeMusicCommentProcedure is the procedure name of the MusicPlatformService's
+	// LikeMusicComment RPC.
+	MusicPlatformServiceLikeMusicCommentProcedure = "/mavio.plugin.v1.MusicPlatformService/LikeMusicComment"
 	// MusicPlatformServiceGetMusicStreamProcedure is the procedure name of the MusicPlatformService's
 	// GetMusicStream RPC.
 	MusicPlatformServiceGetMusicStreamProcedure = "/mavio.plugin.v1.MusicPlatformService/GetMusicStream"
 )
 
 var (
+	musicPlatformServiceGetMusicCapabilitiesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_music_platform_proto.Services().ByName("MusicPlatformService").Methods().ByName("GetMusicCapabilities"),
+			Procedure:        MusicPlatformServiceGetMusicCapabilitiesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 	musicPlatformServiceGetMusicHomeSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType:       connect.StreamTypeUnary,
 			Schema:           v1.File_mavio_plugin_v1_music_platform_proto.Services().ByName("MusicPlatformService").Methods().ByName("GetMusicHome"),
 			Procedure:        MusicPlatformServiceGetMusicHomeProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicPlatformServiceGetMusicBrowseSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_music_platform_proto.Services().ByName("MusicPlatformService").Methods().ByName("GetMusicBrowse"),
+			Procedure:        MusicPlatformServiceGetMusicBrowseProcedure,
 			IdempotencyLevel: connect.IdempotencyNoSideEffects,
 		}
 	})
@@ -128,6 +162,35 @@ var (
 			Procedure:  MusicPlatformServiceSetMusicFavoriteProcedure,
 		}
 	})
+	musicPlatformServiceCheckMusicLikedSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_music_platform_proto.Services().ByName("MusicPlatformService").Methods().ByName("CheckMusicLiked"),
+			Procedure:        MusicPlatformServiceCheckMusicLikedProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicPlatformServiceManageMusicPlaylistSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_music_platform_proto.Services().ByName("MusicPlatformService").Methods().ByName("ManageMusicPlaylist"),
+			Procedure:  MusicPlatformServiceManageMusicPlaylistProcedure,
+		}
+	})
+	musicPlatformServicePostMusicCommentSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_music_platform_proto.Services().ByName("MusicPlatformService").Methods().ByName("PostMusicComment"),
+			Procedure:  MusicPlatformServicePostMusicCommentProcedure,
+		}
+	})
+	musicPlatformServiceLikeMusicCommentSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_music_platform_proto.Services().ByName("MusicPlatformService").Methods().ByName("LikeMusicComment"),
+			Procedure:  MusicPlatformServiceLikeMusicCommentProcedure,
+		}
+	})
 	musicPlatformServiceGetMusicStreamSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType:       connect.StreamTypeUnary,
@@ -140,7 +203,9 @@ var (
 
 // MusicPlatformServiceClient is a client for the mavio.plugin.v1.MusicPlatformService service.
 type MusicPlatformServiceClient interface {
+	GetMusicCapabilities(context.Context, *v1.GetMusicCapabilitiesRequest) (*v1.GetMusicCapabilitiesResponse, error)
 	GetMusicHome(context.Context, *v1.GetMusicHomeRequest) (*v1.GetMusicHomeResponse, error)
+	GetMusicBrowse(context.Context, *v1.GetMusicBrowseRequest) (*v1.GetMusicBrowseResponse, error)
 	SearchMusicPlatform(context.Context, *v1.SearchMusicPlatformRequest) (*v1.SearchMusicPlatformResponse, error)
 	GetMusicAlbum(context.Context, *v1.GetMusicAlbumRequest) (*v1.GetMusicAlbumResponse, error)
 	GetMusicArtist(context.Context, *v1.GetMusicArtistRequest) (*v1.GetMusicArtistResponse, error)
@@ -149,6 +214,10 @@ type MusicPlatformServiceClient interface {
 	GetMusicStationTracks(context.Context, *v1.GetMusicStationTracksRequest) (*v1.GetMusicStationTracksResponse, error)
 	GetMusicTrackComments(context.Context, *v1.GetMusicTrackCommentsRequest) (*v1.GetMusicTrackCommentsResponse, error)
 	SetMusicFavorite(context.Context, *v1.SetMusicFavoriteRequest) (*v1.SetMusicFavoriteResponse, error)
+	CheckMusicLiked(context.Context, *v1.CheckMusicLikedRequest) (*v1.CheckMusicLikedResponse, error)
+	ManageMusicPlaylist(context.Context, *v1.ManageMusicPlaylistRequest) (*v1.ManageMusicPlaylistResponse, error)
+	PostMusicComment(context.Context, *v1.PostMusicCommentRequest) (*v1.PostMusicCommentResponse, error)
+	LikeMusicComment(context.Context, *v1.LikeMusicCommentRequest) (*v1.LikeMusicCommentResponse, error)
 	GetMusicStream(context.Context, *v1.GetMusicStreamRequest) (*v1.GetMusicStreamResponse, error)
 }
 
@@ -161,7 +230,9 @@ func NewMusicPlatformServiceClient(client *connect.Client) MusicPlatformServiceC
 // MusicPlatformServiceHandler is an implementation of the mavio.plugin.v1.MusicPlatformService
 // service.
 type MusicPlatformServiceHandler interface {
+	GetMusicCapabilities(context.Context, *v1.GetMusicCapabilitiesRequest) (*v1.GetMusicCapabilitiesResponse, error)
 	GetMusicHome(context.Context, *v1.GetMusicHomeRequest) (*v1.GetMusicHomeResponse, error)
+	GetMusicBrowse(context.Context, *v1.GetMusicBrowseRequest) (*v1.GetMusicBrowseResponse, error)
 	SearchMusicPlatform(context.Context, *v1.SearchMusicPlatformRequest) (*v1.SearchMusicPlatformResponse, error)
 	GetMusicAlbum(context.Context, *v1.GetMusicAlbumRequest) (*v1.GetMusicAlbumResponse, error)
 	GetMusicArtist(context.Context, *v1.GetMusicArtistRequest) (*v1.GetMusicArtistResponse, error)
@@ -170,6 +241,10 @@ type MusicPlatformServiceHandler interface {
 	GetMusicStationTracks(context.Context, *v1.GetMusicStationTracksRequest) (*v1.GetMusicStationTracksResponse, error)
 	GetMusicTrackComments(context.Context, *v1.GetMusicTrackCommentsRequest) (*v1.GetMusicTrackCommentsResponse, error)
 	SetMusicFavorite(context.Context, *v1.SetMusicFavoriteRequest) (*v1.SetMusicFavoriteResponse, error)
+	CheckMusicLiked(context.Context, *v1.CheckMusicLikedRequest) (*v1.CheckMusicLikedResponse, error)
+	ManageMusicPlaylist(context.Context, *v1.ManageMusicPlaylistRequest) (*v1.ManageMusicPlaylistResponse, error)
+	PostMusicComment(context.Context, *v1.PostMusicCommentRequest) (*v1.PostMusicCommentResponse, error)
+	LikeMusicComment(context.Context, *v1.LikeMusicCommentRequest) (*v1.LikeMusicCommentResponse, error)
 	GetMusicStream(context.Context, *v1.GetMusicStreamRequest) (*v1.GetMusicStreamResponse, error)
 }
 
@@ -178,7 +253,9 @@ type MusicPlatformServiceHandler interface {
 func RegisterMusicPlatformServiceHandler(server *connect.Server, svc MusicPlatformServiceHandler) {
 	adapter := musicPlatformServiceHandler{svc: svc}
 	server.Register(
+		connect.Method{Spec: musicPlatformServiceGetMusicCapabilitiesSpec(), Handler: adapter.getMusicCapabilities},
 		connect.Method{Spec: musicPlatformServiceGetMusicHomeSpec(), Handler: adapter.getMusicHome},
+		connect.Method{Spec: musicPlatformServiceGetMusicBrowseSpec(), Handler: adapter.getMusicBrowse},
 		connect.Method{Spec: musicPlatformServiceSearchMusicPlatformSpec(), Handler: adapter.searchMusicPlatform},
 		connect.Method{Spec: musicPlatformServiceGetMusicAlbumSpec(), Handler: adapter.getMusicAlbum},
 		connect.Method{Spec: musicPlatformServiceGetMusicArtistSpec(), Handler: adapter.getMusicArtist},
@@ -187,6 +264,10 @@ func RegisterMusicPlatformServiceHandler(server *connect.Server, svc MusicPlatfo
 		connect.Method{Spec: musicPlatformServiceGetMusicStationTracksSpec(), Handler: adapter.getMusicStationTracks},
 		connect.Method{Spec: musicPlatformServiceGetMusicTrackCommentsSpec(), Handler: adapter.getMusicTrackComments},
 		connect.Method{Spec: musicPlatformServiceSetMusicFavoriteSpec(), Handler: adapter.setMusicFavorite},
+		connect.Method{Spec: musicPlatformServiceCheckMusicLikedSpec(), Handler: adapter.checkMusicLiked},
+		connect.Method{Spec: musicPlatformServiceManageMusicPlaylistSpec(), Handler: adapter.manageMusicPlaylist},
+		connect.Method{Spec: musicPlatformServicePostMusicCommentSpec(), Handler: adapter.postMusicComment},
+		connect.Method{Spec: musicPlatformServiceLikeMusicCommentSpec(), Handler: adapter.likeMusicComment},
 		connect.Method{Spec: musicPlatformServiceGetMusicStreamSpec(), Handler: adapter.getMusicStream},
 	)
 }
@@ -194,8 +275,16 @@ func RegisterMusicPlatformServiceHandler(server *connect.Server, svc MusicPlatfo
 // UnimplementedMusicPlatformServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedMusicPlatformServiceHandler struct{}
 
+func (UnimplementedMusicPlatformServiceHandler) GetMusicCapabilities(context.Context, *v1.GetMusicCapabilitiesRequest) (*v1.GetMusicCapabilitiesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.MusicPlatformService.GetMusicCapabilities is not implemented")
+}
+
 func (UnimplementedMusicPlatformServiceHandler) GetMusicHome(context.Context, *v1.GetMusicHomeRequest) (*v1.GetMusicHomeResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.MusicPlatformService.GetMusicHome is not implemented")
+}
+
+func (UnimplementedMusicPlatformServiceHandler) GetMusicBrowse(context.Context, *v1.GetMusicBrowseRequest) (*v1.GetMusicBrowseResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.MusicPlatformService.GetMusicBrowse is not implemented")
 }
 
 func (UnimplementedMusicPlatformServiceHandler) SearchMusicPlatform(context.Context, *v1.SearchMusicPlatformRequest) (*v1.SearchMusicPlatformResponse, error) {
@@ -230,6 +319,22 @@ func (UnimplementedMusicPlatformServiceHandler) SetMusicFavorite(context.Context
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.MusicPlatformService.SetMusicFavorite is not implemented")
 }
 
+func (UnimplementedMusicPlatformServiceHandler) CheckMusicLiked(context.Context, *v1.CheckMusicLikedRequest) (*v1.CheckMusicLikedResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.MusicPlatformService.CheckMusicLiked is not implemented")
+}
+
+func (UnimplementedMusicPlatformServiceHandler) ManageMusicPlaylist(context.Context, *v1.ManageMusicPlaylistRequest) (*v1.ManageMusicPlaylistResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.MusicPlatformService.ManageMusicPlaylist is not implemented")
+}
+
+func (UnimplementedMusicPlatformServiceHandler) PostMusicComment(context.Context, *v1.PostMusicCommentRequest) (*v1.PostMusicCommentResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.MusicPlatformService.PostMusicComment is not implemented")
+}
+
+func (UnimplementedMusicPlatformServiceHandler) LikeMusicComment(context.Context, *v1.LikeMusicCommentRequest) (*v1.LikeMusicCommentResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.MusicPlatformService.LikeMusicComment is not implemented")
+}
+
 func (UnimplementedMusicPlatformServiceHandler) GetMusicStream(context.Context, *v1.GetMusicStreamRequest) (*v1.GetMusicStreamResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.MusicPlatformService.GetMusicStream is not implemented")
 }
@@ -238,9 +343,25 @@ type musicPlatformServiceClient struct {
 	client *connect.Client
 }
 
+func (c *musicPlatformServiceClient) GetMusicCapabilities(ctx context.Context, req *v1.GetMusicCapabilitiesRequest) (*v1.GetMusicCapabilitiesResponse, error) {
+	var res v1.GetMusicCapabilitiesResponse
+	if err := c.client.CallUnary(ctx, musicPlatformServiceGetMusicCapabilitiesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
 func (c *musicPlatformServiceClient) GetMusicHome(ctx context.Context, req *v1.GetMusicHomeRequest) (*v1.GetMusicHomeResponse, error) {
 	var res v1.GetMusicHomeResponse
 	if err := c.client.CallUnary(ctx, musicPlatformServiceGetMusicHomeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicPlatformServiceClient) GetMusicBrowse(ctx context.Context, req *v1.GetMusicBrowseRequest) (*v1.GetMusicBrowseResponse, error) {
+	var res v1.GetMusicBrowseResponse
+	if err := c.client.CallUnary(ctx, musicPlatformServiceGetMusicBrowseSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -310,6 +431,38 @@ func (c *musicPlatformServiceClient) SetMusicFavorite(ctx context.Context, req *
 	return &res, nil
 }
 
+func (c *musicPlatformServiceClient) CheckMusicLiked(ctx context.Context, req *v1.CheckMusicLikedRequest) (*v1.CheckMusicLikedResponse, error) {
+	var res v1.CheckMusicLikedResponse
+	if err := c.client.CallUnary(ctx, musicPlatformServiceCheckMusicLikedSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicPlatformServiceClient) ManageMusicPlaylist(ctx context.Context, req *v1.ManageMusicPlaylistRequest) (*v1.ManageMusicPlaylistResponse, error) {
+	var res v1.ManageMusicPlaylistResponse
+	if err := c.client.CallUnary(ctx, musicPlatformServiceManageMusicPlaylistSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicPlatformServiceClient) PostMusicComment(ctx context.Context, req *v1.PostMusicCommentRequest) (*v1.PostMusicCommentResponse, error) {
+	var res v1.PostMusicCommentResponse
+	if err := c.client.CallUnary(ctx, musicPlatformServicePostMusicCommentSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicPlatformServiceClient) LikeMusicComment(ctx context.Context, req *v1.LikeMusicCommentRequest) (*v1.LikeMusicCommentResponse, error) {
+	var res v1.LikeMusicCommentResponse
+	if err := c.client.CallUnary(ctx, musicPlatformServiceLikeMusicCommentSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
 func (c *musicPlatformServiceClient) GetMusicStream(ctx context.Context, req *v1.GetMusicStreamRequest) (*v1.GetMusicStreamResponse, error) {
 	var res v1.GetMusicStreamResponse
 	if err := c.client.CallUnary(ctx, musicPlatformServiceGetMusicStreamSpec(), req, &res); err != nil {
@@ -320,12 +473,36 @@ func (c *musicPlatformServiceClient) GetMusicStream(ctx context.Context, req *v1
 
 type musicPlatformServiceHandler struct{ svc MusicPlatformServiceHandler }
 
+func (h musicPlatformServiceHandler) getMusicCapabilities(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetMusicCapabilitiesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetMusicCapabilities(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
 func (h musicPlatformServiceHandler) getMusicHome(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
 	var req v1.GetMusicHomeRequest
 	if err := stream.Receive(&req); err != nil {
 		return err
 	}
 	res, err := h.svc.GetMusicHome(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicPlatformServiceHandler) getMusicBrowse(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetMusicBrowseRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetMusicBrowse(ctx, &req)
 	if err != nil {
 		return err
 	}
@@ -422,6 +599,54 @@ func (h musicPlatformServiceHandler) setMusicFavorite(ctx context.Context, _ con
 		return err
 	}
 	res, err := h.svc.SetMusicFavorite(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicPlatformServiceHandler) checkMusicLiked(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CheckMusicLikedRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CheckMusicLiked(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicPlatformServiceHandler) manageMusicPlaylist(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ManageMusicPlaylistRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ManageMusicPlaylist(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicPlatformServiceHandler) postMusicComment(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.PostMusicCommentRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.PostMusicComment(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicPlatformServiceHandler) likeMusicComment(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.LikeMusicCommentRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.LikeMusicComment(ctx, &req)
 	if err != nil {
 		return err
 	}

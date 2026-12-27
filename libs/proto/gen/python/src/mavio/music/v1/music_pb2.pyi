@@ -656,20 +656,48 @@ class ResolveOnlineTrackResponse(_message.Message):
     def __init__(self, stream_path: _Optional[str] = ..., source_name: _Optional[str] = ..., lyrics: _Optional[_Union[_item_pb2.GetLyricsResponse, _Mapping]] = ..., quality: _Optional[str] = ..., bitrate_kbps: _Optional[int] = ..., local_item_id: _Optional[str] = ...) -> None: ...
 
 class OnlineMusicPlatform(_message.Message):
-    __slots__ = ("plugin_id", "name", "signed_in", "supports_comments", "supports_favorites", "supports_user_library")
+    __slots__ = ("plugin_id", "name", "signed_in", "supports_comments", "supports_favorites", "supports_user_library", "supports_browse", "supports_like_track", "supports_save_album", "supports_follow_artist", "supports_save_playlist", "supports_manage_playlists", "supports_post_comment", "supports_like_comment", "search_kinds", "supports_daily_picks", "supports_stations", "supports_album", "supports_artist", "supports_playlist")
     PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     SIGNED_IN_FIELD_NUMBER: _ClassVar[int]
     SUPPORTS_COMMENTS_FIELD_NUMBER: _ClassVar[int]
     SUPPORTS_FAVORITES_FIELD_NUMBER: _ClassVar[int]
     SUPPORTS_USER_LIBRARY_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTS_BROWSE_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTS_LIKE_TRACK_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTS_SAVE_ALBUM_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTS_FOLLOW_ARTIST_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTS_SAVE_PLAYLIST_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTS_MANAGE_PLAYLISTS_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTS_POST_COMMENT_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTS_LIKE_COMMENT_FIELD_NUMBER: _ClassVar[int]
+    SEARCH_KINDS_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTS_DAILY_PICKS_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTS_STATIONS_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTS_ALBUM_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTS_ARTIST_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTS_PLAYLIST_FIELD_NUMBER: _ClassVar[int]
     plugin_id: str
     name: str
     signed_in: bool
     supports_comments: bool
     supports_favorites: bool
     supports_user_library: bool
-    def __init__(self, plugin_id: _Optional[str] = ..., name: _Optional[str] = ..., signed_in: _Optional[bool] = ..., supports_comments: _Optional[bool] = ..., supports_favorites: _Optional[bool] = ..., supports_user_library: _Optional[bool] = ...) -> None: ...
+    supports_browse: bool
+    supports_like_track: bool
+    supports_save_album: bool
+    supports_follow_artist: bool
+    supports_save_playlist: bool
+    supports_manage_playlists: bool
+    supports_post_comment: bool
+    supports_like_comment: bool
+    search_kinds: _containers.RepeatedScalarFieldContainer[str]
+    supports_daily_picks: bool
+    supports_stations: bool
+    supports_album: bool
+    supports_artist: bool
+    supports_playlist: bool
+    def __init__(self, plugin_id: _Optional[str] = ..., name: _Optional[str] = ..., signed_in: _Optional[bool] = ..., supports_comments: _Optional[bool] = ..., supports_favorites: _Optional[bool] = ..., supports_user_library: _Optional[bool] = ..., supports_browse: _Optional[bool] = ..., supports_like_track: _Optional[bool] = ..., supports_save_album: _Optional[bool] = ..., supports_follow_artist: _Optional[bool] = ..., supports_save_playlist: _Optional[bool] = ..., supports_manage_playlists: _Optional[bool] = ..., supports_post_comment: _Optional[bool] = ..., supports_like_comment: _Optional[bool] = ..., search_kinds: _Optional[_Iterable[str]] = ..., supports_daily_picks: _Optional[bool] = ..., supports_stations: _Optional[bool] = ..., supports_album: _Optional[bool] = ..., supports_artist: _Optional[bool] = ..., supports_playlist: _Optional[bool] = ...) -> None: ...
 
 class OnlineMusicArtist(_message.Message):
     __slots__ = ("plugin_id", "plugin_name", "id", "name", "image_url", "following", "bio")
@@ -759,8 +787,22 @@ class OnlineMusicStation(_message.Message):
     image_url: str
     def __init__(self, plugin_id: _Optional[str] = ..., plugin_name: _Optional[str] = ..., id: _Optional[str] = ..., name: _Optional[str] = ..., description: _Optional[str] = ..., image_url: _Optional[str] = ...) -> None: ...
 
+class OnlineMusicLink(_message.Message):
+    __slots__ = ("plugin_id", "title", "subtitle", "image_url", "page")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    TITLE_FIELD_NUMBER: _ClassVar[int]
+    SUBTITLE_FIELD_NUMBER: _ClassVar[int]
+    IMAGE_URL_FIELD_NUMBER: _ClassVar[int]
+    PAGE_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    title: str
+    subtitle: str
+    image_url: str
+    page: str
+    def __init__(self, plugin_id: _Optional[str] = ..., title: _Optional[str] = ..., subtitle: _Optional[str] = ..., image_url: _Optional[str] = ..., page: _Optional[str] = ...) -> None: ...
+
 class OnlineMusicSection(_message.Message):
-    __slots__ = ("id", "plugin_id", "plugin_name", "title", "subtitle", "kind", "tracks", "albums", "artists", "playlists", "stations")
+    __slots__ = ("id", "plugin_id", "plugin_name", "title", "subtitle", "kind", "tracks", "albums", "artists", "playlists", "stations", "more_page", "links", "empty_message")
     ID_FIELD_NUMBER: _ClassVar[int]
     PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
     PLUGIN_NAME_FIELD_NUMBER: _ClassVar[int]
@@ -772,6 +814,9 @@ class OnlineMusicSection(_message.Message):
     ARTISTS_FIELD_NUMBER: _ClassVar[int]
     PLAYLISTS_FIELD_NUMBER: _ClassVar[int]
     STATIONS_FIELD_NUMBER: _ClassVar[int]
+    MORE_PAGE_FIELD_NUMBER: _ClassVar[int]
+    LINKS_FIELD_NUMBER: _ClassVar[int]
+    EMPTY_MESSAGE_FIELD_NUMBER: _ClassVar[int]
     id: str
     plugin_id: str
     plugin_name: str
@@ -783,7 +828,10 @@ class OnlineMusicSection(_message.Message):
     artists: _containers.RepeatedCompositeFieldContainer[OnlineMusicArtist]
     playlists: _containers.RepeatedCompositeFieldContainer[OnlineMusicPlaylist]
     stations: _containers.RepeatedCompositeFieldContainer[OnlineMusicStation]
-    def __init__(self, id: _Optional[str] = ..., plugin_id: _Optional[str] = ..., plugin_name: _Optional[str] = ..., title: _Optional[str] = ..., subtitle: _Optional[str] = ..., kind: _Optional[str] = ..., tracks: _Optional[_Iterable[_Union[OnlineMusicTrack, _Mapping]]] = ..., albums: _Optional[_Iterable[_Union[OnlineMusicAlbum, _Mapping]]] = ..., artists: _Optional[_Iterable[_Union[OnlineMusicArtist, _Mapping]]] = ..., playlists: _Optional[_Iterable[_Union[OnlineMusicPlaylist, _Mapping]]] = ..., stations: _Optional[_Iterable[_Union[OnlineMusicStation, _Mapping]]] = ...) -> None: ...
+    more_page: str
+    links: _containers.RepeatedCompositeFieldContainer[OnlineMusicLink]
+    empty_message: str
+    def __init__(self, id: _Optional[str] = ..., plugin_id: _Optional[str] = ..., plugin_name: _Optional[str] = ..., title: _Optional[str] = ..., subtitle: _Optional[str] = ..., kind: _Optional[str] = ..., tracks: _Optional[_Iterable[_Union[OnlineMusicTrack, _Mapping]]] = ..., albums: _Optional[_Iterable[_Union[OnlineMusicAlbum, _Mapping]]] = ..., artists: _Optional[_Iterable[_Union[OnlineMusicArtist, _Mapping]]] = ..., playlists: _Optional[_Iterable[_Union[OnlineMusicPlaylist, _Mapping]]] = ..., stations: _Optional[_Iterable[_Union[OnlineMusicStation, _Mapping]]] = ..., more_page: _Optional[str] = ..., links: _Optional[_Iterable[_Union[OnlineMusicLink, _Mapping]]] = ..., empty_message: _Optional[str] = ...) -> None: ...
 
 class OnlineTrackComment(_message.Message):
     __slots__ = ("id", "author", "avatar_url", "text", "time_ms", "likes", "liked", "hot")
@@ -990,3 +1038,108 @@ class SetOnlineFavoriteResponse(_message.Message):
     FAVORITE_FIELD_NUMBER: _ClassVar[int]
     favorite: bool
     def __init__(self, favorite: _Optional[bool] = ...) -> None: ...
+
+class GetOnlineMusicBrowseRequest(_message.Message):
+    __slots__ = ("plugin_id", "page", "language")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    PAGE_FIELD_NUMBER: _ClassVar[int]
+    LANGUAGE_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    page: str
+    language: str
+    def __init__(self, plugin_id: _Optional[str] = ..., page: _Optional[str] = ..., language: _Optional[str] = ...) -> None: ...
+
+class GetOnlineMusicBrowseResponse(_message.Message):
+    __slots__ = ("title", "subtitle", "image_url", "description", "sections")
+    TITLE_FIELD_NUMBER: _ClassVar[int]
+    SUBTITLE_FIELD_NUMBER: _ClassVar[int]
+    IMAGE_URL_FIELD_NUMBER: _ClassVar[int]
+    DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
+    SECTIONS_FIELD_NUMBER: _ClassVar[int]
+    title: str
+    subtitle: str
+    image_url: str
+    description: str
+    sections: _containers.RepeatedCompositeFieldContainer[OnlineMusicSection]
+    def __init__(self, title: _Optional[str] = ..., subtitle: _Optional[str] = ..., image_url: _Optional[str] = ..., description: _Optional[str] = ..., sections: _Optional[_Iterable[_Union[OnlineMusicSection, _Mapping]]] = ...) -> None: ...
+
+class OnlineLikedTrackQuery(_message.Message):
+    __slots__ = ("plugin_id", "track_id")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    TRACK_ID_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    track_id: str
+    def __init__(self, plugin_id: _Optional[str] = ..., track_id: _Optional[str] = ...) -> None: ...
+
+class CheckOnlineLikedRequest(_message.Message):
+    __slots__ = ("tracks",)
+    TRACKS_FIELD_NUMBER: _ClassVar[int]
+    tracks: _containers.RepeatedCompositeFieldContainer[OnlineLikedTrackQuery]
+    def __init__(self, tracks: _Optional[_Iterable[_Union[OnlineLikedTrackQuery, _Mapping]]] = ...) -> None: ...
+
+class CheckOnlineLikedResponse(_message.Message):
+    __slots__ = ("liked",)
+    class LikedEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: bool
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[bool] = ...) -> None: ...
+    LIKED_FIELD_NUMBER: _ClassVar[int]
+    liked: _containers.ScalarMap[str, bool]
+    def __init__(self, liked: _Optional[_Mapping[str, bool]] = ...) -> None: ...
+
+class ManageOnlinePlaylistRequest(_message.Message):
+    __slots__ = ("plugin_id", "action", "playlist_id", "name", "track_ids")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    ACTION_FIELD_NUMBER: _ClassVar[int]
+    PLAYLIST_ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    TRACK_IDS_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    action: str
+    playlist_id: str
+    name: str
+    track_ids: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, plugin_id: _Optional[str] = ..., action: _Optional[str] = ..., playlist_id: _Optional[str] = ..., name: _Optional[str] = ..., track_ids: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class ManageOnlinePlaylistResponse(_message.Message):
+    __slots__ = ("playlist",)
+    PLAYLIST_FIELD_NUMBER: _ClassVar[int]
+    playlist: OnlineMusicPlaylist
+    def __init__(self, playlist: _Optional[_Union[OnlineMusicPlaylist, _Mapping]] = ...) -> None: ...
+
+class PostOnlineCommentRequest(_message.Message):
+    __slots__ = ("plugin_id", "track_id", "text")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    TRACK_ID_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    track_id: str
+    text: str
+    def __init__(self, plugin_id: _Optional[str] = ..., track_id: _Optional[str] = ..., text: _Optional[str] = ...) -> None: ...
+
+class PostOnlineCommentResponse(_message.Message):
+    __slots__ = ("comment",)
+    COMMENT_FIELD_NUMBER: _ClassVar[int]
+    comment: OnlineTrackComment
+    def __init__(self, comment: _Optional[_Union[OnlineTrackComment, _Mapping]] = ...) -> None: ...
+
+class LikeOnlineCommentRequest(_message.Message):
+    __slots__ = ("plugin_id", "track_id", "comment_id", "like")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    TRACK_ID_FIELD_NUMBER: _ClassVar[int]
+    COMMENT_ID_FIELD_NUMBER: _ClassVar[int]
+    LIKE_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    track_id: str
+    comment_id: str
+    like: bool
+    def __init__(self, plugin_id: _Optional[str] = ..., track_id: _Optional[str] = ..., comment_id: _Optional[str] = ..., like: _Optional[bool] = ...) -> None: ...
+
+class LikeOnlineCommentResponse(_message.Message):
+    __slots__ = ("liked",)
+    LIKED_FIELD_NUMBER: _ClassVar[int]
+    liked: bool
+    def __init__(self, liked: _Optional[bool] = ...) -> None: ...

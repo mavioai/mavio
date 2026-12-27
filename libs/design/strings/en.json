@@ -3614,5 +3614,18 @@
   "music.qualityAuto": { "message": "Auto", "description": "Automatic streaming quality label." },
   "music.qualityHigh": { "message": "HQ 320k", "description": "High quality 320kbps label." },
   "music.qualityLossless": { "message": "FLAC", "description": "Lossless FLAC quality label." },
-  "music.qualityHiRes": { "message": "Hi-Res", "description": "Hi-Res lossless quality label." }
+  "music.qualityHiRes": { "message": "Hi-Res", "description": "Hi-Res lossless quality label." },
+  "music.createPlaylist": { "message": "New Playlist", "description": "Action to create a new playlist on a music platform." },
+  "music.renamePlaylist": { "message": "Rename Playlist", "description": "Action to rename an owned playlist." },
+  "music.deletePlaylist": { "message": "Delete Playlist", "description": "Action to delete an owned playlist." },
+  "music.addToPlaylist": { "message": "Add to Playlist", "description": "Action to add a track to a playlist." },
+  "music.removeFromPlaylist": { "message": "Remove from Playlist", "description": "Action to remove a track from an owned playlist." },
+  "music.playlistNamePlaceholder": { "message": "Playlist name…", "description": "Placeholder for the playlist name input." },
+  "music.postComment": { "message": "Post", "description": "Button to submit a new song comment." },
+  "music.commentPlaceholder": { "message": "Share your thoughts on this song…", "description": "Placeholder for the song comment input." },
+  "music.signInRequiredTitle": { "message": "Sign in to {platform}", "description": "Title of the inline modal prompting the user to sign in to a music platform." },
+  "music.signInRequiredDetail": { "message": "Sign in to sync likes, playlists, and comments with {platform}.", "description": "Detail text inside the inline music platform sign-in modal." },
+  "music.unavailable": { "message": "Unavailable", "description": "Short badge for a track that cannot be streamed." },
+  "music.browseMore": { "message": "More", "description": "Button linking from a discovery shelf to its full browse page." },
+  "music.exploreChannels": { "message": "Explore Channels", "description": "Heading for platform-curated browse channels." }
 }

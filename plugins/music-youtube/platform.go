@@ -10,6 +10,30 @@ import (
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 )
 
+func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabilitiesRequest) (*pluginv1.GetMusicCapabilitiesResponse, error) {
+	return pluginv1.GetMusicCapabilitiesResponse_builder{
+		Capabilities: pluginv1.MusicPlatformCapabilities_builder{
+			DailyPicks:      proto.Bool(false),
+			Browse:          proto.Bool(true),
+			SearchKinds:     []string{"tracks"},
+			Album:           proto.Bool(false),
+			Artist:          proto.Bool(false),
+			Playlist:        proto.Bool(false),
+			UserLibrary:     proto.Bool(false),
+			Stations:        proto.Bool(true),
+			Comments:        proto.Bool(false),
+			LikeTrack:       proto.Bool(false),
+			SaveAlbum:       proto.Bool(false),
+			FollowArtist:    proto.Bool(false),
+			SavePlaylist:    proto.Bool(false),
+			ManagePlaylists: proto.Bool(false),
+			PostComment:     proto.Bool(false),
+			LikeComment:     proto.Bool(false),
+			Stream:          proto.Bool(true),
+		}.Build(),
+	}.Build(), nil
+}
+
 func ytItemToMusicTrack(it ytSearchItem) *pluginv1.MusicTrack {
 	var arts []*pluginv1.MusicArtistRef
 	if it.Artist != "" {
@@ -42,7 +66,48 @@ func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeReq
 	return pluginv1.GetMusicHomeResponse_builder{
 		Sections: []*pluginv1.MusicSection{
 			pluginv1.MusicSection_builder{
-				Id:     proto.String("yt_trending"),
+				Id:       proto.String("yt_trending"),
+				Title:    proto.String(title),
+				Kind:     proto.String("tracks"),
+				Tracks:   tracks,
+				MorePage: proto.String("trending"),
+			}.Build(),
+		},
+	}.Build(), nil
+}
+
+func (p *plugin) GetMusicBrowse(ctx context.Context, req *pluginv1.GetMusicBrowseRequest) (*pluginv1.GetMusicBrowseResponse, error) {
+	zh := strings.HasPrefix(strings.ToLower(req.GetLanguage()), "zh")
+	var query, title string
+	switch strings.TrimSpace(req.GetPage()) {
+	case "trending":
+		query = "top music hits"
+		title = "YouTube Music Trending"
+		if zh {
+			title = "YouTube Music 热门趋势"
+		}
+	case "chill":
+		query = "lofi chill music mix"
+		title = "YouTube Music Chill Mix"
+		if zh {
+			title = "YouTube Music 轻松氛围"
+		}
+	default:
+		return nil, connect.Errorf(connect.CodeNotFound, "unknown browse page %q", req.GetPage())
+	}
+	items, err := p.innertubeSearch(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	tracks := make([]*pluginv1.MusicTrack, 0, len(items))
+	for _, it := range items {
+		tracks = append(tracks, ytItemToMusicTrack(it))
+	}
+	return pluginv1.GetMusicBrowseResponse_builder{
+		Title: proto.String(title),
+		Sections: []*pluginv1.MusicSection{
+			pluginv1.MusicSection_builder{
+				Id:     proto.String("yt_browse_" + req.GetPage()),
 				Title:  proto.String(title),
 				Kind:   proto.String("tracks"),
 				Tracks: tracks,
@@ -107,6 +172,22 @@ func (p *plugin) GetMusicTrackComments(context.Context, *pluginv1.GetMusicTrackC
 
 func (p *plugin) SetMusicFavorite(context.Context, *pluginv1.SetMusicFavoriteRequest) (*pluginv1.SetMusicFavoriteResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "favorites not supported")
+}
+
+func (p *plugin) CheckMusicLiked(context.Context, *pluginv1.CheckMusicLikedRequest) (*pluginv1.CheckMusicLikedResponse, error) {
+	return &pluginv1.CheckMusicLikedResponse{}, nil
+}
+
+func (p *plugin) ManageMusicPlaylist(context.Context, *pluginv1.ManageMusicPlaylistRequest) (*pluginv1.ManageMusicPlaylistResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "playlist management not supported")
+}
+
+func (p *plugin) PostMusicComment(context.Context, *pluginv1.PostMusicCommentRequest) (*pluginv1.PostMusicCommentResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "comments not supported")
+}
+
+func (p *plugin) LikeMusicComment(context.Context, *pluginv1.LikeMusicCommentRequest) (*pluginv1.LikeMusicCommentResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "comments not supported")
 }
 
 func (p *plugin) GetMusicStream(ctx context.Context, req *pluginv1.GetMusicStreamRequest) (*pluginv1.GetMusicStreamResponse, error) {

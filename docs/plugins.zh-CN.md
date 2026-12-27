@@ -222,6 +222,14 @@ manifest 在 `external_id_kinds` 中声明外部 ID 类型：键、显示名称�
   * 每位已登录用户均可自主关联自己的外部账号；管理员还可额外绑定**家庭共享账号**（`user_id = NULL`）并控制 `allow_shared_fallback` 开关。未绑定个人账号的家庭成员在共享兜底开启时自动使用共享账号；一旦成员绑定了个人账号，其歌单、发现、试听与 Scrobble 始终优先使用个人账号。
 * **透明按用户透传凭据**：服务端调用任何声明了 `CAPABILITY_ACCOUNT_LINK` 的插件能力 RPC 时，自动按调用用户解析有效凭据（个人账号 > 开启的共享兜底 > 匿名态），通过 Connect 请求头（`Mavio-Account-User-Id` 与 Base64 编码的 JSON 映射 `Mavio-Account-Credentials`）注入；插件内调用 `guest.AccountCredential(ctx, provider)` 与 `guest.AccountUserID(ctx)` 即可无状态读取，WASM 实例内存中不滞留任何用户机密。
 
+### 8.19 音乐流媒体平台（`CAPABILITY_MUSIC_PLATFORM`）
+`MUSIC_PLATFORM`（`mavio.plugin.v1.MusicPlatformService`）让任意音乐插件都能完整融入 Mavio 的独立音乐空间，服务端与客户端均不硬编码插件 ID：
+
+* **细粒度能力自声明（`GetMusicCapabilities`）**：插件按方法粒度声明自身支持的能力（`daily_picks`、`browse`、`search_kinds`、`album`、`artist`、`playlist`、`user_library`、`stations`、`comments`、`like_track`、`save_album`、`follow_artist`、`save_playlist`、`manage_playlists`、`post_comment`、`like_comment`、`stream`），服务端与各客户端据此动态展示或隐藏对应入口、标签页与写操作。
+* **声明式防盗链与请求头规则（`request_headers`）**：插件在 `GetMusicCapabilities` 中声明按域名匹配的请求头规则（`hosts` 支持精确域名与 `*.suffix` 通配、`kinds`、`headers`）。服务端 `/music/stream/{token}` 代理按规则附加请求头，并在跨主机重定向时自动剥离 `Cookie`、`Authorization` 与 `Referer`。
+* **结构化发现与通用 `Browse` 频道协议（`GetMusicHome`、`GetMusicBrowse`）**：区块支持 `tracks`、`albums`、`artists`、`playlists`、`stations`、`links`（`MusicLink`）、`more_page` 与 `empty_message`，插件无需改动协议或客户端路由即可发布任意自定义频道页（统一渲染于 `/music/browse/$pluginId/$page`）。封面与头像 URL 可携带 `{size}` 模板占位符，由客户端按槽位尺寸动态解析。
+* **检索、个人曲库、播放与写操作**：涵盖 `SearchMusicPlatform`、`GetMusicAlbum`、`GetMusicArtist`、`GetMusicPlaylist`、`GetMusicUserLibrary`、`GetMusicStationTracks`、`GetMusicTrackComments`、`GetMusicStream`、批量红心回显 `CheckMusicLiked`、`SetMusicFavorite`、`ManageMusicPlaylist`（`create` / `rename` / `delete` / `add_tracks` / `remove_tracks`）、`PostMusicComment` 与 `LikeMusicComment`。当插件返回 `CodeUnauthenticated` 时，客户端自动在当前页面弹出该插件的 `ACCOUNT_LINK` 登录面板。
+
 ## 9. 运行时差异
 | | WASM | 进程 |
 | :--- | :--- | :--- |

@@ -69,6 +69,21 @@ const (
 	// MusicDiscoverServiceSetOnlineFavoriteProcedure is the procedure name of the
 	// MusicDiscoverService's SetOnlineFavorite RPC.
 	MusicDiscoverServiceSetOnlineFavoriteProcedure = "/mavio.music.v1.MusicDiscoverService/SetOnlineFavorite"
+	// MusicDiscoverServiceGetOnlineMusicBrowseProcedure is the procedure name of the
+	// MusicDiscoverService's GetOnlineMusicBrowse RPC.
+	MusicDiscoverServiceGetOnlineMusicBrowseProcedure = "/mavio.music.v1.MusicDiscoverService/GetOnlineMusicBrowse"
+	// MusicDiscoverServiceCheckOnlineLikedProcedure is the procedure name of the MusicDiscoverService's
+	// CheckOnlineLiked RPC.
+	MusicDiscoverServiceCheckOnlineLikedProcedure = "/mavio.music.v1.MusicDiscoverService/CheckOnlineLiked"
+	// MusicDiscoverServiceManageOnlinePlaylistProcedure is the procedure name of the
+	// MusicDiscoverService's ManageOnlinePlaylist RPC.
+	MusicDiscoverServiceManageOnlinePlaylistProcedure = "/mavio.music.v1.MusicDiscoverService/ManageOnlinePlaylist"
+	// MusicDiscoverServicePostOnlineCommentProcedure is the procedure name of the
+	// MusicDiscoverService's PostOnlineComment RPC.
+	MusicDiscoverServicePostOnlineCommentProcedure = "/mavio.music.v1.MusicDiscoverService/PostOnlineComment"
+	// MusicDiscoverServiceLikeOnlineCommentProcedure is the procedure name of the
+	// MusicDiscoverService's LikeOnlineComment RPC.
+	MusicDiscoverServiceLikeOnlineCommentProcedure = "/mavio.music.v1.MusicDiscoverService/LikeOnlineComment"
 	// MusicLibraryServiceGetMyMusicLibraryProcedure is the procedure name of the MusicLibraryService's
 	// GetMyMusicLibrary RPC.
 	MusicLibraryServiceGetMyMusicLibraryProcedure = "/mavio.music.v1.MusicLibraryService/GetMyMusicLibrary"
@@ -235,6 +250,42 @@ var (
 			Procedure:  MusicDiscoverServiceSetOnlineFavoriteProcedure,
 		}
 	})
+	musicDiscoverServiceGetOnlineMusicBrowseSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("GetOnlineMusicBrowse"),
+			Procedure:        MusicDiscoverServiceGetOnlineMusicBrowseProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicDiscoverServiceCheckOnlineLikedSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("CheckOnlineLiked"),
+			Procedure:  MusicDiscoverServiceCheckOnlineLikedProcedure,
+		}
+	})
+	musicDiscoverServiceManageOnlinePlaylistSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("ManageOnlinePlaylist"),
+			Procedure:  MusicDiscoverServiceManageOnlinePlaylistProcedure,
+		}
+	})
+	musicDiscoverServicePostOnlineCommentSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("PostOnlineComment"),
+			Procedure:  MusicDiscoverServicePostOnlineCommentProcedure,
+		}
+	})
+	musicDiscoverServiceLikeOnlineCommentSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("LikeOnlineComment"),
+			Procedure:  MusicDiscoverServiceLikeOnlineCommentProcedure,
+		}
+	})
 )
 
 // MusicDiscoverServiceClient is a client for the mavio.music.v1.MusicDiscoverService service.
@@ -252,6 +303,11 @@ type MusicDiscoverServiceClient interface {
 	GetOnlineStationTracks(context.Context, *v1.GetOnlineStationTracksRequest) (*v1.GetOnlineStationTracksResponse, error)
 	GetOnlineTrackComments(context.Context, *v1.GetOnlineTrackCommentsRequest) (*v1.GetOnlineTrackCommentsResponse, error)
 	SetOnlineFavorite(context.Context, *v1.SetOnlineFavoriteRequest) (*v1.SetOnlineFavoriteResponse, error)
+	GetOnlineMusicBrowse(context.Context, *v1.GetOnlineMusicBrowseRequest) (*v1.GetOnlineMusicBrowseResponse, error)
+	CheckOnlineLiked(context.Context, *v1.CheckOnlineLikedRequest) (*v1.CheckOnlineLikedResponse, error)
+	ManageOnlinePlaylist(context.Context, *v1.ManageOnlinePlaylistRequest) (*v1.ManageOnlinePlaylistResponse, error)
+	PostOnlineComment(context.Context, *v1.PostOnlineCommentRequest) (*v1.PostOnlineCommentResponse, error)
+	LikeOnlineComment(context.Context, *v1.LikeOnlineCommentRequest) (*v1.LikeOnlineCommentResponse, error)
 }
 
 // NewMusicDiscoverServiceClient constructs a client for the mavio.music.v1.MusicDiscoverService
@@ -276,6 +332,11 @@ type MusicDiscoverServiceHandler interface {
 	GetOnlineStationTracks(context.Context, *v1.GetOnlineStationTracksRequest) (*v1.GetOnlineStationTracksResponse, error)
 	GetOnlineTrackComments(context.Context, *v1.GetOnlineTrackCommentsRequest) (*v1.GetOnlineTrackCommentsResponse, error)
 	SetOnlineFavorite(context.Context, *v1.SetOnlineFavoriteRequest) (*v1.SetOnlineFavoriteResponse, error)
+	GetOnlineMusicBrowse(context.Context, *v1.GetOnlineMusicBrowseRequest) (*v1.GetOnlineMusicBrowseResponse, error)
+	CheckOnlineLiked(context.Context, *v1.CheckOnlineLikedRequest) (*v1.CheckOnlineLikedResponse, error)
+	ManageOnlinePlaylist(context.Context, *v1.ManageOnlinePlaylistRequest) (*v1.ManageOnlinePlaylistResponse, error)
+	PostOnlineComment(context.Context, *v1.PostOnlineCommentRequest) (*v1.PostOnlineCommentResponse, error)
+	LikeOnlineComment(context.Context, *v1.LikeOnlineCommentRequest) (*v1.LikeOnlineCommentResponse, error)
 }
 
 // RegisterMusicDiscoverServiceHandler registers svc as the mavio.music.v1.MusicDiscoverService
@@ -296,6 +357,11 @@ func RegisterMusicDiscoverServiceHandler(server *connect.Server, svc MusicDiscov
 		connect.Method{Spec: musicDiscoverServiceGetOnlineStationTracksSpec(), Handler: adapter.getOnlineStationTracks},
 		connect.Method{Spec: musicDiscoverServiceGetOnlineTrackCommentsSpec(), Handler: adapter.getOnlineTrackComments},
 		connect.Method{Spec: musicDiscoverServiceSetOnlineFavoriteSpec(), Handler: adapter.setOnlineFavorite},
+		connect.Method{Spec: musicDiscoverServiceGetOnlineMusicBrowseSpec(), Handler: adapter.getOnlineMusicBrowse},
+		connect.Method{Spec: musicDiscoverServiceCheckOnlineLikedSpec(), Handler: adapter.checkOnlineLiked},
+		connect.Method{Spec: musicDiscoverServiceManageOnlinePlaylistSpec(), Handler: adapter.manageOnlinePlaylist},
+		connect.Method{Spec: musicDiscoverServicePostOnlineCommentSpec(), Handler: adapter.postOnlineComment},
+		connect.Method{Spec: musicDiscoverServiceLikeOnlineCommentSpec(), Handler: adapter.likeOnlineComment},
 	)
 }
 
@@ -352,6 +418,26 @@ func (UnimplementedMusicDiscoverServiceHandler) GetOnlineTrackComments(context.C
 
 func (UnimplementedMusicDiscoverServiceHandler) SetOnlineFavorite(context.Context, *v1.SetOnlineFavoriteRequest) (*v1.SetOnlineFavoriteResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.SetOnlineFavorite is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) GetOnlineMusicBrowse(context.Context, *v1.GetOnlineMusicBrowseRequest) (*v1.GetOnlineMusicBrowseResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.GetOnlineMusicBrowse is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) CheckOnlineLiked(context.Context, *v1.CheckOnlineLikedRequest) (*v1.CheckOnlineLikedResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.CheckOnlineLiked is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) ManageOnlinePlaylist(context.Context, *v1.ManageOnlinePlaylistRequest) (*v1.ManageOnlinePlaylistResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.ManageOnlinePlaylist is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) PostOnlineComment(context.Context, *v1.PostOnlineCommentRequest) (*v1.PostOnlineCommentResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.PostOnlineComment is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) LikeOnlineComment(context.Context, *v1.LikeOnlineCommentRequest) (*v1.LikeOnlineCommentResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.LikeOnlineComment is not implemented")
 }
 
 type musicDiscoverServiceClient struct {
@@ -457,6 +543,46 @@ func (c *musicDiscoverServiceClient) GetOnlineTrackComments(ctx context.Context,
 func (c *musicDiscoverServiceClient) SetOnlineFavorite(ctx context.Context, req *v1.SetOnlineFavoriteRequest) (*v1.SetOnlineFavoriteResponse, error) {
 	var res v1.SetOnlineFavoriteResponse
 	if err := c.client.CallUnary(ctx, musicDiscoverServiceSetOnlineFavoriteSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) GetOnlineMusicBrowse(ctx context.Context, req *v1.GetOnlineMusicBrowseRequest) (*v1.GetOnlineMusicBrowseResponse, error) {
+	var res v1.GetOnlineMusicBrowseResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceGetOnlineMusicBrowseSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) CheckOnlineLiked(ctx context.Context, req *v1.CheckOnlineLikedRequest) (*v1.CheckOnlineLikedResponse, error) {
+	var res v1.CheckOnlineLikedResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceCheckOnlineLikedSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) ManageOnlinePlaylist(ctx context.Context, req *v1.ManageOnlinePlaylistRequest) (*v1.ManageOnlinePlaylistResponse, error) {
+	var res v1.ManageOnlinePlaylistResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceManageOnlinePlaylistSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) PostOnlineComment(ctx context.Context, req *v1.PostOnlineCommentRequest) (*v1.PostOnlineCommentResponse, error) {
+	var res v1.PostOnlineCommentResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServicePostOnlineCommentSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) LikeOnlineComment(ctx context.Context, req *v1.LikeOnlineCommentRequest) (*v1.LikeOnlineCommentResponse, error) {
+	var res v1.LikeOnlineCommentResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceLikeOnlineCommentSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -614,6 +740,66 @@ func (h musicDiscoverServiceHandler) setOnlineFavorite(ctx context.Context, _ co
 		return err
 	}
 	res, err := h.svc.SetOnlineFavorite(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) getOnlineMusicBrowse(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetOnlineMusicBrowseRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetOnlineMusicBrowse(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) checkOnlineLiked(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CheckOnlineLikedRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CheckOnlineLiked(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) manageOnlinePlaylist(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ManageOnlinePlaylistRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ManageOnlinePlaylist(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) postOnlineComment(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.PostOnlineCommentRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.PostOnlineComment(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) likeOnlineComment(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.LikeOnlineCommentRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.LikeOnlineComment(ctx, &req)
 	if err != nil {
 		return err
 	}

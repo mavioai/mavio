@@ -21,6 +21,27 @@ import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/rea
 import { libraryStaleTime, serverKey, useServersStore, useSignedIn } from "./hooks.ts";
 import type { ServerEntry } from "./servers.ts";
 
+/**
+ * Resolves a dynamic `{size}` cover URL template returned by music plugins
+ * (QQ Music `T002R{size}x{size}M000`, NetEase `?param={size}y{size}`, Apple
+ * `{size}x{size}bb`) to an appropriate pixel size for the target UI slot.
+ *
+ * QQ Music (`y.gtimg.cn`) only serves discrete buckets (150, 300, 500, 800),
+ * so requests targeting `y.gtimg.cn` are snapped to the smallest bucket >= size.
+ */
+export function sizedMusicCover(url: string | undefined, size: number): string | undefined {
+  if (!url) return undefined;
+  if (!url.includes("{size}") && !url.includes("%7Bsize%7D")) return url;
+  const clamped = Math.max(32, Math.round(size));
+  let resolved = clamped;
+  if (url.includes("y.gtimg.cn")) {
+    const buckets = [150, 300, 500, 800];
+    resolved = buckets.find((b) => b >= clamped) ?? 800;
+  }
+  const s = String(resolved);
+  return url.replaceAll("{size}", s).replaceAll("%7Bsize%7D", s);
+}
+
 /** Computes linear gain multiplier for EBU R128 loudness normalization, clamped to [-12 dB, +12 dB]. */
 export function loudnessGainLinear(lufs: number | undefined, targetLufs = -14): number {
   if (lufs === undefined || !Number.isFinite(lufs) || lufs === 0) return 1;
@@ -642,6 +663,115 @@ export function useSetOnlineFavorite(server: ServerEntry | undefined) {
     onSuccess: () => {
       if (server) {
         void qc.invalidateQueries({ queryKey: serverKey(server.id, "music", "discover", "user-library") });
+        void qc.invalidateQueries({ queryKey: serverKey(server.id, "music", "discover", "liked-check") });
+      }
+    },
+  });
+}
+
+/** Plugin-defined generic browse channel page (/music/browse/:pluginId/:page). */
+export function useOnlineMusicBrowse(
+  server: ServerEntry | undefined,
+  pluginId: string,
+  page: string,
+  language: string,
+  enabled = true,
+) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey:
+      server && pluginId && page
+        ? serverKey(server.id, "music", "discover", "browse-page", pluginId, page, language)
+        : ["music", "discover", "browse-page", "none"],
+    queryFn: () => servers.client(MusicDiscoverService, server!).getOnlineMusicBrowse({ pluginId, page, language }),
+    enabled: !!server?.token && !!pluginId && !!page && enabled,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+}
+
+/** Batch-checks liked status for a visible list of online tracks across platforms. */
+export function useCheckOnlineLiked(
+  server: ServerEntry | undefined,
+  tracks: Array<{ pluginId: string; trackId: string }>,
+  enabled = true,
+) {
+  const servers = useServersStore();
+  const key = tracks
+    .map((t) => `${t.pluginId}:${t.trackId}`)
+    .sort()
+    .join(",");
+  return useQuery({
+    queryKey: server && key ? serverKey(server.id, "music", "discover", "liked-check", key) : ["music", "discover", "liked-check", "none"],
+    queryFn: async () =>
+      (
+        await servers.client(MusicDiscoverService, server!).checkOnlineLiked({
+          tracks: tracks.map((t) => ({ pluginId: t.pluginId, trackId: t.trackId })),
+        })
+      ).liked,
+    enabled: !!server?.token && tracks.length > 0 && enabled,
+    staleTime: 2 * 60_000,
+    retry: false,
+  });
+}
+
+/** Create, rename, delete, or add/remove tracks in a user's streaming platform playlist. */
+export function useManageOnlinePlaylist(server: ServerEntry | undefined) {
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: {
+      pluginId: string;
+      action: "create" | "rename" | "delete" | "add_tracks" | "remove_tracks";
+      playlistId?: string;
+      name?: string;
+      trackIds?: string[];
+    }) =>
+      servers.client(MusicDiscoverService, server!).manageOnlinePlaylist({
+        pluginId: v.pluginId,
+        action: v.action,
+        playlistId: v.playlistId ?? "",
+        name: v.name ?? "",
+        trackIds: v.trackIds ?? [],
+      }),
+    onSuccess: () => {
+      if (server) {
+        void qc.invalidateQueries({ queryKey: serverKey(server.id, "music", "discover", "user-library") });
+        void qc.invalidateQueries({ queryKey: serverKey(server.id, "music", "discover", "playlist") });
+      }
+    },
+  });
+}
+
+/** Post a new comment on a streaming track. */
+export function usePostOnlineComment(server: ServerEntry | undefined) {
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { pluginId: string; trackId: string; text: string }) =>
+      servers.client(MusicDiscoverService, server!).postOnlineComment(v),
+    onSuccess: (_data, vars) => {
+      if (server) {
+        void qc.invalidateQueries({
+          queryKey: serverKey(server.id, "music", "discover", "comments", vars.pluginId, vars.trackId),
+        });
+      }
+    },
+  });
+}
+
+/** Like or unlike a comment on a streaming track. */
+export function useLikeOnlineComment(server: ServerEntry | undefined) {
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { pluginId: string; trackId: string; commentId: string; like: boolean }) =>
+      servers.client(MusicDiscoverService, server!).likeOnlineComment(v),
+    onSuccess: (_data, vars) => {
+      if (server) {
+        void qc.invalidateQueries({
+          queryKey: serverKey(server.id, "music", "discover", "comments", vars.pluginId, vars.trackId),
+        });
       }
     },
   });

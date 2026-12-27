@@ -3040,4 +3040,17 @@
     <string name="music_quality_high">极高 320k</string>
     <string name="music_quality_lossless">无损 FLAC</string>
     <string name="music_quality_hi_res">Hi-Res</string>
+    <string name="music_create_playlist">新建歌单</string>
+    <string name="music_rename_playlist">重命名歌单</string>
+    <string name="music_delete_playlist">删除歌单</string>
+    <string name="music_add_to_playlist">添加到歌单</string>
+    <string name="music_remove_from_playlist">从歌单移除</string>
+    <string name="music_playlist_name_placeholder">输入歌单名称…</string>
+    <string name="music_post_comment">发送</string>
+    <string name="music_comment_placeholder">写下你对这首歌的感受…</string>
+    <string name="music_sign_in_required_title">登录 %s</string>
+    <string name="music_sign_in_required_detail">登录后即可与 %s 同步红心喜欢、歌单与评论。</string>
+    <string name="music_unavailable">暂无音源</string>
+    <string name="music_browse_more">更多</string>
+    <string name="music_explore_channels">精选频道</string>
 </resources>

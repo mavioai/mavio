@@ -6050,4 +6050,30 @@
     <string name="music_quality_lossless">FLAC</string>
     <!-- Hi-Res lossless quality label. -->
     <string name="music_quality_hi_res">Hi-Res</string>
+    <!-- Action to create a new playlist on a music platform. -->
+    <string name="music_create_playlist">New Playlist</string>
+    <!-- Action to rename an owned playlist. -->
+    <string name="music_rename_playlist">Rename Playlist</string>
+    <!-- Action to delete an owned playlist. -->
+    <string name="music_delete_playlist">Delete Playlist</string>
+    <!-- Action to add a track to a playlist. -->
+    <string name="music_add_to_playlist">Add to Playlist</string>
+    <!-- Action to remove a track from an owned playlist. -->
+    <string name="music_remove_from_playlist">Remove from Playlist</string>
+    <!-- Placeholder for the playlist name input. -->
+    <string name="music_playlist_name_placeholder">Playlist name…</string>
+    <!-- Button to submit a new song comment. -->
+    <string name="music_post_comment">Post</string>
+    <!-- Placeholder for the song comment input. -->
+    <string name="music_comment_placeholder">Share your thoughts on this song…</string>
+    <!-- Title of the inline modal prompting the user to sign in to a music platform. -->
+    <string name="music_sign_in_required_title">Sign in to %s</string>
+    <!-- Detail text inside the inline music platform sign-in modal. -->
+    <string name="music_sign_in_required_detail">Sign in to sync likes, playlists, and comments with %s.</string>
+    <!-- Short badge for a track that cannot be streamed. -->
+    <string name="music_unavailable">Unavailable</string>
+    <!-- Button linking from a discovery shelf to its full browse page. -->
+    <string name="music_browse_more">More</string>
+    <!-- Heading for platform-curated browse channels. -->
+    <string name="music_explore_channels">Explore Channels</string>
 </resources>

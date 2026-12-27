@@ -249,3 +249,237 @@ func TestMusicDiscoverService(t *testing.T) {
 	}
 	_ = gotReferer
 }
+
+type stubMusicPlatform struct {
+	pluginv1connect.UnimplementedMusicPlatformServiceHandler
+	caps        *pluginv1.MusicPlatformCapabilities
+	streamURL   string
+	liked       map[string]bool
+	browseTitle string
+}
+
+func (s *stubMusicPlatform) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabilitiesRequest) (*pluginv1.GetMusicCapabilitiesResponse, error) {
+	return pluginv1.GetMusicCapabilitiesResponse_builder{Capabilities: s.caps}.Build(), nil
+}
+
+func (s *stubMusicPlatform) GetMusicHome(context.Context, *pluginv1.GetMusicHomeRequest) (*pluginv1.GetMusicHomeResponse, error) {
+	return pluginv1.GetMusicHomeResponse_builder{
+		Sections: []*pluginv1.MusicSection{
+			pluginv1.MusicSection_builder{
+				Id:       proto.String("sec_links"),
+				Title:    proto.String("Channels"),
+				Kind:     proto.String("links"),
+				MorePage: proto.String("all_channels"),
+				Links: []*pluginv1.MusicLink{
+					pluginv1.MusicLink_builder{Title: proto.String("Indie"), Page: proto.String("indie")}.Build(),
+				},
+			}.Build(),
+		},
+	}.Build(), nil
+}
+
+func (s *stubMusicPlatform) GetMusicBrowse(_ context.Context, req *pluginv1.GetMusicBrowseRequest) (*pluginv1.GetMusicBrowseResponse, error) {
+	return pluginv1.GetMusicBrowseResponse_builder{
+		Title: proto.String(s.browseTitle + ":" + req.GetPage()),
+		Sections: []*pluginv1.MusicSection{
+			pluginv1.MusicSection_builder{
+				Id:           proto.String("empty"),
+				Title:        proto.String("Tracks"),
+				Kind:         proto.String("tracks"),
+				EmptyMessage: proto.String("Nothing here"),
+			}.Build(),
+		},
+	}.Build(), nil
+}
+
+func (s *stubMusicPlatform) CheckMusicLiked(_ context.Context, req *pluginv1.CheckMusicLikedRequest) (*pluginv1.CheckMusicLikedResponse, error) {
+	out := make(map[string]bool)
+	for _, id := range req.GetTrackIds() {
+		if s.liked[id] {
+			out[id] = true
+		}
+	}
+	return pluginv1.CheckMusicLikedResponse_builder{Liked: out}.Build(), nil
+}
+
+func (s *stubMusicPlatform) ManageMusicPlaylist(_ context.Context, req *pluginv1.ManageMusicPlaylistRequest) (*pluginv1.ManageMusicPlaylistResponse, error) {
+	return pluginv1.ManageMusicPlaylistResponse_builder{
+		Playlist: pluginv1.MusicPlaylistRef_builder{
+			Id:   proto.String("pl-new"),
+			Name: proto.String(req.GetName()),
+			Mine: proto.Bool(true),
+		}.Build(),
+	}.Build(), nil
+}
+
+func (s *stubMusicPlatform) PostMusicComment(_ context.Context, req *pluginv1.PostMusicCommentRequest) (*pluginv1.PostMusicCommentResponse, error) {
+	return pluginv1.PostMusicCommentResponse_builder{
+		Comment: pluginv1.MusicComment_builder{
+			Id:     proto.String("c-1"),
+			Author: proto.String("Me"),
+			Text:   proto.String(req.GetText()),
+		}.Build(),
+	}.Build(), nil
+}
+
+func (s *stubMusicPlatform) LikeMusicComment(_ context.Context, req *pluginv1.LikeMusicCommentRequest) (*pluginv1.LikeMusicCommentResponse, error) {
+	return pluginv1.LikeMusicCommentResponse_builder{Liked: proto.Bool(req.GetLike())}.Build(), nil
+}
+
+func (s *stubMusicPlatform) GetMusicStream(context.Context, *pluginv1.GetMusicStreamRequest) (*pluginv1.GetMusicStreamResponse, error) {
+	return pluginv1.GetMusicStreamResponse_builder{
+		Url:        proto.String(s.streamURL),
+		Format:     proto.String("flac"),
+		Quality:    proto.String("lossless"),
+		SourceName: proto.String("Custom"),
+	}.Build(), nil
+}
+
+func TestMusicPlatformCapabilitiesBrowseHeadersAndMutations(t *testing.T) {
+	var gotReferer, gotRedirectReferer string
+	// Cross-host redirect target (uses localhost vs 127.0.0.1 to trigger hostname change).
+	finalSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotRedirectReferer = r.Header.Get("Referer")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("OK"))
+	}))
+	defer finalSrv.Close()
+
+	// Replace 127.0.0.1 with localhost so CheckRedirect sees a host boundary.
+	crossHostTarget := strings.Replace(finalSrv.URL, "127.0.0.1", "localhost", 1)
+
+	originSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotReferer = r.Header.Get("Referer")
+		if r.URL.Path == "/redirect" {
+			http.Redirect(w, r, crossHostTarget+"/audio", http.StatusFound)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("DIRECT"))
+	}))
+	defer originSrv.Close()
+
+	plat := &stubMusicPlatform{
+		streamURL:   originSrv.URL + "/redirect",
+		browseTitle: "Custom",
+		liked:       map[string]bool{"t1": true},
+		caps: pluginv1.MusicPlatformCapabilities_builder{
+			Browse:          proto.Bool(true),
+			Comments:        proto.Bool(true),
+			LikeTrack:       proto.Bool(true),
+			ManagePlaylists: proto.Bool(true),
+			PostComment:     proto.Bool(true),
+			LikeComment:     proto.Bool(true),
+			SearchKinds:     []string{"tracks", "albums"},
+			RequestHeaders: []*pluginv1.MusicHeaderRule{
+				pluginv1.MusicHeaderRule_builder{
+					Hosts:   []string{"127.0.0.1"},
+					Kinds:   []string{"audio"},
+					Headers: map[string]string{"Referer": "https://custom.music.example/"},
+				}.Build(),
+			},
+		}.Build(),
+	}
+
+	svc := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
+		return []rpc.MusicDiscoverPlugin{
+			{ID: "dev.thirdparty.custom", Name: "Custom Music", Platform: plat},
+		}
+	})
+	ctx := authedMusicCtx()
+
+	// 1. Capabilities self-declaration (no hardcoded plugin ID needed).
+	home, err := svc.GetOnlineMusicHome(ctx, &musicv1.GetOnlineMusicHomeRequest{})
+	if err != nil {
+		t.Fatalf("GetOnlineMusicHome: %v", err)
+	}
+	if got, want := len(home.GetPlatforms()), 1; got != want {
+		t.Fatalf("got %d platforms, want %d", got, want)
+	}
+	p := home.GetPlatforms()[0]
+	if !p.GetSupportsBrowse() || !p.GetSupportsManagePlaylists() || !p.GetSupportsPostComment() || !p.GetSupportsLikeComment() {
+		t.Fatalf("capabilities not propagated: %+v", p)
+	}
+	if got, want := len(home.GetSections()), 1; got != want {
+		t.Fatalf("got %d sections, want %d", got, want)
+	}
+	if home.GetSections()[0].GetMorePage() != "all_channels" || len(home.GetSections()[0].GetLinks()) != 1 {
+		t.Fatalf("section links/more_page missing: %+v", home.GetSections()[0])
+	}
+
+	// 2. Generic Browse page.
+	br, err := svc.GetOnlineMusicBrowse(ctx, musicv1.GetOnlineMusicBrowseRequest_builder{
+		PluginId: proto.String("dev.thirdparty.custom"),
+		Page:     proto.String("indie"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("GetOnlineMusicBrowse: %v", err)
+	}
+	if got, want := br.GetTitle(), "Custom:indie"; got != want {
+		t.Fatalf("got browse title = %q, want %q", got, want)
+	}
+
+	// 3. Batch CheckOnlineLiked.
+	likedResp, err := svc.CheckOnlineLiked(ctx, musicv1.CheckOnlineLikedRequest_builder{
+		Tracks: []*musicv1.OnlineLikedTrackQuery{
+			musicv1.OnlineLikedTrackQuery_builder{PluginId: proto.String("dev.thirdparty.custom"), TrackId: proto.String("t1")}.Build(),
+			musicv1.OnlineLikedTrackQuery_builder{PluginId: proto.String("dev.thirdparty.custom"), TrackId: proto.String("t2")}.Build(),
+		},
+	}.Build())
+	if err != nil {
+		t.Fatalf("CheckOnlineLiked: %v", err)
+	}
+	if !likedResp.GetLiked()["dev.thirdparty.custom:t1"] || likedResp.GetLiked()["dev.thirdparty.custom:t2"] {
+		t.Fatalf("unexpected liked map: %v", likedResp.GetLiked())
+	}
+
+	// 4. Playlist management & comment post/like.
+	plResp, err := svc.ManageOnlinePlaylist(ctx, musicv1.ManageOnlinePlaylistRequest_builder{
+		PluginId: proto.String("dev.thirdparty.custom"),
+		Action:   proto.String("create"),
+		Name:     proto.String("Late Night"),
+	}.Build())
+	if err != nil || plResp.GetPlaylist().GetName() != "Late Night" {
+		t.Fatalf("ManageOnlinePlaylist: resp=%v err=%v", plResp, err)
+	}
+	cResp, err := svc.PostOnlineComment(ctx, musicv1.PostOnlineCommentRequest_builder{
+		PluginId: proto.String("dev.thirdparty.custom"),
+		TrackId:  proto.String("t1"),
+		Text:     proto.String("Great track!"),
+	}.Build())
+	if err != nil || cResp.GetComment().GetText() != "Great track!" {
+		t.Fatalf("PostOnlineComment: resp=%v err=%v", cResp, err)
+	}
+	lkResp, err := svc.LikeOnlineComment(ctx, musicv1.LikeOnlineCommentRequest_builder{
+		PluginId:  proto.String("dev.thirdparty.custom"),
+		TrackId:   proto.String("t1"),
+		CommentId: proto.String("c-1"),
+		Like:      proto.Bool(true),
+	}.Build())
+	if err != nil || !lkResp.GetLiked() {
+		t.Fatalf("LikeOnlineComment: resp=%v err=%v", lkResp, err)
+	}
+
+	// 5. Declarative requestHeaders + cross-host redirect stripping.
+	res, err := svc.ResolveOnlineTrack(ctx, musicv1.ResolveOnlineTrackRequest_builder{
+		PluginId:      proto.String("dev.thirdparty.custom"),
+		ExternalIdKey: proto.String("custom"),
+		ExternalId:    proto.String("t1"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("ResolveOnlineTrack: %v", err)
+	}
+	mux := http.NewServeMux()
+	mux.Handle("GET "+rpc.MusicStreamPrefix+"{token}", svc.StreamHandler())
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, res.GetStreamPath(), nil))
+	if got, want := rec.Code, http.StatusOK; got != want {
+		t.Fatalf("got status = %d, want %d", got, want)
+	}
+	if got, want := gotReferer, "https://custom.music.example/"; got != want {
+		t.Fatalf("origin did not get declarative Referer: got %q, want %q", got, want)
+	}
+	if gotRedirectReferer != "" {
+		t.Fatalf("cross-host redirect leaked Referer header: got %q", gotRedirectReferer)
+	}
+}

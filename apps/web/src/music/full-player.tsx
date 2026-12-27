@@ -5,9 +5,13 @@
 import {
   decodeWaveformPeaks,
   formatTrackTime,
+  isUnauthenticated,
+  sizedMusicCover,
   useFindSimilarByEar,
+  useLikeOnlineComment,
   useMusicLibraryActions,
   useOnlineTrackComments,
+  usePostOnlineComment,
 } from "@mavio/client-ts";
 import { RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
 import { useNavigate } from "@tanstack/react-router";
@@ -36,6 +40,8 @@ export function FullPlayer() {
     shuffle,
     repeat,
     engine,
+    platformOf,
+    promptPlatformSignIn,
     coverUrlFor,
     togglePlay,
     toggleOnlineLike,
@@ -53,14 +59,20 @@ export function FullPlayer() {
 
   const [rightTab, setRightTab] = useState<"lyrics" | "comments" | "queue" | "similar">("lyrics");
   const [stageStyle, setStageStyle] = useState<LyricStageStyle>("flow");
+  const [commentText, setCommentText] = useState("");
+  const [likedComments, setLikedComments] = useState<Record<string, boolean>>({});
   const coverBackdrop = usePrefs().music.coverBackdrop;
   const libActions = useMusicLibraryActions(server);
+  const postComment = usePostOnlineComment(server);
+  const likeComment = useLikeOnlineComment(server);
   const isOnline = isOnlineTrackId(current?.id);
   const meta = isOnline && current ? onlineMeta[current.id] : undefined;
+  const platCaps = platformOf(meta?.track.pluginId);
   const liked = meta?.liked ?? meta?.track.liked ?? false;
-  const canLike =
-    isOnline && (meta?.track.pluginId === "dev.mavio.music-qq" || meta?.track.pluginId === "dev.mavio.music-netease");
-  const canComments = canLike;
+  const canLike = isOnline && !!platCaps?.supportsLikeTrack;
+  const canComments = isOnline && !!platCaps?.supportsComments;
+  const canPostComment = isOnline && !!platCaps?.supportsPostComment;
+  const canLikeComment = isOnline && !!platCaps?.supportsLikeComment;
 
   const similar = useFindSimilarByEar(server, current?.id, 15, rightTab === "similar" && !!current && !isOnline);
   const comments = useOnlineTrackComments(
@@ -402,42 +414,108 @@ export function FullPlayer() {
           {activeRightTab === "lyrics" && <DrawerLyrics positionMs={positionMs} onSeek={seek} large stageStyle={stageStyle} />}
 
           {activeRightTab === "comments" && (
-            <div className="flex-1 space-y-3 overflow-y-auto p-4">
-              {comments.isPending && <p className="p-6 text-center text-sm text-white/65">…</p>}
-              {!comments.isPending && (comments.data?.comments.length ?? 0) === 0 && (
-                <p className="p-6 text-center text-sm text-white/65">{t("music.noComments")}</p>
-              )}
-              {comments.data?.comments.map((cm) => (
-                <div key={cm.id} className="flex gap-3 rounded-2xl bg-white/[0.06] p-3.5">
-                  <Artwork
-                    src={cm.avatarUrl || undefined}
-                    alt={cm.author}
-                    icon="profile"
-                    className="size-9 shrink-0 rounded-full"
+            <div className="flex min-h-0 flex-1 flex-col">
+              {canPostComment && meta && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const text = commentText.trim();
+                    if (!text || postComment.isPending) return;
+                    postComment.mutate(
+                      { pluginId: meta.track.pluginId, trackId: meta.track.externalId, text },
+                      {
+                        onSuccess: () => setCommentText(""),
+                        onError: (err) => {
+                          if (isUnauthenticated(err)) promptPlatformSignIn(server, meta.track.pluginId);
+                        },
+                      },
+                    );
+                  }}
+                  className="flex items-center gap-2 border-b border-white/10 p-3"
+                >
+                  <input
+                    type="text"
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    placeholder={t("music.commentPlaceholder")}
+                    className="h-9 min-w-0 flex-1 rounded-xl bg-white/10 px-3 text-sm text-white outline-none placeholder:text-white/45 focus:bg-white/15"
                   />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 truncate">
-                        <span className="truncate text-xs font-semibold text-white/90">{cm.author}</span>
-                        {cm.hot && (
-                          <span className="rounded bg-[#ff7a33]/25 px-1.5 py-0.5 text-[10px] font-semibold text-[#ffd34e]">
-                            {t("music.hotComments")}
-                          </span>
+                  <button
+                    type="submit"
+                    disabled={!commentText.trim() || postComment.isPending}
+                    className="h-9 shrink-0 rounded-xl bg-white/20 px-3.5 text-xs font-semibold text-white transition hover:bg-white/30 disabled:opacity-40"
+                  >
+                    {t("music.postComment")}
+                  </button>
+                </form>
+              )}
+              <div className="flex-1 space-y-3 overflow-y-auto p-4">
+                {comments.isPending && <p className="p-6 text-center text-sm text-white/65">…</p>}
+                {!comments.isPending && (comments.data?.comments.length ?? 0) === 0 && (
+                  <p className="p-6 text-center text-sm text-white/65">{t("music.noComments")}</p>
+                )}
+                {comments.data?.comments.map((cm) => {
+                  const cmLiked = likedComments[cm.id] ?? cm.liked;
+                  const delta = cmLiked === cm.liked ? 0 : cmLiked ? 1 : -1;
+                  const likeCount = Math.max(0, cm.likes + delta);
+                  return (
+                    <div key={cm.id} className="flex gap-3 rounded-2xl bg-white/[0.06] p-3.5">
+                      <Artwork
+                        src={sizedMusicCover(cm.avatarUrl, 80)}
+                        alt={cm.author}
+                        icon="profile"
+                        className="size-9 shrink-0 rounded-full"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 truncate">
+                            <span className="truncate text-xs font-semibold text-white/90">{cm.author}</span>
+                            {cm.hot && (
+                              <span className="rounded bg-[#ff7a33]/25 px-1.5 py-0.5 text-[10px] font-semibold text-[#ffd34e]">
+                                {t("music.hotComments")}
+                              </span>
+                            )}
+                          </div>
+                          {canLikeComment && meta ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = !cmLiked;
+                                setLikedComments((prev) => ({ ...prev, [cm.id]: next }));
+                                likeComment.mutate(
+                                  { pluginId: meta.track.pluginId, trackId: meta.track.externalId, commentId: cm.id, like: next },
+                                  {
+                                    onError: (err) => {
+                                      setLikedComments((prev) => ({ ...prev, [cm.id]: !next }));
+                                      if (isUnauthenticated(err)) promptPlatformSignIn(server, meta.track.pluginId);
+                                    },
+                                  },
+                                );
+                              }}
+                              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] tabular-nums transition hover:bg-white/12 ${
+                                cmLiked ? "text-[#ff6b81]" : "text-white/55 hover:text-white"
+                              }`}
+                            >
+                              <span>{cmLiked ? "♥" : "♡"}</span>
+                              {likeCount > 0 && <span>{likeCount}</span>}
+                            </button>
+                          ) : (
+                            cm.likes > 0 && (
+                              <span className="shrink-0 text-[11px] text-white/55 tabular-nums">♥ {cm.likes}</span>
+                            )
+                          )}
+                        </div>
+                        <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-wrap text-white/85">{cm.text}</p>
+                        {cm.timeMs > 0n && (
+                          <div className="mt-1.5 text-[11px] text-white/45">
+                            {new Date(Number(cm.timeMs)).toLocaleDateString()}
+                          </div>
                         )}
                       </div>
-                      {cm.likes > 0 && (
-                        <span className="shrink-0 text-[11px] text-white/55 tabular-nums">♥ {cm.likes}</span>
-                      )}
                     </div>
-                    <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-wrap text-white/85">{cm.text}</p>
-                    {cm.timeMs > 0n && (
-                      <div className="mt-1.5 text-[11px] text-white/45">
-                        {new Date(Number(cm.timeMs)).toLocaleDateString()}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
+                  );
+                })}
+              </div>
             </div>
           )}
 

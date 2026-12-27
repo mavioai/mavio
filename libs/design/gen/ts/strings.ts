@@ -3173,7 +3173,20 @@ export type MessageKey =
   | 'music.qualityAuto'
   | 'music.qualityHigh'
   | 'music.qualityLossless'
-  | 'music.qualityHiRes';
+  | 'music.qualityHiRes'
+  | 'music.createPlaylist'
+  | 'music.renamePlaylist'
+  | 'music.deletePlaylist'
+  | 'music.addToPlaylist'
+  | 'music.removeFromPlaylist'
+  | 'music.playlistNamePlaceholder'
+  | 'music.postComment'
+  | 'music.commentPlaceholder'
+  | 'music.signInRequiredTitle'
+  | 'music.signInRequiredDetail'
+  | 'music.unavailable'
+  | 'music.browseMore'
+  | 'music.exploreChannels';
 
 /** The ICU MessageFormat strings of each locale. */
 export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: string } } = {
@@ -6339,7 +6352,20 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.qualityAuto": "Auto",
     "music.qualityHigh": "HQ 320k",
     "music.qualityLossless": "FLAC",
-    "music.qualityHiRes": "Hi-Res"
+    "music.qualityHiRes": "Hi-Res",
+    "music.createPlaylist": "New Playlist",
+    "music.renamePlaylist": "Rename Playlist",
+    "music.deletePlaylist": "Delete Playlist",
+    "music.addToPlaylist": "Add to Playlist",
+    "music.removeFromPlaylist": "Remove from Playlist",
+    "music.playlistNamePlaceholder": "Playlist name…",
+    "music.postComment": "Post",
+    "music.commentPlaceholder": "Share your thoughts on this song…",
+    "music.signInRequiredTitle": "Sign in to {platform}",
+    "music.signInRequiredDetail": "Sign in to sync likes, playlists, and comments with {platform}.",
+    "music.unavailable": "Unavailable",
+    "music.browseMore": "More",
+    "music.exploreChannels": "Explore Channels"
   },
   "zh-Hans": {
     "nav.home": "首页",
@@ -9503,6 +9529,19 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.qualityAuto": "自动音质",
     "music.qualityHigh": "极高 320k",
     "music.qualityLossless": "无损 FLAC",
-    "music.qualityHiRes": "Hi-Res"
+    "music.qualityHiRes": "Hi-Res",
+    "music.createPlaylist": "新建歌单",
+    "music.renamePlaylist": "重命名歌单",
+    "music.deletePlaylist": "删除歌单",
+    "music.addToPlaylist": "添加到歌单",
+    "music.removeFromPlaylist": "从歌单移除",
+    "music.playlistNamePlaceholder": "输入歌单名称…",
+    "music.postComment": "发送",
+    "music.commentPlaceholder": "写下你对这首歌的感受…",
+    "music.signInRequiredTitle": "登录 {platform}",
+    "music.signInRequiredDetail": "登录后即可与 {platform} 同步红心喜欢、歌单与评论。",
+    "music.unavailable": "暂无音源",
+    "music.browseMore": "更多",
+    "music.exploreChannels": "精选频道"
   }
 };

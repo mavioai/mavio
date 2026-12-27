@@ -20,7 +20,34 @@ import (
 // ============================================================================
 
 func itunesArtwork(u string) string {
-	return strings.ReplaceAll(strings.ReplaceAll(u, "100x100bb", "600x600bb"), "60x60bb", "600x600bb")
+	u = strings.ReplaceAll(u, "100x100bb", "{size}x{size}bb")
+	u = strings.ReplaceAll(u, "60x60bb", "{size}x{size}bb")
+	u = strings.ReplaceAll(u, "600x600bb", "{size}x{size}bb")
+	return u
+}
+
+func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabilitiesRequest) (*pluginv1.GetMusicCapabilitiesResponse, error) {
+	return pluginv1.GetMusicCapabilitiesResponse_builder{
+		Capabilities: pluginv1.MusicPlatformCapabilities_builder{
+			DailyPicks:      proto.Bool(false),
+			Browse:          proto.Bool(true),
+			SearchKinds:     []string{"tracks", "albums"},
+			Album:           proto.Bool(true),
+			Artist:          proto.Bool(true),
+			Playlist:        proto.Bool(false),
+			UserLibrary:     proto.Bool(false),
+			Stations:        proto.Bool(false),
+			Comments:        proto.Bool(false),
+			LikeTrack:       proto.Bool(false),
+			SaveAlbum:       proto.Bool(false),
+			FollowArtist:    proto.Bool(false),
+			SavePlaylist:    proto.Bool(false),
+			ManagePlaylists: proto.Bool(false),
+			PostComment:     proto.Bool(false),
+			LikeComment:     proto.Bool(false),
+			Stream:          proto.Bool(false),
+		}.Build(),
+	}.Build(), nil
 }
 
 func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeRequest) (*pluginv1.GetMusicHomeResponse, error) {
@@ -46,7 +73,7 @@ func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeReq
 			albs = append(albs, pluginv1.MusicAlbumRef_builder{
 				Id:       proto.String(t.GetExternalIds()["apple_music"]),
 				Name:     proto.String(title),
-				ImageUrl: proto.String(t.GetPosterUrl()),
+				ImageUrl: proto.String(itunesArtwork(t.GetPosterUrl())),
 				Artists:  arts,
 				Released: proto.String(t.GetPremiereDate()),
 			}.Build())
@@ -56,14 +83,95 @@ func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeReq
 			title = "Apple Music 热门专辑"
 		}
 		sections = append(sections, pluginv1.MusicSection_builder{
-			Id:     proto.String("apple_top_albums"),
-			Title:  proto.String(title),
-			Kind:   proto.String("albums"),
-			Albums: albs,
+			Id:       proto.String("apple_top_albums"),
+			Title:    proto.String(title),
+			Kind:     proto.String("albums"),
+			Albums:   albs,
+			MorePage: proto.String("top_albums"),
 		}.Build())
 	}
 
 	return pluginv1.GetMusicHomeResponse_builder{Sections: sections}.Build(), nil
+}
+
+func (p *plugin) GetMusicBrowse(ctx context.Context, req *pluginv1.GetMusicBrowseRequest) (*pluginv1.GetMusicBrowseResponse, error) {
+	zh := strings.HasPrefix(strings.ToLower(req.GetLanguage()), "zh")
+	region := p.config().Region
+	if region == "" {
+		region = "us"
+	}
+	switch strings.TrimSpace(req.GetPage()) {
+	case "top_albums":
+		resp, err := p.appleFeed(ctx, region, "most-played", "albums", pluginv1.MediaKind_MEDIA_KIND_MUSIC_ALBUM)
+		if err != nil {
+			return nil, err
+		}
+		albs := make([]*pluginv1.MusicAlbumRef, 0, len(resp.GetTitles()))
+		for _, t := range resp.GetTitles() {
+			artist, title := "", t.GetName()
+			if a, b, ok := strings.Cut(t.GetName(), " - "); ok {
+				artist, title = a, b
+			}
+			var arts []*pluginv1.MusicArtistRef
+			if artist != "" {
+				arts = append(arts, pluginv1.MusicArtistRef_builder{Name: proto.String(artist)}.Build())
+			}
+			albs = append(albs, pluginv1.MusicAlbumRef_builder{
+				Id:       proto.String(t.GetExternalIds()["apple_music"]),
+				Name:     proto.String(title),
+				ImageUrl: proto.String(itunesArtwork(t.GetPosterUrl())),
+				Artists:  arts,
+				Released: proto.String(t.GetPremiereDate()),
+			}.Build())
+		}
+		title := "Apple Music Top Albums"
+		if zh {
+			title = "Apple Music 热门专辑"
+		}
+		return pluginv1.GetMusicBrowseResponse_builder{
+			Title: proto.String(title),
+			Sections: []*pluginv1.MusicSection{
+				pluginv1.MusicSection_builder{Id: proto.String("apple_browse_albums"), Title: proto.String(title), Kind: proto.String("albums"), Albums: albs}.Build(),
+			},
+		}.Build(), nil
+
+	case "top_songs":
+		resp, err := p.appleFeed(ctx, region, "most-played", "songs", pluginv1.MediaKind_MEDIA_KIND_TRACK)
+		if err != nil {
+			return nil, err
+		}
+		tracks := make([]*pluginv1.MusicTrack, 0, len(resp.GetTitles()))
+		for _, t := range resp.GetTitles() {
+			artist, title := "", t.GetName()
+			if a, b, ok := strings.Cut(t.GetName(), " - "); ok {
+				artist, title = a, b
+			}
+			var arts []*pluginv1.MusicArtistRef
+			if artist != "" {
+				arts = append(arts, pluginv1.MusicArtistRef_builder{Name: proto.String(artist)}.Build())
+			}
+			tracks = append(tracks, pluginv1.MusicTrack_builder{
+				Id:       proto.String(t.GetExternalIds()["apple_music"]),
+				Title:    proto.String(title),
+				Artists:  arts,
+				CoverUrl: proto.String(itunesArtwork(t.GetPosterUrl())),
+				Year:     proto.Int32(int32(parseYear(t.GetPremiereDate()))),
+			}.Build())
+		}
+		title := "Apple Music Top Songs"
+		if zh {
+			title = "Apple Music 热门单曲"
+		}
+		return pluginv1.GetMusicBrowseResponse_builder{
+			Title: proto.String(title),
+			Sections: []*pluginv1.MusicSection{
+				pluginv1.MusicSection_builder{Id: proto.String("apple_browse_songs"), Title: proto.String(title), Kind: proto.String("tracks"), Tracks: tracks}.Build(),
+			},
+		}.Build(), nil
+
+	default:
+		return nil, connect.Errorf(connect.CodeNotFound, "unknown browse page %q", req.GetPage())
+	}
 }
 
 func (p *plugin) SearchMusicPlatform(ctx context.Context, req *pluginv1.SearchMusicPlatformRequest) (*pluginv1.SearchMusicPlatformResponse, error) {
@@ -318,6 +426,22 @@ func (p *plugin) GetMusicTrackComments(context.Context, *pluginv1.GetMusicTrackC
 
 func (p *plugin) SetMusicFavorite(context.Context, *pluginv1.SetMusicFavoriteRequest) (*pluginv1.SetMusicFavoriteResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "favorites not supported")
+}
+
+func (p *plugin) CheckMusicLiked(context.Context, *pluginv1.CheckMusicLikedRequest) (*pluginv1.CheckMusicLikedResponse, error) {
+	return &pluginv1.CheckMusicLikedResponse{}, nil
+}
+
+func (p *plugin) ManageMusicPlaylist(context.Context, *pluginv1.ManageMusicPlaylistRequest) (*pluginv1.ManageMusicPlaylistResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "playlist management not supported")
+}
+
+func (p *plugin) PostMusicComment(context.Context, *pluginv1.PostMusicCommentRequest) (*pluginv1.PostMusicCommentResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "comments not supported")
+}
+
+func (p *plugin) LikeMusicComment(context.Context, *pluginv1.LikeMusicCommentRequest) (*pluginv1.LikeMusicCommentResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "comments not supported")
 }
 
 func (p *plugin) GetMusicStream(context.Context, *pluginv1.GetMusicStreamRequest) (*pluginv1.GetMusicStreamResponse, error) {

@@ -20,6 +20,242 @@ fileprivate nonisolated struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobu
   typealias Version = _2
 }
 
+public nonisolated struct Mavio_Plugin_V1_MusicHeaderRule: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// Exact hostnames or wildcard suffixes ("*.stream.qqmusic.qq.com").
+  public var hosts: [String] = []
+
+  /// Resource kinds this rule applies to ("audio", "image"). Empty means all.
+  public var kinds: [String] = []
+
+  public var headers: Dictionary<String,String> = [:]
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Plugin_V1_MusicPlatformCapabilities: @unchecked Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var dailyPicks: Bool {
+    get {_storage._dailyPicks ?? false}
+    set {_uniqueStorage()._dailyPicks = newValue}
+  }
+  /// Returns true if `dailyPicks` has been explicitly set.
+  public var hasDailyPicks: Bool {_storage._dailyPicks != nil}
+  /// Clears the value of `dailyPicks`. Subsequent reads from it will return its default value.
+  public mutating func clearDailyPicks() {_uniqueStorage()._dailyPicks = nil}
+
+  public var browse: Bool {
+    get {_storage._browse ?? false}
+    set {_uniqueStorage()._browse = newValue}
+  }
+  /// Returns true if `browse` has been explicitly set.
+  public var hasBrowse: Bool {_storage._browse != nil}
+  /// Clears the value of `browse`. Subsequent reads from it will return its default value.
+  public mutating func clearBrowse() {_uniqueStorage()._browse = nil}
+
+  /// Supported search kinds: "tracks", "albums", "artists", "playlists".
+  public var searchKinds: [String] {
+    get {_storage._searchKinds}
+    set {_uniqueStorage()._searchKinds = newValue}
+  }
+
+  public var album: Bool {
+    get {_storage._album ?? false}
+    set {_uniqueStorage()._album = newValue}
+  }
+  /// Returns true if `album` has been explicitly set.
+  public var hasAlbum: Bool {_storage._album != nil}
+  /// Clears the value of `album`. Subsequent reads from it will return its default value.
+  public mutating func clearAlbum() {_uniqueStorage()._album = nil}
+
+  public var artist: Bool {
+    get {_storage._artist ?? false}
+    set {_uniqueStorage()._artist = newValue}
+  }
+  /// Returns true if `artist` has been explicitly set.
+  public var hasArtist: Bool {_storage._artist != nil}
+  /// Clears the value of `artist`. Subsequent reads from it will return its default value.
+  public mutating func clearArtist() {_uniqueStorage()._artist = nil}
+
+  public var playlist: Bool {
+    get {_storage._playlist ?? false}
+    set {_uniqueStorage()._playlist = newValue}
+  }
+  /// Returns true if `playlist` has been explicitly set.
+  public var hasPlaylist: Bool {_storage._playlist != nil}
+  /// Clears the value of `playlist`. Subsequent reads from it will return its default value.
+  public mutating func clearPlaylist() {_uniqueStorage()._playlist = nil}
+
+  public var userLibrary: Bool {
+    get {_storage._userLibrary ?? false}
+    set {_uniqueStorage()._userLibrary = newValue}
+  }
+  /// Returns true if `userLibrary` has been explicitly set.
+  public var hasUserLibrary: Bool {_storage._userLibrary != nil}
+  /// Clears the value of `userLibrary`. Subsequent reads from it will return its default value.
+  public mutating func clearUserLibrary() {_uniqueStorage()._userLibrary = nil}
+
+  public var stations: Bool {
+    get {_storage._stations ?? false}
+    set {_uniqueStorage()._stations = newValue}
+  }
+  /// Returns true if `stations` has been explicitly set.
+  public var hasStations: Bool {_storage._stations != nil}
+  /// Clears the value of `stations`. Subsequent reads from it will return its default value.
+  public mutating func clearStations() {_uniqueStorage()._stations = nil}
+
+  public var comments: Bool {
+    get {_storage._comments ?? false}
+    set {_uniqueStorage()._comments = newValue}
+  }
+  /// Returns true if `comments` has been explicitly set.
+  public var hasComments: Bool {_storage._comments != nil}
+  /// Clears the value of `comments`. Subsequent reads from it will return its default value.
+  public mutating func clearComments() {_uniqueStorage()._comments = nil}
+
+  public var likeTrack: Bool {
+    get {_storage._likeTrack ?? false}
+    set {_uniqueStorage()._likeTrack = newValue}
+  }
+  /// Returns true if `likeTrack` has been explicitly set.
+  public var hasLikeTrack: Bool {_storage._likeTrack != nil}
+  /// Clears the value of `likeTrack`. Subsequent reads from it will return its default value.
+  public mutating func clearLikeTrack() {_uniqueStorage()._likeTrack = nil}
+
+  public var saveAlbum: Bool {
+    get {_storage._saveAlbum ?? false}
+    set {_uniqueStorage()._saveAlbum = newValue}
+  }
+  /// Returns true if `saveAlbum` has been explicitly set.
+  public var hasSaveAlbum: Bool {_storage._saveAlbum != nil}
+  /// Clears the value of `saveAlbum`. Subsequent reads from it will return its default value.
+  public mutating func clearSaveAlbum() {_uniqueStorage()._saveAlbum = nil}
+
+  public var followArtist: Bool {
+    get {_storage._followArtist ?? false}
+    set {_uniqueStorage()._followArtist = newValue}
+  }
+  /// Returns true if `followArtist` has been explicitly set.
+  public var hasFollowArtist: Bool {_storage._followArtist != nil}
+  /// Clears the value of `followArtist`. Subsequent reads from it will return its default value.
+  public mutating func clearFollowArtist() {_uniqueStorage()._followArtist = nil}
+
+  public var savePlaylist: Bool {
+    get {_storage._savePlaylist ?? false}
+    set {_uniqueStorage()._savePlaylist = newValue}
+  }
+  /// Returns true if `savePlaylist` has been explicitly set.
+  public var hasSavePlaylist: Bool {_storage._savePlaylist != nil}
+  /// Clears the value of `savePlaylist`. Subsequent reads from it will return its default value.
+  public mutating func clearSavePlaylist() {_uniqueStorage()._savePlaylist = nil}
+
+  public var managePlaylists: Bool {
+    get {_storage._managePlaylists ?? false}
+    set {_uniqueStorage()._managePlaylists = newValue}
+  }
+  /// Returns true if `managePlaylists` has been explicitly set.
+  public var hasManagePlaylists: Bool {_storage._managePlaylists != nil}
+  /// Clears the value of `managePlaylists`. Subsequent reads from it will return its default value.
+  public mutating func clearManagePlaylists() {_uniqueStorage()._managePlaylists = nil}
+
+  public var postComment: Bool {
+    get {_storage._postComment ?? false}
+    set {_uniqueStorage()._postComment = newValue}
+  }
+  /// Returns true if `postComment` has been explicitly set.
+  public var hasPostComment: Bool {_storage._postComment != nil}
+  /// Clears the value of `postComment`. Subsequent reads from it will return its default value.
+  public mutating func clearPostComment() {_uniqueStorage()._postComment = nil}
+
+  public var likeComment: Bool {
+    get {_storage._likeComment ?? false}
+    set {_uniqueStorage()._likeComment = newValue}
+  }
+  /// Returns true if `likeComment` has been explicitly set.
+  public var hasLikeComment: Bool {_storage._likeComment != nil}
+  /// Clears the value of `likeComment`. Subsequent reads from it will return its default value.
+  public mutating func clearLikeComment() {_uniqueStorage()._likeComment = nil}
+
+  public var stream: Bool {
+    get {_storage._stream ?? false}
+    set {_uniqueStorage()._stream = newValue}
+  }
+  /// Returns true if `stream` has been explicitly set.
+  public var hasStream: Bool {_storage._stream != nil}
+  /// Clears the value of `stream`. Subsequent reads from it will return its default value.
+  public mutating func clearStream() {_uniqueStorage()._stream = nil}
+
+  public var requestHeaders: [Mavio_Plugin_V1_MusicHeaderRule] {
+    get {_storage._requestHeaders}
+    set {_uniqueStorage()._requestHeaders = newValue}
+  }
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _storage = _StorageClass.defaultInstance
+}
+
+public nonisolated struct Mavio_Plugin_V1_MusicLink: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var title: String {
+    get {_title ?? String()}
+    set {_title = newValue}
+  }
+  /// Returns true if `title` has been explicitly set.
+  public var hasTitle: Bool {self._title != nil}
+  /// Clears the value of `title`. Subsequent reads from it will return its default value.
+  public mutating func clearTitle() {self._title = nil}
+
+  public var subtitle: String {
+    get {_subtitle ?? String()}
+    set {_subtitle = newValue}
+  }
+  /// Returns true if `subtitle` has been explicitly set.
+  public var hasSubtitle: Bool {self._subtitle != nil}
+  /// Clears the value of `subtitle`. Subsequent reads from it will return its default value.
+  public mutating func clearSubtitle() {self._subtitle = nil}
+
+  public var imageURL: String {
+    get {_imageURL ?? String()}
+    set {_imageURL = newValue}
+  }
+  /// Returns true if `imageURL` has been explicitly set.
+  public var hasImageURL: Bool {self._imageURL != nil}
+  /// Clears the value of `imageURL`. Subsequent reads from it will return its default value.
+  public mutating func clearImageURL() {self._imageURL = nil}
+
+  public var page: String {
+    get {_page ?? String()}
+    set {_page = newValue}
+  }
+  /// Returns true if `page` has been explicitly set.
+  public var hasPage: Bool {self._page != nil}
+  /// Clears the value of `page`. Subsequent reads from it will return its default value.
+  public mutating func clearPage() {self._page = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _title: String? = nil
+  fileprivate var _subtitle: String? = nil
+  fileprivate var _imageURL: String? = nil
+  fileprivate var _page: String? = nil
+}
+
 public nonisolated struct Mavio_Plugin_V1_MusicArtistRef: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -456,7 +692,7 @@ public nonisolated struct Mavio_Plugin_V1_MusicSection: Sendable {
   /// Clears the value of `subtitle`. Subsequent reads from it will return its default value.
   public mutating func clearSubtitle() {self._subtitle = nil}
 
-  /// "daily_picks", "playlists", "albums", "charts", "stations", "artists", or "tracks".
+  /// "daily_picks", "playlists", "albums", "charts", "stations", "artists", "tracks", or "links".
   public var kind: String {
     get {_kind ?? String()}
     set {_kind = newValue}
@@ -476,6 +712,26 @@ public nonisolated struct Mavio_Plugin_V1_MusicSection: Sendable {
 
   public var stations: [Mavio_Plugin_V1_MusicStationRef] = []
 
+  public var morePage: String {
+    get {_morePage ?? String()}
+    set {_morePage = newValue}
+  }
+  /// Returns true if `morePage` has been explicitly set.
+  public var hasMorePage: Bool {self._morePage != nil}
+  /// Clears the value of `morePage`. Subsequent reads from it will return its default value.
+  public mutating func clearMorePage() {self._morePage = nil}
+
+  public var links: [Mavio_Plugin_V1_MusicLink] = []
+
+  public var emptyMessage: String {
+    get {_emptyMessage ?? String()}
+    set {_emptyMessage = newValue}
+  }
+  /// Returns true if `emptyMessage` has been explicitly set.
+  public var hasEmptyMessage: Bool {self._emptyMessage != nil}
+  /// Clears the value of `emptyMessage`. Subsequent reads from it will return its default value.
+  public mutating func clearEmptyMessage() {self._emptyMessage = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -484,6 +740,8 @@ public nonisolated struct Mavio_Plugin_V1_MusicSection: Sendable {
   fileprivate var _title: String? = nil
   fileprivate var _subtitle: String? = nil
   fileprivate var _kind: String? = nil
+  fileprivate var _morePage: String? = nil
+  fileprivate var _emptyMessage: String? = nil
 }
 
 public nonisolated struct Mavio_Plugin_V1_MusicComment: Sendable {
@@ -577,6 +835,37 @@ public nonisolated struct Mavio_Plugin_V1_MusicComment: Sendable {
   fileprivate var _hot: Bool? = nil
 }
 
+public nonisolated struct Mavio_Plugin_V1_GetMusicCapabilitiesRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Plugin_V1_GetMusicCapabilitiesResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var capabilities: Mavio_Plugin_V1_MusicPlatformCapabilities {
+    get {_capabilities ?? Mavio_Plugin_V1_MusicPlatformCapabilities()}
+    set {_capabilities = newValue}
+  }
+  /// Returns true if `capabilities` has been explicitly set.
+  public var hasCapabilities: Bool {self._capabilities != nil}
+  /// Clears the value of `capabilities`. Subsequent reads from it will return its default value.
+  public mutating func clearCapabilities() {self._capabilities = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _capabilities: Mavio_Plugin_V1_MusicPlatformCapabilities? = nil
+}
+
 public nonisolated struct Mavio_Plugin_V1_GetMusicHomeRequest: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -608,6 +897,90 @@ public nonisolated struct Mavio_Plugin_V1_GetMusicHomeResponse: Sendable {
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
+}
+
+public nonisolated struct Mavio_Plugin_V1_GetMusicBrowseRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var page: String {
+    get {_page ?? String()}
+    set {_page = newValue}
+  }
+  /// Returns true if `page` has been explicitly set.
+  public var hasPage: Bool {self._page != nil}
+  /// Clears the value of `page`. Subsequent reads from it will return its default value.
+  public mutating func clearPage() {self._page = nil}
+
+  public var language: String {
+    get {_language ?? String()}
+    set {_language = newValue}
+  }
+  /// Returns true if `language` has been explicitly set.
+  public var hasLanguage: Bool {self._language != nil}
+  /// Clears the value of `language`. Subsequent reads from it will return its default value.
+  public mutating func clearLanguage() {self._language = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _page: String? = nil
+  fileprivate var _language: String? = nil
+}
+
+public nonisolated struct Mavio_Plugin_V1_GetMusicBrowseResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var title: String {
+    get {_title ?? String()}
+    set {_title = newValue}
+  }
+  /// Returns true if `title` has been explicitly set.
+  public var hasTitle: Bool {self._title != nil}
+  /// Clears the value of `title`. Subsequent reads from it will return its default value.
+  public mutating func clearTitle() {self._title = nil}
+
+  public var subtitle: String {
+    get {_subtitle ?? String()}
+    set {_subtitle = newValue}
+  }
+  /// Returns true if `subtitle` has been explicitly set.
+  public var hasSubtitle: Bool {self._subtitle != nil}
+  /// Clears the value of `subtitle`. Subsequent reads from it will return its default value.
+  public mutating func clearSubtitle() {self._subtitle = nil}
+
+  public var imageURL: String {
+    get {_imageURL ?? String()}
+    set {_imageURL = newValue}
+  }
+  /// Returns true if `imageURL` has been explicitly set.
+  public var hasImageURL: Bool {self._imageURL != nil}
+  /// Clears the value of `imageURL`. Subsequent reads from it will return its default value.
+  public mutating func clearImageURL() {self._imageURL = nil}
+
+  public var description_p: String {
+    get {_description_p ?? String()}
+    set {_description_p = newValue}
+  }
+  /// Returns true if `description_p` has been explicitly set.
+  public var hasDescription_p: Bool {self._description_p != nil}
+  /// Clears the value of `description_p`. Subsequent reads from it will return its default value.
+  public mutating func clearDescription_p() {self._description_p = nil}
+
+  public var sections: [Mavio_Plugin_V1_MusicSection] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _title: String? = nil
+  fileprivate var _subtitle: String? = nil
+  fileprivate var _imageURL: String? = nil
+  fileprivate var _description_p: String? = nil
 }
 
 public nonisolated struct Mavio_Plugin_V1_SearchMusicPlatformRequest: Sendable {
@@ -1110,6 +1483,209 @@ public nonisolated struct Mavio_Plugin_V1_SetMusicFavoriteResponse: Sendable {
   fileprivate var _favorite: Bool? = nil
 }
 
+public nonisolated struct Mavio_Plugin_V1_CheckMusicLikedRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var trackIds: [String] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Plugin_V1_CheckMusicLikedResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var liked: Dictionary<String,Bool> = [:]
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Plugin_V1_ManageMusicPlaylistRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// "create", "rename", "delete", "add_tracks", or "remove_tracks".
+  public var action: String {
+    get {_action ?? String()}
+    set {_action = newValue}
+  }
+  /// Returns true if `action` has been explicitly set.
+  public var hasAction: Bool {self._action != nil}
+  /// Clears the value of `action`. Subsequent reads from it will return its default value.
+  public mutating func clearAction() {self._action = nil}
+
+  public var playlistID: String {
+    get {_playlistID ?? String()}
+    set {_playlistID = newValue}
+  }
+  /// Returns true if `playlistID` has been explicitly set.
+  public var hasPlaylistID: Bool {self._playlistID != nil}
+  /// Clears the value of `playlistID`. Subsequent reads from it will return its default value.
+  public mutating func clearPlaylistID() {self._playlistID = nil}
+
+  public var name: String {
+    get {_name ?? String()}
+    set {_name = newValue}
+  }
+  /// Returns true if `name` has been explicitly set.
+  public var hasName: Bool {self._name != nil}
+  /// Clears the value of `name`. Subsequent reads from it will return its default value.
+  public mutating func clearName() {self._name = nil}
+
+  public var trackIds: [String] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _action: String? = nil
+  fileprivate var _playlistID: String? = nil
+  fileprivate var _name: String? = nil
+}
+
+public nonisolated struct Mavio_Plugin_V1_ManageMusicPlaylistResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var playlist: Mavio_Plugin_V1_MusicPlaylistRef {
+    get {_playlist ?? Mavio_Plugin_V1_MusicPlaylistRef()}
+    set {_playlist = newValue}
+  }
+  /// Returns true if `playlist` has been explicitly set.
+  public var hasPlaylist: Bool {self._playlist != nil}
+  /// Clears the value of `playlist`. Subsequent reads from it will return its default value.
+  public mutating func clearPlaylist() {self._playlist = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _playlist: Mavio_Plugin_V1_MusicPlaylistRef? = nil
+}
+
+public nonisolated struct Mavio_Plugin_V1_PostMusicCommentRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var trackID: String {
+    get {_trackID ?? String()}
+    set {_trackID = newValue}
+  }
+  /// Returns true if `trackID` has been explicitly set.
+  public var hasTrackID: Bool {self._trackID != nil}
+  /// Clears the value of `trackID`. Subsequent reads from it will return its default value.
+  public mutating func clearTrackID() {self._trackID = nil}
+
+  public var text: String {
+    get {_text ?? String()}
+    set {_text = newValue}
+  }
+  /// Returns true if `text` has been explicitly set.
+  public var hasText: Bool {self._text != nil}
+  /// Clears the value of `text`. Subsequent reads from it will return its default value.
+  public mutating func clearText() {self._text = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _trackID: String? = nil
+  fileprivate var _text: String? = nil
+}
+
+public nonisolated struct Mavio_Plugin_V1_PostMusicCommentResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var comment: Mavio_Plugin_V1_MusicComment {
+    get {_comment ?? Mavio_Plugin_V1_MusicComment()}
+    set {_comment = newValue}
+  }
+  /// Returns true if `comment` has been explicitly set.
+  public var hasComment: Bool {self._comment != nil}
+  /// Clears the value of `comment`. Subsequent reads from it will return its default value.
+  public mutating func clearComment() {self._comment = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _comment: Mavio_Plugin_V1_MusicComment? = nil
+}
+
+public nonisolated struct Mavio_Plugin_V1_LikeMusicCommentRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var trackID: String {
+    get {_trackID ?? String()}
+    set {_trackID = newValue}
+  }
+  /// Returns true if `trackID` has been explicitly set.
+  public var hasTrackID: Bool {self._trackID != nil}
+  /// Clears the value of `trackID`. Subsequent reads from it will return its default value.
+  public mutating func clearTrackID() {self._trackID = nil}
+
+  public var commentID: String {
+    get {_commentID ?? String()}
+    set {_commentID = newValue}
+  }
+  /// Returns true if `commentID` has been explicitly set.
+  public var hasCommentID: Bool {self._commentID != nil}
+  /// Clears the value of `commentID`. Subsequent reads from it will return its default value.
+  public mutating func clearCommentID() {self._commentID = nil}
+
+  public var like: Bool {
+    get {_like ?? false}
+    set {_like = newValue}
+  }
+  /// Returns true if `like` has been explicitly set.
+  public var hasLike: Bool {self._like != nil}
+  /// Clears the value of `like`. Subsequent reads from it will return its default value.
+  public mutating func clearLike() {self._like = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _trackID: String? = nil
+  fileprivate var _commentID: String? = nil
+  fileprivate var _like: Bool? = nil
+}
+
+public nonisolated struct Mavio_Plugin_V1_LikeMusicCommentResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var liked: Bool {
+    get {_liked ?? false}
+    set {_liked = newValue}
+  }
+  /// Returns true if `liked` has been explicitly set.
+  public var hasLiked: Bool {self._liked != nil}
+  /// Clears the value of `liked`. Subsequent reads from it will return its default value.
+  public mutating func clearLiked() {self._liked = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _liked: Bool? = nil
+}
+
 public nonisolated struct Mavio_Plugin_V1_GetMusicStreamRequest: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -1208,6 +1784,284 @@ public nonisolated struct Mavio_Plugin_V1_GetMusicStreamResponse: Sendable {
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
 
 fileprivate nonisolated let _protobuf_package = "mavio.plugin.v1"
+
+nonisolated extension Mavio_Plugin_V1_MusicHeaderRule: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".MusicHeaderRule"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}hosts\0\u{1}kinds\0\u{1}headers\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedStringField(value: &self.hosts) }()
+      case 2: try { try decoder.decodeRepeatedStringField(value: &self.kinds) }()
+      case 3: try { try decoder.decodeMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: &self.headers) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.hosts.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.hosts, fieldNumber: 1)
+    }
+    if !self.kinds.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.kinds, fieldNumber: 2)
+    }
+    if !self.headers.isEmpty {
+      try visitor.visitMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: self.headers, fieldNumber: 3)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_MusicHeaderRule, rhs: Mavio_Plugin_V1_MusicHeaderRule) -> Bool {
+    if lhs.hosts != rhs.hosts {return false}
+    if lhs.kinds != rhs.kinds {return false}
+    if lhs.headers != rhs.headers {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_MusicPlatformCapabilities: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".MusicPlatformCapabilities"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}daily_picks\0\u{1}browse\0\u{3}search_kinds\0\u{1}album\0\u{1}artist\0\u{1}playlist\0\u{3}user_library\0\u{1}stations\0\u{1}comments\0\u{3}like_track\0\u{3}save_album\0\u{3}follow_artist\0\u{3}save_playlist\0\u{3}manage_playlists\0\u{3}post_comment\0\u{3}like_comment\0\u{1}stream\0\u{3}request_headers\0")
+
+  fileprivate class _StorageClass {
+    var _dailyPicks: Bool? = nil
+    var _browse: Bool? = nil
+    var _searchKinds: [String] = []
+    var _album: Bool? = nil
+    var _artist: Bool? = nil
+    var _playlist: Bool? = nil
+    var _userLibrary: Bool? = nil
+    var _stations: Bool? = nil
+    var _comments: Bool? = nil
+    var _likeTrack: Bool? = nil
+    var _saveAlbum: Bool? = nil
+    var _followArtist: Bool? = nil
+    var _savePlaylist: Bool? = nil
+    var _managePlaylists: Bool? = nil
+    var _postComment: Bool? = nil
+    var _likeComment: Bool? = nil
+    var _stream: Bool? = nil
+    var _requestHeaders: [Mavio_Plugin_V1_MusicHeaderRule] = []
+
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _dailyPicks = source._dailyPicks
+      _browse = source._browse
+      _searchKinds = source._searchKinds
+      _album = source._album
+      _artist = source._artist
+      _playlist = source._playlist
+      _userLibrary = source._userLibrary
+      _stations = source._stations
+      _comments = source._comments
+      _likeTrack = source._likeTrack
+      _saveAlbum = source._saveAlbum
+      _followArtist = source._followArtist
+      _savePlaylist = source._savePlaylist
+      _managePlaylists = source._managePlaylists
+      _postComment = source._postComment
+      _likeComment = source._likeComment
+      _stream = source._stream
+      _requestHeaders = source._requestHeaders
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeSingularBoolField(value: &_storage._dailyPicks) }()
+        case 2: try { try decoder.decodeSingularBoolField(value: &_storage._browse) }()
+        case 3: try { try decoder.decodeRepeatedStringField(value: &_storage._searchKinds) }()
+        case 4: try { try decoder.decodeSingularBoolField(value: &_storage._album) }()
+        case 5: try { try decoder.decodeSingularBoolField(value: &_storage._artist) }()
+        case 6: try { try decoder.decodeSingularBoolField(value: &_storage._playlist) }()
+        case 7: try { try decoder.decodeSingularBoolField(value: &_storage._userLibrary) }()
+        case 8: try { try decoder.decodeSingularBoolField(value: &_storage._stations) }()
+        case 9: try { try decoder.decodeSingularBoolField(value: &_storage._comments) }()
+        case 10: try { try decoder.decodeSingularBoolField(value: &_storage._likeTrack) }()
+        case 11: try { try decoder.decodeSingularBoolField(value: &_storage._saveAlbum) }()
+        case 12: try { try decoder.decodeSingularBoolField(value: &_storage._followArtist) }()
+        case 13: try { try decoder.decodeSingularBoolField(value: &_storage._savePlaylist) }()
+        case 14: try { try decoder.decodeSingularBoolField(value: &_storage._managePlaylists) }()
+        case 15: try { try decoder.decodeSingularBoolField(value: &_storage._postComment) }()
+        case 16: try { try decoder.decodeSingularBoolField(value: &_storage._likeComment) }()
+        case 17: try { try decoder.decodeSingularBoolField(value: &_storage._stream) }()
+        case 18: try { try decoder.decodeRepeatedMessageField(value: &_storage._requestHeaders) }()
+        default: break
+        }
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      try { if let v = _storage._dailyPicks {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 1)
+      } }()
+      try { if let v = _storage._browse {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 2)
+      } }()
+      if !_storage._searchKinds.isEmpty {
+        try visitor.visitRepeatedStringField(value: _storage._searchKinds, fieldNumber: 3)
+      }
+      try { if let v = _storage._album {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 4)
+      } }()
+      try { if let v = _storage._artist {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 5)
+      } }()
+      try { if let v = _storage._playlist {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 6)
+      } }()
+      try { if let v = _storage._userLibrary {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 7)
+      } }()
+      try { if let v = _storage._stations {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 8)
+      } }()
+      try { if let v = _storage._comments {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 9)
+      } }()
+      try { if let v = _storage._likeTrack {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 10)
+      } }()
+      try { if let v = _storage._saveAlbum {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 11)
+      } }()
+      try { if let v = _storage._followArtist {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 12)
+      } }()
+      try { if let v = _storage._savePlaylist {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 13)
+      } }()
+      try { if let v = _storage._managePlaylists {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 14)
+      } }()
+      try { if let v = _storage._postComment {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 15)
+      } }()
+      try { if let v = _storage._likeComment {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 16)
+      } }()
+      try { if let v = _storage._stream {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 17)
+      } }()
+      if !_storage._requestHeaders.isEmpty {
+        try visitor.visitRepeatedMessageField(value: _storage._requestHeaders, fieldNumber: 18)
+      }
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_MusicPlatformCapabilities, rhs: Mavio_Plugin_V1_MusicPlatformCapabilities) -> Bool {
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._dailyPicks != rhs_storage._dailyPicks {return false}
+        if _storage._browse != rhs_storage._browse {return false}
+        if _storage._searchKinds != rhs_storage._searchKinds {return false}
+        if _storage._album != rhs_storage._album {return false}
+        if _storage._artist != rhs_storage._artist {return false}
+        if _storage._playlist != rhs_storage._playlist {return false}
+        if _storage._userLibrary != rhs_storage._userLibrary {return false}
+        if _storage._stations != rhs_storage._stations {return false}
+        if _storage._comments != rhs_storage._comments {return false}
+        if _storage._likeTrack != rhs_storage._likeTrack {return false}
+        if _storage._saveAlbum != rhs_storage._saveAlbum {return false}
+        if _storage._followArtist != rhs_storage._followArtist {return false}
+        if _storage._savePlaylist != rhs_storage._savePlaylist {return false}
+        if _storage._managePlaylists != rhs_storage._managePlaylists {return false}
+        if _storage._postComment != rhs_storage._postComment {return false}
+        if _storage._likeComment != rhs_storage._likeComment {return false}
+        if _storage._stream != rhs_storage._stream {return false}
+        if _storage._requestHeaders != rhs_storage._requestHeaders {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_MusicLink: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".MusicLink"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}title\0\u{1}subtitle\0\u{3}image_url\0\u{1}page\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._title) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._subtitle) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self._imageURL) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self._page) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._title {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._subtitle {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._imageURL {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._page {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_MusicLink, rhs: Mavio_Plugin_V1_MusicLink) -> Bool {
+    if lhs._title != rhs._title {return false}
+    if lhs._subtitle != rhs._subtitle {return false}
+    if lhs._imageURL != rhs._imageURL {return false}
+    if lhs._page != rhs._page {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
 
 nonisolated extension Mavio_Plugin_V1_MusicArtistRef: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".MusicArtistRef"
@@ -1595,7 +2449,7 @@ nonisolated extension Mavio_Plugin_V1_MusicStationRef: SwiftProtobuf.Message, Sw
 
 nonisolated extension Mavio_Plugin_V1_MusicSection: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".MusicSection"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}title\0\u{1}subtitle\0\u{1}kind\0\u{1}tracks\0\u{1}albums\0\u{1}artists\0\u{1}playlists\0\u{1}stations\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}title\0\u{1}subtitle\0\u{1}kind\0\u{1}tracks\0\u{1}albums\0\u{1}artists\0\u{1}playlists\0\u{1}stations\0\u{3}more_page\0\u{1}links\0\u{3}empty_message\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -1612,6 +2466,9 @@ nonisolated extension Mavio_Plugin_V1_MusicSection: SwiftProtobuf.Message, Swift
       case 7: try { try decoder.decodeRepeatedMessageField(value: &self.artists) }()
       case 8: try { try decoder.decodeRepeatedMessageField(value: &self.playlists) }()
       case 9: try { try decoder.decodeRepeatedMessageField(value: &self.stations) }()
+      case 10: try { try decoder.decodeSingularStringField(value: &self._morePage) }()
+      case 11: try { try decoder.decodeRepeatedMessageField(value: &self.links) }()
+      case 12: try { try decoder.decodeSingularStringField(value: &self._emptyMessage) }()
       default: break
       }
     }
@@ -1649,6 +2506,15 @@ nonisolated extension Mavio_Plugin_V1_MusicSection: SwiftProtobuf.Message, Swift
     if !self.stations.isEmpty {
       try visitor.visitRepeatedMessageField(value: self.stations, fieldNumber: 9)
     }
+    try { if let v = self._morePage {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 10)
+    } }()
+    if !self.links.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.links, fieldNumber: 11)
+    }
+    try { if let v = self._emptyMessage {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 12)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -1662,6 +2528,9 @@ nonisolated extension Mavio_Plugin_V1_MusicSection: SwiftProtobuf.Message, Swift
     if lhs.artists != rhs.artists {return false}
     if lhs.playlists != rhs.playlists {return false}
     if lhs.stations != rhs.stations {return false}
+    if lhs._morePage != rhs._morePage {return false}
+    if lhs.links != rhs.links {return false}
+    if lhs._emptyMessage != rhs._emptyMessage {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -1736,6 +2605,59 @@ nonisolated extension Mavio_Plugin_V1_MusicComment: SwiftProtobuf.Message, Swift
   }
 }
 
+nonisolated extension Mavio_Plugin_V1_GetMusicCapabilitiesRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetMusicCapabilitiesRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap()
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    // Load everything into unknown fields
+    while try decoder.nextFieldNumber() != nil {}
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_GetMusicCapabilitiesRequest, rhs: Mavio_Plugin_V1_GetMusicCapabilitiesRequest) -> Bool {
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_GetMusicCapabilitiesResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetMusicCapabilitiesResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}capabilities\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._capabilities) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._capabilities {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_GetMusicCapabilitiesResponse, rhs: Mavio_Plugin_V1_GetMusicCapabilitiesResponse) -> Bool {
+    if lhs._capabilities != rhs._capabilities {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
 nonisolated extension Mavio_Plugin_V1_GetMusicHomeRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".GetMusicHomeRequest"
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}language\0")
@@ -1794,6 +2716,99 @@ nonisolated extension Mavio_Plugin_V1_GetMusicHomeResponse: SwiftProtobuf.Messag
   }
 
   public static func ==(lhs: Mavio_Plugin_V1_GetMusicHomeResponse, rhs: Mavio_Plugin_V1_GetMusicHomeResponse) -> Bool {
+    if lhs.sections != rhs.sections {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_GetMusicBrowseRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetMusicBrowseRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}page\0\u{1}language\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._page) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._language) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._page {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._language {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_GetMusicBrowseRequest, rhs: Mavio_Plugin_V1_GetMusicBrowseRequest) -> Bool {
+    if lhs._page != rhs._page {return false}
+    if lhs._language != rhs._language {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_GetMusicBrowseResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetMusicBrowseResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}title\0\u{1}subtitle\0\u{3}image_url\0\u{1}description\0\u{1}sections\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._title) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._subtitle) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self._imageURL) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self._description_p) }()
+      case 5: try { try decoder.decodeRepeatedMessageField(value: &self.sections) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._title {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._subtitle {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._imageURL {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._description_p {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+    } }()
+    if !self.sections.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.sections, fieldNumber: 5)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_GetMusicBrowseResponse, rhs: Mavio_Plugin_V1_GetMusicBrowseResponse) -> Bool {
+    if lhs._title != rhs._title {return false}
+    if lhs._subtitle != rhs._subtitle {return false}
+    if lhs._imageURL != rhs._imageURL {return false}
+    if lhs._description_p != rhs._description_p {return false}
     if lhs.sections != rhs.sections {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
@@ -2484,6 +3499,300 @@ nonisolated extension Mavio_Plugin_V1_SetMusicFavoriteResponse: SwiftProtobuf.Me
 
   public static func ==(lhs: Mavio_Plugin_V1_SetMusicFavoriteResponse, rhs: Mavio_Plugin_V1_SetMusicFavoriteResponse) -> Bool {
     if lhs._favorite != rhs._favorite {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_CheckMusicLikedRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".CheckMusicLikedRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}track_ids\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedStringField(value: &self.trackIds) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.trackIds.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.trackIds, fieldNumber: 1)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_CheckMusicLikedRequest, rhs: Mavio_Plugin_V1_CheckMusicLikedRequest) -> Bool {
+    if lhs.trackIds != rhs.trackIds {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_CheckMusicLikedResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".CheckMusicLikedResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}liked\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufBool>.self, value: &self.liked) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.liked.isEmpty {
+      try visitor.visitMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufBool>.self, value: self.liked, fieldNumber: 1)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_CheckMusicLikedResponse, rhs: Mavio_Plugin_V1_CheckMusicLikedResponse) -> Bool {
+    if lhs.liked != rhs.liked {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_ManageMusicPlaylistRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ManageMusicPlaylistRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}action\0\u{3}playlist_id\0\u{1}name\0\u{3}track_ids\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._action) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._playlistID) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self._name) }()
+      case 4: try { try decoder.decodeRepeatedStringField(value: &self.trackIds) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._action {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._playlistID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._name {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+    } }()
+    if !self.trackIds.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.trackIds, fieldNumber: 4)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_ManageMusicPlaylistRequest, rhs: Mavio_Plugin_V1_ManageMusicPlaylistRequest) -> Bool {
+    if lhs._action != rhs._action {return false}
+    if lhs._playlistID != rhs._playlistID {return false}
+    if lhs._name != rhs._name {return false}
+    if lhs.trackIds != rhs.trackIds {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_ManageMusicPlaylistResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ManageMusicPlaylistResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}playlist\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._playlist) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._playlist {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_ManageMusicPlaylistResponse, rhs: Mavio_Plugin_V1_ManageMusicPlaylistResponse) -> Bool {
+    if lhs._playlist != rhs._playlist {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_PostMusicCommentRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".PostMusicCommentRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}track_id\0\u{1}text\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._trackID) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._text) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._trackID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._text {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_PostMusicCommentRequest, rhs: Mavio_Plugin_V1_PostMusicCommentRequest) -> Bool {
+    if lhs._trackID != rhs._trackID {return false}
+    if lhs._text != rhs._text {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_PostMusicCommentResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".PostMusicCommentResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}comment\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._comment) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._comment {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_PostMusicCommentResponse, rhs: Mavio_Plugin_V1_PostMusicCommentResponse) -> Bool {
+    if lhs._comment != rhs._comment {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_LikeMusicCommentRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".LikeMusicCommentRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}track_id\0\u{3}comment_id\0\u{1}like\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._trackID) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._commentID) }()
+      case 3: try { try decoder.decodeSingularBoolField(value: &self._like) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._trackID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._commentID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._like {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 3)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_LikeMusicCommentRequest, rhs: Mavio_Plugin_V1_LikeMusicCommentRequest) -> Bool {
+    if lhs._trackID != rhs._trackID {return false}
+    if lhs._commentID != rhs._commentID {return false}
+    if lhs._like != rhs._like {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_LikeMusicCommentResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".LikeMusicCommentResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}liked\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularBoolField(value: &self._liked) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._liked {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_LikeMusicCommentResponse, rhs: Mavio_Plugin_V1_LikeMusicCommentResponse) -> Bool {
+    if lhs._liked != rhs._liked {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

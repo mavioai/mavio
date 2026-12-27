@@ -17,7 +17,13 @@ import mavio.plugin.v1.music_platform_pb2 as mavio_dot_plugin_dot_v1_dot_music__
 
 
 class MusicPlatformService(Protocol):
+    async def get_music_capabilities(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
     async def get_music_home(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicHomeRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicHomeResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def get_music_browse(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicBrowseRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicBrowseResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
     async def search_music_platform(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.SearchMusicPlatformRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.SearchMusicPlatformResponse:
@@ -44,6 +50,18 @@ class MusicPlatformService(Protocol):
     async def set_music_favorite(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.SetMusicFavoriteRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.SetMusicFavoriteResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def check_music_liked(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.CheckMusicLikedRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.CheckMusicLikedResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def manage_music_playlist(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.ManageMusicPlaylistRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.ManageMusicPlaylistResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def post_music_comment(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.PostMusicCommentRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.PostMusicCommentResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def like_music_comment(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
     async def get_music_stream(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicStreamRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicStreamResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
@@ -53,6 +71,16 @@ class MusicPlatformServiceASGIApplication(ConnectASGIApplication[MusicPlatformSe
         super().__init__(
             service=service,
             endpoints=lambda svc: {
+                "/mavio.plugin.v1.MusicPlatformService/GetMusicCapabilities": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetMusicCapabilities",
+                        service_name="mavio.plugin.v1.MusicPlatformService",
+                        input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.get_music_capabilities,
+                ),
                 "/mavio.plugin.v1.MusicPlatformService/GetMusicHome": Endpoint.unary(
                     method=MethodInfo(
                         name="GetMusicHome",
@@ -62,6 +90,16 @@ class MusicPlatformServiceASGIApplication(ConnectASGIApplication[MusicPlatformSe
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=svc.get_music_home,
+                ),
+                "/mavio.plugin.v1.MusicPlatformService/GetMusicBrowse": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetMusicBrowse",
+                        service_name="mavio.plugin.v1.MusicPlatformService",
+                        input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicBrowseRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicBrowseResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.get_music_browse,
                 ),
                 "/mavio.plugin.v1.MusicPlatformService/SearchMusicPlatform": Endpoint.unary(
                     method=MethodInfo(
@@ -143,6 +181,46 @@ class MusicPlatformServiceASGIApplication(ConnectASGIApplication[MusicPlatformSe
                     ),
                     function=svc.set_music_favorite,
                 ),
+                "/mavio.plugin.v1.MusicPlatformService/CheckMusicLiked": Endpoint.unary(
+                    method=MethodInfo(
+                        name="CheckMusicLiked",
+                        service_name="mavio.plugin.v1.MusicPlatformService",
+                        input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.CheckMusicLikedRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.CheckMusicLikedResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.check_music_liked,
+                ),
+                "/mavio.plugin.v1.MusicPlatformService/ManageMusicPlaylist": Endpoint.unary(
+                    method=MethodInfo(
+                        name="ManageMusicPlaylist",
+                        service_name="mavio.plugin.v1.MusicPlatformService",
+                        input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.ManageMusicPlaylistRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.ManageMusicPlaylistResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.manage_music_playlist,
+                ),
+                "/mavio.plugin.v1.MusicPlatformService/PostMusicComment": Endpoint.unary(
+                    method=MethodInfo(
+                        name="PostMusicComment",
+                        service_name="mavio.plugin.v1.MusicPlatformService",
+                        input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.PostMusicCommentRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.PostMusicCommentResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.post_music_comment,
+                ),
+                "/mavio.plugin.v1.MusicPlatformService/LikeMusicComment": Endpoint.unary(
+                    method=MethodInfo(
+                        name="LikeMusicComment",
+                        service_name="mavio.plugin.v1.MusicPlatformService",
+                        input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.like_music_comment,
+                ),
                 "/mavio.plugin.v1.MusicPlatformService/GetMusicStream": Endpoint.unary(
                     method=MethodInfo(
                         name="GetMusicStream",
@@ -166,6 +244,28 @@ class MusicPlatformServiceASGIApplication(ConnectASGIApplication[MusicPlatformSe
 
 
 class MusicPlatformServiceClient(ConnectClient):
+    async def get_music_capabilities(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetMusicCapabilities",
+                service_name="mavio.plugin.v1.MusicPlatformService",
+                input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesRequest,
+                output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
     async def get_music_home(
         self,
         request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicHomeRequest,
@@ -181,6 +281,28 @@ class MusicPlatformServiceClient(ConnectClient):
                 service_name="mavio.plugin.v1.MusicPlatformService",
                 input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicHomeRequest,
                 output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicHomeResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def get_music_browse(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicBrowseRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicBrowseResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetMusicBrowse",
+                service_name="mavio.plugin.v1.MusicPlatformService",
+                input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicBrowseRequest,
+                output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicBrowseResponse,
                 idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
             ),
             headers=headers,
@@ -362,6 +484,88 @@ class MusicPlatformServiceClient(ConnectClient):
             timeout_ms=timeout_ms,
         )
 
+    async def check_music_liked(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.CheckMusicLikedRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.CheckMusicLikedResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="CheckMusicLiked",
+                service_name="mavio.plugin.v1.MusicPlatformService",
+                input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.CheckMusicLikedRequest,
+                output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.CheckMusicLikedResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def manage_music_playlist(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.ManageMusicPlaylistRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.ManageMusicPlaylistResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ManageMusicPlaylist",
+                service_name="mavio.plugin.v1.MusicPlatformService",
+                input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.ManageMusicPlaylistRequest,
+                output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.ManageMusicPlaylistResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def post_music_comment(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.PostMusicCommentRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.PostMusicCommentResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="PostMusicComment",
+                service_name="mavio.plugin.v1.MusicPlatformService",
+                input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.PostMusicCommentRequest,
+                output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.PostMusicCommentResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def like_music_comment(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="LikeMusicComment",
+                service_name="mavio.plugin.v1.MusicPlatformService",
+                input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentRequest,
+                output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
     async def get_music_stream(
         self,
         request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicStreamRequest,
@@ -386,7 +590,11 @@ class MusicPlatformServiceClient(ConnectClient):
 
 
 class MusicPlatformServiceSync(Protocol):
+    def get_music_capabilities(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def get_music_home(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicHomeRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicHomeResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def get_music_browse(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicBrowseRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicBrowseResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def search_music_platform(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.SearchMusicPlatformRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.SearchMusicPlatformResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
@@ -404,6 +612,14 @@ class MusicPlatformServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def set_music_favorite(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.SetMusicFavoriteRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.SetMusicFavoriteResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def check_music_liked(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.CheckMusicLikedRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.CheckMusicLikedResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def manage_music_playlist(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.ManageMusicPlaylistRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.ManageMusicPlaylistResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def post_music_comment(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.PostMusicCommentRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.PostMusicCommentResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def like_music_comment(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def get_music_stream(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicStreamRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicStreamResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
@@ -412,6 +628,16 @@ class MusicPlatformServiceWSGIApplication(ConnectWSGIApplication):
     def __init__(self, service: MusicPlatformServiceSync, interceptors: Iterable[InterceptorSync]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
         super().__init__(
             endpoints={
+                "/mavio.plugin.v1.MusicPlatformService/GetMusicCapabilities": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetMusicCapabilities",
+                        service_name="mavio.plugin.v1.MusicPlatformService",
+                        input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.get_music_capabilities,
+                ),
                 "/mavio.plugin.v1.MusicPlatformService/GetMusicHome": EndpointSync.unary(
                     method=MethodInfo(
                         name="GetMusicHome",
@@ -421,6 +647,16 @@ class MusicPlatformServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=service.get_music_home,
+                ),
+                "/mavio.plugin.v1.MusicPlatformService/GetMusicBrowse": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetMusicBrowse",
+                        service_name="mavio.plugin.v1.MusicPlatformService",
+                        input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicBrowseRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicBrowseResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.get_music_browse,
                 ),
                 "/mavio.plugin.v1.MusicPlatformService/SearchMusicPlatform": EndpointSync.unary(
                     method=MethodInfo(
@@ -502,6 +738,46 @@ class MusicPlatformServiceWSGIApplication(ConnectWSGIApplication):
                     ),
                     function=service.set_music_favorite,
                 ),
+                "/mavio.plugin.v1.MusicPlatformService/CheckMusicLiked": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="CheckMusicLiked",
+                        service_name="mavio.plugin.v1.MusicPlatformService",
+                        input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.CheckMusicLikedRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.CheckMusicLikedResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.check_music_liked,
+                ),
+                "/mavio.plugin.v1.MusicPlatformService/ManageMusicPlaylist": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="ManageMusicPlaylist",
+                        service_name="mavio.plugin.v1.MusicPlatformService",
+                        input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.ManageMusicPlaylistRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.ManageMusicPlaylistResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.manage_music_playlist,
+                ),
+                "/mavio.plugin.v1.MusicPlatformService/PostMusicComment": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="PostMusicComment",
+                        service_name="mavio.plugin.v1.MusicPlatformService",
+                        input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.PostMusicCommentRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.PostMusicCommentResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.post_music_comment,
+                ),
+                "/mavio.plugin.v1.MusicPlatformService/LikeMusicComment": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="LikeMusicComment",
+                        service_name="mavio.plugin.v1.MusicPlatformService",
+                        input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.like_music_comment,
+                ),
                 "/mavio.plugin.v1.MusicPlatformService/GetMusicStream": EndpointSync.unary(
                     method=MethodInfo(
                         name="GetMusicStream",
@@ -525,6 +801,28 @@ class MusicPlatformServiceWSGIApplication(ConnectWSGIApplication):
 
 
 class MusicPlatformServiceClientSync(ConnectClientSync):
+    def get_music_capabilities(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetMusicCapabilities",
+                service_name="mavio.plugin.v1.MusicPlatformService",
+                input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesRequest,
+                output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
     def get_music_home(
         self,
         request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicHomeRequest,
@@ -540,6 +838,28 @@ class MusicPlatformServiceClientSync(ConnectClientSync):
                 service_name="mavio.plugin.v1.MusicPlatformService",
                 input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicHomeRequest,
                 output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicHomeResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def get_music_browse(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicBrowseRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicBrowseResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetMusicBrowse",
+                service_name="mavio.plugin.v1.MusicPlatformService",
+                input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicBrowseRequest,
+                output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicBrowseResponse,
                 idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
             ),
             headers=headers,
@@ -715,6 +1035,88 @@ class MusicPlatformServiceClientSync(ConnectClientSync):
                 service_name="mavio.plugin.v1.MusicPlatformService",
                 input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.SetMusicFavoriteRequest,
                 output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.SetMusicFavoriteResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def check_music_liked(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.CheckMusicLikedRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.CheckMusicLikedResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="CheckMusicLiked",
+                service_name="mavio.plugin.v1.MusicPlatformService",
+                input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.CheckMusicLikedRequest,
+                output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.CheckMusicLikedResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def manage_music_playlist(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.ManageMusicPlaylistRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.ManageMusicPlaylistResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ManageMusicPlaylist",
+                service_name="mavio.plugin.v1.MusicPlatformService",
+                input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.ManageMusicPlaylistRequest,
+                output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.ManageMusicPlaylistResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def post_music_comment(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.PostMusicCommentRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.PostMusicCommentResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="PostMusicComment",
+                service_name="mavio.plugin.v1.MusicPlatformService",
+                input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.PostMusicCommentRequest,
+                output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.PostMusicCommentResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def like_music_comment(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="LikeMusicComment",
+                service_name="mavio.plugin.v1.MusicPlatformService",
+                input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentRequest,
+                output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,

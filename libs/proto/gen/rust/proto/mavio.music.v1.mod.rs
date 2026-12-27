@@ -294,6 +294,10 @@ pub use self::__buffa::view::OnlineMusicStationView;
 #[doc(inline)]
 pub use self::__buffa::view::OnlineMusicStationOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::OnlineMusicLinkView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicLinkOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::OnlineMusicSectionView;
 #[doc(inline)]
 pub use self::__buffa::view::OnlineMusicSectionOwnedView;
@@ -373,3 +377,47 @@ pub use self::__buffa::view::SetOnlineFavoriteRequestOwnedView;
 pub use self::__buffa::view::SetOnlineFavoriteResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::SetOnlineFavoriteResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineMusicBrowseRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineMusicBrowseRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineMusicBrowseResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineMusicBrowseResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineLikedTrackQueryView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineLikedTrackQueryOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::CheckOnlineLikedRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::CheckOnlineLikedRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::CheckOnlineLikedResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::CheckOnlineLikedResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ManageOnlinePlaylistRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ManageOnlinePlaylistRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ManageOnlinePlaylistResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ManageOnlinePlaylistResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::PostOnlineCommentRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::PostOnlineCommentRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::PostOnlineCommentResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::PostOnlineCommentResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::LikeOnlineCommentRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::LikeOnlineCommentRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::LikeOnlineCommentResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::LikeOnlineCommentResponseOwnedView;

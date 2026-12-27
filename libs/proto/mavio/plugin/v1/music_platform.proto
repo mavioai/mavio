@@ -8,7 +8,13 @@ package mavio.plugin.v1;
 // account library sync (liked songs, playlists, saved albums), track comments,
 // bidirectional favorites, and quality-negotiated audio stream resolution.
 service MusicPlatformService {
+  rpc GetMusicCapabilities(GetMusicCapabilitiesRequest) returns (GetMusicCapabilitiesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
   rpc GetMusicHome(GetMusicHomeRequest) returns (GetMusicHomeResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetMusicBrowse(GetMusicBrowseRequest) returns (GetMusicBrowseResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
   rpc SearchMusicPlatform(SearchMusicPlatformRequest) returns (SearchMusicPlatformResponse) {
@@ -33,9 +39,52 @@ service MusicPlatformService {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
   rpc SetMusicFavorite(SetMusicFavoriteRequest) returns (SetMusicFavoriteResponse);
+  rpc CheckMusicLiked(CheckMusicLikedRequest) returns (CheckMusicLikedResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc ManageMusicPlaylist(ManageMusicPlaylistRequest) returns (ManageMusicPlaylistResponse);
+  rpc PostMusicComment(PostMusicCommentRequest) returns (PostMusicCommentResponse);
+  rpc LikeMusicComment(LikeMusicCommentRequest) returns (LikeMusicCommentResponse);
   rpc GetMusicStream(GetMusicStreamRequest) returns (GetMusicStreamResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
+}
+
+message MusicHeaderRule {
+  // Exact hostnames or wildcard suffixes ("*.stream.qqmusic.qq.com").
+  repeated string hosts = 1;
+  // Resource kinds this rule applies to ("audio", "image"). Empty means all.
+  repeated string kinds = 2;
+  map<string, string> headers = 3;
+}
+
+message MusicPlatformCapabilities {
+  bool daily_picks = 1;
+  bool browse = 2;
+  // Supported search kinds: "tracks", "albums", "artists", "playlists".
+  repeated string search_kinds = 3;
+  bool album = 4;
+  bool artist = 5;
+  bool playlist = 6;
+  bool user_library = 7;
+  bool stations = 8;
+  bool comments = 9;
+  bool like_track = 10;
+  bool save_album = 11;
+  bool follow_artist = 12;
+  bool save_playlist = 13;
+  bool manage_playlists = 14;
+  bool post_comment = 15;
+  bool like_comment = 16;
+  bool stream = 17;
+  repeated MusicHeaderRule request_headers = 18;
+}
+
+message MusicLink {
+  string title = 1;
+  string subtitle = 2;
+  string image_url = 3;
+  string page = 4;
 }
 
 message MusicArtistRef {
@@ -94,13 +143,16 @@ message MusicSection {
   string id = 1;
   string title = 2;
   string subtitle = 3;
-  // "daily_picks", "playlists", "albums", "charts", "stations", "artists", or "tracks".
+  // "daily_picks", "playlists", "albums", "charts", "stations", "artists", "tracks", or "links".
   string kind = 4;
   repeated MusicTrack tracks = 5;
   repeated MusicAlbumRef albums = 6;
   repeated MusicArtistRef artists = 7;
   repeated MusicPlaylistRef playlists = 8;
   repeated MusicStationRef stations = 9;
+  string more_page = 10;
+  repeated MusicLink links = 11;
+  string empty_message = 12;
 }
 
 message MusicComment {
@@ -114,12 +166,31 @@ message MusicComment {
   bool hot = 8;
 }
 
+message GetMusicCapabilitiesRequest {}
+
+message GetMusicCapabilitiesResponse {
+  MusicPlatformCapabilities capabilities = 1;
+}
+
 message GetMusicHomeRequest {
   string language = 1;
 }
 
 message GetMusicHomeResponse {
   repeated MusicSection sections = 1;
+}
+
+message GetMusicBrowseRequest {
+  string page = 1;
+  string language = 2;
+}
+
+message GetMusicBrowseResponse {
+  string title = 1;
+  string subtitle = 2;
+  string image_url = 3;
+  string description = 4;
+  repeated MusicSection sections = 5;
 }
 
 message SearchMusicPlatformRequest {
@@ -215,6 +286,45 @@ message SetMusicFavoriteRequest {
 
 message SetMusicFavoriteResponse {
   bool favorite = 1;
+}
+
+message CheckMusicLikedRequest {
+  repeated string track_ids = 1;
+}
+
+message CheckMusicLikedResponse {
+  map<string, bool> liked = 1;
+}
+
+message ManageMusicPlaylistRequest {
+  // "create", "rename", "delete", "add_tracks", or "remove_tracks".
+  string action = 1;
+  string playlist_id = 2;
+  string name = 3;
+  repeated string track_ids = 4;
+}
+
+message ManageMusicPlaylistResponse {
+  MusicPlaylistRef playlist = 1;
+}
+
+message PostMusicCommentRequest {
+  string track_id = 1;
+  string text = 2;
+}
+
+message PostMusicCommentResponse {
+  MusicComment comment = 1;
+}
+
+message LikeMusicCommentRequest {
+  string track_id = 1;
+  string comment_id = 2;
+  bool like = 3;
+}
+
+message LikeMusicCommentResponse {
+  bool liked = 1;
 }
 
 message GetMusicStreamRequest {

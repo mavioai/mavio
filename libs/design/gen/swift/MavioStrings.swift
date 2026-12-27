@@ -9807,6 +9807,49 @@ public enum MavioStrings {
     /// Hi-Res lossless quality label.
     public static var musicQualityHiRes: String { NSLocalizedString("music.qualityHiRes", bundle: .module, comment: "") }
 
+    /// Action to create a new playlist on a music platform.
+    public static var musicCreatePlaylist: String { NSLocalizedString("music.createPlaylist", bundle: .module, comment: "") }
+
+    /// Action to rename an owned playlist.
+    public static var musicRenamePlaylist: String { NSLocalizedString("music.renamePlaylist", bundle: .module, comment: "") }
+
+    /// Action to delete an owned playlist.
+    public static var musicDeletePlaylist: String { NSLocalizedString("music.deletePlaylist", bundle: .module, comment: "") }
+
+    /// Action to add a track to a playlist.
+    public static var musicAddToPlaylist: String { NSLocalizedString("music.addToPlaylist", bundle: .module, comment: "") }
+
+    /// Action to remove a track from an owned playlist.
+    public static var musicRemoveFromPlaylist: String { NSLocalizedString("music.removeFromPlaylist", bundle: .module, comment: "") }
+
+    /// Placeholder for the playlist name input.
+    public static var musicPlaylistNamePlaceholder: String { NSLocalizedString("music.playlistNamePlaceholder", bundle: .module, comment: "") }
+
+    /// Button to submit a new song comment.
+    public static var musicPostComment: String { NSLocalizedString("music.postComment", bundle: .module, comment: "") }
+
+    /// Placeholder for the song comment input.
+    public static var musicCommentPlaceholder: String { NSLocalizedString("music.commentPlaceholder", bundle: .module, comment: "") }
+
+    /// Title of the inline modal prompting the user to sign in to a music platform.
+    public static func musicSignInRequiredTitle(platform: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("music.signInRequiredTitle", bundle: .module, comment: ""), platform)
+    }
+
+    /// Detail text inside the inline music platform sign-in modal.
+    public static func musicSignInRequiredDetail(platform: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("music.signInRequiredDetail", bundle: .module, comment: ""), platform)
+    }
+
+    /// Short badge for a track that cannot be streamed.
+    public static var musicUnavailable: String { NSLocalizedString("music.unavailable", bundle: .module, comment: "") }
+
+    /// Button linking from a discovery shelf to its full browse page.
+    public static var musicBrowseMore: String { NSLocalizedString("music.browseMore", bundle: .module, comment: "") }
+
+    /// Heading for platform-curated browse channels.
+    public static var musicExploreChannels: String { NSLocalizedString("music.exploreChannels", bundle: .module, comment: "") }
+
     /// The string the server names by key, of the keyed namespaces (activityTitle, taskName, taskDescription,
     /// jobKind), with its arguments by name; nil when there is no such string or an argument is missing.
     public static func keyed(_ key: String, _ args: [String: String]) -> String? {

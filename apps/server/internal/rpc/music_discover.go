@@ -44,13 +44,18 @@ const (
 	musicStreamGrantTTL     = 2 * time.Hour
 	musicPluginCallTimeout  = 10 * time.Second
 	musicLyricsCallTimeout  = 4 * time.Second
+	musicCapsCacheTTL       = 5 * time.Minute
 	musicDefaultProxyUA     = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 	maxMusicStreamGrantsMap = 512
 )
 
+type cachedPluginCaps struct {
+	caps      *pluginv1.MusicPlatformCapabilities
+	expiresAt time.Time
+}
+
 type musicStreamGrant struct {
 	targetURL string
-	referer   string
 	userAgent string
 	headers   map[string]string
 	expiresAt time.Time
@@ -66,6 +71,7 @@ type MusicDiscoverService struct {
 
 	mu     sync.Mutex
 	grants map[string]musicStreamGrant
+	caps   map[string]cachedPluginCaps
 }
 
 var _ musicv1connect.MusicDiscoverServiceHandler = (*MusicDiscoverService)(nil)
@@ -80,12 +86,52 @@ func NewMusicDiscoverService(plugins func() []MusicDiscoverPlugin, store ...core
 		st = store[0]
 	}
 	return &MusicDiscoverService{
-		plugins:    plugins,
-		store:      st,
-		httpClient: &http.Client{Transport: transport},
-		now:        time.Now,
-		grants:     make(map[string]musicStreamGrant),
+		plugins: plugins,
+		store:   st,
+		httpClient: &http.Client{
+			Transport: transport,
+			// Strip sensitive headers whenever an upstream redirect crosses hosts.
+			CheckRedirect: func(req *http.Request, via []*http.Request) error {
+				if len(via) >= 10 {
+					return http.ErrUseLastResponse
+				}
+				if len(via) > 0 && !strings.EqualFold(req.URL.Hostname(), via[len(via)-1].URL.Hostname()) {
+					req.Header.Del("Cookie")
+					req.Header.Del("Authorization")
+					req.Header.Del("Referer")
+				}
+				return nil
+			},
+		},
+		now:    time.Now,
+		grants: make(map[string]musicStreamGrant),
+		caps:   make(map[string]cachedPluginCaps),
 	}
+}
+
+func (s *MusicDiscoverService) pluginCaps(ctx context.Context, pl MusicDiscoverPlugin) *pluginv1.MusicPlatformCapabilities {
+	if pl.Platform == nil {
+		return nil
+	}
+	now := s.now()
+	s.mu.Lock()
+	if entry, ok := s.caps[pl.ID]; ok && now.Before(entry.expiresAt) {
+		s.mu.Unlock()
+		return entry.caps
+	}
+	s.mu.Unlock()
+
+	pctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	resp, err := pl.Platform.GetMusicCapabilities(pctx, &pluginv1.GetMusicCapabilitiesRequest{})
+	if err != nil || resp == nil {
+		return nil
+	}
+	caps := resp.GetCapabilities()
+	s.mu.Lock()
+	s.caps[pl.ID] = cachedPluginCaps{caps: caps, expiresAt: now.Add(musicCapsCacheTTL)}
+	s.mu.Unlock()
+	return caps
 }
 
 func (s *MusicDiscoverService) allPlugins() []MusicDiscoverPlugin {
@@ -291,23 +337,55 @@ func (s *MusicDiscoverService) GetOnlineMusicHome(ctx context.Context, req *musi
 	lang := strings.TrimSpace(req.GetLanguage())
 	filterPlugin := strings.TrimSpace(req.GetPluginId())
 
-	var platforms []*musicv1.OnlineMusicPlatform
+	var activePlugins []MusicDiscoverPlugin
 	var targets []MusicDiscoverPlugin
 	for _, pl := range pls {
 		if pl.Platform == nil && pl.Discovery == nil {
 			continue
 		}
-		platforms = append(platforms, musicv1.OnlineMusicPlatform_builder{
-			PluginId:            proto.String(pl.ID),
-			Name:                proto.String(localizedMusicPluginName(pl.ID, pl.Name, lang)),
-			SupportsComments:    proto.Bool(pl.ID == "dev.mavio.music-qq" || pl.ID == "dev.mavio.music-netease"),
-			SupportsFavorites:   proto.Bool(pl.ID == "dev.mavio.music-qq" || pl.ID == "dev.mavio.music-netease"),
-			SupportsUserLibrary: proto.Bool(pl.ID == "dev.mavio.music-qq" || pl.ID == "dev.mavio.music-netease"),
-		}.Build())
+		activePlugins = append(activePlugins, pl)
 		if pl.Platform != nil && (filterPlugin == "" || filterPlugin == pl.ID) {
 			targets = append(targets, pl)
 		}
 	}
+
+	// Query self-declared capabilities from every active music plugin in parallel.
+	platforms := make([]*musicv1.OnlineMusicPlatform, len(activePlugins))
+	var cg errgroup.Group
+	cg.SetLimit(6)
+	for i, pl := range activePlugins {
+		cg.Go(func() error {
+			caps := s.pluginCaps(ctx, pl)
+			b := musicv1.OnlineMusicPlatform_builder{
+				PluginId: proto.String(pl.ID),
+				Name:     proto.String(localizedMusicPluginName(pl.ID, pl.Name, lang)),
+			}
+			if caps != nil {
+				anyFav := caps.GetLikeTrack() || caps.GetSaveAlbum() || caps.GetFollowArtist() || caps.GetSavePlaylist()
+				b.SupportsComments = proto.Bool(caps.GetComments())
+				b.SupportsFavorites = proto.Bool(anyFav)
+				b.SupportsUserLibrary = proto.Bool(caps.GetUserLibrary())
+				b.SupportsBrowse = proto.Bool(caps.GetBrowse())
+				b.SupportsLikeTrack = proto.Bool(caps.GetLikeTrack())
+				b.SupportsSaveAlbum = proto.Bool(caps.GetSaveAlbum())
+				b.SupportsFollowArtist = proto.Bool(caps.GetFollowArtist())
+				b.SupportsSavePlaylist = proto.Bool(caps.GetSavePlaylist())
+				b.SupportsManagePlaylists = proto.Bool(caps.GetManagePlaylists())
+				b.SupportsPostComment = proto.Bool(caps.GetPostComment())
+				b.SupportsLikeComment = proto.Bool(caps.GetLikeComment())
+				b.SearchKinds = caps.GetSearchKinds()
+				b.SupportsDailyPicks = proto.Bool(caps.GetDailyPicks())
+				b.SupportsStations = proto.Bool(caps.GetStations())
+				b.SupportsAlbum = proto.Bool(caps.GetAlbum())
+				b.SupportsArtist = proto.Bool(caps.GetArtist())
+				b.SupportsPlaylist = proto.Bool(caps.GetPlaylist())
+			}
+			platforms[i] = b.Build()
+			return nil
+		})
+	}
+	_ = cg.Wait()
+
 	if len(targets) == 0 {
 		return musicv1.GetOnlineMusicHomeResponse_builder{
 			Available: proto.Bool(len(pls) > 0),
@@ -341,8 +419,8 @@ func (s *MusicDiscoverService) GetOnlineMusicHome(ctx context.Context, req *musi
 	}
 	_ = g.Wait()
 
-	// Organize sections by kind: daily_picks -> playlists -> albums -> stations -> tracks.
-	kindOrder := []string{"daily_picks", "playlists", "albums", "stations", "artists", "tracks"}
+	// Organize sections by kind: daily_picks -> playlists -> albums -> stations -> links -> artists -> tracks.
+	kindOrder := []string{"daily_picks", "playlists", "albums", "stations", "links", "artists", "tracks"}
 	var ordered []*musicv1.OnlineMusicSection
 	for _, wantKind := range kindOrder {
 		for _, list := range perPlugin {
@@ -738,6 +816,179 @@ func (s *MusicDiscoverService) SetOnlineFavorite(ctx context.Context, req *music
 	}.Build(), nil
 }
 
+// GetOnlineMusicBrowse renders a plugin-defined browse channel page.
+func (s *MusicDiscoverService) GetOnlineMusicBrowse(ctx context.Context, req *musicv1.GetOnlineMusicBrowseRequest) (*musicv1.GetOnlineMusicBrowseResponse, error) {
+	if _, err := principal(ctx); err != nil {
+		return nil, err
+	}
+	pl, ok := s.findPlugin(req.GetPluginId())
+	if !ok || pl.Platform == nil {
+		return nil, connect.Errorf(connect.CodeNotFound, "music plugin %q does not support browse pages", req.GetPluginId())
+	}
+	lang := strings.TrimSpace(req.GetLanguage())
+	pctx, cancel := context.WithTimeout(ctx, musicPluginCallTimeout)
+	defer cancel()
+	resp, err := pl.Platform.GetMusicBrowse(pctx, pluginv1.GetMusicBrowseRequest_builder{
+		Page:     proto.String(req.GetPage()),
+		Language: proto.String(lang),
+	}.Build())
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	plName := localizedMusicPluginName(pl.ID, pl.Name, lang)
+	extKey := defaultExtKeyForPlugin(pl.ID)
+	secs := make([]*musicv1.OnlineMusicSection, 0, len(resp.GetSections()))
+	var allTracks []*musicv1.OnlineMusicTrack
+	for _, sec := range resp.GetSections() {
+		converted := convertMusicSection(pl.ID, plName, extKey, sec)
+		secs = append(secs, converted)
+		allTracks = append(allTracks, converted.GetTracks()...)
+	}
+	s.annotateLocalMatches(ctx, allTracks)
+	return musicv1.GetOnlineMusicBrowseResponse_builder{
+		Title:       proto.String(resp.GetTitle()),
+		Subtitle:    proto.String(resp.GetSubtitle()),
+		ImageUrl:    proto.String(resp.GetImageUrl()),
+		Description: proto.String(resp.GetDescription()),
+		Sections:    secs,
+	}.Build(), nil
+}
+
+// CheckOnlineLiked batch-checks which tracks are liked on their respective platforms.
+func (s *MusicDiscoverService) CheckOnlineLiked(ctx context.Context, req *musicv1.CheckOnlineLikedRequest) (*musicv1.CheckOnlineLikedResponse, error) {
+	if _, err := principal(ctx); err != nil {
+		return nil, err
+	}
+	byPlugin := make(map[string][]string)
+	for _, item := range req.GetTracks() {
+		pid := strings.TrimSpace(item.GetPluginId())
+		tid := strings.TrimSpace(item.GetTrackId())
+		if pid != "" && tid != "" {
+			byPlugin[pid] = append(byPlugin[pid], tid)
+		}
+	}
+	if len(byPlugin) == 0 {
+		return &musicv1.CheckOnlineLikedResponse{}, nil
+	}
+
+	out := make(map[string]bool)
+	var mu sync.Mutex
+	var g errgroup.Group
+	g.SetLimit(6)
+	for pid, ids := range byPlugin {
+		pl, ok := s.findPlugin(pid)
+		if !ok || pl.Platform == nil {
+			continue
+		}
+		g.Go(func() error {
+			if caps := s.pluginCaps(ctx, pl); caps != nil && !caps.GetLikeTrack() {
+				return nil
+			}
+			pctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+			defer cancel()
+			resp, err := pl.Platform.CheckMusicLiked(pctx, pluginv1.CheckMusicLikedRequest_builder{
+				TrackIds: ids,
+			}.Build())
+			if err != nil {
+				return nil
+			}
+			mu.Lock()
+			for tid, liked := range resp.GetLiked() {
+				if liked {
+					out[pid+":"+tid] = true
+				}
+			}
+			mu.Unlock()
+			return nil
+		})
+	}
+	_ = g.Wait()
+	return musicv1.CheckOnlineLikedResponse_builder{Liked: out}.Build(), nil
+}
+
+// ManageOnlinePlaylist creates, renames, deletes, or modifies tracks in a user's
+// playlist on a connected music platform.
+func (s *MusicDiscoverService) ManageOnlinePlaylist(ctx context.Context, req *musicv1.ManageOnlinePlaylistRequest) (*musicv1.ManageOnlinePlaylistResponse, error) {
+	if _, err := principal(ctx); err != nil {
+		return nil, err
+	}
+	pl, ok := s.findPlugin(req.GetPluginId())
+	if !ok || pl.Platform == nil {
+		return nil, connect.Errorf(connect.CodeNotFound, "music plugin %q does not support playlist management", req.GetPluginId())
+	}
+	pctx, cancel := context.WithTimeout(ctx, musicPluginCallTimeout)
+	defer cancel()
+	resp, err := pl.Platform.ManageMusicPlaylist(pctx, pluginv1.ManageMusicPlaylistRequest_builder{
+		Action:     proto.String(req.GetAction()),
+		PlaylistId: proto.String(req.GetPlaylistId()),
+		Name:       proto.String(req.GetName()),
+		TrackIds:   req.GetTrackIds(),
+	}.Build())
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.ManageOnlinePlaylistResponse_builder{
+		Playlist: convertMusicPlaylist(pl.ID, pl.Name, resp.GetPlaylist()),
+	}.Build(), nil
+}
+
+// PostOnlineComment posts a comment on a track on its streaming platform.
+func (s *MusicDiscoverService) PostOnlineComment(ctx context.Context, req *musicv1.PostOnlineCommentRequest) (*musicv1.PostOnlineCommentResponse, error) {
+	if _, err := principal(ctx); err != nil {
+		return nil, err
+	}
+	pl, ok := s.findPlugin(req.GetPluginId())
+	if !ok || pl.Platform == nil {
+		return nil, connect.Errorf(connect.CodeNotFound, "music plugin %q does not support comments", req.GetPluginId())
+	}
+	pctx, cancel := context.WithTimeout(ctx, musicPluginCallTimeout)
+	defer cancel()
+	resp, err := pl.Platform.PostMusicComment(pctx, pluginv1.PostMusicCommentRequest_builder{
+		TrackId: proto.String(req.GetTrackId()),
+		Text:    proto.String(req.GetText()),
+	}.Build())
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	c := resp.GetComment()
+	var out *musicv1.OnlineTrackComment
+	if c != nil {
+		out = musicv1.OnlineTrackComment_builder{
+			Id:        proto.String(c.GetId()),
+			Author:    proto.String(c.GetAuthor()),
+			AvatarUrl: proto.String(c.GetAvatarUrl()),
+			Text:      proto.String(c.GetText()),
+			TimeMs:    proto.Int64(c.GetTimeMs()),
+			Likes:     proto.Int32(c.GetLikes()),
+			Liked:     proto.Bool(c.GetLiked()),
+			Hot:       proto.Bool(c.GetHot()),
+		}.Build()
+	}
+	return musicv1.PostOnlineCommentResponse_builder{Comment: out}.Build(), nil
+}
+
+// LikeOnlineComment likes or unlikes a comment on a track on its streaming platform.
+func (s *MusicDiscoverService) LikeOnlineComment(ctx context.Context, req *musicv1.LikeOnlineCommentRequest) (*musicv1.LikeOnlineCommentResponse, error) {
+	if _, err := principal(ctx); err != nil {
+		return nil, err
+	}
+	pl, ok := s.findPlugin(req.GetPluginId())
+	if !ok || pl.Platform == nil {
+		return nil, connect.Errorf(connect.CodeNotFound, "music plugin %q does not support comments", req.GetPluginId())
+	}
+	pctx, cancel := context.WithTimeout(ctx, musicPluginCallTimeout)
+	defer cancel()
+	resp, err := pl.Platform.LikeMusicComment(pctx, pluginv1.LikeMusicCommentRequest_builder{
+		TrackId:   proto.String(req.GetTrackId()),
+		CommentId: proto.String(req.GetCommentId()),
+		Like:      proto.Bool(req.GetLike()),
+	}.Build())
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.LikeOnlineCommentResponse_builder{Liked: proto.Bool(resp.GetLiked())}.Build(), nil
+}
+
 // ResolveOnlineTrack resolves a playable audio stream URL (minting a proxied
 // /music/stream/<token> grant) and fetches synced lyrics in parallel.
 func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musicv1.ResolveOnlineTrackRequest) (*musicv1.ResolveOnlineTrackResponse, error) {
@@ -785,7 +1036,7 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 	}
 	var streamPath string
 	if stream.url != "" {
-		token := s.mintGrant(stream.url, stream.headers)
+		token := s.mintGrant(ctx, stream.url, stream.headers)
 		streamPath = MusicStreamPrefix + token
 	}
 	return musicv1.ResolveOnlineTrackResponse_builder{
@@ -1040,17 +1291,83 @@ func firstArtist(s string) string {
 	return strings.TrimSpace(s)
 }
 
-func (s *MusicDiscoverService) mintGrant(targetURL string, extraHeaders map[string]string) string {
+func (s *MusicDiscoverService) headersForStreamURL(ctx context.Context, rawURL string) map[string]string {
+	u, err := url.Parse(rawURL)
+	if err != nil {
+		return nil
+	}
+	host := strings.ToLower(u.Hostname())
+	if host == "" {
+		return nil
+	}
+	var matched map[string]string
+	for _, pl := range s.allPlugins() {
+		caps := s.pluginCaps(ctx, pl)
+		if caps == nil {
+			continue
+		}
+		for _, rule := range caps.GetRequestHeaders() {
+			if len(rule.GetKinds()) > 0 && !slices.Contains(rule.GetKinds(), "audio") {
+				continue
+			}
+			if !musicHostMatches(host, rule.GetHosts()) {
+				continue
+			}
+			if matched == nil {
+				matched = make(map[string]string)
+			}
+			for k, v := range rule.GetHeaders() {
+				if k != "" && v != "" {
+					matched[k] = v
+				}
+			}
+		}
+	}
+	return matched
+}
+
+func musicHostMatches(host string, patterns []string) bool {
+	for _, p := range patterns {
+		p = strings.ToLower(strings.TrimSpace(p))
+		if p == "" {
+			continue
+		}
+		if strings.HasPrefix(p, "*.") {
+			suffix := p[1:] // ".example.com"
+			if strings.HasSuffix(host, suffix) || host == p[2:] {
+				return true
+			}
+			continue
+		}
+		if host == p {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *MusicDiscoverService) mintGrant(ctx context.Context, targetURL string, extraHeaders map[string]string) string {
 	var raw [24]byte
 	_, _ = rand.Read(raw[:])
 	token := hex.EncodeToString(raw[:])
 
+	mergedHeaders := s.headersForStreamURL(ctx, targetURL)
+	if len(extraHeaders) > 0 {
+		if mergedHeaders == nil {
+			mergedHeaders = make(map[string]string, len(extraHeaders))
+		}
+		for k, v := range extraHeaders {
+			if k != "" && v != "" {
+				mergedHeaders[k] = v
+			}
+		}
+	}
+
 	now := s.now()
 	grant := musicStreamGrant{
 		targetURL: targetURL,
-		referer:   refererForStreamURL(targetURL),
 		userAgent: musicDefaultProxyUA,
-		headers:   extraHeaders,
+		headers:   mergedHeaders,
 		expiresAt: now.Add(musicStreamGrantTTL),
 	}
 
@@ -1082,8 +1399,9 @@ func (s *MusicDiscoverService) lookupGrant(token string) (musicStreamGrant, bool
 }
 
 // StreamHandler serves GET/HEAD /music/stream/{token}, proxying the upstream
-// audio stream with Range forwarding, platform Referer, and CORS headers so
-// Web Audio API (crossOrigin="anonymous") can decode and analyze it cleanly.
+// audio stream with Range forwarding, declarative plugin request headers
+// (stripped across cross-host redirects), and CORS headers so Web Audio API
+// (crossOrigin="anonymous") can decode and analyze it cleanly.
 func (s *MusicDiscoverService) StreamHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
@@ -1106,9 +1424,6 @@ func (s *MusicDiscoverService) StreamHandler() http.Handler {
 		}
 		if rng := r.Header.Get("Range"); rng != "" {
 			upReq.Header.Set("Range", rng)
-		}
-		if grant.referer != "" {
-			upReq.Header.Set("Referer", grant.referer)
 		}
 		if grant.userAgent != "" {
 			upReq.Header.Set("User-Agent", grant.userAgent)
@@ -1287,12 +1602,14 @@ func convertMusicStation(pluginID, pluginName string, st *pluginv1.MusicStationR
 
 func convertMusicSection(pluginID, pluginName, extKey string, sec *pluginv1.MusicSection) *musicv1.OnlineMusicSection {
 	out := musicv1.OnlineMusicSection_builder{
-		Id:         proto.String(pluginID + ":" + sec.GetId()),
-		PluginId:   proto.String(pluginID),
-		PluginName: proto.String(pluginName),
-		Title:      proto.String(sec.GetTitle()),
-		Subtitle:   proto.String(sec.GetSubtitle()),
-		Kind:       proto.String(sec.GetKind()),
+		Id:           proto.String(pluginID + ":" + sec.GetId()),
+		PluginId:     proto.String(pluginID),
+		PluginName:   proto.String(pluginName),
+		Title:        proto.String(sec.GetTitle()),
+		Subtitle:     proto.String(sec.GetSubtitle()),
+		Kind:         proto.String(sec.GetKind()),
+		MorePage:     proto.String(sec.GetMorePage()),
+		EmptyMessage: proto.String(sec.GetEmptyMessage()),
 	}
 	for _, tr := range sec.GetTracks() {
 		if converted := convertMusicTrack(pluginID, pluginName, extKey, tr); converted != nil {
@@ -1318,6 +1635,18 @@ func convertMusicSection(pluginID, pluginName, extKey string, sec *pluginv1.Musi
 		if converted := convertMusicStation(pluginID, pluginName, st); converted != nil {
 			out.Stations = append(out.Stations, converted)
 		}
+	}
+	for _, ln := range sec.GetLinks() {
+		if ln == nil || ln.GetPage() == "" {
+			continue
+		}
+		out.Links = append(out.Links, musicv1.OnlineMusicLink_builder{
+			PluginId: proto.String(pluginID),
+			Title:    proto.String(ln.GetTitle()),
+			Subtitle: proto.String(ln.GetSubtitle()),
+			ImageUrl: proto.String(ln.GetImageUrl()),
+			Page:     proto.String(ln.GetPage()),
+		}.Build())
 	}
 	return out.Build()
 }
@@ -1350,22 +1679,6 @@ func interleaveSlice[T any](lists [][]T, keyFn func(T) string) []T {
 		}
 	}
 	return merged
-}
-
-func refererForStreamURL(rawURL string) string {
-	u, err := url.Parse(rawURL)
-	if err != nil {
-		return ""
-	}
-	host := strings.ToLower(u.Hostname())
-	switch {
-	case strings.HasSuffix(host, "qqmusic.qq.com") || strings.HasSuffix(host, "y.qq.com") || strings.HasSuffix(host, "gtimg.cn"):
-		return "https://y.qq.com/"
-	case strings.HasSuffix(host, "126.net") || strings.HasSuffix(host, "163.com"):
-		return "https://music.163.com/"
-	default:
-		return ""
-	}
 }
 
 var preferredMusicExtKeys = []string{

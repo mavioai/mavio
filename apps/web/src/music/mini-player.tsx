@@ -26,6 +26,7 @@ export function MiniPlayer() {
     viewMode,
     drawerTab,
     error,
+    platformOf,
     coverUrlFor,
     togglePlay,
     toggleOnlineLike,
@@ -46,8 +47,7 @@ export function MiniPlayer() {
   const isOnline = isOnlineTrackId(current.id);
   const meta = isOnline ? onlineMeta[current.id] : undefined;
   const liked = meta?.liked ?? meta?.track.liked ?? false;
-  const canLike =
-    isOnline && (meta?.track.pluginId === "dev.mavio.music-qq" || meta?.track.pluginId === "dev.mavio.music-netease");
+  const canLike = isOnline && !!platformOf(meta?.track.pluginId)?.supportsLikeTrack;
   const coverUrl = coverUrlFor(current, 160);
   const artistText = (current.artists.length ? current.artists : current.albumArtists).join(", ");
   const accent = current.palette?.accent || undefined;

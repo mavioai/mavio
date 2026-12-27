@@ -28,6 +28,53 @@ func neteaseHTTPS(u string) string {
 	return u
 }
 
+func neteaseCoverTemplate(u string) string {
+	u = neteaseHTTPS(u)
+	if u == "" {
+		return ""
+	}
+	if idx := strings.Index(u, "?"); idx > 0 {
+		u = u[:idx]
+	}
+	if strings.Contains(u, "126.net") || strings.Contains(u, "163.com") {
+		return u + "?param={size}y{size}"
+	}
+	return u
+}
+
+func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabilitiesRequest) (*pluginv1.GetMusicCapabilitiesResponse, error) {
+	return pluginv1.GetMusicCapabilitiesResponse_builder{
+		Capabilities: pluginv1.MusicPlatformCapabilities_builder{
+			DailyPicks:      proto.Bool(true),
+			Browse:          proto.Bool(true),
+			SearchKinds:     []string{"tracks", "albums", "artists", "playlists"},
+			Album:           proto.Bool(true),
+			Artist:          proto.Bool(true),
+			Playlist:        proto.Bool(true),
+			UserLibrary:     proto.Bool(true),
+			Stations:        proto.Bool(true),
+			Comments:        proto.Bool(true),
+			LikeTrack:       proto.Bool(true),
+			SaveAlbum:       proto.Bool(true),
+			FollowArtist:    proto.Bool(true),
+			SavePlaylist:    proto.Bool(true),
+			ManagePlaylists: proto.Bool(true),
+			PostComment:     proto.Bool(true),
+			LikeComment:     proto.Bool(true),
+			Stream:          proto.Bool(true),
+			RequestHeaders: []*pluginv1.MusicHeaderRule{
+				pluginv1.MusicHeaderRule_builder{
+					Hosts: []string{"*.music.126.net", "*.music.163.com", "music.163.com"},
+					Kinds: []string{"audio"},
+					Headers: map[string]string{
+						"Referer": "https://music.163.com/",
+					},
+				}.Build(),
+			},
+		}.Build(),
+	}.Build(), nil
+}
+
 func neteaseSongToMusicTrack(s neteaseSong) *pluginv1.MusicTrack {
 	var artists []*pluginv1.MusicArtistRef
 	for _, a := range s.Artists {
@@ -57,7 +104,7 @@ func neteaseSongToMusicTrack(s neteaseSong) *pluginv1.MusicTrack {
 		alb = pluginv1.MusicAlbumRef_builder{
 			Id:       proto.String(strconv.FormatInt(albID, 10)),
 			Name:     proto.String(s.albumName()),
-			ImageUrl: proto.String(neteaseHTTPS(s.picURL())),
+			ImageUrl: proto.String(neteaseCoverTemplate(s.picURL())),
 		}.Build()
 	}
 	year := int32(0)
@@ -70,7 +117,7 @@ func neteaseSongToMusicTrack(s neteaseSong) *pluginv1.MusicTrack {
 		Artists:    artists,
 		Album:      alb,
 		DurationMs: proto.Int64(s.durationMS()),
-		CoverUrl:   proto.String(neteaseHTTPS(s.picURL())),
+		CoverUrl:   proto.String(neteaseCoverTemplate(s.picURL())),
 		Year:       proto.Int32(year),
 	}.Build()
 }
@@ -146,7 +193,7 @@ func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeReq
 				pls = append(pls, pluginv1.MusicPlaylistRef_builder{
 					Id:          proto.String(strconv.FormatInt(r.ID, 10)),
 					Name:        proto.String(r.Name),
-					ImageUrl:    proto.String(neteaseHTTPS(r.PicURL)),
+					ImageUrl:    proto.String(neteaseCoverTemplate(r.PicURL)),
 					Description: proto.String(r.Copywriter),
 					PlayCount:   proto.Int64(int64(r.PlayCount)),
 					TrackCount:  proto.Int32(r.TrackCount),
@@ -161,6 +208,7 @@ func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeReq
 				Title:     proto.String(title),
 				Kind:      proto.String("playlists"),
 				Playlists: pls,
+				MorePage:  proto.String("playlists"),
 			}.Build())
 		}
 	}
@@ -197,7 +245,7 @@ func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeReq
 				albs = append(albs, pluginv1.MusicAlbumRef_builder{
 					Id:         proto.String(strconv.FormatInt(a.ID, 10)),
 					Name:       proto.String(a.Name),
-					ImageUrl:   proto.String(neteaseHTTPS(a.PicURL)),
+					ImageUrl:   proto.String(neteaseCoverTemplate(a.PicURL)),
 					Artists:    arts,
 					Released:   proto.String(released),
 					TrackCount: proto.Int32(a.Size),
@@ -208,10 +256,11 @@ func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeReq
 				title = "网易云新碟上架"
 			}
 			sections = append(sections, pluginv1.MusicSection_builder{
-				Id:     proto.String("netease_new_albums"),
-				Title:  proto.String(title),
-				Kind:   proto.String("albums"),
-				Albums: albs,
+				Id:       proto.String("netease_new_albums"),
+				Title:    proto.String(title),
+				Kind:     proto.String("albums"),
+				Albums:   albs,
+				MorePage: proto.String("new_albums"),
 			}.Build())
 		}
 	}
@@ -239,7 +288,192 @@ func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeReq
 		},
 	}.Build())
 
+	// 5. Explore Channels
+	chTitle := "NetEase Channels"
+	chPl, chPlSub := "Curated Playlists", "Top recommended playlists on NetEase"
+	chAlb, chAlbSub := "New Releases", "Chinese & global new albums"
+	chArt, chArtSub := "Popular Artists", "Trending artists right now"
+	chSoar, chSoarSub := "Soaring Chart", "Fastest rising tracks today"
+	if zh {
+		chTitle = "网易云精选频道"
+		chPl, chPlSub = "精选歌单", "发现高口碑与人气歌单"
+		chAlb, chAlbSub = "新碟首发", "华语与欧美新专辑上架"
+		chArt, chArtSub = "热门歌手", "人气华语及全球音乐人"
+		chSoar, chSoarSub = "云音乐飙升榜", "今日热度飙升最快的单曲"
+	}
+	sections = append(sections, pluginv1.MusicSection_builder{
+		Id:    proto.String("netease_channels"),
+		Title: proto.String(chTitle),
+		Kind:  proto.String("links"),
+		Links: []*pluginv1.MusicLink{
+			pluginv1.MusicLink_builder{Title: proto.String(chPl), Subtitle: proto.String(chPlSub), ImageUrl: proto.String(fmCover), Page: proto.String("playlists")}.Build(),
+			pluginv1.MusicLink_builder{Title: proto.String(chAlb), Subtitle: proto.String(chAlbSub), ImageUrl: proto.String(fmCover), Page: proto.String("new_albums")}.Build(),
+			pluginv1.MusicLink_builder{Title: proto.String(chArt), Subtitle: proto.String(chArtSub), ImageUrl: proto.String(fmCover), Page: proto.String("hot_artists")}.Build(),
+			pluginv1.MusicLink_builder{Title: proto.String(chSoar), Subtitle: proto.String(chSoarSub), ImageUrl: proto.String(fmCover), Page: proto.String("soaring")}.Build(),
+		},
+	}.Build())
+
 	return pluginv1.GetMusicHomeResponse_builder{Sections: sections}.Build(), nil
+}
+
+func (p *plugin) GetMusicBrowse(ctx context.Context, req *pluginv1.GetMusicBrowseRequest) (*pluginv1.GetMusicBrowseResponse, error) {
+	zh := strings.HasPrefix(strings.ToLower(req.GetLanguage()), "zh")
+	page := strings.TrimSpace(req.GetPage())
+	switch page {
+	case "playlists":
+		raw, err := p.doGet(ctx, "/api/personalized/playlist?limit=40")
+		if err != nil {
+			return nil, err
+		}
+		var payload struct {
+			Result []struct {
+				ID         int64   `json:"id"`
+				Name       string  `json:"name"`
+				PicURL     string  `json:"picUrl"`
+				Copywriter string  `json:"copywriter"`
+				PlayCount  float64 `json:"playCount"`
+				TrackCount int32   `json:"trackCount"`
+			} `json:"result"`
+		}
+		_ = json.Unmarshal(raw, &payload)
+		pls := make([]*pluginv1.MusicPlaylistRef, 0, len(payload.Result))
+		for _, r := range payload.Result {
+			pls = append(pls, pluginv1.MusicPlaylistRef_builder{
+				Id:          proto.String(strconv.FormatInt(r.ID, 10)),
+				Name:        proto.String(r.Name),
+				ImageUrl:    proto.String(neteaseCoverTemplate(r.PicURL)),
+				Description: proto.String(r.Copywriter),
+				PlayCount:   proto.Int64(int64(r.PlayCount)),
+				TrackCount:  proto.Int32(r.TrackCount),
+			}.Build())
+		}
+		title := "NetEase Curated Playlists"
+		if zh {
+			title = "网易云精选歌单"
+		}
+		return pluginv1.GetMusicBrowseResponse_builder{
+			Title: proto.String(title),
+			Sections: []*pluginv1.MusicSection{
+				pluginv1.MusicSection_builder{Id: proto.String("ne_browse_playlists"), Title: proto.String(title), Kind: proto.String("playlists"), Playlists: pls}.Build(),
+			},
+		}.Build(), nil
+
+	case "new_albums":
+		fetchArea := func(area string) []*pluginv1.MusicAlbumRef {
+			raw, err := p.doGetFast(ctx, "/api/album/new?area="+area+"&limit=20")
+			if err != nil {
+				return nil
+			}
+			var payload struct {
+				Albums []struct {
+					ID          int64  `json:"id"`
+					Name        string `json:"name"`
+					PicURL      string `json:"picUrl"`
+					PublishTime int64  `json:"publishTime"`
+					Size        int32  `json:"size"`
+					Artist      struct {
+						ID   int64  `json:"id"`
+						Name string `json:"name"`
+					} `json:"artist"`
+				} `json:"albums"`
+			}
+			if json.Unmarshal(raw, &payload) != nil {
+				return nil
+			}
+			out := make([]*pluginv1.MusicAlbumRef, 0, len(payload.Albums))
+			for _, a := range payload.Albums {
+				released := ""
+				if a.PublishTime > 0 {
+					released = time.UnixMilli(a.PublishTime).UTC().Format("2006-01-02")
+				}
+				var arts []*pluginv1.MusicArtistRef
+				if a.Artist.Name != "" {
+					arts = append(arts, pluginv1.MusicArtistRef_builder{Id: proto.String(strconv.FormatInt(a.Artist.ID, 10)), Name: proto.String(a.Artist.Name)}.Build())
+				}
+				out = append(out, pluginv1.MusicAlbumRef_builder{
+					Id:         proto.String(strconv.FormatInt(a.ID, 10)),
+					Name:       proto.String(a.Name),
+					ImageUrl:   proto.String(neteaseCoverTemplate(a.PicURL)),
+					Artists:    arts,
+					Released:   proto.String(released),
+					TrackCount: proto.Int32(a.Size),
+				}.Build())
+			}
+			return out
+		}
+		title, zhSec, eaSec := "NetEase New Releases", "Chinese New Albums", "Western New Albums"
+		if zh {
+			title, zhSec, eaSec = "网易云新碟首发", "华语新碟", "欧美新碟"
+		}
+		var sections []*pluginv1.MusicSection
+		if albs := fetchArea("ZH"); len(albs) > 0 {
+			sections = append(sections, pluginv1.MusicSection_builder{Id: proto.String("ne_new_zh"), Title: proto.String(zhSec), Kind: proto.String("albums"), Albums: albs}.Build())
+		}
+		if albs := fetchArea("EA"); len(albs) > 0 {
+			sections = append(sections, pluginv1.MusicSection_builder{Id: proto.String("ne_new_ea"), Title: proto.String(eaSec), Kind: proto.String("albums"), Albums: albs}.Build())
+		}
+		return pluginv1.GetMusicBrowseResponse_builder{Title: proto.String(title), Sections: sections}.Build(), nil
+
+	case "hot_artists":
+		raw, err := p.doGet(ctx, "/api/top/artists?offset=0&limit=30")
+		if err != nil {
+			return nil, err
+		}
+		var payload struct {
+			Artists []struct {
+				ID     int64  `json:"id"`
+				Name   string `json:"name"`
+				PicURL string `json:"picUrl"`
+				Img1v1 string `json:"img1v1Url"`
+			} `json:"artists"`
+		}
+		_ = json.Unmarshal(raw, &payload)
+		arts := make([]*pluginv1.MusicArtistRef, 0, len(payload.Artists))
+		for _, a := range payload.Artists {
+			pic := a.PicURL
+			if pic == "" {
+				pic = a.Img1v1
+			}
+			arts = append(arts, pluginv1.MusicArtistRef_builder{
+				Id:       proto.String(strconv.FormatInt(a.ID, 10)),
+				Name:     proto.String(a.Name),
+				ImageUrl: proto.String(neteaseCoverTemplate(pic)),
+			}.Build())
+		}
+		title := "NetEase Popular Artists"
+		if zh {
+			title = "网易云热门歌手"
+		}
+		return pluginv1.GetMusicBrowseResponse_builder{
+			Title: proto.String(title),
+			Sections: []*pluginv1.MusicSection{
+				pluginv1.MusicSection_builder{Id: proto.String("ne_browse_artists"), Title: proto.String(title), Kind: proto.String("artists"), Artists: arts}.Build(),
+			},
+		}.Build(), nil
+
+	case "soaring":
+		songs, err := p.fetchPlaylistTracks(ctx, "19723756")
+		if err != nil {
+			return nil, err
+		}
+		tracks := make([]*pluginv1.MusicTrack, 0, len(songs))
+		for _, s := range songs {
+			tracks = append(tracks, neteaseSongToMusicTrack(s))
+		}
+		title := "NetEase Soaring Chart"
+		if zh {
+			title = "云音乐飙升榜"
+		}
+		return pluginv1.GetMusicBrowseResponse_builder{
+			Title: proto.String(title),
+			Sections: []*pluginv1.MusicSection{
+				pluginv1.MusicSection_builder{Id: proto.String("ne_browse_soaring"), Title: proto.String(title), Kind: proto.String("tracks"), Tracks: tracks}.Build(),
+			},
+		}.Build(), nil
+
+	default:
+		return nil, connect.Errorf(connect.CodeNotFound, "unknown browse page %q", page)
+	}
 }
 
 func (p *plugin) SearchMusicPlatform(ctx context.Context, req *pluginv1.SearchMusicPlatformRequest) (*pluginv1.SearchMusicPlatformResponse, error) {
@@ -325,7 +559,7 @@ func (p *plugin) SearchMusicPlatform(ctx context.Context, req *pluginv1.SearchMu
 					resp.Albums = append(resp.Albums, pluginv1.MusicAlbumRef_builder{
 						Id:         proto.String(strconv.FormatInt(a.ID, 10)),
 						Name:       proto.String(a.Name),
-						ImageUrl:   proto.String(neteaseHTTPS(a.PicURL)),
+						ImageUrl:   proto.String(neteaseCoverTemplate(a.PicURL)),
 						Artists:    arts,
 						Released:   proto.String(released),
 						TrackCount: proto.Int32(a.Size),
@@ -359,7 +593,7 @@ func (p *plugin) SearchMusicPlatform(ctx context.Context, req *pluginv1.SearchMu
 					resp.Artists = append(resp.Artists, pluginv1.MusicArtistRef_builder{
 						Id:       proto.String(strconv.FormatInt(ar.ID, 10)),
 						Name:     proto.String(ar.Name),
-						ImageUrl: proto.String(neteaseHTTPS(pic)),
+						ImageUrl: proto.String(neteaseCoverTemplate(pic)),
 					}.Build())
 				}
 			}
@@ -391,7 +625,7 @@ func (p *plugin) SearchMusicPlatform(ctx context.Context, req *pluginv1.SearchMu
 					resp.Playlists = append(resp.Playlists, pluginv1.MusicPlaylistRef_builder{
 						Id:          proto.String(strconv.FormatInt(pl.ID, 10)),
 						Name:        proto.String(pl.Name),
-						ImageUrl:    proto.String(neteaseHTTPS(pl.CoverImgURL)),
+						ImageUrl:    proto.String(neteaseCoverTemplate(pl.CoverImgURL)),
 						Description: proto.String(pl.Description),
 						Owner:       proto.String(pl.Creator.Nickname),
 						TrackCount:  proto.Int32(pl.TrackCount),
@@ -446,14 +680,14 @@ func (p *plugin) GetMusicAlbum(ctx context.Context, req *pluginv1.GetMusicAlbumR
 	for _, s := range payload.Songs {
 		tr := neteaseSongToMusicTrack(s)
 		if tr.GetCoverUrl() == "" {
-			tr.SetCoverUrl(neteaseHTTPS(payload.Album.PicURL))
+			tr.SetCoverUrl(neteaseCoverTemplate(payload.Album.PicURL))
 		}
 		tracks = append(tracks, tr)
 	}
 	alb := pluginv1.MusicAlbumRef_builder{
 		Id:          proto.String(id),
 		Name:        proto.String(payload.Album.Name),
-		ImageUrl:    proto.String(neteaseHTTPS(payload.Album.PicURL)),
+		ImageUrl:    proto.String(neteaseCoverTemplate(payload.Album.PicURL)),
 		Artists:     arts,
 		Released:    proto.String(released),
 		Description: proto.String(strings.TrimSpace(payload.Album.Description)),
@@ -487,7 +721,7 @@ func (p *plugin) GetMusicArtist(ctx context.Context, req *pluginv1.GetMusicArtis
 	artist := pluginv1.MusicArtistRef_builder{
 		Id:        proto.String(id),
 		Name:      proto.String(payload.Artist.Name),
-		ImageUrl:  proto.String(neteaseHTTPS(payload.Artist.PicURL)),
+		ImageUrl:  proto.String(neteaseCoverTemplate(payload.Artist.PicURL)),
 		Following: proto.Bool(payload.Artist.Followed),
 		Bio:       proto.String(strings.TrimSpace(payload.Artist.BriefDesc)),
 	}.Build()
@@ -517,7 +751,7 @@ func (p *plugin) GetMusicArtist(ctx context.Context, req *pluginv1.GetMusicArtis
 				albums = append(albums, pluginv1.MusicAlbumRef_builder{
 					Id:         proto.String(strconv.FormatInt(a.ID, 10)),
 					Name:       proto.String(a.Name),
-					ImageUrl:   proto.String(neteaseHTTPS(a.PicURL)),
+					ImageUrl:   proto.String(neteaseCoverTemplate(a.PicURL)),
 					Released:   proto.String(released),
 					TrackCount: proto.Int32(a.Size),
 					Artists:    []*pluginv1.MusicArtistRef{artist},
@@ -567,7 +801,7 @@ func (p *plugin) GetMusicPlaylist(ctx context.Context, req *pluginv1.GetMusicPla
 	ref := pluginv1.MusicPlaylistRef_builder{
 		Id:          proto.String(id),
 		Name:        proto.String(pl.Name),
-		ImageUrl:    proto.String(neteaseHTTPS(pl.CoverImgURL)),
+		ImageUrl:    proto.String(neteaseCoverTemplate(pl.CoverImgURL)),
 		Description: proto.String(strings.TrimSpace(pl.Description)),
 		Owner:       proto.String(pl.Creator.Nickname),
 		TrackCount:  proto.Int32(max(pl.TrackCount, int32(len(tracks)))),
@@ -617,7 +851,7 @@ func (p *plugin) GetMusicUserLibrary(ctx context.Context, _ *pluginv1.GetMusicUs
 				ref := pluginv1.MusicPlaylistRef_builder{
 					Id:          proto.String(idStr),
 					Name:        proto.String(pl.Name),
-					ImageUrl:    proto.String(neteaseHTTPS(pl.CoverImgURL)),
+					ImageUrl:    proto.String(neteaseCoverTemplate(pl.CoverImgURL)),
 					Description: proto.String(pl.Description),
 					Owner:       proto.String(pl.Creator.Nickname),
 					TrackCount:  proto.Int32(pl.TrackCount),
@@ -728,7 +962,7 @@ func (p *plugin) GetMusicTrackComments(ctx context.Context, req *pluginv1.GetMus
 			out = append(out, pluginv1.MusicComment_builder{
 				Id:        proto.String(strconv.FormatInt(c.CommentID, 10)),
 				Author:    proto.String(c.User.Nickname),
-				AvatarUrl: proto.String(neteaseHTTPS(c.User.AvatarURL)),
+				AvatarUrl: proto.String(neteaseCoverTemplate(c.User.AvatarURL)),
 				Text:      proto.String(text),
 				TimeMs:    proto.Int64(c.Time),
 				Likes:     proto.Int32(c.LikedCount),
@@ -796,6 +1030,173 @@ func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFav
 		}
 	}
 	return pluginv1.SetMusicFavoriteResponse_builder{Favorite: proto.Bool(fav)}.Build(), nil
+}
+
+func (p *plugin) CheckMusicLiked(ctx context.Context, req *pluginv1.CheckMusicLikedRequest) (*pluginv1.CheckMusicLikedResponse, error) {
+	if len(req.GetTrackIds()) == 0 {
+		return &pluginv1.CheckMusicLikedResponse{}, nil
+	}
+	cookie := p.resolvedCookie(ctx)
+	if cookie == "" {
+		return &pluginv1.CheckMusicLikedResponse{}, nil
+	}
+	prof, ok, err := p.fetchNeteaseProfile(ctx, cookie)
+	if err != nil || !ok || prof == nil || prof.GetAccountId() == "" {
+		return &pluginv1.CheckMusicLikedResponse{}, nil
+	}
+	raw, err := p.doGetFast(ctx, "/api/song/like/get?uid="+url.QueryEscape(prof.GetAccountId()))
+	if err != nil {
+		return &pluginv1.CheckMusicLikedResponse{}, nil
+	}
+	var payload struct {
+		IDs []int64 `json:"ids"`
+	}
+	if json.Unmarshal(raw, &payload) != nil {
+		return &pluginv1.CheckMusicLikedResponse{}, nil
+	}
+	likedSet := make(map[string]struct{}, len(payload.IDs))
+	for _, id := range payload.IDs {
+		likedSet[strconv.FormatInt(id, 10)] = struct{}{}
+	}
+	out := make(map[string]bool, len(req.GetTrackIds()))
+	for _, tid := range req.GetTrackIds() {
+		if _, ok := likedSet[tid]; ok {
+			out[tid] = true
+		}
+	}
+	return pluginv1.CheckMusicLikedResponse_builder{Liked: out}.Build(), nil
+}
+
+func (p *plugin) ManageMusicPlaylist(ctx context.Context, req *pluginv1.ManageMusicPlaylistRequest) (*pluginv1.ManageMusicPlaylistResponse, error) {
+	if p.resolvedCookie(ctx) == "" {
+		return nil, connect.NewError(connect.CodeUnauthenticated, "sign in to NetEase Cloud Music first")
+	}
+	action := strings.ToLower(strings.TrimSpace(req.GetAction()))
+	switch action {
+	case "create":
+		name := strings.TrimSpace(req.GetName())
+		if name == "" {
+			return nil, connect.NewError(connect.CodeInvalidArgument, "missing playlist name")
+		}
+		raw, err := p.doGet(ctx, "/api/playlist/create?name="+url.QueryEscape(name))
+		if err != nil {
+			return nil, err
+		}
+		var payload struct {
+			ID int64 `json:"id"`
+		}
+		_ = json.Unmarshal(raw, &payload)
+		return pluginv1.ManageMusicPlaylistResponse_builder{
+			Playlist: pluginv1.MusicPlaylistRef_builder{
+				Id:   proto.String(strconv.FormatInt(payload.ID, 10)),
+				Name: proto.String(name),
+				Mine: proto.Bool(true),
+			}.Build(),
+		}.Build(), nil
+
+	case "rename":
+		id := strings.TrimSpace(req.GetPlaylistId())
+		name := strings.TrimSpace(req.GetName())
+		if id == "" || name == "" {
+			return nil, connect.NewError(connect.CodeInvalidArgument, "missing playlist_id or name")
+		}
+		if _, err := p.doGet(ctx, "/api/playlist/update/name?id="+url.QueryEscape(id)+"&name="+url.QueryEscape(name)); err != nil {
+			return nil, err
+		}
+		return pluginv1.ManageMusicPlaylistResponse_builder{
+			Playlist: pluginv1.MusicPlaylistRef_builder{
+				Id:   proto.String(id),
+				Name: proto.String(name),
+				Mine: proto.Bool(true),
+			}.Build(),
+		}.Build(), nil
+
+	case "delete":
+		id := strings.TrimSpace(req.GetPlaylistId())
+		if id == "" {
+			return nil, connect.NewError(connect.CodeInvalidArgument, "missing playlist_id")
+		}
+		if _, err := p.doGet(ctx, "/api/playlist/remove?ids=["+url.QueryEscape(id)+"]"); err != nil {
+			return nil, err
+		}
+		return &pluginv1.ManageMusicPlaylistResponse{}, nil
+
+	case "add_tracks", "remove_tracks":
+		id := strings.TrimSpace(req.GetPlaylistId())
+		if id == "" || len(req.GetTrackIds()) == 0 {
+			return nil, connect.NewError(connect.CodeInvalidArgument, "missing playlist_id or track_ids")
+		}
+		op := "add"
+		if action == "remove_tracks" {
+			op = "del"
+		}
+		trackIDs := "[" + strings.Join(req.GetTrackIds(), ",") + "]"
+		if _, err := p.doGet(ctx, "/api/playlist/manipulate/tracks?op="+op+"&pid="+url.QueryEscape(id)+"&trackIds="+url.QueryEscape(trackIDs)); err != nil {
+			return nil, err
+		}
+		return &pluginv1.ManageMusicPlaylistResponse{}, nil
+
+	default:
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "unsupported playlist action %q", action)
+	}
+}
+
+func (p *plugin) PostMusicComment(ctx context.Context, req *pluginv1.PostMusicCommentRequest) (*pluginv1.PostMusicCommentResponse, error) {
+	if p.resolvedCookie(ctx) == "" {
+		return nil, connect.NewError(connect.CodeUnauthenticated, "sign in to NetEase Cloud Music first")
+	}
+	id := strings.TrimSpace(req.GetTrackId())
+	text := strings.TrimSpace(req.GetText())
+	if id == "" || text == "" {
+		return nil, connect.NewError(connect.CodeInvalidArgument, "missing track_id or text")
+	}
+	raw, err := p.doGet(ctx, "/api/resource/comments/add?threadId=R_SO_4_"+url.QueryEscape(id)+"&content="+url.QueryEscape(text))
+	if err != nil {
+		return nil, err
+	}
+	var payload struct {
+		Comment struct {
+			CommentID int64  `json:"commentId"`
+			Content   string `json:"content"`
+			Time      int64  `json:"time"`
+			User      struct {
+				Nickname  string `json:"nickname"`
+				AvatarURL string `json:"avatarUrl"`
+			} `json:"user"`
+		} `json:"comment"`
+	}
+	_ = json.Unmarshal(raw, &payload)
+	author := payload.Comment.User.Nickname
+	if author == "" {
+		author = "Me"
+	}
+	content := payload.Comment.Content
+	if content == "" {
+		content = text
+	}
+	return pluginv1.PostMusicCommentResponse_builder{
+		Comment: pluginv1.MusicComment_builder{
+			Id:        proto.String(strconv.FormatInt(payload.Comment.CommentID, 10)),
+			Author:    proto.String(author),
+			AvatarUrl: proto.String(neteaseCoverTemplate(payload.Comment.User.AvatarURL)),
+			Text:      proto.String(content),
+			TimeMs:    proto.Int64(payload.Comment.Time),
+		}.Build(),
+	}.Build(), nil
+}
+
+func (p *plugin) LikeMusicComment(ctx context.Context, req *pluginv1.LikeMusicCommentRequest) (*pluginv1.LikeMusicCommentResponse, error) {
+	if p.resolvedCookie(ctx) == "" {
+		return nil, connect.NewError(connect.CodeUnauthenticated, "sign in to NetEase Cloud Music first")
+	}
+	ep := "/api/v1/comment/unlike"
+	if req.GetLike() {
+		ep = "/api/v1/comment/like"
+	}
+	if _, err := p.doGet(ctx, ep+"?threadId=R_SO_4_"+url.QueryEscape(req.GetTrackId())+"&cid="+url.QueryEscape(req.GetCommentId())); err != nil {
+		return nil, err
+	}
+	return pluginv1.LikeMusicCommentResponse_builder{Liked: proto.Bool(req.GetLike())}.Build(), nil
 }
 
 func (p *plugin) GetMusicStream(ctx context.Context, req *pluginv1.GetMusicStreamRequest) (*pluginv1.GetMusicStreamResponse, error) {

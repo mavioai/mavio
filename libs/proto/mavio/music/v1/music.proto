@@ -69,6 +69,34 @@ service MusicDiscoverService {
       body: "*"
     };
   }
+  rpc GetOnlineMusicBrowse(GetOnlineMusicBrowseRequest) returns (GetOnlineMusicBrowseResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/discover/browse/{plugin_id}/{page}"};
+  }
+  rpc CheckOnlineLiked(CheckOnlineLikedRequest) returns (CheckOnlineLikedResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/discover/liked:check"
+      body: "*"
+    };
+  }
+  rpc ManageOnlinePlaylist(ManageOnlinePlaylistRequest) returns (ManageOnlinePlaylistResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/discover/playlists:manage"
+      body: "*"
+    };
+  }
+  rpc PostOnlineComment(PostOnlineCommentRequest) returns (PostOnlineCommentResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/discover/tracks/{plugin_id}/{track_id}/comments"
+      body: "*"
+    };
+  }
+  rpc LikeOnlineComment(LikeOnlineCommentRequest) returns (LikeOnlineCommentResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/discover/tracks/{plugin_id}/{track_id}/comments/{comment_id}:like"
+      body: "*"
+    };
+  }
 }
 
 // MusicLibraryService provides music-specific library features: per-user
@@ -672,6 +700,20 @@ message OnlineMusicPlatform {
   bool supports_comments = 4;
   bool supports_favorites = 5;
   bool supports_user_library = 6;
+  bool supports_browse = 7;
+  bool supports_like_track = 8;
+  bool supports_save_album = 9;
+  bool supports_follow_artist = 10;
+  bool supports_save_playlist = 11;
+  bool supports_manage_playlists = 12;
+  bool supports_post_comment = 13;
+  bool supports_like_comment = 14;
+  repeated string search_kinds = 15;
+  bool supports_daily_picks = 16;
+  bool supports_stations = 17;
+  bool supports_album = 18;
+  bool supports_artist = 19;
+  bool supports_playlist = 20;
 }
 
 message OnlineMusicArtist {
@@ -722,19 +764,30 @@ message OnlineMusicStation {
   string image_url = 6;
 }
 
+message OnlineMusicLink {
+  string plugin_id = 1;
+  string title = 2;
+  string subtitle = 3;
+  string image_url = 4;
+  string page = 5;
+}
+
 message OnlineMusicSection {
   string id = 1;
   string plugin_id = 2;
   string plugin_name = 3;
   string title = 4;
   string subtitle = 5;
-  // "daily_picks", "playlists", "albums", "charts", "stations", "artists", or "tracks".
+  // "daily_picks", "playlists", "albums", "charts", "stations", "artists", "tracks", or "links".
   string kind = 6;
   repeated OnlineMusicTrack tracks = 7;
   repeated OnlineMusicAlbum albums = 8;
   repeated OnlineMusicArtist artists = 9;
   repeated OnlineMusicPlaylist playlists = 10;
   repeated OnlineMusicStation stations = 11;
+  string more_page = 12;
+  repeated OnlineMusicLink links = 13;
+  string empty_message = 14;
 }
 
 message OnlineTrackComment {
@@ -865,4 +918,66 @@ message SetOnlineFavoriteRequest {
 
 message SetOnlineFavoriteResponse {
   bool favorite = 1;
+}
+
+message GetOnlineMusicBrowseRequest {
+  string plugin_id = 1 [(buf.validate.field).required = true];
+  string page = 2 [(buf.validate.field).required = true];
+  string language = 3;
+}
+
+message GetOnlineMusicBrowseResponse {
+  string title = 1;
+  string subtitle = 2;
+  string image_url = 3;
+  string description = 4;
+  repeated OnlineMusicSection sections = 5;
+}
+
+message OnlineLikedTrackQuery {
+  string plugin_id = 1 [(buf.validate.field).required = true];
+  string track_id = 2 [(buf.validate.field).required = true];
+}
+
+message CheckOnlineLikedRequest {
+  repeated OnlineLikedTrackQuery tracks = 1;
+}
+
+message CheckOnlineLikedResponse {
+  // Keyed by "<plugin_id>:<track_id>".
+  map<string, bool> liked = 1;
+}
+
+message ManageOnlinePlaylistRequest {
+  string plugin_id = 1 [(buf.validate.field).required = true];
+  // "create", "rename", "delete", "add_tracks", or "remove_tracks".
+  string action = 2 [(buf.validate.field).required = true];
+  string playlist_id = 3;
+  string name = 4;
+  repeated string track_ids = 5;
+}
+
+message ManageOnlinePlaylistResponse {
+  OnlineMusicPlaylist playlist = 1;
+}
+
+message PostOnlineCommentRequest {
+  string plugin_id = 1 [(buf.validate.field).required = true];
+  string track_id = 2 [(buf.validate.field).required = true];
+  string text = 3 [(buf.validate.field).required = true];
+}
+
+message PostOnlineCommentResponse {
+  OnlineTrackComment comment = 1;
+}
+
+message LikeOnlineCommentRequest {
+  string plugin_id = 1 [(buf.validate.field).required = true];
+  string track_id = 2 [(buf.validate.field).required = true];
+  string comment_id = 3 [(buf.validate.field).required = true];
+  bool like = 4;
+}
+
+message LikeOnlineCommentResponse {
+  bool liked = 1;
 }

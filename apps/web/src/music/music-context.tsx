@@ -6,8 +6,12 @@ import { durationFromMs, durationMs } from "@bufbuild/protobuf/wkt";
 import {
   artwork,
   capabilities,
+  isUnauthenticated,
   Playback,
   type ServerEntry,
+  sizedMusicCover,
+  useLinkedAccounts,
+  useOnlineMusicHome,
   useServersStore,
   useTrackAnalysis,
 } from "@mavio/client-ts";
@@ -23,14 +27,18 @@ import {
   MusicDiscoverService,
   MusicLibraryService,
   MusicStatsService,
+  type OnlineMusicPlatform,
   type OnlineMusicTrack,
   type TrackAnalysis,
 } from "@mavio/proto/mavio/music/v1/music_pb";
 import { PlayQueueService, RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
-import { useLocation } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
+import { Sheet } from "../controls/dialog.tsx";
+import { discoverLanguage, t } from "../i18n.ts";
 import { audioQualityBitrate, prefs, setMusicPrefs, usePrefs } from "../prefs.ts";
+import { AccountLoginSheet } from "../screens/music-accounts.tsx";
 import { EQ_PRESETS, MusicAudioEngine } from "./audio-engine.ts";
 import { FullPlayer } from "./full-player.tsx";
 import { MiniPlayer } from "./mini-player.tsx";
@@ -100,6 +108,8 @@ export interface MusicPlayerValue {
   drawerTab: DrawerTab;
   error: string | undefined;
   engine: MusicAudioEngine;
+  platformOf: (pluginId: string | undefined) => OnlineMusicPlatform | undefined;
+  promptPlatformSignIn: (srv: ServerEntry, pluginId: string) => void;
   coverUrlFor: (item: Item, size?: number) => string | undefined;
   playTracks: (server: ServerEntry, tracks: Item[], startIndex?: number) => void;
   enqueue: (server: ServerEntry, tracks: Item[]) => void;
@@ -160,6 +170,25 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const [activeStation, setActiveStation] = useState<ActiveStation>();
   const activeStationRef = useRef<ActiveStation | undefined>(undefined);
   activeStationRef.current = activeStation;
+  const [signInPrompt, setSignInPrompt] = useState<{ server: ServerEntry; pluginId: string } | null>(null);
+
+  const homeCapsQuery = useOnlineMusicHome(server, "", discoverLanguage, !!server);
+  const platformMap = useMemo(() => {
+    const m = new Map<string, OnlineMusicPlatform>();
+    for (const p of homeCapsQuery.data?.platforms ?? []) {
+      m.set(p.pluginId, p);
+    }
+    return m;
+  }, [homeCapsQuery.data?.platforms]);
+
+  const platformOf = useCallback(
+    (pluginId: string | undefined): OnlineMusicPlatform | undefined => (pluginId ? platformMap.get(pluginId) : undefined),
+    [platformMap],
+  );
+
+  const promptPlatformSignIn = useCallback((srv: ServerEntry, pluginId: string) => {
+    setSignInPrompt({ server: srv, pluginId });
+  }, []);
 
   const loudnessNorm = musicPrefs.loudnessNorm;
   const crossfadeSec = musicPrefs.crossfadeSec;
@@ -265,6 +294,15 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         const meta = onlineMetaRef.current[track.id];
         if (!meta) {
           setError("Online track metadata missing");
+          return;
+        }
+        if (meta.track.unavailable && !meta.localItemId && !meta.track.localItemId) {
+          const st = stateRef.current;
+          if (st.queue.length > 1 && st.index + 1 < st.queue.length) {
+            handleEndedRef.current();
+            return;
+          }
+          setError(t("music.unavailable"));
           return;
         }
         setResolving(true);
@@ -397,7 +435,19 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     if (st.shuffle && st.queue.length > 1) {
       nextIdx = Math.floor(Math.random() * st.queue.length);
       if (nextIdx === st.index) nextIdx = (st.index + 1) % st.queue.length;
-    } else if (nextIdx >= st.queue.length) {
+    } else {
+      // Auto-skip consecutive tracks marked unavailable (with no local lossless copy).
+      while (nextIdx < st.queue.length) {
+        const cand = st.queue[nextIdx]!;
+        const meta = isOnlineTrackId(cand.id) ? onlineMetaRef.current[cand.id] : undefined;
+        if (meta?.track.unavailable && !meta.localItemId && !meta.track.localItemId) {
+          nextIdx++;
+          continue;
+        }
+        break;
+      }
+    }
+    if (nextIdx >= st.queue.length) {
       if (st.repeat === RepeatMode.ALL) nextIdx = 0;
       else if (activeStationRef.current) {
         const station = activeStationRef.current;
@@ -608,17 +658,21 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         const reverted: OnlineTrackMeta = { ...meta, liked: !nextLiked };
         onlineMetaRef.current = { ...onlineMetaRef.current, [item.id]: reverted };
         setOnlineMeta((prev) => ({ ...prev, [item.id]: reverted }));
-        setError(err instanceof Error ? err.message : "Failed to sync favorite");
+        if (isUnauthenticated(err)) {
+          promptPlatformSignIn(st.server, meta.track.pluginId);
+        } else {
+          setError(err instanceof Error ? err.message : "Failed to sync favorite");
+        }
       }
     },
-    [servers],
+    [promptPlatformSignIn, servers],
   );
 
   const coverUrlFor = useCallback(
     (item: Item, size = 160): string | undefined => {
       if (isOnlineTrackId(item.id)) {
         const url = onlineMeta[item.id]?.track.coverUrl;
-        return url || undefined;
+        return sizedMusicCover(url, size);
       }
       return server ? artwork(server, item, ImageKind.PRIMARY, size)?.url : undefined;
     },
@@ -840,6 +894,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       drawerTab,
       error,
       engine,
+      platformOf,
+      promptPlatformSignIn,
       coverUrlFor,
       playTracks,
       enqueue,
@@ -892,6 +948,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       drawerTab,
       error,
       engine,
+      platformOf,
+      promptPlatformSignIn,
       coverUrlFor,
       playTracks,
       enqueue,
@@ -933,6 +991,61 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           {viewMode !== "full" && drawerTab !== "none" && <QueueDrawer />}
         </>
       )}
+      {signInPrompt && (
+        <PlatformSignInOverlay
+          server={signInPrompt.server}
+          pluginId={signInPrompt.pluginId}
+          onClose={() => setSignInPrompt(null)}
+        />
+      )}
     </MusicPlayerContext.Provider>
+  );
+}
+
+/** Inline sign-in sheet triggered automatically when a music platform returns Unauthenticated. */
+function PlatformSignInOverlay({
+  server,
+  pluginId,
+  onClose,
+}: {
+  server: ServerEntry;
+  pluginId: string;
+  onClose: () => void;
+}) {
+  const accounts = useLinkedAccounts(server, "music");
+  const match = (accounts.data ?? []).find((a) => a.pluginId === pluginId && a.provider);
+  if (match?.provider) {
+    return (
+      <AccountLoginSheet
+        server={server}
+        pluginId={match.pluginId}
+        providerId={match.provider.id}
+        providerName={match.provider.name}
+        methods={match.provider.methods}
+        shared={false}
+        onClose={onClose}
+      />
+    );
+  }
+  const name = pluginId.replace(/^dev\.mavio\./, "");
+  return (
+    <Sheet title={t("music.signInRequiredTitle", { platform: name })} onClose={onClose}>
+      <div className="flex flex-col gap-4">
+        <p className="type-callout text-text-secondary">{t("music.signInRequiredDetail", { platform: name })}</p>
+        {accounts.isPending ? (
+          <p className="type-footnote text-text-tertiary">…</p>
+        ) : (
+          <Link
+            to="/settings/$section"
+            params={{ section: "music" }}
+            search={{ server: server.id, music: "accounts" }}
+            onClick={onClose}
+            className="inline-flex h-10 items-center justify-center rounded-xl bg-accent px-4 type-callout font-semibold text-on-accent hover:opacity-90"
+          >
+            {t("settings.musicAccounts")}
+          </Link>
+        )}
+      </div>
+    </Sheet>
   );
 }

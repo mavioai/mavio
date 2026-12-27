@@ -3,10 +3,15 @@
 // navigation (Video libraries vs dedicated Music space with synced playlists),
 // and the user button at its foot. Collapsed, it becomes a rail of icons.
 import {
+  isUnauthenticated,
+  type ServerEntry,
+  sizedMusicCover,
   useAdminServers,
   useDiscovery,
   useLibraries,
+  useManageOnlinePlaylist,
   useMusicDiscovery,
+  useOnlineMusicHome,
   useOnlineUserLibrary,
 } from "@mavio/client-ts";
 import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
@@ -15,14 +20,17 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { AssistantButton } from "../assistant/panel.tsx";
+import { Sheet } from "../controls/dialog.tsx";
+import { input } from "../controls/styles.ts";
 import { Tip } from "../controls/tooltip.tsx";
 import { discoverLanguage, t } from "../i18n.ts";
 import { Icon, type IconName } from "../icon.tsx";
 import { shortcutLabel, useShortcutsShown } from "../keys.ts";
 import { Mark } from "../logo.tsx";
+import { useMusicPlayer } from "../music/music-context.tsx";
 import { prefs, setPrefs, sidebarWidths, usePrefs } from "../prefs.ts";
 import { isTool, toolLooks } from "../screens/settings-menus.ts";
-import { Artwork, libraryIcon, libraryName } from "../ui.tsx";
+import { Artwork, Button, libraryIcon, libraryName } from "../ui.tsx";
 import { usePlaceLink } from "./places.ts";
 import { UserButton } from "./user-menu.tsx";
 
@@ -127,7 +135,7 @@ export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () =
           shortcut={shortcuts ? shortcutLabel("search") : undefined}
           link={link}
           hasMusic={hasMusic}
-          musicServerId={musicServer?.id}
+          musicServer={musicServer}
           myPlaylists={myPlaylists}
           savedPlaylists={savedPlaylists}
         />
@@ -204,7 +212,7 @@ function MusicSidebarBody({
   shortcut,
   link,
   hasMusic,
-  musicServerId,
+  musicServer,
   myPlaylists,
   savedPlaylists,
 }: {
@@ -212,12 +220,21 @@ function MusicSidebarBody({
   shortcut?: string;
   link: ReturnType<typeof usePlaceLink>;
   hasMusic: boolean;
-  musicServerId?: string;
+  musicServer?: ServerEntry;
   myPlaylists: OnlineMusicPlaylist[];
   savedPlaylists: OnlineMusicPlaylist[];
 }) {
+  const navigate = useNavigate();
+  const player = useMusicPlayer();
   const [mineOpen, setMineOpen] = useState(true);
   const [savedOpen, setSavedOpen] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [targetPlugin, setTargetPlugin] = useState("");
+  const homeQuery = useOnlineMusicHome(musicServer, "", discoverLanguage, !rail && !!musicServer);
+  const manageablePlatforms = (homeQuery.data?.platforms ?? []).filter((p) => p.supportsManagePlaylists);
+  const managePlaylist = useManageOnlinePlaylist(musicServer);
+  const chosenPlugin = targetPlugin || manageablePlatforms[0]?.pluginId || "";
 
   return (
     <div className={`flex min-h-0 flex-1 flex-col overflow-y-auto pb-2 *:shrink-0 ${rail ? "items-center gap-2 px-2" : "gap-0.5 px-2.5"}`}>
@@ -236,16 +253,33 @@ function MusicSidebarBody({
       <NavItem rail={rail} to="/music/liked" icon="favorite" label={t("music.likedSongs")} link={link} />
       <NavItem rail={rail} to="/music/library" icon="playlists" label={t("music.localLibrary")} link={link} />
 
-      {!rail && myPlaylists.length > 0 && (
+      {!rail && (myPlaylists.length > 0 || manageablePlatforms.length > 0) && (
         <div className="mt-3 flex flex-col gap-0.5">
-          <button
-            type="button"
-            onClick={() => setMineOpen((v) => !v)}
-            className="flex items-center justify-between px-2.5 py-1 type-caption font-semibold text-text-tertiary hover:text-text-secondary"
-          >
-            <span>{t("music.myPlaylists")}</span>
-            <span className="text-[10px]">{mineOpen ? "▾" : "▸"}</span>
-          </button>
+          <div className="flex items-center justify-between px-2.5 py-1">
+            <button
+              type="button"
+              onClick={() => setMineOpen((v) => !v)}
+              className="flex flex-1 items-center gap-1.5 text-left type-caption font-semibold text-text-tertiary hover:text-text-secondary"
+            >
+              <span>{t("music.myPlaylists")}</span>
+              <span className="text-[10px]">{mineOpen ? "▾" : "▸"}</span>
+            </button>
+            {manageablePlatforms.length > 0 && musicServer && (
+              <Tip label={t("music.createPlaylist")} side="right">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNewName("");
+                    setCreating(true);
+                  }}
+                  aria-label={t("music.createPlaylist")}
+                  className="flex size-5 items-center justify-center rounded text-text-tertiary hover:bg-fill hover:text-on-background"
+                >
+                  <Icon name="add" size={14} />
+                </button>
+              </Tip>
+            )}
+          </div>
           {mineOpen &&
             myPlaylists.slice(0, 14).map((pl) => (
               <SidebarPlaylistLink key={`${pl.pluginId}:${pl.id}`} playlist={pl} />
@@ -275,7 +309,7 @@ function MusicSidebarBody({
           <Link
             to="/settings/$section"
             params={{ section: "music" }}
-            search={musicServerId ? { server: musicServerId } : {}}
+            search={musicServer ? { server: musicServer.id } : {}}
             aria-label={rail ? t("musicSettings.openSettings") : undefined}
             className={itemClass(rail)}
           >
@@ -284,6 +318,73 @@ function MusicSidebarBody({
           </Link>
         </Tip>
       </div>
+
+      {creating && musicServer && (
+        <Sheet title={t("music.createPlaylist")} onClose={() => setCreating(false)}>
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const name = newName.trim();
+              if (!name || !chosenPlugin || managePlaylist.isPending) return;
+              managePlaylist.mutate(
+                { pluginId: chosenPlugin, action: "create", name },
+                {
+                  onSuccess: (res) => {
+                    setCreating(false);
+                    const id = res.playlist?.id;
+                    if (id && id !== "0") {
+                      void navigate({
+                        to: "/music/playlist/$pluginId/$playlistId",
+                        params: { pluginId: chosenPlugin, playlistId: id },
+                      });
+                    }
+                  },
+                  onError: (err) => {
+                    if (isUnauthenticated(err)) {
+                      setCreating(false);
+                      player.promptPlatformSignIn(musicServer, chosenPlugin);
+                    }
+                  },
+                },
+              );
+            }}
+          >
+            {manageablePlatforms.length > 1 && (
+              <div className="flex flex-wrap gap-1.5">
+                {manageablePlatforms.map((p) => (
+                  <button
+                    key={p.pluginId}
+                    type="button"
+                    onClick={() => setTargetPlugin(p.pluginId)}
+                    className={`rounded-full px-3 py-1 type-caption font-semibold ${
+                      chosenPlugin === p.pluginId ? "bg-accent text-on-accent" : "bg-fill text-text-secondary"
+                    }`}
+                  >
+                    {p.name}
+                  </button>
+                ))}
+              </div>
+            )}
+            <input
+              type="text"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder={t("music.playlistNamePlaceholder")}
+              className={input}
+              autoFocus
+            />
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setCreating(false)}>
+                {t("action.cancel")}
+              </Button>
+              <Button type="submit" disabled={!newName.trim() || managePlaylist.isPending}>
+                {t("music.createPlaylist")}
+              </Button>
+            </div>
+          </form>
+        </Sheet>
+      )}
     </div>
   );
 }
@@ -295,7 +396,7 @@ function SidebarPlaylistLink({ playlist }: { playlist: OnlineMusicPlaylist }) {
       params={{ pluginId: playlist.pluginId, playlistId: playlist.id }}
       className="flex min-h-8 items-center gap-2 rounded-[9px] px-2 type-footnote text-on-background hover:bg-fill data-[status=active]:bg-fill-selected data-[status=active]:font-semibold"
     >
-      <Artwork src={playlist.imageUrl || undefined} alt={playlist.name} icon="music" className="size-6 shrink-0 rounded" />
+      <Artwork src={sizedMusicCover(playlist.imageUrl, 64)} alt={playlist.name} icon="music" className="size-6 shrink-0 rounded" />
       <span className="min-w-0 flex-1 truncate">{playlist.name}</span>
     </Link>
   );
