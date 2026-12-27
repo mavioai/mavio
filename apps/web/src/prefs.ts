@@ -22,6 +22,12 @@ export type AudioQuality = "original" | "high" | "medium" | "low";
 /** Font size of synced music lyrics on this device. */
 export type LyricsSize = "small" | "medium" | "large";
 
+/** Artwork presentation style inside Now Playing. */
+export type CoverStyle = "cover" | "vinyl" | "cassette";
+
+/** Animated Stage lyrics visualizer style. */
+export type StageStyle = "flow" | "steps" | "tilt";
+
 /** Music playback, equalizer, lyrics and visual preferences stored on this device. */
 export interface MusicPrefs {
   audioQuality: AudioQuality;
@@ -36,6 +42,10 @@ export interface MusicPrefs {
   showRomanization: boolean;
   lyricsSize: LyricsSize;
   coverBackdrop: boolean;
+  fogBackdrop: boolean;
+  coverStyle: CoverStyle;
+  stageStyle: StageStyle;
+  stageSparks: boolean;
 }
 
 export const defaultMusicPrefs: MusicPrefs = {
@@ -51,6 +61,10 @@ export const defaultMusicPrefs: MusicPrefs = {
   showRomanization: true,
   lyricsSize: "medium",
   coverBackdrop: true,
+  fogBackdrop: true,
+  coverStyle: "cover",
+  stageStyle: "flow",
+  stageSparks: true,
 };
 
 /** Audio bitrate cap (bits/s) for a MusicPrefs.audioQuality selection. */

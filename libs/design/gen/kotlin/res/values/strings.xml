@@ -6076,4 +6076,24 @@
     <string name="music_browse_more">More</string>
     <!-- Heading for platform-curated browse channels. -->
     <string name="music_explore_channels">Explore Channels</string>
+    <!-- Now Playing tab for full-screen animated lyrics stage. -->
+    <string name="music_pane_stage">Stage</string>
+    <!-- Now Playing tab for the interactive cover wall. -->
+    <string name="music_pane_wall">Wall</string>
+    <!-- Toggle for luminous sparks on the animated lyric stage. -->
+    <string name="music_stage_sparks">Sparks</string>
+    <!-- Now Playing artwork style: tactile 3D cover. -->
+    <string name="music_style_cover">Cover</string>
+    <!-- Now Playing artwork style: spinning vinyl turntable. -->
+    <string name="music_style_vinyl">Vinyl</string>
+    <!-- Now Playing artwork style: retro cassette deck. -->
+    <string name="music_style_cassette">Cassette</string>
+    <!-- Toggle for living billowing cover-tinted fog backdrop. -->
+    <string name="music_fog_backdrop">Ambient Fog</string>
+    <!-- Status shown in the player bar while loading audio. -->
+    <string name="music_buffering">Buffering…</string>
+    <!-- Placeholder text when nothing is playing. -->
+    <string name="music_not_playing">Not Playing</string>
+    <!-- Badge shown in Now Playing when streaming lossless FLAC/WAV audio. -->
+    <string name="music_lossless_badge">LOSSLESS</string>
 </resources>

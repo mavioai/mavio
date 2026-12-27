@@ -3626,5 +3626,15 @@
   "music.signInRequiredDetail": "登录后即可与 {platform} 同步红心喜欢、歌单与评论。",
   "music.unavailable": "暂无音源",
   "music.browseMore": "更多",
-  "music.exploreChannels": "精选频道"
+  "music.exploreChannels": "精选频道",
+  "music.paneStage": "舞台",
+  "music.paneWall": "封面墙",
+  "music.stageSparks": "星火",
+  "music.styleCover": "封面",
+  "music.styleVinyl": "黑胶",
+  "music.styleCassette": "磁带",
+  "music.fogBackdrop": "流光雾境",
+  "music.buffering": "正在缓冲…",
+  "music.notPlaying": "未在播放",
+  "music.losslessBadge": "无损"
 }

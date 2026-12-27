@@ -46,6 +46,7 @@ import { QueueDrawer } from "./queue-drawer.tsx";
 
 export type PlayerViewMode = "bar" | "pill" | "full";
 export type DrawerTab = "none" | "queue" | "lyrics" | "eq";
+export type NowPlayingPane = "lyrics" | "stage" | "queue" | "wall" | "comments" | "similar";
 
 export interface OnlineTrackMeta {
   track: OnlineMusicTrack;
@@ -106,6 +107,7 @@ export interface MusicPlayerValue {
   eqGains: number[];
   viewMode: PlayerViewMode;
   drawerTab: DrawerTab;
+  nowPlayingPane: NowPlayingPane;
   error: string | undefined;
   engine: MusicAudioEngine;
   platformOf: (pluginId: string | undefined) => OnlineMusicPlatform | undefined;
@@ -116,6 +118,7 @@ export interface MusicPlayerValue {
   playOnlineTracks: (server: ServerEntry, tracks: OnlineMusicTrack[], startIndex?: number) => void;
   enqueueOnline: (server: ServerEntry, tracks: OnlineMusicTrack[]) => void;
   startOnlineStation: (server: ServerEntry, pluginId: string, stationId: string, name?: string) => Promise<void>;
+  exitStation: () => void;
   toggleOnlineLike: (item?: Item) => Promise<void>;
   playNext: (server: ServerEntry, track: Item) => void;
   startSongRadio: (server: ServerEntry, seedTrack: Item) => Promise<void>;
@@ -134,6 +137,8 @@ export interface MusicPlayerValue {
   setEqBand: (bandIndex: number, gainDb: number) => void;
   setViewMode: (m: PlayerViewMode) => void;
   setDrawerTab: (tab: DrawerTab) => void;
+  setNowPlayingPane: (pane: NowPlayingPane) => void;
+  openNowPlaying: (pane?: NowPlayingPane) => void;
   removeAt: (index: number) => void;
   moveItem: (from: number, to: number) => void;
   clearQueue: () => void;
@@ -163,6 +168,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const [muted, setMutedState] = useState(false);
   const [viewMode, setViewMode] = useState<PlayerViewMode>(() => prefs().music.miniPlayerStyle);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("none");
+  const [nowPlayingPane, setNowPlayingPane] = useState<NowPlayingPane>("lyrics");
   const [error, setError] = useState<string>();
   const [resolving, setResolving] = useState(false);
   const [onlineMeta, setOnlineMeta] = useState<Record<string, OnlineTrackMeta>>({});
@@ -188,6 +194,16 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
 
   const promptPlatformSignIn = useCallback((srv: ServerEntry, pluginId: string) => {
     setSignInPrompt({ server: srv, pluginId });
+  }, []);
+
+  const openNowPlaying = useCallback((pane?: NowPlayingPane) => {
+    if (pane) setNowPlayingPane(pane);
+    setDrawerTab("none");
+    setViewMode("full");
+  }, []);
+
+  const exitStation = useCallback(() => {
+    setActiveStation(undefined);
   }, []);
 
   const loudnessNorm = musicPrefs.loudnessNorm;
@@ -892,6 +908,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       eqGains,
       viewMode,
       drawerTab,
+      nowPlayingPane,
       error,
       engine,
       platformOf,
@@ -902,6 +919,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       playOnlineTracks,
       enqueueOnline,
       startOnlineStation,
+      exitStation,
       toggleOnlineLike,
       playNext,
       startSongRadio,
@@ -920,6 +938,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       setEqBand,
       setViewMode,
       setDrawerTab,
+      setNowPlayingPane,
+      openNowPlaying,
       removeAt,
       moveItem,
       clearQueue,
@@ -946,6 +966,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       eqGains,
       viewMode,
       drawerTab,
+      nowPlayingPane,
       error,
       engine,
       platformOf,
@@ -956,6 +977,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       playOnlineTracks,
       enqueueOnline,
       startOnlineStation,
+      exitStation,
       toggleOnlineLike,
       playNext,
       startSongRadio,
@@ -974,6 +996,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       setEqBand,
       setViewMode,
       setDrawerTab,
+      setNowPlayingPane,
+      openNowPlaying,
       removeAt,
       moveItem,
       clearQueue,

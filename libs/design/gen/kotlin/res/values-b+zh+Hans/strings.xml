@@ -3053,4 +3053,14 @@
     <string name="music_unavailable">暂无音源</string>
     <string name="music_browse_more">更多</string>
     <string name="music_explore_channels">精选频道</string>
+    <string name="music_pane_stage">舞台</string>
+    <string name="music_pane_wall">封面墙</string>
+    <string name="music_stage_sparks">星火</string>
+    <string name="music_style_cover">封面</string>
+    <string name="music_style_vinyl">黑胶</string>
+    <string name="music_style_cassette">磁带</string>
+    <string name="music_fog_backdrop">流光雾境</string>
+    <string name="music_buffering">正在缓冲…</string>
+    <string name="music_not_playing">未在播放</string>
+    <string name="music_lossless_badge">无损</string>
 </resources>

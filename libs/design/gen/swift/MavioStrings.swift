@@ -9850,6 +9850,36 @@ public enum MavioStrings {
     /// Heading for platform-curated browse channels.
     public static var musicExploreChannels: String { NSLocalizedString("music.exploreChannels", bundle: .module, comment: "") }
 
+    /// Now Playing tab for full-screen animated lyrics stage.
+    public static var musicPaneStage: String { NSLocalizedString("music.paneStage", bundle: .module, comment: "") }
+
+    /// Now Playing tab for the interactive cover wall.
+    public static var musicPaneWall: String { NSLocalizedString("music.paneWall", bundle: .module, comment: "") }
+
+    /// Toggle for luminous sparks on the animated lyric stage.
+    public static var musicStageSparks: String { NSLocalizedString("music.stageSparks", bundle: .module, comment: "") }
+
+    /// Now Playing artwork style: tactile 3D cover.
+    public static var musicStyleCover: String { NSLocalizedString("music.styleCover", bundle: .module, comment: "") }
+
+    /// Now Playing artwork style: spinning vinyl turntable.
+    public static var musicStyleVinyl: String { NSLocalizedString("music.styleVinyl", bundle: .module, comment: "") }
+
+    /// Now Playing artwork style: retro cassette deck.
+    public static var musicStyleCassette: String { NSLocalizedString("music.styleCassette", bundle: .module, comment: "") }
+
+    /// Toggle for living billowing cover-tinted fog backdrop.
+    public static var musicFogBackdrop: String { NSLocalizedString("music.fogBackdrop", bundle: .module, comment: "") }
+
+    /// Status shown in the player bar while loading audio.
+    public static var musicBuffering: String { NSLocalizedString("music.buffering", bundle: .module, comment: "") }
+
+    /// Placeholder text when nothing is playing.
+    public static var musicNotPlaying: String { NSLocalizedString("music.notPlaying", bundle: .module, comment: "") }
+
+    /// Badge shown in Now Playing when streaming lossless FLAC/WAV audio.
+    public static var musicLosslessBadge: String { NSLocalizedString("music.losslessBadge", bundle: .module, comment: "") }
+
     /// The string the server names by key, of the keyed namespaces (activityTitle, taskName, taskDescription,
     /// jobKind), with its arguments by name; nil when there is no such string or an argument is missing.
     public static func keyed(_ key: String, _ args: [String: String]) -> String? {

@@ -3186,7 +3186,17 @@ export type MessageKey =
   | 'music.signInRequiredDetail'
   | 'music.unavailable'
   | 'music.browseMore'
-  | 'music.exploreChannels';
+  | 'music.exploreChannels'
+  | 'music.paneStage'
+  | 'music.paneWall'
+  | 'music.stageSparks'
+  | 'music.styleCover'
+  | 'music.styleVinyl'
+  | 'music.styleCassette'
+  | 'music.fogBackdrop'
+  | 'music.buffering'
+  | 'music.notPlaying'
+  | 'music.losslessBadge';
 
 /** The ICU MessageFormat strings of each locale. */
 export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: string } } = {
@@ -6365,7 +6375,17 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.signInRequiredDetail": "Sign in to sync likes, playlists, and comments with {platform}.",
     "music.unavailable": "Unavailable",
     "music.browseMore": "More",
-    "music.exploreChannels": "Explore Channels"
+    "music.exploreChannels": "Explore Channels",
+    "music.paneStage": "Stage",
+    "music.paneWall": "Wall",
+    "music.stageSparks": "Sparks",
+    "music.styleCover": "Cover",
+    "music.styleVinyl": "Vinyl",
+    "music.styleCassette": "Cassette",
+    "music.fogBackdrop": "Ambient Fog",
+    "music.buffering": "Buffering…",
+    "music.notPlaying": "Not Playing",
+    "music.losslessBadge": "LOSSLESS"
   },
   "zh-Hans": {
     "nav.home": "首页",
@@ -9542,6 +9562,16 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.signInRequiredDetail": "登录后即可与 {platform} 同步红心喜欢、歌单与评论。",
     "music.unavailable": "暂无音源",
     "music.browseMore": "更多",
-    "music.exploreChannels": "精选频道"
+    "music.exploreChannels": "精选频道",
+    "music.paneStage": "舞台",
+    "music.paneWall": "封面墙",
+    "music.stageSparks": "星火",
+    "music.styleCover": "封面",
+    "music.styleVinyl": "黑胶",
+    "music.styleCassette": "磁带",
+    "music.fogBackdrop": "流光雾境",
+    "music.buffering": "正在缓冲…",
+    "music.notPlaying": "未在播放",
+    "music.losslessBadge": "无损"
   }
 };

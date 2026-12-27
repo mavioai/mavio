@@ -55494,6 +55494,186 @@
           }
         }
       }
+    },
+    "music.paneStage": {
+      "comment": "Now Playing tab for full-screen animated lyrics stage.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stage"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "舞台"
+          }
+        }
+      }
+    },
+    "music.paneWall": {
+      "comment": "Now Playing tab for the interactive cover wall.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wall"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封面墙"
+          }
+        }
+      }
+    },
+    "music.stageSparks": {
+      "comment": "Toggle for luminous sparks on the animated lyric stage.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparks"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星火"
+          }
+        }
+      }
+    },
+    "music.styleCover": {
+      "comment": "Now Playing artwork style: tactile 3D cover.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封面"
+          }
+        }
+      }
+    },
+    "music.styleVinyl": {
+      "comment": "Now Playing artwork style: spinning vinyl turntable.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vinyl"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑胶"
+          }
+        }
+      }
+    },
+    "music.styleCassette": {
+      "comment": "Now Playing artwork style: retro cassette deck.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cassette"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁带"
+          }
+        }
+      }
+    },
+    "music.fogBackdrop": {
+      "comment": "Toggle for living billowing cover-tinted fog backdrop.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambient Fog"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "流光雾境"
+          }
+        }
+      }
+    },
+    "music.buffering": {
+      "comment": "Status shown in the player bar while loading audio.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buffering…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在缓冲…"
+          }
+        }
+      }
+    },
+    "music.notPlaying": {
+      "comment": "Placeholder text when nothing is playing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Playing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未在播放"
+          }
+        }
+      }
+    },
+    "music.losslessBadge": {
+      "comment": "Badge shown in Now Playing when streaming lossless FLAC/WAV audio.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LOSSLESS"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无损"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

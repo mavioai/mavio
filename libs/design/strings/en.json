@@ -3627,5 +3627,15 @@
   "music.signInRequiredDetail": { "message": "Sign in to sync likes, playlists, and comments with {platform}.", "description": "Detail text inside the inline music platform sign-in modal." },
   "music.unavailable": { "message": "Unavailable", "description": "Short badge for a track that cannot be streamed." },
   "music.browseMore": { "message": "More", "description": "Button linking from a discovery shelf to its full browse page." },
-  "music.exploreChannels": { "message": "Explore Channels", "description": "Heading for platform-curated browse channels." }
+  "music.exploreChannels": { "message": "Explore Channels", "description": "Heading for platform-curated browse channels." },
+  "music.paneStage": { "message": "Stage", "description": "Now Playing tab for full-screen animated lyrics stage." },
+  "music.paneWall": { "message": "Wall", "description": "Now Playing tab for the interactive cover wall." },
+  "music.stageSparks": { "message": "Sparks", "description": "Toggle for luminous sparks on the animated lyric stage." },
+  "music.styleCover": { "message": "Cover", "description": "Now Playing artwork style: tactile 3D cover." },
+  "music.styleVinyl": { "message": "Vinyl", "description": "Now Playing artwork style: spinning vinyl turntable." },
+  "music.styleCassette": { "message": "Cassette", "description": "Now Playing artwork style: retro cassette deck." },
+  "music.fogBackdrop": { "message": "Ambient Fog", "description": "Toggle for living billowing cover-tinted fog backdrop." },
+  "music.buffering": { "message": "Buffering…", "description": "Status shown in the player bar while loading audio." },
+  "music.notPlaying": { "message": "Not Playing", "description": "Placeholder text when nothing is playing." },
+  "music.losslessBadge": { "message": "LOSSLESS", "description": "Badge shown in Now Playing when streaming lossless FLAC/WAV audio." }
 }
