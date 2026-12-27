@@ -1,7 +1,6 @@
 // Slide-over drawer for Up Next queue, Live Lyrics, and 10-band EQ / Crossfade (docs/music.md §6.1).
 import { durationMs } from "@bufbuild/protobuf/wkt";
-import { artwork, formatTrackTime, lyricLineAt, lyricSungLength, useLyrics } from "@mavio/client-ts";
-import { ImageKind } from "@mavio/proto/mavio/library/v1/item_pb";
+import { formatTrackTime, lyricLineAt, lyricSungLength, useLyrics } from "@mavio/client-ts";
 import { useEffect, useRef } from "react";
 
 import { t } from "../i18n.ts";
@@ -9,7 +8,7 @@ import { Icon } from "../icon.tsx";
 import { usePrefs } from "../prefs.ts";
 import { Artwork } from "../ui.tsx";
 import { EQ_BANDS, EQ_PRESETS } from "./audio-engine.ts";
-import { useMusicPlayer } from "./music-context.tsx";
+import { isOnlineTrackId, useMusicPlayer } from "./music-context.tsx";
 
 export function QueueDrawer() {
   const {
@@ -23,6 +22,7 @@ export function QueueDrawer() {
     crossfadeSec,
     eqPreset,
     eqGains,
+    coverUrlFor,
     setDrawerTab,
     jumpTo,
     seek,
@@ -75,7 +75,7 @@ export function QueueDrawer() {
           <ol className="flex-1 overflow-y-auto px-2 pb-4">
             {queue.map((item, i) => {
               const active = i === index;
-              const img = artwork(server, item, ImageKind.PRIMARY, 80);
+              const imgUrl = coverUrlFor(item, 80);
               return (
                 <li
                   key={`${item.id}-${i}`}
@@ -88,7 +88,7 @@ export function QueueDrawer() {
                     onClick={() => jumpTo(i)}
                     className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                   >
-                    <Artwork src={img?.url} alt={item.name} icon="music" className="size-9 shrink-0 rounded" />
+                    <Artwork src={imgUrl} alt={item.name} icon="music" className="size-9 shrink-0 rounded" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate type-callout">{item.name}</div>
                       <div className="truncate type-caption text-text-secondary">
@@ -226,22 +226,24 @@ export function DrawerLyrics({
   onSeek: (ms: number) => void;
   large?: boolean;
 }) {
-  const { server, current } = useMusicPlayer();
+  const { server, current, onlineMeta, resolving } = useMusicPlayer();
   const mp = usePrefs().music;
-  const q = useLyrics(server!, current?.id ?? "", !!server && !!current);
+  const isOnline = isOnlineTrackId(current?.id);
+  const q = useLyrics(server!, current?.id ?? "", !!server && !!current && !isOnline);
   const activeRef = useRef<HTMLButtonElement>(null);
 
-  const lines = q.data?.lines ?? [];
-  const activeIdx = q.data?.synced ? lyricLineAt(lines, positionMs) : -1;
+  const lyricsData = isOnline && current ? onlineMeta[current.id]?.lyrics : q.data;
+  const lines = lyricsData?.lines ?? [];
+  const activeIdx = lyricsData?.synced ? lyricLineAt(lines, positionMs) : -1;
 
   useEffect(() => {
     activeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [activeIdx]);
 
-  if (q.isPending) {
+  if (isOnline ? resolving && !lyricsData : q.isPending) {
     return <div className="flex flex-1 items-center justify-center p-6 type-callout opacity-70">…</div>;
   }
-  if (!q.data || lines.length === 0) {
+  if (!lyricsData || lines.length === 0) {
     return <div className="flex flex-1 items-center justify-center p-6 text-center type-callout opacity-70">{t("music.noLyrics")}</div>;
   }
 

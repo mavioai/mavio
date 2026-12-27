@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Mavio API",
-    "description": "Mavio's HTTP API is exposed as a RESTful JSON API under `/v1/` (transcoded\nfrom the Protobuf contracts via [Vanguard](https://connectrpc.com/docs/go/vanguard/))\nand simultaneously over [Connect](https://connectrpc.com), gRPC and gRPC-Web\nat `/\u003cpackage\u003e.\u003cService\u003e/\u003cMethod\u003e`. The contracts are the `.proto` files in\n`libs/proto`, and the server answers gRPC reflection.\n\nSign in with `POST /v1/auth/login` and send the access token it returns as\n`Authorization: Bearer \u003ctoken\u003e`. Endpoints marked as needing no\nauthentication, such as signing in and `GET /v1/system/health`, take none.\n\nJSON payloads use Protobuf's canonical `lowerCamelCase` field names on both\nREST and Connect. Media bytes are served over plain HTTP: playback files\nunder `/media/`, images under `/images/`, and backups under\n`/system/backups/{name}`. Server-streaming RPCs (such as\n`EventService/Subscribe` and `AssistantService/Ask`) use Connect/gRPC and\nare not listed in this REST OpenAPI document.\n\n## mavio.user.v1.UserService\n\nUserService manages accounts: the server's one administrator, members\n and managed users (docs/accounts.md §4.1), and invitation links (§4.3).\n All methods except GetCurrentUser, UpdatePlaybackPreferences, and\n managing one's own password, PIN, passkeys and TOTP require the\n administrator. Managed users have no passwords, passkeys or TOTP.\n In mavio.dev mode the users are Mavio accounts, which mavio.dev keeps:\n CreateUser, SetPassword, SetPin, StartPasskeyRegistration,\n FinishPasskeyRegistration, StartTotp, ConfirmTotp and CreateInvitation\n fail with FAILED_PRECONDITION; UpdateUser changes only the server's own\n policy, keeping the access record, and fails with FAILED_PRECONDITION\n for a change of name, disabling or restriction; and DeleteUser purges\n only accounts without access, which are disabled.\n\n## mavio.user.v1.UserDataService\n\nUserDataService reads and updates the calling user's per-item state.\n\n## mavio.library.v1.ItemService\n\nItemService browses and searches library items.\n\n## mavio.acquisition.v1.ImportListService\n\nImportListService manages import lists: external lists whose titles are\n added to a library periodically. A list bound to a person, a studio or a\n collection is a follow. Administrators only.\n\n## mavio.acquisition.v1.ReleaseService\n\nReleaseService searches the indexers of the indexer provider plugins for\n releases, the torrents and NZBs of movies and episodes, and parses their\n titles as Radarr and Sonarr do. Administrators only.\n\n## mavio.acquisition.v1.ProfileService\n\nProfileService keeps what decides which releases are grabbed: quality\n definitions, quality profiles, custom formats, delay and release\n profiles; and the acquisition settings, of downloading, importing and\n naming. Administrators only, but for listing quality profiles, which users who\n may request media read too.\n\n## mavio.acquisition.v1.WantedService\n\nWantedService adds the movies and series to acquire, and searches for\n them. Administrators only.\n\n## mavio.acquisition.v1.RequestService\n\nRequestService takes users' requests of movies and seasons of series,\n as Seerr's: administrators approve or decline them, unless the user's\n requests are approved at once, and approved requests are acquired.\n Signed-in users request what their policy allows, within their quotas\n and their rating limit, and see their own requests; administrators\n manage all.\n\n## mavio.acquisition.v1.DiscoverService\n\nDiscoverService lists the movies and series the discovery providers\n offer, such as trending or popular titles, and those they find by name,\n marked with what the server has of them: available, wanted or\n requested; it details a title with the status of each of its seasons.\n Titles rated above the caller's rating limit are left out. Signed-in\n users.\n\n## mavio.acquisition.v1.DownloadService\n\nDownloadService sends releases to the download clients of the download\n client provider plugins and tracks them until they are imported: the\n queue, the history and the blocklist. Administrators only.\n\n## mavio.acquisition.v1.IssueService\n\nIssueService takes the problems users report with items, as Seerr's\n issues: users who may report issues report them and comment on their\n own; administrators see, comment on, resolve and delete all.\n\n## mavio.acquisition.v1.LibraryRuleService\n\nLibraryRuleService keeps the library rules that choose where a movie or\n series goes when it is added by a request or by hand, by its original\n language, countries, genres and year, as MoviePilot's category.yaml.\n Administrators only.\n\n## mavio.acquisition.v1.SubtitleService\n\nSubtitleService acquires the subtitles movies and episodes lack, as\n Bazarr does: subtitle profiles and their assignments, the subtitle\n settings, wanted subtitles and their searches, manual search,\n download, upload, deletion, modification and synchronization, history\n and the blocklist. Administrators only.\n\n## mavio.acquisition.v1.TitleRuleService\n\nTitleRuleService keeps the title rules (识别词) that rewrite release and\n file names before they are parsed, in MoviePilot's syntax: blocking\n words, replacing them, or offsetting episode numbers. Global rules apply\n to every name; a wanted movie's or series' rules to the names of its\n releases and files, after the global ones. Administrators only.\n\n## mavio.assistant.v1.AssistantService\n\nAssistantService carries out users' spoken and typed requests (the\n assistant document): the fast path's intents, else the AI path's model\n with the server's tools, always as the user making the request.\n\n## mavio.auth.v1.AuthService\n\nAuthService signs clients in and out. GetAuthInfo, CreateFirstUser,\n Login, StartPasskeySignIn, FinishPasskeySignIn, StartRefresh,\n RefreshSession, the Quick Connect methods except AuthorizeQuickConnect,\n ForgotPassword, ResetPassword, GetInvitation, StartInvitationPasskey,\n AcceptInvitation, StartSignIn and SignInWithAssertion are public; the other methods act on the calling user.\n\n In mavio.dev mode devices sign in with SignInWithAssertion: Login, the\n passkey sign-in, Quick Connect, password resets, invitations and\n switching fail with FAILED_PRECONDITION, as mavio.dev keeps them.\n\n A session belongs to a device's Ed25519 key. Its access token lasts an\n hour; before it expires, or when a call fails with UNAUTHENTICATED\n because it has, the device asks StartRefresh for a nonce and signs it\n with its key for a new token from RefreshSession.\n\n## mavio.library.v1.LibraryService\n\nLibraryService manages libraries and their scans.\n\n## mavio.hub.v1.HubService\n\nHubService lists the hubs of Home and of the libraries' Recommended\n tabs: rows of items, each a reason to watch something, chosen per\n library by administrators. Home starts with continue watching across\n the libraries and the requests that became available, follows with the\n Home hubs of each library the user pinned, in their order, and ends with\n trending titles. Hubs the user hid and hubs without items are left out;\n the user chooses both with UpdateHomeLayout. Items are those the caller\n may access. Signed-in users.\n\n## mavio.jav.v1.JAVService\n\nJAVService tells whether JAV is available on the server and to the\n caller (docs/jav.md §5). JAV is available only while an installed and\n enabled plugin provides metadata for it; every other RPC of this\n package fails with FailedPrecondition otherwise.\n\n## mavio.library.v1.CollectionService\n\nCollectionService lets administrators curate collections: named sets of\n items across libraries, such as a film series. Collections are items of\n the collections library; users with access to it list them with\n ItemService.ListItems and their members with its parent_id, seeing the\n members their policy allows.\n\n## mavio.library.v1.GenreService\n\nGenreService lists and edits the canonical genres items' genres map to.\n Listing is open to every user; changes are for administrators.\n\n## mavio.library.v1.MetadataService\n\nMetadataService corrects and completes the metadata of items:\n administrators edit and lock it, identify items again against the\n metadata providers, refresh them, choose their images and download\n lyrics. In libraries saving local metadata, changes are also written\n next to the media as NFO files and image files.\n\n## mavio.library.v1.PersonService\n\nPersonService edits people. Administrators only.\n\n## mavio.library.v1.PlaylistService\n\nPlaylistService manages the caller's playlists: ordered lists of media\n items in which an item may appear several times, each entry with its own\n ID. Playlists are items of the playlists library that only their owner\n sees; ItemService.GetItem returns them and ListItems with their ID as\n parent_id lists their items once each.\n\n## mavio.library.v1.SmartPlaylistService\n\nSmartPlaylistService manages rule-driven dynamic playlists (including\n Navidrome .nsp imports).\n\n## mavio.library.v1.MetadataReviewService\n\nMetadataReviewService lists the values refreshes did not take, and\n accepts or rejects them. Administrators only.\n\n## mavio.library.v1.StudioService\n\nStudioService browses and edits the companies credited on items:\n production companies, networks, and JAV's makers and labels. Listing and\n reading are open to every user; changes are for administrators.\n\n## mavio.music.v1.MusicLibraryService\n\nMusicLibraryService provides music-specific library features: per-user\n personal shelves, track audio analysis, Song Radio, Bridge Two Songs,\n Find Similar By Ear, Drop Imports, and opt-in Picard-style tag management.\n\n## mavio.music.v1.FlowService\n\nFlowService manages rotating music discovery playlists (Flows).\n\n## mavio.music.v1.MusicStatsService\n\nMusicStatsService records listening history and computes personal stats,\n On Repeat, Year in Review, and clustered Taste Groups.\n\n## mavio.playback.v1.PlaybackService\n\nPlaybackService decides how a client plays an item and tracks the\n playback. All methods act for the calling user, but for the\n transcoding settings, which administrators keep.\n\n## mavio.playback.v1.PlayQueueService\n\nPlayQueueService persists and syncs a user's playback queue across devices.\n\n## mavio.session.v1.SyncPlayService\n\nSyncPlayService lets online devices watch together: the members of a\n group play the same queue at the same position, as in Jellyfin's\n SyncPlay. Each change reaches the members as a SyncPlayUpdate event with\n the group and, when they have to act, a command timed in server time;\n clients keep their clocks in step with GetTime. A device is in at most\n one group and leaves it when it goes offline.\n\n## mavio.system.v1.ActivityService\n\nActivityService lists the activity log: sign-ins, playbacks, changes to\n users, plugins and settings, requests and issues, and failures.\n\n## mavio.system.v1.PluginManagementService\n\nPluginManagementService installs, configures, starts and stops the\n plugins the server runs. Administrators only.\n\n## mavio.session.v1.EventService\n\nEventService streams what changes to signed-in devices.\n\n## mavio.session.v1.SessionService\n\nSessionService lists the signed-in devices, signs them out and controls\n them remotely.\n\n## mavio.storage.v1.StorageService\n\nStorageService tells of the disks of the server's computer, and\n configures the rclone remotes that library folders may lie on, as\n \"remote:\u003cremote\u003e:\u003cpath\u003e\", through the rclone rcd the server runs or\n reaches. Administrators only.\n\n## mavio.system.v1.AiProviderService\n\nAiProviderService administers the AI model providers the server's\n features use, through the plugin with the AI_GATEWAY capability, which\n keeps their credentials: API keys, and OAuth logins relayed to the\n administrator. Every RPC requires an administrator; without a started\n AI gateway plugin they fail with FAILED_PRECONDITION.\n\n## mavio.system.v1.AiConversationService\n\nAiConversationService keeps users' conversations with the models,\n through the plugin with the AGENT_SESSION capability. Each conversation\n is its owner's, the user who started it. Administrators keep\n conversations and see everyone's, the users' conversations with the\n assistant among them; other users keep and see only their own, and only\n while the settings allow conversations for all users, failing with\n PERMISSION_DENIED otherwise and NOT_FOUND for a conversation not theirs.\n Without a started plugin with the AGENT_SESSION capability the\n conversations' RPCs fail with FAILED_PRECONDITION.\n\n## mavio.system.v1.BackupService\n\nBackupService makes backups of the server: its database, the artwork\n chosen for items and its plugins. A backup is downloaded at\n /system/backups/{name} with an administrator's bearer token, and\n restored by starting a new server with -restore. Administrators only.\n\n## mavio.system.v1.LocalizationService\n\nLocalizationService lists the countries, languages and content rating\n systems metadata and preferences refer to, with English names.\n\n## mavio.system.v1.ProxyService\n\nProxyService manages the server's proxies, which plugins reach sites\n through. Besides those added, every server has the system proxy, of ID\n \"system\": the one its environment (HTTPS_PROXY, HTTP_PROXY, ALL_PROXY\n and NO_PROXY) or else its operating system sets, read only.\n Administrators only.\n\n## mavio.system.v1.SystemService\n\nSystemService exposes server-level information and health, the load of\n its computer, the server's general settings, its file system and its\n logs.\n\n## mavio.system.v1.TaskService\n\nTaskService lists the server's recurring tasks and background jobs, and\n runs tasks now. Administrators only.\n\n## mavio.user.v1.AccountLinkService\n\nAccountLinkService lets every signed-in user connect and manage external\n service accounts exposed by plugins with CAPABILITY_ACCOUNT_LINK (such as\n music platforms and scrobblers). Administrators may additionally bind a\n family shared fallback account per provider.\n\n## mavio.user.v1.DisplayPreferencesService\n\nDisplayPreferencesService keeps the calling user's display preferences:\n for one client application and one view, such as the home screen or a\n library, settings whose names and values the client chooses, like a sort\n order or the sections to show. The server keeps them so they follow the\n user across devices.",
+    "description": "Mavio's HTTP API is exposed as a RESTful JSON API under `/v1/` (transcoded\nfrom the Protobuf contracts via [Vanguard](https://connectrpc.com/docs/go/vanguard/))\nand simultaneously over [Connect](https://connectrpc.com), gRPC and gRPC-Web\nat `/\u003cpackage\u003e.\u003cService\u003e/\u003cMethod\u003e`. The contracts are the `.proto` files in\n`libs/proto`, and the server answers gRPC reflection.\n\nSign in with `POST /v1/auth/login` and send the access token it returns as\n`Authorization: Bearer \u003ctoken\u003e`. Endpoints marked as needing no\nauthentication, such as signing in and `GET /v1/system/health`, take none.\n\nJSON payloads use Protobuf's canonical `lowerCamelCase` field names on both\nREST and Connect. Media bytes are served over plain HTTP: playback files\nunder `/media/`, images under `/images/`, and backups under\n`/system/backups/{name}`. Server-streaming RPCs (such as\n`EventService/Subscribe` and `AssistantService/Ask`) use Connect/gRPC and\nare not listed in this REST OpenAPI document.\n\n## mavio.user.v1.UserService\n\nUserService manages accounts: the server's one administrator, members\n and managed users (docs/accounts.md §4.1), and invitation links (§4.3).\n All methods except GetCurrentUser, UpdatePlaybackPreferences, and\n managing one's own password, PIN, passkeys and TOTP require the\n administrator. Managed users have no passwords, passkeys or TOTP.\n In mavio.dev mode the users are Mavio accounts, which mavio.dev keeps:\n CreateUser, SetPassword, SetPin, StartPasskeyRegistration,\n FinishPasskeyRegistration, StartTotp, ConfirmTotp and CreateInvitation\n fail with FAILED_PRECONDITION; UpdateUser changes only the server's own\n policy, keeping the access record, and fails with FAILED_PRECONDITION\n for a change of name, disabling or restriction; and DeleteUser purges\n only accounts without access, which are disabled.\n\n## mavio.user.v1.UserDataService\n\nUserDataService reads and updates the calling user's per-item state.\n\n## mavio.library.v1.ItemService\n\nItemService browses and searches library items.\n\n## mavio.acquisition.v1.ImportListService\n\nImportListService manages import lists: external lists whose titles are\n added to a library periodically. A list bound to a person, a studio or a\n collection is a follow. Administrators only.\n\n## mavio.acquisition.v1.ReleaseService\n\nReleaseService searches the indexers of the indexer provider plugins for\n releases, the torrents and NZBs of movies and episodes, and parses their\n titles as Radarr and Sonarr do. Administrators only.\n\n## mavio.acquisition.v1.ProfileService\n\nProfileService keeps what decides which releases are grabbed: quality\n definitions, quality profiles, custom formats, delay and release\n profiles; and the acquisition settings, of downloading, importing and\n naming. Administrators only, but for listing quality profiles, which users who\n may request media read too.\n\n## mavio.acquisition.v1.WantedService\n\nWantedService adds the movies and series to acquire, and searches for\n them. Administrators only.\n\n## mavio.acquisition.v1.RequestService\n\nRequestService takes users' requests of movies and seasons of series,\n as Seerr's: administrators approve or decline them, unless the user's\n requests are approved at once, and approved requests are acquired.\n Signed-in users request what their policy allows, within their quotas\n and their rating limit, and see their own requests; administrators\n manage all.\n\n## mavio.acquisition.v1.DiscoverService\n\nDiscoverService lists the movies and series the discovery providers\n offer, such as trending or popular titles, and those they find by name,\n marked with what the server has of them: available, wanted or\n requested; it details a title with the status of each of its seasons.\n Titles rated above the caller's rating limit are left out. Signed-in\n users.\n\n## mavio.acquisition.v1.DownloadService\n\nDownloadService sends releases to the download clients of the download\n client provider plugins and tracks them until they are imported: the\n queue, the history and the blocklist. Administrators only.\n\n## mavio.acquisition.v1.IssueService\n\nIssueService takes the problems users report with items, as Seerr's\n issues: users who may report issues report them and comment on their\n own; administrators see, comment on, resolve and delete all.\n\n## mavio.acquisition.v1.LibraryRuleService\n\nLibraryRuleService keeps the library rules that choose where a movie or\n series goes when it is added by a request or by hand, by its original\n language, countries, genres and year, as MoviePilot's category.yaml.\n Administrators only.\n\n## mavio.acquisition.v1.SubtitleService\n\nSubtitleService acquires the subtitles movies and episodes lack, as\n Bazarr does: subtitle profiles and their assignments, the subtitle\n settings, wanted subtitles and their searches, manual search,\n download, upload, deletion, modification and synchronization, history\n and the blocklist. Administrators only.\n\n## mavio.acquisition.v1.TitleRuleService\n\nTitleRuleService keeps the title rules (识别词) that rewrite release and\n file names before they are parsed, in MoviePilot's syntax: blocking\n words, replacing them, or offsetting episode numbers. Global rules apply\n to every name; a wanted movie's or series' rules to the names of its\n releases and files, after the global ones. Administrators only.\n\n## mavio.assistant.v1.AssistantService\n\nAssistantService carries out users' spoken and typed requests (the\n assistant document): the fast path's intents, else the AI path's model\n with the server's tools, always as the user making the request.\n\n## mavio.auth.v1.AuthService\n\nAuthService signs clients in and out. GetAuthInfo, CreateFirstUser,\n Login, StartPasskeySignIn, FinishPasskeySignIn, StartRefresh,\n RefreshSession, the Quick Connect methods except AuthorizeQuickConnect,\n ForgotPassword, ResetPassword, GetInvitation, StartInvitationPasskey,\n AcceptInvitation, StartSignIn and SignInWithAssertion are public; the other methods act on the calling user.\n\n In mavio.dev mode devices sign in with SignInWithAssertion: Login, the\n passkey sign-in, Quick Connect, password resets, invitations and\n switching fail with FAILED_PRECONDITION, as mavio.dev keeps them.\n\n A session belongs to a device's Ed25519 key. Its access token lasts an\n hour; before it expires, or when a call fails with UNAUTHENTICATED\n because it has, the device asks StartRefresh for a nonce and signs it\n with its key for a new token from RefreshSession.\n\n## mavio.library.v1.LibraryService\n\nLibraryService manages libraries and their scans.\n\n## mavio.hub.v1.HubService\n\nHubService lists the hubs of Home and of the libraries' Recommended\n tabs: rows of items, each a reason to watch something, chosen per\n library by administrators. Home starts with continue watching across\n the libraries and the requests that became available, follows with the\n Home hubs of each library the user pinned, in their order, and ends with\n trending titles. Hubs the user hid and hubs without items are left out;\n the user chooses both with UpdateHomeLayout. Items are those the caller\n may access. Signed-in users.\n\n## mavio.jav.v1.JAVService\n\nJAVService tells whether JAV is available on the server and to the\n caller (docs/jav.md §5). JAV is available only while an installed and\n enabled plugin provides metadata for it; every other RPC of this\n package fails with FailedPrecondition otherwise.\n\n## mavio.library.v1.CollectionService\n\nCollectionService lets administrators curate collections: named sets of\n items across libraries, such as a film series. Collections are items of\n the collections library; users with access to it list them with\n ItemService.ListItems and their members with its parent_id, seeing the\n members their policy allows.\n\n## mavio.library.v1.GenreService\n\nGenreService lists and edits the canonical genres items' genres map to.\n Listing is open to every user; changes are for administrators.\n\n## mavio.library.v1.MetadataService\n\nMetadataService corrects and completes the metadata of items:\n administrators edit and lock it, identify items again against the\n metadata providers, refresh them, choose their images and download\n lyrics. In libraries saving local metadata, changes are also written\n next to the media as NFO files and image files.\n\n## mavio.library.v1.PersonService\n\nPersonService edits people. Administrators only.\n\n## mavio.library.v1.PlaylistService\n\nPlaylistService manages the caller's playlists: ordered lists of media\n items in which an item may appear several times, each entry with its own\n ID. Playlists are items of the playlists library that only their owner\n sees; ItemService.GetItem returns them and ListItems with their ID as\n parent_id lists their items once each.\n\n## mavio.library.v1.SmartPlaylistService\n\nSmartPlaylistService manages rule-driven dynamic playlists (including\n Navidrome .nsp imports).\n\n## mavio.library.v1.MetadataReviewService\n\nMetadataReviewService lists the values refreshes did not take, and\n accepts or rejects them. Administrators only.\n\n## mavio.library.v1.StudioService\n\nStudioService browses and edits the companies credited on items:\n production companies, networks, and JAV's makers and labels. Listing and\n reading are open to every user; changes are for administrators.\n\n## mavio.music.v1.MusicDiscoverService\n\nMusicDiscoverService aggregates online music charts, search, and playback\n resolution across installed CATEGORY_MUSIC plugins (QQ Music, NetEase Cloud\n Music, YouTube Music, Apple Music / ListenBrainz, and music sources),\n using each caller's linked external account credentials when present.\n\n## mavio.music.v1.MusicLibraryService\n\nMusicLibraryService provides music-specific library features: per-user\n personal shelves, track audio analysis, Song Radio, Bridge Two Songs,\n Find Similar By Ear, Drop Imports, and opt-in Picard-style tag management.\n\n## mavio.music.v1.FlowService\n\nFlowService manages rotating music discovery playlists (Flows).\n\n## mavio.music.v1.MusicStatsService\n\nMusicStatsService records listening history and computes personal stats,\n On Repeat, Year in Review, and clustered Taste Groups.\n\n## mavio.playback.v1.PlaybackService\n\nPlaybackService decides how a client plays an item and tracks the\n playback. All methods act for the calling user, but for the\n transcoding settings, which administrators keep.\n\n## mavio.playback.v1.PlayQueueService\n\nPlayQueueService persists and syncs a user's playback queue across devices.\n\n## mavio.session.v1.SyncPlayService\n\nSyncPlayService lets online devices watch together: the members of a\n group play the same queue at the same position, as in Jellyfin's\n SyncPlay. Each change reaches the members as a SyncPlayUpdate event with\n the group and, when they have to act, a command timed in server time;\n clients keep their clocks in step with GetTime. A device is in at most\n one group and leaves it when it goes offline.\n\n## mavio.system.v1.ActivityService\n\nActivityService lists the activity log: sign-ins, playbacks, changes to\n users, plugins and settings, requests and issues, and failures.\n\n## mavio.system.v1.PluginManagementService\n\nPluginManagementService installs, configures, starts and stops the\n plugins the server runs. Administrators only.\n\n## mavio.session.v1.EventService\n\nEventService streams what changes to signed-in devices.\n\n## mavio.session.v1.SessionService\n\nSessionService lists the signed-in devices, signs them out and controls\n them remotely.\n\n## mavio.storage.v1.StorageService\n\nStorageService tells of the disks of the server's computer, and\n configures the rclone remotes that library folders may lie on, as\n \"remote:\u003cremote\u003e:\u003cpath\u003e\", through the rclone rcd the server runs or\n reaches. Administrators only.\n\n## mavio.system.v1.AiProviderService\n\nAiProviderService administers the AI model providers the server's\n features use, through the plugin with the AI_GATEWAY capability, which\n keeps their credentials: API keys, and OAuth logins relayed to the\n administrator. Every RPC requires an administrator; without a started\n AI gateway plugin they fail with FAILED_PRECONDITION.\n\n## mavio.system.v1.AiConversationService\n\nAiConversationService keeps users' conversations with the models,\n through the plugin with the AGENT_SESSION capability. Each conversation\n is its owner's, the user who started it. Administrators keep\n conversations and see everyone's, the users' conversations with the\n assistant among them; other users keep and see only their own, and only\n while the settings allow conversations for all users, failing with\n PERMISSION_DENIED otherwise and NOT_FOUND for a conversation not theirs.\n Without a started plugin with the AGENT_SESSION capability the\n conversations' RPCs fail with FAILED_PRECONDITION.\n\n## mavio.system.v1.BackupService\n\nBackupService makes backups of the server: its database, the artwork\n chosen for items and its plugins. A backup is downloaded at\n /system/backups/{name} with an administrator's bearer token, and\n restored by starting a new server with -restore. Administrators only.\n\n## mavio.system.v1.LocalizationService\n\nLocalizationService lists the countries, languages and content rating\n systems metadata and preferences refer to, with English names.\n\n## mavio.system.v1.ProxyService\n\nProxyService manages the server's proxies, which plugins reach sites\n through. Besides those added, every server has the system proxy, of ID\n \"system\": the one its environment (HTTPS_PROXY, HTTP_PROXY, ALL_PROXY\n and NO_PROXY) or else its operating system sets, read only.\n Administrators only.\n\n## mavio.system.v1.SystemService\n\nSystemService exposes server-level information and health, the load of\n its computer, the server's general settings, its file system and its\n logs.\n\n## mavio.system.v1.TaskService\n\nTaskService lists the server's recurring tasks and background jobs, and\n runs tasks now. Administrators only.\n\n## mavio.user.v1.AccountLinkService\n\nAccountLinkService lets every signed-in user connect and manage external\n service accounts exposed by plugins with CAPABILITY_ACCOUNT_LINK (such as\n music platforms and scrobblers). Administrators may additionally bind a\n family shared fallback account per provider.\n\n## mavio.user.v1.DisplayPreferencesService\n\nDisplayPreferencesService keeps the calling user's display preferences:\n for one client application and one view, such as the home screen or a\n library, settings whose names and values the client chooses, like a sort\n order or the sections to show. The server keeps them so they follow the\n user across devices.",
     "license": {
       "name": "GPL-3.0-only",
       "url": "https://www.gnu.org/licenses/gpl-3.0.html"
@@ -17529,6 +17529,63 @@
         "title": "BridgeTwoSongsResponse",
         "additionalProperties": false
       },
+      "mavio.music.v1.BrowseMusicCatalogRequest": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "catalogId": {
+            "type": "string",
+            "title": "catalog_id"
+          },
+          "language": {
+            "type": "string",
+            "title": "language"
+          },
+          "page": {
+            "type": "integer",
+            "title": "page",
+            "minimum": 0,
+            "format": "int32"
+          }
+        },
+        "title": "BrowseMusicCatalogRequest",
+        "required": [
+          "pluginId",
+          "catalogId"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.music.v1.BrowseMusicCatalogResponse": {
+        "type": "object",
+        "properties": {
+          "catalog": {
+            "title": "catalog",
+            "$ref": "#/components/schemas/mavio.music.v1.MusicCatalog"
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicTrack"
+            },
+            "title": "tracks"
+          },
+          "page": {
+            "type": "integer",
+            "title": "page",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "title": "total_pages",
+            "format": "int32"
+          }
+        },
+        "title": "BrowseMusicCatalogResponse",
+        "additionalProperties": false
+      },
       "mavio.music.v1.CreateFlowRequest": {
         "type": "object",
         "properties": {
@@ -17997,6 +18054,66 @@
         "title": "ListFlowsResponse",
         "additionalProperties": false
       },
+      "mavio.music.v1.ListMusicCatalogsRequest": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "title": "language"
+          }
+        },
+        "title": "ListMusicCatalogsRequest",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.ListMusicCatalogsResponse": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "available"
+          },
+          "catalogs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.MusicCatalog"
+            },
+            "title": "catalogs"
+          }
+        },
+        "title": "ListMusicCatalogsResponse",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.MusicCatalog": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "id"
+          },
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "pluginName": {
+            "type": "string",
+            "title": "plugin_name"
+          },
+          "catalogId": {
+            "type": "string",
+            "title": "catalog_id"
+          },
+          "name": {
+            "type": "string",
+            "title": "name"
+          },
+          "description": {
+            "type": "string",
+            "title": "description"
+          }
+        },
+        "title": "MusicCatalog",
+        "additionalProperties": false
+      },
       "mavio.music.v1.MusicLibraryScope": {
         "type": "string",
         "title": "MusicLibraryScope",
@@ -18005,6 +18122,60 @@
           "MUSIC_LIBRARY_SCOPE_SERVER",
           "MUSIC_LIBRARY_SCOPE_PERSONAL"
         ]
+      },
+      "mavio.music.v1.OnlineMusicTrack": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "pluginName": {
+            "type": "string",
+            "title": "plugin_name"
+          },
+          "externalIdKey": {
+            "type": "string",
+            "title": "external_id_key"
+          },
+          "externalId": {
+            "type": "string",
+            "title": "external_id"
+          },
+          "title": {
+            "type": "string",
+            "title": "title"
+          },
+          "artist": {
+            "type": "string",
+            "title": "artist"
+          },
+          "album": {
+            "type": "string",
+            "title": "album"
+          },
+          "coverUrl": {
+            "type": "string",
+            "title": "cover_url"
+          },
+          "year": {
+            "type": "integer",
+            "title": "year",
+            "format": "int32"
+          },
+          "durationMs": {
+            "type": "string",
+            "title": "duration_ms",
+            "format": "int64"
+          },
+          "kind": {
+            "type": "string",
+            "title": "kind",
+            "description": "\"track\", \"album\", or \"artist\"."
+          }
+        },
+        "title": "OnlineMusicTrack",
+        "additionalProperties": false
       },
       "mavio.music.v1.PreviewLibraryManagementRequest": {
         "type": "object",
@@ -18209,6 +18380,58 @@
         "title": "RemoveFromMyMusicLibraryResponse",
         "additionalProperties": false
       },
+      "mavio.music.v1.ResolveOnlineTrackRequest": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "externalIdKey": {
+            "type": "string",
+            "title": "external_id_key"
+          },
+          "externalId": {
+            "type": "string",
+            "title": "external_id"
+          },
+          "title": {
+            "type": "string",
+            "title": "title"
+          },
+          "artist": {
+            "type": "string",
+            "title": "artist"
+          }
+        },
+        "title": "ResolveOnlineTrackRequest",
+        "required": [
+          "pluginId",
+          "externalIdKey",
+          "externalId"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.music.v1.ResolveOnlineTrackResponse": {
+        "type": "object",
+        "properties": {
+          "streamPath": {
+            "type": "string",
+            "title": "stream_path",
+            "description": "Server-relative HTTP path (/music/stream/\u003ctoken\u003e) that streams the track\n with Range support and CORS headers."
+          },
+          "sourceName": {
+            "type": "string",
+            "title": "source_name"
+          },
+          "lyrics": {
+            "title": "lyrics",
+            "$ref": "#/components/schemas/mavio.library.v1.GetLyricsResponse"
+          }
+        },
+        "title": "ResolveOnlineTrackResponse",
+        "additionalProperties": false
+      },
       "mavio.music.v1.RotateFlowNowRequest": {
         "type": "object",
         "properties": {
@@ -18240,6 +18463,43 @@
           }
         },
         "title": "RotateFlowNowResponse",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.SearchOnlineMusicRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "title": "query"
+          },
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id",
+            "description": "Optional plugin_id to restrict search to a single music platform."
+          },
+          "language": {
+            "type": "string",
+            "title": "language"
+          }
+        },
+        "title": "SearchOnlineMusicRequest",
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.music.v1.SearchOnlineMusicResponse": {
+        "type": "object",
+        "properties": {
+          "tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicTrack"
+            },
+            "title": "tracks"
+          }
+        },
+        "title": "SearchOnlineMusicResponse",
         "additionalProperties": false
       },
       "mavio.music.v1.SetMusicLibraryScopeRequest": {
@@ -28271,6 +28531,10 @@
       "description": "StudioService browses and edits the companies credited on items:\n production companies, networks, and JAV's makers and labels. Listing and\n reading are open to every user; changes are for administrators."
     },
     {
+      "name": "MusicDiscoverService",
+      "description": "MusicDiscoverService aggregates online music charts, search, and playback\n resolution across installed CATEGORY_MUSIC plugins (QQ Music, NetEase Cloud\n Music, YouTube Music, Apple Music / ListenBrainz, and music sources),\n using each caller's linked external account credentials when present."
+    },
+    {
       "name": "MusicLibraryService",
       "description": "MusicLibraryService provides music-specific library features: per-user\n personal shelves, track audio analysis, Song Radio, Bridge Two Songs,\n Find Similar By Ear, Drop Imports, and opt-in Picard-style tag management."
     },
@@ -28712,32 +28976,38 @@
         }
       }
     },
-    "/v1/music/flows/{flowId}/tracks/{itemId}:promote": {
-      "post": {
+    "/v1/music/discover/search": {
+      "get": {
         "tags": [
-          "FlowService"
+          "MusicDiscoverService"
         ],
-        "summary": "PromoteFlowTrack",
-        "operationId": "mavio.music.v1.FlowService.PromoteFlowTrack",
+        "summary": "SearchOnlineMusic",
+        "operationId": "mavio.music.v1.MusicDiscoverService.SearchOnlineMusic",
         "parameters": [
           {
-            "name": "flowId",
-            "in": "path",
+            "name": "query",
+            "in": "query",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "flow_id",
-              "format": "uuid"
+              "title": "query"
             }
           },
           {
-            "name": "itemId",
-            "in": "path",
-            "required": true,
+            "name": "pluginId",
+            "in": "query",
+            "description": "Optional plugin_id to restrict search to a single music platform.",
             "schema": {
               "type": "string",
-              "title": "item_id",
-              "format": "uuid"
+              "title": "plugin_id"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "language"
             }
           }
         ],
@@ -28757,7 +29027,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.music.v1.PromoteFlowTrackResponse"
+                  "$ref": "#/components/schemas/mavio.music.v1.SearchOnlineMusicResponse"
                 }
               }
             }
@@ -28765,118 +29035,24 @@
         }
       }
     },
-    "/v1/issues": {
-      "get": {
-        "tags": [
-          "IssueService"
-        ],
-        "summary": "ListIssues",
-        "description": "ListIssues lists the caller's issues, or anyone's for administrators.",
-        "operationId": "mavio.acquisition.v1.IssueService.ListIssues",
-        "parameters": [
-          {
-            "name": "statuses",
-            "in": "query",
-            "description": "Any of them; unset for all.",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.IssueStatus"
-              },
-              "title": "statuses"
-            }
-          },
-          {
-            "name": "itemId",
-            "in": "query",
-            "description": "The issues of an item.",
-            "schema": {
-              "type": "string",
-              "title": "item_id",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "userId",
-            "in": "query",
-            "description": "Administrators: a user's issues; others list their own.",
-            "schema": {
-              "type": "string",
-              "title": "user_id",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "sort",
-            "in": "query",
-            "schema": {
-              "title": "sort",
-              "$ref": "#/components/schemas/mavio.acquisition.v1.IssueSort"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "description": "1–1000; unset means 100.",
-            "schema": {
-              "type": "integer",
-              "title": "limit",
-              "maximum": 1000,
-              "minimum": 0,
-              "format": "int32"
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "title": "offset",
-              "minimum": 0,
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "An unexpected error response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/google.rpc.Status"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListIssuesResponse"
-                }
-              }
-            }
-          }
-        }
-      },
+    "/v1/music/management/plans/{planId}:apply": {
       "post": {
         "tags": [
-          "IssueService"
+          "MusicLibraryService"
         ],
-        "summary": "CreateIssue",
-        "description": "CreateIssue reports a problem with an item the caller can access;\n its message is the first comment.",
-        "operationId": "mavio.acquisition.v1.IssueService.CreateIssue",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.CreateIssueRequest"
-              }
+        "summary": "ApplyLibraryManagement",
+        "operationId": "mavio.music.v1.MusicLibraryService.ApplyLibraryManagement",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "plan_id"
             }
-          },
-          "required": true
-        },
+          }
+        ],
         "responses": {
           "default": {
             "description": "An unexpected error response.",
@@ -28893,7 +29069,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.CreateIssueResponse"
+                  "$ref": "#/components/schemas/mavio.music.v1.ApplyLibraryManagementResponse"
                 }
               }
             }
@@ -29242,27 +29418,22 @@
         }
       }
     },
-    "/v1/acquisition/quality-definitions": {
-      "get": {
+    "/v1/music/flows/{id}:rotate": {
+      "post": {
         "tags": [
-          "ProfileService"
+          "FlowService"
         ],
-        "summary": "ListQualityDefinitions",
-        "description": "ListQualityDefinitions lists the qualities of a kind with their\n sizes, Radarr's defaults for movies and Sonarr's for series until\n changed.",
-        "operationId": "mavio.acquisition.v1.ProfileService.ListQualityDefinitions",
+        "summary": "RotateFlowNow",
+        "operationId": "mavio.music.v1.FlowService.RotateFlowNow",
         "parameters": [
           {
-            "name": "kind",
-            "in": "query",
+            "name": "id",
+            "in": "path",
             "required": true,
             "schema": {
-              "not": {
-                "enum": [
-                  "MEDIA_KIND_UNSPECIFIED"
-                ]
-              },
-              "title": "kind",
-              "$ref": "#/components/schemas/mavio.acquisition.v1.MediaKind"
+              "type": "string",
+              "title": "id",
+              "format": "uuid"
             }
           }
         ],
@@ -29282,47 +29453,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListQualityDefinitionsResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "ProfileService"
-        ],
-        "summary": "UpdateQualityDefinitions",
-        "description": "UpdateQualityDefinitions changes the sizes of qualities of a kind.",
-        "operationId": "mavio.acquisition.v1.ProfileService.UpdateQualityDefinitions",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateQualityDefinitionsRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "An unexpected error response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/google.rpc.Status"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateQualityDefinitionsResponse"
+                  "$ref": "#/components/schemas/mavio.music.v1.RotateFlowNowResponse"
                 }
               }
             }
@@ -31165,44 +31296,24 @@
         }
       }
     },
-    "/v1/music/management/preview": {
-      "get": {
+    "/v1/auth/first-user": {
+      "post": {
         "tags": [
-          "MusicLibraryService"
+          "AuthService"
         ],
-        "summary": "PreviewLibraryManagement",
-        "operationId": "mavio.music.v1.MusicLibraryService.PreviewLibraryManagement",
-        "parameters": [
-          {
-            "name": "itemIds",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "title": "item_ids",
-              "minItems": 1
+        "summary": "CreateFirstUser",
+        "description": "CreateFirstUser sets up a server in standalone mode: it chooses the\n mode, creates the administrator and signs it in. It fails with\n FAILED_PRECONDITION once the server's mode is chosen.",
+        "operationId": "mavio.auth.v1.AuthService.CreateFirstUser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.auth.v1.CreateFirstUserRequest"
+              }
             }
           },
-          {
-            "name": "writeTags",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "title": "write_tags"
-            }
-          },
-          {
-            "name": "organizeFiles",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "title": "organize_files"
-            }
-          }
-        ],
+          "required": true
+        },
         "responses": {
           "default": {
             "description": "An unexpected error response.",
@@ -31219,7 +31330,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.music.v1.PreviewLibraryManagementResponse"
+                  "$ref": "#/components/schemas/mavio.auth.v1.CreateFirstUserResponse"
                 }
               }
             }
@@ -32406,22 +32517,274 @@
         }
       }
     },
-    "/v1/music/flows/{id}:rotate": {
-      "post": {
+    "/v1/discover": {
+      "get": {
         "tags": [
-          "FlowService"
+          "DiscoverService"
         ],
-        "summary": "RotateFlowNow",
-        "operationId": "mavio.music.v1.FlowService.RotateFlowNow",
+        "summary": "Discover",
+        "description": "Discover lists a page of a catalog's titles.",
+        "operationId": "mavio.acquisition.v1.DiscoverService.Discover",
         "parameters": [
           {
-            "name": "id",
-            "in": "path",
-            "required": true,
+            "name": "catalog",
+            "in": "query",
+            "description": "A catalog of ListCatalogs.",
             "schema": {
               "type": "string",
-              "title": "id",
-              "format": "uuid"
+              "title": "catalog",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "mediaKind",
+            "in": "query",
+            "description": "Movies or series, for catalogs listing both.",
+            "schema": {
+              "title": "media_kind",
+              "enum": [
+                "MEDIA_KIND_UNSPECIFIED",
+                "MEDIA_KIND_MOVIE",
+                "MEDIA_KIND_SERIES"
+              ],
+              "$ref": "#/components/schemas/mavio.acquisition.v1.MediaKind"
+            }
+          },
+          {
+            "name": "tmdbId",
+            "in": "query",
+            "description": "The title of recommendations and similar titles, by its TMDB ID.",
+            "schema": {
+              "type": "integer",
+              "title": "tmdb_id",
+              "minimum": 0,
+              "format": "int32"
+            }
+          },
+          {
+            "name": "genres",
+            "in": "query",
+            "description": "Filters by the provider's IDs of ListFilterValues; a title matches\n any of a filter's values.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "genres"
+            }
+          },
+          {
+            "name": "studios",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "studios"
+            }
+          },
+          {
+            "name": "networks",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "networks"
+            }
+          },
+          {
+            "name": "keywords",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "keywords"
+            }
+          },
+          {
+            "name": "excludedKeywords",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "excluded_keywords"
+            }
+          },
+          {
+            "name": "watchProviders",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "watch_providers"
+            }
+          },
+          {
+            "name": "watchRegion",
+            "in": "query",
+            "description": "ISO 3166-1 country of watch providers.",
+            "schema": {
+              "type": "string",
+              "title": "watch_region"
+            }
+          },
+          {
+            "name": "originalLanguage",
+            "in": "query",
+            "description": "ISO 639-1.",
+            "schema": {
+              "type": "string",
+              "title": "original_language"
+            }
+          },
+          {
+            "name": "releasedFrom",
+            "in": "query",
+            "description": "ISO 8601 calendar dates, inclusive.",
+            "schema": {
+              "type": "string",
+              "title": "released_from"
+            }
+          },
+          {
+            "name": "releasedTo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "released_to"
+            }
+          },
+          {
+            "name": "runtimeMin",
+            "in": "query",
+            "description": "Minutes.",
+            "schema": {
+              "type": "integer",
+              "title": "runtime_min",
+              "minimum": 0,
+              "format": "int32"
+            }
+          },
+          {
+            "name": "runtimeMax",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "title": "runtime_max",
+              "minimum": 0,
+              "format": "int32"
+            }
+          },
+          {
+            "name": "ratingMin",
+            "in": "query",
+            "description": "0–10.",
+            "schema": {
+              "type": "number",
+              "title": "rating_min",
+              "maximum": 10,
+              "minimum": 0,
+              "format": "double"
+            }
+          },
+          {
+            "name": "ratingMax",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "title": "rating_max",
+              "maximum": 10,
+              "minimum": 0,
+              "format": "double"
+            }
+          },
+          {
+            "name": "votesMin",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "title": "votes_min",
+              "minimum": 0,
+              "format": "int32"
+            }
+          },
+          {
+            "name": "certifications",
+            "in": "query",
+            "description": "Content ratings of certification_country, any of them, as\n ListFilterValues lists them; those above the caller's rating limit are\n dropped.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "certifications"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "title": "sort",
+              "$ref": "#/components/schemas/mavio.plugin.v1.DiscoverSort"
+            }
+          },
+          {
+            "name": "ascending",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "title": "ascending"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "description": "ISO 639-1 language of names and overviews.",
+            "schema": {
+              "type": "string",
+              "title": "language"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "From 1; unset for the first page.",
+            "schema": {
+              "type": "integer",
+              "title": "page",
+              "maximum": 500,
+              "minimum": 0,
+              "format": "int32"
+            }
+          },
+          {
+            "name": "tmdbCollectionId",
+            "in": "query",
+            "description": "The collection of a collection catalog, by its TMDB ID.",
+            "schema": {
+              "type": "integer",
+              "title": "tmdb_collection_id",
+              "minimum": 0,
+              "format": "int32"
+            }
+          },
+          {
+            "name": "certificationCountry",
+            "in": "query",
+            "description": "ISO 3166-1 country of certifications; unset for the server's metadata\n country.",
+            "schema": {
+              "type": "string",
+              "title": "certification_country",
+              "pattern": "^([A-Z]{2})?$"
             }
           }
         ],
@@ -32441,7 +32804,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.music.v1.RotateFlowNowResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.DiscoverResponse"
                 }
               }
             }
@@ -34566,21 +34929,75 @@
         }
       }
     },
-    "/v1/music/management/plans/{planId}:apply": {
-      "post": {
+    "/v1/issues": {
+      "get": {
         "tags": [
-          "MusicLibraryService"
+          "IssueService"
         ],
-        "summary": "ApplyLibraryManagement",
-        "operationId": "mavio.music.v1.MusicLibraryService.ApplyLibraryManagement",
+        "summary": "ListIssues",
+        "description": "ListIssues lists the caller's issues, or anyone's for administrators.",
+        "operationId": "mavio.acquisition.v1.IssueService.ListIssues",
         "parameters": [
           {
-            "name": "planId",
-            "in": "path",
-            "required": true,
+            "name": "statuses",
+            "in": "query",
+            "description": "Any of them; unset for all.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.IssueStatus"
+              },
+              "title": "statuses"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "query",
+            "description": "The issues of an item.",
             "schema": {
               "type": "string",
-              "title": "plan_id"
+              "title": "item_id",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "description": "Administrators: a user's issues; others list their own.",
+            "schema": {
+              "type": "string",
+              "title": "user_id",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "title": "sort",
+              "$ref": "#/components/schemas/mavio.acquisition.v1.IssueSort"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "1–1000; unset means 100.",
+            "schema": {
+              "type": "integer",
+              "title": "limit",
+              "maximum": 1000,
+              "minimum": 0,
+              "format": "int32"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "title": "offset",
+              "minimum": 0,
+              "format": "int32"
             }
           }
         ],
@@ -34600,7 +35017,47 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.music.v1.ApplyLibraryManagementResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListIssuesResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "IssueService"
+        ],
+        "summary": "CreateIssue",
+        "description": "CreateIssue reports a problem with an item the caller can access;\n its message is the first comment.",
+        "operationId": "mavio.acquisition.v1.IssueService.CreateIssue",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.CreateIssueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.CreateIssueResponse"
                 }
               }
             }
@@ -37268,52 +37725,35 @@
         }
       }
     },
-    "/v1/libraries": {
-      "get": {
-        "tags": [
-          "LibraryService"
-        ],
-        "summary": "ListLibraries",
-        "operationId": "mavio.library.v1.LibraryService.ListLibraries",
-        "responses": {
-          "default": {
-            "description": "An unexpected error response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/google.rpc.Status"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.ListLibrariesResponse"
-                }
-              }
-            }
-          }
-        }
-      },
+    "/v1/music/flows/{flowId}/tracks/{itemId}:promote": {
       "post": {
         "tags": [
-          "LibraryService"
+          "FlowService"
         ],
-        "summary": "CreateLibrary",
-        "operationId": "mavio.library.v1.LibraryService.CreateLibrary",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.CreateLibraryRequest"
-              }
+        "summary": "PromoteFlowTrack",
+        "operationId": "mavio.music.v1.FlowService.PromoteFlowTrack",
+        "parameters": [
+          {
+            "name": "flowId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "flow_id",
+              "format": "uuid"
             }
           },
-          "required": true
-        },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "item_id",
+              "format": "uuid"
+            }
+          }
+        ],
         "responses": {
           "default": {
             "description": "An unexpected error response.",
@@ -37330,7 +37770,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.CreateLibraryResponse"
+                  "$ref": "#/components/schemas/mavio.music.v1.PromoteFlowTrackResponse"
                 }
               }
             }
@@ -38696,13 +39136,23 @@
         }
       }
     },
-    "/v1/music/flows": {
+    "/v1/music/discover/catalogs": {
       "get": {
         "tags": [
-          "FlowService"
+          "MusicDiscoverService"
         ],
-        "summary": "ListFlows",
-        "operationId": "mavio.music.v1.FlowService.ListFlows",
+        "summary": "ListMusicCatalogs",
+        "operationId": "mavio.music.v1.MusicDiscoverService.ListMusicCatalogs",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "language"
+            }
+          }
+        ],
         "responses": {
           "default": {
             "description": "An unexpected error response.",
@@ -38719,24 +39169,95 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.music.v1.ListFlowsResponse"
+                  "$ref": "#/components/schemas/mavio.music.v1.ListMusicCatalogsResponse"
                 }
               }
             }
           }
         }
-      },
+      }
+    },
+    "/v1/music/discover/catalogs/{pluginId}/{catalogId}": {
+      "get": {
+        "tags": [
+          "MusicDiscoverService"
+        ],
+        "summary": "BrowseMusicCatalog",
+        "operationId": "mavio.music.v1.MusicDiscoverService.BrowseMusicCatalog",
+        "parameters": [
+          {
+            "name": "pluginId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "plugin_id"
+            }
+          },
+          {
+            "name": "catalogId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "catalog_id"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "language"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "title": "page",
+              "minimum": 0,
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.music.v1.BrowseMusicCatalogResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/music/discover/resolve": {
       "post": {
         "tags": [
-          "FlowService"
+          "MusicDiscoverService"
         ],
-        "summary": "CreateFlow",
-        "operationId": "mavio.music.v1.FlowService.CreateFlow",
+        "summary": "ResolveOnlineTrack",
+        "operationId": "mavio.music.v1.MusicDiscoverService.ResolveOnlineTrack",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.music.v1.CreateFlowRequest"
+                "$ref": "#/components/schemas/mavio.music.v1.ResolveOnlineTrackRequest"
               }
             }
           },
@@ -38758,7 +39279,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.music.v1.CreateFlowResponse"
+                  "$ref": "#/components/schemas/mavio.music.v1.ResolveOnlineTrackResponse"
                 }
               }
             }
@@ -38829,6 +39350,320 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.acquisition.v1.CreateCustomFormatResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/music/flows": {
+      "get": {
+        "tags": [
+          "FlowService"
+        ],
+        "summary": "ListFlows",
+        "operationId": "mavio.music.v1.FlowService.ListFlows",
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.music.v1.ListFlowsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "FlowService"
+        ],
+        "summary": "CreateFlow",
+        "operationId": "mavio.music.v1.FlowService.CreateFlow",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.music.v1.CreateFlowRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.music.v1.CreateFlowResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/libraries": {
+      "get": {
+        "tags": [
+          "LibraryService"
+        ],
+        "summary": "ListLibraries",
+        "operationId": "mavio.library.v1.LibraryService.ListLibraries",
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.library.v1.ListLibrariesResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "LibraryService"
+        ],
+        "summary": "CreateLibrary",
+        "operationId": "mavio.library.v1.LibraryService.CreateLibrary",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.library.v1.CreateLibraryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.library.v1.CreateLibraryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/acquisition/custom-formats/{format.id}": {
+      "put": {
+        "tags": [
+          "ProfileService"
+        ],
+        "summary": "UpdateCustomFormat",
+        "operationId": "mavio.acquisition.v1.ProfileService.UpdateCustomFormat",
+        "parameters": [
+          {
+            "name": "format.id",
+            "in": "path",
+            "description": "Set by the server.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "title": "name",
+                        "maxLength": 100,
+                        "minLength": 1
+                      },
+                      "includeWhenRenaming": {
+                        "type": "boolean",
+                        "title": "include_when_renaming",
+                        "description": "Puts the format's name into file names."
+                      },
+                      "specifications": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/mavio.acquisition.v1.CustomFormatSpec"
+                        },
+                        "title": "specifications"
+                      }
+                    },
+                    "title": "CustomFormat",
+                    "additionalProperties": false,
+                    "description": "CustomFormat is a named set of conditions on releases, which profiles\n score."
+                  }
+                },
+                "title": "UpdateCustomFormatRequest",
+                "required": [
+                  "format"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateCustomFormatResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/acquisition/quality-definitions": {
+      "get": {
+        "tags": [
+          "ProfileService"
+        ],
+        "summary": "ListQualityDefinitions",
+        "description": "ListQualityDefinitions lists the qualities of a kind with their\n sizes, Radarr's defaults for movies and Sonarr's for series until\n changed.",
+        "operationId": "mavio.acquisition.v1.ProfileService.ListQualityDefinitions",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "not": {
+                "enum": [
+                  "MEDIA_KIND_UNSPECIFIED"
+                ]
+              },
+              "title": "kind",
+              "$ref": "#/components/schemas/mavio.acquisition.v1.MediaKind"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListQualityDefinitionsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ProfileService"
+        ],
+        "summary": "UpdateQualityDefinitions",
+        "description": "UpdateQualityDefinitions changes the sizes of qualities of a kind.",
+        "operationId": "mavio.acquisition.v1.ProfileService.UpdateQualityDefinitions",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateQualityDefinitionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateQualityDefinitionsResponse"
                 }
               }
             }
@@ -38974,274 +39809,41 @@
         }
       }
     },
-    "/v1/discover": {
+    "/v1/music/management/preview": {
       "get": {
         "tags": [
-          "DiscoverService"
+          "MusicLibraryService"
         ],
-        "summary": "Discover",
-        "description": "Discover lists a page of a catalog's titles.",
-        "operationId": "mavio.acquisition.v1.DiscoverService.Discover",
+        "summary": "PreviewLibraryManagement",
+        "operationId": "mavio.music.v1.MusicLibraryService.PreviewLibraryManagement",
         "parameters": [
           {
-            "name": "catalog",
-            "in": "query",
-            "description": "A catalog of ListCatalogs.",
-            "schema": {
-              "type": "string",
-              "title": "catalog",
-              "minLength": 1
-            }
-          },
-          {
-            "name": "mediaKind",
-            "in": "query",
-            "description": "Movies or series, for catalogs listing both.",
-            "schema": {
-              "title": "media_kind",
-              "enum": [
-                "MEDIA_KIND_UNSPECIFIED",
-                "MEDIA_KIND_MOVIE",
-                "MEDIA_KIND_SERIES"
-              ],
-              "$ref": "#/components/schemas/mavio.acquisition.v1.MediaKind"
-            }
-          },
-          {
-            "name": "tmdbId",
-            "in": "query",
-            "description": "The title of recommendations and similar titles, by its TMDB ID.",
-            "schema": {
-              "type": "integer",
-              "title": "tmdb_id",
-              "minimum": 0,
-              "format": "int32"
-            }
-          },
-          {
-            "name": "genres",
-            "in": "query",
-            "description": "Filters by the provider's IDs of ListFilterValues; a title matches\n any of a filter's values.",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "title": "genres"
-            }
-          },
-          {
-            "name": "studios",
+            "name": "itemIds",
             "in": "query",
             "schema": {
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "format": "uuid"
               },
-              "title": "studios"
+              "title": "item_ids",
+              "minItems": 1
             }
           },
           {
-            "name": "networks",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "title": "networks"
-            }
-          },
-          {
-            "name": "keywords",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "title": "keywords"
-            }
-          },
-          {
-            "name": "excludedKeywords",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "title": "excluded_keywords"
-            }
-          },
-          {
-            "name": "watchProviders",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "title": "watch_providers"
-            }
-          },
-          {
-            "name": "watchRegion",
-            "in": "query",
-            "description": "ISO 3166-1 country of watch providers.",
-            "schema": {
-              "type": "string",
-              "title": "watch_region"
-            }
-          },
-          {
-            "name": "originalLanguage",
-            "in": "query",
-            "description": "ISO 639-1.",
-            "schema": {
-              "type": "string",
-              "title": "original_language"
-            }
-          },
-          {
-            "name": "releasedFrom",
-            "in": "query",
-            "description": "ISO 8601 calendar dates, inclusive.",
-            "schema": {
-              "type": "string",
-              "title": "released_from"
-            }
-          },
-          {
-            "name": "releasedTo",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "title": "released_to"
-            }
-          },
-          {
-            "name": "runtimeMin",
-            "in": "query",
-            "description": "Minutes.",
-            "schema": {
-              "type": "integer",
-              "title": "runtime_min",
-              "minimum": 0,
-              "format": "int32"
-            }
-          },
-          {
-            "name": "runtimeMax",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "title": "runtime_max",
-              "minimum": 0,
-              "format": "int32"
-            }
-          },
-          {
-            "name": "ratingMin",
-            "in": "query",
-            "description": "0–10.",
-            "schema": {
-              "type": "number",
-              "title": "rating_min",
-              "maximum": 10,
-              "minimum": 0,
-              "format": "double"
-            }
-          },
-          {
-            "name": "ratingMax",
-            "in": "query",
-            "schema": {
-              "type": "number",
-              "title": "rating_max",
-              "maximum": 10,
-              "minimum": 0,
-              "format": "double"
-            }
-          },
-          {
-            "name": "votesMin",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "title": "votes_min",
-              "minimum": 0,
-              "format": "int32"
-            }
-          },
-          {
-            "name": "certifications",
-            "in": "query",
-            "description": "Content ratings of certification_country, any of them, as\n ListFilterValues lists them; those above the caller's rating limit are\n dropped.",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "title": "certifications"
-            }
-          },
-          {
-            "name": "sort",
-            "in": "query",
-            "schema": {
-              "title": "sort",
-              "$ref": "#/components/schemas/mavio.plugin.v1.DiscoverSort"
-            }
-          },
-          {
-            "name": "ascending",
+            "name": "writeTags",
             "in": "query",
             "schema": {
               "type": "boolean",
-              "title": "ascending"
+              "title": "write_tags"
             }
           },
           {
-            "name": "language",
+            "name": "organizeFiles",
             "in": "query",
-            "description": "ISO 639-1 language of names and overviews.",
             "schema": {
-              "type": "string",
-              "title": "language"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "description": "From 1; unset for the first page.",
-            "schema": {
-              "type": "integer",
-              "title": "page",
-              "maximum": 500,
-              "minimum": 0,
-              "format": "int32"
-            }
-          },
-          {
-            "name": "tmdbCollectionId",
-            "in": "query",
-            "description": "The collection of a collection catalog, by its TMDB ID.",
-            "schema": {
-              "type": "integer",
-              "title": "tmdb_collection_id",
-              "minimum": 0,
-              "format": "int32"
-            }
-          },
-          {
-            "name": "certificationCountry",
-            "in": "query",
-            "description": "ISO 3166-1 country of certifications; unset for the server's metadata\n country.",
-            "schema": {
-              "type": "string",
-              "title": "certification_country",
-              "pattern": "^([A-Z]{2})?$"
+              "type": "boolean",
+              "title": "organize_files"
             }
           }
         ],
@@ -39261,135 +39863,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.DiscoverResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/acquisition/custom-formats/{format.id}": {
-      "put": {
-        "tags": [
-          "ProfileService"
-        ],
-        "summary": "UpdateCustomFormat",
-        "operationId": "mavio.acquisition.v1.ProfileService.UpdateCustomFormat",
-        "parameters": [
-          {
-            "name": "format.id",
-            "in": "path",
-            "description": "Set by the server.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "id"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "format": {
-                    "type": "object",
-                    "properties": {
-                      "name": {
-                        "type": "string",
-                        "title": "name",
-                        "maxLength": 100,
-                        "minLength": 1
-                      },
-                      "includeWhenRenaming": {
-                        "type": "boolean",
-                        "title": "include_when_renaming",
-                        "description": "Puts the format's name into file names."
-                      },
-                      "specifications": {
-                        "type": "array",
-                        "items": {
-                          "$ref": "#/components/schemas/mavio.acquisition.v1.CustomFormatSpec"
-                        },
-                        "title": "specifications"
-                      }
-                    },
-                    "title": "CustomFormat",
-                    "additionalProperties": false,
-                    "description": "CustomFormat is a named set of conditions on releases, which profiles\n score."
-                  }
-                },
-                "title": "UpdateCustomFormatRequest",
-                "required": [
-                  "format"
-                ],
-                "additionalProperties": false
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "An unexpected error response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/google.rpc.Status"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateCustomFormatResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/auth/first-user": {
-      "post": {
-        "tags": [
-          "AuthService"
-        ],
-        "summary": "CreateFirstUser",
-        "description": "CreateFirstUser sets up a server in standalone mode: it chooses the\n mode, creates the administrator and signs it in. It fails with\n FAILED_PRECONDITION once the server's mode is chosen.",
-        "operationId": "mavio.auth.v1.AuthService.CreateFirstUser",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.auth.v1.CreateFirstUserRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "An unexpected error response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/google.rpc.Status"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.auth.v1.CreateFirstUserResponse"
+                  "$ref": "#/components/schemas/mavio.music.v1.PreviewLibraryManagementResponse"
                 }
               }
             }

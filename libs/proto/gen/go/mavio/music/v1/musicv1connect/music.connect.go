@@ -12,6 +12,8 @@ import (
 )
 
 const (
+	// MusicDiscoverServiceName is the fully-qualified name of the MusicDiscoverService service.
+	MusicDiscoverServiceName = "mavio.music.v1.MusicDiscoverService"
 	// MusicLibraryServiceName is the fully-qualified name of the MusicLibraryService service.
 	MusicLibraryServiceName = "mavio.music.v1.MusicLibraryService"
 	// FlowServiceName is the fully-qualified name of the FlowService service.
@@ -28,6 +30,18 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
+	// MusicDiscoverServiceListMusicCatalogsProcedure is the procedure name of the
+	// MusicDiscoverService's ListMusicCatalogs RPC.
+	MusicDiscoverServiceListMusicCatalogsProcedure = "/mavio.music.v1.MusicDiscoverService/ListMusicCatalogs"
+	// MusicDiscoverServiceBrowseMusicCatalogProcedure is the procedure name of the
+	// MusicDiscoverService's BrowseMusicCatalog RPC.
+	MusicDiscoverServiceBrowseMusicCatalogProcedure = "/mavio.music.v1.MusicDiscoverService/BrowseMusicCatalog"
+	// MusicDiscoverServiceSearchOnlineMusicProcedure is the procedure name of the
+	// MusicDiscoverService's SearchOnlineMusic RPC.
+	MusicDiscoverServiceSearchOnlineMusicProcedure = "/mavio.music.v1.MusicDiscoverService/SearchOnlineMusic"
+	// MusicDiscoverServiceResolveOnlineTrackProcedure is the procedure name of the
+	// MusicDiscoverService's ResolveOnlineTrack RPC.
+	MusicDiscoverServiceResolveOnlineTrackProcedure = "/mavio.music.v1.MusicDiscoverService/ResolveOnlineTrack"
 	// MusicLibraryServiceGetMyMusicLibraryProcedure is the procedure name of the MusicLibraryService's
 	// GetMyMusicLibrary RPC.
 	MusicLibraryServiceGetMyMusicLibraryProcedure = "/mavio.music.v1.MusicLibraryService/GetMyMusicLibrary"
@@ -90,6 +104,180 @@ const (
 	// ImportListeningHistory RPC.
 	MusicStatsServiceImportListeningHistoryProcedure = "/mavio.music.v1.MusicStatsService/ImportListeningHistory"
 )
+
+var (
+	musicDiscoverServiceListMusicCatalogsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("ListMusicCatalogs"),
+			Procedure:        MusicDiscoverServiceListMusicCatalogsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicDiscoverServiceBrowseMusicCatalogSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("BrowseMusicCatalog"),
+			Procedure:        MusicDiscoverServiceBrowseMusicCatalogProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicDiscoverServiceSearchOnlineMusicSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("SearchOnlineMusic"),
+			Procedure:        MusicDiscoverServiceSearchOnlineMusicProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicDiscoverServiceResolveOnlineTrackSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("ResolveOnlineTrack"),
+			Procedure:  MusicDiscoverServiceResolveOnlineTrackProcedure,
+		}
+	})
+)
+
+// MusicDiscoverServiceClient is a client for the mavio.music.v1.MusicDiscoverService service.
+type MusicDiscoverServiceClient interface {
+	ListMusicCatalogs(context.Context, *v1.ListMusicCatalogsRequest) (*v1.ListMusicCatalogsResponse, error)
+	BrowseMusicCatalog(context.Context, *v1.BrowseMusicCatalogRequest) (*v1.BrowseMusicCatalogResponse, error)
+	SearchOnlineMusic(context.Context, *v1.SearchOnlineMusicRequest) (*v1.SearchOnlineMusicResponse, error)
+	ResolveOnlineTrack(context.Context, *v1.ResolveOnlineTrackRequest) (*v1.ResolveOnlineTrackResponse, error)
+}
+
+// NewMusicDiscoverServiceClient constructs a client for the mavio.music.v1.MusicDiscoverService
+// service. Multiple service clients may share a single connect.Client.
+func NewMusicDiscoverServiceClient(client *connect.Client) MusicDiscoverServiceClient {
+	return &musicDiscoverServiceClient{client: client}
+}
+
+// MusicDiscoverServiceHandler is an implementation of the mavio.music.v1.MusicDiscoverService
+// service.
+type MusicDiscoverServiceHandler interface {
+	ListMusicCatalogs(context.Context, *v1.ListMusicCatalogsRequest) (*v1.ListMusicCatalogsResponse, error)
+	BrowseMusicCatalog(context.Context, *v1.BrowseMusicCatalogRequest) (*v1.BrowseMusicCatalogResponse, error)
+	SearchOnlineMusic(context.Context, *v1.SearchOnlineMusicRequest) (*v1.SearchOnlineMusicResponse, error)
+	ResolveOnlineTrack(context.Context, *v1.ResolveOnlineTrackRequest) (*v1.ResolveOnlineTrackResponse, error)
+}
+
+// RegisterMusicDiscoverServiceHandler registers svc as the mavio.music.v1.MusicDiscoverService
+// implementation on server.
+func RegisterMusicDiscoverServiceHandler(server *connect.Server, svc MusicDiscoverServiceHandler) {
+	adapter := musicDiscoverServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: musicDiscoverServiceListMusicCatalogsSpec(), Handler: adapter.listMusicCatalogs},
+		connect.Method{Spec: musicDiscoverServiceBrowseMusicCatalogSpec(), Handler: adapter.browseMusicCatalog},
+		connect.Method{Spec: musicDiscoverServiceSearchOnlineMusicSpec(), Handler: adapter.searchOnlineMusic},
+		connect.Method{Spec: musicDiscoverServiceResolveOnlineTrackSpec(), Handler: adapter.resolveOnlineTrack},
+	)
+}
+
+// UnimplementedMusicDiscoverServiceHandler returns CodeUnimplemented from all methods.
+type UnimplementedMusicDiscoverServiceHandler struct{}
+
+func (UnimplementedMusicDiscoverServiceHandler) ListMusicCatalogs(context.Context, *v1.ListMusicCatalogsRequest) (*v1.ListMusicCatalogsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.ListMusicCatalogs is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) BrowseMusicCatalog(context.Context, *v1.BrowseMusicCatalogRequest) (*v1.BrowseMusicCatalogResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.BrowseMusicCatalog is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) SearchOnlineMusic(context.Context, *v1.SearchOnlineMusicRequest) (*v1.SearchOnlineMusicResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.SearchOnlineMusic is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) ResolveOnlineTrack(context.Context, *v1.ResolveOnlineTrackRequest) (*v1.ResolveOnlineTrackResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.ResolveOnlineTrack is not implemented")
+}
+
+type musicDiscoverServiceClient struct {
+	client *connect.Client
+}
+
+func (c *musicDiscoverServiceClient) ListMusicCatalogs(ctx context.Context, req *v1.ListMusicCatalogsRequest) (*v1.ListMusicCatalogsResponse, error) {
+	var res v1.ListMusicCatalogsResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceListMusicCatalogsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) BrowseMusicCatalog(ctx context.Context, req *v1.BrowseMusicCatalogRequest) (*v1.BrowseMusicCatalogResponse, error) {
+	var res v1.BrowseMusicCatalogResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceBrowseMusicCatalogSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) SearchOnlineMusic(ctx context.Context, req *v1.SearchOnlineMusicRequest) (*v1.SearchOnlineMusicResponse, error) {
+	var res v1.SearchOnlineMusicResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceSearchOnlineMusicSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) ResolveOnlineTrack(ctx context.Context, req *v1.ResolveOnlineTrackRequest) (*v1.ResolveOnlineTrackResponse, error) {
+	var res v1.ResolveOnlineTrackResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceResolveOnlineTrackSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type musicDiscoverServiceHandler struct{ svc MusicDiscoverServiceHandler }
+
+func (h musicDiscoverServiceHandler) listMusicCatalogs(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListMusicCatalogsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListMusicCatalogs(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) browseMusicCatalog(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.BrowseMusicCatalogRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.BrowseMusicCatalog(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) searchOnlineMusic(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SearchOnlineMusicRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SearchOnlineMusic(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) resolveOnlineTrack(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ResolveOnlineTrackRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ResolveOnlineTrack(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
 
 var (
 	musicLibraryServiceGetMyMusicLibrarySpec = sync.OnceValue(func() connect.Spec {

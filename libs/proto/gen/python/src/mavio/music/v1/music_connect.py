@@ -16,6 +16,166 @@ from connectrpc.server import ConnectASGIApplication, ConnectWSGIApplication, En
 import mavio.music.v1.music_pb2 as mavio_dot_music_dot_v1_dot_music__pb2
 
 
+class MusicDiscoverService(Protocol):
+    async def list_music_catalogs(self, request: mavio_dot_music_dot_v1_dot_music__pb2.ListMusicCatalogsRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.ListMusicCatalogsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def browse_music_catalog(self, request: mavio_dot_music_dot_v1_dot_music__pb2.BrowseMusicCatalogRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.BrowseMusicCatalogResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def search_online_music(self, request: mavio_dot_music_dot_v1_dot_music__pb2.SearchOnlineMusicRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.SearchOnlineMusicResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def resolve_online_track(self, request: mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineTrackRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineTrackResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+
+class MusicDiscoverServiceASGIApplication(ConnectASGIApplication[MusicDiscoverService]):
+    def __init__(self, service: MusicDiscoverService | AsyncGenerator[MusicDiscoverService], *, interceptors: Iterable[Interceptor]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
+        super().__init__(
+            service=service,
+            endpoints=lambda svc: {
+                "/mavio.music.v1.MusicDiscoverService/ListMusicCatalogs": Endpoint.unary(
+                    method=MethodInfo(
+                        name="ListMusicCatalogs",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.ListMusicCatalogsRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.ListMusicCatalogsResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.list_music_catalogs,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/BrowseMusicCatalog": Endpoint.unary(
+                    method=MethodInfo(
+                        name="BrowseMusicCatalog",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.BrowseMusicCatalogRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.BrowseMusicCatalogResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.browse_music_catalog,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/SearchOnlineMusic": Endpoint.unary(
+                    method=MethodInfo(
+                        name="SearchOnlineMusic",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.SearchOnlineMusicRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.SearchOnlineMusicResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.search_online_music,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/ResolveOnlineTrack": Endpoint.unary(
+                    method=MethodInfo(
+                        name="ResolveOnlineTrack",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineTrackRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineTrackResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.resolve_online_track,
+                ),
+            },
+            interceptors=interceptors,
+            read_max_bytes=read_max_bytes,
+            compressions=compressions,
+        )
+
+    @property
+    def path(self) -> str:
+        """Returns the URL path to mount the application to when serving multiple applications."""
+        return "/mavio.music.v1.MusicDiscoverService"
+
+
+class MusicDiscoverServiceClient(ConnectClient):
+    async def list_music_catalogs(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.ListMusicCatalogsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.ListMusicCatalogsResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListMusicCatalogs",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.ListMusicCatalogsRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.ListMusicCatalogsResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def browse_music_catalog(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.BrowseMusicCatalogRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.BrowseMusicCatalogResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="BrowseMusicCatalog",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.BrowseMusicCatalogRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.BrowseMusicCatalogResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def search_online_music(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.SearchOnlineMusicRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.SearchOnlineMusicResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SearchOnlineMusic",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.SearchOnlineMusicRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.SearchOnlineMusicResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def resolve_online_track(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineTrackRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineTrackResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ResolveOnlineTrack",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineTrackRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineTrackResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+
+
 class MusicLibraryService(Protocol):
     async def get_my_music_library(self, request: mavio_dot_music_dot_v1_dot_music__pb2.GetMyMusicLibraryRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.GetMyMusicLibraryResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
@@ -824,6 +984,160 @@ class MusicStatsServiceClient(ConnectClient):
             timeout_ms=timeout_ms,
         )
 
+
+class MusicDiscoverServiceSync(Protocol):
+    def list_music_catalogs(self, request: mavio_dot_music_dot_v1_dot_music__pb2.ListMusicCatalogsRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.ListMusicCatalogsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def browse_music_catalog(self, request: mavio_dot_music_dot_v1_dot_music__pb2.BrowseMusicCatalogRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.BrowseMusicCatalogResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def search_online_music(self, request: mavio_dot_music_dot_v1_dot_music__pb2.SearchOnlineMusicRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.SearchOnlineMusicResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def resolve_online_track(self, request: mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineTrackRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineTrackResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+
+class MusicDiscoverServiceWSGIApplication(ConnectWSGIApplication):
+    def __init__(self, service: MusicDiscoverServiceSync, interceptors: Iterable[InterceptorSync]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
+        super().__init__(
+            endpoints={
+                "/mavio.music.v1.MusicDiscoverService/ListMusicCatalogs": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="ListMusicCatalogs",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.ListMusicCatalogsRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.ListMusicCatalogsResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.list_music_catalogs,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/BrowseMusicCatalog": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="BrowseMusicCatalog",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.BrowseMusicCatalogRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.BrowseMusicCatalogResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.browse_music_catalog,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/SearchOnlineMusic": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="SearchOnlineMusic",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.SearchOnlineMusicRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.SearchOnlineMusicResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.search_online_music,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/ResolveOnlineTrack": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="ResolveOnlineTrack",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineTrackRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineTrackResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.resolve_online_track,
+                ),
+            },
+            interceptors=interceptors,
+            read_max_bytes=read_max_bytes,
+            compressions=compressions,
+        )
+
+    @property
+    def path(self) -> str:
+        """Returns the URL path to mount the application to when serving multiple applications."""
+        return "/mavio.music.v1.MusicDiscoverService"
+
+
+class MusicDiscoverServiceClientSync(ConnectClientSync):
+    def list_music_catalogs(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.ListMusicCatalogsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.ListMusicCatalogsResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListMusicCatalogs",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.ListMusicCatalogsRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.ListMusicCatalogsResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def browse_music_catalog(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.BrowseMusicCatalogRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.BrowseMusicCatalogResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="BrowseMusicCatalog",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.BrowseMusicCatalogRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.BrowseMusicCatalogResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def search_online_music(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.SearchOnlineMusicRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.SearchOnlineMusicResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SearchOnlineMusic",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.SearchOnlineMusicRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.SearchOnlineMusicResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def resolve_online_track(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineTrackRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineTrackResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ResolveOnlineTrack",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineTrackRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineTrackResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
 
 class MusicLibraryServiceSync(Protocol):
     def get_my_music_library(self, request: mavio_dot_music_dot_v1_dot_music__pb2.GetMyMusicLibraryRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.GetMyMusicLibraryResponse:

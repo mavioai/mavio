@@ -3565,5 +3565,16 @@
   "music.noLyrics": { "message": "No lyrics available for this track.", "description": "Empty state when a track has no lyrics." },
   "music.playAll": { "message": "Play All", "description": "Button to play all tracks in the list." },
   "music.shuffleAll": { "message": "Shuffle", "description": "Button to shuffle and play all tracks." },
-  "music.playsCount": { "message": "{count} plays", "description": "Formatted play count." }
+  "music.playsCount": { "message": "{count} plays", "description": "Formatted play count." },
+  "music.tabExplore": { "message": "Explore", "description": "Music workspace tab for online charts, discovery, and streaming search." },
+  "music.searchPlaceholder": { "message": "Search songs, artists, or albums online…", "description": "Placeholder for the online music search input." },
+  "music.allPlatforms": { "message": "All Platforms", "description": "Filter pill to search across all enabled music platforms." },
+  "music.chartsHeading": { "message": "Charts & Trending", "description": "Section heading for online music charts." },
+  "music.searchResults": { "message": "Online Search Results", "description": "Section heading for online music search results." },
+  "music.noOnlineResults": { "message": "No matching tracks found on connected platforms.", "description": "Empty state for online music search." },
+  "music.noLocalLibraryTitle": { "message": "No local music library yet", "description": "Prompt shown in local music tabs when only online music plugins are configured." },
+  "music.noLocalLibraryDetail": { "message": "You can stream charts and search songs online right now, or add a Music library in Settings to organize local / cloud FLAC & MP3 files.", "description": "Guidance for adding a local music library." },
+  "music.addLibraryAction": { "message": "Manage Libraries", "description": "Button to navigate to Libraries settings." },
+  "music.homeTrending": { "message": "Music Picks", "description": "Home screen shelf title for featured music tracks." },
+  "music.resolvingStream": { "message": "Loading stream…", "description": "Transient status while resolving an online track stream." }
 }

@@ -595,6 +595,20 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 	defer func() { _ = helper.Close() }()
 	h, err := httpserver.Handler(httpserver.Options{
 		Assistant: helper, AccountLink: accountLink,
+		MusicPlugins: func() []rpc.MusicDiscoverPlugin {
+			raw := plugs.MusicPlugins()
+			out := make([]rpc.MusicDiscoverPlugin, len(raw))
+			for i, p := range raw {
+				out[i] = rpc.MusicDiscoverPlugin{
+					ID:           p.ID,
+					Name:         p.Name,
+					Discovery:    p.Discovery,
+					MediaSources: p.MediaSources,
+					Lyrics:       p.Lyrics,
+				}
+			}
+			return out
+		},
 		Version: cfg.Version, Store: db, Identity: key, Hub: hub, Database: raw.Dialect(), FFmpegVersion: ffmpegVersion, Playbacks: playbacks,
 		Images: imageServer, Plugins: plugs, JAVAvailable: plugs.JAVAvailable, Devices: plugs, Containers: deps, Proxies: proxyService, PluginProxyChanged: users.pluginChanged, Refresher: refresher, Storage: classifier, Storages: storages, Remotes: rc.Service(offline, rcDown),
 		Subtitles: subFiles, SubtitleRuntime: subs,

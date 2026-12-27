@@ -10,16 +10,20 @@ import {
   formatTrackTime,
   type ServerEntry,
   useBridgeTwoSongs,
+  useBrowseMusicCatalog,
   useFindSimilarByEar,
   useFlowActions,
   useFlows,
   useLibraries,
   useLinkedAccounts,
+  useMusicCatalogs,
+  useMusicDiscovery,
   useMusicLibraryActions,
   useMusicStats,
   useMusicStatsActions,
   useMyMusicLibrary,
   usePlaylists,
+  useSearchOnlineMusic,
   useServersStore,
   useSmartPlaylistActions,
   useTasteProfile,
@@ -27,47 +31,65 @@ import {
 import { ImageKind, type Item, ItemKind, ItemService, SortField } from "@mavio/proto/mavio/library/v1/item_pb";
 import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
 import { SmartRuleGroupSchema, SmartRuleSchema } from "@mavio/proto/mavio/library/v1/playlist_pb";
-import { MusicLibraryScope } from "@mavio/proto/mavio/music/v1/music_pb";
+import { MusicLibraryScope, type OnlineMusicTrack } from "@mavio/proto/mavio/music/v1/music_pb";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { t } from "../i18n.ts";
+import { discoverLanguage, t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
-import { useMusicPlayer } from "../music/music-context.tsx";
+import { isOnlineTrackId, onlineTrackId, useMusicPlayer } from "../music/music-context.tsx";
 import { Artwork, Button, Group, ItemCard, Loading, minutesText, Row, StatusView } from "../ui.tsx";
 import { input } from "../controls/styles.ts";
 
-type MusicTab = "forYou" | "library" | "playlists" | "sonic";
+type MusicTab = "explore" | "forYou" | "library" | "playlists" | "sonic";
 
 export function MusicScreen() {
   const allLibraries = useLibraries();
+  const onlineMusic = useMusicDiscovery(discoverLanguage);
+
   const musicServers = useMemo(() => {
-    const list: { server: ServerEntry; libraryIds: string[] }[] = [];
+    const byId = new Map<string, { server: ServerEntry; libraryIds: string[]; hasOnline: boolean }>();
     for (const entry of allLibraries) {
       const libs = entry.libraries.filter((l) => l.kind === LibraryKind.MUSIC).map((l) => l.id);
-      if (libs.length > 0) list.push({ server: entry.server, libraryIds: libs });
+      if (libs.length > 0) {
+        byId.set(entry.server.id, { server: entry.server, libraryIds: libs, hasOnline: false });
+      }
     }
-    return list;
-  }, [allLibraries]);
+    if (onlineMusic.available && onlineMusic.server) {
+      const existing = byId.get(onlineMusic.server.id);
+      if (existing) {
+        existing.hasOnline = true;
+      } else {
+        byId.set(onlineMusic.server.id, { server: onlineMusic.server, libraryIds: [], hasOnline: true });
+      }
+    }
+    return [...byId.values()];
+  }, [allLibraries, onlineMusic.available, onlineMusic.server]);
 
   const [selectedServerId, setSelectedServerId] = useState<string>("");
   const activeEntry = musicServers.find((m) => m.server.id === selectedServerId) ?? musicServers[0];
-  const [tab, setTab] = useState<MusicTab>("forYou");
+  const hasLocalLibrary = (activeEntry?.libraryIds.length ?? 0) > 0;
+  const [tab, setTab] = useState<MusicTab | null>(null);
+  const activeTab: MusicTab = tab ?? (hasLocalLibrary ? "forYou" : "explore");
 
-  if (musicServers.length === 0) {
-    return <StatusView icon="music" title={t("music.title")} message={t("state.empty")} />;
-  }
-
-  const server = activeEntry!.server;
-  const libraryIds = activeEntry!.libraryIds;
-  const linkedAccounts = useLinkedAccounts(server, "music");
+  const activeServer = activeEntry?.server;
+  const libraryIds = activeEntry?.libraryIds ?? [];
+  const linkedAccounts = useLinkedAccounts(activeServer, "music");
   const linkedCount = (linkedAccounts.data ?? []).filter(
     (a) => a.status === 2 || a.status === 3 || a.usingSharedFallback,
   ).length;
   const totalLinkable = (linkedAccounts.data ?? []).length;
 
+  if (musicServers.length === 0) {
+    if (onlineMusic.pending) return <Loading />;
+    return <StatusView icon="music" title={t("music.title")} message={t("state.empty")} />;
+  }
+
+  const server = activeServer!;
+
   const tabs: { id: MusicTab; label: string }[] = [
+    { id: "explore", label: t("music.tabExplore") },
     { id: "forYou", label: t("music.tabForYou") },
     { id: "library", label: t("music.tabLibrary") },
     { id: "playlists", label: t("music.tabPlaylists") },
@@ -84,10 +106,10 @@ export function MusicScreen() {
               key={item.id}
               type="button"
               role="tab"
-              aria-selected={tab === item.id}
+              aria-selected={activeTab === item.id}
               onClick={() => setTab(item.id)}
               className={`rounded-[7px] px-3.5 py-1 type-callout font-semibold transition-colors ${
-                tab === item.id
+                activeTab === item.id
                   ? "bg-surface-overlay text-on-background shadow-level1"
                   : "text-text-secondary hover:text-on-background"
               }`}
@@ -128,10 +150,314 @@ export function MusicScreen() {
         </div>
       </header>
 
-      {tab === "forYou" && <ForYouTab server={server} />}
-      {tab === "library" && <LibraryTab server={server} libraryIds={libraryIds} />}
-      {tab === "playlists" && <PlaylistsAndFlowsTab server={server} defaultLibraryId={libraryIds[0] ?? ""} />}
-      {tab === "sonic" && <SonicTab server={server} libraryIds={libraryIds} />}
+      {activeTab === "explore" && <ExploreTab server={server} />}
+      {activeTab === "forYou" && (hasLocalLibrary ? <ForYouTab server={server} /> : <NoLocalMusicLibraryCard server={server} />)}
+      {activeTab === "library" && (hasLocalLibrary ? <LibraryTab server={server} libraryIds={libraryIds} /> : <NoLocalMusicLibraryCard server={server} />)}
+      {activeTab === "playlists" &&
+        (hasLocalLibrary ? (
+          <PlaylistsAndFlowsTab server={server} defaultLibraryId={libraryIds[0] ?? ""} />
+        ) : (
+          <NoLocalMusicLibraryCard server={server} />
+        ))}
+      {activeTab === "sonic" && (hasLocalLibrary ? <SonicTab server={server} libraryIds={libraryIds} /> : <NoLocalMusicLibraryCard server={server} />)}
+    </div>
+  );
+}
+
+function NoLocalMusicLibraryCard({ server }: { server: ServerEntry }) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-surface px-6 py-12 text-center">
+      <div className="flex size-12 items-center justify-center rounded-2xl bg-fill text-text-secondary">
+        <Icon name="music" size={24} />
+      </div>
+      <h2 className="type-title3">{t("music.noLocalLibraryTitle")}</h2>
+      <p className="max-w-md type-callout text-text-secondary">{t("music.noLocalLibraryDetail")}</p>
+      <Link
+        to="/settings/$section"
+        params={{ section: "libraries" }}
+        search={{ server: server.id }}
+        className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-accent px-4 type-callout font-semibold text-on-accent hover:opacity-90"
+      >
+        <Icon name="settings" size={16} />
+        {t("music.addLibraryAction")}
+      </Link>
+    </div>
+  );
+}
+
+function ExploreTab({ server }: { server: ServerEntry }) {
+  const player = useMusicPlayer();
+  const catalogsQuery = useMusicCatalogs(server, discoverLanguage);
+  const catalogs = catalogsQuery.data?.catalogs ?? [];
+
+  const [queryText, setQueryText] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [pluginFilter, setPluginFilter] = useState("");
+  const [selectedCatalogKey, setSelectedCatalogKey] = useState("");
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedQuery(queryText.trim()), 350);
+    return () => clearTimeout(id);
+  }, [queryText]);
+
+  // Distinct music platforms from published catalogs for filter chips.
+  const platforms = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const c of catalogs) {
+      if (!seen.has(c.pluginId)) seen.set(c.pluginId, c.pluginName || c.pluginId);
+    }
+    return [...seen.entries()].map(([id, name]) => ({ id, name }));
+  }, [catalogs]);
+
+  const activeCatalog = useMemo(() => {
+    if (selectedCatalogKey) {
+      const found = catalogs.find((c) => c.id === selectedCatalogKey);
+      if (found) return found;
+    }
+    return (
+      catalogs.find((c) => c.catalogId === "qq_hot") ??
+      catalogs.find((c) => c.catalogId === "netease_hot") ??
+      catalogs.find((c) => c.catalogId === "apple_top_songs") ??
+      catalogs[0]
+    );
+  }, [catalogs, selectedCatalogKey]);
+
+  const searchQuery = useSearchOnlineMusic(server, debouncedQuery, pluginFilter, discoverLanguage, debouncedQuery.length > 0);
+  const browseQuery = useBrowseMusicCatalog(
+    server,
+    activeCatalog?.pluginId ?? "",
+    activeCatalog?.catalogId ?? "",
+    discoverLanguage,
+    debouncedQuery.length === 0 && !!activeCatalog,
+  );
+
+  const isSearching = debouncedQuery.length > 0;
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Live online search & platform filter */}
+      <div className="flex flex-col gap-3">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setDebouncedQuery(queryText.trim());
+          }}
+          className="flex items-center gap-2"
+        >
+          <div className="flex h-10 flex-1 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-text-tertiary focus-within:border-accent">
+            <Icon name="search" size={16} className="shrink-0" />
+            <input
+              type="search"
+              value={queryText}
+              onChange={(e) => setQueryText(e.target.value)}
+              placeholder={t("music.searchPlaceholder")}
+              aria-label={t("music.searchPlaceholder")}
+              className="min-w-0 flex-1 bg-transparent type-callout text-on-background outline-none placeholder:text-text-tertiary"
+            />
+          </div>
+          {queryText && (
+            <Button
+              type="button"
+              variant="secondary"
+              aria-label={t("action.close")}
+              onClick={() => {
+                setQueryText("");
+                setDebouncedQuery("");
+              }}
+            >
+              <Icon name="close" size={14} />
+            </Button>
+          )}
+        </form>
+
+        {platforms.length > 1 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setPluginFilter("")}
+              className={`rounded-full px-3 py-1 type-caption font-semibold transition-colors ${
+                pluginFilter === "" ? "bg-accent text-on-accent" : "bg-fill text-text-secondary hover:text-on-background"
+              }`}
+            >
+              {t("music.allPlatforms")}
+            </button>
+            {platforms.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setPluginFilter(p.id)}
+                className={`rounded-full px-3 py-1 type-caption font-semibold transition-colors ${
+                  pluginFilter === p.id ? "bg-accent text-on-accent" : "bg-fill text-text-secondary hover:text-on-background"
+                }`}
+              >
+                {p.name}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Search results mode */}
+      {isSearching ? (
+        <section className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h2 className="type-title3">{t("music.searchResults")}</h2>
+            {(searchQuery.data?.tracks.length ?? 0) > 0 && (
+              <Button
+                variant="secondary"
+                onClick={() => player.playOnlineTracks(server, searchQuery.data!.tracks, 0)}
+              >
+                <Icon name="play" fill size={14} />
+                {t("music.playAll")}
+              </Button>
+            )}
+          </div>
+          {searchQuery.isPending ? (
+            <Loading />
+          ) : (searchQuery.data?.tracks.length ?? 0) === 0 ? (
+            <p className="rounded-xl bg-surface p-8 text-center type-callout text-text-secondary">
+              {t("music.noOnlineResults")}
+            </p>
+          ) : (
+            <OnlineTrackList server={server} tracks={searchQuery.data!.tracks} />
+          )}
+        </section>
+      ) : (
+        /* Charts & Trending mode */
+        <section className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="type-title3">{t("music.chartsHeading")}</h2>
+            {activeCatalog && (browseQuery.data?.tracks.length ?? 0) > 0 && (
+              <Button
+                variant="secondary"
+                onClick={() => player.playOnlineTracks(server, browseQuery.data!.tracks, 0)}
+              >
+                <Icon name="play" fill size={14} />
+                {t("music.playAll")}
+              </Button>
+            )}
+          </div>
+
+          {catalogsQuery.isPending ? (
+            <Loading />
+          ) : catalogs.length === 0 ? (
+            <p className="rounded-xl bg-surface p-8 text-center type-callout text-text-secondary">
+              {t("music.noOnlineResults")}
+            </p>
+          ) : (
+            <>
+              {/* Chart selector pills */}
+              <div className="flex flex-wrap gap-2">
+                {catalogs
+                  .filter((c) => !pluginFilter || c.pluginId === pluginFilter)
+                  .map((c) => {
+                    const selected = activeCatalog?.id === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => setSelectedCatalogKey(c.id)}
+                        className={`rounded-xl px-3.5 py-2 type-callout font-medium transition-colors ${
+                          selected
+                            ? "bg-fill-selected font-semibold text-accent-text ring-1 ring-accent/30"
+                            : "bg-surface text-text-secondary hover:bg-fill hover:text-on-background"
+                        }`}
+                      >
+                        {c.name}
+                      </button>
+                    );
+                  })}
+              </div>
+
+              {browseQuery.isPending ? (
+                <Loading />
+              ) : (browseQuery.data?.tracks.length ?? 0) === 0 ? (
+                <p className="rounded-xl bg-surface p-8 text-center type-callout text-text-secondary">
+                  {t("music.noOnlineResults")}
+                </p>
+              ) : (
+                <OnlineTrackList server={server} tracks={browseQuery.data!.tracks} numbered />
+              )}
+            </>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
+
+function OnlineTrackList({
+  server,
+  tracks,
+  numbered = false,
+}: {
+  server: ServerEntry;
+  tracks: OnlineMusicTrack[];
+  numbered?: boolean;
+}) {
+  const player = useMusicPlayer();
+  const playableTracks = useMemo(() => tracks.filter((tr) => tr.kind !== "artist"), [tracks]);
+
+  return (
+    <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border bg-surface">
+      {tracks.map((tr, i) => {
+        const trackItemId = onlineTrackId(tr);
+        const isActive = isOnlineTrackId(player.current?.id) && player.current?.id === trackItemId;
+        const playableIdx = playableTracks.indexOf(tr);
+        return (
+          <div
+            key={`${tr.pluginId}:${tr.externalIdKey}:${tr.externalId}:${i}`}
+            className={`group flex items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-fill/70 ${
+              isActive ? "bg-fill-selected/70" : ""
+            }`}
+          >
+            {numbered && (
+              <span className="w-6 shrink-0 text-right type-footnote font-semibold text-text-tertiary tabular-nums">
+                {i + 1}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                if (playableIdx >= 0) player.playOnlineTracks(server, playableTracks, playableIdx);
+                else player.playOnlineTracks(server, [tr], 0);
+              }}
+              className="flex min-w-0 flex-1 items-center gap-3 text-left"
+            >
+              <div className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-fill">
+                <Artwork src={tr.coverUrl || undefined} alt={tr.title} icon="music" className="size-11 rounded-lg" />
+                <span
+                  className={`absolute inset-0 flex items-center justify-center bg-black/45 text-white transition-opacity ${
+                    isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                  }`}
+                >
+                  <Icon name={isActive && player.playing ? "pause" : "play"} fill size={18} />
+                </span>
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className={`truncate type-callout font-semibold ${isActive ? "text-accent-text" : ""}`}>
+                  {tr.title}
+                </div>
+                <div className="truncate type-footnote text-text-secondary">
+                  {[tr.artist, tr.album].filter(Boolean).join(" · ") || tr.pluginName}
+                </div>
+              </div>
+            </button>
+            <span className="hidden shrink-0 rounded-full bg-fill px-2.5 py-0.5 type-caption text-text-secondary sm:inline-block">
+              {tr.pluginName}
+            </span>
+            <button
+              type="button"
+              onClick={() => player.enqueueOnline(server, [tr])}
+              aria-label="Add to queue"
+              title={t("music.queue")}
+              className="flex size-8 shrink-0 items-center justify-center rounded-full text-text-secondary hover:bg-fill hover:text-on-background"
+            >
+              <Icon name="add" size={16} />
+            </button>
+          </div>
+        );
+      })}
     </div>
   );
 }

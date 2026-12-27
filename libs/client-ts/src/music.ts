@@ -9,14 +9,16 @@ import {
 } from "@mavio/proto/mavio/library/v1/playlist_pb";
 import {
   FlowService,
+  type MusicCatalog,
+  MusicDiscoverService,
   MusicLibraryScope,
   MusicLibraryService,
   MusicStatsService,
 } from "@mavio/proto/mavio/music/v1/music_pb";
 import { PlayQueueService, RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { libraryStaleTime, serverKey, useServersStore } from "./hooks.ts";
+import { libraryStaleTime, serverKey, useServersStore, useSignedIn } from "./hooks.ts";
 import type { ServerEntry } from "./servers.ts";
 
 /** Computes linear gain multiplier for EBU R128 loudness normalization, clamped to [-12 dB, +12 dB]. */
@@ -367,4 +369,109 @@ export function useMusicStatsActions(server: ServerEntry | undefined) {
       },
     }),
   };
+}
+
+/**
+ * Online music discovery across signed-in servers: returns the first server
+ * that has active music plugins along with its online charts/catalogs.
+ */
+export function useMusicDiscovery(language: string): {
+  server?: ServerEntry;
+  available: boolean;
+  catalogs: MusicCatalog[];
+  pending: boolean;
+} {
+  const servers = useServersStore();
+  const list = useSignedIn();
+  return useQueries({
+    queries: list.map((s) => ({
+      queryKey: serverKey(s.id, "music", "discover", "catalogs", language),
+      queryFn: () => servers.client(MusicDiscoverService, s).listMusicCatalogs({ language }),
+      staleTime: 10 * 60_000,
+      retry: false,
+    })),
+    combine: (results) => {
+      for (const [i, r] of results.entries()) {
+        if (r.data?.available) {
+          return {
+            server: list[i],
+            available: true,
+            catalogs: r.data.catalogs,
+            pending: false,
+          };
+        }
+      }
+      return {
+        server: undefined,
+        available: false,
+        catalogs: [],
+        pending: results.some((r) => r.isPending),
+      };
+    },
+  });
+}
+
+/** Online music charts/catalogs published by a specific server's music plugins. */
+export function useMusicCatalogs(server: ServerEntry | undefined, language: string, enabled = true) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server ? serverKey(server.id, "music", "discover", "catalogs", language) : ["music", "discover", "catalogs", "none"],
+    queryFn: () => servers.client(MusicDiscoverService, server!).listMusicCatalogs({ language }),
+    enabled: !!server?.token && enabled,
+    staleTime: 10 * 60_000,
+    retry: false,
+  });
+}
+
+/** Tracks in one online music chart/catalog. */
+export function useBrowseMusicCatalog(
+  server: ServerEntry | undefined,
+  pluginId: string,
+  catalogId: string,
+  language: string,
+  enabled = true,
+) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey:
+      server && pluginId && catalogId
+        ? serverKey(server.id, "music", "discover", "browse", pluginId, catalogId, language)
+        : ["music", "discover", "browse", "none"],
+    queryFn: () =>
+      servers.client(MusicDiscoverService, server!).browseMusicCatalog({
+        pluginId,
+        catalogId,
+        language,
+        page: 1,
+      }),
+    enabled: !!server?.token && !!pluginId && !!catalogId && enabled,
+    staleTime: 10 * 60_000,
+    retry: false,
+  });
+}
+
+/** Live online music search fanned out across active music plugins. */
+export function useSearchOnlineMusic(
+  server: ServerEntry | undefined,
+  query: string,
+  pluginId: string,
+  language: string,
+  enabled = true,
+) {
+  const servers = useServersStore();
+  const q = query.trim();
+  return useQuery({
+    queryKey: server
+      ? serverKey(server.id, "music", "discover", "search", pluginId, q, language)
+      : ["music", "discover", "search", "none"],
+    queryFn: () =>
+      servers.client(MusicDiscoverService, server!).searchOnlineMusic({
+        query: q,
+        pluginId,
+        language,
+      }),
+    enabled: !!server?.token && q.length > 0 && enabled,
+    staleTime: 2 * 60_000,
+    retry: false,
+  });
 }

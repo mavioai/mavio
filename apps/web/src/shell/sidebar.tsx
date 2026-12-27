@@ -2,7 +2,7 @@
 // the assistant, search, Home, the advanced tools pinned, the libraries of
 // the shown sign-in and the user at its foot. Collapsed, it is a rail of
 // icons.
-import { useAdminServers, useDiscovery, useLibraries } from "@mavio/client-ts";
+import { useAdminServers, useDiscovery, useLibraries, useMusicDiscovery } from "@mavio/client-ts";
 import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -22,7 +22,8 @@ import { UserButton } from "./user-menu.tsx";
 /** The sidebar's panel, expanded or as a rail; onToggle expands or collapses it. */
 export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () => void }) {
   const libraries = useLibraries();
-  const hasMusic = libraries.some((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC));
+  const hasOnlineMusic = useMusicDiscovery(discoverLanguage).available;
+  const hasMusic = hasOnlineMusic || libraries.some((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC));
   const several = libraries.length > 1;
   const discovers = !!useDiscovery(discoverLanguage).server;
   const shortcuts = useShortcutsShown();

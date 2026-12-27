@@ -169,6 +169,9 @@ type Options struct {
 	// AccountLink serves AccountLinkService; nil creates one over Store and
 	// Identity without running plugins.
 	AccountLink *rpc.AccountLinkService
+	// MusicPlugins returns the ready CATEGORY_MUSIC plugins for online
+	// music discovery, search, lyrics, and streaming; nil disables online music.
+	MusicPlugins func() []rpc.MusicDiscoverPlugin
 	// Dev serves the development player at /dev/player.
 	Dev bool
 }
@@ -304,6 +307,8 @@ func Handler(opts Options) (http.Handler, error) {
 	musicv1connect.RegisterMusicLibraryServiceHandler(publicServer, rpc.NewMusicLibraryService(opts.Store))
 	musicv1connect.RegisterFlowServiceHandler(publicServer, rpc.NewFlowService(opts.Store))
 	musicv1connect.RegisterMusicStatsServiceHandler(publicServer, rpc.NewMusicStatsService(opts.Store))
+	musicDiscover := rpc.NewMusicDiscoverService(opts.MusicPlugins)
+	musicv1connect.RegisterMusicDiscoverServiceHandler(publicServer, musicDiscover)
 	users := rpc.NewUserService(opts.Store)
 	users.Activity, users.Requests = opts.Activity, requestSettings
 	users.Passkeys, users.TOTP = passkeys, totp
@@ -429,6 +434,11 @@ func Handler(opts Options) (http.Handler, error) {
 	mux.Handle("GET /"+auth.MediaPrefix, mediaURLs.Handler(media))
 	mux.Handle("GET /media/", auth.RequireMedia(authn, media))
 	mux.Handle("GET /images/", auth.RequireMedia(authn, media))
+	// Online music streams use short-lived unguessable tokens minted by
+	// MusicDiscoverService.ResolveOnlineTrack so browser <audio> elements
+	// can stream with Range requests and CORS without custom headers.
+	mux.Handle("GET "+rpc.MusicStreamPrefix+"{token}", musicDiscover.StreamHandler())
+	mux.Handle("HEAD "+rpc.MusicStreamPrefix+"{token}", musicDiscover.StreamHandler())
 	mux.Handle("/plugins/{id}/", pluginRoutes(authn, opts.PluginRoutes))
 	if opts.Dev {
 		mux.Handle("GET /dev/", devplayer.Handler())
@@ -476,7 +486,7 @@ var services = []string{
 	libraryv1connect.LibraryServiceName, libraryv1connect.ItemServiceName, libraryv1connect.CollectionServiceName,
 	libraryv1connect.MetadataServiceName, libraryv1connect.PlaylistServiceName, libraryv1connect.SmartPlaylistServiceName, libraryv1connect.StudioServiceName,
 	libraryv1connect.GenreServiceName, libraryv1connect.PersonServiceName, libraryv1connect.MetadataReviewServiceName,
-	musicv1connect.MusicLibraryServiceName, musicv1connect.FlowServiceName, musicv1connect.MusicStatsServiceName,
+	musicv1connect.MusicLibraryServiceName, musicv1connect.FlowServiceName, musicv1connect.MusicStatsServiceName, musicv1connect.MusicDiscoverServiceName,
 	playbackv1connect.PlaybackServiceName, playbackv1connect.PlayQueueServiceName,
 	sessionv1connect.EventServiceName, sessionv1connect.SessionServiceName, sessionv1connect.SyncPlayServiceName,
 	storagev1connect.StorageServiceName,

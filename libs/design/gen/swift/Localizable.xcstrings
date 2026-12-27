@@ -54378,6 +54378,204 @@
           }
         }
       }
+    },
+    "music.tabExplore": {
+      "comment": "Music workspace tab for online charts, discovery, and streaming search.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explore"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发现与在线"
+          }
+        }
+      }
+    },
+    "music.searchPlaceholder": {
+      "comment": "Placeholder for the online music search input.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search songs, artists, or albums online…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在线搜索歌曲、歌手或专辑…"
+          }
+        }
+      }
+    },
+    "music.allPlatforms": {
+      "comment": "Filter pill to search across all enabled music platforms.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Platforms"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部平台"
+          }
+        }
+      }
+    },
+    "music.chartsHeading": {
+      "comment": "Section heading for online music charts.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charts & Trending"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "热门榜单与精选"
+          }
+        }
+      }
+    },
+    "music.searchResults": {
+      "comment": "Section heading for online music search results.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online Search Results"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在线搜索结果"
+          }
+        }
+      }
+    },
+    "music.noOnlineResults": {
+      "comment": "Empty state for online music search.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No matching tracks found on connected platforms."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未在已启用的音乐平台找到相关曲目。"
+          }
+        }
+      }
+    },
+    "music.noLocalLibraryTitle": {
+      "comment": "Prompt shown in local music tabs when only online music plugins are configured.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No local music library yet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未创建本地音乐库"
+          }
+        }
+      }
+    },
+    "music.noLocalLibraryDetail": {
+      "comment": "Guidance for adding a local music library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can stream charts and search songs online right now, or add a Music library in Settings to organize local / cloud FLAC & MP3 files."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你现在就可以直接在线听歌和逛榜单；如需管理本地或网盘无损曲库，可在媒体库设置中添加「音乐」库。"
+          }
+        }
+      }
+    },
+    "music.addLibraryAction": {
+      "comment": "Button to navigate to Libraries settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage Libraries"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理媒体库"
+          }
+        }
+      }
+    },
+    "music.homeTrending": {
+      "comment": "Home screen shelf title for featured music tracks.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music Picks"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐热门精选"
+          }
+        }
+      }
+    },
+    "music.resolvingStream": {
+      "comment": "Transient status while resolving an online track stream.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading stream…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在加载音源…"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

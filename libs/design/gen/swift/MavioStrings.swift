@@ -9658,6 +9658,39 @@ public enum MavioStrings {
         String.localizedStringWithFormat(NSLocalizedString("music.playsCount", bundle: .module, comment: ""), count)
     }
 
+    /// Music workspace tab for online charts, discovery, and streaming search.
+    public static var musicTabExplore: String { NSLocalizedString("music.tabExplore", bundle: .module, comment: "") }
+
+    /// Placeholder for the online music search input.
+    public static var musicSearchPlaceholder: String { NSLocalizedString("music.searchPlaceholder", bundle: .module, comment: "") }
+
+    /// Filter pill to search across all enabled music platforms.
+    public static var musicAllPlatforms: String { NSLocalizedString("music.allPlatforms", bundle: .module, comment: "") }
+
+    /// Section heading for online music charts.
+    public static var musicChartsHeading: String { NSLocalizedString("music.chartsHeading", bundle: .module, comment: "") }
+
+    /// Section heading for online music search results.
+    public static var musicSearchResults: String { NSLocalizedString("music.searchResults", bundle: .module, comment: "") }
+
+    /// Empty state for online music search.
+    public static var musicNoOnlineResults: String { NSLocalizedString("music.noOnlineResults", bundle: .module, comment: "") }
+
+    /// Prompt shown in local music tabs when only online music plugins are configured.
+    public static var musicNoLocalLibraryTitle: String { NSLocalizedString("music.noLocalLibraryTitle", bundle: .module, comment: "") }
+
+    /// Guidance for adding a local music library.
+    public static var musicNoLocalLibraryDetail: String { NSLocalizedString("music.noLocalLibraryDetail", bundle: .module, comment: "") }
+
+    /// Button to navigate to Libraries settings.
+    public static var musicAddLibraryAction: String { NSLocalizedString("music.addLibraryAction", bundle: .module, comment: "") }
+
+    /// Home screen shelf title for featured music tracks.
+    public static var musicHomeTrending: String { NSLocalizedString("music.homeTrending", bundle: .module, comment: "") }
+
+    /// Transient status while resolving an online track stream.
+    public static var musicResolvingStream: String { NSLocalizedString("music.resolvingStream", bundle: .module, comment: "") }
+
     /// The string the server names by key, of the keyed namespaces (activityTitle, taskName, taskDescription,
     /// jobKind), with its arguments by name; nil when there is no such string or an argument is missing.
     public static func keyed(_ key: String, _ args: [String: String]) -> String? {

@@ -8,6 +8,31 @@ import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 import "mavio/library/v1/item.proto";
 
+// MusicDiscoverService aggregates online music charts, search, and playback
+// resolution across installed CATEGORY_MUSIC plugins (QQ Music, NetEase Cloud
+// Music, YouTube Music, Apple Music / ListenBrainz, and music sources),
+// using each caller's linked external account credentials when present.
+service MusicDiscoverService {
+  rpc ListMusicCatalogs(ListMusicCatalogsRequest) returns (ListMusicCatalogsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/discover/catalogs"};
+  }
+  rpc BrowseMusicCatalog(BrowseMusicCatalogRequest) returns (BrowseMusicCatalogResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/discover/catalogs/{plugin_id}/{catalog_id}"};
+  }
+  rpc SearchOnlineMusic(SearchOnlineMusicRequest) returns (SearchOnlineMusicResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/discover/search"};
+  }
+  rpc ResolveOnlineTrack(ResolveOnlineTrackRequest) returns (ResolveOnlineTrackResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/discover/resolve"
+      body: "*"
+    };
+  }
+}
+
 // MusicLibraryService provides music-specific library features: per-user
 // personal shelves, track audio analysis, Song Radio, Bridge Two Songs,
 // Find Similar By Ear, Drop Imports, and opt-in Picard-style tag management.
@@ -513,4 +538,78 @@ message ImportListeningHistoryRequest {
 message ImportListeningHistoryResponse {
   int32 imported_count = 1;
   int32 unmatched_count = 2;
+}
+
+message MusicCatalog {
+  string id = 1;
+  string plugin_id = 2;
+  string plugin_name = 3;
+  string catalog_id = 4;
+  string name = 5;
+  string description = 6;
+}
+
+message OnlineMusicTrack {
+  string plugin_id = 1;
+  string plugin_name = 2;
+  string external_id_key = 3;
+  string external_id = 4;
+  string title = 5;
+  string artist = 6;
+  string album = 7;
+  string cover_url = 8;
+  int32 year = 9;
+  int64 duration_ms = 10;
+  // "track", "album", or "artist".
+  string kind = 11;
+}
+
+message ListMusicCatalogsRequest {
+  string language = 1;
+}
+
+message ListMusicCatalogsResponse {
+  bool available = 1;
+  repeated MusicCatalog catalogs = 2;
+}
+
+message BrowseMusicCatalogRequest {
+  string plugin_id = 1 [(buf.validate.field).required = true];
+  string catalog_id = 2 [(buf.validate.field).required = true];
+  string language = 3;
+  int32 page = 4 [(buf.validate.field).int32.gte = 0];
+}
+
+message BrowseMusicCatalogResponse {
+  MusicCatalog catalog = 1;
+  repeated OnlineMusicTrack tracks = 2;
+  int32 page = 3;
+  int32 total_pages = 4;
+}
+
+message SearchOnlineMusicRequest {
+  string query = 1 [(buf.validate.field).required = true];
+  // Optional plugin_id to restrict search to a single music platform.
+  string plugin_id = 2;
+  string language = 3;
+}
+
+message SearchOnlineMusicResponse {
+  repeated OnlineMusicTrack tracks = 1;
+}
+
+message ResolveOnlineTrackRequest {
+  string plugin_id = 1 [(buf.validate.field).required = true];
+  string external_id_key = 2 [(buf.validate.field).required = true];
+  string external_id = 3 [(buf.validate.field).required = true];
+  string title = 4;
+  string artist = 5;
+}
+
+message ResolveOnlineTrackResponse {
+  // Server-relative HTTP path (/music/stream/<token>) that streams the track
+  // with Range support and CORS headers.
+  string stream_path = 1;
+  string source_name = 2;
+  mavio.library.v1.GetLyricsResponse lyrics = 3;
 }

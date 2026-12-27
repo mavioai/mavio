@@ -5952,4 +5952,26 @@
     <string name="music_shuffle_all">Shuffle</string>
     <!-- Formatted play count. -->
     <string name="music_plays_count">%s plays</string>
+    <!-- Music workspace tab for online charts, discovery, and streaming search. -->
+    <string name="music_tab_explore">Explore</string>
+    <!-- Placeholder for the online music search input. -->
+    <string name="music_search_placeholder">Search songs, artists, or albums online…</string>
+    <!-- Filter pill to search across all enabled music platforms. -->
+    <string name="music_all_platforms">All Platforms</string>
+    <!-- Section heading for online music charts. -->
+    <string name="music_charts_heading">Charts &amp; Trending</string>
+    <!-- Section heading for online music search results. -->
+    <string name="music_search_results">Online Search Results</string>
+    <!-- Empty state for online music search. -->
+    <string name="music_no_online_results">No matching tracks found on connected platforms.</string>
+    <!-- Prompt shown in local music tabs when only online music plugins are configured. -->
+    <string name="music_no_local_library_title">No local music library yet</string>
+    <!-- Guidance for adding a local music library. -->
+    <string name="music_no_local_library_detail">You can stream charts and search songs online right now, or add a Music library in Settings to organize local / cloud FLAC &amp; MP3 files.</string>
+    <!-- Button to navigate to Libraries settings. -->
+    <string name="music_add_library_action">Manage Libraries</string>
+    <!-- Home screen shelf title for featured music tracks. -->
+    <string name="music_home_trending">Music Picks</string>
+    <!-- Transient status while resolving an online track stream. -->
+    <string name="music_resolving_stream">Loading stream…</string>
 </resources>

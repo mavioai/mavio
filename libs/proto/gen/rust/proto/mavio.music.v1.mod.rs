@@ -233,3 +233,43 @@ pub use self::__buffa::view::ImportListeningHistoryRequestOwnedView;
 pub use self::__buffa::view::ImportListeningHistoryResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::ImportListeningHistoryResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicCatalogView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicCatalogOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicTrackView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicTrackOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListMusicCatalogsRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListMusicCatalogsRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListMusicCatalogsResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListMusicCatalogsResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::BrowseMusicCatalogRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::BrowseMusicCatalogRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::BrowseMusicCatalogResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::BrowseMusicCatalogResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SearchOnlineMusicRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::SearchOnlineMusicRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SearchOnlineMusicResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::SearchOnlineMusicResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ResolveOnlineTrackRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ResolveOnlineTrackRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ResolveOnlineTrackResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ResolveOnlineTrackResponseOwnedView;

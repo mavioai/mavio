@@ -1,7 +1,8 @@
 // Persistent global Music Player state and controls (docs/music.md §6.1).
 // Lives above <Content /> in Shell so music plays uninterrupted while navigating
 // across libraries, settings, search, or discover.
-import { durationMs } from "@bufbuild/protobuf/wkt";
+import { create } from "@bufbuild/protobuf";
+import { durationFromMs, durationMs } from "@bufbuild/protobuf/wkt";
 import {
   artwork,
   capabilities,
@@ -10,8 +11,21 @@ import {
   useServersStore,
   useTrackAnalysis,
 } from "@mavio/client-ts";
-import { ImageKind, type Item, ItemService } from "@mavio/proto/mavio/library/v1/item_pb";
-import { MusicLibraryService, MusicStatsService, type TrackAnalysis } from "@mavio/proto/mavio/music/v1/music_pb";
+import {
+  type GetLyricsResponse,
+  ImageKind,
+  type Item,
+  ItemKind,
+  ItemSchema,
+  ItemService,
+} from "@mavio/proto/mavio/library/v1/item_pb";
+import {
+  MusicDiscoverService,
+  MusicLibraryService,
+  MusicStatsService,
+  type OnlineMusicTrack,
+  type TrackAnalysis,
+} from "@mavio/proto/mavio/music/v1/music_pb";
 import { PlayQueueService, RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
 import { useLocation } from "@tanstack/react-router";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -25,12 +39,41 @@ import { QueueDrawer } from "./queue-drawer.tsx";
 export type PlayerViewMode = "bar" | "pill" | "full";
 export type DrawerTab = "none" | "queue" | "lyrics" | "eq";
 
+export interface OnlineTrackMeta {
+  track: OnlineMusicTrack;
+  lyrics?: GetLyricsResponse;
+  sourceName?: string;
+}
+
+const ONLINE_PREFIX = "online:";
+
+export function isOnlineTrackId(id: string | undefined): boolean {
+  return !!id && id.startsWith(ONLINE_PREFIX);
+}
+
+export function onlineTrackId(track: OnlineMusicTrack): string {
+  return `${ONLINE_PREFIX}${track.pluginId}:${track.externalIdKey}:${track.externalId}`;
+}
+
+export function onlineTrackToItem(track: OnlineMusicTrack): Item {
+  return create(ItemSchema, {
+    id: onlineTrackId(track),
+    kind: ItemKind.TRACK,
+    name: track.title || track.externalId,
+    artists: track.artist ? [track.artist] : [],
+    albumName: track.album || track.pluginName,
+    runtime: track.durationMs > 0n ? durationFromMs(Number(track.durationMs)) : undefined,
+  });
+}
+
 export interface MusicPlayerValue {
   server: ServerEntry | undefined;
   queue: Item[];
   index: number;
   current: Item | undefined;
   analysis: TrackAnalysis | null | undefined;
+  onlineMeta: Record<string, OnlineTrackMeta>;
+  resolving: boolean;
   playing: boolean;
   positionMs: number;
   durationMs: number;
@@ -46,8 +89,11 @@ export interface MusicPlayerValue {
   drawerTab: DrawerTab;
   error: string | undefined;
   engine: MusicAudioEngine;
+  coverUrlFor: (item: Item, size?: number) => string | undefined;
   playTracks: (server: ServerEntry, tracks: Item[], startIndex?: number) => void;
   enqueue: (server: ServerEntry, tracks: Item[]) => void;
+  playOnlineTracks: (server: ServerEntry, tracks: OnlineMusicTrack[], startIndex?: number) => void;
+  enqueueOnline: (server: ServerEntry, tracks: OnlineMusicTrack[]) => void;
   playNext: (server: ServerEntry, track: Item) => void;
   startSongRadio: (server: ServerEntry, seedTrack: Item) => Promise<void>;
   jumpTo: (index: number) => void;
@@ -95,6 +141,9 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const [viewMode, setViewMode] = useState<PlayerViewMode>(() => prefs().music.miniPlayerStyle);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("none");
   const [error, setError] = useState<string>();
+  const [resolving, setResolving] = useState(false);
+  const [onlineMeta, setOnlineMeta] = useState<Record<string, OnlineTrackMeta>>({});
+  const onlineMetaRef = useRef<Record<string, OnlineTrackMeta>>({});
 
   const loudnessNorm = musicPrefs.loudnessNorm;
   const crossfadeSec = musicPrefs.crossfadeSec;
@@ -102,7 +151,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const eqGains = musicPrefs.eqGains;
 
   const current = index >= 0 && index < queue.length ? queue[index] : undefined;
-  const analysisQuery = useTrackAnalysis(server, current?.id, !!current);
+  const analysisQuery = useTrackAnalysis(server, current?.id, !!current && !isOnlineTrackId(current?.id));
   const analysis = analysisQuery.data;
 
   // Refs for latest state inside engine callbacks.
@@ -127,6 +176,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           if (
             track &&
             st.server &&
+            !isOnlineTrackId(track.id) &&
             recordedForTrackRef.current !== `${st.index}:${track.id}` &&
             (pos >= 30_000 || (dur > 0 && pos >= dur * 0.5))
           ) {
@@ -164,12 +214,14 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const persistQueue = useCallback(
     (srv: ServerEntry | undefined, items: Item[], idx: number, shuf: boolean, rep: RepeatMode, posMs = 0) => {
       if (!srv?.token || items.length === 0) return;
+      const localIds = items.filter((t) => !isOnlineTrackId(t.id)).map((t) => t.id);
+      if (localIds.length === 0) return;
       void servers
         .client(PlayQueueService, srv)
         .savePlayQueue({
           deviceId: "web",
-          itemIds: items.map((t) => t.id),
-          currentIndex: Math.max(0, idx),
+          itemIds: localIds,
+          currentIndex: Math.max(0, Math.min(idx, localIds.length - 1)),
           position: { seconds: BigInt(Math.floor(posMs / 1000)), nanos: 0 },
           shuffle: shuf,
           repeatMode: rep,
@@ -193,6 +245,47 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         void old.stop();
       }
 
+      if (isOnlineTrackId(track.id)) {
+        const meta = onlineMetaRef.current[track.id];
+        if (!meta) {
+          setError("Online track metadata missing");
+          return;
+        }
+        setResolving(true);
+        try {
+          const res = await servers.client(MusicDiscoverService, srv).resolveOnlineTrack({
+            pluginId: meta.track.pluginId,
+            externalIdKey: meta.track.externalIdKey,
+            externalId: meta.track.externalId,
+            title: meta.track.title,
+            artist: meta.track.artist,
+          });
+          if (seq !== loadSeqRef.current) return;
+          const updated: OnlineTrackMeta = {
+            ...meta,
+            lyrics: res.lyrics ?? meta.lyrics,
+            sourceName: res.sourceName || meta.sourceName,
+          };
+          onlineMetaRef.current = { ...onlineMetaRef.current, [track.id]: updated };
+          setOnlineMeta((prev) => ({ ...prev, [track.id]: updated }));
+
+          const base = srv.url.replace(/\/+$/, "");
+          const streamUrl = res.streamPath.startsWith("http") ? res.streamPath : `${base}${res.streamPath}`;
+          await engine.loadTrack(streamUrl, {
+            crossfadeSec: crossfade,
+            autoplay: true,
+          });
+        } catch (err) {
+          if (seq === loadSeqRef.current) {
+            setError(err instanceof Error ? err.message : "Failed to resolve online track");
+          }
+        } finally {
+          if (seq === loadSeqRef.current) setResolving(false);
+        }
+        return;
+      }
+
+      setResolving(false);
       try {
         // Fetch item details (for CUE start/end) and acoustic analysis (for LUFS) in parallel.
         const [itemRes, analysisRes] = await Promise.all([
@@ -267,7 +360,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (nextIdx === st.index) nextIdx = (st.index + 1) % st.queue.length;
     } else if (nextIdx >= st.queue.length) {
       if (st.repeat === RepeatMode.ALL) nextIdx = 0;
-      else if (prefs().music.autoplayRadio && st.queue[st.index]) {
+      else if (prefs().music.autoplayRadio && st.queue[st.index] && !isOnlineTrackId(st.queue[st.index]!.id)) {
         const seed = st.queue[st.index]!;
         void servers
           .client(MusicLibraryService, st.server)
@@ -337,6 +430,51 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       });
     },
     [persistQueue, playTracks],
+  );
+
+  const playOnlineTracks = useCallback(
+    (srv: ServerEntry, tracks: OnlineMusicTrack[], startIndex = 0) => {
+      if (tracks.length === 0) return;
+      const items: Item[] = [];
+      const metaPatch: Record<string, OnlineTrackMeta> = {};
+      for (const tr of tracks) {
+        const item = onlineTrackToItem(tr);
+        items.push(item);
+        metaPatch[item.id] = { ...(onlineMetaRef.current[item.id] ?? { track: tr }), track: tr };
+      }
+      onlineMetaRef.current = { ...onlineMetaRef.current, ...metaPatch };
+      setOnlineMeta((prev) => ({ ...prev, ...metaPatch }));
+      playTracks(srv, items, startIndex);
+    },
+    [playTracks],
+  );
+
+  const enqueueOnline = useCallback(
+    (srv: ServerEntry, tracks: OnlineMusicTrack[]) => {
+      if (tracks.length === 0) return;
+      const items: Item[] = [];
+      const metaPatch: Record<string, OnlineTrackMeta> = {};
+      for (const tr of tracks) {
+        const item = onlineTrackToItem(tr);
+        items.push(item);
+        metaPatch[item.id] = { ...(onlineMetaRef.current[item.id] ?? { track: tr }), track: tr };
+      }
+      onlineMetaRef.current = { ...onlineMetaRef.current, ...metaPatch };
+      setOnlineMeta((prev) => ({ ...prev, ...metaPatch }));
+      enqueue(srv, items);
+    },
+    [enqueue],
+  );
+
+  const coverUrlFor = useCallback(
+    (item: Item, size = 160): string | undefined => {
+      if (isOnlineTrackId(item.id)) {
+        const url = onlineMeta[item.id]?.track.coverUrl;
+        return url || undefined;
+      }
+      return server ? artwork(server, item, ImageKind.PRIMARY, size)?.url : undefined;
+    },
+    [onlineMeta, server],
   );
 
   const playNext = useCallback(
@@ -513,12 +651,12 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   // Media Session API integration (lock-screen / OS media keys).
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !current || !server) return;
-    const img = artwork(server, current, ImageKind.PRIMARY, 512);
+    const imgUrl = coverUrlFor(current, 512);
     navigator.mediaSession.metadata = new MediaMetadata({
       title: current.name,
       artist: (current.artists.length ? current.artists : current.albumArtists).join(", "),
       album: current.albumName,
-      artwork: img?.url ? [{ src: img.url, sizes: "512x512" }] : [],
+      artwork: imgUrl ? [{ src: imgUrl, sizes: "512x512" }] : [],
     });
     navigator.mediaSession.setActionHandler("play", () => void engine.play());
     navigator.mediaSession.setActionHandler("pause", () => engine.pause());
@@ -527,7 +665,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     navigator.mediaSession.setActionHandler("seekto", (d) => {
       if (d.seekTime !== undefined) seek(d.seekTime * 1000);
     });
-  }, [current, engine, next, prev, seek, server]);
+  }, [coverUrlFor, current, engine, next, prev, seek, server]);
 
   const value = useMemo<MusicPlayerValue>(
     () => ({
@@ -536,6 +674,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       index,
       current,
       analysis,
+      onlineMeta,
+      resolving,
       playing,
       positionMs,
       durationMs: duration,
@@ -551,8 +691,11 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       drawerTab,
       error,
       engine,
+      coverUrlFor,
       playTracks,
       enqueue,
+      playOnlineTracks,
+      enqueueOnline,
       playNext,
       startSongRadio,
       jumpTo,
@@ -580,6 +723,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       index,
       current,
       analysis,
+      onlineMeta,
+      resolving,
       playing,
       positionMs,
       duration,
@@ -595,8 +740,11 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       drawerTab,
       error,
       engine,
+      coverUrlFor,
       playTracks,
       enqueue,
+      playOnlineTracks,
+      enqueueOnline,
       playNext,
       startSongRadio,
       jumpTo,
@@ -609,8 +757,11 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       setVolume,
       toggleMute,
       setLoudnessNorm,
+      setCrossfadeSec,
       selectEqPreset,
       setEqBand,
+      setViewMode,
+      setDrawerTab,
       removeAt,
       moveItem,
       clearQueue,

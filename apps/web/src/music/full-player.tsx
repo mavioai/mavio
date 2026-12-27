@@ -2,13 +2,11 @@
 // cover-driven WCAG palette backdrop, live canvas spectrum visualizer,
 // 128-bin waveform seek bar, live karaoke lyrics, queue, and Similar By Ear.
 import {
-  artwork,
   decodeWaveformPeaks,
   formatTrackTime,
   useFindSimilarByEar,
   useMusicLibraryActions,
 } from "@mavio/client-ts";
-import { ImageKind } from "@mavio/proto/mavio/library/v1/item_pb";
 import { RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -16,7 +14,7 @@ import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { usePrefs } from "../prefs.ts";
 import { Artwork } from "../ui.tsx";
-import { useMusicPlayer } from "./music-context.tsx";
+import { isOnlineTrackId, useMusicPlayer } from "./music-context.tsx";
 import { DrawerLyrics } from "./queue-drawer.tsx";
 
 export function FullPlayer() {
@@ -32,6 +30,7 @@ export function FullPlayer() {
     shuffle,
     repeat,
     engine,
+    coverUrlFor,
     togglePlay,
     next,
     prev,
@@ -48,7 +47,8 @@ export function FullPlayer() {
   const [rightTab, setRightTab] = useState<"lyrics" | "queue" | "similar">("lyrics");
   const coverBackdrop = usePrefs().music.coverBackdrop;
   const libActions = useMusicLibraryActions(server);
-  const similar = useFindSimilarByEar(server, current?.id, 15, rightTab === "similar" && !!current);
+  const isOnline = isOnlineTrackId(current?.id);
+  const similar = useFindSimilarByEar(server, current?.id, 15, rightTab === "similar" && !!current && !isOnline);
 
   const peaks = useMemo(() => decodeWaveformPeaks(analysis?.waveformPeaks), [analysis?.waveformPeaks]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -87,7 +87,7 @@ export function FullPlayer() {
 
   if (!current || !server) return null;
 
-  const cover = artwork(server, current, ImageKind.PRIMARY, 800);
+  const coverUrl = coverUrlFor(current, 800);
   const artists = (current.artists.length ? current.artists : current.albumArtists).join(", ");
   const palette = coverBackdrop ? current.palette : undefined;
   const bgStart = palette?.darkSurface || "#13151d";
@@ -124,7 +124,7 @@ export function FullPlayer() {
         <div className="flex flex-col items-center justify-center gap-5">
           <div className="relative w-full max-w-sm">
             <Artwork
-              src={cover?.url}
+              src={coverUrl}
               alt={current.name}
               icon="music"
               className="aspect-square w-full rounded-2xl shadow-2xl ring-1 ring-white/15"
@@ -235,30 +235,32 @@ export function FullPlayer() {
             </button>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => void startSongRadio(server, current)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-4 py-1.5 text-sm font-medium hover:bg-white/20"
-            >
-              <Icon name="discover" size={16} />
-              {t("music.songRadio")}
-            </button>
-            <button
-              type="button"
-              onClick={() => libActions.add.mutate({ itemId: current.id, pinned: true })}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-4 py-1.5 text-sm font-medium hover:bg-white/20"
-            >
-              <Icon name="favorite" size={16} />
-              {t("music.addToMyLibrary")}
-            </button>
-          </div>
+          {!isOnline && (
+            <div className="flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => void startSongRadio(server, current)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-4 py-1.5 text-sm font-medium hover:bg-white/20"
+              >
+                <Icon name="discover" size={16} />
+                {t("music.songRadio")}
+              </button>
+              <button
+                type="button"
+                onClick={() => libActions.add.mutate({ itemId: current.id, pinned: true })}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-4 py-1.5 text-sm font-medium hover:bg-white/20"
+              >
+                <Icon name="favorite" size={16} />
+                {t("music.addToMyLibrary")}
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Right: Lyrics / Up Next / Similar By Ear */}
         <div className="flex min-h-80 flex-col overflow-hidden rounded-2xl bg-black/25 ring-1 ring-white/10 backdrop-blur-md">
           <div className="flex gap-1 border-b border-white/10 p-2">
-            {(["lyrics", "queue", "similar"] as const).map((tab) => (
+            {(isOnline ? (["lyrics", "queue"] as const) : (["lyrics", "queue", "similar"] as const)).map((tab) => (
               <button
                 key={tab}
                 type="button"

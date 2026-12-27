@@ -682,3 +682,78 @@ func (m *Manager) AccountLinkPlugins() []AccountLinkPlugin {
 	}
 	return out
 }
+
+// MusicPlugin is a ready CATEGORY_MUSIC plugin with its online music clients.
+type MusicPlugin struct {
+	ID           string
+	Name         string
+	Discovery    pluginv1connect.DiscoveryProviderServiceClient
+	MediaSources pluginv1connect.MediaSourceProviderServiceClient
+	Lyrics       pluginv1connect.LyricsProviderServiceClient
+}
+
+// musicPluginOrder puts primary streaming/chart platforms first so charts and
+// fallback stream resolution follow a predictable priority.
+var musicPluginOrder = map[string]int{
+	"dev.mavio.music-qq":       1,
+	"dev.mavio.music-netease":  2,
+	"dev.mavio.music-discover": 3,
+	"dev.mavio.music-youtube":  4,
+	"dev.mavio.music-sources":  5,
+	"dev.mavio.lyrics":         6,
+}
+
+// MusicPlugins returns the ready CATEGORY_MUSIC plugins (and lyrics plugins)
+// ordered by platform priority.
+func (m *Manager) MusicPlugins() []MusicPlugin {
+	m.mu.Lock()
+	var out []MusicPlugin
+	for _, e := range m.plugins {
+		if e.plugin == nil || e.state != Ready {
+			continue
+		}
+		if e.manifest.GetCategory() != pluginv1.Category_CATEGORY_MUSIC {
+			continue
+		}
+		disc := e.plugin.Discovery()
+		media := e.plugin.MediaSources()
+		lyr := e.plugin.Lyrics()
+		if disc == nil && media == nil && lyr == nil {
+			continue
+		}
+		id := e.manifest.GetId()
+		name := e.manifest.GetName()
+		if name == "" {
+			name = id
+		}
+		out = append(out, MusicPlugin{
+			ID:           id,
+			Name:         name,
+			Discovery:    disc,
+			MediaSources: media,
+			Lyrics:       lyr,
+		})
+	}
+	m.mu.Unlock()
+	slices.SortFunc(out, func(a, b MusicPlugin) int {
+		oa, oka := musicPluginOrder[a.ID]
+		if !oka {
+			oa = 100
+		}
+		ob, okb := musicPluginOrder[b.ID]
+		if !okb {
+			ob = 100
+		}
+		if oa != ob {
+			return oa - ob
+		}
+		if a.ID < b.ID {
+			return -1
+		}
+		if a.ID > b.ID {
+			return 1
+		}
+		return 0
+	})
+	return out
+}

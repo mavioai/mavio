@@ -2991,4 +2991,15 @@
     <string name="music_play_all">播放全部</string>
     <string name="music_shuffle_all">随机播放</string>
     <string name="music_plays_count">%s 次播放</string>
+    <string name="music_tab_explore">发现与在线</string>
+    <string name="music_search_placeholder">在线搜索歌曲、歌手或专辑…</string>
+    <string name="music_all_platforms">全部平台</string>
+    <string name="music_charts_heading">热门榜单与精选</string>
+    <string name="music_search_results">在线搜索结果</string>
+    <string name="music_no_online_results">未在已启用的音乐平台找到相关曲目。</string>
+    <string name="music_no_local_library_title">尚未创建本地音乐库</string>
+    <string name="music_no_local_library_detail">你现在就可以直接在线听歌和逛榜单；如需管理本地或网盘无损曲库，可在媒体库设置中添加「音乐」库。</string>
+    <string name="music_add_library_action">管理媒体库</string>
+    <string name="music_home_trending">音乐热门精选</string>
+    <string name="music_resolving_stream">正在加载音源…</string>
 </resources>

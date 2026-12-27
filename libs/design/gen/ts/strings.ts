@@ -3124,7 +3124,18 @@ export type MessageKey =
   | 'music.noLyrics'
   | 'music.playAll'
   | 'music.shuffleAll'
-  | 'music.playsCount';
+  | 'music.playsCount'
+  | 'music.tabExplore'
+  | 'music.searchPlaceholder'
+  | 'music.allPlatforms'
+  | 'music.chartsHeading'
+  | 'music.searchResults'
+  | 'music.noOnlineResults'
+  | 'music.noLocalLibraryTitle'
+  | 'music.noLocalLibraryDetail'
+  | 'music.addLibraryAction'
+  | 'music.homeTrending'
+  | 'music.resolvingStream';
 
 /** The ICU MessageFormat strings of each locale. */
 export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: string } } = {
@@ -6241,7 +6252,18 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.noLyrics": "No lyrics available for this track.",
     "music.playAll": "Play All",
     "music.shuffleAll": "Shuffle",
-    "music.playsCount": "{count} plays"
+    "music.playsCount": "{count} plays",
+    "music.tabExplore": "Explore",
+    "music.searchPlaceholder": "Search songs, artists, or albums online…",
+    "music.allPlatforms": "All Platforms",
+    "music.chartsHeading": "Charts & Trending",
+    "music.searchResults": "Online Search Results",
+    "music.noOnlineResults": "No matching tracks found on connected platforms.",
+    "music.noLocalLibraryTitle": "No local music library yet",
+    "music.noLocalLibraryDetail": "You can stream charts and search songs online right now, or add a Music library in Settings to organize local / cloud FLAC & MP3 files.",
+    "music.addLibraryAction": "Manage Libraries",
+    "music.homeTrending": "Music Picks",
+    "music.resolvingStream": "Loading stream…"
   },
   "zh-Hans": {
     "nav.home": "首页",
@@ -9356,6 +9378,17 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.noLyrics": "当前曲目暂无歌词。",
     "music.playAll": "播放全部",
     "music.shuffleAll": "随机播放",
-    "music.playsCount": "{count} 次播放"
+    "music.playsCount": "{count} 次播放",
+    "music.tabExplore": "发现与在线",
+    "music.searchPlaceholder": "在线搜索歌曲、歌手或专辑…",
+    "music.allPlatforms": "全部平台",
+    "music.chartsHeading": "热门榜单与精选",
+    "music.searchResults": "在线搜索结果",
+    "music.noOnlineResults": "未在已启用的音乐平台找到相关曲目。",
+    "music.noLocalLibraryTitle": "尚未创建本地音乐库",
+    "music.noLocalLibraryDetail": "你现在就可以直接在线听歌和逛榜单；如需管理本地或网盘无损曲库，可在媒体库设置中添加「音乐」库。",
+    "music.addLibraryAction": "管理媒体库",
+    "music.homeTrending": "音乐热门精选",
+    "music.resolvingStream": "正在加载音源…"
   }
 };

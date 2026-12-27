@@ -3,7 +3,8 @@
 // up to 840 px, and the sidebar beside the content from there, collapsible
 // to the rail. TV mode replaces them with the television layout. Sign-in,
 // setup, the player and the settings bring their own.
-import { useDiscovery, useEvents, useServersStore, useSignIn } from "@mavio/client-ts";
+import { useDiscovery, useEvents, useLibraries, useMusicDiscovery, useServersStore, useSignIn } from "@mavio/client-ts";
+import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
 import { Link, Navigate, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -170,9 +171,10 @@ function Sidebar({ overlay }: { overlay: boolean }) {
   );
 }
 
-const allTabs: { to: "/" | "/libraries" | "/discover"; icon: IconName; label: () => string }[] = [
+const allTabs: { to: "/" | "/libraries" | "/music" | "/discover"; icon: IconName; label: () => string }[] = [
   { to: "/", icon: "home", label: () => t("nav.home") },
   { to: "/libraries", icon: "movies", label: () => t("nav.libraries") },
+  { to: "/music", icon: "music", label: () => t("music.title") },
   { to: "/discover", icon: "discover", label: () => t("nav.discover") },
 ];
 
@@ -247,9 +249,12 @@ function useHeaderBackdrop() {
 
 /** The phone's tabs, below: a pill of glass floating over the page. */
 function TabBar() {
-  // Discover is a tab where a server discovers.
+  // Discover is a tab where a server discovers; Music where a server has music libraries or online music plugins.
   const discovers = !!useDiscovery(discoverLanguage).server;
-  const tabs = allTabs.filter((d) => d.to !== "/discover" || discovers);
+  const libraries = useLibraries();
+  const hasOnlineMusic = useMusicDiscovery(discoverLanguage).available;
+  const hasMusic = hasOnlineMusic || libraries.some((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC));
+  const tabs = allTabs.filter((d) => (d.to !== "/discover" || discovers) && (d.to !== "/music" || hasMusic));
   // Each tab keeps the pages opened from it.
   const link = usePlaceLink();
   const place = usePlace();

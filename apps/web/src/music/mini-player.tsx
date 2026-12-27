@@ -1,18 +1,19 @@
 // Persistent collapsible bottom Mini Player & floating Pill (docs/music.md §6.1).
-import { artwork, formatTrackTime } from "@mavio/client-ts";
-import { ImageKind } from "@mavio/proto/mavio/library/v1/item_pb";
+import { formatTrackTime } from "@mavio/client-ts";
 import { RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
 import { Link } from "@tanstack/react-router";
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { Artwork } from "../ui.tsx";
-import { useMusicPlayer } from "./music-context.tsx";
+import { isOnlineTrackId, useMusicPlayer } from "./music-context.tsx";
 
 export function MiniPlayer() {
   const {
     server,
     current,
+    onlineMeta,
+    resolving,
     playing,
     positionMs,
     durationMs,
@@ -23,6 +24,7 @@ export function MiniPlayer() {
     viewMode,
     drawerTab,
     error,
+    coverUrlFor,
     togglePlay,
     next,
     prev,
@@ -38,7 +40,9 @@ export function MiniPlayer() {
 
   if (!current || !server) return null;
 
-  const cover = artwork(server, current, ImageKind.PRIMARY, 160);
+  const isOnline = isOnlineTrackId(current.id);
+  const meta = isOnline ? onlineMeta[current.id] : undefined;
+  const coverUrl = coverUrlFor(current, 160);
   const artistText = (current.artists.length ? current.artists : current.albumArtists).join(", ");
   const accent = current.palette?.accent || undefined;
   const darkTint = current.palette?.darkSurface || undefined;
@@ -56,7 +60,7 @@ export function MiniPlayer() {
           aria-label={t("music.title")}
           className="flex items-center gap-2.5 text-left"
         >
-          <Artwork src={cover?.url} alt={current.name} icon="music" className="size-9 shrink-0 rounded-full" />
+          <Artwork src={coverUrl} alt={current.name} icon="music" className="size-9 shrink-0 rounded-full" />
           <div className="max-w-36 min-w-0">
             <div className="truncate type-footnote font-semibold">{current.name}</div>
             {artistText && <div className="truncate text-[11px] opacity-75">{artistText}</div>}
@@ -127,21 +131,37 @@ export function MiniPlayer() {
             aria-label={t("music.openFullPlayer")}
             className="group relative shrink-0 overflow-hidden rounded-md"
           >
-            <Artwork src={cover?.url} alt={current.name} icon="music" className="size-12 rounded-md" />
+            <Artwork src={coverUrl} alt={current.name} icon="music" className="size-12 rounded-md" />
             <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
               <Icon name="fullScreen" size={16} />
             </span>
           </button>
           <div className="min-w-0">
-            <Link
-              to="/s/$serverId/item/$itemId"
-              params={{ serverId: server.id, itemId: current.id }}
-              className="block truncate type-callout font-semibold hover:underline"
-            >
-              {current.name}
-            </Link>
-            <div className="truncate type-footnote text-text-secondary">
-              {artistText || current.albumName || t("music.title")}
+            {isOnline ? (
+              <button
+                type="button"
+                onClick={() => setViewMode("full")}
+                className="block max-w-full truncate text-left type-callout font-semibold hover:underline"
+              >
+                {current.name}
+              </button>
+            ) : (
+              <Link
+                to="/s/$serverId/item/$itemId"
+                params={{ serverId: server.id, itemId: current.id }}
+                className="block truncate type-callout font-semibold hover:underline"
+              >
+                {current.name}
+              </Link>
+            )}
+            <div className="flex items-center gap-1.5 truncate type-footnote text-text-secondary">
+              <span className="truncate">{artistText || current.albumName || t("music.title")}</span>
+              {meta?.sourceName && (
+                <span className="shrink-0 rounded bg-fill px-1.5 py-0.5 text-[10px] font-medium text-text-tertiary">
+                  {meta.sourceName}
+                </span>
+              )}
+              {resolving && <span className="shrink-0 text-[11px] text-accent-text">{t("music.resolvingStream")}</span>}
             </div>
             {error && <div className="truncate text-[11px] text-danger">{error}</div>}
           </div>

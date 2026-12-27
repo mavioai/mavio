@@ -1,11 +1,19 @@
 // Home: the hubs of every server, merged as Plex does (docs/clients.md
 // §5.4, §6.3.1), each server's drawn as it arrives in its fixed place.
-import { type Section, useHome, useServers, useSignedIn } from "@mavio/client-ts";
+import {
+  type Section,
+  useBrowseMusicCatalog,
+  useHome,
+  useMusicDiscovery,
+  useServers,
+  useSignedIn,
+} from "@mavio/client-ts";
 import { HubKind } from "@mavio/proto/mavio/library/v1/library_pb";
 import { Link } from "@tanstack/react-router";
 
-import { t } from "../i18n.ts";
+import { discoverLanguage, t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
+import { isOnlineTrackId, onlineTrackId, useMusicPlayer } from "../music/music-context.tsx";
 import { usePrefs } from "../prefs.ts";
 import { Artwork, CardPlaceholder, ItemCard, Loading, Shelf, StatusView } from "../ui.tsx";
 import { kindParam } from "./discover.tsx";
@@ -55,20 +63,25 @@ export function HomeScreen() {
   const sections = useHome();
   const several = useSignedIn().length > 1;
   const servers = useServers();
+  const music = useMusicDiscovery(discoverLanguage);
   // A Mavio account's servers that answer at none of their addresses.
   const unreachable = servers.filter((s) => !s.token);
   const hero = heroEntries(sections, servers);
   const { tv } = usePrefs();
+  const { current: playingTrack } = useMusicPlayer();
+  const bottomPad = playingTrack ? "pb-24" : "pb-6";
   // Nothing yet from any server: the activity indicator alone.
   if (sections.length > 0 && sections.every((s) => s.content.type === "loading")) return <Loading />;
   return (
-    <div className={hero.length ? "pb-6" : tv ? "pt-32 pb-6" : "pt-4 pb-6"}>
+    <div className={hero.length ? bottomPad : tv ? `pt-32 ${bottomPad}` : `pt-4 ${bottomPad}`}>
       <Hero entries={hero} />
       {hero.length > 0 && <div className="h-4" />}
       {sections.map((s) => (
         <SectionView key={s.id} section={s} several={several} />
       ))}
+      <MusicHomeShelf />
       {sections.length === 0 &&
+        !music.available &&
         (servers.length === 0 ? <StatusView title={t("home.noServers")} message={t("home.noServersMessage")} /> : <StatusView title={t("state.empty")} />)}
       {unreachable.length > 0 && (
         <p className="px-margin pt-6 type-footnote text-text-tertiary">
@@ -76,6 +89,72 @@ export function HomeScreen() {
         </p>
       )}
     </div>
+  );
+}
+
+/** Featured online music shelf on Home when music plugins are installed. */
+function MusicHomeShelf() {
+  const music = useMusicDiscovery(discoverLanguage);
+  const player = useMusicPlayer();
+  const featured =
+    music.catalogs.find((c) => c.catalogId === "qq_hot") ??
+    music.catalogs.find((c) => c.catalogId === "netease_hot") ??
+    music.catalogs.find((c) => c.catalogId === "apple_top_songs") ??
+    music.catalogs[0];
+  const browse = useBrowseMusicCatalog(
+    music.server,
+    featured?.pluginId ?? "",
+    featured?.catalogId ?? "",
+    discoverLanguage,
+    music.available && !!featured,
+  );
+  if (!music.available || !music.server || !featured) return null;
+  const tracks = (browse.data?.tracks ?? []).slice(0, 15);
+  if (!browse.isPending && tracks.length === 0) return null;
+
+  return (
+    <Shelf
+      title={t("music.homeTrending")}
+      badge={
+        <span className="shrink-0 rounded-sm bg-surface-raised px-1.5 py-0.5 type-caption text-text-secondary">
+          {featured.name}
+        </span>
+      }
+      more={<Link to="/music">{t("home.more")}</Link>}
+    >
+      {browse.isPending
+        ? Array.from({ length: 8 }, (_, i) => (
+            <div key={i} className="w-36 shrink-0 snap-start sm:w-40">
+              <div className="aspect-square rounded-lg bg-fill" />
+              <div className="mt-2 h-4 w-28 rounded-xs bg-fill" />
+              <div className="mt-1 h-3 w-20 rounded-xs bg-fill" />
+            </div>
+          ))
+        : tracks.map((tr, i) => {
+            const active = isOnlineTrackId(player.current?.id) && player.current?.id === onlineTrackId(tr);
+            return (
+              <button
+                key={`${tr.pluginId}:${tr.externalIdKey}:${tr.externalId}:${i}`}
+                type="button"
+                onClick={() => player.playOnlineTracks(music.server!, tracks, i)}
+                className="group block w-36 shrink-0 snap-start text-left sm:w-40"
+              >
+                <div className="relative aspect-square overflow-hidden rounded-lg bg-fill">
+                  <Artwork src={tr.coverUrl || undefined} alt={tr.title} icon="music" className="aspect-square w-full rounded-lg" />
+                  <span
+                    className={`absolute right-2 bottom-2 flex size-9 items-center justify-center rounded-full bg-accent text-on-accent shadow-level2 transition-opacity ${
+                      active ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                    }`}
+                  >
+                    <Icon name={active && player.playing ? "pause" : "play"} fill size={16} />
+                  </span>
+                </div>
+                <div className={`mt-2 truncate type-headline ${active ? "text-accent-text" : ""}`}>{tr.title}</div>
+                <div className="truncate type-footnote text-text-secondary">{tr.artist || tr.pluginName}</div>
+              </button>
+            );
+          })}
+    </Shelf>
   );
 }
 

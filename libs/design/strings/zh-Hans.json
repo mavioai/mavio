@@ -3564,5 +3564,16 @@
   "music.noLyrics": "当前曲目暂无歌词。",
   "music.playAll": "播放全部",
   "music.shuffleAll": "随机播放",
-  "music.playsCount": "{count} 次播放"
+  "music.playsCount": "{count} 次播放",
+  "music.tabExplore": "发现与在线",
+  "music.searchPlaceholder": "在线搜索歌曲、歌手或专辑…",
+  "music.allPlatforms": "全部平台",
+  "music.chartsHeading": "热门榜单与精选",
+  "music.searchResults": "在线搜索结果",
+  "music.noOnlineResults": "未在已启用的音乐平台找到相关曲目。",
+  "music.noLocalLibraryTitle": "尚未创建本地音乐库",
+  "music.noLocalLibraryDetail": "你现在就可以直接在线听歌和逛榜单；如需管理本地或网盘无损曲库，可在媒体库设置中添加「音乐」库。",
+  "music.addLibraryAction": "管理媒体库",
+  "music.homeTrending": "音乐热门精选",
+  "music.resolvingStream": "正在加载音源…"
 }
