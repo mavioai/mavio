@@ -498,17 +498,17 @@ func TestMusicPlatformCapabilitiesBrowseHeadersAndMutations(t *testing.T) {
 	}
 }
 
-func TestMusicStreamBufferChunkedParallelDownload(t *testing.T) {
-	// Simulate a 2.5 MiB FLAC on a Range-capable CDN (5 chunks of 512 KiB).
+func TestMusicStreamBufferDiskCacheAndReplay(t *testing.T) {
+	// Simulate a 2.5 MiB FLAC streamed once, cached persistently on disk, then replayed with 0 upstream hits.
 	const totalSize = 2*1024*1024 + 512*1024
 	payload := make([]byte, totalSize)
 	for i := range payload {
 		payload[i] = byte((i*31 + 7) & 0xff)
 	}
 
-	var rangeHits atomic.Int32
+	var upstreamHits atomic.Int32
 	cdn := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		rangeHits.Add(1)
+		upstreamHits.Add(1)
 		w.Header().Set("Content-Type", "audio/flac")
 		http.ServeContent(w, r, "track.flac", time.Unix(1700000000, 0), bytes.NewReader(payload))
 	}))
@@ -517,17 +517,20 @@ func TestMusicStreamBufferChunkedParallelDownload(t *testing.T) {
 	plat := &stubMusicPlatform{
 		streamURL: cdn.URL + "/track.flac",
 	}
+	cacheDir := t.TempDir()
 	svc := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
 		return []rpc.MusicDiscoverPlugin{
 			{ID: "dev.mavio.music-qq", Name: "QQ Music", Platform: plat},
 		}
 	})
+	svc.SetCacheDir(cacheDir, 64<<20)
 	t.Cleanup(svc.Close)
 
 	res, err := svc.ResolveOnlineTrack(authedMusicCtx(), musicv1.ResolveOnlineTrackRequest_builder{
 		PluginId:      proto.String("dev.mavio.music-qq"),
 		ExternalIdKey: proto.String("qqmusic"),
 		ExternalId:    proto.String("hires-1"),
+		Quality:       proto.String("lossless"),
 	}.Build())
 	if err != nil {
 		t.Fatalf("ResolveOnlineTrack: %v", err)
@@ -536,18 +539,17 @@ func TestMusicStreamBufferChunkedParallelDownload(t *testing.T) {
 	mux := http.NewServeMux()
 	mux.Handle("GET "+rpc.MusicStreamPrefix+"{token}", svc.StreamHandler())
 
-	// Full GET receives all 2.5 MiB reassembled byte-for-byte from the 3 parallel Range chunks.
+	// Full GET receives all 2.5 MiB from a single sequential upstream download.
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, res.GetStreamPath(), nil))
 	if got, want := rec.Code, http.StatusOK; got != want {
 		t.Fatalf("got status = %d, want %d", got, want)
 	}
-	gotBody := rec.Body.Bytes()
-	if !bytes.Equal(gotBody, payload) {
-		t.Fatalf("reassembled payload mismatch: got %d bytes, want %d bytes", len(gotBody), len(payload))
+	if !bytes.Equal(rec.Body.Bytes(), payload) {
+		t.Fatalf("payload mismatch: got %d bytes, want %d bytes", rec.Body.Len(), len(payload))
 	}
-	if hits := rangeHits.Load(); hits != 5 {
-		t.Fatalf("got %d upstream chunk hits, want 5", hits)
+	if hits := upstreamHits.Load(); hits != 1 {
+		t.Fatalf("got %d upstream hits, want 1", hits)
 	}
 
 	// Subsequent Range seek to the last 1024 bytes hits local buffer with zero extra upstream calls.
@@ -561,17 +563,56 @@ func TestMusicStreamBufferChunkedParallelDownload(t *testing.T) {
 	if !bytes.Equal(rec2.Body.Bytes(), payload[totalSize-1024:]) {
 		t.Fatalf("tail seek bytes mismatch")
 	}
-	if hits := rangeHits.Load(); hits != 5 {
-		t.Fatalf("tail seek hit upstream unexpectedly: got %d, want 5", hits)
+
+	// ?progress=1 reports complete buffer ratio once the background goroutine finishes committing to disk.
+	deadline := time.Now().Add(2 * time.Second)
+	var progBody string
+	for {
+		progRec := httptest.NewRecorder()
+		mux.ServeHTTP(progRec, httptest.NewRequest(http.MethodGet, res.GetStreamPath()+"?progress=1", nil))
+		if got, want := progRec.Code, http.StatusOK; got != want {
+			t.Fatalf("progress status = %d, want %d", got, want)
+		}
+		progBody = progRec.Body.String()
+		if strings.Contains(progBody, `"done":true`) && strings.Contains(progBody, `"ratio":1.0000`) {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("unexpected progress payload after wait: %s", progBody)
+		}
+		time.Sleep(5 * time.Millisecond)
 	}
 
-	// ?progress=1 reports complete buffer ratio without touching upstream.
-	progRec := httptest.NewRecorder()
-	mux.ServeHTTP(progRec, httptest.NewRequest(http.MethodGet, res.GetStreamPath()+"?progress=1", nil))
-	if got, want := progRec.Code, http.StatusOK; got != want {
-		t.Fatalf("progress status = %d, want %d", got, want)
+	// Simulate server restart with a fresh MusicDiscoverService sharing cacheDir:
+	// resolving the same track must hit the persistent disk LRU cache with 0 upstream calls!
+	svc2 := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
+		return []rpc.MusicDiscoverPlugin{
+			{ID: "dev.mavio.music-qq", Name: "QQ Music", Platform: plat},
+		}
+	})
+	svc2.SetCacheDir(cacheDir, 64<<20)
+	t.Cleanup(svc2.Close)
+
+	res2, err := svc2.ResolveOnlineTrack(authedMusicCtx(), musicv1.ResolveOnlineTrackRequest_builder{
+		PluginId:      proto.String("dev.mavio.music-qq"),
+		ExternalIdKey: proto.String("qqmusic"),
+		ExternalId:    proto.String("hires-1"),
+		Quality:       proto.String("lossless"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("cached ResolveOnlineTrack: %v", err)
 	}
-	if !strings.Contains(progRec.Body.String(), `"done":true`) || !strings.Contains(progRec.Body.String(), `"ratio":1.0000`) {
-		t.Fatalf("unexpected progress payload: %s", progRec.Body.String())
+	mux2 := http.NewServeMux()
+	mux2.Handle("GET "+rpc.MusicStreamPrefix+"{token}", svc2.StreamHandler())
+	rec3 := httptest.NewRecorder()
+	mux2.ServeHTTP(rec3, httptest.NewRequest(http.MethodGet, res2.GetStreamPath(), nil))
+	if got, want := rec3.Code, http.StatusOK; got != want {
+		t.Fatalf("cached playback status = %d, want %d", got, want)
+	}
+	if !bytes.Equal(rec3.Body.Bytes(), payload) {
+		t.Fatalf("cached payload mismatch")
+	}
+	if hits := upstreamHits.Load(); hits != 1 {
+		t.Fatalf("disk cache replay hit upstream unexpectedly: got %d, want 1", hits)
 	}
 }

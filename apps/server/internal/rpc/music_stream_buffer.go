@@ -2,41 +2,218 @@ package rpc
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
 	"os"
+	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 )
 
 const (
 	maxBufferedMusicStreams = 8
 	maxMusicBufferBytes     = 120 << 20 // 120 MiB cap per track (protects against endless live streams)
 	directRangeJumpBytes    = 4 << 20   // Fall back to a one-off Range probe when jumping >4 MiB past downloaded offset
-	streamChunkSize         = 512 << 10 // 512 KiB per Range chunk: fits well inside CDN initial burst window & avoids head-of-line stalls
-	streamChunkWorkers      = 6         // Concurrent Range chunk workers for tracks larger than streamChunkSize
-	streamChunkRetries      = 2         // Per-chunk retry attempts on transient upstream resets
+	defaultMusicCacheLimit  = 2 << 30   // 2 GiB persistent LRU disk cache, matching mygo-music
+
+	// Adaptive parallel Range boost: every track starts as a single sequential GET
+	// (like mygo-music). Only if a Range-capable upstream with >2 MiB remaining
+	// sustains below adaptiveSlowBytesPerSec after adaptiveProbeAfter (e.g. CDN
+	// single-connection pacing on 24-bit FLAC) do we engage bounded parallel Range
+	// workers — and immediately fall back to single-stream on any 403/429/non-206.
+	adaptiveProbeAfter      = 1500 * time.Millisecond
+	adaptiveMinRemaining    = 2 << 20
+	adaptiveSlowBytesPerSec = 320 << 10 // 320 KiB/s threshold (above 24-bit/48kHz FLAC bitrate)
+	adaptiveChunkSize       = 512 << 10
+	adaptiveChunkWorkers    = 5
+	adaptiveChunkRetries    = 1
 )
 
-// musicStreamBuffer downloads an online audio track once in the background into
-// a temporary file using bounded parallel Range chunks (when upstream supports
-// Range) or a single sequential GET otherwise. Any number of browser Range
-// requests and seeks are then served immediately at local page-cache speed
-// without stalling or re-hitting rate-limited upstream CDNs.
+type cachedMusicMeta struct {
+	ContentType string `json:"content_type"`
+	Size        int64  `json:"size"`
+	SourceName  string `json:"source_name,omitempty"`
+	Quality     string `json:"quality,omitempty"`
+	BitrateKbps int32  `json:"bitrate_kbps,omitempty"`
+}
+
+// musicStreamCache persists fully downloaded online music tracks in a bounded
+// LRU directory (modeled on mygo-music/internal/player/cache.go) so replays,
+// seeks, and recently prefetched tracks open locally with zero network latency.
+type musicStreamCache struct {
+	dir   string
+	mu    sync.Mutex
+	limit int64
+}
+
+func newMusicStreamCache(dir string, limitBytes int64) *musicStreamCache {
+	if strings.TrimSpace(dir) == "" || limitBytes <= 0 {
+		return nil
+	}
+	c := &musicStreamCache{dir: dir, limit: limitBytes}
+	c.dropStaleParts(0) // Remove orphaned .part files left by any previous crash/SIGKILL.
+	return c
+}
+
+func musicCacheKey(pluginID, extKey, extID, quality string) string {
+	if strings.TrimSpace(extID) == "" {
+		return ""
+	}
+	q := strings.ToLower(strings.TrimSpace(quality))
+	if q == "" {
+		q = "default"
+	}
+	sum := sha256.Sum256([]byte(pluginID + "\x00" + extKey + "\x00" + extID + "\x00" + q))
+	return hex.EncodeToString(sum[:16])
+}
+
+func (c *musicStreamCache) Lookup(key string) (path string, meta cachedMusicMeta, ok bool) {
+	if c == nil || key == "" {
+		return "", cachedMusicMeta{}, false
+	}
+	metaBytes, err := os.ReadFile(filepath.Join(c.dir, key+".json"))
+	if err != nil {
+		return "", cachedMusicMeta{}, false
+	}
+	if json.Unmarshal(metaBytes, &meta) != nil || meta.Size <= 0 {
+		return "", cachedMusicMeta{}, false
+	}
+	audioPath := filepath.Join(c.dir, key+".audio")
+	info, err := os.Stat(audioPath)
+	if err != nil || info.Size() != meta.Size {
+		return "", cachedMusicMeta{}, false
+	}
+	now := time.Now()
+	_ = os.Chtimes(audioPath, now, now)
+	return audioPath, meta, true
+}
+
+func (c *musicStreamCache) CreatePart() (*os.File, error) {
+	if c == nil {
+		return os.CreateTemp("", "mavio-music-*.buf")
+	}
+	if err := os.MkdirAll(c.dir, 0o700); err != nil {
+		return os.CreateTemp("", "mavio-music-*.buf")
+	}
+	return os.CreateTemp(c.dir, "mavio-music-*.part")
+}
+
+func (c *musicStreamCache) Commit(key, partPath string, meta cachedMusicMeta) (finalPath string, kept bool) {
+	if c == nil || key == "" || partPath == "" || meta.Size <= 0 {
+		return partPath, false
+	}
+	c.mu.Lock()
+	limit := c.limit
+	c.mu.Unlock()
+	if limit <= 0 || meta.Size > min(maxMusicBufferBytes, limit/4) {
+		return partPath, false
+	}
+	if err := os.MkdirAll(c.dir, 0o700); err != nil {
+		return partPath, false
+	}
+	finalPath = filepath.Join(c.dir, key+".audio")
+	if err := os.Rename(partPath, finalPath); err != nil {
+		return partPath, false
+	}
+	if metaBytes, err := json.Marshal(meta); err == nil {
+		_ = os.WriteFile(filepath.Join(c.dir, key+".json"), metaBytes, 0o600)
+	}
+	c.prune(finalPath)
+	return finalPath, true
+}
+
+type cachedAudioEntry struct {
+	path string
+	size int64
+	used time.Time
+}
+
+func (c *musicStreamCache) prune(keep string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.dropStaleParts(time.Hour)
+	entries, err := os.ReadDir(c.dir)
+	if err != nil {
+		return
+	}
+	var items []cachedAudioEntry
+	var total int64
+	for _, e := range entries {
+		if !strings.HasSuffix(e.Name(), ".audio") {
+			continue
+		}
+		info, err := e.Info()
+		if err != nil {
+			continue
+		}
+		p := filepath.Join(c.dir, e.Name())
+		items = append(items, cachedAudioEntry{path: p, size: info.Size(), used: info.ModTime()})
+		total += info.Size()
+	}
+	if total <= c.limit {
+		return
+	}
+	slices.SortFunc(items, func(a, b cachedAudioEntry) int {
+		return a.used.Compare(b.used)
+	})
+	for _, it := range items {
+		if total <= c.limit {
+			return
+		}
+		if it.path == keep {
+			continue
+		}
+		_ = os.Remove(it.path)
+		_ = os.Remove(strings.TrimSuffix(it.path, ".audio") + ".json")
+		total -= it.size
+	}
+}
+
+func (c *musicStreamCache) dropStaleParts(minAge time.Duration) {
+	if c == nil {
+		return
+	}
+	parts, _ := filepath.Glob(filepath.Join(c.dir, "mavio-music-*.part"))
+	for _, p := range parts {
+		if minAge <= 0 {
+			_ = os.Remove(p)
+			continue
+		}
+		if info, err := os.Stat(p); err == nil && time.Since(info.ModTime()) > minAge {
+			_ = os.Remove(p)
+		}
+	}
+}
+
+// musicStreamBuffer downloads an online audio track once in a single sequential
+// upstream HTTP GET into a local file (modeled on mygo-music/internal/player/stream.go),
+// committing complete downloads to musicStreamCache so any number of browser Range
+// requests, seeks, and replays are served immediately at local page-cache speed
+// without triggering upstream CDN concurrency limits.
 type musicStreamBuffer struct {
 	client    *http.Client
 	targetURL string
 	userAgent string
 	headers   map[string]string
+	cache     *musicStreamCache
+	cacheKey  string
+	metaSeed  cachedMusicMeta
+	onFinish  func()
 
 	cancel context.CancelFunc
 
 	mu          sync.Mutex
 	cond        *sync.Cond
+	refs        int
 	started     bool
 	metaReady   bool
 	contentType string
@@ -44,6 +221,7 @@ type musicStreamBuffer struct {
 	statusCode  int
 	file        *os.File
 	filePath    string
+	cached      bool // true when file is owned by musicStreamCache (never delete on Close)
 	written     int64
 	done        bool
 	err         error
@@ -51,19 +229,99 @@ type musicStreamBuffer struct {
 	readers     int
 }
 
-func newMusicStreamBuffer(client *http.Client, targetURL, userAgent string, headers map[string]string) *musicStreamBuffer {
+func newMusicStreamBuffer(
+	client *http.Client,
+	targetURL, userAgent string,
+	headers map[string]string,
+	cache *musicStreamCache,
+	cacheKey string,
+	metaSeed cachedMusicMeta,
+	onFinish func(),
+) *musicStreamBuffer {
 	b := &musicStreamBuffer{
 		client:    client,
 		targetURL: targetURL,
 		userAgent: userAgent,
 		headers:   headers,
+		cache:     cache,
+		cacheKey:  cacheKey,
+		metaSeed:  metaSeed,
+		onFinish:  onFinish,
+		refs:      1,
 		totalSize: -1,
 	}
 	b.cond = sync.NewCond(&b.mu)
 	return b
 }
 
-// Start kicks off the background upstream download if not already started.
+func newCachedMusicStreamBuffer(path string, meta cachedMusicMeta) (*musicStreamBuffer, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	ct := meta.ContentType
+	if ct == "" {
+		ct = "audio/mpeg"
+	}
+	b := &musicStreamBuffer{
+		refs:        1,
+		started:     true,
+		metaReady:   true,
+		contentType: ct,
+		totalSize:   meta.Size,
+		statusCode:  http.StatusOK,
+		file:        f,
+		cached:      true,
+		written:     meta.Size,
+		done:        true,
+		metaSeed:    meta,
+	}
+	b.cond = sync.NewCond(&b.mu)
+	return b, nil
+}
+
+// Retain increments the shared reference count when multiple grants share one
+// in-flight buffer (e.g. a prefetched track promoted to active playback).
+func (b *musicStreamBuffer) Retain() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.closed || b.refs <= 0 {
+		return false
+	}
+	b.refs++
+	return true
+}
+
+// MetaSeed returns the resolved metadata associated with this buffer.
+func (b *musicStreamBuffer) MetaSeed() cachedMusicMeta {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.metaSeed
+}
+
+// IsDone reports whether the track has completely finished downloading without error.
+func (b *musicStreamBuffer) IsDone() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.done && b.err == nil && b.written > 0
+}
+
+// CancelDownload aborts an in-flight background download (e.g. when the user
+// skips to a different track), leaving already-completed buffers untouched.
+func (b *musicStreamBuffer) CancelDownload() {
+	b.mu.Lock()
+	if b.done || b.cached {
+		b.mu.Unlock()
+		return
+	}
+	cancel := b.cancel
+	b.mu.Unlock()
+	if cancel != nil {
+		cancel()
+	}
+}
+
+// Start kicks off the single background upstream download if not already started.
 func (b *musicStreamBuffer) Start() {
 	b.mu.Lock()
 	if b.started || b.closed {
@@ -78,46 +336,6 @@ func (b *musicStreamBuffer) Start() {
 	go b.run(ctx)
 }
 
-func (b *musicStreamBuffer) newRequest(ctx context.Context, rangeHeader string) (*http.Request, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, b.targetURL, nil)
-	if err != nil {
-		return nil, err
-	}
-	if b.userAgent != "" {
-		req.Header.Set("User-Agent", b.userAgent)
-	}
-	for k, v := range b.headers {
-		if k != "" && v != "" {
-			req.Header.Set(k, v)
-		}
-	}
-	if rangeHeader != "" {
-		req.Header.Set("Range", rangeHeader)
-	}
-	return req, nil
-}
-
-func (b *musicStreamBuffer) initFileLocked(ct string, totalSize int64, statusCode int) (*os.File, error) {
-	if b.closed {
-		return nil, errors.New("buffer closed")
-	}
-	tmp, err := os.CreateTemp("", "mavio-music-*.buf")
-	if err != nil {
-		return nil, err
-	}
-	if ct == "" {
-		ct = "audio/mpeg"
-	}
-	b.file = tmp
-	b.filePath = tmp.Name()
-	b.contentType = ct
-	b.totalSize = totalSize
-	b.statusCode = statusCode
-	b.metaReady = true
-	b.cond.Broadcast()
-	return tmp, nil
-}
-
 func (b *musicStreamBuffer) run(ctx context.Context) {
 	finish := func(err error) {
 		b.mu.Lock()
@@ -128,36 +346,32 @@ func (b *musicStreamBuffer) run(ctx context.Context) {
 		}
 		b.cond.Broadcast()
 		b.cleanupLocked()
+		onFinish := b.onFinish
+		b.onFinish = nil
 		b.mu.Unlock()
+		if onFinish != nil {
+			onFinish()
+		}
 	}
 
-	// Probe with a bounded first Range chunk so CDNs that pace long single-stream
-	// downloads (e.g. QQ Music / NetEase FLAC) serve every chunk at full burst speed.
-	req, err := b.newRequest(ctx, fmt.Sprintf("bytes=0-%d", streamChunkSize-1))
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, b.targetURL, nil)
 	if err != nil {
 		finish(err)
 		return
 	}
+	if b.userAgent != "" {
+		req.Header.Set("User-Agent", b.userAgent)
+	}
+	for k, v := range b.headers {
+		if k != "" && v != "" {
+			req.Header.Set(k, v)
+		}
+	}
+
 	resp, err := b.client.Do(req)
 	if err != nil {
 		finish(err)
 		return
-	}
-
-	// Some quirky servers reject an explicit Range when file size < requested end;
-	// fall back cleanly to a plain GET.
-	if resp.StatusCode == http.StatusRequestedRangeNotSatisfiable {
-		_ = resp.Body.Close()
-		req, err = b.newRequest(ctx, "")
-		if err != nil {
-			finish(err)
-			return
-		}
-		resp, err = b.client.Do(req)
-		if err != nil {
-			finish(err)
-			return
-		}
 	}
 	defer resp.Body.Close()
 
@@ -169,121 +383,193 @@ func (b *musicStreamBuffer) run(ctx context.Context) {
 		return
 	}
 
-	ct := resp.Header.Get("Content-Type")
+	if resp.ContentLength > maxMusicBufferBytes {
+		finish(errors.New("stream exceeds buffer cap"))
+		return
+	}
 
-	// Path A: Upstream answered 206 Partial Content with a valid Content-Range.
-	if resp.StatusCode == http.StatusPartialContent {
-		start, end, total, ok := parseContentRange(resp.Header.Get("Content-Range"))
-		if ok && start == 0 && total > 0 && end >= 0 {
-			if total > maxMusicBufferBytes {
-				finish(errors.New("stream exceeds buffer cap"))
+	tmp, err := b.cache.CreatePart()
+	if err != nil {
+		finish(err)
+		return
+	}
+
+	ct := resp.Header.Get("Content-Type")
+	if ct == "" {
+		ct = "audio/mpeg"
+	}
+
+	b.mu.Lock()
+	if b.closed {
+		b.mu.Unlock()
+		_ = tmp.Close()
+		_ = os.Remove(tmp.Name())
+		finish(errors.New("buffer closed"))
+		return
+	}
+	b.file = tmp
+	b.filePath = tmp.Name()
+	b.contentType = ct
+	b.totalSize = resp.ContentLength
+	b.statusCode = resp.StatusCode
+	b.metaReady = true
+	b.cond.Broadcast()
+	b.mu.Unlock()
+
+	acceptsRanges := strings.EqualFold(strings.TrimSpace(resp.Header.Get("Accept-Ranges")), "bytes")
+	startedAt := time.Now()
+	boostChecked := false
+	boosted := false
+
+	buf := make([]byte, 64<<10)
+	for {
+		n, rerr := resp.Body.Read(buf)
+		if n > 0 {
+			b.mu.Lock()
+			if b.closed || b.written+int64(n) > maxMusicBufferBytes {
+				b.mu.Unlock()
+				finish(errors.New("buffer closed or cap exceeded"))
+				return
+			}
+			off := b.written
+			b.mu.Unlock()
+
+			if _, werr := tmp.WriteAt(buf[:n], off); werr != nil {
+				finish(werr)
 				return
 			}
 			b.mu.Lock()
-			tmp, initErr := b.initFileLocked(ct, total, http.StatusOK)
+			b.written += int64(n)
+			writtenNow := b.written
+			totalNow := b.totalSize
+			b.cond.Broadcast()
 			b.mu.Unlock()
-			if initErr != nil {
-				finish(initErr)
-				return
+
+			// Check once after adaptiveProbeAfter whether this single connection is
+			// being paced below lossless-safe throughput by an upstream Range CDN.
+			if !boostChecked && acceptsRanges && totalNow > 0 && totalNow-writtenNow >= adaptiveMinRemaining {
+				if elapsed := time.Since(startedAt); elapsed >= adaptiveProbeAfter {
+					boostChecked = true
+					rate := float64(writtenNow) / elapsed.Seconds()
+					if rate < adaptiveSlowBytesPerSec {
+						boosted = true
+						break
+					}
+				}
 			}
-			err = b.runChunked(ctx, tmp, resp.Body, end+1, total)
+		}
+		if rerr == io.EOF {
+			break
+		}
+		if rerr != nil {
+			finish(rerr)
+			return
+		}
+	}
+
+	if boosted {
+		_ = resp.Body.Close()
+		b.mu.Lock()
+		startFrom := b.written
+		total := b.totalSize
+		b.mu.Unlock()
+		if err := b.finishParallelWithFallback(ctx, tmp, startFrom, total); err != nil {
 			finish(err)
 			return
 		}
 	}
 
-	// Path B: Upstream returned 200 OK (single sequential stream).
-	if resp.ContentLength > maxMusicBufferBytes {
-		finish(errors.New("stream exceeds buffer cap"))
-		return
+	b.mu.Lock()
+	if b.totalSize < 0 {
+		b.totalSize = b.written
+	}
+	complete := !b.closed && b.written > 0 && (b.totalSize <= 0 || b.written == b.totalSize)
+	meta := b.metaSeed
+	meta.ContentType = b.contentType
+	meta.Size = b.written
+	partPath := b.filePath
+	readers := b.readers
+	b.mu.Unlock()
+
+	if complete && b.cache != nil && b.cacheKey != "" && partPath != "" {
+		// If no reader currently holds the fd, close -> rename -> reopen
+		// cleanly (required on Windows, harmless on Unix).
+		if readers == 0 {
+			b.mu.Lock()
+			if !b.closed && b.readers == 0 && b.file != nil {
+				_ = b.file.Close()
+				finalPath, kept := b.cache.Commit(b.cacheKey, partPath, meta)
+				if f, oerr := os.Open(finalPath); oerr == nil {
+					b.file = f
+					if kept {
+						b.cached = true
+						b.filePath = ""
+					}
+				} else {
+					b.file = nil
+				}
+			}
+			b.mu.Unlock()
+		} else if _, kept := b.cache.Commit(b.cacheKey, partPath, meta); kept {
+			b.mu.Lock()
+			b.cached = true
+			b.filePath = ""
+			b.mu.Unlock()
+		}
+	}
+
+	finish(nil)
+}
+
+var errRangeNotAllowed = errors.New("upstream rejected parallel range")
+
+type adaptiveSpan struct {
+	start int64
+	end   int64
+}
+
+// finishParallelWithFallback downloads [startFrom, total) using bounded 512 KiB
+// Range workers with live 64 KiB head-chunk progress (zero head-of-line blocking).
+// If the upstream rejects Range or rate-limits concurrency (403/429/non-206), it
+// falls back cleanly to a single sequential Range resume from b.written.
+func (b *musicStreamBuffer) finishParallelWithFallback(ctx context.Context, f *os.File, startFrom, total int64) error {
+	err := b.runAdaptiveParallel(ctx, f, startFrom, total)
+	if err == nil || ctx.Err() != nil {
+		return err
+	}
+	if !errors.Is(err, errRangeNotAllowed) {
+		// Even on transient parallel errors, attempt a single sequential Range resume
+		// from the current contiguous cursor before failing the stream.
+		slog.DebugContext(ctx, "parallel boost falling back to single-stream resume", "err", err)
 	}
 	b.mu.Lock()
-	tmp, initErr := b.initFileLocked(ct, resp.ContentLength, resp.StatusCode)
+	resumeFrom := b.written
 	b.mu.Unlock()
-	if initErr != nil {
-		finish(initErr)
-		return
+	if resumeFrom >= total {
+		return nil
 	}
-	finish(b.streamSequential(tmp, resp.Body))
+	return b.streamSequentialRange(ctx, f, resumeFrom, total)
 }
 
-func (b *musicStreamBuffer) streamSequential(f *os.File, body io.Reader) error {
-	buf := make([]byte, 64<<10)
-	for {
-		n, rerr := body.Read(buf)
-		if n > 0 {
-			b.mu.Lock()
-			if b.closed || b.written+int64(n) > maxMusicBufferBytes {
-				b.mu.Unlock()
-				return errors.New("buffer closed or cap exceeded")
-			}
-			off := b.written
-			b.mu.Unlock()
-
-			if _, werr := f.WriteAt(buf[:n], off); werr != nil {
-				return werr
-			}
-			b.mu.Lock()
-			b.written += int64(n)
-			b.cond.Broadcast()
-			b.mu.Unlock()
-		}
-		if rerr == io.EOF {
-			b.mu.Lock()
-			if b.totalSize < 0 {
-				b.totalSize = b.written
-			}
-			b.mu.Unlock()
-			return nil
-		}
-		if rerr != nil {
-			return rerr
-		}
-	}
-}
-
-type byteSpan struct {
-	start int64
-	end   int64 // inclusive
-}
-
-// runChunked streams chunk 0 byte-by-byte (for minimal playback startup latency)
-// while concurrently fetching the remaining 1 MiB spans with bounded workers.
-func (b *musicStreamBuffer) runChunked(ctx context.Context, f *os.File, chunk0Body io.Reader, chunk0Len, total int64) error {
-	// Fast path: the entire track fit inside chunk 0 (e.g. small tracks / unit tests).
-	if chunk0Len >= total {
-		return b.streamSequential(f, chunk0Body)
-	}
-
+func (b *musicStreamBuffer) runAdaptiveParallel(ctx context.Context, f *os.File, startFrom, total int64) error {
 	workCtx, cancelWorkers := context.WithCancel(ctx)
 	defer cancelWorkers()
 
-	// chunkProgress maps each chunk's start offset to the highest contiguous
-	// byte offset (exclusive) safely written for that chunk. Because every chunk
-	// updates this live on every 64 KiB read, the head chunk streams bytes to
-	// readers immediately with zero head-of-line blocking, and completed chunks
-	// ahead of it advance b.written instantaneously once the gap closes.
 	chunkProgress := make(map[int64]int64)
-	chunk0Done := false
-
 	advanceLocked := func() {
-		if !chunk0Done {
-			return
-		}
 		for b.written < total {
-			spanStart := chunk0Len + ((b.written-chunk0Len)/streamChunkSize)*streamChunkSize
+			spanStart := startFrom + ((b.written-startFrom)/adaptiveChunkSize)*adaptiveChunkSize
 			prog, ok := chunkProgress[spanStart]
 			if !ok || prog <= b.written {
 				break
 			}
 			b.written = prog
-			if b.written >= min(spanStart+streamChunkSize, total) {
+			if b.written >= min(spanStart+adaptiveChunkSize, total) {
 				delete(chunkProgress, spanStart)
 			}
 		}
 	}
-
-	onChunkProgress := func(spanStart, newEnd int64) {
+	onProgress := func(spanStart, newEnd int64) {
 		b.mu.Lock()
 		if b.closed {
 			b.mu.Unlock()
@@ -291,186 +577,196 @@ func (b *musicStreamBuffer) runChunked(ctx context.Context, f *os.File, chunk0Bo
 		}
 		if newEnd > chunkProgress[spanStart] {
 			chunkProgress[spanStart] = newEnd
-			prevWritten := b.written
+			prev := b.written
 			advanceLocked()
-			if b.written > prevWritten {
+			if b.written > prev {
 				b.cond.Broadcast()
 			}
 		}
 		b.mu.Unlock()
 	}
 
-	jobs := make(chan byteSpan)
-	var workerErrMu sync.Mutex
-	var workerErr error
-	setWorkerErr := func(err error) {
-		workerErrMu.Lock()
-		if workerErr == nil {
-			workerErr = err
+	jobs := make(chan adaptiveSpan)
+	var errMu sync.Mutex
+	var firstErr error
+	setErr := func(err error) {
+		errMu.Lock()
+		if firstErr == nil {
+			firstErr = err
 			cancelWorkers()
 		}
-		workerErrMu.Unlock()
+		errMu.Unlock()
 	}
 
 	var wg sync.WaitGroup
-	for range streamChunkWorkers {
+	for range adaptiveChunkWorkers {
 		wg.Go(func() {
 			for span := range jobs {
 				if workCtx.Err() != nil {
 					return
 				}
-				if err := b.fetchSpanWithRetry(workCtx, f, span, onChunkProgress); err != nil {
-					setWorkerErr(err)
+				if err := b.fetchAdaptiveSpan(workCtx, f, span, onProgress); err != nil {
+					setErr(err)
 					return
 				}
-				onChunkProgress(span.start, span.end+1)
+				onProgress(span.start, span.end+1)
 			}
 		})
 	}
 
-	// Producer goroutine feeds sequential 1 MiB spans starting right after chunk 0.
 	go func() {
 		defer close(jobs)
-		for off := chunk0Len; off < total; off += streamChunkSize {
-			end := min(off+streamChunkSize-1, total-1)
+		for off := startFrom; off < total; off += adaptiveChunkSize {
+			end := min(off+adaptiveChunkSize-1, total-1)
 			select {
-			case jobs <- byteSpan{start: off, end: end}:
+			case jobs <- adaptiveSpan{start: off, end: end}:
 			case <-workCtx.Done():
 				return
 			}
 		}
 	}()
 
-	// Stream chunk 0 directly into offset 0..chunk0Len-1 while workers run in parallel.
+	wg.Wait()
+	errMu.Lock()
+	err := firstErr
+	errMu.Unlock()
+	return err
+}
+
+func (b *musicStreamBuffer) fetchAdaptiveSpan(ctx context.Context, f *os.File, span adaptiveSpan, onProgress func(spanStart, newEnd int64)) error {
+	var lastErr error
+	for attempt := 0; attempt <= adaptiveChunkRetries; attempt++ {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, b.targetURL, nil)
+		if err != nil {
+			return err
+		}
+		if b.userAgent != "" {
+			req.Header.Set("User-Agent", b.userAgent)
+		}
+		for k, v := range b.headers {
+			if k != "" && v != "" {
+				req.Header.Set(k, v)
+			}
+		}
+		req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", span.start, span.end))
+
+		resp, err := b.client.Do(req)
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		if resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusTooManyRequests ||
+			resp.StatusCode == http.StatusRequestedRangeNotSatisfiable || resp.StatusCode != http.StatusPartialContent {
+			_ = resp.Body.Close()
+			return fmt.Errorf("%w: status %d", errRangeNotAllowed, resp.StatusCode)
+		}
+
+		wantLen := span.end - span.start + 1
+		buf := make([]byte, 64<<10)
+		var copied int64
+		var readErr error
+		for copied < wantLen {
+			toRead := min(int64(len(buf)), wantLen-copied)
+			n, rerr := resp.Body.Read(buf[:toRead])
+			if n > 0 {
+				b.mu.Lock()
+				closed := b.closed
+				b.mu.Unlock()
+				if closed {
+					_ = resp.Body.Close()
+					return errors.New("buffer closed")
+				}
+				if _, werr := f.WriteAt(buf[:n], span.start+copied); werr != nil {
+					_ = resp.Body.Close()
+					return werr
+				}
+				copied += int64(n)
+				onProgress(span.start, span.start+copied)
+			}
+			if rerr == io.EOF {
+				break
+			}
+			if rerr != nil {
+				readErr = rerr
+				break
+			}
+		}
+		_ = resp.Body.Close()
+		if readErr == nil && copied == wantLen {
+			return nil
+		}
+		if readErr != nil {
+			lastErr = readErr
+		} else {
+			lastErr = fmt.Errorf("short chunk read %d/%d", copied, wantLen)
+		}
+	}
+	return lastErr
+}
+
+func (b *musicStreamBuffer) streamSequentialRange(ctx context.Context, f *os.File, startFrom, total int64) error {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, b.targetURL, nil)
+	if err != nil {
+		return err
+	}
+	if b.userAgent != "" {
+		req.Header.Set("User-Agent", b.userAgent)
+	}
+	for k, v := range b.headers {
+		if k != "" && v != "" {
+			req.Header.Set(k, v)
+		}
+	}
+	req.Header.Set("Range", fmt.Sprintf("bytes=%d-", startFrom))
+	resp, err := b.client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusPartialContent && resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("resume status %d", resp.StatusCode)
+	}
+	off := startFrom
+	if resp.StatusCode == http.StatusOK {
+		// Upstream ignored Range and restarted from 0; discard already-written prefix.
+		if _, derr := io.CopyN(io.Discard, resp.Body, startFrom); derr != nil {
+			return derr
+		}
+	}
 	buf := make([]byte, 64<<10)
-	var off int64
 	for {
-		n, rerr := chunk0Body.Read(buf)
+		n, rerr := resp.Body.Read(buf)
 		if n > 0 {
 			b.mu.Lock()
-			if b.closed {
+			if b.closed || off+int64(n) > maxMusicBufferBytes {
 				b.mu.Unlock()
-				cancelWorkers()
-				wg.Wait()
-				return errors.New("buffer closed")
+				return errors.New("buffer closed or cap exceeded")
 			}
 			b.mu.Unlock()
 			if _, werr := f.WriteAt(buf[:n], off); werr != nil {
-				cancelWorkers()
-				wg.Wait()
 				return werr
 			}
 			off += int64(n)
 			b.mu.Lock()
 			if off > b.written {
 				b.written = off
+				b.cond.Broadcast()
 			}
-			b.cond.Broadcast()
 			b.mu.Unlock()
 		}
 		if rerr == io.EOF {
-			break
-		}
-		if rerr != nil {
-			cancelWorkers()
-			wg.Wait()
-			return rerr
-		}
-	}
-	if off < chunk0Len {
-		// Chunk 0 truncated early: fill its remainder before unlocking workers' cursor.
-		if err := b.fetchSpanWithRetry(workCtx, f, byteSpan{start: off, end: chunk0Len - 1}, nil); err != nil {
-			cancelWorkers()
-			wg.Wait()
-			return err
-		}
-		off = chunk0Len
-	}
-
-	b.mu.Lock()
-	if off > b.written {
-		b.written = off
-	}
-	chunk0Done = true
-	advanceLocked()
-	b.cond.Broadcast()
-	b.mu.Unlock()
-
-	wg.Wait()
-
-	workerErrMu.Lock()
-	err := workerErr
-	workerErrMu.Unlock()
-	if err != nil {
-		return err
-	}
-	if ctx.Err() != nil {
-		return ctx.Err()
-	}
-	return nil
-}
-
-func (b *musicStreamBuffer) fetchSpanWithRetry(ctx context.Context, f *os.File, span byteSpan, onProgress func(spanStart, newEnd int64)) error {
-	var lastErr error
-	for attempt := 0; attempt <= streamChunkRetries; attempt++ {
-		if ctx.Err() != nil {
-			return ctx.Err()
-		}
-		err := b.fetchSpan(ctx, f, span, onProgress)
-		if err == nil {
+			if total > 0 && off < total {
+				return fmt.Errorf("resume short read %d/%d", off, total)
+			}
 			return nil
 		}
-		lastErr = err
-	}
-	return lastErr
-}
-
-func (b *musicStreamBuffer) fetchSpan(ctx context.Context, f *os.File, span byteSpan, onProgress func(spanStart, newEnd int64)) error {
-	req, err := b.newRequest(ctx, fmt.Sprintf("bytes=%d-%d", span.start, span.end))
-	if err != nil {
-		return err
-	}
-	resp, err := b.client.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusPartialContent {
-		return fmt.Errorf("chunk [%d-%d]: unexpected status %d", span.start, span.end, resp.StatusCode)
-	}
-	wantLen := span.end - span.start + 1
-	buf := make([]byte, 64<<10)
-	var copied int64
-	for copied < wantLen {
-		toRead := min(int64(len(buf)), wantLen-copied)
-		n, rerr := resp.Body.Read(buf[:toRead])
-		if n > 0 {
-			b.mu.Lock()
-			closed := b.closed
-			b.mu.Unlock()
-			if closed {
-				return errors.New("buffer closed")
-			}
-			if _, werr := f.WriteAt(buf[:n], span.start+copied); werr != nil {
-				return werr
-			}
-			copied += int64(n)
-			if onProgress != nil {
-				onProgress(span.start, span.start+copied)
-			}
-		}
-		if rerr == io.EOF {
-			break
-		}
 		if rerr != nil {
 			return rerr
 		}
 	}
-	if copied < wantLen {
-		return fmt.Errorf("chunk [%d-%d]: short read %d/%d", span.start, span.end, copied, wantLen)
-	}
-	return nil
 }
 
 // Progress returns the contiguous bytes downloaded from offset 0, the known
@@ -478,7 +774,7 @@ func (b *musicStreamBuffer) fetchSpan(ctx context.Context, f *os.File, span byte
 func (b *musicStreamBuffer) Progress() (written, total int64, done bool) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	return b.written, b.totalSize, b.done
+	return b.written, b.totalSize, b.done && b.err == nil
 }
 
 // ServeProgress writes a tiny JSON payload reporting the server-side download
@@ -499,10 +795,17 @@ func (b *musicStreamBuffer) ServeProgress(w http.ResponseWriter) {
 	_, _ = fmt.Fprintf(w, `{"written":%d,"total":%d,"done":%t,"ratio":%.4f}`, written, total, done, ratio)
 }
 
-// Close cancels any in-flight download and schedules temp file removal once active readers finish.
+// Close decrements this buffer's reference count; when the last owner releases
+// it, any in-flight download is cancelled and temporary (non-cached) files are
+// deleted once active readers finish.
 func (b *musicStreamBuffer) Close() {
 	b.mu.Lock()
 	if b.closed {
+		b.mu.Unlock()
+		return
+	}
+	b.refs--
+	if b.refs > 0 {
 		b.mu.Unlock()
 		return
 	}
@@ -524,7 +827,7 @@ func (b *musicStreamBuffer) cleanupLocked() {
 		_ = b.file.Close()
 		b.file = nil
 	}
-	if b.filePath != "" {
+	if !b.cached && b.filePath != "" {
 		_ = os.Remove(b.filePath)
 		b.filePath = ""
 	}
@@ -682,35 +985,6 @@ func (b *musicStreamBuffer) ServeHTTP(w http.ResponseWriter, r *http.Request) bo
 			return true
 		}
 	}
-}
-
-func parseContentRange(header string) (start, end, total int64, ok bool) {
-	header = strings.TrimSpace(header)
-	if !strings.HasPrefix(header, "bytes ") {
-		return 0, 0, -1, false
-	}
-	spec := strings.TrimSpace(strings.TrimPrefix(header, "bytes "))
-	rng, rawTotal, found := strings.Cut(spec, "/")
-	if !found || rawTotal == "*" {
-		return 0, 0, -1, false
-	}
-	tot, err := strconv.ParseInt(strings.TrimSpace(rawTotal), 10, 64)
-	if err != nil || tot <= 0 {
-		return 0, 0, -1, false
-	}
-	rawStart, rawEnd, found := strings.Cut(strings.TrimSpace(rng), "-")
-	if !found {
-		return 0, 0, -1, false
-	}
-	s, err := strconv.ParseInt(rawStart, 10, 64)
-	if err != nil || s < 0 {
-		return 0, 0, -1, false
-	}
-	e, err := strconv.ParseInt(rawEnd, 10, 64)
-	if err != nil || e < s || e >= tot {
-		return 0, 0, -1, false
-	}
-	return s, e, tot, true
 }
 
 func parseSingleByteRange(header string, total int64) (start, end int64, ok bool) {

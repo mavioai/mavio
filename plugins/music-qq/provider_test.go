@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/base64"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -335,5 +336,60 @@ func TestQQMusicVerifyWeChatHomepageProfile(t *testing.T) {
 	}
 	if got := resp.GetProfile().GetTier(); got != "SVIP" {
 		t.Fatalf("got tier = %q, want SVIP", got)
+	}
+}
+
+func TestQQMusicStreamUsesUrlGetVkeyMediaMidAndHTTPS(t *testing.T) {
+	var sawDetail, sawURLGetVkey atomic.Bool
+	var gotFilename string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/cgi-bin/musicu.fcg" {
+			http.NotFound(w, r)
+			return
+		}
+		var body map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		req0, _ := body["req_0"].(map[string]any)
+		method, _ := req0["method"].(string)
+		switch method {
+		case "get_song_detail_yqq":
+			sawDetail.Store(true)
+			_, _ = w.Write([]byte(`{"code":0,"req_0":{"code":0,"data":{"track_info":{"mid":"song001","file":{"media_mid":"media999"}}}}}`))
+		case "UrlGetVkey":
+			sawURLGetVkey.Store(true)
+			param, _ := req0["param"].(map[string]any)
+			if fns, ok := param["filename"].([]any); ok && len(fns) > 0 {
+				gotFilename, _ = fns[0].(string)
+			}
+			_, _ = w.Write([]byte(`{"code":0,"req_0":{"code":0,"data":{"sip":["http://ws.stream.qqmusic.qq.com/","http://isure.stream.qqmusic.qq.com/"],"midurlinfo":[{"songmid":"song001","wifiurl":"F000song001media999.flac?vkey=ok","purl":"fallback.flac"}]}}}`))
+		default:
+			http.Error(w, "unexpected method "+method, http.StatusBadRequest)
+		}
+	}))
+	defer srv.Close()
+
+	p := newPlugin()
+	p.httpClient = srv.Client()
+	p.cfg.APIBase = srv.URL
+	p.cfg.Cookie = "uin=12345; qm_keyst=key_abc"
+
+	resp, err := p.GetMusicStream(t.Context(), pluginv1.GetMusicStreamRequest_builder{
+		TrackId: proto.String("song001"),
+		Quality: proto.String("lossless"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("GetMusicStream err=%v", err)
+	}
+	if !sawDetail.Load() || !sawURLGetVkey.Load() {
+		t.Fatalf("expected get_song_detail_yqq and UrlGetVkey calls, got detail=%v vkey=%v", sawDetail.Load(), sawURLGetVkey.Load())
+	}
+	if got, want := gotFilename, "F000song001media999.flac"; got != want {
+		t.Fatalf("got filename = %q, want %q", got, want)
+	}
+	if got, want := resp.GetUrl(), "https://isure.stream.qqmusic.qq.com/F000song001media999.flac?vkey=ok"; got != want {
+		t.Fatalf("got url = %q, want %q", got, want)
+	}
+	if got := resp.GetHeaders()["User-Agent"]; got != "Mozilla/5.0" {
+		t.Fatalf("got User-Agent = %q, want Mozilla/5.0", got)
 	}
 }

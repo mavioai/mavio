@@ -593,24 +593,31 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 		ServerName: serverName, SpeechDir: cfg.SpeechDir, FFmpeg: ffmpegPath(cfg.FFmpeg), Activity: activityLog, Logger: log,
 	})
 	defer func() { _ = helper.Close() }()
+	musicPlugins := func() []rpc.MusicDiscoverPlugin {
+		raw := plugs.MusicPlugins()
+		out := make([]rpc.MusicDiscoverPlugin, len(raw))
+		for i, p := range raw {
+			out[i] = rpc.MusicDiscoverPlugin{
+				ID:           p.ID,
+				Name:         p.Name,
+				Discovery:    p.Discovery,
+				MediaSources: p.MediaSources,
+				Lyrics:       p.Lyrics,
+				Platform:     p.Platform,
+			}
+		}
+		return out
+	}
+	musicDiscover := rpc.NewMusicDiscoverService(musicPlugins, db)
+	if cfg.CacheDir != "" {
+		musicDiscover.SetCacheDir(filepath.Join(cfg.CacheDir, "music"), 2<<30)
+	}
+	defer musicDiscover.Close()
 	h, err := httpserver.Handler(httpserver.Options{
 		Assistant: helper, AccountLink: accountLink,
-		MusicPlugins: func() []rpc.MusicDiscoverPlugin {
-			raw := plugs.MusicPlugins()
-			out := make([]rpc.MusicDiscoverPlugin, len(raw))
-			for i, p := range raw {
-				out[i] = rpc.MusicDiscoverPlugin{
-					ID:           p.ID,
-					Name:         p.Name,
-					Discovery:    p.Discovery,
-					MediaSources: p.MediaSources,
-					Lyrics:       p.Lyrics,
-					Platform:     p.Platform,
-				}
-			}
-			return out
-		},
-		Version: cfg.Version, Store: db, Identity: key, Hub: hub, Database: raw.Dialect(), FFmpegVersion: ffmpegVersion, Playbacks: playbacks,
+		MusicPlugins:  musicPlugins,
+		MusicDiscover: musicDiscover,
+		Version:       cfg.Version, Store: db, Identity: key, Hub: hub, Database: raw.Dialect(), FFmpegVersion: ffmpegVersion, Playbacks: playbacks,
 		Images: imageServer, Plugins: plugs, JAVAvailable: plugs.JAVAvailable, Devices: plugs, Containers: deps, Proxies: proxyService, PluginProxyChanged: users.pluginChanged, Refresher: refresher, Storage: classifier, Storages: storages, Remotes: rc.Service(offline, rcDown),
 		Subtitles: subFiles, SubtitleRuntime: subs,
 		Lyrics:   lyrics,

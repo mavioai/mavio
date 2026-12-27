@@ -29,6 +29,7 @@ import {
   MusicStatsService,
   type OnlineMusicPlatform,
   type OnlineMusicTrack,
+  type ResolveOnlineTrackResponse,
   type TrackAnalysis,
 } from "@mavio/proto/mavio/music/v1/music_pb";
 import { PlayQueueService, RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
@@ -280,6 +281,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const browserBufRef = useRef(0);
   const serverBufRef = useRef(0);
   const stopProgressPollRef = useRef<(() => void) | null>(null);
+  const prefetchRef = useRef<{ trackId: string; quality: string; res: ResolveOnlineTrackResponse } | null>(null);
 
   const stopProgressPoll = useCallback(() => {
     if (stopProgressPollRef.current) {
@@ -451,14 +453,20 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         try {
           const prefQual = prefs().music.audioQuality;
           const qualityParam = prefQual === "original" ? "lossless" : prefQual === "high" ? "high" : "standard";
-          const res = await servers.client(MusicDiscoverService, srv).resolveOnlineTrack({
-            pluginId: meta.track.pluginId,
-            externalIdKey: meta.track.externalIdKey,
-            externalId: meta.track.externalId,
-            title: meta.track.title,
-            artist: meta.track.artist,
-            quality: qualityParam,
-          });
+          let res: ResolveOnlineTrackResponse;
+          if (prefetchRef.current?.trackId === track.id && prefetchRef.current.quality === qualityParam) {
+            res = prefetchRef.current.res;
+            prefetchRef.current = null;
+          } else {
+            res = await servers.client(MusicDiscoverService, srv).resolveOnlineTrack({
+              pluginId: meta.track.pluginId,
+              externalIdKey: meta.track.externalIdKey,
+              externalId: meta.track.externalId,
+              title: meta.track.title,
+              artist: meta.track.artist,
+              quality: qualityParam,
+            });
+          }
           if (seq !== loadSeqRef.current) return;
           const updated: OnlineTrackMeta = {
             ...meta,
@@ -1003,6 +1011,81 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       void servers.client(PlayQueueService, stateRef.current.server).clearPlayQueue({ deviceId: "web" }).catch(() => {});
     }
   }, [clockStore, engine, servers, stopProgressPoll]);
+
+  // Prefetch the next track in the queue once the current track is playing
+  // steadily (modeled on mygo-music/internal/player/ahead.go), so skipping or
+  // advancing to the next track starts instantaneously from the warm buffer.
+  useEffect(() => {
+    if (!playing || !server || queue.length <= 1 || shuffle || repeat === RepeatMode.ONE) return;
+    let nextIdx = index + 1;
+    while (nextIdx < queue.length) {
+      const cand = queue[nextIdx]!;
+      const m = isOnlineTrackId(cand.id) ? onlineMetaRef.current[cand.id] : undefined;
+      if (m?.track.unavailable && !m.localItemId && !m.track.localItemId) {
+        nextIdx++;
+        continue;
+      }
+      break;
+    }
+    if (nextIdx >= queue.length) {
+      if (repeat === RepeatMode.ALL && index !== 0) nextIdx = 0;
+      else return;
+    }
+    const nextTrack = queue[nextIdx];
+    if (!nextTrack || !isOnlineTrackId(nextTrack.id)) return;
+    const meta = onlineMetaRef.current[nextTrack.id];
+    if (!meta) return;
+    const prefQual = musicPrefs.audioQuality;
+    const qualityParam = prefQual === "original" ? "lossless" : prefQual === "high" ? "high" : "standard";
+    if (prefetchRef.current?.trackId === nextTrack.id && prefetchRef.current.quality === qualityParam) return;
+
+    let cancelled = false;
+    let started = false;
+    const triggerPrefetch = () => {
+      if (cancelled || started) return;
+      started = true;
+      void servers
+        .client(MusicDiscoverService, server)
+        .resolveOnlineTrack(
+          {
+            pluginId: meta.track.pluginId,
+            externalIdKey: meta.track.externalIdKey,
+            externalId: meta.track.externalId,
+            title: meta.track.title,
+            artist: meta.track.artist,
+            quality: qualityParam,
+          },
+          { headers: { "X-Mavio-Prefetch": "1" } },
+        )
+        .then((res) => {
+          if (cancelled) return;
+          prefetchRef.current = { trackId: nextTrack.id, quality: qualityParam, res };
+        })
+        .catch(() => {});
+    };
+
+    // Wait until the current track has a healthy buffer (>=60%) or 10s have
+    // elapsed so prefetching never competes with the current track's startup.
+    const unsub = clockStore.subscribe(() => {
+      if (clockStore.getSnapshot().bufferedRatio >= 0.6) {
+        unsub();
+        triggerPrefetch();
+      }
+    });
+    if (clockStore.getSnapshot().bufferedRatio >= 0.6) {
+      unsub();
+      triggerPrefetch();
+    }
+    const timer = window.setTimeout(() => {
+      unsub();
+      triggerPrefetch();
+    }, 10_000);
+    return () => {
+      cancelled = true;
+      unsub();
+      window.clearTimeout(timer);
+    };
+  }, [clockStore, index, musicPrefs.audioQuality, playing, queue, repeat, server, shuffle, servers]);
 
   // Pause background music if the user enters the video player screen.
   useEffect(() => {

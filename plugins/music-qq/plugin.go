@@ -478,61 +478,23 @@ func (p *plugin) GetMediaSources(ctx context.Context, req *pluginv1.GetMediaSour
 	if kind := req.GetKind(); kind != pluginv1.MediaKind_MEDIA_KIND_UNSPECIFIED && kind != pluginv1.MediaKind_MEDIA_KIND_TRACK {
 		return &pluginv1.GetMediaSourcesResponse{}, nil
 	}
-	mid := req.GetExternalIds()["qqmusic"]
+	mid := strings.TrimSpace(req.GetExternalIds()["qqmusic"])
 	if mid == "" {
 		return &pluginv1.GetMediaSourcesResponse{}, nil
 	}
-	cred := p.resolvedCred(ctx)
-	uin := cred.UIN
-	if uin == "" {
-		uin = "0"
+	st, err := p.resolveQQStream(ctx, mid, "lossless")
+	if err != nil || st == nil {
+		return &pluginv1.GetMediaSourcesResponse{}, nil
 	}
-	raw, err := p.postMusicu(ctx, map[string]any{
-		"req_0": map[string]any{
-			"module": "vkey.GetVkeyServer",
-			"method": "CgiGetVkey",
-			"param": map[string]any{
-				"guid":      "mavio",
-				"songmid":   []string{mid},
-				"songtype":  []int{0},
-				"uin":       uin,
-				"loginflag": 1,
-				"platform":  "20",
-			},
+	return pluginv1.GetMediaSourcesResponse_builder{
+		Sources: []*pluginv1.RemoteMediaSource{
+			pluginv1.RemoteMediaSource_builder{
+				Id:   proto.String("qq-" + mid),
+				Name: proto.String(st.SourceName),
+				Url:  proto.String(st.URL),
+			}.Build(),
 		},
-	})
-	if err != nil {
-		return &pluginv1.GetMediaSourcesResponse{}, nil
-	}
-	var payload struct {
-		Req0 struct {
-			Data struct {
-				SIP        []string `json:"sip"`
-				MidURLInfo []struct {
-					PURL string `json:"purl"`
-				} `json:"midurlinfo"`
-			} `json:"data"`
-		} `json:"req_0"`
-	}
-	if err := json.Unmarshal(raw, &payload); err != nil {
-		return &pluginv1.GetMediaSourcesResponse{}, nil
-	}
-	var sources []*pluginv1.RemoteMediaSource
-	sip := "https://isure.stream.qqmusic.qq.com/"
-	if len(payload.Req0.Data.SIP) > 0 && payload.Req0.Data.SIP[0] != "" {
-		sip = payload.Req0.Data.SIP[0]
-	}
-	for _, info := range payload.Req0.Data.MidURLInfo {
-		if info.PURL == "" {
-			continue
-		}
-		sources = append(sources, pluginv1.RemoteMediaSource_builder{
-			Id:   proto.String("qq-" + mid),
-			Name: proto.String("QQ Music Stream"),
-			Url:  proto.String(sip + info.PURL),
-		}.Build())
-	}
-	return pluginv1.GetMediaSourcesResponse_builder{Sources: sources}.Build(), nil
+	}.Build(), nil
 }
 
 func parseYear(date string) int {

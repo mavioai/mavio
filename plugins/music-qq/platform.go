@@ -57,10 +57,11 @@ func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabil
 			Stream:          proto.Bool(true),
 			RequestHeaders: []*pluginv1.MusicHeaderRule{
 				pluginv1.MusicHeaderRule_builder{
-					Hosts: []string{"*.stream.qqmusic.qq.com", "stream.qqmusic.qq.com", "*.y.qq.com", "y.qq.com"},
+					Hosts: []string{"*.stream.qqmusic.qq.com", "stream.qqmusic.qq.com", "*.tc.qq.com", "*.y.qq.com", "y.qq.com"},
 					Kinds: []string{"audio"},
 					Headers: map[string]string{
-						"Referer": "https://y.qq.com/",
+						"Referer":    "https://y.qq.com/",
+						"User-Agent": "Mozilla/5.0",
 					},
 				}.Build(),
 			},
@@ -121,6 +122,7 @@ func (p *plugin) postMusicuAuthed(ctx context.Context, body map[string]any) ([]b
 		}
 		if cred.UIN != "" {
 			comm["uin"] = cred.UIN
+			comm["qq"] = cred.UIN
 		}
 		if cred.MusicKey != "" {
 			comm["authst"] = cred.MusicKey
@@ -1542,16 +1544,105 @@ func (p *plugin) LikeMusicComment(ctx context.Context, req *pluginv1.LikeMusicCo
 	return pluginv1.LikeMusicCommentResponse_builder{Liked: proto.Bool(req.GetLike())}.Build(), nil
 }
 
-func (p *plugin) GetMusicStream(ctx context.Context, req *pluginv1.GetMusicStreamRequest) (*pluginv1.GetMusicStreamResponse, error) {
-	mid := strings.TrimSpace(req.GetTrackId())
+type qqResolvedStream struct {
+	URL         string
+	Format      string
+	Quality     string
+	BitrateKbps int32
+	SourceName  string
+	Headers     map[string]string
+}
+
+func (p *plugin) fetchQQMediaMID(ctx context.Context, mid string) string {
+	raw, err := p.postMusicuAuthed(ctx, map[string]any{
+		"req_0": map[string]any{
+			"module": "music.pf_song_detail_svr",
+			"method": "get_song_detail_yqq",
+			"param": map[string]any{
+				"song_type": 0,
+				"song_mid":  mid,
+				"song_id":   "0",
+			},
+		},
+	})
+	if err != nil {
+		return mid
+	}
+	var detail struct {
+		Req0 struct {
+			Data struct {
+				TrackInfo struct {
+					MID         string `json:"mid"`
+					SongMID     string `json:"songmid"`
+					StrMediaMID string `json:"strMediaMid"`
+					MediaMID    string `json:"media_mid"`
+					File        struct {
+						MediaMID string `json:"media_mid"`
+					} `json:"file"`
+				} `json:"track_info"`
+			} `json:"data"`
+		} `json:"req_0"`
+	}
+	if json.Unmarshal(raw, &detail) != nil {
+		return mid
+	}
+	ti := detail.Req0.Data.TrackInfo
+	for _, cand := range []string{ti.File.MediaMID, ti.StrMediaMID, ti.MediaMID} {
+		if c := strings.TrimSpace(cand); c != "" {
+			return c
+		}
+	}
+	return mid
+}
+
+func isQQStreamHost(host string) bool {
+	h := strings.ToLower(strings.TrimSpace(host))
+	return h == "qq.com" || strings.HasSuffix(h, ".qq.com")
+}
+
+func selectQQStreamBase(sips []string) string {
+	const fallback = "https://isure.stream.qqmusic.qq.com/"
+	var httpFallback string
+	for _, raw := range sips {
+		u := strings.TrimSpace(raw)
+		if u == "" || strings.HasPrefix(strings.ToLower(u), "http://ws") {
+			continue
+		}
+		parsed, err := url.Parse(u)
+		if err != nil || !isQQStreamHost(parsed.Hostname()) {
+			continue
+		}
+		if strings.EqualFold(parsed.Scheme, "https") {
+			return u
+		}
+		if strings.EqualFold(parsed.Scheme, "http") {
+			if strings.EqualFold(parsed.Hostname(), "isure.stream.qqmusic.qq.com") {
+				return fallback
+			}
+			if httpFallback == "" {
+				httpFallback = u
+			}
+		}
+	}
+	if httpFallback != "" {
+		return httpFallback
+	}
+	return fallback
+}
+
+func (p *plugin) resolveQQStream(ctx context.Context, mid, wantQuality string) (*qqResolvedStream, error) {
+	mid = strings.TrimSpace(mid)
 	if mid == "" {
 		return nil, connect.NewError(connect.CodeInvalidArgument, "missing track_id")
 	}
 	cred := p.resolvedCred(ctx)
+	hasSession := cred.MusicKey != "" || cred.Cookie != ""
 	uin := cred.UIN
 	if uin == "" {
 		uin = "0"
 	}
+	mediaMID := p.fetchQQMediaMID(ctx, mid)
+	guid := strconv.FormatInt(rand.Int64N(9_000_000_000)+1_000_000_000, 10)
 
 	type qqQualityTier struct {
 		prefix  string
@@ -1566,7 +1657,7 @@ func (p *plugin) GetMusicStream(ctx context.Context, req *pluginv1.GetMusicStrea
 		{prefix: "M500", ext: ".mp3", quality: "standard", bitrate: 128, label: "QQ Music 128k"},
 		{prefix: "", ext: "", quality: "standard", bitrate: 128, label: "QQ Music Stream"},
 	}
-	want := strings.ToLower(strings.TrimSpace(req.GetQuality()))
+	want := strings.ToLower(strings.TrimSpace(wantQuality))
 	startIdx := 0
 	switch want {
 	case "standard":
@@ -1577,62 +1668,116 @@ func (p *plugin) GetMusicStream(ctx context.Context, req *pluginv1.GetMusicStrea
 		startIdx = 0
 	}
 
+	type vkeyCall struct {
+		module string
+		method string
+		authed bool
+	}
+	calls := []vkeyCall{{module: "vkey.GetVkeyServer", method: "CgiGetVkey", authed: false}}
+	if hasSession {
+		calls = []vkeyCall{
+			{module: "music.vkey.GetVkey", method: "UrlGetVkey", authed: true},
+			{module: "vkey.GetVkeyServer", method: "CgiGetVkey", authed: false},
+		}
+	}
+
 	for _, tier := range allTiers[startIdx:] {
-		param := map[string]any{
-			"guid":      "mavio",
-			"songmid":   []string{mid},
-			"songtype":  []int{0},
-			"uin":       uin,
-			"loginflag": 1,
-			"platform":  "20",
-		}
-		if tier.prefix != "" {
-			param["filename"] = []string{tier.prefix + mid + mid + tier.ext}
-		}
-		raw, err := p.postMusicuAuthed(ctx, map[string]any{
-			"req_0": map[string]any{
-				"module": "vkey.GetVkeyServer",
-				"method": "CgiGetVkey",
-				"param":  param,
-			},
-		})
-		if err != nil {
-			continue
-		}
-		var payload struct {
-			Req0 struct {
-				Data struct {
-					SIP        []string `json:"sip"`
-					MidURLInfo []struct {
-						PURL string `json:"purl"`
-					} `json:"midurlinfo"`
-				} `json:"data"`
-			} `json:"req_0"`
-		}
-		if json.Unmarshal(raw, &payload) != nil {
-			continue
-		}
-		sip := "https://isure.stream.qqmusic.qq.com/"
-		if len(payload.Req0.Data.SIP) > 0 && payload.Req0.Data.SIP[0] != "" {
-			sip = payload.Req0.Data.SIP[0]
-		}
-		for _, info := range payload.Req0.Data.MidURLInfo {
-			if info.PURL == "" {
+		for _, call := range calls {
+			param := map[string]any{
+				"guid":     guid,
+				"songmid":  []string{mid},
+				"songtype": []int{0},
+				"uin":      uin,
+			}
+			if call.authed {
+				param["ctx"] = 0
+			} else {
+				param["loginflag"] = 1
+				param["platform"] = "20"
+			}
+			if tier.prefix != "" {
+				param["filename"] = []string{tier.prefix + mid + mediaMID + tier.ext}
+			}
+			raw, err := p.postMusicuAuthed(ctx, map[string]any{
+				"req_0": map[string]any{
+					"module": call.module,
+					"method": call.method,
+					"param":  param,
+				},
+			})
+			if err != nil {
 				continue
 			}
-			format := strings.TrimPrefix(tier.ext, ".")
-			if format == "" {
-				format = "m4a"
+			var payload struct {
+				Req0 struct {
+					Data struct {
+						SIP        []string `json:"sip"`
+						MidURLInfo []struct {
+							SongMID string `json:"songmid"`
+							WifiURL string `json:"wifiurl"`
+							PURL    string `json:"purl"`
+						} `json:"midurlinfo"`
+					} `json:"data"`
+				} `json:"req_0"`
 			}
-			return pluginv1.GetMusicStreamResponse_builder{
-				Url:         proto.String(sip + info.PURL),
-				Format:      proto.String(format),
-				Quality:     proto.String(tier.quality),
-				BitrateKbps: proto.Int32(tier.bitrate),
-				SourceName:  proto.String(tier.label),
-				Headers:     map[string]string{"Referer": "https://y.qq.com/"},
-			}.Build(), nil
+			if json.Unmarshal(raw, &payload) != nil {
+				continue
+			}
+			baseURL, err := url.Parse(selectQQStreamBase(payload.Req0.Data.SIP))
+			if err != nil {
+				continue
+			}
+			for _, info := range payload.Req0.Data.MidURLInfo {
+				if info.SongMID != "" && info.SongMID != mid {
+					continue
+				}
+				rel := strings.TrimSpace(info.WifiURL)
+				if rel == "" {
+					rel = strings.TrimSpace(info.PURL)
+				}
+				if rel == "" {
+					continue
+				}
+				relURL, err := url.Parse(rel)
+				if err != nil {
+					continue
+				}
+				resolved := baseURL.ResolveReference(relURL)
+				if (resolved.Scheme != "http" && resolved.Scheme != "https") || !isQQStreamHost(resolved.Hostname()) {
+					continue
+				}
+				format := strings.TrimPrefix(tier.ext, ".")
+				if format == "" {
+					format = "m4a"
+				}
+				return &qqResolvedStream{
+					URL:         resolved.String(),
+					Format:      format,
+					Quality:     tier.quality,
+					BitrateKbps: tier.bitrate,
+					SourceName:  tier.label,
+					Headers: map[string]string{
+						"Referer":    "https://y.qq.com/",
+						"User-Agent": "Mozilla/5.0",
+					},
+				}, nil
+			}
 		}
 	}
 	return nil, connect.Errorf(connect.CodeNotFound, "no playable stream for %s", mid)
+}
+
+func (p *plugin) GetMusicStream(ctx context.Context, req *pluginv1.GetMusicStreamRequest) (*pluginv1.GetMusicStreamResponse, error) {
+	st, err := p.resolveQQStream(ctx, req.GetTrackId(), req.GetQuality())
+	if err != nil {
+		return nil, err
+	}
+	return pluginv1.GetMusicStreamResponse_builder{
+		Url:         proto.String(st.URL),
+		Format:      proto.String(st.Format),
+		Quality:     proto.String(st.Quality),
+		BitrateKbps: proto.Int32(st.BitrateKbps),
+		SourceName:  proto.String(st.SourceName),
+		Headers:     st.Headers,
+	}.Build(), nil
 }

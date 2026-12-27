@@ -172,6 +172,9 @@ type Options struct {
 	// MusicPlugins returns the ready CATEGORY_MUSIC plugins for online
 	// music discovery, search, lyrics, and streaming; nil disables online music.
 	MusicPlugins func() []rpc.MusicDiscoverPlugin
+	// MusicDiscover overrides the default MusicDiscoverService instance when
+	// the caller manages its cache directory and shutdown lifecycle.
+	MusicDiscover *rpc.MusicDiscoverService
 	// Dev serves the development player at /dev/player.
 	Dev bool
 }
@@ -307,7 +310,10 @@ func Handler(opts Options) (http.Handler, error) {
 	musicv1connect.RegisterMusicLibraryServiceHandler(publicServer, rpc.NewMusicLibraryService(opts.Store))
 	musicv1connect.RegisterFlowServiceHandler(publicServer, rpc.NewFlowService(opts.Store))
 	musicv1connect.RegisterMusicStatsServiceHandler(publicServer, rpc.NewMusicStatsService(opts.Store))
-	musicDiscover := rpc.NewMusicDiscoverService(opts.MusicPlugins, opts.Store)
+	musicDiscover := opts.MusicDiscover
+	if musicDiscover == nil {
+		musicDiscover = rpc.NewMusicDiscoverService(opts.MusicPlugins, opts.Store)
+	}
 	musicv1connect.RegisterMusicDiscoverServiceHandler(publicServer, musicDiscover)
 	users := rpc.NewUserService(opts.Store)
 	users.Activity, users.Requests = opts.Activity, requestSettings

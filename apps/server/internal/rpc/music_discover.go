@@ -3,6 +3,7 @@ package rpc
 import (
 	"context"
 	"crypto/rand"
+	"crypto/tls"
 	"encoding/hex"
 	"io"
 	"log/slog"
@@ -70,10 +71,14 @@ type MusicDiscoverService struct {
 	httpClient *http.Client
 	now        func() time.Time
 
-	mu       sync.Mutex
-	grants   map[string]musicStreamGrant
-	bufOrder []string
-	caps     map[string]cachedPluginCaps
+	mu                sync.Mutex
+	cache             *musicStreamCache
+	grants            map[string]musicStreamGrant
+	bufOrder          []string
+	inFlight          map[string]*musicStreamBuffer // cacheKey -> active download buffer
+	activeUserGrant   map[string]string             // userKey -> active play grant token
+	prefetchUserGrant map[string]string             // userKey -> next-track prefetch grant token
+	caps              map[string]cachedPluginCaps
 }
 
 var _ musicv1connect.MusicDiscoverServiceHandler = (*MusicDiscoverService)(nil)
@@ -83,6 +88,12 @@ var _ musicv1connect.MusicDiscoverServiceHandler = (*MusicDiscoverService)(nil)
 func NewMusicDiscoverService(plugins func() []MusicDiscoverPlugin, store ...core.Store) *MusicDiscoverService {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.ResponseHeaderTimeout = 15 * time.Second
+	// Force HTTP/1.1 for media stream downloads: prevents HTTP/2 from multiplexing
+	// parallel Range workers or next-track prefetches onto a single CDN-throttled
+	// TCP connection (e.g. Tencent Lego Server on isure.stream.qqmusic.qq.com).
+	transport.ForceAttemptHTTP2 = false
+	transport.TLSNextProto = make(map[string]func(authority string, c *tls.Conn) http.RoundTripper)
+	transport.MaxIdleConnsPerHost = 16
 	var st core.Store
 	if len(store) > 0 {
 		st = store[0]
@@ -105,10 +116,25 @@ func NewMusicDiscoverService(plugins func() []MusicDiscoverPlugin, store ...core
 				return nil
 			},
 		},
-		now:    time.Now,
-		grants: make(map[string]musicStreamGrant),
-		caps:   make(map[string]cachedPluginCaps),
+		now:               time.Now,
+		grants:            make(map[string]musicStreamGrant),
+		inFlight:          make(map[string]*musicStreamBuffer),
+		activeUserGrant:   make(map[string]string),
+		prefetchUserGrant: make(map[string]string),
+		caps:              make(map[string]cachedPluginCaps),
 	}
+}
+
+// SetCacheDir enables the persistent LRU audio stream cache (modeled on
+// mygo-music) in dir with a limitBytes budget (default 2 GiB when <= 0).
+func (s *MusicDiscoverService) SetCacheDir(dir string, limitBytes int64) {
+	if limitBytes <= 0 {
+		limitBytes = defaultMusicCacheLimit
+	}
+	cache := newMusicStreamCache(dir, limitBytes)
+	s.mu.Lock()
+	s.cache = cache
+	s.mu.Unlock()
 }
 
 // Close cancels any active online audio download buffers and removes their temp files.
@@ -121,6 +147,9 @@ func (s *MusicDiscoverService) Close() {
 		}
 	}
 	clear(s.grants)
+	clear(s.inFlight)
+	clear(s.activeUserGrant)
+	clear(s.prefetchUserGrant)
 	s.bufOrder = nil
 	s.mu.Unlock()
 	for _, b := range bufs {
@@ -1011,15 +1040,26 @@ func (s *MusicDiscoverService) LikeOnlineComment(ctx context.Context, req *music
 // ResolveOnlineTrack resolves a playable audio stream URL (minting a proxied
 // /music/stream/<token> grant) and fetches synced lyrics in parallel.
 func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musicv1.ResolveOnlineTrackRequest) (*musicv1.ResolveOnlineTrackResponse, error) {
-	if _, err := principal(ctx); err != nil {
+	p, err := principal(ctx)
+	if err != nil {
 		return nil, err
 	}
+	userKey := p.User.ID.String()
+	if userKey == "" {
+		userKey = "anon"
+	}
+	isPrefetch := false
+	if info, ok := connect.CallInfoForServerContext(ctx); ok {
+		isPrefetch = strings.TrimSpace(info.RequestHeader().Get("X-Mavio-Prefetch")) == "1"
+	}
+
 	pluginID := strings.TrimSpace(req.GetPluginId())
 	extKey := strings.TrimSpace(req.GetExternalIdKey())
 	extID := strings.TrimSpace(req.GetExternalId())
 	title := strings.TrimSpace(req.GetTitle())
 	artist := strings.TrimSpace(req.GetArtist())
 	quality := strings.TrimSpace(req.GetQuality())
+	cacheKey := musicCacheKey(pluginID, extKey, extID, quality)
 
 	type resolvedStream struct {
 		url         string
@@ -1027,6 +1067,7 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 		quality     string
 		bitrateKbps int32
 		headers     map[string]string
+		reusedBuf   *musicStreamBuffer
 	}
 	var (
 		stream     resolvedStream
@@ -1034,12 +1075,31 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 		localID    string
 	)
 
+	// Fast path: reuse an already in-flight buffer (e.g. from next-track prefetch)
+	// or a completed entry in the persistent LRU disk cache with zero upstream call.
+	var cachedBuf *musicStreamBuffer
+	if cacheKey != "" {
+		if buf := s.acquireExistingBuffer(cacheKey); buf != nil {
+			cachedBuf = buf
+		}
+	}
+
 	var g errgroup.Group
-	g.Go(func() error {
-		u, name, qual, br, hdrs := s.resolveStreamURL(ctx, pluginID, extKey, extID, title, artist, quality)
-		stream = resolvedStream{url: u, sourceName: name, quality: qual, bitrateKbps: br, headers: hdrs}
-		return nil
-	})
+	if cachedBuf != nil {
+		meta := cachedBuf.MetaSeed()
+		stream = resolvedStream{
+			sourceName:  meta.SourceName,
+			quality:     meta.Quality,
+			bitrateKbps: meta.BitrateKbps,
+			reusedBuf:   cachedBuf,
+		}
+	} else {
+		g.Go(func() error {
+			u, name, qual, br, hdrs := s.resolveStreamURL(ctx, pluginID, extKey, extID, title, artist, quality)
+			stream = resolvedStream{url: u, sourceName: name, quality: qual, bitrateKbps: br, headers: hdrs}
+			return nil
+		})
+	}
 	g.Go(func() error {
 		lyricsResp = s.resolveLyrics(ctx, pluginID, extID, title, artist)
 		return nil
@@ -1050,12 +1110,20 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 	})
 	_ = g.Wait()
 
-	if stream.url == "" && localID == "" {
+	if stream.reusedBuf == nil && stream.url == "" && localID == "" {
 		return nil, connect.Errorf(connect.CodeNotFound, "no playable audio stream found for %q", title)
 	}
 	var streamPath string
-	if stream.url != "" {
-		token := s.mintGrant(ctx, stream.url, stream.headers)
+	if stream.reusedBuf != nil {
+		token := s.registerBufferGrant(userKey, isPrefetch, stream.reusedBuf, "", nil)
+		streamPath = MusicStreamPrefix + token
+	} else if stream.url != "" {
+		metaSeed := cachedMusicMeta{
+			SourceName:  stream.sourceName,
+			Quality:     stream.quality,
+			BitrateKbps: stream.bitrateKbps,
+		}
+		token := s.mintGrant(ctx, userKey, isPrefetch, cacheKey, metaSeed, stream.url, stream.headers)
 		streamPath = MusicStreamPrefix + token
 	}
 	return musicv1.ResolveOnlineTrackResponse_builder{
@@ -1365,11 +1433,34 @@ func musicHostMatches(host string, patterns []string) bool {
 	return false
 }
 
-func (s *MusicDiscoverService) mintGrant(ctx context.Context, targetURL string, extraHeaders map[string]string) string {
-	var raw [24]byte
-	_, _ = rand.Read(raw[:])
-	token := hex.EncodeToString(raw[:])
+func (s *MusicDiscoverService) acquireExistingBuffer(cacheKey string) *musicStreamBuffer {
+	s.mu.Lock()
+	if buf, ok := s.inFlight[cacheKey]; ok && buf.Retain() {
+		s.mu.Unlock()
+		return buf
+	}
+	cache := s.cache
+	s.mu.Unlock()
 
+	if cache != nil {
+		if path, meta, ok := cache.Lookup(cacheKey); ok {
+			if buf, err := newCachedMusicStreamBuffer(path, meta); err == nil {
+				return buf
+			}
+		}
+	}
+	return nil
+}
+
+func (s *MusicDiscoverService) mintGrant(
+	ctx context.Context,
+	userKey string,
+	isPrefetch bool,
+	cacheKey string,
+	metaSeed cachedMusicMeta,
+	targetURL string,
+	extraHeaders map[string]string,
+) string {
 	mergedHeaders := s.headersForStreamURL(ctx, targetURL)
 	if len(extraHeaders) > 0 {
 		if mergedHeaders == nil {
@@ -1382,11 +1473,53 @@ func (s *MusicDiscoverService) mintGrant(ctx context.Context, targetURL string, 
 		}
 	}
 
-	now := s.now()
-	buf := newMusicStreamBuffer(s.httpClient, targetURL, musicDefaultProxyUA, mergedHeaders)
+	s.mu.Lock()
+	cache := s.cache
+	s.mu.Unlock()
+
+	var buf *musicStreamBuffer
+	buf = newMusicStreamBuffer(
+		s.httpClient,
+		targetURL,
+		musicDefaultProxyUA,
+		mergedHeaders,
+		cache,
+		cacheKey,
+		metaSeed,
+		func() {
+			if cacheKey == "" {
+				return
+			}
+			s.mu.Lock()
+			if s.inFlight[cacheKey] == buf {
+				delete(s.inFlight, cacheKey)
+			}
+			s.mu.Unlock()
+		},
+	)
+	if cacheKey != "" {
+		s.mu.Lock()
+		s.inFlight[cacheKey] = buf
+		s.mu.Unlock()
+	}
 	// Start pre-warming the audio stream immediately so bytes are already
 	// buffered by the time the browser opens /music/stream/<token>.
 	buf.Start()
+	return s.registerBufferGrant(userKey, isPrefetch, buf, targetURL, mergedHeaders)
+}
+
+func (s *MusicDiscoverService) registerBufferGrant(
+	userKey string,
+	isPrefetch bool,
+	buf *musicStreamBuffer,
+	targetURL string,
+	mergedHeaders map[string]string,
+) string {
+	var raw [24]byte
+	_, _ = rand.Read(raw[:])
+	token := hex.EncodeToString(raw[:])
+
+	now := s.now()
 	grant := musicStreamGrant{
 		targetURL: targetURL,
 		userAgent: musicDefaultProxyUA,
@@ -1395,28 +1528,64 @@ func (s *MusicDiscoverService) mintGrant(ctx context.Context, targetURL string, 
 		expiresAt: now.Add(musicStreamGrantTTL),
 	}
 
+	var toCancel []*musicStreamBuffer
+	var toClose []*musicStreamBuffer
+
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	if len(s.grants) >= maxMusicStreamGrantsMap {
 		for k, g := range s.grants {
 			if now.After(g.expiresAt) {
 				if g.buffer != nil {
-					g.buffer.Close()
+					toClose = append(toClose, g.buffer)
 				}
 				delete(s.grants, k)
 			}
 		}
 	}
+
+	// Cancel-on-skip: stop abandoned incomplete downloads for this user so rapid
+	// skipping never piles up concurrent upstream transfers. Already-completed
+	// buffers remain untouched in LRU / disk cache.
+	if isPrefetch {
+		if prevTok := s.prefetchUserGrant[userKey]; prevTok != "" {
+			if prev, ok := s.grants[prevTok]; ok && prev.buffer != nil && prev.buffer != buf && !prev.buffer.IsDone() {
+				toCancel = append(toCancel, prev.buffer)
+			}
+		}
+		s.prefetchUserGrant[userKey] = token
+	} else {
+		if prevTok := s.activeUserGrant[userKey]; prevTok != "" {
+			if prev, ok := s.grants[prevTok]; ok && prev.buffer != nil && prev.buffer != buf && !prev.buffer.IsDone() {
+				toCancel = append(toCancel, prev.buffer)
+			}
+		}
+		if prefTok := s.prefetchUserGrant[userKey]; prefTok != "" {
+			if pref, ok := s.grants[prefTok]; ok && pref.buffer != nil && pref.buffer != buf && !pref.buffer.IsDone() {
+				toCancel = append(toCancel, pref.buffer)
+			}
+			delete(s.prefetchUserGrant, userKey)
+		}
+		s.activeUserGrant[userKey] = token
+	}
+
 	s.grants[token] = grant
 	s.bufOrder = append(s.bufOrder, token)
 	for len(s.bufOrder) > maxBufferedMusicStreams {
 		evict := s.bufOrder[0]
 		s.bufOrder = s.bufOrder[1:]
 		if old, ok := s.grants[evict]; ok && old.buffer != nil {
-			old.buffer.Close()
+			toClose = append(toClose, old.buffer)
 			old.buffer = nil
 			s.grants[evict] = old
 		}
+	}
+	s.mu.Unlock()
+
+	for _, b := range toCancel {
+		b.CancelDownload()
+	}
+	for _, b := range toClose {
+		b.Close()
 	}
 	return token
 }
