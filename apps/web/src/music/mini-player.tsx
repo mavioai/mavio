@@ -5,6 +5,7 @@
 import { formatTrackTime } from "@mavio/client-ts";
 import { RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
@@ -45,7 +46,9 @@ export function MiniPlayer() {
     clearQueue,
   } = useMusicPlayer();
   const { positionMs, durationMs, bufferedRatio, buffering } = useMusicClock();
+  const [scrubPreviewMs, setScrubPreviewMs] = useState<number | null>(null);
   const isBuffering = resolving || buffering;
+  const shownPosMs = scrubPreviewMs ?? positionMs;
 
   if (!current || !server) return null;
 
@@ -99,53 +102,59 @@ export function MiniPlayer() {
       className="fixed inset-x-0 bottom-0 z-40 h-[82px] border-t border-border/70 bg-surface-overlay/88 backdrop-blur-2xl supports-[backdrop-filter]:bg-surface-overlay/78"
     >
       <div className="mx-auto flex h-full max-w-[1680px] items-center gap-5 px-5">
-        {/* Left: Cover (with hover upward chevron) + Title / Artist (or Buffering/Error) + Heart */}
-        <div className="flex min-w-[150px] flex-1 basis-0 items-center gap-3 overflow-hidden">
-          <button
-            type="button"
+        {/* Left: Whole song block opens Now Playing and reveals cover chevron on hover (mygo-music ui_player.go) */}
+        <div className="flex min-w-[150px] flex-1 basis-0 items-center gap-2 overflow-hidden">
+          <div
+            role="button"
+            tabIndex={0}
             onClick={() => openNowPlaying()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                openNowPlaying();
+              }
+            }}
             aria-label={t("music.openFullPlayer")}
-            className="group relative size-12 shrink-0 overflow-hidden rounded-[8px] bg-fill shadow-[0_2px_8px_rgba(0,0,0,0.22)] transition-transform duration-200 hover:scale-[1.03]"
+            className="group flex min-w-0 shrink cursor-pointer items-center gap-3 rounded-xl py-1 pr-2 text-left outline-none"
           >
-            <Artwork src={coverUrl} alt={current.name} icon="music" className="size-12 rounded-[8px]" />
-            <span className="absolute inset-0 flex items-center justify-center bg-black/38 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" className="size-4.5">
-                <path d="M5 12.5 10 7.5l5 5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-          </button>
-
-          <div className="min-w-0 shrink">
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => openNowPlaying()}
-                className="truncate text-left text-[13.5px] leading-snug font-semibold text-on-background hover:underline"
-              >
-                {current.name}
-              </button>
-              {activeStation && (
-                <span className="hidden shrink-0 rounded-full bg-accent/14 px-2 py-0.5 text-[10px] font-bold text-accent-text xl:inline">
-                  FM
-                </span>
-              )}
+            <div className="relative size-12 shrink-0 overflow-hidden rounded-[8px] bg-fill shadow-[0_2px_8px_rgba(0,0,0,0.22)] transition-transform duration-200 group-hover:scale-[1.03]">
+              <Artwork src={coverUrl} alt={current.name} icon="music" className="size-12 rounded-[8px]" />
+              <span className="absolute inset-0 flex items-center justify-center bg-black/38 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" className="size-4.5">
+                  <path d="M5 12.5 10 7.5l5 5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
             </div>
-            <div className="mt-0.5 truncate text-[12px] leading-snug">
-              {isBuffering ? (
-                <span className="text-text-secondary">{t("music.buffering")}</span>
-              ) : error ? (
-                <span className="text-accent-text">{error}</span>
-              ) : isOnline && meta?.track.artistId ? (
-                <Link
-                  to="/music/artist/$pluginId/$artistId"
-                  params={{ pluginId: meta.track.pluginId, artistId: meta.track.artistId }}
-                  className="text-text-secondary transition-colors hover:text-on-background hover:underline"
-                >
-                  {artistText || current.albumName || t("music.title")}
-                </Link>
-              ) : (
-                <span className="text-text-secondary">{artistText || current.albumName || t("music.title")}</span>
-              )}
+
+            <div className="min-w-0 shrink">
+              <div className="flex items-center gap-1.5">
+                <span className="truncate text-[13.5px] leading-snug font-semibold text-on-background group-hover:underline">
+                  {current.name}
+                </span>
+                {activeStation && (
+                  <span className="hidden shrink-0 rounded-full bg-accent/14 px-2 py-0.5 text-[10px] font-bold text-accent-text xl:inline">
+                    FM
+                  </span>
+                )}
+              </div>
+              <div className="mt-0.5 truncate text-[12px] leading-snug">
+                {isBuffering ? (
+                  <span className="text-text-secondary">{t("music.buffering")}</span>
+                ) : error ? (
+                  <span className="text-accent-text">{error}</span>
+                ) : isOnline && meta?.track.artistId ? (
+                  <Link
+                    to="/music/artist/$pluginId/$artistId"
+                    params={{ pluginId: meta.track.pluginId, artistId: meta.track.artistId }}
+                    onClick={(e) => e.stopPropagation()}
+                    className="text-text-secondary transition-colors hover:text-on-background hover:underline"
+                  >
+                    {artistText || current.albumName || t("music.title")}
+                  </Link>
+                ) : (
+                  <span className="text-text-secondary">{artistText || current.albumName || t("music.title")}</span>
+                )}
+              </div>
             </div>
           </div>
 
@@ -217,7 +226,7 @@ export function MiniPlayer() {
 
           <div className="-mt-0.5 flex items-center gap-2.5">
             <span className="w-9 shrink-0 text-right text-[10.5px] text-text-tertiary tabular-nums">
-              {formatTrackTime(positionMs)}
+              {formatTrackTime(shownPosMs)}
             </span>
             <div className="min-w-0 flex-1">
               <CometScrubber
@@ -227,6 +236,8 @@ export function MiniPlayer() {
                 playing={playing}
                 loading={isBuffering}
                 onSeek={seek}
+                onScrubPreview={setScrubPreviewMs}
+                showHoverBubble={false}
                 engine={engine}
                 trackColor="var(--color-fill)"
                 bufferColor="color-mix(in srgb, var(--color-on-background) 26%, transparent)"

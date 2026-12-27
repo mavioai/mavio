@@ -1,17 +1,20 @@
 // Full-Screen Now Playing overlay modeled comprehensively after mygo-music/internal/app/ui_nowplaying.go:
 // - Living cover-tinted Ambient Fog WebGL backdrop (with smooth song-to-song crossfade)
-// - Auto-revealing top bar (centered down chevron + Escape + drag-down to dismiss) and floating pill tabs
+// - Velocity-aware pull-down to dismiss with card shrink & rounded corners + Escape + 1..5 tab shortcuts
+// - True auto-revealing top chevron & minimal pill tabs (fading cleanly to 0% when pointer leaves or idles)
 // - Three full-viewport layouts:
-//   1. Standard Split: Tactile 3D Cover / Vinyl Turntable / Cassette Deck + Comet Scrubber + Lossless badge
-//      paired with borderless oversized Lyrics / Up Next / Comments / Similar By Ear floating on the backdrop
-//   2. Full-Screen Stage: Folia-inspired Flow / Steps / Tilt visualizers + Sparks + Interlude + slim Stage Bar
-//   3. Cover Wall: Breathing hero cover + live lyric over a frosted full-bleed queue cover wall + slim Stage Bar
+//   1. Standard Split: Tactile 3D Cover / Position-Synced Vinyl / Handwritten Cassette + Song Action Menu (•••)
+//      + Comet Scrubber (with live drag preview) + Golden Lossless badge + SlimVolumeSlider
+//      paired with borderless Lyrics (smooth word-by-word karaoke + manual-scroll lock + Quiet Hot Comments),
+//      auto-scrolling Up Next Queue (with durations & hover remove), Comments (with relative timestamps & skeletons),
+//      and Similar By Ear.
+//   2. Full-Screen Stage: Folia-inspired Flow / Steps / Tilt visualizers + Sparks + Quiet Hot Comments + slim Stage Bar
+//   3. Cover Wall: Breathing hero cover + live lyric over a swaying queue cover wall + slim Stage Bar
 import { durationMs as pbDurationMs } from "@bufbuild/protobuf/wkt";
 import {
   formatTrackTime,
   isUnauthenticated,
   lyricLineAt,
-  lyricSungLength,
   sizedMusicCover,
   useFindSimilarByEar,
   useLikeOnlineComment,
@@ -20,18 +23,21 @@ import {
   useOnlineTrackComments,
   usePostOnlineComment,
 } from "@mavio/client-ts";
+import type { LyricLine } from "@mavio/proto/mavio/library/v1/item_pb";
+import type { OnlineTrackComment } from "@mavio/proto/mavio/music/v1/music_pb";
 import { RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { type CoverStyle, setMusicPrefs, type StageStyle, usePrefs } from "../prefs.ts";
 import { Artwork } from "../ui.tsx";
 import { AmbientBackdrop, luminousAccent, mixRgb, rgbCss, useCoverTint } from "./ambient-backdrop.tsx";
-import { CometScrubber } from "./comet-scrubber.tsx";
+import { CometScrubber, SlimVolumeSlider } from "./comet-scrubber.tsx";
 import { CoverWallPane } from "./cover-wall.tsx";
 import { isOnlineTrackId, type NowPlayingPane, useMusicClock, useMusicPlayer } from "./music-context.tsx";
+import { activeQuietComment, QuietHotCommentCard } from "./quiet-comment.tsx";
 import { StageLyricsView } from "./stage-lyrics.tsx";
 import { TactileCover } from "./tactile-cover.tsx";
 
@@ -41,6 +47,15 @@ function formatShortCount(n: number): string {
   if (n >= 10_000) return `${(n / 10_000).toFixed(1)}万`;
   if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
   return String(n);
+}
+
+function formatRelativeTime(ms: number): string {
+  const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+  if (diffSec < 60) return "刚刚";
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)} 分钟前`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} 小时前`;
+  if (diffSec < 86400 * 30) return `${Math.floor(diffSec / 86400)} 天前`;
+  return new Date(ms).toLocaleDateString();
 }
 
 export function FullPlayer() {
@@ -74,6 +89,7 @@ export function FullPlayer() {
     setVolume,
     toggleMute,
     jumpTo,
+    removeAt,
     setViewMode,
     setNowPlayingPane,
     startSongRadio,
@@ -92,10 +108,14 @@ export function FullPlayer() {
   const [closing, setClosing] = useState(false);
   const [pullY, setPullY] = useState(0);
   const [chromeVisible, setChromeVisible] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrubPreviewMs, setScrubPreviewMs] = useState<number | null>(null);
   const [commentText, setCommentText] = useState("");
   const [likedComments, setLikedComments] = useState<Record<string, boolean>>({});
-  const pullStartRef = useRef<number | null>(null);
+  const pullRef = useRef<{ startY: number; samples: { t: number; y: number }[] } | null>(null);
   const idleTimerRef = useRef<number | null>(null);
+  const menuWrapRef = useRef<HTMLDivElement>(null);
+  const activeQueueRowRef = useRef<HTMLLIElement>(null);
 
   // Trigger smooth spring entrance on mount.
   useEffect(() => {
@@ -103,33 +123,34 @@ export function FullPlayer() {
     return () => cancelAnimationFrame(id);
   }, []);
 
-  const dismiss = () => {
+  const dismiss = useCallback(() => {
     if (closing) return;
     setClosing(true);
     window.setTimeout(() => setViewMode("bar"), 280);
-  };
+  }, [closing, setViewMode]);
 
-  // Close on Escape key.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") dismiss();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [closing]);
-
-  // Auto-reveal top chevron & tabs on pointer motion (mygo-music reveal()).
-  const bumpChrome = () => {
+  // Auto-reveal top chevron & tabs on pointer motion, fading cleanly to 0% when idle or pointer leaves.
+  const bumpChrome = useCallback(() => {
     setChromeVisible(true);
     if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
-    idleTimerRef.current = window.setTimeout(() => setChromeVisible(false), 3800);
-  };
+    idleTimerRef.current = window.setTimeout(() => setChromeVisible(false), 3200);
+  }, []);
+
   useEffect(() => {
     return () => {
       if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
     };
   }, []);
+
+  // Dismiss song action popover on outside click.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (!menuWrapRef.current?.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [menuOpen]);
 
   const isOnline = isOnlineTrackId(current?.id);
   const meta = isOnline && current ? onlineMeta[current.id] : undefined;
@@ -153,17 +174,6 @@ export function FullPlayer() {
     canComments && !!current,
   );
 
-  if (!current || !server) return null;
-
-  const artists = (current.artists.length ? current.artists : current.albumArtists).join(", ");
-  const progress = durationMs > 0 ? Math.max(0, Math.min(1, positionMs / durationMs)) : 0;
-  const remainingMs = Math.max(0, durationMs - positionMs);
-  const isLossless =
-    meta?.quality === "lossless" ||
-    meta?.quality === "hires" ||
-    !!meta?.localItemId ||
-    (!isOnline && !!current);
-
   const tabs: { id: NowPlayingPane; label: string; count?: number }[] = [
     { id: "lyrics", label: t("music.lyrics") },
     { id: "stage", label: t("music.paneStage") },
@@ -173,17 +183,85 @@ export function FullPlayer() {
     ...(!isOnline ? [{ id: "similar" as const, label: t("music.byEarTitle") }] : []),
   ];
   const activePane: NowPlayingPane = tabs.some((x) => x.id === nowPlayingPane) ? nowPlayingPane : "lyrics";
-  const isFullViewportPane = activePane === "stage" || activePane === "wall";
 
-  const effectiveVol = muted ? 0 : volume;
+  // Escape to close; 1..6 (or Cmd/Ctrl + 1..6) to switch Now Playing panes (mygo-music ui_main.go).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (menuOpen) setMenuOpen(false);
+        else dismiss();
+        return;
+      }
+      const target = e.target;
+      if (target instanceof HTMLElement && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      const num = Number(e.key);
+      if (num >= 1 && num <= tabs.length && !e.altKey) {
+        e.preventDefault();
+        setNowPlayingPane(tabs[num - 1]!.id);
+        bumpChrome();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [bumpChrome, dismiss, menuOpen, setNowPlayingPane, tabs]);
+
+  // Auto-scroll active track into view when opening the Queue pane (mygo-music queuePane).
+  useEffect(() => {
+    if (activePane !== "queue") return;
+    activeQueueRowRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [activePane, index]);
+
+  if (!current || !server) return null;
+
+  const artists = (current.artists.length ? current.artists : current.albumArtists).join(", ");
+  const shownPosMs = scrubPreviewMs ?? positionMs;
+  const progress = durationMs > 0 ? Math.max(0, Math.min(1, shownPosMs / durationMs)) : 0;
+  const remainingMs = Math.max(0, durationMs - shownPosMs);
+  const isLossless =
+    meta?.quality === "lossless" ||
+    meta?.quality === "hires" ||
+    !!meta?.localItemId ||
+    (!isOnline && !!current);
+
+  const isFullViewportPane = activePane === "stage" || activePane === "wall";
+  const vh = typeof window !== "undefined" ? Math.max(1, window.innerHeight) : 900;
+  const pulledFrac = Math.min(1, Math.max(0, pullY / vh));
+  const pullScale = pullY > 0 ? 1 - 0.1 * pulledFrac : 1;
+  const pullRadius = pullY > 0 ? Math.min(28, (pullY / 120) * 28) : 0;
   const translateY = closing ? "100%" : mounted ? `${pullY}px` : "100%";
+
+  const finishPull = () => {
+    const p = pullRef.current;
+    if (!p) return;
+    pullRef.current = null;
+    let vy = 0;
+    if (p.samples.length >= 2) {
+      const last = p.samples[p.samples.length - 1]!;
+      const first = p.samples[0]!;
+      const dt = (last.t - first.t) / 1000;
+      if (dt > 0.005) vy = (last.y - first.y) / dt;
+    }
+    if (pullY > vh * 0.2 || (pullY > 28 && vy > 700)) {
+      dismiss();
+    } else {
+      setPullY(0);
+    }
+  };
 
   return (
     <div
       onPointerMove={bumpChrome}
+      onPointerLeave={() => {
+        if (!menuOpen) setChromeVisible(false);
+      }}
       style={{
-        transform: `translate3d(0, ${translateY}, 0)`,
-        transition: pullStartRef.current !== null ? "none" : "transform 340ms cubic-bezier(0.22, 1, 0.36, 1)",
+        transform: `translate3d(0, ${translateY}, 0) scale(${pullScale})`,
+        borderRadius: `${pullRadius}px`,
+        transformOrigin: "50% 0%",
+        transition:
+          pullRef.current !== null
+            ? "none"
+            : "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), border-radius 240ms ease",
       }}
       className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#0b0b0d] text-white"
     >
@@ -196,28 +274,23 @@ export function FullPlayer() {
         engine={engine}
       />
 
-      {/* Top dismiss strip (supports drag-down to dismiss & centered down chevron) */}
+      {/* Top dismiss strip (supports velocity-aware pull-down & auto-hiding centered down chevron) */}
       <header
         onPointerDown={(e) => {
           if ((e.target as HTMLElement).closest("button")) return;
           e.currentTarget.setPointerCapture(e.pointerId);
-          pullStartRef.current = e.clientY;
+          pullRef.current = { startY: e.clientY, samples: [{ t: performance.now(), y: e.clientY }] };
         }}
         onPointerMove={(e) => {
-          if (pullStartRef.current === null) return;
-          const dy = Math.max(0, e.clientY - pullStartRef.current);
+          const p = pullRef.current;
+          if (!p) return;
+          const dy = Math.max(0, e.clientY - p.startY);
+          p.samples.push({ t: performance.now(), y: e.clientY });
+          if (p.samples.length > 6) p.samples.shift();
           setPullY(dy);
         }}
-        onPointerUp={() => {
-          if (pullStartRef.current === null) return;
-          pullStartRef.current = null;
-          if (pullY > 140) dismiss();
-          else setPullY(0);
-        }}
-        onPointerCancel={() => {
-          pullStartRef.current = null;
-          setPullY(0);
-        }}
+        onPointerUp={finishPull}
+        onPointerCancel={finishPull}
         className="relative z-20 flex h-11 shrink-0 cursor-grab items-center justify-center active:cursor-grabbing"
       >
         <button
@@ -225,7 +298,7 @@ export function FullPlayer() {
           onClick={dismiss}
           aria-label={t("action.close")}
           className={`flex h-8 w-14 items-center justify-center rounded-full text-white/75 transition-all duration-200 hover:bg-white/10 hover:text-white ${
-            chromeVisible ? "opacity-100" : "opacity-35 hover:opacity-100"
+            chromeVisible ? "opacity-100" : "opacity-0 hover:opacity-100"
           }`}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="size-5.5">
@@ -234,14 +307,14 @@ export function FullPlayer() {
         </button>
       </header>
 
-      {/* Floating Pill Tabs Row — aligned with cover left edge (mygo-music npTabsRow) */}
+      {/* Floating Pill Tabs Row — cleanly fades to 0% when pointer leaves/idles (mygo-music reveal()) */}
       <div
         className={`relative z-20 mx-auto flex w-full max-w-[1280px] shrink-0 flex-wrap items-center justify-between gap-3 px-6 pb-2 transition-opacity duration-200 sm:px-14 ${
-          chromeVisible ? "opacity-100" : "opacity-30 hover:opacity-100"
+          chromeVisible || menuOpen ? "opacity-100" : "opacity-0 hover:opacity-100"
         }`}
       >
         <div role="tablist" className="flex flex-wrap items-center gap-1.5">
-          {tabs.map((tab) => {
+          {tabs.map((tab, idx) => {
             const selected = activePane === tab.id;
             return (
               <button
@@ -249,6 +322,7 @@ export function FullPlayer() {
                 type="button"
                 role="tab"
                 aria-selected={selected}
+                title={`${tab.label} (${idx + 1})`}
                 onClick={() => setNowPlayingPane(tab.id)}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
                   selected ? "bg-white/15 text-white" : "text-white/55 hover:bg-white/8 hover:text-white/85"
@@ -263,7 +337,7 @@ export function FullPlayer() {
           })}
         </div>
 
-        {/* Right contextual controls: Stage Style / Cover Style / Fog toggle */}
+        {/* Minimal contextual pill: Stage Styles + Sparks only in Stage mode; compact Deck Style switcher in Split mode */}
         <div className="flex flex-wrap items-center gap-1.5">
           {activePane === "stage" ? (
             <>
@@ -319,17 +393,6 @@ export function FullPlayer() {
               ))}
             </div>
           ) : null}
-
-          <button
-            type="button"
-            onClick={() => setMusicPrefs({ fogBackdrop: !mp.fogBackdrop })}
-            title={t("music.fogBackdrop")}
-            className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-              mp.fogBackdrop ? "bg-white/18 text-white" : "bg-white/8 text-white/50 hover:text-white"
-            }`}
-          >
-            {t("music.fogBackdrop")}
-          </button>
         </div>
       </div>
 
@@ -339,9 +402,12 @@ export function FullPlayer() {
           {activePane === "stage" ? (
             <StageLyricsView
               positionMs={positionMs}
+              durationMs={durationMs}
               accent={accent}
               stageStyle={mp.stageStyle}
               sparks={mp.stageSparks}
+              comments={comments.data?.comments}
+              onOpenComments={canComments ? () => setNowPlayingPane("comments") : undefined}
             />
           ) : (
             <CoverWallPane positionMs={positionMs} accent={accent} />
@@ -356,6 +422,7 @@ export function FullPlayer() {
               playing={playing}
               loading={isBuffering}
               onSeek={seek}
+              onScrubPreview={setScrubPreviewMs}
               engine={engine}
               trackColor="rgba(255,255,255,0.16)"
               bufferColor="rgba(255,255,255,0.34)"
@@ -431,23 +498,24 @@ export function FullPlayer() {
               </div>
 
               <div className="hidden flex-1 basis-0 justify-end text-xs text-white/55 tabular-nums sm:flex">
-                {formatTrackTime(positionMs)} / {formatTrackTime(durationMs)}
+                {formatTrackTime(shownPosMs)} / {formatTrackTime(durationMs)}
               </div>
             </div>
           </div>
         </div>
       ) : (
-        /* Standard Split Layout (mygo-music ui_nowplaying.go):
-           Left column = Tactile Cover + Metadata + Comet Scrubber + Lossless badge + Transport + Volume
-           Right column = Borderless Lyrics / Up Next / Comments / Similar floating directly over ambient backdrop */
+        /* Standard Split Layout (mygo-music ui_nowplaying.go) */
         <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1280px] flex-1 flex-col gap-10 overflow-y-auto px-6 pt-3 pb-10 sm:px-14 lg:flex-row lg:items-stretch lg:gap-16 lg:overflow-hidden">
           {/* Left Column */}
           <div className="mx-auto flex w-full max-w-[420px] shrink-0 flex-col justify-center lg:mx-0 lg:w-[clamp(290px,34vw,420px)]">
             <TactileCover
+              trackKey={current.id}
+              trackIndex={index}
               coverUrl={coverUrl}
               title={current.name}
               artist={artists}
               playing={playing}
+              positionMs={shownPosMs}
               progress={progress}
               tint={tint}
               styleMode={mp.coverStyle}
@@ -455,9 +523,9 @@ export function FullPlayer() {
               onPrev={prev}
             />
 
-            {/* Track Title, Radio Chip, Artist Link & Heart */}
-            <div className="mt-7 mb-4 flex items-center gap-3">
-              <div className="min-w-0 flex-1">
+            {/* Track Title, Radio Chip, Artist/Album Links, Heart & Song Menu (•••) */}
+            <div className="mt-7 mb-4 flex items-center gap-1.5">
+              <div className="min-w-0 flex-1 pr-1">
                 {activeStation && (
                   <button
                     type="button"
@@ -516,13 +584,139 @@ export function FullPlayer() {
                   type="button"
                   onClick={() => void toggleOnlineLike(current)}
                   aria-label={liked ? t("music.unlike") : t("music.like")}
-                  className={`flex size-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/10 ${
+                  className={`flex size-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/10 ${
                     liked ? "text-[#ff4d6d]" : "text-white/70 hover:text-white"
                   }`}
                 >
                   <Icon name="favorite" fill={liked} size={22} />
                 </button>
               )}
+
+              {/* Contextual Song & Visual Menu (mygo-music songMenu beside Heart) */}
+              <div ref={menuWrapRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen((v) => !v)}
+                  aria-label="More options"
+                  aria-expanded={menuOpen}
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+                >
+                  <Icon name="more" size={20} />
+                </button>
+                {menuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 bottom-full z-40 mb-2 w-56 rounded-2xl border border-white/14 bg-[#1c1c20]/94 p-1.5 text-[13px] text-white shadow-2xl backdrop-blur-2xl"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMusicPrefs({ fogBackdrop: !mp.fogBackdrop });
+                        setMenuOpen(false);
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-white/10"
+                    >
+                      <span>{t("music.fogBackdrop")}</span>
+                      <span className="text-xs text-white/60">{mp.fogBackdrop ? "ON" : "OFF"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMusicPrefs({ karaokeHighlight: !mp.karaokeHighlight });
+                        setMenuOpen(false);
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-white/10"
+                    >
+                      <span>{t("musicSettings.karaoke")}</span>
+                      <span className="text-xs text-white/60">{mp.karaokeHighlight ? "ON" : "OFF"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMusicPrefs({ showTranslation: !mp.showTranslation });
+                        setMenuOpen(false);
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-white/10"
+                    >
+                      <span>{t("musicSettings.showTranslation")}</span>
+                      <span className="text-xs text-white/60">{mp.showTranslation ? "ON" : "OFF"}</span>
+                    </button>
+                    <div className="my-1 h-px bg-white/10" />
+                    {isOnline && meta?.track.artistId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          setViewMode("bar");
+                          void navigate({
+                            to: "/music/artist/$pluginId/$artistId",
+                            params: { pluginId: meta.track.pluginId, artistId: meta.track.artistId },
+                          });
+                        }}
+                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-white/10"
+                      >
+                        <Icon name="profile" size={14} />
+                        <span className="truncate">{artists}</span>
+                      </button>
+                    )}
+                    {isOnline && meta?.track.albumId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          setViewMode("bar");
+                          void navigate({
+                            to: "/music/album/$pluginId/$albumId",
+                            params: { pluginId: meta.track.pluginId, albumId: meta.track.albumId },
+                          });
+                        }}
+                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-white/10"
+                      >
+                        <Icon name="music" size={14} />
+                        <span className="truncate">{meta.track.album || t("music.albums")}</span>
+                      </button>
+                    )}
+                    {!isOnline && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            void startSongRadio(server, current);
+                          }}
+                          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-white/10"
+                        >
+                          <Icon name="discover" size={14} />
+                          <span>{t("music.songRadio")}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            libActions.add.mutate({ itemId: current.id, pinned: true });
+                          }}
+                          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-white/10"
+                        >
+                          <Icon name="favorite" size={14} />
+                          <span>{t("music.addToMyLibrary")}</span>
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setViewMode("bar");
+                        void navigate({ to: "/settings/$section", params: { section: "music" } });
+                      }}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-white/80 hover:bg-white/10 hover:text-white"
+                    >
+                      <Icon name="settings" size={14} />
+                      <span>{t("settings.music")}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Comet Scrubber */}
@@ -533,6 +727,7 @@ export function FullPlayer() {
               playing={playing}
               loading={isBuffering}
               onSeek={seek}
+              onScrubPreview={setScrubPreviewMs}
               engine={engine}
               trackColor="rgba(255,255,255,0.16)"
               bufferColor="rgba(255,255,255,0.34)"
@@ -543,7 +738,7 @@ export function FullPlayer() {
 
             {/* Time + Golden Lossless Badge + Remaining Time (fixed height h-5 so badge never shifts layout) */}
             <div className="mt-1 flex h-5 items-center justify-between text-[11px] text-white/50 tabular-nums">
-              <span>{formatTrackTime(positionMs)}</span>
+              <span>{formatTrackTime(shownPosMs)}</span>
               {isLossless && (
                 <span className="rounded border border-[#f5d58a]/55 px-1.5 py-0.5 text-[9.5px] leading-none font-extrabold tracking-[0.06em] text-[#f5d58a]">
                   {meta?.localItemId ? t("music.localLossless") : t("music.losslessBadge")}
@@ -599,58 +794,27 @@ export function FullPlayer() {
               </button>
             </div>
 
-            {/* Centered Slim Volume Slider (180px wide, matching mygo-music) */}
-            <div className="flex items-center justify-center gap-2.5">
-              <button
-                type="button"
-                onClick={toggleMute}
-                aria-label={t("player.mute")}
-                className="flex size-8 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
-              >
-                <Icon name={effectiveVol <= 0 ? "mute" : "volume"} size={16} />
-              </button>
-              <div className="relative flex h-4 w-44 items-center">
-                <div className="h-1 w-full overflow-hidden rounded-full bg-white/18">
-                  <div className="h-full rounded-full bg-white/75" style={{ width: `${effectiveVol * 100}%` }} />
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  value={effectiveVol}
-                  onChange={(e) => setVolume(Number(e.target.value))}
-                  aria-label={t("player.volume")}
-                  className="absolute inset-0 cursor-pointer opacity-0"
-                />
-              </div>
-            </div>
-
-            {!isOnline && (
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => void startSongRadio(server, current)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white/85 hover:bg-white/18"
-                >
-                  <Icon name="discover" size={14} />
-                  {t("music.songRadio")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => libActions.add.mutate({ itemId: current.id, pinned: true })}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white/85 hover:bg-white/18"
-                >
-                  <Icon name="favorite" size={14} />
-                  {t("music.addToMyLibrary")}
-                </button>
-              </div>
-            )}
+            {/* Slim Hover-Thickening Volume Slider with Wheel Support (mygo-music volumeSlider) */}
+            <SlimVolumeSlider
+              volume={volume}
+              muted={muted}
+              onVolumeChange={setVolume}
+              onToggleMute={toggleMute}
+              width={180}
+            />
           </div>
 
           {/* Right Column: Borderless floating content directly on the ambient backdrop */}
-          <div className="flex min-h-80 min-w-0 flex-1 flex-col overflow-hidden">
-            {activePane === "lyrics" && <BorderlessLyricsPane positionMs={positionMs} onSeek={seek} />}
+          <div className="relative flex min-h-80 min-w-0 flex-1 flex-col overflow-hidden">
+            {activePane === "lyrics" && (
+              <BorderlessLyricsPane
+                positionMs={positionMs}
+                durationMs={durationMs}
+                comments={comments.data?.comments}
+                onOpenComments={canComments ? () => setNowPlayingPane("comments") : undefined}
+                onSeek={seek}
+              />
+            )}
 
             {activePane === "queue" && (
               <ol
@@ -662,12 +826,13 @@ export function FullPlayer() {
               >
                 {queue.map((item, i) => {
                   const active = i === index;
+                  const itemDurMs = item.runtime ? pbDurationMs(item.runtime) : 0;
                   return (
-                    <li key={`${item.id}-${i}`}>
+                    <li key={`${item.id}-${i}`} ref={active ? activeQueueRowRef : undefined} className="group relative">
                       <button
                         type="button"
                         onClick={() => jumpTo(i)}
-                        className={`flex h-[58px] w-full items-center gap-3.5 rounded-xl px-3 text-left transition-colors ${
+                        className={`flex h-[58px] w-full items-center gap-3.5 rounded-xl px-3 pr-10 text-left transition-colors ${
                           active ? "bg-white/14 font-semibold text-white" : "text-white/80 hover:bg-white/8 hover:text-white"
                         }`}
                       >
@@ -678,14 +843,33 @@ export function FullPlayer() {
                             {(item.artists.length ? item.artists : item.albumArtists).join(", ")}
                           </div>
                         </div>
-                        {active && (
+                        {active ? (
                           <span className="flex items-end gap-0.5 pr-1">
                             <span className="h-3 w-0.5 animate-pulse rounded-full bg-white" />
                             <span className="h-4 w-0.5 animate-pulse rounded-full bg-white [animation-delay:150ms]" />
                             <span className="h-2.5 w-0.5 animate-pulse rounded-full bg-white [animation-delay:300ms]" />
                           </span>
+                        ) : (
+                          itemDurMs > 0 && (
+                            <span className="text-[12px] text-white/40 tabular-nums group-hover:opacity-0">
+                              {formatTrackTime(itemDurMs)}
+                            </span>
+                          )
                         )}
                       </button>
+                      {!active && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeAt(i);
+                          }}
+                          aria-label={t("action.close")}
+                          className="absolute top-1/2 right-2.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-white/50 opacity-0 transition-opacity hover:bg-white/14 hover:text-white group-hover:opacity-100"
+                        >
+                          <Icon name="close" size={13} />
+                        </button>
+                      )}
                     </li>
                   );
                 })}
@@ -736,7 +920,19 @@ export function FullPlayer() {
                     WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 3%, black 92%, transparent 100%)",
                   }}
                 >
-                  {comments.isPending && <p className="p-8 text-center text-sm text-white/55">…</p>}
+                  {comments.isPending && (
+                    <div className="space-y-4 p-3">
+                      {[78, 92, 64, 86, 70].map((w, idx) => (
+                        <div key={idx} className="flex gap-3">
+                          <div className="size-[34px] shrink-0 animate-pulse rounded-full bg-white/10" />
+                          <div className="flex-1 space-y-2 pt-0.5">
+                            <div className="h-3 w-24 animate-pulse rounded bg-white/10" />
+                            <div className="h-4 animate-pulse rounded bg-white/10" style={{ width: `${w}%` }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   {!comments.isPending && (comments.data?.comments.length ?? 0) === 0 && (
                     <p className="p-8 text-center text-base font-semibold text-white/45">{t("music.noComments")}</p>
                   )}
@@ -796,7 +992,7 @@ export function FullPlayer() {
                           <p className="mt-1.5 text-[15px] leading-[1.55] whitespace-pre-wrap text-white/92">{cm.text}</p>
                           {cm.timeMs > 0n && (
                             <div className="mt-1.5 text-[11.5px] text-white/38">
-                              {new Date(Number(cm.timeMs)).toLocaleDateString()}
+                              {formatRelativeTime(Number(cm.timeMs))}
                             </div>
                           )}
                         </div>
@@ -850,16 +1046,23 @@ export function FullPlayer() {
 }
 
 /**
- * Borderless oversized lyrics stream (mygo-music lyricsPane + timedLines):
- * 30px font-extrabold lines floating directly on the ambient backdrop,
- * active line at opacity 1 & scale 1 with word-by-word karaoke sweep,
- * inactive lines at opacity 0.28 & scale 0.94 (0.55 on hover), scrolled to ~30% from top.
+ * Borderless oversized lyrics stream (mygo-music lyricsPane + timedLines + ui_quiet.go):
+ * - 30px font-extrabold lines floating directly on the ambient backdrop,
+ * - Smooth per-word alpha interpolation (0.38 -> 1.0) on word-timed karaoke lines,
+ * - Pauses auto-scroll when the user scrolls manually (with a quick snap-back button),
+ * - Automatically dims and floats a Top Comment card during quiet intros/interludes/outros.
  */
 function BorderlessLyricsPane({
   positionMs,
+  durationMs,
+  comments,
+  onOpenComments,
   onSeek,
 }: {
   positionMs: number;
+  durationMs: number;
+  comments?: OnlineTrackComment[];
+  onOpenComments?: () => void;
   onSeek: (ms: number) => void;
 }) {
   const { server, current, onlineMeta, resolving } = useMusicPlayer();
@@ -868,19 +1071,46 @@ function BorderlessLyricsPane({
   const q = useLyrics(server!, current?.id ?? "", !!server && !!current && !isOnline);
   const scrollRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
+  const [userScrolling, setUserScrolling] = useState(false);
+  const scrollReleaseTimerRef = useRef<number | null>(null);
 
   const lyricsData = isOnline && current ? onlineMeta[current.id]?.lyrics : q.data;
+  const lyricsLoaded = isOnline ? !resolving || !!lyricsData : !q.isPending;
   const lines = lyricsData?.lines ?? [];
   const activeIdx = lyricsData?.synced ? lyricLineAt(lines, positionMs) : -1;
+  const quietComment = activeQuietComment(lines, lyricsLoaded, durationMs, positionMs, comments);
 
-  // Scroll active line to ~30% down the scroll viewport (matching mygo-music box.H * 0.3).
-  useEffect(() => {
+  const scrollToActive = useCallback((behavior: ScrollBehavior = "smooth") => {
     const container = scrollRef.current;
     const el = activeRef.current;
     if (!container || !el) return;
     const targetTop = el.offsetTop - container.clientHeight * 0.3;
-    container.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
-  }, [activeIdx]);
+    container.scrollTo({ top: Math.max(0, targetTop), behavior });
+  }, []);
+
+  // Reset manual scroll lock on track change.
+  useEffect(() => {
+    setUserScrolling(false);
+    if (scrollReleaseTimerRef.current) window.clearTimeout(scrollReleaseTimerRef.current);
+  }, [current?.id]);
+
+  // Scroll active line to ~30% down the scroll viewport unless the user is manually browsing lyrics.
+  useEffect(() => {
+    if (userScrolling) return;
+    scrollToActive("smooth");
+  }, [activeIdx, scrollToActive, userScrolling]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollReleaseTimerRef.current) window.clearTimeout(scrollReleaseTimerRef.current);
+    };
+  }, []);
+
+  const markManualScroll = () => {
+    setUserScrolling(true);
+    if (scrollReleaseTimerRef.current) window.clearTimeout(scrollReleaseTimerRef.current);
+    scrollReleaseTimerRef.current = window.setTimeout(() => setUserScrolling(false), 4500);
+  };
 
   if (isOnline ? resolving && !lyricsData : q.isPending) {
     return (
@@ -894,8 +1124,15 @@ function BorderlessLyricsPane({
 
   if (!lyricsData || lines.length === 0) {
     return (
-      <div className="flex flex-1 items-center justify-center px-6 text-center">
-        <p className="text-2xl font-bold text-white/40">{t("music.noLyrics")}</p>
+      <div className="relative flex flex-1 items-center justify-center px-6 text-center">
+        <p
+          className={`text-2xl font-bold text-white/40 transition-opacity duration-500 ${
+            quietComment ? "opacity-5" : "opacity-100"
+          }`}
+        >
+          {t("music.noLyrics")}
+        </p>
+        {onOpenComments && <QuietHotCommentCard comment={quietComment} onClick={onOpenComments} />}
       </div>
     );
   }
@@ -908,52 +1145,118 @@ function BorderlessLyricsPane({
         : "text-[26px] sm:text-[30px]";
 
   return (
-    <div
-      ref={scrollRef}
-      className="relative flex-1 overflow-y-auto pt-4 pr-3 pb-[45vh] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      style={{
-        maskImage: "linear-gradient(180deg, transparent 0%, black 6%, black 82%, transparent 100%)",
-        WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 6%, black 82%, transparent 100%)",
-      }}
-    >
-      <div className="flex flex-col gap-1.5">
-        {lines.map((line, i) => {
-          const isActive = i === activeIdx;
-          const startMs = line.start ? pbDurationMs(line.start) : undefined;
-          const sungLen = isActive ? lyricSungLength(line, positionMs) : 0;
-          const hasCues = mp.karaokeHighlight && isActive && line.cues.length > 0;
-          const ext = line as { translation?: string; romanization?: string };
-          return (
-            <button
-              key={i}
-              ref={isActive ? activeRef : undefined}
-              type="button"
-              disabled={startMs === undefined}
-              onClick={() => startMs !== undefined && onSeek(startMs)}
-              className={`group block w-full origin-left rounded-xl px-3 py-2.5 text-left transition-all duration-500 ease-out hover:bg-white/[0.06] ${
-                isActive ? "scale-100 opacity-100" : "scale-[0.94] opacity-28 hover:opacity-58"
-              }`}
-            >
-              <div className={`${fontSizeClass} leading-[1.25] font-extrabold tracking-[-0.02em] text-white`}>
-                {hasCues ? (
-                  <>
-                    <span className="text-white">{line.text.slice(0, sungLen)}</span>
-                    <span className="text-white/38">{line.text.slice(sungLen)}</span>
-                  </>
-                ) : (
-                  line.text || "♪"
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div
+        ref={scrollRef}
+        onWheel={markManualScroll}
+        onTouchMove={markManualScroll}
+        className={`relative flex-1 overflow-y-auto pt-4 pr-3 pb-[45vh] transition-opacity duration-500 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          quietComment && !userScrolling ? "opacity-[0.06]" : "opacity-100"
+        }`}
+        style={{
+          maskImage: "linear-gradient(180deg, transparent 0%, black 6%, black 82%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 6%, black 82%, transparent 100%)",
+        }}
+      >
+        <div className="flex flex-col gap-1.5">
+          {lines.map((line, i) => {
+            const isActive = i === activeIdx;
+            const startMs = line.start ? pbDurationMs(line.start) : undefined;
+            const hasCues = mp.karaokeHighlight && isActive && line.cues.length > 0;
+            const ext = line as { translation?: string; romanization?: string };
+            return (
+              <button
+                key={i}
+                ref={isActive ? activeRef : undefined}
+                type="button"
+                disabled={startMs === undefined}
+                onClick={() => {
+                  if (startMs !== undefined) {
+                    setUserScrolling(false);
+                    onSeek(startMs);
+                  }
+                }}
+                className={`group block w-full origin-left rounded-xl px-3 py-2.5 text-left transition-all duration-500 ease-out hover:bg-white/[0.06] ${
+                  isActive ? "scale-100 opacity-100" : "scale-[0.94] opacity-28 hover:opacity-58"
+                }`}
+              >
+                <div className={`${fontSizeClass} leading-[1.25] font-extrabold tracking-[-0.02em] text-white`}>
+                  {hasCues ? (
+                    <SmoothWordKaraoke text={line.text} cues={line.cues} positionMs={positionMs} lineStartMs={startMs ?? 0} />
+                  ) : (
+                    line.text || "♪"
+                  )}
+                </div>
+                {mp.showTranslation && ext.translation && (
+                  <div className="mt-1.5 text-[17px] leading-snug font-semibold text-white/70">{ext.translation}</div>
                 )}
-              </div>
-              {mp.showTranslation && ext.translation && (
-                <div className="mt-1.5 text-[17px] leading-snug font-semibold text-white/70">{ext.translation}</div>
-              )}
-              {mp.showRomanization && ext.romanization && (
-                <div className="mt-0.5 text-[13px] font-medium text-white/48">{ext.romanization}</div>
-              )}
-            </button>
-          );
-        })}
+                {mp.showRomanization && ext.romanization && (
+                  <div className="mt-0.5 text-[13px] font-medium text-white/48">{ext.romanization}</div>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
+
+      {/* Snap-back pill when user scrolls manually away from the active line */}
+      {userScrolling && activeIdx >= 0 && (
+        <button
+          type="button"
+          onClick={() => {
+            setUserScrolling(false);
+            scrollToActive("smooth");
+          }}
+          className="absolute right-4 bottom-4 z-30 rounded-full border border-white/15 bg-black/55 px-3.5 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-xl transition hover:bg-black/75 hover:text-white"
+        >
+          回到当前歌词
+        </button>
+      )}
+
+      {/* Floating Top Comment during quiet intro / interlude / outro (mygo-music ui_quiet.go) */}
+      {onOpenComments && !userScrolling && <QuietHotCommentCard comment={quietComment} onClick={onOpenComments} />}
     </div>
+  );
+}
+
+/** Smooth per-word brightness interpolation (0.38 -> 1.0) matching mygo-music timedLines. */
+function SmoothWordKaraoke({
+  text,
+  cues,
+  positionMs,
+  lineStartMs,
+}: {
+  text: string;
+  cues: LyricLine["cues"];
+  positionMs: number;
+  lineStartMs: number;
+}) {
+  const spans: { key: number; chunk: string; alpha: number }[] = [];
+  let cursor = 0;
+  for (let i = 0; i < cues.length; i++) {
+    const c = cues[i]!;
+    const next = cues[i + 1];
+    const startPos = Math.max(cursor, Math.min(text.length, c.position));
+    const endPos = c.endPosition > startPos ? Math.min(text.length, c.endPosition) : next ? Math.min(text.length, next.position) : text.length;
+    if (startPos > cursor) {
+      spans.push({ key: spans.length, chunk: text.slice(cursor, startPos), alpha: 1 });
+    }
+    const sMs = c.start ? pbDurationMs(c.start) : lineStartMs;
+    const eMs = c.end ? pbDurationMs(c.end) : next?.start ? pbDurationMs(next.start) : sMs + 300;
+    const frac = Math.max(0, Math.min(1, (positionMs - sMs) / Math.max(50, eMs - sMs)));
+    spans.push({ key: spans.length, chunk: text.slice(startPos, endPos), alpha: 0.38 + 0.62 * frac });
+    cursor = endPos;
+  }
+  if (cursor < text.length) {
+    spans.push({ key: spans.length, chunk: text.slice(cursor), alpha: 0.38 });
+  }
+  return (
+    <>
+      {spans.map((sp) => (
+        <span key={sp.key} style={{ color: `rgba(255,255,255,${sp.alpha.toFixed(3)})` }}>
+          {sp.chunk}
+        </span>
+      ))}
+    </>
   );
 }

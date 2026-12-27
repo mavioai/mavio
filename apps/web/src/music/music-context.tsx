@@ -1094,6 +1094,61 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     }
   }, [engine, pathname]);
 
+  // Global music keyboard shortcuts (modeled on mygo-music/internal/app/ui_main.go):
+  // Space toggles play/pause globally whenever no text input is focused and not in video player;
+  // when Now Playing is open, Arrow keys seek/volume, Shift+Arrow skips, M mutes, L likes.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const isEditable = (el: EventTarget | null) => {
+      if (!(el instanceof HTMLElement)) return false;
+      const tag = el.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (pathname.includes("/play/") || stateRef.current.queue.length === 0) return;
+      if (isEditable(e.target)) return;
+      if (e.key === " " && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        // Avoid hijacking Space when a button/link explicitly has keyboard focus.
+        const active = document.activeElement;
+        if (active instanceof HTMLButtonElement || active instanceof HTMLAnchorElement) return;
+        e.preventDefault();
+        togglePlay();
+        return;
+      }
+      if (viewMode !== "full") return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (e.shiftKey) next();
+        else {
+          const snap = clockStore.getSnapshot();
+          seek(Math.min(snap.durationMs, snap.positionMs + 5000));
+        }
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (e.shiftKey) prev();
+        else {
+          const snap = clockStore.getSnapshot();
+          seek(Math.max(0, snap.positionMs - 5000));
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setVolume(Math.min(1, volume + 0.05));
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setVolume(Math.max(0, volume - 0.05));
+      } else if (e.key === "m" || e.key === "M") {
+        e.preventDefault();
+        toggleMute();
+      } else if (e.key === "l" || e.key === "L") {
+        e.preventDefault();
+        void toggleOnlineLike();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [clockStore, next, pathname, prev, seek, setVolume, toggleMute, toggleOnlineLike, togglePlay, viewMode, volume]);
+
   // Media Session API integration (lock-screen / OS media keys).
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !current || !server) return;

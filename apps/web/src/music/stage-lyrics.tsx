@@ -3,12 +3,14 @@
 import { durationMs } from "@bufbuild/protobuf/wkt";
 import { lyricLineAt, useLyrics } from "@mavio/client-ts";
 import type { LyricLine } from "@mavio/proto/mavio/library/v1/item_pb";
+import type { OnlineTrackComment } from "@mavio/proto/mavio/music/v1/music_pb";
 import { useMemo } from "react";
 
 import { t } from "../i18n.ts";
 import { type StageStyle, usePrefs } from "../prefs.ts";
 import { type RGB, rgbCss } from "./ambient-backdrop.tsx";
 import { isOnlineTrackId, useMusicPlayer } from "./music-context.tsx";
+import { activeQuietComment, QuietHotCommentCard } from "./quiet-comment.tsx";
 
 interface StageWord {
   text: string;
@@ -112,14 +114,20 @@ function splitWordGroups(words: StageWord[], targetRows: number): StageWord[][] 
 
 export function StageLyricsView({
   positionMs,
+  durationMs: trackDurationMs = 0,
   accent,
   stageStyle,
   sparks,
+  comments,
+  onOpenComments,
 }: {
   positionMs: number;
+  durationMs?: number;
   accent: RGB;
   stageStyle: StageStyle;
   sparks: boolean;
+  comments?: OnlineTrackComment[];
+  onOpenComments?: () => void;
 }) {
   const { server, current, onlineMeta, resolving } = useMusicPlayer();
   const mp = usePrefs().music;
@@ -128,6 +136,7 @@ export function StageLyricsView({
 
   const lyricsData = isOnline && current ? onlineMeta[current.id]?.lyrics : q.data;
   const lines = lyricsData?.lines ?? [];
+  const lyricsLoaded = isOnline ? !resolving || !!lyricsData : !q.isPending;
   const activeIdx = lyricsData?.synced ? lyricLineAt(lines, positionMs) : -1;
 
   const activeLine = activeIdx >= 0 ? lines[activeIdx] : undefined;
@@ -136,6 +145,7 @@ export function StageLyricsView({
     () => (activeLine ? wordsForLine(activeLine, nextLine) : []),
     [activeLine, nextLine],
   );
+  const quietComment = activeQuietComment(lines, lyricsLoaded, trackDurationMs, positionMs, comments);
 
   if (isOnline ? resolving && !lyricsData : q.isPending) {
     return (
@@ -146,8 +156,15 @@ export function StageLyricsView({
   }
   if (!lyricsData || lines.length === 0) {
     return (
-      <div className="flex flex-1 items-center justify-center px-8 text-center">
-        <p className="text-2xl font-extrabold tracking-tight text-white/40">{t("music.noLyrics")}</p>
+      <div className="relative flex flex-1 items-center justify-center px-8 text-center">
+        <p
+          className={`text-2xl font-extrabold tracking-tight text-white/40 transition-opacity duration-500 ${
+            quietComment ? "opacity-5" : "opacity-100"
+          }`}
+        >
+          {t("music.noLyrics")}
+        </p>
+        {onOpenComments && <QuietHotCommentCard comment={quietComment} centered onClick={onOpenComments} />}
       </div>
     );
   }
@@ -164,49 +181,58 @@ export function StageLyricsView({
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden px-[8vw] select-none">
-      {inBreak ? (
-        <InterludeDots
-          positionMs={positionMs}
-          fromMs={activeIdx < 0 ? 0 : curEnd}
-          toMs={activeIdx < 0 ? firstStart : nextStart}
-        />
-      ) : stageStyle === "steps" ? (
-        <StepsLine
-          key={activeIdx}
-          words={activeWords}
-          positionMs={positionMs}
-          accent={accent}
-          sparks={sparks}
-        />
-      ) : stageStyle === "tilt" ? (
-        <TiltLine
-          key={activeIdx}
-          words={activeWords}
-          lineSeed={activeLine?.start ? durationMs(activeLine.start) : activeIdx}
-          positionMs={positionMs}
-          accent={accent}
-          sparks={sparks}
-        />
-      ) : (
-        <FlowLine
-          key={activeIdx}
-          words={activeWords}
-          lineSeed={activeLine?.start ? durationMs(activeLine.start) : activeIdx}
-          positionMs={positionMs}
-          accent={accent}
-          sparks={sparks}
-        />
-      )}
+      <div
+        className={`flex size-full flex-col items-center justify-center transition-opacity duration-500 ${
+          quietComment ? "opacity-[0.06]" : "opacity-100"
+        }`}
+      >
+        {inBreak ? (
+          <InterludeDots
+            positionMs={positionMs}
+            fromMs={activeIdx < 0 ? 0 : curEnd}
+            toMs={activeIdx < 0 ? firstStart : nextStart}
+          />
+        ) : stageStyle === "steps" ? (
+          <StepsLine
+            key={activeIdx}
+            words={activeWords}
+            positionMs={positionMs}
+            accent={accent}
+            sparks={sparks}
+          />
+        ) : stageStyle === "tilt" ? (
+          <TiltLine
+            key={activeIdx}
+            words={activeWords}
+            lineSeed={activeLine?.start ? durationMs(activeLine.start) : activeIdx}
+            positionMs={positionMs}
+            accent={accent}
+            sparks={sparks}
+          />
+        ) : (
+          <FlowLine
+            key={activeIdx}
+            words={activeWords}
+            lineSeed={activeLine?.start ? durationMs(activeLine.start) : activeIdx}
+            positionMs={positionMs}
+            accent={accent}
+            sparks={sparks}
+          />
+        )}
 
-      {/* Subtle translation and upcoming line preview at the foot of the stage */}
-      <div className="pointer-events-none absolute inset-x-8 bottom-4 flex flex-col items-center gap-1.5 text-center">
-        {mp.showTranslation && ext?.translation && !inBreak && (
-          <p className="max-w-3xl text-lg font-semibold text-white/75 drop-shadow">{ext.translation}</p>
-        )}
-        {nextLine?.text && (
-          <p className="max-w-2xl truncate text-sm font-medium text-white/32">{nextLine.text}</p>
-        )}
+        {/* Subtle translation and upcoming line preview at the foot of the stage */}
+        <div className="pointer-events-none absolute inset-x-8 bottom-4 flex flex-col items-center gap-1.5 text-center">
+          {mp.showTranslation && ext?.translation && !inBreak && (
+            <p className="max-w-3xl text-lg font-semibold text-white/75 drop-shadow">{ext.translation}</p>
+          )}
+          {nextLine?.text && (
+            <p className="max-w-2xl truncate text-sm font-medium text-white/32">{nextLine.text}</p>
+          )}
+        </div>
       </div>
+
+      {/* Hot comment gently centered during silent intro / interlude / outro (mygo-music ui_quiet.go) */}
+      {onOpenComments && <QuietHotCommentCard comment={quietComment} centered onClick={onOpenComments} />}
 
       {/* Accent ambient glow tint reference */}
       <span className="sr-only" style={{ color: accentCss }} />
