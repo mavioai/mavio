@@ -33,7 +33,17 @@ import {
 } from "@mavio/proto/mavio/music/v1/music_pb";
 import { PlayQueueService, RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
 import { Link, useLocation } from "@tanstack/react-router";
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { Sheet } from "../controls/dialog.tsx";
 import { discoverLanguage, t } from "../i18n.ts";
@@ -95,8 +105,6 @@ export interface MusicPlayerValue {
   activeStation: ActiveStation | undefined;
   resolving: boolean;
   playing: boolean;
-  positionMs: number;
-  durationMs: number;
   shuffle: boolean;
   repeat: RepeatMode;
   volume: number;
@@ -144,12 +152,60 @@ export interface MusicPlayerValue {
   clearQueue: () => void;
 }
 
+export interface MusicClockState {
+  positionMs: number;
+  durationMs: number;
+  bufferedRatio: number;
+  buffering: boolean;
+}
+
+class MusicClockStore {
+  private snap: MusicClockState = { positionMs: 0, durationMs: 0, bufferedRatio: 0, buffering: false };
+  private listeners = new Set<() => void>();
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  getSnapshot = (): MusicClockState => this.snap;
+
+  update(patch: Partial<MusicClockState>): void {
+    const next: MusicClockState = {
+      positionMs: patch.positionMs ?? this.snap.positionMs,
+      durationMs: patch.durationMs ?? this.snap.durationMs,
+      bufferedRatio: patch.bufferedRatio ?? this.snap.bufferedRatio,
+      buffering: patch.buffering ?? this.snap.buffering,
+    };
+    if (
+      next.positionMs === this.snap.positionMs &&
+      next.durationMs === this.snap.durationMs &&
+      Math.abs(next.bufferedRatio - this.snap.bufferedRatio) < 0.001 &&
+      next.buffering === this.snap.buffering
+    ) {
+      return;
+    }
+    this.snap = next;
+    for (const l of this.listeners) l();
+  }
+}
+
 const MusicPlayerContext = createContext<MusicPlayerValue | null>(null);
+const MusicClockContext = createContext<MusicClockStore | null>(null);
 
 export function useMusicPlayer(): MusicPlayerValue {
   const ctx = useContext(MusicPlayerContext);
   if (!ctx) throw new Error("useMusicPlayer must be used within MusicPlayerProvider");
   return ctx;
+}
+
+/** High-frequency playback clock & buffer state; isolated so progress ticks never re-render unrelated screens. */
+export function useMusicClock(): MusicClockState {
+  const store = useContext(MusicClockContext);
+  if (!store) throw new Error("useMusicClock must be used within MusicPlayerProvider");
+  return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 }
 
 export function MusicPlayerProvider({ children }: { children: ReactNode }) {
@@ -160,8 +216,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const [queue, setQueue] = useState<Item[]>([]);
   const [index, setIndex] = useState(-1);
   const [playing, setPlaying] = useState(false);
-  const [positionMs, setPositionMs] = useState(0);
-  const [duration, setDuration] = useState(0);
+  const clockStore = useMemo(() => new MusicClockStore(), []);
   const [shuffle, setShuffle] = useState(false);
   const [repeat, setRepeat] = useState<RepeatMode>(RepeatMode.OFF);
   const [volume, setVolumeState] = useState(0.9);
@@ -216,12 +271,67 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const analysis = analysisQuery.data;
 
   // Refs for latest state inside engine callbacks.
-  const stateRef = useRef({ server, queue, index, shuffle, repeat, positionMs, duration, playing, crossfadeSec });
-  stateRef.current = { server, queue, index, shuffle, repeat, positionMs, duration, playing, crossfadeSec };
+  const stateRef = useRef({ server, queue, index, shuffle, repeat, playing, crossfadeSec });
+  stateRef.current = { server, queue, index, shuffle, repeat, playing, crossfadeSec };
 
   const playbackRef = useRef<Playback | null>(null);
   const recordedForTrackRef = useRef<string>("");
   const loadSeqRef = useRef(0);
+  const browserBufRef = useRef(0);
+  const serverBufRef = useRef(0);
+  const stopProgressPollRef = useRef<(() => void) | null>(null);
+
+  const stopProgressPoll = useCallback(() => {
+    if (stopProgressPollRef.current) {
+      stopProgressPollRef.current();
+      stopProgressPollRef.current = null;
+    }
+  }, []);
+
+  const startProgressPoll = useCallback(
+    (streamUrl: string, seq: number) => {
+      stopProgressPoll();
+      if (typeof window === "undefined" || !streamUrl.includes("/music/stream/")) return;
+      const ctrl = new AbortController();
+      const progUrl = streamUrl.includes("?") ? `${streamUrl}&progress=1` : `${streamUrl}?progress=1`;
+      let stopped = false;
+      let timer: number | undefined;
+      const stop = () => {
+        if (stopped) return;
+        stopped = true;
+        ctrl.abort();
+        if (timer !== undefined) window.clearInterval(timer);
+      };
+      const pollOnce = async () => {
+        if (stopped || seq !== loadSeqRef.current) {
+          stop();
+          return;
+        }
+        try {
+          const r = await fetch(progUrl, { signal: ctrl.signal });
+          if (!r.ok) return;
+          const data = (await r.json()) as { ratio?: number; done?: boolean };
+          if (stopped || seq !== loadSeqRef.current) return;
+          const ratio = typeof data.ratio === "number" ? Math.max(0, Math.min(1, data.ratio)) : 0;
+          if (ratio > serverBufRef.current) {
+            serverBufRef.current = ratio;
+            clockStore.update({ bufferedRatio: Math.max(browserBufRef.current, serverBufRef.current) });
+          }
+          if (data.done || ratio >= 1) {
+            serverBufRef.current = 1;
+            clockStore.update({ bufferedRatio: 1 });
+            stop();
+          }
+        } catch {
+          // Ignore abort / transient fetch errors; next tick retries.
+        }
+      };
+      stopProgressPollRef.current = stop;
+      void pollOnce();
+      timer = window.setInterval(() => void pollOnce(), 600);
+    },
+    [clockStore, stopProgressPoll],
+  );
 
   const handleEndedRef = useRef<() => void>(() => {});
 
@@ -229,8 +339,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     () =>
       new MusicAudioEngine({
         onTimeUpdate: (pos, dur) => {
-          setPositionMs(pos);
-          if (dur > 0) setDuration(dur);
+          clockStore.update(dur > 0 ? { positionMs: pos, durationMs: dur } : { positionMs: pos });
           // Record a listening event once >50% or >30s played.
           const st = stateRef.current;
           const track = st.queue[st.index];
@@ -253,14 +362,24 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
               .catch(() => {});
           }
         },
+        onBufferUpdate: (bufferedRatio, buffering) => {
+          browserBufRef.current = bufferedRatio;
+          clockStore.update({ bufferedRatio: Math.max(bufferedRatio, serverBufRef.current), buffering });
+        },
         onPlayState: (p) => setPlaying(p),
         onEnded: () => handleEndedRef.current(),
         onError: (msg) => setError(msg),
       }),
-    [servers],
+    [clockStore, servers],
   );
 
-  useEffect(() => () => engine.dispose(), [engine]);
+  useEffect(
+    () => () => {
+      stopProgressPoll();
+      engine.dispose();
+    },
+    [engine, stopProgressPoll],
+  );
 
   // Keep live AudioEngine synchronized with persisted MusicPrefs (changed in Settings or EQ drawer).
   useEffect(() => {
@@ -296,9 +415,16 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const loadAndPlay = useCallback(
     async (srv: ServerEntry, track: Item, crossfade: number) => {
       const seq = ++loadSeqRef.current;
+      stopProgressPoll();
+      browserBufRef.current = 0;
+      serverBufRef.current = 0;
       setError(undefined);
-      setPositionMs(0);
-      setDuration(track.runtime ? durationMs(track.runtime) : 0);
+      clockStore.update({
+        positionMs: 0,
+        durationMs: track.runtime ? durationMs(track.runtime) : 0,
+        bufferedRatio: 0,
+        buffering: true,
+      });
 
       if (playbackRef.current) {
         const old = playbackRef.current;
@@ -351,7 +477,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
               srv,
               updated.localItemId,
               { capabilities: capabilities(undefined, audioQualityBitrate(prefs().music.audioQuality)) },
-              () => ({ positionMs: stateRef.current.positionMs, paused: !stateRef.current.playing }),
+              () => ({ positionMs: clockStore.getSnapshot().positionMs, paused: !stateRef.current.playing }),
             );
             if (seq !== loadSeqRef.current) {
               void pb.stop();
@@ -364,6 +490,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
 
           const base = srv.url.replace(/\/+$/, "");
           const streamUrl = res.streamPath.startsWith("http") ? res.streamPath : `${base}${res.streamPath}`;
+          startProgressPoll(streamUrl, seq);
           await engine.loadTrack(streamUrl, {
             crossfadeSec: crossfade,
             autoplay: true,
@@ -403,7 +530,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           srv,
           track.id,
           { mediaSourceId: source?.id, capabilities: capabilities(undefined, audioQualityBitrate(prefs().music.audioQuality)) },
-          () => ({ positionMs: stateRef.current.positionMs, paused: !stateRef.current.playing }),
+          () => ({ positionMs: clockStore.getSnapshot().positionMs, paused: !stateRef.current.playing }),
         );
         if (seq !== loadSeqRef.current) {
           void pb.stop();
@@ -424,7 +551,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [engine, servers],
+    [clockStore, engine, servers, startProgressPoll, stopProgressPoll],
   );
 
   const jumpTo = useCallback(
@@ -530,13 +657,13 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const prev = useCallback(() => {
     const st = stateRef.current;
     if (!st.server || st.queue.length === 0) return;
-    if (st.positionMs > 3000) {
+    if (clockStore.getSnapshot().positionMs > 3000) {
       engine.seek(0);
       return;
     }
     const prevIdx = st.index > 0 ? st.index - 1 : st.repeat === RepeatMode.ALL ? st.queue.length - 1 : 0;
     jumpTo(prevIdx);
-  }, [engine, jumpTo]);
+  }, [clockStore, engine, jumpTo]);
 
   handleEndedRef.current = next;
 
@@ -563,7 +690,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       }
       setQueue((q) => {
         const nextQ = [...q, ...tracks];
-        persistQueue(srv, nextQ, stateRef.current.index, stateRef.current.shuffle, stateRef.current.repeat, stateRef.current.positionMs);
+        persistQueue(srv, nextQ, stateRef.current.index, stateRef.current.shuffle, stateRef.current.repeat, clockStore.getSnapshot().positionMs);
         return nextQ;
       });
     },
@@ -704,7 +831,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       setQueue((q) => {
         const at = Math.max(0, stateRef.current.index + 1);
         const nextQ = [...q.slice(0, at), track, ...q.slice(at)];
-        persistQueue(srv, nextQ, stateRef.current.index, stateRef.current.shuffle, stateRef.current.repeat, stateRef.current.positionMs);
+        persistQueue(srv, nextQ, stateRef.current.index, stateRef.current.shuffle, stateRef.current.repeat, clockStore.getSnapshot().positionMs);
         return nextQ;
       });
     },
@@ -732,26 +859,40 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const seek = useCallback(
     (ms: number) => {
       engine.seek(ms / 1000);
-      setPositionMs(ms);
+      clockStore.update({ positionMs: ms });
     },
-    [engine],
+    [clockStore, engine],
   );
 
   const toggleShuffle = useCallback(() => {
     setShuffle((s) => {
       const nextS = !s;
-      persistQueue(stateRef.current.server, stateRef.current.queue, stateRef.current.index, nextS, stateRef.current.repeat, stateRef.current.positionMs);
+      persistQueue(
+        stateRef.current.server,
+        stateRef.current.queue,
+        stateRef.current.index,
+        nextS,
+        stateRef.current.repeat,
+        clockStore.getSnapshot().positionMs,
+      );
       return nextS;
     });
-  }, [persistQueue]);
+  }, [clockStore, persistQueue]);
 
   const cycleRepeat = useCallback(() => {
     setRepeat((r) => {
       const nextR = r === RepeatMode.OFF ? RepeatMode.ALL : r === RepeatMode.ALL ? RepeatMode.ONE : RepeatMode.OFF;
-      persistQueue(stateRef.current.server, stateRef.current.queue, stateRef.current.index, stateRef.current.shuffle, nextR, stateRef.current.positionMs);
+      persistQueue(
+        stateRef.current.server,
+        stateRef.current.queue,
+        stateRef.current.index,
+        stateRef.current.shuffle,
+        nextR,
+        clockStore.getSnapshot().positionMs,
+      );
       return nextR;
     });
-  }, [persistQueue]);
+  }, [clockStore, persistQueue]);
 
   const setVolume = useCallback(
     (v: number) => {
@@ -844,6 +985,9 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const clearQueue = useCallback(() => {
+    stopProgressPoll();
+    browserBufRef.current = 0;
+    serverBufRef.current = 0;
     engine.stop();
     if (playbackRef.current) {
       const old = playbackRef.current;
@@ -852,12 +996,13 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     }
     setQueue([]);
     setIndex(-1);
+    clockStore.update({ positionMs: 0, durationMs: 0, bufferedRatio: 0, buffering: false });
     setDrawerTab("none");
     setViewMode("bar");
     if (stateRef.current.server?.token) {
       void servers.client(PlayQueueService, stateRef.current.server).clearPlayQueue({ deviceId: "web" }).catch(() => {});
     }
-  }, [engine, servers]);
+  }, [clockStore, engine, servers, stopProgressPoll]);
 
   // Pause background music if the user enters the video player screen.
   useEffect(() => {
@@ -896,8 +1041,6 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       activeStation,
       resolving,
       playing,
-      positionMs,
-      durationMs: duration,
       shuffle,
       repeat,
       volume,
@@ -954,8 +1097,6 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       activeStation,
       resolving,
       playing,
-      positionMs,
-      duration,
       shuffle,
       repeat,
       volume,
@@ -1007,22 +1148,24 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const hideOverlay = ["/sign-in", "/setup", "/auth/callback", "/invite"].includes(pathname) || pathname.includes("/play/");
 
   return (
-    <MusicPlayerContext.Provider value={value}>
-      {children}
-      {!hideOverlay && current && server && (
-        <>
-          {viewMode === "full" ? <FullPlayer /> : <MiniPlayer />}
-          {viewMode !== "full" && drawerTab !== "none" && <QueueDrawer />}
-        </>
-      )}
-      {signInPrompt && (
-        <PlatformSignInOverlay
-          server={signInPrompt.server}
-          pluginId={signInPrompt.pluginId}
-          onClose={() => setSignInPrompt(null)}
-        />
-      )}
-    </MusicPlayerContext.Provider>
+    <MusicClockContext.Provider value={clockStore}>
+      <MusicPlayerContext.Provider value={value}>
+        {children}
+        {!hideOverlay && current && server && (
+          <>
+            {viewMode === "full" ? <FullPlayer /> : <MiniPlayer />}
+            {viewMode !== "full" && drawerTab !== "none" && <QueueDrawer />}
+          </>
+        )}
+        {signInPrompt && (
+          <PlatformSignInOverlay
+            server={signInPrompt.server}
+            pluginId={signInPrompt.pluginId}
+            onClose={() => setSignInPrompt(null)}
+          />
+        )}
+      </MusicPlayerContext.Provider>
+    </MusicClockContext.Provider>
   );
 }
 

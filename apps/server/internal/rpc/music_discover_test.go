@@ -1,12 +1,15 @@
 package rpc_test
 
 import (
+	"bytes"
 	"context"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"google.golang.org/protobuf/proto"
 
@@ -81,20 +84,13 @@ func authedMusicCtx() context.Context {
 }
 
 func TestMusicDiscoverService(t *testing.T) {
-	// Upstream mock audio server verifying Range and Referer forwarding.
-	var gotRange, gotReferer string
+	// Upstream mock audio server counting hits to verify single-flight buffering.
+	var upstreamHits int
 	audioPayload := "0123456789ABCDEF"
 	audioSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		gotRange = r.Header.Get("Range")
-		gotReferer = r.Header.Get("Referer")
+		upstreamHits++
 		w.Header().Set("Content-Type", "audio/mpeg")
 		w.Header().Set("Accept-Ranges", "bytes")
-		if gotRange == "bytes=0-3" {
-			w.Header().Set("Content-Range", "bytes 0-3/16")
-			w.WriteHeader(http.StatusPartialContent)
-			_, _ = w.Write([]byte(audioPayload[:4]))
-			return
-		}
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte(audioPayload))
 	}))
@@ -161,6 +157,7 @@ func TestMusicDiscoverService(t *testing.T) {
 			},
 		}
 	})
+	t.Cleanup(svc.Close)
 
 	ctx := authedMusicCtx()
 
@@ -227,9 +224,10 @@ func TestMusicDiscoverService(t *testing.T) {
 		t.Fatalf("got lyrics = %v, want 2 parsed lyric lines", res.GetLyrics())
 	}
 
-	// 5. StreamHandler proxies Range requests with CORS headers.
+	// 5. StreamHandler serves multiple Range requests from the single-flight buffer with CORS headers.
 	mux := http.NewServeMux()
 	mux.Handle("GET "+rpc.MusicStreamPrefix+"{token}", svc.StreamHandler())
+
 	req := httptest.NewRequest(http.MethodGet, res.GetStreamPath(), nil)
 	req.Header.Set("Range", "bytes=0-3")
 	rec := httptest.NewRecorder()
@@ -241,13 +239,28 @@ func TestMusicDiscoverService(t *testing.T) {
 	if got, want := string(body), "0123"; got != want {
 		t.Fatalf("got body = %q, want %q", got, want)
 	}
-	if gotRange != "bytes=0-3" {
-		t.Fatalf("upstream did not receive Range header: got %q", gotRange)
+	if got, want := rec.Header().Get("Content-Range"), "bytes 0-3/16"; got != want {
+		t.Fatalf("got Content-Range = %q, want %q", got, want)
 	}
 	if got := rec.Header().Get("Access-Control-Allow-Origin"); got != "*" {
 		t.Fatalf("got ACAO = %q, want *", got)
 	}
-	_ = gotReferer
+
+	// Second Range request (seek to tail) hits the same single-flight buffer without re-fetching upstream!
+	req2 := httptest.NewRequest(http.MethodGet, res.GetStreamPath(), nil)
+	req2.Header.Set("Range", "bytes=12-15")
+	rec2 := httptest.NewRecorder()
+	mux.ServeHTTP(rec2, req2)
+	if got, want := rec2.Code, http.StatusPartialContent; got != want {
+		t.Fatalf("second range status = %d, want %d", got, want)
+	}
+	body2, _ := io.ReadAll(rec2.Body)
+	if got, want := string(body2), "CDEF"; got != want {
+		t.Fatalf("second range body = %q, want %q", got, want)
+	}
+	if upstreamHits != 1 {
+		t.Fatalf("expected 1 single-flight upstream download, got %d", upstreamHits)
+	}
 }
 
 type stubMusicPlatform struct {
@@ -386,6 +399,7 @@ func TestMusicPlatformCapabilitiesBrowseHeadersAndMutations(t *testing.T) {
 			{ID: "dev.thirdparty.custom", Name: "Custom Music", Platform: plat},
 		}
 	})
+	t.Cleanup(svc.Close)
 	ctx := authedMusicCtx()
 
 	// 1. Capabilities self-declaration (no hardcoded plugin ID needed).
@@ -481,5 +495,83 @@ func TestMusicPlatformCapabilitiesBrowseHeadersAndMutations(t *testing.T) {
 	}
 	if gotRedirectReferer != "" {
 		t.Fatalf("cross-host redirect leaked Referer header: got %q", gotRedirectReferer)
+	}
+}
+
+func TestMusicStreamBufferChunkedParallelDownload(t *testing.T) {
+	// Simulate a 2.5 MiB FLAC on a Range-capable CDN (5 chunks of 512 KiB).
+	const totalSize = 2*1024*1024 + 512*1024
+	payload := make([]byte, totalSize)
+	for i := range payload {
+		payload[i] = byte((i*31 + 7) & 0xff)
+	}
+
+	var rangeHits atomic.Int32
+	cdn := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		rangeHits.Add(1)
+		w.Header().Set("Content-Type", "audio/flac")
+		http.ServeContent(w, r, "track.flac", time.Unix(1700000000, 0), bytes.NewReader(payload))
+	}))
+	defer cdn.Close()
+
+	plat := &stubMusicPlatform{
+		streamURL: cdn.URL + "/track.flac",
+	}
+	svc := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
+		return []rpc.MusicDiscoverPlugin{
+			{ID: "dev.mavio.music-qq", Name: "QQ Music", Platform: plat},
+		}
+	})
+	t.Cleanup(svc.Close)
+
+	res, err := svc.ResolveOnlineTrack(authedMusicCtx(), musicv1.ResolveOnlineTrackRequest_builder{
+		PluginId:      proto.String("dev.mavio.music-qq"),
+		ExternalIdKey: proto.String("qqmusic"),
+		ExternalId:    proto.String("hires-1"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("ResolveOnlineTrack: %v", err)
+	}
+
+	mux := http.NewServeMux()
+	mux.Handle("GET "+rpc.MusicStreamPrefix+"{token}", svc.StreamHandler())
+
+	// Full GET receives all 2.5 MiB reassembled byte-for-byte from the 3 parallel Range chunks.
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, res.GetStreamPath(), nil))
+	if got, want := rec.Code, http.StatusOK; got != want {
+		t.Fatalf("got status = %d, want %d", got, want)
+	}
+	gotBody := rec.Body.Bytes()
+	if !bytes.Equal(gotBody, payload) {
+		t.Fatalf("reassembled payload mismatch: got %d bytes, want %d bytes", len(gotBody), len(payload))
+	}
+	if hits := rangeHits.Load(); hits != 5 {
+		t.Fatalf("got %d upstream chunk hits, want 5", hits)
+	}
+
+	// Subsequent Range seek to the last 1024 bytes hits local buffer with zero extra upstream calls.
+	req2 := httptest.NewRequest(http.MethodGet, res.GetStreamPath(), nil)
+	req2.Header.Set("Range", "bytes=2620416-2621439")
+	rec2 := httptest.NewRecorder()
+	mux.ServeHTTP(rec2, req2)
+	if got, want := rec2.Code, http.StatusPartialContent; got != want {
+		t.Fatalf("tail seek status = %d, want %d", got, want)
+	}
+	if !bytes.Equal(rec2.Body.Bytes(), payload[totalSize-1024:]) {
+		t.Fatalf("tail seek bytes mismatch")
+	}
+	if hits := rangeHits.Load(); hits != 5 {
+		t.Fatalf("tail seek hit upstream unexpectedly: got %d, want 5", hits)
+	}
+
+	// ?progress=1 reports complete buffer ratio without touching upstream.
+	progRec := httptest.NewRecorder()
+	mux.ServeHTTP(progRec, httptest.NewRequest(http.MethodGet, res.GetStreamPath()+"?progress=1", nil))
+	if got, want := progRec.Code, http.StatusOK; got != want {
+		t.Fatalf("progress status = %d, want %d", got, want)
+	}
+	if !strings.Contains(progRec.Body.String(), `"done":true`) || !strings.Contains(progRec.Body.String(), `"ratio":1.0000`) {
+		t.Fatalf("unexpected progress payload: %s", progRec.Body.String())
 	}
 }

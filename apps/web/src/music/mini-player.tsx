@@ -10,7 +10,7 @@ import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { Artwork } from "../ui.tsx";
 import { CometScrubber, VolumePopoverButton } from "./comet-scrubber.tsx";
-import { isOnlineTrackId, useMusicPlayer } from "./music-context.tsx";
+import { isOnlineTrackId, useMusicClock, useMusicPlayer } from "./music-context.tsx";
 
 export function MiniPlayer() {
   const {
@@ -20,8 +20,6 @@ export function MiniPlayer() {
     activeStation,
     resolving,
     playing,
-    positionMs,
-    durationMs,
     shuffle,
     repeat,
     volume,
@@ -46,6 +44,8 @@ export function MiniPlayer() {
     openNowPlaying,
     clearQueue,
   } = useMusicPlayer();
+  const { positionMs, durationMs, bufferedRatio, buffering } = useMusicClock();
+  const isBuffering = resolving || buffering;
 
   if (!current || !server) return null;
 
@@ -131,7 +131,7 @@ export function MiniPlayer() {
               )}
             </div>
             <div className="mt-0.5 truncate text-[12px] leading-snug">
-              {resolving ? (
+              {isBuffering ? (
                 <span className="text-text-secondary">{t("music.buffering")}</span>
               ) : error ? (
                 <span className="text-accent-text">{error}</span>
@@ -223,11 +223,13 @@ export function MiniPlayer() {
               <CometScrubber
                 positionMs={positionMs}
                 durationMs={durationMs}
+                bufferedRatio={bufferedRatio}
                 playing={playing}
-                loading={resolving}
+                loading={isBuffering}
                 onSeek={seek}
                 engine={engine}
                 trackColor="var(--color-fill)"
+                bufferColor="color-mix(in srgb, var(--color-on-background) 26%, transparent)"
                 fillColor="color-mix(in srgb, var(--color-on-background) 78%, transparent)"
                 smokeColor={accent}
                 height={14}

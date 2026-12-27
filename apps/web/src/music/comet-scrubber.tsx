@@ -18,11 +18,13 @@ const SMOKE_WISPS = 24;
 export function CometScrubber({
   positionMs,
   durationMs,
+  bufferedRatio = 0,
   playing,
   loading = false,
   onSeek,
   engine,
   trackColor = "rgba(255,255,255,0.18)",
+  bufferColor = "rgba(255,255,255,0.24)",
   fillColor = "rgba(255,255,255,0.88)",
   smokeColor = "#f0412f",
   height = 16,
@@ -30,11 +32,13 @@ export function CometScrubber({
 }: {
   positionMs: number;
   durationMs: number;
+  bufferedRatio?: number;
   playing: boolean;
   loading?: boolean;
   onSeek: (ms: number) => void;
   engine: MusicAudioEngine;
   trackColor?: string;
+  bufferColor?: string;
   fillColor?: string;
   smokeColor?: string;
   height?: number;
@@ -213,9 +217,22 @@ export function CometScrubber({
         className="relative w-full overflow-visible rounded-full transition-[height] duration-150"
         style={{ height: hot ? 6 : 4, backgroundColor: trackColor }}
       >
+        {/* Buffered / downloaded progress band (matching mygo-music ui_player.go) */}
+        {bufferedRatio > 0.005 && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-0 rounded-full transition-[width,opacity] duration-300 ease-out"
+            style={{
+              width: `${Math.min(100, Math.max(0, bufferedRatio * 100))}%`,
+              backgroundColor: bufferColor,
+              opacity: bufferedRatio >= 0.995 ? 0.55 : 1,
+            }}
+          />
+        )}
+
         {/* Played fill (luminous comet streak when playing) */}
         <div
-          className="h-full rounded-full"
+          className="relative h-full rounded-full"
           style={{
             width: `${ratio * 100}%`,
             background:

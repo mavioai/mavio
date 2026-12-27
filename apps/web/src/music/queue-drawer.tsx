@@ -8,7 +8,7 @@ import { Icon } from "../icon.tsx";
 import { usePrefs } from "../prefs.ts";
 import { Artwork } from "../ui.tsx";
 import { EQ_BANDS, EQ_PRESETS } from "./audio-engine.ts";
-import { isOnlineTrackId, useMusicPlayer } from "./music-context.tsx";
+import { isOnlineTrackId, useMusicClock, useMusicPlayer } from "./music-context.tsx";
 
 export function QueueDrawer() {
   const {
@@ -16,7 +16,6 @@ export function QueueDrawer() {
     queue,
     index,
     current,
-    positionMs,
     drawerTab,
     loudnessNorm,
     crossfadeSec,
@@ -34,6 +33,7 @@ export function QueueDrawer() {
     selectEqPreset,
     setEqBand,
   } = useMusicPlayer();
+  const { positionMs } = useMusicClock();
 
   if (!server || !current || drawerTab === "none") return null;
 

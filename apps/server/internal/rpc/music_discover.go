@@ -58,6 +58,7 @@ type musicStreamGrant struct {
 	targetURL string
 	userAgent string
 	headers   map[string]string
+	buffer    *musicStreamBuffer
 	expiresAt time.Time
 }
 
@@ -69,9 +70,10 @@ type MusicDiscoverService struct {
 	httpClient *http.Client
 	now        func() time.Time
 
-	mu     sync.Mutex
-	grants map[string]musicStreamGrant
-	caps   map[string]cachedPluginCaps
+	mu       sync.Mutex
+	grants   map[string]musicStreamGrant
+	bufOrder []string
+	caps     map[string]cachedPluginCaps
 }
 
 var _ musicv1connect.MusicDiscoverServiceHandler = (*MusicDiscoverService)(nil)
@@ -106,6 +108,23 @@ func NewMusicDiscoverService(plugins func() []MusicDiscoverPlugin, store ...core
 		now:    time.Now,
 		grants: make(map[string]musicStreamGrant),
 		caps:   make(map[string]cachedPluginCaps),
+	}
+}
+
+// Close cancels any active online audio download buffers and removes their temp files.
+func (s *MusicDiscoverService) Close() {
+	s.mu.Lock()
+	var bufs []*musicStreamBuffer
+	for _, g := range s.grants {
+		if g.buffer != nil {
+			bufs = append(bufs, g.buffer)
+		}
+	}
+	clear(s.grants)
+	s.bufOrder = nil
+	s.mu.Unlock()
+	for _, b := range bufs {
+		b.Close()
 	}
 }
 
@@ -1364,10 +1383,15 @@ func (s *MusicDiscoverService) mintGrant(ctx context.Context, targetURL string, 
 	}
 
 	now := s.now()
+	buf := newMusicStreamBuffer(s.httpClient, targetURL, musicDefaultProxyUA, mergedHeaders)
+	// Start pre-warming the audio stream immediately so bytes are already
+	// buffered by the time the browser opens /music/stream/<token>.
+	buf.Start()
 	grant := musicStreamGrant{
 		targetURL: targetURL,
 		userAgent: musicDefaultProxyUA,
 		headers:   mergedHeaders,
+		buffer:    buf,
 		expiresAt: now.Add(musicStreamGrantTTL),
 	}
 
@@ -1376,11 +1400,24 @@ func (s *MusicDiscoverService) mintGrant(ctx context.Context, targetURL string, 
 	if len(s.grants) >= maxMusicStreamGrantsMap {
 		for k, g := range s.grants {
 			if now.After(g.expiresAt) {
+				if g.buffer != nil {
+					g.buffer.Close()
+				}
 				delete(s.grants, k)
 			}
 		}
 	}
 	s.grants[token] = grant
+	s.bufOrder = append(s.bufOrder, token)
+	for len(s.bufOrder) > maxBufferedMusicStreams {
+		evict := s.bufOrder[0]
+		s.bufOrder = s.bufOrder[1:]
+		if old, ok := s.grants[evict]; ok && old.buffer != nil {
+			old.buffer.Close()
+			old.buffer = nil
+			s.grants[evict] = old
+		}
+	}
 	return token
 }
 
@@ -1392,16 +1429,20 @@ func (s *MusicDiscoverService) lookupGrant(token string) (musicStreamGrant, bool
 		return musicStreamGrant{}, false
 	}
 	if s.now().After(g.expiresAt) {
+		if g.buffer != nil {
+			g.buffer.Close()
+		}
 		delete(s.grants, token)
 		return musicStreamGrant{}, false
 	}
 	return g, true
 }
 
-// StreamHandler serves GET/HEAD /music/stream/{token}, proxying the upstream
-// audio stream with Range forwarding, declarative plugin request headers
-// (stripped across cross-host redirects), and CORS headers so Web Audio API
-// (crossOrigin="anonymous") can decode and analyze it cleanly.
+// StreamHandler serves GET/HEAD /music/stream/{token}, serving Range requests
+// from the single-flight download buffer (zero upstream stalls on seek or
+// chunked browser reads) with fallback to direct upstream proxying, declarative
+// plugin request headers (stripped across cross-host redirects), and CORS
+// headers so Web Audio API (crossOrigin="anonymous") can decode cleanly.
 func (s *MusicDiscoverService) StreamHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
@@ -1415,6 +1456,20 @@ func (s *MusicDiscoverService) StreamHandler() http.Handler {
 		grant, ok := s.lookupGrant(token)
 		if !ok {
 			http.NotFound(w, r)
+			return
+		}
+		if r.URL.Query().Get("progress") == "1" {
+			if grant.buffer != nil {
+				grant.buffer.ServeProgress(w)
+			} else {
+				w.Header().Set("Content-Type", "application/json")
+				w.Header().Set("Cache-Control", "no-store")
+				w.Header().Set("Access-Control-Allow-Origin", "*")
+				_, _ = io.WriteString(w, `{"written":0,"total":-1,"done":false,"ratio":0}`)
+			}
+			return
+		}
+		if grant.buffer != nil && grant.buffer.ServeHTTP(w, r) {
 			return
 		}
 		upReq, err := http.NewRequestWithContext(r.Context(), r.Method, grant.targetURL, nil)

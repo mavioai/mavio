@@ -226,7 +226,7 @@ float noise(vec2 p) {
 float fbm(vec2 p) {
   float v = 0.0;
   float amp = 0.5;
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 4; i++) {
     v += amp * noise(p);
     p = p * 2.03 + vec2(1.7, 9.2);
     amp *= 0.5;
@@ -349,9 +349,9 @@ export function AmbientBackdrop({
     const bins = new Uint8Array(new ArrayBuffer(64));
 
     const resize = () => {
-      // Paint at 1/3 resolution (matching mygo-music div=3) for buttery 30fps with near-zero GPU load.
-      const w = Math.max(160, Math.round(window.innerWidth / 3));
-      const h = Math.max(90, Math.round(window.innerHeight / 3));
+      // Paint at 1/5 resolution for silky-smooth blurred clouds with minimal GPU contention.
+      const w = Math.max(128, Math.round(window.innerWidth / 5));
+      const h = Math.max(72, Math.round(window.innerHeight / 5));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;

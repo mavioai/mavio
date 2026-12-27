@@ -26,6 +26,7 @@ export interface LoadTrackOptions {
 
 export interface EngineCallbacks {
   onTimeUpdate: (positionMs: number, durationMs: number) => void;
+  onBufferUpdate?: (bufferedRatio: number, buffering: boolean) => void;
   onPlayState: (playing: boolean) => void;
   onEnded: () => void;
   onError: (message: string) => void;
@@ -53,10 +54,67 @@ export class MusicAudioEngine {
   private loudnessEnabled = true;
   private callbacks: EngineCallbacks;
   private endedGuard = false;
+  private buffering = false;
+  private tickTimer?: number;
 
   constructor(callbacks: EngineCallbacks) {
     this.callbacks = callbacks;
     this.decks = [this.createDeck(0), this.createDeck(1)];
+  }
+
+  private emitBuffer(idx: number, deck: Deck, nextBuffering?: boolean) {
+    if (this.active !== idx) return;
+    if (nextBuffering !== undefined) this.buffering = nextBuffering;
+    const el = deck.el;
+    const cueStart = deck.cueStartSec;
+    const cueEnd = deck.cueEndSec;
+    const dur = cueEnd > cueStart ? cueEnd - cueStart : Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
+    let ratio = 0;
+    if (dur > 0 && el.buffered.length > 0) {
+      const cur = el.currentTime;
+      let bestEnd = 0;
+      for (let i = 0; i < el.buffered.length; i++) {
+        const s = el.buffered.start(i);
+        const e = el.buffered.end(i);
+        if (s <= cur + 0.5 && e > bestEnd) {
+          bestEnd = e;
+        }
+      }
+      if (bestEnd === 0) {
+        bestEnd = el.buffered.end(el.buffered.length - 1);
+      }
+      ratio = Math.max(0, Math.min(1, (bestEnd - cueStart) / dur));
+    }
+    this.callbacks.onBufferUpdate?.(ratio, this.buffering);
+  }
+
+  private startTick() {
+    if (this.tickTimer !== undefined || typeof window === "undefined") return;
+    this.tickTimer = window.setInterval(() => {
+      const deck = this.decks[this.active]!;
+      const el = deck.el;
+      if (el.paused) return;
+      const cueStart = deck.cueStartSec;
+      const cueEnd = deck.cueEndSec;
+      if (cueEnd > cueStart && el.currentTime >= cueEnd - 0.05) {
+        if (!this.endedGuard) {
+          this.endedGuard = true;
+          el.pause();
+          this.callbacks.onEnded();
+        }
+        return;
+      }
+      const relPos = Math.max(0, el.currentTime - cueStart);
+      const rawDur = cueEnd > cueStart ? cueEnd - cueStart : Number.isFinite(el.duration) ? el.duration : 0;
+      this.callbacks.onTimeUpdate(relPos * 1000, rawDur * 1000);
+    }, 100);
+  }
+
+  private stopTick() {
+    if (this.tickTimer !== undefined && typeof window !== "undefined") {
+      window.clearInterval(this.tickTimer);
+      this.tickTimer = undefined;
+    }
   }
 
   private createDeck(idx: number): Deck {
@@ -80,22 +138,53 @@ export class MusicAudioEngine {
       const relPos = Math.max(0, el.currentTime - cueStart);
       const rawDur = cueEnd > cueStart ? cueEnd - cueStart : Number.isFinite(el.duration) ? el.duration : 0;
       this.callbacks.onTimeUpdate(relPos * 1000, rawDur * 1000);
+      this.emitBuffer(idx, deck, !el.paused && el.readyState >= 3 ? false : undefined);
     });
 
+    el.addEventListener("progress", () => this.emitBuffer(idx, deck));
+    el.addEventListener("loadedmetadata", () => this.emitBuffer(idx, deck));
+    el.addEventListener("loadeddata", () => this.emitBuffer(idx, deck));
+    el.addEventListener("seeked", () => {
+      this.emitBuffer(idx, deck, el.readyState >= 3 ? false : undefined);
+    });
+    el.addEventListener("canplay", () => this.emitBuffer(idx, deck, false));
+    el.addEventListener("canplaythrough", () => this.emitBuffer(idx, deck, false));
+    el.addEventListener("waiting", () => this.emitBuffer(idx, deck, true));
+    el.addEventListener("stalled", () => {
+      if (!el.paused && el.readyState < 3) this.emitBuffer(idx, deck, true);
+    });
+
+    el.addEventListener("playing", () => {
+      if (this.active === idx) {
+        this.emitBuffer(idx, deck, false);
+        this.callbacks.onPlayState(true);
+        this.startTick();
+      }
+    });
     el.addEventListener("play", () => {
-      if (this.active === idx) this.callbacks.onPlayState(true);
+      if (this.active === idx) {
+        this.callbacks.onPlayState(true);
+        this.startTick();
+      }
     });
     el.addEventListener("pause", () => {
-      if (this.active === idx) this.callbacks.onPlayState(false);
+      if (this.active === idx) {
+        this.emitBuffer(idx, deck, false);
+        this.callbacks.onPlayState(false);
+        this.stopTick();
+      }
     });
     el.addEventListener("ended", () => {
       if (this.active === idx && !this.endedGuard) {
         this.endedGuard = true;
+        this.stopTick();
         this.callbacks.onEnded();
       }
     });
     el.addEventListener("error", () => {
       if (this.active === idx) {
+        this.emitBuffer(idx, deck, false);
+        this.stopTick();
         this.callbacks.onError(el.error?.message || "Audio playback failed");
       }
     });
@@ -107,7 +196,8 @@ export class MusicAudioEngine {
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
     try {
-      const ctx = new AudioCtx();
+      // "playback" requests a larger audio ring buffer so UI/WebGL work never causes audio underruns.
+      const ctx = new AudioCtx({ latencyHint: "playback" });
       this.ctx = ctx;
 
       const filters = EQ_BANDS.map((freq, i) => {
@@ -173,6 +263,8 @@ export class MusicAudioEngine {
 
     this.active = nextIdx;
     this.endedGuard = false;
+    this.buffering = true;
+    this.callbacks.onBufferUpdate?.(0, true);
     nextDeck.cueStartSec = Math.max(0, opts.cueStartSec ?? 0);
     nextDeck.cueEndSec = Math.max(0, opts.cueEndSec ?? 0);
     nextDeck.loudnessLufs = opts.loudnessLufs;
@@ -248,13 +340,16 @@ export class MusicAudioEngine {
   }
 
   stop() {
+    this.stopTick();
     for (const d of this.decks) {
       d.el.pause();
       d.el.removeAttribute("src");
       d.el.load();
     }
+    this.buffering = false;
     this.callbacks.onPlayState(false);
     this.callbacks.onTimeUpdate(0, 0);
+    this.callbacks.onBufferUpdate?.(0, false);
   }
 
   seek(relSec: number) {

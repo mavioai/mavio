@@ -31,7 +31,7 @@ import { Artwork } from "../ui.tsx";
 import { AmbientBackdrop, luminousAccent, mixRgb, rgbCss, useCoverTint } from "./ambient-backdrop.tsx";
 import { CometScrubber } from "./comet-scrubber.tsx";
 import { CoverWallPane } from "./cover-wall.tsx";
-import { isOnlineTrackId, type NowPlayingPane, useMusicPlayer } from "./music-context.tsx";
+import { isOnlineTrackId, type NowPlayingPane, useMusicClock, useMusicPlayer } from "./music-context.tsx";
 import { StageLyricsView } from "./stage-lyrics.tsx";
 import { TactileCover } from "./tactile-cover.tsx";
 
@@ -54,8 +54,6 @@ export function FullPlayer() {
     activeStation,
     resolving,
     playing,
-    positionMs,
-    durationMs,
     shuffle,
     repeat,
     volume,
@@ -82,6 +80,8 @@ export function FullPlayer() {
     playTracks,
     enqueue,
   } = useMusicPlayer();
+  const { positionMs, durationMs, bufferedRatio, buffering } = useMusicClock();
+  const isBuffering = resolving || buffering;
 
   const mp = usePrefs().music;
   const libActions = useMusicLibraryActions(server);
@@ -352,11 +352,13 @@ export function FullPlayer() {
             <CometScrubber
               positionMs={positionMs}
               durationMs={durationMs}
+              bufferedRatio={bufferedRatio}
               playing={playing}
-              loading={resolving}
+              loading={isBuffering}
               onSeek={seek}
               engine={engine}
-              trackColor="rgba(255,255,255,0.18)"
+              trackColor="rgba(255,255,255,0.16)"
+              bufferColor="rgba(255,255,255,0.34)"
               fillColor="rgba(255,255,255,0.9)"
               smokeColor={rgbCss(smokeRgb)}
               height={14}
@@ -527,11 +529,13 @@ export function FullPlayer() {
             <CometScrubber
               positionMs={positionMs}
               durationMs={durationMs}
+              bufferedRatio={bufferedRatio}
               playing={playing}
-              loading={resolving}
+              loading={isBuffering}
               onSeek={seek}
               engine={engine}
-              trackColor="rgba(255,255,255,0.18)"
+              trackColor="rgba(255,255,255,0.16)"
+              bufferColor="rgba(255,255,255,0.34)"
               fillColor="rgba(255,255,255,0.9)"
               smokeColor={rgbCss(smokeRgb)}
               height={16}
@@ -545,7 +549,7 @@ export function FullPlayer() {
                   {meta?.localItemId ? t("music.localLossless") : t("music.losslessBadge")}
                 </span>
               )}
-              <span>{resolving ? t("music.buffering") : `-${formatTrackTime(remainingMs)}`}</span>
+              <span>{isBuffering ? t("music.buffering") : `-${formatTrackTime(remainingMs)}`}</span>
             </div>
 
             {/* Large Clean Transport Controls */}
