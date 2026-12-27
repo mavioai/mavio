@@ -622,14 +622,18 @@ class LyricCue(_message.Message):
     def __init__(self, position: _Optional[int] = ..., end_position: _Optional[int] = ..., start: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., end: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ...) -> None: ...
 
 class LyricLine(_message.Message):
-    __slots__ = ("text", "start", "cues")
+    __slots__ = ("text", "start", "cues", "translation", "romanization")
     TEXT_FIELD_NUMBER: _ClassVar[int]
     START_FIELD_NUMBER: _ClassVar[int]
     CUES_FIELD_NUMBER: _ClassVar[int]
+    TRANSLATION_FIELD_NUMBER: _ClassVar[int]
+    ROMANIZATION_FIELD_NUMBER: _ClassVar[int]
     text: str
     start: _duration_pb2.Duration
     cues: _containers.RepeatedCompositeFieldContainer[LyricCue]
-    def __init__(self, text: _Optional[str] = ..., start: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., cues: _Optional[_Iterable[_Union[LyricCue, _Mapping]]] = ...) -> None: ...
+    translation: str
+    romanization: str
+    def __init__(self, text: _Optional[str] = ..., start: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., cues: _Optional[_Iterable[_Union[LyricCue, _Mapping]]] = ..., translation: _Optional[str] = ..., romanization: _Optional[str] = ...) -> None: ...
 
 class GetLyricsResponse(_message.Message):
     __slots__ = ("artist", "album", "title", "synced", "lines")

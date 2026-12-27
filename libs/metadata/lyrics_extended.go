@@ -463,7 +463,8 @@ func ParseQRC(content string) (*Lyrics, bool) {
 
 // MergeLyricTranslations attaches line-synced translation and romanization
 // lyrics (e.g. NetEase tlyric/romalrc or QQ trans) onto a primary Lyrics
-// track by nearest timestamp within 250ms, preserving primary word cues.
+// track by nearest timestamp within 1500ms (matching mygo-music), skipping
+// empty/"//" placeholder lines and preserving primary word cues.
 func MergeLyricTranslations(main, translation, romanization *Lyrics) *Lyrics {
 	if main == nil {
 		return nil
@@ -472,37 +473,40 @@ func MergeLyricTranslations(main, translation, romanization *Lyrics) *Lyrics {
 		Metadata: main.Metadata,
 		Lines:    slices.Clone(main.Lines),
 	}
-	const tolerance = 250 * time.Millisecond
-	attach := func(src *Lyrics, set func(*LyricLine, string)) {
+	const tolerance = 1500 * time.Millisecond
+	attach := func(src *Lyrics, get func(*LyricLine) string, set func(*LyricLine, string)) {
 		if src == nil || len(src.Lines) == 0 {
 			return
 		}
-		for i := range out.Lines {
-			if out.Lines[i].Start == nil {
+		for _, sl := range src.Lines {
+			if sl.Start == nil {
 				continue
 			}
-			target := *out.Lines[i].Start
+			txt := strings.TrimSpace(sl.Text)
+			if txt == "" || txt == "//" {
+				continue
+			}
 			bestIdx := -1
 			bestDiff := tolerance + 1
-			for j, sl := range src.Lines {
-				if sl.Start == nil || sl.Text == "" {
+			for i := range out.Lines {
+				if out.Lines[i].Start == nil || strings.TrimSpace(out.Lines[i].Text) == "" {
 					continue
 				}
-				diff := *sl.Start - target
+				diff := *out.Lines[i].Start - *sl.Start
 				if diff < 0 {
 					diff = -diff
 				}
 				if diff <= tolerance && diff < bestDiff {
 					bestDiff = diff
-					bestIdx = j
+					bestIdx = i
 				}
 			}
-			if bestIdx >= 0 {
-				set(&out.Lines[i], src.Lines[bestIdx].Text)
+			if bestIdx >= 0 && get(&out.Lines[bestIdx]) == "" {
+				set(&out.Lines[bestIdx], txt)
 			}
 		}
 	}
-	attach(translation, func(l *LyricLine, s string) { l.Translation = s })
-	attach(romanization, func(l *LyricLine, s string) { l.Romanization = s })
+	attach(translation, func(l *LyricLine) string { return l.Translation }, func(l *LyricLine, s string) { l.Translation = s })
+	attach(romanization, func(l *LyricLine) string { return l.Romanization }, func(l *LyricLine, s string) { l.Romanization = s })
 	return out
 }

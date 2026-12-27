@@ -182,8 +182,8 @@ public nonisolated struct Mavio_Plugin_V1_DownloadLyricsResponse: Sendable {
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
-  /// The lyrics as LRC (enhanced LRC included) when synced, else as plain
-  /// text, one line per line; at most 1 MiB.
+  /// The lyrics as LRC (enhanced LRC included), YRC, QRC, or TTML when synced,
+  /// else as plain text, one line per line; at most 1 MiB.
   public var content: String {
     get {_content ?? String()}
     set {_content = newValue}
@@ -202,12 +202,46 @@ public nonisolated struct Mavio_Plugin_V1_DownloadLyricsResponse: Sendable {
   /// Clears the value of `synced`. Subsequent reads from it will return its default value.
   public mutating func clearSynced() {self._synced = nil}
 
+  /// Optional synced translation lyrics (e.g. NetEase tlyric or QQ Music trans),
+  /// in LRC format; merged onto primary lines by timestamp on the server.
+  public var translation: String {
+    get {_translation ?? String()}
+    set {_translation = newValue}
+  }
+  /// Returns true if `translation` has been explicitly set.
+  public var hasTranslation: Bool {self._translation != nil}
+  /// Clears the value of `translation`. Subsequent reads from it will return its default value.
+  public mutating func clearTranslation() {self._translation = nil}
+
+  /// Optional synced romanization lyrics (e.g. NetEase romalrc), in LRC format.
+  public var romanization: String {
+    get {_romanization ?? String()}
+    set {_romanization = newValue}
+  }
+  /// Returns true if `romanization` has been explicitly set.
+  public var hasRomanization: Bool {self._romanization != nil}
+  /// Clears the value of `romanization`. Subsequent reads from it will return its default value.
+  public mutating func clearRomanization() {self._romanization = nil}
+
+  /// Optional format hint for content ("lrc", "yrc", "qrc", "ttml"); empty defaults to "lrc".
+  public var format: String {
+    get {_format ?? String()}
+    set {_format = newValue}
+  }
+  /// Returns true if `format` has been explicitly set.
+  public var hasFormat: Bool {self._format != nil}
+  /// Clears the value of `format`. Subsequent reads from it will return its default value.
+  public mutating func clearFormat() {self._format = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
   fileprivate var _content: String? = nil
   fileprivate var _synced: Bool? = nil
+  fileprivate var _translation: String? = nil
+  fileprivate var _romanization: String? = nil
+  fileprivate var _format: String? = nil
 }
 
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
@@ -398,7 +432,7 @@ nonisolated extension Mavio_Plugin_V1_DownloadLyricsRequest: SwiftProtobuf.Messa
 
 nonisolated extension Mavio_Plugin_V1_DownloadLyricsResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".DownloadLyricsResponse"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}content\0\u{1}synced\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}content\0\u{1}synced\0\u{1}translation\0\u{1}romanization\0\u{1}format\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -408,6 +442,9 @@ nonisolated extension Mavio_Plugin_V1_DownloadLyricsResponse: SwiftProtobuf.Mess
       switch fieldNumber {
       case 1: try { try decoder.decodeSingularStringField(value: &self._content) }()
       case 2: try { try decoder.decodeSingularBoolField(value: &self._synced) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self._translation) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self._romanization) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self._format) }()
       default: break
       }
     }
@@ -424,12 +461,24 @@ nonisolated extension Mavio_Plugin_V1_DownloadLyricsResponse: SwiftProtobuf.Mess
     try { if let v = self._synced {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 2)
     } }()
+    try { if let v = self._translation {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._romanization {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._format {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 5)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Mavio_Plugin_V1_DownloadLyricsResponse, rhs: Mavio_Plugin_V1_DownloadLyricsResponse) -> Bool {
     if lhs._content != rhs._content {return false}
     if lhs._synced != rhs._synced {return false}
+    if lhs._translation != rhs._translation {return false}
+    if lhs._romanization != rhs._romanization {return false}
+    if lhs._format != rhs._format {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

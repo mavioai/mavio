@@ -8,6 +8,7 @@ import { useMemo, useRef, useState } from "react";
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
+import { usePrefs } from "../prefs.ts";
 import { Artwork } from "../ui.tsx";
 import { type RGB, rgbCss } from "./ambient-backdrop.tsx";
 import { isOnlineTrackId, useMusicPlayer } from "./music-context.tsx";
@@ -40,10 +41,13 @@ export function CoverWallPane({
   const liked = meta?.liked ?? meta?.track.liked ?? false;
   const canLike = isOnline && !!platformOf(meta?.track.pluginId)?.supportsLikeTrack;
   const q = useLyrics(server!, current?.id ?? "", !!server && !!current && !isOnline);
+  const mp = usePrefs().music;
   const lyricsData = isOnline && current ? onlineMeta[current.id]?.lyrics : q.data;
   const lines = lyricsData?.lines ?? [];
   const activeIdx = lyricsData?.synced ? lyricLineAt(lines, positionMs) : -1;
-  const activeText = activeIdx >= 0 ? lines[activeIdx]?.text : undefined;
+  const activeLine = activeIdx >= 0 ? lines[activeIdx] : undefined;
+  const activeText = activeLine?.text;
+  const activeTrans = mp.showTranslation ? activeLine?.translation : undefined;
   const nextText = activeIdx + 1 < lines.length ? lines[activeIdx + 1]?.text : undefined;
 
   // Pointer drag pan for the wall area (matching mygo-music's tactile wall glide).
@@ -128,7 +132,8 @@ export function CoverWallPane({
           {activeText && (
             <div className="mt-3.5 space-y-1">
               <p className="line-clamp-2 text-[17px] leading-snug font-bold text-white/88">{activeText}</p>
-              {nextText && <p className="line-clamp-1 text-[14px] font-semibold text-white/38">{nextText}</p>}
+              {activeTrans && <p className="line-clamp-1 text-[14px] font-semibold text-white/62">{activeTrans}</p>}
+              {nextText && <p className="line-clamp-1 text-[13.5px] font-medium text-white/35">{nextText}</p>}
             </div>
           )}
         </div>

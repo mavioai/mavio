@@ -50,8 +50,15 @@ message DownloadLyricsRequest {
 }
 
 message DownloadLyricsResponse {
-  // The lyrics as LRC (enhanced LRC included) when synced, else as plain
-  // text, one line per line; at most 1 MiB.
+  // The lyrics as LRC (enhanced LRC included), YRC, QRC, or TTML when synced,
+  // else as plain text, one line per line; at most 1 MiB.
   string content = 1;
   bool synced = 2;
+  // Optional synced translation lyrics (e.g. NetEase tlyric or QQ Music trans),
+  // in LRC format; merged onto primary lines by timestamp on the server.
+  string translation = 3;
+  // Optional synced romanization lyrics (e.g. NetEase romalrc), in LRC format.
+  string romanization = 4;
+  // Optional format hint for content ("lrc", "yrc", "qrc", "ttml"); empty defaults to "lrc".
+  string format = 5;
 }

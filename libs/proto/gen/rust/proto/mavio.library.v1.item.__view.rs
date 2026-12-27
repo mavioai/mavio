@@ -6579,6 +6579,14 @@ pub struct LyricLineView<'a> {
     >,
     /// Field 3: `cues`
     pub cues: ::buffa::RepeatedView<'a, super::super::__buffa::view::LyricCueView<'a>>,
+    /// Optional line-aligned translation (e.g. Chinese translation for foreign lyrics).
+    ///
+    /// Field 4: `translation`
+    pub translation: ::core::option::Option<&'a str>,
+    /// Optional line-aligned romanization / phonetic reading.
+    ///
+    /// Field 5: `romanization`
+    pub romanization: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for LyricLineView<'a> {
@@ -6639,6 +6647,20 @@ impl<'a> ::buffa::MessageView<'a> for LyricLineView<'a> {
                     }
                 }
             }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.translation = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.romanization = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             3u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -6694,6 +6716,8 @@ impl<'a> ::buffa::MessageView<'a> for LyricLineView<'a> {
                 .iter()
                 .map(|v| v.to_owned_from_source(__buffa_src))
                 .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
+            translation: self.translation.map(|s| s.to_string()),
+            romanization: self.romanization.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -6724,6 +6748,12 @@ impl<'a> ::buffa::ViewEncode<'a> for LyricLineView<'a> {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(ref v) = self.translation {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.romanization {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -6753,6 +6783,12 @@ impl<'a> ::buffa::ViewEncode<'a> for LyricLineView<'a> {
                 buf,
             );
             v.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.translation {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.romanization {
+            ::buffa::types::put_string_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -6865,6 +6901,20 @@ impl LyricLineOwnedView {
         &self,
     ) -> &::buffa::RepeatedView<'_, super::super::__buffa::view::LyricCueView<'_>> {
         &self.0.reborrow().cues
+    }
+    /// Optional line-aligned translation (e.g. Chinese translation for foreign lyrics).
+    ///
+    /// Field 4: `translation`
+    #[must_use]
+    pub fn translation(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().translation
+    }
+    /// Optional line-aligned romanization / phonetic reading.
+    ///
+    /// Field 5: `romanization`
+    #[must_use]
+    pub fn romanization(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().romanization
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<LyricLineView<'static>>>

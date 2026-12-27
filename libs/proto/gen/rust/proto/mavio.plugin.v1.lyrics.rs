@@ -737,13 +737,26 @@ impl ::buffa::ExtensionSet for DownloadLyricsRequest {
 }
 #[derive(Clone, PartialEq, Default)]
 pub struct DownloadLyricsResponse {
-    /// The lyrics as LRC (enhanced LRC included) when synced, else as plain
-    /// text, one line per line; at most 1 MiB.
+    /// The lyrics as LRC (enhanced LRC included), YRC, QRC, or TTML when synced,
+    /// else as plain text, one line per line; at most 1 MiB.
     ///
     /// Field 1: `content`
     pub content: ::core::option::Option<::buffa::alloc::string::String>,
     /// Field 2: `synced`
     pub synced: ::core::option::Option<bool>,
+    /// Optional synced translation lyrics (e.g. NetEase tlyric or QQ Music trans),
+    /// in LRC format; merged onto primary lines by timestamp on the server.
+    ///
+    /// Field 3: `translation`
+    pub translation: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Optional synced romanization lyrics (e.g. NetEase romalrc), in LRC format.
+    ///
+    /// Field 4: `romanization`
+    pub romanization: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Optional format hint for content ("lrc", "yrc", "qrc", "ttml"); empty defaults to "lrc".
+    ///
+    /// Field 5: `format`
+    pub format: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -752,6 +765,9 @@ impl ::core::fmt::Debug for DownloadLyricsResponse {
         f.debug_struct("DownloadLyricsResponse")
             .field("content", &self.content)
             .field("synced", &self.synced)
+            .field("translation", &self.translation)
+            .field("romanization", &self.romanization)
+            .field("format", &self.format)
             .finish()
     }
 }
@@ -778,6 +794,36 @@ impl DownloadLyricsResponse {
     ///Sets [`Self::synced`] to `Some(value)`, consuming and returning `self`.
     pub fn with_synced(mut self, value: bool) -> Self {
         self.synced = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::translation`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_translation(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.translation = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::romanization`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_romanization(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.romanization = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::format`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_format(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.format = Some(value.into());
         self
     }
 }
@@ -807,6 +853,15 @@ impl ::buffa::Message for DownloadLyricsResponse {
         if self.synced.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.translation {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.romanization {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.format {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -822,6 +877,15 @@ impl ::buffa::Message for DownloadLyricsResponse {
         }
         if let Some(v) = self.synced {
             ::buffa::types::put_bool_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.translation {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(ref v) = self.romanization {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.format {
+            ::buffa::types::put_string_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -855,6 +919,40 @@ impl ::buffa::Message for DownloadLyricsResponse {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .translation
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .romanization
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.format.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -865,6 +963,9 @@ impl ::buffa::Message for DownloadLyricsResponse {
     fn clear(&mut self) {
         self.content = ::core::option::Option::None;
         self.synced = ::core::option::Option::None;
+        self.translation = ::core::option::Option::None;
+        self.romanization = ::core::option::Option::None;
+        self.format = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

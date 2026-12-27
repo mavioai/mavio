@@ -1292,13 +1292,26 @@ impl ::buffa::HasMessageView for super::super::DownloadLyricsRequest {
 }
 #[derive(Clone, Debug, Default)]
 pub struct DownloadLyricsResponseView<'a> {
-    /// The lyrics as LRC (enhanced LRC included) when synced, else as plain
-    /// text, one line per line; at most 1 MiB.
+    /// The lyrics as LRC (enhanced LRC included), YRC, QRC, or TTML when synced,
+    /// else as plain text, one line per line; at most 1 MiB.
     ///
     /// Field 1: `content`
     pub content: ::core::option::Option<&'a str>,
     /// Field 2: `synced`
     pub synced: ::core::option::Option<bool>,
+    /// Optional synced translation lyrics (e.g. NetEase tlyric or QQ Music trans),
+    /// in LRC format; merged onto primary lines by timestamp on the server.
+    ///
+    /// Field 3: `translation`
+    pub translation: ::core::option::Option<&'a str>,
+    /// Optional synced romanization lyrics (e.g. NetEase romalrc), in LRC format.
+    ///
+    /// Field 4: `romanization`
+    pub romanization: ::core::option::Option<&'a str>,
+    /// Optional format hint for content ("lrc", "yrc", "qrc", "ttml"); empty defaults to "lrc".
+    ///
+    /// Field 5: `format`
+    pub format: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for DownloadLyricsResponseView<'a> {
@@ -1345,6 +1358,27 @@ impl<'a> ::buffa::MessageView<'a> for DownloadLyricsResponseView<'a> {
                 )?;
                 view.synced = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.translation = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.romanization = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.format = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -1375,6 +1409,9 @@ impl<'a> ::buffa::MessageView<'a> for DownloadLyricsResponseView<'a> {
         ::core::result::Result::Ok(super::super::DownloadLyricsResponse {
             content: self.content.map(|s| s.to_string()),
             synced: self.synced,
+            translation: self.translation.map(|s| s.to_string()),
+            romanization: self.romanization.map(|s| s.to_string()),
+            format: self.format.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -1392,6 +1429,15 @@ impl<'a> ::buffa::ViewEncode<'a> for DownloadLyricsResponseView<'a> {
         if self.synced.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.translation {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.romanization {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.format {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1408,6 +1454,15 @@ impl<'a> ::buffa::ViewEncode<'a> for DownloadLyricsResponseView<'a> {
         }
         if let Some(v) = self.synced {
             ::buffa::types::put_bool_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.translation {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(ref v) = self.romanization {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.format {
+            ::buffa::types::put_string_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1504,8 +1559,8 @@ impl DownloadLyricsResponseOwnedView {
     pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
         self.0.into_bytes()
     }
-    /// The lyrics as LRC (enhanced LRC included) when synced, else as plain
-    /// text, one line per line; at most 1 MiB.
+    /// The lyrics as LRC (enhanced LRC included), YRC, QRC, or TTML when synced,
+    /// else as plain text, one line per line; at most 1 MiB.
     ///
     /// Field 1: `content`
     #[must_use]
@@ -1516,6 +1571,28 @@ impl DownloadLyricsResponseOwnedView {
     #[must_use]
     pub fn synced(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().synced
+    }
+    /// Optional synced translation lyrics (e.g. NetEase tlyric or QQ Music trans),
+    /// in LRC format; merged onto primary lines by timestamp on the server.
+    ///
+    /// Field 3: `translation`
+    #[must_use]
+    pub fn translation(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().translation
+    }
+    /// Optional synced romanization lyrics (e.g. NetEase romalrc), in LRC format.
+    ///
+    /// Field 4: `romanization`
+    #[must_use]
+    pub fn romanization(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().romanization
+    }
+    /// Optional format hint for content ("lrc", "yrc", "qrc", "ttml"); empty defaults to "lrc".
+    ///
+    /// Field 5: `format`
+    #[must_use]
+    pub fn format(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().format
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<DownloadLyricsResponseView<'static>>>

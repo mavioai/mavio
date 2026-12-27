@@ -10,6 +10,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"html"
 	"io"
 	"net/http"
 	"net/url"
@@ -434,6 +435,79 @@ func (p *plugin) SearchLyrics(ctx context.Context, req *pluginv1.SearchLyricsReq
 	return pluginv1.SearchLyricsResponse_builder{Lyrics: out}.Build(), nil
 }
 
+func decodeQQLyricBase64(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return ""
+	}
+	decoded, err := base64.StdEncoding.DecodeString(raw)
+	if err != nil {
+		return strings.TrimSpace(html.UnescapeString(raw))
+	}
+	return strings.TrimSpace(html.UnescapeString(string(decoded)))
+}
+
+func hasLRCTimestamp(s string) bool {
+	return strings.Contains(s, "[0") || strings.Contains(s, "[1") || strings.Contains(s, "[2")
+}
+
+// fetchQQTranslationFallback queries QQ Music's PlayLyricInfo RPC for synced
+// Chinese translations whenever fcg_query_lyric_new omits trans (matching
+// mygo-music-qqmusic's lyricTranslation fallback).
+func (p *plugin) fetchQQTranslationFallback(ctx context.Context, mid string) string {
+	raw, err := p.postMusicuAuthed(ctx, map[string]any{
+		"comm": map[string]any{
+			"ct":       11,
+			"cv":       "1003006",
+			"v":        "1003006",
+			"tmeAppID": "qqmusiclight",
+			"nettype":  "NETWORK_WIFI",
+			"udid":     "0",
+			"uid":      "0",
+		},
+		"req_0": map[string]any{
+			"module": "music.musichallSong.PlayLyricInfo",
+			"method": "GetPlayLyricInfo",
+			"param": map[string]any{
+				"songMID":    mid,
+				"songName":   "",
+				"singerName": "",
+				"albumName":  "",
+				"interval":   0,
+				"crypt":      0,
+				"ct":         19,
+				"cv":         2111,
+				"lrc_t":      0,
+				"qrc":        0,
+				"qrc_t":      0,
+				"roma":       0,
+				"roma_t":     0,
+				"trans":      1,
+				"trans_t":    0,
+				"type":       0,
+			},
+		},
+	})
+	if err != nil {
+		return ""
+	}
+	var payload struct {
+		Req0 struct {
+			Data struct {
+				Trans string `json:"trans"`
+			} `json:"data"`
+		} `json:"req_0"`
+	}
+	if json.Unmarshal(raw, &payload) != nil {
+		return ""
+	}
+	cand := decodeQQLyricBase64(payload.Req0.Data.Trans)
+	if !hasLRCTimestamp(cand) {
+		return ""
+	}
+	return cand
+}
+
 func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyricsRequest) (*pluginv1.DownloadLyricsResponse, error) {
 	mid := strings.TrimSpace(req.GetId())
 	if mid == "" {
@@ -446,6 +520,7 @@ func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyric
 		return nil, err
 	}
 	httpReq.Header.Set("Referer", "https://y.qq.com/")
+	httpReq.Header.Set("User-Agent", "Mozilla/5.0")
 	resp, err := p.client().Do(httpReq)
 	if err != nil {
 		return nil, err
@@ -456,21 +531,24 @@ func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyric
 	}
 	var payload struct {
 		Lyric string `json:"lyric"`
+		Trans string `json:"trans"`
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 2<<20)).Decode(&payload); err != nil {
 		return nil, err
 	}
-	decoded, err := base64.StdEncoding.DecodeString(payload.Lyric)
-	if err != nil {
-		decoded = []byte(payload.Lyric)
-	}
-	content := strings.TrimSpace(string(decoded))
+	content := decodeQQLyricBase64(payload.Lyric)
 	if content == "" {
 		return nil, connect.Errorf(connect.CodeNotFound, "no lyrics for %s", mid)
 	}
+	translation := decodeQQLyricBase64(payload.Trans)
+	if !hasLRCTimestamp(translation) {
+		translation = p.fetchQQTranslationFallback(ctx, mid)
+	}
 	return pluginv1.DownloadLyricsResponse_builder{
-		Content: proto.String(content),
-		Synced:  proto.Bool(strings.Contains(content, "[0")),
+		Content:     proto.String(content),
+		Synced:      proto.Bool(hasLRCTimestamp(content)),
+		Translation: proto.String(translation),
+		Format:      proto.String("lrc"),
 	}.Build(), nil
 }
 

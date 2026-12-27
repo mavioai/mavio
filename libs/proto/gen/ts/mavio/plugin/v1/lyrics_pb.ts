@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file mavio/plugin/v1/lyrics.proto.
  */
 export const file_mavio_plugin_v1_lyrics: GenFile = /*@__PURE__*/
-  fileDesc("ChxtYXZpby9wbHVnaW4vdjEvbHlyaWNzLnByb3RvEg9tYXZpby5wbHVnaW4udjEi8QEKE1NlYXJjaEx5cmljc1JlcXVlc3QSDAoEbmFtZRgBIAEoCRIPCgdhcnRpc3RzGAIgAygJEg0KBWFsYnVtGAMgASgJEisKCGR1cmF0aW9uGAQgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEksKDGV4dGVybmFsX2lkcxgFIAMoCzI1Lm1hdmlvLnBsdWdpbi52MS5TZWFyY2hMeXJpY3NSZXF1ZXN0LkV4dGVybmFsSWRzRW50cnkaMgoQRXh0ZXJuYWxJZHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIpQBCgxSZW1vdGVMeXJpY3MSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdhcnRpc3RzGAMgAygJEg0KBWFsYnVtGAQgASgJEisKCGR1cmF0aW9uGAUgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEg4KBnN5bmNlZBgGIAEoCBINCgVzY29yZRgHIAEoASJFChRTZWFyY2hMeXJpY3NSZXNwb25zZRItCgZseXJpY3MYASADKAsyHS5tYXZpby5wbHVnaW4udjEuUmVtb3RlTHlyaWNzIiMKFURvd25sb2FkTHlyaWNzUmVxdWVzdBIKCgJpZBgBIAEoCSI5ChZEb3dubG9hZEx5cmljc1Jlc3BvbnNlEg8KB2NvbnRlbnQYASABKAkSDgoGc3luY2VkGAIgASgIMuEBChVMeXJpY3NQcm92aWRlclNlcnZpY2USYAoMU2VhcmNoTHlyaWNzEiQubWF2aW8ucGx1Z2luLnYxLlNlYXJjaEx5cmljc1JlcXVlc3QaJS5tYXZpby5wbHVnaW4udjEuU2VhcmNoTHlyaWNzUmVzcG9uc2UiA5ACARJmCg5Eb3dubG9hZEx5cmljcxImLm1hdmlvLnBsdWdpbi52MS5Eb3dubG9hZEx5cmljc1JlcXVlc3QaJy5tYXZpby5wbHVnaW4udjEuRG93bmxvYWRMeXJpY3NSZXNwb25zZSIDkAIBQsUBChNjb20ubWF2aW8ucGx1Z2luLnYxQgtMeXJpY3NQcm90b1ABWkNnaXRodWIuY29tL21hdmlvYWkvbWF2aW8vbGlicy9wcm90by9nZW4vZ28vbWF2aW8vcGx1Z2luL3YxO3BsdWdpbnYxogIDTVBYqgIPTWF2aW8uUGx1Z2luLlYxygIPTWF2aW9cUGx1Z2luXFYx4gIbTWF2aW9cUGx1Z2luXFYxXEdQQk1ldGFkYXRh6gIRTWF2aW86OlBsdWdpbjo6VjFiCGVkaXRpb25zcOgH", [file_google_protobuf_duration]);
+  fileDesc("ChxtYXZpby9wbHVnaW4vdjEvbHlyaWNzLnByb3RvEg9tYXZpby5wbHVnaW4udjEi8QEKE1NlYXJjaEx5cmljc1JlcXVlc3QSDAoEbmFtZRgBIAEoCRIPCgdhcnRpc3RzGAIgAygJEg0KBWFsYnVtGAMgASgJEisKCGR1cmF0aW9uGAQgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEksKDGV4dGVybmFsX2lkcxgFIAMoCzI1Lm1hdmlvLnBsdWdpbi52MS5TZWFyY2hMeXJpY3NSZXF1ZXN0LkV4dGVybmFsSWRzRW50cnkaMgoQRXh0ZXJuYWxJZHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIpQBCgxSZW1vdGVMeXJpY3MSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdhcnRpc3RzGAMgAygJEg0KBWFsYnVtGAQgASgJEisKCGR1cmF0aW9uGAUgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEg4KBnN5bmNlZBgGIAEoCBINCgVzY29yZRgHIAEoASJFChRTZWFyY2hMeXJpY3NSZXNwb25zZRItCgZseXJpY3MYASADKAsyHS5tYXZpby5wbHVnaW4udjEuUmVtb3RlTHlyaWNzIiMKFURvd25sb2FkTHlyaWNzUmVxdWVzdBIKCgJpZBgBIAEoCSJ0ChZEb3dubG9hZEx5cmljc1Jlc3BvbnNlEg8KB2NvbnRlbnQYASABKAkSDgoGc3luY2VkGAIgASgIEhMKC3RyYW5zbGF0aW9uGAMgASgJEhQKDHJvbWFuaXphdGlvbhgEIAEoCRIOCgZmb3JtYXQYBSABKAky4QEKFUx5cmljc1Byb3ZpZGVyU2VydmljZRJgCgxTZWFyY2hMeXJpY3MSJC5tYXZpby5wbHVnaW4udjEuU2VhcmNoTHlyaWNzUmVxdWVzdBolLm1hdmlvLnBsdWdpbi52MS5TZWFyY2hMeXJpY3NSZXNwb25zZSIDkAIBEmYKDkRvd25sb2FkTHlyaWNzEiYubWF2aW8ucGx1Z2luLnYxLkRvd25sb2FkTHlyaWNzUmVxdWVzdBonLm1hdmlvLnBsdWdpbi52MS5Eb3dubG9hZEx5cmljc1Jlc3BvbnNlIgOQAgFCxQEKE2NvbS5tYXZpby5wbHVnaW4udjFCC0x5cmljc1Byb3RvUAFaQ2dpdGh1Yi5jb20vbWF2aW9haS9tYXZpby9saWJzL3Byb3RvL2dlbi9nby9tYXZpby9wbHVnaW4vdjE7cGx1Z2ludjGiAgNNUFiqAg9NYXZpby5QbHVnaW4uVjHKAg9NYXZpb1xQbHVnaW5cVjHiAhtNYXZpb1xQbHVnaW5cVjFcR1BCTWV0YWRhdGHqAhFNYXZpbzo6UGx1Z2luOjpWMWIIZWRpdGlvbnNw6Ac", [file_google_protobuf_duration]);
 
 /**
  * @generated from message mavio.plugin.v1.SearchLyricsRequest
@@ -149,8 +149,8 @@ export const DownloadLyricsRequestSchema: GenMessage<DownloadLyricsRequest> = /*
  */
 export type DownloadLyricsResponse = Message<"mavio.plugin.v1.DownloadLyricsResponse"> & {
   /**
-   * The lyrics as LRC (enhanced LRC included) when synced, else as plain
-   * text, one line per line; at most 1 MiB.
+   * The lyrics as LRC (enhanced LRC included), YRC, QRC, or TTML when synced,
+   * else as plain text, one line per line; at most 1 MiB.
    *
    * @generated from field: string content = 1;
    */
@@ -160,6 +160,28 @@ export type DownloadLyricsResponse = Message<"mavio.plugin.v1.DownloadLyricsResp
    * @generated from field: bool synced = 2;
    */
   synced: boolean;
+
+  /**
+   * Optional synced translation lyrics (e.g. NetEase tlyric or QQ Music trans),
+   * in LRC format; merged onto primary lines by timestamp on the server.
+   *
+   * @generated from field: string translation = 3;
+   */
+  translation: string;
+
+  /**
+   * Optional synced romanization lyrics (e.g. NetEase romalrc), in LRC format.
+   *
+   * @generated from field: string romanization = 4;
+   */
+  romanization: string;
+
+  /**
+   * Optional format hint for content ("lrc", "yrc", "qrc", "ttml"); empty defaults to "lrc".
+   *
+   * @generated from field: string format = 5;
+   */
+  format: string;
 };
 
 /**

@@ -6654,6 +6654,14 @@ pub struct LyricLine {
     >,
     /// Field 3: `cues`
     pub cues: ::buffa::alloc::vec::Vec<LyricCue>,
+    /// Optional line-aligned translation (e.g. Chinese translation for foreign lyrics).
+    ///
+    /// Field 4: `translation`
+    pub translation: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Optional line-aligned romanization / phonetic reading.
+    ///
+    /// Field 5: `romanization`
+    pub romanization: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -6663,6 +6671,8 @@ impl ::core::fmt::Debug for LyricLine {
             .field("text", &self.text)
             .field("start", &self.start)
             .field("cues", &self.cues)
+            .field("translation", &self.translation)
+            .field("romanization", &self.romanization)
             .finish()
     }
 }
@@ -6682,6 +6692,26 @@ impl LyricLine {
         value: impl Into<::buffa::alloc::string::String>,
     ) -> Self {
         self.text = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::translation`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_translation(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.translation = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::romanization`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_romanization(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.romanization = Some(value.into());
         self
     }
 }
@@ -6724,6 +6754,12 @@ impl ::buffa::Message for LyricLine {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(ref v) = self.translation {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.romanization {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -6752,6 +6788,12 @@ impl ::buffa::Message for LyricLine {
                 buf,
             );
             v.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.translation {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.romanization {
+            ::buffa::types::put_string_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -6799,6 +6841,30 @@ impl ::buffa::Message for LyricLine {
                 ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
                 self.cues.push(elem);
             }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .translation
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .romanization
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -6810,6 +6876,8 @@ impl ::buffa::Message for LyricLine {
         self.text = ::core::option::Option::None;
         self.start = ::buffa::MessageField::none();
         self.cues.clear();
+        self.translation = ::core::option::Option::None;
+        self.romanization = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

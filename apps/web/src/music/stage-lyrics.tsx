@@ -176,7 +176,6 @@ export function StageLyricsView({
     activeIdx < 0 ||
     (!!nextLine && positionMs > curEnd + 1000 && nextStart - curEnd > 4000);
 
-  const ext = activeLine as ({ translation?: string; romanization?: string } & LyricLine) | undefined;
   const accentCss = rgbCss(accent);
 
   return (
@@ -222,8 +221,11 @@ export function StageLyricsView({
 
         {/* Subtle translation and upcoming line preview at the foot of the stage */}
         <div className="pointer-events-none absolute inset-x-8 bottom-4 flex flex-col items-center gap-1.5 text-center">
-          {mp.showTranslation && ext?.translation && !inBreak && (
-            <p className="max-w-3xl text-lg font-semibold text-white/75 drop-shadow">{ext.translation}</p>
+          {mp.showTranslation && activeLine?.translation && !inBreak && (
+            <p className="max-w-3xl text-lg font-semibold text-white/75 drop-shadow">{activeLine.translation}</p>
+          )}
+          {mp.showRomanization && activeLine?.romanization && !inBreak && (
+            <p className="max-w-3xl text-xs font-medium text-white/48 drop-shadow">{activeLine.romanization}</p>
           )}
           {nextLine?.text && (
             <p className="max-w-2xl truncate text-sm font-medium text-white/32">{nextLine.text}</p>

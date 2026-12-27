@@ -531,6 +531,10 @@ message LyricLine {
   string text = 1;
   google.protobuf.Duration start = 2;
   repeated LyricCue cues = 3;
+  // Optional line-aligned translation (e.g. Chinese translation for foreign lyrics).
+  string translation = 4;
+  // Optional line-aligned romanization / phonetic reading.
+  string romanization = 5;
 }
 
 message GetLyricsResponse {

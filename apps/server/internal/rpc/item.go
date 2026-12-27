@@ -277,6 +277,12 @@ func lyricsToProto(l *metadata.Lyrics) *libraryv1.GetLyricsResponse {
 		if line.Start != nil {
 			pl.SetStart(durationpb.New(*line.Start))
 		}
+		if line.Translation != "" {
+			pl.SetTranslation(line.Translation)
+		}
+		if line.Romanization != "" {
+			pl.SetRomanization(line.Romanization)
+		}
 		for _, c := range line.Cues {
 			pc := libraryv1.LyricCue_builder{
 				Position: new(int32(c.Position)), EndPosition: new(int32(c.EndPosition)), Start: durationpb.New(c.Start),

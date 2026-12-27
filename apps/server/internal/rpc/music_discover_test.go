@@ -59,7 +59,8 @@ func (s *stubMusicMediaSources) GetMediaSources(context.Context, *pluginv1.GetMe
 
 type stubMusicLyrics struct {
 	pluginv1connect.UnimplementedLyricsProviderServiceHandler
-	content string
+	content     string
+	translation string
 }
 
 func (s *stubMusicLyrics) SearchLyrics(context.Context, *pluginv1.SearchLyricsRequest) (*pluginv1.SearchLyricsResponse, error) {
@@ -72,8 +73,9 @@ func (s *stubMusicLyrics) SearchLyrics(context.Context, *pluginv1.SearchLyricsRe
 
 func (s *stubMusicLyrics) DownloadLyrics(context.Context, *pluginv1.DownloadLyricsRequest) (*pluginv1.DownloadLyricsResponse, error) {
 	return pluginv1.DownloadLyricsResponse_builder{
-		Content: proto.String(s.content),
-		Synced:  proto.Bool(true),
+		Content:     proto.String(s.content),
+		Translation: proto.String(s.translation),
+		Synced:      proto.Bool(true),
 	}.Build(), nil
 }
 
@@ -126,7 +128,8 @@ func TestMusicDiscoverService(t *testing.T) {
 		},
 	}
 	qqLyrics := &stubMusicLyrics{
-		content: "[00:01.00]故事的小黄花\n[00:04.50]从出生那年就飘着",
+		content:     "[00:01.00]故事的小黄花\n[00:04.50]从出生那年就飘着",
+		translation: "[00:01.00]The little yellow flower of our story\n[00:04.50]Floating since the year we were born",
 	}
 	appleDisc := &stubMusicDiscovery{
 		catalogs: []*pluginv1.Catalog{
@@ -222,6 +225,9 @@ func TestMusicDiscoverService(t *testing.T) {
 	}
 	if res.GetLyrics() == nil || len(res.GetLyrics().GetLines()) != 2 {
 		t.Fatalf("got lyrics = %v, want 2 parsed lyric lines", res.GetLyrics())
+	}
+	if got, want := res.GetLyrics().GetLines()[0].GetTranslation(), "The little yellow flower of our story"; got != want {
+		t.Fatalf("got line[0].translation = %q, want %q", got, want)
 	}
 
 	// 5. StreamHandler serves multiple Range requests from the single-flight buffer with CORS headers.

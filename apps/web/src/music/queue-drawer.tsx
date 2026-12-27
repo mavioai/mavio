@@ -270,7 +270,6 @@ export function DrawerLyrics({
         const startMs = line.start ? durationMs(line.start) : undefined;
         const sungLen = isActive ? lyricSungLength(line, positionMs) : 0;
         const hasCues = mp.karaokeHighlight && isActive && line.cues.length > 0;
-        const ext = line as { translation?: string; romanization?: string };
         const stageTransform =
           stageStyle === "steps"
             ? isActive
@@ -310,14 +309,14 @@ export function DrawerLyrics({
                 line.text || "♪"
               )}
             </div>
-            {mp.showTranslation && ext.translation && (
+            {mp.showTranslation && line.translation && (
               <div className={`${large ? "mt-1 text-sm" : "mt-0.5 text-xs"} font-normal opacity-75`}>
-                {ext.translation}
+                {line.translation}
               </div>
             )}
-            {mp.showRomanization && ext.romanization && (
+            {mp.showRomanization && line.romanization && (
               <div className={`${large ? "text-xs" : "text-[11px]"} font-normal opacity-55`}>
-                {ext.romanization}
+                {line.romanization}
               </div>
             )}
           </button>

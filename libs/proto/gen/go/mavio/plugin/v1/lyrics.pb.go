@@ -572,13 +572,16 @@ func (b0 DownloadLyricsRequest_builder) Build() *DownloadLyricsRequest {
 }
 
 type DownloadLyricsResponse struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Content     *string                `protobuf:"bytes,1,opt,name=content"`
-	xxx_hidden_Synced      bool                   `protobuf:"varint,2,opt,name=synced"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                   protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Content      *string                `protobuf:"bytes,1,opt,name=content"`
+	xxx_hidden_Synced       bool                   `protobuf:"varint,2,opt,name=synced"`
+	xxx_hidden_Translation  *string                `protobuf:"bytes,3,opt,name=translation"`
+	xxx_hidden_Romanization *string                `protobuf:"bytes,4,opt,name=romanization"`
+	xxx_hidden_Format       *string                `protobuf:"bytes,5,opt,name=format"`
+	XXX_raceDetectHookData  protoimpl.RaceDetectHookData
+	XXX_presence            [1]uint32
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *DownloadLyricsResponse) Reset() {
@@ -623,14 +626,59 @@ func (x *DownloadLyricsResponse) GetSynced() bool {
 	return false
 }
 
+func (x *DownloadLyricsResponse) GetTranslation() string {
+	if x != nil {
+		if x.xxx_hidden_Translation != nil {
+			return *x.xxx_hidden_Translation
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *DownloadLyricsResponse) GetRomanization() string {
+	if x != nil {
+		if x.xxx_hidden_Romanization != nil {
+			return *x.xxx_hidden_Romanization
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *DownloadLyricsResponse) GetFormat() string {
+	if x != nil {
+		if x.xxx_hidden_Format != nil {
+			return *x.xxx_hidden_Format
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *DownloadLyricsResponse) SetContent(v string) {
 	x.xxx_hidden_Content = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
 }
 
 func (x *DownloadLyricsResponse) SetSynced(v bool) {
 	x.xxx_hidden_Synced = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+}
+
+func (x *DownloadLyricsResponse) SetTranslation(v string) {
+	x.xxx_hidden_Translation = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+}
+
+func (x *DownloadLyricsResponse) SetRomanization(v string) {
+	x.xxx_hidden_Romanization = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *DownloadLyricsResponse) SetFormat(v string) {
+	x.xxx_hidden_Format = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
 }
 
 func (x *DownloadLyricsResponse) HasContent() bool {
@@ -647,6 +695,27 @@ func (x *DownloadLyricsResponse) HasSynced() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
 }
 
+func (x *DownloadLyricsResponse) HasTranslation() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *DownloadLyricsResponse) HasRomanization() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *DownloadLyricsResponse) HasFormat() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
 func (x *DownloadLyricsResponse) ClearContent() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Content = nil
@@ -657,13 +726,35 @@ func (x *DownloadLyricsResponse) ClearSynced() {
 	x.xxx_hidden_Synced = false
 }
 
+func (x *DownloadLyricsResponse) ClearTranslation() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Translation = nil
+}
+
+func (x *DownloadLyricsResponse) ClearRomanization() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Romanization = nil
+}
+
+func (x *DownloadLyricsResponse) ClearFormat() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Format = nil
+}
+
 type DownloadLyricsResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// The lyrics as LRC (enhanced LRC included) when synced, else as plain
-	// text, one line per line; at most 1 MiB.
+	// The lyrics as LRC (enhanced LRC included), YRC, QRC, or TTML when synced,
+	// else as plain text, one line per line; at most 1 MiB.
 	Content *string
 	Synced  *bool
+	// Optional synced translation lyrics (e.g. NetEase tlyric or QQ Music trans),
+	// in LRC format; merged onto primary lines by timestamp on the server.
+	Translation *string
+	// Optional synced romanization lyrics (e.g. NetEase romalrc), in LRC format.
+	Romanization *string
+	// Optional format hint for content ("lrc", "yrc", "qrc", "ttml"); empty defaults to "lrc".
+	Format *string
 }
 
 func (b0 DownloadLyricsResponse_builder) Build() *DownloadLyricsResponse {
@@ -671,12 +762,24 @@ func (b0 DownloadLyricsResponse_builder) Build() *DownloadLyricsResponse {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Content != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
 		x.xxx_hidden_Content = b.Content
 	}
 	if b.Synced != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
 		x.xxx_hidden_Synced = *b.Synced
+	}
+	if b.Translation != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		x.xxx_hidden_Translation = b.Translation
+	}
+	if b.Romanization != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		x.xxx_hidden_Romanization = b.Romanization
+	}
+	if b.Format != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_Format = b.Format
 	}
 	return m0
 }
@@ -706,10 +809,13 @@ const file_mavio_plugin_v1_lyrics_proto_rawDesc = "" +
 	"\x14SearchLyricsResponse\x125\n" +
 	"\x06lyrics\x18\x01 \x03(\v2\x1d.mavio.plugin.v1.RemoteLyricsR\x06lyrics\"'\n" +
 	"\x15DownloadLyricsRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"J\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"\xa8\x01\n" +
 	"\x16DownloadLyricsResponse\x12\x18\n" +
 	"\acontent\x18\x01 \x01(\tR\acontent\x12\x16\n" +
-	"\x06synced\x18\x02 \x01(\bR\x06synced2\xe1\x01\n" +
+	"\x06synced\x18\x02 \x01(\bR\x06synced\x12 \n" +
+	"\vtranslation\x18\x03 \x01(\tR\vtranslation\x12\"\n" +
+	"\fromanization\x18\x04 \x01(\tR\fromanization\x12\x16\n" +
+	"\x06format\x18\x05 \x01(\tR\x06format2\xe1\x01\n" +
 	"\x15LyricsProviderService\x12`\n" +
 	"\fSearchLyrics\x12$.mavio.plugin.v1.SearchLyricsRequest\x1a%.mavio.plugin.v1.SearchLyricsResponse\"\x03\x90\x02\x01\x12f\n" +
 	"\x0eDownloadLyrics\x12&.mavio.plugin.v1.DownloadLyricsRequest\x1a'.mavio.plugin.v1.DownloadLyricsResponse\"\x03\x90\x02\x01B\xc5\x01\n" +

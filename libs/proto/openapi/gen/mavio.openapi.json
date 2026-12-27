@@ -15585,6 +15585,16 @@
               "$ref": "#/components/schemas/mavio.library.v1.LyricCue"
             },
             "title": "cues"
+          },
+          "translation": {
+            "type": "string",
+            "title": "translation",
+            "description": "Optional line-aligned translation (e.g. Chinese translation for foreign lyrics)."
+          },
+          "romanization": {
+            "type": "string",
+            "title": "romanization",
+            "description": "Optional line-aligned romanization / phonetic reading."
           }
         },
         "title": "LyricLine",

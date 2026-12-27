@@ -104,3 +104,37 @@ func TestNetEaseMetadataLyricsDiscoveryAndAccountLink(t *testing.T) {
 		t.Fatalf("VerifyAccount = %+v, err=%v", ver, err)
 	}
 }
+
+func TestNetEaseDownloadLyricsReturnsYRCAndTranslation(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/song/lyric" {
+			_, _ = w.Write([]byte(`{
+				"lrc":{"lyric":"[00:01.00]Hello world"},
+				"yrc":{"lyric":"[1000,2000](1000,1000,0)Hello (2000,1000,0)world"},
+				"tlyric":{"lyric":"[00:01.00]你好世界"},
+				"romalrc":{"lyric":"[00:01.00]ha luo"}
+			}`))
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer srv.Close()
+
+	p := newPlugin()
+	p.httpClient = srv.Client()
+	p.cfg.APIBase = srv.URL
+
+	dl, err := p.DownloadLyrics(t.Context(), pluginv1.DownloadLyricsRequest_builder{Id: proto.String("42")}.Build())
+	if err != nil {
+		t.Fatalf("DownloadLyrics err=%v", err)
+	}
+	if got, want := dl.GetFormat(), "yrc"; got != want {
+		t.Fatalf("got format = %q, want %q", got, want)
+	}
+	if !strings.Contains(dl.GetTranslation(), "你好世界") {
+		t.Fatalf("got translation = %q, want 你好世界", dl.GetTranslation())
+	}
+	if !strings.Contains(dl.GetRomanization(), "ha luo") {
+		t.Fatalf("got romanization = %q, want ha luo", dl.GetRomanization())
+	}
+}

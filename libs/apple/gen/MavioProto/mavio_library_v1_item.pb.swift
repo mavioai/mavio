@@ -2239,12 +2239,34 @@ public nonisolated struct Mavio_Library_V1_LyricLine: Sendable {
 
   public var cues: [Mavio_Library_V1_LyricCue] = []
 
+  /// Optional line-aligned translation (e.g. Chinese translation for foreign lyrics).
+  public var translation: String {
+    get {_translation ?? String()}
+    set {_translation = newValue}
+  }
+  /// Returns true if `translation` has been explicitly set.
+  public var hasTranslation: Bool {self._translation != nil}
+  /// Clears the value of `translation`. Subsequent reads from it will return its default value.
+  public mutating func clearTranslation() {self._translation = nil}
+
+  /// Optional line-aligned romanization / phonetic reading.
+  public var romanization: String {
+    get {_romanization ?? String()}
+    set {_romanization = newValue}
+  }
+  /// Returns true if `romanization` has been explicitly set.
+  public var hasRomanization: Bool {self._romanization != nil}
+  /// Clears the value of `romanization`. Subsequent reads from it will return its default value.
+  public mutating func clearRomanization() {self._romanization = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
   fileprivate var _text: String? = nil
   fileprivate var _start: SwiftProtobuf.Google_Protobuf_Duration? = nil
+  fileprivate var _translation: String? = nil
+  fileprivate var _romanization: String? = nil
 }
 
 public nonisolated struct Mavio_Library_V1_GetLyricsResponse: Sendable {
@@ -4560,7 +4582,7 @@ nonisolated extension Mavio_Library_V1_LyricCue: SwiftProtobuf.Message, SwiftPro
 
 nonisolated extension Mavio_Library_V1_LyricLine: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".LyricLine"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}text\0\u{1}start\0\u{1}cues\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}text\0\u{1}start\0\u{1}cues\0\u{1}translation\0\u{1}romanization\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -4571,6 +4593,8 @@ nonisolated extension Mavio_Library_V1_LyricLine: SwiftProtobuf.Message, SwiftPr
       case 1: try { try decoder.decodeSingularStringField(value: &self._text) }()
       case 2: try { try decoder.decodeSingularMessageField(value: &self._start) }()
       case 3: try { try decoder.decodeRepeatedMessageField(value: &self.cues) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self._translation) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self._romanization) }()
       default: break
       }
     }
@@ -4590,6 +4614,12 @@ nonisolated extension Mavio_Library_V1_LyricLine: SwiftProtobuf.Message, SwiftPr
     if !self.cues.isEmpty {
       try visitor.visitRepeatedMessageField(value: self.cues, fieldNumber: 3)
     }
+    try { if let v = self._translation {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._romanization {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 5)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -4597,6 +4627,8 @@ nonisolated extension Mavio_Library_V1_LyricLine: SwiftProtobuf.Message, SwiftPr
     if lhs._text != rhs._text {return false}
     if lhs._start != rhs._start {return false}
     if lhs.cues != rhs.cues {return false}
+    if lhs._translation != rhs._translation {return false}
+    if lhs._romanization != rhs._romanization {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

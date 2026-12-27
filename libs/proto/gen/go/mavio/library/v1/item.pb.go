@@ -5180,14 +5180,16 @@ func (b0 LyricCue_builder) Build() *LyricCue {
 // LyricLine is a line, with its start in synced lyrics and its words'
 // times in enhanced ones.
 type LyricLine struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Text        *string                `protobuf:"bytes,1,opt,name=text"`
-	xxx_hidden_Start       *durationpb.Duration   `protobuf:"bytes,2,opt,name=start"`
-	xxx_hidden_Cues        *[]*LyricCue           `protobuf:"bytes,3,rep,name=cues"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                   protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Text         *string                `protobuf:"bytes,1,opt,name=text"`
+	xxx_hidden_Start        *durationpb.Duration   `protobuf:"bytes,2,opt,name=start"`
+	xxx_hidden_Cues         *[]*LyricCue           `protobuf:"bytes,3,rep,name=cues"`
+	xxx_hidden_Translation  *string                `protobuf:"bytes,4,opt,name=translation"`
+	xxx_hidden_Romanization *string                `protobuf:"bytes,5,opt,name=romanization"`
+	XXX_raceDetectHookData  protoimpl.RaceDetectHookData
+	XXX_presence            [1]uint32
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *LyricLine) Reset() {
@@ -5241,9 +5243,29 @@ func (x *LyricLine) GetCues() []*LyricCue {
 	return nil
 }
 
+func (x *LyricLine) GetTranslation() string {
+	if x != nil {
+		if x.xxx_hidden_Translation != nil {
+			return *x.xxx_hidden_Translation
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *LyricLine) GetRomanization() string {
+	if x != nil {
+		if x.xxx_hidden_Romanization != nil {
+			return *x.xxx_hidden_Romanization
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *LyricLine) SetText(v string) {
 	x.xxx_hidden_Text = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
 }
 
 func (x *LyricLine) SetStart(v *durationpb.Duration) {
@@ -5252,6 +5274,16 @@ func (x *LyricLine) SetStart(v *durationpb.Duration) {
 
 func (x *LyricLine) SetCues(v []*LyricCue) {
 	x.xxx_hidden_Cues = &v
+}
+
+func (x *LyricLine) SetTranslation(v string) {
+	x.xxx_hidden_Translation = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *LyricLine) SetRomanization(v string) {
+	x.xxx_hidden_Romanization = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
 }
 
 func (x *LyricLine) HasText() bool {
@@ -5268,6 +5300,20 @@ func (x *LyricLine) HasStart() bool {
 	return x.xxx_hidden_Start != nil
 }
 
+func (x *LyricLine) HasTranslation() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *LyricLine) HasRomanization() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
 func (x *LyricLine) ClearText() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Text = nil
@@ -5277,12 +5323,26 @@ func (x *LyricLine) ClearStart() {
 	x.xxx_hidden_Start = nil
 }
 
+func (x *LyricLine) ClearTranslation() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Translation = nil
+}
+
+func (x *LyricLine) ClearRomanization() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Romanization = nil
+}
+
 type LyricLine_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	Text  *string
 	Start *durationpb.Duration
 	Cues  []*LyricCue
+	// Optional line-aligned translation (e.g. Chinese translation for foreign lyrics).
+	Translation *string
+	// Optional line-aligned romanization / phonetic reading.
+	Romanization *string
 }
 
 func (b0 LyricLine_builder) Build() *LyricLine {
@@ -5290,11 +5350,19 @@ func (b0 LyricLine_builder) Build() *LyricLine {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Text != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
 		x.xxx_hidden_Text = b.Text
 	}
 	x.xxx_hidden_Start = b.Start
 	x.xxx_hidden_Cues = &b.Cues
+	if b.Translation != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		x.xxx_hidden_Translation = b.Translation
+	}
+	if b.Romanization != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_Romanization = b.Romanization
+	}
 	return m0
 }
 
@@ -8896,11 +8964,13 @@ const file_mavio_library_v1_item_proto_rawDesc = "" +
 	"\bposition\x18\x01 \x01(\x05R\bposition\x12!\n" +
 	"\fend_position\x18\x02 \x01(\x05R\vendPosition\x12/\n" +
 	"\x05start\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\x05start\x12+\n" +
-	"\x03end\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\x03end\"\x80\x01\n" +
+	"\x03end\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\x03end\"\xc6\x01\n" +
 	"\tLyricLine\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\tR\x04text\x12/\n" +
 	"\x05start\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\x05start\x12.\n" +
-	"\x04cues\x18\x03 \x03(\v2\x1a.mavio.library.v1.LyricCueR\x04cues\"\xa2\x01\n" +
+	"\x04cues\x18\x03 \x03(\v2\x1a.mavio.library.v1.LyricCueR\x04cues\x12 \n" +
+	"\vtranslation\x18\x04 \x01(\tR\vtranslation\x12\"\n" +
+	"\fromanization\x18\x05 \x01(\tR\fromanization\"\xa2\x01\n" +
 	"\x11GetLyricsResponse\x12\x16\n" +
 	"\x06artist\x18\x01 \x01(\tR\x06artist\x12\x14\n" +
 	"\x05album\x18\x02 \x01(\tR\x05album\x12\x14\n" +

@@ -1240,6 +1240,40 @@ func callMediaSources(ctx context.Context, pl MusicDiscoverPlugin, name string, 
 	return "", ""
 }
 
+func parsePluginLyrics(resp *pluginv1.DownloadLyricsResponse) *libraryv1.GetLyricsResponse {
+	if resp == nil || strings.TrimSpace(resp.GetContent()) == "" {
+		return nil
+	}
+	ext := strings.ToLower(strings.TrimSpace(resp.GetFormat()))
+	switch ext {
+	case "yrc", "qrc", "ttml", "lrc":
+	default:
+		ext = "lrc"
+	}
+	parsed, ok := metadata.ParseLyrics("track."+ext, resp.GetContent())
+	if (!ok || len(parsed.Lines) == 0) && ext != "lrc" {
+		parsed, ok = metadata.ParseLyrics("track.lrc", resp.GetContent())
+	}
+	if !ok || len(parsed.Lines) == 0 {
+		return nil
+	}
+	var trans, roma *metadata.Lyrics
+	if tRaw := strings.TrimSpace(resp.GetTranslation()); tRaw != "" {
+		if tl, ok := metadata.ParseLyrics("track.lrc", tRaw); ok && len(tl.Lines) > 0 {
+			trans = tl
+		}
+	}
+	if rRaw := strings.TrimSpace(resp.GetRomanization()); rRaw != "" {
+		if rl, ok := metadata.ParseLyrics("track.lrc", rRaw); ok && len(rl.Lines) > 0 {
+			roma = rl
+		}
+	}
+	if trans != nil || roma != nil {
+		parsed = metadata.MergeLyricTranslations(parsed, trans, roma)
+	}
+	return lyricsToProto(parsed)
+}
+
 func (s *MusicDiscoverService) resolveLyrics(ctx context.Context, pluginID, extID, title, artist string) *libraryv1.GetLyricsResponse {
 	lctx, cancel := context.WithTimeout(ctx, musicLyricsCallTimeout)
 	defer cancel()
@@ -1248,9 +1282,9 @@ func (s *MusicDiscoverService) resolveLyrics(ctx context.Context, pluginID, extI
 	if pl, ok := s.findPlugin(pluginID); ok && pl.Lyrics != nil && extID != "" {
 		if resp, err := pl.Lyrics.DownloadLyrics(lctx, pluginv1.DownloadLyricsRequest_builder{
 			Id: proto.String(extID),
-		}.Build()); err == nil && strings.TrimSpace(resp.GetContent()) != "" {
-			if parsed, ok := metadata.ParseLyrics("track.lrc", resp.GetContent()); ok && len(parsed.Lines) > 0 {
-				return lyricsToProto(parsed)
+		}.Build()); err == nil {
+			if parsed := parsePluginLyrics(resp); parsed != nil {
+				return parsed
 			}
 		}
 	}
@@ -1277,11 +1311,11 @@ func (s *MusicDiscoverService) resolveLyrics(ctx context.Context, pluginID, extI
 		dl, err := pl.Lyrics.DownloadLyrics(lctx, pluginv1.DownloadLyricsRequest_builder{
 			Id: proto.String(sr.GetLyrics()[0].GetId()),
 		}.Build())
-		if err != nil || strings.TrimSpace(dl.GetContent()) == "" {
+		if err != nil {
 			continue
 		}
-		if parsed, ok := metadata.ParseLyrics("track.lrc", dl.GetContent()); ok && len(parsed.Lines) > 0 {
-			return lyricsToProto(parsed)
+		if parsed := parsePluginLyrics(dl); parsed != nil {
+			return parsed
 		}
 	}
 	return nil

@@ -1163,7 +1163,6 @@ function BorderlessLyricsPane({
             const isActive = i === activeIdx;
             const startMs = line.start ? pbDurationMs(line.start) : undefined;
             const hasCues = mp.karaokeHighlight && isActive && line.cues.length > 0;
-            const ext = line as { translation?: string; romanization?: string };
             return (
               <button
                 key={i}
@@ -1187,11 +1186,11 @@ function BorderlessLyricsPane({
                     line.text || "♪"
                   )}
                 </div>
-                {mp.showTranslation && ext.translation && (
-                  <div className="mt-1.5 text-[17px] leading-snug font-semibold text-white/70">{ext.translation}</div>
+                {mp.showTranslation && line.translation && (
+                  <div className="mt-1.5 text-[17px] leading-snug font-semibold text-white/70">{line.translation}</div>
                 )}
-                {mp.showRomanization && ext.romanization && (
-                  <div className="mt-0.5 text-[13px] font-medium text-white/48">{ext.romanization}</div>
+                {mp.showRomanization && line.romanization && (
+                  <div className="mt-0.5 text-[13px] font-medium text-white/48">{line.romanization}</div>
                 )}
               </button>
             );

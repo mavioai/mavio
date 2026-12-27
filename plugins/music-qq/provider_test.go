@@ -393,3 +393,35 @@ func TestQQMusicStreamUsesUrlGetVkeyMediaMidAndHTTPS(t *testing.T) {
 		t.Fatalf("got User-Agent = %q, want Mozilla/5.0", got)
 	}
 }
+
+func TestQQMusicDownloadLyricsIncludesTranslationFallback(t *testing.T) {
+	lyricB64 := base64.StdEncoding.EncodeToString([]byte("[00:10.00]Hello world\n[00:15.00]Stay with me"))
+	transB64 := base64.StdEncoding.EncodeToString([]byte("[00:10.00]你好世界\n[00:15.00]留在我身边"))
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/lyric/fcgi-bin/fcg_query_lyric_new.fcg":
+			_, _ = w.Write([]byte(`{"lyric":"` + lyricB64 + `","trans":""}`))
+		case "/cgi-bin/musicu.fcg":
+			_, _ = w.Write([]byte(`{"code":0,"req_0":{"code":0,"data":{"trans":"` + transB64 + `"}}}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	p := newPlugin()
+	p.httpClient = srv.Client()
+	p.cfg.APIBase = srv.URL
+	p.cfg.LyricBase = srv.URL
+
+	dl, err := p.DownloadLyrics(t.Context(), pluginv1.DownloadLyricsRequest_builder{Id: proto.String("song001")}.Build())
+	if err != nil {
+		t.Fatalf("DownloadLyrics err=%v", err)
+	}
+	if !strings.Contains(dl.GetContent(), "Hello world") {
+		t.Fatalf("got content = %q, want Hello world", dl.GetContent())
+	}
+	if !strings.Contains(dl.GetTranslation(), "你好世界") {
+		t.Fatalf("got translation = %q, want 你好世界", dl.GetTranslation())
+	}
+}

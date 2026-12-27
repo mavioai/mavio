@@ -481,20 +481,40 @@ func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyric
 		LRC struct {
 			Lyric string `json:"lyric"`
 		} `json:"lrc"`
+		YRC struct {
+			Lyric string `json:"lyric"`
+		} `json:"yrc"`
 		TLyric struct {
 			Lyric string `json:"lyric"`
 		} `json:"tlyric"`
+		RomaLRC struct {
+			Lyric string `json:"lyric"`
+		} `json:"romalrc"`
 	}
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		return nil, err
 	}
-	content := strings.TrimSpace(payload.LRC.Lyric)
+	lrc := strings.TrimSpace(payload.LRC.Lyric)
+	yrc := strings.TrimSpace(payload.YRC.Lyric)
+	tlyric := strings.TrimSpace(payload.TLyric.Lyric)
+	romalrc := strings.TrimSpace(payload.RomaLRC.Lyric)
+
+	content := lrc
+	format := "lrc"
+	if yrc != "" && strings.Contains(yrc, "(") && strings.Contains(yrc, "[") {
+		content = yrc
+		format = "yrc"
+	}
 	if content == "" {
 		return nil, connect.Errorf(connect.CodeNotFound, "no lyrics found for %s", id)
 	}
+	synced := format == "yrc" || strings.Contains(content, "[0") || strings.Contains(content, "[1") || strings.Contains(content, "[2")
 	return pluginv1.DownloadLyricsResponse_builder{
-		Content: proto.String(content),
-		Synced:  proto.Bool(strings.Contains(content, "[0")),
+		Content:      proto.String(content),
+		Synced:       proto.Bool(synced),
+		Translation:  proto.String(tlyric),
+		Romanization: proto.String(romalrc),
+		Format:       proto.String(format),
 	}.Build(), nil
 }
 

@@ -61,9 +61,15 @@ class DownloadLyricsRequest(_message.Message):
     def __init__(self, id: _Optional[str] = ...) -> None: ...
 
 class DownloadLyricsResponse(_message.Message):
-    __slots__ = ("content", "synced")
+    __slots__ = ("content", "synced", "translation", "romanization", "format")
     CONTENT_FIELD_NUMBER: _ClassVar[int]
     SYNCED_FIELD_NUMBER: _ClassVar[int]
+    TRANSLATION_FIELD_NUMBER: _ClassVar[int]
+    ROMANIZATION_FIELD_NUMBER: _ClassVar[int]
+    FORMAT_FIELD_NUMBER: _ClassVar[int]
     content: str
     synced: bool
-    def __init__(self, content: _Optional[str] = ..., synced: _Optional[bool] = ...) -> None: ...
+    translation: str
+    romanization: str
+    format: str
+    def __init__(self, content: _Optional[str] = ..., synced: _Optional[bool] = ..., translation: _Optional[str] = ..., romanization: _Optional[str] = ..., format: _Optional[str] = ...) -> None: ...
