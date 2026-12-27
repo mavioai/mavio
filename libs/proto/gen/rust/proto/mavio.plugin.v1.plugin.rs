@@ -137,6 +137,10 @@ pub enum Capability {
     CAPABILITY_GENRE_PROVIDER = 34i32,
     /// Implements AccountLinkService for interactive external account linking.
     CAPABILITY_ACCOUNT_LINK = 35i32,
+    /// Implements MusicPlatformService for rich streaming music discovery,
+    /// album/artist/playlist detail pages, user library sync, stations, comments,
+    /// favorites, and quality-negotiated audio streams.
+    CAPABILITY_MUSIC_PLATFORM = 36i32,
 }
 impl Capability {
     ///Idiomatic alias for [`Self::CAPABILITY_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -244,6 +248,9 @@ impl Capability {
     ///Idiomatic alias for [`Self::CAPABILITY_ACCOUNT_LINK`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const AccountLink: Self = Self::CAPABILITY_ACCOUNT_LINK;
+    ///Idiomatic alias for [`Self::CAPABILITY_MUSIC_PLATFORM`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const MusicPlatform: Self = Self::CAPABILITY_MUSIC_PLATFORM;
 }
 impl ::core::default::Default for Capability {
     fn default() -> Self {
@@ -292,6 +299,7 @@ impl ::buffa::Enumeration for Capability {
             33i32 => ::core::option::Option::Some(Self::CAPABILITY_LIST_PROVIDER),
             34i32 => ::core::option::Option::Some(Self::CAPABILITY_GENRE_PROVIDER),
             35i32 => ::core::option::Option::Some(Self::CAPABILITY_ACCOUNT_LINK),
+            36i32 => ::core::option::Option::Some(Self::CAPABILITY_MUSIC_PLATFORM),
             _ => ::core::option::Option::None,
         }
     }
@@ -339,6 +347,7 @@ impl ::buffa::Enumeration for Capability {
             Self::CAPABILITY_LIST_PROVIDER => "CAPABILITY_LIST_PROVIDER",
             Self::CAPABILITY_GENRE_PROVIDER => "CAPABILITY_GENRE_PROVIDER",
             Self::CAPABILITY_ACCOUNT_LINK => "CAPABILITY_ACCOUNT_LINK",
+            Self::CAPABILITY_MUSIC_PLATFORM => "CAPABILITY_MUSIC_PLATFORM",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -448,6 +457,9 @@ impl ::buffa::Enumeration for Capability {
             "CAPABILITY_ACCOUNT_LINK" => {
                 ::core::option::Option::Some(Self::CAPABILITY_ACCOUNT_LINK)
             }
+            "CAPABILITY_MUSIC_PLATFORM" => {
+                ::core::option::Option::Some(Self::CAPABILITY_MUSIC_PLATFORM)
+            }
             _ => ::core::option::Option::None,
         }
     }
@@ -488,6 +500,7 @@ impl ::buffa::Enumeration for Capability {
             Self::CAPABILITY_LIST_PROVIDER,
             Self::CAPABILITY_GENRE_PROVIDER,
             Self::CAPABILITY_ACCOUNT_LINK,
+            Self::CAPABILITY_MUSIC_PLATFORM,
         ]
     }
 }

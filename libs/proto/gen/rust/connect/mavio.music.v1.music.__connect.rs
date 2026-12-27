@@ -34,6 +34,96 @@ pub type OwnedResolveOnlineTrackResponseView = ::buffa::view::OwnedView<
         'static,
     >,
 >;
+///Shorthand for `OwnedView<GetOnlineMusicHomeRequestView<'static>>`.
+pub type OwnedGetOnlineMusicHomeRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineMusicHomeRequestView<'static>,
+>;
+///Shorthand for `OwnedView<GetOnlineMusicHomeResponseView<'static>>`.
+pub type OwnedGetOnlineMusicHomeResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineMusicHomeResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<SearchOnlineMusicRichRequestView<'static>>`.
+pub type OwnedSearchOnlineMusicRichRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::SearchOnlineMusicRichRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<SearchOnlineMusicRichResponseView<'static>>`.
+pub type OwnedSearchOnlineMusicRichResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::SearchOnlineMusicRichResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<GetOnlineAlbumRequestView<'static>>`.
+pub type OwnedGetOnlineAlbumRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineAlbumRequestView<'static>,
+>;
+///Shorthand for `OwnedView<GetOnlineAlbumResponseView<'static>>`.
+pub type OwnedGetOnlineAlbumResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineAlbumResponseView<'static>,
+>;
+///Shorthand for `OwnedView<GetOnlineArtistRequestView<'static>>`.
+pub type OwnedGetOnlineArtistRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineArtistRequestView<'static>,
+>;
+///Shorthand for `OwnedView<GetOnlineArtistResponseView<'static>>`.
+pub type OwnedGetOnlineArtistResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineArtistResponseView<'static>,
+>;
+///Shorthand for `OwnedView<GetOnlinePlaylistRequestView<'static>>`.
+pub type OwnedGetOnlinePlaylistRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlinePlaylistRequestView<'static>,
+>;
+///Shorthand for `OwnedView<GetOnlinePlaylistResponseView<'static>>`.
+pub type OwnedGetOnlinePlaylistResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlinePlaylistResponseView<'static>,
+>;
+///Shorthand for `OwnedView<GetOnlineUserLibraryRequestView<'static>>`.
+pub type OwnedGetOnlineUserLibraryRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineUserLibraryRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<GetOnlineUserLibraryResponseView<'static>>`.
+pub type OwnedGetOnlineUserLibraryResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineUserLibraryResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<GetOnlineStationTracksRequestView<'static>>`.
+pub type OwnedGetOnlineStationTracksRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineStationTracksRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<GetOnlineStationTracksResponseView<'static>>`.
+pub type OwnedGetOnlineStationTracksResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineStationTracksResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<GetOnlineTrackCommentsRequestView<'static>>`.
+pub type OwnedGetOnlineTrackCommentsRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineTrackCommentsRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<GetOnlineTrackCommentsResponseView<'static>>`.
+pub type OwnedGetOnlineTrackCommentsResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineTrackCommentsResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<SetOnlineFavoriteRequestView<'static>>`.
+pub type OwnedSetOnlineFavoriteRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::SetOnlineFavoriteRequestView<'static>,
+>;
+///Shorthand for `OwnedView<SetOnlineFavoriteResponseView<'static>>`.
+pub type OwnedSetOnlineFavoriteResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::SetOnlineFavoriteResponseView<'static>,
+>;
 ///Shorthand for `OwnedView<GetMyMusicLibraryRequestView<'static>>`.
 pub type OwnedGetMyMusicLibraryRequestView = ::buffa::view::OwnedView<
     crate::proto::mavio::music::v1::__buffa::view::GetMyMusicLibraryRequestView<'static>,
@@ -360,6 +450,344 @@ for ::buffa::view::OwnedView<
     crate::proto::mavio::music::v1::__buffa::view::ResolveOnlineTrackResponseView<
         'static,
     >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::music::v1::GetOnlineMusicHomeResponse>
+for crate::proto::mavio::music::v1::__buffa::view::GetOnlineMusicHomeResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::music::v1::GetOnlineMusicHomeResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineMusicHomeResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::music::v1::SearchOnlineMusicRichResponse,
+>
+for crate::proto::mavio::music::v1::__buffa::view::SearchOnlineMusicRichResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::music::v1::SearchOnlineMusicRichResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::SearchOnlineMusicRichResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::music::v1::GetOnlineAlbumResponse>
+for crate::proto::mavio::music::v1::__buffa::view::GetOnlineAlbumResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::music::v1::GetOnlineAlbumResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineAlbumResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::music::v1::GetOnlineArtistResponse>
+for crate::proto::mavio::music::v1::__buffa::view::GetOnlineArtistResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::music::v1::GetOnlineArtistResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineArtistResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::music::v1::GetOnlinePlaylistResponse>
+for crate::proto::mavio::music::v1::__buffa::view::GetOnlinePlaylistResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::music::v1::GetOnlinePlaylistResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlinePlaylistResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::music::v1::GetOnlineUserLibraryResponse,
+>
+for crate::proto::mavio::music::v1::__buffa::view::GetOnlineUserLibraryResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::music::v1::GetOnlineUserLibraryResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineUserLibraryResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::music::v1::GetOnlineStationTracksResponse,
+>
+for crate::proto::mavio::music::v1::__buffa::view::GetOnlineStationTracksResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::music::v1::GetOnlineStationTracksResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineStationTracksResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::music::v1::GetOnlineTrackCommentsResponse,
+>
+for crate::proto::mavio::music::v1::__buffa::view::GetOnlineTrackCommentsResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::music::v1::GetOnlineTrackCommentsResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::GetOnlineTrackCommentsResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::music::v1::SetOnlineFavoriteResponse>
+for crate::proto::mavio::music::v1::__buffa::view::SetOnlineFavoriteResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::music::v1::SetOnlineFavoriteResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::SetOnlineFavoriteResponseView<'static>,
 > {
     fn encode(
         &self,
@@ -1206,6 +1634,60 @@ pub const MUSIC_DISCOVER_SERVICE_RESOLVE_ONLINE_TRACK_SPEC: ::connectrpc::Spec =
         ::connectrpc::StreamType::Unary,
     )
     .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `GetOnlineMusicHome` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const MUSIC_DISCOVER_SERVICE_GET_ONLINE_MUSIC_HOME_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.music.v1.MusicDiscoverService/GetOnlineMusicHome",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `SearchOnlineMusicRich` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const MUSIC_DISCOVER_SERVICE_SEARCH_ONLINE_MUSIC_RICH_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.music.v1.MusicDiscoverService/SearchOnlineMusicRich",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `GetOnlineAlbum` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const MUSIC_DISCOVER_SERVICE_GET_ONLINE_ALBUM_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.music.v1.MusicDiscoverService/GetOnlineAlbum",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `GetOnlineArtist` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const MUSIC_DISCOVER_SERVICE_GET_ONLINE_ARTIST_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.music.v1.MusicDiscoverService/GetOnlineArtist",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `GetOnlinePlaylist` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const MUSIC_DISCOVER_SERVICE_GET_ONLINE_PLAYLIST_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.music.v1.MusicDiscoverService/GetOnlinePlaylist",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `GetOnlineUserLibrary` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const MUSIC_DISCOVER_SERVICE_GET_ONLINE_USER_LIBRARY_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.music.v1.MusicDiscoverService/GetOnlineUserLibrary",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `GetOnlineStationTracks` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const MUSIC_DISCOVER_SERVICE_GET_ONLINE_STATION_TRACKS_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.music.v1.MusicDiscoverService/GetOnlineStationTracks",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `GetOnlineTrackComments` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const MUSIC_DISCOVER_SERVICE_GET_ONLINE_TRACK_COMMENTS_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.music.v1.MusicDiscoverService/GetOnlineTrackComments",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `SetOnlineFavorite` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const MUSIC_DISCOVER_SERVICE_SET_ONLINE_FAVORITE_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.music.v1.MusicDiscoverService/SetOnlineFavorite",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
 /// MusicDiscoverService aggregates online music charts, search, and playback
 /// resolution across installed CATEGORY_MUSIC plugins (QQ Music, NetEase Cloud
 /// Music, YouTube Music, Apple Music / ListenBrainz, and music sources),
@@ -1349,6 +1831,213 @@ pub trait MusicDiscoverService: Send + Sync + 'static {
         Output = ::connectrpc::ServiceResult<
             impl ::connectrpc::Encodable<
                 crate::proto::mavio::music::v1::ResolveOnlineTrackResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the GetOnlineMusicHome RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn get_online_music_home<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::music::v1::GetOnlineMusicHomeRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::music::v1::GetOnlineMusicHomeResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the SearchOnlineMusicRich RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn search_online_music_rich<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::music::v1::SearchOnlineMusicRichRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::music::v1::SearchOnlineMusicRichResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the GetOnlineAlbum RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn get_online_album<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::music::v1::GetOnlineAlbumRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::music::v1::GetOnlineAlbumResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the GetOnlineArtist RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn get_online_artist<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::music::v1::GetOnlineArtistRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::music::v1::GetOnlineArtistResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the GetOnlinePlaylist RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn get_online_playlist<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::music::v1::GetOnlinePlaylistRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::music::v1::GetOnlinePlaylistResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the GetOnlineUserLibrary RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn get_online_user_library<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::music::v1::GetOnlineUserLibraryRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::music::v1::GetOnlineUserLibraryResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the GetOnlineStationTracks RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn get_online_station_tracks<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::music::v1::GetOnlineStationTracksRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::music::v1::GetOnlineStationTracksResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the GetOnlineTrackComments RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn get_online_track_comments<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::music::v1::GetOnlineTrackCommentsRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::music::v1::GetOnlineTrackCommentsResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the SetOnlineFavorite RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn set_online_favorite<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::music::v1::SetOnlineFavoriteRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::music::v1::SetOnlineFavoriteResponse,
             > + Send + use<'a, Self>,
         >,
     > + Send;
@@ -1500,6 +2189,267 @@ impl<S: MusicDiscoverService> MusicDiscoverServiceExt for S {
                 },
             )
             .with_spec(MUSIC_DISCOVER_SERVICE_RESOLVE_ONLINE_TRACK_SPEC)
+            .route_view_idempotent(
+                MUSIC_DISCOVER_SERVICE_SERVICE_NAME,
+                "GetOnlineMusicHome",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::music::v1::__buffa::view::GetOnlineMusicHomeRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::music::v1::GetOnlineMusicHomeRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.get_online_music_home(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::music::v1::GetOnlineMusicHomeResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(MUSIC_DISCOVER_SERVICE_GET_ONLINE_MUSIC_HOME_SPEC)
+            .route_view_idempotent(
+                MUSIC_DISCOVER_SERVICE_SERVICE_NAME,
+                "SearchOnlineMusicRich",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::music::v1::__buffa::view::SearchOnlineMusicRichRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::music::v1::SearchOnlineMusicRichRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.search_online_music_rich(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::music::v1::SearchOnlineMusicRichResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(MUSIC_DISCOVER_SERVICE_SEARCH_ONLINE_MUSIC_RICH_SPEC)
+            .route_view_idempotent(
+                MUSIC_DISCOVER_SERVICE_SERVICE_NAME,
+                "GetOnlineAlbum",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::music::v1::__buffa::view::GetOnlineAlbumRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::music::v1::GetOnlineAlbumRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.get_online_album(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::music::v1::GetOnlineAlbumResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(MUSIC_DISCOVER_SERVICE_GET_ONLINE_ALBUM_SPEC)
+            .route_view_idempotent(
+                MUSIC_DISCOVER_SERVICE_SERVICE_NAME,
+                "GetOnlineArtist",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::music::v1::__buffa::view::GetOnlineArtistRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::music::v1::GetOnlineArtistRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.get_online_artist(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::music::v1::GetOnlineArtistResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(MUSIC_DISCOVER_SERVICE_GET_ONLINE_ARTIST_SPEC)
+            .route_view_idempotent(
+                MUSIC_DISCOVER_SERVICE_SERVICE_NAME,
+                "GetOnlinePlaylist",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::music::v1::__buffa::view::GetOnlinePlaylistRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::music::v1::GetOnlinePlaylistRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.get_online_playlist(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::music::v1::GetOnlinePlaylistResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(MUSIC_DISCOVER_SERVICE_GET_ONLINE_PLAYLIST_SPEC)
+            .route_view_idempotent(
+                MUSIC_DISCOVER_SERVICE_SERVICE_NAME,
+                "GetOnlineUserLibrary",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::music::v1::__buffa::view::GetOnlineUserLibraryRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::music::v1::GetOnlineUserLibraryRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.get_online_user_library(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::music::v1::GetOnlineUserLibraryResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(MUSIC_DISCOVER_SERVICE_GET_ONLINE_USER_LIBRARY_SPEC)
+            .route_view_idempotent(
+                MUSIC_DISCOVER_SERVICE_SERVICE_NAME,
+                "GetOnlineStationTracks",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::music::v1::__buffa::view::GetOnlineStationTracksRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::music::v1::GetOnlineStationTracksRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.get_online_station_tracks(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::music::v1::GetOnlineStationTracksResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(MUSIC_DISCOVER_SERVICE_GET_ONLINE_STATION_TRACKS_SPEC)
+            .route_view_idempotent(
+                MUSIC_DISCOVER_SERVICE_SERVICE_NAME,
+                "GetOnlineTrackComments",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::music::v1::__buffa::view::GetOnlineTrackCommentsRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::music::v1::GetOnlineTrackCommentsRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.get_online_track_comments(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::music::v1::GetOnlineTrackCommentsResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(MUSIC_DISCOVER_SERVICE_GET_ONLINE_TRACK_COMMENTS_SPEC)
+            .route_view(
+                MUSIC_DISCOVER_SERVICE_SERVICE_NAME,
+                "SetOnlineFavorite",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::music::v1::__buffa::view::SetOnlineFavoriteRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::music::v1::SetOnlineFavoriteRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.set_online_favorite(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::music::v1::SetOnlineFavoriteResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(MUSIC_DISCOVER_SERVICE_SET_ONLINE_FAVORITE_SPEC)
     }
 }
 /// Type-inference marker used by [`Router::add_service`](::connectrpc::Router::add_service).
@@ -1579,6 +2529,60 @@ for MusicDiscoverServiceServer<T> {
                 Some(
                     ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
                         .with_spec(MUSIC_DISCOVER_SERVICE_RESOLVE_ONLINE_TRACK_SPEC),
+                )
+            }
+            "GetOnlineMusicHome" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(MUSIC_DISCOVER_SERVICE_GET_ONLINE_MUSIC_HOME_SPEC),
+                )
+            }
+            "SearchOnlineMusicRich" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(MUSIC_DISCOVER_SERVICE_SEARCH_ONLINE_MUSIC_RICH_SPEC),
+                )
+            }
+            "GetOnlineAlbum" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(MUSIC_DISCOVER_SERVICE_GET_ONLINE_ALBUM_SPEC),
+                )
+            }
+            "GetOnlineArtist" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(MUSIC_DISCOVER_SERVICE_GET_ONLINE_ARTIST_SPEC),
+                )
+            }
+            "GetOnlinePlaylist" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(MUSIC_DISCOVER_SERVICE_GET_ONLINE_PLAYLIST_SPEC),
+                )
+            }
+            "GetOnlineUserLibrary" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(MUSIC_DISCOVER_SERVICE_GET_ONLINE_USER_LIBRARY_SPEC),
+                )
+            }
+            "GetOnlineStationTracks" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(MUSIC_DISCOVER_SERVICE_GET_ONLINE_STATION_TRACKS_SPEC),
+                )
+            }
+            "GetOnlineTrackComments" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(MUSIC_DISCOVER_SERVICE_GET_ONLINE_TRACK_COMMENTS_SPEC),
+                )
+            }
+            "SetOnlineFavorite" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(MUSIC_DISCOVER_SERVICE_SET_ONLINE_FAVORITE_SPEC),
                 )
             }
             _ => None,
@@ -1682,6 +2686,204 @@ for MusicDiscoverServiceServer<T> {
                         .await?
                         .encode::<
                             crate::proto::mavio::music::v1::ResolveOnlineTrackResponse,
+                        >(format)
+                })
+            }
+            "GetOnlineMusicHome" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::music::v1::GetOnlineMusicHomeRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::music::v1::__buffa::view::GetOnlineMusicHomeRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::music::v1::GetOnlineMusicHomeRequest,
+                    >::from_parts(&req, &body);
+                    svc.get_online_music_home(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::music::v1::GetOnlineMusicHomeResponse,
+                        >(format)
+                })
+            }
+            "SearchOnlineMusicRich" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::music::v1::SearchOnlineMusicRichRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::music::v1::__buffa::view::SearchOnlineMusicRichRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::music::v1::SearchOnlineMusicRichRequest,
+                    >::from_parts(&req, &body);
+                    svc.search_online_music_rich(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::music::v1::SearchOnlineMusicRichResponse,
+                        >(format)
+                })
+            }
+            "GetOnlineAlbum" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::music::v1::GetOnlineAlbumRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::music::v1::__buffa::view::GetOnlineAlbumRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::music::v1::GetOnlineAlbumRequest,
+                    >::from_parts(&req, &body);
+                    svc.get_online_album(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::music::v1::GetOnlineAlbumResponse,
+                        >(format)
+                })
+            }
+            "GetOnlineArtist" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::music::v1::GetOnlineArtistRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::music::v1::__buffa::view::GetOnlineArtistRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::music::v1::GetOnlineArtistRequest,
+                    >::from_parts(&req, &body);
+                    svc.get_online_artist(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::music::v1::GetOnlineArtistResponse,
+                        >(format)
+                })
+            }
+            "GetOnlinePlaylist" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::music::v1::GetOnlinePlaylistRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::music::v1::__buffa::view::GetOnlinePlaylistRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::music::v1::GetOnlinePlaylistRequest,
+                    >::from_parts(&req, &body);
+                    svc.get_online_playlist(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::music::v1::GetOnlinePlaylistResponse,
+                        >(format)
+                })
+            }
+            "GetOnlineUserLibrary" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::music::v1::GetOnlineUserLibraryRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::music::v1::__buffa::view::GetOnlineUserLibraryRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::music::v1::GetOnlineUserLibraryRequest,
+                    >::from_parts(&req, &body);
+                    svc.get_online_user_library(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::music::v1::GetOnlineUserLibraryResponse,
+                        >(format)
+                })
+            }
+            "GetOnlineStationTracks" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::music::v1::GetOnlineStationTracksRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::music::v1::__buffa::view::GetOnlineStationTracksRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::music::v1::GetOnlineStationTracksRequest,
+                    >::from_parts(&req, &body);
+                    svc.get_online_station_tracks(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::music::v1::GetOnlineStationTracksResponse,
+                        >(format)
+                })
+            }
+            "GetOnlineTrackComments" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::music::v1::GetOnlineTrackCommentsRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::music::v1::__buffa::view::GetOnlineTrackCommentsRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::music::v1::GetOnlineTrackCommentsRequest,
+                    >::from_parts(&req, &body);
+                    svc.get_online_track_comments(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::music::v1::GetOnlineTrackCommentsResponse,
+                        >(format)
+                })
+            }
+            "SetOnlineFavorite" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::music::v1::SetOnlineFavoriteRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::music::v1::__buffa::view::SetOnlineFavoriteRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::music::v1::SetOnlineFavoriteRequest,
+                    >::from_parts(&req, &body);
+                    svc.set_online_favorite(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::music::v1::SetOnlineFavoriteResponse,
                         >(format)
                 })
             }
@@ -1990,6 +3192,411 @@ where
                 &self.transport,
                 &self.config,
                 MUSIC_DISCOVER_SERVICE_RESOLVE_ONLINE_TRACK_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the GetOnlineMusicHome RPC. Sends a request to /mavio.music.v1.MusicDiscoverService/GetOnlineMusicHome.
+    pub async fn get_online_music_home(
+        &self,
+        request: crate::proto::mavio::music::v1::GetOnlineMusicHomeRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::GetOnlineMusicHomeResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.get_online_music_home_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the GetOnlineMusicHome RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn get_online_music_home_with_options(
+        &self,
+        request: crate::proto::mavio::music::v1::GetOnlineMusicHomeRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::GetOnlineMusicHomeResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                MUSIC_DISCOVER_SERVICE_GET_ONLINE_MUSIC_HOME_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the SearchOnlineMusicRich RPC. Sends a request to /mavio.music.v1.MusicDiscoverService/SearchOnlineMusicRich.
+    pub async fn search_online_music_rich(
+        &self,
+        request: crate::proto::mavio::music::v1::SearchOnlineMusicRichRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::SearchOnlineMusicRichResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.search_online_music_rich_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the SearchOnlineMusicRich RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn search_online_music_rich_with_options(
+        &self,
+        request: crate::proto::mavio::music::v1::SearchOnlineMusicRichRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::SearchOnlineMusicRichResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                MUSIC_DISCOVER_SERVICE_SEARCH_ONLINE_MUSIC_RICH_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the GetOnlineAlbum RPC. Sends a request to /mavio.music.v1.MusicDiscoverService/GetOnlineAlbum.
+    pub async fn get_online_album(
+        &self,
+        request: crate::proto::mavio::music::v1::GetOnlineAlbumRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::GetOnlineAlbumResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.get_online_album_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the GetOnlineAlbum RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn get_online_album_with_options(
+        &self,
+        request: crate::proto::mavio::music::v1::GetOnlineAlbumRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::GetOnlineAlbumResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                MUSIC_DISCOVER_SERVICE_GET_ONLINE_ALBUM_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the GetOnlineArtist RPC. Sends a request to /mavio.music.v1.MusicDiscoverService/GetOnlineArtist.
+    pub async fn get_online_artist(
+        &self,
+        request: crate::proto::mavio::music::v1::GetOnlineArtistRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::GetOnlineArtistResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.get_online_artist_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the GetOnlineArtist RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn get_online_artist_with_options(
+        &self,
+        request: crate::proto::mavio::music::v1::GetOnlineArtistRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::GetOnlineArtistResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                MUSIC_DISCOVER_SERVICE_GET_ONLINE_ARTIST_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the GetOnlinePlaylist RPC. Sends a request to /mavio.music.v1.MusicDiscoverService/GetOnlinePlaylist.
+    pub async fn get_online_playlist(
+        &self,
+        request: crate::proto::mavio::music::v1::GetOnlinePlaylistRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::GetOnlinePlaylistResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.get_online_playlist_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the GetOnlinePlaylist RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn get_online_playlist_with_options(
+        &self,
+        request: crate::proto::mavio::music::v1::GetOnlinePlaylistRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::GetOnlinePlaylistResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                MUSIC_DISCOVER_SERVICE_GET_ONLINE_PLAYLIST_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the GetOnlineUserLibrary RPC. Sends a request to /mavio.music.v1.MusicDiscoverService/GetOnlineUserLibrary.
+    pub async fn get_online_user_library(
+        &self,
+        request: crate::proto::mavio::music::v1::GetOnlineUserLibraryRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::GetOnlineUserLibraryResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.get_online_user_library_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the GetOnlineUserLibrary RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn get_online_user_library_with_options(
+        &self,
+        request: crate::proto::mavio::music::v1::GetOnlineUserLibraryRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::GetOnlineUserLibraryResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                MUSIC_DISCOVER_SERVICE_GET_ONLINE_USER_LIBRARY_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the GetOnlineStationTracks RPC. Sends a request to /mavio.music.v1.MusicDiscoverService/GetOnlineStationTracks.
+    pub async fn get_online_station_tracks(
+        &self,
+        request: crate::proto::mavio::music::v1::GetOnlineStationTracksRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::GetOnlineStationTracksResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.get_online_station_tracks_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the GetOnlineStationTracks RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn get_online_station_tracks_with_options(
+        &self,
+        request: crate::proto::mavio::music::v1::GetOnlineStationTracksRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::GetOnlineStationTracksResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                MUSIC_DISCOVER_SERVICE_GET_ONLINE_STATION_TRACKS_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the GetOnlineTrackComments RPC. Sends a request to /mavio.music.v1.MusicDiscoverService/GetOnlineTrackComments.
+    pub async fn get_online_track_comments(
+        &self,
+        request: crate::proto::mavio::music::v1::GetOnlineTrackCommentsRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::GetOnlineTrackCommentsResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.get_online_track_comments_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the GetOnlineTrackComments RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn get_online_track_comments_with_options(
+        &self,
+        request: crate::proto::mavio::music::v1::GetOnlineTrackCommentsRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::GetOnlineTrackCommentsResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                MUSIC_DISCOVER_SERVICE_GET_ONLINE_TRACK_COMMENTS_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the SetOnlineFavorite RPC. Sends a request to /mavio.music.v1.MusicDiscoverService/SetOnlineFavorite.
+    pub async fn set_online_favorite(
+        &self,
+        request: crate::proto::mavio::music::v1::SetOnlineFavoriteRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::SetOnlineFavoriteResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.set_online_favorite_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the SetOnlineFavorite RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn set_online_favorite_with_options(
+        &self,
+        request: crate::proto::mavio::music::v1::SetOnlineFavoriteRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::SetOnlineFavoriteResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                MUSIC_DISCOVER_SERVICE_SET_ONLINE_FAVORITE_SPEC
                     .with_origin(::connectrpc::SpecOrigin::Client),
                 request,
                 options,

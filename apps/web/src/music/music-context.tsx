@@ -43,6 +43,16 @@ export interface OnlineTrackMeta {
   track: OnlineMusicTrack;
   lyrics?: GetLyricsResponse;
   sourceName?: string;
+  quality?: string;
+  bitrateKbps?: number;
+  localItemId?: string;
+  liked?: boolean;
+}
+
+export interface ActiveStation {
+  pluginId: string;
+  stationId: string;
+  name: string;
 }
 
 const ONLINE_PREFIX = "online:";
@@ -73,6 +83,7 @@ export interface MusicPlayerValue {
   current: Item | undefined;
   analysis: TrackAnalysis | null | undefined;
   onlineMeta: Record<string, OnlineTrackMeta>;
+  activeStation: ActiveStation | undefined;
   resolving: boolean;
   playing: boolean;
   positionMs: number;
@@ -94,6 +105,8 @@ export interface MusicPlayerValue {
   enqueue: (server: ServerEntry, tracks: Item[]) => void;
   playOnlineTracks: (server: ServerEntry, tracks: OnlineMusicTrack[], startIndex?: number) => void;
   enqueueOnline: (server: ServerEntry, tracks: OnlineMusicTrack[]) => void;
+  startOnlineStation: (server: ServerEntry, pluginId: string, stationId: string, name?: string) => Promise<void>;
+  toggleOnlineLike: (item?: Item) => Promise<void>;
   playNext: (server: ServerEntry, track: Item) => void;
   startSongRadio: (server: ServerEntry, seedTrack: Item) => Promise<void>;
   jumpTo: (index: number) => void;
@@ -144,6 +157,9 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const [resolving, setResolving] = useState(false);
   const [onlineMeta, setOnlineMeta] = useState<Record<string, OnlineTrackMeta>>({});
   const onlineMetaRef = useRef<Record<string, OnlineTrackMeta>>({});
+  const [activeStation, setActiveStation] = useState<ActiveStation>();
+  const activeStationRef = useRef<ActiveStation | undefined>(undefined);
+  activeStationRef.current = activeStation;
 
   const loudnessNorm = musicPrefs.loudnessNorm;
   const crossfadeSec = musicPrefs.crossfadeSec;
@@ -253,21 +269,44 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         }
         setResolving(true);
         try {
+          const prefQual = prefs().music.audioQuality;
+          const qualityParam = prefQual === "original" ? "lossless" : prefQual === "high" ? "high" : "standard";
           const res = await servers.client(MusicDiscoverService, srv).resolveOnlineTrack({
             pluginId: meta.track.pluginId,
             externalIdKey: meta.track.externalIdKey,
             externalId: meta.track.externalId,
             title: meta.track.title,
             artist: meta.track.artist,
+            quality: qualityParam,
           });
           if (seq !== loadSeqRef.current) return;
           const updated: OnlineTrackMeta = {
             ...meta,
             lyrics: res.lyrics ?? meta.lyrics,
             sourceName: res.sourceName || meta.sourceName,
+            quality: res.quality || meta.quality,
+            bitrateKbps: res.bitrateKbps || meta.bitrateKbps,
+            localItemId: res.localItemId || meta.track.localItemId || meta.localItemId,
           };
           onlineMetaRef.current = { ...onlineMetaRef.current, [track.id]: updated };
           setOnlineMeta((prev) => ({ ...prev, [track.id]: updated }));
+
+          if (updated.localItemId && !res.streamPath) {
+            const pb = await Playback.start(
+              servers,
+              srv,
+              updated.localItemId,
+              { capabilities: capabilities(undefined, audioQualityBitrate(prefs().music.audioQuality)) },
+              () => ({ positionMs: stateRef.current.positionMs, paused: !stateRef.current.playing }),
+            );
+            if (seq !== loadSeqRef.current) {
+              void pb.stop();
+              return;
+            }
+            playbackRef.current = pb;
+            await engine.loadTrack(pb.url, { crossfadeSec: crossfade, autoplay: true });
+            return;
+          }
 
           const base = srv.url.replace(/\/+$/, "");
           const streamUrl = res.streamPath.startsWith("http") ? res.streamPath : `${base}${res.streamPath}`;
@@ -360,7 +399,40 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (nextIdx === st.index) nextIdx = (st.index + 1) % st.queue.length;
     } else if (nextIdx >= st.queue.length) {
       if (st.repeat === RepeatMode.ALL) nextIdx = 0;
-      else if (prefs().music.autoplayRadio && st.queue[st.index] && !isOnlineTrackId(st.queue[st.index]!.id)) {
+      else if (activeStationRef.current) {
+        const station = activeStationRef.current;
+        void servers
+          .client(MusicDiscoverService, st.server)
+          .getOnlineStationTracks({ pluginId: station.pluginId, stationId: station.stationId, language: "" })
+          .then((resp) => {
+            if (resp.tracks.length === 0) {
+              engine.pause();
+              return;
+            }
+            const items: Item[] = [];
+            const metaPatch: Record<string, OnlineTrackMeta> = {};
+            const seen = new Set(st.queue.map((t) => t.id));
+            for (const tr of resp.tracks) {
+              const item = onlineTrackToItem(tr);
+              if (seen.has(item.id)) continue;
+              items.push(item);
+              metaPatch[item.id] = { track: tr, liked: tr.liked, localItemId: tr.localItemId };
+            }
+            if (items.length === 0) {
+              engine.pause();
+              return;
+            }
+            onlineMetaRef.current = { ...onlineMetaRef.current, ...metaPatch };
+            setOnlineMeta((prev) => ({ ...prev, ...metaPatch }));
+            const nextQueue = [...st.queue, ...items];
+            const target = st.queue.length;
+            setQueue(nextQueue);
+            setIndex(target);
+            void loadAndPlay(st.server!, nextQueue[target]!, st.crossfadeSec);
+          })
+          .catch(() => engine.pause());
+        return;
+      } else if (prefs().music.autoplayRadio && st.queue[st.index] && !isOnlineTrackId(st.queue[st.index]!.id)) {
         const seed = st.queue[st.index]!;
         void servers
           .client(MusicLibraryService, st.server)
@@ -435,12 +507,19 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const playOnlineTracks = useCallback(
     (srv: ServerEntry, tracks: OnlineMusicTrack[], startIndex = 0) => {
       if (tracks.length === 0) return;
+      setActiveStation(undefined);
       const items: Item[] = [];
       const metaPatch: Record<string, OnlineTrackMeta> = {};
       for (const tr of tracks) {
         const item = onlineTrackToItem(tr);
         items.push(item);
-        metaPatch[item.id] = { ...(onlineMetaRef.current[item.id] ?? { track: tr }), track: tr };
+        const existing = onlineMetaRef.current[item.id];
+        metaPatch[item.id] = {
+          ...(existing ?? { track: tr }),
+          track: tr,
+          liked: existing?.liked ?? tr.liked,
+          localItemId: tr.localItemId || existing?.localItemId,
+        };
       }
       onlineMetaRef.current = { ...onlineMetaRef.current, ...metaPatch };
       setOnlineMeta((prev) => ({ ...prev, ...metaPatch }));
@@ -457,13 +536,82 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       for (const tr of tracks) {
         const item = onlineTrackToItem(tr);
         items.push(item);
-        metaPatch[item.id] = { ...(onlineMetaRef.current[item.id] ?? { track: tr }), track: tr };
+        const existing = onlineMetaRef.current[item.id];
+        metaPatch[item.id] = {
+          ...(existing ?? { track: tr }),
+          track: tr,
+          liked: existing?.liked ?? tr.liked,
+          localItemId: tr.localItemId || existing?.localItemId,
+        };
       }
       onlineMetaRef.current = { ...onlineMetaRef.current, ...metaPatch };
       setOnlineMeta((prev) => ({ ...prev, ...metaPatch }));
       enqueue(srv, items);
     },
     [enqueue],
+  );
+
+  const startOnlineStation = useCallback(
+    async (srv: ServerEntry, pluginId: string, stationId: string, name = "") => {
+      setError(undefined);
+      try {
+        const resp = await servers
+          .client(MusicDiscoverService, srv)
+          .getOnlineStationTracks({ pluginId, stationId, language: "" });
+        if (resp.tracks.length === 0) {
+          setError("No station tracks available");
+          return;
+        }
+        const station: ActiveStation = {
+          pluginId,
+          stationId,
+          name: name || resp.station?.name || stationId,
+        };
+        const items: Item[] = [];
+        const metaPatch: Record<string, OnlineTrackMeta> = {};
+        for (const tr of resp.tracks) {
+          const item = onlineTrackToItem(tr);
+          items.push(item);
+          metaPatch[item.id] = { track: tr, liked: tr.liked, localItemId: tr.localItemId };
+        }
+        onlineMetaRef.current = { ...onlineMetaRef.current, ...metaPatch };
+        setOnlineMeta((prev) => ({ ...prev, ...metaPatch }));
+        setActiveStation(station);
+        playTracks(srv, items, 0);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to start station");
+      }
+    },
+    [playTracks, servers],
+  );
+
+  const toggleOnlineLike = useCallback(
+    async (target?: Item) => {
+      const st = stateRef.current;
+      const item = target ?? st.queue[st.index];
+      if (!st.server || !item || !isOnlineTrackId(item.id)) return;
+      const meta = onlineMetaRef.current[item.id];
+      if (!meta) return;
+      const nextLiked = !(meta.liked ?? meta.track.liked);
+      const optimistic: OnlineTrackMeta = { ...meta, liked: nextLiked };
+      onlineMetaRef.current = { ...onlineMetaRef.current, [item.id]: optimistic };
+      setOnlineMeta((prev) => ({ ...prev, [item.id]: optimistic }));
+      try {
+        await servers.client(MusicDiscoverService, st.server).setOnlineFavorite({
+          pluginId: meta.track.pluginId,
+          kind: "track",
+          id: meta.track.externalId,
+          favorite: nextLiked,
+        });
+      } catch (err) {
+        // Revert optimistic toggle if platform refused (e.g. not signed in).
+        const reverted: OnlineTrackMeta = { ...meta, liked: !nextLiked };
+        onlineMetaRef.current = { ...onlineMetaRef.current, [item.id]: reverted };
+        setOnlineMeta((prev) => ({ ...prev, [item.id]: reverted }));
+        setError(err instanceof Error ? err.message : "Failed to sync favorite");
+      }
+    },
+    [servers],
   );
 
   const coverUrlFor = useCallback(
@@ -675,6 +823,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       current,
       analysis,
       onlineMeta,
+      activeStation,
       resolving,
       playing,
       positionMs,
@@ -696,6 +845,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       enqueue,
       playOnlineTracks,
       enqueueOnline,
+      startOnlineStation,
+      toggleOnlineLike,
       playNext,
       startSongRadio,
       jumpTo,
@@ -724,6 +875,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       current,
       analysis,
       onlineMeta,
+      activeStation,
       resolving,
       playing,
       positionMs,
@@ -745,6 +897,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       enqueue,
       playOnlineTracks,
       enqueueOnline,
+      startOnlineStation,
+      toggleOnlineLike,
       playNext,
       startSongRadio,
       jumpTo,

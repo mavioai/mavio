@@ -35,7 +35,14 @@ import { Loading, NotFoundView } from "./ui.tsx";
 const SettingsScreen = lazyRouteComponent(() => import("./screens/settings.tsx"), "SettingsScreen");
 const PlayerScreen = lazyRouteComponent(() => import("./screens/player.tsx"), "PlayerScreen");
 const ToolScreen = lazyRouteComponent(() => import("./screens/indexer-search.tsx"), "ToolScreen");
-const MusicScreen = lazyRouteComponent(() => import("./screens/music.tsx"), "MusicScreen");
+const MusicDiscoverScreen = lazyRouteComponent(() => import("./screens/music-pages.tsx"), "MusicDiscoverScreen");
+const MusicChartsScreen = lazyRouteComponent(() => import("./screens/music-pages.tsx"), "MusicChartsScreen");
+const MusicSearchScreen = lazyRouteComponent(() => import("./screens/music-pages.tsx"), "MusicSearchScreen");
+const MusicLikedScreen = lazyRouteComponent(() => import("./screens/music-pages.tsx"), "MusicLikedScreen");
+const MusicAlbumScreen = lazyRouteComponent(() => import("./screens/music-pages.tsx"), "MusicAlbumScreen");
+const MusicArtistScreen = lazyRouteComponent(() => import("./screens/music-pages.tsx"), "MusicArtistScreen");
+const MusicPlaylistScreen = lazyRouteComponent(() => import("./screens/music-pages.tsx"), "MusicPlaylistScreen");
+const MusicLocalLibraryScreen = lazyRouteComponent(() => import("./screens/music.tsx"), "MusicScreen");
 import { Shell } from "./shell/shell.tsx";
 
 const root = createRootRoute({ component: Shell });
@@ -131,7 +138,23 @@ const javDiscover = createRoute({
 });
 
 const discover = createRoute({ getParentRoute: () => root, path: "/discover", component: DiscoverScreen });
-const music = createRoute({ getParentRoute: () => root, path: "/music", component: MusicScreen });
+const music = createRoute({ getParentRoute: () => root, path: "/music", component: MusicDiscoverScreen });
+const musicCharts = createRoute({ getParentRoute: () => root, path: "/music/charts", component: MusicChartsScreen });
+const musicSearch = createRoute({
+  getParentRoute: () => root,
+  path: "/music/search",
+  validateSearch: (s: Record<string, unknown>): { q?: string; kind?: string; plugin?: string } => ({
+    q: searchText(s.q),
+    kind: typeof s.kind === "string" ? s.kind : undefined,
+    plugin: typeof s.plugin === "string" ? s.plugin : undefined,
+  }),
+  component: MusicSearchScreen,
+});
+const musicLiked = createRoute({ getParentRoute: () => root, path: "/music/liked", component: MusicLikedScreen });
+const musicLibrary = createRoute({ getParentRoute: () => root, path: "/music/library", component: MusicLocalLibraryScreen });
+const musicAlbum = createRoute({ getParentRoute: () => root, path: "/music/album/$pluginId/$albumId", component: MusicAlbumScreen });
+const musicArtist = createRoute({ getParentRoute: () => root, path: "/music/artist/$pluginId/$artistId", component: MusicArtistScreen });
+const musicPlaylist = createRoute({ getParentRoute: () => root, path: "/music/playlist/$pluginId/$playlistId", component: MusicPlaylistScreen });
 
 const catalog = createRoute({
   getParentRoute: () => root,
@@ -227,6 +250,13 @@ export const router = createRouter({
     libraries,
     search,
     music,
+    musicCharts,
+    musicSearch,
+    musicLiked,
+    musicLibrary,
+    musicAlbum,
+    musicArtist,
+    musicPlaylist,
     discover,
     catalog,
     title,

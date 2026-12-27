@@ -14,41 +14,42 @@ import (
 // Set holds a plugin's manifest and clients. Capability clients are nil when
 // the manifest does not declare the capability.
 type Set struct {
-	manifest    *pluginv1.Manifest
-	lifecycle   pluginv1connect.PluginServiceClient
-	metadata    pluginv1connect.MetadataProviderServiceClient
-	auth        pluginv1connect.AuthProviderServiceClient
-	notifier    pluginv1connect.NotifierServiceClient
-	subtitles   pluginv1connect.SubtitleProviderServiceClient
-	segments    pluginv1connect.MediaSegmentProviderServiceClient
-	tasks       pluginv1connect.TaskRunnerServiceClient
-	events      pluginv1connect.EventConsumerServiceClient
-	devices     pluginv1connect.DeviceControllerServiceClient
-	images      pluginv1connect.ImageProviderServiceClient
-	local       pluginv1connect.LocalMetadataServiceClient
-	saver       pluginv1connect.MetadataSaverServiceClient
-	processor   pluginv1connect.MetadataProcessorServiceClient
-	lyrics      pluginv1connect.LyricsProviderServiceClient
-	resolver    pluginv1connect.ResolverServiceClient
-	intros      pluginv1connect.IntroProviderServiceClient
-	generator   pluginv1connect.ImageGeneratorServiceClient
-	sources     pluginv1connect.MediaSourceProviderServiceClient
-	reset       pluginv1connect.PasswordResetServiceClient
-	episodes    pluginv1connect.EpisodeListProviderServiceClient
-	discovery   pluginv1connect.DiscoveryProviderServiceClient
-	scene       pluginv1connect.SceneMappingProviderServiceClient
-	indexers    pluginv1connect.IndexerProviderServiceClient
-	downloads   pluginv1connect.DownloadClientProviderServiceClient
-	translate   pluginv1connect.SubtitleTranslatorServiceClient
-	ai          pluginv1connect.AiGatewayServiceClient
-	agents      pluginv1connect.AgentSessionServiceClient
-	ratings     pluginv1connect.RatingsProviderServiceClient
-	speech      pluginv1connect.SpeechToTextServiceClient
-	solvers     pluginv1connect.ChallengeSolverServiceClient
-	sessions    pluginv1connect.VoiceSessionServiceClient
-	lists       pluginv1connect.ListProviderServiceClient
-	genres      pluginv1connect.GenreProviderServiceClient
-	accountLink pluginv1connect.AccountLinkServiceClient
+	manifest      *pluginv1.Manifest
+	lifecycle     pluginv1connect.PluginServiceClient
+	metadata      pluginv1connect.MetadataProviderServiceClient
+	auth          pluginv1connect.AuthProviderServiceClient
+	notifier      pluginv1connect.NotifierServiceClient
+	subtitles     pluginv1connect.SubtitleProviderServiceClient
+	segments      pluginv1connect.MediaSegmentProviderServiceClient
+	tasks         pluginv1connect.TaskRunnerServiceClient
+	events        pluginv1connect.EventConsumerServiceClient
+	devices       pluginv1connect.DeviceControllerServiceClient
+	images        pluginv1connect.ImageProviderServiceClient
+	local         pluginv1connect.LocalMetadataServiceClient
+	saver         pluginv1connect.MetadataSaverServiceClient
+	processor     pluginv1connect.MetadataProcessorServiceClient
+	lyrics        pluginv1connect.LyricsProviderServiceClient
+	resolver      pluginv1connect.ResolverServiceClient
+	intros        pluginv1connect.IntroProviderServiceClient
+	generator     pluginv1connect.ImageGeneratorServiceClient
+	sources       pluginv1connect.MediaSourceProviderServiceClient
+	reset         pluginv1connect.PasswordResetServiceClient
+	episodes      pluginv1connect.EpisodeListProviderServiceClient
+	discovery     pluginv1connect.DiscoveryProviderServiceClient
+	scene         pluginv1connect.SceneMappingProviderServiceClient
+	indexers      pluginv1connect.IndexerProviderServiceClient
+	downloads     pluginv1connect.DownloadClientProviderServiceClient
+	translate     pluginv1connect.SubtitleTranslatorServiceClient
+	ai            pluginv1connect.AiGatewayServiceClient
+	agents        pluginv1connect.AgentSessionServiceClient
+	ratings       pluginv1connect.RatingsProviderServiceClient
+	speech        pluginv1connect.SpeechToTextServiceClient
+	solvers       pluginv1connect.ChallengeSolverServiceClient
+	sessions      pluginv1connect.VoiceSessionServiceClient
+	lists         pluginv1connect.ListProviderServiceClient
+	genres        pluginv1connect.GenreProviderServiceClient
+	accountLink   pluginv1connect.AccountLinkServiceClient
+	musicPlatform pluginv1connect.MusicPlatformServiceClient
 }
 
 // New builds the clients for m over c.
@@ -153,6 +154,9 @@ func New(c connecthttp.HTTPClient, baseURL string, m *pluginv1.Manifest, interce
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_ACCOUNT_LINK) {
 		s.accountLink = pluginv1connect.NewAccountLinkServiceClient(client)
+	}
+	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_MUSIC_PLATFORM) {
+		s.musicPlatform = pluginv1connect.NewMusicPlatformServiceClient(client)
 	}
 	return s
 }
@@ -263,3 +267,6 @@ func (s Set) Genres() pluginv1connect.GenreProviderServiceClient { return s.genr
 
 // AccountLink returns the AccountLinkService client, or nil.
 func (s Set) AccountLink() pluginv1connect.AccountLinkServiceClient { return s.accountLink }
+
+// MusicPlatform returns the MusicPlatformService client, or nil.
+func (s Set) MusicPlatform() pluginv1connect.MusicPlatformServiceClient { return s.musicPlatform }

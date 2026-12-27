@@ -17879,6 +17879,329 @@
         "title": "GetMyMusicLibraryResponse",
         "additionalProperties": false
       },
+      "mavio.music.v1.GetOnlineAlbumRequest": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "albumId": {
+            "type": "string",
+            "title": "album_id"
+          },
+          "language": {
+            "type": "string",
+            "title": "language"
+          }
+        },
+        "title": "GetOnlineAlbumRequest",
+        "required": [
+          "pluginId",
+          "albumId"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.music.v1.GetOnlineAlbumResponse": {
+        "type": "object",
+        "properties": {
+          "album": {
+            "title": "album",
+            "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicAlbum"
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicTrack"
+            },
+            "title": "tracks"
+          }
+        },
+        "title": "GetOnlineAlbumResponse",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.GetOnlineArtistRequest": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "artistId": {
+            "type": "string",
+            "title": "artist_id"
+          },
+          "language": {
+            "type": "string",
+            "title": "language"
+          }
+        },
+        "title": "GetOnlineArtistRequest",
+        "required": [
+          "pluginId",
+          "artistId"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.music.v1.GetOnlineArtistResponse": {
+        "type": "object",
+        "properties": {
+          "artist": {
+            "title": "artist",
+            "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicArtist"
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicTrack"
+            },
+            "title": "tracks"
+          },
+          "albums": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicAlbum"
+            },
+            "title": "albums"
+          }
+        },
+        "title": "GetOnlineArtistResponse",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.GetOnlineMusicHomeRequest": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "language": {
+            "type": "string",
+            "title": "language"
+          }
+        },
+        "title": "GetOnlineMusicHomeRequest",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.GetOnlineMusicHomeResponse": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "available"
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicPlatform"
+            },
+            "title": "platforms"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicSection"
+            },
+            "title": "sections"
+          }
+        },
+        "title": "GetOnlineMusicHomeResponse",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.GetOnlinePlaylistRequest": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "playlistId": {
+            "type": "string",
+            "title": "playlist_id"
+          },
+          "language": {
+            "type": "string",
+            "title": "language"
+          }
+        },
+        "title": "GetOnlinePlaylistRequest",
+        "required": [
+          "pluginId",
+          "playlistId"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.music.v1.GetOnlinePlaylistResponse": {
+        "type": "object",
+        "properties": {
+          "playlist": {
+            "title": "playlist",
+            "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicPlaylist"
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicTrack"
+            },
+            "title": "tracks"
+          }
+        },
+        "title": "GetOnlinePlaylistResponse",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.GetOnlineStationTracksRequest": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "stationId": {
+            "type": "string",
+            "title": "station_id"
+          },
+          "language": {
+            "type": "string",
+            "title": "language"
+          }
+        },
+        "title": "GetOnlineStationTracksRequest",
+        "required": [
+          "pluginId",
+          "stationId"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.music.v1.GetOnlineStationTracksResponse": {
+        "type": "object",
+        "properties": {
+          "station": {
+            "title": "station",
+            "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicStation"
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicTrack"
+            },
+            "title": "tracks"
+          }
+        },
+        "title": "GetOnlineStationTracksResponse",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.GetOnlineTrackCommentsRequest": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "trackId": {
+            "type": "string",
+            "title": "track_id"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "offset",
+            "minimum": 0,
+            "format": "int32"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "limit",
+            "maximum": 100,
+            "minimum": 0,
+            "format": "int32"
+          }
+        },
+        "title": "GetOnlineTrackCommentsRequest",
+        "required": [
+          "pluginId",
+          "trackId"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.music.v1.GetOnlineTrackCommentsResponse": {
+        "type": "object",
+        "properties": {
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineTrackComment"
+            },
+            "title": "comments"
+          },
+          "total": {
+            "type": "integer",
+            "title": "total",
+            "format": "int32"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "title": "has_more"
+          }
+        },
+        "title": "GetOnlineTrackCommentsResponse",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.GetOnlineUserLibraryRequest": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "language": {
+            "type": "string",
+            "title": "language"
+          }
+        },
+        "title": "GetOnlineUserLibraryRequest",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.GetOnlineUserLibraryResponse": {
+        "type": "object",
+        "properties": {
+          "likedTracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicTrack"
+            },
+            "title": "liked_tracks"
+          },
+          "myPlaylists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicPlaylist"
+            },
+            "title": "my_playlists"
+          },
+          "savedPlaylists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicPlaylist"
+            },
+            "title": "saved_playlists"
+          },
+          "savedAlbums": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicAlbum"
+            },
+            "title": "saved_albums"
+          },
+          "recentTracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicTrack"
+            },
+            "title": "recent_tracks"
+          }
+        },
+        "title": "GetOnlineUserLibraryResponse",
+        "additionalProperties": false
+      },
       "mavio.music.v1.GetSongRadioRequest": {
         "type": "object",
         "properties": {
@@ -18123,6 +18446,279 @@
           "MUSIC_LIBRARY_SCOPE_PERSONAL"
         ]
       },
+      "mavio.music.v1.OnlineMusicAlbum": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "pluginName": {
+            "type": "string",
+            "title": "plugin_name"
+          },
+          "id": {
+            "type": "string",
+            "title": "id"
+          },
+          "name": {
+            "type": "string",
+            "title": "name"
+          },
+          "imageUrl": {
+            "type": "string",
+            "title": "image_url"
+          },
+          "artist": {
+            "type": "string",
+            "title": "artist"
+          },
+          "artistId": {
+            "type": "string",
+            "title": "artist_id"
+          },
+          "released": {
+            "type": "string",
+            "title": "released"
+          },
+          "saved": {
+            "type": "boolean",
+            "title": "saved"
+          },
+          "description": {
+            "type": "string",
+            "title": "description"
+          },
+          "trackCount": {
+            "type": "integer",
+            "title": "track_count",
+            "format": "int32"
+          }
+        },
+        "title": "OnlineMusicAlbum",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.OnlineMusicArtist": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "pluginName": {
+            "type": "string",
+            "title": "plugin_name"
+          },
+          "id": {
+            "type": "string",
+            "title": "id"
+          },
+          "name": {
+            "type": "string",
+            "title": "name"
+          },
+          "imageUrl": {
+            "type": "string",
+            "title": "image_url"
+          },
+          "following": {
+            "type": "boolean",
+            "title": "following"
+          },
+          "bio": {
+            "type": "string",
+            "title": "bio"
+          }
+        },
+        "title": "OnlineMusicArtist",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.OnlineMusicPlatform": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "name": {
+            "type": "string",
+            "title": "name"
+          },
+          "signedIn": {
+            "type": "boolean",
+            "title": "signed_in"
+          },
+          "supportsComments": {
+            "type": "boolean",
+            "title": "supports_comments"
+          },
+          "supportsFavorites": {
+            "type": "boolean",
+            "title": "supports_favorites"
+          },
+          "supportsUserLibrary": {
+            "type": "boolean",
+            "title": "supports_user_library"
+          }
+        },
+        "title": "OnlineMusicPlatform",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.OnlineMusicPlaylist": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "pluginName": {
+            "type": "string",
+            "title": "plugin_name"
+          },
+          "id": {
+            "type": "string",
+            "title": "id"
+          },
+          "name": {
+            "type": "string",
+            "title": "name"
+          },
+          "imageUrl": {
+            "type": "string",
+            "title": "image_url"
+          },
+          "description": {
+            "type": "string",
+            "title": "description"
+          },
+          "owner": {
+            "type": "string",
+            "title": "owner"
+          },
+          "trackCount": {
+            "type": "integer",
+            "title": "track_count",
+            "format": "int32"
+          },
+          "playCount": {
+            "type": "string",
+            "title": "play_count",
+            "format": "int64"
+          },
+          "mine": {
+            "type": "boolean",
+            "title": "mine"
+          },
+          "saved": {
+            "type": "boolean",
+            "title": "saved"
+          },
+          "fixed": {
+            "type": "boolean",
+            "title": "fixed"
+          }
+        },
+        "title": "OnlineMusicPlaylist",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.OnlineMusicSection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "id"
+          },
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "pluginName": {
+            "type": "string",
+            "title": "plugin_name"
+          },
+          "title": {
+            "type": "string",
+            "title": "title"
+          },
+          "subtitle": {
+            "type": "string",
+            "title": "subtitle"
+          },
+          "kind": {
+            "type": "string",
+            "title": "kind",
+            "description": "\"daily_picks\", \"playlists\", \"albums\", \"charts\", \"stations\", \"artists\", or \"tracks\"."
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicTrack"
+            },
+            "title": "tracks"
+          },
+          "albums": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicAlbum"
+            },
+            "title": "albums"
+          },
+          "artists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicArtist"
+            },
+            "title": "artists"
+          },
+          "playlists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicPlaylist"
+            },
+            "title": "playlists"
+          },
+          "stations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicStation"
+            },
+            "title": "stations"
+          }
+        },
+        "title": "OnlineMusicSection",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.OnlineMusicStation": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "pluginName": {
+            "type": "string",
+            "title": "plugin_name"
+          },
+          "id": {
+            "type": "string",
+            "title": "id"
+          },
+          "name": {
+            "type": "string",
+            "title": "name"
+          },
+          "description": {
+            "type": "string",
+            "title": "description"
+          },
+          "imageUrl": {
+            "type": "string",
+            "title": "image_url"
+          }
+        },
+        "title": "OnlineMusicStation",
+        "additionalProperties": false
+      },
       "mavio.music.v1.OnlineMusicTrack": {
         "type": "object",
         "properties": {
@@ -18172,9 +18768,75 @@
             "type": "string",
             "title": "kind",
             "description": "\"track\", \"album\", or \"artist\"."
+          },
+          "artistId": {
+            "type": "string",
+            "title": "artist_id"
+          },
+          "albumId": {
+            "type": "string",
+            "title": "album_id"
+          },
+          "liked": {
+            "type": "boolean",
+            "title": "liked"
+          },
+          "localItemId": {
+            "type": "string",
+            "title": "local_item_id",
+            "description": "Non-empty when a matching track already exists in the user's local/cloud library."
+          },
+          "qualityHint": {
+            "type": "string",
+            "title": "quality_hint"
+          },
+          "unavailable": {
+            "type": "boolean",
+            "title": "unavailable"
           }
         },
         "title": "OnlineMusicTrack",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.OnlineTrackComment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "id"
+          },
+          "author": {
+            "type": "string",
+            "title": "author"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "title": "avatar_url"
+          },
+          "text": {
+            "type": "string",
+            "title": "text"
+          },
+          "timeMs": {
+            "type": "string",
+            "title": "time_ms",
+            "format": "int64"
+          },
+          "likes": {
+            "type": "integer",
+            "title": "likes",
+            "format": "int32"
+          },
+          "liked": {
+            "type": "boolean",
+            "title": "liked"
+          },
+          "hot": {
+            "type": "boolean",
+            "title": "hot"
+          }
+        },
+        "title": "OnlineTrackComment",
         "additionalProperties": false
       },
       "mavio.music.v1.PreviewLibraryManagementRequest": {
@@ -18402,6 +19064,11 @@
           "artist": {
             "type": "string",
             "title": "artist"
+          },
+          "quality": {
+            "type": "string",
+            "title": "quality",
+            "description": "Preferred audio quality: \"standard\", \"high\", \"lossless\", or \"hires\"."
           }
         },
         "title": "ResolveOnlineTrackRequest",
@@ -18427,6 +19094,20 @@
           "lyrics": {
             "title": "lyrics",
             "$ref": "#/components/schemas/mavio.library.v1.GetLyricsResponse"
+          },
+          "quality": {
+            "type": "string",
+            "title": "quality"
+          },
+          "bitrateKbps": {
+            "type": "integer",
+            "title": "bitrate_kbps",
+            "format": "int32"
+          },
+          "localItemId": {
+            "type": "string",
+            "title": "local_item_id",
+            "description": "Set when a local library item was matched and can be played directly."
           }
         },
         "title": "ResolveOnlineTrackResponse",
@@ -18502,6 +19183,92 @@
         "title": "SearchOnlineMusicResponse",
         "additionalProperties": false
       },
+      "mavio.music.v1.SearchOnlineMusicRichRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "title": "query"
+          },
+          "kind": {
+            "type": "string",
+            "title": "kind",
+            "description": "\"all\", \"tracks\", \"albums\", \"artists\", or \"playlists\"."
+          },
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "offset",
+            "minimum": 0,
+            "format": "int32"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "limit",
+            "maximum": 100,
+            "minimum": 0,
+            "format": "int32"
+          },
+          "language": {
+            "type": "string",
+            "title": "language"
+          }
+        },
+        "title": "SearchOnlineMusicRichRequest",
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.music.v1.SearchOnlineMusicRichResponse": {
+        "type": "object",
+        "properties": {
+          "tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicTrack"
+            },
+            "title": "tracks"
+          },
+          "albums": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicAlbum"
+            },
+            "title": "albums"
+          },
+          "artists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicArtist"
+            },
+            "title": "artists"
+          },
+          "playlists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineMusicPlaylist"
+            },
+            "title": "playlists"
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "suggestions"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "title": "has_more"
+          }
+        },
+        "title": "SearchOnlineMusicRichResponse",
+        "additionalProperties": false
+      },
       "mavio.music.v1.SetMusicLibraryScopeRequest": {
         "type": "object",
         "properties": {
@@ -18527,6 +19294,46 @@
           }
         },
         "title": "SetMusicLibraryScopeResponse",
+        "additionalProperties": false
+      },
+      "mavio.music.v1.SetOnlineFavoriteRequest": {
+        "type": "object",
+        "properties": {
+          "pluginId": {
+            "type": "string",
+            "title": "plugin_id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "kind",
+            "description": "\"track\", \"album\", \"artist\", or \"playlist\"."
+          },
+          "id": {
+            "type": "string",
+            "title": "id"
+          },
+          "favorite": {
+            "type": "boolean",
+            "title": "favorite"
+          }
+        },
+        "title": "SetOnlineFavoriteRequest",
+        "required": [
+          "pluginId",
+          "kind",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.music.v1.SetOnlineFavoriteResponse": {
+        "type": "object",
+        "properties": {
+          "favorite": {
+            "type": "boolean",
+            "title": "favorite"
+          }
+        },
+        "title": "SetOnlineFavoriteResponse",
         "additionalProperties": false
       },
       "mavio.music.v1.SimilarTrack": {
@@ -21001,7 +21808,8 @@
           "CAPABILITY_VOICE_SESSION",
           "CAPABILITY_LIST_PROVIDER",
           "CAPABILITY_GENRE_PROVIDER",
-          "CAPABILITY_ACCOUNT_LINK"
+          "CAPABILITY_ACCOUNT_LINK",
+          "CAPABILITY_MUSIC_PLATFORM"
         ]
       },
       "mavio.plugin.v1.CatalogKind": {
@@ -28976,41 +29784,23 @@
         }
       }
     },
-    "/v1/music/discover/search": {
-      "get": {
+    "/v1/music/discover/resolve": {
+      "post": {
         "tags": [
           "MusicDiscoverService"
         ],
-        "summary": "SearchOnlineMusic",
-        "operationId": "mavio.music.v1.MusicDiscoverService.SearchOnlineMusic",
-        "parameters": [
-          {
-            "name": "query",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "query"
+        "summary": "ResolveOnlineTrack",
+        "operationId": "mavio.music.v1.MusicDiscoverService.ResolveOnlineTrack",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.music.v1.ResolveOnlineTrackRequest"
+              }
             }
           },
-          {
-            "name": "pluginId",
-            "in": "query",
-            "description": "Optional plugin_id to restrict search to a single music platform.",
-            "schema": {
-              "type": "string",
-              "title": "plugin_id"
-            }
-          },
-          {
-            "name": "language",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "title": "language"
-            }
-          }
-        ],
+          "required": true
+        },
         "responses": {
           "default": {
             "description": "An unexpected error response.",
@@ -29027,7 +29817,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.music.v1.SearchOnlineMusicResponse"
+                  "$ref": "#/components/schemas/mavio.music.v1.ResolveOnlineTrackResponse"
                 }
               }
             }
@@ -29035,21 +29825,23 @@
         }
       }
     },
-    "/v1/music/management/plans/{planId}:apply": {
-      "post": {
+    "/v1/auth/invitations/{token}": {
+      "get": {
         "tags": [
-          "MusicLibraryService"
+          "AuthService"
         ],
-        "summary": "ApplyLibraryManagement",
-        "operationId": "mavio.music.v1.MusicLibraryService.ApplyLibraryManagement",
+        "summary": "GetInvitation",
+        "description": "GetInvitation describes an invitation link before it is accepted.\n Unknown, used up and expired invitations are NOT_FOUND.",
+        "operationId": "mavio.auth.v1.AuthService.GetInvitation",
         "parameters": [
           {
-            "name": "planId",
+            "name": "token",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "plan_id"
+              "title": "token",
+              "maxLength": 100
             }
           }
         ],
@@ -29069,7 +29861,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.music.v1.ApplyLibraryManagementResponse"
+                  "$ref": "#/components/schemas/mavio.auth.v1.GetInvitationResponse"
                 }
               }
             }
@@ -29121,54 +29913,54 @@
         }
       }
     },
-    "/v1/acquisition/delay-profiles": {
+    "/v1/music/discover/tracks/{pluginId}/{trackId}/comments": {
       "get": {
         "tags": [
-          "ProfileService"
+          "MusicDiscoverService"
         ],
-        "summary": "ListDelayProfiles",
-        "description": "ListDelayProfiles lists the delay profiles by order, the default\n last.",
-        "operationId": "mavio.acquisition.v1.ProfileService.ListDelayProfiles",
-        "responses": {
-          "default": {
-            "description": "An unexpected error response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/google.rpc.Status"
-                }
-              }
+        "summary": "GetOnlineTrackComments",
+        "operationId": "mavio.music.v1.MusicDiscoverService.GetOnlineTrackComments",
+        "parameters": [
+          {
+            "name": "pluginId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "plugin_id"
             }
           },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListDelayProfilesResponse"
-                }
-              }
+          {
+            "name": "trackId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "track_id"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "title": "offset",
+              "minimum": 0,
+              "format": "int32"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "title": "limit",
+              "maximum": 100,
+              "minimum": 0,
+              "format": "int32"
             }
           }
-        }
-      },
-      "post": {
-        "tags": [
-          "ProfileService"
         ],
-        "summary": "CreateDelayProfile",
-        "description": "CreateDelayProfile adds a profile before the default one.",
-        "operationId": "mavio.acquisition.v1.ProfileService.CreateDelayProfile",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.CreateDelayProfileRequest"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "default": {
             "description": "An unexpected error response.",
@@ -29185,7 +29977,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.CreateDelayProfileResponse"
+                  "$ref": "#/components/schemas/mavio.music.v1.GetOnlineTrackCommentsResponse"
                 }
               }
             }
@@ -29418,22 +30210,27 @@
         }
       }
     },
-    "/v1/music/flows/{id}:rotate": {
-      "post": {
+    "/v1/acquisition/quality-definitions": {
+      "get": {
         "tags": [
-          "FlowService"
+          "ProfileService"
         ],
-        "summary": "RotateFlowNow",
-        "operationId": "mavio.music.v1.FlowService.RotateFlowNow",
+        "summary": "ListQualityDefinitions",
+        "description": "ListQualityDefinitions lists the qualities of a kind with their\n sizes, Radarr's defaults for movies and Sonarr's for series until\n changed.",
+        "operationId": "mavio.acquisition.v1.ProfileService.ListQualityDefinitions",
         "parameters": [
           {
-            "name": "id",
-            "in": "path",
+            "name": "kind",
+            "in": "query",
             "required": true,
             "schema": {
-              "type": "string",
-              "title": "id",
-              "format": "uuid"
+              "not": {
+                "enum": [
+                  "MEDIA_KIND_UNSPECIFIED"
+                ]
+              },
+              "title": "kind",
+              "$ref": "#/components/schemas/mavio.acquisition.v1.MediaKind"
             }
           }
         ],
@@ -29453,7 +30250,47 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.music.v1.RotateFlowNowResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListQualityDefinitionsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ProfileService"
+        ],
+        "summary": "UpdateQualityDefinitions",
+        "description": "UpdateQualityDefinitions changes the sizes of qualities of a kind.",
+        "operationId": "mavio.acquisition.v1.ProfileService.UpdateQualityDefinitions",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateQualityDefinitionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateQualityDefinitionsResponse"
                 }
               }
             }
@@ -31370,23 +32207,28 @@
         }
       }
     },
-    "/v1/auth/invitations/{token}": {
+    "/v1/music/discover/user-library": {
       "get": {
         "tags": [
-          "AuthService"
+          "MusicDiscoverService"
         ],
-        "summary": "GetInvitation",
-        "description": "GetInvitation describes an invitation link before it is accepted.\n Unknown, used up and expired invitations are NOT_FOUND.",
-        "operationId": "mavio.auth.v1.AuthService.GetInvitation",
+        "summary": "GetOnlineUserLibrary",
+        "operationId": "mavio.music.v1.MusicDiscoverService.GetOnlineUserLibrary",
         "parameters": [
           {
-            "name": "token",
-            "in": "path",
-            "required": true,
+            "name": "pluginId",
+            "in": "query",
             "schema": {
               "type": "string",
-              "title": "token",
-              "maxLength": 100
+              "title": "plugin_id"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "language"
             }
           }
         ],
@@ -31406,7 +32248,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.auth.v1.GetInvitationResponse"
+                  "$ref": "#/components/schemas/mavio.music.v1.GetOnlineUserLibraryResponse"
                 }
               }
             }
@@ -36509,35 +37351,13 @@
         }
       }
     },
-    "/v1/items/{itemId}/remote-images": {
+    "/v1/music/flows": {
       "get": {
         "tags": [
-          "MetadataService"
+          "FlowService"
         ],
-        "summary": "ListRemoteImages",
-        "description": "ListRemoteImages lists the images the providers have of an item.",
-        "operationId": "mavio.library.v1.MetadataService.ListRemoteImages",
-        "parameters": [
-          {
-            "name": "itemId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "item_id",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "kind",
-            "in": "query",
-            "description": "Unset lists every kind.",
-            "schema": {
-              "title": "kind",
-              "$ref": "#/components/schemas/mavio.library.v1.ImageKind"
-            }
-          }
-        ],
+        "summary": "ListFlows",
+        "operationId": "mavio.music.v1.FlowService.ListFlows",
         "responses": {
           "default": {
             "description": "An unexpected error response.",
@@ -36554,7 +37374,46 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.ListRemoteImagesResponse"
+                  "$ref": "#/components/schemas/mavio.music.v1.ListFlowsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "FlowService"
+        ],
+        "summary": "CreateFlow",
+        "operationId": "mavio.music.v1.FlowService.CreateFlow",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.music.v1.CreateFlowRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.music.v1.CreateFlowResponse"
                 }
               }
             }
@@ -37725,35 +38584,13 @@
         }
       }
     },
-    "/v1/music/flows/{flowId}/tracks/{itemId}:promote": {
-      "post": {
+    "/v1/libraries": {
+      "get": {
         "tags": [
-          "FlowService"
+          "LibraryService"
         ],
-        "summary": "PromoteFlowTrack",
-        "operationId": "mavio.music.v1.FlowService.PromoteFlowTrack",
-        "parameters": [
-          {
-            "name": "flowId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "flow_id",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "itemId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "item_id",
-              "format": "uuid"
-            }
-          }
-        ],
+        "summary": "ListLibraries",
+        "operationId": "mavio.library.v1.LibraryService.ListLibraries",
         "responses": {
           "default": {
             "description": "An unexpected error response.",
@@ -37770,7 +38607,46 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.music.v1.PromoteFlowTrackResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.ListLibrariesResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "LibraryService"
+        ],
+        "summary": "CreateLibrary",
+        "operationId": "mavio.library.v1.LibraryService.CreateLibrary",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.library.v1.CreateLibraryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.library.v1.CreateLibraryResponse"
                 }
               }
             }
@@ -39136,6 +40012,124 @@
         }
       }
     },
+    "/v1/music/discover/albums/{pluginId}/{albumId}": {
+      "get": {
+        "tags": [
+          "MusicDiscoverService"
+        ],
+        "summary": "GetOnlineAlbum",
+        "operationId": "mavio.music.v1.MusicDiscoverService.GetOnlineAlbum",
+        "parameters": [
+          {
+            "name": "pluginId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "plugin_id"
+            }
+          },
+          {
+            "name": "albumId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "album_id"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "language"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.music.v1.GetOnlineAlbumResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/music/discover/artists/{pluginId}/{artistId}": {
+      "get": {
+        "tags": [
+          "MusicDiscoverService"
+        ],
+        "summary": "GetOnlineArtist",
+        "operationId": "mavio.music.v1.MusicDiscoverService.GetOnlineArtist",
+        "parameters": [
+          {
+            "name": "pluginId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "plugin_id"
+            }
+          },
+          {
+            "name": "artistId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "artist_id"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "language"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.music.v1.GetOnlineArtistResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/music/discover/catalogs": {
       "get": {
         "tags": [
@@ -39246,18 +40240,18 @@
         }
       }
     },
-    "/v1/music/discover/resolve": {
+    "/v1/music/discover/favorite": {
       "post": {
         "tags": [
           "MusicDiscoverService"
         ],
-        "summary": "ResolveOnlineTrack",
-        "operationId": "mavio.music.v1.MusicDiscoverService.ResolveOnlineTrack",
+        "summary": "SetOnlineFavorite",
+        "operationId": "mavio.music.v1.MusicDiscoverService.SetOnlineFavorite",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.music.v1.ResolveOnlineTrackRequest"
+                "$ref": "#/components/schemas/mavio.music.v1.SetOnlineFavoriteRequest"
               }
             }
           },
@@ -39279,7 +40273,115 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.music.v1.ResolveOnlineTrackResponse"
+                  "$ref": "#/components/schemas/mavio.music.v1.SetOnlineFavoriteResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/music/discover/home": {
+      "get": {
+        "tags": [
+          "MusicDiscoverService"
+        ],
+        "summary": "GetOnlineMusicHome",
+        "operationId": "mavio.music.v1.MusicDiscoverService.GetOnlineMusicHome",
+        "parameters": [
+          {
+            "name": "pluginId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "plugin_id"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "language"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.music.v1.GetOnlineMusicHomeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/music/discover/playlists/{pluginId}/{playlistId}": {
+      "get": {
+        "tags": [
+          "MusicDiscoverService"
+        ],
+        "summary": "GetOnlinePlaylist",
+        "operationId": "mavio.music.v1.MusicDiscoverService.GetOnlinePlaylist",
+        "parameters": [
+          {
+            "name": "pluginId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "plugin_id"
+            }
+          },
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "playlist_id"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "language"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.music.v1.GetOnlinePlaylistResponse"
                 }
               }
             }
@@ -39357,52 +40459,41 @@
         }
       }
     },
-    "/v1/music/flows": {
+    "/v1/music/discover/search": {
       "get": {
         "tags": [
-          "FlowService"
+          "MusicDiscoverService"
         ],
-        "summary": "ListFlows",
-        "operationId": "mavio.music.v1.FlowService.ListFlows",
-        "responses": {
-          "default": {
-            "description": "An unexpected error response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/google.rpc.Status"
-                }
-              }
+        "summary": "SearchOnlineMusic",
+        "operationId": "mavio.music.v1.MusicDiscoverService.SearchOnlineMusic",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "query"
             }
           },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.music.v1.ListFlowsResponse"
-                }
-              }
+          {
+            "name": "pluginId",
+            "in": "query",
+            "description": "Optional plugin_id to restrict search to a single music platform.",
+            "schema": {
+              "type": "string",
+              "title": "plugin_id"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "language"
             }
           }
-        }
-      },
-      "post": {
-        "tags": [
-          "FlowService"
         ],
-        "summary": "CreateFlow",
-        "operationId": "mavio.music.v1.FlowService.CreateFlow",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.music.v1.CreateFlowRequest"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "default": {
             "description": "An unexpected error response.",
@@ -39419,7 +40510,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.music.v1.CreateFlowResponse"
+                  "$ref": "#/components/schemas/mavio.music.v1.SearchOnlineMusicResponse"
                 }
               }
             }
@@ -39427,13 +40518,70 @@
         }
       }
     },
-    "/v1/libraries": {
+    "/v1/music/discover/search/rich": {
       "get": {
         "tags": [
-          "LibraryService"
+          "MusicDiscoverService"
         ],
-        "summary": "ListLibraries",
-        "operationId": "mavio.library.v1.LibraryService.ListLibraries",
+        "summary": "SearchOnlineMusicRich",
+        "operationId": "mavio.music.v1.MusicDiscoverService.SearchOnlineMusicRich",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "query"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "\"all\", \"tracks\", \"albums\", \"artists\", or \"playlists\".",
+            "schema": {
+              "type": "string",
+              "title": "kind"
+            }
+          },
+          {
+            "name": "pluginId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "plugin_id"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "title": "offset",
+              "minimum": 0,
+              "format": "int32"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "title": "limit",
+              "maximum": 100,
+              "minimum": 0,
+              "format": "int32"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "language"
+            }
+          }
+        ],
         "responses": {
           "default": {
             "description": "An unexpected error response.",
@@ -39450,7 +40598,98 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.ListLibrariesResponse"
+                  "$ref": "#/components/schemas/mavio.music.v1.SearchOnlineMusicRichResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/music/discover/stations/{pluginId}/{stationId}": {
+      "get": {
+        "tags": [
+          "MusicDiscoverService"
+        ],
+        "summary": "GetOnlineStationTracks",
+        "operationId": "mavio.music.v1.MusicDiscoverService.GetOnlineStationTracks",
+        "parameters": [
+          {
+            "name": "pluginId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "plugin_id"
+            }
+          },
+          {
+            "name": "stationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "station_id"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "language"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.music.v1.GetOnlineStationTracksResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/acquisition/delay-profiles": {
+      "get": {
+        "tags": [
+          "ProfileService"
+        ],
+        "summary": "ListDelayProfiles",
+        "description": "ListDelayProfiles lists the delay profiles by order, the default\n last.",
+        "operationId": "mavio.acquisition.v1.ProfileService.ListDelayProfiles",
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListDelayProfilesResponse"
                 }
               }
             }
@@ -39459,15 +40698,16 @@
       },
       "post": {
         "tags": [
-          "LibraryService"
+          "ProfileService"
         ],
-        "summary": "CreateLibrary",
-        "operationId": "mavio.library.v1.LibraryService.CreateLibrary",
+        "summary": "CreateDelayProfile",
+        "description": "CreateDelayProfile adds a profile before the default one.",
+        "operationId": "mavio.acquisition.v1.ProfileService.CreateDelayProfile",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.library.v1.CreateLibraryRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.CreateDelayProfileRequest"
               }
             }
           },
@@ -39489,7 +40729,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.CreateLibraryResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.CreateDelayProfileResponse"
                 }
               }
             }
@@ -39583,27 +40823,32 @@
         }
       }
     },
-    "/v1/acquisition/quality-definitions": {
+    "/v1/items/{itemId}/remote-images": {
       "get": {
         "tags": [
-          "ProfileService"
+          "MetadataService"
         ],
-        "summary": "ListQualityDefinitions",
-        "description": "ListQualityDefinitions lists the qualities of a kind with their\n sizes, Radarr's defaults for movies and Sonarr's for series until\n changed.",
-        "operationId": "mavio.acquisition.v1.ProfileService.ListQualityDefinitions",
+        "summary": "ListRemoteImages",
+        "description": "ListRemoteImages lists the images the providers have of an item.",
+        "operationId": "mavio.library.v1.MetadataService.ListRemoteImages",
         "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "item_id",
+              "format": "uuid"
+            }
+          },
           {
             "name": "kind",
             "in": "query",
-            "required": true,
+            "description": "Unset lists every kind.",
             "schema": {
-              "not": {
-                "enum": [
-                  "MEDIA_KIND_UNSPECIFIED"
-                ]
-              },
               "title": "kind",
-              "$ref": "#/components/schemas/mavio.acquisition.v1.MediaKind"
+              "$ref": "#/components/schemas/mavio.library.v1.ImageKind"
             }
           }
         ],
@@ -39623,30 +40868,43 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.ListQualityDefinitionsResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.ListRemoteImagesResponse"
                 }
               }
             }
           }
         }
-      },
-      "put": {
+      }
+    },
+    "/v1/music/flows/{flowId}/tracks/{itemId}:promote": {
+      "post": {
         "tags": [
-          "ProfileService"
+          "FlowService"
         ],
-        "summary": "UpdateQualityDefinitions",
-        "description": "UpdateQualityDefinitions changes the sizes of qualities of a kind.",
-        "operationId": "mavio.acquisition.v1.ProfileService.UpdateQualityDefinitions",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateQualityDefinitionsRequest"
-              }
+        "summary": "PromoteFlowTrack",
+        "operationId": "mavio.music.v1.FlowService.PromoteFlowTrack",
+        "parameters": [
+          {
+            "name": "flowId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "flow_id",
+              "format": "uuid"
             }
           },
-          "required": true
-        },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "item_id",
+              "format": "uuid"
+            }
+          }
+        ],
         "responses": {
           "default": {
             "description": "An unexpected error response.",
@@ -39663,7 +40921,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateQualityDefinitionsResponse"
+                  "$ref": "#/components/schemas/mavio.music.v1.PromoteFlowTrackResponse"
                 }
               }
             }
@@ -39802,6 +41060,91 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.music.v1.UpdateFlowResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/music/flows/{id}:rotate": {
+      "post": {
+        "tags": [
+          "FlowService"
+        ],
+        "summary": "RotateFlowNow",
+        "operationId": "mavio.music.v1.FlowService.RotateFlowNow",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "id",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.music.v1.RotateFlowNowResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/music/management/plans/{planId}:apply": {
+      "post": {
+        "tags": [
+          "MusicLibraryService"
+        ],
+        "summary": "ApplyLibraryManagement",
+        "operationId": "mavio.music.v1.MusicLibraryService.ApplyLibraryManagement",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "plan_id"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.music.v1.ApplyLibraryManagementResponse"
                 }
               }
             }

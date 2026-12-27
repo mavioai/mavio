@@ -27,6 +27,7 @@ export function parentOf(pathname: string): string {
   if (pathname.endsWith("/requests")) return "/discover";
   if (pathname.includes("/library/")) return "/libraries";
   if (pathname.includes("/title/") || pathname.includes("/discover/")) return "/discover";
+  if (pathname.startsWith("/music/")) return "/music";
   return "/";
 }
 

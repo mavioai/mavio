@@ -114,6 +114,10 @@ enum Capability {
   CAPABILITY_GENRE_PROVIDER = 34;
   // Implements AccountLinkService for interactive external account linking.
   CAPABILITY_ACCOUNT_LINK = 35;
+  // Implements MusicPlatformService for rich streaming music discovery,
+  // album/artist/playlist detail pages, user library sync, stations, comments,
+  // favorites, and quality-negotiated audio streams.
+  CAPABILITY_MUSIC_PLATFORM = 36;
 }
 
 // Category is what a plugin is for, by which clients group plugins.

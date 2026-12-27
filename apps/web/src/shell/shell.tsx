@@ -15,13 +15,13 @@ import { discoverLanguage, t } from "../i18n.ts";
 import { toggleFullScreen } from "../fullscreen.ts";
 import { Icon, type IconName } from "../icon.tsx";
 import { shortcutOf } from "../keys.ts";
-import { Wordmark } from "../logo.tsx";
+import { Mark } from "../logo.tsx";
 import { setPrefs, usePrefs, useWidthClass } from "../prefs.ts";
 import { RemoteCommands } from "../screens/remote.tsx";
 import { GroupIndicator } from "../screens/syncplay.tsx";
 import { SyncPlayProvider } from "../syncplay.tsx";
 import { BackButton, PhoneBack } from "./back-button.tsx";
-import { SidebarPanel, SidebarResizer, sidebarWidth } from "./sidebar.tsx";
+import { isMusicPathname, ModeSwitchButton, SidebarPanel, SidebarResizer, sidebarWidth } from "./sidebar.tsx";
 import { useTvBack } from "./back.ts";
 import { useTvFocus } from "./focus.ts";
 import { PageTitle } from "./page-title.tsx";
@@ -171,40 +171,51 @@ function Sidebar({ overlay }: { overlay: boolean }) {
   );
 }
 
-const allTabs: { to: "/" | "/libraries" | "/music" | "/discover"; icon: IconName; label: () => string }[] = [
+const videoTabs: { to: "/" | "/libraries" | "/discover"; icon: IconName; label: () => string }[] = [
   { to: "/", icon: "home", label: () => t("nav.home") },
   { to: "/libraries", icon: "movies", label: () => t("nav.libraries") },
-  { to: "/music", icon: "music", label: () => t("music.title") },
   { to: "/discover", icon: "discover", label: () => t("nav.discover") },
 ];
 
+const musicTabs: { to: "/music" | "/music/charts" | "/music/liked" | "/music/library"; icon: IconName; label: () => string }[] = [
+  { to: "/music", icon: "discover", label: () => t("music.tabExplore") },
+  { to: "/music/charts", icon: "music", label: () => t("music.chartsHeading") },
+  { to: "/music/liked", icon: "favorite", label: () => t("music.likedSongs") },
+  { to: "/music/library", icon: "playlists", label: () => t("music.localLibrary") },
+];
+
 /**
- * The phone's top, clear as iOS's: the wordmark, or Back on a page opened
- * from another, the assistant bare and, on the places alone, as the tab bar,
- * search bare and the user's avatar on a circle of the tab bar's glass,
- * opening the settings. Over a hero reaching
- * up under it they are white; once the page scrolls under it, glass that
- * fades out downward keeps them readable.
+ * The phone's top, clear as iOS's: the M mark, or Back on a page opened
+ * from another, the Video/Music switch, assistant, search and avatar.
  */
 function CompactHeader() {
   const account = useAccount();
   const link = usePlaceLink();
   const { scrolled, overHero } = useHeaderBackdrop();
-  // Search and the avatar are the places' alone, as the tab bar.
-  const place = isTabPlace(useLocation().pathname);
+  const { pathname } = useLocation();
+  const inMusic = isMusicPathname(pathname);
+  const libraries = useLibraries();
+  const hasMusic = useMusicDiscovery(discoverLanguage).available || libraries.some((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC));
+  const place = isTabPlace(pathname);
   return (
     <header className={`sticky top-0 z-20 flex h-13 items-center justify-between px-margin pt-[env(safe-area-inset-top)] ${overHero ? "text-white" : ""}`}>
       <div
         aria-hidden
         className={`pointer-events-none absolute inset-x-0 top-0 -bottom-5 -z-10 bg-gradient-to-b from-background/90 via-background/70 to-transparent backdrop-blur-md backdrop-saturate-[1.8] transition-opacity duration-200 [mask-image:linear-gradient(to_bottom,black_60%,transparent)] ${scrolled && !overHero ? "opacity-100" : "opacity-0"}`}
       />
-      <PhoneBack fallback={<Wordmark height={20} />} />
+      <PhoneBack fallback={<Mark size={24} />} />
       <div className="flex items-center gap-1">
         {place && (
-          <Link to="/search" {...link("/search")} aria-label={t("nav.search")} className={`flex size-9 items-center justify-center rounded-full hover:bg-fill ${overHero ? "" : "data-[status=active]:text-accent-text data-place:text-accent-text"}`}>
-            {({ isActive }) => <Icon name="search" fill={isActive || link("/search")["data-place"]} size={22} />}
+          <Link
+            to={inMusic ? "/music/search" : "/search"}
+            {...link(inMusic ? "/music/search" : "/search")}
+            aria-label={t("nav.search")}
+            className={`flex size-9 items-center justify-center rounded-full hover:bg-fill ${overHero ? "" : "data-[status=active]:text-accent-text data-place:text-accent-text"}`}
+          >
+            {({ isActive }) => <Icon name="search" fill={isActive || link(inMusic ? "/music/search" : "/search")["data-place"]} size={22} />}
           </Link>
         )}
+        {hasMusic && <ModeSwitchButton tip="bottom" className="flex size-9 items-center justify-center rounded-full hover:bg-fill" />}
         <AssistantButton className="flex size-9 items-center justify-center rounded-full hover:bg-fill" />
         {place && (
           <Link
@@ -249,13 +260,10 @@ function useHeaderBackdrop() {
 
 /** The phone's tabs, below: a pill of glass floating over the page. */
 function TabBar() {
-  // Discover is a tab where a server discovers; Music where a server has music libraries or online music plugins.
+  const { pathname } = useLocation();
+  const inMusic = isMusicPathname(pathname);
   const discovers = !!useDiscovery(discoverLanguage).server;
-  const libraries = useLibraries();
-  const hasOnlineMusic = useMusicDiscovery(discoverLanguage).available;
-  const hasMusic = hasOnlineMusic || libraries.some((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC));
-  const tabs = allTabs.filter((d) => (d.to !== "/discover" || discovers) && (d.to !== "/music" || hasMusic));
-  // Each tab keeps the pages opened from it.
+  const tabs = inMusic ? musicTabs : videoTabs.filter((d) => d.to !== "/discover" || discovers);
   const link = usePlaceLink();
   const place = usePlace();
   return (
@@ -267,7 +275,7 @@ function TabBar() {
         <Link
           key={d.to}
           to={d.to}
-          activeOptions={{ exact: d.to === "/" }}
+          activeOptions={{ exact: d.to === "/" || d.to === "/music" }}
           {...link(d.to)}
           className="flex min-h-13 flex-1 flex-col items-center justify-center gap-0.5 rounded-full type-caption text-on-background transition-colors data-[status=active]:bg-fill-selected data-[status=active]:font-semibold data-[status=active]:text-accent-text data-place:bg-fill-selected data-place:font-semibold data-place:text-accent-text"
         >

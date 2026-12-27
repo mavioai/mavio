@@ -9658,19 +9658,19 @@ public enum MavioStrings {
         String.localizedStringWithFormat(NSLocalizedString("music.playsCount", bundle: .module, comment: ""), count)
     }
 
-    /// Music workspace tab for online charts, discovery, and streaming search.
+    /// Music workspace home tab for discovery, daily picks, playlists, and charts.
     public static var musicTabExplore: String { NSLocalizedString("music.tabExplore", bundle: .module, comment: "") }
 
-    /// Placeholder for the online music search input.
+    /// Placeholder for the music search input.
     public static var musicSearchPlaceholder: String { NSLocalizedString("music.searchPlaceholder", bundle: .module, comment: "") }
 
     /// Filter pill to search across all enabled music platforms.
     public static var musicAllPlatforms: String { NSLocalizedString("music.allPlatforms", bundle: .module, comment: "") }
 
-    /// Section heading for online music charts.
+    /// Section heading for music charts and stations.
     public static var musicChartsHeading: String { NSLocalizedString("music.chartsHeading", bundle: .module, comment: "") }
 
-    /// Section heading for online music search results.
+    /// Section heading for music search results.
     public static var musicSearchResults: String { NSLocalizedString("music.searchResults", bundle: .module, comment: "") }
 
     /// Empty state for online music search.
@@ -9685,11 +9685,127 @@ public enum MavioStrings {
     /// Button to navigate to Libraries settings.
     public static var musicAddLibraryAction: String { NSLocalizedString("music.addLibraryAction", bundle: .module, comment: "") }
 
-    /// Home screen shelf title for featured music tracks.
+    /// Featured music tracks heading.
     public static var musicHomeTrending: String { NSLocalizedString("music.homeTrending", bundle: .module, comment: "") }
 
     /// Transient status while resolving an online track stream.
     public static var musicResolvingStream: String { NSLocalizedString("music.resolvingStream", bundle: .module, comment: "") }
+
+    /// Tooltip and aria-label for switching the shell from video mode to music mode.
+    public static var navSwitchToMusic: String { NSLocalizedString("nav.switchToMusic", bundle: .module, comment: "") }
+
+    /// Tooltip and aria-label for switching the shell from music mode back to video mode.
+    public static var navSwitchToVideo: String { NSLocalizedString("nav.switchToVideo", bundle: .module, comment: "") }
+
+    /// Hero card title for daily recommended tracks.
+    public static var musicDailyPicks: String { NSLocalizedString("music.dailyPicks", bundle: .module, comment: "") }
+
+    /// Subtitle on the Daily Picks card and page.
+    public static var musicDailySubtitle: String { NSLocalizedString("music.dailySubtitle", bundle: .module, comment: "") }
+
+    /// Shelf heading for recommended streaming playlists.
+    public static var musicRecommendedPlaylists: String { NSLocalizedString("music.recommendedPlaylists", bundle: .module, comment: "") }
+
+    /// Shelf heading for newly released albums.
+    public static var musicNewAlbums: String { NSLocalizedString("music.newAlbums", bundle: .module, comment: "") }
+
+    /// Heading for streaming radio stations.
+    public static var musicStations: String { NSLocalizedString("music.stations", bundle: .module, comment: "") }
+
+    /// Sidebar item and page title for liked/hearted songs.
+    public static var musicLikedSongs: String { NSLocalizedString("music.likedSongs", bundle: .module, comment: "") }
+
+    /// Sidebar section for the user's own playlists and Flows.
+    public static var musicMyPlaylists: String { NSLocalizedString("music.myPlaylists", bundle: .module, comment: "") }
+
+    /// Sidebar section for saved third-party playlists.
+    public static var musicSavedPlaylists: String { NSLocalizedString("music.savedPlaylists", bundle: .module, comment: "") }
+
+    /// Section for saved albums.
+    public static var musicSavedAlbums: String { NSLocalizedString("music.savedAlbums", bundle: .module, comment: "") }
+
+    /// Sidebar item for local/cloud music libraries.
+    public static var musicLocalLibrary: String { NSLocalizedString("music.localLibrary", bundle: .module, comment: "") }
+
+    /// Tab title for song comments in Now Playing.
+    public static var musicComments: String { NSLocalizedString("music.comments", bundle: .module, comment: "") }
+
+    /// Heading for top liked track comments.
+    public static var musicHotComments: String { NSLocalizedString("music.hotComments", bundle: .module, comment: "") }
+
+    /// Empty state for track comments.
+    public static var musicNoComments: String { NSLocalizedString("music.noComments", bundle: .module, comment: "") }
+
+    /// Classic smooth-scrolling lyric stage style.
+    public static var musicStageFlow: String { NSLocalizedString("music.stageFlow", bundle: .module, comment: "") }
+
+    /// Staggered springing lyric stage style.
+    public static var musicStageSteps: String { NSLocalizedString("music.stageSteps", bundle: .module, comment: "") }
+
+    /// Editorial tilted large-type lyric stage style.
+    public static var musicStageTilt: String { NSLocalizedString("music.stageTilt", bundle: .module, comment: "") }
+
+    /// Button to follow an artist.
+    public static var musicFollow: String { NSLocalizedString("music.follow", bundle: .module, comment: "") }
+
+    /// State when already following an artist.
+    public static var musicFollowing: String { NSLocalizedString("music.following", bundle: .module, comment: "") }
+
+    /// Button to save an album or playlist.
+    public static var musicSave: String { NSLocalizedString("music.save", bundle: .module, comment: "") }
+
+    /// State when an album or playlist is saved.
+    public static var musicSaved: String { NSLocalizedString("music.saved", bundle: .module, comment: "") }
+
+    /// Short badge indicating a track is matched in the local/cloud library.
+    public static var musicLocalLossless: String { NSLocalizedString("music.localLossless", bundle: .module, comment: "") }
+
+    /// Music search tab showing all result categories.
+    public static var musicSearchAll: String { NSLocalizedString("music.searchAll", bundle: .module, comment: "") }
+
+    /// Music search tab for songs.
+    public static var musicSearchTracks: String { NSLocalizedString("music.searchTracks", bundle: .module, comment: "") }
+
+    /// Music search tab for albums.
+    public static var musicSearchAlbums: String { NSLocalizedString("music.searchAlbums", bundle: .module, comment: "") }
+
+    /// Music search tab for artists.
+    public static var musicSearchArtists: String { NSLocalizedString("music.searchArtists", bundle: .module, comment: "") }
+
+    /// Music search tab for playlists.
+    public static var musicSearchPlaylists: String { NSLocalizedString("music.searchPlaylists", bundle: .module, comment: "") }
+
+    /// Artist page tab for popular tracks.
+    public static var musicTopSongs: String { NSLocalizedString("music.topSongs", bundle: .module, comment: "") }
+
+    /// Artist page tab for albums.
+    public static var musicAlbums: String { NSLocalizedString("music.albums", bundle: .module, comment: "") }
+
+    /// Formatted track count.
+    public static func musicSongsCount(count: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("music.songsCount", bundle: .module, comment: ""), count)
+    }
+
+    /// Aria-label for heart/like button.
+    public static var musicLike: String { NSLocalizedString("music.like", bundle: .module, comment: "") }
+
+    /// Aria-label for un-heart button.
+    public static var musicUnlike: String { NSLocalizedString("music.unlike", bundle: .module, comment: "") }
+
+    /// Hint shown on Liked Songs when no music account is signed in.
+    public static var musicSignInSyncHint: String { NSLocalizedString("music.signInSyncHint", bundle: .module, comment: "") }
+
+    /// Automatic streaming quality label.
+    public static var musicQualityAuto: String { NSLocalizedString("music.qualityAuto", bundle: .module, comment: "") }
+
+    /// High quality 320kbps label.
+    public static var musicQualityHigh: String { NSLocalizedString("music.qualityHigh", bundle: .module, comment: "") }
+
+    /// Lossless FLAC quality label.
+    public static var musicQualityLossless: String { NSLocalizedString("music.qualityLossless", bundle: .module, comment: "") }
+
+    /// Hi-Res lossless quality label.
+    public static var musicQualityHiRes: String { NSLocalizedString("music.qualityHiRes", bundle: .module, comment: "") }
 
     /// The string the server names by key, of the keyed namespaces (activityTitle, taskName, taskDescription,
     /// jobKind), with its arguments by name; nil when there is no such string or an argument is missing.

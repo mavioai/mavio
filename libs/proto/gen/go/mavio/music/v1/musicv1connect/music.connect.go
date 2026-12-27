@@ -42,6 +42,33 @@ const (
 	// MusicDiscoverServiceResolveOnlineTrackProcedure is the procedure name of the
 	// MusicDiscoverService's ResolveOnlineTrack RPC.
 	MusicDiscoverServiceResolveOnlineTrackProcedure = "/mavio.music.v1.MusicDiscoverService/ResolveOnlineTrack"
+	// MusicDiscoverServiceGetOnlineMusicHomeProcedure is the procedure name of the
+	// MusicDiscoverService's GetOnlineMusicHome RPC.
+	MusicDiscoverServiceGetOnlineMusicHomeProcedure = "/mavio.music.v1.MusicDiscoverService/GetOnlineMusicHome"
+	// MusicDiscoverServiceSearchOnlineMusicRichProcedure is the procedure name of the
+	// MusicDiscoverService's SearchOnlineMusicRich RPC.
+	MusicDiscoverServiceSearchOnlineMusicRichProcedure = "/mavio.music.v1.MusicDiscoverService/SearchOnlineMusicRich"
+	// MusicDiscoverServiceGetOnlineAlbumProcedure is the procedure name of the MusicDiscoverService's
+	// GetOnlineAlbum RPC.
+	MusicDiscoverServiceGetOnlineAlbumProcedure = "/mavio.music.v1.MusicDiscoverService/GetOnlineAlbum"
+	// MusicDiscoverServiceGetOnlineArtistProcedure is the procedure name of the MusicDiscoverService's
+	// GetOnlineArtist RPC.
+	MusicDiscoverServiceGetOnlineArtistProcedure = "/mavio.music.v1.MusicDiscoverService/GetOnlineArtist"
+	// MusicDiscoverServiceGetOnlinePlaylistProcedure is the procedure name of the
+	// MusicDiscoverService's GetOnlinePlaylist RPC.
+	MusicDiscoverServiceGetOnlinePlaylistProcedure = "/mavio.music.v1.MusicDiscoverService/GetOnlinePlaylist"
+	// MusicDiscoverServiceGetOnlineUserLibraryProcedure is the procedure name of the
+	// MusicDiscoverService's GetOnlineUserLibrary RPC.
+	MusicDiscoverServiceGetOnlineUserLibraryProcedure = "/mavio.music.v1.MusicDiscoverService/GetOnlineUserLibrary"
+	// MusicDiscoverServiceGetOnlineStationTracksProcedure is the procedure name of the
+	// MusicDiscoverService's GetOnlineStationTracks RPC.
+	MusicDiscoverServiceGetOnlineStationTracksProcedure = "/mavio.music.v1.MusicDiscoverService/GetOnlineStationTracks"
+	// MusicDiscoverServiceGetOnlineTrackCommentsProcedure is the procedure name of the
+	// MusicDiscoverService's GetOnlineTrackComments RPC.
+	MusicDiscoverServiceGetOnlineTrackCommentsProcedure = "/mavio.music.v1.MusicDiscoverService/GetOnlineTrackComments"
+	// MusicDiscoverServiceSetOnlineFavoriteProcedure is the procedure name of the
+	// MusicDiscoverService's SetOnlineFavorite RPC.
+	MusicDiscoverServiceSetOnlineFavoriteProcedure = "/mavio.music.v1.MusicDiscoverService/SetOnlineFavorite"
 	// MusicLibraryServiceGetMyMusicLibraryProcedure is the procedure name of the MusicLibraryService's
 	// GetMyMusicLibrary RPC.
 	MusicLibraryServiceGetMyMusicLibraryProcedure = "/mavio.music.v1.MusicLibraryService/GetMyMusicLibrary"
@@ -137,6 +164,77 @@ var (
 			Procedure:  MusicDiscoverServiceResolveOnlineTrackProcedure,
 		}
 	})
+	musicDiscoverServiceGetOnlineMusicHomeSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("GetOnlineMusicHome"),
+			Procedure:        MusicDiscoverServiceGetOnlineMusicHomeProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicDiscoverServiceSearchOnlineMusicRichSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("SearchOnlineMusicRich"),
+			Procedure:        MusicDiscoverServiceSearchOnlineMusicRichProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicDiscoverServiceGetOnlineAlbumSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("GetOnlineAlbum"),
+			Procedure:        MusicDiscoverServiceGetOnlineAlbumProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicDiscoverServiceGetOnlineArtistSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("GetOnlineArtist"),
+			Procedure:        MusicDiscoverServiceGetOnlineArtistProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicDiscoverServiceGetOnlinePlaylistSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("GetOnlinePlaylist"),
+			Procedure:        MusicDiscoverServiceGetOnlinePlaylistProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicDiscoverServiceGetOnlineUserLibrarySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("GetOnlineUserLibrary"),
+			Procedure:        MusicDiscoverServiceGetOnlineUserLibraryProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicDiscoverServiceGetOnlineStationTracksSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("GetOnlineStationTracks"),
+			Procedure:        MusicDiscoverServiceGetOnlineStationTracksProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicDiscoverServiceGetOnlineTrackCommentsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("GetOnlineTrackComments"),
+			Procedure:        MusicDiscoverServiceGetOnlineTrackCommentsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicDiscoverServiceSetOnlineFavoriteSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("SetOnlineFavorite"),
+			Procedure:  MusicDiscoverServiceSetOnlineFavoriteProcedure,
+		}
+	})
 )
 
 // MusicDiscoverServiceClient is a client for the mavio.music.v1.MusicDiscoverService service.
@@ -145,6 +243,15 @@ type MusicDiscoverServiceClient interface {
 	BrowseMusicCatalog(context.Context, *v1.BrowseMusicCatalogRequest) (*v1.BrowseMusicCatalogResponse, error)
 	SearchOnlineMusic(context.Context, *v1.SearchOnlineMusicRequest) (*v1.SearchOnlineMusicResponse, error)
 	ResolveOnlineTrack(context.Context, *v1.ResolveOnlineTrackRequest) (*v1.ResolveOnlineTrackResponse, error)
+	GetOnlineMusicHome(context.Context, *v1.GetOnlineMusicHomeRequest) (*v1.GetOnlineMusicHomeResponse, error)
+	SearchOnlineMusicRich(context.Context, *v1.SearchOnlineMusicRichRequest) (*v1.SearchOnlineMusicRichResponse, error)
+	GetOnlineAlbum(context.Context, *v1.GetOnlineAlbumRequest) (*v1.GetOnlineAlbumResponse, error)
+	GetOnlineArtist(context.Context, *v1.GetOnlineArtistRequest) (*v1.GetOnlineArtistResponse, error)
+	GetOnlinePlaylist(context.Context, *v1.GetOnlinePlaylistRequest) (*v1.GetOnlinePlaylistResponse, error)
+	GetOnlineUserLibrary(context.Context, *v1.GetOnlineUserLibraryRequest) (*v1.GetOnlineUserLibraryResponse, error)
+	GetOnlineStationTracks(context.Context, *v1.GetOnlineStationTracksRequest) (*v1.GetOnlineStationTracksResponse, error)
+	GetOnlineTrackComments(context.Context, *v1.GetOnlineTrackCommentsRequest) (*v1.GetOnlineTrackCommentsResponse, error)
+	SetOnlineFavorite(context.Context, *v1.SetOnlineFavoriteRequest) (*v1.SetOnlineFavoriteResponse, error)
 }
 
 // NewMusicDiscoverServiceClient constructs a client for the mavio.music.v1.MusicDiscoverService
@@ -160,6 +267,15 @@ type MusicDiscoverServiceHandler interface {
 	BrowseMusicCatalog(context.Context, *v1.BrowseMusicCatalogRequest) (*v1.BrowseMusicCatalogResponse, error)
 	SearchOnlineMusic(context.Context, *v1.SearchOnlineMusicRequest) (*v1.SearchOnlineMusicResponse, error)
 	ResolveOnlineTrack(context.Context, *v1.ResolveOnlineTrackRequest) (*v1.ResolveOnlineTrackResponse, error)
+	GetOnlineMusicHome(context.Context, *v1.GetOnlineMusicHomeRequest) (*v1.GetOnlineMusicHomeResponse, error)
+	SearchOnlineMusicRich(context.Context, *v1.SearchOnlineMusicRichRequest) (*v1.SearchOnlineMusicRichResponse, error)
+	GetOnlineAlbum(context.Context, *v1.GetOnlineAlbumRequest) (*v1.GetOnlineAlbumResponse, error)
+	GetOnlineArtist(context.Context, *v1.GetOnlineArtistRequest) (*v1.GetOnlineArtistResponse, error)
+	GetOnlinePlaylist(context.Context, *v1.GetOnlinePlaylistRequest) (*v1.GetOnlinePlaylistResponse, error)
+	GetOnlineUserLibrary(context.Context, *v1.GetOnlineUserLibraryRequest) (*v1.GetOnlineUserLibraryResponse, error)
+	GetOnlineStationTracks(context.Context, *v1.GetOnlineStationTracksRequest) (*v1.GetOnlineStationTracksResponse, error)
+	GetOnlineTrackComments(context.Context, *v1.GetOnlineTrackCommentsRequest) (*v1.GetOnlineTrackCommentsResponse, error)
+	SetOnlineFavorite(context.Context, *v1.SetOnlineFavoriteRequest) (*v1.SetOnlineFavoriteResponse, error)
 }
 
 // RegisterMusicDiscoverServiceHandler registers svc as the mavio.music.v1.MusicDiscoverService
@@ -171,6 +287,15 @@ func RegisterMusicDiscoverServiceHandler(server *connect.Server, svc MusicDiscov
 		connect.Method{Spec: musicDiscoverServiceBrowseMusicCatalogSpec(), Handler: adapter.browseMusicCatalog},
 		connect.Method{Spec: musicDiscoverServiceSearchOnlineMusicSpec(), Handler: adapter.searchOnlineMusic},
 		connect.Method{Spec: musicDiscoverServiceResolveOnlineTrackSpec(), Handler: adapter.resolveOnlineTrack},
+		connect.Method{Spec: musicDiscoverServiceGetOnlineMusicHomeSpec(), Handler: adapter.getOnlineMusicHome},
+		connect.Method{Spec: musicDiscoverServiceSearchOnlineMusicRichSpec(), Handler: adapter.searchOnlineMusicRich},
+		connect.Method{Spec: musicDiscoverServiceGetOnlineAlbumSpec(), Handler: adapter.getOnlineAlbum},
+		connect.Method{Spec: musicDiscoverServiceGetOnlineArtistSpec(), Handler: adapter.getOnlineArtist},
+		connect.Method{Spec: musicDiscoverServiceGetOnlinePlaylistSpec(), Handler: adapter.getOnlinePlaylist},
+		connect.Method{Spec: musicDiscoverServiceGetOnlineUserLibrarySpec(), Handler: adapter.getOnlineUserLibrary},
+		connect.Method{Spec: musicDiscoverServiceGetOnlineStationTracksSpec(), Handler: adapter.getOnlineStationTracks},
+		connect.Method{Spec: musicDiscoverServiceGetOnlineTrackCommentsSpec(), Handler: adapter.getOnlineTrackComments},
+		connect.Method{Spec: musicDiscoverServiceSetOnlineFavoriteSpec(), Handler: adapter.setOnlineFavorite},
 	)
 }
 
@@ -191,6 +316,42 @@ func (UnimplementedMusicDiscoverServiceHandler) SearchOnlineMusic(context.Contex
 
 func (UnimplementedMusicDiscoverServiceHandler) ResolveOnlineTrack(context.Context, *v1.ResolveOnlineTrackRequest) (*v1.ResolveOnlineTrackResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.ResolveOnlineTrack is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) GetOnlineMusicHome(context.Context, *v1.GetOnlineMusicHomeRequest) (*v1.GetOnlineMusicHomeResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.GetOnlineMusicHome is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) SearchOnlineMusicRich(context.Context, *v1.SearchOnlineMusicRichRequest) (*v1.SearchOnlineMusicRichResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.SearchOnlineMusicRich is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) GetOnlineAlbum(context.Context, *v1.GetOnlineAlbumRequest) (*v1.GetOnlineAlbumResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.GetOnlineAlbum is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) GetOnlineArtist(context.Context, *v1.GetOnlineArtistRequest) (*v1.GetOnlineArtistResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.GetOnlineArtist is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) GetOnlinePlaylist(context.Context, *v1.GetOnlinePlaylistRequest) (*v1.GetOnlinePlaylistResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.GetOnlinePlaylist is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) GetOnlineUserLibrary(context.Context, *v1.GetOnlineUserLibraryRequest) (*v1.GetOnlineUserLibraryResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.GetOnlineUserLibrary is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) GetOnlineStationTracks(context.Context, *v1.GetOnlineStationTracksRequest) (*v1.GetOnlineStationTracksResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.GetOnlineStationTracks is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) GetOnlineTrackComments(context.Context, *v1.GetOnlineTrackCommentsRequest) (*v1.GetOnlineTrackCommentsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.GetOnlineTrackComments is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) SetOnlineFavorite(context.Context, *v1.SetOnlineFavoriteRequest) (*v1.SetOnlineFavoriteResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.SetOnlineFavorite is not implemented")
 }
 
 type musicDiscoverServiceClient struct {
@@ -224,6 +385,78 @@ func (c *musicDiscoverServiceClient) SearchOnlineMusic(ctx context.Context, req 
 func (c *musicDiscoverServiceClient) ResolveOnlineTrack(ctx context.Context, req *v1.ResolveOnlineTrackRequest) (*v1.ResolveOnlineTrackResponse, error) {
 	var res v1.ResolveOnlineTrackResponse
 	if err := c.client.CallUnary(ctx, musicDiscoverServiceResolveOnlineTrackSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) GetOnlineMusicHome(ctx context.Context, req *v1.GetOnlineMusicHomeRequest) (*v1.GetOnlineMusicHomeResponse, error) {
+	var res v1.GetOnlineMusicHomeResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceGetOnlineMusicHomeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) SearchOnlineMusicRich(ctx context.Context, req *v1.SearchOnlineMusicRichRequest) (*v1.SearchOnlineMusicRichResponse, error) {
+	var res v1.SearchOnlineMusicRichResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceSearchOnlineMusicRichSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) GetOnlineAlbum(ctx context.Context, req *v1.GetOnlineAlbumRequest) (*v1.GetOnlineAlbumResponse, error) {
+	var res v1.GetOnlineAlbumResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceGetOnlineAlbumSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) GetOnlineArtist(ctx context.Context, req *v1.GetOnlineArtistRequest) (*v1.GetOnlineArtistResponse, error) {
+	var res v1.GetOnlineArtistResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceGetOnlineArtistSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) GetOnlinePlaylist(ctx context.Context, req *v1.GetOnlinePlaylistRequest) (*v1.GetOnlinePlaylistResponse, error) {
+	var res v1.GetOnlinePlaylistResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceGetOnlinePlaylistSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) GetOnlineUserLibrary(ctx context.Context, req *v1.GetOnlineUserLibraryRequest) (*v1.GetOnlineUserLibraryResponse, error) {
+	var res v1.GetOnlineUserLibraryResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceGetOnlineUserLibrarySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) GetOnlineStationTracks(ctx context.Context, req *v1.GetOnlineStationTracksRequest) (*v1.GetOnlineStationTracksResponse, error) {
+	var res v1.GetOnlineStationTracksResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceGetOnlineStationTracksSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) GetOnlineTrackComments(ctx context.Context, req *v1.GetOnlineTrackCommentsRequest) (*v1.GetOnlineTrackCommentsResponse, error) {
+	var res v1.GetOnlineTrackCommentsResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceGetOnlineTrackCommentsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) SetOnlineFavorite(ctx context.Context, req *v1.SetOnlineFavoriteRequest) (*v1.SetOnlineFavoriteResponse, error) {
+	var res v1.SetOnlineFavoriteResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceSetOnlineFavoriteSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -273,6 +506,114 @@ func (h musicDiscoverServiceHandler) resolveOnlineTrack(ctx context.Context, _ c
 		return err
 	}
 	res, err := h.svc.ResolveOnlineTrack(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) getOnlineMusicHome(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetOnlineMusicHomeRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetOnlineMusicHome(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) searchOnlineMusicRich(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SearchOnlineMusicRichRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SearchOnlineMusicRich(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) getOnlineAlbum(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetOnlineAlbumRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetOnlineAlbum(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) getOnlineArtist(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetOnlineArtistRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetOnlineArtist(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) getOnlinePlaylist(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetOnlinePlaylistRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetOnlinePlaylist(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) getOnlineUserLibrary(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetOnlineUserLibraryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetOnlineUserLibrary(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) getOnlineStationTracks(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetOnlineStationTracksRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetOnlineStationTracks(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) getOnlineTrackComments(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetOnlineTrackCommentsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetOnlineTrackComments(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) setOnlineFavorite(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetOnlineFavoriteRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetOnlineFavorite(ctx, &req)
 	if err != nil {
 		return err
 	}

@@ -31,6 +31,44 @@ service MusicDiscoverService {
       body: "*"
     };
   }
+  rpc GetOnlineMusicHome(GetOnlineMusicHomeRequest) returns (GetOnlineMusicHomeResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/discover/home"};
+  }
+  rpc SearchOnlineMusicRich(SearchOnlineMusicRichRequest) returns (SearchOnlineMusicRichResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/discover/search/rich"};
+  }
+  rpc GetOnlineAlbum(GetOnlineAlbumRequest) returns (GetOnlineAlbumResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/discover/albums/{plugin_id}/{album_id}"};
+  }
+  rpc GetOnlineArtist(GetOnlineArtistRequest) returns (GetOnlineArtistResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/discover/artists/{plugin_id}/{artist_id}"};
+  }
+  rpc GetOnlinePlaylist(GetOnlinePlaylistRequest) returns (GetOnlinePlaylistResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/discover/playlists/{plugin_id}/{playlist_id}"};
+  }
+  rpc GetOnlineUserLibrary(GetOnlineUserLibraryRequest) returns (GetOnlineUserLibraryResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/discover/user-library"};
+  }
+  rpc GetOnlineStationTracks(GetOnlineStationTracksRequest) returns (GetOnlineStationTracksResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/discover/stations/{plugin_id}/{station_id}"};
+  }
+  rpc GetOnlineTrackComments(GetOnlineTrackCommentsRequest) returns (GetOnlineTrackCommentsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/discover/tracks/{plugin_id}/{track_id}/comments"};
+  }
+  rpc SetOnlineFavorite(SetOnlineFavoriteRequest) returns (SetOnlineFavoriteResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/discover/favorite"
+      body: "*"
+    };
+  }
 }
 
 // MusicLibraryService provides music-specific library features: per-user
@@ -562,6 +600,13 @@ message OnlineMusicTrack {
   int64 duration_ms = 10;
   // "track", "album", or "artist".
   string kind = 11;
+  string artist_id = 12;
+  string album_id = 13;
+  bool liked = 14;
+  // Non-empty when a matching track already exists in the user's local/cloud library.
+  string local_item_id = 15;
+  string quality_hint = 16;
+  bool unavailable = 17;
 }
 
 message ListMusicCatalogsRequest {
@@ -604,6 +649,8 @@ message ResolveOnlineTrackRequest {
   string external_id = 3 [(buf.validate.field).required = true];
   string title = 4;
   string artist = 5;
+  // Preferred audio quality: "standard", "high", "lossless", or "hires".
+  string quality = 6;
 }
 
 message ResolveOnlineTrackResponse {
@@ -612,4 +659,210 @@ message ResolveOnlineTrackResponse {
   string stream_path = 1;
   string source_name = 2;
   mavio.library.v1.GetLyricsResponse lyrics = 3;
+  string quality = 4;
+  int32 bitrate_kbps = 5;
+  // Set when a local library item was matched and can be played directly.
+  string local_item_id = 6;
+}
+
+message OnlineMusicPlatform {
+  string plugin_id = 1;
+  string name = 2;
+  bool signed_in = 3;
+  bool supports_comments = 4;
+  bool supports_favorites = 5;
+  bool supports_user_library = 6;
+}
+
+message OnlineMusicArtist {
+  string plugin_id = 1;
+  string plugin_name = 2;
+  string id = 3;
+  string name = 4;
+  string image_url = 5;
+  bool following = 6;
+  string bio = 7;
+}
+
+message OnlineMusicAlbum {
+  string plugin_id = 1;
+  string plugin_name = 2;
+  string id = 3;
+  string name = 4;
+  string image_url = 5;
+  string artist = 6;
+  string artist_id = 7;
+  string released = 8;
+  bool saved = 9;
+  string description = 10;
+  int32 track_count = 11;
+}
+
+message OnlineMusicPlaylist {
+  string plugin_id = 1;
+  string plugin_name = 2;
+  string id = 3;
+  string name = 4;
+  string image_url = 5;
+  string description = 6;
+  string owner = 7;
+  int32 track_count = 8;
+  int64 play_count = 9;
+  bool mine = 10;
+  bool saved = 11;
+  bool fixed = 12;
+}
+
+message OnlineMusicStation {
+  string plugin_id = 1;
+  string plugin_name = 2;
+  string id = 3;
+  string name = 4;
+  string description = 5;
+  string image_url = 6;
+}
+
+message OnlineMusicSection {
+  string id = 1;
+  string plugin_id = 2;
+  string plugin_name = 3;
+  string title = 4;
+  string subtitle = 5;
+  // "daily_picks", "playlists", "albums", "charts", "stations", "artists", or "tracks".
+  string kind = 6;
+  repeated OnlineMusicTrack tracks = 7;
+  repeated OnlineMusicAlbum albums = 8;
+  repeated OnlineMusicArtist artists = 9;
+  repeated OnlineMusicPlaylist playlists = 10;
+  repeated OnlineMusicStation stations = 11;
+}
+
+message OnlineTrackComment {
+  string id = 1;
+  string author = 2;
+  string avatar_url = 3;
+  string text = 4;
+  int64 time_ms = 5;
+  int32 likes = 6;
+  bool liked = 7;
+  bool hot = 8;
+}
+
+message GetOnlineMusicHomeRequest {
+  string plugin_id = 1;
+  string language = 2;
+}
+
+message GetOnlineMusicHomeResponse {
+  bool available = 1;
+  repeated OnlineMusicPlatform platforms = 2;
+  repeated OnlineMusicSection sections = 3;
+}
+
+message SearchOnlineMusicRichRequest {
+  string query = 1 [(buf.validate.field).required = true];
+  // "all", "tracks", "albums", "artists", or "playlists".
+  string kind = 2;
+  string plugin_id = 3;
+  int32 offset = 4 [(buf.validate.field).int32.gte = 0];
+  int32 limit = 5 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+  string language = 6;
+}
+
+message SearchOnlineMusicRichResponse {
+  repeated OnlineMusicTrack tracks = 1;
+  repeated OnlineMusicAlbum albums = 2;
+  repeated OnlineMusicArtist artists = 3;
+  repeated OnlineMusicPlaylist playlists = 4;
+  repeated string suggestions = 5;
+  bool has_more = 6;
+}
+
+message GetOnlineAlbumRequest {
+  string plugin_id = 1 [(buf.validate.field).required = true];
+  string album_id = 2 [(buf.validate.field).required = true];
+  string language = 3;
+}
+
+message GetOnlineAlbumResponse {
+  OnlineMusicAlbum album = 1;
+  repeated OnlineMusicTrack tracks = 2;
+}
+
+message GetOnlineArtistRequest {
+  string plugin_id = 1 [(buf.validate.field).required = true];
+  string artist_id = 2 [(buf.validate.field).required = true];
+  string language = 3;
+}
+
+message GetOnlineArtistResponse {
+  OnlineMusicArtist artist = 1;
+  repeated OnlineMusicTrack tracks = 2;
+  repeated OnlineMusicAlbum albums = 3;
+}
+
+message GetOnlinePlaylistRequest {
+  string plugin_id = 1 [(buf.validate.field).required = true];
+  string playlist_id = 2 [(buf.validate.field).required = true];
+  string language = 3;
+}
+
+message GetOnlinePlaylistResponse {
+  OnlineMusicPlaylist playlist = 1;
+  repeated OnlineMusicTrack tracks = 2;
+}
+
+message GetOnlineUserLibraryRequest {
+  string plugin_id = 1;
+  string language = 2;
+}
+
+message GetOnlineUserLibraryResponse {
+  repeated OnlineMusicTrack liked_tracks = 1;
+  repeated OnlineMusicPlaylist my_playlists = 2;
+  repeated OnlineMusicPlaylist saved_playlists = 3;
+  repeated OnlineMusicAlbum saved_albums = 4;
+  repeated OnlineMusicTrack recent_tracks = 5;
+}
+
+message GetOnlineStationTracksRequest {
+  string plugin_id = 1 [(buf.validate.field).required = true];
+  string station_id = 2 [(buf.validate.field).required = true];
+  string language = 3;
+}
+
+message GetOnlineStationTracksResponse {
+  OnlineMusicStation station = 1;
+  repeated OnlineMusicTrack tracks = 2;
+}
+
+message GetOnlineTrackCommentsRequest {
+  string plugin_id = 1 [(buf.validate.field).required = true];
+  string track_id = 2 [(buf.validate.field).required = true];
+  int32 offset = 3 [(buf.validate.field).int32.gte = 0];
+  int32 limit = 4 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+}
+
+message GetOnlineTrackCommentsResponse {
+  repeated OnlineTrackComment comments = 1;
+  int32 total = 2;
+  bool has_more = 3;
+}
+
+message SetOnlineFavoriteRequest {
+  string plugin_id = 1 [(buf.validate.field).required = true];
+  // "track", "album", "artist", or "playlist".
+  string kind = 2 [(buf.validate.field).required = true];
+  string id = 3 [(buf.validate.field).required = true];
+  bool favorite = 4;
+}
+
+message SetOnlineFavoriteResponse {
+  bool favorite = 1;
 }

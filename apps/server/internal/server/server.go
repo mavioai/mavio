@@ -605,6 +605,7 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 					Discovery:    p.Discovery,
 					MediaSources: p.MediaSources,
 					Lyrics:       p.Lyrics,
+					Platform:     p.Platform,
 				}
 			}
 			return out

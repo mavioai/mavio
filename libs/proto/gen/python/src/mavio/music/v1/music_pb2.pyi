@@ -532,7 +532,7 @@ class MusicCatalog(_message.Message):
     def __init__(self, id: _Optional[str] = ..., plugin_id: _Optional[str] = ..., plugin_name: _Optional[str] = ..., catalog_id: _Optional[str] = ..., name: _Optional[str] = ..., description: _Optional[str] = ...) -> None: ...
 
 class OnlineMusicTrack(_message.Message):
-    __slots__ = ("plugin_id", "plugin_name", "external_id_key", "external_id", "title", "artist", "album", "cover_url", "year", "duration_ms", "kind")
+    __slots__ = ("plugin_id", "plugin_name", "external_id_key", "external_id", "title", "artist", "album", "cover_url", "year", "duration_ms", "kind", "artist_id", "album_id", "liked", "local_item_id", "quality_hint", "unavailable")
     PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
     PLUGIN_NAME_FIELD_NUMBER: _ClassVar[int]
     EXTERNAL_ID_KEY_FIELD_NUMBER: _ClassVar[int]
@@ -544,6 +544,12 @@ class OnlineMusicTrack(_message.Message):
     YEAR_FIELD_NUMBER: _ClassVar[int]
     DURATION_MS_FIELD_NUMBER: _ClassVar[int]
     KIND_FIELD_NUMBER: _ClassVar[int]
+    ARTIST_ID_FIELD_NUMBER: _ClassVar[int]
+    ALBUM_ID_FIELD_NUMBER: _ClassVar[int]
+    LIKED_FIELD_NUMBER: _ClassVar[int]
+    LOCAL_ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    QUALITY_HINT_FIELD_NUMBER: _ClassVar[int]
+    UNAVAILABLE_FIELD_NUMBER: _ClassVar[int]
     plugin_id: str
     plugin_name: str
     external_id_key: str
@@ -555,7 +561,13 @@ class OnlineMusicTrack(_message.Message):
     year: int
     duration_ms: int
     kind: str
-    def __init__(self, plugin_id: _Optional[str] = ..., plugin_name: _Optional[str] = ..., external_id_key: _Optional[str] = ..., external_id: _Optional[str] = ..., title: _Optional[str] = ..., artist: _Optional[str] = ..., album: _Optional[str] = ..., cover_url: _Optional[str] = ..., year: _Optional[int] = ..., duration_ms: _Optional[int] = ..., kind: _Optional[str] = ...) -> None: ...
+    artist_id: str
+    album_id: str
+    liked: bool
+    local_item_id: str
+    quality_hint: str
+    unavailable: bool
+    def __init__(self, plugin_id: _Optional[str] = ..., plugin_name: _Optional[str] = ..., external_id_key: _Optional[str] = ..., external_id: _Optional[str] = ..., title: _Optional[str] = ..., artist: _Optional[str] = ..., album: _Optional[str] = ..., cover_url: _Optional[str] = ..., year: _Optional[int] = ..., duration_ms: _Optional[int] = ..., kind: _Optional[str] = ..., artist_id: _Optional[str] = ..., album_id: _Optional[str] = ..., liked: _Optional[bool] = ..., local_item_id: _Optional[str] = ..., quality_hint: _Optional[str] = ..., unavailable: _Optional[bool] = ...) -> None: ...
 
 class ListMusicCatalogsRequest(_message.Message):
     __slots__ = ("language",)
@@ -612,25 +624,369 @@ class SearchOnlineMusicResponse(_message.Message):
     def __init__(self, tracks: _Optional[_Iterable[_Union[OnlineMusicTrack, _Mapping]]] = ...) -> None: ...
 
 class ResolveOnlineTrackRequest(_message.Message):
-    __slots__ = ("plugin_id", "external_id_key", "external_id", "title", "artist")
+    __slots__ = ("plugin_id", "external_id_key", "external_id", "title", "artist", "quality")
     PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
     EXTERNAL_ID_KEY_FIELD_NUMBER: _ClassVar[int]
     EXTERNAL_ID_FIELD_NUMBER: _ClassVar[int]
     TITLE_FIELD_NUMBER: _ClassVar[int]
     ARTIST_FIELD_NUMBER: _ClassVar[int]
+    QUALITY_FIELD_NUMBER: _ClassVar[int]
     plugin_id: str
     external_id_key: str
     external_id: str
     title: str
     artist: str
-    def __init__(self, plugin_id: _Optional[str] = ..., external_id_key: _Optional[str] = ..., external_id: _Optional[str] = ..., title: _Optional[str] = ..., artist: _Optional[str] = ...) -> None: ...
+    quality: str
+    def __init__(self, plugin_id: _Optional[str] = ..., external_id_key: _Optional[str] = ..., external_id: _Optional[str] = ..., title: _Optional[str] = ..., artist: _Optional[str] = ..., quality: _Optional[str] = ...) -> None: ...
 
 class ResolveOnlineTrackResponse(_message.Message):
-    __slots__ = ("stream_path", "source_name", "lyrics")
+    __slots__ = ("stream_path", "source_name", "lyrics", "quality", "bitrate_kbps", "local_item_id")
     STREAM_PATH_FIELD_NUMBER: _ClassVar[int]
     SOURCE_NAME_FIELD_NUMBER: _ClassVar[int]
     LYRICS_FIELD_NUMBER: _ClassVar[int]
+    QUALITY_FIELD_NUMBER: _ClassVar[int]
+    BITRATE_KBPS_FIELD_NUMBER: _ClassVar[int]
+    LOCAL_ITEM_ID_FIELD_NUMBER: _ClassVar[int]
     stream_path: str
     source_name: str
     lyrics: _item_pb2.GetLyricsResponse
-    def __init__(self, stream_path: _Optional[str] = ..., source_name: _Optional[str] = ..., lyrics: _Optional[_Union[_item_pb2.GetLyricsResponse, _Mapping]] = ...) -> None: ...
+    quality: str
+    bitrate_kbps: int
+    local_item_id: str
+    def __init__(self, stream_path: _Optional[str] = ..., source_name: _Optional[str] = ..., lyrics: _Optional[_Union[_item_pb2.GetLyricsResponse, _Mapping]] = ..., quality: _Optional[str] = ..., bitrate_kbps: _Optional[int] = ..., local_item_id: _Optional[str] = ...) -> None: ...
+
+class OnlineMusicPlatform(_message.Message):
+    __slots__ = ("plugin_id", "name", "signed_in", "supports_comments", "supports_favorites", "supports_user_library")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    SIGNED_IN_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTS_COMMENTS_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTS_FAVORITES_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTS_USER_LIBRARY_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    name: str
+    signed_in: bool
+    supports_comments: bool
+    supports_favorites: bool
+    supports_user_library: bool
+    def __init__(self, plugin_id: _Optional[str] = ..., name: _Optional[str] = ..., signed_in: _Optional[bool] = ..., supports_comments: _Optional[bool] = ..., supports_favorites: _Optional[bool] = ..., supports_user_library: _Optional[bool] = ...) -> None: ...
+
+class OnlineMusicArtist(_message.Message):
+    __slots__ = ("plugin_id", "plugin_name", "id", "name", "image_url", "following", "bio")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    PLUGIN_NAME_FIELD_NUMBER: _ClassVar[int]
+    ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    IMAGE_URL_FIELD_NUMBER: _ClassVar[int]
+    FOLLOWING_FIELD_NUMBER: _ClassVar[int]
+    BIO_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    plugin_name: str
+    id: str
+    name: str
+    image_url: str
+    following: bool
+    bio: str
+    def __init__(self, plugin_id: _Optional[str] = ..., plugin_name: _Optional[str] = ..., id: _Optional[str] = ..., name: _Optional[str] = ..., image_url: _Optional[str] = ..., following: _Optional[bool] = ..., bio: _Optional[str] = ...) -> None: ...
+
+class OnlineMusicAlbum(_message.Message):
+    __slots__ = ("plugin_id", "plugin_name", "id", "name", "image_url", "artist", "artist_id", "released", "saved", "description", "track_count")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    PLUGIN_NAME_FIELD_NUMBER: _ClassVar[int]
+    ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    IMAGE_URL_FIELD_NUMBER: _ClassVar[int]
+    ARTIST_FIELD_NUMBER: _ClassVar[int]
+    ARTIST_ID_FIELD_NUMBER: _ClassVar[int]
+    RELEASED_FIELD_NUMBER: _ClassVar[int]
+    SAVED_FIELD_NUMBER: _ClassVar[int]
+    DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
+    TRACK_COUNT_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    plugin_name: str
+    id: str
+    name: str
+    image_url: str
+    artist: str
+    artist_id: str
+    released: str
+    saved: bool
+    description: str
+    track_count: int
+    def __init__(self, plugin_id: _Optional[str] = ..., plugin_name: _Optional[str] = ..., id: _Optional[str] = ..., name: _Optional[str] = ..., image_url: _Optional[str] = ..., artist: _Optional[str] = ..., artist_id: _Optional[str] = ..., released: _Optional[str] = ..., saved: _Optional[bool] = ..., description: _Optional[str] = ..., track_count: _Optional[int] = ...) -> None: ...
+
+class OnlineMusicPlaylist(_message.Message):
+    __slots__ = ("plugin_id", "plugin_name", "id", "name", "image_url", "description", "owner", "track_count", "play_count", "mine", "saved", "fixed")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    PLUGIN_NAME_FIELD_NUMBER: _ClassVar[int]
+    ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    IMAGE_URL_FIELD_NUMBER: _ClassVar[int]
+    DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
+    OWNER_FIELD_NUMBER: _ClassVar[int]
+    TRACK_COUNT_FIELD_NUMBER: _ClassVar[int]
+    PLAY_COUNT_FIELD_NUMBER: _ClassVar[int]
+    MINE_FIELD_NUMBER: _ClassVar[int]
+    SAVED_FIELD_NUMBER: _ClassVar[int]
+    FIXED_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    plugin_name: str
+    id: str
+    name: str
+    image_url: str
+    description: str
+    owner: str
+    track_count: int
+    play_count: int
+    mine: bool
+    saved: bool
+    fixed: bool
+    def __init__(self, plugin_id: _Optional[str] = ..., plugin_name: _Optional[str] = ..., id: _Optional[str] = ..., name: _Optional[str] = ..., image_url: _Optional[str] = ..., description: _Optional[str] = ..., owner: _Optional[str] = ..., track_count: _Optional[int] = ..., play_count: _Optional[int] = ..., mine: _Optional[bool] = ..., saved: _Optional[bool] = ..., fixed: _Optional[bool] = ...) -> None: ...
+
+class OnlineMusicStation(_message.Message):
+    __slots__ = ("plugin_id", "plugin_name", "id", "name", "description", "image_url")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    PLUGIN_NAME_FIELD_NUMBER: _ClassVar[int]
+    ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
+    IMAGE_URL_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    plugin_name: str
+    id: str
+    name: str
+    description: str
+    image_url: str
+    def __init__(self, plugin_id: _Optional[str] = ..., plugin_name: _Optional[str] = ..., id: _Optional[str] = ..., name: _Optional[str] = ..., description: _Optional[str] = ..., image_url: _Optional[str] = ...) -> None: ...
+
+class OnlineMusicSection(_message.Message):
+    __slots__ = ("id", "plugin_id", "plugin_name", "title", "subtitle", "kind", "tracks", "albums", "artists", "playlists", "stations")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    PLUGIN_NAME_FIELD_NUMBER: _ClassVar[int]
+    TITLE_FIELD_NUMBER: _ClassVar[int]
+    SUBTITLE_FIELD_NUMBER: _ClassVar[int]
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    TRACKS_FIELD_NUMBER: _ClassVar[int]
+    ALBUMS_FIELD_NUMBER: _ClassVar[int]
+    ARTISTS_FIELD_NUMBER: _ClassVar[int]
+    PLAYLISTS_FIELD_NUMBER: _ClassVar[int]
+    STATIONS_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    plugin_id: str
+    plugin_name: str
+    title: str
+    subtitle: str
+    kind: str
+    tracks: _containers.RepeatedCompositeFieldContainer[OnlineMusicTrack]
+    albums: _containers.RepeatedCompositeFieldContainer[OnlineMusicAlbum]
+    artists: _containers.RepeatedCompositeFieldContainer[OnlineMusicArtist]
+    playlists: _containers.RepeatedCompositeFieldContainer[OnlineMusicPlaylist]
+    stations: _containers.RepeatedCompositeFieldContainer[OnlineMusicStation]
+    def __init__(self, id: _Optional[str] = ..., plugin_id: _Optional[str] = ..., plugin_name: _Optional[str] = ..., title: _Optional[str] = ..., subtitle: _Optional[str] = ..., kind: _Optional[str] = ..., tracks: _Optional[_Iterable[_Union[OnlineMusicTrack, _Mapping]]] = ..., albums: _Optional[_Iterable[_Union[OnlineMusicAlbum, _Mapping]]] = ..., artists: _Optional[_Iterable[_Union[OnlineMusicArtist, _Mapping]]] = ..., playlists: _Optional[_Iterable[_Union[OnlineMusicPlaylist, _Mapping]]] = ..., stations: _Optional[_Iterable[_Union[OnlineMusicStation, _Mapping]]] = ...) -> None: ...
+
+class OnlineTrackComment(_message.Message):
+    __slots__ = ("id", "author", "avatar_url", "text", "time_ms", "likes", "liked", "hot")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    AUTHOR_FIELD_NUMBER: _ClassVar[int]
+    AVATAR_URL_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    TIME_MS_FIELD_NUMBER: _ClassVar[int]
+    LIKES_FIELD_NUMBER: _ClassVar[int]
+    LIKED_FIELD_NUMBER: _ClassVar[int]
+    HOT_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    author: str
+    avatar_url: str
+    text: str
+    time_ms: int
+    likes: int
+    liked: bool
+    hot: bool
+    def __init__(self, id: _Optional[str] = ..., author: _Optional[str] = ..., avatar_url: _Optional[str] = ..., text: _Optional[str] = ..., time_ms: _Optional[int] = ..., likes: _Optional[int] = ..., liked: _Optional[bool] = ..., hot: _Optional[bool] = ...) -> None: ...
+
+class GetOnlineMusicHomeRequest(_message.Message):
+    __slots__ = ("plugin_id", "language")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    LANGUAGE_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    language: str
+    def __init__(self, plugin_id: _Optional[str] = ..., language: _Optional[str] = ...) -> None: ...
+
+class GetOnlineMusicHomeResponse(_message.Message):
+    __slots__ = ("available", "platforms", "sections")
+    AVAILABLE_FIELD_NUMBER: _ClassVar[int]
+    PLATFORMS_FIELD_NUMBER: _ClassVar[int]
+    SECTIONS_FIELD_NUMBER: _ClassVar[int]
+    available: bool
+    platforms: _containers.RepeatedCompositeFieldContainer[OnlineMusicPlatform]
+    sections: _containers.RepeatedCompositeFieldContainer[OnlineMusicSection]
+    def __init__(self, available: _Optional[bool] = ..., platforms: _Optional[_Iterable[_Union[OnlineMusicPlatform, _Mapping]]] = ..., sections: _Optional[_Iterable[_Union[OnlineMusicSection, _Mapping]]] = ...) -> None: ...
+
+class SearchOnlineMusicRichRequest(_message.Message):
+    __slots__ = ("query", "kind", "plugin_id", "offset", "limit", "language")
+    QUERY_FIELD_NUMBER: _ClassVar[int]
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    OFFSET_FIELD_NUMBER: _ClassVar[int]
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    LANGUAGE_FIELD_NUMBER: _ClassVar[int]
+    query: str
+    kind: str
+    plugin_id: str
+    offset: int
+    limit: int
+    language: str
+    def __init__(self, query: _Optional[str] = ..., kind: _Optional[str] = ..., plugin_id: _Optional[str] = ..., offset: _Optional[int] = ..., limit: _Optional[int] = ..., language: _Optional[str] = ...) -> None: ...
+
+class SearchOnlineMusicRichResponse(_message.Message):
+    __slots__ = ("tracks", "albums", "artists", "playlists", "suggestions", "has_more")
+    TRACKS_FIELD_NUMBER: _ClassVar[int]
+    ALBUMS_FIELD_NUMBER: _ClassVar[int]
+    ARTISTS_FIELD_NUMBER: _ClassVar[int]
+    PLAYLISTS_FIELD_NUMBER: _ClassVar[int]
+    SUGGESTIONS_FIELD_NUMBER: _ClassVar[int]
+    HAS_MORE_FIELD_NUMBER: _ClassVar[int]
+    tracks: _containers.RepeatedCompositeFieldContainer[OnlineMusicTrack]
+    albums: _containers.RepeatedCompositeFieldContainer[OnlineMusicAlbum]
+    artists: _containers.RepeatedCompositeFieldContainer[OnlineMusicArtist]
+    playlists: _containers.RepeatedCompositeFieldContainer[OnlineMusicPlaylist]
+    suggestions: _containers.RepeatedScalarFieldContainer[str]
+    has_more: bool
+    def __init__(self, tracks: _Optional[_Iterable[_Union[OnlineMusicTrack, _Mapping]]] = ..., albums: _Optional[_Iterable[_Union[OnlineMusicAlbum, _Mapping]]] = ..., artists: _Optional[_Iterable[_Union[OnlineMusicArtist, _Mapping]]] = ..., playlists: _Optional[_Iterable[_Union[OnlineMusicPlaylist, _Mapping]]] = ..., suggestions: _Optional[_Iterable[str]] = ..., has_more: _Optional[bool] = ...) -> None: ...
+
+class GetOnlineAlbumRequest(_message.Message):
+    __slots__ = ("plugin_id", "album_id", "language")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    ALBUM_ID_FIELD_NUMBER: _ClassVar[int]
+    LANGUAGE_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    album_id: str
+    language: str
+    def __init__(self, plugin_id: _Optional[str] = ..., album_id: _Optional[str] = ..., language: _Optional[str] = ...) -> None: ...
+
+class GetOnlineAlbumResponse(_message.Message):
+    __slots__ = ("album", "tracks")
+    ALBUM_FIELD_NUMBER: _ClassVar[int]
+    TRACKS_FIELD_NUMBER: _ClassVar[int]
+    album: OnlineMusicAlbum
+    tracks: _containers.RepeatedCompositeFieldContainer[OnlineMusicTrack]
+    def __init__(self, album: _Optional[_Union[OnlineMusicAlbum, _Mapping]] = ..., tracks: _Optional[_Iterable[_Union[OnlineMusicTrack, _Mapping]]] = ...) -> None: ...
+
+class GetOnlineArtistRequest(_message.Message):
+    __slots__ = ("plugin_id", "artist_id", "language")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    ARTIST_ID_FIELD_NUMBER: _ClassVar[int]
+    LANGUAGE_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    artist_id: str
+    language: str
+    def __init__(self, plugin_id: _Optional[str] = ..., artist_id: _Optional[str] = ..., language: _Optional[str] = ...) -> None: ...
+
+class GetOnlineArtistResponse(_message.Message):
+    __slots__ = ("artist", "tracks", "albums")
+    ARTIST_FIELD_NUMBER: _ClassVar[int]
+    TRACKS_FIELD_NUMBER: _ClassVar[int]
+    ALBUMS_FIELD_NUMBER: _ClassVar[int]
+    artist: OnlineMusicArtist
+    tracks: _containers.RepeatedCompositeFieldContainer[OnlineMusicTrack]
+    albums: _containers.RepeatedCompositeFieldContainer[OnlineMusicAlbum]
+    def __init__(self, artist: _Optional[_Union[OnlineMusicArtist, _Mapping]] = ..., tracks: _Optional[_Iterable[_Union[OnlineMusicTrack, _Mapping]]] = ..., albums: _Optional[_Iterable[_Union[OnlineMusicAlbum, _Mapping]]] = ...) -> None: ...
+
+class GetOnlinePlaylistRequest(_message.Message):
+    __slots__ = ("plugin_id", "playlist_id", "language")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    PLAYLIST_ID_FIELD_NUMBER: _ClassVar[int]
+    LANGUAGE_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    playlist_id: str
+    language: str
+    def __init__(self, plugin_id: _Optional[str] = ..., playlist_id: _Optional[str] = ..., language: _Optional[str] = ...) -> None: ...
+
+class GetOnlinePlaylistResponse(_message.Message):
+    __slots__ = ("playlist", "tracks")
+    PLAYLIST_FIELD_NUMBER: _ClassVar[int]
+    TRACKS_FIELD_NUMBER: _ClassVar[int]
+    playlist: OnlineMusicPlaylist
+    tracks: _containers.RepeatedCompositeFieldContainer[OnlineMusicTrack]
+    def __init__(self, playlist: _Optional[_Union[OnlineMusicPlaylist, _Mapping]] = ..., tracks: _Optional[_Iterable[_Union[OnlineMusicTrack, _Mapping]]] = ...) -> None: ...
+
+class GetOnlineUserLibraryRequest(_message.Message):
+    __slots__ = ("plugin_id", "language")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    LANGUAGE_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    language: str
+    def __init__(self, plugin_id: _Optional[str] = ..., language: _Optional[str] = ...) -> None: ...
+
+class GetOnlineUserLibraryResponse(_message.Message):
+    __slots__ = ("liked_tracks", "my_playlists", "saved_playlists", "saved_albums", "recent_tracks")
+    LIKED_TRACKS_FIELD_NUMBER: _ClassVar[int]
+    MY_PLAYLISTS_FIELD_NUMBER: _ClassVar[int]
+    SAVED_PLAYLISTS_FIELD_NUMBER: _ClassVar[int]
+    SAVED_ALBUMS_FIELD_NUMBER: _ClassVar[int]
+    RECENT_TRACKS_FIELD_NUMBER: _ClassVar[int]
+    liked_tracks: _containers.RepeatedCompositeFieldContainer[OnlineMusicTrack]
+    my_playlists: _containers.RepeatedCompositeFieldContainer[OnlineMusicPlaylist]
+    saved_playlists: _containers.RepeatedCompositeFieldContainer[OnlineMusicPlaylist]
+    saved_albums: _containers.RepeatedCompositeFieldContainer[OnlineMusicAlbum]
+    recent_tracks: _containers.RepeatedCompositeFieldContainer[OnlineMusicTrack]
+    def __init__(self, liked_tracks: _Optional[_Iterable[_Union[OnlineMusicTrack, _Mapping]]] = ..., my_playlists: _Optional[_Iterable[_Union[OnlineMusicPlaylist, _Mapping]]] = ..., saved_playlists: _Optional[_Iterable[_Union[OnlineMusicPlaylist, _Mapping]]] = ..., saved_albums: _Optional[_Iterable[_Union[OnlineMusicAlbum, _Mapping]]] = ..., recent_tracks: _Optional[_Iterable[_Union[OnlineMusicTrack, _Mapping]]] = ...) -> None: ...
+
+class GetOnlineStationTracksRequest(_message.Message):
+    __slots__ = ("plugin_id", "station_id", "language")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    STATION_ID_FIELD_NUMBER: _ClassVar[int]
+    LANGUAGE_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    station_id: str
+    language: str
+    def __init__(self, plugin_id: _Optional[str] = ..., station_id: _Optional[str] = ..., language: _Optional[str] = ...) -> None: ...
+
+class GetOnlineStationTracksResponse(_message.Message):
+    __slots__ = ("station", "tracks")
+    STATION_FIELD_NUMBER: _ClassVar[int]
+    TRACKS_FIELD_NUMBER: _ClassVar[int]
+    station: OnlineMusicStation
+    tracks: _containers.RepeatedCompositeFieldContainer[OnlineMusicTrack]
+    def __init__(self, station: _Optional[_Union[OnlineMusicStation, _Mapping]] = ..., tracks: _Optional[_Iterable[_Union[OnlineMusicTrack, _Mapping]]] = ...) -> None: ...
+
+class GetOnlineTrackCommentsRequest(_message.Message):
+    __slots__ = ("plugin_id", "track_id", "offset", "limit")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    TRACK_ID_FIELD_NUMBER: _ClassVar[int]
+    OFFSET_FIELD_NUMBER: _ClassVar[int]
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    track_id: str
+    offset: int
+    limit: int
+    def __init__(self, plugin_id: _Optional[str] = ..., track_id: _Optional[str] = ..., offset: _Optional[int] = ..., limit: _Optional[int] = ...) -> None: ...
+
+class GetOnlineTrackCommentsResponse(_message.Message):
+    __slots__ = ("comments", "total", "has_more")
+    COMMENTS_FIELD_NUMBER: _ClassVar[int]
+    TOTAL_FIELD_NUMBER: _ClassVar[int]
+    HAS_MORE_FIELD_NUMBER: _ClassVar[int]
+    comments: _containers.RepeatedCompositeFieldContainer[OnlineTrackComment]
+    total: int
+    has_more: bool
+    def __init__(self, comments: _Optional[_Iterable[_Union[OnlineTrackComment, _Mapping]]] = ..., total: _Optional[int] = ..., has_more: _Optional[bool] = ...) -> None: ...
+
+class SetOnlineFavoriteRequest(_message.Message):
+    __slots__ = ("plugin_id", "kind", "id", "favorite")
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    ID_FIELD_NUMBER: _ClassVar[int]
+    FAVORITE_FIELD_NUMBER: _ClassVar[int]
+    plugin_id: str
+    kind: str
+    id: str
+    favorite: bool
+    def __init__(self, plugin_id: _Optional[str] = ..., kind: _Optional[str] = ..., id: _Optional[str] = ..., favorite: _Optional[bool] = ...) -> None: ...
+
+class SetOnlineFavoriteResponse(_message.Message):
+    __slots__ = ("favorite",)
+    FAVORITE_FIELD_NUMBER: _ClassVar[int]
+    favorite: bool
+    def __init__(self, favorite: _Optional[bool] = ...) -> None: ...

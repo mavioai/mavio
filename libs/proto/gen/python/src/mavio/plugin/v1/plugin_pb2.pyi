@@ -53,6 +53,7 @@ class Capability(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CAPABILITY_LIST_PROVIDER: _ClassVar[Capability]
     CAPABILITY_GENRE_PROVIDER: _ClassVar[Capability]
     CAPABILITY_ACCOUNT_LINK: _ClassVar[Capability]
+    CAPABILITY_MUSIC_PLATFORM: _ClassVar[Capability]
 
 class Category(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -105,6 +106,7 @@ CAPABILITY_VOICE_SESSION: Capability
 CAPABILITY_LIST_PROVIDER: Capability
 CAPABILITY_GENRE_PROVIDER: Capability
 CAPABILITY_ACCOUNT_LINK: Capability
+CAPABILITY_MUSIC_PLATFORM: Capability
 CATEGORY_UNSPECIFIED: Category
 CATEGORY_METADATA: Category
 CATEGORY_SUBTITLES: Category

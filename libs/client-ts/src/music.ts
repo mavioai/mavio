@@ -475,3 +475,174 @@ export function useSearchOnlineMusic(
     retry: false,
   });
 }
+
+/** Structured streaming music Discover home (daily picks, playlists, new albums, stations). */
+export function useOnlineMusicHome(
+  server: ServerEntry | undefined,
+  pluginId: string,
+  language: string,
+  enabled = true,
+) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server
+      ? serverKey(server.id, "music", "discover", "home", pluginId, language)
+      : ["music", "discover", "home", "none"],
+    queryFn: () => servers.client(MusicDiscoverService, server!).getOnlineMusicHome({ pluginId, language }),
+    enabled: !!server?.token && enabled,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+}
+
+/** Multi-kind streaming search across tracks, albums, artists, and playlists. */
+export function useSearchOnlineMusicRich(
+  server: ServerEntry | undefined,
+  query: string,
+  kind: string,
+  pluginId: string,
+  language: string,
+  enabled = true,
+) {
+  const servers = useServersStore();
+  const q = query.trim();
+  return useQuery({
+    queryKey: server
+      ? serverKey(server.id, "music", "discover", "search-rich", pluginId, kind, q, language)
+      : ["music", "discover", "search-rich", "none"],
+    queryFn: () =>
+      servers.client(MusicDiscoverService, server!).searchOnlineMusicRich({
+        query: q,
+        kind,
+        pluginId,
+        limit: 25,
+        language,
+      }),
+    enabled: !!server?.token && q.length > 0 && enabled,
+    staleTime: 2 * 60_000,
+    retry: false,
+  });
+}
+
+/** Online album details and tracklist. */
+export function useOnlineAlbum(
+  server: ServerEntry | undefined,
+  pluginId: string,
+  albumId: string,
+  language: string,
+  enabled = true,
+) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey:
+      server && pluginId && albumId
+        ? serverKey(server.id, "music", "discover", "album", pluginId, albumId, language)
+        : ["music", "discover", "album", "none"],
+    queryFn: () => servers.client(MusicDiscoverService, server!).getOnlineAlbum({ pluginId, albumId, language }),
+    enabled: !!server?.token && !!pluginId && !!albumId && enabled,
+    staleTime: 10 * 60_000,
+    retry: false,
+  });
+}
+
+/** Online artist profile, top songs, and albums. */
+export function useOnlineArtist(
+  server: ServerEntry | undefined,
+  pluginId: string,
+  artistId: string,
+  language: string,
+  enabled = true,
+) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey:
+      server && pluginId && artistId
+        ? serverKey(server.id, "music", "discover", "artist", pluginId, artistId, language)
+        : ["music", "discover", "artist", "none"],
+    queryFn: () => servers.client(MusicDiscoverService, server!).getOnlineArtist({ pluginId, artistId, language }),
+    enabled: !!server?.token && !!pluginId && !!artistId && enabled,
+    staleTime: 10 * 60_000,
+    retry: false,
+  });
+}
+
+/** Online playlist metadata and tracks. */
+export function useOnlinePlaylist(
+  server: ServerEntry | undefined,
+  pluginId: string,
+  playlistId: string,
+  language: string,
+  enabled = true,
+) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey:
+      server && pluginId && playlistId
+        ? serverKey(server.id, "music", "discover", "playlist", pluginId, playlistId, language)
+        : ["music", "discover", "playlist", "none"],
+    queryFn: () => servers.client(MusicDiscoverService, server!).getOnlinePlaylist({ pluginId, playlistId, language }),
+    enabled: !!server?.token && !!pluginId && !!playlistId && enabled,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+}
+
+/** User's synced liked songs, playlists, and saved albums from linked music accounts. */
+export function useOnlineUserLibrary(
+  server: ServerEntry | undefined,
+  pluginId: string,
+  language: string,
+  enabled = true,
+) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server
+      ? serverKey(server.id, "music", "discover", "user-library", pluginId, language)
+      : ["music", "discover", "user-library", "none"],
+    queryFn: () => servers.client(MusicDiscoverService, server!).getOnlineUserLibrary({ pluginId, language }),
+    enabled: !!server?.token && enabled,
+    staleTime: 3 * 60_000,
+    retry: false,
+  });
+}
+
+/** Hot and recent comments for a streaming track. */
+export function useOnlineTrackComments(
+  server: ServerEntry | undefined,
+  pluginId: string,
+  trackId: string,
+  enabled = true,
+) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey:
+      server && pluginId && trackId
+        ? serverKey(server.id, "music", "discover", "comments", pluginId, trackId)
+        : ["music", "discover", "comments", "none"],
+    queryFn: () =>
+      servers.client(MusicDiscoverService, server!).getOnlineTrackComments({
+        pluginId,
+        trackId,
+        offset: 0,
+        limit: 30,
+      }),
+    enabled: !!server?.token && !!pluginId && !!trackId && enabled,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+}
+
+/** Bidirectional like/save/follow mutation for online tracks, albums, artists, and playlists. */
+export function useSetOnlineFavorite(server: ServerEntry | undefined) {
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { pluginId: string; kind: "track" | "album" | "artist" | "playlist"; id: string; favorite: boolean }) =>
+      servers.client(MusicDiscoverService, server!).setOnlineFavorite(v),
+    onSuccess: () => {
+      if (server) {
+        void qc.invalidateQueries({ queryKey: serverKey(server.id, "music", "discover", "user-library") });
+      }
+    },
+  });
+}

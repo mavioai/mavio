@@ -54380,37 +54380,37 @@
       }
     },
     "music.tabExplore": {
-      "comment": "Music workspace tab for online charts, discovery, and streaming search.",
+      "comment": "Music workspace home tab for discovery, daily picks, playlists, and charts.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Explore"
+            "value": "Discover"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "发现与在线"
+            "value": "发现"
           }
         }
       }
     },
     "music.searchPlaceholder": {
-      "comment": "Placeholder for the online music search input.",
+      "comment": "Placeholder for the music search input.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search songs, artists, or albums online…"
+            "value": "Search songs, artists, albums, or playlists…"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在线搜索歌曲、歌手或专辑…"
+            "value": "搜索歌曲、歌手、专辑或歌单…"
           }
         }
       }
@@ -54434,37 +54434,37 @@
       }
     },
     "music.chartsHeading": {
-      "comment": "Section heading for online music charts.",
+      "comment": "Section heading for music charts and stations.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charts & Trending"
+            "value": "Charts & Radio"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "热门榜单与精选"
+            "value": "榜单与电台"
           }
         }
       }
     },
     "music.searchResults": {
-      "comment": "Section heading for online music search results.",
+      "comment": "Section heading for music search results.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Online Search Results"
+            "value": "Search Results"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在线搜索结果"
+            "value": "搜索结果"
           }
         }
       }
@@ -54476,13 +54476,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No matching tracks found on connected platforms."
+            "value": "No matching music found on connected platforms."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "未在已启用的音乐平台找到相关曲目。"
+            "value": "未在已启用的音乐平台找到相关内容。"
           }
         }
       }
@@ -54542,7 +54542,7 @@
       }
     },
     "music.homeTrending": {
-      "comment": "Home screen shelf title for featured music tracks.",
+      "comment": "Featured music tracks heading.",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -54573,6 +54573,690 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在加载音源…"
+          }
+        }
+      }
+    },
+    "nav.switchToMusic": {
+      "comment": "Tooltip and aria-label for switching the shell from video mode to music mode.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to Music"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换到音乐"
+          }
+        }
+      }
+    },
+    "nav.switchToVideo": {
+      "comment": "Tooltip and aria-label for switching the shell from music mode back to video mode.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to Video"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换到影视"
+          }
+        }
+      }
+    },
+    "music.dailyPicks": {
+      "comment": "Hero card title for daily recommended tracks.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily Picks"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日推荐"
+          }
+        }
+      }
+    },
+    "music.dailySubtitle": {
+      "comment": "Subtitle on the Daily Picks card and page.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curated for your taste, refreshed daily"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根据你的口味精选，每日更新"
+          }
+        }
+      }
+    },
+    "music.recommendedPlaylists": {
+      "comment": "Shelf heading for recommended streaming playlists.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Featured Playlists"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推荐歌单"
+          }
+        }
+      }
+    },
+    "music.newAlbums": {
+      "comment": "Shelf heading for newly released albums.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Albums"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新碟上架"
+          }
+        }
+      }
+    },
+    "music.stations": {
+      "comment": "Heading for streaming radio stations.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radio & Personal FM"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电台与私人 FM"
+          }
+        }
+      }
+    },
+    "music.likedSongs": {
+      "comment": "Sidebar item and page title for liked/hearted songs.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liked Songs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我喜欢的音乐"
+          }
+        }
+      }
+    },
+    "music.myPlaylists": {
+      "comment": "Sidebar section for the user's own playlists and Flows.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Playlists"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的歌单"
+          }
+        }
+      }
+    },
+    "music.savedPlaylists": {
+      "comment": "Sidebar section for saved third-party playlists.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved Playlists"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收藏的歌单"
+          }
+        }
+      }
+    },
+    "music.savedAlbums": {
+      "comment": "Section for saved albums.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved Albums"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收藏的专辑"
+          }
+        }
+      }
+    },
+    "music.localLibrary": {
+      "comment": "Sidebar item for local/cloud music libraries.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local Library"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地曲库"
+          }
+        }
+      }
+    },
+    "music.comments": {
+      "comment": "Tab title for song comments in Now Playing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comments"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "评论"
+          }
+        }
+      }
+    },
+    "music.hotComments": {
+      "comment": "Heading for top liked track comments.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hot Comments"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精彩热评"
+          }
+        }
+      }
+    },
+    "music.noComments": {
+      "comment": "Empty state for track comments.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No comments available for this track."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前曲目暂无评论。"
+          }
+        }
+      }
+    },
+    "music.stageFlow": {
+      "comment": "Classic smooth-scrolling lyric stage style.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "经典滚动"
+          }
+        }
+      }
+    },
+    "music.stageSteps": {
+      "comment": "Staggered springing lyric stage style.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阶梯韵律"
+          }
+        }
+      }
+    },
+    "music.stageTilt": {
+      "comment": "Editorial tilted large-type lyric stage style.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "倾斜大字"
+          }
+        }
+      }
+    },
+    "music.follow": {
+      "comment": "Button to follow an artist.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关注"
+          }
+        }
+      }
+    },
+    "music.following": {
+      "comment": "State when already following an artist.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Following"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已关注"
+          }
+        }
+      }
+    },
+    "music.save": {
+      "comment": "Button to save an album or playlist.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收藏"
+          }
+        }
+      }
+    },
+    "music.saved": {
+      "comment": "State when an album or playlist is saved.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已收藏"
+          }
+        }
+      }
+    },
+    "music.localLossless": {
+      "comment": "Short badge indicating a track is matched in the local/cloud library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地"
+          }
+        }
+      }
+    },
+    "music.searchAll": {
+      "comment": "Music search tab showing all result categories.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "综合"
+          }
+        }
+      }
+    },
+    "music.searchTracks": {
+      "comment": "Music search tab for songs.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Songs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单曲"
+          }
+        }
+      }
+    },
+    "music.searchAlbums": {
+      "comment": "Music search tab for albums.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albums"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专辑"
+          }
+        }
+      }
+    },
+    "music.searchArtists": {
+      "comment": "Music search tab for artists.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artists"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "艺人"
+          }
+        }
+      }
+    },
+    "music.searchPlaylists": {
+      "comment": "Music search tab for playlists.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌单"
+          }
+        }
+      }
+    },
+    "music.topSongs": {
+      "comment": "Artist page tab for popular tracks.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top Songs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "热门单曲"
+          }
+        }
+      }
+    },
+    "music.albums": {
+      "comment": "Artist page tab for albums.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albums"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专辑"
+          }
+        }
+      }
+    },
+    "music.songsCount": {
+      "comment": "Formatted track count.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ songs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 首歌曲"
+          }
+        }
+      }
+    },
+    "music.like": {
+      "comment": "Aria-label for heart/like button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Like"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喜欢"
+          }
+        }
+      }
+    },
+    "music.unlike": {
+      "comment": "Aria-label for un-heart button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlike"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消喜欢"
+          }
+        }
+      }
+    },
+    "music.signInSyncHint": {
+      "comment": "Hint shown on Liked Songs when no music account is signed in.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link your music platform accounts in Music Settings to sync liked songs, daily picks, and personal playlists."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「音乐设置」中关联 QQ 音乐或网易云音乐账号，即可同步每日推荐、我喜欢的音乐与个人歌单。"
+          }
+        }
+      }
+    },
+    "music.qualityAuto": {
+      "comment": "Automatic streaming quality label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动音质"
+          }
+        }
+      }
+    },
+    "music.qualityHigh": {
+      "comment": "High quality 320kbps label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HQ 320k"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "极高 320k"
+          }
+        }
+      }
+    },
+    "music.qualityLossless": {
+      "comment": "Lossless FLAC quality label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FLAC"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无损 FLAC"
+          }
+        }
+      }
+    },
+    "music.qualityHiRes": {
+      "comment": "Hi-Res lossless quality label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hi-Res"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hi-Res"
           }
         }
       }

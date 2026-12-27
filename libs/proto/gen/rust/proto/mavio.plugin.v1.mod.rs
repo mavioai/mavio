@@ -25,6 +25,7 @@ include!("mavio.plugin.v1.intro.rs");
 include!("mavio.plugin.v1.local.rs");
 include!("mavio.plugin.v1.lyrics.rs");
 include!("mavio.plugin.v1.media_source.rs");
+include!("mavio.plugin.v1.music_platform.rs");
 include!("mavio.plugin.v1.password_reset.rs");
 include!("mavio.plugin.v1.plugin.rs");
 include!("mavio.plugin.v1.processor.rs");
@@ -75,6 +76,7 @@ pub mod __buffa {
         include!("mavio.plugin.v1.local.__view.rs");
         include!("mavio.plugin.v1.lyrics.__view.rs");
         include!("mavio.plugin.v1.media_source.__view.rs");
+        include!("mavio.plugin.v1.music_platform.__view.rs");
         include!("mavio.plugin.v1.password_reset.__view.rs");
         include!("mavio.plugin.v1.plugin.__view.rs");
         include!("mavio.plugin.v1.processor.__view.rs");
@@ -1097,6 +1099,114 @@ pub use self::__buffa::view::RemoteMediaSourceOwnedView;
 pub use self::__buffa::view::GetMediaSourcesResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::GetMediaSourcesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicArtistRefView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicArtistRefOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicAlbumRefView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicAlbumRefOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicTrackView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicTrackOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicPlaylistRefView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicPlaylistRefOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicStationRefView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicStationRefOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicSectionView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicSectionOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicCommentView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicCommentOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicHomeRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicHomeRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicHomeResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicHomeResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SearchMusicPlatformRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::SearchMusicPlatformRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SearchMusicPlatformResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::SearchMusicPlatformResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicAlbumRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicAlbumRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicAlbumResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicAlbumResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicArtistRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicArtistRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicArtistResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicArtistResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicPlaylistRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicPlaylistRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicPlaylistResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicPlaylistResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicUserLibraryRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicUserLibraryRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicUserLibraryResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicUserLibraryResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicStationTracksRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicStationTracksRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicStationTracksResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicStationTracksResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicTrackCommentsRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicTrackCommentsRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicTrackCommentsResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicTrackCommentsResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SetMusicFavoriteRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::SetMusicFavoriteRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SetMusicFavoriteResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::SetMusicFavoriteResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicStreamRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicStreamRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicStreamResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicStreamResponseOwnedView;
 #[doc(inline)]
 pub use self::__buffa::view::StartResetRequestView;
 #[doc(inline)]

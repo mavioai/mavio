@@ -3135,7 +3135,45 @@ export type MessageKey =
   | 'music.noLocalLibraryDetail'
   | 'music.addLibraryAction'
   | 'music.homeTrending'
-  | 'music.resolvingStream';
+  | 'music.resolvingStream'
+  | 'nav.switchToMusic'
+  | 'nav.switchToVideo'
+  | 'music.dailyPicks'
+  | 'music.dailySubtitle'
+  | 'music.recommendedPlaylists'
+  | 'music.newAlbums'
+  | 'music.stations'
+  | 'music.likedSongs'
+  | 'music.myPlaylists'
+  | 'music.savedPlaylists'
+  | 'music.savedAlbums'
+  | 'music.localLibrary'
+  | 'music.comments'
+  | 'music.hotComments'
+  | 'music.noComments'
+  | 'music.stageFlow'
+  | 'music.stageSteps'
+  | 'music.stageTilt'
+  | 'music.follow'
+  | 'music.following'
+  | 'music.save'
+  | 'music.saved'
+  | 'music.localLossless'
+  | 'music.searchAll'
+  | 'music.searchTracks'
+  | 'music.searchAlbums'
+  | 'music.searchArtists'
+  | 'music.searchPlaylists'
+  | 'music.topSongs'
+  | 'music.albums'
+  | 'music.songsCount'
+  | 'music.like'
+  | 'music.unlike'
+  | 'music.signInSyncHint'
+  | 'music.qualityAuto'
+  | 'music.qualityHigh'
+  | 'music.qualityLossless'
+  | 'music.qualityHiRes';
 
 /** The ICU MessageFormat strings of each locale. */
 export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: string } } = {
@@ -6253,17 +6291,55 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.playAll": "Play All",
     "music.shuffleAll": "Shuffle",
     "music.playsCount": "{count} plays",
-    "music.tabExplore": "Explore",
-    "music.searchPlaceholder": "Search songs, artists, or albums online…",
+    "music.tabExplore": "Discover",
+    "music.searchPlaceholder": "Search songs, artists, albums, or playlists…",
     "music.allPlatforms": "All Platforms",
-    "music.chartsHeading": "Charts & Trending",
-    "music.searchResults": "Online Search Results",
-    "music.noOnlineResults": "No matching tracks found on connected platforms.",
+    "music.chartsHeading": "Charts & Radio",
+    "music.searchResults": "Search Results",
+    "music.noOnlineResults": "No matching music found on connected platforms.",
     "music.noLocalLibraryTitle": "No local music library yet",
     "music.noLocalLibraryDetail": "You can stream charts and search songs online right now, or add a Music library in Settings to organize local / cloud FLAC & MP3 files.",
     "music.addLibraryAction": "Manage Libraries",
     "music.homeTrending": "Music Picks",
-    "music.resolvingStream": "Loading stream…"
+    "music.resolvingStream": "Loading stream…",
+    "nav.switchToMusic": "Switch to Music",
+    "nav.switchToVideo": "Switch to Video",
+    "music.dailyPicks": "Daily Picks",
+    "music.dailySubtitle": "Curated for your taste, refreshed daily",
+    "music.recommendedPlaylists": "Featured Playlists",
+    "music.newAlbums": "New Albums",
+    "music.stations": "Radio & Personal FM",
+    "music.likedSongs": "Liked Songs",
+    "music.myPlaylists": "My Playlists",
+    "music.savedPlaylists": "Saved Playlists",
+    "music.savedAlbums": "Saved Albums",
+    "music.localLibrary": "Local Library",
+    "music.comments": "Comments",
+    "music.hotComments": "Hot Comments",
+    "music.noComments": "No comments available for this track.",
+    "music.stageFlow": "Flow",
+    "music.stageSteps": "Steps",
+    "music.stageTilt": "Tilt",
+    "music.follow": "Follow",
+    "music.following": "Following",
+    "music.save": "Save",
+    "music.saved": "Saved",
+    "music.localLossless": "Local",
+    "music.searchAll": "All",
+    "music.searchTracks": "Songs",
+    "music.searchAlbums": "Albums",
+    "music.searchArtists": "Artists",
+    "music.searchPlaylists": "Playlists",
+    "music.topSongs": "Top Songs",
+    "music.albums": "Albums",
+    "music.songsCount": "{count} songs",
+    "music.like": "Like",
+    "music.unlike": "Unlike",
+    "music.signInSyncHint": "Link your music platform accounts in Music Settings to sync liked songs, daily picks, and personal playlists.",
+    "music.qualityAuto": "Auto",
+    "music.qualityHigh": "HQ 320k",
+    "music.qualityLossless": "FLAC",
+    "music.qualityHiRes": "Hi-Res"
   },
   "zh-Hans": {
     "nav.home": "首页",
@@ -9379,16 +9455,54 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.playAll": "播放全部",
     "music.shuffleAll": "随机播放",
     "music.playsCount": "{count} 次播放",
-    "music.tabExplore": "发现与在线",
-    "music.searchPlaceholder": "在线搜索歌曲、歌手或专辑…",
+    "music.tabExplore": "发现",
+    "music.searchPlaceholder": "搜索歌曲、歌手、专辑或歌单…",
     "music.allPlatforms": "全部平台",
-    "music.chartsHeading": "热门榜单与精选",
-    "music.searchResults": "在线搜索结果",
-    "music.noOnlineResults": "未在已启用的音乐平台找到相关曲目。",
+    "music.chartsHeading": "榜单与电台",
+    "music.searchResults": "搜索结果",
+    "music.noOnlineResults": "未在已启用的音乐平台找到相关内容。",
     "music.noLocalLibraryTitle": "尚未创建本地音乐库",
     "music.noLocalLibraryDetail": "你现在就可以直接在线听歌和逛榜单；如需管理本地或网盘无损曲库，可在媒体库设置中添加「音乐」库。",
     "music.addLibraryAction": "管理媒体库",
     "music.homeTrending": "音乐热门精选",
-    "music.resolvingStream": "正在加载音源…"
+    "music.resolvingStream": "正在加载音源…",
+    "nav.switchToMusic": "切换到音乐",
+    "nav.switchToVideo": "切换到影视",
+    "music.dailyPicks": "每日推荐",
+    "music.dailySubtitle": "根据你的口味精选，每日更新",
+    "music.recommendedPlaylists": "推荐歌单",
+    "music.newAlbums": "新碟上架",
+    "music.stations": "电台与私人 FM",
+    "music.likedSongs": "我喜欢的音乐",
+    "music.myPlaylists": "我的歌单",
+    "music.savedPlaylists": "收藏的歌单",
+    "music.savedAlbums": "收藏的专辑",
+    "music.localLibrary": "本地曲库",
+    "music.comments": "评论",
+    "music.hotComments": "精彩热评",
+    "music.noComments": "当前曲目暂无评论。",
+    "music.stageFlow": "经典滚动",
+    "music.stageSteps": "阶梯韵律",
+    "music.stageTilt": "倾斜大字",
+    "music.follow": "关注",
+    "music.following": "已关注",
+    "music.save": "收藏",
+    "music.saved": "已收藏",
+    "music.localLossless": "本地",
+    "music.searchAll": "综合",
+    "music.searchTracks": "单曲",
+    "music.searchAlbums": "专辑",
+    "music.searchArtists": "艺人",
+    "music.searchPlaylists": "歌单",
+    "music.topSongs": "热门单曲",
+    "music.albums": "专辑",
+    "music.songsCount": "{count} 首歌曲",
+    "music.like": "喜欢",
+    "music.unlike": "取消喜欢",
+    "music.signInSyncHint": "在「音乐设置」中关联 QQ 音乐或网易云音乐账号，即可同步每日推荐、我喜欢的音乐与个人歌单。",
+    "music.qualityAuto": "自动音质",
+    "music.qualityHigh": "极高 320k",
+    "music.qualityLossless": "无损 FLAC",
+    "music.qualityHiRes": "Hi-Res"
   }
 };

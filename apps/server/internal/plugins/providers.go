@@ -690,6 +690,7 @@ type MusicPlugin struct {
 	Discovery    pluginv1connect.DiscoveryProviderServiceClient
 	MediaSources pluginv1connect.MediaSourceProviderServiceClient
 	Lyrics       pluginv1connect.LyricsProviderServiceClient
+	Platform     pluginv1connect.MusicPlatformServiceClient
 }
 
 // musicPluginOrder puts primary streaming/chart platforms first so charts and
@@ -718,7 +719,8 @@ func (m *Manager) MusicPlugins() []MusicPlugin {
 		disc := e.plugin.Discovery()
 		media := e.plugin.MediaSources()
 		lyr := e.plugin.Lyrics()
-		if disc == nil && media == nil && lyr == nil {
+		plat := e.plugin.MusicPlatform()
+		if disc == nil && media == nil && lyr == nil && plat == nil {
 			continue
 		}
 		id := e.manifest.GetId()
@@ -732,6 +734,7 @@ func (m *Manager) MusicPlugins() []MusicPlugin {
 			Discovery:    disc,
 			MediaSources: media,
 			Lyrics:       lyr,
+			Platform:     plat,
 		})
 	}
 	m.mu.Unlock()

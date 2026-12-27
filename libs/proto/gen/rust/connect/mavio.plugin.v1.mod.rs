@@ -19,6 +19,7 @@ include!("mavio.plugin.v1.list.__connect.rs");
 include!("mavio.plugin.v1.local.__connect.rs");
 include!("mavio.plugin.v1.lyrics.__connect.rs");
 include!("mavio.plugin.v1.media_source.__connect.rs");
+include!("mavio.plugin.v1.music_platform.__connect.rs");
 include!("mavio.plugin.v1.password_reset.__connect.rs");
 include!("mavio.plugin.v1.plugin.__connect.rs");
 include!("mavio.plugin.v1.processor.__connect.rs");

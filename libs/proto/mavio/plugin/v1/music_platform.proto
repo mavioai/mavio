@@ -1,0 +1,233 @@
+edition = "2023";
+
+package mavio.plugin.v1;
+
+// MusicPlatformService lets a music streaming plugin expose rich structured
+// discovery (daily picks, recommended playlists, new albums, charts, radio
+// stations), multi-kind search, album/artist/playlist detail pages, per-user
+// account library sync (liked songs, playlists, saved albums), track comments,
+// bidirectional favorites, and quality-negotiated audio stream resolution.
+service MusicPlatformService {
+  rpc GetMusicHome(GetMusicHomeRequest) returns (GetMusicHomeResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc SearchMusicPlatform(SearchMusicPlatformRequest) returns (SearchMusicPlatformResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetMusicAlbum(GetMusicAlbumRequest) returns (GetMusicAlbumResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetMusicArtist(GetMusicArtistRequest) returns (GetMusicArtistResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetMusicPlaylist(GetMusicPlaylistRequest) returns (GetMusicPlaylistResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetMusicUserLibrary(GetMusicUserLibraryRequest) returns (GetMusicUserLibraryResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetMusicStationTracks(GetMusicStationTracksRequest) returns (GetMusicStationTracksResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetMusicTrackComments(GetMusicTrackCommentsRequest) returns (GetMusicTrackCommentsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc SetMusicFavorite(SetMusicFavoriteRequest) returns (SetMusicFavoriteResponse);
+  rpc GetMusicStream(GetMusicStreamRequest) returns (GetMusicStreamResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+message MusicArtistRef {
+  string id = 1;
+  string name = 2;
+  string image_url = 3;
+  bool following = 4;
+  string bio = 5;
+}
+
+message MusicAlbumRef {
+  string id = 1;
+  string name = 2;
+  string image_url = 3;
+  repeated MusicArtistRef artists = 4;
+  string released = 5;
+  bool saved = 6;
+  string description = 7;
+  int32 track_count = 8;
+}
+
+message MusicTrack {
+  string id = 1;
+  string title = 2;
+  repeated MusicArtistRef artists = 3;
+  MusicAlbumRef album = 4;
+  int64 duration_ms = 5;
+  string cover_url = 6;
+  int32 year = 7;
+  bool unavailable = 8;
+  string quality_hint = 9;
+  bool liked = 10;
+}
+
+message MusicPlaylistRef {
+  string id = 1;
+  string name = 2;
+  string image_url = 3;
+  string description = 4;
+  string owner = 5;
+  int32 track_count = 6;
+  int64 play_count = 7;
+  bool mine = 8;
+  bool saved = 9;
+  bool fixed = 10;
+}
+
+message MusicStationRef {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string image_url = 4;
+}
+
+message MusicSection {
+  string id = 1;
+  string title = 2;
+  string subtitle = 3;
+  // "daily_picks", "playlists", "albums", "charts", "stations", "artists", or "tracks".
+  string kind = 4;
+  repeated MusicTrack tracks = 5;
+  repeated MusicAlbumRef albums = 6;
+  repeated MusicArtistRef artists = 7;
+  repeated MusicPlaylistRef playlists = 8;
+  repeated MusicStationRef stations = 9;
+}
+
+message MusicComment {
+  string id = 1;
+  string author = 2;
+  string avatar_url = 3;
+  string text = 4;
+  int64 time_ms = 5;
+  int32 likes = 6;
+  bool liked = 7;
+  bool hot = 8;
+}
+
+message GetMusicHomeRequest {
+  string language = 1;
+}
+
+message GetMusicHomeResponse {
+  repeated MusicSection sections = 1;
+}
+
+message SearchMusicPlatformRequest {
+  string query = 1;
+  // "all", "tracks", "albums", "artists", or "playlists".
+  string kind = 2;
+  int32 offset = 3;
+  int32 limit = 4;
+  string language = 5;
+}
+
+message SearchMusicPlatformResponse {
+  repeated MusicTrack tracks = 1;
+  repeated MusicAlbumRef albums = 2;
+  repeated MusicArtistRef artists = 3;
+  repeated MusicPlaylistRef playlists = 4;
+  repeated string suggestions = 5;
+  bool has_more = 6;
+}
+
+message GetMusicAlbumRequest {
+  string album_id = 1;
+  string language = 2;
+}
+
+message GetMusicAlbumResponse {
+  MusicAlbumRef album = 1;
+  repeated MusicTrack tracks = 2;
+}
+
+message GetMusicArtistRequest {
+  string artist_id = 1;
+  string language = 2;
+}
+
+message GetMusicArtistResponse {
+  MusicArtistRef artist = 1;
+  repeated MusicTrack tracks = 2;
+  repeated MusicAlbumRef albums = 3;
+}
+
+message GetMusicPlaylistRequest {
+  string playlist_id = 1;
+  string language = 2;
+}
+
+message GetMusicPlaylistResponse {
+  MusicPlaylistRef playlist = 1;
+  repeated MusicTrack tracks = 2;
+}
+
+message GetMusicUserLibraryRequest {
+  string language = 1;
+}
+
+message GetMusicUserLibraryResponse {
+  bool signed_in = 1;
+  repeated MusicTrack liked_tracks = 2;
+  repeated MusicPlaylistRef my_playlists = 3;
+  repeated MusicPlaylistRef saved_playlists = 4;
+  repeated MusicAlbumRef saved_albums = 5;
+  repeated MusicTrack recent_tracks = 6;
+}
+
+message GetMusicStationTracksRequest {
+  string station_id = 1;
+  string language = 2;
+}
+
+message GetMusicStationTracksResponse {
+  MusicStationRef station = 1;
+  repeated MusicTrack tracks = 2;
+}
+
+message GetMusicTrackCommentsRequest {
+  string track_id = 1;
+  int32 offset = 2;
+  int32 limit = 3;
+}
+
+message GetMusicTrackCommentsResponse {
+  repeated MusicComment comments = 1;
+  int32 total = 2;
+  bool has_more = 3;
+}
+
+message SetMusicFavoriteRequest {
+  // "track", "album", "artist", or "playlist".
+  string kind = 1;
+  string id = 2;
+  bool favorite = 3;
+}
+
+message SetMusicFavoriteResponse {
+  bool favorite = 1;
+}
+
+message GetMusicStreamRequest {
+  string track_id = 1;
+  // "standard", "high", "lossless", or "hires".
+  string quality = 2;
+}
+
+message GetMusicStreamResponse {
+  string url = 1;
+  string format = 2;
+  string quality = 3;
+  int32 bitrate_kbps = 4;
+  string source_name = 5;
+  map<string, string> headers = 6;
+}

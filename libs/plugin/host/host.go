@@ -64,6 +64,7 @@ type Plugin interface {
 	Lists() pluginv1connect.ListProviderServiceClient
 	Genres() pluginv1connect.GenreProviderServiceClient
 	AccountLink() pluginv1connect.AccountLinkServiceClient
+	MusicPlatform() pluginv1connect.MusicPlatformServiceClient
 	// Dial connects to the plugin's socket once it serves, for the
 	// WebSockets the host opens on it, such as voice sessions'; Authorize
 	// adds the plugin's credentials to the request opening one. WASM

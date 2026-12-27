@@ -273,3 +273,103 @@ pub use self::__buffa::view::ResolveOnlineTrackRequestOwnedView;
 pub use self::__buffa::view::ResolveOnlineTrackResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::ResolveOnlineTrackResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicPlatformView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicPlatformOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicArtistView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicArtistOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicAlbumView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicAlbumOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicPlaylistView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicPlaylistOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicStationView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicStationOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicSectionView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicSectionOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineTrackCommentView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineTrackCommentOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineMusicHomeRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineMusicHomeRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineMusicHomeResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineMusicHomeResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SearchOnlineMusicRichRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::SearchOnlineMusicRichRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SearchOnlineMusicRichResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::SearchOnlineMusicRichResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineAlbumRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineAlbumRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineAlbumResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineAlbumResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineArtistRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineArtistRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineArtistResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineArtistResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlinePlaylistRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlinePlaylistRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlinePlaylistResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlinePlaylistResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineUserLibraryRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineUserLibraryRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineUserLibraryResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineUserLibraryResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineStationTracksRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineStationTracksRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineStationTracksResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineStationTracksResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineTrackCommentsRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineTrackCommentsRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineTrackCommentsResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetOnlineTrackCommentsResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SetOnlineFavoriteRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::SetOnlineFavoriteRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SetOnlineFavoriteResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::SetOnlineFavoriteResponseOwnedView;

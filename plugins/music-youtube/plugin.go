@@ -45,6 +45,7 @@ func main() {
 	pluginv1connect.RegisterListProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterMediaSourceProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterAccountLinkServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterMusicPlatformServiceHandler(guest.Server(), p)
 	if err := process.Serve(context.Background(), shipped.GetId()); err != nil {
 		log.Fatal(err)
 	}

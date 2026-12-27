@@ -1,9 +1,16 @@
-// The sidebar of the desktop layout (docs/clients.md §6.3): the wordmark,
-// the assistant, search, Home, the advanced tools pinned, the libraries of
-// the shown sign-in and the user at its foot. Collapsed, it is a rail of
-// icons.
-import { useAdminServers, useDiscovery, useLibraries, useMusicDiscovery } from "@mavio/client-ts";
+// The sidebar of the desktop layout (docs/clients.md §6.3): compact Mavio M
+// mark, Video/Music mode switcher, voice assistant, search, mode-specific
+// navigation (Video libraries vs dedicated Music space with synced playlists),
+// and the user button at its foot. Collapsed, it becomes a rail of icons.
+import {
+  useAdminServers,
+  useDiscovery,
+  useLibraries,
+  useMusicDiscovery,
+  useOnlineUserLibrary,
+} from "@mavio/client-ts";
 import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
+import type { OnlineMusicPlaylist } from "@mavio/proto/mavio/music/v1/music_pb";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
@@ -12,35 +19,94 @@ import { Tip } from "../controls/tooltip.tsx";
 import { discoverLanguage, t } from "../i18n.ts";
 import { Icon, type IconName } from "../icon.tsx";
 import { shortcutLabel, useShortcutsShown } from "../keys.ts";
+import { Mark } from "../logo.tsx";
 import { prefs, setPrefs, sidebarWidths, usePrefs } from "../prefs.ts";
 import { isTool, toolLooks } from "../screens/settings-menus.ts";
-import { Wordmark } from "../logo.tsx";
-import { libraryIcon, libraryName } from "../ui.tsx";
+import { Artwork, libraryIcon, libraryName } from "../ui.tsx";
 import { usePlaceLink } from "./places.ts";
 import { UserButton } from "./user-menu.tsx";
 
+// Remember the last visited route in each space so toggling Video <-> Music
+// returns cleanly to where the user was.
+let lastVideoHref = "/";
+let lastMusicHref = "/music";
+
+export function isMusicPathname(pathname: string): boolean {
+  return pathname === "/music" || pathname.startsWith("/music/");
+}
+
+/** Button placed to the left of the voice assistant that switches between Video and Music spaces. */
+export function ModeSwitchButton({
+  tip = "bottom",
+  className,
+}: {
+  tip?: "bottom" | "right";
+  className?: string;
+}) {
+  const navigate = useNavigate();
+  const { pathname, href } = useLocation();
+  const inMusic = isMusicPathname(pathname);
+
+  useEffect(() => {
+    if (pathname.startsWith("/settings") || pathname.includes("/play/")) return;
+    if (inMusic) lastMusicHref = href;
+    else lastVideoHref = href;
+  }, [href, inMusic, pathname]);
+
+  const label = inMusic ? t("nav.switchToVideo") : t("nav.switchToMusic");
+  return (
+    <Tip label={label} side={tip}>
+      <button
+        type="button"
+        onClick={() => void navigate({ to: inMusic ? lastVideoHref : lastMusicHref })}
+        aria-label={label}
+        data-mode-switch
+        className={className ?? headerButton}
+      >
+        <Icon name={inMusic ? "movies" : "music"} size={18} />
+      </button>
+    </Tip>
+  );
+}
+
 /** The sidebar's panel, expanded or as a rail; onToggle expands or collapses it. */
 export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () => void }) {
+  const { pathname } = useLocation();
+  const inMusic = isMusicPathname(pathname);
   const libraries = useLibraries();
-  const hasOnlineMusic = useMusicDiscovery(discoverLanguage).available;
-  const hasMusic = hasOnlineMusic || libraries.some((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC));
+  const onlineMusic = useMusicDiscovery(discoverLanguage);
+  const hasLocalMusic = libraries.some((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC));
+  const hasMusic = onlineMusic.available || hasLocalMusic;
   const several = libraries.length > 1;
   const discovers = !!useDiscovery(discoverLanguage).server;
   const shortcuts = useShortcutsShown();
-  // The tools are an administrator's.
   const administers = useAdminServers().length > 0;
   const tools = usePrefs().pinned.filter(isTool);
   const pinned = administers ? tools : [];
-  // The place a page was opened from is chosen as its own.
   const link = usePlaceLink();
+
+  const musicServer = onlineMusic.server ?? libraries.find((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC))?.server;
+  const userLib = useOnlineUserLibrary(musicServer, "", discoverLanguage, inMusic && !!musicServer);
+  const myPlaylists = userLib.data?.myPlaylists ?? [];
+  const savedPlaylists = userLib.data?.savedPlaylists ?? [];
+
   return (
     <nav
       aria-label={t("nav.navigation")}
       className="flex h-full flex-col border-r border-border bg-sidebar"
     >
       <div className={`flex h-14 shrink-0 items-center ${rail ? "justify-center" : "justify-between pr-2.5 pl-4"}`}>
-        {!rail && <Wordmark height={22} />}
-        <div className="flex items-center">
+        {!rail && (
+          <Link
+            to={inMusic ? "/music" : "/"}
+            aria-label="Mavio"
+            className="flex items-center gap-2 rounded-lg p-1 transition-opacity hover:opacity-85"
+          >
+            <Mark size={24} />
+          </Link>
+        )}
+        <div className="flex items-center gap-0.5">
+          {!rail && hasMusic && <ModeSwitchButton tip="bottom" className={headerButton} />}
           {!rail && <AssistantButton size={20} tip="bottom" className={headerButton} />}
           <Tip label={rail ? t("nav.expandSidebar") : t("nav.collapseSidebar")} side={rail ? "right" : "bottom"}>
             <button
@@ -54,65 +120,216 @@ export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () =
           </Tip>
         </div>
       </div>
-      <div className={`flex min-h-0 flex-1 flex-col overflow-y-auto pb-2 *:shrink-0 ${rail ? "items-center gap-2 px-2" : "gap-0.5 px-2.5"}`}>
-        {rail ? (
-          <>
-            <NavItem rail to="/search" icon="search" label={t("nav.search")} link={link} />
-            <AssistantButton size={20} tip="right" className={itemClass(true)} />
-          </>
-        ) : (
-          <SearchBox shortcut={shortcuts ? shortcutLabel("search") : undefined} />
-        )}
-        <NavItem rail={rail} to="/" icon="home" label={t("nav.home")} exact link={link} />
-        {hasMusic && <NavItem rail={rail} to="/music" icon="music" label={t("music.title")} link={link} />}
-        {discovers && <NavItem rail={rail} to="/discover" icon="discover" label={t("nav.discover")} link={link} />}
-        {pinned.length > 0 &&
-          (rail ? (
+
+      {inMusic ? (
+        <MusicSidebarBody
+          rail={rail}
+          shortcut={shortcuts ? shortcutLabel("search") : undefined}
+          link={link}
+          hasMusic={hasMusic}
+          musicServerId={musicServer?.id}
+          myPlaylists={myPlaylists}
+          savedPlaylists={savedPlaylists}
+        />
+      ) : (
+        <div className={`flex min-h-0 flex-1 flex-col overflow-y-auto pb-2 *:shrink-0 ${rail ? "items-center gap-2 px-2" : "gap-0.5 px-2.5"}`}>
+          {rail ? (
+            <>
+              {hasMusic && <ModeSwitchButton tip="right" className={itemClass(true)} />}
+              <NavItem rail to="/search" icon="search" label={t("nav.search")} link={link} />
+              <AssistantButton size={20} tip="right" className={itemClass(true)} />
+            </>
+          ) : (
+            <SearchBox shortcut={shortcuts ? shortcutLabel("search") : undefined} />
+          )}
+          <NavItem rail={rail} to="/" icon="home" label={t("nav.home")} exact link={link} />
+          {discovers && <NavItem rail={rail} to="/discover" icon="discover" label={t("nav.discover")} link={link} />}
+          {pinned.length > 0 &&
+            (rail ? (
+              <div className="my-1 h-px w-8 bg-border" />
+            ) : (
+              <div className="px-2.5 pt-4 pb-1 type-caption font-semibold text-text-tertiary">{t("nav.features")}</div>
+            ))}
+          {pinned.map((id) => (
+            <Tip key={id} label={toolLooks[id].title()} side="right" disabled={!rail}>
+              <Link to="/tools/$tool" params={{ tool: id }} {...link(`/tools/${id}`)} aria-label={rail ? toolLooks[id].title() : undefined} className={itemClass(rail)}>
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-md text-white" style={{ background: toolLooks[id].color }}>
+                  <Icon name={toolLooks[id].icon} fill size={15} />
+                </span>
+                {!rail && <span className="truncate">{toolLooks[id].title()}</span>}
+              </Link>
+            </Tip>
+          ))}
+          {rail ? (
             <div className="my-1 h-px w-8 bg-border" />
           ) : (
-            <div className="px-2.5 pt-4 pb-1 type-caption font-semibold text-text-tertiary">{t("nav.features")}</div>
+            <div className="px-2.5 pt-4 pb-1 type-caption font-semibold text-text-tertiary">{t("nav.libraries")}</div>
+          )}
+          {libraries.map(({ server, libraries: list }) => (
+            <div key={server.id} className={`flex flex-col ${rail ? "items-center gap-2" : "gap-0.5"}`}>
+              {several && list.length > 0 && !rail && (
+                <div className="truncate px-2.5 pt-2 pb-0.5 type-caption text-text-tertiary">{server.name}</div>
+              )}
+              {list
+                .filter((l) => l.kind !== LibraryKind.MUSIC)
+                .map((l) => (
+                  <Tip key={l.id} label={several ? `${libraryName(l)} · ${server.name}` : libraryName(l)} side="right" disabled={!rail}>
+                    <Link
+                      to="/s/$serverId/library/$libraryId"
+                      params={{ serverId: server.id, libraryId: l.id }}
+                      {...link(`/s/${server.id}/library/${l.id}`)}
+                      aria-label={rail ? libraryName(l) : undefined}
+                      className={itemClass(rail)}
+                    >
+                      <Icon name={libraryIcon(l.kind)} size={20} className="shrink-0" />
+                      {!rail && <span className="truncate">{libraryName(l)}</span>}
+                    </Link>
+                  </Tip>
+                ))}
+            </div>
           ))}
-        {pinned.map((id) => (
-          <Tip key={id} label={toolLooks[id].title()} side="right" disabled={!rail}>
-            <Link to="/tools/$tool" params={{ tool: id }} {...link(`/tools/${id}`)} aria-label={rail ? toolLooks[id].title() : undefined} className={itemClass(rail)}>
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-md text-white" style={{ background: toolLooks[id].color }}>
-                <Icon name={toolLooks[id].icon} fill size={15} />
-              </span>
-              {!rail && <span className="truncate">{toolLooks[id].title()}</span>}
-            </Link>
-          </Tip>
-        ))}
-        {rail ? (
-          <div className="my-1 h-px w-8 bg-border" />
-        ) : (
-          <div className="px-2.5 pt-4 pb-1 type-caption font-semibold text-text-tertiary">{t("nav.libraries")}</div>
-        )}
-        {libraries.map(({ server, libraries: list }) => (
-          <div key={server.id} className={`flex flex-col ${rail ? "items-center gap-2" : "gap-0.5"}`}>
-            {several && list.length > 0 && !rail && (
-              <div className="truncate px-2.5 pt-2 pb-0.5 type-caption text-text-tertiary">{server.name}</div>
-            )}
-            {list.map((l) => (
-              <Tip key={l.id} label={several ? `${libraryName(l)} · ${server.name}` : libraryName(l)} side="right" disabled={!rail}>
-                <Link
-                  to="/s/$serverId/library/$libraryId"
-                  params={{ serverId: server.id, libraryId: l.id }}
-                  {...link(`/s/${server.id}/library/${l.id}`)}
-                  aria-label={rail ? libraryName(l) : undefined}
-                  className={itemClass(rail)}
-                >
-                  <Icon name={libraryIcon(l.kind)} size={20} className="shrink-0" />
-                  {!rail && <span className="truncate">{libraryName(l)}</span>}
-                </Link>
-              </Tip>
-            ))}
-          </div>
-        ))}
-      </div>
+        </div>
+      )}
+
       <div className={`shrink-0 border-t border-border ${rail ? "flex justify-center py-2" : "p-1.5"}`}>
         <UserButton compact={rail} />
       </div>
     </nav>
+  );
+}
+
+/** Dedicated Music space sidebar with music search, primary sections, and synced playlists. */
+function MusicSidebarBody({
+  rail,
+  shortcut,
+  link,
+  hasMusic,
+  musicServerId,
+  myPlaylists,
+  savedPlaylists,
+}: {
+  rail: boolean;
+  shortcut?: string;
+  link: ReturnType<typeof usePlaceLink>;
+  hasMusic: boolean;
+  musicServerId?: string;
+  myPlaylists: OnlineMusicPlaylist[];
+  savedPlaylists: OnlineMusicPlaylist[];
+}) {
+  const [mineOpen, setMineOpen] = useState(true);
+  const [savedOpen, setSavedOpen] = useState(true);
+
+  return (
+    <div className={`flex min-h-0 flex-1 flex-col overflow-y-auto pb-2 *:shrink-0 ${rail ? "items-center gap-2 px-2" : "gap-0.5 px-2.5"}`}>
+      {rail ? (
+        <>
+          {hasMusic && <ModeSwitchButton tip="right" className={itemClass(true)} />}
+          <NavItem rail to="/music/search" icon="search" label={t("nav.search")} link={link} />
+          <AssistantButton size={20} tip="right" className={itemClass(true)} />
+        </>
+      ) : (
+        <MusicSearchBox shortcut={shortcut} />
+      )}
+
+      <NavItem rail={rail} to="/music" icon="discover" label={t("music.tabExplore")} exact link={link} />
+      <NavItem rail={rail} to="/music/charts" icon="music" label={t("music.chartsHeading")} link={link} />
+      <NavItem rail={rail} to="/music/liked" icon="favorite" label={t("music.likedSongs")} link={link} />
+      <NavItem rail={rail} to="/music/library" icon="playlists" label={t("music.localLibrary")} link={link} />
+
+      {!rail && myPlaylists.length > 0 && (
+        <div className="mt-3 flex flex-col gap-0.5">
+          <button
+            type="button"
+            onClick={() => setMineOpen((v) => !v)}
+            className="flex items-center justify-between px-2.5 py-1 type-caption font-semibold text-text-tertiary hover:text-text-secondary"
+          >
+            <span>{t("music.myPlaylists")}</span>
+            <span className="text-[10px]">{mineOpen ? "▾" : "▸"}</span>
+          </button>
+          {mineOpen &&
+            myPlaylists.slice(0, 14).map((pl) => (
+              <SidebarPlaylistLink key={`${pl.pluginId}:${pl.id}`} playlist={pl} />
+            ))}
+        </div>
+      )}
+
+      {!rail && savedPlaylists.length > 0 && (
+        <div className="mt-3 flex flex-col gap-0.5">
+          <button
+            type="button"
+            onClick={() => setSavedOpen((v) => !v)}
+            className="flex items-center justify-between px-2.5 py-1 type-caption font-semibold text-text-tertiary hover:text-text-secondary"
+          >
+            <span>{t("music.savedPlaylists")}</span>
+            <span className="text-[10px]">{savedOpen ? "▾" : "▸"}</span>
+          </button>
+          {savedOpen &&
+            savedPlaylists.slice(0, 12).map((pl) => (
+              <SidebarPlaylistLink key={`${pl.pluginId}:${pl.id}`} playlist={pl} />
+            ))}
+        </div>
+      )}
+
+      <div className="mt-auto pt-3">
+        <Tip label={t("musicSettings.openSettings")} side="right" disabled={!rail}>
+          <Link
+            to="/settings/$section"
+            params={{ section: "music" }}
+            search={musicServerId ? { server: musicServerId } : {}}
+            aria-label={rail ? t("musicSettings.openSettings") : undefined}
+            className={itemClass(rail)}
+          >
+            <Icon name="settings" size={19} className="shrink-0 text-text-secondary" />
+            {!rail && <span className="truncate text-text-secondary">{t("musicSettings.openSettings")}</span>}
+          </Link>
+        </Tip>
+      </div>
+    </div>
+  );
+}
+
+function SidebarPlaylistLink({ playlist }: { playlist: OnlineMusicPlaylist }) {
+  return (
+    <Link
+      to="/music/playlist/$pluginId/$playlistId"
+      params={{ pluginId: playlist.pluginId, playlistId: playlist.id }}
+      className="flex min-h-8 items-center gap-2 rounded-[9px] px-2 type-footnote text-on-background hover:bg-fill data-[status=active]:bg-fill-selected data-[status=active]:font-semibold"
+    >
+      <Artwork src={playlist.imageUrl || undefined} alt={playlist.name} icon="music" className="size-6 shrink-0 rounded" />
+      <span className="min-w-0 flex-1 truncate">{playlist.name}</span>
+    </Link>
+  );
+}
+
+/** Search field in Music mode: submits directly to /music/search. */
+function MusicSearchBox({ shortcut }: { shortcut?: string }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const q = location.pathname === "/music/search" ? ((location.search as { q?: string }).q ?? "") : "";
+  const [text, setText] = useState(q);
+  useEffect(() => setText(q), [q]);
+  return (
+    <form
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (text.trim()) void navigate({ to: "/music/search", search: { q: text.trim() } });
+      }}
+      className="mb-2 flex h-9 items-center gap-2 rounded-[10px] bg-fill px-2.5 type-callout text-text-tertiary"
+    >
+      <Icon name="search" size={16} />
+      <input
+        data-search-box
+        type="search"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={t("nav.search")}
+        aria-label={t("music.searchPlaceholder")}
+        enterKeyHint="search"
+        className="min-w-0 flex-1 bg-transparent text-on-background outline-none placeholder:text-text-tertiary"
+      />
+      {shortcut && !text && <kbd className="font-sans type-caption">{shortcut}</kbd>}
+    </form>
   );
 }
 
@@ -156,6 +373,8 @@ function itemClass(rail: boolean) {
   }`;
 }
 
+type NavTarget = "/" | "/discover" | "/search" | "/music" | "/music/charts" | "/music/liked" | "/music/library" | "/music/search";
+
 function NavItem({
   rail,
   to,
@@ -165,7 +384,7 @@ function NavItem({
   link,
 }: {
   rail: boolean;
-  to: "/" | "/discover" | "/search" | "/music";
+  to: NavTarget;
   icon: IconName;
   label: string;
   exact?: boolean;

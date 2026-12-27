@@ -5952,26 +5952,102 @@
     <string name="music_shuffle_all">Shuffle</string>
     <!-- Formatted play count. -->
     <string name="music_plays_count">%s plays</string>
-    <!-- Music workspace tab for online charts, discovery, and streaming search. -->
-    <string name="music_tab_explore">Explore</string>
-    <!-- Placeholder for the online music search input. -->
-    <string name="music_search_placeholder">Search songs, artists, or albums online…</string>
+    <!-- Music workspace home tab for discovery, daily picks, playlists, and charts. -->
+    <string name="music_tab_explore">Discover</string>
+    <!-- Placeholder for the music search input. -->
+    <string name="music_search_placeholder">Search songs, artists, albums, or playlists…</string>
     <!-- Filter pill to search across all enabled music platforms. -->
     <string name="music_all_platforms">All Platforms</string>
-    <!-- Section heading for online music charts. -->
-    <string name="music_charts_heading">Charts &amp; Trending</string>
-    <!-- Section heading for online music search results. -->
-    <string name="music_search_results">Online Search Results</string>
+    <!-- Section heading for music charts and stations. -->
+    <string name="music_charts_heading">Charts &amp; Radio</string>
+    <!-- Section heading for music search results. -->
+    <string name="music_search_results">Search Results</string>
     <!-- Empty state for online music search. -->
-    <string name="music_no_online_results">No matching tracks found on connected platforms.</string>
+    <string name="music_no_online_results">No matching music found on connected platforms.</string>
     <!-- Prompt shown in local music tabs when only online music plugins are configured. -->
     <string name="music_no_local_library_title">No local music library yet</string>
     <!-- Guidance for adding a local music library. -->
     <string name="music_no_local_library_detail">You can stream charts and search songs online right now, or add a Music library in Settings to organize local / cloud FLAC &amp; MP3 files.</string>
     <!-- Button to navigate to Libraries settings. -->
     <string name="music_add_library_action">Manage Libraries</string>
-    <!-- Home screen shelf title for featured music tracks. -->
+    <!-- Featured music tracks heading. -->
     <string name="music_home_trending">Music Picks</string>
     <!-- Transient status while resolving an online track stream. -->
     <string name="music_resolving_stream">Loading stream…</string>
+    <!-- Tooltip and aria-label for switching the shell from video mode to music mode. -->
+    <string name="nav_switch_to_music">Switch to Music</string>
+    <!-- Tooltip and aria-label for switching the shell from music mode back to video mode. -->
+    <string name="nav_switch_to_video">Switch to Video</string>
+    <!-- Hero card title for daily recommended tracks. -->
+    <string name="music_daily_picks">Daily Picks</string>
+    <!-- Subtitle on the Daily Picks card and page. -->
+    <string name="music_daily_subtitle">Curated for your taste, refreshed daily</string>
+    <!-- Shelf heading for recommended streaming playlists. -->
+    <string name="music_recommended_playlists">Featured Playlists</string>
+    <!-- Shelf heading for newly released albums. -->
+    <string name="music_new_albums">New Albums</string>
+    <!-- Heading for streaming radio stations. -->
+    <string name="music_stations">Radio &amp; Personal FM</string>
+    <!-- Sidebar item and page title for liked/hearted songs. -->
+    <string name="music_liked_songs">Liked Songs</string>
+    <!-- Sidebar section for the user's own playlists and Flows. -->
+    <string name="music_my_playlists">My Playlists</string>
+    <!-- Sidebar section for saved third-party playlists. -->
+    <string name="music_saved_playlists">Saved Playlists</string>
+    <!-- Section for saved albums. -->
+    <string name="music_saved_albums">Saved Albums</string>
+    <!-- Sidebar item for local/cloud music libraries. -->
+    <string name="music_local_library">Local Library</string>
+    <!-- Tab title for song comments in Now Playing. -->
+    <string name="music_comments">Comments</string>
+    <!-- Heading for top liked track comments. -->
+    <string name="music_hot_comments">Hot Comments</string>
+    <!-- Empty state for track comments. -->
+    <string name="music_no_comments">No comments available for this track.</string>
+    <!-- Classic smooth-scrolling lyric stage style. -->
+    <string name="music_stage_flow">Flow</string>
+    <!-- Staggered springing lyric stage style. -->
+    <string name="music_stage_steps">Steps</string>
+    <!-- Editorial tilted large-type lyric stage style. -->
+    <string name="music_stage_tilt">Tilt</string>
+    <!-- Button to follow an artist. -->
+    <string name="music_follow">Follow</string>
+    <!-- State when already following an artist. -->
+    <string name="music_following">Following</string>
+    <!-- Button to save an album or playlist. -->
+    <string name="music_save">Save</string>
+    <!-- State when an album or playlist is saved. -->
+    <string name="music_saved">Saved</string>
+    <!-- Short badge indicating a track is matched in the local/cloud library. -->
+    <string name="music_local_lossless">Local</string>
+    <!-- Music search tab showing all result categories. -->
+    <string name="music_search_all">All</string>
+    <!-- Music search tab for songs. -->
+    <string name="music_search_tracks">Songs</string>
+    <!-- Music search tab for albums. -->
+    <string name="music_search_albums">Albums</string>
+    <!-- Music search tab for artists. -->
+    <string name="music_search_artists">Artists</string>
+    <!-- Music search tab for playlists. -->
+    <string name="music_search_playlists">Playlists</string>
+    <!-- Artist page tab for popular tracks. -->
+    <string name="music_top_songs">Top Songs</string>
+    <!-- Artist page tab for albums. -->
+    <string name="music_albums">Albums</string>
+    <!-- Formatted track count. -->
+    <string name="music_songs_count">%s songs</string>
+    <!-- Aria-label for heart/like button. -->
+    <string name="music_like">Like</string>
+    <!-- Aria-label for un-heart button. -->
+    <string name="music_unlike">Unlike</string>
+    <!-- Hint shown on Liked Songs when no music account is signed in. -->
+    <string name="music_sign_in_sync_hint">Link your music platform accounts in Music Settings to sync liked songs, daily picks, and personal playlists.</string>
+    <!-- Automatic streaming quality label. -->
+    <string name="music_quality_auto">Auto</string>
+    <!-- High quality 320kbps label. -->
+    <string name="music_quality_high">HQ 320k</string>
+    <!-- Lossless FLAC quality label. -->
+    <string name="music_quality_lossless">FLAC</string>
+    <!-- Hi-Res lossless quality label. -->
+    <string name="music_quality_hi_res">Hi-Res</string>
 </resources>

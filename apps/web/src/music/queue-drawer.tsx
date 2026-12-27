@@ -216,15 +216,19 @@ export function QueueDrawer() {
   );
 }
 
-/** Shared live karaoke lyrics view (supports word cues, translations, and romanization). */
+export type LyricStageStyle = "flow" | "steps" | "tilt";
+
+/** Shared live karaoke lyrics view (supports Flow / Steps / Tilt stage styles, word cues, translations, and romanization). */
 export function DrawerLyrics({
   positionMs,
   onSeek,
   large = false,
+  stageStyle = "flow",
 }: {
   positionMs: number;
   onSeek: (ms: number) => void;
   large?: boolean;
+  stageStyle?: LyricStageStyle;
 }) {
   const { server, current, onlineMeta, resolving } = useMusicPlayer();
   const mp = usePrefs().music;
@@ -260,13 +264,27 @@ export function DrawerLyrics({
         : "type-body";
 
   return (
-    <div className="flex-1 space-y-3 overflow-y-auto px-5 py-6">
+    <div className={`flex-1 overflow-y-auto px-5 py-6 ${stageStyle === "tilt" ? "space-y-5" : "space-y-3"}`}>
       {lines.map((line, i) => {
         const isActive = i === activeIdx;
         const startMs = line.start ? durationMs(line.start) : undefined;
         const sungLen = isActive ? lyricSungLength(line, positionMs) : 0;
         const hasCues = mp.karaokeHighlight && isActive && line.cues.length > 0;
         const ext = line as { translation?: string; romanization?: string };
+        const stageTransform =
+          stageStyle === "steps"
+            ? isActive
+              ? "translate-x-2 scale-[1.03]"
+              : i % 2 === 1
+                ? "translate-x-4"
+                : ""
+            : stageStyle === "tilt"
+              ? isActive
+                ? "-rotate-1 scale-[1.06] tracking-tight"
+                : "opacity-35"
+              : isActive
+                ? "scale-[1.01]"
+                : "";
         return (
           <button
             key={i}
@@ -274,9 +292,9 @@ export function DrawerLyrics({
             type="button"
             disabled={startMs === undefined}
             onClick={() => startMs !== undefined && onSeek(startMs)}
-            className={`block w-full text-left transition-all ${sizeClass} ${
+            className={`block w-full origin-left text-left transition-all duration-300 ${sizeClass} ${stageTransform} ${
               isActive
-                ? "scale-[1.01] font-bold opacity-100"
+                ? "font-bold opacity-100"
                 : i < activeIdx
                   ? "opacity-45 hover:opacity-80"
                   : "opacity-65 hover:opacity-95"

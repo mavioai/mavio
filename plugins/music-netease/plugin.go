@@ -49,6 +49,7 @@ func init() {
 	pluginv1connect.RegisterLyricsProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterMediaSourceProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterAccountLinkServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterMusicPlatformServiceHandler(guest.Server(), p)
 }
 
 type config struct {

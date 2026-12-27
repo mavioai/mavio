@@ -53,6 +53,7 @@ func init() {
 	pluginv1connect.RegisterLyricsProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterMediaSourceProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterAccountLinkServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterMusicPlatformServiceHandler(guest.Server(), p)
 }
 
 type config struct {
@@ -128,16 +129,19 @@ func (p *plugin) postMusicu(ctx context.Context, body map[string]any) ([]byte, e
 }
 
 type qqSong struct {
+	ID       int64  `json:"id"`
 	MID      string `json:"mid"`
 	Title    string `json:"title"`
 	Name     string `json:"name"`
 	Interval int    `json:"interval"`
 	TimePub  string `json:"time_public"`
 	Singer   []struct {
+		ID   int64  `json:"id"`
 		MID  string `json:"mid"`
 		Name string `json:"name"`
 	} `json:"singer"`
 	Album struct {
+		ID   int64  `json:"id"`
 		MID  string `json:"mid"`
 		Name string `json:"name"`
 	} `json:"album"`
