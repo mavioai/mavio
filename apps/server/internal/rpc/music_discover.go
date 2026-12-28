@@ -79,6 +79,7 @@ type MusicDiscoverService struct {
 	activeUserGrant   map[string]string             // userKey -> active play grant token
 	prefetchUserGrant map[string]string             // userKey -> next-track prefetch grant token
 	caps              map[string]cachedPluginCaps
+	tints             map[string]coverRGB
 }
 
 var _ musicv1connect.MusicDiscoverServiceHandler = (*MusicDiscoverService)(nil)

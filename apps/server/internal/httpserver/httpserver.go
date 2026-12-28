@@ -445,6 +445,7 @@ func Handler(opts Options) (http.Handler, error) {
 	// can stream with Range requests and CORS without custom headers.
 	mux.Handle("GET "+rpc.MusicStreamPrefix+"{token}", musicDiscover.StreamHandler())
 	mux.Handle("HEAD "+rpc.MusicStreamPrefix+"{token}", musicDiscover.StreamHandler())
+	mux.Handle("GET "+rpc.MusicCoverTintPath, musicDiscover.CoverTintHandler())
 	mux.Handle("/plugins/{id}/", pluginRoutes(authn, opts.PluginRoutes))
 	if opts.Dev {
 		mux.Handle("GET /dev/", devplayer.Handler())
