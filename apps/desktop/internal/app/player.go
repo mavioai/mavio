@@ -1067,9 +1067,10 @@ func (a *App) playerView(p *player) {
 		if hiding {
 			ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Right(0), mygostyle.Bottom(0), mygostyle.Background(black)).PassThrough(true)
 		}
+		pal := a.playerPaletteOf(p)
 		if (p.playback == nil || p.loading) && p.err == nil || p.state.Buffering && !p.seek.pending || hiding {
 			ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Right(0), mygostyle.Bottom(0), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).PassThrough(true).Children(func() {
-				ui.Spinner().Style(mygostyle.Width(48), mygostyle.Height(48), mygostyle.TextColor(mygostyle.RGBA(255, 255, 255, 0.7)))
+				ui.Spinner().Style(mygostyle.Width(48), mygostyle.Height(48), mygostyle.TextColor(pal.spinner))
 			})
 		}
 		// Keyed, the controls keep their state, as their fade and the
@@ -1096,7 +1097,7 @@ func (a *App) playerView(p *player) {
 			}
 			a.liftSubtitles(p, lift)
 			if opacity, ok := noticeOpacity(p.notice, noticeTime); ok {
-				playerNoticeView(p.notice).Style(mygostyle.Opacity(opacity))
+				playerNoticeView(p.notice, pal).Style(mygostyle.Opacity(opacity))
 			}
 		}
 		if p.err != nil {
@@ -1108,16 +1109,15 @@ func (a *App) playerView(p *player) {
 // playerNoticeView builds a notice at the picture's top leading corner, as
 // the web UI's and the Mac app's: its icon and text, and its level as a
 // bar after them.
-func playerNoticeView(n playerNotice) ui.Element {
-	white := mygostyle.RGB(255, 255, 255)
-	return ui.Row().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(80), mygostyle.Left(20), mygostyle.Padding(8, 16, 8, 14), mygostyle.Gap(12), mygostyle.Radius(10), mygostyle.Align(mygostyle.Center), mygostyle.Background(mygostyle.RGBA(0, 0, 0, 0.6))).PassThrough(true).Children(func() {
-		ui.Icon(style.Icon(n.icon, true)).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.TextColor(white))
-		style.Text(ui.Text(n.text), style.Type().Headline).Style(mygostyle.FontWeight(600), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(white), mygostyle.SingleLine(true))
+func playerNoticeView(n playerNotice, pal playerPalette) ui.Element {
+	return ui.Row().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(80), mygostyle.Left(20), mygostyle.Padding(8, 16, 8, 14), mygostyle.Gap(12), mygostyle.Radius(10), mygostyle.Align(mygostyle.Center), mygostyle.Background(pal.glass), mygostyle.BorderWidth(1), mygostyle.BorderColor(pal.glassBorder)).PassThrough(true).Children(func() {
+		ui.Icon(style.Icon(n.icon, true)).Style(mygostyle.Width(18), mygostyle.Height(18), mygostyle.TextColor(pal.inkSecondary))
+		style.Text(ui.Text(n.text), style.Type().Headline).Style(mygostyle.FontWeight(600), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(pal.inkPrimary), mygostyle.SingleLine(true))
 		if n.level >= 0 {
 			level := float32(min(n.level, 1))
 			ui.Box().Style(mygostyle.Width(100), mygostyle.Height(6)).Draw(func(pt *ui.Painter, r ui.Rect) {
-				pt.Fill(r, white.Alpha(0.3), 3)
-				pt.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * level, H: r.H}, white, 3)
+				pt.Fill(r, pal.trackBg, 3)
+				pt.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * level, H: r.H}, pal.trackPlayed, 3)
 			})
 		}
 	})
@@ -1187,19 +1187,18 @@ func boolf(b bool) float32 {
 }
 
 // playerButton builds a round button of the controller.
-func playerButton(icon, label string, fill, active bool, size float32) ui.Element {
-	white := mygostyle.RGB(255, 255, 255)
+func playerButton(pal playerPalette, icon, label string, fill, active bool, size float32) ui.Element {
 	attrs := []mygostyle.Attr{
 		mygostyle.Width(size),
 		mygostyle.Height(size),
 		mygostyle.Radius(size / 2),
 		mygostyle.Align(mygostyle.Center),
 		mygostyle.Justify(mygostyle.Center),
-		mygostyle.Hover(mygostyle.Background(white.Alpha(0.15))),
+		mygostyle.Hover(mygostyle.Background(pal.tileHover)),
 		mygostyle.Pressed(mygostyle.Opacity(0.8)),
 	}
 	if active {
-		attrs = append(attrs, mygostyle.Background(white.Alpha(0.2)))
+		attrs = append(attrs, mygostyle.Background(pal.selectedSurface))
 	}
 	b := ui.ButtonBase().Style(attrs...).Label(label).Tooltip(label)
 	iconSize := float32(22)
@@ -1207,7 +1206,7 @@ func playerButton(icon, label string, fill, active bool, size float32) ui.Elemen
 		iconSize = 30
 	}
 	b.Children(func() {
-		ui.Icon(style.Icon(icon, fill)).Style(mygostyle.Width(iconSize), mygostyle.Height(iconSize), mygostyle.TextColor(white))
+		ui.Icon(style.Icon(icon, fill)).Style(mygostyle.Width(iconSize), mygostyle.Height(iconSize), mygostyle.TextColor(pal.inkPrimary))
 	})
 	return b
 }
@@ -1215,7 +1214,7 @@ func playerButton(icon, label string, fill, active bool, size float32) ui.Elemen
 // playerTopBar builds the title and, in the app's window, the way back;
 // a window of the player's closes as windows do. It drags the window.
 func (a *App) playerTopBar(p *player) {
-	white := mygostyle.RGB(255, 255, 255)
+	pal := a.playerPaletteOf(p)
 	card := p.details.value.GetCard()
 	bar := ui.Row().Style(
 		mygostyle.Position(mygostyle.Absolute),
@@ -1225,20 +1224,20 @@ func (a *App) playerTopBar(p *player) {
 		mygostyle.Gap(12),
 		mygostyle.Align(mygostyle.Center),
 		mygostyle.Padding(28, 20, 48),
-		ui.GradientFill(ui.LinearGradient{Angle: 180, From: mygostyle.RGBA(0, 0, 0, 0.75), To: mygostyle.RGBA(0, 0, 0, 0)}),
+		ui.GradientFill(ui.LinearGradient{Angle: 180, From: pal.scrimBottom.Alpha(0.8), To: mygostyle.RGBA(0, 0, 0, 0)}),
 	).DragWindow()
 
 	bar.Children(func() {
 		if p.win == nil {
-			playerButton("back", style.T("player.back"), false, false, 44).OnClick(a.act(func() {
+			playerButton(pal, "back", style.T("player.back"), false, false, 44).OnClick(a.act(func() {
 				a.closePlayer(p, true)
 			}))
 		}
 		ui.Column().Style(mygostyle.MinWidth(0), mygostyle.Grow(1)).Children(func() {
 			if card.GetKind() == capiv1.CardKind_CARD_KIND_EPISODE && card.GetSubtitle() != "" {
-				style.Text(ui.Text(card.GetSubtitle()), style.Type().Footnote).Style(mygostyle.TextColor(white.Alpha(0.7)), mygostyle.SingleLine(true))
+				style.Text(ui.Text(card.GetSubtitle()), style.Type().Footnote).Style(mygostyle.TextColor(pal.inkSecondary), ui.TextShadow(0, 2, 8, pal.shadowColor), mygostyle.SingleLine(true))
 			}
-			style.Text(ui.Text(headerTitle(p.details.value)), style.Type().Title3).Style(mygostyle.FontWeight(600), mygostyle.TextColor(white), mygostyle.SingleLine(true))
+			style.Text(ui.Text(headerTitle(p.details.value)), style.Type().Title3).Style(mygostyle.FontWeight(600), mygostyle.TextColor(pal.inkPrimary), ui.TextShadow(0, 2, 8, pal.shadowColor), mygostyle.SingleLine(true))
 		})
 	})
 }
@@ -1248,7 +1247,7 @@ func (a *App) playerTopBar(p *player) {
 // them.
 func (a *App) playerBottomBar(p *player) float32 {
 	c := ui.Current()
-	white := mygostyle.RGB(255, 255, 255)
+	pal := a.playerPaletteOf(p)
 	total := p.state.Duration
 	if total == 0 {
 		total = time.Duration(p.details.value.GetCard().GetRuntimeMs()) * time.Millisecond
@@ -1263,7 +1262,7 @@ func (a *App) playerBottomBar(p *player) float32 {
 		mygostyle.Gap(8),
 		mygostyle.Padding(fade, 20, 16),
 		ui.GradientFill(ui.LinearGradient{Angle: 0, Stops: []ui.GradientStop{
-			{At: 0, Color: mygostyle.RGBA(0, 0, 0, 0.85)}, {At: 0.5, Color: mygostyle.RGBA(0, 0, 0, 0.4)}, {At: 1, Color: mygostyle.RGBA(0, 0, 0, 0)},
+			{At: 0, Color: pal.scrimBottom}, {At: 0.5, Color: pal.scrimMid}, {At: 1, Color: mygostyle.RGBA(0, 0, 0, 0)},
 		}}),
 	)
 	bar.OnScroll(func(ev ui.ScrollEvent) bool {
@@ -1276,7 +1275,7 @@ func (a *App) playerBottomBar(p *player) float32 {
 		// scrubber, as the Mac app's.
 		ui.Row().Style(mygostyle.Gap(12), mygostyle.Align(mygostyle.Center)).Children(func() {
 			times := func(s string) {
-				style.Text(ui.Text(s), style.Type().Footnote).Style(mygostyle.TextColor(white.Alpha(0.85)), mygostyle.FontFeatures("tnum"), mygostyle.SingleLine(true))
+				style.Text(ui.Text(s), style.Type().Footnote).Style(mygostyle.TextColor(pal.inkSecondary), mygostyle.FontFeatures("tnum"), ui.TextShadow(0, 2, 8, pal.shadowColor), mygostyle.SingleLine(true))
 			}
 			times(clock(p.state.Position))
 			ui.Box().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() { a.scrubber(p, total) })
@@ -1290,25 +1289,25 @@ func (a *App) playerBottomBar(p *player) float32 {
 			if p.state.Paused {
 				label, icon = style.T("player.play"), "play"
 			}
-			playerButton(icon, label, true, false, 48).OnClick(a.act(func() {
+			playerButton(pal, icon, label, true, false, 48).OnClick(a.act(func() {
 				a.togglePause(p)
 			}))
 			label, icon = style.T("player.mute"), "volume"
 			if p.state.Muted {
 				label, icon = style.T("player.unmute"), "mute"
 			}
-			playerButton(icon, label, false, false, 44).OnClick(a.act(func() {
+			playerButton(pal, icon, label, false, false, 44).OnClick(a.act(func() {
 				a.toggleMute(c.Now(), p)
 			}))
 			a.volumeSlider(p)
 			if len(p.next) > 0 {
-				playerButton("next", style.T("player.nextEpisode"), true, false, 44).OnClick(a.act(func() {
+				playerButton(pal, "next", style.T("player.nextEpisode"), true, false, 44).OnClick(a.act(func() {
 					a.playNext(p)
 				}))
 			}
 			ui.Spacer()
 			if a.assistantOn() {
-				b := playerButton("microphone", style.T("assistant.title"), a.assistant.open, false, 44)
+				b := playerButton(pal, "microphone", style.T("assistant.title"), a.assistant.open, false, 44)
 				if a.voiceOn() {
 					a.voicePress(b, "player-button", p.win)
 				} else {
@@ -1329,7 +1328,7 @@ func (a *App) playerBottomBar(p *player) float32 {
 			if a.isFullScreen(p) {
 				icon = "exitFullScreen"
 			}
-			playerButton(icon, style.T("player.fullScreen"), false, false, 44).OnClick(a.act(func() {
+			playerButton(pal, icon, style.T("player.fullScreen"), false, false, 44).OnClick(a.act(func() {
 				a.toggleFullScreen(p)
 			}))
 		})
@@ -1351,7 +1350,7 @@ func (a *App) playerBottomBar(p *player) float32 {
 
 // volumeSlider builds the slider of the volume beside the mute button.
 func (a *App) volumeSlider(p *player) {
-	white := mygostyle.RGB(255, 255, 255)
+	pal := a.playerPaletteOf(p)
 	p.volumeValue = float64(p.volume)
 	if p.state.Muted {
 		p.volumeValue = 0
@@ -1373,10 +1372,10 @@ func (a *App) volumeSlider(p *player) {
 		x0, w := r.X+6, r.W-12
 		y := r.Y + (r.H-h)/2
 		at := w * float32(volSig.Peek()/100)
-		pt.Fill(ui.Rect{X: x0, Y: y, W: w, H: h}, white.Alpha(0.3), h/2)
-		pt.Fill(ui.Rect{X: x0, Y: y, W: at, H: h}, white, h/2)
+		pt.Fill(ui.Rect{X: x0, Y: y, W: w, H: h}, pal.trackBg, h/2)
+		pt.Fill(ui.Rect{X: x0, Y: y, W: at, H: h}, pal.trackPlayed, h/2)
 		if hovered || held {
-			pt.Fill(ui.Rect{X: x0 + at - 6, Y: r.Y + r.H/2 - 6, W: 12, H: 12}, white, 6)
+			pt.Fill(ui.Rect{X: x0 + at - 6, Y: r.Y + r.H/2 - 6, W: 12, H: 12}, pal.scrubberThumb, 6)
 		}
 	})
 }
@@ -1385,7 +1384,7 @@ func (a *App) volumeSlider(p *player) {
 // pointer, marked where the chapters start, and over the time under the
 // pointer, as the Mac app's, its thumbnail, its chapter and the time.
 func (a *App) scrubber(p *player, total time.Duration) {
-	white := mygostyle.RGB(255, 255, 255)
+	pal := a.playerPaletteOf(p)
 	hi := max(total.Seconds(), 1)
 	chapters := p.source().GetChapters()
 	if !p.scrubbing {
@@ -1444,14 +1443,15 @@ func (a *App) scrubber(p *player, total time.Duration) {
 			pt.Clip(ui.Rect{X: x0, Y: y, W: w, H: h}, h/2, func() {
 				for i := 0; i+1 < len(cuts); i += 2 {
 					from, to := cuts[i], cuts[i+1]
-					pt.Fill(ui.Rect{X: from, Y: y, W: to - from, H: h}, white.Alpha(0.3), 0)
+					pt.Fill(ui.Rect{X: from, Y: y, W: to - from, H: h}, pal.trackBg, 0)
 					if fill := min(to, x0+at); fill > from {
-						pt.Fill(ui.Rect{X: from, Y: y, W: fill - from, H: h}, white, 0)
+						pt.Fill(ui.Rect{X: from, Y: y, W: fill - from, H: h}, pal.trackPlayed, 0)
 					}
 				}
 			})
 			if active {
-				pt.Fill(ui.Rect{X: x0 + at - 7, Y: r.Y + r.H/2 - 7, W: 14, H: 14}, white, 7)
+				pt.Fill(ui.Rect{X: x0 + at - 8, Y: r.Y + r.H/2 - 8, W: 16, H: 16}, mygostyle.RGBA(0, 0, 0, 0.45), 8)
+				pt.Fill(ui.Rect{X: x0 + at - 6, Y: r.Y + r.H/2 - 6, W: 12, H: 12}, pal.scrubberThumb, 6)
 			}
 		})
 		ui.Show(func() bool { return (hovered.Get() || p.scrubbing) && total > 0 }, func() {
@@ -1472,9 +1472,9 @@ func (a *App) scrubber(p *player, total time.Duration) {
 				ui.Column().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Bottom(24), mygostyle.Left(left), mygostyle.Width(thumbWidth), mygostyle.Gap(4), mygostyle.Align(mygostyle.Center)).PassThrough(true).Children(func() {
 					a.trickplayThumbnail(p, at)
 					if name := chapterAt(chapters, at); name != "" {
-						style.Text(ui.Text(name), style.Type().Footnote).Style(mygostyle.FontWeight(600), mygostyle.TextColor(white), mygostyle.SingleLine(true), mygostyle.MaxWidth(thumbWidth))
+						style.Text(ui.Text(name), style.Type().Footnote).Style(mygostyle.FontWeight(600), mygostyle.TextColor(pal.inkPrimary), ui.TextShadow(0, 2, 8, pal.shadowColor), mygostyle.SingleLine(true), mygostyle.MaxWidth(thumbWidth))
 					}
-					style.Text(ui.Text(clock(at)), style.Type().Footnote).Style(mygostyle.FontWeight(600), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(white), mygostyle.SingleLine(true))
+					style.Text(ui.Text(clock(at)), style.Type().Footnote).Style(mygostyle.FontWeight(600), mygostyle.FontFeatures("tnum"), mygostyle.TextColor(pal.inkPrimary), ui.TextShadow(0, 2, 8, pal.shadowColor), mygostyle.SingleLine(true))
 				})
 			})
 		})
@@ -1530,7 +1530,8 @@ func (a *App) trickplayFrame(p *player, at time.Duration, width float32) (ui.Ele
 	per := cols * rows
 	bitmap := a.opts.Images.Get(fmt.Sprintf("%s/%d.jpg", t.GetUrl(), index/per), 0, 0)
 	height := width * float32(t.GetHeight()) / float32(t.GetWidth())
-	box := ui.Box().Style(mygostyle.Width(width), mygostyle.Height(height), mygostyle.Radius(6), mygostyle.Overflow(mygostyle.Clip), mygostyle.Background(mygostyle.RGB(0, 0, 0)), mygostyle.BorderWidth(1), mygostyle.BorderColor(mygostyle.RGBA(255, 255, 255, 0.3)))
+	pal := a.playerPaletteOf(p)
+	box := ui.Box().Style(mygostyle.Width(width), mygostyle.Height(height), mygostyle.Radius(6), mygostyle.Overflow(mygostyle.Clip), mygostyle.Background(mygostyle.RGB(0, 0, 0)), mygostyle.BorderWidth(1), mygostyle.BorderColor(pal.badgeBorder))
 	if bitmap == nil {
 		return box, true
 	}
@@ -1617,21 +1618,21 @@ func (a *App) chooseQuality(p *player, q quality) {
 
 // playerError builds why the item cannot play, with the way back.
 func (a *App) playerError(p *player) {
-	white := mygostyle.RGB(255, 255, 255)
+	pal := a.playerPaletteOf(p)
 	ui.Column().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Right(0), mygostyle.Bottom(0), mygostyle.Background(mygostyle.RGBA(0, 0, 0, 0.7)), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center), mygostyle.Gap(12), mygostyle.Padding(24)).Children(func() {
-		ui.Icon(style.Icon("error", false)).Style(mygostyle.Width(48), mygostyle.Height(48), mygostyle.TextColor(white.Alpha(0.7)))
-		style.Text(ui.Text(errorMessage(p.err)), style.Type().Body).Style(mygostyle.TextColor(white), mygostyle.TextAlign(mygostyle.Center), mygostyle.MaxWidth(420))
+		ui.Icon(style.Icon("error", false)).Style(mygostyle.Width(48), mygostyle.Height(48), mygostyle.TextColor(pal.inkSecondary))
+		style.Text(ui.Text(errorMessage(p.err)), style.Type().Body).Style(mygostyle.TextColor(pal.inkPrimary), mygostyle.TextAlign(mygostyle.Center), mygostyle.MaxWidth(420))
 		b := ui.ButtonBase().Style(
 			mygostyle.Height(36),
 			mygostyle.Padding(0, 16),
 			mygostyle.Radius(10),
 			mygostyle.Align(mygostyle.Center),
 			mygostyle.Justify(mygostyle.Center),
-			mygostyle.Background(white.Alpha(0.15)),
-			mygostyle.Hover(mygostyle.Background(white.Alpha(0.25))),
+			mygostyle.Background(pal.selectedSurface),
+			mygostyle.Hover(mygostyle.Background(pal.tileHover)),
 		).Label(style.T("player.back"))
 		b.Children(func() {
-			style.Text(ui.Text(style.T("player.back")), style.Type().Headline).Style(mygostyle.TextColor(white))
+			style.Text(ui.Text(style.T("player.back")), style.Type().Headline).Style(mygostyle.TextColor(pal.inkPrimary))
 		})
 		b.OnClick(a.act(func() {
 			a.closePlayer(p, true)
@@ -1644,7 +1645,7 @@ func (a *App) playerError(p *player) {
 // items, and close closes it. The press outside that closes it does not go
 // on to the picture.
 func (a *App) rowMenu(p *player, which rowMenu, icon string, fill bool, label string, items func(close func())) {
-	b := playerButton(icon, label, fill, p.menu == which, 44).Key(key("rowmenu", int(which)))
+	b := playerButton(a.playerPaletteOf(p), icon, label, fill, p.menu == which, 44).Key(key("rowmenu", int(which)))
 	b.OnClick(a.act(func() {
 		p.input = ui.Current().Now()
 		if p.menu == which {
