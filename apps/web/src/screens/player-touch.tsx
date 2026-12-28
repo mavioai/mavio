@@ -224,8 +224,8 @@ export function TouchSurface({
           {shown.kind === "held" && <FastForwarding />}
           {shown.kind === "level" && (
             <Indicator icon={shown.icon}>
-              <span className="block h-1 w-[120px] overflow-hidden rounded-full bg-white/25">
-                <span className="block h-full bg-white" style={{ width: `${shown.value * 100}%` }} />
+              <span className="block h-1 w-[120px] overflow-hidden rounded-full bg-[var(--player-track-bg)]">
+                <span className="block h-full bg-[var(--player-track-played)]" style={{ width: `${shown.value * 100}%` }} />
               </span>
             </Indicator>
           )}
@@ -238,7 +238,7 @@ export function TouchSurface({
 /** What the player shows at its top for a while: an icon beside its content, in dark glass. */
 function Indicator({ icon, children }: { icon?: IconName; children: ReactNode }) {
   return (
-    <div role="status" className="flex h-10 items-center gap-3 rounded-full bg-black/60 px-4 type-callout font-semibold text-white backdrop-blur-xl">
+    <div role="status" className="flex h-10 items-center gap-3 rounded-full border border-[var(--player-glass-border)] bg-[var(--player-glass)] px-4 type-callout font-semibold text-[var(--player-ink-primary)] backdrop-blur-xl">
       {icon && <Icon name={icon} fill size={18} />}
       {children}
     </div>
@@ -257,7 +257,7 @@ function FastForwarding() {
       <span className="flex items-center">
         {[0, 1, 2].map((i) => (
           <svg key={i} width="10" height="12" viewBox="0 0 10 12" className={i > 0 ? "-ml-0.5" : ""} aria-hidden>
-            <path d="M0 0 L10 6 L0 12 Z" fill="white" fillOpacity={i === lit ? 1 : 0.35} />
+            <path d="M0 0 L10 6 L0 12 Z" fill="currentColor" fillOpacity={i === lit ? 1 : 0.35} />
           </svg>
         ))}
       </span>
@@ -273,7 +273,7 @@ export function SideButton({ icon, fill, label, onClick }: { icon: IconName; fil
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="pointer-events-auto flex size-11 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-xl"
+      className="pointer-events-auto flex size-11 items-center justify-center rounded-full border border-[var(--player-glass-border)] bg-[var(--player-glass)] text-[var(--player-ink-primary)] backdrop-blur-xl"
     >
       <Icon name={icon} fill={fill} size={22} />
     </button>
@@ -284,10 +284,10 @@ export function SideButton({ icon, fill, label, onClick }: { icon: IconName; fil
 export function Resumed({ at, onStart, className }: { at: number; onStart: () => void; className: string }) {
   return (
     <div className={`pointer-events-none absolute inset-x-0 flex justify-center ${className}`}>
-      <div role="status" className="pointer-events-auto flex h-10 items-center gap-3 rounded-full bg-black/60 px-4 type-footnote text-white backdrop-blur-xl">
+      <div role="status" className="pointer-events-auto flex h-10 items-center gap-3 rounded-full border border-[var(--player-glass-border)] bg-[var(--player-glass)] px-4 type-footnote text-[var(--player-ink-secondary)] backdrop-blur-xl">
         <span className="tabular-nums">{t("player.resumedFrom", { time: hms(at) })}</span>
-        <span className="h-4 w-px bg-white/30" />
-        <button type="button" onClick={onStart} className="font-semibold hover:underline">
+        <span className="h-4 w-px bg-[var(--player-glass-border)]" />
+        <button type="button" onClick={onStart} className="font-semibold text-[var(--player-accent)] hover:underline">
           {t("item.fromStart")}
         </button>
       </div>

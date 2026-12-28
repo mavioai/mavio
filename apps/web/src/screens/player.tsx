@@ -48,6 +48,7 @@ import { Menu, MenuChoice, MenuFact, MenuItem, MenuLabel, MenuOption, MenuSepara
 import { Tip } from "../controls/tooltip.tsx";
 import { useServerEvents } from "../events.tsx";
 import { locale, t } from "../i18n.ts";
+import { rangeOf } from "./media-badges.ts";
 import { Icon, type IconName } from "../icon.tsx";
 import { prefs, type Quality, qualities, qualityBitrate, setPrefs, usePrefs } from "../prefs.ts";
 import { playQueueAt, usePlayQueue } from "../queue.ts";
@@ -1031,7 +1032,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
       }}
       trigger={
         <Tip label={label}>
-          <button type="button" aria-label={label} className={`${playerButton} ${menu === which ? "bg-white/20" : ""}`}>
+          <button type="button" aria-label={label} className={`${playerButton} ${menu === which ? "bg-[var(--player-selected-surface)]" : ""}`}>
             {icon}
           </button>
         </Tip>
@@ -1041,13 +1042,17 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
     </Menu>
   );
 
+  const isHdr = Boolean(info && info.info.method !== PlayMethod.TRANSCODE && rangeOf(source));
+
   // Dark in either theme, as the Mac app's player, its menus with it.
   return (
     <div
       ref={shell}
       data-theme="dark"
+      data-player=""
+      data-player-hdr={isHdr ? "true" : undefined}
       data-tv-player={tv || undefined}
-      className={`fixed inset-0 bg-black text-white select-none ${shown ? "" : "cursor-none"}`}
+      className={`fixed inset-0 bg-black text-[var(--player-ink-primary)] select-none ${shown ? "" : "cursor-none"}`}
       // A touch screen's taps show and hide the controls, which a touch
       // while they show keeps up; its browser's mouse events are taps'.
       onMouseMove={touch ? undefined : poke}
@@ -1134,7 +1139,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
 
       {pip.host && (
         <>
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/60">
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 text-[var(--player-ink-muted)]">
             <Icon name="pictureInPicture" size={48} />
             <span className="type-callout">{t("player.pictureInPicture")}</span>
           </div>
@@ -1186,13 +1191,13 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
         <div
           key={notice.key}
           role="status"
-          className="pointer-events-none absolute top-20 left-5 flex animate-[notice_1.5s_ease-out_forwards] items-center gap-3 rounded-[10px] bg-black/60 py-2 pr-4 pl-3.5"
+          className="pointer-events-none absolute top-20 left-5 flex animate-[notice_1.5s_ease-out_forwards] items-center gap-3 rounded-[10px] border border-[var(--player-glass-border)] bg-[var(--player-glass)] py-2 pr-4 pl-3.5"
         >
           <Icon name={notice.icon} fill size={18} />
           <span className="type-headline font-semibold tabular-nums">{notice.text}</span>
           {notice.level !== undefined && (
-            <span className="h-1.5 w-[100px] overflow-hidden rounded-full bg-white/30">
-              <span className="block h-full bg-white" style={{ width: `${Math.min(Math.max(notice.level, 0), 1) * 100}%` }} />
+            <span className="h-1.5 w-[100px] overflow-hidden rounded-full bg-[var(--player-track-bg)]">
+              <span className="block h-full bg-[var(--player-track-played)]" style={{ width: `${Math.min(Math.max(notice.level, 0), 1) * 100}%` }} />
             </span>
           )}
         </div>
@@ -1200,16 +1205,16 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
 
       {((loading && seek !== "pending") || seek === "shown") && !error && !pip.host && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <Spinner size={48} className="text-white/70!" />
+          <Spinner size={48} className="text-[var(--player-ink-secondary)]!" />
         </div>
       )}
 
       {error && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/70">
           <div className="max-w-md p-6 text-center">
-            <Icon name="error" size={48} className="mx-auto mb-3 opacity-70" />
+            <Icon name="error" size={48} className="mx-auto mb-3 text-[var(--player-ink-secondary)]" />
             <p className="mb-4 type-body">{error}</p>
-            <button type="button" onClick={back} className="rounded-[10px] bg-white/15 px-4 py-2 type-headline hover:bg-white/25">
+            <button type="button" onClick={back} className="rounded-[10px] bg-[var(--player-selected-surface)] px-4 py-2 type-headline hover:bg-[var(--player-tile-surface)]">
               {t("player.back")}
             </button>
           </div>
@@ -1321,13 +1326,16 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
         />
       ) : (
       <div className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${shown && !locked ? "opacity-100" : `opacity-0 ${touch || locked ? "[&_*]:pointer-events-none!" : ""}`}`}>
-        <div className="pointer-events-auto absolute inset-x-0 top-0 flex items-center gap-3 bg-gradient-to-b from-black/75 to-transparent px-5 pt-4 pb-12">
+        <div
+          className="pointer-events-auto absolute inset-x-0 top-0 flex items-center gap-3 px-5 pt-4 pb-12"
+          style={{ background: "linear-gradient(to bottom, var(--player-scrim-bottom), transparent)" }}
+        >
           <PlayerButton label={t("player.back")} onClick={back}>
             <Icon name="back" />
           </PlayerButton>
-          <div className="min-w-0" data-page-title={[current?.seriesName, current && headerTitle(current)].filter(Boolean).join(" · ") || undefined}>
+          <div className="min-w-0 [text-shadow:var(--player-text-shadow)]" data-page-title={[current?.seriesName, current && headerTitle(current)].filter(Boolean).join(" · ") || undefined}>
             {current?.seriesName && (
-              <div className="truncate type-footnote text-white/70">
+              <div className="truncate type-footnote text-[var(--player-ink-secondary)]">
                 {[current.seriesName, episode].filter(Boolean).join(" · ")}
               </div>
             )}
@@ -1336,10 +1344,14 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
           {group && <GroupChip server={server} group={group.group} />}
         </div>
 
-        <div ref={bar} className="pointer-events-auto absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-5 pt-16 pb-4">
+        <div
+          ref={bar}
+          className="pointer-events-auto absolute inset-x-0 bottom-0 px-5 pt-16 pb-4"
+          style={{ background: "linear-gradient(to top, var(--player-scrim-bottom), var(--player-scrim-mid) 45%, transparent)" }}
+        >
           {
             // The time played and the time left on either side of the bar, as the Mac app's.
-            <div className="flex items-center gap-3 type-footnote text-white/85 tabular-nums">
+            <div className="flex items-center gap-3 type-footnote text-[var(--player-ink-secondary)] tabular-nums [text-shadow:var(--player-text-shadow)]">
               <span>{clock(swipeTo ?? time)}</span>
               <div className="min-w-0 flex-1">
                 <SeekBar
@@ -1415,7 +1427,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                   <Icon name="search" />
                 </PlayerButton>
               )}
-              <AssistantButton className="flex size-11 items-center justify-center rounded-full hover:bg-white/15" />
+              <AssistantButton className="flex size-11 items-center justify-center rounded-full hover:bg-[var(--player-selected-surface)]" />
               {touch && (
                 <>
                   {!group && (
@@ -1664,7 +1676,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
           ref={panelRef}
           data-focus-region
           aria-label={t("player.options")}
-          className="absolute right-4 bottom-24 flex max-h-[calc(100%-7rem)] w-[min(360px,calc(100vw-32px))] flex-col overflow-hidden rounded-[18px] border border-white/10 bg-neutral-900/75 shadow-level3 backdrop-blur-2xl"
+          className="absolute right-4 bottom-24 flex max-h-[calc(100%-7rem)] w-[min(360px,calc(100vw-32px))] flex-col overflow-hidden rounded-[18px] border border-[var(--player-glass-border)] bg-[var(--player-glass)] shadow-level3 backdrop-blur-2xl"
         >
           {settingsTabs.includes(panel) ? (
             <Tabs
@@ -1708,7 +1720,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                         applySpeed(r);
                         tell("speed", `${r}×`);
                       }}
-                      className={`h-8 rounded-full px-3 type-footnote font-semibold tabular-nums disabled:opacity-40 ${r === speed ? "bg-white/30 text-white" : "bg-white/10 hover:bg-white/20"}`}
+                      className={`h-8 rounded-full px-3 type-footnote font-semibold tabular-nums disabled:opacity-40 ${r === speed ? "bg-[var(--player-selected-surface)] text-[var(--player-ink-primary)]" : "bg-[var(--player-tile-surface)] text-[var(--player-ink-secondary)] hover:bg-[var(--player-selected-surface)]"}`}
                     >
                       {speedText(r)}
                     </button>
@@ -1748,7 +1760,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                 {secondaryTracks.length > 0 && (
                   <>
                     <Heading>{t("player.secondarySubtitle")}</Heading>
-                    {secondaryBilingual && <p className="px-2.5 pb-1 type-footnote text-white/60">{t("player.secondaryBilingual")}</p>}
+                    {secondaryBilingual && <p className="px-2.5 pb-1 type-footnote text-[var(--player-ink-muted)]">{t("player.secondaryBilingual")}</p>}
                     <Choice checked={secondary < 0} onClick={() => pickSecondary(-1)} label={[t("player.secondaryNone"), ""]} />
                     {secondaryTracks.map((s) => (
                       <Choice
@@ -1761,7 +1773,7 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
                   </>
                 )}
                 {searchable && (
-                  <button type="button" onClick={() => setSearching(true)} className="flex w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left hover:bg-white/10">
+                  <button type="button" onClick={() => setSearching(true)} className="flex w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left hover:bg-[var(--player-tile-surface)]">
                     <span className="w-4 shrink-0">
                       <Icon name="search" size={16} />
                     </span>
@@ -1846,7 +1858,7 @@ function methodText(m: PlayMethod): string {
   }
 }
 
-const playerButton = "flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/15";
+const playerButton = "flex h-11 w-11 items-center justify-center rounded-full hover:bg-[var(--player-selected-surface)]";
 
 /** A track's name, and after it its codec and flags. */
 function TrackName({ label: [name, details] }: { label: [string, string] }) {
@@ -1883,7 +1895,7 @@ function PlayerButton({
         aria-label={label}
         aria-pressed={active}
         onClick={onClick}
-        className={`${large ? "flex h-12 w-12 items-center justify-center rounded-full hover:bg-white/15" : playerButton} ${active ? "bg-white/20" : ""}`}
+        className={`${large ? "flex h-12 w-12 items-center justify-center rounded-full hover:bg-[var(--player-selected-surface)]" : playerButton} ${active ? "bg-[var(--player-selected-surface)]" : ""}`}
       >
         {children}
       </button>
@@ -1897,7 +1909,7 @@ function OffsetButton({ onClick, disabled, children }: { onClick: () => void; di
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="h-8 rounded-full bg-white/10 px-3 type-footnote font-semibold hover:bg-white/20 disabled:opacity-40"
+      className="h-8 rounded-full bg-[var(--player-tile-surface)] px-3 type-footnote font-semibold hover:bg-[var(--player-selected-surface)] disabled:opacity-40"
     >
       {children}
     </button>
@@ -1924,7 +1936,7 @@ function SubtitleSearchPanel({
   const subs = useItemSubtitles(server, itemId);
   return (
     <>
-      <button type="button" onClick={onBack} className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-2 type-callout font-semibold hover:bg-white/10">
+      <button type="button" onClick={onBack} className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-2 type-callout font-semibold hover:bg-[var(--player-tile-surface)]">
         <Icon name="back" size={16} />
         {t("player.subtitles")}
       </button>
@@ -1954,7 +1966,7 @@ function SubtitleSearch({
       <div className="px-2.5 pb-2">
         <Select value={language} label={t("itemsubs.language")} options={options} container={container} onChange={setLanguage} />
       </div>
-      <div className="divide-y divide-white/10 border-t border-white/10">
+      <div className="divide-y divide-[var(--player-glass-border)] border-t border-[var(--player-glass-border)]">
         <SubtitleSearchResults server={server} itemId={itemId} search={search} inset="px-2.5" onDownloaded={onDownloaded} />
       </div>
     </>
@@ -1962,7 +1974,7 @@ function SubtitleSearch({
 }
 
 function Heading({ children }: { children: ReactNode }) {
-  return <h3 className="px-2.5 pt-4 pb-2 type-footnote font-semibold text-white/60">{children}</h3>;
+  return <h3 className="px-2.5 pt-4 pb-2 type-footnote font-semibold text-[var(--player-ink-muted)]">{children}</h3>;
 }
 
 function Choice({ checked, onClick, label: [name, details] }: { checked?: boolean; onClick: () => void; label: [string, string] }) {
@@ -1972,12 +1984,12 @@ function Choice({ checked, onClick, label: [name, details] }: { checked?: boolea
       role="menuitemradio"
       aria-checked={checked}
       onClick={onClick}
-      className="flex w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left hover:bg-white/10"
+      className="flex w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left hover:bg-[var(--player-tile-surface)]"
     >
-      <span className="w-4 shrink-0 text-accent">{checked && <Icon name="check" size={16} />}</span>
+      <span className="w-4 shrink-0 text-[var(--player-accent)]">{checked && <Icon name="check" size={16} />}</span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate type-callout">{name}</span>
-        {details && <span className="block truncate type-caption text-white/60">{details}</span>}
+        <span className={`block truncate type-callout ${checked ? "text-[var(--player-ink-primary)]" : "text-[var(--player-ink-secondary)]"}`}>{name}</span>
+        {details && <span className="block truncate type-caption text-[var(--player-ink-muted)]">{details}</span>}
       </span>
     </button>
   );
@@ -1986,7 +1998,7 @@ function Choice({ checked, onClick, label: [name, details] }: { checked?: boolea
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <div className="type-footnote font-semibold text-white/60">{label}</div>
+      <div className="type-footnote font-semibold text-[var(--player-ink-muted)]">{label}</div>
       <div className="mt-0.5 type-callout">{children}</div>
     </div>
   );
@@ -1994,8 +2006,8 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 
 function PanelAction({ icon, onClick, children }: { icon?: IconName; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="-mx-2.5 flex items-center gap-3 rounded-[10px] px-2.5 py-2 text-left type-callout hover:bg-white/10">
-      {icon ? <Icon name={icon} size={18} className="text-white/70" /> : <span className="w-[18px]" />}
+    <button type="button" onClick={onClick} className="-mx-2.5 flex items-center gap-3 rounded-[10px] px-2.5 py-2 text-left type-callout hover:bg-[var(--player-tile-surface)]">
+      {icon ? <Icon name={icon} size={18} className="text-[var(--player-ink-secondary)]" /> : <span className="w-[18px]" />}
       {children}
     </button>
   );

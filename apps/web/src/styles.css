@@ -415,9 +415,75 @@ input[type="search"]::-webkit-search-cancel-button {
   }
 }
 
+/* Cinema-calibrated OSD palette for video playback (standard, touch, and TV).
+   Caps foreground white to ~82% sRGB in SDR and ~68% sRGB in HDR (ITU-R BT.2408)
+   to prevent glare and local-dimming blooming over dark-room video. */
+[data-player],
+[data-tv-player] {
+  --player-ink-primary: #d0d0d6;
+  --player-ink-secondary: rgb(196 196 204 / 0.72);
+  --player-ink-muted: rgb(180 180 188 / 0.53);
+  --player-focus-surface: #c6c6ce;
+  --player-on-focus: #101012;
+  --player-selected-surface: rgb(208 208 214 / 0.14);
+  --player-selected-border: rgb(208 208 214 / 0.16);
+  --player-tile-surface: rgb(208 208 214 / 0.06);
+  --player-card-placeholder: rgb(208 208 214 / 0.05);
+  --player-glass: rgb(17 17 20 / 0.85);
+  --player-glass-border: rgb(208 208 214 / 0.08);
+  --player-scrim-top: rgb(8 8 10 / 0.4);
+  --player-scrim-mid: rgb(8 8 10 / 0.6);
+  --player-scrim-bottom: rgb(8 8 10 / 0.92);
+  --player-track-bg: rgb(196 196 204 / 0.16);
+  --player-track-buffered: rgb(196 196 204 / 0.26);
+  --player-track-played: #bebec6;
+  --player-thumb: #d2d2d8;
+  --player-seek-accent: rgb(224 139 20 / 0.72);
+  --player-accent: #d48414;
+  --player-rating-gold: #d4ad2b;
+  --player-badge-fill: rgb(208 208 214 / 0.08);
+  --player-badge-border: rgb(196 196 204 / 0.21);
+  --player-text-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+  color: var(--player-ink-primary);
+}
+[data-player][data-player-hdr="true"],
+[data-tv-player][data-player-hdr="true"] {
+  --player-ink-primary: #aeaeb6;
+  --player-ink-secondary: rgb(162 162 170 / 0.69);
+  --player-ink-muted: rgb(148 148 156 / 0.51);
+  --player-focus-surface: #a2a2aa;
+  --player-on-focus: #0d0d10;
+  --player-selected-surface: rgb(174 174 182 / 0.13);
+  --player-selected-border: rgb(174 174 182 / 0.14);
+  --player-tile-surface: rgb(174 174 182 / 0.055);
+  --player-card-placeholder: rgb(174 174 182 / 0.04);
+  --player-glass: rgb(14 14 17 / 0.89);
+  --player-glass-border: rgb(174 174 182 / 0.08);
+  --player-scrim-top: rgb(6 6 8 / 0.44);
+  --player-scrim-mid: rgb(6 6 8 / 0.64);
+  --player-scrim-bottom: rgb(6 6 8 / 0.93);
+  --player-track-bg: rgb(162 162 170 / 0.14);
+  --player-track-buffered: rgb(162 162 170 / 0.24);
+  --player-track-played: #9c9ca4;
+  --player-thumb: #b0b0b8;
+  --player-seek-accent: rgb(186 116 18 / 0.6);
+  --player-accent: #b06e12;
+  --player-rating-gold: #b49226;
+  --player-badge-fill: rgb(174 174 182 / 0.07);
+  --player-badge-border: rgb(162 162 170 / 0.19);
+  --player-text-shadow: 0 2px 10px rgb(0 0 0 / 0.68);
+}
+
 /* The television's player (tv-player.tsx): a panel's choice and card grow
-   with focus, white as every button, a card by its picture. */
+   with focus using the cinema OSD focus surface instead of pure #fff. */
 :root[data-tv] [data-tv-player] {
+  & :is(button, .tv-pill, [data-tv-button]):focus {
+    background: var(--player-focus-surface);
+    color: var(--player-on-focus);
+  }
+  & [data-card]:focus [data-art] {
+    outline: 3px solid var(--player-accent);
+  }
   & [data-tv-tile],
   & [data-tv-card] {
     transition:

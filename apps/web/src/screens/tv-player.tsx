@@ -360,10 +360,17 @@ export function TvControls(p: TvControlsProps) {
 
   return (
     <>
+      {shown && (
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-32 animate-[fade_200ms_ease-out]"
+          style={{ background: "linear-gradient(to bottom, var(--player-scrim-top), transparent)" }}
+        />
+      )}
+
       {p.groupChip && <div className="absolute top-[5%] left-[5%]">{p.groupChip}</div>}
 
       {shown && (
-        <div className="pointer-events-none absolute top-[4.5%] right-[5%] animate-[fade_200ms_ease-out] text-[28px] font-semibold tabular-nums [text-shadow:0_1px_8px_rgb(0_0_0/0.6)]">
+        <div className="pointer-events-none absolute top-[4.5%] right-[5%] animate-[fade_200ms_ease-out] text-[28px] font-medium text-[var(--player-ink-secondary)] tabular-nums [text-shadow:var(--player-text-shadow)]">
           {timeOfDay.format(new Date(now))}
         </div>
       )}
@@ -372,11 +379,11 @@ export function TvControls(p: TvControlsProps) {
         <div
           key={p.notice.key}
           role="status"
-          className="pointer-events-none absolute left-[5%] flex max-w-[60%] animate-[notice_2.5s_ease-out_forwards] items-center gap-3 rounded-full border border-white/10 bg-neutral-900/60 py-2.5 pr-6 pl-5 shadow-level3 backdrop-blur-2xl transition-[bottom] duration-300"
+          className="pointer-events-none absolute left-[5%] flex max-w-[60%] animate-[notice_2.5s_ease-out_forwards] items-center gap-3 rounded-full border border-[var(--player-glass-border)] bg-[var(--player-glass)] py-2.5 pr-6 pl-5 shadow-level3 backdrop-blur-2xl transition-[bottom] duration-300"
           style={{ bottom: shown ? barHeight + 20 : "5%" }}
         >
-          <Icon name={p.notice.icon} fill size={22} className="shrink-0" />
-          <span className="truncate type-headline font-semibold tabular-nums">{p.notice.text}</span>
+          <Icon name={p.notice.icon} fill size={22} className="shrink-0 text-[var(--player-ink-secondary)]" />
+          <span className="truncate type-headline font-semibold text-[var(--player-ink-primary)] tabular-nums">{p.notice.text}</span>
         </div>
       )}
 
@@ -386,29 +393,33 @@ export function TvControls(p: TvControlsProps) {
 
       <div
         ref={p.bar}
-        className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-[5%] pt-40 pb-[3.5%] transition-opacity duration-300 ${shown ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`absolute inset-x-0 bottom-0 px-[5%] pt-40 pb-[3.5%] transition-opacity duration-300 ${shown ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        style={{ background: "linear-gradient(to top, var(--player-scrim-bottom), var(--player-scrim-mid) 55%, transparent)" }}
       >
         {layer2 ? (
           <div
             ref={panelRef}
             data-focus-region
             aria-label={t("player.options")}
-            className="mb-5 max-h-[58vh] overflow-y-auto rounded-[28px] border border-white/10 bg-neutral-900/55 p-7 shadow-level3 backdrop-blur-2xl [scrollbar-width:none]"
+            className="mb-5 max-h-[58vh] overflow-y-auto rounded-[28px] border border-[var(--player-glass-border)] bg-[var(--player-glass)] p-7 shadow-level3 backdrop-blur-2xl [scrollbar-width:none]"
           >
             <Panel {...p} tab={p.panel!} chapters={chapterMarks} sheets={sheets} sheetUrl={sheetUrl} onPicked={(text, icon) => p.tell(icon, text)} />
           </div>
         ) : (
           <>
             {scrub && sheets && <Filmstrip sheets={sheets} target={scrub.target} step={scrub.step} total={p.total} sheetUrl={sheetUrl} />}
-            <div className="flex items-end gap-8">
+            <div className="flex items-end gap-8 [text-shadow:var(--player-text-shadow)]">
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[40px] leading-[48px] font-bold" data-page-title={[title, subtitle].filter(Boolean).join(" · ") || undefined}>
+                <div className="truncate text-[40px] leading-[48px] font-bold text-[var(--player-ink-primary)]" data-page-title={[title, subtitle].filter(Boolean).join(" · ") || undefined}>
                   {title}
                 </div>
                 <div className="mt-1 flex min-w-0 items-center gap-3">
-                  {subtitle && <span className="truncate type-headline text-white/80">{subtitle}</span>}
+                  {subtitle && <span className="truncate type-headline text-[var(--player-ink-secondary)]">{subtitle}</span>}
                   {badges.map((b) => (
-                    <span key={b} className="shrink-0 rounded-[6px] border border-white/35 px-2 py-0.5 type-caption font-semibold tracking-wide text-white/85">
+                    <span
+                      key={b}
+                      className="shrink-0 rounded-[6px] border border-[var(--player-badge-border)] bg-[var(--player-badge-fill)] px-2 py-0.5 type-caption font-semibold tracking-wide text-[var(--player-ink-secondary)] [text-shadow:none]"
+                    >
                       {b}
                     </span>
                   ))}
@@ -416,10 +427,10 @@ export function TvControls(p: TvControlsProps) {
               </div>
               <div className="shrink-0 text-right tabular-nums">
                 <div className="text-[28px] leading-[34px]">
-                  <span className="font-bold">{clock(at)}</span>
-                  <span className="text-white/60"> / {clock(p.total)}</span>
+                  <span className="font-semibold text-[var(--player-ink-primary)]">{clock(at)}</span>
+                  <span className="text-[var(--player-ink-muted)]"> / {clock(p.total)}</span>
                 </div>
-                {endsAt && <div className="mt-1 type-callout text-white/60">{t("item.endsAt", { time: endsAt })}</div>}
+                {endsAt && <div className="mt-1 type-callout text-[var(--player-ink-muted)]">{t("item.endsAt", { time: endsAt })}</div>}
               </div>
             </div>
             <Timeline video={p.video} time={p.time} total={p.total} target={scrub?.target} chapters={chapterMarks.map((c) => c.start)} label={scrub && !sheets ? clock(scrub.target) : undefined} />
@@ -436,7 +447,7 @@ export function TvControls(p: TvControlsProps) {
                 aria-selected={x.value === p.panel}
                 tabIndex={-1}
                 onClick={() => focusTab(x.value)}
-                className={`h-12 shrink-0 rounded-full px-5 type-headline font-semibold transition-colors ${x.value === p.panel ? "bg-white/20 text-white" : "text-white/65"}`}
+                className={`h-12 shrink-0 rounded-full px-5 type-headline font-semibold transition-colors ${x.value === p.panel ? "bg-[var(--player-selected-surface)] text-[var(--player-ink-primary)]" : "text-[var(--player-ink-muted)] [text-shadow:var(--player-text-shadow)]"}`}
               >
                 {x.label}
               </button>
@@ -488,11 +499,11 @@ function Timeline({
   const head = target ?? time;
   return (
     <div className={`relative h-6 transition-[margin] ${label ? "mt-16" : "mt-5"}`}>
-      <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-white/20">
-        <div className="absolute inset-y-0 left-0 bg-white/30" style={{ width: pct(buffered) }} />
-        <div className="absolute inset-y-0 left-0 bg-white" style={{ width: pct(time) }} />
+      <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-[var(--player-track-bg)]">
+        <div className="absolute inset-y-0 left-0 bg-[var(--player-track-buffered)]" style={{ width: pct(buffered) }} />
+        <div className="absolute inset-y-0 left-0 bg-[var(--player-track-played)]" style={{ width: pct(time) }} />
         {target !== undefined && (
-          <div className="absolute inset-y-0 bg-accent/80" style={{ left: pct(Math.min(target, time)), width: `calc(${pct(Math.max(target, time))} - ${pct(Math.min(target, time))})` }} />
+          <div className="absolute inset-y-0 bg-[var(--player-seek-accent)]" style={{ left: pct(Math.min(target, time)), width: `calc(${pct(Math.max(target, time))} - ${pct(Math.min(target, time))})` }} />
         )}
         {chapters
           .filter((c) => c > 0 && c < total)
@@ -501,11 +512,11 @@ function Timeline({
           ))}
       </div>
       <div
-        className={`absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-level2 transition-transform ${target !== undefined ? "scale-125" : ""}`}
+        className={`absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--player-thumb)] shadow-[0_0_0_2px_rgb(0_0_0/0.45)] transition-transform ${target !== undefined ? "scale-125" : ""}`}
         style={{ left: pct(head) }}
       />
       {label && (
-        <div className="absolute bottom-7 -translate-x-1/2 rounded-full bg-neutral-900/70 px-3 py-1 type-headline font-semibold tabular-nums backdrop-blur-xl" style={{ left: pct(head) }}>
+        <div className="absolute bottom-7 -translate-x-1/2 rounded-full border border-[var(--player-glass-border)] bg-[var(--player-glass)] px-3 py-1 type-headline font-semibold text-[var(--player-ink-primary)] tabular-nums backdrop-blur-xl" style={{ left: pct(head) }}>
           {label}
         </div>
       )}
@@ -523,9 +534,9 @@ function Filmstrip({ sheets, target, step, total, sheetUrl }: { sheets: Trickpla
         const style = at >= 0 && at <= total ? thumbnailStyle(sheets, at, width, sheetUrl) : undefined;
         return (
           <div key={k} className="flex flex-col items-center gap-2" style={{ width }}>
-            {k === 0 && <span className="rounded-full bg-neutral-900/70 px-3 py-1 type-title3 font-semibold tabular-nums backdrop-blur-xl">{clock(target)}</span>}
+            {k === 0 && <span className="rounded-full border border-[var(--player-glass-border)] bg-[var(--player-glass)] px-3 py-1 type-title3 font-semibold text-[var(--player-ink-primary)] tabular-nums backdrop-blur-xl">{clock(target)}</span>}
             <div
-              className={`rounded-[12px] bg-white/5 bg-no-repeat ${k === 0 ? "shadow-level3 outline-3 outline-offset-2 outline-white" : "opacity-60"}`}
+              className={`rounded-[12px] bg-[var(--player-card-placeholder)] bg-no-repeat ${k === 0 ? "shadow-level3 outline-[2.5px] outline-offset-2 outline-[var(--player-focus-surface)]" : "opacity-55"}`}
               style={{ width, height: style?.height ?? Math.round((width * 9) / 16), ...style }}
             />
           </div>
@@ -541,23 +552,26 @@ function UpNextCard({ server, next, seconds }: { server: ServerEntry; next: Item
   return (
     <div
       role="status"
-      className="absolute right-[5%] bottom-[7%] flex w-[420px] animate-[fade_300ms_ease-out] flex-col overflow-hidden rounded-[24px] border border-white/10 bg-neutral-900/60 shadow-level3 backdrop-blur-2xl"
+      className="absolute right-[5%] bottom-[7%] flex w-[420px] animate-[fade_300ms_ease-out] flex-col overflow-hidden rounded-[24px] border border-[var(--player-glass-border)] bg-[var(--player-glass)] shadow-level3 backdrop-blur-2xl"
     >
-      <div className="relative aspect-video bg-white/5">
+      <div className="relative aspect-video bg-[var(--player-card-placeholder)]">
         {art && <img src={art.url} alt="" className="absolute inset-0 size-full object-cover" />}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-5 pt-10 pb-3">
-          <div className="type-footnote font-semibold tracking-wide text-white/70 uppercase">{t("player.upNext")}</div>
-          <div className="truncate type-headline font-semibold">
+        <div
+          className="absolute inset-x-0 bottom-0 px-5 pt-10 pb-3"
+          style={{ background: "linear-gradient(to top, var(--player-scrim-bottom), transparent)" }}
+        >
+          <div className="type-footnote font-semibold tracking-wide text-[var(--player-ink-muted)] uppercase">{t("player.upNext")}</div>
+          <div className="truncate type-headline font-semibold text-[var(--player-ink-primary)]">
             {[next.indexNumber > 0 ? t("item.episodeNumber", { season: next.parentIndexNumber, episode: next.indexNumber }) : "", next.name].filter(Boolean).join(" · ")}
           </div>
         </div>
       </div>
       <div className="flex items-center gap-4 px-5 py-4">
-        <span className="flex h-11 items-center gap-2 rounded-full bg-white px-5 type-callout font-semibold text-black">
+        <span className="flex h-11 items-center gap-2 rounded-full bg-[var(--player-focus-surface)] px-5 type-callout font-semibold text-[var(--player-on-focus)]">
           <Icon name="play" fill size={18} />
           {t("player.playNow")}
         </span>
-        <span className="type-callout text-white/70 tabular-nums">{t("player.upNextIn", { count: seconds })}</span>
+        <span className="type-callout text-[var(--player-ink-secondary)] tabular-nums">{t("player.upNextIn", { count: seconds })}</span>
       </div>
     </div>
   );
@@ -621,7 +635,7 @@ function Panel(
           </Row>
           {p.secondary.length > 1 && (
             <Group title={t("player.secondarySubtitle")}>
-              {p.secondaryBilingual && <p className="mb-3 type-callout text-white/60">{t("player.secondaryBilingual")}</p>}
+              {p.secondaryBilingual && <p className="mb-3 type-callout text-[var(--player-ink-muted)]">{t("player.secondaryBilingual")}</p>}
               <Row>
                 {p.secondary.map((s) => (
                   <Tile key={s.key} checked={s.checked} label={s.label} onClick={() => (s.onPick(), p.onPicked(`${t("player.secondarySubtitle")} · ${s.label[0]}`, "subtitles"))} />
@@ -710,11 +724,11 @@ function InfoPanel(p: TvControlsProps) {
   return (
     <div className="flex gap-10">
       <div className="min-w-0 flex-1">
-        <div className="truncate type-title2 font-bold">{headerTitle(item)}</div>
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 type-callout text-white/70">
+        <div className="truncate type-title2 font-bold text-[var(--player-ink-primary)]">{headerTitle(item)}</div>
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 type-callout text-[var(--player-ink-muted)]">
           {item.communityRating > 0 && (
-            <span className="flex items-center gap-1.5 font-semibold text-white">
-              <Icon name="rating" fill size={18} className="text-[#f5c518]" />
+            <span className="flex items-center gap-1.5 font-semibold text-[var(--player-ink-primary)]">
+              <Icon name="rating" fill size={18} className="text-[var(--player-rating-gold)]" />
               {item.communityRating.toFixed(1)}
             </span>
           )}
@@ -722,7 +736,7 @@ function InfoPanel(p: TvControlsProps) {
             <span key={String(f)}>{f}</span>
           ))}
         </div>
-        {item.overview && <p className="mt-4 line-clamp-3 max-w-[70ch] type-body text-white/85">{item.overview}</p>}
+        {item.overview && <p className="mt-4 line-clamp-3 max-w-[70ch] type-body text-[var(--player-ink-secondary)]">{item.overview}</p>}
         <div className="mt-6">
           <Row>
             <Tile
@@ -746,11 +760,11 @@ function InfoPanel(p: TvControlsProps) {
         </div>
       </div>
       {p.facts && p.facts.length > 0 && (
-        <div className="flex w-[34%] shrink-0 flex-col gap-4 border-l border-white/10 pl-8">
+        <div className="flex w-[34%] shrink-0 flex-col gap-4 border-l border-[var(--player-glass-border)] pl-8">
           {p.facts.map(([label, value]) => (
             <div key={label}>
-              <div className="type-footnote font-semibold text-white/55">{label}</div>
-              <div className="mt-0.5 type-callout">{value}</div>
+              <div className="type-footnote font-semibold text-[var(--player-ink-muted)]">{label}</div>
+              <div className="mt-0.5 type-callout text-[var(--player-ink-primary)]">{value}</div>
             </div>
           ))}
         </div>
@@ -831,7 +845,7 @@ function EpisodesPanel({ server, item }: { server: ServerEntry; item: Item }) {
               type="button"
               onClick={() => setSeason(n)}
               onFocus={() => setSeason(n)}
-              className={`h-11 shrink-0 rounded-full px-5 type-callout font-semibold ${n === season ? "bg-white/20 text-white" : "bg-white/5 text-white/65"}`}
+              className={`h-11 shrink-0 rounded-full px-5 type-callout font-semibold ${n === season ? "bg-[var(--player-selected-surface)] text-[var(--player-ink-primary)]" : "bg-[var(--player-tile-surface)] text-[var(--player-ink-muted)]"}`}
             >
               {name}
             </button>
@@ -857,7 +871,7 @@ function EpisodesPanel({ server, item }: { server: ServerEntry; item: Item }) {
                   replace: true,
                 });
               }}
-              art={art ? <img src={art.url} alt="" className="size-full object-cover" /> : <Icon name="shows" size={40} className="m-auto text-white/30" />}
+              art={art ? <img src={art.url} alt="" className="size-full object-cover" /> : <Icon name="shows" size={40} className="m-auto text-[var(--player-ink-muted)]" />}
               progress={playing ? undefined : run > 0 && pos > 0 ? pos / run : e.userData?.played ? 1 : undefined}
               badge={playing ? t("player.playing") : undefined}
               title={`${e.indexNumber > 0 ? `${e.indexNumber}. ` : ""}${e.name}`}
@@ -882,15 +896,15 @@ function Row({ children }: { children: ReactNode }) {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h3 className="mb-3 type-callout font-semibold text-white/55">{title}</h3>
+      <h3 className="mb-3 type-callout font-semibold text-[var(--player-ink-muted)]">{title}</h3>
       {children}
     </section>
   );
 }
 
 /**
- * A choice: white with focus, the one chosen checked and bright, the
- * others quieter.
+ * A choice: softly highlighted with focus, the one chosen checked and crisp,
+ * the others quieter.
  */
 function Tile({
   label: [name, details],
@@ -918,14 +932,14 @@ function Tile({
       aria-checked={checked}
       data-tv-tile
       onClick={onClick}
-      className={`flex shrink-0 items-center gap-3 rounded-[18px] text-left transition-transform ${compact ? "h-16 px-6" : "h-[88px] min-w-[220px] max-w-[420px] px-6"} ${checked ? "bg-white/20 text-white" : "bg-white/[0.07] text-white/75"}`}
+      className={`flex shrink-0 items-center gap-3 rounded-[18px] text-left transition-transform ${compact ? "h-16 px-6" : "h-[88px] min-w-[220px] max-w-[420px] px-6"} ${checked ? "border border-[var(--player-selected-border)] bg-[var(--player-selected-surface)] text-[var(--player-ink-primary)]" : "bg-[var(--player-tile-surface)] text-[var(--player-ink-secondary)]"}`}
     >
       {checked && <Icon name="check" size={22} className="shrink-0" />}
       {icon && <Icon name={icon} size={22} className="shrink-0" />}
       {name && (
         <span className="min-w-0">
           <span className={`block truncate type-headline ${checked ? "font-bold" : "font-medium"}`}>{name}</span>
-          {details && <span className="block truncate type-footnote opacity-60">{details}</span>}
+          {details && <span className="block truncate type-footnote opacity-65">{details}</span>}
         </span>
       )}
     </button>
@@ -952,22 +966,22 @@ function Card({
 }) {
   return (
     <div role="button" tabIndex={0} data-card data-tv-card data-current={current ? "" : undefined} onClick={onClick} className="w-[300px] shrink-0 cursor-pointer">
-      <div data-art className="relative flex aspect-video overflow-hidden rounded-[14px] bg-white/5">
+      <div data-art className="relative flex aspect-video overflow-hidden rounded-[14px] bg-[var(--player-card-placeholder)]">
         {art}
         {badge && (
-          <span className="absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 type-caption font-semibold text-white">
+          <span className="absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-full bg-[var(--player-accent)] px-3 py-1 type-caption font-semibold text-[var(--player-on-focus)]">
             <Icon name="play" fill size={12} />
             {badge}
           </span>
         )}
         {progress !== undefined && (
-          <span className="absolute inset-x-3 bottom-2.5 h-1 overflow-hidden rounded-full bg-white/25">
-            <span className="block h-full bg-white" style={{ width: `${Math.min(progress, 1) * 100}%` }} />
+          <span className="absolute inset-x-3 bottom-2.5 h-1 overflow-hidden rounded-full bg-[var(--player-track-bg)]">
+            <span className="block h-full bg-[var(--player-track-played)]" style={{ width: `${Math.min(progress, 1) * 100}%` }} />
           </span>
         )}
       </div>
-      <div className={`mt-2.5 truncate type-callout font-semibold ${current ? "text-white" : "text-white/80"}`}>{title}</div>
-      {detail && <div className="truncate type-footnote text-white/50">{detail}</div>}
+      <div className={`mt-2.5 truncate type-callout font-semibold ${current ? "text-[var(--player-ink-primary)]" : "text-[var(--player-ink-secondary)]"}`}>{title}</div>
+      {detail && <div className="truncate type-footnote text-[var(--player-ink-muted)]">{detail}</div>}
     </div>
   );
 }

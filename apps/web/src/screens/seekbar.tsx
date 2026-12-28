@@ -93,7 +93,7 @@ export function SeekBar({
         aria-valuemax={Math.round(total)}
         aria-valuenow={Math.round(position)}
         aria-valuetext={clock(position)}
-        className="relative flex h-5 cursor-pointer touch-none items-center outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        className="relative flex h-5 cursor-pointer touch-none items-center outline-none focus-visible:ring-2 focus-visible:ring-[var(--player-focus-surface)]"
         onPointerMove={(e) => {
           if (total <= 0) return;
           const p = at(e.clientX);
@@ -130,14 +130,14 @@ export function SeekBar({
         {/* The track is inset by half the knob, so the knob stays inside the bar at either end. */}
         <div ref={track} className="pointer-events-none absolute inset-x-1.5 flex h-full items-center">
           <div
-            className={`relative w-full overflow-hidden rounded-full bg-white/30 transition-[height] ${active ? "h-1.5" : "h-1"}`}
+            className={`relative w-full overflow-hidden rounded-full bg-[var(--player-track-bg)] transition-[height] ${active ? "h-1.5" : "h-1"}`}
             // The chapters' gaps are cut out of the track and its fill alike.
             style={gaps.length > 0 ? { maskImage: `linear-gradient(to right, ${["#000 0", ...gaps, "#000 100%"].join(", ")})` } : undefined}
           >
-            <div className="h-full bg-white" style={{ width: `${fraction(position) * 100}%` }} />
+            <div className="h-full bg-[var(--player-track-played)]" style={{ width: `${fraction(position) * 100}%` }} />
           </div>
           {active && total > 0 && (
-            <div className="absolute size-3 -translate-x-1/2 rounded-full bg-white" style={{ left: `${fraction(position) * 100}%` }} />
+            <div className="absolute size-3 -translate-x-1/2 rounded-full bg-[var(--player-thumb)] shadow-[0_0_0_2px_rgb(0_0_0/0.45)]" style={{ left: `${fraction(position) * 100}%` }} />
           )}
         </div>
       </div>
@@ -187,7 +187,7 @@ function Preview({
   return (
     <div
       ref={box}
-      className={`pointer-events-none absolute z-10 flex -translate-x-1/2 flex-col items-center gap-1 rounded-[8px] bg-black/75 px-1 pt-1 pb-1.5 ${below ? "top-7" : "bottom-7"}`}
+      className={`pointer-events-none absolute z-10 flex -translate-x-1/2 flex-col items-center gap-1 rounded-[8px] border border-[var(--player-glass-border)] bg-[var(--player-glass)] px-1 pt-1 pb-1.5 text-[var(--player-ink-primary)] ${below ? "top-7" : "bottom-7"}`}
       style={{ left }}
     >
       {thumbnail && <div className="rounded-[6px] bg-no-repeat" style={{ width: previewWidth, ...thumbnail }} />}
