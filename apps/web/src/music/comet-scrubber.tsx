@@ -394,9 +394,9 @@ export function VolumePopoverButton({
         <div
           role="dialog"
           aria-label={t("player.volume")}
-          className="absolute bottom-full left-1/2 z-50 mb-3 flex w-[52px] -translate-x-1/2 flex-col items-center gap-2 rounded-xl border border-border/85 bg-surface-overlay/96 py-3 shadow-[0_10px_28px_-4px_rgba(0,0,0,0.28)] backdrop-blur-2xl"
+          className="music-liquid-glass absolute bottom-full left-1/2 z-50 mb-3 flex w-[52px] -translate-x-1/2 flex-col items-center gap-2 rounded-2xl py-3"
         >
-          <span className="text-[11px] font-medium text-text-secondary tabular-nums">
+          <span className="relative z-10 text-[11px] font-medium text-text-secondary tabular-nums">
             {Math.round(effectiveVol * 100)}%
           </span>
 

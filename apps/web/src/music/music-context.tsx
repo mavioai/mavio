@@ -56,7 +56,7 @@ import { MiniPlayer } from "./mini-player.tsx";
 import { QueueDrawer } from "./queue-drawer.tsx";
 
 export type PlayerViewMode = "bar" | "pill" | "full";
-export type DrawerTab = "none" | "queue" | "lyrics" | "eq";
+export type DrawerTab = "none" | "queue";
 export type NowPlayingPane = "lyrics" | "stage" | "queue" | "wall" | "comments" | "similar";
 
 export interface OnlineTrackMeta {

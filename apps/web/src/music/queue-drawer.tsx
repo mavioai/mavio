@@ -1,14 +1,17 @@
-// Slide-over drawer for Up Next queue, Live Lyrics, and 10-band EQ / Crossfade (docs/music.md §6.1).
+// Floating Liquid Glass Up Next / Queue panel anchored neatly above the bottom
+// player bar with rounded corners and breathing room (no Lyrics or EQ tabs).
 import { durationMs } from "@bufbuild/protobuf/wkt";
-import { formatTrackTime, lyricLineAt, lyricSungLength, useLyrics } from "@mavio/client-ts";
+import { formatTrackTime } from "@mavio/client-ts";
+import type { Item } from "@mavio/proto/mavio/library/v1/item_pb";
+import { useLocation } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
-import { usePrefs } from "../prefs.ts";
+import { usePrefs, useWidthClass } from "../prefs.ts";
+import { isTabPlace } from "../shell/places.ts";
 import { Artwork } from "../ui.tsx";
-import { EQ_BANDS, EQ_PRESETS } from "./audio-engine.ts";
-import { isOnlineTrackId, useMusicClock, useMusicPlayer } from "./music-context.tsx";
+import { useMusicPlayer } from "./music-context.tsx";
 
 export function QueueDrawer() {
   const {
@@ -16,312 +19,298 @@ export function QueueDrawer() {
     queue,
     index,
     current,
+    activeStation,
+    playing,
+    viewMode,
     drawerTab,
-    loudnessNorm,
-    crossfadeSec,
-    eqPreset,
-    eqGains,
     coverUrlFor,
     setDrawerTab,
     jumpTo,
-    seek,
     removeAt,
     moveItem,
     clearQueue,
-    setLoudnessNorm,
-    setCrossfadeSec,
-    selectEqPreset,
-    setEqBand,
   } = useMusicPlayer();
-  const { positionMs } = useMusicClock();
+  const prefs = usePrefs();
+  const width = useWidthClass();
+  const { pathname } = useLocation();
+  const panelRef = useRef<HTMLElement>(null);
+  const activeRowRef = useRef<HTMLLIElement>(null);
 
-  if (!server || !current || drawerTab === "none") return null;
+  const open = !!server && !!current && drawerTab === "queue";
+
+  // Light-dismiss on Escape or outside clicks (ignoring the bottom player bar so
+  // users can play/pause/skip/adjust volume while browsing the queue).
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setDrawerTab("none");
+      }
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      if (!target) return;
+      if (panelRef.current?.contains(target)) return;
+      if (target.closest("[data-music-bar]")) return;
+      setDrawerTab("none");
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open, setDrawerTab]);
+
+  // Keep the currently playing track centered/visible when opening the queue.
+  useEffect(() => {
+    if (!open) return;
+    const id = requestAnimationFrame(() => {
+      activeRowRef.current?.scrollIntoView({ block: "nearest" });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [open, index]);
+
+  if (!open || !current) return null;
+
+  const compact = width === "compact";
+  const hasPhoneTabs = compact && !prefs.tv && isTabPlace(pathname);
+  const accent = current.palette?.accent || "#f0412f";
+
+  // Leave a crisp 12px gap above the 74px floating player bar.
+  const bottomOffset =
+    viewMode === "pill"
+      ? "calc(72px + max(14px, env(safe-area-inset-bottom)))"
+      : hasPhoneTabs
+        ? "calc(162px + max(12px, env(safe-area-inset-bottom)))"
+        : "calc(86px + max(14px, env(safe-area-inset-bottom)))";
+
+  const upNextCount = Math.max(0, queue.length - index - 1);
 
   return (
-    <aside className="fixed top-0 right-0 bottom-[78px] z-40 flex w-96 max-w-full flex-col border-l border-border bg-surface-overlay/95 shadow-level3 backdrop-blur-xl">
-      <div className="flex items-center justify-between border-b border-border px-4 py-3">
-        <div className="flex gap-1 rounded-lg bg-fill p-0.5">
-          {(["queue", "lyrics", "eq"] as const).map((tab) => (
+    <aside
+      id="music-queue-drawer"
+      ref={panelRef}
+      role="dialog"
+      aria-label={t("music.queue")}
+      style={{
+        bottom: bottomOffset,
+        maxHeight: hasPhoneTabs
+          ? "min(520px, calc(100dvh - 190px))"
+          : "min(620px, calc(100dvh - 122px))",
+      }}
+      className="music-liquid-glass music-queue-panel fixed right-3.5 z-30 flex min-h-[260px] w-[372px] max-w-[calc(100vw-28px)] flex-col overflow-hidden rounded-[22px] sm:right-4"
+    >
+      {/* Subtle cover-tinted ambient wash at the top of the glass card */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: `radial-gradient(320px 180px at 85% 0%, color-mix(in srgb, ${accent} 13%, transparent), transparent 72%)`,
+        }}
+      />
+
+      {/* Refined header: Title + count pill on left, Clear + close on right */}
+      <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 border-b border-[var(--music-glass-divider)] px-4 pt-3.5 pb-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <h2 className="truncate text-[15px] font-semibold tracking-[-0.015em] text-on-background">
+            {t("music.queue")}
+          </h2>
+          <span className="rounded-full bg-[var(--music-glass-pill)] px-2 py-0.5 text-[11px] font-medium text-text-secondary tabular-nums">
+            {queue.length}
+          </span>
+          {activeStation && (
+            <span className="rounded-full bg-accent/14 px-2 py-0.5 text-[10px] font-bold text-accent-text">
+              FM
+            </span>
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1">
+          {queue.length > 0 && (
             <button
-              key={tab}
               type="button"
-              onClick={() => setDrawerTab(tab)}
-              className={`rounded-md px-3 py-1 type-footnote font-semibold transition-colors ${
-                drawerTab === tab ? "bg-surface-overlay text-on-background shadow-level1" : "text-text-secondary hover:text-on-background"
-              }`}
+              onClick={clearQueue}
+              className="rounded-full px-2.5 py-1 text-[12px] font-medium text-text-secondary transition-colors hover:bg-[var(--music-glass-pill)] hover:text-danger active:scale-95"
             >
-              {tab === "queue" ? t("music.queue") : tab === "lyrics" ? t("music.lyrics") : "EQ"}
+              {t("search.clear")}
             </button>
-          ))}
+          )}
+          <button
+            type="button"
+            onClick={() => setDrawerTab("none")}
+            aria-label={t("action.close")}
+            className="flex size-7 items-center justify-center rounded-full bg-[var(--music-glass-pill)] text-text-secondary transition-colors hover:text-on-background active:scale-95"
+          >
+            <Icon name="close" size={14} />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setDrawerTab("none")}
-          aria-label={t("action.close")}
-          className="flex size-8 items-center justify-center rounded-full text-text-secondary hover:bg-fill hover:text-on-background"
-        >
-          <Icon name="close" size={16} />
-        </button>
-      </div>
+      </header>
 
-      {drawerTab === "queue" && (
-        <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex items-center justify-between px-4 py-2 type-footnote text-text-secondary">
-            <span>{queue.length} tracks</span>
-            <button type="button" onClick={clearQueue} className="text-danger hover:underline">
-              Clear
-            </button>
-          </div>
-          <ol className="flex-1 overflow-y-auto px-2 pb-4">
-            {queue.map((item, i) => {
-              const active = i === index;
-              const imgUrl = coverUrlFor(item, 80);
-              return (
-                <li
-                  key={`${item.id}-${i}`}
-                  className={`group flex items-center gap-2.5 rounded-lg px-2 py-1.5 ${
-                    active ? "bg-fill-selected font-semibold text-accent-text" : "hover:bg-fill"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => jumpTo(i)}
-                    className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
-                  >
-                    <Artwork src={imgUrl} alt={item.name} icon="music" className="size-9 shrink-0 rounded" />
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate type-callout">{item.name}</div>
-                      <div className="truncate type-caption text-text-secondary">
-                        {(item.artists.length ? item.artists : item.albumArtists).join(", ")}
-                      </div>
-                    </div>
-                  </button>
-                  <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
-                    {i > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => moveItem(i, i - 1)}
-                        aria-label="Move up"
-                        className="rounded px-1.5 py-0.5 text-xs text-text-secondary hover:bg-fill-selected"
-                      >
-                        ↑
-                      </button>
-                    )}
-                    {i < queue.length - 1 && (
-                      <button
-                        type="button"
-                        onClick={() => moveItem(i, i + 1)}
-                        aria-label="Move down"
-                        className="rounded px-1.5 py-0.5 text-xs text-text-secondary hover:bg-fill-selected"
-                      >
-                        ↓
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => removeAt(i)}
-                      aria-label="Remove"
-                      className="rounded p-1 text-text-secondary hover:text-danger"
-                    >
-                      <Icon name="close" size={12} />
-                    </button>
-                  </div>
-                  <span className="type-caption text-text-tertiary tabular-nums">
-                    {item.runtime ? formatTrackTime(durationMs(item.runtime)) : ""}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      )}
-
-      {drawerTab === "lyrics" && <DrawerLyrics positionMs={positionMs} onSeek={seek} />}
-
-      {drawerTab === "eq" && (
-        <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
-          <div className="flex flex-col gap-2">
-            <label className="flex items-center justify-between type-callout">
-              <span>{t("music.loudnessNorm")}</span>
-              <input
-                type="checkbox"
-                checked={loudnessNorm}
-                onChange={(e) => setLoudnessNorm(e.target.checked)}
-                className="size-4 accent-accent"
-              />
-            </label>
-            <label className="flex flex-col gap-1 type-callout">
-              <div className="flex justify-between">
-                <span>{t("music.crossfade")}</span>
-                <span className="text-text-secondary tabular-nums">{crossfadeSec}s</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={12}
-                step={0.5}
-                value={crossfadeSec}
-                onChange={(e) => setCrossfadeSec(Number(e.target.value))}
-                className="w-full accent-accent"
-              />
-            </label>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <div className="type-footnote font-semibold text-text-secondary">Presets</div>
-            <div className="flex flex-wrap gap-1.5">
-              {Object.entries(EQ_PRESETS).map(([key, preset]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => selectEqPreset(key)}
-                  className={`rounded-full px-3 py-1 type-caption font-semibold transition-colors ${
-                    eqPreset === key ? "bg-accent text-on-accent" : "bg-fill text-on-background hover:bg-fill-selected"
-                  }`}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <div className="type-footnote font-semibold text-text-secondary">10-Band Equalizer (dB)</div>
-            <div className="grid grid-cols-5 gap-3 pt-1">
-              {EQ_BANDS.map((freq, idx) => (
-                <div key={freq} className="flex flex-col items-center gap-1">
-                  <span className="text-[10px] text-text-tertiary tabular-nums">
-                    {(eqGains[idx] ?? 0) > 0 ? `+${eqGains[idx]}` : eqGains[idx]}
-                  </span>
-                  <input
-                    type="range"
-                    min={-12}
-                    max={12}
-                    step={0.5}
-                    value={eqGains[idx] ?? 0}
-                    onChange={(e) => setEqBand(idx, Number(e.target.value))}
-                    aria-label={`${freq} Hz`}
-                    className="h-20 cursor-pointer accent-accent [writing-mode:vertical-lr] [direction:rtl]"
-                  />
-                  <span className="text-[10px] text-text-secondary">
-                    {freq >= 1000 ? `${freq / 1000}k` : freq}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Scrollable queue list with soft vertical edge mask */}
+      <ol className="music-queue-scroll relative z-10 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2.5 py-3">
+        {queue.map((item, i) => {
+          const isCurrent = i === index;
+          const isPast = i < index;
+          const showNowHeading = isCurrent;
+          const showUpNextHeading = i === index + 1;
+          return (
+            <QueueRow
+              key={`${item.id}-${i}`}
+              item={item}
+              position={i}
+              total={queue.length}
+              isCurrent={isCurrent}
+              isPast={isPast}
+              playing={playing}
+              coverUrl={coverUrlFor(item, 96)}
+              sectionLabel={
+                showNowHeading
+                  ? t("activity.nowPlaying")
+                  : showUpNextHeading
+                    ? `${t("player.upNext")} · ${upNextCount}`
+                    : undefined
+              }
+              rowRef={isCurrent ? activeRowRef : undefined}
+              onJump={() => jumpTo(i)}
+              onMoveUp={i > 0 ? () => moveItem(i, i - 1) : undefined}
+              onMoveDown={i < queue.length - 1 ? () => moveItem(i, i + 1) : undefined}
+              onRemove={() => removeAt(i)}
+            />
+          );
+        })}
+      </ol>
     </aside>
   );
 }
 
-export type LyricStageStyle = "flow" | "steps" | "tilt";
-
-/** Shared live karaoke lyrics view (supports Flow / Steps / Tilt stage styles, word cues, translations, and romanization). */
-export function DrawerLyrics({
-  positionMs,
-  onSeek,
-  large = false,
-  stageStyle = "flow",
+function QueueRow({
+  item,
+  isCurrent,
+  isPast,
+  playing,
+  coverUrl,
+  sectionLabel,
+  rowRef,
+  onJump,
+  onMoveUp,
+  onMoveDown,
+  onRemove,
 }: {
-  positionMs: number;
-  onSeek: (ms: number) => void;
-  large?: boolean;
-  stageStyle?: LyricStageStyle;
+  item: Item;
+  position: number;
+  total: number;
+  isCurrent: boolean;
+  isPast: boolean;
+  playing: boolean;
+  coverUrl?: string;
+  sectionLabel?: string;
+  rowRef?: React.RefObject<HTMLLIElement | null>;
+  onJump: () => void;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
+  onRemove: () => void;
 }) {
-  const { server, current, onlineMeta, resolving } = useMusicPlayer();
-  const mp = usePrefs().music;
-  const isOnline = isOnlineTrackId(current?.id);
-  const q = useLyrics(server!, current?.id ?? "", !!server && !!current && !isOnline);
-  const activeRef = useRef<HTMLButtonElement>(null);
-
-  const lyricsData = isOnline && current ? onlineMeta[current.id]?.lyrics : q.data;
-  const lines = lyricsData?.lines ?? [];
-  const activeIdx = lyricsData?.synced ? lyricLineAt(lines, positionMs) : -1;
-
-  useEffect(() => {
-    activeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [activeIdx]);
-
-  if (isOnline ? resolving && !lyricsData : q.isPending) {
-    return <div className="flex flex-1 items-center justify-center p-6 type-callout opacity-70">…</div>;
-  }
-  if (!lyricsData || lines.length === 0) {
-    return <div className="flex flex-1 items-center justify-center p-6 text-center type-callout opacity-70">{t("music.noLyrics")}</div>;
-  }
-
-  const sizeClass = large
-    ? mp.lyricsSize === "small"
-      ? "text-base leading-snug"
-      : mp.lyricsSize === "large"
-        ? "text-2xl leading-snug"
-        : "text-xl leading-snug"
-    : mp.lyricsSize === "small"
-      ? "type-footnote"
-      : mp.lyricsSize === "large"
-        ? "text-lg leading-snug"
-        : "type-body";
+  const artists = (item.artists.length ? item.artists : item.albumArtists).join(", ");
+  const runtime = item.runtime ? formatTrackTime(durationMs(item.runtime)) : "";
 
   return (
-    <div className={`flex-1 overflow-y-auto px-5 py-6 ${stageStyle === "tilt" ? "space-y-5" : "space-y-3"}`}>
-      {lines.map((line, i) => {
-        const isActive = i === activeIdx;
-        const startMs = line.start ? durationMs(line.start) : undefined;
-        const sungLen = isActive ? lyricSungLength(line, positionMs) : 0;
-        const hasCues = mp.karaokeHighlight && isActive && line.cues.length > 0;
-        const stageTransform =
-          stageStyle === "steps"
-            ? isActive
-              ? "translate-x-2 scale-[1.03]"
-              : i % 2 === 1
-                ? "translate-x-4"
-                : ""
-            : stageStyle === "tilt"
-              ? isActive
-                ? "-rotate-1 scale-[1.06] tracking-tight"
-                : "opacity-35"
-              : isActive
-                ? "scale-[1.01]"
-                : "";
-        return (
-          <button
-            key={i}
-            ref={isActive ? activeRef : undefined}
-            type="button"
-            disabled={startMs === undefined}
-            onClick={() => startMs !== undefined && onSeek(startMs)}
-            className={`block w-full origin-left text-left transition-all duration-300 ${sizeClass} ${stageTransform} ${
-              isActive
-                ? "font-bold opacity-100"
-                : i < activeIdx
-                  ? "opacity-45 hover:opacity-80"
-                  : "opacity-65 hover:opacity-95"
-            }`}
-          >
-            <div>
-              {hasCues ? (
-                <>
-                  <span className="opacity-100">{line.text.slice(0, sungLen)}</span>
-                  <span className="opacity-45">{line.text.slice(sungLen)}</span>
-                </>
-              ) : (
-                line.text || "♪"
-              )}
+    <li ref={rowRef} className="list-none">
+      {sectionLabel && (
+        <div
+          className={`px-2.5 pb-1.5 text-[11px] font-semibold tracking-[0.02em] text-text-tertiary ${
+            isCurrent ? "pt-0.5" : "pt-3"
+          }`}
+        >
+          {sectionLabel}
+        </div>
+      )}
+      <div
+        className={`music-queue-row group relative flex items-center gap-2.5 rounded-[13px] px-2 py-1.5 transition-colors ${
+          isCurrent
+            ? "bg-accent/12 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-accent)_26%,transparent)]"
+            : isPast
+              ? "opacity-60 hover:bg-[var(--music-glass-pill)] hover:opacity-100"
+              : "hover:bg-[var(--music-glass-pill)]"
+        }`}
+      >
+        <button
+          type="button"
+          onClick={onJump}
+          className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+        >
+          <div className="relative size-10 shrink-0 overflow-hidden rounded-[8px] bg-fill shadow-[0_2px_6px_rgba(0,0,0,0.22)]">
+            <Artwork src={coverUrl} alt={item.name} icon="music" className="size-10 rounded-[8px]" />
+            {isCurrent && (
+              <span
+                aria-hidden
+                className="absolute inset-0 flex items-center justify-center bg-black/42 text-white"
+              >
+                <span className="music-eq-bars" data-playing={playing ? "true" : "false"}>
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              </span>
+            )}
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <div
+              className={`truncate text-[13px] leading-snug ${
+                isCurrent ? "font-semibold text-accent-text" : "font-medium text-on-background"
+              }`}
+            >
+              {item.name}
             </div>
-            {mp.showTranslation && line.translation && (
-              <div className={`${large ? "mt-1 text-sm" : "mt-0.5 text-xs"} font-normal opacity-75`}>
-                {line.translation}
+            {artists && (
+              <div className="mt-0.5 truncate text-[11.5px] leading-snug text-text-secondary">
+                {artists}
               </div>
             )}
-            {mp.showRomanization && line.romanization && (
-              <div className={`${large ? "text-xs" : "text-[11px]"} font-normal opacity-55`}>
-                {line.romanization}
-              </div>
+          </div>
+        </button>
+
+        {/* Right slot: duration by default, swaps smoothly with hover/focus-within controls */}
+        <div className="relative flex shrink-0 items-center justify-end">
+          {runtime && (
+            <span className="pr-1 text-[11px] text-text-tertiary tabular-nums transition-opacity duration-150 group-focus-within:opacity-0 group-hover:opacity-0">
+              {runtime}
+            </span>
+          )}
+          <div className="music-queue-row-actions absolute right-0 flex items-center gap-0.5 rounded-full bg-surface-overlay/85 px-1 py-0.5 shadow-level1 backdrop-blur-md">
+            {onMoveUp && (
+              <button
+                type="button"
+                onClick={onMoveUp}
+                aria-label="Move up"
+                className="flex size-6 items-center justify-center rounded-full text-[11px] text-text-secondary transition-colors hover:bg-[var(--music-glass-pill)] hover:text-on-background"
+              >
+                ↑
+              </button>
             )}
-          </button>
-        );
-      })}
-    </div>
+            {onMoveDown && (
+              <button
+                type="button"
+                onClick={onMoveDown}
+                aria-label="Move down"
+                className="flex size-6 items-center justify-center rounded-full text-[11px] text-text-secondary transition-colors hover:bg-[var(--music-glass-pill)] hover:text-on-background"
+              >
+                ↓
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onRemove}
+              aria-label={t("action.delete")}
+              className="flex size-6 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-danger/15 hover:text-danger"
+            >
+              <Icon name="close" size={11} />
+            </button>
+          </div>
+        </div>
+      </div>
+    </li>
   );
 }

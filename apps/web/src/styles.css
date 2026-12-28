@@ -572,6 +572,181 @@ input[type="search"]::-webkit-search-cancel-button {
   }
 }
 
+/* Liquid Glass surface for the floating music player bar, volume popover, and queue panel. */
+:root {
+  --music-glass-bg: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.11) 0%,
+      rgb(255 255 255 / 0.035) 38%,
+      rgb(255 255 255 / 0.01) 100%
+    ),
+    rgb(24 24 28 / 0.58);
+  --music-glass-bg-fallback: rgb(24 24 28 / 0.94);
+  --music-glass-edge: rgb(255 255 255 / 0.17);
+  --music-glass-inner:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 0 rgb(255 255 255 / 0.06),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
+  --music-glass-shadow: 0 18px 44px -10px rgb(0 0 0 / 0.56), 0 4px 14px -4px rgb(0 0 0 / 0.34);
+  --music-glass-filter: blur(28px) saturate(2.1) brightness(1.06);
+  --music-glass-sheen: linear-gradient(
+    114deg,
+    rgb(255 255 255 / 0.14) 0%,
+    rgb(255 255 255 / 0.035) 26%,
+    transparent 54%,
+    rgb(255 255 255 / 0.045) 100%
+  );
+  --music-glass-divider: rgb(255 255 255 / 0.08);
+  --music-glass-pill: rgb(255 255 255 / 0.09);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --music-glass-bg: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.8) 0%,
+      rgb(255 255 255 / 0.54) 44%,
+      rgb(248 248 252 / 0.66) 100%
+    );
+    --music-glass-bg-fallback: rgb(252 252 254 / 0.95);
+    --music-glass-edge: rgb(255 255 255 / 0.85);
+    --music-glass-inner:
+      inset 0 1.5px 0 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 0 rgb(0 0 0 / 0.06),
+      inset 0 0 0 0.5px rgb(0 0 0 / 0.06);
+    --music-glass-shadow: 0 18px 44px -12px rgb(0 0 0 / 0.16), 0 3px 12px -3px rgb(0 0 0 / 0.08);
+    --music-glass-filter: blur(28px) saturate(2) brightness(1.03);
+    --music-glass-sheen: linear-gradient(
+      114deg,
+      rgb(255 255 255 / 0.52) 0%,
+      rgb(255 255 255 / 0.14) 28%,
+      transparent 56%,
+      rgb(255 255 255 / 0.18) 100%
+    );
+    --music-glass-divider: rgb(0 0 0 / 0.07);
+    --music-glass-pill: rgb(0 0 0 / 0.06);
+  }
+}
+:root[data-theme="light"] {
+  --music-glass-bg: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.8) 0%,
+    rgb(255 255 255 / 0.54) 44%,
+    rgb(248 248 252 / 0.66) 100%
+  );
+  --music-glass-bg-fallback: rgb(252 252 254 / 0.95);
+  --music-glass-edge: rgb(255 255 255 / 0.85);
+  --music-glass-inner:
+    inset 0 1.5px 0 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 0 rgb(0 0 0 / 0.06),
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.06);
+  --music-glass-shadow: 0 18px 44px -12px rgb(0 0 0 / 0.16), 0 3px 12px -3px rgb(0 0 0 / 0.08);
+  --music-glass-filter: blur(28px) saturate(2) brightness(1.03);
+  --music-glass-sheen: linear-gradient(
+    114deg,
+    rgb(255 255 255 / 0.52) 0%,
+    rgb(255 255 255 / 0.14) 28%,
+    transparent 56%,
+    rgb(255 255 255 / 0.18) 100%
+  );
+  --music-glass-divider: rgb(0 0 0 / 0.07);
+  --music-glass-pill: rgb(0 0 0 / 0.06);
+}
+
+@keyframes music-queue-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+}
+
+@keyframes music-eq-bounce {
+  0% {
+    transform: scaleY(0.28);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@layer components {
+  .music-liquid-glass {
+    background: var(--music-glass-bg-fallback);
+    border: 1px solid var(--music-glass-edge);
+    box-shadow: var(--music-glass-inner), var(--music-glass-shadow);
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .music-liquid-glass {
+      background: var(--music-glass-bg);
+      backdrop-filter: var(--music-glass-filter);
+    }
+  }
+  .music-liquid-glass::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--music-glass-sheen);
+  }
+
+  .music-queue-panel {
+    transform-origin: bottom right;
+    animation: fade 160ms ease-out both;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .music-queue-panel {
+      animation: music-queue-in 260ms ease-out both;
+      animation: music-queue-in 320ms linear(0, 0.48 16%, 1.04 42%, 0.99 68%, 1) both;
+    }
+  }
+
+  .music-queue-scroll {
+    scrollbar-width: thin;
+    mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+  }
+
+  .music-queue-row-actions {
+    opacity: 0;
+    transition: opacity 140ms ease-out;
+  }
+  .music-queue-row:hover .music-queue-row-actions,
+  .music-queue-row:focus-within .music-queue-row-actions {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .music-queue-row-actions {
+      opacity: 1;
+    }
+  }
+
+  .music-eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+  }
+  .music-eq-bars > i {
+    width: 2.5px;
+    height: 100%;
+    border-radius: 999px;
+    background: currentColor;
+    transform-origin: bottom;
+    transform: scaleY(0.45);
+  }
+  .music-eq-bars[data-playing="true"] > i {
+    animation: music-eq-bounce 0.72s ease-in-out infinite alternate;
+  }
+  .music-eq-bars[data-playing="true"] > i:nth-child(2) {
+    animation-delay: -0.28s;
+  }
+  .music-eq-bars[data-playing="true"] > i:nth-child(3) {
+    animation-delay: -0.52s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .music-eq-bars[data-playing="true"] > i {
+      animation: none;
+      transform: scaleY(0.72);
+    }
+  }
+}
+
 /* A page's heading takes focus as the page opens (shell/page-title.tsx), showing no ring. */
 :is(h1, h2)[tabindex="-1"]:focus {
   outline: none;
