@@ -118,31 +118,18 @@ export function MiniPlayer() {
 
   return (
     <div
+      role="region"
+      aria-label={t("music.title")}
+      data-music-bar
       style={{
         left: contentLeft,
-        bottom: hasPhoneTabs
-          ? "calc(76px + max(12px, env(safe-area-inset-bottom)))"
-          : "max(14px, env(safe-area-inset-bottom))",
+        bottom: hasPhoneTabs ? "calc(72px + max(12px, env(safe-area-inset-bottom)))" : "0px",
       }}
-      className="pointer-events-none fixed right-0 z-30 px-3.5 sm:px-4"
+      className="music-liquid-glass-bar fixed right-0 z-30 h-[78px] pb-[env(safe-area-inset-bottom)]"
     >
-      <div
-        role="region"
-        aria-label={t("music.title")}
-        data-music-bar
-        className="music-liquid-glass pointer-events-auto relative mx-auto flex h-[74px] w-full items-center gap-3.5 rounded-[22px] px-4 sm:gap-5 sm:px-5"
-      >
-        {/* Subtle chromatic cover refraction inside the Liquid Glass capsule */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
-          style={{
-            background: `radial-gradient(420px 150px at 8% 52%, color-mix(in srgb, ${accent} 14%, transparent), transparent 72%)`,
-          }}
-        />
-
+      <div className="relative z-10 flex h-full w-full items-center gap-3.5 px-5 sm:gap-5">
         {/* Left: Cover with hover upward chevron + title/artist + like heart */}
-        <div className="relative z-10 flex min-w-[140px] flex-1 basis-0 items-center gap-2 overflow-hidden">
+        <div className="flex min-w-[140px] flex-1 basis-0 items-center gap-2 overflow-hidden">
           <div
             role="button"
             tabIndex={0}

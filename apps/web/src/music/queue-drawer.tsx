@@ -76,15 +76,14 @@ export function QueueDrawer() {
 
   const compact = width === "compact";
   const hasPhoneTabs = compact && !prefs.tv && isTabPlace(pathname);
-  const accent = current.palette?.accent || "#f0412f";
 
-  // Leave a crisp 12px gap above the 74px floating player bar.
+  // Flush to top and right edges, leaving a crisp 12px gap above the 78px bottom bar.
   const bottomOffset =
     viewMode === "pill"
       ? "calc(72px + max(14px, env(safe-area-inset-bottom)))"
       : hasPhoneTabs
         ? "calc(162px + max(12px, env(safe-area-inset-bottom)))"
-        : "calc(86px + max(14px, env(safe-area-inset-bottom)))";
+        : "calc(90px + env(safe-area-inset-bottom))";
 
   const upNextCount = Math.max(0, queue.length - index - 1);
 
@@ -94,25 +93,11 @@ export function QueueDrawer() {
       ref={panelRef}
       role="dialog"
       aria-label={t("music.queue")}
-      style={{
-        bottom: bottomOffset,
-        maxHeight: hasPhoneTabs
-          ? "min(520px, calc(100dvh - 190px))"
-          : "min(620px, calc(100dvh - 122px))",
-      }}
-      className="music-liquid-glass music-queue-panel fixed right-3.5 z-30 flex min-h-[260px] w-[372px] max-w-[calc(100vw-28px)] flex-col overflow-hidden rounded-[22px] sm:right-4"
+      style={{ bottom: bottomOffset }}
+      className="music-liquid-glass-drawer music-queue-panel fixed top-0 right-0 z-30 flex w-[372px] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-l-[14px] rounded-r-none"
     >
-      {/* Subtle cover-tinted ambient wash at the top of the glass card */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: `radial-gradient(320px 180px at 85% 0%, color-mix(in srgb, ${accent} 13%, transparent), transparent 72%)`,
-        }}
-      />
-
       {/* Refined header: Title + count pill on left, Clear + close on right */}
-      <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 border-b border-[var(--music-glass-divider)] px-4 pt-3.5 pb-3">
+      <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 border-b border-[var(--music-glass-divider)] px-4 pt-[max(16px,env(safe-area-inset-top))] pb-3">
         <div className="flex min-w-0 items-center gap-2">
           <h2 className="truncate text-[15px] font-semibold tracking-[-0.015em] text-on-background">
             {t("music.queue")}
@@ -227,9 +212,9 @@ function QueueRow({
         </div>
       )}
       <div
-        className={`music-queue-row group relative flex items-center gap-2.5 rounded-[13px] px-2 py-1.5 transition-colors ${
+        className={`music-queue-row group relative flex items-center gap-2.5 rounded-[11px] px-2 py-1.5 transition-colors ${
           isCurrent
-            ? "bg-accent/12 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-accent)_26%,transparent)]"
+            ? "bg-[var(--music-glass-active)] shadow-[inset_0_0_0_1px_var(--music-glass-edge)]"
             : isPast
               ? "opacity-60 hover:bg-[var(--music-glass-pill)] hover:opacity-100"
               : "hover:bg-[var(--music-glass-pill)]"
