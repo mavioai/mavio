@@ -6,6 +6,7 @@ import (
 	"crypto/sha1"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -133,6 +134,7 @@ func (p *plugin) resolveYtDlpBin() (string, bool) {
 var (
 	curlHeaderCookieRE = regexp.MustCompile(`(?i)(?:^|\s)(?:-H|--header)\s+\$?(?:'\s*cookie\s*:\s*([^']+)'|"\s*cookie\s*:\s*([^"]+)")`)
 	curlFlagCookieRE   = regexp.MustCompile(`(?i)(?:^|\s)(?:-b|--cookie)\s+\$?(?:'([^']+)'|"([^"]+)")`)
+	quotedPathRE       = regexp.MustCompile(`["'](/[^"']+)["']`)
 	browserSpecRE      = regexp.MustCompile(`^(?i)(chrome|safari|edge|brave|firefox|chromium|vivaldi|opera|whale)(:[A-Za-z0-9 ._/-]{1,80})?$`)
 )
 
@@ -753,8 +755,15 @@ func friendlyBrowserImportError(browser, stderr string) string {
 	lower := strings.ToLower(stderr)
 	switch {
 	case strings.Contains(lower, "operation not permitted"):
-		return fmt.Sprintf("Permission denied reading %s cookies. On macOS, Safari requires Full Disk Access for the server process — try Chrome/Edge/Brave or use Paste cURL / Cookie instead.", browser)
+		return fmt.Sprintf("Permission denied reading %s cookies. On macOS, grant Full Disk Access / App Data access to the process running Mavio, or use Paste cURL / Cookie instead.", browser)
 	case strings.Contains(lower, "could not find"):
+		// On macOS Sequoia+, yt-dlp reports "could not find ... in '<dir>'" even when the
+		// browser is installed if TCC denies reading its Application Support directory.
+		if m := quotedPathRE.FindStringSubmatch(stderr); len(m) == 2 {
+			if _, err := os.ReadDir(m[1]); err != nil && errors.Is(err, os.ErrPermission) {
+				return fmt.Sprintf("macOS privacy permissions blocked reading %s data (%s). Grant Full Disk Access / App Data access to the terminal or app running Mavio (then restart Mavio), or use Paste cURL / Cookie instead.", browser, m[1])
+			}
+		}
 		return fmt.Sprintf("Could not find a %s profile on this server host. Make sure %s is installed here, or use Paste cURL / Cookie.", browser, browser)
 	case strings.Contains(lower, "keychain") || strings.Contains(lower, "decrypt") || strings.Contains(lower, "keyring"):
 		return fmt.Sprintf("Could not decrypt %s cookies (Keychain/keyring access denied). Allow Keychain access on this host or use Paste cURL / Cookie.", browser)
