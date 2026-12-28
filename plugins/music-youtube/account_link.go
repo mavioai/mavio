@@ -544,7 +544,7 @@ func (p *plugin) StartAccountLogin(ctx context.Context, req *pluginv1.StartAccou
 					Secret:      proto.Bool(true),
 					Multiline:   proto.Bool(true),
 					AcceptFile:  proto.String(".txt"),
-					Help:        proto.String("Open music.youtube.com → F12 DevTools → Network → right-click any request → Copy as cURL → paste here (or upload a Netscape cookies.txt file). Only YouTube/Google login cookies are stored, encrypted at rest."),
+					Help:        proto.String("Open music.youtube.com → open DevTools (macOS: Option+Cmd+I, Windows/Linux: F12 or Ctrl+Shift+I) → Network → right-click any request → Copy as cURL → paste here (or upload a Netscape cookies.txt file). Only YouTube/Google login cookies are stored, encrypted at rest."),
 				}.Build(),
 			}.Build(),
 		}.Build(), nil

@@ -30,7 +30,7 @@
   "Reads only YouTube/Google cookies from the selected browser on this server host and stores them encrypted. On macOS, Chrome/Edge/Brave may ask Keychain permission once; Safari requires Full Disk Access.": "仅从服务端本机所选浏览器中读取 YouTube/Google 登录 Cookie 并加密保存。macOS 下读取 Chrome/Edge/Brave 首次可能弹出钥匙串授权，Safari 需要完全磁盘访问权限。",
   "Paste Copy as cURL, Cookie header, or cookies.txt": "粘贴 Copy as cURL、Cookie 请求头或 cookies.txt",
   "curl 'https://music.youtube.com/...' -b 'SAPISID=...'  OR  # Netscape HTTP Cookie File": "粘贴 Copy as cURL（curl 'https://music.youtube.com/...' -b '...'）或 Netscape cookies.txt",
-  "Open music.youtube.com → F12 DevTools → Network → right-click any request → Copy as cURL → paste here (or upload a Netscape cookies.txt file). Only YouTube/Google login cookies are stored, encrypted at rest.": "在浏览器打开 music.youtube.com → 按 F12 打开开发者工具 → Network → 右键任意请求 → Copy as cURL → 粘贴到下方（或上传 Netscape cookies.txt）。仅提取并加密保存 YouTube/Google 登录 Cookie。",
+  "Open music.youtube.com → open DevTools (macOS: Option+Cmd+I, Windows/Linux: F12 or Ctrl+Shift+I) → Network → right-click any request → Copy as cURL → paste here (or upload a Netscape cookies.txt file). Only YouTube/Google login cookies are stored, encrypted at rest.": "在浏览器打开 music.youtube.com → 打开开发者工具（macOS：⌥⌘I；Windows / Linux：F12 或 Ctrl+Shift+I）→ 网络 (Network) → 右键任意请求 → 复制为 cURL (Copy as cURL) → 粘贴到下方（或上传 Netscape cookies.txt）。仅提取并加密保存 YouTube/Google 登录 Cookie。",
   "Waiting for authorization...": "等待授权确认…",
   "Device code expired. Start again for a fresh code.": "设备码已过期，请重新获取。",
   "Google returned an empty access token": "Google 返回了空的访问令牌",
