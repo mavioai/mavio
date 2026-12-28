@@ -1220,51 +1220,81 @@ func (p *plugin) RefreshAccount(ctx context.Context, req *pluginv1.RefreshAccoun
 	if err := json.Unmarshal([]byte(req.GetCredentialJson()), &cred); err != nil || cred.MusicKey == "" {
 		return nil, connect.NewError(connect.CodeUnauthenticated, "missing QQ Music key")
 	}
-	body := map[string]any{
-		"comm": map[string]any{"ct": 11, "cv": "1003006", "v": "1003006"},
-		"req_0": map[string]any{
-			"module": "QQConnectLogin.LoginServer",
-			"method": "Login",
-			"param": map[string]any{
-				"str_musicid":         cred.UIN,
-				"musickey":            cred.MusicKey,
-				"refresh_key":         cred.RefreshKey,
-				"refresh_token":       cred.RefreshToken,
-				"onlyNeedAccessToken": 0,
-			},
-		},
+	loginType := 2
+	if cred.LoginType == "wechat" {
+		loginType = 1
 	}
-	raw, err := p.postMusicuWithCookie(ctx, body, cred.Cookie)
+	tryRefresh := func(module string) (musicKey, refreshKey, refreshToken string, err error) {
+		body := map[string]any{
+			"comm": map[string]any{
+				"ct":           11,
+				"cv":           14090008,
+				"v":            14090008,
+				"chid":         "10003505",
+				"tmeAppID":     "qqmusic",
+				"qq":           cred.UIN,
+				"authst":       cred.MusicKey,
+				"tmeLoginType": loginType,
+			},
+			"req_0": map[string]any{
+				"module": module,
+				"method": "Login",
+				"param": map[string]any{
+					"str_musicid":         cred.UIN,
+					"musickey":            cred.MusicKey,
+					"refresh_key":         cred.RefreshKey,
+					"refresh_token":       cred.RefreshToken,
+					"loginMode":           2,
+					"onlyNeedAccessToken": 0,
+				},
+			},
+		}
+		raw, err := p.postMusicuWithCookie(ctx, body, cred.Cookie)
+		if err != nil {
+			return "", "", "", err
+		}
+		var resp struct {
+			Req0 struct {
+				Code int `json:"code"`
+				Data struct {
+					MusicKey     string `json:"musickey"`
+					RefreshKey   string `json:"refresh_key"`
+					RefreshToken string `json:"refresh_token"`
+				} `json:"data"`
+			} `json:"req_0"`
+		}
+		if err := json.Unmarshal(raw, &resp); err != nil || resp.Req0.Code != 0 || resp.Req0.Data.MusicKey == "" {
+			return "", "", "", connect.NewError(connect.CodeUnauthenticated, "QQ Music session could not be refreshed; please scan again")
+		}
+		return resp.Req0.Data.MusicKey, resp.Req0.Data.RefreshKey, resp.Req0.Data.RefreshToken, nil
+	}
+
+	// Prefer music.login.LoginServer.Login (loginMode=2, works for both QQ and WeChat);
+	// fall back to QQConnectLogin.LoginServer.Login for legacy sessions/mocks.
+	mk, rk, rt, err := tryRefresh("music.login.LoginServer")
 	if err != nil {
+		mk, rk, rt, err = tryRefresh("QQConnectLogin.LoginServer")
+	}
+	if err != nil {
+		if strings.Contains(err.Error(), "could not be refreshed") {
+			return nil, err
+		}
 		return nil, connect.Errorf(connect.CodeUnavailable, "refresh QQ session: %v", err).WithCause(err)
 	}
-	var resp struct {
-		Req0 struct {
-			Code int `json:"code"`
-			Data struct {
-				MusicKey     string `json:"musickey"`
-				RefreshKey   string `json:"refresh_key"`
-				RefreshToken string `json:"refresh_token"`
-			} `json:"data"`
-		} `json:"req_0"`
+	cred.MusicKey = mk
+	if rk != "" {
+		cred.RefreshKey = rk
 	}
-	if err := json.Unmarshal(raw, &resp); err != nil || resp.Req0.Code != 0 || resp.Req0.Data.MusicKey == "" {
-		return nil, connect.NewError(connect.CodeUnauthenticated, "QQ Music session could not be refreshed; please scan again")
+	if rt != "" {
+		cred.RefreshToken = rt
 	}
-	cred.MusicKey = resp.Req0.Data.MusicKey
-	if resp.Req0.Data.RefreshKey != "" {
-		cred.RefreshKey = resp.Req0.Data.RefreshKey
-	}
-	if resp.Req0.Data.RefreshToken != "" {
-		cred.RefreshToken = resp.Req0.Data.RefreshToken
-	}
-	cred.Cookie = fmt.Sprintf("uin=%s; qm_keyst=%s; qqmusic_key=%s", cred.UIN, cred.MusicKey, cred.MusicKey)
+	cred.Cookie = fmt.Sprintf("uin=%s; qqmusic_uin=%s; qm_keyst=%s; qqmusic_key=%s", cred.UIN, cred.UIN, cred.MusicKey, cred.MusicKey)
 	prof, _, _ := p.fetchQQProfile(ctx, cred)
 	credJSON, _ := json.Marshal(cred)
 	return pluginv1.RefreshAccountResponse_builder{
 		CredentialJson: proto.String(string(credJSON)),
 		Profile:        prof,
-		ExpiresAt:      timestamppb.New(time.Now().Add(7 * 24 * time.Hour)),
+		ExpiresAt:      timestamppb.New(time.Now().Add(3 * 24 * time.Hour)),
 	}.Build(), nil
 }
 

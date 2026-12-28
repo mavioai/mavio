@@ -53,7 +53,7 @@ func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabil
 			Stations:        proto.Bool(true),
 			Comments:        proto.Bool(true),
 			LikeTrack:       proto.Bool(true),
-			SaveAlbum:       proto.Bool(false),
+			SaveAlbum:       proto.Bool(true),
 			FollowArtist:    proto.Bool(true),
 			SavePlaylist:    proto.Bool(false),
 			ManagePlaylists: proto.Bool(true),
@@ -241,8 +241,124 @@ func (p *plugin) getLyricBase(ctx context.Context, endpoint string) ([]byte, err
 	return io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 }
 
+func (p *plugin) fetchQQPersonalHome(ctx context.Context, cred qqCredential) (daily []*pluginv1.MusicTrack, recPlaylists []*pluginv1.MusicPlaylistRef) {
+	if cred.UIN == "" || cred.MusicKey == "" {
+		return nil, nil
+	}
+	loginType := 2
+	if cred.LoginType == "wechat" {
+		loginType = 1
+	}
+	fctx, cancel := context.WithTimeout(ctx, 4*time.Second)
+	defer cancel()
+	raw, err := p.postMusicuWithCookie(fctx, map[string]any{
+		"comm": map[string]any{
+			"ct":           20,
+			"cv":           13020008,
+			"qq":           cred.UIN,
+			"authst":       cred.MusicKey,
+			"tmeLoginType": loginType,
+		},
+		"req_0": map[string]any{
+			"module": "music.recommend.RecommendFeed",
+			"method": "get_recommend_feed",
+			"param":  map[string]any{"direction": 0, "page": 1, "s_num": 0, "v_cache": []any{}},
+		},
+	}, cred.Cookie)
+	if err != nil {
+		return nil, nil
+	}
+	var feed struct {
+		Req0 struct {
+			Code int `json:"code"`
+			Data struct {
+				RetCode int `json:"retcode"`
+				VShelf  []struct {
+					VNiche []struct {
+						VCard []struct {
+							ID       json.RawMessage `json:"id"`
+							Title    string          `json:"title"`
+							Cover    string          `json:"cover"`
+							Type     int             `json:"type"`
+							SubType  int             `json:"subtype"`
+							JumpType int             `json:"jumptype"`
+							Time     int64           `json:"time"`
+						} `json:"v_card"`
+					} `json:"v_niche"`
+				} `json:"v_shelf"`
+			} `json:"data"`
+		} `json:"req_0"`
+	}
+	if json.Unmarshal(raw, &feed) != nil || feed.Req0.Code != 0 || feed.Req0.Data.RetCode != 0 {
+		return nil, nil
+	}
+	chinaDay := func(sec int64) int64 { return (sec + 8*3600) / 86400 }
+	today := chinaDay(time.Now().Unix())
+	seenPl := make(map[string]struct{})
+	var dailyID int64
+	for _, shelf := range feed.Req0.Data.VShelf {
+		for _, niche := range shelf.VNiche {
+			for _, card := range niche.VCard {
+				idStr := strings.Trim(strings.TrimSpace(string(card.ID)), `"`)
+				idNum, err := strconv.ParseInt(idStr, 10, 64)
+				if err != nil || idNum <= 0 {
+					continue
+				}
+				if card.Type == 500 && card.SubType == 510 && card.JumpType == 10014 && chinaDay(card.Time) == today {
+					dailyID = idNum
+				} else if card.Type == 500 && card.SubType == 0 && card.JumpType == 10014 {
+					if _, dup := seenPl[idStr]; !dup {
+						seenPl[idStr] = struct{}{}
+						recPlaylists = append(recPlaylists, pluginv1.MusicPlaylistRef_builder{
+							Id:       proto.String(idStr),
+							Name:     proto.String(card.Title),
+							ImageUrl: proto.String(qqHTTPS(card.Cover)),
+						}.Build())
+					}
+				}
+			}
+		}
+	}
+	if dailyID > 0 {
+		dRaw, derr := p.postMusicuAuthed(fctx, map[string]any{
+			"req_0": map[string]any{
+				"module": "music.srfDissInfo.DissInfo",
+				"method": "CgiGetDiss",
+				"param": map[string]any{
+					"disstid":    dailyID,
+					"dirid":      0,
+					"tag":        1,
+					"song_begin": 0,
+					"song_num":   50,
+				},
+			},
+		})
+		if derr == nil {
+			var dp struct {
+				Req0 struct {
+					Code int `json:"code"`
+					Data struct {
+						SongList []qqSong `json:"songlist"`
+					} `json:"data"`
+				} `json:"req_0"`
+			}
+			if json.Unmarshal(dRaw, &dp) == nil && dp.Req0.Code == 0 {
+				for _, s := range dp.Req0.Data.SongList {
+					if s.MID != "" {
+						daily = append(daily, qqToMusicTrack(s))
+					}
+				}
+			}
+		}
+	}
+	return daily, recPlaylists
+}
+
 func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeRequest) (*pluginv1.GetMusicHomeResponse, error) {
 	zh := strings.HasPrefix(strings.ToLower(req.GetLanguage()), "zh")
+	cred := p.resolvedCred(ctx)
+	personalDaily, personalPlaylists := p.fetchQQPersonalHome(ctx, cred)
+
 	raw, err := p.postMusicuAuthed(ctx, map[string]any{
 		"hotSongs": map[string]any{
 			"module": "musicToplist.ToplistInfoServer",
@@ -309,28 +425,53 @@ func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeReq
 
 	var sections []*pluginv1.MusicSection
 
-	// 1. Daily Picks / Pop picks
-	dailySrc := payload.PopSongs.Data.SongInfoList
-	if len(dailySrc) == 0 {
-		dailySrc = payload.HotSongs.Data.SongInfoList
-	}
-	if len(dailySrc) > 0 {
-		tracks := make([]*pluginv1.MusicTrack, 0, len(dailySrc))
-		for _, s := range dailySrc {
-			tracks = append(tracks, qqToMusicTrack(s))
+	// 1. Daily Picks: real personalized daily recommendations when signed in, else Pop/Hot picks.
+	var dailyTracks []*pluginv1.MusicTrack
+	if len(personalDaily) > 0 {
+		dailyTracks = personalDaily
+	} else {
+		dailySrc := payload.PopSongs.Data.SongInfoList
+		if len(dailySrc) == 0 {
+			dailySrc = payload.HotSongs.Data.SongInfoList
 		}
+		dailyTracks = make([]*pluginv1.MusicTrack, 0, len(dailySrc))
+		for _, s := range dailySrc {
+			dailyTracks = append(dailyTracks, qqToMusicTrack(s))
+		}
+	}
+	if len(dailyTracks) > 0 {
 		title := "QQ Music Daily Picks"
 		sub := "Trending picks refreshed for you"
+		if len(personalDaily) > 0 {
+			sub = "Today's personalized recommendations"
+		}
 		if zh {
 			title = "QQ 音乐每日精选"
 			sub = "结合流行趋势与你的口味精选"
+			if len(personalDaily) > 0 {
+				title = "QQ 音乐每日推荐"
+				sub = "根据你的听歌口味每日更新"
+			}
 		}
 		sections = append(sections, pluginv1.MusicSection_builder{
 			Id:       proto.String("qq_daily"),
 			Title:    proto.String(title),
 			Subtitle: proto.String(sub),
 			Kind:     proto.String("daily_picks"),
-			Tracks:   tracks,
+			Tracks:   dailyTracks,
+		}.Build())
+	}
+
+	if len(personalPlaylists) > 0 {
+		title := "Recommended for You"
+		if zh {
+			title = "QQ 音乐为你推荐"
+		}
+		sections = append(sections, pluginv1.MusicSection_builder{
+			Id:        proto.String("qq_personal_playlists"),
+			Title:     proto.String(title),
+			Kind:      proto.String("playlists"),
+			Playlists: personalPlaylists,
 		}.Build())
 	}
 
@@ -401,12 +542,14 @@ func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeReq
 		}
 	}
 
-	// 4. Radio Stations
+	// 4. Radio Stations (including real Personal FM when signed in)
 	stTitle := "QQ Music Radio"
+	stFMName, stFMDesc := "Personal FM", "Personalized endless radio from QQ Music"
 	stHotName, stHotDesc := "Hot Pop Radio", "Non-stop popular hits from QQ Music"
 	stNewName, stNewDesc := "Fresh Releases Radio", "Latest trending new songs"
 	if zh {
 		stTitle = "QQ 音乐电台"
+		stFMName, stFMDesc = "QQ 音乐私人 FM", "根据你的听歌口味持续推荐"
 		stHotName, stHotDesc = "热歌随心听", "连播 QQ 音乐当下最热单曲"
 		stNewName, stNewDesc = "新歌速递电台", "不断发现华语与全球新歌"
 	}
@@ -417,24 +560,28 @@ func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeReq
 	if len(payload.PopSongs.Data.SongInfoList) > 0 {
 		popCover = qqAlbumCoverTemplate(payload.PopSongs.Data.SongInfoList[0].Album.MID)
 	}
+	stations := []*pluginv1.MusicStationRef{
+		pluginv1.MusicStationRef_builder{Id: proto.String("personal-fm"), Name: proto.String(stFMName), Description: proto.String(stFMDesc), ImageUrl: proto.String(hotCover)}.Build(),
+		pluginv1.MusicStationRef_builder{Id: proto.String("qq_radio_hot"), Name: proto.String(stHotName), Description: proto.String(stHotDesc), ImageUrl: proto.String(hotCover)}.Build(),
+		pluginv1.MusicStationRef_builder{Id: proto.String("qq_radio_new"), Name: proto.String(stNewName), Description: proto.String(stNewDesc), ImageUrl: proto.String(popCover)}.Build(),
+	}
 	sections = append(sections, pluginv1.MusicSection_builder{
-		Id:    proto.String("qq_stations"),
-		Title: proto.String(stTitle),
-		Kind:  proto.String("stations"),
-		Stations: []*pluginv1.MusicStationRef{
-			pluginv1.MusicStationRef_builder{Id: proto.String("qq_radio_hot"), Name: proto.String(stHotName), Description: proto.String(stHotDesc), ImageUrl: proto.String(hotCover)}.Build(),
-			pluginv1.MusicStationRef_builder{Id: proto.String("qq_radio_new"), Name: proto.String(stNewName), Description: proto.String(stNewDesc), ImageUrl: proto.String(popCover)}.Build(),
-		},
+		Id:       proto.String("qq_stations"),
+		Title:    proto.String(stTitle),
+		Kind:     proto.String("stations"),
+		Stations: stations,
 	}.Build())
 
 	// 5. Explore Channels (Browse links)
 	chTitle := "QQ Music Channels"
+	chCharts, chChartsSub := "Official Charts", "All QQ Music song charts & rankings"
 	chPlaylists, chPlaylistsSub := "Playlist Square", "Curated playlists across moods & genres"
 	chAlbums, chAlbumsSub := "New Releases", "Latest Chinese & Western album drops"
 	chArtists, chArtistsSub := "Popular Artists", "Trending singers on QQ Music"
 	chHot, chHotSub := "Top Hits", "Top 50 hottest songs right now"
 	if zh {
 		chTitle = "QQ 音乐精选频道"
+		chCharts, chChartsSub = "官方排行榜", "QQ 音乐全部巅峰榜与地区榜"
 		chPlaylists, chPlaylistsSub = "歌单广场", "官方精选与热门主题歌单"
 		chAlbums, chAlbumsSub = "新碟首发", "华语与欧美最新发行专辑"
 		chArtists, chArtistsSub = "热门歌手", "人气华语及全球音乐人"
@@ -445,6 +592,7 @@ func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeReq
 		Title: proto.String(chTitle),
 		Kind:  proto.String("links"),
 		Links: []*pluginv1.MusicLink{
+			pluginv1.MusicLink_builder{Title: proto.String(chCharts), Subtitle: proto.String(chChartsSub), ImageUrl: proto.String(hotCover), Page: proto.String("charts")}.Build(),
 			pluginv1.MusicLink_builder{Title: proto.String(chPlaylists), Subtitle: proto.String(chPlaylistsSub), ImageUrl: proto.String(hotCover), Page: proto.String("playlists")}.Build(),
 			pluginv1.MusicLink_builder{Title: proto.String(chAlbums), Subtitle: proto.String(chAlbumsSub), ImageUrl: proto.String(popCover), Page: proto.String("new_albums")}.Build(),
 			pluginv1.MusicLink_builder{Title: proto.String(chArtists), Subtitle: proto.String(chArtistsSub), ImageUrl: proto.String(hotCover), Page: proto.String("hot_artists")}.Build(),
@@ -459,43 +607,170 @@ func (p *plugin) GetMusicBrowse(ctx context.Context, req *pluginv1.GetMusicBrows
 	zh := strings.HasPrefix(strings.ToLower(req.GetLanguage()), "zh")
 	page := strings.TrimSpace(req.GetPage())
 	switch page {
-	case "playlists":
+	case "charts":
 		raw, err := p.postMusicuAuthed(ctx, map[string]any{
-			"playlists": map[string]any{
-				"module": "playlist.HotRecommendServer",
-				"method": "get_new_hot_recommend",
-				"param":  map[string]any{"cmd": 0, "page": 0, "size": 40},
+			"comm": map[string]any{"ct": 24, "cv": 0},
+			"req_0": map[string]any{
+				"module": "musicToplist.ToplistInfoServer",
+				"method": "GetAll",
+				"param":  map[string]any{},
 			},
 		})
 		if err != nil {
 			return nil, err
 		}
 		var payload struct {
-			Playlists struct {
+			Req0 struct {
 				Data struct {
-					VHot []struct {
-						ContentID int64  `json:"content_id"`
-						Title     string `json:"title"`
-						Cover     string `json:"cover"`
-						Username  string `json:"username"`
-						ListenNum int64  `json:"listen_num"`
-					} `json:"v_hot"`
+					Group []struct {
+						Toplist []struct {
+							TopID           int64  `json:"topId"`
+							RecType         int    `json:"recType"`
+							Title           string `json:"title"`
+							Intro           string `json:"intro"`
+							TotalNum        int32  `json:"totalNum"`
+							HeadPicURL      string `json:"headPicUrl"`
+							FrontPicURL     string `json:"frontPicUrl"`
+							MusichallPicURL string `json:"musichallPicUrl"`
+						} `json:"toplist"`
+					} `json:"group"`
 				} `json:"data"`
-			} `json:"playlists"`
+			} `json:"req_0"`
 		}
 		_ = json.Unmarshal(raw, &payload)
-		pls := make([]*pluginv1.MusicPlaylistRef, 0, len(payload.Playlists.Data.VHot))
-		for _, pl := range payload.Playlists.Data.VHot {
-			if pl.ContentID == 0 {
-				continue
+		var pls []*pluginv1.MusicPlaylistRef
+		for _, g := range payload.Req0.Data.Group {
+			for _, item := range g.Toplist {
+				if item.RecType != 10005 || item.TopID <= 0 {
+					continue
+				}
+				pic := item.HeadPicURL
+				if pic == "" {
+					pic = item.FrontPicURL
+				}
+				if pic == "" {
+					pic = item.MusichallPicURL
+				}
+				pls = append(pls, pluginv1.MusicPlaylistRef_builder{
+					Id:          proto.String("chart:" + strconv.FormatInt(item.TopID, 10)),
+					Name:        proto.String(item.Title),
+					ImageUrl:    proto.String(qqHTTPS(pic)),
+					Description: proto.String(item.Intro),
+					TrackCount:  proto.Int32(item.TotalNum),
+				}.Build())
 			}
-			pls = append(pls, pluginv1.MusicPlaylistRef_builder{
-				Id:        proto.String(strconv.FormatInt(pl.ContentID, 10)),
-				Name:      proto.String(pl.Title),
-				ImageUrl:  proto.String(qqHTTPS(pl.Cover)),
-				Owner:     proto.String(pl.Username),
-				PlayCount: proto.Int64(pl.ListenNum),
-			}.Build())
+		}
+		title := "QQ Music Charts"
+		if zh {
+			title = "QQ 音乐排行榜"
+		}
+		return pluginv1.GetMusicBrowseResponse_builder{
+			Title: proto.String(title),
+			Sections: []*pluginv1.MusicSection{
+				pluginv1.MusicSection_builder{
+					Id:        proto.String("qq_browse_charts"),
+					Title:     proto.String(title),
+					Kind:      proto.String("playlists"),
+					Playlists: pls,
+				}.Build(),
+			},
+		}.Build(), nil
+
+	case "playlists":
+		var pls []*pluginv1.MusicPlaylistRef
+		if raw, err := p.postMusicuAuthed(ctx, map[string]any{
+			"req_0": map[string]any{
+				"module": "music.playlist.PlaylistSquare",
+				"method": "GetRecommendFeed",
+				"param":  map[string]any{"From": 0, "Size": 60},
+			},
+		}); err == nil {
+			var sq struct {
+				Req0 struct {
+					Code int `json:"code"`
+					Data struct {
+						List []struct {
+							Playlist struct {
+								Basic struct {
+									TID     int64  `json:"tid"`
+									Title   string `json:"title"`
+									Desc    string `json:"desc"`
+									SongCnt int32  `json:"song_cnt"`
+									Cover   struct {
+										DefaultURL string `json:"default_url"`
+										BigURL     string `json:"big_url"`
+										MediumURL  string `json:"medium_url"`
+									} `json:"cover"`
+									Creator struct {
+										Nick string `json:"nick"`
+									} `json:"creator"`
+								} `json:"basic"`
+							} `json:"Playlist"`
+						} `json:"List"`
+					} `json:"data"`
+				} `json:"req_0"`
+			}
+			if json.Unmarshal(raw, &sq) == nil && sq.Req0.Code == 0 {
+				for _, entry := range sq.Req0.Data.List {
+					b := entry.Playlist.Basic
+					if b.TID <= 0 {
+						continue
+					}
+					cov := b.Cover.DefaultURL
+					if cov == "" {
+						cov = b.Cover.BigURL
+					}
+					if cov == "" {
+						cov = b.Cover.MediumURL
+					}
+					pls = append(pls, pluginv1.MusicPlaylistRef_builder{
+						Id:          proto.String(strconv.FormatInt(b.TID, 10)),
+						Name:        proto.String(b.Title),
+						ImageUrl:    proto.String(qqHTTPS(cov)),
+						Description: proto.String(b.Desc),
+						Owner:       proto.String(b.Creator.Nick),
+						TrackCount:  proto.Int32(b.SongCnt),
+					}.Build())
+				}
+			}
+		}
+		if len(pls) == 0 {
+			raw, err := p.postMusicuAuthed(ctx, map[string]any{
+				"playlists": map[string]any{
+					"module": "playlist.HotRecommendServer",
+					"method": "get_new_hot_recommend",
+					"param":  map[string]any{"cmd": 0, "page": 0, "size": 40},
+				},
+			})
+			if err != nil {
+				return nil, err
+			}
+			var payload struct {
+				Playlists struct {
+					Data struct {
+						VHot []struct {
+							ContentID int64  `json:"content_id"`
+							Title     string `json:"title"`
+							Cover     string `json:"cover"`
+							Username  string `json:"username"`
+							ListenNum int64  `json:"listen_num"`
+						} `json:"v_hot"`
+					} `json:"data"`
+				} `json:"playlists"`
+			}
+			_ = json.Unmarshal(raw, &payload)
+			for _, pl := range payload.Playlists.Data.VHot {
+				if pl.ContentID == 0 {
+					continue
+				}
+				pls = append(pls, pluginv1.MusicPlaylistRef_builder{
+					Id:        proto.String(strconv.FormatInt(pl.ContentID, 10)),
+					Name:      proto.String(pl.Title),
+					ImageUrl:  proto.String(qqHTTPS(pl.Cover)),
+					Owner:     proto.String(pl.Username),
+					PlayCount: proto.Int64(pl.ListenNum),
+				}.Build())
+			}
 		}
 		title, sub := "QQ Music Playlist Square", "Curated playlists updated daily"
 		if zh {
@@ -841,6 +1116,67 @@ func (p *plugin) SearchMusicPlatform(ctx context.Context, req *pluginv1.SearchMu
 			PlayCount:   proto.Int64(pl.ListenCount),
 		}.Build())
 	}
+	if len(resp.Tracks) == 0 && (kind == "all" || kind == "tracks") {
+		// Desktop search occasionally rejects anonymous requests (code 2001); fall back to public web search.
+		qParams := url.Values{
+			"ct":          {"24"},
+			"qqmusic_ver": {"1298"},
+			"remoteplace": {"txt.yqq.top"},
+			"t":           {"0"},
+			"aggr":        {"1"},
+			"cr":          {"1"},
+			"p":           {strconv.Itoa(pageNum)},
+			"n":           {strconv.Itoa(limit)},
+			"w":           {q},
+			"g_tk":        {"5381"},
+			"format":      {"json"},
+			"outCharset":  {"utf-8"},
+		}
+		if wRaw, wErr := p.getLyricBase(ctx, "/soso/fcgi-bin/client_search_cp?"+qParams.Encode()); wErr == nil {
+			var wp struct {
+				Data struct {
+					Song struct {
+						TotalNum int `json:"totalnum"`
+						List     []struct {
+							SongMID   string `json:"songmid"`
+							SongName  string `json:"songname"`
+							AlbumMID  string `json:"albummid"`
+							AlbumName string `json:"albumname"`
+							Interval  int    `json:"interval"`
+							Singer    []struct {
+								MID  string `json:"mid"`
+								Name string `json:"name"`
+							} `json:"singer"`
+						} `json:"list"`
+					} `json:"song"`
+				} `json:"data"`
+			}
+			if json.Unmarshal(wRaw, &wp) == nil {
+				for _, s := range wp.Data.Song.List {
+					if s.SongMID == "" {
+						continue
+					}
+					var qq qqSong
+					qq.MID = s.SongMID
+					qq.Title = s.SongName
+					qq.Interval = s.Interval
+					qq.Album.MID = s.AlbumMID
+					qq.Album.Name = s.AlbumName
+					for _, sg := range s.Singer {
+						qq.Singer = append(qq.Singer, struct {
+							ID   int64  `json:"id"`
+							MID  string `json:"mid"`
+							Name string `json:"name"`
+						}{MID: sg.MID, Name: sg.Name})
+					}
+					resp.Tracks = append(resp.Tracks, qqToMusicTrack(qq))
+				}
+				if kind == "tracks" && pageNum*limit < wp.Data.Song.TotalNum {
+					resp.HasMore = proto.Bool(true)
+				}
+			}
+		}
+	}
 	return resp.Build(), nil
 }
 
@@ -912,6 +1248,32 @@ func (p *plugin) GetMusicAlbum(ctx context.Context, req *pluginv1.GetMusicAlbumR
 			tracks = append(tracks, qqToMusicTrack(item.SongInfo))
 		}
 	}
+	saved := false
+	if cred := p.resolvedCred(ctx); cred.UIN != "" && cred.MusicKey != "" {
+		var uinAny any = cred.UIN
+		if n, perr := strconv.ParseInt(cred.UIN, 10, 64); perr == nil && n > 0 {
+			uinAny = n
+		}
+		if sRaw, serr := p.postMusicuAuthed(ctx, map[string]any{
+			"req_0": map[string]any{
+				"module": "music.musicasset.AlbumFavRead",
+				"method": "IsAlbumFan",
+				"param":  map[string]any{"uin": uinAny, "v_albumMid": []string{mid}},
+			},
+		}); serr == nil {
+			var st struct {
+				Req0 struct {
+					Code int `json:"code"`
+					Data struct {
+						MFan map[string]bool `json:"m_fan"`
+					} `json:"data"`
+				} `json:"req_0"`
+			}
+			if json.Unmarshal(sRaw, &st) == nil && st.Req0.Code == 0 {
+				saved = st.Req0.Data.MFan[mid]
+			}
+		}
+	}
 	alb := pluginv1.MusicAlbumRef_builder{
 		Id:          proto.String(mid),
 		Name:        proto.String(info.AlbumName),
@@ -920,6 +1282,7 @@ func (p *plugin) GetMusicAlbum(ctx context.Context, req *pluginv1.GetMusicAlbumR
 		Released:    proto.String(info.PublishDate),
 		Description: proto.String(info.Desc),
 		TrackCount:  proto.Int32(int32(len(tracks))),
+		Saved:       proto.Bool(saved),
 	}.Build()
 	return pluginv1.GetMusicAlbumResponse_builder{Album: alb, Tracks: tracks}.Build(), nil
 }
@@ -1013,65 +1376,187 @@ func (p *plugin) GetMusicPlaylist(ctx context.Context, req *pluginv1.GetMusicPla
 	if idStr == "" {
 		return nil, connect.NewError(connect.CodeInvalidArgument, "missing playlist_id")
 	}
+	// Support official chart playlists ("chart:<topId>") from GetMusicBrowse("charts").
+	if strings.HasPrefix(idStr, "chart:") {
+		topID, err := strconv.Atoi(strings.TrimPrefix(idStr, "chart:"))
+		if err != nil || topID <= 0 {
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "invalid chart playlist_id %q", idStr)
+		}
+		raw, err := p.postMusicuAuthed(ctx, map[string]any{
+			"comm": map[string]any{"ct": 24, "cv": 0},
+			"detail": map[string]any{
+				"module": "musicToplist.ToplistInfoServer",
+				"method": "GetDetail",
+				"param":  map[string]any{"topid": topID, "offset": 0, "num": 100, "period": ""},
+			},
+		})
+		if err != nil {
+			return nil, err
+		}
+		var payload struct {
+			Detail struct {
+				Data struct {
+					Data struct {
+						Title       string `json:"title"`
+						Intro       string `json:"intro"`
+						HeadPicURL  string `json:"headPicUrl"`
+						FrontPicURL string `json:"frontPicUrl"`
+						TotalNum    int32  `json:"totalNum"`
+					} `json:"data"`
+					SongInfoList []qqSong `json:"songInfoList"`
+				} `json:"data"`
+			} `json:"detail"`
+		}
+		if err := json.Unmarshal(raw, &payload); err != nil {
+			return nil, err
+		}
+		info := payload.Detail.Data.Data
+		pic := info.HeadPicURL
+		if pic == "" {
+			pic = info.FrontPicURL
+		}
+		tracks := make([]*pluginv1.MusicTrack, 0, len(payload.Detail.Data.SongInfoList))
+		for _, s := range payload.Detail.Data.SongInfoList {
+			if s.MID != "" {
+				tracks = append(tracks, qqToMusicTrack(s))
+			}
+		}
+		pl := pluginv1.MusicPlaylistRef_builder{
+			Id:          proto.String(idStr),
+			Name:        proto.String(info.Title),
+			ImageUrl:    proto.String(qqHTTPS(pic)),
+			Description: proto.String(strings.TrimSpace(info.Intro)),
+			TrackCount:  proto.Int32(max(info.TotalNum, int32(len(tracks)))),
+		}.Build()
+		return pluginv1.GetMusicPlaylistResponse_builder{Playlist: pl, Tracks: tracks}.Build(), nil
+	}
+
 	disstid, err := strconv.ParseInt(idStr, 10, 64)
 	if err != nil {
 		return nil, connect.Errorf(connect.CodeInvalidArgument, "invalid playlist_id %q", idStr)
 	}
-	raw, err := p.postMusicuAuthed(ctx, map[string]any{
-		"req": map[string]any{
-			"module": "music.srfDissInfo.aiDissInfo",
-			"method": "uniform_get_Dissinfo",
-			"param": map[string]any{
-				"disstid":      disstid,
-				"userinfo":     1,
-				"tag":          1,
-				"onlysonglist": 0,
-				"song_begin":   0,
-				"song_num":     100,
+	var (
+		title, picURL, desc, owner string
+		totalNum                   int32
+		listenNum                  int64
+		tracks                     []*pluginv1.MusicTrack
+		seenFirst                  = make(map[string]struct{})
+	)
+	for offset := 0; offset < 1000; {
+		raw, err := p.postMusicuAuthed(ctx, map[string]any{
+			"req": map[string]any{
+				"module": "music.srfDissInfo.aiDissInfo",
+				"method": "uniform_get_Dissinfo",
+				"param": map[string]any{
+					"disstid":      disstid,
+					"userinfo":     1,
+					"tag":          1,
+					"onlysonglist": 0,
+					"song_begin":   offset,
+					"song_num":     100,
+				},
 			},
-		},
-	})
-	if err != nil {
-		return nil, err
-	}
-	var payload struct {
-		Req struct {
-			Data struct {
-				DirInfo struct {
-					ID      int64  `json:"id"`
-					Title   string `json:"title"`
-					PicURL  string `json:"picurl"`
-					Desc    string `json:"desc"`
-					SongNum int32  `json:"songnum"`
-					Listen  int64  `json:"listennum"`
-					Creator struct {
-						Nick string `json:"nick"`
-					} `json:"creator"`
-				} `json:"dirinfo"`
-				SongList []qqSong `json:"songlist"`
-			} `json:"data"`
-		} `json:"req"`
-	}
-	if err := json.Unmarshal(raw, &payload); err != nil {
-		return nil, err
-	}
-	di := payload.Req.Data.DirInfo
-	tracks := make([]*pluginv1.MusicTrack, 0, len(payload.Req.Data.SongList))
-	for _, s := range payload.Req.Data.SongList {
-		if s.MID != "" {
+		})
+		if err != nil {
+			if offset == 0 {
+				return nil, err
+			}
+			break
+		}
+		var payload struct {
+			Req struct {
+				Data struct {
+					HasMore      any   `json:"hasmore"`
+					TotalSongNum int32 `json:"total_song_num"`
+					DirInfo      struct {
+						ID      int64  `json:"id"`
+						Title   string `json:"title"`
+						PicURL  string `json:"picurl"`
+						Desc    string `json:"desc"`
+						SongNum int32  `json:"songnum"`
+						Listen  int64  `json:"listennum"`
+						Creator struct {
+							Nick string `json:"nick"`
+						} `json:"creator"`
+					} `json:"dirinfo"`
+					SongList []qqSong `json:"songlist"`
+				} `json:"data"`
+			} `json:"req"`
+		}
+		if err := json.Unmarshal(raw, &payload); err != nil {
+			if offset == 0 {
+				return nil, err
+			}
+			break
+		}
+		d := payload.Req.Data
+		if offset == 0 {
+			title = d.DirInfo.Title
+			picURL = d.DirInfo.PicURL
+			desc = d.DirInfo.Desc
+			owner = d.DirInfo.Creator.Nick
+			listenNum = d.DirInfo.Listen
+			totalNum = max(d.TotalSongNum, d.DirInfo.SongNum)
+		}
+		if len(d.SongList) == 0 {
+			break
+		}
+		var firstMID string
+		for _, s := range d.SongList {
+			if s.MID == "" {
+				continue
+			}
+			if firstMID == "" {
+				firstMID = s.MID
+			}
 			tracks = append(tracks, qqToMusicTrack(s))
+		}
+		if firstMID != "" {
+			if _, dup := seenFirst[firstMID]; dup {
+				break
+			}
+			seenFirst[firstMID] = struct{}{}
+		}
+		offset += len(d.SongList)
+		hasMore := false
+		switch v := d.HasMore.(type) {
+		case bool:
+			hasMore = v
+		case float64:
+			hasMore = v == 1
+		}
+		if !hasMore && (totalNum == 0 || int32(offset) >= totalNum) {
+			break
 		}
 	}
 	pl := pluginv1.MusicPlaylistRef_builder{
 		Id:          proto.String(idStr),
-		Name:        proto.String(di.Title),
-		ImageUrl:    proto.String(qqHTTPS(di.PicURL)),
-		Description: proto.String(strings.TrimSpace(di.Desc)),
-		Owner:       proto.String(di.Creator.Nick),
-		TrackCount:  proto.Int32(max(di.SongNum, int32(len(tracks)))),
-		PlayCount:   proto.Int64(di.Listen),
+		Name:        proto.String(title),
+		ImageUrl:    proto.String(qqHTTPS(picURL)),
+		Description: proto.String(strings.TrimSpace(desc)),
+		Owner:       proto.String(owner),
+		TrackCount:  proto.Int32(max(totalNum, int32(len(tracks)))),
+		PlayCount:   proto.Int64(listenNum),
 	}.Build()
 	return pluginv1.GetMusicPlaylistResponse_builder{Playlist: pl, Tracks: tracks}.Build(), nil
+}
+
+func (p *plugin) fetchQQEncryptUIN(ctx context.Context, uin string) string {
+	raw, err := p.getLyricBase(ctx, "/rsc/fcgi-bin/fcg_get_profile_homepage.fcg?ct=20&cv=4747474&cid=205360838&userid="+url.QueryEscape(uin)+"&format=json")
+	if err != nil {
+		return ""
+	}
+	var payload struct {
+		Data struct {
+			Creator struct {
+				EncryptUIN string `json:"encrypt_uin"`
+			} `json:"creator"`
+		} `json:"data"`
+	}
+	if json.Unmarshal(raw, &payload) == nil {
+		return strings.TrimSpace(payload.Data.Creator.EncryptUIN)
+	}
+	return ""
 }
 
 func (p *plugin) GetMusicUserLibrary(ctx context.Context, _ *pluginv1.GetMusicUserLibraryRequest) (*pluginv1.GetMusicUserLibraryResponse, error) {
@@ -1083,65 +1568,252 @@ func (p *plugin) GetMusicUserLibrary(ctx context.Context, _ *pluginv1.GetMusicUs
 	if uin == "" {
 		return pluginv1.GetMusicUserLibraryResponse_builder{SignedIn: proto.Bool(true)}.Build(), nil
 	}
-	raw, err := p.getLyricBase(ctx, "/rsc/fcgi-bin/fcg_get_profile_homepage.fcg?cid=205360838&userid="+url.QueryEscape(uin)+"&reqfrom=1&format=json")
-	if err != nil {
-		return pluginv1.GetMusicUserLibraryResponse_builder{SignedIn: proto.Bool(true)}.Build(), nil
-	}
-	var payload struct {
-		Data struct {
-			MyMusic []struct {
-				ID       string `json:"id"`
-				Title    string `json:"title"`
-				PicURL   string `json:"picurl"`
-				Subtitle string `json:"subtitle"`
-				Num0     int32  `json:"num0"`
-			} `json:"mymusic"`
-			MyDiss struct {
-				List []struct {
-					DissID   int64  `json:"dissid"`
-					Title    string `json:"title"`
-					PicURL   string `json:"picurl"`
-					Subtitle string `json:"subtitle"`
-				} `json:"list"`
-			} `json:"mydiss"`
-		} `json:"data"`
-	}
-	_ = json.Unmarshal(raw, &payload)
 
 	resp := pluginv1.GetMusicUserLibraryResponse_builder{SignedIn: proto.Bool(true)}
 	var likedPlaylistID string
-	for i, m := range payload.Data.MyMusic {
-		if m.ID == "" || m.ID == "0" {
-			continue
+
+	// 1. Owned playlists via PlaylistBaseRead.GetPlaylistByUin (properly classifies dirId < 200 editable vs 201 system).
+	if raw, err := p.postMusicuAuthed(ctx, map[string]any{
+		"req_0": map[string]any{
+			"module": "music.musicasset.PlaylistBaseRead",
+			"method": "GetPlaylistByUin",
+			"param":  map[string]any{"uin": uin},
+		},
+	}); err == nil {
+		var owned struct {
+			Req0 struct {
+				Code int `json:"code"`
+				Data struct {
+					VPlaylist []struct {
+						TID       int64  `json:"tid"`
+						DirID     int    `json:"dirId"`
+						DirName   string `json:"dirName"`
+						PicURL    string `json:"picUrl"`
+						BigPicURL string `json:"bigpicUrl"`
+						SongNum   int32  `json:"songNum"`
+						Invalid   int    `json:"invalid"`
+					} `json:"v_playlist"`
+				} `json:"data"`
+			} `json:"req_0"`
 		}
-		fixed := i == 0
-		if fixed && likedPlaylistID == "" {
-			likedPlaylistID = m.ID
+		if json.Unmarshal(raw, &owned) == nil && owned.Req0.Code == 0 {
+			for _, pl := range owned.Req0.Data.VPlaylist {
+				if pl.TID <= 0 || pl.Invalid != 0 {
+					continue
+				}
+				idStr := strconv.FormatInt(pl.TID, 10)
+				editable := pl.DirID > 0 && pl.DirID < 200
+				if pl.DirID == 201 && likedPlaylistID == "" {
+					likedPlaylistID = idStr
+				}
+				pic := pl.BigPicURL
+				if pic == "" {
+					pic = pl.PicURL
+				}
+				resp.MyPlaylists = append(resp.MyPlaylists, pluginv1.MusicPlaylistRef_builder{
+					Id:         proto.String(idStr),
+					Name:       proto.String(pl.DirName),
+					ImageUrl:   proto.String(qqHTTPS(pic)),
+					TrackCount: proto.Int32(pl.SongNum),
+					Mine:       proto.Bool(true),
+					Fixed:      proto.Bool(!editable),
+				}.Build())
+			}
 		}
-		resp.MyPlaylists = append(resp.MyPlaylists, pluginv1.MusicPlaylistRef_builder{
-			Id:         proto.String(m.ID),
-			Name:       proto.String(m.Title),
-			ImageUrl:   proto.String(qqHTTPS(m.PicURL)),
-			TrackCount: proto.Int32(m.Num0),
-			Mine:       proto.Bool(true),
-			Fixed:      proto.Bool(fixed),
-		}.Build())
-	}
-	for _, d := range payload.Data.MyDiss.List {
-		if d.DissID == 0 {
-			continue
-		}
-		idStr := strconv.FormatInt(d.DissID, 10)
-		resp.MyPlaylists = append(resp.MyPlaylists, pluginv1.MusicPlaylistRef_builder{
-			Id:       proto.String(idStr),
-			Name:     proto.String(d.Title),
-			ImageUrl: proto.String(qqHTTPS(d.PicURL)),
-			Mine:     proto.Bool(true),
-		}.Build())
 	}
 
-	// Fetch liked tracks from the user's "我喜欢" playlist if found.
-	if likedPlaylistID != "" {
+	// Fallback to profile homepage when GetPlaylistByUin returned nothing (e.g. legacy cookies/tests).
+	euin := p.fetchQQEncryptUIN(ctx, uin)
+	if len(resp.MyPlaylists) == 0 {
+		if raw, err := p.getLyricBase(ctx, "/rsc/fcgi-bin/fcg_get_profile_homepage.fcg?cid=205360838&userid="+url.QueryEscape(uin)+"&reqfrom=1&format=json"); err == nil {
+			var payload struct {
+				Data struct {
+					MyMusic []struct {
+						ID     string `json:"id"`
+						Title  string `json:"title"`
+						PicURL string `json:"picurl"`
+						Num0   int32  `json:"num0"`
+					} `json:"mymusic"`
+					MyDiss struct {
+						List []struct {
+							DissID int64  `json:"dissid"`
+							Title  string `json:"title"`
+							PicURL string `json:"picurl"`
+						} `json:"list"`
+					} `json:"mydiss"`
+				} `json:"data"`
+			}
+			_ = json.Unmarshal(raw, &payload)
+			for i, m := range payload.Data.MyMusic {
+				if m.ID == "" || m.ID == "0" {
+					continue
+				}
+				fixed := i == 0
+				if fixed && likedPlaylistID == "" {
+					likedPlaylistID = m.ID
+				}
+				resp.MyPlaylists = append(resp.MyPlaylists, pluginv1.MusicPlaylistRef_builder{
+					Id:         proto.String(m.ID),
+					Name:       proto.String(m.Title),
+					ImageUrl:   proto.String(qqHTTPS(m.PicURL)),
+					TrackCount: proto.Int32(m.Num0),
+					Mine:       proto.Bool(true),
+					Fixed:      proto.Bool(fixed),
+				}.Build())
+			}
+			for _, d := range payload.Data.MyDiss.List {
+				if d.DissID == 0 {
+					continue
+				}
+				resp.MyPlaylists = append(resp.MyPlaylists, pluginv1.MusicPlaylistRef_builder{
+					Id:       proto.String(strconv.FormatInt(d.DissID, 10)),
+					Name:     proto.String(d.Title),
+					ImageUrl: proto.String(qqHTTPS(d.PicURL)),
+					Mine:     proto.Bool(true),
+				}.Build())
+			}
+		}
+	}
+
+	// 2. Saved (collected) playlists via PlaylistFavRead.CgiGetPlaylistFavInfo.
+	if euin != "" {
+		if raw, err := p.postMusicuAuthed(ctx, map[string]any{
+			"req_0": map[string]any{
+				"module": "music.musicasset.PlaylistFavRead",
+				"method": "CgiGetPlaylistFavInfo",
+				"param":  map[string]any{"uin": euin, "offset": 0, "size": 100},
+			},
+		}); err == nil {
+			var fav struct {
+				Req0 struct {
+					Code int `json:"code"`
+					Data struct {
+						VList []struct {
+							TID      int64  `json:"tid"`
+							Title    string `json:"title"`
+							CoverURL string `json:"coverUrl"`
+							PicURL   string `json:"picUrl"`
+							SongNum  int32  `json:"songNum"`
+						} `json:"v_list"`
+					} `json:"data"`
+				} `json:"req_0"`
+			}
+			if json.Unmarshal(raw, &fav) == nil && fav.Req0.Code == 0 {
+				for _, item := range fav.Req0.Data.VList {
+					if item.TID <= 0 {
+						continue
+					}
+					pic := item.CoverURL
+					if pic == "" {
+						pic = item.PicURL
+					}
+					resp.SavedPlaylists = append(resp.SavedPlaylists, pluginv1.MusicPlaylistRef_builder{
+						Id:         proto.String(strconv.FormatInt(item.TID, 10)),
+						Name:       proto.String(item.Title),
+						ImageUrl:   proto.String(qqHTTPS(pic)),
+						TrackCount: proto.Int32(item.SongNum),
+						Saved:      proto.Bool(true),
+					}.Build())
+				}
+			}
+		}
+	}
+
+	// 3. Saved albums via fcg_get_profile_order_asset.fcg?reqtype=2.
+	if raw, err := p.getLyricBase(ctx, "/fav/fcgi-bin/fcg_get_profile_order_asset.fcg?ct=20&cid=205360956&userid="+url.QueryEscape(uin)+"&reqtype=2&sin=0&ein=39&format=json&outCharset=utf-8"); err == nil {
+		var savedAlb struct {
+			Data struct {
+				AlbumList []struct {
+					AlbumMID    string `json:"albummid"`
+					AlbumName   string `json:"albumname"`
+					PicURL      string `json:"picurl"`
+					ReleaseTime any    `json:"release_time"`
+					SingerName  string `json:"singername"`
+					SingerMID   string `json:"singermid"`
+					Singers     []struct {
+						MID  string `json:"mid"`
+						Name string `json:"name"`
+					} `json:"singers"`
+				} `json:"albumlist"`
+			} `json:"data"`
+		}
+		if json.Unmarshal(raw, &savedAlb) == nil {
+			for _, a := range savedAlb.Data.AlbumList {
+				if a.AlbumMID == "" {
+					continue
+				}
+				var arts []*pluginv1.MusicArtistRef
+				for _, sg := range a.Singers {
+					if sg.Name != "" {
+						arts = append(arts, pluginv1.MusicArtistRef_builder{Id: proto.String(sg.MID), Name: proto.String(sg.Name)}.Build())
+					}
+				}
+				if len(arts) == 0 && a.SingerName != "" {
+					arts = append(arts, pluginv1.MusicArtistRef_builder{Id: proto.String(a.SingerMID), Name: proto.String(a.SingerName)}.Build())
+				}
+				released := ""
+				switch v := a.ReleaseTime.(type) {
+				case string:
+					released = v
+				case float64:
+					if v > 10000 {
+						sec := int64(v)
+						if sec > 1e11 {
+							sec /= 1000
+						}
+						released = time.Unix(sec+8*3600, 0).UTC().Format("2006-01-02")
+					}
+				}
+				resp.SavedAlbums = append(resp.SavedAlbums, pluginv1.MusicAlbumRef_builder{
+					Id:       proto.String(a.AlbumMID),
+					Name:     proto.String(a.AlbumName),
+					ImageUrl: proto.String(qqAlbumCoverTemplate(a.AlbumMID)),
+					Artists:  arts,
+					Released: proto.String(released),
+					Saved:    proto.Bool(true),
+				}.Build())
+			}
+		}
+	}
+
+	// 4. Liked tracks from dirid 201 (via CgiGetDiss with enc_host_uin, else fallback to likedPlaylistID).
+	if euin != "" {
+		if raw, err := p.postMusicuAuthed(ctx, map[string]any{
+			"req_0": map[string]any{
+				"module": "music.srfDissInfo.DissInfo",
+				"method": "CgiGetDiss",
+				"param": map[string]any{
+					"disstid":      0,
+					"dirid":        201,
+					"tag":          true,
+					"song_begin":   0,
+					"song_num":     60,
+					"userinfo":     true,
+					"orderlist":    true,
+					"enc_host_uin": euin,
+				},
+			},
+		}); err == nil {
+			var liked struct {
+				Req0 struct {
+					Code int `json:"code"`
+					Data struct {
+						SongList []qqSong `json:"songlist"`
+					} `json:"data"`
+				} `json:"req_0"`
+			}
+			if json.Unmarshal(raw, &liked) == nil && liked.Req0.Code == 0 {
+				for _, s := range liked.Req0.Data.SongList {
+					if s.MID != "" {
+						tr := qqToMusicTrack(s)
+						tr.SetLiked(true)
+						resp.LikedTracks = append(resp.LikedTracks, tr)
+					}
+				}
+			}
+		}
+	}
+	if len(resp.LikedTracks) == 0 && likedPlaylistID != "" {
 		if plResp, err := p.GetMusicPlaylist(ctx, pluginv1.GetMusicPlaylistRequest_builder{PlaylistId: proto.String(likedPlaylistID)}.Build()); err == nil {
 			for _, tr := range plResp.GetTracks() {
 				tr.SetLiked(true)
@@ -1153,9 +1825,44 @@ func (p *plugin) GetMusicUserLibrary(ctx context.Context, _ *pluginv1.GetMusicUs
 }
 
 func (p *plugin) GetMusicStationTracks(ctx context.Context, req *pluginv1.GetMusicStationTracksRequest) (*pluginv1.GetMusicStationTracksResponse, error) {
+	stationID := strings.TrimSpace(req.GetStationId())
+	if stationID == "personal-fm" {
+		if cred := p.resolvedCred(ctx); cred.MusicKey != "" || cred.Cookie != "" {
+			if raw, err := p.postMusicuAuthed(ctx, map[string]any{
+				"req_0": map[string]any{
+					"module": "music.radioProxy.MbTrackRadioSvr",
+					"method": "get_radio_track",
+					"param":  map[string]any{"id": 99, "firstplay": 1, "num": 15},
+				},
+			}); err == nil {
+				var radio struct {
+					Req0 struct {
+						Code int `json:"code"`
+						Data struct {
+							Tracks []qqSong `json:"tracks"`
+						} `json:"data"`
+					} `json:"req_0"`
+				}
+				if json.Unmarshal(raw, &radio) == nil && radio.Req0.Code == 0 && len(radio.Req0.Data.Tracks) > 0 {
+					tracks := make([]*pluginv1.MusicTrack, 0, len(radio.Req0.Data.Tracks))
+					for _, s := range radio.Req0.Data.Tracks {
+						if s.MID != "" {
+							tracks = append(tracks, qqToMusicTrack(s))
+						}
+					}
+					if len(tracks) > 0 {
+						return pluginv1.GetMusicStationTracksResponse_builder{
+							Station: pluginv1.MusicStationRef_builder{Id: proto.String("personal-fm"), Name: proto.String("QQ 音乐私人 FM")}.Build(),
+							Tracks:  tracks,
+						}.Build(), nil
+					}
+				}
+			}
+		}
+	}
 	topID := 26
 	name := "QQ Music Radio"
-	if req.GetStationId() == "qq_radio_new" {
+	if stationID == "qq_radio_new" {
 		topID = 27
 		name = "Fresh Releases Radio"
 	}
@@ -1172,7 +1879,7 @@ func (p *plugin) GetMusicStationTracks(ctx context.Context, req *pluginv1.GetMus
 		tracks = append(tracks, qqToMusicTrack(s))
 	}
 	return pluginv1.GetMusicStationTracksResponse_builder{
-		Station: pluginv1.MusicStationRef_builder{Id: proto.String(req.GetStationId()), Name: proto.String(name)}.Build(),
+		Station: pluginv1.MusicStationRef_builder{Id: proto.String(stationID), Name: proto.String(name)}.Build(),
 		Tracks:  tracks,
 	}.Build(), nil
 }
@@ -1421,6 +2128,21 @@ func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFav
 		if err != nil {
 			return nil, err
 		}
+	case "album":
+		method := "CancelFavAlbum"
+		if fav {
+			method = "FavAlbum"
+		}
+		_, err := p.postMusicuAuthed(ctx, map[string]any{
+			"req": map[string]any{
+				"module": "music.musicasset.AlbumFavWrite",
+				"method": method,
+				"param":  map[string]any{"uin": cred.UIN, "v_albumMid": []string{id}},
+			},
+		})
+		if err != nil {
+			return nil, err
+		}
 	case "artist":
 		method := "CancelFollowArtist"
 		if fav {
@@ -1437,77 +2159,47 @@ func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFav
 			return nil, err
 		}
 	default:
-		// Best-effort acceptance for album/playlist bookmarking.
+		// Best-effort acceptance for playlist bookmarking.
 	}
 	return pluginv1.SetMusicFavoriteResponse_builder{Favorite: proto.Bool(fav)}.Build(), nil
 }
 
 func (p *plugin) CheckMusicLiked(ctx context.Context, req *pluginv1.CheckMusicLikedRequest) (*pluginv1.CheckMusicLikedResponse, error) {
-	if len(req.GetTrackIds()) == 0 {
+	ids := req.GetTrackIds()
+	if len(ids) == 0 {
 		return &pluginv1.CheckMusicLikedResponse{}, nil
 	}
 	cred := p.resolvedCred(ctx)
-	if (cred.Cookie == "" && cred.MusicKey == "") || cred.UIN == "" {
+	if cred.Cookie == "" && cred.MusicKey == "" {
 		return &pluginv1.CheckMusicLikedResponse{}, nil
 	}
-	raw, err := p.getLyricBase(ctx, "/rsc/fcgi-bin/fcg_get_profile_homepage.fcg?cid=205360838&userid="+url.QueryEscape(cred.UIN)+"&reqfrom=1&format=json")
-	if err != nil {
-		return &pluginv1.CheckMusicLikedResponse{}, nil
-	}
-	var profile struct {
-		Data struct {
-			MyMusic []struct {
-				ID string `json:"id"`
-			} `json:"mymusic"`
-		} `json:"data"`
-	}
-	if json.Unmarshal(raw, &profile) != nil || len(profile.Data.MyMusic) == 0 || profile.Data.MyMusic[0].ID == "" {
-		return &pluginv1.CheckMusicLikedResponse{}, nil
-	}
-	disstid, err := strconv.ParseInt(profile.Data.MyMusic[0].ID, 10, 64)
-	if err != nil || disstid == 0 {
-		return &pluginv1.CheckMusicLikedResponse{}, nil
-	}
-	plRaw, err := p.postMusicuAuthed(ctx, map[string]any{
-		"req": map[string]any{
-			"module": "music.srfDissInfo.aiDissInfo",
-			"method": "uniform_get_Dissinfo",
-			"param": map[string]any{
-				"disstid":      disstid,
-				"userinfo":     0,
-				"tag":          0,
-				"onlysonglist": 1,
-				"song_begin":   0,
-				"song_num":     500,
-			},
+	// Fast direct lookup via SongFavRead.IsSongFanByMid (handles unlimited liked library size in 1 RPC).
+	if raw, err := p.postMusicuAuthed(ctx, map[string]any{
+		"req_0": map[string]any{
+			"module": "music.musicasset.SongFavRead",
+			"method": "IsSongFanByMid",
+			"param":  map[string]any{"v_songMid": ids},
 		},
-	})
-	if err != nil {
-		return &pluginv1.CheckMusicLikedResponse{}, nil
-	}
-	var plData struct {
-		Req struct {
-			Data struct {
-				SongList []struct {
-					MID string `json:"mid"`
-				} `json:"songlist"`
-			} `json:"data"`
-		} `json:"req"`
-	}
-	_ = json.Unmarshal(plRaw, &plData)
-	likedSet := make(map[string]struct{}, len(plData.Req.Data.SongList))
-	for _, s := range plData.Req.Data.SongList {
-		if s.MID != "" {
-			likedSet[s.MID] = struct{}{}
+	}); err == nil {
+		var payload struct {
+			Req0 struct {
+				Code int `json:"code"`
+				Data struct {
+					MFan map[string]bool `json:"m_fan"`
+				} `json:"data"`
+			} `json:"req_0"`
+		}
+		if json.Unmarshal(raw, &payload) == nil && payload.Req0.Code == 0 && len(payload.Req0.Data.MFan) > 0 {
+			out := make(map[string]bool, len(ids))
+			for _, tid := range ids {
+				if payload.Req0.Data.MFan[tid] {
+					out[tid] = true
+				}
+			}
+			return pluginv1.CheckMusicLikedResponse_builder{Liked: out}.Build(), nil
 		}
 	}
-	out := make(map[string]bool, len(req.GetTrackIds()))
-	for _, tid := range req.GetTrackIds() {
-		if _, ok := likedSet[tid]; ok {
-			out[tid] = true
-		}
-	}
-	return pluginv1.CheckMusicLikedResponse_builder{Liked: out}.Build(), nil
+	return &pluginv1.CheckMusicLikedResponse{}, nil
 }
 
 func (p *plugin) resolveQQPlaylistDirID(ctx context.Context, playlistID string) int64 {
@@ -1595,11 +2287,59 @@ func (p *plugin) ManageMusicPlaylist(ctx context.Context, req *pluginv1.ManageMu
 		if dirID == 0 || name == "" {
 			return nil, connect.NewError(connect.CodeInvalidArgument, "missing playlist_id or name")
 		}
+		// Read existing metadata so EditPlaylist with mask=95 preserves description, cover, tags, and visibility.
+		var desc, picURL, tagList string
+		dirShow := 1
+		if curRaw, cerr := p.postMusicuAuthed(ctx, map[string]any{
+			"req": map[string]any{
+				"module": "music.srfDissInfo.aiDissInfo",
+				"method": "uniform_get_Dissinfo",
+				"param":  map[string]any{"dirid": dirID, "optype": 3, "tag": 1, "userinfo": 0, "pic_dpi": 300},
+			},
+		}); cerr == nil {
+			var cur struct {
+				Req struct {
+					Data struct {
+						DirInfo struct {
+							Desc    string `json:"desc"`
+							PicURL  string `json:"picurl"`
+							DirShow int    `json:"dir_show"`
+							Tag     []struct {
+								ID int64 `json:"id"`
+							} `json:"tag"`
+						} `json:"dirinfo"`
+					} `json:"data"`
+				} `json:"req"`
+			}
+			if json.Unmarshal(curRaw, &cur) == nil {
+				desc = cur.Req.Data.DirInfo.Desc
+				picURL = cur.Req.Data.DirInfo.PicURL
+				if cur.Req.Data.DirInfo.DirShow == 1 || cur.Req.Data.DirInfo.DirShow == 2 {
+					dirShow = cur.Req.Data.DirInfo.DirShow
+				}
+				var tags []string
+				for _, t := range cur.Req.Data.DirInfo.Tag {
+					if t.ID > 0 {
+						tags = append(tags, strconv.FormatInt(t.ID, 10))
+					}
+				}
+				tagList = strings.Join(tags, ",")
+			}
+		}
 		if _, err := p.postMusicuAuthed(ctx, map[string]any{
 			"req": map[string]any{
 				"module": "music.musicasset.PlaylistBaseWrite",
 				"method": "EditPlaylist",
-				"param":  map[string]any{"dirId": dirID, "dirName": name},
+				"param": map[string]any{
+					"dirId":         dirID,
+					"mask":          95,
+					"dirNewName":    name,
+					"dirNewDesc":    desc,
+					"dirNewPicUrl":  picURL,
+					"dirNewPicUrl2": "",
+					"dirNewtaglist": tagList,
+					"dirShow":       dirShow,
+				},
 			},
 		}); err != nil {
 			return nil, err
