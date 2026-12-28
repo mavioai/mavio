@@ -261,11 +261,25 @@
         }
 
         private func restyle() {
+            let pal = MacPlayerPalette.sdr
             let checked = model.checked == true
-            fill = isFocused ? .white : .white.withAlphaComponent(checked ? 0.2 : 0.07)
+            if isFocused {
+                fill = wide ? pal.rowFocusSurface : pal.focusSurface
+                border = wide ? pal.rowFocusBorder : nil
+                borderWidth = wide ? 2 : 0
+            } else if checked {
+                fill = pal.selectedSurface
+                border = pal.selectedBorder
+                borderWidth = 1
+            } else {
+                fill = pal.tileSurface
+                border = nil
+                borderWidth = 0
+            }
             elevation =
                 isFocused ? MavioNSShadow(color: theme.colors.tvFocusShadow, x: 0, y: 12, blur: 32, spread: 0) : nil
-            let color: NSColor = isFocused ? .black : checked ? .white : .white.withAlphaComponent(0.75)
+            let color: NSColor =
+                isFocused ? (wide ? pal.inkPrimary : pal.onFocus) : checked ? pal.inkPrimary : pal.inkSecondary
             for label in labels { label.textColor = color }
             for icon in icons { icon.contentTintColor = color }
             scale(self, by: isFocused ? (wide ? 1.02 : 1.06) : 1)
@@ -284,7 +298,7 @@
         init(_ text: String, theme: Theme) {
             super.init(frame: .zero)
             translatesAutoresizingMaskIntoConstraints = false
-            let label = NSTextField.label(text, theme.fonts.title3, color: .white)
+            let label = NSTextField.label(text, theme.fonts.title3, color: MacPlayerPalette.sdr.inkPrimary)
             label.font = .monospacedDigitSystemFont(ofSize: theme.fonts.title3.size, weight: .semibold)
             label.alignment = .center
             addSubview(label)
@@ -307,7 +321,7 @@
         private var time: TimeInterval?
 
         init() {
-            super.init(fill: .white.withAlphaComponent(0.05), radius: 12)
+            super.init(fill: MacPlayerPalette.sdr.cardPlaceholder, radius: 12)
             layer?.masksToBounds = true
             layer?.contentsGravity = .resizeAspectFill
         }
@@ -343,11 +357,12 @@
         private let titleLabel: NSTextField
 
         init(_ model: TVCardModel, theme: Theme, thumbnail: @escaping @MainActor (TimeInterval) async -> CGImage?) {
+            let pal = MacPlayerPalette.sdr
             self.model = model
             self.theme = theme
-            titleLabel = .label(model.title, theme.fonts.callout, color: .white)
+            titleLabel = .label(
+                model.title, theme.fonts.callout, color: model.current ? pal.inkPrimary : pal.inkSecondary)
             titleLabel.font = .systemFont(ofSize: theme.fonts.callout.size, weight: .semibold)
-            titleLabel.alphaValue = model.current ? 1 : 0.8
             super.init(frame: .zero)
             translatesAutoresizingMaskIntoConstraints = false
             wantsLayer = true
@@ -362,17 +377,17 @@
             }
             picture.layer?.masksToBounds = true
             picture.addFilling(art)
-            ring.border = .white
-            ring.borderWidth = 4
+            ring.border = pal.accentBorder
+            ring.borderWidth = 3
             ring.isHidden = true
             addSubview(ring)
             addSubview(picture)
             if let badge = model.badge {
-                let pill = Box(fill: theme.colors.accent, radius: 999)
-                let label = NSTextField.label(badge, theme.fonts.caption, color: .white)
+                let pill = Box(fill: pal.accentBadge, radius: 999)
+                let label = NSTextField.label(badge, theme.fonts.caption, color: pal.onFocus)
                 label.font = .systemFont(ofSize: theme.fonts.caption.size, weight: .semibold)
                 let row = NSStackView.horizontal(
-                    [IconView("play", fill: true, size: 14, color: .white), label], spacing: MavioSpacing.s4)
+                    [IconView("play", fill: true, size: 14, color: pal.onFocus), label], spacing: MavioSpacing.s4)
                 pill.addFilling(
                     row,
                     insets: NSEdgeInsets(
@@ -384,8 +399,8 @@
                 ])
             }
             if let progress = model.progress {
-                let track = Box(fill: .white.withAlphaComponent(0.25), radius: 999)
-                let filled = Box(fill: .white, radius: 999)
+                let track = Box(fill: pal.trackBg, radius: 999)
+                let filled = Box(fill: pal.trackPlayed, radius: 999)
                 track.addSubview(filled)
                 picture.addSubview(track)
                 NSLayoutConstraint.activate([
@@ -402,8 +417,7 @@
             }
             var column: [NSView] = [titleLabel]
             if let detail = model.detail {
-                let label = NSTextField.label(detail, theme.fonts.footnote, color: .white)
-                label.alphaValue = 0.5
+                let label = NSTextField.label(detail, theme.fonts.footnote, color: pal.inkMuted)
                 column.append(label)
             }
             let text = NSStackView.vertical(column, spacing: 2)
@@ -593,7 +607,7 @@
             for (g, group) in groups.enumerated() {
                 if g > 0, !spacing.isEmpty { spacing[spacing.count - 1] = 4 }
                 if let title = group.title {
-                    let label = NSTextField.label(title, theme.fonts.callout, color: .white.withAlphaComponent(0.55))
+                    let label = NSTextField.label(title, theme.fonts.callout, color: MacPlayerPalette.sdr.inkMuted)
                     label.font = .systemFont(ofSize: theme.fonts.callout.size, weight: .semibold)
                     views.append(padded(label))
                     spacing.append(0)
@@ -772,8 +786,9 @@
         required init?(coder: NSCoder) { fatalError() }
 
         private func restyle() {
-            fill = isFocused ? .white : selected ? .white.withAlphaComponent(0.2) : nil
-            label.textColor = isFocused ? .black : selected ? .white : .white.withAlphaComponent(0.65)
+            let pal = MacPlayerPalette.sdr
+            fill = isFocused ? pal.focusSurface : selected ? pal.selectedSurface : nil
+            label.textColor = isFocused ? pal.onFocus : selected ? pal.inkPrimary : pal.inkMuted
             setAccessibilitySelected(selected)
         }
 
@@ -797,8 +812,9 @@
         private var chapters: [TimeInterval] = []
 
         init(theme: Theme) {
-            accent = theme.colors.accent
-            label = .label("", theme.fonts.headline, color: .white)
+            let pal = MacPlayerPalette.sdr
+            accent = pal.seekAccent
+            label = .label("", theme.fonts.headline, color: pal.inkPrimary)
             label.font = .monospacedDigitSystemFont(ofSize: theme.fonts.headline.size, weight: .semibold)
             super.init(frame: .zero)
             translatesAutoresizingMaskIntoConstraints = false
@@ -855,30 +871,32 @@
         }
 
         override func draw(_ dirtyRect: NSRect) {
-            let y = barY - 3
-            NSColor.white.withAlphaComponent(0.2).setFill()
-            NSBezierPath(roundedRect: NSRect(x: 0, y: y, width: bounds.width, height: 6), xRadius: 3, yRadius: 3).fill()
-            NSColor.white.setFill()
-            NSBezierPath(roundedRect: NSRect(x: 0, y: y, width: x(position), height: 6), xRadius: 3, yRadius: 3)
+            let pal = MacPlayerPalette.sdr
+            let y = barY - 2.5
+            pal.trackBg.setFill()
+            NSBezierPath(roundedRect: NSRect(x: 0, y: y, width: bounds.width, height: 5), xRadius: 2.5, yRadius: 2.5)
+                .fill()
+            pal.trackPlayed.setFill()
+            NSBezierPath(roundedRect: NSRect(x: 0, y: y, width: x(position), height: 5), xRadius: 2.5, yRadius: 2.5)
                 .fill()
             if let target {
-                accent.withAlphaComponent(0.8).setFill()
+                accent.setFill()
                 let a = x(target)
                 let b = x(position)
-                NSRect(x: min(a, b), y: y, width: abs(a - b), height: 6).fill()
+                NSRect(x: min(a, b), y: y, width: abs(a - b), height: 5).fill()
             }
             NSColor.black.withAlphaComponent(0.7).setFill()
             for c in chapters where c > 0 && c < duration {
-                NSRect(x: x(c) - 1.5, y: y, width: 3, height: 6).fill(using: .copy)
+                NSRect(x: x(c) - 1.5, y: y, width: 3, height: 5).fill(using: .copy)
             }
-            let side: CGFloat = target != nil ? 25 : 20
+            let side: CGFloat = target != nil ? 19 : 15
             let head = x(target ?? position)
             NSGraphicsContext.saveGraphicsState()
             let shadow = NSShadow()
-            shadow.shadowColor = .black.withAlphaComponent(0.3)
+            shadow.shadowColor = .black.withAlphaComponent(0.45)
             shadow.shadowBlurRadius = 4
             shadow.set()
-            NSColor.white.setFill()
+            pal.scrubberThumb.setFill()
             NSBezierPath(ovalIn: NSRect(x: head - side / 2, y: barY - side / 2, width: side, height: side)).fill()
             NSGraphicsContext.restoreGraphicsState()
         }
@@ -895,7 +913,8 @@
         private let label: NSTextField
 
         init(theme: Theme) {
-            label = .label("", theme.fonts.title3, color: .white)
+            let pal = MacPlayerPalette.sdr
+            label = .label("", theme.fonts.title3, color: pal.inkPrimary)
             label.font = .monospacedDigitSystemFont(ofSize: theme.fonts.title3.size, weight: .semibold)
             super.init(frame: .zero)
             translatesAutoresizingMaskIntoConstraints = false
@@ -910,8 +929,8 @@
                 thumb.size(width: width, height: width * 9 / 16)
                 if k == 2 {
                     let ring = Box(radius: 14)
-                    ring.border = .white
-                    ring.borderWidth = 3
+                    ring.border = pal.focusBorder
+                    ring.borderWidth = 2.5
                     let holder = FlippedView()
                     holder.translatesAutoresizingMaskIntoConstraints = false
                     holder.addFilling(thumb, insets: .all(5))
@@ -919,7 +938,7 @@
                     columns.append(
                         NSStackView.vertical([labelBox, holder], spacing: MavioSpacing.s8 - 5, alignment: .centerX))
                 } else {
-                    thumb.alphaValue = 0.6
+                    thumb.alphaValue = 0.55
                     columns.append(thumb)
                 }
             }
@@ -959,9 +978,10 @@
         private var shownId: String?
 
         init(theme: Theme) {
+            let pal = MacPlayerPalette.sdr
             art = ArtworkView(nil, icon: "shows", theme: theme)
-            title = .label("", theme.fonts.headline, color: .white)
-            countdown = .label("", theme.fonts.callout, color: .white.withAlphaComponent(0.7))
+            title = .label("", theme.fonts.headline, color: pal.inkPrimary)
+            countdown = .label("", theme.fonts.callout, color: pal.inkSecondary)
             countdown.font = .monospacedDigitSystemFont(ofSize: theme.fonts.callout.size, weight: .regular)
             super.init(frame: .zero)
             translatesAutoresizingMaskIntoConstraints = false
@@ -971,18 +991,18 @@
             layer?.masksToBounds = true
             addFilling(TVGlass(radius: 24))
             let heading = NSTextField.label(
-                MavioStrings.playerUpNext.uppercased(), theme.fonts.footnote, color: .white.withAlphaComponent(0.7))
+                MavioStrings.playerUpNext.uppercased(), theme.fonts.footnote, color: pal.inkMuted)
             heading.font = .systemFont(ofSize: theme.fonts.footnote.size, weight: .semibold)
-            let shade = ShadeView([(0, 0), (1, 0.8)])
+            let shade = ShadeView([(0, 0), (1, 0.88)])
             let caption = NSStackView.vertical([heading, title], spacing: 2)
             art.addSubview(shade)
             art.addSubview(caption)
-            let play = Box(fill: .white, radius: 999)
-            let playLabel = NSTextField.label(MavioStrings.playerPlayNow, theme.fonts.callout, color: .black)
+            let play = Box(fill: pal.focusSurface, radius: 999)
+            let playLabel = NSTextField.label(MavioStrings.playerPlayNow, theme.fonts.callout, color: pal.onFocus)
             playLabel.font = .systemFont(ofSize: theme.fonts.callout.size, weight: .semibold)
             play.addFilling(
                 NSStackView.horizontal(
-                    [IconView("play", fill: true, size: 18, color: .black), playLabel], spacing: MavioSpacing.s8),
+                    [IconView("play", fill: true, size: 18, color: pal.onFocus), playLabel], spacing: MavioSpacing.s8),
                 insets: NSEdgeInsets(top: 0, left: MavioSpacing.s20, bottom: 0, right: MavioSpacing.s20))
             play.heightAnchor.constraint(equalToConstant: 48).isActive = true
             let actions = NSStackView.horizontal([play, countdown], spacing: MavioSpacing.s16)
@@ -1036,9 +1056,10 @@
         private let label: NSTextField
 
         init(icon: String?, theme: Theme) {
-            self.icon = icon.map { IconView($0, fill: true, size: 24, color: .white) }
-            label = .label("", theme.fonts.callout, color: .white)
-            label.font = .monospacedDigitSystemFont(ofSize: theme.fonts.callout.size, weight: .semibold)
+            let pal = MacPlayerPalette.sdr
+            self.icon = icon.map { IconView($0, fill: true, size: 24, color: pal.inkSecondary) }
+            label = .label("", theme.fonts.callout, color: pal.inkPrimary)
+            label.font = .monospacedDigitSystemFont(ofSize: theme.fonts.callout.size, weight: .medium)
             super.init(frame: .zero)
             translatesAutoresizingMaskIntoConstraints = false
             addFilling(TVGlass(radius: 999))
@@ -1067,28 +1088,29 @@
     /// administrators how it plays beside them.
     @MainActor
     func tvInfoHeader(_ details: Details, facts: [(String, String)], theme: Theme) -> NSView {
+        let pal = MacPlayerPalette.sdr
         let card = details.card
-        let title = NSTextField.label(details.title, theme.fonts.title2, color: .white)
+        let title = NSTextField.label(details.title, theme.fonts.title2, color: pal.inkPrimary)
         title.font = .systemFont(ofSize: theme.fonts.title2.size, weight: .bold)
         var line: [NSView] = []
         if let rating = details.communityRating, rating > 0 {
             let value = NSTextField.label(
-                rating.formatted(.number.precision(.fractionLength(1))), theme.fonts.callout, color: .white)
+                rating.formatted(.number.precision(.fractionLength(1))), theme.fonts.callout, color: pal.inkPrimary)
             value.font = .systemFont(ofSize: theme.fonts.callout.size, weight: .semibold)
             line.append(
                 NSStackView.horizontal(
-                    [IconView("rating", fill: true, size: 18, color: NSColor(hex: 0xF5C518)), value],
+                    [IconView("rating", fill: true, size: 18, color: pal.ratingGold), value],
                     spacing: MavioSpacing.s4))
         }
         let words =
             [card.year.map(String.init), card.runtime.map(tvRuntime), details.officialRating].compactMap(\.self)
             + details.genres.prefix(3)
         for word in words {
-            line.append(NSTextField.label(word, theme.fonts.callout, color: .white.withAlphaComponent(0.7)))
+            line.append(NSTextField.label(word, theme.fonts.callout, color: pal.inkMuted))
         }
         var column: [NSView] = [title, NSStackView.horizontal(line, spacing: MavioSpacing.s16)]
         if let overview = details.overview, !overview.isEmpty {
-            let text = NSTextField.label(overview, theme.fonts.body, color: .white.withAlphaComponent(0.85), lines: 3)
+            let text = NSTextField.label(overview, theme.fonts.body, color: pal.inkSecondary, lines: 3)
             text.preferredMaxLayoutWidth = 1100
             text.widthAnchor.constraint(lessThanOrEqualToConstant: 1100).isActive = true
             column.append(text)
@@ -1097,13 +1119,13 @@
         main.setCustomSpacing(MavioSpacing.s16, after: column[1])
         var parts: [NSView] = [main]
         if !facts.isEmpty {
-            let rule = Box(fill: .white.withAlphaComponent(0.1))
+            let rule = Box(fill: pal.glassBorder)
             rule.size(width: 1)
             let items = facts.map { label, value in
-                let name = NSTextField.label(label, theme.fonts.footnote, color: .white.withAlphaComponent(0.55))
+                let name = NSTextField.label(label, theme.fonts.footnote, color: pal.inkMuted)
                 name.font = .systemFont(ofSize: theme.fonts.footnote.size, weight: .semibold)
                 return NSStackView.vertical(
-                    [name, NSTextField.label(value, theme.fonts.callout, color: .white)], spacing: 2) as NSView
+                    [name, NSTextField.label(value, theme.fonts.callout, color: pal.inkPrimary)], spacing: 2) as NSView
             }
             let list = NSStackView.vertical(items, spacing: MavioSpacing.s16)
             list.widthAnchor.constraint(equalToConstant: 520).isActive = true

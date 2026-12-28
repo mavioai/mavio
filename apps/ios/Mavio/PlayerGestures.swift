@@ -70,22 +70,24 @@ enum Brightness {
 /// bar, in glass.
 struct LevelIndicator: View {
     let level: LevelShown
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
         HStack(spacing: MavioSpacing.s12) {
             Icon(level.kind.icon, fill: true, size: 18)
             GeometryReader { geo in
-                Capsule().fill(.white.opacity(0.25))
+                Capsule().fill(palette.trackBg)
                     .overlay(alignment: .leading) {
-                        Capsule().fill(.white).frame(width: geo.size.width * level.value)
+                        Capsule().fill(palette.trackPlayed).frame(width: geo.size.width * level.value)
                     }
             }
             .frame(width: 120, height: 4)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(palette.inkPrimary)
         .padding(.horizontal, MavioSpacing.s16)
         .frame(height: 40)
-        .glass(in: Capsule())
+        .background(palette.glass, in: Capsule())
+        .overlay(Capsule().strokeBorder(palette.glassBorder))
         .environment(\.colorScheme, .dark)
         .accessibilityElement()
         .accessibilityValue(Text(level.value, format: .percent.precision(.fractionLength(0))))
@@ -111,16 +113,18 @@ struct Notice: Equatable {
 struct PlayerIndicator<Content: View>: View {
     let icon: String
     @ViewBuilder let content: Content
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
         HStack(spacing: MavioSpacing.s12) {
             Icon(icon, fill: true, size: 18)
             content
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(palette.inkPrimary)
         .padding(.horizontal, MavioSpacing.s16)
         .frame(height: 40)
-        .glass(in: Capsule())
+        .background(palette.glass, in: Capsule())
+        .overlay(Capsule().strokeBorder(palette.glassBorder))
         .environment(\.colorScheme, .dark)
         .accessibilityElement(children: .combine)
     }
@@ -130,6 +134,7 @@ struct PlayerIndicator<Content: View>: View {
 /// it is held: three triangles lit one after another, and what it does.
 struct FastForwardIndicator: View {
     let speed: Float
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
         HStack(spacing: MavioSpacing.s12) {
@@ -137,17 +142,18 @@ struct FastForwardIndicator: View {
                 let lit = Int(context.date.timeIntervalSinceReferenceDate / 0.25) % 3
                 HStack(spacing: -3) {
                     ForEach(0..<3, id: \.self) { i in
-                        Triangle().fill(.white.opacity(i == lit ? 1 : 0.35)).frame(width: 10, height: 12)
+                        Triangle().fill(i == lit ? palette.inkPrimary : palette.inkMuted).frame(width: 10, height: 12)
                     }
                 }
             }
             Text(MavioStrings.playerFastForwarding(speed: speed.formatted()))
                 .type(MavioTypography.standard.callout).fontWeight(.semibold).monospacedDigit()
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(palette.inkPrimary)
         .padding(.horizontal, MavioSpacing.s16)
         .frame(height: 40)
-        .glass(in: Capsule())
+        .background(palette.glass, in: Capsule())
+        .overlay(Capsule().strokeBorder(palette.glassBorder))
         .environment(\.colorScheme, .dark)
     }
 }
@@ -171,13 +177,15 @@ struct SideButton: View {
     var fill = false
     let label: String
     let action: () -> Void
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
         Button(action: action) {
             Icon(icon, fill: fill, size: 22)
-                .foregroundStyle(.white)
+                .foregroundStyle(palette.inkPrimary)
                 .frame(width: 44, height: 44)
-                .glass(in: Circle())
+                .background(palette.glass.opacity(0.85), in: Circle())
+                .overlay(Circle().strokeBorder(palette.glassBorder))
                 .environment(\.colorScheme, .dark)
                 .contentShape(.circle)
         }
@@ -191,21 +199,23 @@ struct SideButton: View {
 struct ResumedNotice: View {
     let time: String
     let fromStart: () -> Void
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
         HStack(spacing: MavioSpacing.s12) {
-            Text(MavioStrings.playerResumedFrom(time: time)).monospacedDigit()
-            Rectangle().fill(.white.opacity(0.3)).frame(width: 1, height: 16)
+            Text(MavioStrings.playerResumedFrom(time: time)).monospacedDigit().foregroundStyle(palette.inkSecondary)
+            Rectangle().fill(palette.glassBorder).frame(width: 1, height: 16)
             Button(action: fromStart) {
-                Text(MavioStrings.itemFromStart).fontWeight(.semibold).contentShape(.rect)
+                Text(MavioStrings.itemFromStart).fontWeight(.semibold).foregroundStyle(palette.accentBorder)
+                    .contentShape(.rect)
             }
             .buttonStyle(.plain)
         }
         .type(MavioTypography.standard.footnote)
-        .foregroundStyle(.white)
         .padding(.horizontal, MavioSpacing.s16)
         .frame(height: 40)
-        .glass(in: Capsule())
+        .background(palette.glass, in: Capsule())
+        .overlay(Capsule().strokeBorder(palette.glassBorder))
         .environment(\.colorScheme, .dark)
     }
 }

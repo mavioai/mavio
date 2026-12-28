@@ -210,12 +210,13 @@
             let theme = context.theme
             let tv = theme.isTV
             picture = PictureView(player: player)
-            seriesLabel = .label("", theme.fonts.callout, color: .white.withAlphaComponent(0.7))
-            titleLabel = .label(request.title, theme.fonts.title2, color: .white)
+            let pal = MacPlayerPalette.sdr
+            seriesLabel = .label("", theme.fonts.callout, color: pal.inkSecondary)
+            titleLabel = .label(request.title, theme.fonts.title2, color: pal.inkPrimary)
             if !tv { titleLabel.font = .systemFont(ofSize: theme.fonts.title2.size, weight: .bold) }
             let digits = NSFont.monospacedDigitSystemFont(ofSize: theme.fonts.footnote.size, weight: .regular)
-            elapsedLabel = .label("0:00", theme.fonts.footnote, color: .white.withAlphaComponent(0.85))
-            remainingLabel = .label("-0:00", theme.fonts.footnote, color: .white.withAlphaComponent(0.85))
+            elapsedLabel = .label("0:00", theme.fonts.footnote, color: pal.inkSecondary)
+            remainingLabel = .label("-0:00", theme.fonts.footnote, color: pal.inkSecondary)
             elapsedLabel.font = digits
             remainingLabel.font = digits
             playButton = IconButton("pause", MavioStrings.playerPause, size: 28) {}
@@ -232,17 +233,17 @@
             qualityButton = IconButton("quality", MavioStrings.playerQuality, fill: false) {}
             infoButton = IconButton("info", MavioStrings.playerInfo, fill: false) {}
             tip = PlayerTip(theme: theme)
-            tvTitle = .label(request.title, theme.fonts.title1, color: .white)
+            tvTitle = .label(request.title, theme.fonts.title1, color: pal.inkPrimary)
             tvTitle.font = .systemFont(ofSize: 40, weight: .bold)
-            tvSubtitle = .label("", theme.fonts.headline, color: .white.withAlphaComponent(0.8))
-            tvTime = .label("", theme.fonts.title3, color: .white)
-            tvEnds = .label("", theme.fonts.callout, color: .white.withAlphaComponent(0.6))
+            tvSubtitle = .label("", theme.fonts.headline, color: pal.inkSecondary)
+            tvTime = .label("", theme.fonts.title3, color: pal.inkPrimary)
+            tvEnds = .label("", theme.fonts.callout, color: pal.inkMuted)
             tvTimeline = TVTimeline(theme: theme)
             tvFilmstrip = TVFilmstrip(theme: theme)
             tvPanel = TVPanel(theme: theme)
             tvChip = TVChip(icon: "users", theme: theme)
-            tvClock = .label("", theme.fonts.title3, color: .white)
-            tvClock.font = .monospacedDigitSystemFont(ofSize: 28, weight: .semibold)
+            tvClock = .label("", theme.fonts.title3, color: pal.inkSecondary)
+            tvClock.font = .monospacedDigitSystemFont(ofSize: 28, weight: .medium)
             let glow = NSShadow()
             glow.shadowColor = .black.withAlphaComponent(0.6)
             glow.shadowBlurRadius = 8
@@ -372,7 +373,7 @@
             volumeSlider.maxValue = 1
             volumeSlider.isContinuous = true
             volumeSlider.refusesFirstResponder = true
-            volumeSlider.trackFillColor = .white
+            volumeSlider.trackFillColor = MacPlayerPalette.sdr.trackPlayed
             volumeSlider.target = self
             volumeSlider.action = #selector(volumeSlid)
             volumeSlider.setAccessibilityLabel(MavioStrings.playerVolume)
@@ -925,7 +926,8 @@
         /// The assistant button of the desktop's row, as the web UI's.
         private func assistantButton() -> [NSView] {
             guard let assistant = context.assistant else { return [] }
-            let button = AssistantButton(assistant: assistant, theme: theme, side: 36, size: 22, color: .white)
+            let button = AssistantButton(
+                assistant: assistant, theme: theme, side: 36, size: 22, color: MacPlayerPalette.sdr.inkPrimary)
             button.toolTip = nil
             button.onHover = { [weak self, weak button] on in
                 guard let self, let button else { return }
@@ -1616,13 +1618,24 @@
                 tvSubtitle.stringValue = ""
             }
             tvSubtitle.isHidden = tvSubtitle.stringValue.isEmpty
+            let pal = MacPlayerPalette.of(hdr: info?.kind != .transcode && source?.range != nil)
+            tvTitle.textColor = pal.inkPrimary
+            tvSubtitle.textColor = pal.inkSecondary
+            tvTime.textColor = pal.inkPrimary
+            tvEnds.textColor = pal.inkMuted
+            tvClock.textColor = pal.inkSecondary
+            seriesLabel.textColor = pal.inkSecondary
+            titleLabel.textColor = pal.inkPrimary
+            elapsedLabel.textColor = pal.inkSecondary
+            remainingLabel.textColor = pal.inkSecondary
+            volumeSlider.trackFillColor = pal.trackPlayed
             let badges = [source?.resolution, source?.range, source?.surround].compactMap(\.self)
             tvBadges.setViews(
                 badges.map { badge in
-                    let label = NSTextField.label(badge, theme.fonts.caption, color: .white.withAlphaComponent(0.85))
+                    let label = NSTextField.label(badge, theme.fonts.caption, color: pal.inkSecondary)
                     label.font = .systemFont(ofSize: theme.fonts.caption.size, weight: .semibold)
-                    let box = Box(radius: 6)
-                    box.border = .white.withAlphaComponent(0.35)
+                    let box = Box(fill: pal.badgeFill, radius: 6)
+                    box.border = pal.badgeBorder
                     box.addFilling(label, insets: NSEdgeInsets(top: 2, left: 8, bottom: 2, right: 8))
                     return box
                 })
@@ -1846,11 +1859,12 @@
             }
             var header: NSView?
             if !lines.isEmpty {
+                let pal = MacPlayerPalette.of(hdr: info?.kind != .transcode && source?.range != nil)
                 header = NSStackView.vertical(
                     lines.map { line in
                         NSTextField.label(
                             line.0, theme.fonts.callout,
-                            color: line.1 ? theme.colors.danger : .white.withAlphaComponent(0.6), lines: 0)
+                            color: line.1 ? theme.colors.danger : pal.inkMuted, lines: 0)
                     }, spacing: MavioSpacing.s8)
             }
             return [TVGroupModel(id: "search", title: nil, header: header, rows: rows)]
@@ -1877,16 +1891,21 @@
 
         /// The time, the timeline and the thumbnails of a seek.
         private func tvTimeChanged() {
+            let pal = MacPlayerPalette.of(hdr: info?.kind != .transcode && source?.range != nil)
             let duration = player.duration
             let at = scrub?.target ?? player.currentTime
             let time = NSMutableAttributedString(
-                string: clock(at), attributes: [.font: NSFont.monospacedDigitSystemFont(ofSize: 28, weight: .bold)])
+                string: clock(at),
+                attributes: [
+                    .font: NSFont.monospacedDigitSystemFont(ofSize: 28, weight: .semibold),
+                    .foregroundColor: pal.inkPrimary,
+                ])
             time.append(
                 NSAttributedString(
                     string: " / " + clock(duration),
                     attributes: [
                         .font: NSFont.monospacedDigitSystemFont(ofSize: 28, weight: .regular),
-                        .foregroundColor: NSColor.white.withAlphaComponent(0.6),
+                        .foregroundColor: pal.inkMuted,
                     ]))
             tvTime.attributedStringValue = time
             if duration > 0 {

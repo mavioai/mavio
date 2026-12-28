@@ -87,18 +87,24 @@
                 clip.appendRect(NSRect(x: x(of: chapter) - Self.gap / 2, y: 0, width: Self.gap, height: bounds.height))
             }
             clip.addClip()
-            NSColor.white.withAlphaComponent(0.3).setFill()
+            let pal = MacPlayerPalette.sdr
+            pal.trackBg.setFill()
             NSBezierPath(roundedRect: track, xRadius: height / 2, yRadius: height / 2).fill()
             var played = track
             played.size.width = x(of: position) - track.minX
-            NSColor.white.setFill()
+            pal.trackPlayed.setFill()
             NSBezierPath(roundedRect: played, xRadius: height / 2, yRadius: height / 2).fill()
             NSGraphicsContext.restoreGraphicsState()
             guard hovering || dragging, duration > 0 else { return }
+            let halo = NSRect(
+                x: x(of: position) - (Self.knob + 4) / 2, y: (bounds.height - (Self.knob + 4)) / 2,
+                width: Self.knob + 4, height: Self.knob + 4)
+            NSColor.black.withAlphaComponent(0.45).setFill()
+            NSBezierPath(ovalIn: halo).fill()
             let knob = NSRect(
                 x: x(of: position) - Self.knob / 2, y: (bounds.height - Self.knob) / 2, width: Self.knob,
                 height: Self.knob)
-            NSColor.white.setFill()
+            pal.scrubberThumb.setFill()
             NSBezierPath(ovalIn: knob).fill()
         }
 
@@ -188,11 +194,14 @@
         static let width: CGFloat = 176
 
         init(theme: Theme) {
-            label = .label("", theme.fonts.footnote, color: .white)
+            let pal = MacPlayerPalette.sdr
+            label = .label("", theme.fonts.footnote, color: pal.inkPrimary)
             label.font = NSFont.monospacedDigitSystemFont(ofSize: theme.fonts.footnote.size, weight: .medium)
             label.alignment = .center
             label.lineBreakMode = .byTruncatingTail
-            super.init(fill: NSColor.black.withAlphaComponent(0.75), radius: 8)
+            super.init(fill: pal.glass, radius: 8)
+            border = pal.glassBorder
+            borderWidth = 1
             image.imageScaling = .scaleProportionallyUpOrDown
             image.wantsLayer = true
             image.layer?.cornerRadius = 6

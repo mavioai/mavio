@@ -32,8 +32,11 @@ public struct SeekTrack: View {
         Double(min(max((x - knob / 2) / max(width - knob, 1), 0), 1))
     }
 
+    @Environment(\.playerPalette) private var palette
+
     /// The track, its fill and the knob.
     public var body: some View {
+        let palette = palette
         Canvas { context, size in
             let usable = max(size.width - knob, 0)
             let track = CGRect(x: knob / 2, y: (size.height - height) / 2, width: usable, height: height)
@@ -44,15 +47,20 @@ public struct SeekTrack: View {
             }
             var cut = context
             cut.clip(to: clip, style: FillStyle(eoFill: true))
-            cut.fill(Path(roundedRect: track, cornerRadius: height / 2), with: .color(.white.opacity(0.3)))
+            cut.fill(Path(roundedRect: track, cornerRadius: height / 2), with: .color(palette.trackBg))
             var played = track
             played.size.width = fraction * usable
-            cut.fill(Path(roundedRect: played, cornerRadius: height / 2), with: .color(.white))
+            cut.fill(Path(roundedRect: played, cornerRadius: height / 2), with: .color(palette.trackPlayed))
             guard showsKnob else { return }
             let center = CGPoint(x: knob / 2 + fraction * usable, y: size.height / 2)
             context.fill(
+                Path(
+                    ellipseIn: CGRect(
+                        x: center.x - (knob + 4) / 2, y: center.y - (knob + 4) / 2, width: knob + 4, height: knob + 4)),
+                with: .color(Color.black.opacity(0.45)))
+            context.fill(
                 Path(ellipseIn: CGRect(x: center.x - knob / 2, y: center.y - knob / 2, width: knob, height: knob)),
-                with: .color(.white))
+                with: .color(palette.scrubberThumb))
         }
         .frame(height: max(height, showsKnob ? knob : 0))
     }

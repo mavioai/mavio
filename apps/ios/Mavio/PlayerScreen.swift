@@ -102,7 +102,13 @@ struct PlayerScreen: View {
         _title = State(initialValue: request.title)
     }
 
+    /// The cinema-calibrated OSD palette, attenuated further during HDR playback.
+    private var palette: PlayerPalette {
+        PlayerPalette.of(hdr: info?.kind != .transcode && source?.range != nil)
+    }
+
     var body: some View {
+        let palette = palette
         GeometryReader { geo in
             ZStack {
                 PlayerSurface(player: player, subtitleLift: subtitleLift(in: geo))
@@ -143,7 +149,7 @@ struct PlayerScreen: View {
                     )
                 VolumeView(volume: volume).frame(width: 1, height: 1).allowsHitTesting(false)
                 if loading, failure == nil {
-                    ProgressView().controlSize(.large).tint(.white)
+                    ProgressView().controlSize(.large).tint(palette.spinner)
                 }
                 if (controls && !locked) || failure != nil {
                     overlay(portrait: geo.size.width < geo.size.height).transition(.opacity)
@@ -208,6 +214,7 @@ struct PlayerScreen: View {
         }
         .background(.black)
         .preferredColorScheme(.dark)
+        .environment(\.playerPalette, palette)
         .statusBarHidden(!controls || locked)
         .persistentSystemOverlays(.hidden)
         .sheet(isPresented: $together) {
@@ -424,9 +431,11 @@ struct PlayerScreen: View {
             session = nil
             try? await old.stop(position: player.currentTime)
         }
+        var savedPosition: TimeInterval?
         if source == nil,
             let details = try? await model.client.details(serverId: request.serverId, itemId: request.itemId)
         {
+            savedPosition = details.position
             title = details.title
             kind = details.card.kind
             runtime = details.card.runtime
@@ -449,7 +458,7 @@ struct PlayerScreen: View {
             player.nowPlaying.next = next.map { _ in { playNext() } }
         }
         let local = model.server(request.serverId).map { isLocalAddress(address: $0.address) } ?? false
-        let startPosition = position ?? details?.position.flatMap { $0 > 0 ? $0 : nil }
+        let startPosition = position ?? savedPosition.flatMap { $0 > 0 ? $0 : nil }
         do {
             let session = try await model.client.play(
                 serverId: request.serverId, itemId: request.itemId,
@@ -625,11 +634,12 @@ struct PlayerScreen: View {
     // MARK: Controls
 
     private func overlay(portrait: Bool) -> some View {
-        ZStack {
+        let palette = palette
+        return ZStack {
             LinearGradient(
                 stops: [
-                    .init(color: .black.opacity(0.6), location: 0), .init(color: .clear, location: 0.25),
-                    .init(color: .clear, location: 0.65), .init(color: .black.opacity(0.7), location: 1),
+                    .init(color: palette.scrimBottom.opacity(0.8), location: 0), .init(color: .clear, location: 0.25),
+                    .init(color: .clear, location: 0.65), .init(color: palette.scrimBottom, location: 1),
                 ], startPoint: .top, endPoint: .bottom
             )
             .allowsHitTesting(false)
@@ -654,20 +664,23 @@ struct PlayerScreen: View {
             .padding(.horizontal, MavioSpacing.s16)
             .padding(.vertical, MavioSpacing.s8)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(palette.inkPrimary)
     }
 
     private var topBar: some View {
-        HStack(spacing: MavioSpacing.s16) {
+        let palette = palette
+        return HStack(spacing: MavioSpacing.s16) {
             Button(action: close) {
                 Icon("close", size: 24).frame(width: 44, height: 44).contentShape(.rect)
             }
             .accessibilityLabel(MavioStrings.playerBack)
             VStack(alignment: .leading, spacing: 0) {
                 if let series, !series.isEmpty {
-                    Text(series).type(MavioTypography.standard.footnote).foregroundStyle(.white.opacity(0.7))
+                    Text(series).type(MavioTypography.standard.footnote).foregroundStyle(palette.inkSecondary)
+                        .shadow(color: palette.shadowColor, radius: 6, y: 1)
                 }
                 Text(title).type(MavioTypography.standard.headline)
+                    .shadow(color: palette.shadowColor, radius: 6, y: 1)
             }
             .lineLimit(1)
             Spacer()
@@ -684,12 +697,13 @@ struct PlayerScreen: View {
                     .type(MavioTypography.standard.footnote).fontWeight(.semibold)
                     .padding(.horizontal, 14)
                     .frame(height: 36)
-                    .glass(in: .capsule)
+                    .background(palette.glass, in: .capsule)
+                    .overlay(Capsule().strokeBorder(palette.glassBorder))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(MavioStrings.syncplayTitle)
             }
-            RoutePicker().frame(width: 44, height: 44)
+            RoutePicker(tint: UIColor(palette.inkPrimary)).frame(width: 44, height: 44)
         }
     }
 
@@ -785,7 +799,8 @@ struct PlayerScreen: View {
             }
             .type(MavioTypography.standard.caption)
             .monospacedDigit()
-            .foregroundStyle(.white.opacity(0.8))
+            .foregroundStyle(palette.inkSecondary)
+            .shadow(color: palette.shadowColor, radius: 6, y: 1)
             // An iPhone held upright fits its buttons closer together.
             HStack(spacing: portrait ? 0 : MavioSpacing.s8) {
                 barButton(
@@ -897,6 +912,7 @@ struct PlayerScreen: View {
     /// speeds.
     private var speedButton: some View {
         let active = panel == .speed
+        let palette = palette
         return Button {
             toggle(.speed)
             poke()
@@ -905,7 +921,7 @@ struct PlayerScreen: View {
                 .type(MavioTypography.standard.callout).fontWeight(.semibold).monospacedDigit()
                 .lineLimit(1).fixedSize()
                 .frame(minWidth: 44, minHeight: 44)
-                .background(active ? .white.opacity(0.2) : .clear, in: .capsule)
+                .background(active ? palette.selectedSurface : .clear, in: .capsule)
                 .contentShape(.rect)
         }
         .accessibilityLabel(MavioStrings.playerSpeed)
@@ -917,13 +933,14 @@ struct PlayerScreen: View {
     private func barButton(
         _ icon: String, fill: Bool = false, active: Bool = false, label: String, action: @escaping () -> Void
     ) -> some View {
-        Button {
+        let palette = palette
+        return Button {
             action()
             poke()
         } label: {
             Icon(icon, fill: fill, size: 24)
                 .frame(width: 44, height: 44)
-                .background(active ? .white.opacity(0.2) : .clear, in: .circle)
+                .background(active ? palette.selectedSurface : .clear, in: .circle)
                 .contentShape(.circle)
         }
         .accessibilityLabel(label)
@@ -953,6 +970,7 @@ struct PlayerScreen: View {
 
     /// The speeds to play at, which a group chooses instead.
     @ViewBuilder private var speeds: some View {
+        let palette = palette
         Flow(spacing: 6, lineSpacing: 6) {
             ForEach([0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 5] as [Float], id: \.self) { rate in
                 let on = player.rate == rate
@@ -962,10 +980,10 @@ struct PlayerScreen: View {
                 } label: {
                     Text(speedText(rate))
                         .type(MavioTypography.standard.footnote).fontWeight(.semibold).monospacedDigit()
-                        .foregroundStyle(on ? .black : .white)
+                        .foregroundStyle(on ? palette.onFocus : palette.inkSecondary)
                         .padding(.horizontal, MavioSpacing.s12)
                         .frame(height: 32)
-                        .background(on ? .white : .white.opacity(0.1), in: .capsule)
+                        .background(on ? palette.focusSurface : palette.tileSurface, in: .capsule)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
@@ -1012,7 +1030,7 @@ struct PlayerScreen: View {
                 PanelHeading(MavioStrings.playerSecondarySubtitle)
                 if SecondarySubtitles.bilingual(info, primary: primary) {
                     Text(MavioStrings.playerSecondaryBilingual).type(MavioTypography.standard.footnote)
-                        .foregroundStyle(.white.opacity(0.6)).padding(.horizontal, 10).padding(.bottom, 4)
+                        .foregroundStyle(palette.inkMuted).padding(.horizontal, 10).padding(.bottom, 4)
                 }
                 PanelChoice(label: MavioStrings.playerSecondaryNone, checked: (secondary ?? -1) < 0) {
                     pickSecondary(-1)
@@ -1046,11 +1064,13 @@ struct PlayerScreen: View {
     /// size a step smaller or larger and an ASS track's override, each
     /// saved where the style is kept.
     @ViewBuilder private var styleChoices: some View {
+        let palette = palette
         let style = player.subtitleStyle
         let chosen = info?.subtitles.first { $0.streamIndex == info?.subtitleStreamIndex }
         PanelHeading(MavioStrings.subtitleStyleTitle)
         HStack(spacing: 6) {
-            Text(MavioStrings.subtitleStyleSize).type(MavioTypography.standard.callout).foregroundStyle(.white)
+            Text(MavioStrings.subtitleStyleSize).type(MavioTypography.standard.callout).foregroundStyle(
+                palette.inkPrimary)
             Spacer()
             ForEach(
                 [(-1, MavioStrings.subtitleStyleSmaller, "−"), (1, MavioStrings.subtitleStyleLarger, "+")], id: \.0
@@ -1060,15 +1080,15 @@ struct PlayerScreen: View {
                     restyle(\.size, style.stepped(step.0))
                 } label: {
                     Text(step.2).type(MavioTypography.standard.callout).fontWeight(.semibold)
-                        .foregroundStyle(.white).frame(width: 40, height: 32)
-                        .background(.white.opacity(0.1), in: .capsule)
+                        .foregroundStyle(palette.inkPrimary).frame(width: 40, height: 32)
+                        .background(palette.tileSurface, in: .capsule)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(step.1)
                 .disabled(style.stepped(step.0) == style.size)
                 if step.0 < 0 {
                     Text("\(Int((style.size * 100).rounded()))%").type(MavioTypography.standard.footnote)
-                        .monospacedDigit().foregroundStyle(.white.opacity(0.7)).frame(minWidth: 48)
+                        .monospacedDigit().foregroundStyle(palette.inkSecondary).frame(minWidth: 48)
                 }
             }
         }
@@ -1102,6 +1122,7 @@ struct PlayerScreen: View {
     /// the tracks, the languages to search in, and what was found, best
     /// first, each downloaded with its button, then played.
     @ViewBuilder private func searchContent(_ search: SubtitleSearch) -> some View {
+        let palette = palette
         Button {
             searching = false
             poke()
@@ -1112,7 +1133,7 @@ struct PlayerScreen: View {
                 Icon("back", size: 18)
             }
             .type(MavioTypography.standard.callout).fontWeight(.semibold)
-            .foregroundStyle(.white)
+            .foregroundStyle(palette.inkPrimary)
             .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
             .padding(.horizontal, 10)
             .contentShape(.rect)
@@ -1134,13 +1155,13 @@ struct PlayerScreen: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(MavioStrings.itemsubsTranscribe)
                         .type(MavioTypography.standard.callout).fontWeight(.medium)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(palette.inkPrimary)
                     if case .failed(let reason) = search.transcription {
                         Text(reason).type(MavioTypography.standard.caption)
                             .foregroundStyle(MavioColors.dark.danger)
                     } else if search.cloud {
                         Text(MavioStrings.itemsubsTranscribeCloud).type(MavioTypography.standard.caption)
-                            .foregroundStyle(.white.opacity(0.6))
+                            .foregroundStyle(palette.inkMuted)
                     }
                 }
                 Spacer(minLength: 0)
@@ -1154,9 +1175,9 @@ struct PlayerScreen: View {
                             : state == .busy ? "…" : MavioStrings.itemsubsTranscribe
                     )
                     .type(MavioTypography.standard.footnote).fontWeight(.semibold)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(palette.inkPrimary)
                     .padding(.horizontal, 12).padding(.vertical, 6)
-                    .background(Color.white.opacity(state == .done ? 0.12 : 0.22), in: Capsule())
+                    .background(state == .done ? palette.tileSurface : palette.selectedSurface, in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .disabled(state == .busy || state == .done)
@@ -1188,16 +1209,17 @@ struct PlayerScreen: View {
 
     private func languageChip(_ label: String, _ language: String, _ search: SubtitleSearch) -> some View {
         let on = search.language == language
+        let palette = palette
         return Button {
             search.language = language
             poke()
         } label: {
             Text(label)
                 .type(MavioTypography.standard.footnote).fontWeight(.semibold)
-                .foregroundStyle(on ? .black : .white)
+                .foregroundStyle(on ? palette.onFocus : palette.inkSecondary)
                 .padding(.horizontal, MavioSpacing.s12)
                 .frame(height: 32)
-                .background(on ? .white : .white.opacity(0.1), in: .capsule)
+                .background(on ? palette.focusSurface : palette.tileSurface, in: .capsule)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -1206,7 +1228,7 @@ struct PlayerScreen: View {
     private func searchLine(_ text: String, danger: Bool) -> some View {
         Text(text)
             .type(MavioTypography.standard.footnote)
-            .foregroundStyle(danger ? theme.colors.danger : .white.opacity(0.6))
+            .foregroundStyle(danger ? theme.colors.danger : palette.inkMuted)
             .padding(.horizontal, danger ? 10 : 0)
             .padding(.vertical, 2)
     }
@@ -1382,6 +1404,7 @@ private struct PanelView<Content: View>: View {
     let tabs: [PlayerPanel]
     let width: CGFloat
     @ViewBuilder let content: (PlayerPanel) -> Content
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
         VStack(spacing: 0) {
@@ -1393,9 +1416,9 @@ private struct PanelView<Content: View>: View {
                         } label: {
                             Text(t.title)
                                 .type(MavioTypography.standard.footnote).fontWeight(.semibold)
-                                .foregroundStyle(.white.opacity(t == tab ? 1 : 0.7))
+                                .foregroundStyle(t == tab ? palette.inkPrimary : palette.inkMuted)
                                 .frame(maxWidth: .infinity, minHeight: 32)
-                                .background(t == tab ? .white.opacity(0.16) : .clear, in: .capsule)
+                                .background(t == tab ? palette.selectedSurface : .clear, in: .capsule)
                                 .contentShape(.capsule)
                         }
                         .buttonStyle(.plain)
@@ -1403,12 +1426,12 @@ private struct PanelView<Content: View>: View {
                     }
                 }
                 .padding(3)
-                .background(.white.opacity(0.06), in: .capsule)
+                .background(palette.tileSurface, in: .capsule)
                 .padding(MavioSpacing.s12)
             } else {
                 Text(tab.title)
                     .type(MavioTypography.standard.headline)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(palette.inkPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, MavioSpacing.s16 + 2)
                     .padding(.top, MavioSpacing.s16)
@@ -1426,8 +1449,8 @@ private struct PanelView<Content: View>: View {
             }
         }
         .frame(width: width)
-        .glass(in: RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(.white.opacity(0.1)))
+        .background(palette.glass, in: RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(palette.glassBorder))
         .environment(\.colorScheme, .dark)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(MavioStrings.playerOptions)
@@ -1450,24 +1473,25 @@ private struct PanelChoice: View {
     var detail: String? = nil
     let checked: Bool
     let action: () -> Void
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: MavioSpacing.s12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(label).type(MavioTypography.standard.callout)
+                        .foregroundStyle(checked ? palette.inkPrimary : palette.inkSecondary)
                     if let detail, !detail.isEmpty {
-                        Text(detail).type(MavioTypography.standard.footnote).foregroundStyle(.white.opacity(0.6))
+                        Text(detail).type(MavioTypography.standard.footnote).foregroundStyle(palette.inkMuted)
                     }
                 }
                 Spacer(minLength: 0)
-                if checked { Icon("check", size: 18) }
+                if checked { Icon("check", size: 18).foregroundStyle(palette.accentBorder) }
             }
-            .foregroundStyle(.white)
             .padding(.horizontal, 10)
             .padding(.vertical, MavioSpacing.s8)
             .frame(minHeight: 44)
-            .background(checked ? .white.opacity(0.1) : .clear, in: .rect(cornerRadius: 10))
+            .background(checked ? palette.selectedSurface : .clear, in: .rect(cornerRadius: 10))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -1483,16 +1507,17 @@ private struct SearchResultRow: View {
     let state: SubtitleSearch.Download?
     let download: () -> Void
     @Environment(\.theme) private var theme
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
         HStack(alignment: .top, spacing: MavioSpacing.s12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(SubtitleSearch.name(result)).type(MavioTypography.standard.callout).lineLimit(2)
                 Text(SubtitleSearch.detail(result))
-                    .type(MavioTypography.standard.footnote).foregroundStyle(.white.opacity(0.6))
+                    .type(MavioTypography.standard.footnote).foregroundStyle(palette.inkMuted)
                 if !result.notMatched.isEmpty {
                     Text(MavioStrings.itemsubsNotMatched(fields: result.notMatched.joined(separator: ", ")))
-                        .type(MavioTypography.standard.footnote).foregroundStyle(.white.opacity(0.6))
+                        .type(MavioTypography.standard.footnote).foregroundStyle(palette.inkMuted)
                 }
                 if result.blocklisted {
                     Text(MavioStrings.itemsubsBlocklisted)
@@ -1514,7 +1539,7 @@ private struct SearchResultRow: View {
                 Button(action: download) {
                     Icon("downloads", size: 18)
                         .frame(width: 32, height: 32)
-                        .background(.white.opacity(0.1), in: .circle)
+                        .background(palette.tileSurface, in: .circle)
                         .contentShape(.circle)
                 }
                 .buttonStyle(.plain)
@@ -1522,7 +1547,7 @@ private struct SearchResultRow: View {
                 .accessibilityLabel(MavioStrings.itemsubsDownload)
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(palette.inkPrimary)
         .padding(.horizontal, 10)
         .padding(.vertical, MavioSpacing.s8)
     }
@@ -1531,12 +1556,13 @@ private struct SearchResultRow: View {
 /// A heading between the panel's choices.
 private struct PanelHeading: View {
     let text: String
+    @Environment(\.playerPalette) private var palette
     init(_ text: String) { self.text = text }
 
     var body: some View {
         Text(text.uppercased())
             .type(MavioTypography.standard.caption).fontWeight(.semibold)
-            .foregroundStyle(.white.opacity(0.6))
+            .foregroundStyle(palette.inkMuted)
             .padding(.horizontal, 10)
             .padding(.top, MavioSpacing.s12)
             .padding(.bottom, MavioSpacing.s4)
@@ -1548,12 +1574,13 @@ private struct PanelHeading: View {
 private struct PanelFact: View {
     let label: String
     let value: String
+    @Environment(\.playerPalette) private var palette
     init(_ label: String, _ value: String) { (self.label, self.value) = (label, value) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).type(MavioTypography.standard.footnote).foregroundStyle(.white.opacity(0.6))
-            Text(value).type(MavioTypography.standard.callout).foregroundStyle(.white)
+            Text(label).type(MavioTypography.standard.footnote).foregroundStyle(palette.inkMuted)
+            Text(value).type(MavioTypography.standard.callout).foregroundStyle(palette.inkPrimary)
         }
     }
 }
@@ -1563,6 +1590,7 @@ private struct PanelAction: View {
     let label: String
     let icon: String
     let action: () -> Void
+    @Environment(\.playerPalette) private var palette
     init(_ label: String, icon: String, action: @escaping () -> Void) {
         (self.label, self.icon, self.action) = (label, icon, action)
     }
@@ -1575,10 +1603,10 @@ private struct PanelAction: View {
                 Icon(icon, size: 18)
             }
             .type(MavioTypography.standard.callout)
-            .foregroundStyle(.white)
+            .foregroundStyle(palette.inkPrimary)
             .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
             .padding(.horizontal, 10)
-            .background(.white.opacity(0.08), in: .rect(cornerRadius: 10))
+            .background(palette.tileSurface, in: .rect(cornerRadius: 10))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -1587,12 +1615,16 @@ private struct PanelAction: View {
 
 /// The system's AirPlay picker.
 struct RoutePicker: UIViewRepresentable {
+    var tint: UIColor = UIColor(PlayerPalette.sdr.inkPrimary)
+
     func makeUIView(context: Context) -> AVRoutePickerView {
         let view = AVRoutePickerView()
-        view.tintColor = .white
+        view.tintColor = tint
         view.prioritizesVideoDevices = true
         return view
     }
 
-    func updateUIView(_ view: AVRoutePickerView, context: Context) {}
+    func updateUIView(_ view: AVRoutePickerView, context: Context) {
+        view.tintColor = tint
+    }
 }

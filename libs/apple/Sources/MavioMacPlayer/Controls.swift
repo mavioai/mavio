@@ -66,7 +66,7 @@
             bezelStyle = .regularSquare
             imagePosition = .imageOnly
             imageScaling = .scaleProportionallyDown
-            contentTintColor = .white
+            contentTintColor = MacPlayerPalette.sdr.inkPrimary
             refusesFirstResponder = true
             target = self
             action = #selector(pressed)
@@ -109,7 +109,7 @@
         private func hover(_ on: Bool) {
             guard on != hovering else { return }
             hovering = on
-            layer?.backgroundColor = on ? NSColor.white.withAlphaComponent(0.15).cgColor : nil
+            layer?.backgroundColor = on ? MacPlayerPalette.sdr.selectedSurface.cgColor : nil
             onHover?(self, on)
         }
 
@@ -126,8 +126,9 @@
 
         /// A tip in theme.
         init(theme: Theme) {
-            label = .label("", theme.fonts.footnote, color: .black)
-            super.init(fill: NSColor.white.withAlphaComponent(0.95), radius: 6)
+            let pal = MacPlayerPalette.sdr
+            label = .label("", theme.fonts.footnote, color: pal.onFocus)
+            super.init(fill: pal.focusSurface, radius: 6)
             addFilling(label, insets: NSEdgeInsets(top: 4, left: 8, bottom: 4, right: 8))
             isHidden = true
         }
@@ -174,18 +175,21 @@
     /// second after the last change.
     @MainActor
     final class PlayerNotice: Box {
-        private let icon = IconView("volume", fill: true, size: 18, color: .white)
+        private let icon = IconView("volume", fill: true, size: 18, color: MacPlayerPalette.sdr.inkSecondary)
         private let label: NSTextField
-        private let track = Box(fill: .white.withAlphaComponent(0.3), radius: 999)
-        private let filled = Box(fill: .white, radius: 999)
+        private let track = Box(fill: MacPlayerPalette.sdr.trackBg, radius: 999)
+        private let filled = Box(fill: MacPlayerPalette.sdr.trackPlayed, radius: 999)
         private var level: NSLayoutConstraint?
         private var hideTask: Task<Void, Never>?
 
         /// A notice in theme.
         init(theme: Theme) {
-            label = .label("", theme.fonts.headline, color: .white)
+            let pal = MacPlayerPalette.sdr
+            label = .label("", theme.fonts.headline, color: pal.inkPrimary)
             label.font = NSFont.monospacedDigitSystemFont(ofSize: theme.fonts.headline.size, weight: .semibold)
-            super.init(fill: NSColor.black.withAlphaComponent(0.6), radius: 10)
+            super.init(fill: pal.glass, radius: 10)
+            border = pal.glassBorder
+            borderWidth = 1
             track.addSubview(filled)
             let row = NSStackView.horizontal([icon, label, track], spacing: MavioSpacing.s12)
             addFilling(row, insets: NSEdgeInsets(top: 8, left: 14, bottom: 8, right: 16))

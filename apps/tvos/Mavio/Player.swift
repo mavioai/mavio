@@ -97,7 +97,13 @@ struct PlayerScreen: View {
         _title = State(initialValue: request.title)
     }
 
+    /// The cinema-calibrated OSD palette, attenuated further during HDR playback.
+    private var palette: PlayerPalette {
+        PlayerPalette.of(hdr: info?.kind != .transcode && source?.range != nil)
+    }
+
     var body: some View {
+        let palette = palette
         ZStack {
             PlayerSurface(player: player, subtitleLift: subtitleLift)
                 .onGeometryChange(for: CGFloat.self) {
@@ -113,7 +119,16 @@ struct PlayerScreen: View {
                 .disabled(tab != nil)
                 .onMoveCommand(perform: move)
             if player.isBuffering, failure == nil {
-                ProgressView().tint(.white)
+                ProgressView().tint(palette.spinner)
+            }
+            if shown {
+                LinearGradient(
+                    colors: [palette.scrimTop, .clear], startPoint: .top, endPoint: .bottom
+                )
+                .frame(height: 128)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .allowsHitTesting(false)
+                .transition(.opacity)
             }
             if let group = follower?.group {
                 chip(groupChip(group))
@@ -124,8 +139,8 @@ struct PlayerScreen: View {
             if shown {
                 TimelineView(.periodic(from: .now, by: 10)) { context in
                     Text(context.date.formatted(date: .omitted, time: .shortened))
-                        .font(.system(size: 28, weight: .semibold)).monospacedDigit()
-                        .foregroundStyle(.white).shadow(color: .black.opacity(0.6), radius: 8)
+                        .font(.system(size: 28, weight: .medium)).monospacedDigit()
+                        .foregroundStyle(palette.inkSecondary).shadow(color: palette.shadowColor, radius: 8, y: 2)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 .padding(.top, 48)
@@ -159,6 +174,7 @@ struct PlayerScreen: View {
         .background(.black)
         .ignoresSafeArea()
         .preferredColorScheme(.dark)
+        .environment(\.playerPalette, palette)
         .defaultFocus($focus, .picture)
         .onPlayPauseCommand(perform: playPause)
         .onExitCommand(perform: back)
@@ -470,12 +486,13 @@ struct PlayerScreen: View {
     }
 
     private var controller: some View {
-        ZStack(alignment: .bottom) {
+        let palette = palette
+        return ZStack(alignment: .bottom) {
             LinearGradient(
                 stops: [
                     .init(color: .clear, location: tab == nil ? 0.5 : 0.2),
-                    .init(color: .black.opacity(0.55), location: tab == nil ? 0.8 : 0.6),
-                    .init(color: .black.opacity(0.9), location: 1),
+                    .init(color: palette.scrimMid, location: tab == nil ? 0.8 : 0.6),
+                    .init(color: palette.scrimBottom, location: 1),
                 ],
                 startPoint: .top, endPoint: .bottom)
             if let failure {
@@ -509,38 +526,44 @@ struct PlayerScreen: View {
 
     /// The title and badges, the time, and the timeline.
     private var bar: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let palette = palette
+        return VStack(alignment: .leading, spacing: 0) {
             if let scrub, player.trickplay != nil {
                 Filmstrip(player: player, target: scrub.target, step: scrub.step, duration: player.duration)
                     .padding(.bottom, MavioSpacing.s24)
             }
             HStack(alignment: .bottom, spacing: MavioSpacing.s32) {
                 VStack(alignment: .leading, spacing: MavioSpacing.s4) {
-                    Text(heading.title).font(.system(size: 40, weight: .bold)).foregroundStyle(.white)
+                    Text(heading.title).font(.system(size: 40, weight: .bold)).foregroundStyle(palette.inkPrimary)
+                        .shadow(color: palette.shadowColor, radius: 8, y: 2)
                         .lineLimit(1)
                     HStack(spacing: MavioSpacing.s12) {
                         if let subtitle = heading.subtitle {
-                            Text(subtitle).type(MavioTypography.tv.headline).foregroundStyle(.white.opacity(0.8))
+                            Text(subtitle).type(MavioTypography.tv.headline).foregroundStyle(palette.inkSecondary)
+                                .shadow(color: palette.shadowColor, radius: 8, y: 2)
                                 .lineLimit(1)
                         }
                         ForEach(badges, id: \.self) { badge in
                             Text(badge).type(MavioTypography.tv.caption).fontWeight(.semibold)
-                                .foregroundStyle(.white.opacity(0.85))
+                                .foregroundStyle(palette.inkSecondary)
                                 .padding(.horizontal, MavioSpacing.s8)
                                 .padding(.vertical, 2)
-                                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.white.opacity(0.35)))
+                                .background(palette.badgeFill, in: RoundedRectangle(cornerRadius: 6))
+                                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(palette.badgeBorder))
                         }
                     }
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: MavioSpacing.s4) {
                     let at = scrub?.target ?? player.currentTime
-                    (Text(clock(at)).fontWeight(.bold)
-                        + Text(" / " + clock(player.duration)).foregroundStyle(.white.opacity(0.6)))
-                        .font(.system(size: 28)).monospacedDigit().foregroundStyle(.white)
+                    (Text(clock(at)).fontWeight(.semibold).foregroundStyle(palette.inkPrimary)
+                        + Text(" / " + clock(player.duration)).foregroundStyle(palette.inkMuted))
+                        .font(.system(size: 28)).monospacedDigit()
+                        .shadow(color: palette.shadowColor, radius: 8, y: 2)
                     if let endsAt {
-                        Text(MavioStrings.itemEndsAt(time: endsAt)).type(MavioTypography.tv.callout)
-                            .foregroundStyle(.white.opacity(0.6))
+                        Text(MavioStrings.itemEndsAt(time: endsAt)).type(MavioTypography.tv.callout).monospacedDigit()
+                            .foregroundStyle(palette.inkMuted)
+                            .shadow(color: palette.shadowColor, radius: 8, y: 2)
                     }
                 }
             }
@@ -621,16 +644,18 @@ struct PlayerScreen: View {
     }
 
     private func chip(_ text: String) -> some View {
-        Label {
+        let palette = palette
+        return Label {
             Text(text).lineLimit(1)
         } icon: {
-            Icon("users", fill: true, size: 24)
+            Icon("users", fill: true, size: 24).foregroundStyle(palette.inkSecondary)
         }
-        .type(MavioTypography.tv.callout).fontWeight(.semibold)
-        .foregroundStyle(.white)
+        .type(MavioTypography.tv.callout).fontWeight(.medium)
+        .foregroundStyle(palette.inkPrimary)
         .padding(.horizontal, MavioSpacing.s20)
         .frame(height: 52)
-        .glass(in: Capsule())
+        .background(palette.glass, in: Capsule())
+        .overlay(Capsule().strokeBorder(palette.glassBorder))
     }
 
     // MARK: Panels
@@ -652,7 +677,7 @@ struct PlayerScreen: View {
     @ViewBuilder private func tileView(_ item: PanelItem) -> some View {
         switch item.kind {
         case .text(let text):
-            Text(text).type(MavioTypography.tv.title3).monospacedDigit().foregroundStyle(.white)
+            Text(text).type(MavioTypography.tv.title3).monospacedDigit().foregroundStyle(palette.inkPrimary)
                 .frame(minWidth: 112, minHeight: 64)
         case .tile(let tile) where tile.wide:
             Button {
@@ -1101,7 +1126,7 @@ struct PlayerScreen: View {
                         VStack(alignment: .leading, spacing: MavioSpacing.s8) {
                             ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                                 Text(line.0).type(MavioTypography.tv.callout)
-                                    .foregroundStyle(line.1 ? theme.colors.danger : .white.opacity(0.6))
+                                    .foregroundStyle(line.1 ? theme.colors.danger : palette.inkMuted)
                             }
                         }),
                 rows: rows)
@@ -1532,6 +1557,7 @@ private struct PanelView<Tile: View>: View {
     let lastRow: String?
     @ViewBuilder let tile: (PanelItem) -> Tile
     @State private var height: CGFloat = 0
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -1542,7 +1568,7 @@ private struct PanelView<Tile: View>: View {
                         VStack(alignment: .leading, spacing: MavioSpacing.s12) {
                             if let title = group.title {
                                 Text(title).type(MavioTypography.tv.callout).fontWeight(.semibold)
-                                    .foregroundStyle(.white.opacity(0.55))
+                                    .foregroundStyle(palette.inkMuted)
                             }
                             group.header
                             ForEach(group.rows) { row in
@@ -1574,7 +1600,8 @@ private struct PanelView<Tile: View>: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glass(in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(palette.glass, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(palette.glassBorder))
     }
 }
 
@@ -1637,10 +1664,28 @@ private struct TileFocus<Label: View>: View {
     let pressed: Bool
     @Environment(\.isFocused) private var focused
     @Environment(\.theme) private var theme
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        let fg: Color =
+            if focused {
+                wide ? palette.inkPrimary : palette.onFocus
+            } else if checked {
+                palette.inkPrimary
+            } else {
+                palette.inkSecondary
+            }
+        let bg: Color =
+            if focused {
+                wide ? palette.rowFocusSurface : palette.focusSurface
+            } else if checked {
+                palette.selectedSurface
+            } else {
+                palette.tileSurface
+            }
         label
-            .foregroundStyle(focused ? .black : checked ? .white : .white.opacity(0.75))
+            .foregroundStyle(fg)
             .padding(.horizontal, MavioSpacing.s24)
             .padding(.vertical, wide ? MavioSpacing.s12 : 0)
             .frame(
@@ -1649,17 +1694,24 @@ private struct TileFocus<Label: View>: View {
             .frame(minHeight: wide ? 88 : nil)
             .frame(height: wide ? nil : compact ? 64 : 88)
             .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(focused ? .white : checked ? .white.opacity(0.2) : .white.opacity(0.07))
+                shape
+                    .fill(bg)
                     .shadow(color: focused ? theme.colors.tvFocusShadow : .clear, radius: 16, y: 12)
             )
+            .overlay {
+                if focused, wide {
+                    shape.strokeBorder(palette.rowFocusBorder, lineWidth: 2)
+                } else if checked, !focused {
+                    shape.strokeBorder(palette.selectedBorder, lineWidth: 1)
+                }
+            }
             .scaleEffect(focused && !pressed ? (wide ? 1.02 : 1.06) : 1)
             .animation(focusAnimation, value: focused)
     }
 }
 
-/// A tab of the controller: white with black content with focus, filled
-/// while its panel shows, quieter otherwise.
+/// A tab of the controller: softly highlighted with focus, filled while
+/// its panel shows, quieter otherwise.
 private struct PlayerTabStyle: ButtonStyle {
     let selected: Bool
 
@@ -1672,18 +1724,19 @@ private struct PlayerTabFocus<Label: View>: View {
     let label: Label
     let selected: Bool
     @Environment(\.isFocused) private var focused
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
         label
             .type(MavioTypography.tv.headline)
-            .foregroundStyle(focused ? .black : selected ? .white : .white.opacity(0.65))
+            .foregroundStyle(focused ? palette.onFocus : selected ? palette.inkPrimary : palette.inkMuted)
             .padding(.horizontal, MavioSpacing.s20)
             .frame(height: 56)
             .background {
                 if focused {
-                    Capsule().fill(.white)
+                    Capsule().fill(palette.focusSurface)
                 } else if selected {
-                    Capsule().fill(.white.opacity(0.2))
+                    Capsule().fill(palette.selectedSurface)
                 }
             }
             .animation(focusAnimation, value: focused)
@@ -1696,6 +1749,7 @@ private struct PanelCard: View {
     let card: PanelCardModel
     let player: Player
     static let width: CGFloat = 320
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
         VStack(alignment: .leading, spacing: MavioSpacing.s8) {
@@ -1710,16 +1764,16 @@ private struct PanelCard: View {
                     } icon: {
                         Icon("play", fill: true, size: 14)
                     }
-                    .type(MavioTypography.tv.caption).fontWeight(.semibold).foregroundStyle(.white)
+                    .type(MavioTypography.tv.caption).fontWeight(.semibold).foregroundStyle(palette.onFocus)
                     .padding(.horizontal, MavioSpacing.s12).padding(.vertical, MavioSpacing.s4)
-                    .background(Capsule().fill(Color.accentColor))
+                    .background(Capsule().fill(palette.accentBadge))
                     .padding(MavioSpacing.s12)
                 }
                 if let progress = card.progress {
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            Capsule().fill(.white.opacity(0.25))
-                            Capsule().fill(.white).frame(width: geo.size.width * min(progress, 1))
+                            Capsule().fill(palette.trackBg)
+                            Capsule().fill(palette.trackPlayed).frame(width: geo.size.width * min(progress, 1))
                         }
                     }
                     .frame(height: 5)
@@ -1730,9 +1784,9 @@ private struct PanelCard: View {
             .frame(width: Self.width, height: Self.width * 9 / 16)
             .focusRing()
             Text(card.title).type(MavioTypography.tv.callout).fontWeight(.semibold)
-                .foregroundStyle(.white.opacity(card.current ? 1 : 0.8)).lineLimit(1)
+                .foregroundStyle(card.current ? palette.inkPrimary : palette.inkSecondary).lineLimit(1)
             if let detail = card.detail {
-                Text(detail).type(MavioTypography.tv.footnote).foregroundStyle(.white.opacity(0.5)).lineLimit(1)
+                Text(detail).type(MavioTypography.tv.footnote).foregroundStyle(palette.inkMuted).lineLimit(1)
             }
         }
         .frame(width: Self.width, alignment: .leading)
@@ -1744,6 +1798,7 @@ private struct PanelCard: View {
 private struct InfoHeader: View {
     let details: Details
     let facts: [(String, String)]
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
         let card = details.card
@@ -1755,22 +1810,23 @@ private struct InfoHeader: View {
             ].compactMap(\.self) + details.genres.prefix(3)
         HStack(alignment: .top, spacing: MavioSpacing.s40) {
             VStack(alignment: .leading, spacing: MavioSpacing.s8) {
-                Text(details.title).type(MavioTypography.tv.title2).fontWeight(.bold).foregroundStyle(.white)
-                    .lineLimit(1)
+                Text(details.title).type(MavioTypography.tv.title2).fontWeight(.bold).foregroundStyle(
+                    palette.inkPrimary
+                )
+                .lineLimit(1)
                 HStack(spacing: MavioSpacing.s16) {
                     if let rating = details.communityRating, rating > 0 {
                         HStack(spacing: MavioSpacing.s4) {
-                            Icon("rating", fill: true, size: 18).foregroundStyle(
-                                Color(red: 0.96, green: 0.77, blue: 0.09))
+                            Icon("rating", fill: true, size: 18).foregroundStyle(palette.ratingGold)
                             Text(rating.formatted(.number.precision(.fractionLength(1)))).fontWeight(.semibold)
-                                .foregroundStyle(.white)
+                                .foregroundStyle(palette.inkPrimary)
                         }
                     }
                     ForEach(line, id: \.self) { Text($0) }
                 }
-                .type(MavioTypography.tv.callout).foregroundStyle(.white.opacity(0.7))
+                .type(MavioTypography.tv.callout).foregroundStyle(palette.inkMuted)
                 if let overview = details.overview {
-                    Text(overview).type(MavioTypography.tv.body).foregroundStyle(.white.opacity(0.85))
+                    Text(overview).type(MavioTypography.tv.body).foregroundStyle(palette.inkSecondary)
                         .lineLimit(3).frame(maxWidth: 1100, alignment: .leading)
                         .padding(.top, MavioSpacing.s8)
                 }
@@ -1781,14 +1837,14 @@ private struct InfoHeader: View {
                     ForEach(facts, id: \.0) { label, value in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(label).type(MavioTypography.tv.footnote).fontWeight(.semibold)
-                                .foregroundStyle(.white.opacity(0.55))
-                            Text(value).type(MavioTypography.tv.callout).foregroundStyle(.white)
+                                .foregroundStyle(palette.inkMuted)
+                            Text(value).type(MavioTypography.tv.callout).foregroundStyle(palette.inkPrimary)
                         }
                     }
                 }
                 .frame(width: 520, alignment: .leading)
                 .padding(.leading, MavioSpacing.s32)
-                .overlay(alignment: .leading) { Rectangle().fill(.white.opacity(0.1)).frame(width: 1) }
+                .overlay(alignment: .leading) { Rectangle().fill(palette.glassBorder).frame(width: 1) }
             }
         }
         .padding(.bottom, MavioSpacing.s12)
@@ -1800,9 +1856,10 @@ private struct Thumbnail: View {
     let player: Player
     let time: TimeInterval
     @State private var image: CGImage?
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
-        Color.white.opacity(0.05).overlay {
+        palette.cardPlaceholder.overlay {
             if let image {
                 Image(decorative: image, scale: 1).resizable().scaledToFill()
             }
@@ -1822,6 +1879,7 @@ private struct Filmstrip: View {
     /// The width of the thumbnail sought to, and of those beside it.
     static let wide = 384
     private static let narrow: CGFloat = 240
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
         HStack(alignment: .bottom, spacing: MavioSpacing.s16) {
@@ -1830,25 +1888,28 @@ private struct Filmstrip: View {
                 let width = k == 0 ? CGFloat(Self.wide) : Self.narrow
                 VStack(spacing: MavioSpacing.s8) {
                     if k == 0 {
-                        Text(clock(target)).type(MavioTypography.tv.title3).monospacedDigit().foregroundStyle(.white)
+                        Text(clock(target)).type(MavioTypography.tv.title3).monospacedDigit()
+                            .foregroundStyle(palette.inkPrimary)
                             .padding(.horizontal, MavioSpacing.s12).padding(.vertical, MavioSpacing.s4)
-                            .glass(in: Capsule())
+                            .background(palette.glass, in: Capsule())
+                            .overlay(Capsule().strokeBorder(palette.glassBorder))
                     }
                     Group {
                         if at >= 0, at <= duration {
                             Thumbnail(player: player, time: at)
                         } else {
-                            Color.white.opacity(0.05)
+                            palette.cardPlaceholder
                         }
                     }
                     .frame(width: width, height: width * 9 / 16)
                     .clipShape(.rect(cornerRadius: 12))
                     .overlay {
                         if k == 0 {
-                            RoundedRectangle(cornerRadius: 14).strokeBorder(.white, lineWidth: 3).padding(-5)
+                            RoundedRectangle(cornerRadius: 14).strokeBorder(palette.focusBorder, lineWidth: 2.5)
+                                .padding(-5)
                         }
                     }
-                    .opacity(k == 0 ? 1 : 0.6)
+                    .opacity(k == 0 ? 1 : 0.55)
                 }
             }
         }
@@ -1864,6 +1925,7 @@ private struct Timeline: View {
     let target: TimeInterval?
     let chapters: [TimeInterval]
     let label: String?
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
         GeometryReader { geo in
@@ -1871,24 +1933,26 @@ private struct Timeline: View {
             let x = { (t: TimeInterval) in duration > 0 ? width * CGFloat(min(max(t / duration, 0), 1)) : 0 }
             let head = x(target ?? position)
             ZStack(alignment: .leading) {
-                Capsule().fill(.white.opacity(0.2)).frame(height: 6)
-                Capsule().fill(.white).frame(width: x(position), height: 6)
+                Capsule().fill(palette.trackBg).frame(height: 5)
+                Capsule().fill(palette.trackPlayed).frame(width: x(position), height: 5)
                 if let target {
-                    Rectangle().fill(Color.accentColor.opacity(0.8))
-                        .frame(width: abs(x(target) - x(position)), height: 6)
+                    Rectangle().fill(palette.seekAccent)
+                        .frame(width: abs(x(target) - x(position)), height: 5)
                         .offset(x: min(x(target), x(position)))
                 }
                 ForEach(chapters.filter { $0 > 0 && $0 < duration }, id: \.self) { c in
-                    Rectangle().fill(.black.opacity(0.7)).frame(width: 3, height: 6).offset(x: x(c) - 1.5)
+                    Rectangle().fill(.black.opacity(0.7)).frame(width: 3, height: 5).offset(x: x(c) - 1.5)
                 }
-                Circle().fill(.white).frame(width: 20, height: 20)
+                Circle().fill(palette.scrubberThumb).frame(width: 15, height: 15)
                     .scaleEffect(target != nil ? 1.25 : 1)
-                    .shadow(color: .black.opacity(0.3), radius: 4)
-                    .offset(x: head - 10)
+                    .shadow(color: .black.opacity(0.5), radius: 3)
+                    .offset(x: head - 7.5)
                 if let label {
-                    Text(label).type(MavioTypography.tv.headline).monospacedDigit().foregroundStyle(.white)
+                    Text(label).type(MavioTypography.tv.headline).monospacedDigit()
+                        .foregroundStyle(palette.inkPrimary)
                         .padding(.horizontal, MavioSpacing.s12).padding(.vertical, MavioSpacing.s4)
-                        .glass(in: Capsule())
+                        .background(palette.glass, in: Capsule())
+                        .overlay(Capsule().strokeBorder(palette.glassBorder))
                         .fixedSize()
                         .alignmentGuide(.leading) { $0.width / 2 - head }
                         .offset(y: -44)
@@ -1908,6 +1972,7 @@ private struct Timeline: View {
 private struct UpNextCard: View {
     let episode: Episode
     let seconds: Int
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -1916,7 +1981,7 @@ private struct UpNextCard: View {
                 .overlay(alignment: .bottomLeading) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(MavioStrings.playerUpNext.uppercased()).type(MavioTypography.tv.footnote)
-                            .fontWeight(.semibold).foregroundStyle(.white.opacity(0.7))
+                            .fontWeight(.semibold).foregroundStyle(palette.inkMuted)
                         Text(
                             [
                                 episode.number.map {
@@ -1925,12 +1990,12 @@ private struct UpNextCard: View {
                                 }, episode.card.title,
                             ].compactMap(\.self).joined(separator: " · ")
                         )
-                        .type(MavioTypography.tv.headline).foregroundStyle(.white).lineLimit(1)
+                        .type(MavioTypography.tv.headline).foregroundStyle(palette.inkPrimary).lineLimit(1)
                     }
                     .padding(.horizontal, MavioSpacing.s20).padding(.bottom, MavioSpacing.s12).padding(.top, 40)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
-                        LinearGradient(colors: [.clear, .black.opacity(0.8)], startPoint: .top, endPoint: .bottom))
+                        LinearGradient(colors: [.clear, palette.scrimBottom], startPoint: .top, endPoint: .bottom))
                 }
             HStack(spacing: MavioSpacing.s16) {
                 Label {
@@ -1938,17 +2003,18 @@ private struct UpNextCard: View {
                 } icon: {
                     Icon("play", fill: true, size: 18)
                 }
-                .type(MavioTypography.tv.callout).fontWeight(.semibold).foregroundStyle(.black)
+                .type(MavioTypography.tv.callout).fontWeight(.semibold).foregroundStyle(palette.onFocus)
                 .padding(.horizontal, MavioSpacing.s20).frame(height: 48)
-                .background(Capsule().fill(.white))
+                .background(Capsule().fill(palette.focusSurface))
                 Text(MavioStrings.playerUpNextIn(count: seconds)).type(MavioTypography.tv.callout).monospacedDigit()
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(palette.inkSecondary)
             }
             .padding(MavioSpacing.s20)
         }
         .frame(width: 440)
         .clipShape(.rect(cornerRadius: 24, style: .continuous))
-        .glass(in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(palette.glass, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(palette.glassBorder))
     }
 }
 
@@ -1961,16 +2027,18 @@ private struct Notice: Equatable {
 
 private struct NoticeLine: View {
     let notice: Notice
+    @Environment(\.playerPalette) private var palette
 
     var body: some View {
         HStack(spacing: MavioSpacing.s12) {
-            Icon(notice.icon, fill: true, size: 24)
+            Icon(notice.icon, fill: true, size: 24).foregroundStyle(palette.inkSecondary)
             Text(notice.text).type(MavioTypography.tv.headline).monospacedDigit().lineLimit(1)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(palette.inkPrimary)
         .padding(.leading, MavioSpacing.s20).padding(.trailing, MavioSpacing.s24)
         .frame(height: 56)
-        .glass(in: Capsule())
+        .background(palette.glass, in: Capsule())
+        .overlay(Capsule().strokeBorder(palette.glassBorder))
     }
 }
 

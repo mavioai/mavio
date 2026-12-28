@@ -8,6 +8,7 @@ struct ScrubPreview: View {
     let image: CGImage?
     let time: String
     var chapter: String?
+    @Environment(\.playerPalette) private var palette
 
     /// How wide the picture is.
     static let width: CGFloat = 160
@@ -30,8 +31,9 @@ struct ScrubPreview: View {
                 .frame(height: 24)
         }
         .padding(image == nil ? 0 : 4)
-        .foregroundStyle(.white)
-        .glass(in: .rect(cornerRadius: 12))
+        .foregroundStyle(palette.inkPrimary)
+        .background(palette.glass, in: .rect(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(palette.glassBorder))
         .environment(\.colorScheme, .dark)
         .allowsHitTesting(false)
     }
