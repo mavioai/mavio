@@ -54080,13 +54080,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Up Next"
+            "value": "Play Queue"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "待播队列"
+            "value": "播放列表"
           }
         }
       }

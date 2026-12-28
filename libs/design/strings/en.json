@@ -3549,7 +3549,7 @@
   "music.songRadio": { "message": "Song Radio", "description": "Action to start an endless radio queue seeded from a track." },
   "music.bridgeTitle": { "message": "Bridge Two Songs", "description": "Title for the geodesic transition playlist builder." },
   "music.byEarTitle": { "message": "Find Similar By Ear", "description": "Title for acoustic similarity search." },
-  "music.queue": { "message": "Up Next", "description": "Heading for the active play queue drawer." },
+  "music.queue": { "message": "Play Queue", "description": "Heading for the active play queue drawer." },
   "music.lyrics": { "message": "Lyrics", "description": "Heading for synced lyrics panel." },
   "music.equalizer": { "message": "Equalizer & Audio", "description": "Heading for the Web Audio 10-band EQ and crossfade panel." },
   "music.loudnessNorm": { "message": "Loudness Normalization (-14 LUFS)", "description": "Toggle for EBU R128 loudness normalization." },

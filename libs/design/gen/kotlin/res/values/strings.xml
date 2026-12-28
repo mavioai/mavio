@@ -5919,7 +5919,7 @@
     <!-- Title for acoustic similarity search. -->
     <string name="music_by_ear_title">Find Similar By Ear</string>
     <!-- Heading for the active play queue drawer. -->
-    <string name="music_queue">Up Next</string>
+    <string name="music_queue">Play Queue</string>
     <!-- Heading for synced lyrics panel. -->
     <string name="music_lyrics">Lyrics</string>
     <!-- Heading for the Web Audio 10-band EQ and crossfade panel. -->

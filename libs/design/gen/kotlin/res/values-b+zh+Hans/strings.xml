@@ -2974,7 +2974,7 @@
     <string name="music_song_radio">以此曲建电台</string>
     <string name="music_bridge_title">双曲过渡桥接</string>
     <string name="music_by_ear_title">按听感找相似</string>
-    <string name="music_queue">待播队列</string>
+    <string name="music_queue">播放列表</string>
     <string name="music_lyrics">歌词</string>
     <string name="music_equalizer">均衡器与音效</string>
     <string name="music_loudness_norm">响度均衡 (-14 LUFS)</string>
