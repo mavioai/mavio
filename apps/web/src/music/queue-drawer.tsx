@@ -4,7 +4,7 @@ import { durationMs } from "@bufbuild/protobuf/wkt";
 import { formatTrackTime } from "@mavio/client-ts";
 import type { Item } from "@mavio/proto/mavio/library/v1/item_pb";
 import { useLocation } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
@@ -38,11 +38,24 @@ export function QueueDrawer() {
   const activeRowRef = useRef<HTMLLIElement>(null);
 
   const open = !!server && !!current && drawerTab === "queue";
-  const { filterNode, backdropStyle } = useLiquidGlass(panelRef, "drawer", open, {
-    bezel: 32,
-    refraction: 38,
+  const [rendered, setRendered] = useState(open);
+
+  useEffect(() => {
+    if (open) {
+      setRendered(true);
+      return;
+    }
+    if (!rendered) return;
+    // Safety fallback in case animationend doesn't fire (e.g. tab backgrounded).
+    const timer = window.setTimeout(() => setRendered(false), 280);
+    return () => window.clearTimeout(timer);
+  }, [open, rendered]);
+
+  const { filterNode, backdropStyle } = useLiquidGlass(panelRef, "drawer", rendered, {
+    bezel: 28,
+    refraction: 32,
     radius: 14,
-    blur: 6.5,
+    blur: 9.5,
   });
 
   // Light-dismiss on Escape or outside clicks (ignoring the bottom player bar so
@@ -79,20 +92,18 @@ export function QueueDrawer() {
     return () => cancelAnimationFrame(id);
   }, [open, index]);
 
-  if (!open || !current) return null;
+  if (!rendered || !current) return null;
 
   const compact = width === "compact";
   const hasPhoneTabs = compact && !prefs.tv && isTabPlace(pathname);
 
-  // Flush to top and right edges, leaving a crisp 12px gap above the 78px bottom bar.
+  // Flush to top and right edges, leaving a crisp 12px gap above the 76px bottom bar.
   const bottomOffset =
     viewMode === "pill"
       ? "calc(72px + max(14px, env(safe-area-inset-bottom)))"
       : hasPhoneTabs
-        ? "calc(162px + max(12px, env(safe-area-inset-bottom)))"
-        : "calc(90px + env(safe-area-inset-bottom))";
-
-  const upNextCount = Math.max(0, queue.length - index - 1);
+        ? "calc(160px + max(12px, env(safe-area-inset-bottom)))"
+        : "calc(88px + env(safe-area-inset-bottom))";
 
   return (
     <>
@@ -102,80 +113,74 @@ export function QueueDrawer() {
         ref={panelRef}
         role="dialog"
         aria-label={t("music.queue")}
+        aria-hidden={!open || undefined}
+        data-state={open ? "open" : "closed"}
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget && !open) setRendered(false);
+        }}
         style={{ ...backdropStyle, bottom: bottomOffset }}
-        className="music-liquid-glass-drawer music-queue-panel fixed top-0 right-0 z-30 flex w-[372px] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-l-[14px] rounded-r-none"
+        className={`music-liquid-glass-drawer music-queue-panel fixed top-0 right-0 z-30 flex w-[372px] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-l-[14px] rounded-r-none ${
+          open ? "" : "pointer-events-none"
+        }`}
       >
         {/* Refined header: Title + count pill on left, Clear + close on right */}
         <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 px-4 pt-[max(16px,env(safe-area-inset-top))] pb-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <h2 className="truncate text-[15px] font-semibold tracking-[-0.015em] text-on-background">
-            {t("music.queue")}
-          </h2>
-          <span className="rounded-full bg-[var(--music-glass-pill)] px-2 py-0.5 text-[11px] font-medium text-text-secondary tabular-nums">
-            {queue.length}
-          </span>
-          {activeStation && (
-            <span className="rounded-full bg-accent/14 px-2 py-0.5 text-[10px] font-bold text-accent-text">
-              FM
+          <div className="flex min-w-0 items-center gap-2">
+            <h2 className="truncate text-[15px] font-semibold tracking-[-0.015em] text-on-background">
+              {t("music.queue")}
+            </h2>
+            <span className="rounded-full bg-[var(--music-glass-pill)] px-2 py-0.5 text-[11px] font-medium text-text-secondary tabular-nums">
+              {queue.length}
             </span>
-          )}
-        </div>
+            {activeStation && (
+              <span className="rounded-full bg-accent/14 px-2 py-0.5 text-[10px] font-bold text-accent-text">
+                FM
+              </span>
+            )}
+          </div>
 
-        <div className="flex shrink-0 items-center gap-1">
-          {queue.length > 0 && (
+          <div className="flex shrink-0 items-center gap-1">
+            {queue.length > 0 && (
+              <button
+                type="button"
+                onClick={clearQueue}
+                className="rounded-full px-2.5 py-1 text-[12px] font-medium text-text-secondary transition-colors hover:bg-[var(--music-glass-pill)] hover:text-danger active:scale-95"
+              >
+                {t("search.clear")}
+              </button>
+            )}
             <button
               type="button"
-              onClick={clearQueue}
-              className="rounded-full px-2.5 py-1 text-[12px] font-medium text-text-secondary transition-colors hover:bg-[var(--music-glass-pill)] hover:text-danger active:scale-95"
+              onClick={() => setDrawerTab("none")}
+              aria-label={t("action.close")}
+              className="flex size-7 items-center justify-center rounded-full bg-[var(--music-glass-pill)] text-text-secondary transition-colors hover:text-on-background active:scale-95"
             >
-              {t("search.clear")}
+              <Icon name="close" size={14} />
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setDrawerTab("none")}
-            aria-label={t("action.close")}
-            className="flex size-7 items-center justify-center rounded-full bg-[var(--music-glass-pill)] text-text-secondary transition-colors hover:text-on-background active:scale-95"
-          >
-            <Icon name="close" size={14} />
-          </button>
-        </div>
-      </header>
+          </div>
+        </header>
 
-      {/* Scrollable queue list with soft vertical edge mask */}
-      <ol className="music-queue-scroll relative z-10 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2.5 py-3">
-        {queue.map((item, i) => {
-          const isCurrent = i === index;
-          const isPast = i < index;
-          const showNowHeading = isCurrent;
-          const showUpNextHeading = i === index + 1;
-          return (
-            <QueueRow
-              key={`${item.id}-${i}`}
-              item={item}
-              position={i}
-              total={queue.length}
-              isCurrent={isCurrent}
-              isPast={isPast}
-              playing={playing}
-              coverUrl={coverUrlFor(item, 96)}
-              sectionLabel={
-                showNowHeading
-                  ? t("activity.nowPlaying")
-                  : showUpNextHeading
-                    ? `${t("player.upNext")} · ${upNextCount}`
-                    : undefined
-              }
-              rowRef={isCurrent ? activeRowRef : undefined}
-              onJump={() => jumpTo(i)}
-              onMoveUp={i > 0 ? () => moveItem(i, i - 1) : undefined}
-              onMoveDown={i < queue.length - 1 ? () => moveItem(i, i + 1) : undefined}
-              onRemove={() => removeAt(i)}
-            />
-          );
-        })}
-      </ol>
-    </aside>
+        {/* Continuous playlist with the currently playing track highlighted naturally in place */}
+        <ol className="music-queue-scroll relative z-10 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2.5 py-2.5">
+          {queue.map((item, i) => {
+            const isCurrent = i === index;
+            return (
+              <QueueRow
+                key={`${item.id}-${i}`}
+                item={item}
+                isCurrent={isCurrent}
+                playing={playing}
+                coverUrl={coverUrlFor(item, 96)}
+                rowRef={isCurrent ? activeRowRef : undefined}
+                onJump={() => jumpTo(i)}
+                onMoveUp={i > 0 ? () => moveItem(i, i - 1) : undefined}
+                onMoveDown={i < queue.length - 1 ? () => moveItem(i, i + 1) : undefined}
+                onRemove={() => removeAt(i)}
+              />
+            );
+          })}
+        </ol>
+      </aside>
     </>
   );
 }
@@ -183,10 +188,8 @@ export function QueueDrawer() {
 function QueueRow({
   item,
   isCurrent,
-  isPast,
   playing,
   coverUrl,
-  sectionLabel,
   rowRef,
   onJump,
   onMoveUp,
@@ -194,13 +197,9 @@ function QueueRow({
   onRemove,
 }: {
   item: Item;
-  position: number;
-  total: number;
   isCurrent: boolean;
-  isPast: boolean;
   playing: boolean;
   coverUrl?: string;
-  sectionLabel?: string;
   rowRef?: React.RefObject<HTMLLIElement | null>;
   onJump: () => void;
   onMoveUp?: () => void;
@@ -212,22 +211,9 @@ function QueueRow({
 
   return (
     <li ref={rowRef} className="list-none">
-      {sectionLabel && (
-        <div
-          className={`px-2.5 pb-1.5 text-[11px] font-semibold tracking-[0.02em] text-text-tertiary ${
-            isCurrent ? "pt-0.5" : "pt-3"
-          }`}
-        >
-          {sectionLabel}
-        </div>
-      )}
       <div
         className={`music-queue-row group relative flex items-center gap-2.5 rounded-[11px] px-2 py-1.5 transition-colors ${
-          isCurrent
-            ? "bg-[var(--music-glass-active)] shadow-[inset_0_0_0_1px_var(--music-glass-edge)]"
-            : isPast
-              ? "opacity-60 hover:bg-[var(--music-glass-pill)] hover:opacity-100"
-              : "hover:bg-[var(--music-glass-pill)]"
+          isCurrent ? "bg-[var(--music-glass-active)]" : "hover:bg-[var(--music-glass-pill)]"
         }`}
       >
         <button

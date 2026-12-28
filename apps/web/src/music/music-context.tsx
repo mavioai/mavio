@@ -1292,7 +1292,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         {!hideOverlay && current && server && (
           <>
             {viewMode === "full" ? <FullPlayer /> : <MiniPlayer />}
-            {viewMode !== "full" && drawerTab !== "none" && <QueueDrawer />}
+            {viewMode !== "full" && <QueueDrawer />}
           </>
         )}
         {signInPrompt && (

@@ -37,6 +37,16 @@ import { AmbientBackdrop, luminousAccent, mixRgb, rgbCss, useCoverTint } from ".
 import { CometScrubber, SlimVolumeSlider } from "./comet-scrubber.tsx";
 import { CoverWallPane } from "./cover-wall.tsx";
 import { isOnlineTrackId, type NowPlayingPane, useMusicClock, useMusicPlayer } from "./music-context.tsx";
+import {
+  MusicHeartIcon,
+  MusicMoreIcon,
+  MusicNextIcon,
+  MusicPauseIcon,
+  MusicPlayIcon,
+  MusicPrevIcon,
+  MusicRepeatIcon,
+  MusicShuffleIcon,
+} from "./music-icons.tsx";
 import { activeQuietComment, QuietHotCommentCard } from "./quiet-comment.tsx";
 import { StageLyricsView } from "./stage-lyrics.tsx";
 import { TactileCover } from "./tactile-cover.tsx";
@@ -107,7 +117,7 @@ export function FullPlayer() {
   const [mounted, setMounted] = useState(false);
   const [closing, setClosing] = useState(false);
   const [pullY, setPullY] = useState(0);
-  const [chromeVisible, setChromeVisible] = useState(true);
+  const [chromeVisible, setChromeVisible] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrubPreviewMs, setScrubPreviewMs] = useState<number | null>(null);
   const [commentText, setCommentText] = useState("");
@@ -133,7 +143,7 @@ export function FullPlayer() {
   const bumpChrome = useCallback(() => {
     setChromeVisible(true);
     if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
-    idleTimerRef.current = window.setTimeout(() => setChromeVisible(false), 3200);
+    idleTimerRef.current = window.setTimeout(() => setChromeVisible(false), 2400);
   }, []);
 
   useEffect(() => {
@@ -217,11 +227,7 @@ export function FullPlayer() {
   const shownPosMs = scrubPreviewMs ?? positionMs;
   const progress = durationMs > 0 ? Math.max(0, Math.min(1, shownPosMs / durationMs)) : 0;
   const remainingMs = Math.max(0, durationMs - shownPosMs);
-  const isLossless =
-    meta?.quality === "lossless" ||
-    meta?.quality === "hires" ||
-    !!meta?.localItemId ||
-    (!isOnline && !!current);
+  const isLossless = meta?.quality === "lossless" || meta?.quality === "hires";
 
   const isFullViewportPane = activePane === "stage" || activePane === "wall";
   const vh = typeof window !== "undefined" ? Math.max(1, window.innerHeight) : 900;
@@ -274,7 +280,7 @@ export function FullPlayer() {
         engine={engine}
       />
 
-      {/* Top dismiss strip (supports velocity-aware pull-down & auto-hiding centered down chevron) */}
+      {/* Overlaid top dismiss strip & auto-hiding pill tabs (never push cover/lyrics down, matching mygo-music) */}
       <header
         onPointerDown={(e) => {
           if ((e.target as HTMLElement).closest("button")) return;
@@ -291,29 +297,29 @@ export function FullPlayer() {
         }}
         onPointerUp={finishPull}
         onPointerCancel={finishPull}
-        className="relative z-20 flex h-11 shrink-0 cursor-grab items-center justify-center active:cursor-grabbing"
+        className="absolute inset-x-0 top-0 z-30 flex h-11 cursor-grab items-center justify-center active:cursor-grabbing"
       >
         <button
           type="button"
           onClick={dismiss}
           aria-label={t("action.close")}
-          className={`flex h-8 w-14 items-center justify-center rounded-full text-white/75 transition-all duration-200 hover:bg-white/10 hover:text-white ${
+          className={`flex h-8 w-14 items-center justify-center rounded-full text-white/70 transition-all duration-200 hover:bg-white/10 hover:text-white ${
             chromeVisible ? "opacity-100" : "opacity-0 hover:opacity-100"
           }`}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="size-5.5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" className="size-5">
             <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
       </header>
 
-      {/* Floating Pill Tabs Row — cleanly fades to 0% when pointer leaves/idles (mygo-music reveal()) */}
+      {/* Overlaid Pill Tabs aligned strictly with cover's left edge (npTabsRow in mygo-music) */}
       <div
-        className={`relative z-20 mx-auto flex w-full max-w-[1280px] shrink-0 flex-wrap items-center justify-between gap-3 px-6 pb-2 transition-opacity duration-200 sm:px-14 ${
+        className={`pointer-events-none absolute inset-x-0 top-11 z-30 mx-auto flex w-full max-w-[1280px] flex-wrap items-center gap-2 px-6 transition-opacity duration-250 sm:px-[72px] ${
           chromeVisible || menuOpen ? "opacity-100" : "opacity-0 hover:opacity-100"
         }`}
       >
-        <div role="tablist" className="flex flex-wrap items-center gap-1.5">
+        <div role="tablist" className="pointer-events-auto flex flex-wrap items-center gap-1">
           {tabs.map((tab, idx) => {
             const selected = activePane === tab.id;
             return (
@@ -324,76 +330,53 @@ export function FullPlayer() {
                 aria-selected={selected}
                 title={`${tab.label} (${idx + 1})`}
                 onClick={() => setNowPlayingPane(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
-                  selected ? "bg-white/15 text-white" : "text-white/55 hover:bg-white/8 hover:text-white/85"
+                className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold transition-colors ${
+                  selected ? "bg-white/16 text-white" : "text-white/55 hover:bg-white/8 hover:text-white/90"
                 }`}
               >
                 <span>{tab.label}</span>
                 {tab.count !== undefined && tab.count > 0 && (
-                  <span className="text-[12px] opacity-80 tabular-nums">{formatShortCount(tab.count)}</span>
+                  <span className="text-[11.5px] opacity-80 tabular-nums">{formatShortCount(tab.count)}</span>
                 )}
               </button>
             );
           })}
         </div>
 
-        {/* Minimal contextual pill: Stage Styles + Sparks only in Stage mode; compact Deck Style switcher in Split mode */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {activePane === "stage" ? (
-            <>
-              <div className="flex items-center rounded-full bg-white/10 p-0.5 text-xs">
-                {(
-                  [
-                    { id: "flow", label: t("music.stageFlow") },
-                    { id: "steps", label: t("music.stageSteps") },
-                    { id: "tilt", label: t("music.stageTilt") },
-                  ] as const
-                ).map((st) => (
-                  <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => setMusicPrefs({ stageStyle: st.id as StageStyle })}
-                    className={`rounded-full px-2.5 py-1 font-semibold transition-colors ${
-                      mp.stageStyle === st.id ? "bg-white/22 text-white" : "text-white/60 hover:text-white"
-                    }`}
-                  >
-                    {st.label}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => setMusicPrefs({ stageSparks: !mp.stageSparks })}
-                className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                  mp.stageSparks ? "bg-white/20 text-white" : "bg-white/8 text-white/55 hover:text-white"
-                }`}
-              >
-                ✦ {t("music.stageSparks")}
-              </button>
-            </>
-          ) : !isFullViewportPane ? (
+        {/* Stage style switcher sits subtly beside tabs only in Stage mode */}
+        {activePane === "stage" && (
+          <div className="pointer-events-auto ml-auto flex flex-wrap items-center gap-1.5">
             <div className="flex items-center rounded-full bg-white/10 p-0.5 text-xs">
               {(
                 [
-                  { id: "cover", label: t("music.styleCover") },
-                  { id: "vinyl", label: t("music.styleVinyl") },
-                  { id: "cassette", label: t("music.styleCassette") },
+                  { id: "flow", label: t("music.stageFlow") },
+                  { id: "steps", label: t("music.stageSteps") },
+                  { id: "tilt", label: t("music.stageTilt") },
                 ] as const
-              ).map((cs) => (
+              ).map((st) => (
                 <button
-                  key={cs.id}
+                  key={st.id}
                   type="button"
-                  onClick={() => setMusicPrefs({ coverStyle: cs.id as CoverStyle })}
-                  className={`rounded-full px-2.5 py-1 font-semibold transition-colors ${
-                    mp.coverStyle === cs.id ? "bg-white/22 text-white" : "text-white/60 hover:text-white"
+                  onClick={() => setMusicPrefs({ stageStyle: st.id as StageStyle })}
+                  className={`rounded-full px-2.5 py-0.5 font-semibold transition-colors ${
+                    mp.stageStyle === st.id ? "bg-white/22 text-white" : "text-white/60 hover:text-white"
                   }`}
                 >
-                  {cs.label}
+                  {st.label}
                 </button>
               ))}
             </div>
-          ) : null}
-        </div>
+            <button
+              type="button"
+              onClick={() => setMusicPrefs({ stageSparks: !mp.stageSparks })}
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                mp.stageSparks ? "bg-white/20 text-white" : "bg-white/8 text-white/55 hover:text-white"
+              }`}
+            >
+              ✦ {t("music.stageSparks")}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Main Content Area: Stage / Cover Wall (full-viewport) OR Standard Split */}
@@ -442,58 +425,57 @@ export function FullPlayer() {
                     type="button"
                     onClick={() => void toggleOnlineLike(current)}
                     aria-label={liked ? t("music.unlike") : t("music.like")}
-                    className={`flex size-8 shrink-0 items-center justify-center rounded-full hover:bg-white/10 ${
+                    className={`flex size-8 shrink-0 items-center justify-center rounded-full transition-colors ${
                       liked ? "text-[#ff4d6d]" : "text-white/60 hover:text-white"
                     }`}
                   >
-                    <Icon name="favorite" fill={liked} size={17} />
+                    <MusicHeartIcon size={17} filled={liked} />
                   </button>
                 )}
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-4">
                 <button
                   type="button"
                   onClick={toggleShuffle}
                   aria-label={t("music.shuffleAll")}
-                  className="flex size-9 items-center justify-center rounded-full hover:bg-white/10"
+                  className="flex size-8 items-center justify-center rounded-full transition-opacity hover:opacity-100"
                   style={{ color: shuffle ? rgbCss(accent) : "rgba(255,255,255,0.45)" }}
                 >
-                  <Icon name="shuffle" size={16} />
+                  <MusicShuffleIcon size={15} />
                 </button>
                 <button
                   type="button"
                   onClick={prev}
-                  aria-label="Previous"
-                  className="flex size-9 items-center justify-center rounded-full text-white hover:bg-white/10"
+                  aria-label={t("player.previous")}
+                  className="flex size-9 items-center justify-center rounded-full text-white/90 transition-all hover:text-white active:scale-90"
                 >
-                  <Icon name="previous" fill size={20} />
+                  <MusicPrevIcon size={20} />
                 </button>
                 <button
                   type="button"
                   onClick={togglePlay}
                   aria-label={playing ? t("player.pause") : t("player.play")}
-                  className="flex size-11 items-center justify-center rounded-full text-white transition-transform hover:scale-105 hover:bg-white/10"
+                  className="flex size-10 items-center justify-center rounded-full text-white transition-transform hover:scale-108 active:scale-92"
                 >
-                  <Icon name={playing ? "pause" : "play"} fill size={26} />
+                  {playing ? <MusicPauseIcon size={24} /> : <MusicPlayIcon size={25} />}
                 </button>
                 <button
                   type="button"
                   onClick={next}
-                  aria-label="Next"
-                  className="flex size-9 items-center justify-center rounded-full text-white hover:bg-white/10"
+                  aria-label={t("player.next")}
+                  className="flex size-9 items-center justify-center rounded-full text-white/90 transition-all hover:text-white active:scale-90"
                 >
-                  <Icon name="next" fill size={20} />
+                  <MusicNextIcon size={20} />
                 </button>
                 <button
                   type="button"
                   onClick={cycleRepeat}
                   aria-label="Repeat"
-                  className="relative flex size-9 items-center justify-center rounded-full hover:bg-white/10"
+                  className="flex size-8 items-center justify-center rounded-full transition-opacity hover:opacity-100"
                   style={{ color: repeat !== RepeatMode.OFF ? rgbCss(accent) : "rgba(255,255,255,0.45)" }}
                 >
-                  <Icon name="loop" size={16} />
-                  {repeat === RepeatMode.ONE && <span className="absolute right-1.5 bottom-1 text-[9px] font-bold">1</span>}
+                  <MusicRepeatIcon size={15} one={repeat === RepeatMode.ONE} />
                 </button>
               </div>
 
@@ -504,10 +486,10 @@ export function FullPlayer() {
           </div>
         </div>
       ) : (
-        /* Standard Split Layout (mygo-music ui_nowplaying.go) */
-        <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1280px] flex-1 flex-col gap-10 overflow-y-auto px-6 pt-3 pb-10 sm:px-14 lg:flex-row lg:items-stretch lg:gap-16 lg:overflow-hidden">
-          {/* Left Column */}
-          <div className="mx-auto flex w-full max-w-[420px] shrink-0 flex-col justify-center lg:mx-0 lg:w-[clamp(290px,34vw,420px)]">
+        /* Standard Split Layout (exact proportions of mygo-music ui_nowplaying.go) */
+        <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1280px] flex-1 flex-col gap-10 overflow-y-auto px-6 py-10 sm:px-[72px] lg:flex-row lg:items-stretch lg:gap-[72px] lg:overflow-hidden lg:py-0">
+          {/* Left Column: Centered vertically in the full viewport */}
+          <div className="mx-auto flex w-full max-w-[420px] shrink-0 flex-col justify-center lg:mx-0 lg:w-[clamp(280px,34vw,420px)]">
             <TactileCover
               trackKey={current.id}
               trackIndex={index}
@@ -584,30 +566,54 @@ export function FullPlayer() {
                   type="button"
                   onClick={() => void toggleOnlineLike(current)}
                   aria-label={liked ? t("music.unlike") : t("music.like")}
-                  className={`flex size-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/10 ${
-                    liked ? "text-[#ff4d6d]" : "text-white/70 hover:text-white"
+                  className={`flex size-9 shrink-0 items-center justify-center rounded-full transition-colors ${
+                    liked ? "text-[#ff4d6d]" : "text-white/65 hover:text-white"
                   }`}
                 >
-                  <Icon name="favorite" fill={liked} size={22} />
+                  <MusicHeartIcon size={21} filled={liked} />
                 </button>
               )}
 
-              {/* Contextual Song & Visual Menu (mygo-music songMenu beside Heart) */}
-              <div ref={menuWrapRef} className="relative">
+              {/* Contextual Song & Visual Menu (mygo-music songMenu beside Heart, including Cover/Vinyl/Cassette) */}
+              <div ref={menuWrapRef} className="relative -mr-1.5">
                 <button
                   type="button"
                   onClick={() => setMenuOpen((v) => !v)}
                   aria-label="More options"
                   aria-expanded={menuOpen}
-                  className="flex size-9 shrink-0 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full text-white/65 transition-colors hover:text-white"
                 >
-                  <Icon name="more" size={20} />
+                  <MusicMoreIcon size={20} />
                 </button>
                 {menuOpen && (
                   <div
                     role="menu"
                     className="absolute right-0 bottom-full z-40 mb-2 w-56 rounded-2xl border border-white/14 bg-[#1c1c20]/94 p-1.5 text-[13px] text-white shadow-2xl backdrop-blur-2xl"
                   >
+                    <div className="flex items-center gap-1 rounded-xl bg-white/8 p-1">
+                      {(
+                        [
+                          { id: "cover", label: t("music.styleCover") },
+                          { id: "vinyl", label: t("music.styleVinyl") },
+                          { id: "cassette", label: t("music.styleCassette") },
+                        ] as const
+                      ).map((cs) => (
+                        <button
+                          key={cs.id}
+                          type="button"
+                          onClick={() => {
+                            setMusicPrefs({ coverStyle: cs.id as CoverStyle });
+                            setMenuOpen(false);
+                          }}
+                          className={`flex-1 rounded-lg py-1 text-center text-[12px] font-semibold transition-colors ${
+                            mp.coverStyle === cs.id ? "bg-white/20 text-white" : "text-white/60 hover:text-white"
+                          }`}
+                        >
+                          {cs.label}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="my-1 h-px bg-white/10" />
                     <button
                       type="button"
                       onClick={() => {
@@ -747,50 +753,49 @@ export function FullPlayer() {
               <span>{isBuffering ? t("music.buffering") : `-${formatTrackTime(remainingMs)}`}</span>
             </div>
 
-            {/* Large Clean Transport Controls */}
-            <div className="my-4 flex items-center justify-center gap-5">
+            {/* Large Clean Transport Controls matching MyGo Music */}
+            <div className="my-4 flex items-center justify-center gap-6">
               <button
                 type="button"
                 onClick={toggleShuffle}
                 aria-label={t("music.shuffleAll")}
-                className="flex size-10 items-center justify-center rounded-full transition-colors hover:bg-white/10"
+                className="flex size-9 items-center justify-center rounded-full transition-opacity hover:opacity-100 active:scale-90"
                 style={{ color: shuffle ? rgbCss(accent) : "rgba(255,255,255,0.45)" }}
               >
-                <Icon name="shuffle" size={18} />
+                <MusicShuffleIcon size={17} />
               </button>
               <button
                 type="button"
                 onClick={prev}
-                aria-label="Previous"
-                className="flex size-11 items-center justify-center rounded-full text-white transition-transform hover:scale-105 hover:bg-white/10"
+                aria-label={t("player.previous")}
+                className="flex size-10 items-center justify-center rounded-full text-white/90 transition-all hover:scale-105 hover:text-white active:scale-90"
               >
-                <Icon name="previous" fill size={25} />
+                <MusicPrevIcon size={24} />
               </button>
               <button
                 type="button"
                 onClick={togglePlay}
                 aria-label={playing ? t("player.pause") : t("player.play")}
-                className="flex size-14 items-center justify-center rounded-full text-white transition-transform hover:scale-105 hover:bg-white/10 active:scale-95"
+                className="flex size-13 items-center justify-center rounded-full text-white transition-transform hover:scale-108 active:scale-92"
               >
-                <Icon name={playing ? "pause" : "play"} fill size={34} />
+                {playing ? <MusicPauseIcon size={32} /> : <MusicPlayIcon size={33} />}
               </button>
               <button
                 type="button"
                 onClick={next}
-                aria-label="Next"
-                className="flex size-11 items-center justify-center rounded-full text-white transition-transform hover:scale-105 hover:bg-white/10"
+                aria-label={t("player.next")}
+                className="flex size-10 items-center justify-center rounded-full text-white/90 transition-all hover:scale-105 hover:text-white active:scale-90"
               >
-                <Icon name="next" fill size={25} />
+                <MusicNextIcon size={24} />
               </button>
               <button
                 type="button"
                 onClick={cycleRepeat}
                 aria-label="Repeat"
-                className="relative flex size-10 items-center justify-center rounded-full transition-colors hover:bg-white/10"
+                className="flex size-9 items-center justify-center rounded-full transition-opacity hover:opacity-100 active:scale-90"
                 style={{ color: repeat !== RepeatMode.OFF ? rgbCss(accent) : "rgba(255,255,255,0.45)" }}
               >
-                <Icon name="loop" size={18} />
-                {repeat === RepeatMode.ONE && <span className="absolute right-1.5 bottom-1.5 text-[10px] font-bold">1</span>}
+                <MusicRepeatIcon size={17} one={repeat === RepeatMode.ONE} />
               </button>
             </div>
 
@@ -818,10 +823,10 @@ export function FullPlayer() {
 
             {activePane === "queue" && (
               <ol
-                className="flex-1 space-y-1 overflow-y-auto pr-2 pb-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="flex-1 space-y-0.5 overflow-y-auto pt-[10vh] pr-2 pb-16 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 style={{
-                  maskImage: "linear-gradient(180deg, transparent 0%, black 4%, black 92%, transparent 100%)",
-                  WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 4%, black 92%, transparent 100%)",
+                  maskImage: "linear-gradient(180deg, transparent 0%, black 10%, black 88%, transparent 100%)",
+                  WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 10%, black 88%, transparent 100%)",
                 }}
               >
                 {queue.map((item, i) => {
@@ -832,29 +837,25 @@ export function FullPlayer() {
                       <button
                         type="button"
                         onClick={() => jumpTo(i)}
-                        className={`flex h-[58px] w-full items-center gap-3.5 rounded-xl px-3 pr-10 text-left transition-colors ${
-                          active ? "bg-white/14 font-semibold text-white" : "text-white/80 hover:bg-white/8 hover:text-white"
+                        className={`flex h-[58px] w-full items-center gap-3.5 rounded-[12px] px-2.5 pr-4 text-left transition-colors ${
+                          active ? "bg-white/12 text-white" : "text-white/88 hover:bg-white/8 hover:text-white"
                         }`}
                       >
-                        <Artwork src={coverUrlFor(item, 96)} alt={item.name} icon="music" className="size-10 shrink-0 rounded-lg shadow" />
+                        <Artwork src={coverUrlFor(item, 96)} alt={item.name} icon="music" className="size-[42px] shrink-0 rounded-[7px] shadow-sm" />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-[14.5px] font-semibold">{item.name}</div>
-                          <div className="truncate text-[12.5px] text-white/55">
+                          <div className="truncate text-[14px] font-semibold">{item.name}</div>
+                          <div className="mt-0.5 truncate text-[12.5px] text-white/55">
                             {(item.artists.length ? item.artists : item.albumArtists).join(", ")}
                           </div>
                         </div>
-                        {active ? (
-                          <span className="flex items-end gap-0.5 pr-1">
-                            <span className="h-3 w-0.5 animate-pulse rounded-full bg-white" />
-                            <span className="h-4 w-0.5 animate-pulse rounded-full bg-white [animation-delay:150ms]" />
-                            <span className="h-2.5 w-0.5 animate-pulse rounded-full bg-white [animation-delay:300ms]" />
+                        {itemDurMs > 0 && (
+                          <span
+                            className={`text-[12px] text-white/40 tabular-nums transition-opacity ${
+                              active ? "" : "group-hover:opacity-0"
+                            }`}
+                          >
+                            {formatTrackTime(itemDurMs)}
                           </span>
-                        ) : (
-                          itemDurMs > 0 && (
-                            <span className="text-[12px] text-white/40 tabular-nums group-hover:opacity-0">
-                              {formatTrackTime(itemDurMs)}
-                            </span>
-                          )
                         )}
                       </button>
                       {!active && (
@@ -877,7 +878,7 @@ export function FullPlayer() {
             )}
 
             {activePane === "comments" && (
-              <div className="flex min-h-0 flex-1 flex-col">
+              <div className="flex min-h-0 flex-1 flex-col pt-[10vh]">
                 {canPostComment && meta && (
                   <form
                     onSubmit={(e) => {
@@ -1004,7 +1005,7 @@ export function FullPlayer() {
             )}
 
             {activePane === "similar" && (
-              <div className="flex-1 space-y-1.5 overflow-y-auto pr-2 pb-12">
+              <div className="flex-1 space-y-1.5 overflow-y-auto pt-[10vh] pr-2 pb-12">
                 {similar.isPending && <p className="p-6 text-center text-sm text-white/60">…</p>}
                 {similar.data?.map((st) => {
                   const tr = st.track;
@@ -1150,19 +1151,21 @@ function BorderlessLyricsPane({
         ref={scrollRef}
         onWheel={markManualScroll}
         onTouchMove={markManualScroll}
-        className={`relative flex-1 overflow-y-auto pt-4 pr-3 pb-[45vh] transition-opacity duration-500 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+        className={`relative flex-1 overflow-y-auto pt-[12vh] pr-3 pb-[45vh] transition-opacity duration-500 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
           quietComment && !userScrolling ? "opacity-[0.06]" : "opacity-100"
         }`}
         style={{
-          maskImage: "linear-gradient(180deg, transparent 0%, black 6%, black 82%, transparent 100%)",
-          WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 6%, black 82%, transparent 100%)",
+          maskImage: "linear-gradient(180deg, transparent 0%, black 11%, black 80%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 11%, black 80%, transparent 100%)",
         }}
       >
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           {lines.map((line, i) => {
             const isActive = i === activeIdx;
             const startMs = line.start ? pbDurationMs(line.start) : undefined;
             const hasCues = mp.karaokeHighlight && isActive && line.cues.length > 0;
+            const cleanTranslation = line.translation?.trim();
+            const showTrans = mp.showTranslation && !!cleanTranslation && cleanTranslation !== "//";
             return (
               <button
                 key={i}
@@ -1175,22 +1178,24 @@ function BorderlessLyricsPane({
                     onSeek(startMs);
                   }
                 }}
-                className={`group block w-full origin-left rounded-xl px-3 py-2.5 text-left transition-all duration-500 ease-out hover:bg-white/[0.06] ${
-                  isActive ? "scale-100 opacity-100" : "scale-[0.94] opacity-28 hover:opacity-58"
+                className={`group block w-full origin-left rounded-xl px-2.5 py-2 text-left transition-all duration-500 ease-out hover:bg-white/[0.05] ${
+                  isActive
+                    ? "scale-100 opacity-100 drop-shadow-[0_2px_14px_rgba(0,0,0,0.28)]"
+                    : "scale-[0.96] opacity-40 hover:opacity-70"
                 }`}
               >
-                <div className={`${fontSizeClass} leading-[1.25] font-extrabold tracking-[-0.02em] text-white`}>
+                <div className={`${fontSizeClass} leading-[1.3] font-bold tracking-[-0.02em] text-white`}>
                   {hasCues ? (
                     <SmoothWordKaraoke text={line.text} cues={line.cues} positionMs={positionMs} lineStartMs={startMs ?? 0} />
                   ) : (
                     line.text || "♪"
                   )}
                 </div>
-                {mp.showTranslation && line.translation && (
-                  <div className="mt-1.5 text-[17px] leading-snug font-semibold text-white/70">{line.translation}</div>
+                {showTrans && (
+                  <div className="mt-1.5 text-[15px] leading-snug font-medium text-white/55">{cleanTranslation}</div>
                 )}
                 {mp.showRomanization && line.romanization && (
-                  <div className="mt-0.5 text-[13px] font-medium text-white/48">{line.romanization}</div>
+                  <div className="mt-0.5 text-[13px] font-medium text-white/45">{line.romanization}</div>
                 )}
               </button>
             );
