@@ -1,7 +1,11 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"crypto/sha1"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -10,6 +14,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"time"
 
 	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
@@ -52,7 +57,7 @@ func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabil
 			FollowArtist:    proto.Bool(true),
 			SavePlaylist:    proto.Bool(false),
 			ManagePlaylists: proto.Bool(true),
-			PostComment:     proto.Bool(false),
+			PostComment:     proto.Bool(true),
 			LikeComment:     proto.Bool(true),
 			Stream:          proto.Bool(true),
 			RequestHeaders: []*pluginv1.MusicHeaderRule{
@@ -112,27 +117,106 @@ func qqHTTPS(u string) string {
 	return u
 }
 
+func (p *plugin) buildQQComm(cred qqCredential) map[string]any {
+	comm := map[string]any{
+		"ct":          24,
+		"cv":          4747474,
+		"format":      "json",
+		"platform":    "yqq.json",
+		"needNewCode": 1,
+	}
+	if cred.UIN != "" {
+		comm["uin"] = cred.UIN
+		comm["qq"] = cred.UIN
+	}
+	if cred.MusicKey != "" {
+		comm["authst"] = cred.MusicKey
+		gtk := qqGTK(cred.MusicKey)
+		comm["g_tk"] = gtk
+		comm["g_tk_new_20200303"] = gtk
+	}
+	switch cred.LoginType {
+	case "wechat":
+		comm["tmeLoginType"] = 1
+	case "qq":
+		comm["tmeLoginType"] = 2
+	}
+	return comm
+}
+
 func (p *plugin) postMusicuAuthed(ctx context.Context, body map[string]any) ([]byte, error) {
 	cred := p.resolvedCred(ctx)
 	if _, hasComm := body["comm"]; !hasComm {
-		comm := map[string]any{
-			"ct":     24,
-			"cv":     0,
-			"format": "json",
-		}
-		if cred.UIN != "" {
-			comm["uin"] = cred.UIN
-			comm["qq"] = cred.UIN
-		}
-		if cred.MusicKey != "" {
-			comm["authst"] = cred.MusicKey
-		}
-		if cred.LoginType == "wechat" {
-			comm["tmeLoginType"] = 1
-		}
-		body["comm"] = comm
+		body["comm"] = p.buildQQComm(cred)
 	}
 	return p.postMusicuWithCookie(ctx, body, cred.Cookie)
+}
+
+// qqZZCSign computes QQ Music's standard zzc request signature for musics.fcg.
+func qqZZCSign(payload []byte) string {
+	part1Idx := [...]int{23, 14, 6, 36, 16, 7, 19}
+	part2Idx := [...]int{16, 1, 32, 12, 19, 27, 8, 5}
+	scramble := [...]byte{89, 39, 179, 150, 218, 82, 58, 252, 177, 52, 186, 123, 120, 64, 242, 133, 143, 161, 121, 179}
+
+	sum := sha1.Sum(payload)
+	hexUpper := strings.ToUpper(hex.EncodeToString(sum[:]))
+
+	var b strings.Builder
+	b.Grow(64)
+	b.WriteString("zzc")
+	for _, i := range part1Idx {
+		b.WriteByte(hexUpper[i])
+	}
+	var scrambled [20]byte
+	for i, s := range scramble {
+		scrambled[i] = s ^ sum[i]
+	}
+	b64 := base64.StdEncoding.EncodeToString(scrambled[:])
+	for i := range len(b64) {
+		switch b64[i] {
+		case '/', '\\', '+', '=':
+		default:
+			b.WriteByte(b64[i])
+		}
+	}
+	for _, i := range part2Idx {
+		b.WriteByte(hexUpper[i])
+	}
+	return strings.ToLower(b.String())
+}
+
+func (p *plugin) postMusicsSigned(ctx context.Context, body map[string]any) ([]byte, error) {
+	cred := p.resolvedCred(ctx)
+	if _, hasComm := body["comm"]; !hasComm {
+		body["comm"] = p.buildQQComm(cred)
+	}
+	rawBody, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	sign := qqZZCSign(rawBody)
+	apiBase, _ := p.bases()
+	endpoint := fmt.Sprintf("%s/cgi-bin/musics.fcg?_=%d&sign=%s", apiBase, time.Now().UnixMilli(), url.QueryEscape(sign))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(rawBody))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Referer", "https://y.qq.com/")
+	req.Header.Set("Origin", "https://y.qq.com")
+	req.Header.Set("User-Agent", qqBrowserUA)
+	if cred.Cookie != "" {
+		req.Header.Set("Cookie", cred.Cookie)
+	}
+	resp, err := p.client().Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("qqmusic signed status %d", resp.StatusCode)
+	}
+	return io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 }
 
 func (p *plugin) getLyricBase(ctx context.Context, endpoint string) ([]byte, error) {
@@ -1122,72 +1206,183 @@ func (p *plugin) resolveQQSongID(ctx context.Context, songMID string) int64 {
 	return 0
 }
 
+type qqGlobalCommentItem struct {
+	CmID      string `json:"CmId"`
+	SeqNo     string `json:"SeqNo"`
+	Nick      string `json:"Nick"`
+	Avatar    string `json:"Avatar"`
+	Content   string `json:"Content"`
+	PubTime   int64  `json:"PubTime"`
+	PraiseNum int32  `json:"PraiseNum"`
+	IsPraised int32  `json:"IsPraised"`
+	Location  string `json:"Location"`
+}
+
+type qqGlobalCommentList struct {
+	Total    int32                 `json:"Total"`
+	HasMore  int32                 `json:"HasMore"`
+	Comments []qqGlobalCommentItem `json:"Comments"`
+}
+
+func mapQQCommentList(list []qqGlobalCommentItem, section string) ([]*pluginv1.MusicComment, string) {
+	seen := make(map[string]struct{}, len(list))
+	out := make([]*pluginv1.MusicComment, 0, len(list))
+	var lastSeq string
+	for _, c := range list {
+		if c.SeqNo != "" {
+			lastSeq = c.SeqNo
+		}
+		text := strings.TrimSpace(strings.ReplaceAll(c.Content, `\n`, "\n"))
+		if text == "" || c.CmID == "" {
+			continue
+		}
+		if _, dup := seen[c.CmID]; dup {
+			continue
+		}
+		seen[c.CmID] = struct{}{}
+		out = append(out, pluginv1.MusicComment_builder{
+			Id:        proto.String(c.CmID),
+			Author:    proto.String(c.Nick),
+			AvatarUrl: proto.String(qqHTTPS(c.Avatar)),
+			Text:      proto.String(text),
+			TimeMs:    proto.Int64(c.PubTime * 1000),
+			Likes:     proto.Int32(c.PraiseNum),
+			Liked:     proto.Bool(c.IsPraised == 1),
+			Hot:       proto.Bool(section == "hot" || section == "recent_hot"),
+			Section:   proto.String(section),
+			Location:  proto.String(strings.TrimSpace(c.Location)),
+			Cursor:    proto.String(c.SeqNo),
+		}.Build())
+	}
+	return out, lastSeq
+}
+
 func (p *plugin) GetMusicTrackComments(ctx context.Context, req *pluginv1.GetMusicTrackCommentsRequest) (*pluginv1.GetMusicTrackCommentsResponse, error) {
 	songID := p.resolveQQSongID(ctx, strings.TrimSpace(req.GetTrackId()))
 	if songID == 0 {
 		return &pluginv1.GetMusicTrackCommentsResponse{}, nil
 	}
 	limit := int(req.GetLimit())
-	if limit <= 0 || limit > 50 {
+	if limit <= 0 {
 		limit = 20
+	} else if limit > 25 {
+		// QQ Music CommentRead rejects PageSize > 25 with code 10000.
+		limit = 25
 	}
 	pageNum := int(req.GetOffset()) / limit
-	u := fmt.Sprintf("/base/fcgi-bin/fcg_global_comment_h5.fcg?biztype=1&topid=%d&cmd=8&pagenum=%d&pagesize=%d&needmusiccrit=0&format=json", songID, pageNum, limit)
-	raw, err := p.getLyricBase(ctx, u)
+	cursor := strings.TrimSpace(req.GetCursor())
+	section := strings.ToLower(strings.TrimSpace(req.GetSection()))
+	bizID := strconv.FormatInt(songID, 10)
+
+	var method string
+	var param map[string]any
+	switch section {
+	case "recent_hot":
+		method = "GetRecCommentList"
+		param = map[string]any{
+			"BizType":          1,
+			"BizId":            bizID,
+			"PageSize":         limit,
+			"PageNum":          pageNum,
+			"LastCommentSeqNo": cursor,
+			"Flag":             1,
+			"CmListUIVer":      1,
+			"PicEnable":        1,
+		}
+	case "hot":
+		method = "GetHotCommentList"
+		param = map[string]any{
+			"BizType":          1,
+			"BizId":            bizID,
+			"PageSize":         limit,
+			"PageNum":          pageNum,
+			"LastCommentSeqNo": cursor,
+			"HotType":          1,
+			"WithAirborne":     0,
+			"PicEnable":        1,
+		}
+	case "latest":
+		method = "GetNewCommentList"
+		param = map[string]any{
+			"BizType":          1,
+			"BizId":            bizID,
+			"PageSize":         limit,
+			"PageNum":          pageNum,
+			"LastCommentSeqNo": cursor,
+			"HashTagID":        "",
+			"WithHot":          0,
+			"PicEnable":        1,
+		}
+	default:
+		// Initial overview: one request returns 近期热评 (CommentList3), 精彩热评 (CommentList2), and 全部评论 (CommentList).
+		section = "overview"
+		method = "GetNewCommentList"
+		param = map[string]any{
+			"BizType":          1,
+			"BizId":            bizID,
+			"PageSize":         limit,
+			"PageNum":          pageNum,
+			"LastCommentSeqNo": cursor,
+			"HashTagID":        "",
+			"WithHot":          1,
+			"PicEnable":        1,
+		}
+	}
+
+	raw, err := p.postMusicuAuthed(ctx, map[string]any{
+		"req": map[string]any{
+			"module": "music.globalComment.CommentRead",
+			"method": method,
+			"param":  param,
+		},
+	})
 	if err != nil {
 		return &pluginv1.GetMusicTrackCommentsResponse{}, nil
 	}
-	type qqCommentItem struct {
-		CommentID string `json:"commentid"`
-		Nick      string `json:"nick"`
-		AvatarURL string `json:"avatarurl"`
-		Content   string `json:"rootcommentcontent"`
-		Time      int64  `json:"time"`
-		PraiseNum int32  `json:"praisenum"`
-	}
 	var payload struct {
-		Comment struct {
-			CommentTotal int32           `json:"commenttotal"`
-			CommentList  []qqCommentItem `json:"commentlist"`
-		} `json:"comment"`
-		HotComment struct {
-			CommentList []qqCommentItem `json:"commentlist"`
-		} `json:"hot_comment"`
+		Req struct {
+			Code int `json:"code"`
+			Data struct {
+				TotalCmNum   int32               `json:"TotalCmNum"`
+				CommentList  qqGlobalCommentList `json:"CommentList"`
+				CommentList2 qqGlobalCommentList `json:"CommentList2"`
+				CommentList3 qqGlobalCommentList `json:"CommentList3"`
+			} `json:"data"`
+		} `json:"req"`
 	}
-	if err := json.Unmarshal(raw, &payload); err != nil {
+	if err := json.Unmarshal(raw, &payload); err != nil || payload.Req.Code != 0 {
 		return &pluginv1.GetMusicTrackCommentsResponse{}, nil
 	}
-	seen := make(map[string]struct{})
-	var out []*pluginv1.MusicComment
-	appendList := func(list []qqCommentItem, hot bool) {
-		for _, c := range list {
-			text := strings.TrimSpace(c.Content)
-			if text == "" {
-				continue
-			}
-			if _, ok := seen[c.CommentID]; ok {
-				continue
-			}
-			seen[c.CommentID] = struct{}{}
-			out = append(out, pluginv1.MusicComment_builder{
-				Id:        proto.String(c.CommentID),
-				Author:    proto.String(c.Nick),
-				AvatarUrl: proto.String(qqHTTPS(c.AvatarURL)),
-				Text:      proto.String(text),
-				TimeMs:    proto.Int64(c.Time * 1000),
-				Likes:     proto.Int32(c.PraiseNum),
-				Hot:       proto.Bool(hot),
-			}.Build())
-		}
+	d := payload.Req.Data
+	total := d.CommentList.Total
+	if total <= 0 {
+		total = d.TotalCmNum
 	}
-	if pageNum == 0 {
-		appendList(payload.HotComment.CommentList, true)
+
+	if section == "overview" {
+		latest, latestCur := mapQQCommentList(d.CommentList.Comments, "latest")
+		hot, hotCur := mapQQCommentList(d.CommentList2.Comments, "hot")
+		recentHot, recentCur := mapQQCommentList(d.CommentList3.Comments, "recent_hot")
+		return pluginv1.GetMusicTrackCommentsResponse_builder{
+			Comments:            latest,
+			Total:               proto.Int32(total),
+			HasMore:             proto.Bool(d.CommentList.HasMore == 1),
+			RecentHotComments:   recentHot,
+			HasMoreRecentHot:    proto.Bool(d.CommentList3.HasMore == 1),
+			HotComments:         hot,
+			HasMoreHot:          proto.Bool(d.CommentList2.HasMore == 1),
+			NextCursor:          proto.String(latestCur),
+			NextHotCursor:       proto.String(hotCur),
+			NextRecentHotCursor: proto.String(recentCur),
+		}.Build(), nil
 	}
-	appendList(payload.Comment.CommentList, false)
+
+	items, nextCur := mapQQCommentList(d.CommentList.Comments, section)
 	return pluginv1.GetMusicTrackCommentsResponse_builder{
-		Comments: out,
-		Total:    proto.Int32(payload.Comment.CommentTotal),
-		HasMore:  proto.Bool(len(payload.Comment.CommentList) >= limit),
+		Comments:   items,
+		Total:      proto.Int32(total),
+		HasMore:    proto.Bool(d.CommentList.HasMore == 1 && len(items) > 0),
+		NextCursor: proto.String(nextCur),
 	}.Build(), nil
 }
 
@@ -1479,14 +1674,17 @@ func (p *plugin) PostMusicComment(ctx context.Context, req *pluginv1.PostMusicCo
 	if text == "" {
 		return nil, connect.NewError(connect.CodeInvalidArgument, "comment text is empty")
 	}
+	if len([]rune(text)) > 300 {
+		return nil, connect.NewError(connect.CodeInvalidArgument, "comment exceeds 300 characters")
+	}
 	songID := p.resolveQQSongID(ctx, strings.TrimSpace(req.GetTrackId()))
 	if songID == 0 {
 		return nil, connect.NewError(connect.CodeNotFound, "track not found")
 	}
-	raw, err := p.postMusicuAuthed(ctx, map[string]any{
-		"req": map[string]any{
-			"module": "music.globalComment.CommentWrite",
-			"method": "SendComment",
+	raw, err := p.postMusicsSigned(ctx, map[string]any{
+		"req_0": map[string]any{
+			"module": "music.globalComment.CommentWriteServer",
+			"method": "AddComment",
 			"param": map[string]any{
 				"BizType": 1,
 				"BizId":   strconv.FormatInt(songID, 10),
@@ -1502,33 +1700,53 @@ func (p *plugin) PostMusicComment(ctx context.Context, req *pluginv1.PostMusicCo
 		Req  struct {
 			Code int `json:"code"`
 			Data struct {
-				CmID   string `json:"CmId"`
-				ErrMsg string `json:"ErrMsg"`
+				SubCode   int    `json:"SubCode"`
+				Msg       string `json:"Msg"`
+				AddedCmID string `json:"AddedCmId"`
+				VerifyURL string `json:"VerifyUrl"`
 			} `json:"data"`
-		} `json:"req"`
+		} `json:"req_0"`
 	}
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		return nil, fmt.Errorf("parse qq comment response: %w", err)
 	}
-	if payload.Code != 0 || payload.Req.Code != 0 {
-		code := payload.Req.Code
+	if payload.Code != 0 || payload.Req.Code != 0 || payload.Req.Data.SubCode != 0 {
+		code := payload.Req.Data.SubCode
+		if code == 0 {
+			code = payload.Req.Code
+		}
 		if code == 0 {
 			code = payload.Code
 		}
-		if code == 1000 || code == 200001 {
+		if code == 1000 || code == 200001 || payload.Req.Code == 1000 {
 			return nil, connect.NewError(connect.CodeUnauthenticated, "QQ Music sign-in expired")
 		}
-		msg := strings.TrimSpace(payload.Req.Data.ErrMsg)
+		if payload.Req.Data.VerifyURL != "" {
+			return nil, connect.NewError(connect.CodeFailedPrecondition, "QQ Music requires verification before posting comments")
+		}
+		msg := strings.TrimSpace(payload.Req.Data.Msg)
 		if msg == "" {
 			msg = fmt.Sprintf("QQ Music rejected comment (code %d)", code)
 		}
 		return nil, connect.NewError(connect.CodeFailedPrecondition, msg)
 	}
+	cmID := strings.TrimSpace(payload.Req.Data.AddedCmID)
+	if cmID == "" {
+		cmID = fmt.Sprintf("local-%d", time.Now().UnixNano())
+	}
+	author := strings.TrimSpace(cred.Nick)
+	if author == "" {
+		author = "我"
+	}
 	return pluginv1.PostMusicCommentResponse_builder{
 		Comment: pluginv1.MusicComment_builder{
-			Id:     proto.String(payload.Req.Data.CmID),
-			Author: proto.String("Me"),
-			Text:   proto.String(text),
+			Id:        proto.String(cmID),
+			Author:    proto.String(author),
+			AvatarUrl: proto.String(qqHTTPS(cred.AvatarURL)),
+			Text:      proto.String(text),
+			TimeMs:    proto.Int64(time.Now().UnixMilli()),
+			Hot:       proto.Bool(true),
+			Section:   proto.String("recent_hot"),
 		}.Build(),
 	}.Build(), nil
 }
@@ -1538,44 +1756,46 @@ func (p *plugin) LikeMusicComment(ctx context.Context, req *pluginv1.LikeMusicCo
 	if cred.Cookie == "" && cred.MusicKey == "" {
 		return nil, connect.NewError(connect.CodeUnauthenticated, "sign in to QQ Music first")
 	}
-	songID := p.resolveQQSongID(ctx, strings.TrimSpace(req.GetTrackId()))
-	if songID == 0 {
-		return nil, connect.NewError(connect.CodeNotFound, "track not found")
+	cmID := strings.TrimSpace(req.GetCommentId())
+	if cmID == "" {
+		return nil, connect.NewError(connect.CodeInvalidArgument, "comment_id is empty")
 	}
-	doLike := 2
+	cmd := 2
 	if req.GetLike() {
-		doLike = 1
+		cmd = 1
 	}
-	raw, err := p.postMusicuAuthed(ctx, map[string]any{
-		"req": map[string]any{
-			"module": "music.globalComment.CommentLike",
-			"method": "DoCommentLike",
-			"param": map[string]any{
-				"BizType": 1,
-				"BizId":   strconv.FormatInt(songID, 10),
-				"CmId":    strings.TrimSpace(req.GetCommentId()),
-				"DoLike":  doLike,
-			},
-		},
-	})
+	q := url.Values{
+		"cmd":        {strconv.Itoa(cmd)},
+		"reqtype":    {"2"},
+		"format":     {"json"},
+		"inCharset":  {"utf8"},
+		"outCharset": {"utf8"},
+		"commentid":  {cmID},
+		"g_tk":       {strconv.FormatInt(qqGTK(cred.MusicKey), 10)},
+	}
+	if cred.UIN != "" {
+		q.Set("loginUin", cred.UIN)
+	}
+	raw, err := p.getLyricBase(ctx, "/base/fcgi-bin/fcg_global_comment_praise_h5.fcg?"+q.Encode())
 	if err != nil {
 		return nil, err
 	}
 	var payload struct {
-		Code int `json:"code"`
-		Req  struct {
-			Code int `json:"code"`
-		} `json:"req"`
+		Code int    `json:"code"`
+		Msg  string `json:"msg"`
 	}
-	if json.Unmarshal(raw, &payload) == nil && (payload.Code != 0 || payload.Req.Code != 0) {
-		code := payload.Req.Code
-		if code == 0 {
-			code = payload.Code
-		}
-		if code == 1000 || code == 200001 {
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return nil, fmt.Errorf("parse qq praise response: %w", err)
+	}
+	if payload.Code != 0 {
+		if payload.Code == 1000 || payload.Code == 200001 {
 			return nil, connect.NewError(connect.CodeUnauthenticated, "QQ Music sign-in expired")
 		}
-		return nil, connect.Errorf(connect.CodeFailedPrecondition, "QQ Music rejected comment like (code %d)", code)
+		msg := strings.TrimSpace(payload.Msg)
+		if msg == "" {
+			msg = fmt.Sprintf("QQ Music rejected comment like (code %d)", payload.Code)
+		}
+		return nil, connect.NewError(connect.CodeFailedPrecondition, msg)
 	}
 	return pluginv1.LikeMusicCommentResponse_builder{Liked: proto.Bool(req.GetLike())}.Build(), nil
 }

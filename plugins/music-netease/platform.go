@@ -948,8 +948,8 @@ func (p *plugin) GetMusicTrackComments(ctx context.Context, req *pluginv1.GetMus
 		return &pluginv1.GetMusicTrackCommentsResponse{}, nil
 	}
 	seen := make(map[int64]struct{})
-	var out []*pluginv1.MusicComment
-	add := func(list []neComment, hot bool) {
+	buildList := func(list []neComment, section string) []*pluginv1.MusicComment {
+		var res []*pluginv1.MusicComment
 		for _, c := range list {
 			text := strings.TrimSpace(c.Content)
 			if text == "" {
@@ -959,7 +959,7 @@ func (p *plugin) GetMusicTrackComments(ctx context.Context, req *pluginv1.GetMus
 				continue
 			}
 			seen[c.CommentID] = struct{}{}
-			out = append(out, pluginv1.MusicComment_builder{
+			res = append(res, pluginv1.MusicComment_builder{
 				Id:        proto.String(strconv.FormatInt(c.CommentID, 10)),
 				Author:    proto.String(c.User.Nickname),
 				AvatarUrl: proto.String(neteaseCoverTemplate(c.User.AvatarURL)),
@@ -967,16 +967,26 @@ func (p *plugin) GetMusicTrackComments(ctx context.Context, req *pluginv1.GetMus
 				TimeMs:    proto.Int64(c.Time),
 				Likes:     proto.Int32(c.LikedCount),
 				Liked:     proto.Bool(c.Liked),
-				Hot:       proto.Bool(hot),
+				Hot:       proto.Bool(section == "hot"),
+				Section:   proto.String(section),
 			}.Build())
 		}
+		return res
 	}
-	if offset == 0 {
-		add(payload.HotComments, true)
+	section := strings.ToLower(strings.TrimSpace(req.GetSection()))
+	if section == "" || section == "overview" {
+		hot := buildList(payload.HotComments, "hot")
+		latest := buildList(payload.Comments, "latest")
+		return pluginv1.GetMusicTrackCommentsResponse_builder{
+			Comments:    latest,
+			HotComments: hot,
+			Total:       proto.Int32(payload.Total),
+			HasMore:     proto.Bool(payload.More),
+		}.Build(), nil
 	}
-	add(payload.Comments, false)
+	latest := buildList(payload.Comments, "latest")
 	return pluginv1.GetMusicTrackCommentsResponse_builder{
-		Comments: out,
+		Comments: latest,
 		Total:    proto.Int32(payload.Total),
 		HasMore:  proto.Bool(payload.More),
 	}.Build(), nil

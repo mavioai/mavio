@@ -816,6 +816,26 @@ func (s *MusicDiscoverService) GetOnlineStationTracks(ctx context.Context, req *
 
 // GetOnlineTrackComments returns hot and recent comments for a track from its
 // streaming platform.
+func mapPluginComments(in []*pluginv1.MusicComment) []*musicv1.OnlineTrackComment {
+	out := make([]*musicv1.OnlineTrackComment, 0, len(in))
+	for _, c := range in {
+		out = append(out, musicv1.OnlineTrackComment_builder{
+			Id:        proto.String(c.GetId()),
+			Author:    proto.String(c.GetAuthor()),
+			AvatarUrl: proto.String(c.GetAvatarUrl()),
+			Text:      proto.String(c.GetText()),
+			TimeMs:    proto.Int64(c.GetTimeMs()),
+			Likes:     proto.Int32(c.GetLikes()),
+			Liked:     proto.Bool(c.GetLiked()),
+			Hot:       proto.Bool(c.GetHot()),
+			Section:   proto.String(c.GetSection()),
+			Location:  proto.String(c.GetLocation()),
+			Cursor:    proto.String(c.GetCursor()),
+		}.Build())
+	}
+	return out
+}
+
 func (s *MusicDiscoverService) GetOnlineTrackComments(ctx context.Context, req *musicv1.GetOnlineTrackCommentsRequest) (*musicv1.GetOnlineTrackCommentsResponse, error) {
 	if _, err := principal(ctx); err != nil {
 		return nil, err
@@ -830,28 +850,24 @@ func (s *MusicDiscoverService) GetOnlineTrackComments(ctx context.Context, req *
 		TrackId: proto.String(req.GetTrackId()),
 		Offset:  proto.Int32(req.GetOffset()),
 		Limit:   proto.Int32(req.GetLimit()),
+		Section: proto.String(req.GetSection()),
+		Cursor:  proto.String(req.GetCursor()),
 	}.Build())
 	if err != nil {
 		slog.DebugContext(ctx, "get track comments", "plugin", pl.ID, "err", err)
 		return &musicv1.GetOnlineTrackCommentsResponse{}, nil
 	}
-	comments := make([]*musicv1.OnlineTrackComment, 0, len(resp.GetComments()))
-	for _, c := range resp.GetComments() {
-		comments = append(comments, musicv1.OnlineTrackComment_builder{
-			Id:        proto.String(c.GetId()),
-			Author:    proto.String(c.GetAuthor()),
-			AvatarUrl: proto.String(c.GetAvatarUrl()),
-			Text:      proto.String(c.GetText()),
-			TimeMs:    proto.Int64(c.GetTimeMs()),
-			Likes:     proto.Int32(c.GetLikes()),
-			Liked:     proto.Bool(c.GetLiked()),
-			Hot:       proto.Bool(c.GetHot()),
-		}.Build())
-	}
 	return musicv1.GetOnlineTrackCommentsResponse_builder{
-		Comments: comments,
-		Total:    proto.Int32(resp.GetTotal()),
-		HasMore:  proto.Bool(resp.GetHasMore()),
+		Comments:            mapPluginComments(resp.GetComments()),
+		Total:               proto.Int32(resp.GetTotal()),
+		HasMore:             proto.Bool(resp.GetHasMore()),
+		RecentHotComments:   mapPluginComments(resp.GetRecentHotComments()),
+		HasMoreRecentHot:    proto.Bool(resp.GetHasMoreRecentHot()),
+		HotComments:         mapPluginComments(resp.GetHotComments()),
+		HasMoreHot:          proto.Bool(resp.GetHasMoreHot()),
+		NextCursor:          proto.String(resp.GetNextCursor()),
+		NextHotCursor:       proto.String(resp.GetNextHotCursor()),
+		NextRecentHotCursor: proto.String(resp.GetNextRecentHotCursor()),
 	}.Build(), nil
 }
 
@@ -1026,6 +1042,9 @@ func (s *MusicDiscoverService) PostOnlineComment(ctx context.Context, req *music
 			Likes:     proto.Int32(c.GetLikes()),
 			Liked:     proto.Bool(c.GetLiked()),
 			Hot:       proto.Bool(c.GetHot()),
+			Section:   proto.String(c.GetSection()),
+			Location:  proto.String(c.GetLocation()),
+			Cursor:    proto.String(c.GetCursor()),
 		}.Build()
 	}
 	return musicv1.PostOnlineCommentResponse_builder{Comment: out}.Build(), nil
