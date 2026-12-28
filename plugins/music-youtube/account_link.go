@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"regexp"
 	"strings"
 	"time"
 
@@ -109,9 +110,125 @@ func applyInnertubeAuth(req *http.Request, cred youtubeCredential) {
 	}
 }
 
+func (p *plugin) resolveYtDlpBin() (string, bool) {
+	p.mu.RLock()
+	bin := strings.TrimSpace(p.cfg.YtDlpPath)
+	p.mu.RUnlock()
+	if bin == "" {
+		bin = "yt-dlp"
+	}
+	if path, err := exec.LookPath(bin); err == nil {
+		return path, true
+	}
+	if bin == "yt-dlp" {
+		for _, candidate := range []string{"/opt/homebrew/bin/yt-dlp", "/usr/local/bin/yt-dlp", "/usr/bin/yt-dlp"} {
+			if st, err := os.Stat(candidate); err == nil && !st.IsDir() {
+				return candidate, true
+			}
+		}
+	}
+	return bin, false
+}
+
+var (
+	curlHeaderCookieRE = regexp.MustCompile(`(?i)(?:^|\s)(?:-H|--header)\s+\$?(?:'\s*cookie\s*:\s*([^']+)'|"\s*cookie\s*:\s*([^"]+)")`)
+	curlFlagCookieRE   = regexp.MustCompile(`(?i)(?:^|\s)(?:-b|--cookie)\s+\$?(?:'([^']+)'|"([^"]+)")`)
+	browserSpecRE      = regexp.MustCompile(`^(?i)(chrome|safari|edge|brave|firefox|chromium|vivaldi|opera|whale)(:[A-Za-z0-9 ._/-]{1,80})?$`)
+)
+
+// extractCookiesFromCURL extracts the raw "k=v; ..." cookie value from a
+// Chrome/Firefox/Safari "Copy as cURL" command (-b / --cookie / -H 'cookie: ...').
+func extractCookiesFromCURL(raw string) string {
+	// Collapse shell line continuations ("\" followed by newline).
+	normalized := strings.ReplaceAll(raw, "\r\n", "\n")
+	normalized = strings.ReplaceAll(normalized, "\\\n", " ")
+	if m := curlFlagCookieRE.FindStringSubmatch(normalized); len(m) == 3 {
+		if m[1] != "" {
+			return strings.TrimSpace(m[1])
+		}
+		if m[2] != "" {
+			return strings.TrimSpace(m[2])
+		}
+	}
+	if m := curlHeaderCookieRE.FindStringSubmatch(normalized); len(m) == 3 {
+		if m[1] != "" {
+			return strings.TrimSpace(m[1])
+		}
+		if m[2] != "" {
+			return strings.TrimSpace(m[2])
+		}
+	}
+	return ""
+}
+
+// filterYouTubeNetscapeCookies keeps only .youtube.com / .google.com entries
+// from a Netscape cookies.txt dump and returns the filtered file + SAPISID.
+func filterYouTubeNetscapeCookies(txt string) (filtered string, sapisid string) {
+	var lines []string
+	for _, line := range strings.Split(strings.ReplaceAll(txt, "\r\n", "\n"), "\n") {
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+			continue
+		}
+		parts := strings.Split(trimmed, "\t")
+		if len(parts) < 7 {
+			continue
+		}
+		domain, name, val := parts[0], parts[5], parts[6]
+		if !strings.Contains(domain, "youtube.com") && !strings.Contains(domain, "google.com") {
+			continue
+		}
+		lines = append(lines, trimmed)
+		if name == "__Secure-3PAPISID" || (sapisid == "" && name == "SAPISID") {
+			sapisid = val
+		}
+	}
+	if len(lines) == 0 {
+		return "", ""
+	}
+	return "# Netscape HTTP Cookie File\n" + strings.Join(lines, "\n") + "\n", sapisid
+}
+
+// normalizeYouTubeCookies accepts Netscape cookies.txt, a browser "Copy as cURL"
+// command, or a raw Cookie header, returning a clean Netscape cookies.txt string
+// scoped to YouTube/Google domains along with the extracted SAPISID value.
+func normalizeYouTubeCookies(txt string) (netscape string, sapisid string) {
+	if filtered, sap := filterYouTubeNetscapeCookies(txt); filtered != "" {
+		return filtered, sap
+	}
+	raw := strings.TrimSpace(txt)
+	if extracted := extractCookiesFromCURL(raw); extracted != "" {
+		raw = extracted
+	} else {
+		raw = strings.TrimSpace(strings.TrimPrefix(strings.TrimPrefix(raw, "Cookie:"), "cookie:"))
+	}
+	if !strings.Contains(raw, "=") {
+		return "", ""
+	}
+	var lines []string
+	for _, seg := range strings.Split(raw, ";") {
+		k, v, ok := strings.Cut(strings.TrimSpace(seg), "=")
+		if !ok {
+			continue
+		}
+		k, v = strings.TrimSpace(k), strings.TrimSpace(v)
+		if k == "" || v == "" || strings.ContainsAny(k+v, "\t\r\n") {
+			continue
+		}
+		lines = append(lines, fmt.Sprintf(".youtube.com\tTRUE\t/\tTRUE\t2147483647\t%s\t%s", k, v))
+		if k == "__Secure-3PAPISID" || (sapisid == "" && k == "SAPISID") {
+			sapisid = v
+		}
+	}
+	if len(lines) == 0 {
+		return "", ""
+	}
+	return "# Netscape HTTP Cookie File\n" + strings.Join(lines, "\n") + "\n", sapisid
+}
+
 func parseNetscapeCookies(txt string) (header string, sapisid string) {
 	var pairs []string
-	for _, line := range strings.Split(txt, "\n") {
+	for _, line := range strings.Split(strings.ReplaceAll(txt, "\r\n", "\n"), "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
@@ -132,8 +249,13 @@ func parseNetscapeCookies(txt string) (header string, sapisid string) {
 	if len(pairs) > 0 {
 		return strings.Join(pairs, "; "), sapisid
 	}
-	// Also accept raw "Cookie: k=v; ..." header format.
-	raw := strings.TrimSpace(strings.TrimPrefix(strings.TrimPrefix(strings.TrimSpace(txt), "Cookie:"), "cookie:"))
+	// Also accept Copy-as-cURL or raw "Cookie: k=v; ..." header format.
+	raw := strings.TrimSpace(txt)
+	if extracted := extractCookiesFromCURL(raw); extracted != "" {
+		raw = extracted
+	} else {
+		raw = strings.TrimSpace(strings.TrimPrefix(strings.TrimPrefix(raw, "Cookie:"), "cookie:"))
+	}
 	if strings.Contains(raw, "=") {
 		for _, seg := range strings.Split(raw, ";") {
 			k, v, ok := strings.Cut(strings.TrimSpace(seg), "=")
@@ -267,31 +389,44 @@ func extractRunsText(v any) string {
 func (p *plugin) ListAccountProviders(context.Context, *pluginv1.ListAccountProvidersRequest) (*pluginv1.ListAccountProvidersResponse, error) {
 	clientID, clientSecret := p.oauthClientCreds()
 	hasOAuth := clientID != "" && clientSecret != ""
-	methods := []*pluginv1.AccountLoginMethod{
-		pluginv1.AccountLoginMethod_builder{
-			Id:          proto.String("cookies_txt"),
-			Name:        proto.String("Browser cookies.txt"),
-			Kind:        pluginv1.AccountLoginMethodKind_ACCOUNT_LOGIN_METHOD_KIND_COOKIES_FILE.Enum(),
-			Description: proto.String("Upload or paste Netscape cookies.txt exported from music.youtube.com (powers playlists and yt-dlp playback)"),
-		}.Build(),
-		pluginv1.AccountLoginMethod_builder{
-			Id:          proto.String("device_code"),
-			Name:        proto.String("YouTube TV Code (OAuth)"),
-			Kind:        pluginv1.AccountLoginMethodKind_ACCOUNT_LOGIN_METHOD_KIND_DEVICE_CODE.Enum(),
-			Description: proto.String("Sign in at google.com/device with automatic token refresh (requires OAuth Client ID/Secret in plugin settings)"),
-			Advanced:    proto.Bool(!hasOAuth),
-		}.Build(),
-	}
-	if hasOAuth {
-		// When custom Google TV OAuth is configured, promote it ahead of cookies.txt.
-		methods[0], methods[1] = methods[1], methods[0]
+	_, hasYtDlp := p.resolveYtDlpBin()
+
+	browserMethod := pluginv1.AccountLoginMethod_builder{
+		Id:          proto.String("browser_import"),
+		Name:        proto.String("One-Click Browser Import"),
+		Kind:        pluginv1.AccountLoginMethodKind_ACCOUNT_LOGIN_METHOD_KIND_COOKIE.Enum(),
+		Description: proto.String("Import your existing music.youtube.com session directly from a local browser (Chrome, Safari, Edge, Brave, Firefox)"),
+		Advanced:    proto.Bool(!hasYtDlp),
+	}.Build()
+	pasteMethod := pluginv1.AccountLoginMethod_builder{
+		Id:          proto.String("cookies_txt"),
+		Name:        proto.String("Paste cURL / Cookie"),
+		Kind:        pluginv1.AccountLoginMethodKind_ACCOUNT_LOGIN_METHOD_KIND_COOKIES_FILE.Enum(),
+		Description: proto.String("Paste Copy as cURL from music.youtube.com DevTools, a Cookie header, or upload Netscape cookies.txt"),
+	}.Build()
+	oauthMethod := pluginv1.AccountLoginMethod_builder{
+		Id:          proto.String("device_code"),
+		Name:        proto.String("YouTube TV Code (OAuth)"),
+		Kind:        pluginv1.AccountLoginMethodKind_ACCOUNT_LOGIN_METHOD_KIND_DEVICE_CODE.Enum(),
+		Description: proto.String("Sign in at google.com/device with automatic token refresh (requires OAuth Client ID/Secret in plugin settings)"),
+		Advanced:    proto.Bool(!hasOAuth),
+	}.Build()
+
+	var methods []*pluginv1.AccountLoginMethod
+	switch {
+	case hasOAuth:
+		methods = []*pluginv1.AccountLoginMethod{oauthMethod, browserMethod, pasteMethod}
+	case hasYtDlp:
+		methods = []*pluginv1.AccountLoginMethod{browserMethod, pasteMethod, oauthMethod}
+	default:
+		methods = []*pluginv1.AccountLoginMethod{pasteMethod, browserMethod, oauthMethod}
 	}
 	return pluginv1.ListAccountProvidersResponse_builder{
 		Providers: []*pluginv1.AccountProviderInfo{
 			pluginv1.AccountProviderInfo_builder{
 				Id:             proto.String("youtube"),
 				Name:           proto.String("YouTube Music"),
-				Description:    proto.String("Import browser cookies.txt (recommended for instant playlists & yt-dlp playback), or configure Google TV OAuth in plugin settings."),
+				Description:    proto.String("One-click import from your local browser, or paste Copy as cURL / cookies.txt from music.youtube.com."),
 				Category:       proto.String("music"),
 				SupportsShared: proto.Bool(true),
 				Methods:        methods,
@@ -375,18 +510,39 @@ func (p *plugin) StartAccountLogin(ctx context.Context, req *pluginv1.StartAccou
 			}.Build(),
 		}.Build(), nil
 
+	case "browser_import":
+		if _, ok := p.resolveYtDlpBin(); !ok {
+			return pluginv1.StartAccountLoginResponse_builder{
+				Step: pluginv1.AccountLoginStep_builder{
+					Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
+					Error:  proto.String("One-click browser import requires yt-dlp on the server host. Use Paste cURL / Cookie instead."),
+				}.Build(),
+			}.Build(), nil
+		}
+		return pluginv1.StartAccountLoginResponse_builder{
+			Step: pluginv1.AccountLoginStep_builder{
+				Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_PROMPT.Enum(),
+				Prompt: pluginv1.AccountLoginPrompt_builder{
+					Id:          proto.String("browser"),
+					Message:     proto.String("Choose a browser already signed in to YouTube Music"),
+					Placeholder: proto.String("chrome (or chrome:Profile 1)"),
+					Help:        proto.String("Reads only YouTube/Google cookies from the selected browser on this server host and stores them encrypted. On macOS, Chrome/Edge/Brave may ask Keychain permission once; Safari requires Full Disk Access."),
+				}.Build(),
+			}.Build(),
+		}.Build(), nil
+
 	case "cookies_txt":
 		return pluginv1.StartAccountLoginResponse_builder{
 			Step: pluginv1.AccountLoginStep_builder{
 				Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_PROMPT.Enum(),
 				Prompt: pluginv1.AccountLoginPrompt_builder{
 					Id:          proto.String("cookies_txt"),
-					Message:     proto.String("Upload or paste your Netscape cookies.txt"),
-					Placeholder: proto.String("# Netscape HTTP Cookie File\n.youtube.com\tTRUE\t/\tTRUE\t..."),
+					Message:     proto.String("Paste Copy as cURL, Cookie header, or cookies.txt"),
+					Placeholder: proto.String("curl 'https://music.youtube.com/...' -b 'SAPISID=...'  OR  # Netscape HTTP Cookie File"),
 					Secret:      proto.Bool(true),
 					Multiline:   proto.Bool(true),
 					AcceptFile:  proto.String(".txt"),
-					Help:        proto.String("Export cookies from music.youtube.com using a browser cookies.txt extension (preferably from a fresh incognito window). Stored encrypted at rest."),
+					Help:        proto.String("Open music.youtube.com → F12 DevTools → Network → right-click any request → Copy as cURL → paste here (or upload a Netscape cookies.txt file). Only YouTube/Google login cookies are stored, encrypted at rest."),
 				}.Build(),
 			}.Build(),
 		}.Build(), nil
@@ -509,24 +665,112 @@ func (p *plugin) PollAccountLogin(ctx context.Context, req *pluginv1.PollAccount
 }
 
 func (p *plugin) AnswerAccountLogin(ctx context.Context, req *pluginv1.AnswerAccountLoginRequest) (*pluginv1.AnswerAccountLoginResponse, error) {
-	if req.GetProvider() != "youtube" || req.GetMethod() != "cookies_txt" {
+	if req.GetProvider() != "youtube" {
 		return nil, connect.NewError(connect.CodeInvalidArgument, "unsupported prompt method")
 	}
-	txt := strings.TrimSpace(req.GetValue())
-	header, sapisid := parseNetscapeCookies(txt)
-	if header == "" || sapisid == "" {
+	switch req.GetMethod() {
+	case "browser_import":
+		return p.answerBrowserImport(ctx, req.GetValue())
+	case "cookies_txt":
+		txt := strings.TrimSpace(req.GetValue())
+		normalized, sapisid := normalizeYouTubeCookies(txt)
+		if normalized == "" || sapisid == "" {
+			return pluginv1.AnswerAccountLoginResponse_builder{
+				Step: pluginv1.AccountLoginStep_builder{
+					Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
+					Error:  proto.String("No YouTube login cookies found (missing SAPISID / __Secure-3PAPISID). Make sure you are signed in to music.youtube.com and paste either 'Copy as cURL', the Cookie header, or a Netscape cookies.txt file."),
+				}.Build(),
+			}.Build(), nil
+		}
+		return p.finishYouTubeCookieLogin(ctx, normalized, "YouTube Music (Cookies)", "YouTube Music cookies saved")
+	default:
+		return nil, connect.NewError(connect.CodeInvalidArgument, "unsupported prompt method")
+	}
+}
+
+func (p *plugin) answerBrowserImport(ctx context.Context, rawSpec string) (*pluginv1.AnswerAccountLoginResponse, error) {
+	spec := strings.TrimSpace(rawSpec)
+	m := browserSpecRE.FindStringSubmatch(spec)
+	if len(m) == 0 {
 		return pluginv1.AnswerAccountLoginResponse_builder{
 			Step: pluginv1.AccountLoginStep_builder{
 				Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
-				Error:  proto.String("Invalid cookies.txt — make sure it is in Netscape tab-separated format and includes YouTube login cookies (SAPISID / __Secure-3PAPISID)."),
+				Error:  proto.String("Unsupported browser. Choose one of: chrome, safari, edge, brave, firefox, vivaldi, opera, chromium (optionally followed by :ProfileName)."),
 			}.Build(),
 		}.Build(), nil
 	}
-	cred := youtubeCredential{Kind: "cookies", CookiesTxt: txt}
+	browserName := strings.ToLower(m[1])
+	normalizedSpec := browserName + m[2]
+
+	ytBin, ok := p.resolveYtDlpBin()
+	if !ok {
+		return pluginv1.AnswerAccountLoginResponse_builder{
+			Step: pluginv1.AccountLoginStep_builder{
+				Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
+				Error:  proto.String("yt-dlp was not found on the server host. Install yt-dlp or use Paste cURL / Cookie instead."),
+			}.Build(),
+		}.Build(), nil
+	}
+
+	tmpFile, err := os.CreateTemp("", "mavio-yt-browser-*.txt")
+	if err != nil {
+		return nil, connect.Errorf(connect.CodeInternal, "create temp cookie file: %v", err).WithCause(err)
+	}
+	tmpPath := tmpFile.Name()
+	_ = tmpFile.Chmod(0o600)
+	_ = tmpFile.Close()
+	defer func() { _ = os.Remove(tmpPath) }()
+
+	runCtx, cancel := context.WithTimeout(ctx, 45*time.Second)
+	defer cancel()
+	// Passing --cookies-from-browser alongside --cookies without a URL dumps the
+	// browser cookie jar into tmpPath during yt-dlp's close() without network I/O.
+	cmd := exec.CommandContext(runCtx, ytBin, "--cookies-from-browser", normalizedSpec, "--cookies", tmpPath, "--no-warnings")
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	_ = cmd.Run()
+
+	rawDump, readErr := os.ReadFile(tmpPath)
+	filtered, sapisid := "", ""
+	if readErr == nil && len(rawDump) > 0 {
+		filtered, sapisid = filterYouTubeNetscapeCookies(string(rawDump))
+	}
+	if filtered == "" || sapisid == "" {
+		errText := strings.TrimSpace(stderr.String())
+		return pluginv1.AnswerAccountLoginResponse_builder{
+			Step: pluginv1.AccountLoginStep_builder{
+				Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
+				Error:  proto.String(friendlyBrowserImportError(browserName, errText)),
+			}.Build(),
+		}.Build(), nil
+	}
+
+	label := strings.ToUpper(browserName[:1]) + browserName[1:]
+	return p.finishYouTubeCookieLogin(ctx, filtered, "YouTube Music ("+label+")", "Imported YouTube Music session from "+label)
+}
+
+func friendlyBrowserImportError(browser, stderr string) string {
+	lower := strings.ToLower(stderr)
+	switch {
+	case strings.Contains(lower, "operation not permitted"):
+		return fmt.Sprintf("Permission denied reading %s cookies. On macOS, Safari requires Full Disk Access for the server process — try Chrome/Edge/Brave or use Paste cURL / Cookie instead.", browser)
+	case strings.Contains(lower, "could not find"):
+		return fmt.Sprintf("Could not find a %s profile on this server host. Make sure %s is installed here, or use Paste cURL / Cookie.", browser, browser)
+	case strings.Contains(lower, "keychain") || strings.Contains(lower, "decrypt") || strings.Contains(lower, "keyring"):
+		return fmt.Sprintf("Could not decrypt %s cookies (Keychain/keyring access denied). Allow Keychain access on this host or use Paste cURL / Cookie.", browser)
+	case strings.Contains(lower, "database is locked"):
+		return fmt.Sprintf("%s cookie database is currently locked. Retry in a moment or use Paste cURL / Cookie.", browser)
+	default:
+		return fmt.Sprintf("No signed-in YouTube Music session found in %s. Open https://music.youtube.com in %s, sign in, and try again.", browser, browser)
+	}
+}
+
+func (p *plugin) finishYouTubeCookieLogin(ctx context.Context, cookiesTxt, fallbackName, successMsg string) (*pluginv1.AnswerAccountLoginResponse, error) {
+	cred := youtubeCredential{Kind: "cookies", CookiesTxt: cookiesTxt}
 	prof, ok := p.fetchYouTubeProfile(ctx, cred)
 	if !ok {
 		prof = pluginv1.AccountProfile_builder{
-			DisplayName: proto.String("YouTube Music (cookies.txt)"),
+			DisplayName: proto.String(fallbackName),
 			Tier:        proto.String("Cookies"),
 		}.Build()
 	}
@@ -535,7 +779,7 @@ func (p *plugin) AnswerAccountLogin(ctx context.Context, req *pluginv1.AnswerAcc
 	return pluginv1.AnswerAccountLoginResponse_builder{
 		Step: pluginv1.AccountLoginStep_builder{
 			Status:  pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_SUCCEEDED.Enum(),
-			Message: proto.String("YouTube Music cookies saved"),
+			Message: proto.String(successMsg),
 			Result: pluginv1.AccountCredentialResult_builder{
 				CredentialJson: proto.String(string(raw)),
 				Profile:        prof,
@@ -552,7 +796,8 @@ func (p *plugin) buildDiagnostics(ctx context.Context, cred youtubeCredential) [
 
 	var diags []*pluginv1.AccountDiagnostic
 	// yt-dlp version check
-	ytOut, ytErr := exec.CommandContext(ctx, cfg.YtDlpPath, "--version").Output()
+	ytBin, _ := p.resolveYtDlpBin()
+	ytOut, ytErr := exec.CommandContext(ctx, ytBin, "--version").Output()
 	if ytErr == nil {
 		diags = append(diags, pluginv1.AccountDiagnostic_builder{
 			Key: proto.String("yt_dlp"), Label: proto.String("yt-dlp"), Value: proto.String(strings.TrimSpace(string(ytOut))), Ok: proto.Bool(true),

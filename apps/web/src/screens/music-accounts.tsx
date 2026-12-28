@@ -359,6 +359,15 @@ function AccountCard({
   );
 }
 
+const browserChoices: { id: string; label: string; accent: string }[] = [
+  { id: "chrome", label: "Chrome", accent: "#4285F4" },
+  { id: "safari", label: "Safari", accent: "#0FB5EE" },
+  { id: "edge", label: "Edge", accent: "#0078D4" },
+  { id: "brave", label: "Brave", accent: "#FB542B" },
+  { id: "firefox", label: "Firefox", accent: "#FF7139" },
+  { id: "vivaldi", label: "Vivaldi", accent: "#EF3939" },
+];
+
 /** Interactive sign-in modal supporting QR code, Device Code, OAuth URL, SMS, Token and Cookie import. */
 export function AccountLoginSheet({
   server,
@@ -387,6 +396,7 @@ export function AccountLoginSheet({
   const [activeMethod, setActiveMethod] = useState<string>(defaultMethod?.id ?? "");
   const [session, setSession] = useState<{ loginId: string; initial?: LinkedAccountLoginState }>();
   const [promptVal, setPromptVal] = useState("");
+  const [importingBrowser, setImportingBrowser] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -408,6 +418,7 @@ export function AccountLoginSheet({
     }
     setActiveMethod(methodId);
     setPromptVal("");
+    setImportingBrowser(null);
     setSession(undefined);
     actions.startLogin.reset();
     actions.answerLogin.reset();
@@ -443,20 +454,27 @@ export function AccountLoginSheet({
     return `data:image/png;base64,${btoa(bin)}`;
   }, [current?.qr?.imagePng]);
 
-  const submitPrompt = () => {
+  const submitPromptValue = (value: string, browserId?: string) => {
     if (!session?.loginId || !current?.prompt) return;
+    setImportingBrowser(browserId ?? null);
     actions.answerLogin.mutate(
-      { loginId: session.loginId, promptId: current.prompt.id, value: promptVal },
+      { loginId: session.loginId, promptId: current.prompt.id, value },
       {
         onSuccess: (res) => {
           setPromptVal("");
+          setImportingBrowser(null);
           if (res.state) {
             setSession({ loginId: session.loginId, initial: res.state });
           }
         },
+        onError: () => {
+          setImportingBrowser(null);
+        },
       },
     );
   };
+
+  const submitPrompt = () => submitPromptValue(promptVal);
 
   const loadFile = (file: File | undefined) => {
     if (!file) return;
@@ -602,49 +620,102 @@ export function AccountLoginSheet({
             </div>
           )}
 
-          {/* Prompt View (SMS, Token, Cookie, cookies.txt) */}
+          {/* Prompt View (Browser One-Click, SMS, Token, Cookie, cookies.txt) */}
           {!starting && current?.prompt && status === AccountLoginStepStatus.PROMPT && (
             <div className="flex flex-col gap-3 px-4 py-4">
               <p className="type-headline">{current.prompt.message}</p>
               {current.prompt.help && <p className="type-footnote text-text-secondary">{current.prompt.help}</p>}
-              {current.prompt.acceptFile && (
-                <div>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept={current.prompt.acceptFile}
-                    className="hidden"
-                    onChange={(e) => loadFile(e.target.files?.[0])}
-                  />
-                  <Button variant="secondary" onClick={() => fileInputRef.current?.click()}>
-                    {t("musicAccounts.uploadFile")}
-                  </Button>
-                </div>
-              )}
-              {current.prompt.multiline ? (
-                <textarea
-                  rows={5}
-                  value={promptVal}
-                  placeholder={current.prompt.placeholder}
-                  onChange={(e) => setPromptVal(e.target.value)}
-                  className={`${input} w-full font-mono text-xs`}
-                />
+
+              {current.prompt.id === "browser" ? (
+                <>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {browserChoices.map((b) => {
+                      const busy = actions.answerLogin.isPending && importingBrowser === b.id;
+                      return (
+                        <button
+                          key={b.id}
+                          type="button"
+                          disabled={actions.answerLogin.isPending}
+                          onClick={() => submitPromptValue(b.id, b.id)}
+                          className="flex min-h-11 items-center gap-2.5 rounded-[10px] bg-fill px-3 py-2 text-left transition hover:bg-fill-selected disabled:opacity-60"
+                        >
+                          <span
+                            className="flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
+                            style={{ backgroundColor: b.accent }}
+                          >
+                            {busy ? (
+                              <span className="size-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                            ) : (
+                              b.label.slice(0, 1)
+                            )}
+                          </span>
+                          <span className="type-callout font-semibold text-on-background">{b.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <details className="rounded-[10px] bg-fill/60 px-3 py-2">
+                    <summary className="cursor-pointer type-caption1 font-medium text-text-secondary">
+                      {current.prompt.placeholder || "chrome:Profile 1"}
+                    </summary>
+                    <div className="mt-2 flex gap-2">
+                      <input
+                        type="text"
+                        autoComplete="off"
+                        value={promptVal}
+                        placeholder={current.prompt.placeholder}
+                        onChange={(e) => setPromptVal(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && submitPrompt()}
+                        className={`${input} flex-1`}
+                      />
+                      <Button disabled={actions.answerLogin.isPending || !promptVal.trim()} onClick={submitPrompt}>
+                        {actions.answerLogin.isPending && !importingBrowser ? "…" : t("action.save")}
+                      </Button>
+                    </div>
+                  </details>
+                </>
               ) : (
-                <input
-                  type={current.prompt.secret ? "password" : "text"}
-                  autoComplete="off"
-                  value={promptVal}
-                  placeholder={current.prompt.placeholder}
-                  onChange={(e) => setPromptVal(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && submitPrompt()}
-                  className={`${input} w-full`}
-                />
+                <>
+                  {current.prompt.acceptFile && (
+                    <div>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept={current.prompt.acceptFile}
+                        className="hidden"
+                        onChange={(e) => loadFile(e.target.files?.[0])}
+                      />
+                      <Button variant="secondary" onClick={() => fileInputRef.current?.click()}>
+                        {t("musicAccounts.uploadFile")}
+                      </Button>
+                    </div>
+                  )}
+                  {current.prompt.multiline ? (
+                    <textarea
+                      rows={5}
+                      value={promptVal}
+                      placeholder={current.prompt.placeholder}
+                      onChange={(e) => setPromptVal(e.target.value)}
+                      className={`${input} w-full font-mono text-xs`}
+                    />
+                  ) : (
+                    <input
+                      type={current.prompt.secret ? "password" : "text"}
+                      autoComplete="off"
+                      value={promptVal}
+                      placeholder={current.prompt.placeholder}
+                      onChange={(e) => setPromptVal(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && submitPrompt()}
+                      className={`${input} w-full`}
+                    />
+                  )}
+                  <div className="flex justify-end">
+                    <Button disabled={actions.answerLogin.isPending} onClick={submitPrompt}>
+                      {actions.answerLogin.isPending ? "…" : t("action.save")}
+                    </Button>
+                  </div>
+                </>
               )}
-              <div className="flex justify-end">
-                <Button disabled={actions.answerLogin.isPending} onClick={submitPrompt}>
-                  {actions.answerLogin.isPending ? "…" : t("action.save")}
-                </Button>
-              </div>
             </div>
           )}
 
@@ -686,6 +757,12 @@ export function AccountLoginSheet({
                 <Button variant="secondary" onClick={() => startMethod(activeMethod)}>
                   {t("musicAccounts.retry")}
                 </Button>
+                {activeMethod === "browser_import" &&
+                  methods.some((m) => m.id === "cookies_txt") && (
+                    <Button variant="secondary" onClick={() => startMethod("cookies_txt")}>
+                      {methods.find((m) => m.id === "cookies_txt")?.name}
+                    </Button>
+                  )}
                 {admin && (
                   <Link
                     to="/settings/$section"

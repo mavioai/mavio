@@ -783,7 +783,8 @@ func (p *plugin) resolveYtDlpFallback(ctx context.Context, videoID string) (stri
 		}
 	}
 	args = append(args, "-g", "https://www.youtube.com/watch?v="+videoID)
-	out, err := exec.CommandContext(ctx, cfg.YtDlpPath, args...).Output()
+	ytBin, _ := p.resolveYtDlpBin()
+	out, err := exec.CommandContext(ctx, ytBin, args...).Output()
 	if err != nil {
 		return "", err
 	}

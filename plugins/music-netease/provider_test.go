@@ -180,3 +180,61 @@ func TestNetEaseEAPIStreamRejectsTrialAndFetchesDesktopYRC(t *testing.T) {
 		t.Fatal("expected trial preview stream to be rejected, got nil error")
 	}
 }
+
+func TestNetEaseEAPIQRLogin(t *testing.T) {
+	var polls atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/eapi/login/qrcode/unikey":
+			_, _ = w.Write([]byte(`{"code":200,"unikey":"eapi-key-999"}`))
+		case "/eapi/login/qrcode/client/login":
+			switch polls.Add(1) {
+			case 1:
+				_, _ = w.Write([]byte(`{"code":802,"nickname":"EAPIUser","avatarUrl":"https://p1.music.126.net/e.jpg"}`))
+			default:
+				http.SetCookie(w, &http.Cookie{Name: "MUSIC_U", Value: "eapi-music-u"})
+				_, _ = w.Write([]byte(`{"code":803,"message":"授权登陆成功"}`))
+			}
+		case "/eapi/nuser/account/get":
+			if !strings.Contains(r.Header.Get("Cookie"), "MUSIC_U=eapi-music-u") {
+				_, _ = w.Write([]byte(`{"code":200,"profile":null}`))
+				return
+			}
+			_, _ = w.Write([]byte(`{"code":200,"account":{"id":777,"vipType":11},"profile":{"userId":777,"nickname":"EAPIUser","avatarUrl":"https://p1.music.126.net/e.jpg","vipType":11}}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	p := newPlugin()
+	p.httpClient = srv.Client()
+	p.cfg.APIBase = srv.URL
+
+	start, err := p.StartAccountLogin(t.Context(), pluginv1.StartAccountLoginRequest_builder{
+		Provider: proto.String("netease"),
+		Method:   proto.String("qr"),
+	}.Build())
+	if err != nil || !strings.Contains(start.GetStep().GetQr().GetContent(), "eapi-key-999") {
+		t.Fatalf("StartAccountLogin EAPI QR = %+v, err=%v", start, err)
+	}
+	p1, err := p.PollAccountLogin(t.Context(), pluginv1.PollAccountLoginRequest_builder{
+		Provider: proto.String("netease"),
+		Method:   proto.String("qr"),
+		State:    proto.String(start.GetStep().GetState()),
+	}.Build())
+	if err != nil || p1.GetStep().GetStatus() != pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_SCANNED {
+		t.Fatalf("Poll1 EAPI = %+v, err=%v", p1, err)
+	}
+	p2, err := p.PollAccountLogin(t.Context(), pluginv1.PollAccountLoginRequest_builder{
+		Provider: proto.String("netease"),
+		Method:   proto.String("qr"),
+		State:    proto.String(p1.GetStep().GetState()),
+	}.Build())
+	if err != nil || p2.GetStep().GetStatus() != pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_SUCCEEDED {
+		t.Fatalf("Poll2 EAPI = %+v, err=%v", p2, err)
+	}
+	if got, want := p2.GetStep().GetResult().GetProfile().GetDisplayName(), "EAPIUser"; got != want {
+		t.Fatalf("got displayName = %q, want %q", got, want)
+	}
+}

@@ -12,6 +12,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -121,6 +122,11 @@ func eapiEncrypt(apiPath string, params map[string]any, header map[string]string
 }
 
 func (p *plugin) postEAPIOnce(ctx context.Context, apiPath string, params map[string]any, cookie string) ([]byte, error) {
+	raw, _, err := p.postEAPIFull(ctx, apiPath, params, cookie, nil)
+	return raw, err
+}
+
+func (p *plugin) postEAPIFull(ctx context.Context, apiPath string, params map[string]any, cookie string, allowedCodes []int) ([]byte, []*http.Cookie, error) {
 	now := time.Now()
 	nowMs := now.UnixMilli()
 	header := map[string]string{
@@ -147,13 +153,13 @@ func (p *plugin) postEAPIOnce(ctx context.Context, apiPath string, params map[st
 
 	encrypted, err := eapiEncrypt(apiPath, params, header)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	eapiPath := strings.Replace(apiPath, "/api/", "/eapi/", 1)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.eapiBase()+eapiPath, strings.NewReader("params="+encrypted))
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("User-Agent", eapiDesktopUA)
@@ -167,30 +173,31 @@ func (p *plugin) postEAPIOnce(ctx context.Context, apiPath string, params map[st
 
 	resp, err := p.client().Do(req)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	raw, readErr := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
-	p.updateNMTID(resp.Cookies())
+	cookies := resp.Cookies()
+	p.updateNMTID(cookies)
 	_ = resp.Body.Close()
 	if readErr != nil {
-		return nil, readErr
+		return nil, nil, readErr
 	}
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("netease eapi status %d", resp.StatusCode)
+		return nil, nil, fmt.Errorf("netease eapi status %d", resp.StatusCode)
 	}
 	var envelope struct {
 		Code    int    `json:"code"`
 		Message string `json:"message"`
 		Msg     string `json:"msg"`
 	}
-	if json.Unmarshal(raw, &envelope) == nil && envelope.Code != 0 && envelope.Code != 200 {
+	if json.Unmarshal(raw, &envelope) == nil && envelope.Code != 0 && envelope.Code != 200 && !slices.Contains(allowedCodes, envelope.Code) {
 		msg := envelope.Message
 		if msg == "" {
 			msg = envelope.Msg
 		}
-		return nil, &neteaseAPIError{Code: envelope.Code, Message: msg}
+		return nil, nil, &neteaseAPIError{Code: envelope.Code, Message: msg}
 	}
-	return raw, nil
+	return raw, cookies, nil
 }
 
 // postEAPI sends a desktop EAPI request to interfacepc.music.163.com.

@@ -12,7 +12,6 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"os/exec"
 	"strings"
 	"sync"
 	"time"
@@ -108,10 +107,7 @@ func (p *plugin) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*
 }
 
 func (p *plugin) Health(context.Context, *pluginv1.HealthRequest) (*pluginv1.HealthResponse, error) {
-	p.mu.RLock()
-	bin := p.cfg.YtDlpPath
-	p.mu.RUnlock()
-	if _, err := exec.LookPath(bin); err != nil {
+	if _, ok := p.resolveYtDlpBin(); !ok {
 		return pluginv1.HealthResponse_builder{
 			Healthy: proto.Bool(true),
 			Message: proto.String("InnerTube + VISIONOS direct audio active (yt-dlp not in PATH; optional fallback unavailable)"),

@@ -42,9 +42,10 @@ type neteaseCredential struct {
 }
 
 type neteaseLoginState struct {
-	Unikey string `json:"unikey,omitempty"`
-	Phone  string `json:"phone,omitempty"`
-	CTCode string `json:"ctcode,omitempty"`
+	Unikey  string `json:"unikey,omitempty"`
+	UseEAPI bool   `json:"use_eapi,omitempty"`
+	Phone   string `json:"phone,omitempty"`
+	CTCode  string `json:"ctcode,omitempty"`
 }
 
 func weapiEncrypt(payload any) (params, encSecKey string, err error) {
@@ -213,9 +214,12 @@ func normalizeNeteaseCookieInput(raw string) string {
 }
 
 func (p *plugin) fetchNeteaseProfile(ctx context.Context, cookie string) (*pluginv1.AccountProfile, bool, error) {
-	body, _, err := p.postWeapi(ctx, "/weapi/nuser/account/get", map[string]any{}, cookie)
+	body, _, err := p.postEAPIFull(ctx, "/api/nuser/account/get", map[string]any{}, cookie, []int{200})
 	if err != nil {
-		return nil, false, err
+		body, _, err = p.postWeapi(ctx, "/weapi/nuser/account/get", map[string]any{}, cookie)
+		if err != nil {
+			return nil, false, err
+		}
 	}
 	var resp struct {
 		Code    int `json:"code"`
@@ -306,25 +310,33 @@ func (p *plugin) StartAccountLogin(ctx context.Context, req *pluginv1.StartAccou
 	}
 	switch req.GetMethod() {
 	case "qr":
-		form := url.Values{}
-		form.Set("type", "1")
-		body, _, err := p.postAPIForm(ctx, "/api/login/qrcode/unikey", form, "")
-		if err != nil {
-			return pluginv1.StartAccountLoginResponse_builder{
-				Step: pluginv1.AccountLoginStep_builder{
-					Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
-					Error:  proto.String("Unable to reach NetEase Cloud Music (" + err.Error() + "). Check your network or plugin proxy settings and try again."),
-				}.Build(),
-			}.Build(), nil
-		}
 		var resp struct {
 			Code   int    `json:"code"`
 			Unikey string `json:"unikey"`
 		}
-		if jsonErr := json.Unmarshal(body, &resp); jsonErr != nil || resp.Unikey == "" {
-			// Protocol fallback to weapi only when /api responded without a unikey.
-			if wbody, _, werr := p.postWeapi(ctx, "/weapi/login/qrcode/unikey", map[string]any{"type": 1}, ""); werr == nil {
-				_ = json.Unmarshal(wbody, &resp)
+		useEAPI := false
+		if ebody, _, eerr := p.postEAPIFull(ctx, "/api/login/qrcode/unikey", map[string]any{"type": 3}, "", []int{200}); eerr == nil {
+			if json.Unmarshal(ebody, &resp) == nil && resp.Unikey != "" {
+				useEAPI = true
+			}
+		}
+		if resp.Unikey == "" {
+			form := url.Values{}
+			form.Set("type", "1")
+			body, _, err := p.postAPIForm(ctx, "/api/login/qrcode/unikey", form, "")
+			if err != nil {
+				return pluginv1.StartAccountLoginResponse_builder{
+					Step: pluginv1.AccountLoginStep_builder{
+						Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
+						Error:  proto.String("Unable to reach NetEase Cloud Music (" + err.Error() + "). Check your network or plugin proxy settings and try again."),
+					}.Build(),
+				}.Build(), nil
+			}
+			if jsonErr := json.Unmarshal(body, &resp); jsonErr != nil || resp.Unikey == "" {
+				// Protocol fallback to weapi only when /api responded without a unikey.
+				if wbody, _, werr := p.postWeapi(ctx, "/weapi/login/qrcode/unikey", map[string]any{"type": 1}, ""); werr == nil {
+					_ = json.Unmarshal(wbody, &resp)
+				}
 			}
 		}
 		if resp.Unikey == "" {
@@ -335,7 +347,7 @@ func (p *plugin) StartAccountLogin(ctx context.Context, req *pluginv1.StartAccou
 				}.Build(),
 			}.Build(), nil
 		}
-		stRaw, _ := json.Marshal(neteaseLoginState{Unikey: resp.Unikey})
+		stRaw, _ := json.Marshal(neteaseLoginState{Unikey: resp.Unikey, UseEAPI: useEAPI})
 		return pluginv1.StartAccountLoginResponse_builder{
 			Step: pluginv1.AccountLoginStep_builder{
 				Status:      pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_PENDING.Enum(),
@@ -390,10 +402,19 @@ func (p *plugin) PollAccountLogin(ctx context.Context, req *pluginv1.PollAccount
 	if err := json.Unmarshal([]byte(req.GetState()), &st); err != nil || st.Unikey == "" {
 		return nil, connect.NewError(connect.CodeInvalidArgument, "invalid login state")
 	}
-	form := url.Values{}
-	form.Set("type", "1")
-	form.Set("key", st.Unikey)
-	body, cookies, err := p.postAPIForm(ctx, "/api/login/qrcode/client/login", form, "")
+	var (
+		body    []byte
+		cookies []*http.Cookie
+		err     error
+	)
+	if st.UseEAPI {
+		body, cookies, err = p.postEAPIFull(ctx, "/api/login/qrcode/client/login", map[string]any{"key": st.Unikey, "type": 3}, "", []int{800, 801, 802, 803})
+	} else {
+		form := url.Values{}
+		form.Set("type", "1")
+		form.Set("key", st.Unikey)
+		body, cookies, err = p.postAPIForm(ctx, "/api/login/qrcode/client/login", form, "")
+	}
 	if err != nil {
 		// Transient network hiccup while polling: keep the QR code alive and retry next poll.
 		return pluginv1.PollAccountLoginResponse_builder{
