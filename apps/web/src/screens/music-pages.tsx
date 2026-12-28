@@ -115,7 +115,7 @@ export function MusicDiscoverScreen() {
   const catalogs = (catalogsQuery.data?.catalogs ?? []).filter((c) => !pluginFilter || c.pluginId === pluginFilter);
 
   return (
-    <div className="flex flex-col gap-8 px-margin pt-6 pb-32">
+    <div className="flex flex-col gap-8 px-margin pt-6 pb-32 [main:has([data-back-row])_&]:pt-0">
       {/* Header & platform scope pills */}
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="type-title1">{t("music.tabExplore")}</h1>
@@ -458,7 +458,7 @@ export function MusicChartsScreen() {
   const stations = (homeQuery.data?.sections ?? []).filter((s) => s.kind === "stations").flatMap((s) => s.stations);
 
   return (
-    <div className="flex flex-col gap-8 px-margin pt-6 pb-32">
+    <div className="flex flex-col gap-8 px-margin pt-6 pb-32 [main:has([data-back-row])_&]:pt-0">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="type-title1">{t("music.chartsHeading")}</h1>
         {platforms.length > 1 && (
@@ -591,7 +591,7 @@ export function MusicSearchScreen() {
   const empty = !res.isPending && debounced.length > 0 && tracks.length + artists.length + albums.length + playlists.length === 0;
 
   return (
-    <div className="flex flex-col gap-6 px-margin pt-6 pb-32">
+    <div className="flex flex-col gap-6 px-margin pt-6 pb-32 [main:has([data-back-row])_&]:pt-0">
       <header className="flex flex-col gap-4">
         <form
           onSubmit={(e) => {
@@ -750,7 +750,7 @@ export function MusicLikedScreen() {
   const savedAlbums = userLib.data?.savedAlbums ?? [];
 
   return (
-    <div className="flex flex-col gap-8 px-margin pt-6 pb-32">
+    <div className="flex flex-col gap-8 px-margin pt-6 pb-32 [main:has([data-back-row])_&]:pt-0">
       {/* Editorial Liked Songs Hero */}
       <div
         className="flex flex-col items-start gap-6 rounded-3xl p-6 text-white shadow-level3 sm:flex-row sm:items-end sm:p-8"
@@ -843,7 +843,7 @@ export function MusicAlbumScreen() {
   const canSave = !!platforms.get(alb.pluginId)?.supportsSaveAlbum;
 
   return (
-    <div className="flex flex-col gap-8 px-margin pt-6 pb-32">
+    <div className="flex flex-col gap-8 px-margin pt-6 pb-32 [main:has([data-back-row])_&]:pt-0">
       <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-end">
         <Artwork
           src={sizedMusicCover(alb.imageUrl, 600)}
@@ -945,7 +945,7 @@ export function MusicArtistScreen() {
   const activeTab = tracks.length === 0 ? "albums" : albums.length === 0 ? "tracks" : tab;
 
   return (
-    <div className="flex flex-col gap-8 px-margin pt-6 pb-32">
+    <div className="flex flex-col gap-8 px-margin pt-6 pb-32 [main:has([data-back-row])_&]:pt-0">
       <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-end">
         <Artwork
           src={sizedMusicCover(ar.imageUrl, 500)}
@@ -1065,7 +1065,7 @@ export function MusicPlaylistScreen() {
   const canManage = isMine && !isFixed && !!plat?.supportsManagePlaylists;
 
   return (
-    <div className="flex flex-col gap-8 px-margin pt-6 pb-32">
+    <div className="flex flex-col gap-8 px-margin pt-6 pb-32 [main:has([data-back-row])_&]:pt-0">
       <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-end">
         <Artwork
           src={sizedMusicCover(pl.imageUrl, 600)}
@@ -1234,7 +1234,7 @@ export function MusicBrowseScreen() {
 
   const data = q.data;
   return (
-    <div className="flex flex-col gap-8 px-margin pt-6 pb-32">
+    <div className="flex flex-col gap-8 px-margin pt-6 pb-32 [main:has([data-back-row])_&]:pt-0">
       <header className="flex flex-col items-start gap-5 sm:flex-row sm:items-end">
         {data.imageUrl && (
           <Artwork

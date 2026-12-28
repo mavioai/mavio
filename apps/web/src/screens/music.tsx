@@ -92,7 +92,7 @@ export function MusicScreen() {
   ];
 
   return (
-    <div className="flex flex-col gap-6 px-margin pt-6 pb-32">
+    <div className="flex flex-col gap-6 px-margin pt-6 pb-32 [main:has([data-back-row])_&]:pt-0">
       <header className="flex flex-wrap items-center gap-4">
         <h1 className="type-title1">{t("music.localLibrary")}</h1>
         <div role="tablist" className="flex flex-wrap rounded-[9px] bg-fill p-0.5">
