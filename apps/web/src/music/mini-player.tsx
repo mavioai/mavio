@@ -5,15 +5,15 @@
 import { formatTrackTime } from "@mavio/client-ts";
 import { RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
 import { Link, useLocation } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { usePrefs, useWidthClass } from "../prefs.ts";
 import { isTabPlace } from "../shell/places.ts";
 import { sidebarWidth } from "../shell/sidebar.tsx";
-import { Artwork } from "../ui.tsx";
 import { CometScrubber, VolumePopoverButton } from "./comet-scrubber.tsx";
+import { isCoverLoaded, markCoverLoaded } from "./cover-cache.ts";
 import { useLiquidGlass } from "./liquid-glass.tsx";
 import { isOnlineTrackId, useMusicClock, useMusicPlayer } from "./music-context.tsx";
 import {
@@ -27,6 +27,67 @@ import {
   MusicRepeatIcon,
   MusicShuffleIcon,
 } from "./music-icons.tsx";
+
+/** Zero-blank mini cover: paints cached covers synchronously on Frame 1 and crossfades smoothly without flashing blank. */
+function MiniCover({ src, alt, className }: { src?: string; alt: string; className: string }) {
+  const imgRef = useRef<HTMLImageElement>(null);
+  const [prevSrc, setPrevSrc] = useState<string | undefined>(undefined);
+  const [loaded, setLoaded] = useState(() => isCoverLoaded(src));
+  const lastLoadedRef = useRef<string | undefined>(isCoverLoaded(src) ? src : undefined);
+
+  useLayoutEffect(() => {
+    if (!src) {
+      setLoaded(false);
+      setPrevSrc(undefined);
+      return;
+    }
+    if (isCoverLoaded(src)) {
+      lastLoadedRef.current = src;
+      setPrevSrc(undefined);
+      setLoaded(true);
+      return;
+    }
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth > 0) {
+      markCoverLoaded(src);
+      lastLoadedRef.current = src;
+      setPrevSrc(undefined);
+      setLoaded(true);
+      return;
+    }
+    setPrevSrc(lastLoadedRef.current !== src ? lastLoadedRef.current : undefined);
+    setLoaded(false);
+  }, [src]);
+
+  return (
+    <div className={`relative overflow-hidden bg-fill ${className}`}>
+      {!src && !prevSrc && (
+        <span className="absolute inset-0 flex items-center justify-center text-text-tertiary">
+          <Icon name="music" size={18} />
+        </span>
+      )}
+      {prevSrc && !loaded && (
+        <img src={prevSrc} alt="" loading="eager" decoding="sync" className="absolute inset-0 size-full object-cover" />
+      )}
+      {src && (
+        <img
+          ref={imgRef}
+          src={src}
+          alt={alt}
+          loading="eager"
+          decoding={loaded ? "sync" : "async"}
+          onLoad={() => {
+            markCoverLoaded(src);
+            lastLoadedRef.current = src;
+            setLoaded(true);
+            setPrevSrc(undefined);
+          }}
+          className={`absolute inset-0 size-full object-cover transition-opacity duration-200 ${loaded ? "opacity-100" : "opacity-0"}`}
+        />
+      )}
+    </div>
+  );
+}
 
 export function MiniPlayer() {
   const {
@@ -110,7 +171,7 @@ export function MiniPlayer() {
           aria-label={t("music.title")}
           className="relative z-10 flex items-center gap-2.5 text-left"
         >
-          <Artwork src={coverUrl} alt={current.name} icon="music" className="size-9 shrink-0 rounded-full" />
+          <MiniCover src={coverUrl} alt={current.name} className="size-9 shrink-0 rounded-full" />
           <div className="max-w-36 min-w-0">
             <div className="truncate type-footnote font-semibold">{current.name}</div>
             {artistText && <div className="truncate text-[11px] text-text-secondary">{artistText}</div>}
@@ -168,7 +229,7 @@ export function MiniPlayer() {
               className="group flex min-w-0 shrink cursor-pointer items-center gap-3 rounded-lg py-1 pr-1.5 text-left"
             >
               <div className="relative size-[46px] shrink-0 overflow-hidden rounded-[8px] bg-fill shadow-[0_2px_10px_rgba(0,0,0,0.2)] transition-transform duration-200 group-hover:scale-[1.03]">
-                <Artwork key={coverUrl ?? current.id} src={coverUrl} alt={current.name} icon="music" className="size-[46px] rounded-[8px]" />
+                <MiniCover src={coverUrl} alt={current.name} className="size-[46px] rounded-[8px]" />
                 <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" className="size-4">
                     <path d="M5 12.5 10 7.5l5 5" strokeLinecap="round" strokeLinejoin="round" />

@@ -7,16 +7,119 @@
 // 3. Cassette mode: matte retro shell with cream ruled paper label, italic blue-ink title/artist,
 //    cover-tinted color stripes, mini cover stamp, and position-synced reels (150°/s) whose
 //    conic-lit magnetic tape transfers physically from left spool to right spool.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { Icon } from "../icon.tsx";
 import type { CoverStyle } from "../prefs.ts";
-import { Artwork } from "../ui.tsx";
 import { mixRgb, type RGB, rgbCss } from "./ambient-backdrop.tsx";
+import { isCoverLoaded, markCoverLoaded } from "./cover-cache.ts";
+
+/**
+ * Zero-blank player artwork:
+ * - Renders synchronously at opacity 1 when the high-res URL is already cached/decoded.
+ * - Falls back seamlessly to the cached low-res `previewUrl` (160px) while 800px downloads.
+ * - Uses a soft cover-tinted backdrop instead of a stark blank gray box when uncached.
+ */
+function SmoothCoverImage({
+  src,
+  previewUrl,
+  alt,
+  tint,
+  className = "",
+}: {
+  src?: string;
+  previewUrl?: string;
+  alt: string;
+  tint: RGB;
+  className?: string;
+}) {
+  const imgRef = useRef<HTMLImageElement>(null);
+  const [loaded, setLoaded] = useState(() => isCoverLoaded(src));
+  const [failed, setFailed] = useState(false);
+
+  // Sync loaded state immediately when src changes (including browser-cached hits
+  // that already completed before React committed).
+  useLayoutEffect(() => {
+    setFailed(false);
+    if (!src) {
+      setLoaded(false);
+      return;
+    }
+    if (isCoverLoaded(src)) {
+      setLoaded(true);
+      return;
+    }
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth > 0) {
+      markCoverLoaded(src);
+      setLoaded(true);
+    } else {
+      setLoaded(false);
+    }
+  }, [src]);
+
+  const showPreview = !!previewUrl && previewUrl !== src && (!loaded || failed);
+
+  return (
+    <div
+      className={`relative overflow-hidden ${className}`}
+      style={{
+        background: `linear-gradient(145deg, ${rgbCss(mixRgb(tint, { r: 255, g: 255, b: 255 }, 0.08), 0.55)}, ${rgbCss(mixRgb(tint, { r: 0, g: 0, b: 0 }, 0.45), 0.85)})`,
+      }}
+    >
+      {!src && !previewUrl && (
+        <div className="absolute inset-0 flex items-center justify-center text-white/35">
+          <Icon name="music" size={44} />
+        </div>
+      )}
+      {showPreview && (
+        <img
+          src={previewUrl}
+          alt=""
+          loading="eager"
+          decoding="sync"
+          draggable={false}
+          className="absolute inset-0 size-full scale-[1.02] object-cover blur-[2px]"
+        />
+      )}
+      {src && !failed && (
+        <img
+          ref={imgRef}
+          src={src}
+          alt={alt}
+          loading="eager"
+          fetchPriority="high"
+          decoding={loaded ? "sync" : "async"}
+          draggable={false}
+          onLoad={() => {
+            markCoverLoaded(src);
+            setLoaded(true);
+          }}
+          onError={() => setFailed(true)}
+          className={`absolute inset-0 size-full object-cover ${loaded ? "opacity-100" : "opacity-0"} ${
+            showPreview ? "transition-opacity duration-200 ease-out" : "transition-opacity duration-220 ease-out"
+          }`}
+        />
+      )}
+    </div>
+  );
+}
+
+interface OutgoingCover {
+  id: number;
+  coverUrl?: string;
+  previewUrl?: string;
+  title: string;
+  tint: RGB;
+  dir: number;
+  exiting: boolean;
+}
 
 export function TactileCover({
   trackKey,
   trackIndex,
   coverUrl,
+  previewUrl,
   title,
   artist,
   playing,
@@ -30,6 +133,7 @@ export function TactileCover({
   trackKey: string;
   trackIndex: number;
   coverUrl?: string;
+  previewUrl?: string;
   title: string;
   artist: string;
   playing: boolean;
@@ -46,22 +150,88 @@ export function TactileCover({
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [enterOffset, setEnterOffset] = useState(0);
+  const [outgoing, setOutgoing] = useState<OutgoingCover | null>(null);
   const dragStartRef = useRef<{ x: number; w: number } | null>(null);
   const swipeRef = useRef<{ acc: number; timer: number | null; locked: boolean }>({ acc: 0, timer: null, locked: false });
-  const prevTrackRef = useRef<{ key: string; idx: number }>({ key: trackKey, idx: trackIndex });
+  const latestRef = useRef({ coverUrl, previewUrl, title, tint, styleMode });
+  latestRef.current = { coverUrl, previewUrl, title, tint, styleMode };
+  const prevTrackRef = useRef<{ key: string; idx: number; coverUrl?: string; previewUrl?: string; title: string; tint: RGB }>({
+    key: trackKey,
+    idx: trackIndex,
+    coverUrl,
+    previewUrl,
+    title,
+    tint,
+  });
+  const exitSeqRef = useRef(0);
 
-  // Directional spring entrance whenever the active track changes (mygo-music ui_cover.go).
-  useEffect(() => {
+  // Keep prevTrackRef's metadata fresh for the currently visible track (e.g. once cover tint resolves).
+  if (prevTrackRef.current.key === trackKey) {
+    prevTrackRef.current.coverUrl = coverUrl;
+    prevTrackRef.current.previewUrl = previewUrl;
+    prevTrackRef.current.title = title;
+    prevTrackRef.current.tint = tint;
+  }
+
+  // Dual-layer directional spring transition matching mygo-music/internal/app/ui_cover.go:
+  // useLayoutEffect guarantees outgoing starts at 0px and incoming starts at +dir*130px
+  // BEFORE the first paint (zero 1-frame jump).
+  useLayoutEffect(() => {
     const prev = prevTrackRef.current;
     if (prev.key === trackKey) return;
+    const cur = latestRef.current;
     const dir = trackIndex >= prev.idx ? 1 : -1;
-    prevTrackRef.current = { key: trackKey, idx: trackIndex };
-    setEnterOffset(dir * 110);
-    const raf = requestAnimationFrame(() => {
-      requestAnimationFrame(() => setEnterOffset(0));
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [trackKey, trackIndex]);
+    const snapshot = { ...prev };
+    prevTrackRef.current = {
+      key: trackKey,
+      idx: trackIndex,
+      coverUrl: cur.coverUrl,
+      previewUrl: cur.previewUrl,
+      title: cur.title,
+      tint: cur.tint,
+    };
+
+    const reduced =
+      typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const slideDist = reduced ? 0 : dir * 130;
+
+    let raf1 = 0;
+    let raf2 = 0;
+    let timer = 0;
+
+    if (cur.styleMode === "cover" && (snapshot.coverUrl || snapshot.previewUrl)) {
+      const id = ++exitSeqRef.current;
+      setOutgoing({
+        id,
+        coverUrl: snapshot.coverUrl,
+        previewUrl: snapshot.previewUrl,
+        title: snapshot.title,
+        tint: snapshot.tint,
+        dir: reduced ? 0 : dir,
+        exiting: false,
+      });
+      setEnterOffset(slideDist);
+      raf1 = requestAnimationFrame(() => {
+        setOutgoing((o) => (o && o.id === id ? { ...o, exiting: true } : o));
+        raf2 = requestAnimationFrame(() => setEnterOffset(0));
+      });
+      timer = window.setTimeout(() => {
+        setOutgoing((o) => (o && o.id === id ? null : o));
+      }, 480);
+    } else {
+      setOutgoing(null);
+      setEnterOffset(slideDist);
+      raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => setEnterOffset(0));
+      });
+    }
+
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [trackIndex, trackKey]);
 
   useEffect(() => {
     return () => {
@@ -153,61 +323,96 @@ export function TactileCover({
   const effectiveScale = entering ? breatheScale * 0.92 : breatheScale;
 
   return (
-    <div
-      ref={boxRef}
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => {
-        setHovered(false);
-        setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 });
-      }}
-      onPointerMove={handlePointerMove}
-      onPointerDown={handlePointerDown}
-      onPointerUp={finishDrag}
-      onPointerCancel={finishDrag}
-      onWheel={handleWheel}
-      style={{
-        transform: `translate3d(${totalX}px, 0, 0) perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${effectiveScale})`,
-        opacity: dragFade,
-        transition:
-          dragging || entering
-            ? "none"
-            : "transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms ease",
-      }}
-      className="relative aspect-square w-full cursor-grab select-none touch-none active:cursor-grabbing"
-    >
-      {styleMode === "vinyl" ? (
-        <VinylDeck
-          coverUrl={coverUrl}
-          title={title}
-          playing={playing}
-          positionMs={positionMs}
-          progress={progress}
-          tint={tint}
-        />
-      ) : styleMode === "cassette" ? (
-        <CassetteDeck
-          coverUrl={coverUrl}
-          title={title}
-          artist={artist}
-          playing={playing}
-          positionMs={positionMs}
-          progress={progress}
-          tint={tint}
-        />
-      ) : (
-        <div className="relative size-full overflow-hidden rounded-[14px] shadow-[0_30px_60px_-12px_rgba(0,0,0,0.58)]">
-          <Artwork key={coverUrl ?? trackKey} src={coverUrl} alt={title} icon="music" className="size-full rounded-[14px]" />
-          {/* Specular pointer glare following the cursor */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-300"
-            style={{
-              opacity: hovered && !dragging ? 1 : 0,
-              background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 36%, rgba(255,255,255,0) 68%)`,
-            }}
+    <div className="relative aspect-square w-full">
+      {/* Outgoing cover sliding away cleanly during track switch (mygo-music ChildExit) */}
+      {styleMode === "cover" && outgoing && (
+        <div
+          aria-hidden
+          style={{
+            transform: outgoing.exiting
+              ? `translate3d(${-outgoing.dir * 130}px, 0, 0) scale(${breatheScale * 0.91})`
+              : `translate3d(0, 0, 0) scale(${breatheScale})`,
+            opacity: outgoing.exiting ? 0 : 1,
+            transition:
+              "transform 460ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease-out",
+          }}
+          className="pointer-events-none absolute inset-0 overflow-hidden rounded-[14px] shadow-[0_30px_60px_-12px_rgba(0,0,0,0.58)]"
+        >
+          <SmoothCoverImage
+            src={outgoing.coverUrl}
+            previewUrl={outgoing.previewUrl}
+            alt=""
+            tint={outgoing.tint}
+            className="size-full rounded-[14px]"
           />
         </div>
       )}
+
+      <div
+        ref={boxRef}
+        onPointerEnter={() => setHovered(true)}
+        onPointerLeave={() => {
+          setHovered(false);
+          setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 });
+        }}
+        onPointerMove={handlePointerMove}
+        onPointerDown={handlePointerDown}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+        onWheel={handleWheel}
+        style={{
+          transform: `translate3d(${totalX}px, 0, 0) perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${effectiveScale})`,
+          opacity: dragFade,
+          transition:
+            dragging || entering
+              ? "none"
+              : "transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms ease",
+        }}
+        className="relative size-full cursor-grab select-none touch-none active:cursor-grabbing"
+      >
+        {styleMode === "vinyl" ? (
+          <VinylDeck
+            coverUrl={coverUrl}
+            previewUrl={previewUrl}
+            title={title}
+            playing={playing}
+            positionMs={positionMs}
+            progress={progress}
+            tint={tint}
+          />
+        ) : styleMode === "cassette" ? (
+          <CassetteDeck
+            coverUrl={coverUrl}
+            previewUrl={previewUrl}
+            title={title}
+            artist={artist}
+            playing={playing}
+            positionMs={positionMs}
+            progress={progress}
+            tint={tint}
+          />
+        ) : (
+          <div className="relative size-full overflow-hidden rounded-[14px] shadow-[0_30px_60px_-12px_rgba(0,0,0,0.58)]">
+            <SmoothCoverImage
+              key={trackKey}
+              src={coverUrl}
+              previewUrl={previewUrl}
+              alt={title}
+              tint={tint}
+              className="size-full rounded-[14px]"
+            />
+            {/* Specular pointer glare following the cursor */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-300"
+              style={{
+                opacity: hovered && !dragging ? 1 : 0,
+                background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 36%, rgba(255,255,255,0) 68%)`,
+              }}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -218,6 +423,7 @@ export function TactileCover({
  */
 function VinylDeck({
   coverUrl,
+  previewUrl,
   title,
   playing,
   positionMs,
@@ -225,6 +431,7 @@ function VinylDeck({
   tint,
 }: {
   coverUrl?: string;
+  previewUrl?: string;
   title: string;
   playing: boolean;
   positionMs: number;
@@ -318,8 +525,14 @@ function VinylDeck({
             className="relative size-[40%] overflow-hidden rounded-full border-2 border-black/65 shadow-inner"
             style={{ backgroundColor: rgbCss(tint) }}
           >
-            {coverUrl ? (
-              <img src={coverUrl} alt={title} className="size-full object-cover" />
+            {coverUrl || previewUrl ? (
+              <SmoothCoverImage
+                src={coverUrl}
+                previewUrl={previewUrl}
+                alt={title}
+                tint={tint}
+                className="size-full rounded-full"
+              />
             ) : (
               <div className="absolute inset-x-0 top-[42%] h-[16%] bg-white/25" />
             )}
@@ -379,6 +592,7 @@ function VinylDeck({
  */
 function CassetteDeck({
   coverUrl,
+  previewUrl,
   title,
   artist,
   playing,
@@ -387,6 +601,7 @@ function CassetteDeck({
   tint,
 }: {
   coverUrl?: string;
+  previewUrl?: string;
   title: string;
   artist: string;
   playing: boolean;
@@ -437,7 +652,15 @@ function CassetteDeck({
               className="size-10 shrink-0 overflow-hidden rounded-[3px] border border-black/25 shadow-sm"
               style={{ backgroundColor: rgbCss(tint) }}
             >
-              {coverUrl && <img src={coverUrl} alt={title} className="size-full object-cover" />}
+              {(coverUrl || previewUrl) && (
+                <SmoothCoverImage
+                  src={coverUrl}
+                  previewUrl={previewUrl}
+                  alt={title}
+                  tint={tint}
+                  className="size-full"
+                />
+              )}
             </div>
 
             {/* Transparent center tape window */}

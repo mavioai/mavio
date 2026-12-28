@@ -51,6 +51,7 @@ import { discoverLanguage, t } from "../i18n.ts";
 import { audioQualityBitrate, prefs, setMusicPrefs, usePrefs } from "../prefs.ts";
 import { AccountLoginSheet } from "../screens/music-accounts.tsx";
 import { EQ_PRESETS, MusicAudioEngine } from "./audio-engine.ts";
+import { preloadCover } from "./cover-cache.ts";
 import { FullPlayer } from "./full-player.tsx";
 import { MiniPlayer } from "./mini-player.tsx";
 import { QueueDrawer } from "./queue-drawer.tsx";
@@ -1127,6 +1128,31 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       window.clearTimeout(timer);
     };
   }, [clockStore, index, musicPrefs.audioQuality, playing, queue, repeat, resolving, server, shuffle, servers]);
+
+  // Preload covers for the current track and nearby queue neighbors (+3 / -2)
+  // at both 160px (mini-player / tint / progressive preview) and 800px (full
+  // player) so switching tracks renders artwork on Frame 1 with zero blank flash.
+  useEffect(() => {
+    if (!server || queue.length === 0 || index < 0) return;
+    const offsets = [0, 1, 2, -1, 3, -2];
+    const seen = new Set<number>();
+    for (const off of offsets) {
+      let idx = index + off;
+      if (idx < 0 || idx >= queue.length) {
+        if (repeat === RepeatMode.ALL && queue.length > 1) {
+          idx = ((idx % queue.length) + queue.length) % queue.length;
+        } else {
+          continue;
+        }
+      }
+      if (seen.has(idx)) continue;
+      seen.add(idx);
+      const item = queue[idx];
+      if (!item) continue;
+      preloadCover(coverUrlFor(item, 800));
+      preloadCover(coverUrlFor(item, 160));
+    }
+  }, [coverUrlFor, index, queue, repeat, server]);
 
   // Pause background music if the user enters the video player screen.
   useEffect(() => {

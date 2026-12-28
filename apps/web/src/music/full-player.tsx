@@ -496,6 +496,7 @@ export function FullPlayer() {
               trackKey={current.id}
               trackIndex={index}
               coverUrl={coverUrl}
+              previewUrl={tintCoverUrl}
               title={current.name}
               artist={artists}
               playing={playing}
