@@ -58,15 +58,26 @@ type config struct {
 	PreferredQuality string `json:"preferred_quality"`
 }
 
+type neteaseLikedCache struct {
+	uid string
+	ids []string
+	set map[string]struct{}
+	at  time.Time
+}
+
 type plugin struct {
 	mu         sync.RWMutex
 	cfg        config
 	httpClient *http.Client
+	deviceID   string
+	nmtid      string
+	likedCache *neteaseLikedCache
 }
 
 func newPlugin() *plugin {
 	return &plugin{
-		cfg: config{APIBase: defaultAPIBase, PreferredQuality: "exhigh"},
+		cfg:      config{APIBase: defaultAPIBase, PreferredQuality: "exhigh"},
+		deviceID: generateNeteaseDeviceID(),
 	}
 }
 
@@ -165,6 +176,19 @@ type neteaseSong struct {
 		Name   string `json:"name"`
 		PicURL string `json:"picUrl"`
 	} `json:"al"`
+	Fee       int `json:"fee"`
+	Privilege *struct {
+		ID int64 `json:"id"`
+		ST int   `json:"st"`
+		PL int   `json:"pl"`
+	} `json:"privilege,omitempty"`
+}
+
+func (s neteaseSong) isUnavailable() bool {
+	if s.Privilege != nil {
+		return s.Privilege.ST < 0 || s.Privilege.PL <= 0
+	}
+	return false
 }
 
 func (s neteaseSong) artistNames() []string {
@@ -210,9 +234,13 @@ func (p *plugin) searchSongs(ctx context.Context, query string, limit int) ([]ne
 	params.Set("s", query)
 	params.Set("type", "1")
 	params.Set("limit", strconv.Itoa(limit))
-	raw, err := p.doGet(ctx, "/api/search/get/web?"+params.Encode())
+	params.Set("total", "true")
+	raw, err := p.doGet(ctx, "/api/cloudsearch/pc?"+params.Encode())
 	if err != nil {
-		return nil, err
+		raw, err = p.doGet(ctx, "/api/search/get/web?"+params.Encode())
+		if err != nil {
+			return nil, err
+		}
 	}
 	var payload struct {
 		Result struct {
@@ -468,54 +496,109 @@ func (p *plugin) SearchLyrics(ctx context.Context, req *pluginv1.SearchLyricsReq
 	return pluginv1.SearchLyricsResponse_builder{Lyrics: out}.Build(), nil
 }
 
-func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyricsRequest) (*pluginv1.DownloadLyricsResponse, error) {
-	id := strings.TrimSpace(req.GetId())
-	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, "missing song id")
-	}
-	raw, err := p.doGet(ctx, "/api/song/lyric?id="+url.QueryEscape(id)+"&lv=-1&tv=-1&rv=-1&yv=-1")
-	if err != nil {
-		return nil, err
-	}
-	var payload struct {
-		LRC struct {
-			Lyric string `json:"lyric"`
-		} `json:"lrc"`
-		YRC struct {
-			Lyric string `json:"lyric"`
-		} `json:"yrc"`
-		TLyric struct {
-			Lyric string `json:"lyric"`
-		} `json:"tlyric"`
-		RomaLRC struct {
-			Lyric string `json:"lyric"`
-		} `json:"romalrc"`
-	}
-	if err := json.Unmarshal(raw, &payload); err != nil {
-		return nil, err
-	}
+type neteaseLyricPayload struct {
+	LRC struct {
+		Lyric string `json:"lyric"`
+	} `json:"lrc"`
+	YRC struct {
+		Lyric string `json:"lyric"`
+	} `json:"yrc"`
+	TLyric struct {
+		Lyric string `json:"lyric"`
+	} `json:"tlyric"`
+	YTLRC struct {
+		Lyric string `json:"lyric"`
+	} `json:"ytlrc"`
+	RomaLRC struct {
+		Lyric string `json:"lyric"`
+	} `json:"romalrc"`
+	YRomaLRC struct {
+		Lyric string `json:"lyric"`
+	} `json:"yromalrc"`
+}
+
+func buildNeteaseLyricsResponse(payload neteaseLyricPayload, fallbackTrans string) *pluginv1.DownloadLyricsResponse {
 	lrc := strings.TrimSpace(payload.LRC.Lyric)
 	yrc := strings.TrimSpace(payload.YRC.Lyric)
 	tlyric := strings.TrimSpace(payload.TLyric.Lyric)
+	if tlyric == "" {
+		tlyric = fallbackTrans
+	}
+	ytlrc := strings.TrimSpace(payload.YTLRC.Lyric)
 	romalrc := strings.TrimSpace(payload.RomaLRC.Lyric)
+	yromalrc := strings.TrimSpace(payload.YRomaLRC.Lyric)
 
 	content := lrc
 	format := "lrc"
+	translation := tlyric
+	romanization := romalrc
 	if yrc != "" && strings.Contains(yrc, "(") && strings.Contains(yrc, "[") {
 		content = yrc
 		format = "yrc"
+		if ytlrc != "" {
+			translation = ytlrc
+		}
+		if yromalrc != "" {
+			romanization = yromalrc
+		}
 	}
 	if content == "" {
-		return nil, connect.Errorf(connect.CodeNotFound, "no lyrics found for %s", id)
+		return nil
 	}
 	synced := format == "yrc" || strings.Contains(content, "[0") || strings.Contains(content, "[1") || strings.Contains(content, "[2")
 	return pluginv1.DownloadLyricsResponse_builder{
 		Content:      proto.String(content),
 		Synced:       proto.Bool(synced),
-		Translation:  proto.String(tlyric),
-		Romanization: proto.String(romalrc),
+		Translation:  proto.String(translation),
+		Romanization: proto.String(romanization),
 		Format:       proto.String(format),
-	}.Build(), nil
+	}.Build()
+}
+
+func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyricsRequest) (*pluginv1.DownloadLyricsResponse, error) {
+	id := strings.TrimSpace(req.GetId())
+	if id == "" {
+		return nil, connect.NewError(connect.CodeInvalidArgument, "missing song id")
+	}
+
+	// 1. Desktop EAPI /api/song/lyric/v1 is the only endpoint that returns
+	// word-timed YRC + YTLRC lyrics (especially when signed in).
+	var desktopFallbackTrans string
+	if p.resolvedCookie(ctx) != "" {
+		if raw, err := p.postEAPI(ctx, "/api/song/lyric/v1", map[string]any{
+			"id":  id,
+			"cp":  false,
+			"tv":  0,
+			"lv":  0,
+			"rv":  0,
+			"kv":  0,
+			"yv":  0,
+			"ytv": 0,
+			"yrv": 0,
+		}, false); err == nil {
+			var desktop neteaseLyricPayload
+			if json.Unmarshal(raw, &desktop) == nil {
+				desktopFallbackTrans = strings.TrimSpace(desktop.TLyric.Lyric)
+				if res := buildNeteaseLyricsResponse(desktop, ""); res != nil {
+					return res, nil
+				}
+			}
+		}
+	}
+
+	// 2. Web /api/song/lyric fallback (works anonymously and in mocks).
+	raw, err := p.doGet(ctx, "/api/song/lyric?id="+url.QueryEscape(id)+"&lv=-1&tv=-1&rv=-1&yv=-1")
+	if err != nil {
+		return nil, err
+	}
+	var payload neteaseLyricPayload
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return nil, err
+	}
+	if res := buildNeteaseLyricsResponse(payload, desktopFallbackTrans); res != nil {
+		return res, nil
+	}
+	return nil, connect.Errorf(connect.CodeNotFound, "no lyrics found for %s", id)
 }
 
 // ============================================================================
@@ -530,30 +613,19 @@ func (p *plugin) GetMediaSources(ctx context.Context, req *pluginv1.GetMediaSour
 	if id == "" {
 		return &pluginv1.GetMediaSourcesResponse{}, nil
 	}
-	raw, err := p.doGet(ctx, "/api/song/enhance/player/url?ids=["+url.QueryEscape(id)+"]&br=320000")
-	if err != nil {
+	st, err := p.GetMusicStream(ctx, pluginv1.GetMusicStreamRequest_builder{
+		TrackId: proto.String(id),
+	}.Build())
+	if err != nil || st.GetUrl() == "" {
 		return &pluginv1.GetMediaSourcesResponse{}, nil
 	}
-	var payload struct {
-		Data []struct {
-			ID  int64  `json:"id"`
-			URL string `json:"url"`
-			BR  int    `json:"br"`
-		} `json:"data"`
-	}
-	if err := json.Unmarshal(raw, &payload); err != nil {
-		return &pluginv1.GetMediaSourcesResponse{}, nil
-	}
-	var sources []*pluginv1.RemoteMediaSource
-	for _, d := range payload.Data {
-		if d.URL == "" {
-			continue
-		}
-		sources = append(sources, pluginv1.RemoteMediaSource_builder{
-			Id:   proto.String("netease-" + strconv.FormatInt(d.ID, 10)),
-			Name: proto.String(fmt.Sprintf("NetEase %dkbps", d.BR/1000)),
-			Url:  proto.String(d.URL),
-		}.Build())
-	}
-	return pluginv1.GetMediaSourcesResponse_builder{Sources: sources}.Build(), nil
+	return pluginv1.GetMediaSourcesResponse_builder{
+		Sources: []*pluginv1.RemoteMediaSource{
+			pluginv1.RemoteMediaSource_builder{
+				Id:   proto.String("netease-" + id),
+				Name: proto.String(st.GetSourceName()),
+				Url:  proto.String(st.GetUrl()),
+			}.Build(),
+		},
+	}.Build(), nil
 }

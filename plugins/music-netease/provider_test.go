@@ -138,3 +138,45 @@ func TestNetEaseDownloadLyricsReturnsYRCAndTranslation(t *testing.T) {
 		t.Fatalf("got romanization = %q, want ha luo", dl.GetRomanization())
 	}
 }
+
+func TestNetEaseEAPIStreamRejectsTrialAndFetchesDesktopYRC(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/eapi/song/lyric/v1":
+			_, _ = w.Write([]byte(`{
+				"code":200,
+				"lrc":{"lyric":"[00:01.00]天青色"},
+				"yrc":{"lyric":"[1000,2000](1000,600,0)天(1600,600,0)青(2200,800,0)色"},
+				"ytlrc":{"lyric":"[00:01.00]Sky blue"}
+			}`))
+		case "/eapi/song/enhance/player/url/v1":
+			_, _ = w.Write([]byte(`{
+				"code":200,
+				"data":[{"id":101,"code":200,"url":"https://m7.music.126.net/trial.mp3","br":128000,"type":"mp3","freeTrialInfo":{"start":0,"end":30}}]
+			}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	p := newPlugin()
+	p.httpClient = srv.Client()
+	p.cfg.APIBase = srv.URL
+	p.cfg.Cookie = "MUSIC_U=vip-token-test"
+
+	dl, err := p.DownloadLyrics(t.Context(), pluginv1.DownloadLyricsRequest_builder{Id: proto.String("101")}.Build())
+	if err != nil {
+		t.Fatalf("DownloadLyrics EAPI err=%v", err)
+	}
+	if got, want := dl.GetFormat(), "yrc"; got != want {
+		t.Fatalf("got format = %q, want %q", got, want)
+	}
+	if got, want := dl.GetTranslation(), "[00:01.00]Sky blue"; got != want {
+		t.Fatalf("got translation = %q, want %q", got, want)
+	}
+
+	if _, err := p.GetMusicStream(t.Context(), pluginv1.GetMusicStreamRequest_builder{TrackId: proto.String("101")}.Build()); err == nil {
+		t.Fatal("expected trial preview stream to be rejected, got nil error")
+	}
+}
