@@ -244,6 +244,10 @@ export class MusicAudioEngine {
     });
     el.addEventListener("pause", () => {
       if (!this.isLiveDeck(idx, deck)) return;
+      // A queued pause task from prepareTrackSwitch() can fire on the next
+      // macrotask after loadTrack() already called play() synchronously (e.g.
+      // on a prefetch hit). Ignore it if playback has already resumed.
+      if (!el.paused) return;
       this.emitBuffer(idx, deck, false);
       this.callbacks.onPlayState(false);
       this.stopTick();

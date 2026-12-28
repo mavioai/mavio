@@ -73,11 +73,51 @@ type cachedPluginCaps struct {
 
 type musicStreamGrant struct {
 	userKey   string
+	pluginID  string
 	targetURL string
 	userAgent string
 	headers   map[string]string
 	buffer    *musicStreamBuffer
 	expiresAt time.Time
+}
+
+type streamPluginContextKey struct{}
+
+func withStreamPlugin(ctx context.Context, pluginID string) context.Context {
+	if pluginID == "" {
+		return ctx
+	}
+	return context.WithValue(ctx, streamPluginContextKey{}, pluginID)
+}
+
+// StreamPluginFromRequest returns the music plugin ID associated with an
+// upstream audio stream request, or "" if none was set.
+func StreamPluginFromRequest(r *http.Request) string {
+	if r == nil {
+		return ""
+	}
+	pid, _ := r.Context().Value(streamPluginContextKey{}).(string)
+	return pid
+}
+
+type musicStreamTransport struct {
+	base     http.RoundTripper
+	mu       sync.RWMutex
+	useProxy func(ctx context.Context, pluginID string) bool
+	proxyRT  http.RoundTripper
+}
+
+func (t *musicStreamTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	t.mu.RLock()
+	useProxy := t.useProxy
+	proxyRT := t.proxyRT
+	t.mu.RUnlock()
+	if proxyRT != nil && useProxy != nil {
+		if pid := StreamPluginFromRequest(r); pid != "" && useProxy(r.Context(), pid) {
+			return proxyRT.RoundTrip(r)
+		}
+	}
+	return t.base.RoundTrip(r)
 }
 
 // MusicDiscoverService implements mavio.music.v1.MusicDiscoverService and
@@ -86,6 +126,7 @@ type MusicDiscoverService struct {
 	plugins    func() []MusicDiscoverPlugin
 	store      core.Store
 	httpClient *http.Client
+	streamRT   *musicStreamTransport
 	now        func() time.Time
 
 	mu                sync.Mutex
@@ -122,11 +163,13 @@ func NewMusicDiscoverService(plugins func() []MusicDiscoverPlugin, store ...core
 	if len(store) > 0 {
 		st = store[0]
 	}
+	streamRT := &musicStreamTransport{base: transport}
 	return &MusicDiscoverService{
-		plugins: plugins,
-		store:   st,
+		plugins:  plugins,
+		store:    st,
+		streamRT: streamRT,
 		httpClient: &http.Client{
-			Transport: transport,
+			Transport: streamRT,
 			// Strip sensitive headers whenever an upstream redirect crosses hosts.
 			CheckRedirect: func(req *http.Request, via []*http.Request) error {
 				if len(via) >= 10 {
@@ -151,6 +194,19 @@ func NewMusicDiscoverService(plugins func() []MusicDiscoverPlugin, store ...core
 		prefetchUserSeq:   make(map[string]uint64),
 		caps:              make(map[string]cachedPluginCaps),
 	}
+}
+
+// SetProxyTransport routes upstream audio fetches for plugins configured with a
+// proxy through proxyRT so IP-locked stream URLs (e.g. YouTube googlevideo.com)
+// leave from the same egress IP as the plugin that resolved them.
+func (s *MusicDiscoverService) SetProxyTransport(useProxy func(ctx context.Context, pluginID string) bool, proxyRT http.RoundTripper) {
+	if s.streamRT == nil {
+		return
+	}
+	s.streamRT.mu.Lock()
+	s.streamRT.useProxy = useProxy
+	s.streamRT.proxyRT = proxyRT
+	s.streamRT.mu.Unlock()
 }
 
 // SetCacheDir enables the persistent LRU audio stream cache (modeled on
@@ -1169,7 +1225,7 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 		}
 	} else {
 		g.Go(func() error {
-			u, name, qual, br, hdrs := s.resolveStreamURL(ctx, pluginID, extKey, extID, title, artist, quality)
+			u, name, qual, br, hdrs := s.resolveStreamURL(ctx, pluginID, extKey, extID, title, artist, quality, false)
 			stream = resolvedStream{url: u, sourceName: name, quality: qual, bitrateKbps: br, headers: hdrs}
 			return nil
 		})
@@ -1218,7 +1274,7 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 	}
 	var streamPath string
 	if stream.reusedBuf != nil {
-		token := s.registerBufferGrant(userKey, isPrefetch, reqSeq, stream.reusedBuf, "", nil)
+		token := s.registerBufferGrant(userKey, pluginID, isPrefetch, reqSeq, stream.reusedBuf, "", nil)
 		streamPath = MusicStreamPrefix + token
 	} else if stream.url != "" {
 		metaSeed := cachedMusicMeta{
@@ -1226,7 +1282,25 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 			Quality:     stream.quality,
 			BitrateKbps: stream.bitrateKbps,
 		}
-		token := s.mintGrant(ctx, userKey, isPrefetch, reqSeq, cacheKey, metaSeed, stream.url, stream.headers)
+		refreshFn := func(rctx context.Context) (string, map[string]string, bool) {
+			u, _, _, _, hdrs := s.resolveStreamURL(rctx, pluginID, extKey, extID, title, artist, quality, true)
+			if u == "" {
+				return "", nil, false
+			}
+			merged := s.headersForStreamURL(rctx, u)
+			if len(hdrs) > 0 {
+				if merged == nil {
+					merged = make(map[string]string, len(hdrs))
+				}
+				for k, v := range hdrs {
+					if k != "" && v != "" {
+						merged[k] = v
+					}
+				}
+			}
+			return u, merged, true
+		}
+		token := s.mintGrant(ctx, userKey, pluginID, isPrefetch, reqSeq, cacheKey, metaSeed, stream.url, stream.headers, refreshFn)
 		streamPath = MusicStreamPrefix + token
 	}
 	return musicv1.ResolveOnlineTrackResponse_builder{
@@ -1239,11 +1313,16 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 	}.Build(), nil
 }
 
-func (s *MusicDiscoverService) resolveStreamURL(ctx context.Context, pluginID, extKey, extID, title, artist, quality string) (string, string, string, int32, map[string]string) {
+func (s *MusicDiscoverService) resolveStreamURL(ctx context.Context, pluginID, extKey, extID, title, artist, quality string, refresh bool) (string, string, string, int32, map[string]string) {
 	// 1. Prefer the owning plugin's quality-aware GetMusicStream if available.
 	if pl, ok := s.findPlugin(pluginID); ok {
 		if pl.Platform != nil && extID != "" {
 			pctx, cancel := context.WithTimeout(ctx, musicPluginCallTimeout)
+			if refresh {
+				var ci *connect.CallInfo
+				pctx, ci = connect.NewClientContext(pctx)
+				ci.RequestHeader().Set("X-Mavio-Refresh-Stream", "1")
+			}
 			resp, err := pl.Platform.GetMusicStream(pctx, pluginv1.GetMusicStreamRequest_builder{
 				TrackId: proto.String(extID),
 				Quality: proto.String(quality),
@@ -1500,12 +1579,33 @@ func normalizeLyricsTitle(s string) string {
 	return b.String()
 }
 
+func splitArtistNames(raw string) []string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return nil
+	}
+	replacer := strings.NewReplacer(" / ", "\n", " & ", "\n", "、", "\n", ", ", "\n")
+	parts := strings.Split(replacer.Replace(raw), "\n")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
 func pickLyricsCandidate(cands []*pluginv1.RemoteLyrics, wantTitle, wantArtist string) *pluginv1.RemoteLyrics {
 	if len(cands) == 0 {
 		return nil
 	}
 	normTitle := normalizeLyricsTitle(wantTitle)
-	normArtist := normalizeLyricsTitle(wantArtist)
+	var normArtists []string
+	for _, a := range splitArtistNames(wantArtist) {
+		if na := normalizeLyricsTitle(a); na != "" {
+			normArtists = append(normArtists, na)
+		}
+	}
 	bestIdx := -1
 	bestScore := -1
 	for i, c := range cands {
@@ -1521,13 +1621,25 @@ func pickLyricsCandidate(cands []*pluginv1.RemoteLyrics, wantTitle, wantArtist s
 		if c.GetSynced() {
 			sc += 20
 		}
-		if normArtist != "" {
+		if len(normArtists) > 0 {
+			matchedArtist := false
 			for _, a := range c.GetArtists() {
 				na := normalizeLyricsTitle(a)
-				if na != "" && (strings.Contains(na, normArtist) || strings.Contains(normArtist, na)) {
-					sc += 15
+				if na == "" {
+					continue
+				}
+				for _, wantA := range normArtists {
+					if strings.Contains(na, wantA) || strings.Contains(wantA, na) {
+						matchedArtist = true
+						break
+					}
+				}
+				if matchedArtist {
 					break
 				}
+			}
+			if matchedArtist {
+				sc += 15
 			}
 		}
 		if sc > bestScore {
@@ -1563,10 +1675,7 @@ func (s *MusicDiscoverService) resolveLyrics(ctx context.Context, pluginID, extI
 	}
 
 	if title != "" {
-		var artists []string
-		if artist != "" {
-			artists = []string{artist}
-		}
+		artists := splitArtistNames(artist)
 		for _, pl := range s.allPlugins() {
 			if pl.Lyrics == nil || pl.ID == pluginID {
 				continue
@@ -1603,7 +1712,10 @@ func (s *MusicDiscoverService) resolveLyrics(ctx context.Context, pluginID, extI
 	ch := make(chan candidate, len(tasks))
 	for _, fn := range tasks {
 		go func(run func(context.Context) candidate) {
-			pctx, cancel := context.WithTimeout(ctx, musicLyricsPerPluginTimeout)
+			// Decouple each plugin's timeout from early-return cancellation of
+			// ctx so winning the race does not abort WASM plugins mid-call and
+			// force wazero to tear down & re-instantiate their modules.
+			pctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), musicLyricsPerPluginTimeout)
 			defer cancel()
 			ch <- run(pctx)
 		}(fn)
@@ -1828,12 +1940,14 @@ func (s *MusicDiscoverService) isStaleSeqLocked(userKey string, isPrefetch bool,
 func (s *MusicDiscoverService) mintGrant(
 	ctx context.Context,
 	userKey string,
+	pluginID string,
 	isPrefetch bool,
 	reqSeq uint64,
 	cacheKey string,
 	metaSeed cachedMusicMeta,
 	targetURL string,
 	extraHeaders map[string]string,
+	refreshFn func(context.Context) (string, map[string]string, bool),
 ) string {
 	mergedHeaders := s.headersForStreamURL(ctx, targetURL)
 	if len(extraHeaders) > 0 {
@@ -1872,6 +1986,8 @@ func (s *MusicDiscoverService) mintGrant(
 			s.mu.Unlock()
 		},
 	)
+	buf.SetPlugin(pluginID)
+	buf.SetRefresh(refreshFn)
 	if !stale {
 		if cacheKey != "" {
 			s.mu.Lock()
@@ -1882,11 +1998,12 @@ func (s *MusicDiscoverService) mintGrant(
 		// buffered by the time the browser opens /music/stream/<token>.
 		buf.Start()
 	}
-	return s.registerBufferGrant(userKey, isPrefetch, reqSeq, buf, targetURL, mergedHeaders)
+	return s.registerBufferGrant(userKey, pluginID, isPrefetch, reqSeq, buf, targetURL, mergedHeaders)
 }
 
 func (s *MusicDiscoverService) registerBufferGrant(
 	userKey string,
+	pluginID string,
 	isPrefetch bool,
 	reqSeq uint64,
 	buf *musicStreamBuffer,
@@ -1900,6 +2017,7 @@ func (s *MusicDiscoverService) registerBufferGrant(
 	now := s.now()
 	grant := musicStreamGrant{
 		userKey:   userKey,
+		pluginID:  pluginID,
 		targetURL: targetURL,
 		userAgent: musicDefaultProxyUA,
 		headers:   mergedHeaders,
@@ -2063,7 +2181,17 @@ func (s *MusicDiscoverService) StreamHandler() http.Handler {
 		if grant.buffer != nil && grant.buffer.ServeHTTP(w, r) {
 			return
 		}
-		upReq, err := http.NewRequestWithContext(r.Context(), r.Method, grant.targetURL, nil)
+		targetURL := grant.targetURL
+		reqHeaders := grant.headers
+		if grant.buffer != nil {
+			if u, hdrs := grant.buffer.Target(); u != "" {
+				targetURL = u
+				if len(hdrs) > 0 {
+					reqHeaders = hdrs
+				}
+			}
+		}
+		upReq, err := http.NewRequestWithContext(withStreamPlugin(r.Context(), grant.pluginID), r.Method, targetURL, nil)
 		if err != nil {
 			http.Error(w, "invalid stream url", http.StatusBadGateway)
 			return
@@ -2074,7 +2202,7 @@ func (s *MusicDiscoverService) StreamHandler() http.Handler {
 		if grant.userAgent != "" {
 			upReq.Header.Set("User-Agent", grant.userAgent)
 		}
-		for k, v := range grant.headers {
+		for k, v := range reqHeaders {
 			if k != "" && v != "" {
 				upReq.Header.Set(k, v)
 			}

@@ -72,6 +72,7 @@ type plugin struct {
 	bgutilOverride string
 	betterLyricsEP string
 	visitorData    string
+	visitorAt      time.Time
 	streamCache    map[string]ytCachedStream
 	likedSet       map[string]struct{}
 	likedAt        time.Time
@@ -341,7 +342,7 @@ func (p *plugin) FetchList(ctx context.Context, req *pluginv1.FetchListRequest) 
 }
 
 func (p *plugin) resolveDirectAudioURL(ctx context.Context, videoID string) (string, error) {
-	if direct, err := p.resolveVisionOSStream(ctx, videoID); err == nil && direct.url != "" {
+	if direct, err := p.resolveVisionOSStream(ctx, videoID, false); err == nil && direct.url != "" {
 		return direct.url, nil
 	}
 	return p.resolveYtDlpFallback(ctx, videoID)

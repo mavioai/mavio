@@ -36,7 +36,7 @@ func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabil
 				pluginv1.MusicHeaderRule_builder{
 					Hosts:   []string{"*.googlevideo.com", "googlevideo.com"},
 					Kinds:   []string{"audio"},
-					Headers: map[string]string{"User-Agent": ytWebUA},
+					Headers: map[string]string{"User-Agent": ytVisionUA},
 				}.Build(),
 			},
 		}.Build(),
@@ -677,19 +677,23 @@ func (p *plugin) GetMusicStream(ctx context.Context, req *pluginv1.GetMusicStrea
 	if vid == "" {
 		return nil, connect.NewError(connect.CodeInvalidArgument, "missing track_id")
 	}
+	forceRefresh := false
+	if ci, ok := connect.CallInfoForServerContext(ctx); ok {
+		forceRefresh = strings.TrimSpace(ci.RequestHeader().Get("X-Mavio-Refresh-Stream")) == "1"
+	}
 	p.mu.Lock()
 	p.lastPlayed = vid
 	p.mu.Unlock()
 
 	// 1. Prefer direct VISIONOS InnerTube audio URL (no yt-dlp subprocess needed).
-	if direct, err := p.resolveVisionOSStream(ctx, vid); err == nil && direct.url != "" {
+	if direct, err := p.resolveVisionOSStream(ctx, vid, forceRefresh); err == nil && direct.url != "" {
 		return pluginv1.GetMusicStreamResponse_builder{
 			Url:         proto.String(direct.url),
 			Format:      proto.String(direct.format),
 			Quality:     proto.String("high"),
 			BitrateKbps: proto.Int32(direct.bitrate),
 			SourceName:  proto.String("YouTube Music"),
-			Headers:     map[string]string{"User-Agent": ytWebUA},
+			Headers:     map[string]string{"User-Agent": ytVisionUA},
 		}.Build(), nil
 	}
 

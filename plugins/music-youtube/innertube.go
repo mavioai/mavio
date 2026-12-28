@@ -693,11 +693,14 @@ type ytCachedStream struct {
 	at      time.Time
 }
 
+const ytVisitorTTL = 25 * time.Minute
+
 func (p *plugin) getVisitorData(ctx context.Context) (string, error) {
 	p.mu.RLock()
 	vd := p.visitorData
+	fresh := vd != "" && time.Since(p.visitorAt) < ytVisitorTTL
 	p.mu.RUnlock()
-	if vd != "" {
+	if fresh {
 		return vd, nil
 	}
 	prof := ytClientWebRemix("en")
@@ -712,6 +715,7 @@ func (p *plugin) getVisitorData(ctx context.Context) (string, error) {
 	}
 	p.mu.Lock()
 	p.visitorData = vd
+	p.visitorAt = time.Now()
 	p.mu.Unlock()
 	return vd, nil
 }
@@ -719,16 +723,25 @@ func (p *plugin) getVisitorData(ctx context.Context) (string, error) {
 func (p *plugin) clearVisitorData() {
 	p.mu.Lock()
 	p.visitorData = ""
+	p.visitorAt = time.Time{}
 	p.mu.Unlock()
 }
 
-func (p *plugin) resolveVisionOSStream(ctx context.Context, videoID string) (*ytCachedStream, error) {
-	p.mu.RLock()
-	if cached, ok := p.streamCache[videoID]; ok && time.Since(cached.at) < 50*time.Minute {
+func (p *plugin) resolveVisionOSStream(ctx context.Context, videoID string, forceRefresh bool) (*ytCachedStream, error) {
+	if !forceRefresh {
+		p.mu.RLock()
+		if cached, ok := p.streamCache[videoID]; ok && time.Since(cached.at) < 50*time.Minute {
+			p.mu.RUnlock()
+			return &cached, nil
+		}
 		p.mu.RUnlock()
-		return &cached, nil
+	} else {
+		p.mu.Lock()
+		delete(p.streamCache, videoID)
+		p.visitorData = ""
+		p.visitorAt = time.Time{}
+		p.mu.Unlock()
 	}
-	p.mu.RUnlock()
 
 	vd, err := p.getVisitorData(ctx)
 	if err != nil {
@@ -779,12 +792,24 @@ func (p *plugin) resolveVisionOSStream(ctx context.Context, videoID string) (*yt
 		}
 		brF, _ := f["bitrate"].(float64)
 		br := int32(brF / 1000)
-		// Prefer audio/mp4 (m4a) on close bitrates for widest client compatibility.
+		// Prefer audio/mp4 (m4a) when within 25 kbps of the highest stream so
+		// Safari/WebKit/iOS and Chrome all play cleanly regardless of list order.
 		ext := "webm"
 		if strings.Contains(mime, "mp4") {
 			ext = "m4a"
 		}
-		if bestURL == "" || br > bestBitrate || (ext == "m4a" && bestFmt != "m4a" && br >= bestBitrate-20) {
+		better := false
+		switch {
+		case bestURL == "":
+			better = true
+		case ext == "m4a" && bestFmt != "m4a":
+			better = br >= bestBitrate-25
+		case ext != "m4a" && bestFmt == "m4a":
+			better = br > bestBitrate+25
+		default:
+			better = br > bestBitrate
+		}
+		if better {
 			bestURL = u
 			bestFmt = ext
 			bestBitrate = br
@@ -794,6 +819,7 @@ func (p *plugin) resolveVisionOSStream(ctx context.Context, videoID string) (*yt
 		p.clearVisitorData()
 		return nil, fmt.Errorf("youtube visionOS listed no direct audio formats")
 	}
+
 	entry := ytCachedStream{url: bestURL, format: bestFmt, bitrate: bestBitrate, at: time.Now()}
 	p.mu.Lock()
 	if p.streamCache == nil {

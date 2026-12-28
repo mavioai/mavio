@@ -209,7 +209,9 @@ type musicStreamBuffer struct {
 	metaSeed  cachedMusicMeta
 	onFinish  func()
 
-	cancel context.CancelFunc
+	cancel   context.CancelFunc
+	pluginID string
+	refresh  func(context.Context) (string, map[string]string, bool)
 
 	mu          sync.Mutex
 	cond        *sync.Cond
@@ -324,6 +326,29 @@ func (b *musicStreamBuffer) CancelDownload() {
 	}
 }
 
+// SetPlugin associates the owning plugin ID with this buffer so upstream
+// requests route through the same proxy as the plugin that resolved the URL.
+func (b *musicStreamBuffer) SetPlugin(pluginID string) {
+	b.mu.Lock()
+	b.pluginID = pluginID
+	b.mu.Unlock()
+}
+
+// SetRefresh registers a one-shot callback invoked when the initial upstream
+// GET returns HTTP 403 or 410 (e.g. expired or rejected signed stream URL).
+func (b *musicStreamBuffer) SetRefresh(fn func(context.Context) (string, map[string]string, bool)) {
+	b.mu.Lock()
+	b.refresh = fn
+	b.mu.Unlock()
+}
+
+// Target returns the current upstream URL and headers (reflecting any refresh).
+func (b *musicStreamBuffer) Target() (string, map[string]string) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.targetURL, b.headers
+}
+
 // Start kicks off the single background upstream download if not already started.
 func (b *musicStreamBuffer) Start() {
 	b.mu.Lock()
@@ -357,24 +382,67 @@ func (b *musicStreamBuffer) run(ctx context.Context) {
 		}
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, b.targetURL, nil)
-	if err != nil {
-		finish(err)
-		return
-	}
-	if b.userAgent != "" {
-		req.Header.Set("User-Agent", b.userAgent)
-	}
-	for k, v := range b.headers {
-		if k != "" && v != "" {
-			req.Header.Set(k, v)
+	doFetch := func() (*http.Response, error) {
+		b.mu.Lock()
+		target := b.targetURL
+		hdrs := b.headers
+		pid := b.pluginID
+		b.mu.Unlock()
+		reqCtx := withStreamPlugin(ctx, pid)
+		req, err := http.NewRequestWithContext(reqCtx, http.MethodGet, target, nil)
+		if err != nil {
+			return nil, err
 		}
+		if b.userAgent != "" {
+			req.Header.Set("User-Agent", b.userAgent)
+		}
+		for k, v := range hdrs {
+			if k != "" && v != "" {
+				req.Header.Set(k, v)
+			}
+		}
+		return b.client.Do(req)
 	}
 
-	resp, err := b.client.Do(req)
+	resp, err := doFetch()
 	if err != nil {
 		finish(err)
 		return
+	}
+
+	for attempt := range 2 {
+		if resp.StatusCode != http.StatusForbidden && resp.StatusCode != http.StatusGone {
+			break
+		}
+		b.mu.Lock()
+		refreshFn := b.refresh
+		pid := b.pluginID
+		b.mu.Unlock()
+		if refreshFn == nil {
+			break
+		}
+		origStatus := resp.StatusCode
+		_ = resp.Body.Close()
+		slog.InfoContext(ctx, "refreshing online music stream after upstream error", "plugin", pid, "status", origStatus, "attempt", attempt+1)
+		newURL, newHdrs, ok := refreshFn(ctx)
+		if !ok || newURL == "" {
+			b.mu.Lock()
+			b.statusCode = origStatus
+			b.mu.Unlock()
+			finish(fmt.Errorf("upstream status %d", origStatus))
+			return
+		}
+		b.mu.Lock()
+		b.targetURL = newURL
+		if len(newHdrs) > 0 {
+			b.headers = newHdrs
+		}
+		b.mu.Unlock()
+		resp, err = doFetch()
+		if err != nil {
+			finish(err)
+			return
+		}
 	}
 	defer resp.Body.Close()
 
@@ -642,14 +710,19 @@ func (b *musicStreamBuffer) fetchAdaptiveSpan(ctx context.Context, f *os.File, s
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, b.targetURL, nil)
+		b.mu.Lock()
+		target := b.targetURL
+		hdrs := b.headers
+		pid := b.pluginID
+		b.mu.Unlock()
+		req, err := http.NewRequestWithContext(withStreamPlugin(ctx, pid), http.MethodGet, target, nil)
 		if err != nil {
 			return err
 		}
 		if b.userAgent != "" {
 			req.Header.Set("User-Agent", b.userAgent)
 		}
-		for k, v := range b.headers {
+		for k, v := range hdrs {
 			if k != "" && v != "" {
 				req.Header.Set(k, v)
 			}
@@ -711,14 +784,19 @@ func (b *musicStreamBuffer) fetchAdaptiveSpan(ctx context.Context, f *os.File, s
 }
 
 func (b *musicStreamBuffer) streamSequentialRange(ctx context.Context, f *os.File, startFrom, total int64) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, b.targetURL, nil)
+	b.mu.Lock()
+	target := b.targetURL
+	hdrs := b.headers
+	pid := b.pluginID
+	b.mu.Unlock()
+	req, err := http.NewRequestWithContext(withStreamPlugin(ctx, pid), http.MethodGet, target, nil)
 	if err != nil {
 		return err
 	}
 	if b.userAgent != "" {
 		req.Header.Set("User-Agent", b.userAgent)
 	}
-	for k, v := range b.headers {
+	for k, v := range hdrs {
 		if k != "" && v != "" {
 			req.Header.Set(k, v)
 		}

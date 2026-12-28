@@ -940,7 +940,7 @@ function BorderlessLyricsPane({
   positionMs: number;
   onSeek: (ms: number) => void;
 }) {
-  const { server, current, onlineMeta, resolving, playing, getLivePositionMs } = useMusicPlayer();
+  const { server, current, onlineMeta, resolving, lyricsLoading, playing, getLivePositionMs } = useMusicPlayer();
   const mp = usePrefs().music;
   const isOnline = isOnlineTrackId(current?.id);
   const q = useLyrics(server!, current?.id ?? "", !!server && !!current && !isOnline);
@@ -987,7 +987,7 @@ function BorderlessLyricsPane({
     scrollReleaseTimerRef.current = window.setTimeout(() => setUserScrolling(false), 4500);
   };
 
-  if (isOnline ? resolving && !lyricsData : q.isPending) {
+  if (isOnline ? (resolving || lyricsLoading) && !lyricsData : q.isPending) {
     return (
       <div className="flex flex-1 flex-col gap-5 py-12">
         {[72, 54, 84, 48, 66].map((w, idx) => (

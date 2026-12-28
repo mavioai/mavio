@@ -931,3 +931,69 @@ func TestResolveOnlineTrackQRCWordCues(t *testing.T) {
 		t.Fatalf("line translation = %q, want %q", got, want)
 	}
 }
+
+func TestMusicStreamBufferRefreshesOn403(t *testing.T) {
+	payload := bytes.Repeat([]byte("REFRESHED-AUDIO!"), 1024)
+	cdn := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/bad":
+			http.Error(w, "forbidden", http.StatusForbidden)
+		case "/good":
+			w.Header().Set("Content-Type", "audio/mp4")
+			_, _ = w.Write(payload)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer cdn.Close()
+
+	var sawRefreshHeader atomic.Bool
+	var calls atomic.Int32
+	plat := &stagedMusicPlatform{
+		onStream: func(ctx context.Context, _ string) (string, error) {
+			if ci, ok := connect.CallInfoForClientContext(ctx); ok && ci.RequestHeader().Get("X-Mavio-Refresh-Stream") == "1" {
+				sawRefreshHeader.Store(true)
+			}
+			if calls.Add(1) == 1 {
+				return cdn.URL + "/bad", nil
+			}
+			return cdn.URL + "/good", nil
+		},
+	}
+
+	svc := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
+		return []rpc.MusicDiscoverPlugin{{
+			ID:       "dev.mavio.music-youtube",
+			Name:     "YouTube Music",
+			Platform: plat,
+		}}
+	})
+	t.Cleanup(svc.Close)
+
+	res, err := svc.ResolveOnlineTrack(authedMusicCtx(), musicv1.ResolveOnlineTrackRequest_builder{
+		PluginId:      proto.String("dev.mavio.music-youtube"),
+		ExternalIdKey: proto.String("youtube"),
+		ExternalId:    proto.String("vid123"),
+		Title:         proto.String("Test Track"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("ResolveOnlineTrack: %v", err)
+	}
+
+	mux := http.NewServeMux()
+	mux.Handle("GET "+rpc.MusicStreamPrefix+"{token}", svc.StreamHandler())
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, res.GetStreamPath(), nil))
+	if got, want := rec.Code, http.StatusOK; got != want {
+		t.Fatalf("stream status = %d, want %d", got, want)
+	}
+	if !bytes.Equal(rec.Body.Bytes(), payload) {
+		t.Fatalf("stream payload len = %d, want %d", rec.Body.Len(), len(payload))
+	}
+	if got, want := calls.Load(), int32(2); got != want {
+		t.Fatalf("GetMusicStream calls = %d, want %d", got, want)
+	}
+	if !sawRefreshHeader.Load() {
+		t.Fatalf("expected X-Mavio-Refresh-Stream: 1 header on refresh retry")
+	}
+}

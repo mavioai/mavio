@@ -618,6 +618,14 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 		return out
 	}
 	musicDiscover := rpc.NewMusicDiscoverService(musicPlugins, db)
+	musicDiscover.SetProxyTransport(
+		func(ctx context.Context, pluginID string) bool {
+			return !proxyService.Direct(ctx, rpc.PluginProxy(set.Get(), pluginID))
+		},
+		proxyService.Through(func(r *http.Request) string {
+			return rpc.PluginProxy(set.Get(), rpc.StreamPluginFromRequest(r))
+		}),
+	)
 	if cfg.CacheDir != "" {
 		musicDiscover.SetCacheDir(filepath.Join(cfg.CacheDir, "music"), 2<<30)
 	}

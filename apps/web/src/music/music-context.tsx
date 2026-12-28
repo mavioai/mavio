@@ -106,6 +106,7 @@ export interface MusicPlayerValue {
   onlineMeta: Record<string, OnlineTrackMeta>;
   activeStation: ActiveStation | undefined;
   resolving: boolean;
+  lyricsLoading: boolean;
   playing: boolean;
   shuffle: boolean;
   repeat: RepeatMode;
@@ -229,6 +230,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const [nowPlayingPane, setNowPlayingPane] = useState<NowPlayingPane>("lyrics");
   const [error, setError] = useState<string>();
   const [resolving, setResolving] = useState(false);
+  const [lyricsLoading, setLyricsLoading] = useState(false);
   const [onlineMeta, setOnlineMeta] = useState<Record<string, OnlineTrackMeta>>({});
   const onlineMetaRef = useRef<Record<string, OnlineTrackMeta>>({});
   const [activeStation, setActiveStation] = useState<ActiveStation>();
@@ -455,6 +457,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (isOnlineTrackId(track.id)) {
         const meta = onlineMetaRef.current[track.id];
         if (!meta) {
+          setLyricsLoading(false);
           setError("Online track metadata missing");
           return;
         }
@@ -464,10 +467,12 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
             handleEndedRef.current();
             return;
           }
+          setLyricsLoading(false);
           setError(t("music.unavailable"));
           return;
         }
         setResolving(true);
+        setLyricsLoading(!meta.lyrics || meta.lyrics.lines.length === 0);
         try {
           const prefQual = prefs().music.audioQuality;
           const qualityParam = prefQual === "original" ? "lossless" : prefQual === "high" ? "high" : "standard";
@@ -501,6 +506,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           setOnlineMeta((prev) => ({ ...prev, [track.id]: updated }));
 
           if (updated.localItemId && !res.streamPath) {
+            if (seq === loadSeqRef.current) setLyricsLoading(false);
             const pb = await Playback.start(
               servers,
               srv,
@@ -523,6 +529,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           if (seq === loadSeqRef.current) setResolving(false);
           startProgressPoll(streamUrl, seq);
           if (!updated.lyrics || updated.lyrics.lines.length === 0) {
+            if (seq === loadSeqRef.current) setLyricsLoading(true);
             void servers
               .client(MusicDiscoverService, srv)
               .resolveOnlineTrack(
@@ -544,7 +551,12 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
                 onlineMetaRef.current = { ...onlineMetaRef.current, [track.id]: hydrated };
                 setOnlineMeta((prev) => ({ ...prev, [track.id]: hydrated }));
               })
-              .catch(() => {});
+              .catch(() => {})
+              .finally(() => {
+                if (seq === loadSeqRef.current) setLyricsLoading(false);
+              });
+          } else if (seq === loadSeqRef.current) {
+            setLyricsLoading(false);
           }
           await engine.loadTrack(streamUrl, {
             crossfadeSec: crossfade,
@@ -553,6 +565,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         } catch (err) {
           if (ctrl.signal.aborted || seq !== loadSeqRef.current) return;
           clockStore.update({ buffering: false });
+          setLyricsLoading(false);
           setPlaying(false);
           setError(err instanceof Error ? err.message : "Failed to resolve online track");
         } finally {
@@ -562,6 +575,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       }
 
       setResolving(false);
+      setLyricsLoading(false);
       try {
         // Fetch item details (for CUE start/end) and acoustic analysis (for LUFS) in parallel.
         const [itemRes, analysisRes] = await Promise.all([
@@ -1063,6 +1077,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     }
     setQueue([]);
     setIndex(-1);
+    setLyricsLoading(false);
     clockStore.update({ positionMs: 0, durationMs: 0, bufferedRatio: 0, buffering: false });
     setDrawerTab("none");
     setViewMode("bar");
@@ -1276,6 +1291,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       onlineMeta,
       activeStation,
       resolving,
+      lyricsLoading,
       playing,
       shuffle,
       repeat,
@@ -1333,6 +1349,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       onlineMeta,
       activeStation,
       resolving,
+      lyricsLoading,
       playing,
       shuffle,
       repeat,

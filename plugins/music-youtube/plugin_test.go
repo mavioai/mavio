@@ -34,7 +34,8 @@ func TestYouTubeInnerTubeSearchAndDiscovery(t *testing.T) {
 }
 
 func TestYouTubeVisionOSStreamAndLyrics(t *testing.T) {
-	ytSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	var ytSrv *httptest.Server
+	ytSrv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/visitor_id":
 			_, _ = w.Write([]byte(`{"responseContext":{"visitorData":"vis-123"}}`))
@@ -42,11 +43,15 @@ func TestYouTubeVisionOSStreamAndLyrics(t *testing.T) {
 			_, _ = w.Write([]byte(`{
 				"playabilityStatus":{"status":"OK"},
 				"streamingData":{"adaptiveFormats":[
-					{"mimeType":"audio/webm; codecs=\"opus\"","bitrate":130000,"url":"https://rr1.googlevideo.com/low.webm"},
-					{"mimeType":"audio/mp4; codecs=\"mp4a.40.2\"","bitrate":135000,"url":"https://rr1.googlevideo.com/high.m4a"},
-					{"mimeType":"audio/mp4; codecs=\"mp4a.40.2\"","bitrate":256000,"isDrc":true,"url":"https://rr1.googlevideo.com/drc.m4a"}
+					{"mimeType":"audio/webm; codecs=\"opus\"","bitrate":145000,"url":"` + ytSrv.URL + `/stream/low.webm"},
+					{"mimeType":"audio/mp4; codecs=\"mp4a.40.2\"","bitrate":135000,"url":"` + ytSrv.URL + `/stream/high.m4a"},
+					{"mimeType":"audio/mp4; codecs=\"mp4a.40.2\"","bitrate":256000,"isDrc":true,"url":"` + ytSrv.URL + `/stream/drc.m4a"}
 				]}
 			}`))
+		case "/stream/high.m4a":
+			w.Header().Set("Content-Type", "audio/mp4")
+			w.WriteHeader(http.StatusPartialContent)
+			_, _ = w.Write([]byte("x"))
 		case "/next":
 			_, _ = w.Write([]byte(`{
 				"contents":{"singleColumnMusicWatchNextResultsRenderer":{
@@ -77,12 +82,12 @@ func TestYouTubeVisionOSStreamAndLyrics(t *testing.T) {
 	p.innertubeEP = ytSrv.URL
 	p.betterLyricsEP = blSrv.URL
 
-	// 1. VISIONOS direct audio picks highest non-DRC stream (skipping isDrc=true).
+	// 1. VISIONOS direct audio picks highest non-DRC m4a stream (skipping isDrc=true).
 	st, err := p.GetMusicStream(t.Context(), pluginv1.GetMusicStreamRequest_builder{TrackId: proto.String("abc123")}.Build())
 	if err != nil {
 		t.Fatalf("GetMusicStream err = %v", err)
 	}
-	if got, want := st.GetUrl(), "https://rr1.googlevideo.com/high.m4a"; got != want {
+	if got, want := st.GetUrl(), ytSrv.URL+"/stream/high.m4a"; got != want {
 		t.Fatalf("stream url = %q, want %q", got, want)
 	}
 	if got, want := st.GetFormat(), "m4a"; got != want {
@@ -106,6 +111,60 @@ func TestYouTubeVisionOSStreamAndLyrics(t *testing.T) {
 	}
 	if got, want := dl2.GetFormat(), "lrc"; got != want {
 		t.Fatalf("fallback format = %q, want %q", got, want)
+	}
+}
+
+func TestYouTubeVisionOSForceRefreshRotatesVisitorData(t *testing.T) {
+	visitorCalls := 0
+	var ytSrv *httptest.Server
+	ytSrv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/visitor_id":
+			visitorCalls++
+			if visitorCalls == 1 {
+				_, _ = w.Write([]byte(`{"responseContext":{"visitorData":"vis-1"}}`))
+			} else {
+				_, _ = w.Write([]byte(`{"responseContext":{"visitorData":"vis-2"}}`))
+			}
+		case "/player":
+			vd := r.Header.Get("X-Goog-Visitor-Id")
+			streamPath := "/stream/v1.m4a"
+			if vd == "vis-2" {
+				streamPath = "/stream/v2.m4a"
+			}
+			_, _ = w.Write([]byte(`{
+				"playabilityStatus":{"status":"OK"},
+				"streamingData":{"adaptiveFormats":[
+					{"mimeType":"audio/mp4; codecs=\"mp4a.40.2\"","bitrate":130000,"url":"` + ytSrv.URL + streamPath + `"}
+				]}
+			}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer ytSrv.Close()
+
+	p := newPlugin()
+	p.httpClient = ytSrv.Client()
+	p.innertubeEP = ytSrv.URL
+
+	st1, err := p.resolveVisionOSStream(t.Context(), "track1", false)
+	if err != nil {
+		t.Fatalf("resolveVisionOSStream(false) err = %v", err)
+	}
+	if got, want := st1.url, ytSrv.URL+"/stream/v1.m4a"; got != want {
+		t.Fatalf("first stream url = %q, want %q", got, want)
+	}
+
+	st2, err := p.resolveVisionOSStream(t.Context(), "track1", true)
+	if err != nil {
+		t.Fatalf("resolveVisionOSStream(true) err = %v", err)
+	}
+	if got, want := st2.url, ytSrv.URL+"/stream/v2.m4a"; got != want {
+		t.Fatalf("refreshed stream url = %q, want %q", got, want)
+	}
+	if got, want := visitorCalls, 2; got != want {
+		t.Fatalf("visitor_id calls = %d, want %d", got, want)
 	}
 }
 
