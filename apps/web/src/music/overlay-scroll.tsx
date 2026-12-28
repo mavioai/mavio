@@ -1,11 +1,13 @@
 // macOS / mygo-music style overlay scroll container:
 // - Hides clunky OS scrollbar tracks consistently across platforms.
-// - Renders a delicate 4px translucent pill thumb on the right edge that fades
-//   in ONLY while scrolling (or hovering/dragging the track) and smoothly fades
-//   out ~950ms after scrolling stops.
+// - Applies any CSS maskImage / WebkitMaskImage to a non-scrolling outer clip
+//   wrapper rather than the overflow-y scroller itself, preventing Chromium/Metal
+//   compositor tile glitches during rapid scrolling.
+// - Updates scrollbar thumb geometry imperatively via ref (zero React re-renders
+//   during scroll) and fades the pill out ~950ms after scrolling stops.
 // - Supports `suppressAutoScrollRef` so programmatic auto-follow (e.g. lyrics)
 //   never flashes the scrollbar until the user actually scrolls manually.
-import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from "react";
 
 export function OverlayScrollArea({
   scrollRef: externalRef,
@@ -21,7 +23,7 @@ export function OverlayScrollArea({
 }: {
   scrollRef?: RefObject<HTMLDivElement | null>;
   className?: string;
-  style?: React.CSSProperties;
+  style?: CSSProperties;
   trackInsetTop?: number;
   trackInsetBottom?: number;
   suppressAutoScrollRef?: RefObject<number>;
@@ -32,11 +34,9 @@ export function OverlayScrollArea({
 }) {
   const internalRef = useRef<HTMLDivElement>(null);
   const elRef = externalRef ?? internalRef;
-  const [thumb, setThumb] = useState<{ top: number; height: number; scrollable: boolean }>({
-    top: 0,
-    height: 0,
-    scrollable: false,
-  });
+  const thumbElRef = useRef<HTMLDivElement>(null);
+  const thumbGeomRef = useRef({ top: 0, height: 0, scrollable: false });
+  const [scrollable, setScrollable] = useState(false);
   const [visible, setVisible] = useState(false);
   const [hoverTrack, setHoverTrack] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -49,14 +49,24 @@ export function OverlayScrollArea({
     const { scrollTop, scrollHeight, clientHeight } = el;
     const maxScroll = scrollHeight - clientHeight;
     if (maxScroll <= 4 || clientHeight <= 0) {
-      setThumb((prev) => (prev.scrollable ? { top: 0, height: 0, scrollable: false } : prev));
+      if (thumbGeomRef.current.scrollable) {
+        thumbGeomRef.current = { top: 0, height: 0, scrollable: false };
+        setScrollable(false);
+      }
       return;
     }
     const trackH = Math.max(24, clientHeight - trackInsetTop - trackInsetBottom);
     const thumbH = Math.max(32, Math.min(trackH, (clientHeight / scrollHeight) * trackH));
     const travel = Math.max(0, trackH - thumbH);
     const top = trackInsetTop + (scrollTop / maxScroll) * travel;
-    setThumb({ top, height: thumbH, scrollable: true });
+    const wasScrollable = thumbGeomRef.current.scrollable;
+    thumbGeomRef.current = { top, height: thumbH, scrollable: true };
+    if (!wasScrollable) setScrollable(true);
+    const thumbEl = thumbElRef.current;
+    if (thumbEl) {
+      thumbEl.style.transform = `translate3d(0, ${top.toFixed(1)}px, 0)`;
+      thumbEl.style.height = `${thumbH.toFixed(1)}px`;
+    }
   }, [elRef, trackInsetBottom, trackInsetTop]);
 
   const reveal = useCallback(() => {
@@ -81,33 +91,45 @@ export function OverlayScrollArea({
     };
   }, []);
 
-  const showThumb = thumb.scrollable && (visible || hoverTrack || dragging);
+  // Split mask properties onto the non-scrolling wrapper so the inner scrollport
+  // stays on Chromium's fast compositor path without mask-tile corruption.
+  let maskStyle: CSSProperties | undefined;
+  let scrollerStyle: CSSProperties | undefined = style;
+  if (style && (style.maskImage !== undefined || style.WebkitMaskImage !== undefined)) {
+    const { maskImage, WebkitMaskImage, ...rest } = style;
+    maskStyle = { maskImage, WebkitMaskImage };
+    scrollerStyle = Object.keys(rest).length > 0 ? rest : undefined;
+  }
+
+  const showThumb = scrollable && (visible || hoverTrack || dragging);
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div
-        ref={elRef}
-        onScroll={(e) => {
-          measure();
-          if (!suppressAutoScrollRef || performance.now() > suppressAutoScrollRef.current) {
+    <div className="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden [contain:layout_paint]">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden" style={maskStyle}>
+        <div
+          ref={elRef}
+          onScroll={(e) => {
+            measure();
+            if (!suppressAutoScrollRef || performance.now() > suppressAutoScrollRef.current) {
+              reveal();
+            }
+            onScroll?.(e);
+          }}
+          onWheel={(e) => {
+            if (suppressAutoScrollRef) suppressAutoScrollRef.current = 0;
             reveal();
-          }
-          onScroll?.(e);
-        }}
-        onWheel={(e) => {
-          if (suppressAutoScrollRef) suppressAutoScrollRef.current = 0;
-          reveal();
-          onWheel?.(e);
-        }}
-        onTouchMove={(e) => {
-          if (suppressAutoScrollRef) suppressAutoScrollRef.current = 0;
-          reveal();
-          onTouchMove?.(e);
-        }}
-        style={style}
-        className={`flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`}
-      >
-        {children}
+            onWheel?.(e);
+          }}
+          onTouchMove={(e) => {
+            if (suppressAutoScrollRef) suppressAutoScrollRef.current = 0;
+            reveal();
+            onTouchMove?.(e);
+          }}
+          style={scrollerStyle}
+          className={`flex-1 overflow-y-auto overscroll-y-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`}
+        >
+          {children}
+        </div>
       </div>
 
       <div
@@ -120,14 +142,15 @@ export function OverlayScrollArea({
         className="absolute inset-y-0 right-0 z-20 w-3.5"
       >
         <div
+          ref={thumbElRef}
           onPointerDown={(e) => {
             const el = elRef.current;
-            if (!el || !thumb.scrollable) return;
+            if (!el || !thumbGeomRef.current.scrollable) return;
             e.preventDefault();
             e.stopPropagation();
             e.currentTarget.setPointerCapture(e.pointerId);
             const trackH = Math.max(24, el.clientHeight - trackInsetTop - trackInsetBottom);
-            const travel = Math.max(1, trackH - thumb.height);
+            const travel = Math.max(1, trackH - thumbGeomRef.current.height);
             dragRef.current = {
               startY: e.clientY,
               startScroll: el.scrollTop,
@@ -156,8 +179,8 @@ export function OverlayScrollArea({
             setDragging(false);
           }}
           style={{
-            transform: `translate3d(0, ${thumb.top}px, 0)`,
-            height: `${thumb.height}px`,
+            transform: `translate3d(0, ${thumbGeomRef.current.top}px, 0)`,
+            height: `${thumbGeomRef.current.height}px`,
             opacity: showThumb ? 1 : 0,
             transition: dragging
               ? "opacity 150ms ease, background-color 150ms ease, width 150ms ease"

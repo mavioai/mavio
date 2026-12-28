@@ -466,7 +466,7 @@ export function AmbientBackdrop({
   const { top, foot } = backdropColors(tint);
 
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0b0b0d]">
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0b0b0d] [contain:strict]">
       {fog && !webglFailed ? (
         <canvas ref={canvasRef} className="size-full object-cover" />
       ) : (

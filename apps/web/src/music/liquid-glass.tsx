@@ -214,8 +214,10 @@ export function useLiquidGlass(
 
   // Scale is 2× refraction because feDisplacementMap maps [0..255] -> [-0.5..+0.5].
   const scale = refraction * 2;
-  const dispersion = 5;
 
+  // Keep the SVG backdrop filter to a single Snell displacement pass (4 lean
+  // primitives instead of 10 RGB-split passes) so Chromium's compositor sustains
+  // 120fps scrolling underneath without dropping a frame or flashing raw content.
   const filterNode = (
     <svg
       aria-hidden
@@ -245,51 +247,14 @@ export function useLiquidGlass(
             preserveAspectRatio="none"
             result="disp"
           />
-          {/* Subtle RGB chromatic dispersion along the curved bezel, like thick crystal glass */}
-          <feDisplacementMap
-            in="soft"
-            in2="disp"
-            scale={scale + dispersion}
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="dispR"
-          />
-          <feColorMatrix
-            in="dispR"
-            type="matrix"
-            values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
-            result="onlyR"
-          />
           <feDisplacementMap
             in="soft"
             in2="disp"
             scale={scale}
             xChannelSelector="R"
             yChannelSelector="G"
-            result="dispG"
+            result="refracted"
           />
-          <feColorMatrix
-            in="dispG"
-            type="matrix"
-            values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
-            result="onlyG"
-          />
-          <feDisplacementMap
-            in="soft"
-            in2="disp"
-            scale={scale - dispersion}
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="dispB"
-          />
-          <feColorMatrix
-            in="dispB"
-            type="matrix"
-            values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
-            result="onlyB"
-          />
-          <feBlend in="onlyR" in2="onlyG" mode="screen" result="rg" />
-          <feBlend in="rg" in2="onlyB" mode="screen" result="refracted" />
           {/* Boost color vibrancy then apply Apple NSGlassEffectView luminance compression
               so text stays crisp over both black and white artwork without milky fog. */}
           <feColorMatrix in="refracted" type="saturate" values="1.55" result="vibrant" />

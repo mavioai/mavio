@@ -118,11 +118,16 @@ export function QueueDrawer() {
         onAnimationEnd={(e) => {
           if (e.target === e.currentTarget && !open) setRendered(false);
         }}
-        style={{ ...backdropStyle, bottom: bottomOffset }}
-        className={`music-liquid-glass-drawer music-queue-panel fixed top-0 right-0 z-30 flex w-[372px] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-l-[14px] rounded-r-none ${
+        style={{ bottom: bottomOffset }}
+        className={`music-liquid-glass-drawer music-queue-panel fixed top-0 right-0 z-40 flex w-[372px] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-l-[14px] rounded-r-none ${
           open ? "" : "pointer-events-none"
         }`}
       >
+        <div
+          aria-hidden
+          style={backdropStyle}
+          className="music-liquid-glass-drawer-bg pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
+        />
         {/* Refined header: Title + count pill on left, Clear + close on right */}
         <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 px-4 pt-[max(16px,env(safe-area-inset-top))] pb-2">
           <div className="flex min-w-0 items-center gap-2">

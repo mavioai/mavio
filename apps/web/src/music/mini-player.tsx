@@ -163,7 +163,7 @@ export function MiniPlayer() {
     return (
       <div
         data-music-bar
-        className="music-liquid-glass fixed right-4 bottom-4 z-30 flex items-center gap-2.5 rounded-full py-1.5 pr-3 pl-1.5"
+        className="music-liquid-glass fixed right-4 bottom-4 z-40 flex items-center gap-2.5 rounded-full py-1.5 pr-3 pl-1.5"
       >
         <button
           type="button"
@@ -206,13 +206,17 @@ export function MiniPlayer() {
         aria-label={t("music.title")}
         data-music-bar
         style={{
-          ...backdropStyle,
           left: contentLeft,
           bottom: hasPhoneTabs ? "calc(72px + max(12px, env(safe-area-inset-bottom)))" : "0px",
         }}
-        className="music-liquid-glass-bar fixed right-0 z-30 h-[76px] pb-[env(safe-area-inset-bottom)]"
+        className="music-liquid-glass-bar fixed right-0 z-40 h-[76px] pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="relative z-10 flex h-full w-full items-center gap-4 px-5 sm:gap-5">
+        <div
+          aria-hidden
+          style={backdropStyle}
+          className="music-liquid-glass-bar-bg pointer-events-none absolute inset-0 overflow-hidden"
+        />
+        <div className="relative z-10 isolate flex h-full w-full items-center gap-4 px-5 sm:gap-5">
           {/* Left: Cover with subtle hover chevron + title/artist + sleek heart */}
           <div className="flex min-w-[150px] flex-1 basis-0 items-center gap-1.5 overflow-hidden">
             <div

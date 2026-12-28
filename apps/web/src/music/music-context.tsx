@@ -226,6 +226,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const [volume, setVolumeState] = useState(0.9);
   const [muted, setMutedState] = useState(false);
   const [viewMode, setViewMode] = useState<PlayerViewMode>(() => prefs().music.miniPlayerStyle);
+  const [fullOpaque, setFullOpaque] = useState(false);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("none");
   const [nowPlayingPane, setNowPlayingPane] = useState<NowPlayingPane>("lyrics");
   const [error, setError] = useState<string>();
@@ -1401,14 +1402,15 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const hideOverlay = ["/sign-in", "/setup", "/auth/callback", "/invite"].includes(pathname) || pathname.includes("/play/");
+  const maskUnderlying = !hideOverlay && !!current && !!server && viewMode === "full" && fullOpaque;
 
   return (
     <MusicClockContext.Provider value={clockStore}>
       <MusicPlayerContext.Provider value={value}>
-        {children}
+        <div style={maskUnderlying ? { visibility: "hidden" } : undefined}>{children}</div>
         {!hideOverlay && current && server && (
           <>
-            {viewMode === "full" ? <FullPlayer /> : <MiniPlayer />}
+            {viewMode === "full" ? <FullPlayer onOpaqueChange={setFullOpaque} /> : <MiniPlayer />}
             {viewMode !== "full" && <QueueDrawer />}
           </>
         )}

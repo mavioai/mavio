@@ -54,7 +54,7 @@ function formatShortCount(n: number): string {
   return String(n);
 }
 
-export function FullPlayer() {
+export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boolean) => void } = {}) {
   const navigate = useNavigate();
   const {
     server,
@@ -99,6 +99,7 @@ export function FullPlayer() {
   const libActions = useMusicLibraryActions(server);
 
   const [mounted, setMounted] = useState(false);
+  const [entered, setEntered] = useState(false);
   const [closing, setClosing] = useState(false);
   const [pullY, setPullY] = useState(0);
   const [chromeVisible, setChromeVisible] = useState(false);
@@ -106,28 +107,41 @@ export function FullPlayer() {
   const [scrubPreviewMs, setScrubPreviewMs] = useState<number | null>(null);
   const pullRef = useRef<{ startY: number; samples: { t: number; y: number }[] } | null>(null);
   const idleTimerRef = useRef<number | null>(null);
+  const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
   const menuWrapRef = useRef<HTMLDivElement>(null);
   const activeQueueRowRef = useRef<HTMLLIElement>(null);
 
-  // Lock underlying document scrollbars while the full-screen player overlay is mounted
-  // so no page scrollbar ever shows along the far right edge of the viewport.
+  // Lock underlying document scrollbars and macOS elastic overscroll while the
+  // full-screen player overlay is mounted so neither page scrollbars nor
+  // underlying page covers can ever flash through during fast lyrics scrolling.
   useEffect(() => {
     const html = document.documentElement;
     const body = document.body;
     const prevHtmlOverflow = html.style.overflow;
     const prevBodyOverflow = body.style.overflow;
+    const prevHtmlOverscroll = html.style.overscrollBehavior;
+    const prevBodyOverscroll = body.style.overscrollBehavior;
     html.style.overflow = "hidden";
     body.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    body.style.overscrollBehavior = "none";
     return () => {
       html.style.overflow = prevHtmlOverflow;
       body.style.overflow = prevBodyOverflow;
+      html.style.overscrollBehavior = prevHtmlOverscroll;
+      body.style.overscrollBehavior = prevBodyOverscroll;
     };
   }, []);
 
-  // Trigger smooth spring entrance on mount.
+  // Trigger smooth spring entrance on mount, then drop the root CSS transform
+  // at rest so WebGL backdrop + masked scroller never share an offscreen transform layer.
   useEffect(() => {
     const id = requestAnimationFrame(() => setMounted(true));
-    return () => cancelAnimationFrame(id);
+    const done = window.setTimeout(() => setEntered(true), 380);
+    return () => {
+      cancelAnimationFrame(id);
+      window.clearTimeout(done);
+    };
   }, []);
 
   const dismiss = useCallback(() => {
@@ -136,12 +150,23 @@ export function FullPlayer() {
     window.setTimeout(() => setViewMode("bar"), 280);
   }, [closing, setViewMode]);
 
-  // Auto-reveal top chevron & tabs on pointer motion, fading cleanly to 0% when idle or pointer leaves.
+  // Auto-reveal top chevron & tabs on intentional pointer motion (ignoring 1-2px
+  // trackpad jitter during fast lyrics scrolling), fading cleanly to 0% when idle.
   const bumpChrome = useCallback(() => {
     setChromeVisible(true);
     if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
     idleTimerRef.current = window.setTimeout(() => setChromeVisible(false), 2400);
   }, []);
+
+  const handleRootPointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const prev = lastPointerRef.current;
+      if (prev && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 8) return;
+      lastPointerRef.current = { x: e.clientX, y: e.clientY };
+      bumpChrome();
+    },
+    [bumpChrome],
+  );
 
   useEffect(() => {
     return () => {
@@ -252,22 +277,40 @@ export function FullPlayer() {
     }
   };
 
+  const atRest = entered && !closing && pullY === 0;
+
+  // Hide the underlying app subtree from the browser compositor while the
+  // full-screen player completely covers the viewport at rest, restoring it
+  // immediately on entrance, pull-to-dismiss, or close.
+  useEffect(() => {
+    onOpaqueChange?.(atRest);
+  }, [atRest, onOpaqueChange]);
+
+  useEffect(() => {
+    return () => onOpaqueChange?.(false);
+  }, [onOpaqueChange]);
+
   return (
     <div
-      onPointerMove={bumpChrome}
+      onPointerMove={handleRootPointerMove}
       onPointerLeave={() => {
+        lastPointerRef.current = null;
         if (!menuOpen) setChromeVisible(false);
       }}
-      style={{
-        transform: `translate3d(0, ${translateY}, 0) scale(${pullScale})`,
-        borderRadius: `${pullRadius}px`,
-        transformOrigin: "50% 0%",
-        transition:
-          pullRef.current !== null
-            ? "none"
-            : "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), border-radius 240ms ease",
-      }}
-      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#0b0b0d] text-white"
+      style={
+        atRest
+          ? undefined
+          : {
+              transform: `translate3d(0, ${translateY}, 0) scale(${pullScale})`,
+              borderRadius: `${pullRadius}px`,
+              transformOrigin: "50% 0%",
+              transition:
+                pullRef.current !== null
+                  ? "none"
+                  : "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), border-radius 240ms ease",
+            }
+      }
+      className="fixed inset-0 z-50 isolate flex flex-col overflow-hidden overscroll-none bg-[#0b0b0d] text-white"
     >
       {/* Living Cover-Tinted Ambient Backdrop (WebGL Fog or smooth HSV gradient) */}
       <AmbientBackdrop
@@ -485,7 +528,7 @@ export function FullPlayer() {
         /* Standard Split Layout (exact proportions of mygo-music ui_nowplaying.go) */
         <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1280px] flex-1 flex-col gap-10 overflow-y-auto px-6 py-10 [scrollbar-width:none] sm:px-[72px] lg:flex-row lg:items-stretch lg:gap-[72px] lg:overflow-visible lg:py-0 [&::-webkit-scrollbar]:hidden">
           {/* Left Column: Centered vertically in the full viewport */}
-          <div className="mx-auto flex w-full max-w-[420px] shrink-0 flex-col justify-center lg:mx-0 lg:w-[clamp(280px,34vw,420px)]">
+          <div className="relative isolate mx-auto flex w-full max-w-[420px] shrink-0 flex-col justify-center lg:mx-0 lg:w-[clamp(280px,34vw,420px)]">
             <TactileCover
               trackKey={current.id}
               trackIndex={index}
@@ -1046,9 +1089,9 @@ function BorderlessLyricsPane({
                     onSeek(startMs);
                   }
                 }}
-                className={`group block w-full origin-left rounded-xl px-2.5 py-2 text-left transition-all duration-500 ease-out hover:bg-white/[0.05] ${
+                className={`group block w-full origin-left rounded-xl px-2.5 py-2 text-left transition-[transform,opacity,background-color] duration-300 ease-out hover:bg-white/[0.05] ${
                   isActive
-                    ? "scale-100 opacity-100 drop-shadow-[0_2px_14px_rgba(0,0,0,0.28)]"
+                    ? "scale-100 opacity-100 [text-shadow:0_2px_14px_rgba(0,0,0,0.28)]"
                     : "scale-[0.96] opacity-40 hover:opacity-70"
                 }`}
               >
@@ -1176,6 +1219,12 @@ function SmoothWordKaraoke({
 
   const paintAt = useCallback(
     (nowMs: number) => {
+      // Skip 60fps DOM/style writes when the active line has been scrolled offscreen.
+      const firstEl = spanRefs.current[0];
+      if (firstEl) {
+        const rect = firstEl.getBoundingClientRect();
+        if (rect.bottom < -40 || rect.top > window.innerHeight + 40) return;
+      }
       for (let i = 0; i < segments.length; i++) {
         const el = spanRefs.current[i];
         const seg = segments[i];
@@ -1188,16 +1237,14 @@ function SmoothWordKaraoke({
           el.style.backgroundClip = "";
           el.style.color = "rgba(255,255,255,0.34)";
           el.style.textShadow = "none";
-          el.style.filter = "none";
-          if (seg.inlineBlock) el.style.transform = "translate3d(0,0,0)";
+          if (seg.inlineBlock) el.style.transform = "";
         } else if (frac >= 1) {
           el.style.backgroundImage = "none";
           el.style.webkitBackgroundClip = "";
           el.style.backgroundClip = "";
           el.style.color = "rgba(255,255,255,1)";
           el.style.textShadow = "0 0 14px rgba(255,255,255,0.22)";
-          el.style.filter = "none";
-          if (seg.inlineBlock) el.style.transform = "translate3d(0,0,0)";
+          if (seg.inlineBlock) el.style.transform = "";
         } else {
           // Soft 24% feather gradient sweeping cleanly from 0% to 100% across the word.
           const edge = frac * 124 - 12;
@@ -1207,9 +1254,8 @@ function SmoothWordKaraoke({
           el.style.webkitBackgroundClip = "text";
           el.style.backgroundClip = "text";
           el.style.color = "transparent";
-          el.style.textShadow = "none";
           const pulse = Math.sin(Math.PI * frac);
-          el.style.filter = `drop-shadow(0 0 ${(8 * pulse).toFixed(1)}px rgba(255,255,255,${(0.45 * pulse).toFixed(2)}))`;
+          el.style.textShadow = `0 0 ${(10 * pulse).toFixed(1)}px rgba(255,255,255,${(0.35 * pulse).toFixed(2)})`;
           if (seg.inlineBlock) {
             el.style.transform = `translate3d(0,${(-1.4 * pulse).toFixed(2)}px,0)`;
           }
@@ -1247,7 +1293,7 @@ function SmoothWordKaraoke({
           ref={(el) => {
             spanRefs.current[i] = el;
           }}
-          className={seg.inlineBlock ? "inline-block will-change-transform" : "inline whitespace-pre-wrap"}
+          className={seg.inlineBlock ? "inline-block" : "inline whitespace-pre-wrap"}
           style={{ color: "rgba(255,255,255,0.34)" }}
         >
           {seg.chunk}
