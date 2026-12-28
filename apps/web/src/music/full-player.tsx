@@ -27,7 +27,7 @@ import type { LyricLine } from "@mavio/proto/mavio/library/v1/item_pb";
 import type { OnlineTrackComment } from "@mavio/proto/mavio/music/v1/music_pb";
 import { RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from "react";
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
@@ -47,7 +47,6 @@ import {
   MusicRepeatIcon,
   MusicShuffleIcon,
 } from "./music-icons.tsx";
-import { activeQuietComment, QuietHotCommentCard } from "./quiet-comment.tsx";
 import { StageLyricsView } from "./stage-lyrics.tsx";
 import { TactileCover } from "./tactile-cover.tsx";
 
@@ -55,17 +54,204 @@ function formatShortCount(n: number): string {
   if (n <= 0) return "";
   if (n >= 100_000_000) return `${(n / 100_000_000).toFixed(1)}亿`;
   if (n >= 10_000) return `${(n / 10_000).toFixed(1)}万`;
-  if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
   return String(n);
 }
 
-function formatRelativeTime(ms: number): string {
+function formatCommentDate(ms: number): string {
   const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
   if (diffSec < 60) return "刚刚";
   if (diffSec < 3600) return `${Math.floor(diffSec / 60)} 分钟前`;
   if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} 小时前`;
-  if (diffSec < 86400 * 30) return `${Math.floor(diffSec / 86400)} 天前`;
-  return new Date(ms).toLocaleDateString();
+  const d = new Date(ms);
+  const pad = (v: number) => String(v).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Crisp thumb-up icon modeled on QQ Music macOS comments. */
+function ThumbUpIcon({ filled = false, size = 14 }: { filled?: boolean; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill={filled ? "currentColor" : "none"} aria-hidden>
+      <path
+        d="M6.2 9.1 9.1 3.3a1.45 1.45 0 0 1 2.7.95l-.65 2.85h4.25a1.8 1.8 0 0 1 1.76 2.18l-1.15 5.4a2.2 2.2 0 0 1-2.15 1.72H6.2m0-7.3H3.8A1.3 1.3 0 0 0 2.5 10.4v4.7a1.3 1.3 0 0 0 1.3 1.3h2.4m0-7.3v7.3"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/**
+ * macOS / mygo-music style overlay scroll container:
+ * - Always hides the clunky OS scrollbar track.
+ * - Renders a delicate 4px translucent pill thumb on the right edge that fades
+ *   in ONLY while scrolling (or hovering/dragging the track) and fades out
+ *   smoothly 900ms after scroll ends.
+ * - Supports `onlyManualReveal` so auto-following lyrics stay 100% clean until
+ *   the user actually scrolls manually.
+ */
+function OverlayScrollArea({
+  scrollRef: externalRef,
+  className = "",
+  style,
+  trackInsetTop = 16,
+  trackInsetBottom = 16,
+  suppressAutoScrollRef,
+  onWheel,
+  onTouchMove,
+  children,
+}: {
+  scrollRef?: RefObject<HTMLDivElement | null>;
+  className?: string;
+  style?: React.CSSProperties;
+  trackInsetTop?: number;
+  trackInsetBottom?: number;
+  suppressAutoScrollRef?: RefObject<number>;
+  onWheel?: React.WheelEventHandler<HTMLDivElement>;
+  onTouchMove?: React.TouchEventHandler<HTMLDivElement>;
+  children: ReactNode;
+}) {
+  const internalRef = useRef<HTMLDivElement>(null);
+  const elRef = externalRef ?? internalRef;
+  const [thumb, setThumb] = useState<{ top: number; height: number; scrollable: boolean }>({
+    top: 0,
+    height: 0,
+    scrollable: false,
+  });
+  const [visible, setVisible] = useState(false);
+  const [hoverTrack, setHoverTrack] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const hideTimerRef = useRef<number | null>(null);
+  const dragRef = useRef<{ startY: number; startScroll: number; maxScroll: number; trackTravel: number } | null>(null);
+
+  const measure = useCallback(() => {
+    const el = elRef.current;
+    if (!el) return;
+    const { scrollTop, scrollHeight, clientHeight } = el;
+    const maxScroll = scrollHeight - clientHeight;
+    if (maxScroll <= 4 || clientHeight <= 0) {
+      setThumb((prev) => (prev.scrollable ? { top: 0, height: 0, scrollable: false } : prev));
+      return;
+    }
+    const trackH = Math.max(24, clientHeight - trackInsetTop - trackInsetBottom);
+    const thumbH = Math.max(32, Math.min(trackH, (clientHeight / scrollHeight) * trackH));
+    const travel = Math.max(0, trackH - thumbH);
+    const top = trackInsetTop + (scrollTop / maxScroll) * travel;
+    setThumb({ top, height: thumbH, scrollable: true });
+  }, [elRef, trackInsetBottom, trackInsetTop]);
+
+  const reveal = useCallback(() => {
+    measure();
+    setVisible(true);
+    if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
+    hideTimerRef.current = window.setTimeout(() => setVisible(false), 950);
+  }, [measure]);
+
+  useEffect(() => {
+    measure();
+    const el = elRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [elRef, measure]);
+
+  useEffect(() => {
+    return () => {
+      if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
+    };
+  }, []);
+
+  const showThumb = thumb.scrollable && (visible || hoverTrack || dragging);
+
+  return (
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div
+        ref={elRef}
+        onScroll={() => {
+          measure();
+          if (!suppressAutoScrollRef || performance.now() > suppressAutoScrollRef.current) {
+            reveal();
+          }
+        }}
+        onWheel={(e) => {
+          if (suppressAutoScrollRef) suppressAutoScrollRef.current = 0;
+          reveal();
+          onWheel?.(e);
+        }}
+        onTouchMove={(e) => {
+          if (suppressAutoScrollRef) suppressAutoScrollRef.current = 0;
+          reveal();
+          onTouchMove?.(e);
+        }}
+        style={style}
+        className={`flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`}
+      >
+        {children}
+      </div>
+
+      {/* Auto-hiding overlay scrollbar track + draggable thumb */}
+      <div
+        aria-hidden
+        onPointerEnter={() => {
+          measure();
+          setHoverTrack(true);
+        }}
+        onPointerLeave={() => setHoverTrack(false)}
+        className="absolute inset-y-0 right-0 z-20 w-3.5"
+      >
+        <div
+          onPointerDown={(e) => {
+            const el = elRef.current;
+            if (!el || !thumb.scrollable) return;
+            e.preventDefault();
+            e.stopPropagation();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            const trackH = Math.max(24, el.clientHeight - trackInsetTop - trackInsetBottom);
+            const travel = Math.max(1, trackH - thumb.height);
+            dragRef.current = {
+              startY: e.clientY,
+              startScroll: el.scrollTop,
+              maxScroll: Math.max(1, el.scrollHeight - el.clientHeight),
+              trackTravel: travel,
+            };
+            setDragging(true);
+            setVisible(true);
+          }}
+          onPointerMove={(e) => {
+            const d = dragRef.current;
+            const el = elRef.current;
+            if (!d || !el) return;
+            const dy = e.clientY - d.startY;
+            el.scrollTop = Math.max(0, Math.min(d.maxScroll, d.startScroll + (dy / d.trackTravel) * d.maxScroll));
+            measure();
+          }}
+          onPointerUp={() => {
+            if (!dragRef.current) return;
+            dragRef.current = null;
+            setDragging(false);
+            reveal();
+          }}
+          onPointerCancel={() => {
+            dragRef.current = null;
+            setDragging(false);
+          }}
+          style={{
+            transform: `translate3d(0, ${thumb.top}px, 0)`,
+            height: `${thumb.height}px`,
+            opacity: showThumb ? 1 : 0,
+            transition: dragging
+              ? "opacity 150ms ease, background-color 150ms ease, width 150ms ease"
+              : "opacity 420ms ease, background-color 150ms ease, width 150ms ease",
+          }}
+          className={`absolute right-1 cursor-pointer rounded-full ${
+            dragging || hoverTrack ? "w-[6px] bg-white/48" : "w-[4px] bg-white/28"
+          }`}
+        />
+      </div>
+    </div>
+  );
 }
 
 export function FullPlayer() {
@@ -126,6 +312,21 @@ export function FullPlayer() {
   const idleTimerRef = useRef<number | null>(null);
   const menuWrapRef = useRef<HTMLDivElement>(null);
   const activeQueueRowRef = useRef<HTMLLIElement>(null);
+
+  // Lock underlying document scrollbars while the full-screen player overlay is mounted
+  // so no page scrollbar ever shows along the far right edge of the viewport.
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtmlOverflow = html.style.overflow;
+    const prevBodyOverflow = body.style.overflow;
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prevHtmlOverflow;
+      body.style.overflow = prevBodyOverflow;
+    };
+  }, []);
 
   // Trigger smooth spring entrance on mount.
   useEffect(() => {
@@ -386,12 +587,9 @@ export function FullPlayer() {
           {activePane === "stage" ? (
             <StageLyricsView
               positionMs={positionMs}
-              durationMs={durationMs}
               accent={accent}
               stageStyle={mp.stageStyle}
               sparks={mp.stageSparks}
-              comments={comments.data?.comments}
-              onOpenComments={canComments ? () => setNowPlayingPane("comments") : undefined}
             />
           ) : (
             <CoverWallPane positionMs={positionMs} accent={accent} />
@@ -489,7 +687,7 @@ export function FullPlayer() {
         </div>
       ) : (
         /* Standard Split Layout (exact proportions of mygo-music ui_nowplaying.go) */
-        <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1280px] flex-1 flex-col gap-10 overflow-y-auto px-6 py-10 sm:px-[72px] lg:flex-row lg:items-stretch lg:gap-[72px] lg:overflow-visible lg:py-0">
+        <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1280px] flex-1 flex-col gap-10 overflow-y-auto px-6 py-10 [scrollbar-width:none] sm:px-[72px] lg:flex-row lg:items-stretch lg:gap-[72px] lg:overflow-visible lg:py-0 [&::-webkit-scrollbar]:hidden">
           {/* Left Column: Centered vertically in the full viewport */}
           <div className="mx-auto flex w-full max-w-[420px] shrink-0 flex-col justify-center lg:mx-0 lg:w-[clamp(280px,34vw,420px)]">
             <TactileCover
@@ -815,198 +1013,235 @@ export function FullPlayer() {
 
           {/* Right Column: Borderless floating content directly on the ambient backdrop */}
           <div className="relative flex min-h-80 min-w-0 flex-1 flex-col overflow-hidden">
-            {activePane === "lyrics" && (
-              <BorderlessLyricsPane
-                positionMs={positionMs}
-                durationMs={durationMs}
-                comments={comments.data?.comments}
-                onOpenComments={canComments ? () => setNowPlayingPane("comments") : undefined}
-                onSeek={seek}
-              />
-            )}
+            {activePane === "lyrics" && <BorderlessLyricsPane positionMs={positionMs} onSeek={seek} />}
 
             {activePane === "queue" && (
-              <ol
-                className="flex-1 space-y-0.5 overflow-y-auto pt-[10vh] pr-2 pb-16 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              <OverlayScrollArea
+                trackInsetTop={64}
+                trackInsetBottom={32}
+                className="pt-[10vh] pr-4 pb-16"
                 style={{
                   maskImage: "linear-gradient(180deg, transparent 0%, black 10%, black 88%, transparent 100%)",
                   WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 10%, black 88%, transparent 100%)",
                 }}
               >
-                {queue.map((item, i) => {
-                  const active = i === index;
-                  const itemDurMs = item.runtime ? pbDurationMs(item.runtime) : 0;
-                  return (
-                    <li key={`${item.id}-${i}`} ref={active ? activeQueueRowRef : undefined} className="group relative">
-                      <button
-                        type="button"
-                        onClick={() => jumpTo(i)}
-                        className={`flex h-[58px] w-full items-center gap-3.5 rounded-[12px] px-2.5 pr-4 text-left transition-colors ${
-                          active ? "bg-white/12 text-white" : "text-white/88 hover:bg-white/8 hover:text-white"
-                        }`}
-                      >
-                        <Artwork src={coverUrlFor(item, 96)} alt={item.name} icon="music" className="size-[42px] shrink-0 rounded-[7px] shadow-sm" />
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-[14px] font-semibold">{item.name}</div>
-                          <div className="mt-0.5 truncate text-[12.5px] text-white/55">
-                            {(item.artists.length ? item.artists : item.albumArtists).join(", ")}
-                          </div>
-                        </div>
-                        {itemDurMs > 0 && (
-                          <span
-                            className={`text-[12px] text-white/40 tabular-nums transition-opacity ${
-                              active ? "" : "group-hover:opacity-0"
-                            }`}
-                          >
-                            {formatTrackTime(itemDurMs)}
-                          </span>
-                        )}
-                      </button>
-                      {!active && (
+                <ol className="space-y-0.5">
+                  {queue.map((item, i) => {
+                    const active = i === index;
+                    const itemDurMs = item.runtime ? pbDurationMs(item.runtime) : 0;
+                    return (
+                      <li key={`${item.id}-${i}`} ref={active ? activeQueueRowRef : undefined} className="group relative">
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            removeAt(i);
-                          }}
-                          aria-label={t("action.close")}
-                          className="absolute top-1/2 right-2.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-white/50 opacity-0 transition-opacity hover:bg-white/14 hover:text-white group-hover:opacity-100"
+                          onClick={() => jumpTo(i)}
+                          className={`flex h-[58px] w-full items-center gap-3.5 rounded-[12px] px-2.5 pr-4 text-left transition-colors ${
+                            active ? "bg-white/12 text-white" : "text-white/88 hover:bg-white/8 hover:text-white"
+                          }`}
                         >
-                          <Icon name="close" size={13} />
-                        </button>
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-
-            {activePane === "comments" && (
-              <div className="flex min-h-0 flex-1 flex-col pt-[10vh]">
-                {canPostComment && meta && (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const text = commentText.trim();
-                      if (!text || postComment.isPending) return;
-                      postComment.mutate(
-                        { pluginId: meta.track.pluginId, trackId: meta.track.externalId, text },
-                        {
-                          onSuccess: () => setCommentText(""),
-                          onError: (err) => {
-                            if (isUnauthenticated(err)) promptPlatformSignIn(server, meta.track.pluginId);
-                          },
-                        },
-                      );
-                    }}
-                    className="mb-3 flex items-center gap-2 pr-2"
-                  >
-                    <input
-                      type="text"
-                      value={commentText}
-                      onChange={(e) => setCommentText(e.target.value)}
-                      placeholder={t("music.commentPlaceholder")}
-                      className="h-10 min-w-0 flex-1 rounded-xl bg-white/10 px-3.5 text-sm text-white outline-none placeholder:text-white/45 focus:bg-white/16"
-                    />
-                    <button
-                      type="submit"
-                      disabled={!commentText.trim() || postComment.isPending}
-                      className="h-10 shrink-0 rounded-full bg-white/16 px-4 text-[13px] font-semibold text-white transition hover:bg-white/25 disabled:opacity-40"
-                    >
-                      {t("music.postComment")}
-                    </button>
-                  </form>
-                )}
-
-                <div
-                  className="flex-1 space-y-1 overflow-y-auto pr-2 pb-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                  style={{
-                    maskImage: "linear-gradient(180deg, transparent 0%, black 3%, black 92%, transparent 100%)",
-                    WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 3%, black 92%, transparent 100%)",
-                  }}
-                >
-                  {comments.isPending && (
-                    <div className="space-y-4 p-3">
-                      {[78, 92, 64, 86, 70].map((w, idx) => (
-                        <div key={idx} className="flex gap-3">
-                          <div className="size-[34px] shrink-0 animate-pulse rounded-full bg-white/10" />
-                          <div className="flex-1 space-y-2 pt-0.5">
-                            <div className="h-3 w-24 animate-pulse rounded bg-white/10" />
-                            <div className="h-4 animate-pulse rounded bg-white/10" style={{ width: `${w}%` }} />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {!comments.isPending && (comments.data?.comments.length ?? 0) === 0 && (
-                    <p className="p-8 text-center text-base font-semibold text-white/45">{t("music.noComments")}</p>
-                  )}
-                  {comments.data?.comments.map((cm) => {
-                    const cmLiked = likedComments[cm.id] ?? cm.liked;
-                    const delta = cmLiked === cm.liked ? 0 : cmLiked ? 1 : -1;
-                    const likeCount = Math.max(0, cm.likes + delta);
-                    return (
-                      <div key={cm.id} className="flex gap-3 rounded-xl p-3 transition-colors hover:bg-white/[0.05]">
-                        <Artwork
-                          src={sizedMusicCover(cm.avatarUrl, 80)}
-                          alt={cm.author}
-                          icon="profile"
-                          className="size-[34px] shrink-0 rounded-full"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 truncate">
-                              <span className="truncate text-[13px] font-semibold text-white/60">{cm.author}</span>
-                              {cm.hot && (
-                                <span className="rounded bg-white/12 px-1.5 py-0.5 text-[10px] font-semibold text-[#f5d58a]">
-                                  {t("music.hotComments")}
-                                </span>
-                              )}
+                          <Artwork src={coverUrlFor(item, 96)} alt={item.name} icon="music" className="size-[42px] shrink-0 rounded-[7px] shadow-sm" />
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-[14px] font-semibold">{item.name}</div>
+                            <div className="mt-0.5 truncate text-[12.5px] text-white/55">
+                              {(item.artists.length ? item.artists : item.albumArtists).join(", ")}
                             </div>
-                            {canLikeComment && meta ? (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const nextLiked = !cmLiked;
-                                  setLikedComments((prevState) => ({ ...prevState, [cm.id]: nextLiked }));
-                                  likeComment.mutate(
-                                    { pluginId: meta.track.pluginId, trackId: meta.track.externalId, commentId: cm.id, like: nextLiked },
-                                    {
-                                      onError: (err) => {
-                                        setLikedComments((prevState) => ({ ...prevState, [cm.id]: !nextLiked }));
-                                        if (isUnauthenticated(err)) promptPlatformSignIn(server, meta.track.pluginId);
-                                      },
-                                    },
-                                  );
-                                }}
-                                className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[12px] tabular-nums transition hover:bg-white/10 ${
-                                  cmLiked ? "text-[#ff5c77]" : "text-white/45 hover:text-white/80"
-                                }`}
-                              >
-                                <span>{cmLiked ? "♥" : "♡"}</span>
-                                {likeCount > 0 && <span>{formatShortCount(likeCount)}</span>}
-                              </button>
-                            ) : (
-                              cm.likes > 0 && (
-                                <span className="shrink-0 text-[12px] text-white/45 tabular-nums">
-                                  ♥ {formatShortCount(cm.likes)}
-                                </span>
-                              )
-                            )}
                           </div>
-                          <p className="mt-1.5 text-[15px] leading-[1.55] whitespace-pre-wrap text-white/92">{cm.text}</p>
-                          {cm.timeMs > 0n && (
-                            <div className="mt-1.5 text-[11.5px] text-white/38">
-                              {formatRelativeTime(Number(cm.timeMs))}
-                            </div>
+                          {itemDurMs > 0 && (
+                            <span
+                              className={`text-[12px] text-white/40 tabular-nums transition-opacity ${
+                                active ? "" : "group-hover:opacity-0"
+                              }`}
+                            >
+                              {formatTrackTime(itemDurMs)}
+                            </span>
                           )}
-                        </div>
-                      </div>
+                        </button>
+                        {!active && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              removeAt(i);
+                            }}
+                            aria-label={t("action.close")}
+                            className="absolute top-1/2 right-2.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-white/50 opacity-0 transition-opacity hover:bg-white/14 hover:text-white group-hover:opacity-100"
+                          >
+                            <Icon name="close" size={13} />
+                          </button>
+                        )}
+                      </li>
                     );
                   })}
-                </div>
-              </div>
+                </ol>
+              </OverlayScrollArea>
             )}
+
+            {activePane === "comments" && (() => {
+              const allComments = comments.data?.comments ?? [];
+              const hotList = allComments.filter((c) => c.hot);
+              const latestList = allComments.filter((c) => !c.hot);
+              const renderCommentRow = (cm: OnlineTrackComment, isLast: boolean) => {
+                const cmLiked = likedComments[cm.id] ?? cm.liked;
+                const delta = cmLiked === cm.liked ? 0 : cmLiked ? 1 : -1;
+                const likeCount = Math.max(0, cm.likes + delta);
+                return (
+                  <div
+                    key={cm.id}
+                    className={`flex gap-3 py-4 ${isLast ? "" : "border-b border-white/[0.07]"}`}
+                  >
+                    <Artwork
+                      src={sizedMusicCover(cm.avatarUrl, 80)}
+                      alt={cm.author}
+                      icon="profile"
+                      className="mt-0.5 size-[34px] shrink-0 rounded-full"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-[13.5px] leading-snug font-semibold text-white/75">
+                        {cm.author}
+                      </div>
+                      {cm.timeMs > 0n && (
+                        <div className="mt-0.5 text-[11.5px] text-white/40 tabular-nums">
+                          {formatCommentDate(Number(cm.timeMs))}
+                        </div>
+                      )}
+                      <p className="mt-2 text-[14.5px] leading-[1.65] break-words whitespace-pre-wrap text-white/92">
+                        {cm.text}
+                      </p>
+                      <div className="mt-2.5 flex items-center gap-4">
+                        {canLikeComment && meta ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextLiked = !cmLiked;
+                              setLikedComments((prevState) => ({ ...prevState, [cm.id]: nextLiked }));
+                              likeComment.mutate(
+                                { pluginId: meta.track.pluginId, trackId: meta.track.externalId, commentId: cm.id, like: nextLiked },
+                                {
+                                  onError: (err) => {
+                                    setLikedComments((prevState) => ({ ...prevState, [cm.id]: !nextLiked }));
+                                    if (isUnauthenticated(err)) promptPlatformSignIn(server, meta.track.pluginId);
+                                  },
+                                },
+                              );
+                            }}
+                            className={`inline-flex items-center gap-1.5 rounded-full py-0.5 text-[12.5px] tabular-nums transition-colors ${
+                              cmLiked ? "text-[#ff5c77]" : "text-white/48 hover:text-white/85"
+                            }`}
+                          >
+                            <ThumbUpIcon filled={cmLiked} size={14} />
+                            {likeCount > 0 && <span>{formatShortCount(likeCount)}</span>}
+                          </button>
+                        ) : (
+                          likeCount > 0 && (
+                            <span className="inline-flex items-center gap-1.5 text-[12.5px] text-white/48 tabular-nums">
+                              <ThumbUpIcon size={14} />
+                              <span>{formatShortCount(likeCount)}</span>
+                            </span>
+                          )
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              };
+
+              return (
+                <div className="flex min-h-0 flex-1 flex-col pt-[9vh]">
+                  {/* QQ Music style section title bar */}
+                  <div className="mb-2 flex items-baseline gap-2 pr-4 pb-2.5 border-b border-white/[0.08]">
+                    <span className="text-[16px] font-bold text-white">{t("music.comments")}</span>
+                    {(comments.data?.total ?? 0) > 0 && (
+                      <span className="text-[13px] font-medium text-white/48 tabular-nums">
+                        {comments.data!.total.toLocaleString()}
+                      </span>
+                    )}
+                  </div>
+
+                  <OverlayScrollArea
+                    trackInsetTop={12}
+                    trackInsetBottom={24}
+                    className="pr-4 pb-10"
+                    style={{
+                      maskImage: "linear-gradient(180deg, black 0%, black 92%, transparent 100%)",
+                      WebkitMaskImage: "linear-gradient(180deg, black 0%, black 92%, transparent 100%)",
+                    }}
+                  >
+                    {comments.isPending && (
+                      <div className="space-y-5 py-4">
+                        {[78, 92, 64, 86, 70].map((w, idx) => (
+                          <div key={idx} className="flex gap-3">
+                            <div className="size-[34px] shrink-0 animate-pulse rounded-full bg-white/10" />
+                            <div className="flex-1 space-y-2 pt-0.5">
+                              <div className="h-3 w-24 animate-pulse rounded bg-white/10" />
+                              <div className="h-2.5 w-32 animate-pulse rounded bg-white/8" />
+                              <div className="h-4 animate-pulse rounded bg-white/10" style={{ width: `${w}%` }} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {!comments.isPending && allComments.length === 0 && (
+                      <p className="p-10 text-center text-base font-semibold text-white/45">{t("music.noComments")}</p>
+                    )}
+
+                    {hotList.length > 0 && (
+                      <section className="pt-2">
+                        <h3 className="mb-1 text-[13.5px] font-bold tracking-wide text-white/80">
+                          {t("music.hotComments")}
+                        </h3>
+                        {hotList.map((cm, idx) => renderCommentRow(cm, idx === hotList.length - 1))}
+                      </section>
+                    )}
+
+                    {latestList.length > 0 && (
+                      <section className={hotList.length > 0 ? "pt-6" : "pt-2"}>
+                        {hotList.length > 0 && (
+                          <h3 className="mb-1 text-[13.5px] font-bold tracking-wide text-white/80">
+                            {t("music.comments")}
+                          </h3>
+                        )}
+                        {latestList.map((cm, idx) => renderCommentRow(cm, idx === latestList.length - 1))}
+                      </section>
+                    )}
+                  </OverlayScrollArea>
+
+                  {/* Bottom sticky composer (QQ Music style) — only shown when the plugin genuinely supports posting */}
+                  {canPostComment && meta && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const text = commentText.trim();
+                        if (!text || postComment.isPending) return;
+                        postComment.mutate(
+                          { pluginId: meta.track.pluginId, trackId: meta.track.externalId, text },
+                          {
+                            onSuccess: () => setCommentText(""),
+                            onError: (err) => {
+                              if (isUnauthenticated(err)) promptPlatformSignIn(server, meta.track.pluginId);
+                            },
+                          },
+                        );
+                      }}
+                      className="flex shrink-0 items-center gap-2.5 border-t border-white/10 py-3 pr-4"
+                    >
+                      <input
+                        type="text"
+                        value={commentText}
+                        onChange={(e) => setCommentText(e.target.value)}
+                        placeholder={t("music.commentPlaceholder")}
+                        className="h-9 min-w-0 flex-1 rounded-full bg-white/10 px-4 text-[13.5px] text-white outline-none placeholder:text-white/42 focus:bg-white/16"
+                      />
+                      <button
+                        type="submit"
+                        disabled={!commentText.trim() || postComment.isPending}
+                        className="h-9 shrink-0 rounded-full bg-white/18 px-4 text-[13px] font-semibold text-white transition hover:bg-white/28 disabled:opacity-35"
+                      >
+                        {t("music.postComment")}
+                      </button>
+                    </form>
+                  )}
+                </div>
+              );
+            })()}
 
             {activePane === "similar" && (
               <div className="flex-1 space-y-1.5 overflow-y-auto pt-[10vh] pr-2 pb-12">
@@ -1051,23 +1286,17 @@ export function FullPlayer() {
 }
 
 /**
- * Borderless oversized lyrics stream (mygo-music lyricsPane + timedLines + ui_quiet.go):
+ * Borderless oversized lyrics stream (mygo-music lyricsPane + timedLines):
  * - 30px font-extrabold lines floating directly on the ambient backdrop,
  * - Smooth per-word alpha interpolation (0.38 -> 1.0) on word-timed karaoke lines,
- * - Pauses auto-scroll when the user scrolls manually (with a quick snap-back button),
- * - Automatically dims and floats a Top Comment card during quiet intros/interludes/outros.
+ * - Auto-hiding overlay scrollbar revealed only when the user manually scrolls,
+ * - Pauses auto-scroll when scrolling manually (with a quick snap-back button).
  */
 function BorderlessLyricsPane({
   positionMs,
-  durationMs,
-  comments,
-  onOpenComments,
   onSeek,
 }: {
   positionMs: number;
-  durationMs: number;
-  comments?: OnlineTrackComment[];
-  onOpenComments?: () => void;
   onSeek: (ms: number) => void;
 }) {
   const { server, current, onlineMeta, resolving } = useMusicPlayer();
@@ -1076,19 +1305,19 @@ function BorderlessLyricsPane({
   const q = useLyrics(server!, current?.id ?? "", !!server && !!current && !isOnline);
   const scrollRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
+  const suppressAutoScrollRef = useRef(0);
   const [userScrolling, setUserScrolling] = useState(false);
   const scrollReleaseTimerRef = useRef<number | null>(null);
 
   const lyricsData = isOnline && current ? onlineMeta[current.id]?.lyrics : q.data;
-  const lyricsLoaded = isOnline ? !resolving || !!lyricsData : !q.isPending;
   const lines = lyricsData?.lines ?? [];
   const activeIdx = lyricsData?.synced ? lyricLineAt(lines, positionMs) : -1;
-  const quietComment = activeQuietComment(lines, lyricsLoaded, durationMs, positionMs, comments);
 
   const scrollToActive = useCallback((behavior: ScrollBehavior = "smooth") => {
     const container = scrollRef.current;
     const el = activeRef.current;
     if (!container || !el) return;
+    suppressAutoScrollRef.current = performance.now() + 750;
     const targetTop = el.offsetTop - container.clientHeight * 0.3;
     container.scrollTo({ top: Math.max(0, targetTop), behavior });
   }, []);
@@ -1130,14 +1359,7 @@ function BorderlessLyricsPane({
   if (!lyricsData || lines.length === 0) {
     return (
       <div className="relative flex flex-1 items-center justify-center px-6 text-center">
-        <p
-          className={`text-2xl font-bold text-white/40 transition-opacity duration-500 ${
-            quietComment ? "opacity-5" : "opacity-100"
-          }`}
-        >
-          {t("music.noLyrics")}
-        </p>
-        {onOpenComments && <QuietHotCommentCard comment={quietComment} onClick={onOpenComments} />}
+        <p className="text-2xl font-bold text-white/40">{t("music.noLyrics")}</p>
       </div>
     );
   }
@@ -1151,13 +1373,14 @@ function BorderlessLyricsPane({
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div
-        ref={scrollRef}
+      <OverlayScrollArea
+        scrollRef={scrollRef}
+        suppressAutoScrollRef={suppressAutoScrollRef}
+        trackInsetTop={72}
+        trackInsetBottom={56}
         onWheel={markManualScroll}
         onTouchMove={markManualScroll}
-        className={`relative flex-1 overflow-y-auto pt-[12vh] pr-3 pb-[45vh] transition-opacity duration-500 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-          quietComment && !userScrolling ? "opacity-[0.06]" : "opacity-100"
-        }`}
+        className="pt-[12vh] pr-5 pb-[45vh]"
         style={{
           maskImage: "linear-gradient(180deg, transparent 0%, black 11%, black 80%, transparent 100%)",
           WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 11%, black 80%, transparent 100%)",
@@ -1205,7 +1428,7 @@ function BorderlessLyricsPane({
             );
           })}
         </div>
-      </div>
+      </OverlayScrollArea>
 
       {/* Snap-back pill when user scrolls manually away from the active line */}
       {userScrolling && activeIdx >= 0 && (
@@ -1215,14 +1438,11 @@ function BorderlessLyricsPane({
             setUserScrolling(false);
             scrollToActive("smooth");
           }}
-          className="absolute right-4 bottom-4 z-30 rounded-full border border-white/15 bg-black/55 px-3.5 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-xl transition hover:bg-black/75 hover:text-white"
+          className="absolute right-5 bottom-4 z-30 rounded-full border border-white/15 bg-black/55 px-3.5 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-xl transition hover:bg-black/75 hover:text-white"
         >
           回到当前歌词
         </button>
       )}
-
-      {/* Floating Top Comment during quiet intro / interlude / outro (mygo-music ui_quiet.go) */}
-      {onOpenComments && !userScrolling && <QuietHotCommentCard comment={quietComment} onClick={onOpenComments} />}
     </div>
   );
 }
