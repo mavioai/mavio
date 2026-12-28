@@ -834,7 +834,7 @@ class OnlineMusicSection(_message.Message):
     def __init__(self, id: _Optional[str] = ..., plugin_id: _Optional[str] = ..., plugin_name: _Optional[str] = ..., title: _Optional[str] = ..., subtitle: _Optional[str] = ..., kind: _Optional[str] = ..., tracks: _Optional[_Iterable[_Union[OnlineMusicTrack, _Mapping]]] = ..., albums: _Optional[_Iterable[_Union[OnlineMusicAlbum, _Mapping]]] = ..., artists: _Optional[_Iterable[_Union[OnlineMusicArtist, _Mapping]]] = ..., playlists: _Optional[_Iterable[_Union[OnlineMusicPlaylist, _Mapping]]] = ..., stations: _Optional[_Iterable[_Union[OnlineMusicStation, _Mapping]]] = ..., more_page: _Optional[str] = ..., links: _Optional[_Iterable[_Union[OnlineMusicLink, _Mapping]]] = ..., empty_message: _Optional[str] = ...) -> None: ...
 
 class OnlineTrackComment(_message.Message):
-    __slots__ = ("id", "author", "avatar_url", "text", "time_ms", "likes", "liked", "hot")
+    __slots__ = ("id", "author", "avatar_url", "text", "time_ms", "likes", "liked", "hot", "section", "location", "cursor")
     ID_FIELD_NUMBER: _ClassVar[int]
     AUTHOR_FIELD_NUMBER: _ClassVar[int]
     AVATAR_URL_FIELD_NUMBER: _ClassVar[int]
@@ -843,6 +843,9 @@ class OnlineTrackComment(_message.Message):
     LIKES_FIELD_NUMBER: _ClassVar[int]
     LIKED_FIELD_NUMBER: _ClassVar[int]
     HOT_FIELD_NUMBER: _ClassVar[int]
+    SECTION_FIELD_NUMBER: _ClassVar[int]
+    LOCATION_FIELD_NUMBER: _ClassVar[int]
+    CURSOR_FIELD_NUMBER: _ClassVar[int]
     id: str
     author: str
     avatar_url: str
@@ -851,7 +854,10 @@ class OnlineTrackComment(_message.Message):
     likes: int
     liked: bool
     hot: bool
-    def __init__(self, id: _Optional[str] = ..., author: _Optional[str] = ..., avatar_url: _Optional[str] = ..., text: _Optional[str] = ..., time_ms: _Optional[int] = ..., likes: _Optional[int] = ..., liked: _Optional[bool] = ..., hot: _Optional[bool] = ...) -> None: ...
+    section: str
+    location: str
+    cursor: str
+    def __init__(self, id: _Optional[str] = ..., author: _Optional[str] = ..., avatar_url: _Optional[str] = ..., text: _Optional[str] = ..., time_ms: _Optional[int] = ..., likes: _Optional[int] = ..., liked: _Optional[bool] = ..., hot: _Optional[bool] = ..., section: _Optional[str] = ..., location: _Optional[str] = ..., cursor: _Optional[str] = ...) -> None: ...
 
 class GetOnlineMusicHomeRequest(_message.Message):
     __slots__ = ("plugin_id", "language")
@@ -1000,26 +1006,44 @@ class GetOnlineStationTracksResponse(_message.Message):
     def __init__(self, station: _Optional[_Union[OnlineMusicStation, _Mapping]] = ..., tracks: _Optional[_Iterable[_Union[OnlineMusicTrack, _Mapping]]] = ...) -> None: ...
 
 class GetOnlineTrackCommentsRequest(_message.Message):
-    __slots__ = ("plugin_id", "track_id", "offset", "limit")
+    __slots__ = ("plugin_id", "track_id", "offset", "limit", "section", "cursor")
     PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
     TRACK_ID_FIELD_NUMBER: _ClassVar[int]
     OFFSET_FIELD_NUMBER: _ClassVar[int]
     LIMIT_FIELD_NUMBER: _ClassVar[int]
+    SECTION_FIELD_NUMBER: _ClassVar[int]
+    CURSOR_FIELD_NUMBER: _ClassVar[int]
     plugin_id: str
     track_id: str
     offset: int
     limit: int
-    def __init__(self, plugin_id: _Optional[str] = ..., track_id: _Optional[str] = ..., offset: _Optional[int] = ..., limit: _Optional[int] = ...) -> None: ...
+    section: str
+    cursor: str
+    def __init__(self, plugin_id: _Optional[str] = ..., track_id: _Optional[str] = ..., offset: _Optional[int] = ..., limit: _Optional[int] = ..., section: _Optional[str] = ..., cursor: _Optional[str] = ...) -> None: ...
 
 class GetOnlineTrackCommentsResponse(_message.Message):
-    __slots__ = ("comments", "total", "has_more")
+    __slots__ = ("comments", "total", "has_more", "recent_hot_comments", "has_more_recent_hot", "hot_comments", "has_more_hot", "next_cursor", "next_hot_cursor", "next_recent_hot_cursor")
     COMMENTS_FIELD_NUMBER: _ClassVar[int]
     TOTAL_FIELD_NUMBER: _ClassVar[int]
     HAS_MORE_FIELD_NUMBER: _ClassVar[int]
+    RECENT_HOT_COMMENTS_FIELD_NUMBER: _ClassVar[int]
+    HAS_MORE_RECENT_HOT_FIELD_NUMBER: _ClassVar[int]
+    HOT_COMMENTS_FIELD_NUMBER: _ClassVar[int]
+    HAS_MORE_HOT_FIELD_NUMBER: _ClassVar[int]
+    NEXT_CURSOR_FIELD_NUMBER: _ClassVar[int]
+    NEXT_HOT_CURSOR_FIELD_NUMBER: _ClassVar[int]
+    NEXT_RECENT_HOT_CURSOR_FIELD_NUMBER: _ClassVar[int]
     comments: _containers.RepeatedCompositeFieldContainer[OnlineTrackComment]
     total: int
     has_more: bool
-    def __init__(self, comments: _Optional[_Iterable[_Union[OnlineTrackComment, _Mapping]]] = ..., total: _Optional[int] = ..., has_more: _Optional[bool] = ...) -> None: ...
+    recent_hot_comments: _containers.RepeatedCompositeFieldContainer[OnlineTrackComment]
+    has_more_recent_hot: bool
+    hot_comments: _containers.RepeatedCompositeFieldContainer[OnlineTrackComment]
+    has_more_hot: bool
+    next_cursor: str
+    next_hot_cursor: str
+    next_recent_hot_cursor: str
+    def __init__(self, comments: _Optional[_Iterable[_Union[OnlineTrackComment, _Mapping]]] = ..., total: _Optional[int] = ..., has_more: _Optional[bool] = ..., recent_hot_comments: _Optional[_Iterable[_Union[OnlineTrackComment, _Mapping]]] = ..., has_more_recent_hot: _Optional[bool] = ..., hot_comments: _Optional[_Iterable[_Union[OnlineTrackComment, _Mapping]]] = ..., has_more_hot: _Optional[bool] = ..., next_cursor: _Optional[str] = ..., next_hot_cursor: _Optional[str] = ..., next_recent_hot_cursor: _Optional[str] = ...) -> None: ...
 
 class SetOnlineFavoriteRequest(_message.Message):
     __slots__ = ("plugin_id", "kind", "id", "favorite")

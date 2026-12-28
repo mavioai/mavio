@@ -3742,6 +3742,18 @@ pub struct MusicCommentView<'a> {
     pub liked: ::core::option::Option<bool>,
     /// Field 8: `hot`
     pub hot: ::core::option::Option<bool>,
+    /// Section bucket: "recent_hot", "hot", or "latest".
+    ///
+    /// Field 9: `section`
+    pub section: ::core::option::Option<&'a str>,
+    /// Optional author IP location (e.g. "广东").
+    ///
+    /// Field 10: `location`
+    pub location: ::core::option::Option<&'a str>,
+    /// Opaque pagination cursor for this comment (e.g. QQ Music SeqNo).
+    ///
+    /// Field 11: `cursor`
+    pub cursor: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for MusicCommentView<'a> {
@@ -3830,6 +3842,27 @@ impl<'a> ::buffa::MessageView<'a> for MusicCommentView<'a> {
                 )?;
                 view.hot = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.section = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            10u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.location = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            11u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.cursor = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -3860,6 +3893,9 @@ impl<'a> ::buffa::MessageView<'a> for MusicCommentView<'a> {
             likes: self.likes,
             liked: self.liked,
             hot: self.hot,
+            section: self.section.map(|s| s.to_string()),
+            location: self.location.map(|s| s.to_string()),
+            cursor: self.cursor.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -3895,6 +3931,15 @@ impl<'a> ::buffa::ViewEncode<'a> for MusicCommentView<'a> {
         if self.hot.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.section {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.location {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.cursor {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -3929,6 +3974,15 @@ impl<'a> ::buffa::ViewEncode<'a> for MusicCommentView<'a> {
         }
         if let Some(v) = self.hot {
             ::buffa::types::put_bool_field(8u32, v, buf);
+        }
+        if let Some(ref v) = self.section {
+            ::buffa::types::put_string_field(9u32, v, buf);
+        }
+        if let Some(ref v) = self.location {
+            ::buffa::types::put_string_field(10u32, v, buf);
+        }
+        if let Some(ref v) = self.cursor {
+            ::buffa::types::put_string_field(11u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -4060,6 +4114,27 @@ impl MusicCommentOwnedView {
     #[must_use]
     pub fn hot(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().hot
+    }
+    /// Section bucket: "recent_hot", "hot", or "latest".
+    ///
+    /// Field 9: `section`
+    #[must_use]
+    pub fn section(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().section
+    }
+    /// Optional author IP location (e.g. "广东").
+    ///
+    /// Field 10: `location`
+    #[must_use]
+    pub fn location(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().location
+    }
+    /// Opaque pagination cursor for this comment (e.g. QQ Music SeqNo).
+    ///
+    /// Field 11: `cursor`
+    #[must_use]
+    pub fn cursor(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().cursor
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<MusicCommentView<'static>>>
@@ -9395,6 +9470,14 @@ pub struct GetMusicTrackCommentsRequestView<'a> {
     pub offset: ::core::option::Option<i32>,
     /// Field 3: `limit`
     pub limit: ::core::option::Option<i32>,
+    /// Optional section: "" / "overview" (initial bundle), "recent_hot", "hot", or "latest".
+    ///
+    /// Field 4: `section`
+    pub section: ::core::option::Option<&'a str>,
+    /// Opaque cursor from the previous page (e.g. LastCommentSeqNo).
+    ///
+    /// Field 5: `cursor`
+    pub cursor: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for GetMusicTrackCommentsRequestView<'a> {
@@ -9448,6 +9531,20 @@ impl<'a> ::buffa::MessageView<'a> for GetMusicTrackCommentsRequestView<'a> {
                 )?;
                 view.limit = Some(::buffa::types::decode_int32(&mut cur)?);
             }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.section = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.cursor = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -9479,6 +9576,8 @@ impl<'a> ::buffa::MessageView<'a> for GetMusicTrackCommentsRequestView<'a> {
             track_id: self.track_id.map(|s| s.to_string()),
             offset: self.offset,
             limit: self.limit,
+            section: self.section.map(|s| s.to_string()),
+            cursor: self.cursor.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -9499,6 +9598,12 @@ impl<'a> ::buffa::ViewEncode<'a> for GetMusicTrackCommentsRequestView<'a> {
         if let Some(v) = self.limit {
             size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.section {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.cursor {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -9518,6 +9623,12 @@ impl<'a> ::buffa::ViewEncode<'a> for GetMusicTrackCommentsRequestView<'a> {
         }
         if let Some(v) = self.limit {
             ::buffa::types::put_int32_field(3u32, v, buf);
+        }
+        if let Some(ref v) = self.section {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.cursor {
+            ::buffa::types::put_string_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -9629,6 +9740,20 @@ impl GetMusicTrackCommentsRequestOwnedView {
     pub fn limit(&self) -> ::core::option::Option<i32> {
         self.0.reborrow().limit
     }
+    /// Optional section: "" / "overview" (initial bundle), "recent_hot", "hot", or "latest".
+    ///
+    /// Field 4: `section`
+    #[must_use]
+    pub fn section(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().section
+    }
+    /// Opaque cursor from the previous page (e.g. LastCommentSeqNo).
+    ///
+    /// Field 5: `cursor`
+    #[must_use]
+    pub fn cursor(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().cursor
+    }
 }
 impl ::core::convert::From<::buffa::OwnedView<GetMusicTrackCommentsRequestView<'static>>>
 for GetMusicTrackCommentsRequestOwnedView {
@@ -9666,6 +9791,26 @@ pub struct GetMusicTrackCommentsResponseView<'a> {
     pub total: ::core::option::Option<i32>,
     /// Field 3: `has_more`
     pub has_more: ::core::option::Option<bool>,
+    /// Field 4: `recent_hot_comments`
+    pub recent_hot_comments: ::buffa::RepeatedView<
+        'a,
+        super::super::__buffa::view::MusicCommentView<'a>,
+    >,
+    /// Field 5: `has_more_recent_hot`
+    pub has_more_recent_hot: ::core::option::Option<bool>,
+    /// Field 6: `hot_comments`
+    pub hot_comments: ::buffa::RepeatedView<
+        'a,
+        super::super::__buffa::view::MusicCommentView<'a>,
+    >,
+    /// Field 7: `has_more_hot`
+    pub has_more_hot: ::core::option::Option<bool>,
+    /// Field 8: `next_cursor`
+    pub next_cursor: ::core::option::Option<&'a str>,
+    /// Field 9: `next_hot_cursor`
+    pub next_hot_cursor: ::core::option::Option<&'a str>,
+    /// Field 10: `next_recent_hot_cursor`
+    pub next_recent_hot_cursor: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for GetMusicTrackCommentsResponseView<'a> {
@@ -9712,6 +9857,43 @@ impl<'a> ::buffa::MessageView<'a> for GetMusicTrackCommentsResponseView<'a> {
                 )?;
                 view.has_more = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.has_more_recent_hot = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.has_more_hot = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.next_cursor = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.next_hot_cursor = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            10u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.next_recent_hot_cursor = Some(
+                    ::buffa::types::borrow_str(&mut cur)?,
+                );
+            }
             1u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -9725,6 +9907,46 @@ impl<'a> ::buffa::MessageView<'a> for GetMusicTrackCommentsResponseView<'a> {
                     >(),
                 )?;
                 view.comments
+                    .push(
+                        <super::super::__buffa::view::MusicCommentView as ::buffa::MessageView>::decode_view_ctx(
+                            sub,
+                            __sub_ctx,
+                        )?,
+                    );
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                ctx.register_element_memory(
+                    ::core::mem::size_of::<
+                        super::super::__buffa::view::MusicCommentView,
+                    >(),
+                )?;
+                view.recent_hot_comments
+                    .push(
+                        <super::super::__buffa::view::MusicCommentView as ::buffa::MessageView>::decode_view_ctx(
+                            sub,
+                            __sub_ctx,
+                        )?,
+                    );
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                ctx.register_element_memory(
+                    ::core::mem::size_of::<
+                        super::super::__buffa::view::MusicCommentView,
+                    >(),
+                )?;
+                view.hot_comments
                     .push(
                         <super::super::__buffa::view::MusicCommentView as ::buffa::MessageView>::decode_view_ctx(
                             sub,
@@ -9767,6 +9989,21 @@ impl<'a> ::buffa::MessageView<'a> for GetMusicTrackCommentsResponseView<'a> {
                 .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
             total: self.total,
             has_more: self.has_more,
+            recent_hot_comments: self
+                .recent_hot_comments
+                .iter()
+                .map(|v| v.to_owned_from_source(__buffa_src))
+                .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
+            has_more_recent_hot: self.has_more_recent_hot,
+            hot_comments: self
+                .hot_comments
+                .iter()
+                .map(|v| v.to_owned_from_source(__buffa_src))
+                .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
+            has_more_hot: self.has_more_hot,
+            next_cursor: self.next_cursor.map(|s| s.to_string()),
+            next_hot_cursor: self.next_hot_cursor.map(|s| s.to_string()),
+            next_recent_hot_cursor: self.next_recent_hot_cursor.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -9792,6 +10029,37 @@ impl<'a> ::buffa::ViewEncode<'a> for GetMusicTrackCommentsResponseView<'a> {
         if self.has_more.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        for v in &self.recent_hot_comments {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.has_more_recent_hot.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        for v in &self.hot_comments {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.has_more_hot.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if let Some(ref v) = self.next_cursor {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.next_hot_cursor {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.next_recent_hot_cursor {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -9816,6 +10084,37 @@ impl<'a> ::buffa::ViewEncode<'a> for GetMusicTrackCommentsResponseView<'a> {
         }
         if let Some(v) = self.has_more {
             ::buffa::types::put_bool_field(3u32, v, buf);
+        }
+        for v in &self.recent_hot_comments {
+            ::buffa::types::put_len_delimited_header(
+                4u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        if let Some(v) = self.has_more_recent_hot {
+            ::buffa::types::put_bool_field(5u32, v, buf);
+        }
+        for v in &self.hot_comments {
+            ::buffa::types::put_len_delimited_header(
+                6u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        if let Some(v) = self.has_more_hot {
+            ::buffa::types::put_bool_field(7u32, v, buf);
+        }
+        if let Some(ref v) = self.next_cursor {
+            ::buffa::types::put_string_field(8u32, v, buf);
+        }
+        if let Some(ref v) = self.next_hot_cursor {
+            ::buffa::types::put_string_field(9u32, v, buf);
+        }
+        if let Some(ref v) = self.next_recent_hot_cursor {
+            ::buffa::types::put_string_field(10u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -9928,6 +10227,45 @@ impl GetMusicTrackCommentsResponseOwnedView {
     #[must_use]
     pub fn has_more(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().has_more
+    }
+    /// Field 4: `recent_hot_comments`
+    #[must_use]
+    pub fn recent_hot_comments(
+        &self,
+    ) -> &::buffa::RepeatedView<'_, super::super::__buffa::view::MusicCommentView<'_>> {
+        &self.0.reborrow().recent_hot_comments
+    }
+    /// Field 5: `has_more_recent_hot`
+    #[must_use]
+    pub fn has_more_recent_hot(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().has_more_recent_hot
+    }
+    /// Field 6: `hot_comments`
+    #[must_use]
+    pub fn hot_comments(
+        &self,
+    ) -> &::buffa::RepeatedView<'_, super::super::__buffa::view::MusicCommentView<'_>> {
+        &self.0.reborrow().hot_comments
+    }
+    /// Field 7: `has_more_hot`
+    #[must_use]
+    pub fn has_more_hot(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().has_more_hot
+    }
+    /// Field 8: `next_cursor`
+    #[must_use]
+    pub fn next_cursor(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().next_cursor
+    }
+    /// Field 9: `next_hot_cursor`
+    #[must_use]
+    pub fn next_hot_cursor(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().next_hot_cursor
+    }
+    /// Field 10: `next_recent_hot_cursor`
+    #[must_use]
+    pub fn next_recent_hot_cursor(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().next_recent_hot_cursor
     }
 }
 impl ::core::convert::From<

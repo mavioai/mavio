@@ -799,6 +799,12 @@ message OnlineTrackComment {
   int32 likes = 6;
   bool liked = 7;
   bool hot = 8;
+  // Section bucket: "recent_hot", "hot", or "latest".
+  string section = 9;
+  // Optional author IP location (e.g. "广东").
+  string location = 10;
+  // Opaque pagination cursor for this comment.
+  string cursor = 11;
 }
 
 message GetOnlineMusicHomeRequest {
@@ -900,12 +906,23 @@ message GetOnlineTrackCommentsRequest {
     gte: 0
     lte: 100
   }];
+  // Optional section: "" / "overview" (initial bundle), "recent_hot", "hot", or "latest".
+  string section = 5;
+  // Opaque cursor from the previous page.
+  string cursor = 6;
 }
 
 message GetOnlineTrackCommentsResponse {
   repeated OnlineTrackComment comments = 1;
   int32 total = 2;
   bool has_more = 3;
+  repeated OnlineTrackComment recent_hot_comments = 4;
+  bool has_more_recent_hot = 5;
+  repeated OnlineTrackComment hot_comments = 6;
+  bool has_more_hot = 7;
+  string next_cursor = 8;
+  string next_hot_cursor = 9;
+  string next_recent_hot_cursor = 10;
 }
 
 message SetOnlineFavoriteRequest {

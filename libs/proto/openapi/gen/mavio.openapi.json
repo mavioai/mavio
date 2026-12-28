@@ -18206,6 +18206,16 @@
             "maximum": 100,
             "minimum": 0,
             "format": "int32"
+          },
+          "section": {
+            "type": "string",
+            "title": "section",
+            "description": "Optional section: \"\" / \"overview\" (initial bundle), \"recent_hot\", \"hot\", or \"latest\"."
+          },
+          "cursor": {
+            "type": "string",
+            "title": "cursor",
+            "description": "Opaque cursor from the previous page."
           }
         },
         "title": "GetOnlineTrackCommentsRequest",
@@ -18233,6 +18243,40 @@
           "hasMore": {
             "type": "boolean",
             "title": "has_more"
+          },
+          "recentHotComments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineTrackComment"
+            },
+            "title": "recent_hot_comments"
+          },
+          "hasMoreRecentHot": {
+            "type": "boolean",
+            "title": "has_more_recent_hot"
+          },
+          "hotComments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.music.v1.OnlineTrackComment"
+            },
+            "title": "hot_comments"
+          },
+          "hasMoreHot": {
+            "type": "boolean",
+            "title": "has_more_hot"
+          },
+          "nextCursor": {
+            "type": "string",
+            "title": "next_cursor"
+          },
+          "nextHotCursor": {
+            "type": "string",
+            "title": "next_hot_cursor"
+          },
+          "nextRecentHotCursor": {
+            "type": "string",
+            "title": "next_recent_hot_cursor"
           }
         },
         "title": "GetOnlineTrackCommentsResponse",
@@ -19132,6 +19176,21 @@
           "hot": {
             "type": "boolean",
             "title": "hot"
+          },
+          "section": {
+            "type": "string",
+            "title": "section",
+            "description": "Section bucket: \"recent_hot\", \"hot\", or \"latest\"."
+          },
+          "location": {
+            "type": "string",
+            "title": "location",
+            "description": "Optional author IP location (e.g. \"广东\")."
+          },
+          "cursor": {
+            "type": "string",
+            "title": "cursor",
+            "description": "Opaque pagination cursor for this comment."
           }
         },
         "title": "OnlineTrackComment",
@@ -38511,6 +38570,24 @@
               "maximum": 100,
               "minimum": 0,
               "format": "int32"
+            }
+          },
+          {
+            "name": "section",
+            "in": "query",
+            "description": "Optional section: \"\" / \"overview\" (initial bundle), \"recent_hot\", \"hot\", or \"latest\".",
+            "schema": {
+              "type": "string",
+              "title": "section"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Opaque cursor from the previous page.",
+            "schema": {
+              "type": "string",
+              "title": "cursor"
             }
           }
         ],

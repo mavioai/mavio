@@ -13681,6 +13681,18 @@ pub struct OnlineTrackComment {
     pub liked: ::core::option::Option<bool>,
     /// Field 8: `hot`
     pub hot: ::core::option::Option<bool>,
+    /// Section bucket: "recent_hot", "hot", or "latest".
+    ///
+    /// Field 9: `section`
+    pub section: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Optional author IP location (e.g. "广东").
+    ///
+    /// Field 10: `location`
+    pub location: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Opaque pagination cursor for this comment.
+    ///
+    /// Field 11: `cursor`
+    pub cursor: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -13695,6 +13707,9 @@ impl ::core::fmt::Debug for OnlineTrackComment {
             .field("likes", &self.likes)
             .field("liked", &self.liked)
             .field("hot", &self.hot)
+            .field("section", &self.section)
+            .field("location", &self.location)
+            .field("cursor", &self.cursor)
             .finish()
     }
 }
@@ -13771,6 +13786,36 @@ impl OnlineTrackComment {
         self.hot = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::section`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_section(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.section = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::location`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_location(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.location = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::cursor`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_cursor(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.cursor = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(OnlineTrackComment);
 impl ::buffa::MessageName for OnlineTrackComment {
@@ -13816,6 +13861,15 @@ impl ::buffa::Message for OnlineTrackComment {
         if self.hot.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.section {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.location {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.cursor {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -13849,6 +13903,15 @@ impl ::buffa::Message for OnlineTrackComment {
         }
         if let Some(v) = self.hot {
             ::buffa::types::put_bool_field(8u32, v, buf);
+        }
+        if let Some(ref v) = self.section {
+            ::buffa::types::put_string_field(9u32, v, buf);
+        }
+        if let Some(ref v) = self.location {
+            ::buffa::types::put_string_field(10u32, v, buf);
+        }
+        if let Some(ref v) = self.cursor {
+            ::buffa::types::put_string_field(11u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -13941,6 +14004,38 @@ impl ::buffa::Message for OnlineTrackComment {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.section.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            10u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .location
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            11u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.cursor.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -13957,6 +14052,9 @@ impl ::buffa::Message for OnlineTrackComment {
         self.likes = ::core::option::Option::None;
         self.liked = ::core::option::Option::None;
         self.hot = ::core::option::Option::None;
+        self.section = ::core::option::Option::None;
+        self.location = ::core::option::Option::None;
+        self.cursor = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -16542,6 +16640,14 @@ pub struct GetOnlineTrackCommentsRequest {
     pub offset: ::core::option::Option<i32>,
     /// Field 4: `limit`
     pub limit: ::core::option::Option<i32>,
+    /// Optional section: "" / "overview" (initial bundle), "recent_hot", "hot", or "latest".
+    ///
+    /// Field 5: `section`
+    pub section: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Opaque cursor from the previous page.
+    ///
+    /// Field 6: `cursor`
+    pub cursor: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -16552,6 +16658,8 @@ impl ::core::fmt::Debug for GetOnlineTrackCommentsRequest {
             .field("track_id", &self.track_id)
             .field("offset", &self.offset)
             .field("limit", &self.limit)
+            .field("section", &self.section)
+            .field("cursor", &self.cursor)
             .finish()
     }
 }
@@ -16597,6 +16705,26 @@ impl GetOnlineTrackCommentsRequest {
         self.limit = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::section`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_section(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.section = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::cursor`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_cursor(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.cursor = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(GetOnlineTrackCommentsRequest);
 impl ::buffa::MessageName for GetOnlineTrackCommentsRequest {
@@ -16630,6 +16758,12 @@ impl ::buffa::Message for GetOnlineTrackCommentsRequest {
         if let Some(v) = self.limit {
             size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.section {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.cursor {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -16651,6 +16785,12 @@ impl ::buffa::Message for GetOnlineTrackCommentsRequest {
         }
         if let Some(v) = self.limit {
             ::buffa::types::put_int32_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.section {
+            ::buffa::types::put_string_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.cursor {
+            ::buffa::types::put_string_field(6u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -16707,6 +16847,26 @@ impl ::buffa::Message for GetOnlineTrackCommentsRequest {
                     ::buffa::types::decode_int32(buf)?,
                 );
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.section.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.cursor.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -16719,6 +16879,8 @@ impl ::buffa::Message for GetOnlineTrackCommentsRequest {
         self.track_id = ::core::option::Option::None;
         self.offset = ::core::option::Option::None;
         self.limit = ::core::option::Option::None;
+        self.section = ::core::option::Option::None;
+        self.cursor = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -16739,6 +16901,20 @@ pub struct GetOnlineTrackCommentsResponse {
     pub total: ::core::option::Option<i32>,
     /// Field 3: `has_more`
     pub has_more: ::core::option::Option<bool>,
+    /// Field 4: `recent_hot_comments`
+    pub recent_hot_comments: ::buffa::alloc::vec::Vec<OnlineTrackComment>,
+    /// Field 5: `has_more_recent_hot`
+    pub has_more_recent_hot: ::core::option::Option<bool>,
+    /// Field 6: `hot_comments`
+    pub hot_comments: ::buffa::alloc::vec::Vec<OnlineTrackComment>,
+    /// Field 7: `has_more_hot`
+    pub has_more_hot: ::core::option::Option<bool>,
+    /// Field 8: `next_cursor`
+    pub next_cursor: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 9: `next_hot_cursor`
+    pub next_hot_cursor: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 10: `next_recent_hot_cursor`
+    pub next_recent_hot_cursor: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -16748,6 +16924,13 @@ impl ::core::fmt::Debug for GetOnlineTrackCommentsResponse {
             .field("comments", &self.comments)
             .field("total", &self.total)
             .field("has_more", &self.has_more)
+            .field("recent_hot_comments", &self.recent_hot_comments)
+            .field("has_more_recent_hot", &self.has_more_recent_hot)
+            .field("hot_comments", &self.hot_comments)
+            .field("has_more_hot", &self.has_more_hot)
+            .field("next_cursor", &self.next_cursor)
+            .field("next_hot_cursor", &self.next_hot_cursor)
+            .field("next_recent_hot_cursor", &self.next_recent_hot_cursor)
             .finish()
     }
 }
@@ -16771,6 +16954,50 @@ impl GetOnlineTrackCommentsResponse {
     ///Sets [`Self::has_more`] to `Some(value)`, consuming and returning `self`.
     pub fn with_has_more(mut self, value: bool) -> Self {
         self.has_more = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::has_more_recent_hot`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_has_more_recent_hot(mut self, value: bool) -> Self {
+        self.has_more_recent_hot = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::has_more_hot`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_has_more_hot(mut self, value: bool) -> Self {
+        self.has_more_hot = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::next_cursor`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_next_cursor(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.next_cursor = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::next_hot_cursor`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_next_hot_cursor(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.next_hot_cursor = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::next_recent_hot_cursor`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_next_recent_hot_cursor(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.next_recent_hot_cursor = Some(value.into());
         self
     }
 }
@@ -16808,6 +17035,37 @@ impl ::buffa::Message for GetOnlineTrackCommentsResponse {
         if self.has_more.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        for v in &self.recent_hot_comments {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.has_more_recent_hot.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        for v in &self.hot_comments {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.has_more_hot.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if let Some(ref v) = self.next_cursor {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.next_hot_cursor {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.next_recent_hot_cursor {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -16831,6 +17089,37 @@ impl ::buffa::Message for GetOnlineTrackCommentsResponse {
         }
         if let Some(v) = self.has_more {
             ::buffa::types::put_bool_field(3u32, v, buf);
+        }
+        for v in &self.recent_hot_comments {
+            ::buffa::types::put_len_delimited_header(
+                4u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        if let Some(v) = self.has_more_recent_hot {
+            ::buffa::types::put_bool_field(5u32, v, buf);
+        }
+        for v in &self.hot_comments {
+            ::buffa::types::put_len_delimited_header(
+                6u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        if let Some(v) = self.has_more_hot {
+            ::buffa::types::put_bool_field(7u32, v, buf);
+        }
+        if let Some(ref v) = self.next_cursor {
+            ::buffa::types::put_string_field(8u32, v, buf);
+        }
+        if let Some(ref v) = self.next_hot_cursor {
+            ::buffa::types::put_string_field(9u32, v, buf);
+        }
+        if let Some(ref v) = self.next_recent_hot_cursor {
+            ::buffa::types::put_string_field(10u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -16875,6 +17164,84 @@ impl ::buffa::Message for GetOnlineTrackCommentsResponse {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.recent_hot_comments.push(elem);
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.has_more_recent_hot = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.hot_comments.push(elem);
+            }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.has_more_hot = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .next_cursor
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .next_hot_cursor
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            10u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .next_recent_hot_cursor
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -16886,6 +17253,13 @@ impl ::buffa::Message for GetOnlineTrackCommentsResponse {
         self.comments.clear();
         self.total = ::core::option::Option::None;
         self.has_more = ::core::option::Option::None;
+        self.recent_hot_comments.clear();
+        self.has_more_recent_hot = ::core::option::Option::None;
+        self.hot_comments.clear();
+        self.has_more_hot = ::core::option::Option::None;
+        self.next_cursor = ::core::option::Option::None;
+        self.next_hot_cursor = ::core::option::Option::None;
+        self.next_recent_hot_cursor = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

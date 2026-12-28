@@ -2558,6 +2558,9 @@ type MusicComment struct {
 	xxx_hidden_Likes       int32                  `protobuf:"varint,6,opt,name=likes"`
 	xxx_hidden_Liked       bool                   `protobuf:"varint,7,opt,name=liked"`
 	xxx_hidden_Hot         bool                   `protobuf:"varint,8,opt,name=hot"`
+	xxx_hidden_Section     *string                `protobuf:"bytes,9,opt,name=section"`
+	xxx_hidden_Location    *string                `protobuf:"bytes,10,opt,name=location"`
+	xxx_hidden_Cursor      *string                `protobuf:"bytes,11,opt,name=cursor"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -2657,44 +2660,89 @@ func (x *MusicComment) GetHot() bool {
 	return false
 }
 
+func (x *MusicComment) GetSection() string {
+	if x != nil {
+		if x.xxx_hidden_Section != nil {
+			return *x.xxx_hidden_Section
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *MusicComment) GetLocation() string {
+	if x != nil {
+		if x.xxx_hidden_Location != nil {
+			return *x.xxx_hidden_Location
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *MusicComment) GetCursor() string {
+	if x != nil {
+		if x.xxx_hidden_Cursor != nil {
+			return *x.xxx_hidden_Cursor
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *MusicComment) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 11)
 }
 
 func (x *MusicComment) SetAuthor(v string) {
 	x.xxx_hidden_Author = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 11)
 }
 
 func (x *MusicComment) SetAvatarUrl(v string) {
 	x.xxx_hidden_AvatarUrl = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 11)
 }
 
 func (x *MusicComment) SetText(v string) {
 	x.xxx_hidden_Text = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 11)
 }
 
 func (x *MusicComment) SetTimeMs(v int64) {
 	x.xxx_hidden_TimeMs = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 11)
 }
 
 func (x *MusicComment) SetLikes(v int32) {
 	x.xxx_hidden_Likes = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 11)
 }
 
 func (x *MusicComment) SetLiked(v bool) {
 	x.xxx_hidden_Liked = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 11)
 }
 
 func (x *MusicComment) SetHot(v bool) {
 	x.xxx_hidden_Hot = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 8)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 11)
+}
+
+func (x *MusicComment) SetSection(v string) {
+	x.xxx_hidden_Section = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 11)
+}
+
+func (x *MusicComment) SetLocation(v string) {
+	x.xxx_hidden_Location = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 11)
+}
+
+func (x *MusicComment) SetCursor(v string) {
+	x.xxx_hidden_Cursor = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 11)
 }
 
 func (x *MusicComment) HasId() bool {
@@ -2753,6 +2801,27 @@ func (x *MusicComment) HasHot() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
 }
 
+func (x *MusicComment) HasSection() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+}
+
+func (x *MusicComment) HasLocation() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
+}
+
+func (x *MusicComment) HasCursor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
+}
+
 func (x *MusicComment) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -2793,6 +2862,21 @@ func (x *MusicComment) ClearHot() {
 	x.xxx_hidden_Hot = false
 }
 
+func (x *MusicComment) ClearSection() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	x.xxx_hidden_Section = nil
+}
+
+func (x *MusicComment) ClearLocation() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
+	x.xxx_hidden_Location = nil
+}
+
+func (x *MusicComment) ClearCursor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
+	x.xxx_hidden_Cursor = nil
+}
+
 type MusicComment_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -2804,6 +2888,12 @@ type MusicComment_builder struct {
 	Likes     *int32
 	Liked     *bool
 	Hot       *bool
+	// Section bucket: "recent_hot", "hot", or "latest".
+	Section *string
+	// Optional author IP location (e.g. "广东").
+	Location *string
+	// Opaque pagination cursor for this comment (e.g. QQ Music SeqNo).
+	Cursor *string
 }
 
 func (b0 MusicComment_builder) Build() *MusicComment {
@@ -2811,36 +2901,48 @@ func (b0 MusicComment_builder) Build() *MusicComment {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 11)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Author != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 11)
 		x.xxx_hidden_Author = b.Author
 	}
 	if b.AvatarUrl != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 11)
 		x.xxx_hidden_AvatarUrl = b.AvatarUrl
 	}
 	if b.Text != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 11)
 		x.xxx_hidden_Text = b.Text
 	}
 	if b.TimeMs != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 11)
 		x.xxx_hidden_TimeMs = *b.TimeMs
 	}
 	if b.Likes != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 11)
 		x.xxx_hidden_Likes = *b.Likes
 	}
 	if b.Liked != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 11)
 		x.xxx_hidden_Liked = *b.Liked
 	}
 	if b.Hot != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 8)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 11)
 		x.xxx_hidden_Hot = *b.Hot
+	}
+	if b.Section != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 11)
+		x.xxx_hidden_Section = b.Section
+	}
+	if b.Location != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 11)
+		x.xxx_hidden_Location = b.Location
+	}
+	if b.Cursor != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 11)
+		x.xxx_hidden_Cursor = b.Cursor
 	}
 	return m0
 }
@@ -4789,6 +4891,8 @@ type GetMusicTrackCommentsRequest struct {
 	xxx_hidden_TrackId     *string                `protobuf:"bytes,1,opt,name=track_id,json=trackId"`
 	xxx_hidden_Offset      int32                  `protobuf:"varint,2,opt,name=offset"`
 	xxx_hidden_Limit       int32                  `protobuf:"varint,3,opt,name=limit"`
+	xxx_hidden_Section     *string                `protobuf:"bytes,4,opt,name=section"`
+	xxx_hidden_Cursor      *string                `protobuf:"bytes,5,opt,name=cursor"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -4844,19 +4948,49 @@ func (x *GetMusicTrackCommentsRequest) GetLimit() int32 {
 	return 0
 }
 
+func (x *GetMusicTrackCommentsRequest) GetSection() string {
+	if x != nil {
+		if x.xxx_hidden_Section != nil {
+			return *x.xxx_hidden_Section
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetMusicTrackCommentsRequest) GetCursor() string {
+	if x != nil {
+		if x.xxx_hidden_Cursor != nil {
+			return *x.xxx_hidden_Cursor
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *GetMusicTrackCommentsRequest) SetTrackId(v string) {
 	x.xxx_hidden_TrackId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
 }
 
 func (x *GetMusicTrackCommentsRequest) SetOffset(v int32) {
 	x.xxx_hidden_Offset = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
 }
 
 func (x *GetMusicTrackCommentsRequest) SetLimit(v int32) {
 	x.xxx_hidden_Limit = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+}
+
+func (x *GetMusicTrackCommentsRequest) SetSection(v string) {
+	x.xxx_hidden_Section = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *GetMusicTrackCommentsRequest) SetCursor(v string) {
+	x.xxx_hidden_Cursor = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
 }
 
 func (x *GetMusicTrackCommentsRequest) HasTrackId() bool {
@@ -4880,6 +5014,20 @@ func (x *GetMusicTrackCommentsRequest) HasLimit() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
 }
 
+func (x *GetMusicTrackCommentsRequest) HasSection() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *GetMusicTrackCommentsRequest) HasCursor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
 func (x *GetMusicTrackCommentsRequest) ClearTrackId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_TrackId = nil
@@ -4895,12 +5043,26 @@ func (x *GetMusicTrackCommentsRequest) ClearLimit() {
 	x.xxx_hidden_Limit = 0
 }
 
+func (x *GetMusicTrackCommentsRequest) ClearSection() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Section = nil
+}
+
+func (x *GetMusicTrackCommentsRequest) ClearCursor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Cursor = nil
+}
+
 type GetMusicTrackCommentsRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	TrackId *string
 	Offset  *int32
 	Limit   *int32
+	// Optional section: "" / "overview" (initial bundle), "recent_hot", "hot", or "latest".
+	Section *string
+	// Opaque cursor from the previous page (e.g. LastCommentSeqNo).
+	Cursor *string
 }
 
 func (b0 GetMusicTrackCommentsRequest_builder) Build() *GetMusicTrackCommentsRequest {
@@ -4908,29 +5070,44 @@ func (b0 GetMusicTrackCommentsRequest_builder) Build() *GetMusicTrackCommentsReq
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.TrackId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
 		x.xxx_hidden_TrackId = b.TrackId
 	}
 	if b.Offset != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
 		x.xxx_hidden_Offset = *b.Offset
 	}
 	if b.Limit != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
 		x.xxx_hidden_Limit = *b.Limit
+	}
+	if b.Section != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		x.xxx_hidden_Section = b.Section
+	}
+	if b.Cursor != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_Cursor = b.Cursor
 	}
 	return m0
 }
 
 type GetMusicTrackCommentsResponse struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Comments    *[]*MusicComment       `protobuf:"bytes,1,rep,name=comments"`
-	xxx_hidden_Total       int32                  `protobuf:"varint,2,opt,name=total"`
-	xxx_hidden_HasMore     bool                   `protobuf:"varint,3,opt,name=has_more,json=hasMore"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                          protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Comments            *[]*MusicComment       `protobuf:"bytes,1,rep,name=comments"`
+	xxx_hidden_Total               int32                  `protobuf:"varint,2,opt,name=total"`
+	xxx_hidden_HasMore             bool                   `protobuf:"varint,3,opt,name=has_more,json=hasMore"`
+	xxx_hidden_RecentHotComments   *[]*MusicComment       `protobuf:"bytes,4,rep,name=recent_hot_comments,json=recentHotComments"`
+	xxx_hidden_HasMoreRecentHot    bool                   `protobuf:"varint,5,opt,name=has_more_recent_hot,json=hasMoreRecentHot"`
+	xxx_hidden_HotComments         *[]*MusicComment       `protobuf:"bytes,6,rep,name=hot_comments,json=hotComments"`
+	xxx_hidden_HasMoreHot          bool                   `protobuf:"varint,7,opt,name=has_more_hot,json=hasMoreHot"`
+	xxx_hidden_NextCursor          *string                `protobuf:"bytes,8,opt,name=next_cursor,json=nextCursor"`
+	xxx_hidden_NextHotCursor       *string                `protobuf:"bytes,9,opt,name=next_hot_cursor,json=nextHotCursor"`
+	xxx_hidden_NextRecentHotCursor *string                `protobuf:"bytes,10,opt,name=next_recent_hot_cursor,json=nextRecentHotCursor"`
+	XXX_raceDetectHookData         protoimpl.RaceDetectHookData
+	XXX_presence                   [1]uint32
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
 }
 
 func (x *GetMusicTrackCommentsResponse) Reset() {
@@ -4981,18 +5158,113 @@ func (x *GetMusicTrackCommentsResponse) GetHasMore() bool {
 	return false
 }
 
+func (x *GetMusicTrackCommentsResponse) GetRecentHotComments() []*MusicComment {
+	if x != nil {
+		if x.xxx_hidden_RecentHotComments != nil {
+			return *x.xxx_hidden_RecentHotComments
+		}
+	}
+	return nil
+}
+
+func (x *GetMusicTrackCommentsResponse) GetHasMoreRecentHot() bool {
+	if x != nil {
+		return x.xxx_hidden_HasMoreRecentHot
+	}
+	return false
+}
+
+func (x *GetMusicTrackCommentsResponse) GetHotComments() []*MusicComment {
+	if x != nil {
+		if x.xxx_hidden_HotComments != nil {
+			return *x.xxx_hidden_HotComments
+		}
+	}
+	return nil
+}
+
+func (x *GetMusicTrackCommentsResponse) GetHasMoreHot() bool {
+	if x != nil {
+		return x.xxx_hidden_HasMoreHot
+	}
+	return false
+}
+
+func (x *GetMusicTrackCommentsResponse) GetNextCursor() string {
+	if x != nil {
+		if x.xxx_hidden_NextCursor != nil {
+			return *x.xxx_hidden_NextCursor
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetMusicTrackCommentsResponse) GetNextHotCursor() string {
+	if x != nil {
+		if x.xxx_hidden_NextHotCursor != nil {
+			return *x.xxx_hidden_NextHotCursor
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetMusicTrackCommentsResponse) GetNextRecentHotCursor() string {
+	if x != nil {
+		if x.xxx_hidden_NextRecentHotCursor != nil {
+			return *x.xxx_hidden_NextRecentHotCursor
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *GetMusicTrackCommentsResponse) SetComments(v []*MusicComment) {
 	x.xxx_hidden_Comments = &v
 }
 
 func (x *GetMusicTrackCommentsResponse) SetTotal(v int32) {
 	x.xxx_hidden_Total = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 10)
 }
 
 func (x *GetMusicTrackCommentsResponse) SetHasMore(v bool) {
 	x.xxx_hidden_HasMore = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 10)
+}
+
+func (x *GetMusicTrackCommentsResponse) SetRecentHotComments(v []*MusicComment) {
+	x.xxx_hidden_RecentHotComments = &v
+}
+
+func (x *GetMusicTrackCommentsResponse) SetHasMoreRecentHot(v bool) {
+	x.xxx_hidden_HasMoreRecentHot = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 10)
+}
+
+func (x *GetMusicTrackCommentsResponse) SetHotComments(v []*MusicComment) {
+	x.xxx_hidden_HotComments = &v
+}
+
+func (x *GetMusicTrackCommentsResponse) SetHasMoreHot(v bool) {
+	x.xxx_hidden_HasMoreHot = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 10)
+}
+
+func (x *GetMusicTrackCommentsResponse) SetNextCursor(v string) {
+	x.xxx_hidden_NextCursor = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 10)
+}
+
+func (x *GetMusicTrackCommentsResponse) SetNextHotCursor(v string) {
+	x.xxx_hidden_NextHotCursor = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 10)
+}
+
+func (x *GetMusicTrackCommentsResponse) SetNextRecentHotCursor(v string) {
+	x.xxx_hidden_NextRecentHotCursor = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 10)
 }
 
 func (x *GetMusicTrackCommentsResponse) HasTotal() bool {
@@ -5009,6 +5281,41 @@ func (x *GetMusicTrackCommentsResponse) HasHasMore() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
 }
 
+func (x *GetMusicTrackCommentsResponse) HasHasMoreRecentHot() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *GetMusicTrackCommentsResponse) HasHasMoreHot() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *GetMusicTrackCommentsResponse) HasNextCursor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
+func (x *GetMusicTrackCommentsResponse) HasNextHotCursor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+}
+
+func (x *GetMusicTrackCommentsResponse) HasNextRecentHotCursor() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
+}
+
 func (x *GetMusicTrackCommentsResponse) ClearTotal() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
 	x.xxx_hidden_Total = 0
@@ -5019,12 +5326,44 @@ func (x *GetMusicTrackCommentsResponse) ClearHasMore() {
 	x.xxx_hidden_HasMore = false
 }
 
+func (x *GetMusicTrackCommentsResponse) ClearHasMoreRecentHot() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_HasMoreRecentHot = false
+}
+
+func (x *GetMusicTrackCommentsResponse) ClearHasMoreHot() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_HasMoreHot = false
+}
+
+func (x *GetMusicTrackCommentsResponse) ClearNextCursor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_NextCursor = nil
+}
+
+func (x *GetMusicTrackCommentsResponse) ClearNextHotCursor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	x.xxx_hidden_NextHotCursor = nil
+}
+
+func (x *GetMusicTrackCommentsResponse) ClearNextRecentHotCursor() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
+	x.xxx_hidden_NextRecentHotCursor = nil
+}
+
 type GetMusicTrackCommentsResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	Comments []*MusicComment
-	Total    *int32
-	HasMore  *bool
+	Comments            []*MusicComment
+	Total               *int32
+	HasMore             *bool
+	RecentHotComments   []*MusicComment
+	HasMoreRecentHot    *bool
+	HotComments         []*MusicComment
+	HasMoreHot          *bool
+	NextCursor          *string
+	NextHotCursor       *string
+	NextRecentHotCursor *string
 }
 
 func (b0 GetMusicTrackCommentsResponse_builder) Build() *GetMusicTrackCommentsResponse {
@@ -5033,12 +5372,34 @@ func (b0 GetMusicTrackCommentsResponse_builder) Build() *GetMusicTrackCommentsRe
 	_, _ = b, x
 	x.xxx_hidden_Comments = &b.Comments
 	if b.Total != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 10)
 		x.xxx_hidden_Total = *b.Total
 	}
 	if b.HasMore != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 10)
 		x.xxx_hidden_HasMore = *b.HasMore
+	}
+	x.xxx_hidden_RecentHotComments = &b.RecentHotComments
+	if b.HasMoreRecentHot != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 10)
+		x.xxx_hidden_HasMoreRecentHot = *b.HasMoreRecentHot
+	}
+	x.xxx_hidden_HotComments = &b.HotComments
+	if b.HasMoreHot != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 10)
+		x.xxx_hidden_HasMoreHot = *b.HasMoreHot
+	}
+	if b.NextCursor != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 10)
+		x.xxx_hidden_NextCursor = b.NextCursor
+	}
+	if b.NextHotCursor != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 10)
+		x.xxx_hidden_NextHotCursor = b.NextHotCursor
+	}
+	if b.NextRecentHotCursor != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 10)
+		x.xxx_hidden_NextRecentHotCursor = b.NextRecentHotCursor
 	}
 	return m0
 }
@@ -6431,7 +6792,7 @@ const file_mavio_plugin_v1_music_platform_proto_rawDesc = "" +
 	"\tmore_page\x18\n" +
 	" \x01(\tR\bmorePage\x120\n" +
 	"\x05links\x18\v \x03(\v2\x1a.mavio.plugin.v1.MusicLinkR\x05links\x12#\n" +
-	"\rempty_message\x18\f \x01(\tR\femptyMessage\"\xc0\x01\n" +
+	"\rempty_message\x18\f \x01(\tR\femptyMessage\"\x8e\x02\n" +
 	"\fMusicComment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
 	"\x06author\x18\x02 \x01(\tR\x06author\x12\x1d\n" +
@@ -6441,7 +6802,11 @@ const file_mavio_plugin_v1_music_platform_proto_rawDesc = "" +
 	"\atime_ms\x18\x05 \x01(\x03R\x06timeMs\x12\x14\n" +
 	"\x05likes\x18\x06 \x01(\x05R\x05likes\x12\x14\n" +
 	"\x05liked\x18\a \x01(\bR\x05liked\x12\x10\n" +
-	"\x03hot\x18\b \x01(\bR\x03hot\"\x1d\n" +
+	"\x03hot\x18\b \x01(\bR\x03hot\x12\x18\n" +
+	"\asection\x18\t \x01(\tR\asection\x12\x1a\n" +
+	"\blocation\x18\n" +
+	" \x01(\tR\blocation\x12\x16\n" +
+	"\x06cursor\x18\v \x01(\tR\x06cursor\"\x1d\n" +
 	"\x1bGetMusicCapabilitiesRequest\"n\n" +
 	"\x1cGetMusicCapabilitiesResponse\x12N\n" +
 	"\fcapabilities\x18\x01 \x01(\v2*.mavio.plugin.v1.MusicPlatformCapabilitiesR\fcapabilities\"1\n" +
@@ -6506,15 +6871,27 @@ const file_mavio_plugin_v1_music_platform_proto_rawDesc = "" +
 	"\blanguage\x18\x02 \x01(\tR\blanguage\"\x90\x01\n" +
 	"\x1dGetMusicStationTracksResponse\x12:\n" +
 	"\astation\x18\x01 \x01(\v2 .mavio.plugin.v1.MusicStationRefR\astation\x123\n" +
-	"\x06tracks\x18\x02 \x03(\v2\x1b.mavio.plugin.v1.MusicTrackR\x06tracks\"g\n" +
+	"\x06tracks\x18\x02 \x03(\v2\x1b.mavio.plugin.v1.MusicTrackR\x06tracks\"\x99\x01\n" +
 	"\x1cGetMusicTrackCommentsRequest\x12\x19\n" +
 	"\btrack_id\x18\x01 \x01(\tR\atrackId\x12\x16\n" +
 	"\x06offset\x18\x02 \x01(\x05R\x06offset\x12\x14\n" +
-	"\x05limit\x18\x03 \x01(\x05R\x05limit\"\x8b\x01\n" +
+	"\x05limit\x18\x03 \x01(\x05R\x05limit\x12\x18\n" +
+	"\asection\x18\x04 \x01(\tR\asection\x12\x16\n" +
+	"\x06cursor\x18\x05 \x01(\tR\x06cursor\"\xeb\x03\n" +
 	"\x1dGetMusicTrackCommentsResponse\x129\n" +
 	"\bcomments\x18\x01 \x03(\v2\x1d.mavio.plugin.v1.MusicCommentR\bcomments\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\x12\x19\n" +
-	"\bhas_more\x18\x03 \x01(\bR\ahasMore\"Y\n" +
+	"\bhas_more\x18\x03 \x01(\bR\ahasMore\x12M\n" +
+	"\x13recent_hot_comments\x18\x04 \x03(\v2\x1d.mavio.plugin.v1.MusicCommentR\x11recentHotComments\x12-\n" +
+	"\x13has_more_recent_hot\x18\x05 \x01(\bR\x10hasMoreRecentHot\x12@\n" +
+	"\fhot_comments\x18\x06 \x03(\v2\x1d.mavio.plugin.v1.MusicCommentR\vhotComments\x12 \n" +
+	"\fhas_more_hot\x18\a \x01(\bR\n" +
+	"hasMoreHot\x12\x1f\n" +
+	"\vnext_cursor\x18\b \x01(\tR\n" +
+	"nextCursor\x12&\n" +
+	"\x0fnext_hot_cursor\x18\t \x01(\tR\rnextHotCursor\x123\n" +
+	"\x16next_recent_hot_cursor\x18\n" +
+	" \x01(\tR\x13nextRecentHotCursor\"Y\n" +
 	"\x17SetMusicFavoriteRequest\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x1a\n" +
@@ -6664,47 +7041,49 @@ var file_mavio_plugin_v1_music_platform_proto_depIdxs = []int32{
 	7,  // 30: mavio.plugin.v1.GetMusicStationTracksResponse.station:type_name -> mavio.plugin.v1.MusicStationRef
 	5,  // 31: mavio.plugin.v1.GetMusicStationTracksResponse.tracks:type_name -> mavio.plugin.v1.MusicTrack
 	9,  // 32: mavio.plugin.v1.GetMusicTrackCommentsResponse.comments:type_name -> mavio.plugin.v1.MusicComment
-	43, // 33: mavio.plugin.v1.CheckMusicLikedResponse.liked:type_name -> mavio.plugin.v1.CheckMusicLikedResponse.LikedEntry
-	6,  // 34: mavio.plugin.v1.ManageMusicPlaylistResponse.playlist:type_name -> mavio.plugin.v1.MusicPlaylistRef
-	9,  // 35: mavio.plugin.v1.PostMusicCommentResponse.comment:type_name -> mavio.plugin.v1.MusicComment
-	44, // 36: mavio.plugin.v1.GetMusicStreamResponse.headers:type_name -> mavio.plugin.v1.GetMusicStreamResponse.HeadersEntry
-	10, // 37: mavio.plugin.v1.MusicPlatformService.GetMusicCapabilities:input_type -> mavio.plugin.v1.GetMusicCapabilitiesRequest
-	12, // 38: mavio.plugin.v1.MusicPlatformService.GetMusicHome:input_type -> mavio.plugin.v1.GetMusicHomeRequest
-	14, // 39: mavio.plugin.v1.MusicPlatformService.GetMusicBrowse:input_type -> mavio.plugin.v1.GetMusicBrowseRequest
-	16, // 40: mavio.plugin.v1.MusicPlatformService.SearchMusicPlatform:input_type -> mavio.plugin.v1.SearchMusicPlatformRequest
-	18, // 41: mavio.plugin.v1.MusicPlatformService.GetMusicAlbum:input_type -> mavio.plugin.v1.GetMusicAlbumRequest
-	20, // 42: mavio.plugin.v1.MusicPlatformService.GetMusicArtist:input_type -> mavio.plugin.v1.GetMusicArtistRequest
-	22, // 43: mavio.plugin.v1.MusicPlatformService.GetMusicPlaylist:input_type -> mavio.plugin.v1.GetMusicPlaylistRequest
-	24, // 44: mavio.plugin.v1.MusicPlatformService.GetMusicUserLibrary:input_type -> mavio.plugin.v1.GetMusicUserLibraryRequest
-	26, // 45: mavio.plugin.v1.MusicPlatformService.GetMusicStationTracks:input_type -> mavio.plugin.v1.GetMusicStationTracksRequest
-	28, // 46: mavio.plugin.v1.MusicPlatformService.GetMusicTrackComments:input_type -> mavio.plugin.v1.GetMusicTrackCommentsRequest
-	30, // 47: mavio.plugin.v1.MusicPlatformService.SetMusicFavorite:input_type -> mavio.plugin.v1.SetMusicFavoriteRequest
-	32, // 48: mavio.plugin.v1.MusicPlatformService.CheckMusicLiked:input_type -> mavio.plugin.v1.CheckMusicLikedRequest
-	34, // 49: mavio.plugin.v1.MusicPlatformService.ManageMusicPlaylist:input_type -> mavio.plugin.v1.ManageMusicPlaylistRequest
-	36, // 50: mavio.plugin.v1.MusicPlatformService.PostMusicComment:input_type -> mavio.plugin.v1.PostMusicCommentRequest
-	38, // 51: mavio.plugin.v1.MusicPlatformService.LikeMusicComment:input_type -> mavio.plugin.v1.LikeMusicCommentRequest
-	40, // 52: mavio.plugin.v1.MusicPlatformService.GetMusicStream:input_type -> mavio.plugin.v1.GetMusicStreamRequest
-	11, // 53: mavio.plugin.v1.MusicPlatformService.GetMusicCapabilities:output_type -> mavio.plugin.v1.GetMusicCapabilitiesResponse
-	13, // 54: mavio.plugin.v1.MusicPlatformService.GetMusicHome:output_type -> mavio.plugin.v1.GetMusicHomeResponse
-	15, // 55: mavio.plugin.v1.MusicPlatformService.GetMusicBrowse:output_type -> mavio.plugin.v1.GetMusicBrowseResponse
-	17, // 56: mavio.plugin.v1.MusicPlatformService.SearchMusicPlatform:output_type -> mavio.plugin.v1.SearchMusicPlatformResponse
-	19, // 57: mavio.plugin.v1.MusicPlatformService.GetMusicAlbum:output_type -> mavio.plugin.v1.GetMusicAlbumResponse
-	21, // 58: mavio.plugin.v1.MusicPlatformService.GetMusicArtist:output_type -> mavio.plugin.v1.GetMusicArtistResponse
-	23, // 59: mavio.plugin.v1.MusicPlatformService.GetMusicPlaylist:output_type -> mavio.plugin.v1.GetMusicPlaylistResponse
-	25, // 60: mavio.plugin.v1.MusicPlatformService.GetMusicUserLibrary:output_type -> mavio.plugin.v1.GetMusicUserLibraryResponse
-	27, // 61: mavio.plugin.v1.MusicPlatformService.GetMusicStationTracks:output_type -> mavio.plugin.v1.GetMusicStationTracksResponse
-	29, // 62: mavio.plugin.v1.MusicPlatformService.GetMusicTrackComments:output_type -> mavio.plugin.v1.GetMusicTrackCommentsResponse
-	31, // 63: mavio.plugin.v1.MusicPlatformService.SetMusicFavorite:output_type -> mavio.plugin.v1.SetMusicFavoriteResponse
-	33, // 64: mavio.plugin.v1.MusicPlatformService.CheckMusicLiked:output_type -> mavio.plugin.v1.CheckMusicLikedResponse
-	35, // 65: mavio.plugin.v1.MusicPlatformService.ManageMusicPlaylist:output_type -> mavio.plugin.v1.ManageMusicPlaylistResponse
-	37, // 66: mavio.plugin.v1.MusicPlatformService.PostMusicComment:output_type -> mavio.plugin.v1.PostMusicCommentResponse
-	39, // 67: mavio.plugin.v1.MusicPlatformService.LikeMusicComment:output_type -> mavio.plugin.v1.LikeMusicCommentResponse
-	41, // 68: mavio.plugin.v1.MusicPlatformService.GetMusicStream:output_type -> mavio.plugin.v1.GetMusicStreamResponse
-	53, // [53:69] is the sub-list for method output_type
-	37, // [37:53] is the sub-list for method input_type
-	37, // [37:37] is the sub-list for extension type_name
-	37, // [37:37] is the sub-list for extension extendee
-	0,  // [0:37] is the sub-list for field type_name
+	9,  // 33: mavio.plugin.v1.GetMusicTrackCommentsResponse.recent_hot_comments:type_name -> mavio.plugin.v1.MusicComment
+	9,  // 34: mavio.plugin.v1.GetMusicTrackCommentsResponse.hot_comments:type_name -> mavio.plugin.v1.MusicComment
+	43, // 35: mavio.plugin.v1.CheckMusicLikedResponse.liked:type_name -> mavio.plugin.v1.CheckMusicLikedResponse.LikedEntry
+	6,  // 36: mavio.plugin.v1.ManageMusicPlaylistResponse.playlist:type_name -> mavio.plugin.v1.MusicPlaylistRef
+	9,  // 37: mavio.plugin.v1.PostMusicCommentResponse.comment:type_name -> mavio.plugin.v1.MusicComment
+	44, // 38: mavio.plugin.v1.GetMusicStreamResponse.headers:type_name -> mavio.plugin.v1.GetMusicStreamResponse.HeadersEntry
+	10, // 39: mavio.plugin.v1.MusicPlatformService.GetMusicCapabilities:input_type -> mavio.plugin.v1.GetMusicCapabilitiesRequest
+	12, // 40: mavio.plugin.v1.MusicPlatformService.GetMusicHome:input_type -> mavio.plugin.v1.GetMusicHomeRequest
+	14, // 41: mavio.plugin.v1.MusicPlatformService.GetMusicBrowse:input_type -> mavio.plugin.v1.GetMusicBrowseRequest
+	16, // 42: mavio.plugin.v1.MusicPlatformService.SearchMusicPlatform:input_type -> mavio.plugin.v1.SearchMusicPlatformRequest
+	18, // 43: mavio.plugin.v1.MusicPlatformService.GetMusicAlbum:input_type -> mavio.plugin.v1.GetMusicAlbumRequest
+	20, // 44: mavio.plugin.v1.MusicPlatformService.GetMusicArtist:input_type -> mavio.plugin.v1.GetMusicArtistRequest
+	22, // 45: mavio.plugin.v1.MusicPlatformService.GetMusicPlaylist:input_type -> mavio.plugin.v1.GetMusicPlaylistRequest
+	24, // 46: mavio.plugin.v1.MusicPlatformService.GetMusicUserLibrary:input_type -> mavio.plugin.v1.GetMusicUserLibraryRequest
+	26, // 47: mavio.plugin.v1.MusicPlatformService.GetMusicStationTracks:input_type -> mavio.plugin.v1.GetMusicStationTracksRequest
+	28, // 48: mavio.plugin.v1.MusicPlatformService.GetMusicTrackComments:input_type -> mavio.plugin.v1.GetMusicTrackCommentsRequest
+	30, // 49: mavio.plugin.v1.MusicPlatformService.SetMusicFavorite:input_type -> mavio.plugin.v1.SetMusicFavoriteRequest
+	32, // 50: mavio.plugin.v1.MusicPlatformService.CheckMusicLiked:input_type -> mavio.plugin.v1.CheckMusicLikedRequest
+	34, // 51: mavio.plugin.v1.MusicPlatformService.ManageMusicPlaylist:input_type -> mavio.plugin.v1.ManageMusicPlaylistRequest
+	36, // 52: mavio.plugin.v1.MusicPlatformService.PostMusicComment:input_type -> mavio.plugin.v1.PostMusicCommentRequest
+	38, // 53: mavio.plugin.v1.MusicPlatformService.LikeMusicComment:input_type -> mavio.plugin.v1.LikeMusicCommentRequest
+	40, // 54: mavio.plugin.v1.MusicPlatformService.GetMusicStream:input_type -> mavio.plugin.v1.GetMusicStreamRequest
+	11, // 55: mavio.plugin.v1.MusicPlatformService.GetMusicCapabilities:output_type -> mavio.plugin.v1.GetMusicCapabilitiesResponse
+	13, // 56: mavio.plugin.v1.MusicPlatformService.GetMusicHome:output_type -> mavio.plugin.v1.GetMusicHomeResponse
+	15, // 57: mavio.plugin.v1.MusicPlatformService.GetMusicBrowse:output_type -> mavio.plugin.v1.GetMusicBrowseResponse
+	17, // 58: mavio.plugin.v1.MusicPlatformService.SearchMusicPlatform:output_type -> mavio.plugin.v1.SearchMusicPlatformResponse
+	19, // 59: mavio.plugin.v1.MusicPlatformService.GetMusicAlbum:output_type -> mavio.plugin.v1.GetMusicAlbumResponse
+	21, // 60: mavio.plugin.v1.MusicPlatformService.GetMusicArtist:output_type -> mavio.plugin.v1.GetMusicArtistResponse
+	23, // 61: mavio.plugin.v1.MusicPlatformService.GetMusicPlaylist:output_type -> mavio.plugin.v1.GetMusicPlaylistResponse
+	25, // 62: mavio.plugin.v1.MusicPlatformService.GetMusicUserLibrary:output_type -> mavio.plugin.v1.GetMusicUserLibraryResponse
+	27, // 63: mavio.plugin.v1.MusicPlatformService.GetMusicStationTracks:output_type -> mavio.plugin.v1.GetMusicStationTracksResponse
+	29, // 64: mavio.plugin.v1.MusicPlatformService.GetMusicTrackComments:output_type -> mavio.plugin.v1.GetMusicTrackCommentsResponse
+	31, // 65: mavio.plugin.v1.MusicPlatformService.SetMusicFavorite:output_type -> mavio.plugin.v1.SetMusicFavoriteResponse
+	33, // 66: mavio.plugin.v1.MusicPlatformService.CheckMusicLiked:output_type -> mavio.plugin.v1.CheckMusicLikedResponse
+	35, // 67: mavio.plugin.v1.MusicPlatformService.ManageMusicPlaylist:output_type -> mavio.plugin.v1.ManageMusicPlaylistResponse
+	37, // 68: mavio.plugin.v1.MusicPlatformService.PostMusicComment:output_type -> mavio.plugin.v1.PostMusicCommentResponse
+	39, // 69: mavio.plugin.v1.MusicPlatformService.LikeMusicComment:output_type -> mavio.plugin.v1.LikeMusicCommentResponse
+	41, // 70: mavio.plugin.v1.MusicPlatformService.GetMusicStream:output_type -> mavio.plugin.v1.GetMusicStreamResponse
+	55, // [55:71] is the sub-list for method output_type
+	39, // [39:55] is the sub-list for method input_type
+	39, // [39:39] is the sub-list for extension type_name
+	39, // [39:39] is the sub-list for extension extendee
+	0,  // [0:39] is the sub-list for field type_name
 }
 
 func init() { file_mavio_plugin_v1_music_platform_proto_init() }

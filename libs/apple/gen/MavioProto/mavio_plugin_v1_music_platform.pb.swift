@@ -821,6 +821,36 @@ public nonisolated struct Mavio_Plugin_V1_MusicComment: Sendable {
   /// Clears the value of `hot`. Subsequent reads from it will return its default value.
   public mutating func clearHot() {self._hot = nil}
 
+  /// Section bucket: "recent_hot", "hot", or "latest".
+  public var section: String {
+    get {_section ?? String()}
+    set {_section = newValue}
+  }
+  /// Returns true if `section` has been explicitly set.
+  public var hasSection: Bool {self._section != nil}
+  /// Clears the value of `section`. Subsequent reads from it will return its default value.
+  public mutating func clearSection() {self._section = nil}
+
+  /// Optional author IP location (e.g. "广东").
+  public var location: String {
+    get {_location ?? String()}
+    set {_location = newValue}
+  }
+  /// Returns true if `location` has been explicitly set.
+  public var hasLocation: Bool {self._location != nil}
+  /// Clears the value of `location`. Subsequent reads from it will return its default value.
+  public mutating func clearLocation() {self._location = nil}
+
+  /// Opaque pagination cursor for this comment (e.g. QQ Music SeqNo).
+  public var cursor: String {
+    get {_cursor ?? String()}
+    set {_cursor = newValue}
+  }
+  /// Returns true if `cursor` has been explicitly set.
+  public var hasCursor: Bool {self._cursor != nil}
+  /// Clears the value of `cursor`. Subsequent reads from it will return its default value.
+  public mutating func clearCursor() {self._cursor = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -833,6 +863,9 @@ public nonisolated struct Mavio_Plugin_V1_MusicComment: Sendable {
   fileprivate var _likes: Int32? = nil
   fileprivate var _liked: Bool? = nil
   fileprivate var _hot: Bool? = nil
+  fileprivate var _section: String? = nil
+  fileprivate var _location: String? = nil
+  fileprivate var _cursor: String? = nil
 }
 
 public nonisolated struct Mavio_Plugin_V1_GetMusicCapabilitiesRequest: Sendable {
@@ -1378,6 +1411,26 @@ public nonisolated struct Mavio_Plugin_V1_GetMusicTrackCommentsRequest: Sendable
   /// Clears the value of `limit`. Subsequent reads from it will return its default value.
   public mutating func clearLimit() {self._limit = nil}
 
+  /// Optional section: "" / "overview" (initial bundle), "recent_hot", "hot", or "latest".
+  public var section: String {
+    get {_section ?? String()}
+    set {_section = newValue}
+  }
+  /// Returns true if `section` has been explicitly set.
+  public var hasSection: Bool {self._section != nil}
+  /// Clears the value of `section`. Subsequent reads from it will return its default value.
+  public mutating func clearSection() {self._section = nil}
+
+  /// Opaque cursor from the previous page (e.g. LastCommentSeqNo).
+  public var cursor: String {
+    get {_cursor ?? String()}
+    set {_cursor = newValue}
+  }
+  /// Returns true if `cursor` has been explicitly set.
+  public var hasCursor: Bool {self._cursor != nil}
+  /// Clears the value of `cursor`. Subsequent reads from it will return its default value.
+  public mutating func clearCursor() {self._cursor = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1385,6 +1438,8 @@ public nonisolated struct Mavio_Plugin_V1_GetMusicTrackCommentsRequest: Sendable
   fileprivate var _trackID: String? = nil
   fileprivate var _offset: Int32? = nil
   fileprivate var _limit: Int32? = nil
+  fileprivate var _section: String? = nil
+  fileprivate var _cursor: String? = nil
 }
 
 public nonisolated struct Mavio_Plugin_V1_GetMusicTrackCommentsResponse: Sendable {
@@ -1412,12 +1467,66 @@ public nonisolated struct Mavio_Plugin_V1_GetMusicTrackCommentsResponse: Sendabl
   /// Clears the value of `hasMore_p`. Subsequent reads from it will return its default value.
   public mutating func clearHasMore_p() {self._hasMore_p = nil}
 
+  public var recentHotComments: [Mavio_Plugin_V1_MusicComment] = []
+
+  public var hasMoreRecentHot_p: Bool {
+    get {_hasMoreRecentHot_p ?? false}
+    set {_hasMoreRecentHot_p = newValue}
+  }
+  /// Returns true if `hasMoreRecentHot_p` has been explicitly set.
+  public var hasHasMoreRecentHot_p: Bool {self._hasMoreRecentHot_p != nil}
+  /// Clears the value of `hasMoreRecentHot_p`. Subsequent reads from it will return its default value.
+  public mutating func clearHasMoreRecentHot_p() {self._hasMoreRecentHot_p = nil}
+
+  public var hotComments: [Mavio_Plugin_V1_MusicComment] = []
+
+  public var hasMoreHot_p: Bool {
+    get {_hasMoreHot_p ?? false}
+    set {_hasMoreHot_p = newValue}
+  }
+  /// Returns true if `hasMoreHot_p` has been explicitly set.
+  public var hasHasMoreHot_p: Bool {self._hasMoreHot_p != nil}
+  /// Clears the value of `hasMoreHot_p`. Subsequent reads from it will return its default value.
+  public mutating func clearHasMoreHot_p() {self._hasMoreHot_p = nil}
+
+  public var nextCursor: String {
+    get {_nextCursor ?? String()}
+    set {_nextCursor = newValue}
+  }
+  /// Returns true if `nextCursor` has been explicitly set.
+  public var hasNextCursor: Bool {self._nextCursor != nil}
+  /// Clears the value of `nextCursor`. Subsequent reads from it will return its default value.
+  public mutating func clearNextCursor() {self._nextCursor = nil}
+
+  public var nextHotCursor: String {
+    get {_nextHotCursor ?? String()}
+    set {_nextHotCursor = newValue}
+  }
+  /// Returns true if `nextHotCursor` has been explicitly set.
+  public var hasNextHotCursor: Bool {self._nextHotCursor != nil}
+  /// Clears the value of `nextHotCursor`. Subsequent reads from it will return its default value.
+  public mutating func clearNextHotCursor() {self._nextHotCursor = nil}
+
+  public var nextRecentHotCursor: String {
+    get {_nextRecentHotCursor ?? String()}
+    set {_nextRecentHotCursor = newValue}
+  }
+  /// Returns true if `nextRecentHotCursor` has been explicitly set.
+  public var hasNextRecentHotCursor: Bool {self._nextRecentHotCursor != nil}
+  /// Clears the value of `nextRecentHotCursor`. Subsequent reads from it will return its default value.
+  public mutating func clearNextRecentHotCursor() {self._nextRecentHotCursor = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
   fileprivate var _total: Int32? = nil
   fileprivate var _hasMore_p: Bool? = nil
+  fileprivate var _hasMoreRecentHot_p: Bool? = nil
+  fileprivate var _hasMoreHot_p: Bool? = nil
+  fileprivate var _nextCursor: String? = nil
+  fileprivate var _nextHotCursor: String? = nil
+  fileprivate var _nextRecentHotCursor: String? = nil
 }
 
 public nonisolated struct Mavio_Plugin_V1_SetMusicFavoriteRequest: Sendable {
@@ -2538,7 +2647,7 @@ nonisolated extension Mavio_Plugin_V1_MusicSection: SwiftProtobuf.Message, Swift
 
 nonisolated extension Mavio_Plugin_V1_MusicComment: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".MusicComment"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}author\0\u{3}avatar_url\0\u{1}text\0\u{3}time_ms\0\u{1}likes\0\u{1}liked\0\u{1}hot\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}author\0\u{3}avatar_url\0\u{1}text\0\u{3}time_ms\0\u{1}likes\0\u{1}liked\0\u{1}hot\0\u{1}section\0\u{1}location\0\u{1}cursor\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -2554,6 +2663,9 @@ nonisolated extension Mavio_Plugin_V1_MusicComment: SwiftProtobuf.Message, Swift
       case 6: try { try decoder.decodeSingularInt32Field(value: &self._likes) }()
       case 7: try { try decoder.decodeSingularBoolField(value: &self._liked) }()
       case 8: try { try decoder.decodeSingularBoolField(value: &self._hot) }()
+      case 9: try { try decoder.decodeSingularStringField(value: &self._section) }()
+      case 10: try { try decoder.decodeSingularStringField(value: &self._location) }()
+      case 11: try { try decoder.decodeSingularStringField(value: &self._cursor) }()
       default: break
       }
     }
@@ -2588,6 +2700,15 @@ nonisolated extension Mavio_Plugin_V1_MusicComment: SwiftProtobuf.Message, Swift
     try { if let v = self._hot {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 8)
     } }()
+    try { if let v = self._section {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 9)
+    } }()
+    try { if let v = self._location {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 10)
+    } }()
+    try { if let v = self._cursor {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 11)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -2600,6 +2721,9 @@ nonisolated extension Mavio_Plugin_V1_MusicComment: SwiftProtobuf.Message, Swift
     if lhs._likes != rhs._likes {return false}
     if lhs._liked != rhs._liked {return false}
     if lhs._hot != rhs._hot {return false}
+    if lhs._section != rhs._section {return false}
+    if lhs._location != rhs._location {return false}
+    if lhs._cursor != rhs._cursor {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -3340,7 +3464,7 @@ nonisolated extension Mavio_Plugin_V1_GetMusicStationTracksResponse: SwiftProtob
 
 nonisolated extension Mavio_Plugin_V1_GetMusicTrackCommentsRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".GetMusicTrackCommentsRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}track_id\0\u{1}offset\0\u{1}limit\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}track_id\0\u{1}offset\0\u{1}limit\0\u{1}section\0\u{1}cursor\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -3351,6 +3475,8 @@ nonisolated extension Mavio_Plugin_V1_GetMusicTrackCommentsRequest: SwiftProtobu
       case 1: try { try decoder.decodeSingularStringField(value: &self._trackID) }()
       case 2: try { try decoder.decodeSingularInt32Field(value: &self._offset) }()
       case 3: try { try decoder.decodeSingularInt32Field(value: &self._limit) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self._section) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self._cursor) }()
       default: break
       }
     }
@@ -3370,6 +3496,12 @@ nonisolated extension Mavio_Plugin_V1_GetMusicTrackCommentsRequest: SwiftProtobu
     try { if let v = self._limit {
       try visitor.visitSingularInt32Field(value: v, fieldNumber: 3)
     } }()
+    try { if let v = self._section {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._cursor {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 5)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -3377,6 +3509,8 @@ nonisolated extension Mavio_Plugin_V1_GetMusicTrackCommentsRequest: SwiftProtobu
     if lhs._trackID != rhs._trackID {return false}
     if lhs._offset != rhs._offset {return false}
     if lhs._limit != rhs._limit {return false}
+    if lhs._section != rhs._section {return false}
+    if lhs._cursor != rhs._cursor {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -3384,7 +3518,7 @@ nonisolated extension Mavio_Plugin_V1_GetMusicTrackCommentsRequest: SwiftProtobu
 
 nonisolated extension Mavio_Plugin_V1_GetMusicTrackCommentsResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".GetMusicTrackCommentsResponse"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}comments\0\u{1}total\0\u{3}has_more\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}comments\0\u{1}total\0\u{3}has_more\0\u{3}recent_hot_comments\0\u{3}has_more_recent_hot\0\u{3}hot_comments\0\u{3}has_more_hot\0\u{3}next_cursor\0\u{3}next_hot_cursor\0\u{3}next_recent_hot_cursor\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -3395,6 +3529,13 @@ nonisolated extension Mavio_Plugin_V1_GetMusicTrackCommentsResponse: SwiftProtob
       case 1: try { try decoder.decodeRepeatedMessageField(value: &self.comments) }()
       case 2: try { try decoder.decodeSingularInt32Field(value: &self._total) }()
       case 3: try { try decoder.decodeSingularBoolField(value: &self._hasMore_p) }()
+      case 4: try { try decoder.decodeRepeatedMessageField(value: &self.recentHotComments) }()
+      case 5: try { try decoder.decodeSingularBoolField(value: &self._hasMoreRecentHot_p) }()
+      case 6: try { try decoder.decodeRepeatedMessageField(value: &self.hotComments) }()
+      case 7: try { try decoder.decodeSingularBoolField(value: &self._hasMoreHot_p) }()
+      case 8: try { try decoder.decodeSingularStringField(value: &self._nextCursor) }()
+      case 9: try { try decoder.decodeSingularStringField(value: &self._nextHotCursor) }()
+      case 10: try { try decoder.decodeSingularStringField(value: &self._nextRecentHotCursor) }()
       default: break
       }
     }
@@ -3414,6 +3555,27 @@ nonisolated extension Mavio_Plugin_V1_GetMusicTrackCommentsResponse: SwiftProtob
     try { if let v = self._hasMore_p {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 3)
     } }()
+    if !self.recentHotComments.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.recentHotComments, fieldNumber: 4)
+    }
+    try { if let v = self._hasMoreRecentHot_p {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 5)
+    } }()
+    if !self.hotComments.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.hotComments, fieldNumber: 6)
+    }
+    try { if let v = self._hasMoreHot_p {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 7)
+    } }()
+    try { if let v = self._nextCursor {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 8)
+    } }()
+    try { if let v = self._nextHotCursor {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 9)
+    } }()
+    try { if let v = self._nextRecentHotCursor {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 10)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -3421,6 +3583,13 @@ nonisolated extension Mavio_Plugin_V1_GetMusicTrackCommentsResponse: SwiftProtob
     if lhs.comments != rhs.comments {return false}
     if lhs._total != rhs._total {return false}
     if lhs._hasMore_p != rhs._hasMore_p {return false}
+    if lhs.recentHotComments != rhs.recentHotComments {return false}
+    if lhs._hasMoreRecentHot_p != rhs._hasMoreRecentHot_p {return false}
+    if lhs.hotComments != rhs.hotComments {return false}
+    if lhs._hasMoreHot_p != rhs._hasMoreHot_p {return false}
+    if lhs._nextCursor != rhs._nextCursor {return false}
+    if lhs._nextHotCursor != rhs._nextHotCursor {return false}
+    if lhs._nextRecentHotCursor != rhs._nextRecentHotCursor {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
