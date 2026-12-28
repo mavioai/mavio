@@ -489,7 +489,7 @@ export function FullPlayer() {
         </div>
       ) : (
         /* Standard Split Layout (exact proportions of mygo-music ui_nowplaying.go) */
-        <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1280px] flex-1 flex-col gap-10 overflow-y-auto px-6 py-10 sm:px-[72px] lg:flex-row lg:items-stretch lg:gap-[72px] lg:overflow-hidden lg:py-0">
+        <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1280px] flex-1 flex-col gap-10 overflow-y-auto px-6 py-10 sm:px-[72px] lg:flex-row lg:items-stretch lg:gap-[72px] lg:overflow-visible lg:py-0">
           {/* Left Column: Centered vertically in the full viewport */}
           <div className="mx-auto flex w-full max-w-[420px] shrink-0 flex-col justify-center lg:mx-0 lg:w-[clamp(280px,34vw,420px)]">
             <TactileCover

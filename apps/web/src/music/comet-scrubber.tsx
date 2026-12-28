@@ -99,7 +99,24 @@ function fillCapsule(
 }
 
 /**
- * Draws a soft Gaussian point shadow matching mygo's `p.Shadow(Rect{x,y,0,0}, 0, 0, 0, blur, spread, color)`.
+ * Abramowitz & Stegun 7.1.26 error-function approximation (max error 1.5e-7).
+ */
+function erf(x: number): number {
+  const sign = x < 0 ? -1 : 1;
+  const a = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * a);
+  const y =
+    1 -
+    (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t) *
+      Math.exp(-a * a);
+  return sign * y;
+}
+
+/**
+ * Exact 2D Gaussian-convolved box shadow matching MyGo's
+ * `p.Shadow(Rect{x, y, 0, 0}, 0, 0, 0, blur, spread, color)` (internal/raster/raster.go):
+ * sigma = blur / 2, box half-size h = spread, profile v(r) = p(r) * p(0) where
+ * p(d) = 0.5 * (erf((d + h) / (sqrt(2)*sigma)) - erf((d - h) / (sqrt(2)*sigma))).
  */
 function drawGlowPoint(
   ctx: CanvasRenderingContext2D,
@@ -111,15 +128,28 @@ function drawGlowPoint(
   alpha: number,
 ) {
   if (alpha < 0.008) return;
-  const outer = spread + blur * 1.15;
+  const sigma = blur / 2;
+  if (sigma < 0.25) return;
+  const h = Math.max(0, spread);
+  const k = Math.SQRT1_2 / sigma;
+  const outer = h + 2.6 * sigma;
   if (outer <= 0.5) return;
-  const innerStop = Math.max(0, Math.min(0.65, spread / outer));
-  const midStop = innerStop + (1 - innerStop) * 0.42;
+
+  const p0 = erf(h * k);
+  const peak = p0 * p0 * alpha;
+  if (peak < 0.004) return;
+
   const grad = ctx.createRadialGradient(x, y, 0, x, y, outer);
-  grad.addColorStop(0, rgbaStr(color, alpha));
-  if (innerStop > 0.02) grad.addColorStop(innerStop, rgbaStr(color, alpha * 0.92));
-  grad.addColorStop(midStop, rgbaStr(color, alpha * 0.36));
-  grad.addColorStop(1, rgbaStr(color, 0));
+  const stops = [0, 0.16, 0.34, 0.55, 0.78, 1];
+  for (const s of stops) {
+    if (s === 1) {
+      grad.addColorStop(1, rgbaStr(color, 0));
+    } else {
+      const d = s * outer;
+      const pd = 0.5 * (erf((d + h) * k) - erf((d - h) * k));
+      grad.addColorStop(s, rgbaStr(color, pd * p0 * alpha));
+    }
+  }
   ctx.fillStyle = grad;
   ctx.beginPath();
   ctx.arc(x, y, outer, 0, Math.PI * 2);
@@ -128,9 +158,12 @@ function drawGlowPoint(
 
 const SMOKE_LIFE = 1.4; // seconds (mygo-music ui_player.go)
 const SMOKE_WISPS = 24; // alive at once, at most
-const PAD_X = 24;
-const PAD_TOP = 64;
-const PAD_BOTTOM = 16;
+// Generous asymmetric canvas overhang so smoke drifting left (up to 48px + blur)
+// and rising upward (up to 48px + blur) is never clipped even at 0:00.
+const PAD_LEFT = 92;
+const PAD_RIGHT = 32;
+const PAD_TOP = 84;
+const PAD_BOTTOM = 24;
 
 export function CometScrubber({
   trackKey,
@@ -315,11 +348,16 @@ export function CometScrubber({
       lastBuffered = st.bufferedRatio;
       lastLoading = st.loading;
 
-      // Audio bass level smoothed with exact mygo-music barState (attack 18, release 6).
+      // Audio bass level normalized to mygo-music's (db+60)/52 scale (stream.go)
+      // and smoothed with exact mygo-music barState (attack 18, release 6).
       let rawBass = 0;
       if (st.playing && !reduced && engine.getFrequencyData(bins)) {
-        for (let i = 0; i < 6; i++) rawBass += (bins[i] ?? 0) / 255;
-        rawBass /= 6;
+        // Web Audio getByteFrequencyData maps [-100dB, -30dB] -> [0, 255].
+        for (let i = 0; i < 4; i++) {
+          const db = -100 + ((bins[i] ?? 0) / 255) * 70;
+          rawBass += Math.max(0, Math.min(1, (db + 60) / 52));
+        }
+        rawBass /= 4;
       }
       const bassK = rawBass > smoothBass ? 18 : 6;
       smoothBass += (rawBass - smoothBass) * Math.min(1, bassK * dt);
@@ -336,8 +374,8 @@ export function CometScrubber({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, rect.width, rect.height);
 
-      const x0 = PAD_X;
-      const trackW = Math.max(1, rect.width - PAD_X * 2);
+      const x0 = PAD_LEFT;
+      const trackW = Math.max(1, rect.width - PAD_LEFT - PAD_RIGHT);
       const cy = PAD_TOP + height / 2;
       const y = cy - thick / 2;
       const head = x0 + trackW * st.ratio;
@@ -483,14 +521,14 @@ export function CometScrubber({
       }}
       className="relative flex w-full cursor-pointer items-center select-none touch-none"
     >
-      {/* Unified high-DPI scrubber + comet flame/smoke canvas (tall above track so wisps never clip) */}
+      {/* Unified high-DPI scrubber + comet flame/smoke canvas (overhang prevents left/top clipping at 0:00) */}
       <canvas
         ref={canvasRef}
         aria-hidden
         style={{
           height: height + PAD_TOP + PAD_BOTTOM,
-          width: `calc(100% + ${PAD_X * 2}px)`,
-          left: -PAD_X,
+          width: `calc(100% + ${PAD_LEFT + PAD_RIGHT}px)`,
+          left: -PAD_LEFT,
           top: -PAD_TOP,
         }}
         className="pointer-events-none absolute"
