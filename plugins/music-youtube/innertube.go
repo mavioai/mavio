@@ -903,7 +903,7 @@ func (p *plugin) fetchBetterLyricsTTML(ctx context.Context, track *pluginv1.Musi
 	return strings.TrimSpace(payload.TTML)
 }
 
-func (p *plugin) fetchAndroidMusicLRC(ctx context.Context, next map[string]any) string {
+func (p *plugin) fetchAndroidMusicLyrics(ctx context.Context, next map[string]any, prof ytClientProfile) (content string, synced bool) {
 	var lyricsID string
 	for _, b := range ytFindAll(next, "browseId") {
 		if s := ytAsStr(b); strings.HasPrefix(s, "MPLY") {
@@ -912,34 +912,41 @@ func (p *plugin) fetchAndroidMusicLRC(ctx context.Context, next map[string]any) 
 		}
 	}
 	if lyricsID == "" {
-		return ""
+		return "", false
 	}
-	r, err := p.callInnertube(ctx, "browse", map[string]any{"browseId": lyricsID}, ytClientAndroidMusic())
+	r, err := p.callInnertube(ctx, "browse", map[string]any{"browseId": lyricsID}, prof)
 	if err != nil {
-		return ""
+		return "", false
 	}
-	timed := ytAsSlice(ytFindOne(r, "timedLyricsData"))
-	if len(timed) == 0 {
-		return ""
-	}
-	var b strings.Builder
-	for _, raw := range timed {
-		m := ytAsMap(raw)
-		line := strings.TrimSpace(ytAsStr(m["lyricLine"]))
-		if line == "" {
-			continue
+	if timed := ytAsSlice(ytFindOne(r, "timedLyricsData")); len(timed) > 0 {
+		var b strings.Builder
+		for _, raw := range timed {
+			m := ytAsMap(raw)
+			line := strings.TrimSpace(ytAsStr(m["lyricLine"]))
+			if line == "" {
+				continue
+			}
+			startStr := ytAsStr(ytAsMap(m["cueRange"])["startTimeMilliseconds"])
+			ms, err := strconv.ParseInt(startStr, 10, 64)
+			if err != nil || ms < 0 {
+				continue
+			}
+			minPart := ms / 60000
+			secPart := (ms % 60000) / 1000
+			csPart := (ms % 1000) / 10
+			fmt.Fprintf(&b, "[%02d:%02d.%02d]%s\n", minPart, secPart, csPart, line)
 		}
-		startStr := ytAsStr(ytAsMap(m["cueRange"])["startTimeMilliseconds"])
-		ms, err := strconv.ParseInt(startStr, 10, 64)
-		if err != nil || ms < 0 {
-			continue
+		if b.Len() > 0 {
+			return b.String(), true
 		}
-		minPart := ms / 60000
-		secPart := (ms % 60000) / 1000
-		csPart := (ms % 1000) / 10
-		fmt.Fprintf(&b, "[%02d:%02d.%02d]%s\n", minPart, secPart, csPart, line)
 	}
-	return b.String()
+	// Plain unsynced lyrics fallback from musicDescriptionShelfRenderer.
+	if shelf := ytAsMap(ytFindOne(r, "musicDescriptionShelfRenderer")); shelf != nil {
+		if plain := strings.TrimSpace(ytTextOf(shelf["description"])); plain != "" {
+			return plain, false
+		}
+	}
+	return "", false
 }
 
 func (p *plugin) SearchLyrics(ctx context.Context, req *pluginv1.SearchLyricsRequest) (*pluginv1.SearchLyricsResponse, error) {
@@ -978,9 +985,14 @@ func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyric
 	if id == "" {
 		return nil, connect.NewError(connect.CodeInvalidArgument, "missing video id")
 	}
-	next, err := p.callInnertube(ctx, "next", map[string]any{"videoId": id, "isAudioOnly": true}, ytClientAndroidMusic())
+	prof := ytClientAndroidMusic()
+	next, err := p.callInnertube(ctx, "next", map[string]any{"videoId": id, "isAudioOnly": true}, prof)
 	if err != nil {
-		return nil, err
+		prof = ytClientWebRemix("en")
+		next, err = p.callInnertube(ctx, "next", map[string]any{"videoId": id, "isAudioOnly": true}, prof)
+		if err != nil {
+			return nil, err
+		}
 	}
 	var playing *pluginv1.MusicTrack
 	for _, raw := range ytFindAll(next, "playlistPanelVideoRenderer") {
@@ -990,18 +1002,25 @@ func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyric
 		}
 	}
 
-	var ttml, lrc string
-	var wg sync.WaitGroup
-	wg.Add(2)
-	go func() {
-		defer wg.Done()
-		ttml = p.fetchBetterLyricsTTML(ctx, playing)
-	}()
-	go func() {
-		defer wg.Done()
-		lrc = p.fetchAndroidMusicLRC(ctx, next)
-	}()
-	wg.Wait()
+	// Only query Better Lyrics when a custom/test endpoint is explicitly set;
+	// public api.betterlyrics.org now requires an X-API-Key (HTTP 401 after ~4s).
+	var ttml, content string
+	var synced bool
+	if p.betterLyricsEP != "" {
+		var wg sync.WaitGroup
+		wg.Add(2)
+		go func() {
+			defer wg.Done()
+			ttml = p.fetchBetterLyricsTTML(ctx, playing)
+		}()
+		go func() {
+			defer wg.Done()
+			content, synced = p.fetchAndroidMusicLyrics(ctx, next, prof)
+		}()
+		wg.Wait()
+	} else {
+		content, synced = p.fetchAndroidMusicLyrics(ctx, next, prof)
+	}
 
 	if ttml != "" && strings.Contains(ttml, "<p") {
 		return pluginv1.DownloadLyricsResponse_builder{
@@ -1010,12 +1029,297 @@ func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyric
 			Format:  proto.String("ttml"),
 		}.Build(), nil
 	}
-	if lrc != "" {
+	if content != "" {
+		format := "txt"
+		if synced {
+			format = "lrc"
+		}
 		return pluginv1.DownloadLyricsResponse_builder{
-			Content: proto.String(lrc),
-			Synced:  proto.Bool(true),
-			Format:  proto.String("lrc"),
+			Content: proto.String(content),
+			Synced:  proto.Bool(synced),
+			Format:  proto.String(format),
 		}.Build(), nil
 	}
-	return nil, connect.Errorf(connect.CodeNotFound, "no timed lyrics for %s", id)
+	return nil, connect.Errorf(connect.CodeNotFound, "no lyrics for %s", id)
+}
+
+// ============================================================================
+// YouTube Web Comments (www.youtube.com/youtubei/v1/next)
+// ============================================================================
+
+const ytWebOrigin = "https://www.youtube.com"
+
+func (p *plugin) callYouTubeWeb(ctx context.Context, endpoint string, body map[string]any) (map[string]any, error) {
+	ep := p.youtubeWebEP
+	if ep == "" {
+		ep = ytWebOrigin + "/youtubei/v1"
+	}
+	payload := make(map[string]any, len(body)+1)
+	for k, v := range body {
+		payload[k] = v
+	}
+	payload["context"] = map[string]any{
+		"client": map[string]any{
+			"clientName":    "WEB",
+			"clientVersion": "2." + time.Now().UTC().Format("20060102") + ".00.00",
+			"hl":            "zh-CN",
+			"gl":            "US",
+		},
+	}
+	rawBody, err := json.Marshal(payload)
+	if err != nil {
+		return nil, err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, ep+"/"+endpoint+"?prettyPrint=false", bytes.NewReader(rawBody))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("User-Agent", ytWebUA)
+	req.Header.Set("Origin", ytWebOrigin)
+	req.Header.Set("X-Origin", ytWebOrigin)
+	req.Header.Set("Referer", ytWebOrigin+"/")
+	applyInnertubeAuthOrigin(req, p.resolvedCred(ctx), ytWebOrigin)
+
+	resp, err := p.httpClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("youtube web %s: HTTP %d", endpoint, resp.StatusCode)
+	}
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
+	if err != nil {
+		return nil, err
+	}
+	var out map[string]any
+	if err := json.Unmarshal(raw, &out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+var (
+	ytCountRE   = regexp.MustCompile(`(?i)([\d,.]+)\s*(万|萬|亿|億|k|m|b)?`)
+	ytRelTimeRE = regexp.MustCompile(`(?i)(\d+)\s*(秒|分钟|分鐘|小时|小時|天|周|週|个月|個月|年|seconds?|minutes?|hours?|days?|weeks?|months?|years?)`)
+)
+
+func parseYouTubeCount(s string) int32 {
+	m := ytCountRE.FindStringSubmatch(strings.TrimSpace(s))
+	if len(m) < 2 {
+		return 0
+	}
+	numStr := strings.ReplaceAll(m[1], ",", "")
+	val, err := strconv.ParseFloat(numStr, 64)
+	if err != nil || val < 0 {
+		return 0
+	}
+	switch strings.ToLower(m[2]) {
+	case "k":
+		val *= 1_000
+	case "万", "萬":
+		val *= 10_000
+	case "m":
+		val *= 1_000_000
+	case "亿", "億":
+		val *= 100_000_000
+	case "b":
+		val *= 1_000_000_000
+	}
+	if val > 2_000_000_000 {
+		return 2_000_000_000
+	}
+	return int32(val)
+}
+
+func parseYouTubeRelativeTimeMs(s string, now time.Time) int64 {
+	m := ytRelTimeRE.FindStringSubmatch(s)
+	if len(m) < 3 {
+		return 0
+	}
+	n, err := strconv.Atoi(m[1])
+	if err != nil || n <= 0 {
+		return 0
+	}
+	unit := strings.ToLower(m[2])
+	var d time.Duration
+	switch {
+	case strings.HasPrefix(unit, "second") || unit == "秒":
+		d = time.Duration(n) * time.Second
+	case strings.HasPrefix(unit, "minute") || unit == "分钟" || unit == "分鐘":
+		d = time.Duration(n) * time.Minute
+	case strings.HasPrefix(unit, "hour") || unit == "小时" || unit == "小時":
+		d = time.Duration(n) * time.Hour
+	case strings.HasPrefix(unit, "day") || unit == "天":
+		d = time.Duration(n) * 24 * time.Hour
+	case strings.HasPrefix(unit, "week") || unit == "周" || unit == "週":
+		d = time.Duration(n) * 7 * 24 * time.Hour
+	case strings.HasPrefix(unit, "month") || unit == "个月" || unit == "個月":
+		d = time.Duration(n) * 30 * 24 * time.Hour
+	case strings.HasPrefix(unit, "year") || unit == "年":
+		d = time.Duration(n) * 365 * 24 * time.Hour
+	default:
+		return 0
+	}
+	return now.Add(-d).UnixMilli()
+}
+
+func ytExtractCommentsTokenAndTotal(next map[string]any) (token string, total int32) {
+	for _, raw := range ytAsSlice(next["engagementPanels"]) {
+		panel := ytAsMap(ytAsMap(raw)["engagementPanelSectionListRenderer"])
+		if panel == nil || ytAsStr(panel["panelIdentifier"]) != "engagement-panel-comments-section" {
+			continue
+		}
+		if hdr := ytAsMap(ytFindOne(panel["header"], "engagementPanelTitleHeaderRenderer")); hdr != nil {
+			total = parseYouTubeCount(ytTextOf(hdr["contextualInfo"]))
+		}
+		if tok := ytNextToken(panel); tok != "" {
+			return tok, total
+		}
+	}
+	for _, raw := range ytFindAll(next, "itemSectionRenderer") {
+		sec := ytAsMap(raw)
+		if sec == nil || ytAsStr(sec["sectionIdentifier"]) != "comment-item-section" {
+			continue
+		}
+		if tok := ytNextToken(sec); tok != "" {
+			return tok, total
+		}
+	}
+	return "", total
+}
+
+func ytParseCommentsPage(page map[string]any, now time.Time) (comments []*pluginv1.MusicComment, nextCursor string, total int32) {
+	if hdr := ytAsMap(ytFindOne(page, "commentsHeaderRenderer")); hdr != nil {
+		if t := parseYouTubeCount(ytTextOf(hdr["countText"])); t > 0 {
+			total = t
+		}
+	}
+
+	seen := map[string]struct{}{}
+	// Modern YouTube entityBatchUpdate format (commentEntityPayload).
+	for _, raw := range ytFindAll(page, "commentEntityPayload") {
+		m := ytAsMap(raw)
+		if m == nil {
+			continue
+		}
+		props := ytAsMap(m["properties"])
+		author := ytAsMap(m["author"])
+		toolbar := ytAsMap(m["toolbar"])
+		id := ytAsStr(props["commentId"])
+		text := strings.TrimSpace(ytAsStr(ytAsMap(props["content"])["content"]))
+		if text == "" {
+			continue
+		}
+		if id == "" {
+			id = fmt.Sprintf("yt-%d", len(comments))
+		}
+		if _, dup := seen[id]; dup {
+			continue
+		}
+		seen[id] = struct{}{}
+		authorName := strings.TrimPrefix(strings.TrimSpace(ytAsStr(author["displayName"])), "@")
+		if authorName == "" {
+			authorName = "YouTube"
+		}
+		avatar := ytAsStr(author["avatarThumbnailUrl"])
+		likes := parseYouTubeCount(ytAsStr(toolbar["likeCountNotliked"]))
+		if likes == 0 {
+			likes = parseYouTubeCount(ytAsStr(toolbar["likeCountA11y"]))
+		}
+		timeMs := parseYouTubeRelativeTimeMs(ytAsStr(props["publishedTime"]), now)
+		comments = append(comments, pluginv1.MusicComment_builder{
+			Id:        proto.String(id),
+			Author:    proto.String(authorName),
+			AvatarUrl: proto.String(avatar),
+			Text:      proto.String(text),
+			TimeMs:    proto.Int64(timeMs),
+			Likes:     proto.Int32(likes),
+			Section:   proto.String("latest"),
+		}.Build())
+	}
+
+	// Legacy commentRenderer fallback.
+	if len(comments) == 0 {
+		for _, raw := range ytFindAll(page, "commentRenderer") {
+			m := ytAsMap(raw)
+			if m == nil {
+				continue
+			}
+			id := ytAsStr(m["commentId"])
+			text := strings.TrimSpace(ytTextOf(m["contentText"]))
+			if text == "" {
+				continue
+			}
+			if id == "" {
+				id = fmt.Sprintf("yt-%d", len(comments))
+			}
+			if _, dup := seen[id]; dup {
+				continue
+			}
+			seen[id] = struct{}{}
+			authorName := strings.TrimPrefix(strings.TrimSpace(ytTextOf(m["authorText"])), "@")
+			if authorName == "" {
+				authorName = "YouTube"
+			}
+			avatar := ytImageOf(m["authorThumbnail"])
+			likes := parseYouTubeCount(ytTextOf(m["voteCount"]))
+			timeMs := parseYouTubeRelativeTimeMs(ytTextOf(m["publishedTimeText"]), now)
+			comments = append(comments, pluginv1.MusicComment_builder{
+				Id:        proto.String(id),
+				Author:    proto.String(authorName),
+				AvatarUrl: proto.String(avatar),
+				Text:      proto.String(text),
+				TimeMs:    proto.Int64(timeMs),
+				Likes:     proto.Int32(likes),
+				Section:   proto.String("latest"),
+			}.Build())
+		}
+	}
+
+	// Extract next-page continuation token (top-level comments list, ignoring reply continuations).
+	for _, raw := range ytFindAll(page, "continuationItems") {
+		items := ytAsSlice(raw)
+		for _, item := range items {
+			if ci := ytAsMap(ytAsMap(item)["continuationItemRenderer"]); ci != nil {
+				if tok := ytNextToken(ci); tok != "" {
+					nextCursor = tok
+				}
+			}
+		}
+	}
+	return comments, nextCursor, total
+}
+
+func (p *plugin) fetchYouTubeComments(ctx context.Context, videoID, cursor string) (*pluginv1.GetMusicTrackCommentsResponse, error) {
+	token := strings.TrimSpace(cursor)
+	var total int32
+	if token == "" {
+		next, err := p.callYouTubeWeb(ctx, "next", map[string]any{"videoId": videoID})
+		if err != nil {
+			return &pluginv1.GetMusicTrackCommentsResponse{}, nil
+		}
+		token, total = ytExtractCommentsTokenAndTotal(next)
+		if token == "" {
+			return &pluginv1.GetMusicTrackCommentsResponse{}, nil
+		}
+	}
+	page, err := p.callYouTubeWeb(ctx, "next", map[string]any{"continuation": token})
+	if err != nil {
+		return &pluginv1.GetMusicTrackCommentsResponse{}, nil
+	}
+	comments, nextCursor, pageTotal := ytParseCommentsPage(page, time.Now())
+	if pageTotal > 0 {
+		total = pageTotal
+	}
+	if total == 0 && len(comments) > 0 {
+		total = int32(len(comments))
+	}
+	return pluginv1.GetMusicTrackCommentsResponse_builder{
+		Comments:   comments,
+		Total:      proto.Int32(total),
+		HasMore:    proto.Bool(nextCursor != "" && len(comments) > 0),
+		NextCursor: proto.String(nextCursor),
+	}.Build(), nil
 }

@@ -522,6 +522,30 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           const streamUrl = res.streamPath.startsWith("http") ? res.streamPath : `${base}${res.streamPath}`;
           if (seq === loadSeqRef.current) setResolving(false);
           startProgressPoll(streamUrl, seq);
+          if (!updated.lyrics || updated.lyrics.lines.length === 0) {
+            void servers
+              .client(MusicDiscoverService, srv)
+              .resolveOnlineTrack(
+                {
+                  pluginId: meta.track.pluginId,
+                  externalIdKey: meta.track.externalIdKey,
+                  externalId: meta.track.externalId,
+                  title: meta.track.title,
+                  artist: meta.track.artist,
+                  quality: qualityParam,
+                },
+                { headers: { "X-Mavio-Lyrics-Only": "1" }, signal: ctrl.signal },
+              )
+              .then((lyrRes) => {
+                if (ctrl.signal.aborted || seq !== loadSeqRef.current) return;
+                if (!lyrRes.lyrics || lyrRes.lyrics.lines.length === 0) return;
+                const cur = onlineMetaRef.current[track.id] ?? updated;
+                const hydrated: OnlineTrackMeta = { ...cur, lyrics: lyrRes.lyrics };
+                onlineMetaRef.current = { ...onlineMetaRef.current, [track.id]: hydrated };
+                setOnlineMeta((prev) => ({ ...prev, [track.id]: hydrated }));
+              })
+              .catch(() => {});
+          }
           await engine.loadTrack(streamUrl, {
             crossfadeSec: crossfade,
             autoplay: true,

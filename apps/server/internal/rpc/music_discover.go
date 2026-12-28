@@ -43,14 +43,28 @@ type MusicDiscoverPlugin struct {
 const MusicStreamPrefix = "/music/stream/"
 
 const (
-	musicStreamGrantTTL     = 2 * time.Hour
-	musicPluginCallTimeout  = 10 * time.Second
-	musicLyricsCallTimeout  = 2 * time.Second
-	musicLyricsGraceTimeout = 600 * time.Millisecond
-	musicCapsCacheTTL       = 5 * time.Minute
-	musicDefaultProxyUA     = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-	maxMusicStreamGrantsMap = 512
+	musicStreamGrantTTL         = 2 * time.Hour
+	musicPluginCallTimeout      = 10 * time.Second
+	musicLyricsCallTimeout      = 7 * time.Second
+	musicLyricsPerPluginTimeout = 5 * time.Second
+	musicLyricsGraceTimeout     = 600 * time.Millisecond
+	musicLyricsRaceGrace        = 900 * time.Millisecond
+	musicLyricsCacheTTL         = 30 * time.Minute
+	maxMusicLyricsCache         = 256
+	musicCapsCacheTTL           = 5 * time.Minute
+	musicDefaultProxyUA         = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+	maxMusicStreamGrantsMap     = 512
 )
+
+type cachedOnlineLyrics struct {
+	resp      *libraryv1.GetLyricsResponse
+	expiresAt time.Time
+}
+
+type lyricsFlightEntry struct {
+	done chan struct{}
+	resp *libraryv1.GetLyricsResponse
+}
 
 type cachedPluginCaps struct {
 	caps      *pluginv1.MusicPlatformCapabilities
@@ -87,6 +101,8 @@ type MusicDiscoverService struct {
 	prefetchUserSeq   map[string]uint64             // userKey -> seq that registered prefetchUserGrant
 	caps              map[string]cachedPluginCaps
 	tints             map[string]coverRGB
+	lyricsCache       map[string]cachedOnlineLyrics
+	lyricsFlight      map[string]*lyricsFlightEntry
 }
 
 var _ musicv1connect.MusicDiscoverServiceHandler = (*MusicDiscoverService)(nil)
@@ -1084,10 +1100,11 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 		userKey = "anon"
 	}
 	isPrefetch := false
+	lyricsOnly := false
 	if info, ok := connect.CallInfoForServerContext(ctx); ok {
 		isPrefetch = strings.TrimSpace(info.RequestHeader().Get("X-Mavio-Prefetch")) == "1"
+		lyricsOnly = strings.TrimSpace(info.RequestHeader().Get("X-Mavio-Lyrics-Only")) == "1"
 	}
-	reqSeq := s.allocUserSeq(userKey, isPrefetch)
 
 	pluginID := strings.TrimSpace(req.GetPluginId())
 	extKey := strings.TrimSpace(req.GetExternalIdKey())
@@ -1095,6 +1112,22 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 	title := strings.TrimSpace(req.GetTitle())
 	artist := strings.TrimSpace(req.GetArtist())
 	quality := strings.TrimSpace(req.GetQuality())
+
+	// Fast hydration path: player already started audio and asynchronously
+	// awaits the in-flight/cached lyrics race without touching audio grants.
+	if lyricsOnly {
+		lyricsDone, getLyrics := s.startOrGetLyrics(pluginID, extID, title, artist)
+		select {
+		case <-lyricsDone:
+			return musicv1.ResolveOnlineTrackResponse_builder{
+				Lyrics: getLyrics(),
+			}.Build(), nil
+		case <-ctx.Done():
+			return nil, connectError(ctx, ctx.Err())
+		}
+	}
+
+	reqSeq := s.allocUserSeq(userKey, isPrefetch)
 	cacheKey := musicCacheKey(pluginID, extKey, extID, quality)
 
 	type resolvedStream struct {
@@ -1120,15 +1153,10 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 		}
 	}
 
-	// Fetch lyrics concurrently with a bounded background context so a slow
-	// fallback plugin never blocks audio playback startup AND returning early
-	// does not tear down a healthy WASM plugin instance mid-call.
-	lyricsCtx, cancelLyrics := context.WithTimeout(context.Background(), musicLyricsCallTimeout)
-	lyricsDone := make(chan *libraryv1.GetLyricsResponse, 1)
-	go func() {
-		defer cancelLyrics()
-		lyricsDone <- s.resolveLyrics(lyricsCtx, pluginID, extID, title, artist)
-	}()
+	// Start or join a deduplicated background lyrics race so slow upstream
+	// sources never delay audio start AND late arrivals stay cached for the
+	// player's async hydration call.
+	lyricsDone, getLyrics := s.startOrGetLyrics(pluginID, extID, title, artist)
 
 	var g errgroup.Group
 	if cachedBuf != nil {
@@ -1165,11 +1193,13 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 	// lyrics (owning plugin) are usually already done, while slow fallbacks
 	// won't stall playback start.
 	select {
-	case lyricsResp = <-lyricsDone:
+	case <-lyricsDone:
+		lyricsResp = getLyrics()
 	default:
 		timer := time.NewTimer(musicLyricsGraceTimeout)
 		select {
-		case lyricsResp = <-lyricsDone:
+		case <-lyricsDone:
+			lyricsResp = getLyrics()
 		case <-timer.C:
 		case <-ctx.Done():
 		}
@@ -1356,51 +1386,260 @@ func parsePluginLyrics(resp *pluginv1.DownloadLyricsResponse) *libraryv1.GetLyri
 	return lyricsToProto(parsed)
 }
 
-func (s *MusicDiscoverService) resolveLyrics(ctx context.Context, pluginID, extID, title, artist string) *libraryv1.GetLyricsResponse {
-	lctx, cancel := context.WithTimeout(ctx, musicLyricsCallTimeout)
-	defer cancel()
+func (s *MusicDiscoverService) startOrGetLyrics(pluginID, extID, title, artist string) (<-chan struct{}, func() *libraryv1.GetLyricsResponse) {
+	key := pluginID + "\x00" + extID + "\x00" + strings.ToLower(title) + "\x00" + strings.ToLower(artist)
+	now := s.now()
 
-	// 1. Direct download from the owning plugin when it supports lyrics.
-	if pl, ok := s.findPlugin(pluginID); ok && pl.Lyrics != nil && extID != "" {
-		if resp, err := pl.Lyrics.DownloadLyrics(lctx, pluginv1.DownloadLyricsRequest_builder{
-			Id: proto.String(extID),
-		}.Build()); err == nil {
-			if parsed := parsePluginLyrics(resp); parsed != nil {
-				return parsed
+	s.mu.Lock()
+	if s.lyricsCache == nil {
+		s.lyricsCache = make(map[string]cachedOnlineLyrics)
+	}
+	if s.lyricsFlight == nil {
+		s.lyricsFlight = make(map[string]*lyricsFlightEntry)
+	}
+	if c, ok := s.lyricsCache[key]; ok && now.Before(c.expiresAt) {
+		resp := c.resp
+		s.mu.Unlock()
+		ch := make(chan struct{})
+		close(ch)
+		return ch, func() *libraryv1.GetLyricsResponse { return resp }
+	}
+	if fl, ok := s.lyricsFlight[key]; ok {
+		s.mu.Unlock()
+		return fl.done, func() *libraryv1.GetLyricsResponse { return fl.resp }
+	}
+	fl := &lyricsFlightEntry{done: make(chan struct{})}
+	s.lyricsFlight[key] = fl
+	s.mu.Unlock()
+
+	go func() {
+		bgCtx, cancel := context.WithTimeout(context.Background(), musicLyricsCallTimeout)
+		defer cancel()
+		res := s.resolveLyrics(bgCtx, pluginID, extID, title, artist)
+		fl.resp = res
+		s.mu.Lock()
+		if res != nil && len(res.GetLines()) > 0 {
+			if len(s.lyricsCache) >= maxMusicLyricsCache {
+				for k, v := range s.lyricsCache {
+					if now.After(v.expiresAt) || len(s.lyricsCache) >= maxMusicLyricsCache {
+						delete(s.lyricsCache, k)
+						if len(s.lyricsCache) < maxMusicLyricsCache {
+							break
+						}
+					}
+				}
+			}
+			s.lyricsCache[key] = cachedOnlineLyrics{
+				resp:      res,
+				expiresAt: s.now().Add(musicLyricsCacheTTL),
 			}
 		}
-	}
+		delete(s.lyricsFlight, key)
+		s.mu.Unlock()
+		close(fl.done)
+	}()
 
-	// 2. Fallback search across other lyrics-capable music plugins.
-	if title == "" {
+	return fl.done, func() *libraryv1.GetLyricsResponse { return fl.resp }
+}
+
+func scoreOnlineLyrics(resp *libraryv1.GetLyricsResponse, isOwner bool) int {
+	if resp == nil || len(resp.GetLines()) == 0 {
+		return 0
+	}
+	score := 10
+	if resp.GetSynced() {
+		score += 50
+	}
+	var hasWords, hasTranslation bool
+	for _, line := range resp.GetLines() {
+		if len(line.GetCues()) > 0 {
+			hasWords = true
+		}
+		if strings.TrimSpace(line.GetTranslation()) != "" {
+			hasTranslation = true
+		}
+		if hasWords && hasTranslation {
+			break
+		}
+	}
+	if hasWords {
+		score += 30
+	}
+	if hasTranslation {
+		score += 25
+	}
+	if isOwner {
+		score += 10
+	}
+	return score
+}
+
+func normalizeLyricsTitle(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	// Strip parenthetical / bracketed suffixes like "(Official Video)", "[Live]", "(feat. ...)".
+	for _, pair := range [][2]string{{"(", ")"}, {"[", "]"}, {"（", "）"}, {"【", "】"}} {
+		for {
+			i := strings.Index(s, pair[0])
+			if i < 0 {
+				break
+			}
+			j := strings.Index(s[i+len(pair[0]):], pair[1])
+			if j < 0 {
+				s = strings.TrimSpace(s[:i])
+				break
+			}
+			s = strings.TrimSpace(s[:i] + " " + s[i+len(pair[0])+j+len(pair[1]):])
+		}
+	}
+	var b strings.Builder
+	for _, r := range s {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') || r >= 0x80 {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+func pickLyricsCandidate(cands []*pluginv1.RemoteLyrics, wantTitle, wantArtist string) *pluginv1.RemoteLyrics {
+	if len(cands) == 0 {
 		return nil
 	}
-	var artists []string
-	if artist != "" {
-		artists = []string{artist}
+	normTitle := normalizeLyricsTitle(wantTitle)
+	normArtist := normalizeLyricsTitle(wantArtist)
+	bestIdx := -1
+	bestScore := -1
+	for i, c := range cands {
+		ct := normalizeLyricsTitle(c.GetName())
+		titleMatch := normTitle == "" || ct == "" || ct == normTitle || strings.Contains(ct, normTitle) || strings.Contains(normTitle, ct)
+		if !titleMatch {
+			continue
+		}
+		sc := 10
+		if ct == normTitle {
+			sc += 10
+		}
+		if c.GetSynced() {
+			sc += 20
+		}
+		if normArtist != "" {
+			for _, a := range c.GetArtists() {
+				na := normalizeLyricsTitle(a)
+				if na != "" && (strings.Contains(na, normArtist) || strings.Contains(normArtist, na)) {
+					sc += 15
+					break
+				}
+			}
+		}
+		if sc > bestScore {
+			bestScore = sc
+			bestIdx = i
+		}
 	}
-	for _, pl := range s.allPlugins() {
-		if pl.Lyrics == nil || pl.ID == pluginID {
-			continue
-		}
-		sr, err := pl.Lyrics.SearchLyrics(lctx, pluginv1.SearchLyricsRequest_builder{
-			Name:    proto.String(title),
-			Artists: artists,
-		}.Build())
-		if err != nil || len(sr.GetLyrics()) == 0 {
-			continue
-		}
-		dl, err := pl.Lyrics.DownloadLyrics(lctx, pluginv1.DownloadLyricsRequest_builder{
-			Id: proto.String(sr.GetLyrics()[0].GetId()),
-		}.Build())
-		if err != nil {
-			continue
-		}
-		if parsed := parsePluginLyrics(dl); parsed != nil {
-			return parsed
-		}
+	if bestIdx >= 0 {
+		return cands[bestIdx]
 	}
 	return nil
+}
+
+func (s *MusicDiscoverService) resolveLyrics(ctx context.Context, pluginID, extID, title, artist string) *libraryv1.GetLyricsResponse {
+	type candidate struct {
+		resp  *libraryv1.GetLyricsResponse
+		score int
+	}
+
+	var tasks []func(context.Context) candidate
+	if pl, ok := s.findPlugin(pluginID); ok && pl.Lyrics != nil && extID != "" {
+		owner := pl
+		tasks = append(tasks, func(tctx context.Context) candidate {
+			resp, err := owner.Lyrics.DownloadLyrics(tctx, pluginv1.DownloadLyricsRequest_builder{
+				Id: proto.String(extID),
+			}.Build())
+			if err != nil {
+				return candidate{}
+			}
+			parsed := parsePluginLyrics(resp)
+			return candidate{resp: parsed, score: scoreOnlineLyrics(parsed, true)}
+		})
+	}
+
+	if title != "" {
+		var artists []string
+		if artist != "" {
+			artists = []string{artist}
+		}
+		for _, pl := range s.allPlugins() {
+			if pl.Lyrics == nil || pl.ID == pluginID {
+				continue
+			}
+			fb := pl
+			tasks = append(tasks, func(tctx context.Context) candidate {
+				sr, err := fb.Lyrics.SearchLyrics(tctx, pluginv1.SearchLyricsRequest_builder{
+					Name:    proto.String(title),
+					Artists: artists,
+				}.Build())
+				if err != nil || len(sr.GetLyrics()) == 0 {
+					return candidate{}
+				}
+				picked := pickLyricsCandidate(sr.GetLyrics(), title, artist)
+				if picked == nil {
+					return candidate{}
+				}
+				dl, err := fb.Lyrics.DownloadLyrics(tctx, pluginv1.DownloadLyricsRequest_builder{
+					Id: proto.String(picked.GetId()),
+				}.Build())
+				if err != nil {
+					return candidate{}
+				}
+				parsed := parsePluginLyrics(dl)
+				return candidate{resp: parsed, score: scoreOnlineLyrics(parsed, false)}
+			})
+		}
+	}
+
+	if len(tasks) == 0 {
+		return nil
+	}
+
+	ch := make(chan candidate, len(tasks))
+	for _, fn := range tasks {
+		go func(run func(context.Context) candidate) {
+			pctx, cancel := context.WithTimeout(ctx, musicLyricsPerPluginTimeout)
+			defer cancel()
+			ch <- run(pctx)
+		}(fn)
+	}
+
+	var best candidate
+	var graceTimer *time.Timer
+	var graceC <-chan time.Time
+	defer func() {
+		if graceTimer != nil {
+			graceTimer.Stop()
+		}
+	}()
+
+	for range len(tasks) {
+		select {
+		case c := <-ch:
+			if c.score > best.score {
+				best = c
+			}
+			// Word-timed + translated (or word-timed from owner): unbeatable, return immediately.
+			if best.score >= 100 {
+				return best.resp
+			}
+			// Once we have any synced lyrics, give slower sources a brief grace window to beat it.
+			if best.score >= 60 && graceTimer == nil {
+				graceTimer = time.NewTimer(musicLyricsRaceGrace)
+				graceC = graceTimer.C
+			}
+		case <-graceC:
+			return best.resp
+		case <-ctx.Done():
+			return best.resp
+		}
+	}
+	return best.resp
 }
 
 // annotateLocalMatches checks whether the user's local/cloud music libraries

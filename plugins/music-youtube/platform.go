@@ -23,7 +23,7 @@ func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabil
 			Playlist:        proto.Bool(true),
 			UserLibrary:     proto.Bool(true),
 			Stations:        proto.Bool(true),
-			Comments:        proto.Bool(false),
+			Comments:        proto.Bool(true),
 			LikeTrack:       proto.Bool(true),
 			SaveAlbum:       proto.Bool(false),
 			FollowArtist:    proto.Bool(false),
@@ -576,8 +576,12 @@ func (p *plugin) GetMusicStationTracks(ctx context.Context, req *pluginv1.GetMus
 	}.Build(), nil
 }
 
-func (p *plugin) GetMusicTrackComments(context.Context, *pluginv1.GetMusicTrackCommentsRequest) (*pluginv1.GetMusicTrackCommentsResponse, error) {
-	return &pluginv1.GetMusicTrackCommentsResponse{}, nil
+func (p *plugin) GetMusicTrackComments(ctx context.Context, req *pluginv1.GetMusicTrackCommentsRequest) (*pluginv1.GetMusicTrackCommentsResponse, error) {
+	videoID := strings.TrimSpace(req.GetTrackId())
+	if videoID == "" {
+		return &pluginv1.GetMusicTrackCommentsResponse{}, nil
+	}
+	return p.fetchYouTubeComments(ctx, videoID, req.GetCursor())
 }
 
 func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFavoriteRequest) (*pluginv1.SetMusicFavoriteResponse, error) {

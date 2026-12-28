@@ -162,3 +162,69 @@ func TestYouTubeUserLibrarySplitsOwnedAndSavedPlaylists(t *testing.T) {
 		t.Fatalf("got savedPlaylist id = %q, want %q", got, want)
 	}
 }
+
+func TestYouTubeGetMusicTrackComments(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/next" {
+			http.NotFound(w, r)
+			return
+		}
+		var req map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		if req["continuation"] == "tok-page-1" {
+			_, _ = w.Write([]byte(`{
+				"onResponseReceivedEndpoints": [{"reloadContinuationItemsCommand": {"continuationItems": [
+					{"continuationItemRenderer": {"continuationEndpoint": {"continuationCommand": {"token": "tok-page-2"}}}}
+				]}}],
+				"frameworkUpdates": {"entityBatchUpdate": {"mutations": [
+					{"payload": {"commentEntityPayload": {
+						"properties": {"commentId": "c1", "content": {"content": "This song is timeless!"}, "publishedTime": "2 years ago"},
+						"author": {"displayName": "@MusicLover", "avatarThumbnailUrl": "https://yt3.ggpht.com/a.jpg"},
+						"toolbar": {"likeCountNotliked": "1.2K"}
+					}}}
+				]}}
+			}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{
+			"engagementPanels": [{"engagementPanelSectionListRenderer": {
+				"panelIdentifier": "engagement-panel-comments-section",
+				"header": {"engagementPanelTitleHeaderRenderer": {"contextualInfo": {"runs": [{"text": "3.4万"}]}}},
+				"content": {"sectionListRenderer": {"contents": [{"itemSectionRenderer": {"contents": [
+					{"continuationItemRenderer": {"continuationEndpoint": {"continuationCommand": {"token": "tok-page-1"}}}}
+				]}}]}}
+			}}]
+		}`))
+	}))
+	defer srv.Close()
+
+	p := newPlugin()
+	p.httpClient = srv.Client()
+	p.youtubeWebEP = srv.URL
+
+	resp, err := p.GetMusicTrackComments(t.Context(), pluginv1.GetMusicTrackCommentsRequest_builder{
+		TrackId: proto.String("ic8j13piAhQ"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("GetMusicTrackComments err = %v", err)
+	}
+	if got, want := resp.GetTotal(), int32(34000); got != want {
+		t.Fatalf("got total = %d, want %d", got, want)
+	}
+	if got, want := len(resp.GetComments()), 1; got != want {
+		t.Fatalf("got comments len = %d, want %d", got, want)
+	}
+	c0 := resp.GetComments()[0]
+	if got, want := c0.GetAuthor(), "MusicLover"; got != want {
+		t.Fatalf("got author = %q, want %q", got, want)
+	}
+	if got, want := c0.GetLikes(), int32(1200); got != want {
+		t.Fatalf("got likes = %d, want %d", got, want)
+	}
+	if got, want := resp.GetNextCursor(), "tok-page-2"; got != want {
+		t.Fatalf("got nextCursor = %q, want %q", got, want)
+	}
+	if !resp.GetHasMore() {
+		t.Fatal("expected hasMore = true")
+	}
+}

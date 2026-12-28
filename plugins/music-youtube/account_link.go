@@ -93,6 +93,10 @@ func (p *plugin) bgutilURL(ctx context.Context) string {
 
 // applyInnertubeAuth adds Bearer OAuth or Netscape/header SAPISIDHASH cookie headers.
 func applyInnertubeAuth(req *http.Request, cred youtubeCredential) {
+	applyInnertubeAuthOrigin(req, cred, "https://music.youtube.com")
+}
+
+func applyInnertubeAuthOrigin(req *http.Request, cred youtubeCredential, origin string) {
 	if cred.AccessToken != "" {
 		req.Header.Set("Authorization", "Bearer "+cred.AccessToken)
 		return
@@ -104,7 +108,7 @@ func applyInnertubeAuth(req *http.Request, cred youtubeCredential) {
 		}
 		if sapisid != "" {
 			ts := time.Now().Unix()
-			h := sha1.Sum([]byte(fmt.Sprintf("%d %s https://music.youtube.com", ts, sapisid)))
+			h := sha1.Sum([]byte(fmt.Sprintf("%d %s %s", ts, sapisid, origin)))
 			req.Header.Set("Authorization", fmt.Sprintf("SAPISIDHASH %d_%s", ts, hex.EncodeToString(h[:])))
 			req.Header.Set("X-Goog-AuthUser", "0")
 		}

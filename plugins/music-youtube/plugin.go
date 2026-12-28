@@ -67,6 +67,7 @@ type plugin struct {
 	cfg            config
 	httpClient     *http.Client
 	innertubeEP    string
+	youtubeWebEP   string
 	oauthEP        string
 	bgutilOverride string
 	betterLyricsEP string
@@ -79,10 +80,11 @@ type plugin struct {
 
 func newPlugin() *plugin {
 	return &plugin{
-		cfg:         config{YtDlpPath: "yt-dlp"},
-		httpClient:  &http.Client{},
-		innertubeEP: "https://music.youtube.com/youtubei/v1",
-		streamCache: make(map[string]ytCachedStream),
+		cfg:          config{YtDlpPath: "yt-dlp"},
+		httpClient:   &http.Client{},
+		innertubeEP:  "https://music.youtube.com/youtubei/v1",
+		youtubeWebEP: "https://www.youtube.com/youtubei/v1",
+		streamCache:  make(map[string]ytCachedStream),
 	}
 }
 
