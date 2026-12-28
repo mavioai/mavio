@@ -15,6 +15,7 @@ import (
 	"os/exec"
 	"strings"
 	"sync"
+	"time"
 
 	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -43,6 +44,7 @@ func main() {
 	pluginv1connect.RegisterMetadataProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterDiscoveryProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterListProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterLyricsProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterMediaSourceProviderServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterAccountLinkServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterMusicPlatformServiceHandler(guest.Server(), p)
@@ -68,6 +70,12 @@ type plugin struct {
 	innertubeEP    string
 	oauthEP        string
 	bgutilOverride string
+	betterLyricsEP string
+	visitorData    string
+	streamCache    map[string]ytCachedStream
+	likedSet       map[string]struct{}
+	likedAt        time.Time
+	lastPlayed     string
 }
 
 func newPlugin() *plugin {
@@ -75,6 +83,7 @@ func newPlugin() *plugin {
 		cfg:         config{YtDlpPath: "yt-dlp"},
 		httpClient:  &http.Client{},
 		innertubeEP: "https://music.youtube.com/youtubei/v1",
+		streamCache: make(map[string]ytCachedStream),
 	}
 }
 
@@ -105,7 +114,7 @@ func (p *plugin) Health(context.Context, *pluginv1.HealthRequest) (*pluginv1.Hea
 	if _, err := exec.LookPath(bin); err != nil {
 		return pluginv1.HealthResponse_builder{
 			Healthy: proto.Bool(true),
-			Message: proto.String("InnerTube active; yt-dlp not found in PATH (preview streaming requires yt-dlp)"),
+			Message: proto.String("InnerTube + VISIONOS direct audio active (yt-dlp not in PATH; optional fallback unavailable)"),
 		}.Build(), nil
 	}
 	return pluginv1.HealthResponse_builder{Healthy: proto.Bool(true)}.Build(), nil
@@ -334,31 +343,10 @@ func (p *plugin) FetchList(ctx context.Context, req *pluginv1.FetchListRequest) 
 }
 
 func (p *plugin) resolveDirectAudioURL(ctx context.Context, videoID string) (string, error) {
-	p.mu.RLock()
-	cfg := p.cfg
-	p.mu.RUnlock()
-	cred := p.resolvedCred(ctx)
-	args := []string{"-f", "bestaudio[ext=m4a]/bestaudio", "-g", "--no-playlist"}
-	if cfg.Proxy != "" {
-		args = append(args, "--proxy", cfg.Proxy)
+	if direct, err := p.resolveVisionOSStream(ctx, videoID); err == nil && direct.url != "" {
+		return direct.url, nil
 	}
-	if bg := p.bgutilURL(ctx); bg != "" {
-		args = append(args, "--extractor-args", "youtubepot-bgutilhttp:base_url="+bg)
-	} else if cfg.POToken != "" {
-		args = append(args, "--extractor-args", "youtube:po_token=web+"+cfg.POToken)
-	}
-	if cred.CookiesTxt != "" {
-		if cookiePath, cleanup, err := writeTempCookies(cred.CookiesTxt); err == nil {
-			defer cleanup()
-			args = append(args, "--cookies", cookiePath)
-		}
-	}
-	args = append(args, "https://music.youtube.com/watch?v="+videoID)
-	out, err := exec.CommandContext(ctx, cfg.YtDlpPath, args...).Output()
-	if err != nil {
-		return "", err
-	}
-	return strings.TrimSpace(string(out)), nil
+	return p.resolveYtDlpFallback(ctx, videoID)
 }
 
 func (p *plugin) GetMediaSources(ctx context.Context, req *pluginv1.GetMediaSourcesRequest) (*pluginv1.GetMediaSourcesResponse, error) {

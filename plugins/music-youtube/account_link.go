@@ -89,7 +89,7 @@ func (p *plugin) bgutilURL(ctx context.Context) string {
 	return ""
 }
 
-// applyInnertubeAuth adds Bearer OAuth or Netscape SAPISIDHASH cookie headers.
+// applyInnertubeAuth adds Bearer OAuth or Netscape/header SAPISIDHASH cookie headers.
 func applyInnertubeAuth(req *http.Request, cred youtubeCredential) {
 	if cred.AccessToken != "" {
 		req.Header.Set("Authorization", "Bearer "+cred.AccessToken)
@@ -104,6 +104,7 @@ func applyInnertubeAuth(req *http.Request, cred youtubeCredential) {
 			ts := time.Now().Unix()
 			h := sha1.Sum([]byte(fmt.Sprintf("%d %s https://music.youtube.com", ts, sapisid)))
 			req.Header.Set("Authorization", fmt.Sprintf("SAPISIDHASH %d_%s", ts, hex.EncodeToString(h[:])))
+			req.Header.Set("X-Goog-AuthUser", "0")
 		}
 	}
 }
@@ -124,11 +125,33 @@ func parseNetscapeCookies(txt string) (header string, sapisid string) {
 			continue
 		}
 		pairs = append(pairs, name+"="+val)
-		if name == "SAPISID" || (sapisid == "" && name == "__Secure-3PAPISID") {
+		if name == "__Secure-3PAPISID" || (sapisid == "" && name == "SAPISID") {
 			sapisid = val
 		}
 	}
-	return strings.Join(pairs, "; "), sapisid
+	if len(pairs) > 0 {
+		return strings.Join(pairs, "; "), sapisid
+	}
+	// Also accept raw "Cookie: k=v; ..." header format.
+	raw := strings.TrimSpace(strings.TrimPrefix(strings.TrimPrefix(strings.TrimSpace(txt), "Cookie:"), "cookie:"))
+	if strings.Contains(raw, "=") {
+		for _, seg := range strings.Split(raw, ";") {
+			k, v, ok := strings.Cut(strings.TrimSpace(seg), "=")
+			if !ok {
+				continue
+			}
+			k, v = strings.TrimSpace(k), strings.TrimSpace(v)
+			if k == "" || v == "" {
+				continue
+			}
+			pairs = append(pairs, k+"="+v)
+			if k == "__Secure-3PAPISID" || (sapisid == "" && k == "SAPISID") {
+				sapisid = v
+			}
+		}
+		return strings.Join(pairs, "; "), sapisid
+	}
+	return "", ""
 }
 
 func (p *plugin) fetchYouTubeProfile(ctx context.Context, cred youtubeCredential) (*pluginv1.AccountProfile, bool) {

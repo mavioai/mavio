@@ -12,6 +12,7 @@
     "CAPABILITY_METADATA_PROVIDER",
     "CAPABILITY_DISCOVERY_PROVIDER",
     "CAPABILITY_LIST_PROVIDER",
+    "CAPABILITY_LYRICS_PROVIDER",
     "CAPABILITY_MEDIA_SOURCE_PROVIDER",
     "CAPABILITY_ACCOUNT_LINK",
     "CAPABILITY_MUSIC_PLATFORM"
@@ -30,7 +31,7 @@
     }
   ],
   "permissions": {
-    "httpHosts": ["music.youtube.com", "www.youtube.com", "i.ytimg.com", "oauth2.googleapis.com"]
+    "httpHosts": ["music.youtube.com", "www.youtube.com", "s.youtube.com", "i.ytimg.com", "oauth2.googleapis.com", "api.betterlyrics.org"]
   },
   "containers": [
     {
