@@ -30,7 +30,7 @@ const (
 	// sustains below adaptiveSlowBytesPerSec after adaptiveProbeAfter (e.g. CDN
 	// single-connection pacing on 24-bit FLAC) do we engage bounded parallel Range
 	// workers — and immediately fall back to single-stream on any 403/429/non-206.
-	adaptiveProbeAfter      = 1500 * time.Millisecond
+	adaptiveProbeAfter      = 800 * time.Millisecond
 	adaptiveMinRemaining    = 2 << 20
 	adaptiveSlowBytesPerSec = 320 << 10 // 320 KiB/s threshold (above 24-bit/48kHz FLAC bitrate)
 	adaptiveChunkSize       = 512 << 10
@@ -224,6 +224,7 @@ type musicStreamBuffer struct {
 	cached      bool // true when file is owned by musicStreamCache (never delete on Close)
 	written     int64
 	done        bool
+	canceled    bool
 	err         error
 	closed      bool
 	readers     int
@@ -285,7 +286,7 @@ func newCachedMusicStreamBuffer(path string, meta cachedMusicMeta) (*musicStream
 func (b *musicStreamBuffer) Retain() bool {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	if b.closed || b.refs <= 0 {
+	if b.closed || b.canceled || b.refs <= 0 || (b.done && b.err != nil) {
 		return false
 	}
 	b.refs++
@@ -314,7 +315,9 @@ func (b *musicStreamBuffer) CancelDownload() {
 		b.mu.Unlock()
 		return
 	}
+	b.canceled = true
 	cancel := b.cancel
+	b.cond.Broadcast()
 	b.mu.Unlock()
 	if cancel != nil {
 		cancel()
@@ -770,11 +773,12 @@ func (b *musicStreamBuffer) streamSequentialRange(ctx context.Context, f *os.Fil
 }
 
 // Progress returns the contiguous bytes downloaded from offset 0, the known
-// total size (-1 if unknown), and whether the background download has finished.
-func (b *musicStreamBuffer) Progress() (written, total int64, done bool) {
+// total size (-1 if unknown), whether the background download has finished
+// cleanly, and whether it failed or was canceled before completion.
+func (b *musicStreamBuffer) Progress() (written, total int64, done, failed bool) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	return b.written, b.totalSize, b.done && b.err == nil
+	return b.written, b.totalSize, b.done && b.err == nil, b.canceled || (b.done && b.err != nil)
 }
 
 // ServeProgress writes a tiny JSON payload reporting the server-side download
@@ -782,7 +786,7 @@ func (b *musicStreamBuffer) Progress() (written, total int64, done bool) {
 // (like mygo-music's Downloaded()) even when the browser's <audio> element
 // only reads a few seconds ahead.
 func (b *musicStreamBuffer) ServeProgress(w http.ResponseWriter) {
-	written, total, done := b.Progress()
+	written, total, done, failed := b.Progress()
 	ratio := 0.0
 	if done && written > 0 {
 		ratio = 1
@@ -792,7 +796,7 @@ func (b *musicStreamBuffer) ServeProgress(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Access-Control-Allow-Origin", "*")
-	_, _ = fmt.Fprintf(w, `{"written":%d,"total":%d,"done":%t,"ratio":%.4f}`, written, total, done, ratio)
+	_, _ = fmt.Fprintf(w, `{"written":%d,"total":%d,"done":%t,"failed":%t,"ratio":%.4f}`, written, total, done, failed, ratio)
 }
 
 // Close decrements this buffer's reference count; when the last owner releases
@@ -844,10 +848,10 @@ func (b *musicStreamBuffer) waitMeta(ctx context.Context) (contentType string, t
 
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	for !b.metaReady && !b.closed && ctx.Err() == nil {
+	for !b.metaReady && !b.closed && !b.canceled && ctx.Err() == nil {
 		b.cond.Wait()
 	}
-	if b.closed || ctx.Err() != nil || b.file == nil || (b.done && b.err != nil && b.written == 0) {
+	if b.closed || ctx.Err() != nil || b.file == nil || b.canceled || (b.done && b.err != nil) {
 		return "", -1, false
 	}
 	return b.contentType, b.totalSize, true
@@ -892,6 +896,15 @@ func (b *musicStreamBuffer) ServeHTTP(w http.ResponseWriter, r *http.Request) bo
 		} else {
 			end = -1
 		}
+	}
+
+	// Never commit a Content-Length header if the buffer was canceled/errored
+	// before covering the requested range; fall back cleanly to direct proxy.
+	b.mu.Lock()
+	incomplete := (b.canceled || (b.done && b.err != nil)) && (end < 0 || end >= b.written)
+	b.mu.Unlock()
+	if incomplete {
+		return false
 	}
 
 	dst := w.Header()

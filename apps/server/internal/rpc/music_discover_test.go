@@ -7,16 +7,20 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/apps/server/internal/rpc"
 	"github.com/mavioai/mavio/libs/core"
 	musicv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1"
+	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1/musicv1connect"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1/pluginv1connect"
 )
@@ -620,5 +624,247 @@ func TestMusicStreamBufferDiskCacheAndReplay(t *testing.T) {
 	}
 	if hits := upstreamHits.Load(); hits != 1 {
 		t.Fatalf("disk cache replay hit upstream unexpectedly: got %d, want 1", hits)
+	}
+}
+
+type stagedMusicPlatform struct {
+	pluginv1connect.UnimplementedMusicPlatformServiceHandler
+	onStream func(ctx context.Context, trackID string) (string, error)
+}
+
+func (s *stagedMusicPlatform) GetMusicStream(ctx context.Context, req *pluginv1.GetMusicStreamRequest) (*pluginv1.GetMusicStreamResponse, error) {
+	u, err := s.onStream(ctx, req.GetTrackId())
+	if err != nil {
+		return nil, err
+	}
+	return pluginv1.GetMusicStreamResponse_builder{
+		Url:        proto.String(u),
+		Format:     proto.String("flac"),
+		Quality:    proto.String("lossless"),
+		SourceName: proto.String("Staged"),
+	}.Build(), nil
+}
+
+func TestMusicRapidSkipOutOfOrderAndPrefetchPromotion(t *testing.T) {
+	const payloadSize = 256 << 10
+	payload := bytes.Repeat([]byte("MAVIO-AUDIO-DATA"), payloadSize/16)
+
+	// Gate CDN responses for track-2 so we can verify its download is NOT
+	// canceled while in-flight by either a stale earlier RPC or a later prefetch.
+	t2Started := make(chan struct{})
+	releaseT2 := make(chan struct{})
+	var t2Canceled atomic.Bool
+	var t2Once sync.Once
+
+	cdn := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "audio/flac")
+		w.Header().Set("Accept-Ranges", "bytes")
+		w.Header().Set("Content-Length", "262144")
+		w.WriteHeader(http.StatusOK)
+		flusher, _ := w.(http.Flusher)
+
+		if r.URL.Path == "/t2.flac" {
+			_, _ = w.Write(payload[:4096])
+			if flusher != nil {
+				flusher.Flush()
+			}
+			t2Once.Do(func() { close(t2Started) })
+			select {
+			case <-releaseT2:
+			case <-r.Context().Done():
+				t2Canceled.Store(true)
+				return
+			}
+			_, _ = w.Write(payload[4096:])
+			return
+		}
+		_, _ = w.Write(payload)
+	}))
+	defer cdn.Close()
+
+	// Make track-1's resolve RPC wait until track-2 has already started buffering,
+	// simulating an out-of-order completion during rapid Next clicks.
+	t1Arrived := make(chan struct{})
+	releaseT1 := make(chan struct{})
+	plat := &stagedMusicPlatform{
+		onStream: func(_ context.Context, trackID string) (string, error) {
+			if trackID == "t1" {
+				close(t1Arrived)
+				<-releaseT1
+			}
+			return cdn.URL + "/" + trackID + ".flac", nil
+		},
+	}
+
+	svc := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
+		return []rpc.MusicDiscoverPlugin{
+			{ID: "dev.mavio.music-qq", Name: "QQ Music", Platform: plat},
+		}
+	})
+	t.Cleanup(svc.Close)
+
+	userCtx := authedMusicCtx()
+
+	// 1. Start stale track-1 resolve first, then track-2 resolve second.
+	t1Done := make(chan error, 1)
+	go func() {
+		_, err := svc.ResolveOnlineTrack(userCtx, musicv1.ResolveOnlineTrackRequest_builder{
+			PluginId:      proto.String("dev.mavio.music-qq"),
+			ExternalIdKey: proto.String("qqmusic"),
+			ExternalId:    proto.String("t1"),
+			Quality:       proto.String("lossless"),
+		}.Build())
+		t1Done <- err
+	}()
+	<-t1Arrived
+
+	res2, err := svc.ResolveOnlineTrack(userCtx, musicv1.ResolveOnlineTrackRequest_builder{
+		PluginId:      proto.String("dev.mavio.music-qq"),
+		ExternalIdKey: proto.String("qqmusic"),
+		ExternalId:    proto.String("t2"),
+		Quality:       proto.String("lossless"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("ResolveOnlineTrack(t2): %v", err)
+	}
+	<-t2Started
+
+	// Now let stale track-1 finish out-of-order; it MUST NOT cancel t2's active download!
+	close(releaseT1)
+	if err := <-t1Done; err != nil {
+		t.Fatalf("ResolveOnlineTrack(t1): %v", err)
+	}
+
+	// Give any errant cancel a moment to propagate before releasing t2.
+	time.Sleep(40 * time.Millisecond)
+	if t2Canceled.Load() {
+		t.Fatalf("stale out-of-order track-1 RPC canceled newer active track-2 download")
+	}
+
+	// Release t2 and verify full download completes cleanly.
+	close(releaseT2)
+	mux := http.NewServeMux()
+	mux.Handle("GET "+rpc.MusicStreamPrefix+"{token}", svc.StreamHandler())
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, res2.GetStreamPath(), nil))
+	if got, want := rec.Code, http.StatusOK; got != want {
+		t.Fatalf("t2 stream status = %d, want %d", got, want)
+	}
+	if !bytes.Equal(rec.Body.Bytes(), payload) {
+		t.Fatalf("t2 stream payload mismatch: got %d bytes, want %d", rec.Body.Len(), len(payload))
+	}
+
+	// 2. Prefetch promotion test: prefetch t3, begin streaming t3 directly via
+	// StreamHandler (no second ResolveOnlineTrack), then prefetch t4 -> t3 MUST NOT be canceled!
+	t3Started := make(chan struct{})
+	releaseT3 := make(chan struct{})
+	var t3Canceled atomic.Bool
+	var t3Once sync.Once
+
+	cdn2 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "audio/flac")
+		w.Header().Set("Accept-Ranges", "bytes")
+		w.Header().Set("Content-Length", "262144")
+		w.WriteHeader(http.StatusOK)
+		flusher, _ := w.(http.Flusher)
+
+		if r.URL.Path == "/t3.flac" {
+			_, _ = w.Write(payload[:4096])
+			if flusher != nil {
+				flusher.Flush()
+			}
+			t3Once.Do(func() { close(t3Started) })
+			select {
+			case <-releaseT3:
+			case <-r.Context().Done():
+				t3Canceled.Store(true)
+				return
+			}
+			_, _ = w.Write(payload[4096:])
+			return
+		}
+		_, _ = w.Write(payload)
+	}))
+	defer cdn2.Close()
+
+	plat2 := &stagedMusicPlatform{
+		onStream: func(_ context.Context, trackID string) (string, error) {
+			return cdn2.URL + "/" + trackID + ".flac", nil
+		},
+	}
+	svc2 := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
+		return []rpc.MusicDiscoverPlugin{
+			{ID: "dev.mavio.music-qq", Name: "QQ Music", Platform: plat2},
+		}
+	})
+	t.Cleanup(svc2.Close)
+
+	userID := core.NewID()
+	authn := func(next connect.ServerFunc) connect.ServerFunc {
+		return func(ctx context.Context, spec connect.Spec, stream connect.ServerStream) error {
+			ctx = auth.WithPrincipal(ctx, auth.Principal{User: core.User{ID: userID, Name: "tester"}})
+			return next(ctx, spec, stream)
+		}
+	}
+	cs := connect.NewServer(authn)
+	musicv1connect.RegisterMusicDiscoverServiceHandler(cs, svc2)
+	mux2 := http.NewServeMux()
+	connecthttp.Mount(mux2, cs)
+	mux2.Handle("GET "+rpc.MusicStreamPrefix+"{token}", svc2.StreamHandler())
+	apiSrv := httptest.NewServer(mux2)
+	defer apiSrv.Close()
+
+	client2 := musicv1connect.NewMusicDiscoverServiceClient(
+		connect.NewClient(connecthttp.NewTransport(apiSrv.Client(), apiSrv.URL)),
+	)
+	prefetchCtx := func() context.Context {
+		ctx, info := connect.NewClientContext(context.Background())
+		info.RequestHeader().Set("X-Mavio-Prefetch", "1")
+		return ctx
+	}
+
+	res3, err := client2.ResolveOnlineTrack(prefetchCtx(), musicv1.ResolveOnlineTrackRequest_builder{
+		PluginId:      proto.String("dev.mavio.music-qq"),
+		ExternalIdKey: proto.String("qqmusic"),
+		ExternalId:    proto.String("t3"),
+		Quality:       proto.String("lossless"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("prefetch t3: %v", err)
+	}
+	<-t3Started
+
+	// Browser opens /music/stream/<t3> with a Range request -> promotes t3 to active.
+	req3 := httptest.NewRequest(http.MethodGet, res3.GetStreamPath(), nil)
+	req3.Header.Set("Range", "bytes=0-1023")
+	rec3 := httptest.NewRecorder()
+	mux2.ServeHTTP(rec3, req3)
+	if got, want := rec3.Code, http.StatusPartialContent; got != want {
+		t.Fatalf("promoted t3 range status = %d, want %d", got, want)
+	}
+
+	// Now prefetch t4 while t3 is still downloading -> MUST NOT cancel promoted t3!
+	if _, err := client2.ResolveOnlineTrack(prefetchCtx(), musicv1.ResolveOnlineTrackRequest_builder{
+		PluginId:      proto.String("dev.mavio.music-qq"),
+		ExternalIdKey: proto.String("qqmusic"),
+		ExternalId:    proto.String("t4"),
+		Quality:       proto.String("lossless"),
+	}.Build()); err != nil {
+		t.Fatalf("prefetch t4: %v", err)
+	}
+
+	time.Sleep(40 * time.Millisecond)
+	if t3Canceled.Load() {
+		t.Fatalf("prefetching t4 canceled promoted active track t3")
+	}
+	close(releaseT3)
+
+	rec3Full := httptest.NewRecorder()
+	mux2.ServeHTTP(rec3Full, httptest.NewRequest(http.MethodGet, res3.GetStreamPath(), nil))
+	if got, want := rec3Full.Code, http.StatusOK; got != want {
+		t.Fatalf("promoted t3 full status = %d, want %d", got, want)
+	}
+	if !bytes.Equal(rec3Full.Body.Bytes(), payload) {
+		t.Fatalf("promoted t3 full payload mismatch: got %d, want %d", rec3Full.Body.Len(), len(payload))
 	}
 }

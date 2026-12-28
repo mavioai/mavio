@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"crypto/tls"
 	"encoding/hex"
+	"errors"
 	"io"
 	"log/slog"
 	"net/http"
@@ -44,7 +45,8 @@ const MusicStreamPrefix = "/music/stream/"
 const (
 	musicStreamGrantTTL     = 2 * time.Hour
 	musicPluginCallTimeout  = 10 * time.Second
-	musicLyricsCallTimeout  = 4 * time.Second
+	musicLyricsCallTimeout  = 2 * time.Second
+	musicLyricsGraceTimeout = 600 * time.Millisecond
 	musicCapsCacheTTL       = 5 * time.Minute
 	musicDefaultProxyUA     = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 	maxMusicStreamGrantsMap = 512
@@ -56,6 +58,7 @@ type cachedPluginCaps struct {
 }
 
 type musicStreamGrant struct {
+	userKey   string
 	targetURL string
 	userAgent string
 	headers   map[string]string
@@ -78,6 +81,10 @@ type MusicDiscoverService struct {
 	inFlight          map[string]*musicStreamBuffer // cacheKey -> active download buffer
 	activeUserGrant   map[string]string             // userKey -> active play grant token
 	prefetchUserGrant map[string]string             // userKey -> next-track prefetch grant token
+	userPlaySeq       map[string]uint64             // userKey -> monotonic play ResolveOnlineTrack arrival seq
+	userPrefetchSeq   map[string]uint64             // userKey -> monotonic prefetch ResolveOnlineTrack arrival seq
+	activeUserSeq     map[string]uint64             // userKey -> seq that registered activeUserGrant
+	prefetchUserSeq   map[string]uint64             // userKey -> seq that registered prefetchUserGrant
 	caps              map[string]cachedPluginCaps
 	tints             map[string]coverRGB
 }
@@ -122,6 +129,10 @@ func NewMusicDiscoverService(plugins func() []MusicDiscoverPlugin, store ...core
 		inFlight:          make(map[string]*musicStreamBuffer),
 		activeUserGrant:   make(map[string]string),
 		prefetchUserGrant: make(map[string]string),
+		userPlaySeq:       make(map[string]uint64),
+		userPrefetchSeq:   make(map[string]uint64),
+		activeUserSeq:     make(map[string]uint64),
+		prefetchUserSeq:   make(map[string]uint64),
 		caps:              make(map[string]cachedPluginCaps),
 	}
 }
@@ -151,6 +162,10 @@ func (s *MusicDiscoverService) Close() {
 	clear(s.inFlight)
 	clear(s.activeUserGrant)
 	clear(s.prefetchUserGrant)
+	clear(s.userPlaySeq)
+	clear(s.userPrefetchSeq)
+	clear(s.activeUserSeq)
+	clear(s.prefetchUserSeq)
 	s.bufOrder = nil
 	s.mu.Unlock()
 	for _, b := range bufs {
@@ -1053,6 +1068,7 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 	if info, ok := connect.CallInfoForServerContext(ctx); ok {
 		isPrefetch = strings.TrimSpace(info.RequestHeader().Get("X-Mavio-Prefetch")) == "1"
 	}
+	reqSeq := s.allocUserSeq(userKey, isPrefetch)
 
 	pluginID := strings.TrimSpace(req.GetPluginId())
 	extKey := strings.TrimSpace(req.GetExternalIdKey())
@@ -1085,6 +1101,16 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 		}
 	}
 
+	// Fetch lyrics concurrently with a bounded background context so a slow
+	// fallback plugin never blocks audio playback startup AND returning early
+	// does not tear down a healthy WASM plugin instance mid-call.
+	lyricsCtx, cancelLyrics := context.WithTimeout(context.Background(), musicLyricsCallTimeout)
+	lyricsDone := make(chan *libraryv1.GetLyricsResponse, 1)
+	go func() {
+		defer cancelLyrics()
+		lyricsDone <- s.resolveLyrics(lyricsCtx, pluginID, extID, title, artist)
+	}()
+
 	var g errgroup.Group
 	if cachedBuf != nil {
 		meta := cachedBuf.MetaSeed()
@@ -1102,21 +1128,48 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 		})
 	}
 	g.Go(func() error {
-		lyricsResp = s.resolveLyrics(ctx, pluginID, extID, title, artist)
-		return nil
-	})
-	g.Go(func() error {
 		localID = s.findLocalTrackID(ctx, title, artist)
 		return nil
 	})
 	_ = g.Wait()
+
+	// If the caller already aborted (e.g. rapid track skipping), release any
+	// retained buffer and exit without registering grants or canceling newer work.
+	if err := ctx.Err(); err != nil {
+		if stream.reusedBuf != nil {
+			stream.reusedBuf.Close()
+		}
+		return nil, connectError(ctx, err)
+	}
+
+	// Give lyrics a short grace window after the audio stream is ready; fast
+	// lyrics (owning plugin) are usually already done, while slow fallbacks
+	// won't stall playback start.
+	select {
+	case lyricsResp = <-lyricsDone:
+	default:
+		timer := time.NewTimer(musicLyricsGraceTimeout)
+		select {
+		case lyricsResp = <-lyricsDone:
+		case <-timer.C:
+		case <-ctx.Done():
+		}
+		timer.Stop()
+	}
+
+	if err := ctx.Err(); err != nil {
+		if stream.reusedBuf != nil {
+			stream.reusedBuf.Close()
+		}
+		return nil, connectError(ctx, err)
+	}
 
 	if stream.reusedBuf == nil && stream.url == "" && localID == "" {
 		return nil, connect.Errorf(connect.CodeNotFound, "no playable audio stream found for %q", title)
 	}
 	var streamPath string
 	if stream.reusedBuf != nil {
-		token := s.registerBufferGrant(userKey, isPrefetch, stream.reusedBuf, "", nil)
+		token := s.registerBufferGrant(userKey, isPrefetch, reqSeq, stream.reusedBuf, "", nil)
 		streamPath = MusicStreamPrefix + token
 	} else if stream.url != "" {
 		metaSeed := cachedMusicMeta{
@@ -1124,7 +1177,7 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 			Quality:     stream.quality,
 			BitrateKbps: stream.bitrateKbps,
 		}
-		token := s.mintGrant(ctx, userKey, isPrefetch, cacheKey, metaSeed, stream.url, stream.headers)
+		token := s.mintGrant(ctx, userKey, isPrefetch, reqSeq, cacheKey, metaSeed, stream.url, stream.headers)
 		streamPath = MusicStreamPrefix + token
 	}
 	return musicv1.ResolveOnlineTrackResponse_builder{
@@ -1487,10 +1540,29 @@ func (s *MusicDiscoverService) acquireExistingBuffer(cacheKey string) *musicStre
 	return nil
 }
 
+func (s *MusicDiscoverService) allocUserSeq(userKey string, isPrefetch bool) uint64 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if isPrefetch {
+		s.userPrefetchSeq[userKey]++
+		return s.userPrefetchSeq[userKey]
+	}
+	s.userPlaySeq[userKey]++
+	return s.userPlaySeq[userKey]
+}
+
+func (s *MusicDiscoverService) isStaleSeqLocked(userKey string, isPrefetch bool, reqSeq uint64) bool {
+	if isPrefetch {
+		return reqSeq < s.userPrefetchSeq[userKey] || reqSeq < s.prefetchUserSeq[userKey]
+	}
+	return reqSeq < s.userPlaySeq[userKey] || reqSeq < s.activeUserSeq[userKey]
+}
+
 func (s *MusicDiscoverService) mintGrant(
 	ctx context.Context,
 	userKey string,
 	isPrefetch bool,
+	reqSeq uint64,
 	cacheKey string,
 	metaSeed cachedMusicMeta,
 	targetURL string,
@@ -1510,6 +1582,7 @@ func (s *MusicDiscoverService) mintGrant(
 
 	s.mu.Lock()
 	cache := s.cache
+	stale := s.isStaleSeqLocked(userKey, isPrefetch, reqSeq)
 	s.mu.Unlock()
 
 	var buf *musicStreamBuffer
@@ -1532,20 +1605,23 @@ func (s *MusicDiscoverService) mintGrant(
 			s.mu.Unlock()
 		},
 	)
-	if cacheKey != "" {
-		s.mu.Lock()
-		s.inFlight[cacheKey] = buf
-		s.mu.Unlock()
+	if !stale {
+		if cacheKey != "" {
+			s.mu.Lock()
+			s.inFlight[cacheKey] = buf
+			s.mu.Unlock()
+		}
+		// Start pre-warming the audio stream immediately so bytes are already
+		// buffered by the time the browser opens /music/stream/<token>.
+		buf.Start()
 	}
-	// Start pre-warming the audio stream immediately so bytes are already
-	// buffered by the time the browser opens /music/stream/<token>.
-	buf.Start()
-	return s.registerBufferGrant(userKey, isPrefetch, buf, targetURL, mergedHeaders)
+	return s.registerBufferGrant(userKey, isPrefetch, reqSeq, buf, targetURL, mergedHeaders)
 }
 
 func (s *MusicDiscoverService) registerBufferGrant(
 	userKey string,
 	isPrefetch bool,
+	reqSeq uint64,
 	buf *musicStreamBuffer,
 	targetURL string,
 	mergedHeaders map[string]string,
@@ -1556,6 +1632,7 @@ func (s *MusicDiscoverService) registerBufferGrant(
 
 	now := s.now()
 	grant := musicStreamGrant{
+		userKey:   userKey,
 		targetURL: targetURL,
 		userAgent: musicDefaultProxyUA,
 		headers:   mergedHeaders,
@@ -1581,13 +1658,29 @@ func (s *MusicDiscoverService) registerBufferGrant(
 	// Cancel-on-skip: stop abandoned incomplete downloads for this user so rapid
 	// skipping never piles up concurrent upstream transfers. Already-completed
 	// buffers remain untouched in LRU / disk cache.
-	if isPrefetch {
+	// Guard with per-user arrival sequence (reqSeq) so an earlier slower RPC that
+	// finishes out of order NEVER overwrites or cancels a newer track's buffer.
+	stale := s.isStaleSeqLocked(userKey, isPrefetch, reqSeq)
+	if stale {
+		var activeBuf *musicStreamBuffer
+		if activeTok := s.activeUserGrant[userKey]; activeTok != "" {
+			activeBuf = s.grants[activeTok].buffer
+		}
+		if buf != nil && buf != activeBuf && !buf.IsDone() {
+			toCancel = append(toCancel, buf)
+		}
+	} else if isPrefetch {
+		var activeBuf *musicStreamBuffer
+		if activeTok := s.activeUserGrant[userKey]; activeTok != "" {
+			activeBuf = s.grants[activeTok].buffer
+		}
 		if prevTok := s.prefetchUserGrant[userKey]; prevTok != "" {
-			if prev, ok := s.grants[prevTok]; ok && prev.buffer != nil && prev.buffer != buf && !prev.buffer.IsDone() {
+			if prev, ok := s.grants[prevTok]; ok && prev.buffer != nil && prev.buffer != buf && prev.buffer != activeBuf && !prev.buffer.IsDone() {
 				toCancel = append(toCancel, prev.buffer)
 			}
 		}
 		s.prefetchUserGrant[userKey] = token
+		s.prefetchUserSeq[userKey] = reqSeq
 	} else {
 		if prevTok := s.activeUserGrant[userKey]; prevTok != "" {
 			if prev, ok := s.grants[prevTok]; ok && prev.buffer != nil && prev.buffer != buf && !prev.buffer.IsDone() {
@@ -1601,6 +1694,7 @@ func (s *MusicDiscoverService) registerBufferGrant(
 			delete(s.prefetchUserGrant, userKey)
 		}
 		s.activeUserGrant[userKey] = token
+		s.activeUserSeq[userKey] = reqSeq
 	}
 
 	s.grants[token] = grant
@@ -1623,6 +1717,31 @@ func (s *MusicDiscoverService) registerBufferGrant(
 		b.Close()
 	}
 	return token
+}
+
+// promoteGrantIfPrefetch promotes a prefetched stream token to the user's
+// active track as soon as the player begins streaming it (e.g. when the client
+// consumed its cached prefetch response without another ResolveOnlineTrack RPC),
+// preventing a subsequent next-track prefetch from canceling the now-playing track.
+func (s *MusicDiscoverService) promoteGrantIfPrefetch(token string) {
+	var toCancel *musicStreamBuffer
+	s.mu.Lock()
+	g, ok := s.grants[token]
+	if ok && g.userKey != "" && s.prefetchUserGrant[g.userKey] == token {
+		if prevTok := s.activeUserGrant[g.userKey]; prevTok != "" && prevTok != token {
+			if prev, pok := s.grants[prevTok]; pok && prev.buffer != nil && prev.buffer != g.buffer && !prev.buffer.IsDone() {
+				toCancel = prev.buffer
+			}
+		}
+		s.userPlaySeq[g.userKey]++
+		s.activeUserGrant[g.userKey] = token
+		s.activeUserSeq[g.userKey] = s.userPlaySeq[g.userKey]
+		delete(s.prefetchUserGrant, g.userKey)
+	}
+	s.mu.Unlock()
+	if toCancel != nil {
+		toCancel.CancelDownload()
+	}
 }
 
 func (s *MusicDiscoverService) lookupGrant(token string) (musicStreamGrant, bool) {
@@ -1669,10 +1788,11 @@ func (s *MusicDiscoverService) StreamHandler() http.Handler {
 				w.Header().Set("Content-Type", "application/json")
 				w.Header().Set("Cache-Control", "no-store")
 				w.Header().Set("Access-Control-Allow-Origin", "*")
-				_, _ = io.WriteString(w, `{"written":0,"total":-1,"done":false,"ratio":0}`)
+				_, _ = io.WriteString(w, `{"written":0,"total":-1,"done":false,"failed":false,"ratio":0}`)
 			}
 			return
 		}
+		s.promoteGrantIfPrefetch(token)
 		if grant.buffer != nil && grant.buffer.ServeHTTP(w, r) {
 			return
 		}
@@ -1694,6 +1814,10 @@ func (s *MusicDiscoverService) StreamHandler() http.Handler {
 		}
 		resp, err := s.httpClient.Do(upReq)
 		if err != nil {
+			if errors.Is(err, context.Canceled) || r.Context().Err() != nil {
+				slog.DebugContext(r.Context(), "proxy online music stream canceled", "err", err)
+				return
+			}
 			slog.WarnContext(r.Context(), "proxy online music stream", "err", err)
 			http.Error(w, "upstream audio unavailable", http.StatusBadGateway)
 			return
