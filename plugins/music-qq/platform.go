@@ -1677,45 +1677,105 @@ func (p *plugin) GetMusicUserLibrary(ctx context.Context, _ *pluginv1.GetMusicUs
 
 	// 2. Saved (collected) playlists via PlaylistFavRead.CgiGetPlaylistFavInfo.
 	if euin != "" {
-		if raw, err := p.postMusicuAuthed(ctx, map[string]any{
-			"req_0": map[string]any{
-				"module": "music.musicasset.PlaylistFavRead",
-				"method": "CgiGetPlaylistFavInfo",
-				"param":  map[string]any{"uin": euin, "offset": 0, "size": 100},
-			},
-		}); err == nil {
+		seenSaved := map[int64]struct{}{}
+		for offset := 0; offset < 500; {
+			raw, err := p.postMusicuAuthed(ctx, map[string]any{
+				"req_0": map[string]any{
+					"module": "music.musicasset.PlaylistFavRead",
+					"method": "CgiGetPlaylistFavInfo",
+					"param":  map[string]any{"uin": euin, "offset": offset, "size": 100},
+				},
+			})
+			if err != nil {
+				break
+			}
 			var fav struct {
 				Req0 struct {
 					Code int `json:"code"`
 					Data struct {
-						VList []struct {
-							TID      int64  `json:"tid"`
-							Title    string `json:"title"`
-							CoverURL string `json:"coverUrl"`
-							PicURL   string `json:"picUrl"`
-							SongNum  int32  `json:"songNum"`
+						HasMore any `json:"hasmore"`
+						VList   []struct {
+							TID          int64  `json:"tid"`
+							DissID       int64  `json:"dissid"`
+							ID           int64  `json:"id"`
+							DirName      string `json:"dirName"`
+							Name         string `json:"name"`
+							Title        string `json:"title"`
+							DissName     string `json:"dissname"`
+							Desc         string `json:"desc"`
+							BigPicURL    string `json:"bigpicUrl"`
+							PicURL       string `json:"picUrl"`
+							PicURLLower  string `json:"picurl"`
+							PicURLSnake  string `json:"pic_url"`
+							CoverURL     string `json:"coverUrl"`
+							CoverURLSnk  string `json:"cover_url"`
+							Logo         string `json:"logo"`
+							AlbumPicURL  string `json:"albumPicUrl"`
+							Pic          string `json:"pic"`
+							SongNum      int32  `json:"songNum"`
+							SongNumLow   int32  `json:"songnum"`
+							SongCnt      int32  `json:"song_cnt"`
+							TotalSongNum int32  `json:"total_song_num"`
+							SongNumSnake int32  `json:"song_num"`
 						} `json:"v_list"`
 					} `json:"data"`
 				} `json:"req_0"`
 			}
-			if json.Unmarshal(raw, &fav) == nil && fav.Req0.Code == 0 {
-				for _, item := range fav.Req0.Data.VList {
-					if item.TID <= 0 {
-						continue
-					}
-					pic := item.CoverURL
-					if pic == "" {
-						pic = item.PicURL
-					}
-					resp.SavedPlaylists = append(resp.SavedPlaylists, pluginv1.MusicPlaylistRef_builder{
-						Id:         proto.String(strconv.FormatInt(item.TID, 10)),
-						Name:       proto.String(item.Title),
-						ImageUrl:   proto.String(qqHTTPS(pic)),
-						TrackCount: proto.Int32(item.SongNum),
-						Saved:      proto.Bool(true),
-					}.Build())
-				}
+			if json.Unmarshal(raw, &fav) != nil || fav.Req0.Code != 0 || len(fav.Req0.Data.VList) == 0 {
+				break
 			}
+			added := 0
+			for _, item := range fav.Req0.Data.VList {
+				tid := item.TID
+				if tid <= 0 {
+					tid = item.DissID
+				}
+				if tid <= 0 {
+					tid = item.ID
+				}
+				if tid <= 0 {
+					continue
+				}
+				if _, dup := seenSaved[tid]; dup {
+					continue
+				}
+				seenSaved[tid] = struct{}{}
+				name := firstNonEmpty(item.DirName, item.Name, item.Title, item.DissName)
+				pic := firstNonEmpty(item.BigPicURL, item.PicURL, item.PicURLLower, item.PicURLSnake, item.CoverURL, item.CoverURLSnk, item.Logo, item.AlbumPicURL, item.Pic)
+				count := item.SongNum
+				if count == 0 {
+					count = item.SongNumLow
+				}
+				if count == 0 {
+					count = item.SongCnt
+				}
+				if count == 0 {
+					count = item.TotalSongNum
+				}
+				if count == 0 {
+					count = item.SongNumSnake
+				}
+				resp.SavedPlaylists = append(resp.SavedPlaylists, pluginv1.MusicPlaylistRef_builder{
+					Id:          proto.String(strconv.FormatInt(tid, 10)),
+					Name:        proto.String(name),
+					Description: proto.String(item.Desc),
+					ImageUrl:    proto.String(qqHTTPS(pic)),
+					TrackCount:  proto.Int32(count),
+					Saved:       proto.Bool(true),
+				}.Build())
+				added++
+			}
+			hasMore := false
+			switch hm := fav.Req0.Data.HasMore.(type) {
+			case bool:
+				hasMore = hm
+			case float64:
+				hasMore = hm != 0
+			}
+			if !hasMore || added == 0 {
+				break
+			}
+			offset += len(fav.Req0.Data.VList)
 		}
 	}
 

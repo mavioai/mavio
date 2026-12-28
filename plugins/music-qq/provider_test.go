@@ -425,3 +425,60 @@ func TestQQMusicDownloadLyricsIncludesTranslationFallback(t *testing.T) {
 		t.Fatalf("got translation = %q, want 你好世界", dl.GetTranslation())
 	}
 }
+
+func TestQQMusicSavedPlaylistsParsesNameAndLogoFields(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/rsc/fcgi-bin/fcg_get_profile_homepage.fcg":
+			_, _ = w.Write([]byte(`{"code":0,"data":{"creator":{"encrypt_uin":"enc_123"}}}`))
+		case "/fav/fcgi-bin/fcg_get_profile_order_asset.fcg":
+			_, _ = w.Write([]byte(`{"code":0,"data":{"albumlist":[]}}`))
+		case "/cgi-bin/musicu.fcg":
+			body := make([]byte, 4096)
+			n, _ := r.Body.Read(body)
+			reqStr := string(body[:n])
+			switch {
+			case strings.Contains(reqStr, "GetPlaylistByUin"):
+				_, _ = w.Write([]byte(`{"code":0,"req_0":{"code":0,"data":{"v_playlist":[]}}}`))
+			case strings.Contains(reqStr, "CgiGetPlaylistFavInfo"):
+				_, _ = w.Write([]byte(`{"code":0,"req_0":{"code":0,"data":{"hasmore":0,"v_list":[{"tid":901,"name":"深夜电台","logo":"http://p.qpic.cn/music_cover/abc/300","song_cnt":42},{"tid":902,"dirName":"粤语精选","picurl":"https://y.gtimg.cn/cover2.jpg","songnum":18}]}}}`))
+			default:
+				_, _ = w.Write([]byte(`{"code":0,"req_0":{"code":0,"data":{}}}`))
+			}
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	p := newPlugin()
+	p.httpClient = srv.Client()
+	p.cfg.APIBase = srv.URL
+	p.cfg.LyricBase = srv.URL
+	p.cfg.Cookie = "uin=12345; qm_keyst=testkey"
+
+	lib, err := p.GetMusicUserLibrary(t.Context(), &pluginv1.GetMusicUserLibraryRequest{})
+	if err != nil {
+		t.Fatalf("GetMusicUserLibrary err=%v", err)
+	}
+	if got, want := len(lib.GetSavedPlaylists()), 2; got != want {
+		t.Fatalf("got saved playlists count = %d, want %d", got, want)
+	}
+	p0 := lib.GetSavedPlaylists()[0]
+	if got, want := p0.GetName(), "深夜电台"; got != want {
+		t.Fatalf("got p0.Name = %q, want %q", got, want)
+	}
+	if got, want := p0.GetImageUrl(), "https://p.qpic.cn/music_cover/abc/300"; got != want {
+		t.Fatalf("got p0.ImageUrl = %q, want %q", got, want)
+	}
+	if got, want := p0.GetTrackCount(), int32(42); got != want {
+		t.Fatalf("got p0.TrackCount = %d, want %d", got, want)
+	}
+	p1 := lib.GetSavedPlaylists()[1]
+	if got, want := p1.GetName(), "粤语精选"; got != want {
+		t.Fatalf("got p1.Name = %q, want %q", got, want)
+	}
+	if got, want := p1.GetImageUrl(), "https://y.gtimg.cn/cover2.jpg"; got != want {
+		t.Fatalf("got p1.ImageUrl = %q, want %q", got, want)
+	}
+}
