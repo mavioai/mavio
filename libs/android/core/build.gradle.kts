@@ -129,8 +129,9 @@ androidComponents {
 
 dependencies {
     protoc("com.google.protobuf:protoc:${libs.versions.protobuf.get()}:$protocClassifier@exe")
-    // buf/validate/validate.proto; the well-known types' .proto files come in the runtime's jar.
+    // buf/validate/validate.proto and google/api/annotations.proto; the well-known types' .proto files come in the runtime's jar.
     protoImports(libs.protovalidate)
+    protoImports(libs.google.common.protos)
     protoImports(libs.protobuf.kotlin.lite)
     protoImports("com.google.protobuf:protobuf-javalite:${libs.versions.protobuf.get()}")
     implementation("${libs.jna.get()}@aar")
