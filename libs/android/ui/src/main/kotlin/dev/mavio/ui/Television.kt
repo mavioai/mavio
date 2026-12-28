@@ -174,8 +174,7 @@ fun Modifier.focusCard(focused: Boolean): Modifier {
 
 /** The border and shadow of a focused card's artwork, its corners rounded [radius]. */
 @Composable
-fun Modifier.focusArtwork(focused: Boolean, radius: Dp): Modifier {
-    val accent = theme.colors.accent
+fun Modifier.focusArtwork(focused: Boolean, radius: Dp, borderColor: Color = theme.colors.accent): Modifier {
     val shadow = theme.colors.tvFocusShadow
     val page = theme.colors.tvBackground
     val shape = RoundedCornerShape(radius)
@@ -187,7 +186,7 @@ fun Modifier.focusArtwork(focused: Boolean, radius: Dp): Modifier {
             val inset = 1.5.dp.toPx() + 1.5.dp.toPx()
             val r = radius.toPx() + inset
             drawRoundRect(
-                accent,
+                borderColor,
                 topLeft = Offset(-inset, -inset),
                 size = Size(size.width + inset * 2, size.height + inset * 2),
                 cornerRadius = CornerRadius(r, r),
@@ -218,19 +217,21 @@ fun TvButton(
     @DrawableRes icon: Int? = null,
     fill: Color = Color.White.copy(alpha = 0.2f),
     content: Color = Color.White,
+    focusFill: Color = Color.White,
+    focusContent: Color = Color.Black,
     height: Dp = 64.dp,
     shape: Shape = RoundedCornerShape(10.dp),
 ) {
     val state = remember { Focusable() }
     val focused = state.focused()
-    val color = if (focused) Color.Black else content
+    val color = if (focused) focusContent else content
     Row(
         modifier
             .shakes()
             .height(height)
             .then(if (focused) Modifier.shadow(12.dp, shape, ambientColor = theme.colors.tvFocusShadow, spotColor = theme.colors.tvFocusShadow) else Modifier)
             .clip(shape)
-            .background(if (focused) Color.White else fill)
+            .background(if (focused) focusFill else fill)
             .recallsFocus()
             .selectable(state, onClick)
             .padding(horizontal = MavioSpacing.s40),

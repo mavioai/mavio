@@ -56,6 +56,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -66,6 +67,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,6 +86,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -115,6 +118,8 @@ import androidx.core.net.toUri
 import androidx.core.util.Consumer
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.media3.common.C
+import androidx.media3.common.ColorInfo
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
@@ -258,8 +263,136 @@ private val CARD_WIDTH = 300.dp
 /** Room kept beside an element focus moves to in a panel, beyond the scale focus gives it. */
 private val REVEAL_ROOM = 48.dp
 
-/** The clients' glass, in which the panels and the cards over the video are drawn. */
-private val GLASS = Color(0xB3171717)
+/**
+ * Cinema-calibrated OSD palette for television playback.
+ *
+ * Pure `#FFFFFF` on a large dark-room television causes glare and local-dimming
+ * blooming, and during HDR10/HLG/Dolby Vision playback Android TV maps SDR
+ * white to high nit levels. Following ITU-R BT.2408 graphics-white guidance and
+ * dark-room cinema player practice, [Sdr] caps foreground white around ~82%
+ * sRGB (~63% linear light) and [Hdr] attenuates further to ~68% sRGB (~43%
+ * linear light) while preserving >7.5:1 contrast over deeper scrims and glass.
+ */
+@Immutable
+private data class PlayerPalette(
+    val inkPrimary: Color,
+    val inkSecondary: Color,
+    val inkMuted: Color,
+    val focusSurface: Color,
+    val onFocus: Color,
+    val rowFocusSurface: Color,
+    val rowFocusBorder: Color,
+    val selectedSurface: Color,
+    val selectedBorder: Color,
+    val tileSurface: Color,
+    val cardPlaceholder: Color,
+    val glass: Color,
+    val glassBorder: Color,
+    val scrimTop: Color,
+    val scrimMid: Color,
+    val scrimBottom: Color,
+    val trackBg: Color,
+    val trackBuffered: Color,
+    val trackPlayed: Color,
+    val scrubberThumb: Color,
+    val seekAccent: Color,
+    val accentBorder: Color,
+    val accentBadge: Color,
+    val ratingGold: Color,
+    val spinner: Color,
+    val focusBorder: Color,
+    val badgeFill: Color,
+    val badgeBorder: Color,
+    val textShadow: Shadow,
+) {
+    companion object {
+        val Sdr = PlayerPalette(
+            inkPrimary = Color(0xFFD0D0D6),
+            inkSecondary = Color(0xB8C4C4CC),
+            inkMuted = Color(0x88B4B4BC),
+            focusSurface = Color(0xFFC6C6CE),
+            onFocus = Color(0xFF101012),
+            rowFocusSurface = Color(0xFF28282E),
+            rowFocusBorder = Color(0xFFC6C6CE),
+            selectedSurface = Color(0x22D0D0D6),
+            selectedBorder = Color(0x28D0D0D6),
+            tileSurface = Color(0x10D0D0D6),
+            cardPlaceholder = Color(0x0CD0D0D6),
+            glass = Color(0xD9111114),
+            glassBorder = Color(0x14D0D0D6),
+            scrimTop = Color(0x6608080A),
+            scrimMid = Color(0x9908080A),
+            scrimBottom = Color(0xEA08080A),
+            trackBg = Color(0x28C4C4CC),
+            trackBuffered = Color(0x42C4C4CC),
+            trackPlayed = Color(0xFFBEBEC6),
+            scrubberThumb = Color(0xFFD2D2D8),
+            seekAccent = Color(0xB8E08B14),
+            accentBorder = Color(0xFFD48414),
+            accentBadge = Color(0xFFD48414),
+            ratingGold = Color(0xFFD4AD2B),
+            spinner = Color(0xB8C4C4CC),
+            focusBorder = Color(0xFFC6C6CE),
+            badgeFill = Color(0x14D0D0D6),
+            badgeBorder = Color(0x36C4C4CC),
+            textShadow = Shadow(color = Color(0x99000000), offset = Offset(0f, 2f), blurRadius = 8f),
+        )
+
+        val Hdr = PlayerPalette(
+            inkPrimary = Color(0xFFAEAEB6),
+            inkSecondary = Color(0xB0A2A2AA),
+            inkMuted = Color(0x8294949C),
+            focusSurface = Color(0xFFA2A2AA),
+            onFocus = Color(0xFF0D0D10),
+            rowFocusSurface = Color(0xFF222227),
+            rowFocusBorder = Color(0xFFA2A2AA),
+            selectedSurface = Color(0x20AEAEB6),
+            selectedBorder = Color(0x24AEAEB6),
+            tileSurface = Color(0x0EAEAEB6),
+            cardPlaceholder = Color(0x0AAEAEB6),
+            glass = Color(0xE20E0E11),
+            glassBorder = Color(0x14AEAEB6),
+            scrimTop = Color(0x70060608),
+            scrimMid = Color(0xA3060608),
+            scrimBottom = Color(0xEE060608),
+            trackBg = Color(0x24A2A2AA),
+            trackBuffered = Color(0x3CA2A2AA),
+            trackPlayed = Color(0xFF9C9CA4),
+            scrubberThumb = Color(0xFFB0B0B8),
+            seekAccent = Color(0x99BA7412),
+            accentBorder = Color(0xFFB06E12),
+            accentBadge = Color(0xFFB06E12),
+            ratingGold = Color(0xFFB49226),
+            spinner = Color(0xA6A2A2AA),
+            focusBorder = Color(0xFFA2A2AA),
+            badgeFill = Color(0x12AEAEB6),
+            badgeBorder = Color(0x30A2A2AA),
+            textShadow = Shadow(color = Color(0xAD000000), offset = Offset(0f, 2f), blurRadius = 10f),
+        )
+    }
+}
+
+/** The active cinema OSD palette of the player. */
+private val LocalPlayerPalette = staticCompositionLocalOf { PlayerPalette.Sdr }
+
+/** Shortcut to read the active player OSD palette. */
+private val playerPalette: PlayerPalette
+    @Composable get() = LocalPlayerPalette.current
+
+/** Whether [tracks] has a selected HDR video track; null when no video track is reported yet. */
+@OptIn(UnstableApi::class)
+private fun isHdrVideo(tracks: Tracks): Boolean? {
+    var sawVideo = false
+    for (group in tracks.groups) {
+        if (group.type != C.TRACK_TYPE_VIDEO || !group.isSelected) continue
+        for (i in 0 until group.length) {
+            if (!group.isTrackSelected(i)) continue
+            sawVideo = true
+            if (ColorInfo.isTransferHdr(group.getTrackFormat(i).colorInfo)) return true
+        }
+    }
+    return if (sawVideo) false else null
+}
 
 /** A playback the server started, with the engine that plays it. */
 private class Playback(val session: PlaybackSession, val info: PlaybackInfo, val details: Details?, val engine: PlayerEngine) {
@@ -426,6 +559,7 @@ fun PlayerPage(model: AppModel, page: Page.Player) {
         else -> next?.let { e -> { pages.replace(Page.Player(page.serverId, e.card.itemId, e.card.title, null, e.position)) } }
     }
     val currentNext by rememberUpdatedState(playNext)
+    var hdrTracks by remember(player) { mutableStateOf(player?.let { isHdrVideo(it.currentTracks) }) }
     DisposableEffect(p) {
         onDispose {
             if (p != null && !position.ended) model.finish(page.serverId, p.session, Duration.ofMillis(position.ms))
@@ -449,6 +583,7 @@ fun PlayerPage(model: AppModel, page: Page.Player) {
             }
 
             override fun onTracksChanged(tracks: Tracks) {
+                hdrTracks = isHdrVideo(tracks)
                 if (p != null && player is ExoPlayer) chooseTracks(player, tracks, p.info, p.source)
             }
 
@@ -553,60 +688,65 @@ fun PlayerPage(model: AppModel, page: Page.Player) {
         (player as? MpvPlayer)?.let { showMpvSecondary(it, secondaryShown, look, context) }
     }
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
-        when {
-            player != null && engine == PlayerEngine.MPV -> PlayerSurface(player, Modifier.fillMaxSize())
-            player != null -> {
-                ContentFrame(player, Modifier.fillMaxSize())
-                Subtitles(player, hidden = seek != null, lift, look, secondaryShown)
+    val isHdr = hdrTracks ?: (p?.let { it.info.kind != PlayKind.TRANSCODE && it.source?.range != null } == true)
+    val palette = if (isHdr) PlayerPalette.Hdr else PlayerPalette.Sdr
+
+    CompositionLocalProvider(LocalPlayerPalette provides palette) {
+        Box(Modifier.fillMaxSize().background(Color.Black)) {
+            when {
+                player != null && engine == PlayerEngine.MPV -> PlayerSurface(player, Modifier.fillMaxSize())
+                player != null -> {
+                    ContentFrame(player, Modifier.fillMaxSize())
+                    Subtitles(player, hidden = seek != null, lift, look, secondaryShown)
+                }
             }
-        }
-        // A seek that has not landed hides the frame from before it.
-        if (seek?.hidden == true) Box(Modifier.fillMaxSize().background(Color.Black))
-        val error = failure
-        if (error != null) {
-            Failure(error)
-        } else if (player != null && p != null) {
-            Controller(
-                model,
-                page,
-                controls ?: player,
-                p,
-                selection.quality,
-                shift,
-                seek,
-                options,
-                playNext,
-                // The card of the next episode, unless a group plays.
-                next.takeIf { group == null },
-                group,
-                pip,
-                extras,
-                search,
-                admin,
-                { lift = it },
-                // A subtitle downloaded from the search plays once the item's
-                // streams have it: playback starts again with it where it is.
-                onDownloaded = { path ->
-                    val at = player.currentPosition
-                    scope.launch {
-                        val fresh = model.itemExtras(page.serverId, page.itemId)
-                        extras = fresh
-                        options.searching = false
-                        val index = fresh.subtitleStream(p.info.mediaSourceId, path) ?: return@launch
-                        details = null
-                        resume = Duration.ofMillis(at)
-                        selection = Selection(p.info.audioStreamIndex, index, selection.quality)
-                    }
-                },
-            ) { picked ->
-                resume = Duration.ofMillis(player.currentPosition)
-                // The quality stays this device's, as the web UI's.
-                prefs.quality = picked.quality
-                selection = picked
+            // A seek that has not landed hides the frame from before it.
+            if (seek?.hidden == true) Box(Modifier.fillMaxSize().background(Color.Black))
+            val error = failure
+            if (error != null) {
+                Failure(error)
+            } else if (player != null && p != null) {
+                Controller(
+                    model,
+                    page,
+                    controls ?: player,
+                    p,
+                    selection.quality,
+                    shift,
+                    seek,
+                    options,
+                    playNext,
+                    // The card of the next episode, unless a group plays.
+                    next.takeIf { group == null },
+                    group,
+                    pip,
+                    extras,
+                    search,
+                    admin,
+                    { lift = it },
+                    // A subtitle downloaded from the search plays once the item's
+                    // streams have it: playback starts again with it where it is.
+                    onDownloaded = { path ->
+                        val at = player.currentPosition
+                        scope.launch {
+                            val fresh = model.itemExtras(page.serverId, page.itemId)
+                            extras = fresh
+                            options.searching = false
+                            val index = fresh.subtitleStream(p.info.mediaSourceId, path) ?: return@launch
+                            details = null
+                            resume = Duration.ofMillis(at)
+                            selection = Selection(p.info.audioStreamIndex, index, selection.quality)
+                        }
+                    },
+                ) { picked ->
+                    resume = Duration.ofMillis(player.currentPosition)
+                    // The quality stays this device's, as the web UI's.
+                    prefs.quality = picked.quality
+                    selection = picked
+                }
+            } else {
+                CircularProgressIndicator(Modifier.align(Alignment.Center), color = palette.spinner, strokeWidth = 4.dp)
             }
-        } else {
-            CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color.White)
         }
     }
 }
@@ -1050,8 +1190,17 @@ private fun Controller(
             .focusRequester(idle)
             .focusable(),
     ) {
-        if (buffering) CircularProgressIndicator(Modifier.align(Alignment.Center).size(72.dp), color = Color.White, strokeWidth = 5.dp)
+        val palette = playerPalette
+        if (buffering) CircularProgressIndicator(Modifier.align(Alignment.Center).size(64.dp), color = palette.spinner, strokeWidth = 4.dp)
         if (!pip.active) {
+            AnimatedVisibility(visible, Modifier.align(Alignment.TopCenter).fillMaxWidth(), enter = fadeIn(), exit = fadeOut()) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(128.dp)
+                        .background(Brush.verticalGradient(0f to palette.scrimTop, 1f to Color.Transparent)),
+                )
+            }
             group?.let { GroupBadge(it, Modifier.align(Alignment.TopStart).padding(start = SIDE, top = TOP)) }
             AnimatedVisibility(visible, Modifier.align(Alignment.TopEnd), enter = fadeIn(), exit = fadeOut()) {
                 TimeOfDay(Modifier.padding(end = SIDE, top = 48.dp))
@@ -1074,7 +1223,7 @@ private fun Controller(
                     Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .background(Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color.Black.copy(alpha = 0.55f), 1f to Color.Black.copy(alpha = 0.9f)))
+                        .background(Brush.verticalGradient(0f to Color.Transparent, 0.45f to palette.scrimMid, 1f to palette.scrimBottom))
                         .onGloballyPositioned {
                             val fade = with(density) { CONTROLLER_FADE.toPx() }
                             controllerTop = it.boundsInRoot().top + fade
@@ -1155,22 +1304,24 @@ private fun Controller(
 /** The SyncPlay group's chip at the top left while the player follows one: who it waits for, else its name and size. */
 @Composable
 private fun GroupBadge(group: GroupPlayer, modifier: Modifier) {
+    val palette = playerPalette
     val g = group.group
     Row(
         modifier
             .clip(CircleShape)
-            .background(GLASS)
+            .background(palette.glass)
+            .border(1.dp, palette.glassBorder, CircleShape)
             .padding(horizontal = 20.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MavioIcon(R.drawable.ic_users_fill, size = 24.dp, tint = Color.White)
+        MavioIcon(R.drawable.ic_users_fill, size = 24.dp, tint = palette.inkSecondary)
         Text(
             if (g.state == SyncPlayState.SYNC_PLAY_STATE_WAITING) groupWaitingFor(g) else groupChip(g),
             Modifier.widthIn(max = 480.dp),
             style = theme.type.callout.text,
-            fontWeight = FontWeight.SemiBold,
-            color = Color.White,
+            fontWeight = FontWeight.Medium,
+            color = palette.inkPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -1180,6 +1331,7 @@ private fun GroupBadge(group: GroupPlayer, modifier: Modifier) {
 /** The time of day, to the minute, at the top right. */
 @Composable
 private fun TimeOfDay(modifier: Modifier) {
+    val palette = playerPalette
     val context = LocalContext.current
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
@@ -1191,42 +1343,44 @@ private fun TimeOfDay(modifier: Modifier) {
     Text(
         android.text.format.DateFormat.getTimeFormat(context).format(Date(now)),
         modifier,
-        style = theme.type.title3.text,
-        fontWeight = FontWeight.SemiBold,
-        color = Color.White,
+        style = theme.type.title3.text.copy(fontFeatureSettings = "tnum", shadow = palette.textShadow),
+        fontWeight = FontWeight.Medium,
+        color = palette.inkSecondary,
     )
 }
 
 /** A change told at the bottom left, in the clients' glass. */
 @Composable
 private fun NoticeLine(notice: Notice, modifier: Modifier) {
+    val palette = playerPalette
     Row(
         modifier
             .widthIn(max = 1100.dp)
             .shadow(16.dp, CircleShape)
             .clip(CircleShape)
-            .background(GLASS)
-            .border(1.dp, Color.White.copy(alpha = 0.1f), CircleShape)
+            .background(palette.glass)
+            .border(1.dp, palette.glassBorder, CircleShape)
             .padding(start = 20.dp, end = 24.dp, top = 10.dp, bottom = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MavioIcon(notice.icon, size = 22.dp, tint = Color.White)
-        Text(notice.text, style = theme.type.headline.text, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        MavioIcon(notice.icon, size = 22.dp, tint = palette.inkSecondary)
+        Text(notice.text, style = theme.type.headline.text, color = palette.inkPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 /** The card offering the next episode as the end nears, with its countdown. */
 @Composable
 private fun UpNextCard(next: Episode, seconds: Int, modifier: Modifier) {
+    val palette = playerPalette
     val shape = RoundedCornerShape(24.dp)
     Column(
         modifier
             .width(420.dp)
             .shadow(24.dp, shape)
             .clip(shape)
-            .background(GLASS)
-            .border(1.dp, Color.White.copy(alpha = 0.1f), shape),
+            .background(palette.glass)
+            .border(1.dp, palette.glassBorder, shape),
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
             val card = next.card
@@ -1235,19 +1389,19 @@ private fun UpNextCard(next: Episode, seconds: Int, modifier: Modifier) {
                 Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))))
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, palette.scrimBottom)))
                     .padding(start = 20.dp, end = 20.dp, top = 40.dp, bottom = 12.dp),
             ) {
                 Text(
                     stringResource(R.string.player_up_next).uppercase(),
                     style = theme.type.footnote.text,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = palette.inkMuted,
                 )
                 Text(
                     listOfNotNull(episodeNumbers(next.season, next.number), card.title).joinToString(" · "),
                     style = theme.type.headline.text,
-                    color = Color.White,
+                    color = palette.inkPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1255,14 +1409,14 @@ private fun UpNextCard(next: Episode, seconds: Int, modifier: Modifier) {
         }
         Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s16), verticalAlignment = Alignment.CenterVertically) {
             Row(
-                Modifier.height(44.dp).clip(CircleShape).background(Color.White).padding(horizontal = 20.dp),
+                Modifier.height(44.dp).clip(CircleShape).background(palette.focusSurface).padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s8),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MavioIcon(R.drawable.ic_play_fill, size = 18.dp, tint = Color.Black)
-                Text(stringResource(R.string.player_play_now), style = theme.type.callout.text, fontWeight = FontWeight.SemiBold, color = Color.Black)
+                MavioIcon(R.drawable.ic_play_fill, size = 18.dp, tint = palette.onFocus)
+                Text(stringResource(R.string.player_play_now), style = theme.type.callout.text, fontWeight = FontWeight.SemiBold, color = palette.onFocus)
             }
-            Text(pluralStringResource(R.plurals.player_up_next_in, seconds, seconds), style = theme.type.callout.text, color = Color.White.copy(alpha = 0.7f))
+            Text(pluralStringResource(R.plurals.player_up_next_in, seconds, seconds), style = theme.type.callout.text, color = palette.inkSecondary)
         }
     }
 }
@@ -1279,6 +1433,7 @@ private fun episodeNumbers(season: Int?, episode: Int?): String? =
  */
 @Composable
 private fun TitleRow(page: Page.Player, playback: Playback, atMs: Long, durationMs: Long, speed: Float) {
+    val palette = playerPalette
     val context = LocalContext.current
     val details = playback.details
     val series = details?.series
@@ -1293,21 +1448,37 @@ private fun TitleRow(page: Page.Player, playback: Playback, atMs: Long, duration
     }
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(32.dp)) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = theme.type.title1.text.copy(fontSize = 40.sp, lineHeight = 48.sp), fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                title,
+                style = theme.type.title1.text.copy(fontSize = 40.sp, lineHeight = 48.sp, shadow = palette.textShadow),
+                fontWeight = FontWeight.Bold,
+                color = palette.inkPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             if (subtitle.isNotEmpty() || badges.isNotEmpty()) {
                 Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12), verticalAlignment = Alignment.CenterVertically) {
                     if (subtitle.isNotEmpty()) {
-                        Text(subtitle, Modifier.weight(1f, fill = false), style = theme.type.headline.text, color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            subtitle,
+                            Modifier.weight(1f, fill = false),
+                            style = theme.type.headline.text.copy(shadow = palette.textShadow),
+                            color = palette.inkSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                     badges.forEach { b ->
                         Text(
                             b,
                             Modifier
-                                .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(palette.badgeFill)
+                                .border(1.dp, palette.badgeBorder, RoundedCornerShape(6.dp))
                                 .padding(horizontal = 8.dp, vertical = 2.dp),
                             style = theme.type.caption.text,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color.White.copy(alpha = 0.85f),
+                            color = palette.inkSecondary,
                             maxLines = 1,
                         )
                     }
@@ -1317,13 +1488,18 @@ private fun TitleRow(page: Page.Player, playback: Playback, atMs: Long, duration
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 buildAnnotatedString {
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Color.White)) { append(clock(atMs)) }
-                    withStyle(SpanStyle(color = Color.White.copy(alpha = 0.6f))) { append(" / ${clock(durationMs)}") }
+                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = palette.inkPrimary)) { append(clock(atMs)) }
+                    withStyle(SpanStyle(color = palette.inkMuted)) { append(" / ${clock(durationMs)}") }
                 },
-                style = theme.type.title3.text.copy(fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Normal),
+                style = theme.type.title3.text.copy(fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Normal, fontFeatureSettings = "tnum", shadow = palette.textShadow),
             )
             endsAt?.let {
-                Text(stringResource(R.string.item_ends_at, it), Modifier.padding(top = 4.dp), style = theme.type.callout.text, color = Color.White.copy(alpha = 0.6f))
+                Text(
+                    stringResource(R.string.item_ends_at, it),
+                    Modifier.padding(top = 4.dp),
+                    style = theme.type.callout.text.copy(fontFeatureSettings = "tnum", shadow = palette.textShadow),
+                    color = palette.inkMuted,
+                )
             }
         }
     }
@@ -1337,8 +1513,8 @@ private fun TitleRow(page: Page.Player, playback: Playback, atMs: Long, duration
  */
 @Composable
 private fun Timeline(positionMs: Long, bufferedMs: Long, durationMs: Long, target: Long?, chapters: List<Float>, label: String?) {
+    val palette = playerPalette
     fun fraction(ms: Long) = if (durationMs > 0) (ms.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
-    val accent = theme.colors.accent
     val head = fraction(target ?: positionMs)
     Box(Modifier.padding(top = if (label != null) 64.dp else 20.dp).fillMaxWidth().height(24.dp)) {
         Canvas(Modifier.fillMaxSize().graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)) {
@@ -1346,19 +1522,22 @@ private fun Timeline(positionMs: Long, bufferedMs: Long, durationMs: Long, targe
             val top = (size.height - h) / 2
             val w = size.width
             val radius = CornerRadius(h / 2)
-            drawRoundRect(Color.White.copy(alpha = 0.2f), Offset(0f, top), Size(w, h), radius)
-            drawRoundRect(Color.White.copy(alpha = 0.3f), Offset(0f, top), Size(fraction(maxOf(bufferedMs, positionMs)) * w, h), radius)
-            drawRoundRect(Color.White, Offset(0f, top), Size(fraction(positionMs) * w, h), radius)
+            drawRoundRect(palette.trackBg, Offset(0f, top), Size(w, h), radius)
+            drawRoundRect(palette.trackBuffered, Offset(0f, top), Size(fraction(maxOf(bufferedMs, positionMs)) * w, h), radius)
+            drawRoundRect(palette.trackPlayed, Offset(0f, top), Size(fraction(positionMs) * w, h), radius)
             if (target != null) {
                 val a = minOf(fraction(target), fraction(positionMs))
                 val b = maxOf(fraction(target), fraction(positionMs))
-                drawRect(accent.copy(alpha = 0.8f), Offset(a * w, top), Size((b - a) * w, h))
+                drawRect(palette.seekAccent, Offset(a * w, top), Size((b - a) * w, h))
             }
             val gap = 3.dp.toPx()
             chapters.filter { it > 0f && it < 1f }.forEach { at ->
                 drawRect(Color.Black, Offset(at * w - gap / 2, top), Size(gap, h), blendMode = BlendMode.Clear)
             }
-            drawCircle(Color.White, 8.dp.toPx() * if (target != null) 1.25f else 1f, Offset(head * w, size.height / 2))
+            val thumbCenter = Offset(head * w, size.height / 2)
+            val thumbRadius = (if (target != null) 8.5.dp else 6.5.dp).toPx()
+            drawCircle(Color.Black.copy(alpha = 0.45f), thumbRadius + 2.dp.toPx(), thumbCenter)
+            drawCircle(palette.scrubberThumb, thumbRadius, thumbCenter)
         }
         label?.let {
             Box(
@@ -1370,9 +1549,13 @@ private fun Timeline(positionMs: Long, bufferedMs: Long, durationMs: Long, targe
             ) {
                 Text(
                     it,
-                    Modifier.clip(CircleShape).background(GLASS).padding(horizontal = 12.dp, vertical = 4.dp),
-                    style = theme.type.headline.text,
-                    color = Color.White,
+                    Modifier
+                        .clip(CircleShape)
+                        .background(palette.glass)
+                        .border(1.dp, palette.glassBorder, CircleShape)
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    style = theme.type.headline.text.copy(fontFeatureSettings = "tnum"),
+                    color = palette.inkPrimary,
                 )
             }
         }
@@ -1382,6 +1565,7 @@ private fun Timeline(positionMs: Long, bufferedMs: Long, durationMs: Long, targe
 /** The thumbnails around where a seek goes, the one it goes to outlined with its time above. */
 @Composable
 private fun Filmstrip(sheets: Trickplay, target: Long, step: Long, durationMs: Long) {
+    val palette = playerPalette
     Row(
         Modifier.fillMaxWidth().padding(bottom = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
@@ -1395,17 +1579,21 @@ private fun Filmstrip(sheets: Trickplay, target: Long, step: Long, durationMs: L
                 if (k == 0) {
                     Text(
                         clock(target),
-                        Modifier.clip(CircleShape).background(GLASS).padding(horizontal = 12.dp, vertical = 4.dp),
-                        style = theme.type.title3.text,
-                        color = Color.White,
+                        Modifier
+                            .clip(CircleShape)
+                            .background(palette.glass)
+                            .border(1.dp, palette.glassBorder, CircleShape)
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                        style = theme.type.title3.text.copy(fontFeatureSettings = "tnum"),
+                        color = palette.inkPrimary,
                     )
                 }
                 Box(
                     Modifier
                         .size(width, height)
-                        .then(if (k == 0) Modifier.shadow(24.dp, RoundedCornerShape(12.dp)).border(3.dp, Color.White, RoundedCornerShape(12.dp)) else Modifier.alpha(0.6f))
+                        .then(if (k == 0) Modifier.shadow(24.dp, RoundedCornerShape(12.dp)).border(2.5.dp, palette.focusBorder, RoundedCornerShape(12.dp)) else Modifier.alpha(0.55f))
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color.White.copy(alpha = 0.05f)),
+                        .background(palette.cardPlaceholder),
                 ) {
                     if (at in 0..durationMs) TrickplayThumbnail(sheets, at, width)
                 }
@@ -1416,10 +1604,11 @@ private fun Filmstrip(sheets: Trickplay, target: Long, step: Long, durationMs: L
 
 /**
  * The row of tabs under the bar: the open one filled, the one with focus
- * white; focus on one opens its panel ([onFocus]).
+ * bright; focus on one opens its panel ([onFocus]).
  */
 @Composable
 private fun TabRow(tabs: List<PlayerTab>, open: PlayerTab?, focus: Map<PlayerTab, FocusRequester>, onFocus: (PlayerTab) -> Unit) {
+    val palette = playerPalette
     // Its pills' text lines up with the title's.
     Row(Modifier.padding(top = 16.dp).offset(x = (-20).dp).focusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         tabs.forEach { t ->
@@ -1434,19 +1623,19 @@ private fun TabRow(tabs: List<PlayerTab>, open: PlayerTab?, focus: Map<PlayerTab
                     .clip(CircleShape)
                     .background(
                         when {
-                            focused -> Color.White
-                            t == open -> Color.White.copy(alpha = 0.2f)
+                            focused -> palette.focusSurface
+                            t == open -> palette.selectedSurface
                             else -> Color.Transparent
                         },
                     )
                     .selectable(state) { onFocus(t) }
                     .padding(horizontal = 20.dp, vertical = 8.dp),
-                style = theme.type.headline.text,
+                style = theme.type.headline.text.copy(shadow = if (focused) null else palette.textShadow),
                 fontWeight = FontWeight.SemiBold,
                 color = when {
-                    focused -> Color.Black
-                    t == open -> Color.White
-                    else -> Color.White.copy(alpha = 0.65f)
+                    focused -> palette.onFocus
+                    t == open -> palette.inkPrimary
+                    else -> palette.inkMuted
                 },
                 maxLines = 1,
             )
@@ -1461,6 +1650,7 @@ private fun TabRow(tabs: List<PlayerTab>, open: PlayerTab?, focus: Map<PlayerTab
  */
 @Composable
 private fun PanelBox(maxHeight: Dp, focus: FocusRequester, exit: PanelExit, content: @Composable ColumnScope.() -> Unit) {
+    val palette = playerPalette
     val shape = RoundedCornerShape(28.dp)
     Column(
         Modifier
@@ -1469,8 +1659,8 @@ private fun PanelBox(maxHeight: Dp, focus: FocusRequester, exit: PanelExit, cont
             .heightIn(max = maxHeight)
             .shadow(24.dp, shape)
             .clip(shape)
-            .background(GLASS)
-            .border(1.dp, Color.White.copy(alpha = 0.1f), shape)
+            .background(palette.glass)
+            .border(1.dp, palette.glassBorder, shape)
             .focusRequester(focus)
             .focusProperties {
                 onExit = {
@@ -1502,22 +1692,23 @@ private fun TileRow(content: @Composable RowScope.() -> Unit) {
 /** A group of a panel under its title. */
 @Composable
 private fun PanelGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
+    val palette = playerPalette
     Column {
         Text(
             title,
             Modifier.padding(start = 12.dp, top = 8.dp),
             style = theme.type.callout.text,
             fontWeight = FontWeight.SemiBold,
-            color = Color.White.copy(alpha = 0.55f),
+            color = palette.inkMuted,
         )
         content()
     }
 }
 
 /**
- * A choice of a panel, as tall as every other: white and grown with focus,
- * the one chosen ([checked]) checked and bright, the others quieter. Focus
- * on it runs [onFocus], as a season's does.
+ * A choice of a panel, as tall as every other: softly highlighted and grown
+ * with focus, the one chosen ([checked]) checked and crisp, the others
+ * quieter. Focus on it runs [onFocus], as a season's does.
  */
 @Composable
 private fun Tile(
@@ -1530,14 +1721,15 @@ private fun Tile(
     onFocus: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
+    val palette = playerPalette
     val state = remember { Focusable() }
     val focused = state.focused()
     val scale by animateFloatAsState(if (focused) theme.layout.focusScale else 1f, tween(160), label = "scale")
     val shape = RoundedCornerShape(18.dp)
     val color = when {
-        focused -> Color.Black
-        checked -> Color.White
-        else -> Color.White.copy(alpha = 0.75f)
+        focused -> palette.onFocus
+        checked -> palette.inkPrimary
+        else -> palette.inkSecondary
     }
     Row(
         Modifier
@@ -1555,11 +1747,12 @@ private fun Tile(
             .clip(shape)
             .background(
                 when {
-                    focused -> Color.White
-                    checked -> Color.White.copy(alpha = 0.2f)
-                    else -> Color.White.copy(alpha = 0.07f)
+                    focused -> palette.focusSurface
+                    checked -> palette.selectedSurface
+                    else -> palette.tileSurface
                 },
             )
+            .then(if (checked && !focused) Modifier.border(1.dp, palette.selectedBorder, shape) else Modifier)
             .selectable(state, onClick)
             .padding(horizontal = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s12),
@@ -1570,7 +1763,7 @@ private fun Tile(
         Column {
             Text(label, style = theme.type.headline.text, fontWeight = if (checked) FontWeight.Bold else FontWeight.Medium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (detail.isNotEmpty()) {
-                Text(detail, style = theme.type.footnote.text, color = color.copy(alpha = color.alpha * 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(detail, style = theme.type.footnote.text, color = color.copy(alpha = color.alpha * 0.65f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -1579,14 +1772,15 @@ private fun Tile(
 /** A value between a row's tiles, as the subtitle offset. */
 @Composable
 private fun TileValue(text: String) {
+    val palette = playerPalette
     Box(Modifier.widthIn(min = 112.dp).height(TILE_HEIGHT), Alignment.Center) {
-        Text(text, style = theme.type.title3.text, color = Color.White, textAlign = TextAlign.Center)
+        Text(text, style = theme.type.title3.text.copy(fontFeatureSettings = "tnum"), color = palette.inkPrimary, textAlign = TextAlign.Center)
     }
 }
 
 /**
  * A card of a panel with its picture: an episode, a chapter. The one
- * [current] is marked with [badge] and bright.
+ * [current] is marked with [badge] and crisp.
  */
 @Composable
 private fun PanelCard(
@@ -1599,6 +1793,7 @@ private fun PanelCard(
     onClick: () -> Unit,
     art: @Composable () -> Unit,
 ) {
+    val palette = playerPalette
     val state = remember { Focusable() }
     val focused = state.focused()
     val shape = RoundedCornerShape(14.dp)
@@ -1610,22 +1805,22 @@ private fun PanelCard(
             .focusCard(focused)
             .selectable(state, onClick),
     ) {
-        Box(Modifier.focusArtwork(focused, 14.dp)) {
-            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(shape).background(Color.White.copy(alpha = 0.05f))) {
+        Box(Modifier.focusArtwork(focused, 14.dp, borderColor = palette.accentBorder)) {
+            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(shape).background(palette.cardPlaceholder)) {
                 art()
                 badge?.let {
                     Row(
-                        Modifier.align(Alignment.TopStart).padding(10.dp).clip(CircleShape).background(theme.colors.accent).padding(horizontal = 12.dp, vertical = 4.dp),
+                        Modifier.align(Alignment.TopStart).padding(10.dp).clip(CircleShape).background(palette.accentBadge).padding(horizontal = 12.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        MavioIcon(R.drawable.ic_play_fill, size = 12.dp, tint = Color.White)
-                        Text(it, style = theme.type.caption.text, fontWeight = FontWeight.SemiBold, color = Color.White)
+                        MavioIcon(R.drawable.ic_play_fill, size = 12.dp, tint = palette.onFocus)
+                        Text(it, style = theme.type.caption.text, fontWeight = FontWeight.SemiBold, color = palette.onFocus)
                     }
                 }
                 progress?.let {
-                    Box(Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 10.dp).fillMaxWidth().height(4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f))) {
-                        Box(Modifier.fillMaxWidth(it.coerceIn(0f, 1f)).fillMaxHeight().background(Color.White))
+                    Box(Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 10.dp).fillMaxWidth().height(4.dp).clip(CircleShape).background(palette.trackBg)) {
+                        Box(Modifier.fillMaxWidth(it.coerceIn(0f, 1f)).fillMaxHeight().background(palette.trackPlayed))
                     }
                 }
             }
@@ -1635,11 +1830,11 @@ private fun PanelCard(
             Modifier.padding(top = 10.dp),
             style = theme.type.callout.text,
             fontWeight = FontWeight.SemiBold,
-            color = if (current) Color.White else Color.White.copy(alpha = 0.8f),
+            color = if (current || focused) palette.inkPrimary else palette.inkSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        detail?.let { Text(it, style = theme.type.footnote.text, color = Color.White.copy(alpha = 0.5f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        detail?.let { Text(it, style = theme.type.footnote.text, color = palette.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }
 }
 
@@ -1651,6 +1846,7 @@ private fun PanelCard(
  */
 @Composable
 private fun InfoPanel(page: Page.Player, playback: Playback, admin: Boolean, entry: FocusRequester, options: Options) {
+    val palette = playerPalette
     val context = LocalContext.current
     val pages = LocalPages.current
     val details = playback.details
@@ -1658,7 +1854,7 @@ private fun InfoPanel(page: Page.Player, playback: Playback, admin: Boolean, ent
     val source = playback.source
     Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(40.dp)) {
         Column(Modifier.weight(1f)) {
-            Text(details?.title ?: page.title, style = theme.type.title2.text, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(details?.title ?: page.title, style = theme.type.title2.text, fontWeight = FontWeight.Bold, color = palette.inkPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (details != null) {
                 val facts = listOfNotNull(
                     details.card.year?.toString(),
@@ -1668,14 +1864,14 @@ private fun InfoPanel(page: Page.Player, playback: Playback, admin: Boolean, ent
                 Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s16), verticalAlignment = Alignment.CenterVertically) {
                     details.communityRating?.takeIf { it > 0f }?.let { r ->
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            MavioIcon(R.drawable.ic_rating_fill, size = 18.dp, tint = Color(0xFFF5C518))
-                            Text("%.1f".format(r), style = theme.type.callout.text, fontWeight = FontWeight.SemiBold, color = Color.White)
+                            MavioIcon(R.drawable.ic_rating_fill, size = 18.dp, tint = palette.ratingGold)
+                            Text("%.1f".format(r), style = theme.type.callout.text, fontWeight = FontWeight.SemiBold, color = palette.inkPrimary)
                         }
                     }
-                    facts.forEach { Text(it, style = theme.type.callout.text, color = Color.White.copy(alpha = 0.7f), maxLines = 1) }
+                    facts.forEach { Text(it, style = theme.type.callout.text, color = palette.inkMuted, maxLines = 1) }
                 }
                 details.overview?.takeIf { it.isNotEmpty() }?.let {
-                    Text(it, Modifier.padding(top = 16.dp).widthIn(max = 1100.dp), style = theme.type.body.text, color = Color.White.copy(alpha = 0.85f), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(it, Modifier.padding(top = 16.dp).widthIn(max = 1100.dp), style = theme.type.body.text, color = palette.inkSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
             }
             Box(Modifier.padding(top = 12.dp)) {
@@ -1730,9 +1926,10 @@ private fun InfoPanel(page: Page.Player, playback: Playback, admin: Boolean, ent
 /** A fact of the playback in the info tab: its label over its value. */
 @Composable
 private fun Fact(label: String, value: String) {
+    val palette = playerPalette
     Column {
-        Text(label, style = theme.type.footnote.text, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.55f))
-        Text(value, Modifier.padding(top = 2.dp), style = theme.type.callout.text, color = Color.White)
+        Text(label, style = theme.type.footnote.text, fontWeight = FontWeight.SemiBold, color = palette.inkMuted)
+        Text(value, Modifier.padding(top = 2.dp), style = theme.type.callout.text, color = palette.inkPrimary)
     }
 }
 
@@ -1930,7 +2127,7 @@ private fun SecondaryGroup(playback: Playback, primary: Int) {
                 stringResource(R.string.player_secondary_bilingual),
                 Modifier.padding(start = 12.dp, top = 4.dp),
                 style = theme.type.callout.text,
-                color = Color.White.copy(alpha = 0.55f),
+                color = playerPalette.inkMuted,
             )
         }
         TileRow {
@@ -1970,7 +2167,7 @@ private fun SubtitleSearchPanel(playback: Playback, search: SubtitleSearch, entr
             Tile(languageName(l) ?: l, checked = chosen == l, minWidth = 160.dp) { search.language = l }
         }
     }
-    val quiet = Color.White.copy(alpha = 0.6f)
+    val quiet = playerPalette.inkMuted
     Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         search.failedProviders.forEach {
             Text(stringResource(R.string.itemsubs_provider_failed, it), style = theme.type.footnote.text, color = theme.colors.danger)
@@ -1998,12 +2195,13 @@ private fun SubtitleSearchPanel(playback: Playback, search: SubtitleSearch, entr
  */
 @Composable
 private fun SubtitleResult(r: ScoredSubtitle, state: SubtitleSearch.Download?, onClick: () -> Unit) {
+    val palette = playerPalette
     val focusable = remember { Focusable() }
     val focused = focusable.focused()
     val scale by animateFloatAsState(if (focused) 1.02f else 1f, tween(160), label = "scale")
     val shape = RoundedCornerShape(18.dp)
-    val color = if (focused) Color.Black else Color.White
-    val quiet = color.copy(alpha = 0.6f)
+    val color = if (focused) palette.inkPrimary else palette.inkSecondary
+    val quiet = palette.inkMuted
     val language = r.language.takeIf { r.hasLanguage() }?.let { l ->
         val name = languageName(l.language) ?: stringResource(R.string.itemsubs_unknown)
         when {
@@ -2029,7 +2227,8 @@ private fun SubtitleResult(r: ScoredSubtitle, state: SubtitleSearch.Download?, o
             }
             .fillMaxWidth()
             .clip(shape)
-            .background(if (focused) Color.White else Color.White.copy(alpha = 0.07f))
+            .background(if (focused) palette.rowFocusSurface else palette.tileSurface)
+            .then(if (focused) Modifier.border(2.dp, palette.rowFocusBorder, shape) else Modifier)
             .selectable(focusable, onClick)
             .padding(horizontal = 24.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(MavioSpacing.s16),
@@ -2195,10 +2394,20 @@ private fun MorePanel(
         }
     }
     group?.let { g ->
+        val palette = playerPalette
         PanelGroup("SyncPlay") {
             TileRow {
                 Box(Modifier.then(takeEntry()?.let { Modifier.focusRequester(it) } ?: Modifier)) {
-                    GroupChip(model, page.serverId, g.group, onGroupOpen)
+                    GroupChip(
+                        model,
+                        page.serverId,
+                        g.group,
+                        onGroupOpen,
+                        fill = palette.tileSurface,
+                        content = palette.inkSecondary,
+                        focusFill = palette.focusSurface,
+                        focusContent = palette.onFocus,
+                    )
                 }
             }
         }
@@ -2243,11 +2452,12 @@ private fun subtitleLabel(context: Context, s: SubtitleStream): Pair<String, Str
 /** That the item can't be played, and why. */
 @Composable
 private fun Failure(message: String) {
+    val palette = playerPalette
     Column(Modifier.fillMaxSize().padding(theme.layout.margin), Arrangement.Center, Alignment.CenterHorizontally) {
-        MavioIcon(R.drawable.ic_error, size = 64.dp, tint = Color.White)
+        MavioIcon(R.drawable.ic_error, size = 64.dp, tint = palette.inkPrimary)
         Spacer(Modifier.height(MavioSpacing.s16))
-        Text(stringResource(R.string.state_error), style = theme.type.title2.text, color = Color.White)
-        Text(message, style = theme.type.body.text, color = Color.White.copy(alpha = 0.7f))
+        Text(stringResource(R.string.state_error), style = theme.type.title2.text, color = palette.inkPrimary)
+        Text(message, style = theme.type.body.text, color = palette.inkSecondary)
     }
 }
 

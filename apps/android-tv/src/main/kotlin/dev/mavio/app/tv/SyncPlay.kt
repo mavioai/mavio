@@ -21,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -227,7 +228,16 @@ internal fun GroupIndicator(model: AppModel, modifier: Modifier = Modifier) {
 
 /** The controller's chip of the group the player follows: who it waits for, else the group's name and size; it opens the group. */
 @Composable
-internal fun GroupChip(model: AppModel, serverId: String, group: SyncPlayGroup, onOpen: (Boolean) -> Unit) {
+internal fun GroupChip(
+    model: AppModel,
+    serverId: String,
+    group: SyncPlayGroup,
+    onOpen: (Boolean) -> Unit,
+    fill: Color = Color.White.copy(alpha = 0.2f),
+    content: Color = Color.White,
+    focusFill: Color = Color.White,
+    focusContent: Color = Color.Black,
+) {
     var open by remember { mutableStateOf(false) }
     DisposableEffect(open) {
         onOpen(open)
@@ -238,6 +248,10 @@ internal fun GroupChip(model: AppModel, serverId: String, group: SyncPlayGroup, 
         { open = true },
         Modifier.widthIn(max = 480.dp),
         icon = R.drawable.ic_users_fill,
+        fill = fill,
+        content = content,
+        focusFill = focusFill,
+        focusContent = focusContent,
     )
     if (open) SyncPlayDialog(model, serverId, null) { open = false }
 }
