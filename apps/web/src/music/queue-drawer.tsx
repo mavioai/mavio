@@ -11,6 +11,7 @@ import { Icon } from "../icon.tsx";
 import { usePrefs, useWidthClass } from "../prefs.ts";
 import { isTabPlace } from "../shell/places.ts";
 import { Artwork } from "../ui.tsx";
+import { useLiquidGlass } from "./liquid-glass.tsx";
 import { useMusicPlayer } from "./music-context.tsx";
 
 export function QueueDrawer() {
@@ -37,6 +38,12 @@ export function QueueDrawer() {
   const activeRowRef = useRef<HTMLLIElement>(null);
 
   const open = !!server && !!current && drawerTab === "queue";
+  const { filterNode, backdropStyle } = useLiquidGlass(panelRef, "drawer", open, {
+    bezel: 32,
+    refraction: 38,
+    radius: 14,
+    blur: 6.5,
+  });
 
   // Light-dismiss on Escape or outside clicks (ignoring the bottom player bar so
   // users can play/pause/skip/adjust volume while browsing the queue).
@@ -88,16 +95,18 @@ export function QueueDrawer() {
   const upNextCount = Math.max(0, queue.length - index - 1);
 
   return (
-    <aside
-      id="music-queue-drawer"
-      ref={panelRef}
-      role="dialog"
-      aria-label={t("music.queue")}
-      style={{ bottom: bottomOffset }}
-      className="music-liquid-glass-drawer music-queue-panel fixed top-0 right-0 z-30 flex w-[372px] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-l-[14px] rounded-r-none"
-    >
-      {/* Refined header: Title + count pill on left, Clear + close on right */}
-      <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 border-b border-[var(--music-glass-divider)] px-4 pt-[max(16px,env(safe-area-inset-top))] pb-3">
+    <>
+      {filterNode}
+      <aside
+        id="music-queue-drawer"
+        ref={panelRef}
+        role="dialog"
+        aria-label={t("music.queue")}
+        style={{ ...backdropStyle, bottom: bottomOffset }}
+        className="music-liquid-glass-drawer music-queue-panel fixed top-0 right-0 z-30 flex w-[372px] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-l-[14px] rounded-r-none"
+      >
+        {/* Refined header: Title + count pill on left, Clear + close on right */}
+        <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 px-4 pt-[max(16px,env(safe-area-inset-top))] pb-2">
         <div className="flex min-w-0 items-center gap-2">
           <h2 className="truncate text-[15px] font-semibold tracking-[-0.015em] text-on-background">
             {t("music.queue")}
@@ -167,6 +176,7 @@ export function QueueDrawer() {
         })}
       </ol>
     </aside>
+    </>
   );
 }
 

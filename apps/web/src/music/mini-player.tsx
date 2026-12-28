@@ -4,7 +4,7 @@
 import { formatTrackTime } from "@mavio/client-ts";
 import { RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
 import { Link, useLocation } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
@@ -13,6 +13,7 @@ import { isTabPlace } from "../shell/places.ts";
 import { sidebarWidth } from "../shell/sidebar.tsx";
 import { Artwork } from "../ui.tsx";
 import { CometScrubber, VolumePopoverButton } from "./comet-scrubber.tsx";
+import { useLiquidGlass } from "./liquid-glass.tsx";
 import { isOnlineTrackId, useMusicClock, useMusicPlayer } from "./music-context.tsx";
 
 export function MiniPlayer() {
@@ -49,11 +50,18 @@ export function MiniPlayer() {
   } = useMusicPlayer();
   const { positionMs, durationMs, bufferedRatio, buffering } = useMusicClock();
   const [scrubPreviewMs, setScrubPreviewMs] = useState<number | null>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const prefs = usePrefs();
   const width = useWidthClass();
   const { pathname } = useLocation();
   const isBuffering = resolving || buffering;
   const shownPosMs = scrubPreviewMs ?? positionMs;
+  const { filterNode, backdropStyle } = useLiquidGlass(
+    barRef,
+    "bar",
+    !!current && !!server && viewMode !== "pill",
+    { bezel: 30, refraction: 36, blur: 6 },
+  );
 
   if (!current || !server) return null;
 
@@ -117,16 +125,20 @@ export function MiniPlayer() {
   }
 
   return (
-    <div
-      role="region"
-      aria-label={t("music.title")}
-      data-music-bar
-      style={{
-        left: contentLeft,
-        bottom: hasPhoneTabs ? "calc(72px + max(12px, env(safe-area-inset-bottom)))" : "0px",
-      }}
-      className="music-liquid-glass-bar fixed right-0 z-30 h-[78px] pb-[env(safe-area-inset-bottom)]"
-    >
+    <>
+      {filterNode}
+      <div
+        ref={barRef}
+        role="region"
+        aria-label={t("music.title")}
+        data-music-bar
+        style={{
+          ...backdropStyle,
+          left: contentLeft,
+          bottom: hasPhoneTabs ? "calc(72px + max(12px, env(safe-area-inset-bottom)))" : "0px",
+        }}
+        className="music-liquid-glass-bar fixed right-0 z-30 h-[78px] pb-[env(safe-area-inset-bottom)]"
+      >
       <div className="relative z-10 flex h-full w-full items-center gap-3.5 px-5 sm:gap-5">
         {/* Left: Cover with hover upward chevron + title/artist + like heart */}
         <div className="flex min-w-[140px] flex-1 basis-0 items-center gap-2 overflow-hidden">
@@ -325,5 +337,6 @@ export function MiniPlayer() {
         </div>
       </div>
     </div>
+    </>
   );
 }
