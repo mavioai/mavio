@@ -482,3 +482,40 @@ func TestQQMusicSavedPlaylistsParsesNameAndLogoFields(t *testing.T) {
 		t.Fatalf("got p1.ImageUrl = %q, want %q", got, want)
 	}
 }
+
+func TestQQMusicSearchLyricsSmartboxAndTitleFallback(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/splcloud/fcgi-bin/smartbox_new.fcg" {
+			http.NotFound(w, r)
+			return
+		}
+		switch r.URL.Query().Get("key") {
+		case "Golden HUNTR/X":
+			_, _ = w.Write([]byte(`{"code":0,"data":{"song":{"itemlist":[]}}}`))
+		case "Golden":
+			_, _ = w.Write([]byte(`{"code":0,"data":{"song":{"itemlist":[{"mid":"0008hVbW4I1Z2G","name":"Golden","singer":"HUNTR/X/EJAE"}]}}}`))
+		default:
+			_, _ = w.Write([]byte(`{"code":0,"data":{"song":{"itemlist":[]}}}`))
+		}
+	}))
+	defer srv.Close()
+
+	p := newPlugin()
+	p.httpClient = srv.Client()
+	p.cfg.APIBase = srv.URL
+	p.cfg.LyricBase = srv.URL
+
+	resp, err := p.SearchLyrics(t.Context(), pluginv1.SearchLyricsRequest_builder{
+		Name:    proto.String("Golden"),
+		Artists: []string{"HUNTR/X", "EJAE"},
+	}.Build())
+	if err != nil {
+		t.Fatalf("SearchLyrics err = %v", err)
+	}
+	if got, want := len(resp.GetLyrics()), 1; got != want {
+		t.Fatalf("got lyrics count = %d, want %d", got, want)
+	}
+	if got, want := resp.GetLyrics()[0].GetId(), "0008hVbW4I1Z2G"; got != want {
+		t.Fatalf("got mid = %q, want %q", got, want)
+	}
+}

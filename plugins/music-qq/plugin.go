@@ -205,6 +205,45 @@ func (p *plugin) searchSongs(ctx context.Context, query string, limit int) ([]qq
 	return resp.Req.Data.Body.Song.List, nil
 }
 
+type qqSmartboxSong struct {
+	MID    string `json:"mid"`
+	Name   string `json:"name"`
+	Singer string `json:"singer"`
+}
+
+// searchSmartbox queries QQ Music's lightweight smartbox autocomplete endpoint
+// (c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg), which returns exact song MIDs
+// in ~250ms without triggering DoSearchForQQMusicDesktop's strict rate limiter.
+func (p *plugin) searchSmartbox(ctx context.Context, query string) ([]qqSmartboxSong, error) {
+	_, lyricBase := p.bases()
+	u := lyricBase + "/splcloud/fcgi-bin/smartbox_new.fcg?format=json&key=" + url.QueryEscape(query)
+	httpReq, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	if err != nil {
+		return nil, err
+	}
+	httpReq.Header.Set("Referer", "https://y.qq.com/")
+	httpReq.Header.Set("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36")
+	resp, err := p.client().Do(httpReq)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("qqmusic smartbox status %d", resp.StatusCode)
+	}
+	var payload struct {
+		Data struct {
+			Song struct {
+				ItemList []qqSmartboxSong `json:"itemlist"`
+			} `json:"song"`
+		} `json:"data"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&payload); err != nil {
+		return nil, err
+	}
+	return payload.Data.Song.ItemList, nil
+}
+
 func (p *plugin) Search(ctx context.Context, req *pluginv1.SearchRequest) (*pluginv1.SearchResponse, error) {
 	q := strings.TrimSpace(req.GetLookup().GetName())
 	if q == "" {
@@ -412,10 +451,51 @@ func (p *plugin) FetchList(ctx context.Context, _ *pluginv1.FetchListRequest) (*
 }
 
 func (p *plugin) SearchLyrics(ctx context.Context, req *pluginv1.SearchLyricsRequest) (*pluginv1.SearchLyricsResponse, error) {
-	q := strings.TrimSpace(req.GetName())
+	title := strings.TrimSpace(req.GetName())
+	q := title
 	if len(req.GetArtists()) > 0 {
-		q = req.GetArtists()[0] + " " + q
+		q = strings.TrimSpace(title + " " + req.GetArtists()[0])
 	}
+	if q == "" {
+		return &pluginv1.SearchLyricsResponse{}, nil
+	}
+
+	// Prefer smartbox_new.fcg (fast and immune to DoSearchForQQMusicDesktop's
+	// anonymous rate limit). Putting title first surfaces the original studio
+	// duet ahead of solo live versions; if "<title> <artist>" yields no hits
+	// (e.g. artists containing "/" like "HUNTR/X"), retry with the title alone.
+	smartHits, err := p.searchSmartbox(ctx, q)
+	if (err != nil || len(smartHits) == 0) && title != "" && title != q {
+		smartHits, err = p.searchSmartbox(ctx, title)
+	}
+	if err == nil && len(smartHits) > 0 {
+		out := make([]*pluginv1.RemoteLyrics, 0, len(smartHits))
+		for i, s := range smartHits {
+			if strings.TrimSpace(s.MID) == "" {
+				continue
+			}
+			var arts []string
+			if s.Singer != "" {
+				arts = append(arts, s.Singer)
+				for _, part := range strings.Split(s.Singer, "/") {
+					if pt := strings.TrimSpace(part); pt != "" && pt != s.Singer {
+						arts = append(arts, pt)
+					}
+				}
+			}
+			out = append(out, pluginv1.RemoteLyrics_builder{
+				Id:      proto.String(s.MID),
+				Name:    proto.String(s.Name),
+				Artists: arts,
+				Synced:  proto.Bool(true),
+				Score:   proto.Float64(max(0.5, 0.95-float64(i)*0.08)),
+			}.Build())
+		}
+		if len(out) > 0 {
+			return pluginv1.SearchLyricsResponse_builder{Lyrics: out}.Build(), nil
+		}
+	}
+
 	songs, err := p.searchSongs(ctx, q, 5)
 	if err != nil {
 		return &pluginv1.SearchLyricsResponse{}, nil

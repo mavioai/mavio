@@ -45,11 +45,13 @@ const MusicStreamPrefix = "/music/stream/"
 const (
 	musicStreamGrantTTL         = 2 * time.Hour
 	musicPluginCallTimeout      = 10 * time.Second
-	musicLyricsCallTimeout      = 7 * time.Second
-	musicLyricsPerPluginTimeout = 5 * time.Second
+	musicLyricsCallTimeout      = 10 * time.Second
+	musicLyricsPerPluginTimeout = 8 * time.Second
 	musicLyricsGraceTimeout     = 600 * time.Millisecond
-	musicLyricsRaceGrace        = 900 * time.Millisecond
+	musicLyricsBilingualGrace   = 4 * time.Second
+	musicLyricsUpgradeGrace     = 900 * time.Millisecond
 	musicLyricsCacheTTL         = 30 * time.Minute
+	musicLyricsPartialCacheTTL  = 2 * time.Minute
 	maxMusicLyricsCache         = 256
 	musicCapsCacheTTL           = 5 * time.Minute
 	musicDefaultProxyUA         = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
@@ -1172,7 +1174,7 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 	// Fast hydration path: player already started audio and asynchronously
 	// awaits the in-flight/cached lyrics race without touching audio grants.
 	if lyricsOnly {
-		lyricsDone, getLyrics := s.startOrGetLyrics(pluginID, extID, title, artist)
+		lyricsDone, getLyrics := s.startOrGetLyrics(ctx, pluginID, extID, title, artist)
 		select {
 		case <-lyricsDone:
 			return musicv1.ResolveOnlineTrackResponse_builder{
@@ -1211,8 +1213,16 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 
 	// Start or join a deduplicated background lyrics race so slow upstream
 	// sources never delay audio start AND late arrivals stay cached for the
-	// player's async hydration call.
-	lyricsDone, getLyrics := s.startOrGetLyrics(pluginID, extID, title, artist)
+	// player's async hydration call. Skip during audio prefetch so next-track
+	// prefetch never contends with the active track on single-threaded WASM
+	// lyrics plugins (e.g. music-qq).
+	var (
+		lyricsDone <-chan struct{}
+		getLyrics  func() *libraryv1.GetLyricsResponse
+	)
+	if !isPrefetch {
+		lyricsDone, getLyrics = s.startOrGetLyrics(ctx, pluginID, extID, title, artist)
+	}
 
 	var g errgroup.Group
 	if cachedBuf != nil {
@@ -1248,18 +1258,20 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 	// Give lyrics a short grace window after the audio stream is ready; fast
 	// lyrics (owning plugin) are usually already done, while slow fallbacks
 	// won't stall playback start.
-	select {
-	case <-lyricsDone:
-		lyricsResp = getLyrics()
-	default:
-		timer := time.NewTimer(musicLyricsGraceTimeout)
+	if lyricsDone != nil {
 		select {
 		case <-lyricsDone:
 			lyricsResp = getLyrics()
-		case <-timer.C:
-		case <-ctx.Done():
+		default:
+			timer := time.NewTimer(musicLyricsGraceTimeout)
+			select {
+			case <-lyricsDone:
+				lyricsResp = getLyrics()
+			case <-timer.C:
+			case <-ctx.Done():
+			}
+			timer.Stop()
 		}
-		timer.Stop()
 	}
 
 	if err := ctx.Err(); err != nil {
@@ -1465,7 +1477,7 @@ func parsePluginLyrics(resp *pluginv1.DownloadLyricsResponse) *libraryv1.GetLyri
 	return lyricsToProto(parsed)
 }
 
-func (s *MusicDiscoverService) startOrGetLyrics(pluginID, extID, title, artist string) (<-chan struct{}, func() *libraryv1.GetLyricsResponse) {
+func (s *MusicDiscoverService) startOrGetLyrics(ctx context.Context, pluginID, extID, title, artist string) (<-chan struct{}, func() *libraryv1.GetLyricsResponse) {
 	key := pluginID + "\x00" + extID + "\x00" + strings.ToLower(title) + "\x00" + strings.ToLower(artist)
 	now := s.now()
 
@@ -1491,10 +1503,28 @@ func (s *MusicDiscoverService) startOrGetLyrics(pluginID, extID, title, artist s
 	s.lyricsFlight[key] = fl
 	s.mu.Unlock()
 
+	// Preserve auth.Principal from ctx so music plugins (e.g. QQ Music / NetEase)
+	// receive the user's linked credentials while detaching from request cancel.
+	detached := context.WithoutCancel(ctx)
 	go func() {
-		bgCtx, cancel := context.WithTimeout(context.Background(), musicLyricsCallTimeout)
+		bgCtx, cancel := context.WithTimeout(detached, musicLyricsCallTimeout)
 		defer cancel()
-		res := s.resolveLyrics(bgCtx, pluginID, extID, title, artist)
+		onUpgrade := func(better *libraryv1.GetLyricsResponse, betterScore int) {
+			if better == nil || len(better.GetLines()) == 0 {
+				return
+			}
+			ttl := musicLyricsPartialCacheTTL
+			if betterScore >= 95 {
+				ttl = musicLyricsCacheTTL
+			}
+			s.mu.Lock()
+			s.lyricsCache[key] = cachedOnlineLyrics{
+				resp:      better,
+				expiresAt: s.now().Add(ttl),
+			}
+			s.mu.Unlock()
+		}
+		res, score := s.resolveLyrics(bgCtx, pluginID, extID, title, artist, onUpgrade)
 		fl.resp = res
 		s.mu.Lock()
 		if res != nil && len(res.GetLines()) > 0 {
@@ -1508,9 +1538,13 @@ func (s *MusicDiscoverService) startOrGetLyrics(pluginID, extID, title, artist s
 					}
 				}
 			}
+			ttl := musicLyricsPartialCacheTTL
+			if score >= 95 {
+				ttl = musicLyricsCacheTTL
+			}
 			s.lyricsCache[key] = cachedOnlineLyrics{
 				resp:      res,
-				expiresAt: s.now().Add(musicLyricsCacheTTL),
+				expiresAt: s.now().Add(ttl),
 			}
 		}
 		delete(s.lyricsFlight, key)
@@ -1545,7 +1579,7 @@ func scoreOnlineLyrics(resp *libraryv1.GetLyricsResponse, isOwner bool) int {
 		score += 30
 	}
 	if hasTranslation {
-		score += 25
+		score += 35
 	}
 	if isOwner {
 		score += 10
@@ -1622,25 +1656,17 @@ func pickLyricsCandidate(cands []*pluginv1.RemoteLyrics, wantTitle, wantArtist s
 			sc += 20
 		}
 		if len(normArtists) > 0 {
-			matchedArtist := false
-			for _, a := range c.GetArtists() {
-				na := normalizeLyricsTitle(a)
-				if na == "" {
-					continue
-				}
-				for _, wantA := range normArtists {
-					if strings.Contains(na, wantA) || strings.Contains(wantA, na) {
-						matchedArtist = true
+			matched := 0
+			for _, wantA := range normArtists {
+				for _, a := range c.GetArtists() {
+					na := normalizeLyricsTitle(a)
+					if na != "" && (strings.Contains(na, wantA) || strings.Contains(wantA, na)) {
+						matched++
 						break
 					}
 				}
-				if matchedArtist {
-					break
-				}
 			}
-			if matchedArtist {
-				sc += 15
-			}
+			sc += matched * 15
 		}
 		if sc > bestScore {
 			bestScore = sc
@@ -1653,7 +1679,11 @@ func pickLyricsCandidate(cands []*pluginv1.RemoteLyrics, wantTitle, wantArtist s
 	return nil
 }
 
-func (s *MusicDiscoverService) resolveLyrics(ctx context.Context, pluginID, extID, title, artist string) *libraryv1.GetLyricsResponse {
+func (s *MusicDiscoverService) resolveLyrics(
+	ctx context.Context,
+	pluginID, extID, title, artist string,
+	onLateUpgrade func(*libraryv1.GetLyricsResponse, int),
+) (*libraryv1.GetLyricsResponse, int) {
 	type candidate struct {
 		resp  *libraryv1.GetLyricsResponse
 		score int
@@ -1706,7 +1736,7 @@ func (s *MusicDiscoverService) resolveLyrics(ctx context.Context, pluginID, extI
 	}
 
 	if len(tasks) == 0 {
-		return nil
+		return nil, 0
 	}
 
 	ch := make(chan candidate, len(tasks))
@@ -1724,34 +1754,69 @@ func (s *MusicDiscoverService) resolveLyrics(ctx context.Context, pluginID, extI
 	var best candidate
 	var graceTimer *time.Timer
 	var graceC <-chan time.Time
+	var graceShort bool
 	defer func() {
 		if graceTimer != nil {
 			graceTimer.Stop()
 		}
 	}()
 
+	received := 0
+	drainLate := func() {
+		rem := len(tasks) - received
+		if rem <= 0 || onLateUpgrade == nil || best.score >= 120 {
+			return
+		}
+		curBest := best
+		go func() {
+			for range rem {
+				c := <-ch
+				if c.score > curBest.score {
+					curBest = c
+					onLateUpgrade(c.resp, c.score)
+				}
+			}
+		}()
+	}
+
 	for range len(tasks) {
 		select {
 		case c := <-ch:
+			received++
 			if c.score > best.score {
 				best = c
 			}
-			// Word-timed + translated (or word-timed from owner): unbeatable, return immediately.
-			if best.score >= 100 {
-				return best.resp
+			// Synced + word-timed + translated (125+): unbeatable, return immediately.
+			if best.score >= 120 {
+				return best.resp, best.score
 			}
-			// Once we have any synced lyrics, give slower sources a brief grace window to beat it.
-			if best.score >= 60 && graceTimer == nil {
-				graceTimer = time.NewTimer(musicLyricsRaceGrace)
+			// Once we already have translated synced lyrics (95+), only wait a
+			// brief window for a word-timed upgrade. When we only have
+			// single-language synced lyrics (60-90), allow enough time for
+			// bilingual QRC/YRC sources (two-step search + download) to finish
+			// while playback is already running asynchronously.
+			if best.score >= 95 {
+				if !graceShort {
+					if graceTimer != nil {
+						graceTimer.Stop()
+					}
+					graceTimer = time.NewTimer(musicLyricsUpgradeGrace)
+					graceC = graceTimer.C
+					graceShort = true
+				}
+			} else if best.score >= 60 && graceTimer == nil {
+				graceTimer = time.NewTimer(musicLyricsBilingualGrace)
 				graceC = graceTimer.C
 			}
 		case <-graceC:
-			return best.resp
+			drainLate()
+			return best.resp, best.score
 		case <-ctx.Done():
-			return best.resp
+			drainLate()
+			return best.resp, best.score
 		}
 	}
-	return best.resp
+	return best.resp, best.score
 }
 
 // annotateLocalMatches checks whether the user's local/cloud music libraries

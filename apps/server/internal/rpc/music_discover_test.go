@@ -997,3 +997,114 @@ func TestMusicStreamBufferRefreshesOn403(t *testing.T) {
 		t.Fatalf("expected X-Mavio-Refresh-Stream: 1 header on refresh retry")
 	}
 }
+
+type delayedStubLyrics struct {
+	pluginv1connect.UnimplementedLyricsProviderServiceHandler
+	delay       time.Duration
+	name        string
+	artists     []string
+	content     string
+	translation string
+	format      string
+}
+
+func (s *delayedStubLyrics) SearchLyrics(ctx context.Context, _ *pluginv1.SearchLyricsRequest) (*pluginv1.SearchLyricsResponse, error) {
+	if s.delay > 0 {
+		select {
+		case <-time.After(s.delay):
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
+	return pluginv1.SearchLyricsResponse_builder{
+		Lyrics: []*pluginv1.RemoteLyrics{
+			pluginv1.RemoteLyrics_builder{
+				Id:      proto.String("lyr-1"),
+				Name:    proto.String(s.name),
+				Artists: s.artists,
+				Synced:  proto.Bool(true),
+			}.Build(),
+		},
+	}.Build(), nil
+}
+
+func (s *delayedStubLyrics) DownloadLyrics(ctx context.Context, _ *pluginv1.DownloadLyricsRequest) (*pluginv1.DownloadLyricsResponse, error) {
+	if s.delay > 0 {
+		select {
+		case <-time.After(s.delay):
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
+	return pluginv1.DownloadLyricsResponse_builder{
+		Content:     proto.String(s.content),
+		Translation: proto.String(s.translation),
+		Format:      proto.String(s.format),
+		Synced:      proto.Bool(true),
+	}.Build(), nil
+}
+
+func TestResolveLyricsWaitsForBilingualOverFastEnglish(t *testing.T) {
+	qrcXML := `<?xml version="1.0" encoding="utf-8"?><QrcInfos><LyricInfo LyricCount="1"><Lyric_1 LyricType="1" LyricContent="[1000,2000]Fever(1000,500) dream(1500,500)"/></LyricInfo></QrcInfos>`
+	svc := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
+		return []rpc.MusicDiscoverPlugin{
+			{
+				ID:     "dev.mavio.music-youtube",
+				Name:   "YouTube Music",
+				Lyrics: &delayedStubLyrics{content: "[00:01.00]Fever dream", format: "lrc"},
+			},
+			{
+				ID:   "dev.mavio.music-qq",
+				Name: "QQ Music",
+				Lyrics: &delayedStubLyrics{
+					delay:       550 * time.Millisecond, // two-step search + download = ~1.1s > old 900ms grace
+					name:        "Cruel Summer",
+					artists:     []string{"Taylor Swift"},
+					content:     qrcXML,
+					translation: "[00:01.00]狂热梦境",
+					format:      "qrc",
+				},
+			},
+		}
+	})
+	t.Cleanup(svc.Close)
+
+	authn := func(next connect.ServerFunc) connect.ServerFunc {
+		return func(ctx context.Context, spec connect.Spec, stream connect.ServerStream) error {
+			ctx = auth.WithPrincipal(ctx, auth.Principal{User: core.User{ID: core.NewID(), Name: "tester"}})
+			return next(ctx, spec, stream)
+		}
+	}
+	cs := connect.NewServer(authn)
+	musicv1connect.RegisterMusicDiscoverServiceHandler(cs, svc)
+	mux := http.NewServeMux()
+	connecthttp.Mount(mux, cs)
+	apiSrv := httptest.NewServer(mux)
+	defer apiSrv.Close()
+
+	client := musicv1connect.NewMusicDiscoverServiceClient(
+		connect.NewClient(connecthttp.NewTransport(apiSrv.Client(), apiSrv.URL)),
+	)
+	ctx, ci := connect.NewClientContext(context.Background())
+	ci.RequestHeader().Set("X-Mavio-Lyrics-Only", "1")
+	res, err := client.ResolveOnlineTrack(ctx, musicv1.ResolveOnlineTrackRequest_builder{
+		PluginId:      proto.String("dev.mavio.music-youtube"),
+		ExternalIdKey: proto.String("youtube"),
+		ExternalId:    proto.String("ic8j13piAhQ"),
+		Title:         proto.String("Cruel Summer"),
+		Artist:        proto.String("Taylor Swift"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("ResolveOnlineTrack: %v", err)
+	}
+	if res.GetLyrics() == nil || len(res.GetLyrics().GetLines()) == 0 {
+		t.Fatalf("expected bilingual lyrics, got nil/empty")
+	}
+	line := res.GetLyrics().GetLines()[0]
+	if got, want := line.GetTranslation(), "狂热梦境"; got != want {
+		t.Fatalf("translation = %q, want %q", got, want)
+	}
+	if len(line.GetCues()) == 0 {
+		t.Fatalf("expected word-timed cues from QQ Music QRC")
+	}
+}
