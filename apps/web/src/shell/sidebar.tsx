@@ -255,14 +255,19 @@ function MusicSidebarBody({
 
       {!rail && (myPlaylists.length > 0 || manageablePlatforms.length > 0) && (
         <div className="mt-3 flex flex-col gap-0.5">
-          <div className="flex items-center justify-between px-2.5 py-1">
+          <div className="flex items-center gap-0.5 px-1">
             <button
               type="button"
+              aria-expanded={mineOpen}
               onClick={() => setMineOpen((v) => !v)}
-              className="flex flex-1 items-center gap-1.5 text-left type-caption font-semibold text-text-tertiary hover:text-text-secondary"
+              className="flex h-[26px] min-w-0 flex-1 items-center justify-between gap-1.5 rounded-[6px] px-1.5 text-left type-caption font-semibold text-text-tertiary transition-colors hover:bg-fill hover:text-text-secondary"
             >
-              <span>{t("music.myPlaylists")}</span>
-              <span className="text-[10px]">{mineOpen ? "▾" : "▸"}</span>
+              <span className="truncate">{t("music.myPlaylists")}</span>
+              <Icon
+                name="expand"
+                size={13}
+                className={`shrink-0 transition-transform duration-150 ${mineOpen ? "" : "-rotate-90"}`}
+              />
             </button>
             {manageablePlatforms.length > 0 && musicServer && (
               <Tip label={t("music.createPlaylist")} side="right">
@@ -273,7 +278,7 @@ function MusicSidebarBody({
                     setCreating(true);
                   }}
                   aria-label={t("music.createPlaylist")}
-                  className="flex size-5 items-center justify-center rounded text-text-tertiary hover:bg-fill hover:text-on-background"
+                  className="flex size-[26px] shrink-0 items-center justify-center rounded-[6px] text-text-tertiary transition-colors hover:bg-fill hover:text-on-background"
                 >
                   <Icon name="add" size={14} />
                 </button>
@@ -289,14 +294,21 @@ function MusicSidebarBody({
 
       {!rail && savedPlaylists.length > 0 && (
         <div className="mt-3 flex flex-col gap-0.5">
-          <button
-            type="button"
-            onClick={() => setSavedOpen((v) => !v)}
-            className="flex items-center justify-between px-2.5 py-1 type-caption font-semibold text-text-tertiary hover:text-text-secondary"
-          >
-            <span>{t("music.savedPlaylists")}</span>
-            <span className="text-[10px]">{savedOpen ? "▾" : "▸"}</span>
-          </button>
+          <div className="flex items-center gap-0.5 px-1">
+            <button
+              type="button"
+              aria-expanded={savedOpen}
+              onClick={() => setSavedOpen((v) => !v)}
+              className="flex h-[26px] min-w-0 flex-1 items-center justify-between gap-1.5 rounded-[6px] px-1.5 text-left type-caption font-semibold text-text-tertiary transition-colors hover:bg-fill hover:text-text-secondary"
+            >
+              <span className="truncate">{t("music.savedPlaylists")}</span>
+              <Icon
+                name="expand"
+                size={13}
+                className={`shrink-0 transition-transform duration-150 ${savedOpen ? "" : "-rotate-90"}`}
+              />
+            </button>
+          </div>
           {savedOpen &&
             savedPlaylists.slice(0, 12).map((pl) => (
               <SidebarPlaylistLink key={`${pl.pluginId}:${pl.id}`} playlist={pl} />
