@@ -22,7 +22,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Confirm, Sheet } from "../controls/dialog.tsx";
 import { Switch } from "../controls/inputs.tsx";
 import { input } from "../controls/styles.ts";
-import { t } from "../i18n.ts";
+import { locale, t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { QRCodeOf } from "../qr.tsx";
 import { Avatar, Button, Group, Row } from "../ui.tsx";
@@ -167,7 +167,11 @@ function AccountCard({
 
   const subtitleParts = [
     profile?.subtitle,
-    expDate ? `Expires ${expDate.toLocaleDateString()}` : undefined,
+    expDate
+      ? locale.startsWith("zh")
+        ? `有效期至 ${expDate.toLocaleDateString(locale)}`
+        : `Expires ${expDate.toLocaleDateString(locale)}`
+      : undefined,
     verifyMsg || account.statusMessage,
   ].filter(Boolean);
   const subtitle =

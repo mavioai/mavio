@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"connectrpc.com/connect/v2"
+	"golang.org/x/text/language"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -18,6 +19,7 @@ import (
 	"github.com/mavioai/mavio/apps/server/internal/activity"
 	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/plugin/manifest"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1/pluginv1connect"
 	userv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1"
@@ -35,11 +37,12 @@ type AccountLinkPlugin struct {
 // manages encrypted external account credentials in Store, runs login polling
 // sessions for clients and resolves effective credentials per user for plugins.
 type AccountLinkService struct {
-	Store    core.Store
-	Sealer   *auth.CredentialSealer
-	Plugins  func() []AccountLinkPlugin
-	Activity *activity.Log
-	Logger   *slog.Logger
+	Store         core.Store
+	Sealer        *auth.CredentialSealer
+	Plugins       func() []AccountLinkPlugin
+	PluginLocales func(id string) manifest.Locales
+	Activity      *activity.Log
+	Logger        *slog.Logger
 
 	mu       sync.Mutex
 	sessions map[string]*accountLoginSession
@@ -63,6 +66,7 @@ type accountLoginSession struct {
 	provider    string
 	method      string
 	shared      bool
+	wanted      []language.Tag
 	createdAt   time.Time
 	client      pluginv1connect.AccountLinkServiceClient
 	pluginState string
@@ -238,6 +242,7 @@ func (s *AccountLinkService) ListLinkedAccounts(ctx context.Context, req *userv1
 		}
 	}
 	wantCategory := strings.ToLower(strings.TrimSpace(req.GetCategory()))
+	wanted := wantedLanguages(ctx)
 	var out []*userv1.LinkedAccount
 	for _, pl := range plugs {
 		if pl.Client == nil {
@@ -250,6 +255,7 @@ func (s *AccountLinkService) ListLinkedAccounts(ctx context.Context, req *userv1
 			s.log().WarnContext(ctx, "list account providers failed", "plugin", pl.ID, "err", err)
 			continue
 		}
+		tr := s.translatorFor(wanted, pl.ID)
 		for _, info := range resp.GetProviders() {
 			if wantCategory != "" && strings.ToLower(info.GetCategory()) != wantCategory {
 				continue
@@ -257,7 +263,7 @@ func (s *AccountLinkService) ListLinkedAccounts(ctx context.Context, req *userv1
 			k := pl.ID + "\x00" + info.GetId()
 			pers, hasPers := personalMap[k]
 			sh, hasSh := sharedMap[k]
-			out = append(out, buildLinkedAccount(pl, info, pers, hasPers, sh, hasSh, p.User.IsAdmin(), nil))
+			out = append(out, buildLinkedAccount(pl, info, pers, hasPers, sh, hasSh, p.User.IsAdmin(), nil, tr))
 		}
 	}
 	slices.SortFunc(out, func(a, b *userv1.LinkedAccount) int {
@@ -313,7 +319,11 @@ func (s *AccountLinkService) StartLinkedAccountLogin(ctx context.Context, req *u
 	}.Build())
 	if err != nil {
 		if errors.Is(err, context.DeadlineExceeded) || connect.CodeOf(err) == connect.CodeDeadlineExceeded || strings.Contains(err.Error(), "deadline exceeded") {
-			return nil, connect.NewError(connect.CodeUnavailable, "The service did not respond in time. Check your network or plugin proxy settings and try again.")
+			msg := "The service did not respond in time. Check your network or plugin proxy settings and try again."
+			if matchLocale(wantedLanguages(ctx)) == "zh-Hans" {
+				msg = "服务响应超时，请检查网络连接或插件代理设置后重试。"
+			}
+			return nil, connect.NewError(connect.CodeUnavailable, msg)
 		}
 		return nil, connectError(ctx, err)
 	}
@@ -329,6 +339,7 @@ func (s *AccountLinkService) StartLinkedAccountLogin(ctx context.Context, req *u
 		provider:    req.GetProvider(),
 		method:      req.GetMethod(),
 		shared:      req.GetShared(),
+		wanted:      wantedLanguages(ctx),
 		createdAt:   time.Now(),
 		client:      pl.Client,
 		subscribers: map[chan *userv1.LinkedAccountLoginState]struct{}{},
@@ -639,7 +650,8 @@ func (s *AccountLinkService) buildSingleAccount(ctx context.Context, pl AccountL
 	}
 	pers, persErr := s.Store.PluginAccounts().Get(ctx, pl.ID, providerID, p.User.ID.String())
 	sh, shErr := s.Store.PluginAccounts().Get(ctx, pl.ID, providerID, core.SharedAccountScope)
-	return buildLinkedAccount(pl, info, pers, persErr == nil, sh, shErr == nil, p.User.IsAdmin(), diagnostics), nil
+	tr := s.translatorFor(wantedLanguages(ctx), pl.ID)
+	return buildLinkedAccount(pl, info, pers, persErr == nil, sh, shErr == nil, p.User.IsAdmin(), diagnostics, tr), nil
 }
 
 func (s *AccountLinkService) applyStep(ctx context.Context, sess *accountLoginSession, step *pluginv1.AccountLoginStep) (*userv1.LinkedAccountLoginState, error) {
@@ -718,7 +730,8 @@ func (s *AccountLinkService) applyStep(ctx context.Context, sess *accountLoginSe
 		}
 	}
 
-	sanitized := userv1.LinkedAccountLoginState_builder{
+	tr := s.translatorFor(sess.wanted, sess.pluginID)
+	sanitized := localizeLoginState(userv1.LinkedAccountLoginState_builder{
 		LoginId:          proto.String(sess.id),
 		PluginId:         proto.String(sess.pluginID),
 		Provider:         proto.String(sess.provider),
@@ -733,7 +746,7 @@ func (s *AccountLinkService) applyStep(ctx context.Context, sess *accountLoginSe
 		ConnectedProfile: connectedProfile,
 		Message:          proto.String(step.GetMessage()),
 		Error:            proto.String(step.GetError()),
-	}.Build()
+	}.Build(), tr)
 
 	sess.mu.Lock()
 	if step.GetState() != "" {
@@ -938,6 +951,109 @@ func parseProfileJSON(raw string) *pluginv1.AccountProfile {
 	return p
 }
 
+func (s *AccountLinkService) translatorFor(wanted []language.Tag, pluginID string) func(string) string {
+	if s.PluginLocales != nil && len(wanted) > 0 {
+		if l := s.PluginLocales(pluginID); len(l) > 0 {
+			return l.Translator(wanted)
+		}
+	}
+	return func(v string) string { return v }
+}
+
+func localizeAccountProviderInfo(info *pluginv1.AccountProviderInfo, tr func(string) string) *pluginv1.AccountProviderInfo {
+	if info == nil {
+		return nil
+	}
+	out := proto.Clone(info).(*pluginv1.AccountProviderInfo)
+	if out.GetName() != "" {
+		out.SetName(tr(out.GetName()))
+	}
+	if out.GetDescription() != "" {
+		out.SetDescription(tr(out.GetDescription()))
+	}
+	for _, m := range out.GetMethods() {
+		if m.GetName() != "" {
+			m.SetName(tr(m.GetName()))
+		}
+		if m.GetDescription() != "" {
+			m.SetDescription(tr(m.GetDescription()))
+		}
+	}
+	return out
+}
+
+func localizeAccountProfile(prof *pluginv1.AccountProfile, tr func(string) string) *pluginv1.AccountProfile {
+	if prof == nil {
+		return nil
+	}
+	out := proto.Clone(prof).(*pluginv1.AccountProfile)
+	if out.GetDisplayName() != "" {
+		out.SetDisplayName(tr(out.GetDisplayName()))
+	}
+	if out.GetTier() != "" {
+		out.SetTier(tr(out.GetTier()))
+	}
+	if out.GetSubtitle() != "" {
+		out.SetSubtitle(tr(out.GetSubtitle()))
+	}
+	return out
+}
+
+func localizeAccountDiagnostics(diags []*pluginv1.AccountDiagnostic, tr func(string) string) []*pluginv1.AccountDiagnostic {
+	if len(diags) == 0 {
+		return nil
+	}
+	out := make([]*pluginv1.AccountDiagnostic, len(diags))
+	for i, d := range diags {
+		cp := proto.Clone(d).(*pluginv1.AccountDiagnostic)
+		if cp.GetLabel() != "" {
+			cp.SetLabel(tr(cp.GetLabel()))
+		}
+		if cp.GetValue() != "" {
+			cp.SetValue(tr(cp.GetValue()))
+		}
+		out[i] = cp
+	}
+	return out
+}
+
+func localizeLoginState(st *userv1.LinkedAccountLoginState, tr func(string) string) *userv1.LinkedAccountLoginState {
+	if st == nil {
+		return nil
+	}
+	out := proto.Clone(st).(*userv1.LinkedAccountLoginState)
+	if out.GetMessage() != "" {
+		out.SetMessage(tr(out.GetMessage()))
+	}
+	if out.GetError() != "" {
+		out.SetError(tr(out.GetError()))
+	}
+	if qr := out.GetQr(); qr != nil && qr.GetHint() != "" {
+		qr.SetHint(tr(qr.GetHint()))
+	}
+	if u := out.GetUrl(); u != nil && u.GetInstructions() != "" {
+		u.SetInstructions(tr(u.GetInstructions()))
+	}
+	if pr := out.GetPrompt(); pr != nil {
+		if pr.GetMessage() != "" {
+			pr.SetMessage(tr(pr.GetMessage()))
+		}
+		if pr.GetPlaceholder() != "" {
+			pr.SetPlaceholder(tr(pr.GetPlaceholder()))
+		}
+		if pr.GetHelp() != "" {
+			pr.SetHelp(tr(pr.GetHelp()))
+		}
+	}
+	if out.GetScannedProfile() != nil {
+		out.SetScannedProfile(localizeAccountProfile(out.GetScannedProfile(), tr))
+	}
+	if out.GetConnectedProfile() != nil {
+		out.SetConnectedProfile(localizeAccountProfile(out.GetConnectedProfile(), tr))
+	}
+	return out
+}
+
 func buildLinkedAccount(
 	pl AccountLinkPlugin,
 	info *pluginv1.AccountProviderInfo,
@@ -945,15 +1061,19 @@ func buildLinkedAccount(
 	sh core.PluginAccountCredential, hasSh bool,
 	isAdmin bool,
 	diagnostics []*pluginv1.AccountDiagnostic,
+	tr func(string) string,
 ) *userv1.LinkedAccount {
+	if tr == nil {
+		tr = func(v string) string { return v }
+	}
 	persStatus := pluginv1.AccountStatus_ACCOUNT_STATUS_DISCONNECTED
 	var persProfile *pluginv1.AccountProfile
 	var persExp, persChk *timestamppb.Timestamp
 	var statusMsg string
 	if hasPers && pers.SealedCredential != "" {
 		persStatus = coreStatusToProto(pers.Status)
-		persProfile = parseProfileJSON(pers.ProfileJSON)
-		statusMsg = pers.StatusMessage
+		persProfile = localizeAccountProfile(parseProfileJSON(pers.ProfileJSON), tr)
+		statusMsg = tr(pers.StatusMessage)
 		if pers.ExpiresAt != nil {
 			persExp = timestamppb.New(*pers.ExpiresAt)
 		}
@@ -971,7 +1091,7 @@ func buildLinkedAccount(
 		if sh.SealedCredential != "" {
 			shStatus = coreStatusToProto(sh.Status)
 			if isAdmin || allowShared {
-				shProfile = parseProfileJSON(sh.ProfileJSON)
+				shProfile = localizeAccountProfile(parseProfileJSON(sh.ProfileJSON), tr)
 			}
 			if sh.ExpiresAt != nil {
 				shExp = timestamppb.New(*sh.ExpiresAt)
@@ -985,14 +1105,14 @@ func buildLinkedAccount(
 
 	b := userv1.LinkedAccount_builder{
 		PluginId:            proto.String(pl.ID),
-		PluginName:          proto.String(pl.Name),
-		Provider:            info,
+		PluginName:          proto.String(tr(pl.Name)),
+		Provider:            localizeAccountProviderInfo(info, tr),
 		Status:              persStatus.Enum(),
 		Profile:             persProfile,
 		ExpiresAt:           persExp,
 		CheckedAt:           persChk,
 		StatusMessage:       proto.String(statusMsg),
-		Diagnostics:         diagnostics,
+		Diagnostics:         localizeAccountDiagnostics(diagnostics, tr),
 		UsingSharedFallback: proto.Bool(usingShared),
 		SharedStatus:        shStatus.Enum(),
 		SharedProfile:       shProfile,

@@ -58,6 +58,7 @@ import (
 	"github.com/mavioai/mavio/libs/media/probe"
 	"github.com/mavioai/mavio/libs/media/thumbnails"
 	"github.com/mavioai/mavio/libs/plugin/host/wasm"
+	"github.com/mavioai/mavio/libs/plugin/manifest"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1/pluginv1connect"
 	"github.com/mavioai/mavio/libs/store"
 )
@@ -349,6 +350,14 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 			out[i] = rpc.AccountLinkPlugin{ID: p.ID, Name: p.Name, Client: p.Client}
 		}
 		return out
+	}
+	accountLink.PluginLocales = func(id string) manifest.Locales {
+		for _, p := range plugs.Plugins() {
+			if p.Manifest.GetId() == id {
+				return p.Locales
+			}
+		}
+		return nil
 	}
 	go func() {
 		ticker := time.NewTicker(30 * time.Minute)

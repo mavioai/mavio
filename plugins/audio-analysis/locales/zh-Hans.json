@@ -1,6 +1,9 @@
 {
   "Deep Audio Analysis (MusiCNN)": "深度音频分析 (MusiCNN)",
   "Optional zero-CGO neural audio embeddings (MusiCNN / ONNX) powering deep By Ear sonic similarity and Sound Groups beyond Mavio's built-in DSP features.": "可选零 CGO 神经音频嵌入分析（MusiCNN / ONNX），在内置 DSP 特征之外进一步增强听感相似推荐与风格分组。",
+  "Analyze track embeddings": "分析曲目声学特征向量",
+  "Compute neural sonic embeddings for analyzed music tracks": "为已分析的音乐曲目计算神经网络声学特征向量",
   "Model Directory": "模型目录",
+  "Directory storing MusiCNN ONNX weights": "存放 MusiCNN ONNX 权重模型的目录",
   "Max Concurrent Tracks": "最大并发曲目数"
 }
