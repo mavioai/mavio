@@ -451,10 +451,38 @@ func hasLRCTimestamp(s string) bool {
 	return strings.Contains(s, "[0") || strings.Contains(s, "[1") || strings.Contains(s, "[2")
 }
 
-// fetchQQTranslationFallback queries QQ Music's PlayLyricInfo RPC for synced
-// Chinese translations whenever fcg_query_lyric_new omits trans (matching
-// mygo-music-qqmusic's lyricTranslation fallback).
-func (p *plugin) fetchQQTranslationFallback(ctx context.Context, mid string) string {
+func hasQRCTimestamp(s string) bool {
+	if strings.Contains(s, "LyricContent=") || strings.Contains(s, "<QrcInfos") {
+		return true
+	}
+	// Plain decrypted QRC without XML envelope: [startMs,durMs]word(startMs,durMs)
+	return strings.Contains(s, "[") && strings.Contains(s, ",") && strings.Contains(s, "]") && strings.Contains(s, "(") && strings.Contains(s, ")")
+}
+
+func decodeQQPlayLyricField(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return ""
+	}
+	if plain, err := decryptQRC(raw); err == nil && strings.TrimSpace(plain) != "" {
+		plain = strings.TrimSpace(plain)
+		if !strings.Contains(plain, "LyricContent=") && !strings.Contains(plain, "<QrcInfos") {
+			plain = html.UnescapeString(plain)
+		}
+		return strings.TrimSpace(plain)
+	}
+	return decodeQQLyricBase64(raw)
+}
+
+type qqPlayLyricResult struct {
+	lyric string
+	trans string
+	roma  string
+}
+
+// fetchQQPlayLyricInfo queries QQ Music's PlayLyricInfo RPC for word-timed
+// QRC lyrics along with synced translations and romanization.
+func (p *plugin) fetchQQPlayLyricInfo(ctx context.Context, mid string) qqPlayLyricResult {
 	raw, err := p.postMusicuAuthed(ctx, map[string]any{
 		"comm": map[string]any{
 			"ct":       11,
@@ -474,13 +502,13 @@ func (p *plugin) fetchQQTranslationFallback(ctx context.Context, mid string) str
 				"singerName": "",
 				"albumName":  "",
 				"interval":   0,
-				"crypt":      0,
+				"crypt":      1,
 				"ct":         19,
 				"cv":         2111,
 				"lrc_t":      0,
-				"qrc":        0,
+				"qrc":        1,
 				"qrc_t":      0,
-				"roma":       0,
+				"roma":       1,
 				"roma_t":     0,
 				"trans":      1,
 				"trans_t":    0,
@@ -489,23 +517,25 @@ func (p *plugin) fetchQQTranslationFallback(ctx context.Context, mid string) str
 		},
 	})
 	if err != nil {
-		return ""
+		return qqPlayLyricResult{}
 	}
 	var payload struct {
 		Req0 struct {
 			Data struct {
+				Lyric string `json:"lyric"`
 				Trans string `json:"trans"`
+				Roma  string `json:"roma"`
 			} `json:"data"`
 		} `json:"req_0"`
 	}
 	if json.Unmarshal(raw, &payload) != nil {
-		return ""
+		return qqPlayLyricResult{}
 	}
-	cand := decodeQQLyricBase64(payload.Req0.Data.Trans)
-	if !hasLRCTimestamp(cand) {
-		return ""
+	return qqPlayLyricResult{
+		lyric: decodeQQPlayLyricField(payload.Req0.Data.Lyric),
+		trans: decodeQQPlayLyricField(payload.Req0.Data.Trans),
+		roma:  decodeQQPlayLyricField(payload.Req0.Data.Roma),
 	}
-	return cand
 }
 
 func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyricsRequest) (*pluginv1.DownloadLyricsResponse, error) {
@@ -513,6 +543,25 @@ func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyric
 	if mid == "" {
 		return nil, connect.NewError(connect.CodeInvalidArgument, "missing song mid")
 	}
+
+	// 1. Prefer PlayLyricInfo for word-timed QRC + translation + romanization.
+	play := p.fetchQQPlayLyricInfo(ctx, mid)
+	if play.lyric != "" {
+		format := "lrc"
+		if hasQRCTimestamp(play.lyric) {
+			format = "qrc"
+		}
+		synced := format == "qrc" || hasLRCTimestamp(play.lyric)
+		return pluginv1.DownloadLyricsResponse_builder{
+			Content:      proto.String(play.lyric),
+			Synced:       proto.Bool(synced),
+			Translation:  proto.String(play.trans),
+			Romanization: proto.String(play.roma),
+			Format:       proto.String(format),
+		}.Build(), nil
+	}
+
+	// 2. Fallback to legacy line-level LRC endpoint.
 	_, lyricBase := p.bases()
 	u := lyricBase + "/lyric/fcgi-bin/fcg_query_lyric_new.fcg?format=json&nobase64=0&songmid=" + url.QueryEscape(mid)
 	httpReq, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
@@ -541,14 +590,15 @@ func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyric
 		return nil, connect.Errorf(connect.CodeNotFound, "no lyrics for %s", mid)
 	}
 	translation := decodeQQLyricBase64(payload.Trans)
-	if !hasLRCTimestamp(translation) {
-		translation = p.fetchQQTranslationFallback(ctx, mid)
+	if !hasLRCTimestamp(translation) && hasLRCTimestamp(play.trans) {
+		translation = play.trans
 	}
 	return pluginv1.DownloadLyricsResponse_builder{
-		Content:     proto.String(content),
-		Synced:      proto.Bool(hasLRCTimestamp(content)),
-		Translation: proto.String(translation),
-		Format:      proto.String("lrc"),
+		Content:      proto.String(content),
+		Synced:       proto.Bool(hasLRCTimestamp(content)),
+		Translation:  proto.String(translation),
+		Romanization: proto.String(play.roma),
+		Format:       proto.String("lrc"),
 	}.Build(), nil
 }
 

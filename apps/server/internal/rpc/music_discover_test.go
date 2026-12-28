@@ -65,6 +65,7 @@ type stubMusicLyrics struct {
 	pluginv1connect.UnimplementedLyricsProviderServiceHandler
 	content     string
 	translation string
+	format      string
 }
 
 func (s *stubMusicLyrics) SearchLyrics(context.Context, *pluginv1.SearchLyricsRequest) (*pluginv1.SearchLyricsResponse, error) {
@@ -76,11 +77,15 @@ func (s *stubMusicLyrics) SearchLyrics(context.Context, *pluginv1.SearchLyricsRe
 }
 
 func (s *stubMusicLyrics) DownloadLyrics(context.Context, *pluginv1.DownloadLyricsRequest) (*pluginv1.DownloadLyricsResponse, error) {
-	return pluginv1.DownloadLyricsResponse_builder{
+	b := pluginv1.DownloadLyricsResponse_builder{
 		Content:     proto.String(s.content),
 		Translation: proto.String(s.translation),
 		Synced:      proto.Bool(true),
-	}.Build(), nil
+	}
+	if s.format != "" {
+		b.Format = proto.String(s.format)
+	}
+	return b.Build(), nil
 }
 
 func authedMusicCtx() context.Context {
@@ -866,5 +871,63 @@ func TestMusicRapidSkipOutOfOrderAndPrefetchPromotion(t *testing.T) {
 	}
 	if !bytes.Equal(rec3Full.Body.Bytes(), payload) {
 		t.Fatalf("promoted t3 full payload mismatch: got %d, want %d", rec3Full.Body.Len(), len(payload))
+	}
+}
+
+func TestResolveOnlineTrackQRCWordCues(t *testing.T) {
+	audioSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "audio/flac")
+		_, _ = w.Write([]byte("0123456789ABCDEF"))
+	}))
+	defer audioSrv.Close()
+
+	stub := &stubMusicMediaSources{
+		sources: []*pluginv1.RemoteMediaSource{
+			pluginv1.RemoteMediaSource_builder{
+				Id:   proto.String("qq-1"),
+				Name: proto.String("QQ Music Stream"),
+				Url:  proto.String(audioSrv.URL + "/song.flac"),
+			}.Build(),
+		},
+	}
+	qrcXML := `<?xml version="1.0" encoding="utf-8"?><QrcInfos><LyricInfo LyricCount="1"><Lyric_1 LyricType="1" LyricContent="[1000,2000]故事(1000,800)的小黄花(1800,1200)"/></LyricInfo></QrcInfos>`
+	svc := rpc.NewMusicDiscoverService(
+		func() []rpc.MusicDiscoverPlugin {
+			return []rpc.MusicDiscoverPlugin{{
+				ID:           "dev.mavio.music-qq",
+				Name:         "QQ Music",
+				MediaSources: stub,
+				Lyrics: &stubMusicLyrics{
+					content:     qrcXML,
+					translation: "[00:01.00]The little yellow flower",
+					format:      "qrc",
+				},
+			}}
+		},
+	)
+	t.Cleanup(svc.Close)
+
+	res, err := svc.ResolveOnlineTrack(authedMusicCtx(), musicv1.ResolveOnlineTrackRequest_builder{
+		PluginId:      proto.String("dev.mavio.music-qq"),
+		ExternalIdKey: proto.String("qqmusic"),
+		ExternalId:    proto.String("0039MnYb0qxYhV"),
+		Title:         proto.String("晴天"),
+		Artist:        proto.String("周杰伦"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("ResolveOnlineTrack: %v", err)
+	}
+	if res.GetLyrics() == nil || len(res.GetLyrics().GetLines()) != 1 {
+		t.Fatalf("got lyrics = %v, want 1 QRC line", res.GetLyrics())
+	}
+	line := res.GetLyrics().GetLines()[0]
+	if got, want := line.GetText(), "故事的小黄花"; got != want {
+		t.Fatalf("line text = %q, want %q", got, want)
+	}
+	if got, want := len(line.GetCues()), 2; got != want {
+		t.Fatalf("line cues = %d, want %d", got, want)
+	}
+	if got, want := line.GetTranslation(), "The little yellow flower"; got != want {
+		t.Fatalf("line translation = %q, want %q", got, want)
 	}
 }

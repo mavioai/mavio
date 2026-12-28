@@ -48,16 +48,20 @@ func TestParseTTMLSyllableAndDuet(t *testing.T) {
 func TestParseYRCAndMergeTranslations(t *testing.T) {
 	yrc := `{"t":0,"c":[{"tx":"作词: 方文山"}]}
 [12000,3000](12000,500,0)天(12500,500,0)青(13000,1000,0)色
-[16000,2500](16000,1000,0)等(17000,1500,0)烟雨`
-	l, ok := ParseYRC(yrc)
+[16000,2500](16000,1000,0)  等(17000,1500,0)烟雨`
+	l, ok := ParseLyrics("track.yrc", yrc)
 	if !ok || len(l.Lines) != 2 {
-		t.Fatalf("ParseYRC = %v, %+v", ok, l)
+		t.Fatalf("ParseLyrics(.yrc) = %v, %+v", ok, l)
 	}
 	if l.Lines[0].Text != "天青色" || len(l.Lines[0].Cues) != 3 {
 		t.Errorf("line0 = %+v", l.Lines[0])
 	}
 	if l.Lines[0].Cues[2].Start != 13*time.Second || *l.Lines[0].Cues[2].End != 14*time.Second {
 		t.Errorf("cue2 = %+v", l.Lines[0].Cues[2])
+	}
+	// Leading whitespace trimmed without shifting cue offsets out of bounds.
+	if l.Lines[1].Text != "等烟雨" || l.Lines[1].Cues[0].Position != 0 || l.Lines[1].Cues[0].EndPosition != 1 {
+		t.Errorf("line1 = %+v", l.Lines[1])
 	}
 	tlyric, _ := ParseLyrics("t.lrc", "[00:12.05]Sky blue\n[00:16.00]Waiting for rain\n")
 	merged := MergeLyricTranslations(l, tlyric, nil)
@@ -69,12 +73,16 @@ func TestParseYRCAndMergeTranslations(t *testing.T) {
 func TestParseQRC(t *testing.T) {
 	qrc := `<?xml version="1.0" encoding="utf-8"?>
 <QrcInfos><LyricInfo LyricCount="1"><Lyric_1 LyricType="1" LyricContent="[ti:晴天]
-[1000,2000]故事(1000,1000)的小黄花(2000,1000)"/></LyricInfo></QrcInfos>`
-	l, ok := ParseQRC(qrc)
-	if !ok || len(l.Lines) != 1 {
-		t.Fatalf("ParseQRC = %v, %+v", ok, l)
+[1000,2000]故事(1000,1000)的小黄花(2000,1000)
+[3500,1500](Ooh)(3500,500) 晴天(4000,1000)"/></LyricInfo></QrcInfos>`
+	l, ok := ParseLyrics("track.qrc", qrc)
+	if !ok || len(l.Lines) != 2 {
+		t.Fatalf("ParseLyrics(.qrc) = %v, %+v", ok, l)
 	}
 	if l.Metadata.Title != "晴天" || l.Lines[0].Text != "故事的小黄花" || len(l.Lines[0].Cues) != 2 {
-		t.Errorf("qrc = %+v", l)
+		t.Errorf("qrc line0 = %+v", l.Lines[0])
+	}
+	if l.Lines[1].Text != "(Ooh) 晴天" || len(l.Lines[1].Cues) != 2 || l.Lines[1].Cues[0].Position != 0 || l.Lines[1].Cues[0].EndPosition != 5 {
+		t.Errorf("qrc line1 = %+v", l.Lines[1])
 	}
 }

@@ -3,12 +3,14 @@ package metadata
 import (
 	"encoding/xml"
 	"errors"
+	"html"
 	"io"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 )
 
 type ttmlSpan struct {
@@ -296,8 +298,32 @@ func parseTTMLTime(raw string) (time.Duration, bool) {
 var (
 	yrcLineRe = regexp.MustCompile(`^\[(\d+),(\d+)\](.*)$`)
 	yrcWordRe = regexp.MustCompile(`\((\d+),(\d+),\d+\)`)
-	qrcWordRe = regexp.MustCompile(`([^(]+?)\((\d+),(\d+)\)`)
+	qrcTimeRe = regexp.MustCompile(`\((\d+),(\d+)\)`)
 )
+
+// trimLineAndCues trims leading/trailing whitespace from raw and shifts UTF-16
+// cue indices so Position/EndPosition remain valid against the trimmed string.
+func trimLineAndCues(raw string, cues []LyricCue) (string, []LyricCue) {
+	trimmedLeft := strings.TrimLeftFunc(raw, unicode.IsSpace)
+	lead := utf16Len(raw[:len(raw)-len(trimmedLeft)])
+	final := strings.TrimRightFunc(trimmedLeft, unicode.IsSpace)
+	maxPos := utf16Len(final)
+	if lead == 0 && len(final) == len(raw) {
+		return final, cues
+	}
+	out := make([]LyricCue, 0, len(cues))
+	for _, c := range cues {
+		p := max(0, c.Position-lead)
+		e := min(maxPos, c.EndPosition-lead)
+		if e <= p {
+			continue
+		}
+		c.Position = p
+		c.EndPosition = e
+		out = append(out, c)
+	}
+	return final, out
+}
 
 // ParseYRC parses NetEase Cloud Music word-timed lyrics (YRC format):
 //
@@ -356,12 +382,12 @@ func ParseYRC(content string) (*Lyrics, bool) {
 				})
 			}
 		}
-		if text.Len() > 0 {
+		if finalText, finalCues := trimLineAndCues(text.String(), cues); finalText != "" {
 			out.Lines = append(out.Lines, LyricLine{
-				Text:  strings.TrimSpace(text.String()),
+				Text:  finalText,
 				Start: &start,
 				End:   &end,
-				Cues:  cues,
+				Cues:  finalCues,
 			})
 		}
 	}
@@ -372,6 +398,40 @@ func ParseYRC(content string) (*Lyrics, bool) {
 	return &out, true
 }
 
+// extractQRCLyricContent pulls the LyricContent attribute out of QQ Music's
+// <QrcInfos><LyricInfo><Lyric_1 LyricContent="..."/> XML wrapper, falling back
+// to attribute extraction when QQ returns malformed XML entities.
+func extractQRCLyricContent(content string) string {
+	if !strings.Contains(content, "LyricContent=") {
+		return content
+	}
+	dec := xml.NewDecoder(strings.NewReader(content))
+	for {
+		tok, err := dec.Token()
+		if err != nil {
+			break
+		}
+		if se, ok := tok.(xml.StartElement); ok {
+			for _, a := range se.Attr {
+				if a.Name.Local == "LyricContent" {
+					return a.Value
+				}
+			}
+		}
+	}
+	const attr = `LyricContent="`
+	if idx := strings.Index(content, attr); idx >= 0 {
+		rest := content[idx+len(attr):]
+		if end := strings.LastIndex(rest, `"/>`); end >= 0 {
+			return html.UnescapeString(rest[:end])
+		}
+		if end := strings.LastIndex(rest, `"`); end >= 0 {
+			return html.UnescapeString(rest[:end])
+		}
+	}
+	return content
+}
+
 // ParseQRC parses QQ Music word-timed lyrics (QRC format):
 //
 //	[lineStartMs,lineDurMs]word(wordStartMs,wordDurMs)...
@@ -379,23 +439,7 @@ func ParseYRC(content string) (*Lyrics, bool) {
 // If content is wrapped in a <QrcInfos><LyricInfo><Lyric_1 LyricContent="..."/>
 // XML envelope, the LyricContent attribute is extracted first.
 func ParseQRC(content string) (*Lyrics, bool) {
-	if strings.Contains(content, "LyricContent=") {
-		dec := xml.NewDecoder(strings.NewReader(content))
-		for {
-			tok, err := dec.Token()
-			if err != nil {
-				break
-			}
-			if se, ok := tok.(xml.StartElement); ok {
-				for _, a := range se.Attr {
-					if a.Name.Local == "LyricContent" {
-						content = a.Value
-						break
-					}
-				}
-			}
-		}
-	}
+	content = extractQRCLyricContent(content)
 	content = strings.ReplaceAll(strings.ReplaceAll(content, "\r\n", "\n"), "\r", "\n")
 	var out Lyrics
 	for raw := range strings.SplitSeq(content, "\n") {
@@ -419,8 +463,8 @@ func ParseQRC(content string) (*Lyrics, bool) {
 		start := time.Duration(startMs) * time.Millisecond
 		end := time.Duration(startMs+durMs) * time.Millisecond
 		body := m[3]
-		matches := qrcWordRe.FindAllStringSubmatch(body, -1)
-		if len(matches) == 0 {
+		locs := qrcTimeRe.FindAllStringSubmatchIndex(body, -1)
+		if len(locs) == 0 {
 			if txt := strings.TrimSpace(body); txt != "" {
 				out.Lines = append(out.Lines, LyricLine{Text: txt, Start: &start, End: &end})
 			}
@@ -428,10 +472,15 @@ func ParseQRC(content string) (*Lyrics, bool) {
 		}
 		var text strings.Builder
 		var cues []LyricCue
-		for _, wm := range matches {
-			word := wm[1]
-			ws, _ := strconv.ParseInt(wm[2], 10, 64)
-			wd, _ := strconv.ParseInt(wm[3], 10, 64)
+		prev := 0
+		for _, loc := range locs {
+			word := body[prev:loc[0]]
+			prev = loc[1]
+			if word == "" {
+				continue
+			}
+			ws, _ := strconv.ParseInt(body[loc[2]:loc[3]], 10, 64)
+			wd, _ := strconv.ParseInt(body[loc[4]:loc[5]], 10, 64)
 			pos := utf16Len(text.String())
 			text.WriteString(word)
 			endPos := utf16Len(text.String())
@@ -445,12 +494,15 @@ func ParseQRC(content string) (*Lyrics, bool) {
 				})
 			}
 		}
-		if text.Len() > 0 {
+		if prev < len(body) {
+			text.WriteString(body[prev:])
+		}
+		if finalText, finalCues := trimLineAndCues(text.String(), cues); finalText != "" {
 			out.Lines = append(out.Lines, LyricLine{
-				Text:  strings.TrimSpace(text.String()),
+				Text:  finalText,
 				Start: &start,
 				End:   &end,
-				Cues:  cues,
+				Cues:  finalCues,
 			})
 		}
 	}

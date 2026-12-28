@@ -1331,16 +1331,25 @@ func parsePluginLyrics(resp *pluginv1.DownloadLyricsResponse) *libraryv1.GetLyri
 		return nil
 	}
 	var trans, roma *metadata.Lyrics
-	if tRaw := strings.TrimSpace(resp.GetTranslation()); tRaw != "" {
-		if tl, ok := metadata.ParseLyrics("track.lrc", tRaw); ok && len(tl.Lines) > 0 {
-			trans = tl
+	parseAux := func(raw string) *metadata.Lyrics {
+		if raw == "" {
+			return nil
 		}
-	}
-	if rRaw := strings.TrimSpace(resp.GetRomanization()); rRaw != "" {
-		if rl, ok := metadata.ParseLyrics("track.lrc", rRaw); ok && len(rl.Lines) > 0 {
-			roma = rl
+		if strings.Contains(raw, "LyricContent=") || strings.Contains(raw, "<QrcInfos") {
+			if ql, ok := metadata.ParseQRC(raw); ok && len(ql.Lines) > 0 {
+				return ql
+			}
 		}
+		if ll, ok := metadata.ParseLyrics("track.lrc", raw); ok && len(ll.Lines) > 0 && ll.Metadata.Synced {
+			return ll
+		}
+		if ql, ok := metadata.ParseQRC(raw); ok && len(ql.Lines) > 0 {
+			return ql
+		}
+		return nil
 	}
+	trans = parseAux(strings.TrimSpace(resp.GetTranslation()))
+	roma = parseAux(strings.TrimSpace(resp.GetRomanization()))
 	if trans != nil || roma != nil {
 		parsed = metadata.MergeLyricTranslations(parsed, trans, roma)
 	}

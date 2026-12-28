@@ -50,19 +50,29 @@ type LyricCue struct {
 }
 
 // LyricExtensions are the extensions of lyric files, preferred first.
-var LyricExtensions = []string{".ttml", ".elrc", ".lrc", ".txt"}
+var LyricExtensions = []string{".ttml", ".elrc", ".qrc", ".yrc", ".lrc", ".txt"}
 
 // ParseLyrics reads a lyric file: TTML (including Apple Music syllable-timed
-// TTML), LRC and enhanced LRC as Jellyfin's LrcLyricParser reads them, else,
-// and for .txt files, one line per line of text as its TxtLyricParser does. It
-// reports false for other files.
+// TTML), QRC (QQ Music word-timed), YRC (NetEase word-timed), LRC and enhanced
+// LRC as Jellyfin's LrcLyricParser reads them, else, and for .txt files, one
+// line per line of text as its TxtLyricParser does. It reports false for other
+// files.
 func ParseLyrics(name, content string) (*Lyrics, bool) {
 	ext := strings.ToLower(path.Ext(name))
 	if !slices.Contains(LyricExtensions, ext) {
 		return nil, false
 	}
-	if ext == ".ttml" {
+	switch ext {
+	case ".ttml":
 		if l, ok := parseTTML(content); ok {
+			return l, true
+		}
+	case ".qrc":
+		if l, ok := ParseQRC(content); ok {
+			return l, true
+		}
+	case ".yrc":
+		if l, ok := ParseYRC(content); ok {
 			return l, true
 		}
 	}
