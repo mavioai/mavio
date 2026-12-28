@@ -154,10 +154,13 @@ import dev.mavio.player.PlayerEngine
 import dev.mavio.player.chooseTracks
 import dev.mavio.player.createPlayer
 import dev.mavio.player.engineFor
+import dev.mavio.player.isHdrVideo
 import dev.mavio.player.playing
 import dev.mavio.player.rememberGroupPlayer
+import dev.mavio.ui.LocalPlayerPalette
 import dev.mavio.ui.LocalPrefs
 import dev.mavio.ui.ChapterTrack
+import dev.mavio.ui.PlayerPalette
 import dev.mavio.ui.SeekPreview
 import dev.mavio.ui.chapterAt
 import dev.mavio.ui.chooseSheets
@@ -166,6 +169,8 @@ import dev.mavio.ui.MavioTheme
 import dev.mavio.ui.Quality
 import dev.mavio.ui.R
 import dev.mavio.ui.languageName
+import dev.mavio.ui.playerPalette
+import dev.mavio.ui.range
 import dev.mavio.ui.trackName
 import dev.mavio.ui.text
 import dev.mavio.ui.theme
@@ -330,6 +335,7 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
         group != null && (group.hasNext || next != null) -> { { group.next(listOfNotNull(next?.card?.itemId)) } }
         else -> next?.let { e -> { navigator.replace(Route.Player(route.serverId, e.card.itemId, e.card.title, null, e.position)) } }
     }
+    var hdrTracks by remember(player) { mutableStateOf(player?.let { isHdrVideo(it.currentTracks) }) }
     DisposableEffect(p) {
         onDispose {
             if (p != null && !position.ended) model.finish(route.serverId, p.session, Duration.ofMillis(position.ms))
@@ -352,6 +358,7 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
             }
 
             override fun onTracksChanged(tracks: Tracks) {
+                hdrTracks = isHdrVideo(tracks)
                 if (p != null && player is ExoPlayer) chooseTracks(player, tracks, p.info, p.source)
             }
 
@@ -499,75 +506,80 @@ fun PlayerScreen(model: AppModel, route: Route.Player) {
         navigator.back()
     }
 
+    val isHdr = hdrTracks ?: (p?.let { it.info.kind != PlayKind.TRANSCODE && it.source?.range != null } == true)
+    val palette = PlayerPalette.of(isHdr)
+
     // The player is dark in either theme, as the web UI's.
     MavioTheme(dark = true, layout = theme.layout, type = theme.type) {
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
-            when {
-                // Leaving, the player is black while the window turns.
-                leaving -> Unit
-                player != null && engine == PlayerEngine.MPV -> PlayerSurface(player, Modifier.fillMaxSize())
-                player != null -> {
-                    ContentFrame(player, Modifier.fillMaxSize())
-                    Subtitles(player, hidden = seek != null, lift, subtitleScale, look, secondaryShown)
+        CompositionLocalProvider(LocalPlayerPalette provides palette) {
+            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                when {
+                    // Leaving, the player is black while the window turns.
+                    leaving -> Unit
+                    player != null && engine == PlayerEngine.MPV -> PlayerSurface(player, Modifier.fillMaxSize())
+                    player != null -> {
+                        ContentFrame(player, Modifier.fillMaxSize())
+                        Subtitles(player, hidden = seek != null, lift, subtitleScale, look, secondaryShown)
+                    }
                 }
-            }
-            // A seek that has not landed hides the frame from before it.
-            if (seek?.hidden == true) Box(Modifier.fillMaxSize().background(Color.Black))
-            val error = failure
-            if (leaving) {
-                // Nothing over the black while the window turns.
-            } else if (error != null) {
-                Failure(error, leave)
-            } else if (player != null && p != null) {
-                // Picture in picture shows the video and its subtitles alone, and the activity indicator while it waits.
-                if (pip.active) {
-                    if (loading || seek?.hidden == true) CircularProgressIndicator(Modifier.align(Alignment.Center).size(32.dp), color = Color.White, strokeWidth = 3.dp)
-                } else {
-                    val chip: (@Composable (onOpen: (Boolean) -> Unit) -> Unit)? = group?.let { g -> { onOpen -> GroupChip(model, route.serverId, g.group, onOpen) } }
-                    // A subtitle downloaded from the search plays once the item's
-                    // streams have it: playback starts again with it where it is.
-                    val downloaded = { path: String ->
-                        val at = player.currentPosition
-                        scope.launch {
-                            val index = model.itemExtras(route.serverId, route.itemId).subtitleStream(p.info.mediaSourceId, path) ?: return@launch
-                            details = null
-                            resume = Duration.ofMillis(at)
-                            selection = Selection(p.info.audioStreamIndex, index, selection.quality)
+                // A seek that has not landed hides the frame from before it.
+                if (seek?.hidden == true) Box(Modifier.fillMaxSize().background(Color.Black))
+                val error = failure
+                if (leaving) {
+                    // Nothing over the black while the window turns.
+                } else if (error != null) {
+                    Failure(error, leave)
+                } else if (player != null && p != null) {
+                    // Picture in picture shows the video and its subtitles alone, and the activity indicator while it waits.
+                    if (pip.active) {
+                        if (loading || seek?.hidden == true) CircularProgressIndicator(Modifier.align(Alignment.Center).size(32.dp), color = palette.spinner, strokeWidth = 3.dp)
+                    } else {
+                        val chip: (@Composable (onOpen: (Boolean) -> Unit) -> Unit)? = group?.let { g -> { onOpen -> GroupChip(model, route.serverId, g.group, onOpen) } }
+                        // A subtitle downloaded from the search plays once the item's
+                        // streams have it: playback starts again with it where it is.
+                        val downloaded = { path: String ->
+                            val at = player.currentPosition
+                            scope.launch {
+                                val index = model.itemExtras(route.serverId, route.itemId).subtitleStream(p.info.mediaSourceId, path) ?: return@launch
+                                details = null
+                                resume = Duration.ofMillis(at)
+                                selection = Selection(p.info.audioStreamIndex, index, selection.quality)
+                            }
+                            Unit
                         }
-                        Unit
+                        val rotate = if (phone) ({ landscape = !landscape }) else null
+                        Controls(
+                            controls ?: player,
+                            route.title,
+                            p,
+                            selection.quality,
+                            shift,
+                            seek,
+                            loading,
+                            playNext,
+                            pip.enter,
+                            chip,
+                            search,
+                            downloaded,
+                            phone,
+                            rotate,
+                            resumed,
+                            { resumed = null },
+                            leave,
+                            { lift = it },
+                            look,
+                            restyle,
+                            onSpeed = { speed = it },
+                        ) { picked ->
+                            resume = Duration.ofMillis(player.currentPosition)
+                            // The quality stays this device's, as the web UI's.
+                            prefs.quality = picked.quality
+                            selection = picked
+                        }
                     }
-                    val rotate = if (phone) ({ landscape = !landscape }) else null
-                    Controls(
-                        controls ?: player,
-                        route.title,
-                        p,
-                        selection.quality,
-                        shift,
-                        seek,
-                        loading,
-                        playNext,
-                        pip.enter,
-                        chip,
-                        search,
-                        downloaded,
-                        phone,
-                        rotate,
-                        resumed,
-                        { resumed = null },
-                        leave,
-                        { lift = it },
-                        look,
-                        restyle,
-                        onSpeed = { speed = it },
-                    ) { picked ->
-                        resume = Duration.ofMillis(player.currentPosition)
-                        // The quality stays this device's, as the web UI's.
-                        prefs.quality = picked.quality
-                        selection = picked
-                    }
+                } else {
+                    CircularProgressIndicator(Modifier.align(Alignment.Center), color = palette.spinner, strokeWidth = 3.dp)
                 }
-            } else {
-                CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color.White)
             }
         }
     }
@@ -820,26 +832,27 @@ private fun Controls(
             }
             .pointerInput(swipe, player) { swipe.detect(this, player) { !locked && panel == null && heldSpeed == null } },
     ) {
-        if (buffering) CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color.White)
+        val palette = playerPalette
+        if (buffering) CircularProgressIndicator(Modifier.align(Alignment.Center), color = palette.spinner, strokeWidth = 3.dp)
         val level = swipe.shown
         val swiping = swipe.seeking
         val said = notice
         when {
             said != null -> Indicator(said.first, Modifier.align(Alignment.TopCenter)) {
-                Text(stringResource(said.second), style = theme.type.callout.text, fontWeight = FontWeight.SemiBold, color = Color.White)
+                Text(stringResource(said.second), style = theme.type.callout.text, fontWeight = FontWeight.SemiBold, color = palette.inkPrimary)
             }
             swiping != null -> Indicator(if (swiping.forward) R.drawable.ic_fast_forward_fill else R.drawable.ic_rewind_fill, Modifier.align(Alignment.TopCenter)) {
                 Text(
                     "${hms(swiping.targetMs)} / ${hms(swiping.durationMs)}",
-                    style = theme.type.callout.text,
+                    style = theme.type.callout.text.copy(fontFeatureSettings = "tnum"),
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
+                    color = palette.inkPrimary,
                 )
             }
             heldSpeed != null -> FastForwarding(Modifier.align(Alignment.TopCenter))
             level != null -> Indicator(level.icon, Modifier.align(Alignment.TopCenter)) {
-                Box(Modifier.size(120.dp, 4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f))) {
-                    Box(Modifier.fillMaxWidth(level.value).fillMaxHeight().background(Color.White))
+                Box(Modifier.size(120.dp, 4.dp).clip(CircleShape).background(palette.trackBg)) {
+                    Box(Modifier.fillMaxWidth(level.value).fillMaxHeight().background(palette.trackPlayed))
                 }
             }
         }
@@ -884,7 +897,7 @@ private fun Controls(
                     Modifier
                         .align(Alignment.TopCenter)
                         .fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.75f), Color.Transparent)))
+                        .background(Brush.verticalGradient(listOf(palette.scrimBottom.copy(alpha = 0.8f), Color.Transparent)))
                         .windowInsetsPadding(WindowInsets.safeDrawing)
                         .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 48.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -893,13 +906,13 @@ private fun Controls(
                     PlayerButton(R.drawable.ic_back, stringResource(R.string.player_back), onClick = onBack)
                     Column(Modifier.weight(1f)) {
                         heading?.let {
-                            Text(it, style = theme.type.footnote.text, color = Color.White.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(it, style = theme.type.footnote.text.copy(shadow = palette.textShadow), color = palette.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         Text(
                             title,
-                            style = theme.type.title3.text,
+                            style = theme.type.title3.text.copy(shadow = palette.textShadow),
                             fontWeight = FontWeight.SemiBold,
-                            color = Color.White,
+                            color = palette.inkPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -913,8 +926,8 @@ private fun Controls(
                         .background(
                             Brush.verticalGradient(
                                 0f to Color.Transparent,
-                                0.5f to Color.Black.copy(alpha = 0.4f),
-                                1f to Color.Black.copy(alpha = 0.85f),
+                                0.5f to palette.scrimMid,
+                                1f to palette.scrimBottom,
                             ),
                         )
                         .windowInsetsPadding(WindowInsets.safeDrawing)
@@ -926,7 +939,7 @@ private fun Controls(
                     // A phone held upright has no room for the time beside the buttons: it stands over the seek bar.
                     val time = "${clock(now)} / ${clock(duration)}"
                     if (portrait) {
-                        Text(time, Modifier.padding(horizontal = 4.dp), style = theme.type.footnote.text, color = Color.White.copy(alpha = 0.85f))
+                        Text(time, Modifier.padding(horizontal = 4.dp), style = theme.type.footnote.text.copy(fontFeatureSettings = "tnum", shadow = palette.textShadow), color = palette.inkSecondary)
                     }
                     SeekBar(
                         now,
@@ -954,8 +967,8 @@ private fun Controls(
                             Text(
                                 time,
                                 Modifier.padding(start = 8.dp).weight(1f),
-                                style = theme.type.footnote.text,
-                                color = Color.White.copy(alpha = 0.85f),
+                                style = theme.type.footnote.text.copy(fontFeatureSettings = "tnum", shadow = palette.textShadow),
+                                color = palette.inkSecondary,
                             )
                         } else {
                             Spacer(Modifier.weight(1f))
@@ -970,22 +983,22 @@ private fun Controls(
                                     .padding(end = 4.dp)
                                     .height(36.dp)
                                     .clip(CircleShape)
-                                    .background(Color.White.copy(alpha = 0.15f))
+                                    .background(palette.selectedSurface)
                                     .clickable(onClick = onClick)
                                     .padding(horizontal = 14.dp),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                MavioIcon(R.drawable.ic_next_fill, size = 16.dp, tint = Color.White)
+                                MavioIcon(R.drawable.ic_next_fill, size = 16.dp, tint = palette.inkPrimary)
                                 Text(
                                     stringResource(R.string.player_next_episode),
                                     style = theme.type.footnote.text,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = Color.White,
+                                    color = palette.inkPrimary,
                                 )
                             }
                         }
-                        LocalAssistant.current?.let { AssistantButton(it, tint = Color.White, size = 20.dp) }
+                        LocalAssistant.current?.let { AssistantButton(it, tint = palette.inkPrimary, size = 20.dp) }
                         SpeedButton(heldSpeed ?: speed, stringResource(R.string.player_speed), active = panel == Panel.SPEED) {
                             panel = if (panel == Panel.SPEED) null else Panel.SPEED
                             touch()
@@ -1089,6 +1102,7 @@ private fun OptionsPanel(
     onSpeed: (Float) -> Unit,
     onPick: (Selection) -> Unit,
 ) {
+    val palette = playerPalette
     val info = playback.info
     val source = playback.source
     val current = Selection(info.audioStreamIndex, info.subtitleStreamIndex ?: -1, quality)
@@ -1101,8 +1115,8 @@ private fun OptionsPanel(
             .width(360.dp)
             .heightIn(max = 320.dp)
             .clip(RoundedCornerShape(18.dp))
-            .background(Color(0xD9171717))
-            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(18.dp))
+            .background(palette.glass)
+            .border(1.dp, palette.glassBorder, RoundedCornerShape(18.dp))
             // Taps inside stay inside.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
     ) {
@@ -1112,14 +1126,14 @@ private fun OptionsPanel(
                 Modifier.padding(start = 18.dp, top = 14.dp, bottom = 8.dp),
                 style = theme.type.callout.text,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White,
+                color = palette.inkPrimary,
             )
         } else Row(
             Modifier
                 .padding(12.dp)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(9.dp))
-                .background(Color.White.copy(alpha = 0.1f))
+                .background(palette.tileSurface)
                 .padding(2.dp),
         ) {
             SETTINGS.forEach { tab ->
@@ -1129,12 +1143,12 @@ private fun OptionsPanel(
                     Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(7.dp))
-                        .background(if (active) Color.White.copy(alpha = 0.2f) else Color.Transparent)
+                        .background(if (active) palette.selectedSurface else Color.Transparent)
                         .clickable { onTab(tab) }
                         .padding(vertical = 4.dp),
                     style = theme.type.callout.text,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (active) Color.White else Color.White.copy(alpha = 0.6f),
+                    color = if (active) palette.inkPrimary else palette.inkMuted,
                     textAlign = TextAlign.Center,
                 )
             }
@@ -1172,7 +1186,7 @@ private fun OptionsPanel(
                                 Modifier
                                     .alpha(if (free) 1f else 0.4f)
                                     .clip(CircleShape)
-                                    .background(Color.White.copy(alpha = if (on) 0.3f else 0.1f))
+                                    .background(if (on) palette.selectedSurface else palette.tileSurface)
                                     .clickable(enabled = free) {
                                         onSpeed(r)
                                         player.setPlaybackSpeed(r)
@@ -1181,7 +1195,7 @@ private fun OptionsPanel(
                                     .padding(horizontal = 12.dp, vertical = 6.dp),
                                 style = theme.type.footnote.text,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color.White,
+                                color = if (on) palette.inkPrimary else palette.inkSecondary,
                             )
                         }
                     }
@@ -1260,11 +1274,12 @@ private val LocalChosen = staticCompositionLocalOf<Modifier> { Modifier }
  */
 @Composable
 private fun SubtitleSearchList(playback: Playback, search: SubtitleSearch, onBack: () -> Unit, onDownloaded: (String) -> Unit) {
+    val palette = playerPalette
     val audio = playback.source?.audio.orEmpty()
     val languages = remember(audio) { SubtitleSearch.languages(audio.map { it.language }) }
     LaunchedEffect(search) { search.load(languages.first()) }
     LaunchedEffect(search, search.language) { search.search() }
-    val quiet = Color.White.copy(alpha = 0.6f)
+    val quiet = palette.inkMuted
     Box(Modifier.padding(horizontal = 10.dp)) { PanelAction(R.drawable.ic_back, stringResource(R.string.player_subtitles), onBack) }
     FlowRow(
         Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -1275,16 +1290,17 @@ private fun SubtitleSearchList(playback: Playback, search: SubtitleSearch, onBac
         val options = (if (search.missing.isNotEmpty()) listOf("" to stringResource(R.string.itemsubs_wanted_languages)) else emptyList()) +
             languages.map { it to (languageName(it) ?: it) }
         options.forEach { (code, name) ->
+            val active = code == chosen
             Text(
                 name,
                 Modifier
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = if (code == chosen) 0.3f else 0.1f))
+                    .background(if (active) palette.selectedSurface else palette.tileSurface)
                     .clickable { search.language = code }
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 style = theme.type.footnote.text,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White,
+                color = if (active) palette.inkPrimary else palette.inkSecondary,
             )
         }
     }
@@ -1298,7 +1314,7 @@ private fun SubtitleSearchList(playback: Playback, search: SubtitleSearch, onBac
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.itemsubs_transcribe), style = theme.type.callout.text, fontWeight = FontWeight.Medium, color = Color.White)
+                    Text(stringResource(R.string.itemsubs_transcribe), style = theme.type.callout.text, fontWeight = FontWeight.Medium, color = palette.inkPrimary)
                     if (trState is SubtitleSearch.Download.Failed) {
                         Text(trState.reason, style = theme.type.caption.text, color = theme.colors.danger, maxLines = 2)
                     } else if (search.cloud) {
@@ -1311,12 +1327,12 @@ private fun SubtitleSearchList(playback: Playback, search: SubtitleSearch, onBac
                         .let { if (trState == SubtitleSearch.Download.Busy) "…" else it },
                     Modifier
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = if (trState == SubtitleSearch.Download.Done) 0.12f else 0.22f))
+                        .background(if (trState == SubtitleSearch.Download.Done) palette.tileSurface else palette.selectedSurface)
                         .clickable(enabled = canTap) { scope.launch { search.transcribe() } }
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                     style = theme.type.footnote.text,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
+                    color = palette.inkPrimary,
                 )
             }
         }
@@ -1345,7 +1361,8 @@ private fun SubtitleSearchList(playback: Playback, search: SubtitleSearch, onBac
  */
 @Composable
 private fun SubtitleResult(r: ScoredSubtitle, state: SubtitleSearch.Download?, onDownload: () -> Unit) {
-    val quiet = Color.White.copy(alpha = 0.6f)
+    val palette = playerPalette
+    val quiet = palette.inkMuted
     val language = r.language.takeIf { r.hasLanguage() }?.let { l ->
         val name = languageName(l.language) ?: stringResource(R.string.itemsubs_unknown)
         when {
@@ -1363,7 +1380,7 @@ private fun SubtitleResult(r: ScoredSubtitle, state: SubtitleSearch.Download?, o
     ).joinToString(" · ")
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(r.releaseNamesList.firstOrNull() ?: r.subtitleId, style = theme.type.footnote.text, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(r.releaseNamesList.firstOrNull() ?: r.subtitleId, style = theme.type.footnote.text, color = palette.inkPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(detail, style = theme.type.caption.text, color = quiet, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (r.notMatchedCount > 0) {
                 Text(stringResource(R.string.itemsubs_not_matched, r.notMatchedList.joinToString(", ")), style = theme.type.caption.text, color = quiet, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1372,16 +1389,17 @@ private fun SubtitleResult(r: ScoredSubtitle, state: SubtitleSearch.Download?, o
             if (state is SubtitleSearch.Download.Failed) Text(state.reason, style = theme.type.caption.text, color = theme.colors.danger, maxLines = 2)
         }
         val enabled = state == null || state is SubtitleSearch.Download.Failed
+        val active = !r.blocklisted && enabled
         Text(
             stringResource(if (state == SubtitleSearch.Download.Done) R.string.itemsubs_downloaded else R.string.itemsubs_download).let { if (state == SubtitleSearch.Download.Busy) "…" else it },
             Modifier
                 .clip(CircleShape)
-                .background(if (r.blocklisted || !enabled) Color.White.copy(alpha = 0.15f) else theme.colors.accent)
+                .background(if (active) palette.accentBadge else palette.tileSurface)
                 .clickable(enabled = enabled && r.hasLanguage(), onClick = onDownload)
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             style = theme.type.footnote.text,
             fontWeight = FontWeight.SemiBold,
-            color = Color.White,
+            color = if (active) palette.onFocus else palette.inkSecondary,
         )
     }
 }
@@ -1389,15 +1407,17 @@ private fun SubtitleResult(r: ScoredSubtitle, state: SubtitleSearch.Download?, o
 /** A fact of the playback in the panel: its label over its value. */
 @Composable
 private fun Fact(label: String, value: String) {
+    val palette = playerPalette
     Column {
-        Text(label, style = theme.type.footnote.text, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.6f))
-        Text(value, Modifier.padding(top = 2.dp), style = theme.type.callout.text, color = Color.White)
+        Text(label, style = theme.type.footnote.text, fontWeight = FontWeight.SemiBold, color = palette.inkMuted)
+        Text(value, Modifier.padding(top = 2.dp), style = theme.type.callout.text, color = palette.inkPrimary)
     }
 }
 
 /** An action in the panel's information: its icon and its name. */
 @Composable
 private fun PanelAction(icon: Int, label: String, onClick: () -> Unit) {
+    val palette = playerPalette
     Row(
         Modifier
             .fillMaxWidth()
@@ -1407,8 +1427,8 @@ private fun PanelAction(icon: Int, label: String, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MavioIcon(icon, size = 18.dp, tint = Color.White.copy(alpha = 0.7f))
-        Text(label, style = theme.type.callout.text, color = Color.White)
+        MavioIcon(icon, size = 18.dp, tint = palette.inkSecondary)
+        Text(label, style = theme.type.callout.text, color = palette.inkPrimary)
     }
 }
 
@@ -1479,6 +1499,7 @@ private fun pipParams(size: VideoSize, playing: Boolean): PictureInPictureParams
 /** A stream to pick in the panel: its name, its details below, and a check when it plays. */
 @Composable
 private fun Choice(checked: Boolean, label: Pair<String, String>, onClick: () -> Unit) {
+    val palette = playerPalette
     Row(
         Modifier
             .then(if (checked) LocalChosen.current else Modifier)
@@ -1490,15 +1511,15 @@ private fun Choice(checked: Boolean, label: Pair<String, String>, onClick: () ->
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(16.dp)) {
-            if (checked) MavioIcon(R.drawable.ic_check, size = 16.dp, tint = theme.colors.accent)
+            if (checked) MavioIcon(R.drawable.ic_check, size = 16.dp, tint = palette.accentBorder)
         }
         Column(Modifier.weight(1f)) {
-            Text(label.first, style = theme.type.callout.text, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label.first, style = theme.type.callout.text, color = if (checked) palette.inkPrimary else palette.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (label.second.isNotEmpty()) {
                 Text(
                     label.second,
                     style = theme.type.caption.text,
-                    color = Color.White.copy(alpha = 0.6f),
+                    color = palette.inkMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1603,7 +1624,7 @@ private fun SeekBar(positionMs: Long, durationMs: Long, playback: Playback, modi
                         }
                     }
                     .size(THUMB_SIZE)
-                    .background(Color.White, CircleShape),
+                    .background(playerPalette.scrubberThumb, CircleShape),
             )
             scrub?.let { ms ->
                 Box(
@@ -1633,6 +1654,7 @@ private val SUBTITLE_GAP = 8.dp
  */
 @Composable
 private fun SubtitleOffset(shift: SubtitleShift) {
+    val palette = playerPalette
     var ms by remember { mutableLongStateOf(shift.ms) }
     val set = { to: Long ->
         ms = to
@@ -1643,15 +1665,15 @@ private fun SubtitleOffset(shift: SubtitleShift) {
         Modifier.padding(start = 10.dp, top = 12.dp, bottom = 6.dp),
         style = theme.type.footnote.text,
         fontWeight = FontWeight.SemiBold,
-        color = Color.White.copy(alpha = 0.6f),
+        color = palette.inkMuted,
     )
     Row(Modifier.padding(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         OffsetButton(stringResource(R.string.player_offset_earlier)) { set(ms - 100) }
         Text(
             offsetText(ms),
             Modifier.widthIn(min = 64.dp),
-            style = theme.type.callout.text,
-            color = Color.White,
+            style = theme.type.callout.text.copy(fontFeatureSettings = "tnum"),
+            color = palette.inkPrimary,
             textAlign = TextAlign.Center,
         )
         OffsetButton(stringResource(R.string.player_offset_later)) { set(ms + 100) }
@@ -1665,6 +1687,7 @@ private fun SubtitleOffset(shift: SubtitleShift) {
  */
 @Composable
 private fun SubtitleLookChoices(track: SubtitleTrack?, look: SubtitleAppearance, restyle: (SubtitleAppearance) -> Unit) {
+    val palette = playerPalette
     PanelHeading(stringResource(R.string.subtitle_style_title))
     Row(Modifier.padding(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         OffsetButton(stringResource(R.string.subtitle_style_smaller), enabled = look.stepped(-1) != look.size) {
@@ -1673,8 +1696,8 @@ private fun SubtitleLookChoices(track: SubtitleTrack?, look: SubtitleAppearance,
         Text(
             "${Math.round(look.size * 100)}%",
             Modifier.widthIn(min = 64.dp),
-            style = theme.type.callout.text,
-            color = Color.White,
+            style = theme.type.callout.text.copy(fontFeatureSettings = "tnum"),
+            color = palette.inkPrimary,
             textAlign = TextAlign.Center,
         )
         OffsetButton(stringResource(R.string.subtitle_style_larger), enabled = look.stepped(1) != look.size) {
@@ -1712,7 +1735,7 @@ private fun SecondaryChoices(playback: Playback, primary: Int) {
             stringResource(R.string.player_secondary_bilingual),
             Modifier.padding(start = 10.dp, end = 10.dp, bottom = 6.dp),
             style = theme.type.footnote.text,
-            color = Color.White.copy(alpha = 0.6f),
+            color = playerPalette.inkMuted,
         )
     }
     Choice(playback.secondary < 0, stringResource(R.string.player_secondary_none) to "") { pick(-1) }
@@ -1734,24 +1757,25 @@ private fun PanelHeading(text: String) {
         Modifier.padding(start = 10.dp, top = 12.dp, bottom = 6.dp),
         style = theme.type.footnote.text,
         fontWeight = FontWeight.SemiBold,
-        color = Color.White.copy(alpha = 0.6f),
+        color = playerPalette.inkMuted,
     )
 }
 
 /** A button of the subtitle offset, as the speeds'. */
 @Composable
 private fun OffsetButton(label: String, enabled: Boolean = true, onClick: () -> Unit) {
+    val palette = playerPalette
     Text(
         label,
         Modifier
             .alpha(if (enabled) 1f else 0.4f)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.1f))
+            .background(palette.tileSurface)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         style = theme.type.footnote.text,
         fontWeight = FontWeight.SemiBold,
-        color = Color.White,
+        color = palette.inkPrimary,
     )
 }
 
@@ -1768,23 +1792,24 @@ private fun speedText(speed: Float): String = "${if (speed % 1f == 0f) speed.toI
 /** The speed button: the speed playing, as "1.5×", in a round button of the player. */
 @Composable
 private fun SpeedButton(speed: Float, label: String, active: Boolean, onClick: () -> Unit) {
+    val palette = playerPalette
     val portrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
     Box(
         Modifier
             .height(if (portrait) 38.dp else 44.dp)
             .widthIn(min = if (portrait) 38.dp else 44.dp)
             .clip(CircleShape)
-            .background(if (active) Color.White.copy(alpha = 0.15f) else Color.Transparent)
+            .background(if (active) palette.selectedSurface else Color.Transparent)
             .clickable(onClickLabel = label, onClick = onClick)
             .semantics { contentDescription = label }
             .padding(horizontal = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(speedText(speed), style = theme.type.callout.text, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1)
+        Text(speedText(speed), style = theme.type.callout.text.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.SemiBold, color = palette.inkPrimary, maxLines = 1)
     }
 }
 
-/** A round button of the player, its icon white. */
+/** A round button of the player. */
 @Composable
 private fun PlayerButton(
     @DrawableRes icon: Int,
@@ -1794,50 +1819,54 @@ private fun PlayerButton(
     active: Boolean = false,
     onClick: () -> Unit,
 ) {
+    val palette = playerPalette
     val portrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
     Box(
         Modifier
             .size(if (large) 48.dp else if (portrait) 38.dp else 44.dp)
             .clip(CircleShape)
-            .background(if (active) Color.White.copy(alpha = 0.15f) else Color.Transparent)
+            .background(if (active) palette.selectedSurface else Color.Transparent)
             .clickable(enabled = enabled, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        MavioIcon(icon, size = if (large) 30.dp else if (portrait) 22.dp else 24.dp, tint = Color.White, contentDescription = label)
+        MavioIcon(icon, size = if (large) 30.dp else if (portrait) 22.dp else 24.dp, tint = palette.inkPrimary, contentDescription = label)
     }
 }
 
 /** A button at the side of a phone's player, in dark glass: the lock and the screenshot. */
 @Composable
 private fun SideButton(@DrawableRes icon: Int, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val palette = playerPalette
     Box(
         modifier
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = 24.dp)
             .size(44.dp)
             .clip(CircleShape)
-            .background(Color(0x99171717))
+            .background(palette.glass.copy(alpha = 0.72f))
+            .border(1.dp, palette.glassBorder, CircleShape)
             .clickable(onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        MavioIcon(icon, size = 22.dp, tint = Color.White, contentDescription = label)
+        MavioIcon(icon, size = 22.dp, tint = palette.inkPrimary, contentDescription = label)
     }
 }
 
 /** Where playback resumed, as "Resumed from 00:47:12", and Play from Beginning. */
 @Composable
 private fun Resumed(atMs: Long, modifier: Modifier, onStart: () -> Unit) {
+    val palette = playerPalette
     Row(
         modifier
             .height(40.dp)
             .clip(CircleShape)
-            .background(Color(0xD9171717))
-            .border(1.dp, Color.White.copy(alpha = 0.1f), CircleShape)
+            .background(palette.glass)
+            .border(1.dp, palette.glassBorder, CircleShape)
             .padding(start = 16.dp, end = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(R.string.player_resumed_from, hms(atMs)), style = theme.type.footnote.text, color = Color.White.copy(alpha = 0.85f))
+        Text(stringResource(R.string.player_resumed_from, hms(atMs)), style = theme.type.footnote.text.copy(fontFeatureSettings = "tnum"), color = palette.inkSecondary)
         Text(
             stringResource(R.string.item_from_start),
             Modifier
@@ -1846,7 +1875,7 @@ private fun Resumed(atMs: Long, modifier: Modifier, onStart: () -> Unit) {
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             style = theme.type.footnote.text,
             fontWeight = FontWeight.SemiBold,
-            color = theme.colors.accent,
+            color = palette.accentBorder,
         )
     }
 }
@@ -1854,23 +1883,24 @@ private fun Resumed(atMs: Long, modifier: Modifier, onStart: () -> Unit) {
 /** Why the item could not play, and Back. */
 @Composable
 private fun Failure(message: String, onBack: () -> Unit) {
+    val palette = playerPalette
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.7f)), contentAlignment = Alignment.Center) {
         Column(
             Modifier.widthIn(max = 448.dp).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            MavioIcon(R.drawable.ic_error, size = 48.dp, tint = Color.White.copy(alpha = 0.7f))
-            Text(message, style = theme.type.body.text, color = Color.White)
+            MavioIcon(R.drawable.ic_error, size = 48.dp, tint = palette.inkSecondary)
+            Text(message, style = theme.type.body.text, color = palette.inkPrimary)
             Text(
                 stringResource(R.string.player_back),
                 Modifier
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color.White.copy(alpha = 0.15f))
+                    .background(palette.selectedSurface)
                     .clickable(onClick = onBack)
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 style = theme.type.headline.text,
-                color = Color.White,
+                color = palette.inkPrimary,
             )
         }
     }

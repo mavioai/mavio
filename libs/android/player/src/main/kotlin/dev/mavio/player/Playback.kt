@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.media3.common.C
+import androidx.media3.common.ColorInfo
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
@@ -166,4 +167,19 @@ fun chooseTracks(player: ExoPlayer, tracks: Tracks, info: PlaybackInfo, source: 
     }
     val built = params.build()
     if (built != player.trackSelectionParameters) player.trackSelectionParameters = built
+}
+
+/** Whether [tracks] has a selected HDR video track; null when no video track is reported yet. */
+@OptIn(UnstableApi::class)
+fun isHdrVideo(tracks: Tracks): Boolean? {
+    var sawVideo = false
+    for (group in tracks.groups) {
+        if (group.type != C.TRACK_TYPE_VIDEO || !group.isSelected) continue
+        for (i in 0 until group.length) {
+            if (!group.isTrackSelected(i)) continue
+            sawVideo = true
+            if (ColorInfo.isTransferHdr(group.getTrackFormat(i).colorInfo)) return true
+        }
+    }
+    return if (sawVideo) false else null
 }

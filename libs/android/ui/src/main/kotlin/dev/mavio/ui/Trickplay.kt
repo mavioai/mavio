@@ -2,6 +2,7 @@ package dev.mavio.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,12 +58,13 @@ fun chapterAt(chapters: List<Chapter>, ms: Long): String? =
  */
 @Composable
 fun ChapterTrack(fraction: Float, chapters: List<Float>, height: Dp, modifier: Modifier = Modifier) {
+    val palette = playerPalette
     // Drawn on a layer of its own, so that the gaps clear only the track.
     Canvas(modifier.height(height).graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)) {
         val radius = CornerRadius(size.height / 2)
-        drawRoundRect(Color.White.copy(alpha = 0.3f), cornerRadius = radius)
+        drawRoundRect(palette.trackBg, cornerRadius = radius)
         val played = fraction.coerceIn(0f, 1f) * size.width
-        if (played > 0f) clipRect(right = played) { drawRoundRect(Color.White, cornerRadius = radius) }
+        if (played > 0f) clipRect(right = played) { drawRoundRect(palette.trackPlayed, cornerRadius = radius) }
         val gap = 2.dp.toPx()
         chapters.filter { it > 0f && it < 1f }.forEach { at ->
             drawRect(Color.Black, Offset(at * size.width - gap / 2, 0f), Size(gap, size.height), blendMode = BlendMode.Clear)
@@ -76,10 +78,12 @@ fun ChapterTrack(fraction: Float, chapters: List<Float>, height: Dp, modifier: M
  */
 @Composable
 fun SeekPreview(sheets: Trickplay?, ms: Long, chapter: String?, time: String, width: Dp, style: TextStyle, modifier: Modifier = Modifier) {
+    val palette = playerPalette
     Column(
         modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(Color.Black.copy(alpha = 0.75f))
+            .background(palette.glass)
+            .border(1.dp, palette.glassBorder, RoundedCornerShape(8.dp))
             .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 6.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -88,9 +92,9 @@ fun SeekPreview(sheets: Trickplay?, ms: Long, chapter: String?, time: String, wi
         Text(
             listOfNotNull(chapter, time).joinToString(" · "),
             Modifier.width(width),
-            style = style,
+            style = style.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.Medium,
-            color = Color.White,
+            color = palette.inkPrimary,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

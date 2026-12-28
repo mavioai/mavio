@@ -56,7 +56,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -67,7 +66,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -86,7 +84,6 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -118,8 +115,6 @@ import androidx.core.net.toUri
 import androidx.core.util.Consumer
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.media3.common.C
-import androidx.media3.common.ColorInfo
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
@@ -173,6 +168,7 @@ import dev.mavio.player.UpNext
 import dev.mavio.player.chooseTracks
 import dev.mavio.player.createPlayer
 import dev.mavio.player.engineFor
+import dev.mavio.player.isHdrVideo
 import dev.mavio.player.itemExtras
 import dev.mavio.player.playing
 import dev.mavio.player.rememberBuffering
@@ -185,8 +181,10 @@ import dev.mavio.ui.AssistantPlayerEffect
 import dev.mavio.ui.Focusable
 import dev.mavio.ui.LocalAssistant
 import dev.mavio.ui.LocalFocusShake
+import dev.mavio.ui.LocalPlayerPalette
 import dev.mavio.ui.LocalPrefs
 import dev.mavio.ui.MavioIcon
+import dev.mavio.ui.PlayerPalette
 import dev.mavio.ui.Quality
 import dev.mavio.ui.R
 import dev.mavio.ui.TrickplayThumbnail
@@ -199,6 +197,7 @@ import dev.mavio.ui.languageName
 import dev.mavio.ui.groupChip
 import dev.mavio.ui.groupWaitingFor
 import dev.mavio.ui.minutesText
+import dev.mavio.ui.playerPalette
 import dev.mavio.ui.range
 import dev.mavio.ui.resolution
 import dev.mavio.ui.selectable
@@ -262,137 +261,6 @@ private val CARD_WIDTH = 300.dp
 
 /** Room kept beside an element focus moves to in a panel, beyond the scale focus gives it. */
 private val REVEAL_ROOM = 48.dp
-
-/**
- * Cinema-calibrated OSD palette for television playback.
- *
- * Pure `#FFFFFF` on a large dark-room television causes glare and local-dimming
- * blooming, and during HDR10/HLG/Dolby Vision playback Android TV maps SDR
- * white to high nit levels. Following ITU-R BT.2408 graphics-white guidance and
- * dark-room cinema player practice, [Sdr] caps foreground white around ~82%
- * sRGB (~63% linear light) and [Hdr] attenuates further to ~68% sRGB (~43%
- * linear light) while preserving >7.5:1 contrast over deeper scrims and glass.
- */
-@Immutable
-private data class PlayerPalette(
-    val inkPrimary: Color,
-    val inkSecondary: Color,
-    val inkMuted: Color,
-    val focusSurface: Color,
-    val onFocus: Color,
-    val rowFocusSurface: Color,
-    val rowFocusBorder: Color,
-    val selectedSurface: Color,
-    val selectedBorder: Color,
-    val tileSurface: Color,
-    val cardPlaceholder: Color,
-    val glass: Color,
-    val glassBorder: Color,
-    val scrimTop: Color,
-    val scrimMid: Color,
-    val scrimBottom: Color,
-    val trackBg: Color,
-    val trackBuffered: Color,
-    val trackPlayed: Color,
-    val scrubberThumb: Color,
-    val seekAccent: Color,
-    val accentBorder: Color,
-    val accentBadge: Color,
-    val ratingGold: Color,
-    val spinner: Color,
-    val focusBorder: Color,
-    val badgeFill: Color,
-    val badgeBorder: Color,
-    val textShadow: Shadow,
-) {
-    companion object {
-        val Sdr = PlayerPalette(
-            inkPrimary = Color(0xFFD0D0D6),
-            inkSecondary = Color(0xB8C4C4CC),
-            inkMuted = Color(0x88B4B4BC),
-            focusSurface = Color(0xFFC6C6CE),
-            onFocus = Color(0xFF101012),
-            rowFocusSurface = Color(0xFF28282E),
-            rowFocusBorder = Color(0xFFC6C6CE),
-            selectedSurface = Color(0x22D0D0D6),
-            selectedBorder = Color(0x28D0D0D6),
-            tileSurface = Color(0x10D0D0D6),
-            cardPlaceholder = Color(0x0CD0D0D6),
-            glass = Color(0xD9111114),
-            glassBorder = Color(0x14D0D0D6),
-            scrimTop = Color(0x6608080A),
-            scrimMid = Color(0x9908080A),
-            scrimBottom = Color(0xEA08080A),
-            trackBg = Color(0x28C4C4CC),
-            trackBuffered = Color(0x42C4C4CC),
-            trackPlayed = Color(0xFFBEBEC6),
-            scrubberThumb = Color(0xFFD2D2D8),
-            seekAccent = Color(0xB8E08B14),
-            accentBorder = Color(0xFFD48414),
-            accentBadge = Color(0xFFD48414),
-            ratingGold = Color(0xFFD4AD2B),
-            spinner = Color(0xB8C4C4CC),
-            focusBorder = Color(0xFFC6C6CE),
-            badgeFill = Color(0x14D0D0D6),
-            badgeBorder = Color(0x36C4C4CC),
-            textShadow = Shadow(color = Color(0x99000000), offset = Offset(0f, 2f), blurRadius = 8f),
-        )
-
-        val Hdr = PlayerPalette(
-            inkPrimary = Color(0xFFAEAEB6),
-            inkSecondary = Color(0xB0A2A2AA),
-            inkMuted = Color(0x8294949C),
-            focusSurface = Color(0xFFA2A2AA),
-            onFocus = Color(0xFF0D0D10),
-            rowFocusSurface = Color(0xFF222227),
-            rowFocusBorder = Color(0xFFA2A2AA),
-            selectedSurface = Color(0x20AEAEB6),
-            selectedBorder = Color(0x24AEAEB6),
-            tileSurface = Color(0x0EAEAEB6),
-            cardPlaceholder = Color(0x0AAEAEB6),
-            glass = Color(0xE20E0E11),
-            glassBorder = Color(0x14AEAEB6),
-            scrimTop = Color(0x70060608),
-            scrimMid = Color(0xA3060608),
-            scrimBottom = Color(0xEE060608),
-            trackBg = Color(0x24A2A2AA),
-            trackBuffered = Color(0x3CA2A2AA),
-            trackPlayed = Color(0xFF9C9CA4),
-            scrubberThumb = Color(0xFFB0B0B8),
-            seekAccent = Color(0x99BA7412),
-            accentBorder = Color(0xFFB06E12),
-            accentBadge = Color(0xFFB06E12),
-            ratingGold = Color(0xFFB49226),
-            spinner = Color(0xA6A2A2AA),
-            focusBorder = Color(0xFFA2A2AA),
-            badgeFill = Color(0x12AEAEB6),
-            badgeBorder = Color(0x30A2A2AA),
-            textShadow = Shadow(color = Color(0xAD000000), offset = Offset(0f, 2f), blurRadius = 10f),
-        )
-    }
-}
-
-/** The active cinema OSD palette of the player. */
-private val LocalPlayerPalette = staticCompositionLocalOf { PlayerPalette.Sdr }
-
-/** Shortcut to read the active player OSD palette. */
-private val playerPalette: PlayerPalette
-    @Composable get() = LocalPlayerPalette.current
-
-/** Whether [tracks] has a selected HDR video track; null when no video track is reported yet. */
-@OptIn(UnstableApi::class)
-private fun isHdrVideo(tracks: Tracks): Boolean? {
-    var sawVideo = false
-    for (group in tracks.groups) {
-        if (group.type != C.TRACK_TYPE_VIDEO || !group.isSelected) continue
-        for (i in 0 until group.length) {
-            if (!group.isTrackSelected(i)) continue
-            sawVideo = true
-            if (ColorInfo.isTransferHdr(group.getTrackFormat(i).colorInfo)) return true
-        }
-    }
-    return if (sawVideo) false else null
-}
 
 /** A playback the server started, with the engine that plays it. */
 private class Playback(val session: PlaybackSession, val info: PlaybackInfo, val details: Details?, val engine: PlayerEngine) {

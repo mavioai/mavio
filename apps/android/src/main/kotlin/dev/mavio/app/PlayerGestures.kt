@@ -47,6 +47,7 @@ import dev.mavio.ui.theme
 import androidx.media3.common.Player
 import dev.mavio.ui.MavioIcon
 import dev.mavio.ui.R
+import dev.mavio.ui.playerPalette
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
@@ -205,8 +206,9 @@ internal class SwipeLevels(private val context: Context, private val window: Win
 /** What a gesture sets, shown at the top of the player: its icon beside [content], in dark glass. */
 @Composable
 internal fun Indicator(@DrawableRes icon: Int, modifier: Modifier, content: @Composable RowScope.() -> Unit) {
+    val palette = playerPalette
     Glass(modifier) {
-        MavioIcon(icon, size = 18.dp, tint = Color.White)
+        MavioIcon(icon, size = 18.dp, tint = palette.inkPrimary)
         content()
     }
 }
@@ -214,14 +216,15 @@ internal fun Indicator(@DrawableRes icon: Int, modifier: Modifier, content: @Com
 /** What a gesture sets, shown at the top of the player in dark glass. */
 @Composable
 private fun Glass(modifier: Modifier, content: @Composable RowScope.() -> Unit) {
+    val palette = playerPalette
     Row(
         modifier
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(top = 56.dp)
             .height(40.dp)
             .clip(CircleShape)
-            .background(Color(0xD9171717))
-            .border(1.dp, Color.White.copy(alpha = 0.1f), CircleShape)
+            .background(palette.glass)
+            .border(1.dp, palette.glassBorder, CircleShape)
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -241,6 +244,7 @@ internal fun hms(ms: Long): String {
  */
 @Composable
 internal fun FastForwarding(modifier: Modifier, speed: Int = 3) {
+    val palette = playerPalette
     var lit by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -260,9 +264,9 @@ internal fun FastForwarding(modifier: Modifier, speed: Int = 3) {
                     lineTo(x, size.height)
                     close()
                 }
-                drawPath(path, Color.White.copy(alpha = if (i == lit) 1f else 0.35f))
+                drawPath(path, if (i == lit) palette.inkPrimary else palette.inkMuted)
             }
         }
-        Text(stringResource(R.string.player_fast_forwarding, speed.toString()), style = theme.type.callout.text, fontWeight = FontWeight.SemiBold, color = Color.White)
+        Text(stringResource(R.string.player_fast_forwarding, speed.toString()), style = theme.type.callout.text, fontWeight = FontWeight.SemiBold, color = palette.inkPrimary)
     }
 }
