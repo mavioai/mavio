@@ -133,6 +133,7 @@ const PAD_TOP = 64;
 const PAD_BOTTOM = 16;
 
 export function CometScrubber({
+  trackKey,
   positionMs,
   durationMs,
   bufferedRatio = 0,
@@ -149,6 +150,7 @@ export function CometScrubber({
   height = 16,
   ariaLabel = "Seek",
 }: {
+  trackKey?: string;
   positionMs: number;
   durationMs: number;
   bufferedRatio?: number;
@@ -171,6 +173,14 @@ export function CometScrubber({
   const [hoverFrac, setHoverFrac] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const [dragMs, setDragMs] = useState<number | null>(null);
+
+  // Cancel any in-progress drag preview cleanly when switching tracks.
+  useEffect(() => {
+    setDragging(false);
+    setDragMs(null);
+    onScrubPreview?.(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trackKey]);
 
   const effectiveMs = dragMs !== null ? dragMs : positionMs;
   const ratio = durationMs > 0 ? Math.max(0, Math.min(1, effectiveMs / durationMs)) : 0;
@@ -250,6 +260,9 @@ export function CometScrubber({
     let smoking =
       !reduced && stateRef.current.playing && !stateRef.current.loading && !stateRef.current.dragging ? 1 : 0;
     let smoothBass = 0;
+    let lastRatio = -1;
+    let lastBuffered = -1;
+    let lastLoading = stateRef.current.loading;
     const bins = new Uint8Array(new ArrayBuffer(64));
 
     const draw = (now: number) => {
@@ -279,15 +292,28 @@ export function CometScrubber({
       if (Math.abs(wantThick - thick) < 0.01) thick = wantThick;
       knob += (wantKnob - knob) * snappyK;
       if (Math.abs(wantKnob - knob) < 0.005) knob = wantKnob;
-      smoking += (wantSmoke - smoking) * smokeK;
-      if (Math.abs(wantSmoke - smoking) < 0.005) smoking = wantSmoke;
+      // Immediately clear comet flame when track starts loading so switching tracks snaps cleanly to 0:00.
+      if (st.loading && !lastLoading) {
+        smoking = 0;
+      } else {
+        smoking += (wantSmoke - smoking) * smokeK;
+        if (Math.abs(wantSmoke - smoking) < 0.005) smoking = wantSmoke;
+      }
 
-      // Throttle steady-state smoke frames to ~30fps when hover/knob animations are settled (mygo-music ui_player.go).
-      const animatingFast = Math.abs(wantThick - thick) > 0.01 || Math.abs(wantKnob - knob) > 0.005 || st.dragging;
+      // Throttle steady-state smoke frames to ~30fps, but paint immediately on any track/seek/buffer change.
+      const stateJumped =
+        Math.abs(st.ratio - lastRatio) > 0.0005 ||
+        Math.abs(st.bufferedRatio - lastBuffered) > 0.005 ||
+        st.loading !== lastLoading;
+      const animatingFast =
+        stateJumped || Math.abs(wantThick - thick) > 0.01 || Math.abs(wantKnob - knob) > 0.005 || st.dragging;
       if (!animatingFast && smoking > 0.01 && now - lastSmokePaint < 30) {
         return;
       }
       lastSmokePaint = now;
+      lastRatio = st.ratio;
+      lastBuffered = st.bufferedRatio;
+      lastLoading = st.loading;
 
       // Audio bass level smoothed with exact mygo-music barState (attack 18, release 6).
       let rawBass = 0;

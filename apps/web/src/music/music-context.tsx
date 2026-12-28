@@ -278,6 +278,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const playbackRef = useRef<Playback | null>(null);
   const recordedForTrackRef = useRef<string>("");
   const loadSeqRef = useRef(0);
+  const loadAbortRef = useRef<AbortController | null>(null);
+  const prefetchAbortRef = useRef<AbortController | null>(null);
   const browserBufRef = useRef(0);
   const serverBufRef = useRef(0);
   const stopProgressPollRef = useRef<(() => void) | null>(null);
@@ -312,8 +314,12 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         try {
           const r = await fetch(progUrl, { signal: ctrl.signal });
           if (!r.ok) return;
-          const data = (await r.json()) as { ratio?: number; done?: boolean };
+          const data = (await r.json()) as { ratio?: number; done?: boolean; failed?: boolean };
           if (stopped || seq !== loadSeqRef.current) return;
+          if (data.failed) {
+            stop();
+            return;
+          }
           const ratio = typeof data.ratio === "number" ? Math.max(0, Math.min(1, data.ratio)) : 0;
           if (ratio > serverBufRef.current) {
             serverBufRef.current = ratio;
@@ -377,6 +383,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
 
   useEffect(
     () => () => {
+      loadAbortRef.current?.abort();
+      prefetchAbortRef.current?.abort();
       stopProgressPoll();
       engine.dispose();
     },
@@ -417,7 +425,15 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const loadAndPlay = useCallback(
     async (srv: ServerEntry, track: Item, crossfade: number) => {
       const seq = ++loadSeqRef.current;
+      loadAbortRef.current?.abort();
+      prefetchAbortRef.current?.abort();
+      const ctrl = new AbortController();
+      loadAbortRef.current = ctrl;
       stopProgressPoll();
+      // Immediately freeze outgoing deck clock/buffer callbacks and silence old audio
+      // (unless a natural end-of-track crossfade is requested) so 0:00 never snaps back
+      // to the previous song's position while resolving/loading the new track.
+      engine.prepareTrackSwitch(crossfade > 0.1);
       browserBufRef.current = 0;
       serverBufRef.current = 0;
       setError(undefined);
@@ -458,16 +474,19 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
             res = prefetchRef.current.res;
             prefetchRef.current = null;
           } else {
-            res = await servers.client(MusicDiscoverService, srv).resolveOnlineTrack({
-              pluginId: meta.track.pluginId,
-              externalIdKey: meta.track.externalIdKey,
-              externalId: meta.track.externalId,
-              title: meta.track.title,
-              artist: meta.track.artist,
-              quality: qualityParam,
-            });
+            res = await servers.client(MusicDiscoverService, srv).resolveOnlineTrack(
+              {
+                pluginId: meta.track.pluginId,
+                externalIdKey: meta.track.externalIdKey,
+                externalId: meta.track.externalId,
+                title: meta.track.title,
+                artist: meta.track.artist,
+                quality: qualityParam,
+              },
+              { signal: ctrl.signal },
+            );
           }
-          if (seq !== loadSeqRef.current) return;
+          if (ctrl.signal.aborted || seq !== loadSeqRef.current) return;
           const updated: OnlineTrackMeta = {
             ...meta,
             lyrics: res.lyrics ?? meta.lyrics,
@@ -487,26 +506,29 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
               { capabilities: capabilities(undefined, audioQualityBitrate(prefs().music.audioQuality)) },
               () => ({ positionMs: clockStore.getSnapshot().positionMs, paused: !stateRef.current.playing }),
             );
-            if (seq !== loadSeqRef.current) {
+            if (ctrl.signal.aborted || seq !== loadSeqRef.current) {
               void pb.stop();
               return;
             }
             playbackRef.current = pb;
+            if (seq === loadSeqRef.current) setResolving(false);
             await engine.loadTrack(pb.url, { crossfadeSec: crossfade, autoplay: true });
             return;
           }
 
           const base = srv.url.replace(/\/+$/, "");
           const streamUrl = res.streamPath.startsWith("http") ? res.streamPath : `${base}${res.streamPath}`;
+          if (seq === loadSeqRef.current) setResolving(false);
           startProgressPoll(streamUrl, seq);
           await engine.loadTrack(streamUrl, {
             crossfadeSec: crossfade,
             autoplay: true,
           });
         } catch (err) {
-          if (seq === loadSeqRef.current) {
-            setError(err instanceof Error ? err.message : "Failed to resolve online track");
-          }
+          if (ctrl.signal.aborted || seq !== loadSeqRef.current) return;
+          clockStore.update({ buffering: false });
+          setPlaying(false);
+          setError(err instanceof Error ? err.message : "Failed to resolve online track");
         } finally {
           if (seq === loadSeqRef.current) setResolving(false);
         }
@@ -519,14 +541,14 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         const [itemRes, analysisRes] = await Promise.all([
           servers
             .client(ItemService, srv)
-            .getItem({ id: track.id })
+            .getItem({ id: track.id }, { signal: ctrl.signal })
             .catch(() => undefined),
           servers
             .client(MusicLibraryService, srv)
-            .getTrackAnalysis({ itemId: track.id })
+            .getTrackAnalysis({ itemId: track.id }, { signal: ctrl.signal })
             .catch(() => undefined),
         ]);
-        if (seq !== loadSeqRef.current) return;
+        if (ctrl.signal.aborted || seq !== loadSeqRef.current) return;
 
         const source = itemRes?.mediaSources?.[0];
         const cueStartSec = source?.cueStart ? durationMs(source.cueStart) / 1000 : 0;
@@ -540,7 +562,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           { mediaSourceId: source?.id, capabilities: capabilities(undefined, audioQualityBitrate(prefs().music.audioQuality)) },
           () => ({ positionMs: clockStore.getSnapshot().positionMs, paused: !stateRef.current.playing }),
         );
-        if (seq !== loadSeqRef.current) {
+        if (ctrl.signal.aborted || seq !== loadSeqRef.current) {
           void pb.stop();
           return;
         }
@@ -554,126 +576,135 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           autoplay: true,
         });
       } catch (err) {
-        if (seq === loadSeqRef.current) {
-          setError(err instanceof Error ? err.message : "Failed to start track");
-        }
+        if (ctrl.signal.aborted || seq !== loadSeqRef.current) return;
+        clockStore.update({ buffering: false });
+        setPlaying(false);
+        setError(err instanceof Error ? err.message : "Failed to start track");
       }
     },
     [clockStore, engine, servers, startProgressPoll, stopProgressPoll],
   );
 
   const jumpTo = useCallback(
-    (targetIdx: number) => {
+    (targetIdx: number, crossfade = 0) => {
       const st = stateRef.current;
       if (!st.server || targetIdx < 0 || targetIdx >= st.queue.length) return;
       setIndex(targetIdx);
       const track = st.queue[targetIdx]!;
       persistQueue(st.server, st.queue, targetIdx, st.shuffle, st.repeat, 0);
-      void loadAndPlay(st.server, track, st.crossfadeSec);
+      void loadAndPlay(st.server, track, crossfade);
     },
     [loadAndPlay, persistQueue],
   );
 
-  const next = useCallback(() => {
-    const st = stateRef.current;
-    if (!st.server || st.queue.length === 0) return;
-    if (st.repeat === RepeatMode.ONE) {
-      engine.seek(0);
-      void engine.play();
-      return;
-    }
-    let nextIdx = st.index + 1;
-    if (st.shuffle && st.queue.length > 1) {
-      nextIdx = Math.floor(Math.random() * st.queue.length);
-      if (nextIdx === st.index) nextIdx = (st.index + 1) % st.queue.length;
-    } else {
-      // Auto-skip consecutive tracks marked unavailable (with no local lossless copy).
-      while (nextIdx < st.queue.length) {
-        const cand = st.queue[nextIdx]!;
-        const meta = isOnlineTrackId(cand.id) ? onlineMetaRef.current[cand.id] : undefined;
-        if (meta?.track.unavailable && !meta.localItemId && !meta.track.localItemId) {
-          nextIdx++;
-          continue;
-        }
-        break;
+  const advance = useCallback(
+    (naturalEnd: boolean) => {
+      const st = stateRef.current;
+      if (!st.server || st.queue.length === 0) return;
+      if (st.repeat === RepeatMode.ONE) {
+        engine.seek(0);
+        clockStore.update({ positionMs: 0 });
+        void engine.play();
+        return;
       }
-    }
-    if (nextIdx >= st.queue.length) {
-      if (st.repeat === RepeatMode.ALL) nextIdx = 0;
-      else if (activeStationRef.current) {
-        const station = activeStationRef.current;
-        void servers
-          .client(MusicDiscoverService, st.server)
-          .getOnlineStationTracks({ pluginId: station.pluginId, stationId: station.stationId, language: "" })
-          .then((resp) => {
-            if (resp.tracks.length === 0) {
-              engine.pause();
-              return;
-            }
-            const items: Item[] = [];
-            const metaPatch: Record<string, OnlineTrackMeta> = {};
-            const seen = new Set(st.queue.map((t) => t.id));
-            for (const tr of resp.tracks) {
-              const item = onlineTrackToItem(tr);
-              if (seen.has(item.id)) continue;
-              items.push(item);
-              metaPatch[item.id] = { track: tr, liked: tr.liked, localItemId: tr.localItemId };
-            }
-            if (items.length === 0) {
-              engine.pause();
-              return;
-            }
-            onlineMetaRef.current = { ...onlineMetaRef.current, ...metaPatch };
-            setOnlineMeta((prev) => ({ ...prev, ...metaPatch }));
-            const nextQueue = [...st.queue, ...items];
-            const target = st.queue.length;
-            setQueue(nextQueue);
-            setIndex(target);
-            void loadAndPlay(st.server!, nextQueue[target]!, st.crossfadeSec);
-          })
-          .catch(() => engine.pause());
-        return;
-      } else if (prefs().music.autoplayRadio && st.queue[st.index] && !isOnlineTrackId(st.queue[st.index]!.id)) {
-        const seed = st.queue[st.index]!;
-        void servers
-          .client(MusicLibraryService, st.server)
-          .getSongRadio({ seedItemId: seed.id, limit: 15 })
-          .then((resp) => {
-            const seen = new Set(st.queue.map((t) => t.id));
-            const fresh = resp.tracks.filter((t) => !seen.has(t.id));
-            if (fresh.length === 0) {
-              engine.pause();
-              return;
-            }
-            const nextQueue = [...st.queue, ...fresh];
-            const target = st.queue.length;
-            setQueue(nextQueue);
-            setIndex(target);
-            persistQueue(st.server, nextQueue, target, st.shuffle, st.repeat, 0);
-            void loadAndPlay(st.server!, nextQueue[target]!, st.crossfadeSec);
-          })
-          .catch(() => engine.pause());
-        return;
+      let nextIdx = st.index + 1;
+      if (st.shuffle && st.queue.length > 1) {
+        nextIdx = Math.floor(Math.random() * st.queue.length);
+        if (nextIdx === st.index) nextIdx = (st.index + 1) % st.queue.length;
       } else {
-        engine.pause();
-        return;
+        // Auto-skip consecutive tracks marked unavailable (with no local lossless copy).
+        while (nextIdx < st.queue.length) {
+          const cand = st.queue[nextIdx]!;
+          const meta = isOnlineTrackId(cand.id) ? onlineMetaRef.current[cand.id] : undefined;
+          if (meta?.track.unavailable && !meta.localItemId && !meta.track.localItemId) {
+            nextIdx++;
+            continue;
+          }
+          break;
+        }
       }
-    }
-    jumpTo(nextIdx);
-  }, [engine, jumpTo, loadAndPlay, persistQueue, servers]);
+      const xfade = naturalEnd ? st.crossfadeSec : 0;
+      if (nextIdx >= st.queue.length) {
+        if (st.repeat === RepeatMode.ALL) nextIdx = 0;
+        else if (activeStationRef.current) {
+          const station = activeStationRef.current;
+          void servers
+            .client(MusicDiscoverService, st.server)
+            .getOnlineStationTracks({ pluginId: station.pluginId, stationId: station.stationId, language: "" })
+            .then((resp) => {
+              if (resp.tracks.length === 0) {
+                engine.pause();
+                return;
+              }
+              const items: Item[] = [];
+              const metaPatch: Record<string, OnlineTrackMeta> = {};
+              const seen = new Set(st.queue.map((t) => t.id));
+              for (const tr of resp.tracks) {
+                const item = onlineTrackToItem(tr);
+                if (seen.has(item.id)) continue;
+                items.push(item);
+                metaPatch[item.id] = { track: tr, liked: tr.liked, localItemId: tr.localItemId };
+              }
+              if (items.length === 0) {
+                engine.pause();
+                return;
+              }
+              onlineMetaRef.current = { ...onlineMetaRef.current, ...metaPatch };
+              setOnlineMeta((prev) => ({ ...prev, ...metaPatch }));
+              const nextQueue = [...st.queue, ...items];
+              const target = st.queue.length;
+              setQueue(nextQueue);
+              setIndex(target);
+              void loadAndPlay(st.server!, nextQueue[target]!, xfade);
+            })
+            .catch(() => engine.pause());
+          return;
+        } else if (prefs().music.autoplayRadio && st.queue[st.index] && !isOnlineTrackId(st.queue[st.index]!.id)) {
+          const seed = st.queue[st.index]!;
+          void servers
+            .client(MusicLibraryService, st.server)
+            .getSongRadio({ seedItemId: seed.id, limit: 15 })
+            .then((resp) => {
+              const seen = new Set(st.queue.map((t) => t.id));
+              const fresh = resp.tracks.filter((t) => !seen.has(t.id));
+              if (fresh.length === 0) {
+                engine.pause();
+                return;
+              }
+              const nextQueue = [...st.queue, ...fresh];
+              const target = st.queue.length;
+              setQueue(nextQueue);
+              setIndex(target);
+              persistQueue(st.server, nextQueue, target, st.shuffle, st.repeat, 0);
+              void loadAndPlay(st.server!, nextQueue[target]!, xfade);
+            })
+            .catch(() => engine.pause());
+          return;
+        } else {
+          engine.pause();
+          return;
+        }
+      }
+      jumpTo(nextIdx, xfade);
+    },
+    [clockStore, engine, jumpTo, loadAndPlay, persistQueue, servers],
+  );
+
+  const next = useCallback(() => advance(false), [advance]);
 
   const prev = useCallback(() => {
     const st = stateRef.current;
     if (!st.server || st.queue.length === 0) return;
     if (clockStore.getSnapshot().positionMs > 3000) {
       engine.seek(0);
+      clockStore.update({ positionMs: 0 });
       return;
     }
     const prevIdx = st.index > 0 ? st.index - 1 : st.repeat === RepeatMode.ALL ? st.queue.length - 1 : 0;
-    jumpTo(prevIdx);
+    jumpTo(prevIdx, 0);
   }, [clockStore, engine, jumpTo]);
 
-  handleEndedRef.current = next;
+  handleEndedRef.current = () => advance(true);
 
   const playTracks = useCallback(
     (srv: ServerEntry, tracks: Item[], startIndex = 0) => {
@@ -993,6 +1024,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const clearQueue = useCallback(() => {
+    loadAbortRef.current?.abort();
+    prefetchAbortRef.current?.abort();
     stopProgressPoll();
     browserBufRef.current = 0;
     serverBufRef.current = 0;
@@ -1016,7 +1049,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   // steadily (modeled on mygo-music/internal/player/ahead.go), so skipping or
   // advancing to the next track starts instantaneously from the warm buffer.
   useEffect(() => {
-    if (!playing || !server || queue.length <= 1 || shuffle || repeat === RepeatMode.ONE) return;
+    if (!playing || resolving || !server || queue.length <= 1 || shuffle || repeat === RepeatMode.ONE) return;
     let nextIdx = index + 1;
     while (nextIdx < queue.length) {
       const cand = queue[nextIdx]!;
@@ -1041,9 +1074,12 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
 
     let cancelled = false;
     let started = false;
+    let ctrl: AbortController | null = null;
     const triggerPrefetch = () => {
       if (cancelled || started) return;
       started = true;
+      ctrl = new AbortController();
+      prefetchAbortRef.current = ctrl;
       void servers
         .client(MusicDiscoverService, server)
         .resolveOnlineTrack(
@@ -1055,37 +1091,42 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
             artist: meta.track.artist,
             quality: qualityParam,
           },
-          { headers: { "X-Mavio-Prefetch": "1" } },
+          { headers: { "X-Mavio-Prefetch": "1" }, signal: ctrl.signal },
         )
         .then((res) => {
-          if (cancelled) return;
+          if (cancelled || ctrl?.signal.aborted) return;
           prefetchRef.current = { trackId: nextTrack.id, quality: qualityParam, res };
         })
         .catch(() => {});
     };
 
-    // Wait until the current track has a healthy buffer (>=60%) or 10s have
-    // elapsed so prefetching never competes with the current track's startup.
+    // Wait until the current track is actively playing with a healthy buffer (>=60%)
+    // or 10s have elapsed so prefetching never competes with the current track's startup.
+    const isHealthy = () => {
+      const snap = clockStore.getSnapshot();
+      return !snap.buffering && snap.bufferedRatio >= 0.6;
+    };
     const unsub = clockStore.subscribe(() => {
-      if (clockStore.getSnapshot().bufferedRatio >= 0.6) {
+      if (isHealthy()) {
         unsub();
         triggerPrefetch();
       }
     });
-    if (clockStore.getSnapshot().bufferedRatio >= 0.6) {
+    if (isHealthy()) {
       unsub();
       triggerPrefetch();
     }
     const timer = window.setTimeout(() => {
       unsub();
-      triggerPrefetch();
+      if (!clockStore.getSnapshot().buffering) triggerPrefetch();
     }, 10_000);
     return () => {
       cancelled = true;
+      ctrl?.abort();
       unsub();
       window.clearTimeout(timer);
     };
-  }, [clockStore, index, musicPrefs.audioQuality, playing, queue, repeat, server, shuffle, servers]);
+  }, [clockStore, index, musicPrefs.audioQuality, playing, queue, repeat, resolving, server, shuffle, servers]);
 
   // Pause background music if the user enters the video player screen.
   useEffect(() => {

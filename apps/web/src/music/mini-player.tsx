@@ -277,6 +277,7 @@ export function MiniPlayer() {
               </span>
               <div className="min-w-0 flex-1">
                 <CometScrubber
+                  trackKey={current.id}
                   positionMs={positionMs}
                   durationMs={durationMs}
                   bufferedRatio={bufferedRatio}

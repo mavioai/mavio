@@ -39,12 +39,19 @@ interface Deck {
   cueStartSec: number;
   cueEndSec: number;
   loudnessLufs?: number;
+  /** Generation token matching MusicAudioEngine.loadGen when this deck owns the active track. */
+  gen: number;
+  /** Last reported relative position (seconds) to detect active playback progress. */
+  lastPosSec: number;
+  /** Pending crossfade cleanup timer, cancelled whenever this deck is reused. */
+  fadeTimer?: number;
 }
 
 export class MusicAudioEngine {
   private ctx?: AudioContext;
   private decks: [Deck, Deck];
   private active = 0;
+  private loadGen = 0;
   private eqFilters: BiquadFilterNode[] = [];
   private masterGain?: GainNode;
   private analyser?: AnalyserNode;
@@ -62,13 +69,29 @@ export class MusicAudioEngine {
     this.decks = [this.createDeck(0), this.createDeck(1)];
   }
 
+  private isLiveDeck(idx: number, deck: Deck): boolean {
+    return this.active === idx && deck.gen === this.loadGen;
+  }
+
+  private clearFadeTimer(deck: Deck) {
+    if (deck.fadeTimer !== undefined) {
+      window.clearTimeout(deck.fadeTimer);
+      deck.fadeTimer = undefined;
+    }
+  }
+
   private emitBuffer(idx: number, deck: Deck, nextBuffering?: boolean) {
-    if (this.active !== idx) return;
+    if (!this.isLiveDeck(idx, deck)) return;
     if (nextBuffering !== undefined) this.buffering = nextBuffering;
     const el = deck.el;
     const cueStart = deck.cueStartSec;
     const cueEnd = deck.cueEndSec;
-    const dur = cueEnd > cueStart ? cueEnd - cueStart : Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
+    const dur =
+      cueEnd > cueStart
+        ? cueEnd - cueStart
+        : Number.isFinite(el.duration) && el.duration > 0
+          ? el.duration
+          : 0;
     let ratio = 0;
     if (dur > 0 && el.buffered.length > 0) {
       const cur = el.currentTime;
@@ -76,14 +99,16 @@ export class MusicAudioEngine {
       for (let i = 0; i < el.buffered.length; i++) {
         const s = el.buffered.start(i);
         const e = el.buffered.end(i);
+        // Only count the contiguous range covering the playhead; ignore far-ahead
+        // tail metadata probes (e.g. FLAC/MP4 seek table) so bufferedRatio never
+        // flashes to 100% before offset 0 has buffered.
         if (s <= cur + 0.5 && e > bestEnd) {
           bestEnd = e;
         }
       }
-      if (bestEnd === 0) {
-        bestEnd = el.buffered.end(el.buffered.length - 1);
+      if (bestEnd > cueStart) {
+        ratio = Math.max(0, Math.min(1, (bestEnd - cueStart) / dur));
       }
-      ratio = Math.max(0, Math.min(1, (bestEnd - cueStart) / dur));
     }
     this.callbacks.onBufferUpdate?.(ratio, this.buffering);
   }
@@ -91,7 +116,12 @@ export class MusicAudioEngine {
   private startTick() {
     if (this.tickTimer !== undefined || typeof window === "undefined") return;
     this.tickTimer = window.setInterval(() => {
-      const deck = this.decks[this.active]!;
+      const idx = this.active;
+      const deck = this.decks[idx]!;
+      if (!this.isLiveDeck(idx, deck)) {
+        this.stopTick();
+        return;
+      }
       const el = deck.el;
       if (el.paused) return;
       const cueStart = deck.cueStartSec;
@@ -105,7 +135,16 @@ export class MusicAudioEngine {
         return;
       }
       const relPos = Math.max(0, el.currentTime - cueStart);
-      const rawDur = cueEnd > cueStart ? cueEnd - cueStart : Number.isFinite(el.duration) ? el.duration : 0;
+      const rawDur =
+        cueEnd > cueStart
+          ? cueEnd - cueStart
+          : Number.isFinite(el.duration) && el.duration > 0
+            ? el.duration
+            : 0;
+      if (this.buffering && el.readyState >= 3 && relPos > deck.lastPosSec + 0.02) {
+        this.emitBuffer(idx, deck, false);
+      }
+      deck.lastPosSec = relPos;
       this.callbacks.onTimeUpdate(relPos * 1000, rawDur * 1000);
     }, 100);
   }
@@ -121,10 +160,10 @@ export class MusicAudioEngine {
     const el = new Audio();
     el.preload = "auto";
     el.crossOrigin = "anonymous";
-    const deck: Deck = { el, cueStartSec: 0, cueEndSec: 0 };
+    const deck: Deck = { el, cueStartSec: 0, cueEndSec: 0, gen: -1, lastPosSec: 0 };
 
     el.addEventListener("timeupdate", () => {
-      if (this.active !== idx) return;
+      if (!this.isLiveDeck(idx, deck)) return;
       const cueStart = deck.cueStartSec;
       const cueEnd = deck.cueEndSec;
       if (cueEnd > cueStart && el.currentTime >= cueEnd - 0.05) {
@@ -136,57 +175,93 @@ export class MusicAudioEngine {
         return;
       }
       const relPos = Math.max(0, el.currentTime - cueStart);
-      const rawDur = cueEnd > cueStart ? cueEnd - cueStart : Number.isFinite(el.duration) ? el.duration : 0;
+      const rawDur =
+        cueEnd > cueStart
+          ? cueEnd - cueStart
+          : Number.isFinite(el.duration) && el.duration > 0
+            ? el.duration
+            : 0;
+      const advancing = !el.paused && el.readyState >= 3 && relPos > deck.lastPosSec + 0.02;
+      deck.lastPosSec = relPos;
       this.callbacks.onTimeUpdate(relPos * 1000, rawDur * 1000);
-      this.emitBuffer(idx, deck, !el.paused && el.readyState >= 3 ? false : undefined);
+      this.emitBuffer(idx, deck, advancing ? false : undefined);
     });
 
     el.addEventListener("progress", () => this.emitBuffer(idx, deck));
-    el.addEventListener("loadedmetadata", () => this.emitBuffer(idx, deck));
+    el.addEventListener("loadedmetadata", () => {
+      if (!this.isLiveDeck(idx, deck)) return;
+      const cueStart = deck.cueStartSec;
+      const cueEnd = deck.cueEndSec;
+      const rawDur =
+        cueEnd > cueStart
+          ? cueEnd - cueStart
+          : Number.isFinite(el.duration) && el.duration > 0
+            ? el.duration
+            : 0;
+      if (rawDur > 0) {
+        this.callbacks.onTimeUpdate(Math.max(0, el.currentTime - cueStart) * 1000, rawDur * 1000);
+      }
+      this.emitBuffer(idx, deck);
+    });
     el.addEventListener("loadeddata", () => this.emitBuffer(idx, deck));
     el.addEventListener("seeked", () => {
+      if (!this.isLiveDeck(idx, deck)) return;
+      deck.lastPosSec = Math.max(0, el.currentTime - deck.cueStartSec);
       this.emitBuffer(idx, deck, el.readyState >= 3 ? false : undefined);
     });
-    el.addEventListener("canplay", () => this.emitBuffer(idx, deck, false));
-    el.addEventListener("canplaythrough", () => this.emitBuffer(idx, deck, false));
-    el.addEventListener("waiting", () => this.emitBuffer(idx, deck, true));
+    el.addEventListener("canplay", () => {
+      if (el.readyState >= 3) this.emitBuffer(idx, deck, false);
+    });
+    el.addEventListener("canplaythrough", () => {
+      if (el.readyState >= 3) this.emitBuffer(idx, deck, false);
+    });
+    el.addEventListener("waiting", () => {
+      if (!this.isLiveDeck(idx, deck)) return;
+      if (!el.paused && el.readyState < 3) {
+        this.emitBuffer(idx, deck, true);
+      }
+    });
+    // Chrome fires `stalled` routinely during normal HTTP Range streaming even while
+    // seconds of audio remain buffered ahead; only flag buffering if we actually lack
+    // the current frame (readyState < HAVE_CURRENT_DATA).
     el.addEventListener("stalled", () => {
-      if (!el.paused && el.readyState < 3) this.emitBuffer(idx, deck, true);
+      if (!this.isLiveDeck(idx, deck)) return;
+      if (!el.paused && el.readyState < 2) {
+        this.emitBuffer(idx, deck, true);
+      }
     });
 
     el.addEventListener("playing", () => {
-      if (this.active === idx) {
-        this.emitBuffer(idx, deck, false);
-        this.callbacks.onPlayState(true);
-        this.startTick();
-      }
+      if (!this.isLiveDeck(idx, deck)) return;
+      this.emitBuffer(idx, deck, false);
+      this.callbacks.onPlayState(true);
+      this.startTick();
     });
     el.addEventListener("play", () => {
-      if (this.active === idx) {
-        this.callbacks.onPlayState(true);
-        this.startTick();
-      }
+      if (!this.isLiveDeck(idx, deck)) return;
+      this.callbacks.onPlayState(true);
+      this.startTick();
     });
     el.addEventListener("pause", () => {
-      if (this.active === idx) {
-        this.emitBuffer(idx, deck, false);
-        this.callbacks.onPlayState(false);
-        this.stopTick();
-      }
+      if (!this.isLiveDeck(idx, deck)) return;
+      this.emitBuffer(idx, deck, false);
+      this.callbacks.onPlayState(false);
+      this.stopTick();
     });
     el.addEventListener("ended", () => {
-      if (this.active === idx && !this.endedGuard) {
+      if (!this.isLiveDeck(idx, deck)) return;
+      if (!this.endedGuard) {
         this.endedGuard = true;
         this.stopTick();
         this.callbacks.onEnded();
       }
     });
     el.addEventListener("error", () => {
-      if (this.active === idx) {
-        this.emitBuffer(idx, deck, false);
-        this.stopTick();
-        this.callbacks.onError(el.error?.message || "Audio playback failed");
-      }
+      if (!this.isLiveDeck(idx, deck)) return;
+      this.emitBuffer(idx, deck, false);
+      this.stopTick();
+      this.callbacks.onPlayState(false);
+      this.callbacks.onError(el.error?.message || "Audio playback failed");
     });
     return deck;
   }
@@ -244,7 +319,32 @@ export class MusicAudioEngine {
     return loudnessGainLinear(lufs, -14);
   }
 
+  /**
+   * Call synchronously the moment a track switch begins (before any async URL
+   * resolution). Invalidates the outgoing deck's generation so stale timeupdate /
+   * progress / buffering events can never overwrite the new track's clock at 0:00,
+   * and immediately silences the outgoing deck unless a natural crossfade is active.
+   */
+  prepareTrackSwitch(keepCrossfadeAudio = false) {
+    this.loadGen++;
+    this.stopTick();
+    this.endedGuard = false;
+    this.buffering = true;
+
+    for (let i = 0; i < this.decks.length; i++) {
+      const d = this.decks[i]!;
+      this.clearFadeTimer(d);
+      if (keepCrossfadeAudio && i === this.active && !d.el.paused && d.el.src !== "") {
+        // Outgoing deck stays audible until loadTrack ramps it down, but its gen is stale
+        // so it will never emit clock/buffer events.
+        continue;
+      }
+      d.el.pause();
+    }
+  }
+
   async loadTrack(url: string, opts: LoadTrackOptions = {}) {
+    const gen = ++this.loadGen;
     this.ensureAudioGraph();
     if (this.ctx?.state === "suspended") {
       try {
@@ -253,6 +353,7 @@ export class MusicAudioEngine {
         // Ignore autoplay resume errors; user gesture will resume.
       }
     }
+    if (gen !== this.loadGen) return;
 
     const crossfade = Math.max(0, Math.min(12, opts.crossfadeSec ?? 0));
     const prevIdx = this.active;
@@ -261,10 +362,19 @@ export class MusicAudioEngine {
     const nextIdx = useSwap ? (prevIdx === 0 ? 1 : 0) : prevIdx;
     const nextDeck = this.decks[nextIdx]!;
 
+    this.stopTick();
+    this.clearFadeTimer(nextDeck);
+    // Pause and detach before marking nextDeck live so pause/emptied events
+    // from the outgoing source can never fire under the new generation.
+    nextDeck.gen = -1;
+    nextDeck.el.pause();
+
     this.active = nextIdx;
     this.endedGuard = false;
     this.buffering = true;
-    this.callbacks.onBufferUpdate?.(0, true);
+
+    nextDeck.gen = gen;
+    nextDeck.lastPosSec = 0;
     nextDeck.cueStartSec = Math.max(0, opts.cueStartSec ?? 0);
     nextDeck.cueEndSec = Math.max(0, opts.cueEndSec ?? 0);
     nextDeck.loudnessLufs = opts.loudnessLufs;
@@ -272,11 +382,13 @@ export class MusicAudioEngine {
     const targetGain = this.targetGain(opts.loudnessLufs);
 
     if (useSwap && this.ctx && prevDeck.gain && nextDeck.gain) {
+      this.clearFadeTimer(prevDeck);
       const now = this.ctx.currentTime;
       prevDeck.gain.gain.cancelScheduledValues(now);
       prevDeck.gain.gain.setValueAtTime(prevDeck.gain.gain.value, now);
       prevDeck.gain.gain.linearRampToValueAtTime(0, now + crossfade);
-      setTimeout(() => {
+      prevDeck.fadeTimer = window.setTimeout(() => {
+        prevDeck.fadeTimer = undefined;
         if (this.active !== prevIdx) {
           prevDeck.el.pause();
           prevDeck.el.removeAttribute("src");
@@ -288,8 +400,11 @@ export class MusicAudioEngine {
       nextDeck.gain.gain.setValueAtTime(0.001, now);
       nextDeck.gain.gain.linearRampToValueAtTime(targetGain, now + crossfade);
     } else {
-      if (prevIdx !== nextIdx) {
-        prevDeck.el.pause();
+      for (let i = 0; i < this.decks.length; i++) {
+        if (i !== nextIdx) {
+          this.clearFadeTimer(this.decks[i]!);
+          this.decks[i]!.el.pause();
+        }
       }
       if (this.ctx && nextDeck.gain) {
         const now = this.ctx.currentTime;
@@ -300,10 +415,15 @@ export class MusicAudioEngine {
       }
     }
 
+    // Reset the media element cleanly so stale buffered ranges and currentTime never bleed through.
     nextDeck.el.src = url;
+    nextDeck.el.load();
+    this.callbacks.onBufferUpdate?.(0, true);
+
     const seekSec = nextDeck.cueStartSec + Math.max(0, opts.startAtSec ?? 0);
     if (seekSec > 0) {
       const applySeek = () => {
+        if (!this.isLiveDeck(nextIdx, nextDeck)) return;
         nextDeck.el.currentTime = seekSec;
       };
       if (nextDeck.el.readyState >= 1) applySeek();
@@ -314,6 +434,9 @@ export class MusicAudioEngine {
       try {
         await nextDeck.el.play();
       } catch (err) {
+        // Ignore superseded loads or AbortError from rapid track skipping.
+        if (gen !== this.loadGen) return;
+        if (err instanceof DOMException && err.name === "AbortError") return;
         this.callbacks.onPlayState(false);
         this.callbacks.onError(err instanceof Error ? err.message : "Unable to start playback");
       }
@@ -331,7 +454,12 @@ export class MusicAudioEngine {
     }
     const deck = this.decks[this.active]!;
     if (deck.el.src) {
-      await deck.el.play();
+      try {
+        await deck.el.play();
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        throw err;
+      }
     }
   }
 
@@ -340,8 +468,12 @@ export class MusicAudioEngine {
   }
 
   stop() {
+    this.loadGen++;
     this.stopTick();
     for (const d of this.decks) {
+      this.clearFadeTimer(d);
+      d.gen = -1;
+      d.lastPosSec = 0;
       d.el.pause();
       d.el.removeAttribute("src");
       d.el.load();
@@ -356,6 +488,7 @@ export class MusicAudioEngine {
     const deck = this.decks[this.active]!;
     const abs = deck.cueStartSec + Math.max(0, relSec);
     if (Number.isFinite(abs)) {
+      deck.lastPosSec = Math.max(0, relSec);
       deck.el.currentTime = abs;
     }
   }

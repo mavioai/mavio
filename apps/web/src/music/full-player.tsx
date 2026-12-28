@@ -400,6 +400,7 @@ export function FullPlayer() {
           {/* Slim Stage/Wall Footer Bar (mygo-music stageBar) */}
           <div className="mx-auto flex w-full max-w-[1280px] shrink-0 flex-col gap-2.5 px-6 pb-7 sm:px-14">
             <CometScrubber
+              trackKey={current.id}
               positionMs={positionMs}
               durationMs={durationMs}
               bufferedRatio={bufferedRatio}
@@ -728,6 +729,7 @@ export function FullPlayer() {
 
             {/* Comet Scrubber */}
             <CometScrubber
+              trackKey={current.id}
               positionMs={positionMs}
               durationMs={durationMs}
               bufferedRatio={bufferedRatio}
