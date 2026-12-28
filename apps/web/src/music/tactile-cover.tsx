@@ -195,8 +195,8 @@ export function TactileCover({
           tint={tint}
         />
       ) : (
-        <div className="relative size-full overflow-hidden rounded-2xl shadow-[0_30px_60px_-12px_rgba(0,0,0,0.58)] ring-1 ring-white/12">
-          <Artwork src={coverUrl} alt={title} icon="music" className="size-full rounded-2xl" />
+        <div className="relative size-full overflow-hidden rounded-[14px] shadow-[0_30px_60px_-12px_rgba(0,0,0,0.58)]">
+          <Artwork key={coverUrl ?? trackKey} src={coverUrl} alt={title} icon="music" className="size-full rounded-[14px]" />
           {/* Specular pointer glare following the cursor */}
           <div
             aria-hidden

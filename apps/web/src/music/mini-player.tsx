@@ -82,7 +82,8 @@ export function MiniPlayer() {
   const canLike = isOnline && !!platformOf(meta?.track.pluginId)?.supportsLikeTrack;
   const coverUrl = coverUrlFor(current, 160);
   const artistText = (current.artists.length ? current.artists : current.albumArtists).join(", ");
-  const accent = current.palette?.accent || "#f0412f";
+  // Matching mygo-music ui_player.go line 592: bottom bar comet smoke uses the app accent color.
+  const accent = "var(--mavio-color-accent)";
   const queueOpen = drawerTab === "queue";
 
   // Confine the player bar strictly to the content column beside the sidebar.
@@ -167,7 +168,7 @@ export function MiniPlayer() {
               className="group flex min-w-0 shrink cursor-pointer items-center gap-3 rounded-lg py-1 pr-1.5 text-left"
             >
               <div className="relative size-[46px] shrink-0 overflow-hidden rounded-[8px] bg-fill shadow-[0_2px_10px_rgba(0,0,0,0.2)] transition-transform duration-200 group-hover:scale-[1.03]">
-                <Artwork src={coverUrl} alt={current.name} icon="music" className="size-[46px] rounded-[8px]" />
+                <Artwork key={coverUrl ?? current.id} src={coverUrl} alt={current.name} icon="music" className="size-[46px] rounded-[8px]" />
                 <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" className="size-4">
                     <path d="M5 12.5 10 7.5l5 5" strokeLinecap="round" strokeLinejoin="round" />

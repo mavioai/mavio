@@ -172,7 +172,8 @@ export function FullPlayer() {
   const canLikeComment = isOnline && !!platCaps?.supportsLikeComment;
 
   const coverUrl = current ? coverUrlFor(current, 800) : undefined;
-  const tint = useCoverTint(coverUrl, current?.palette?.dominant, current?.id ?? "mavio");
+  const tintCoverUrl = current ? coverUrlFor(current, 160) : undefined;
+  const tint = useCoverTint(server?.url, tintCoverUrl, current?.palette?.dominant);
   const accent = luminousAccent(tint);
   const smokeRgb = mixRgb(accent, { r: 255, g: 255, b: 255 }, 0.35);
 

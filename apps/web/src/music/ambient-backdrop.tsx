@@ -1,5 +1,5 @@
 // Cover-driven ambient backdrop with WebGL billowing fog shader and bass-reactive dust specks,
-// adapted from mygo-music/internal/app/backdrop.go.
+// faithfully ported from mygo-music/internal/app/artwork.go (dominantColor) and backdrop.go.
 import { useEffect, useRef, useState } from "react";
 
 import type { MusicAudioEngine } from "./audio-engine.ts";
@@ -71,7 +71,7 @@ export function rgbCss(c: RGB, alpha = 1): string {
   return alpha >= 1 ? `rgb(${c.r}, ${c.g}, ${c.b})` : `rgba(${c.r}, ${c.g}, ${c.b}, ${alpha})`;
 }
 
-/** Depth-normalized top & bottom backdrop shades so white typography always reads cleanly. */
+/** Exact port of mygo-music/internal/app/backdrop.go backdropColors. */
 export function backdropColors(tint: RGB): { top: RGB; foot: RGB } {
   const [h, rawS] = rgbToHsv(tint);
   const s = rawS > 0.12 ? Math.min(Math.max(rawS * 1.3, 0.45), 0.66) : rawS;
@@ -81,13 +81,13 @@ export function backdropColors(tint: RGB): { top: RGB; foot: RGB } {
   };
 }
 
-/** Deep base & bright cloud hues for the billowing fog shader. */
+/** Exact port of mygo-music/internal/app/backdrop.go fogColors. */
 export function fogColors(tint: RGB): { deep: RGB; fog: RGB } {
   const [h, rawS] = rgbToHsv(tint);
   const s = rawS > 0.12 ? Math.min(Math.max(rawS * 1.3, 0.6), 0.85) : rawS;
   return {
-    deep: hsvToRgb(h, s, 0.28),
-    fog: hsvToRgb(h, s * 0.62, 0.72),
+    deep: hsvToRgb(h, s, 0.3),
+    fog: hsvToRgb(h, s * 0.6, 0.72),
   };
 }
 
@@ -96,27 +96,84 @@ export function luminousAccent(tint: RGB): RGB {
   return mixRgb(tint, { r: 255, g: 255, b: 255 }, 0.45);
 }
 
-function deterministicTint(seed: string): RGB {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) {
-    h ^= seed.charCodeAt(i);
-    h = Math.imul(h, 16777619);
+/**
+ * Exact 18-hue-bucket dominantColor algorithm from mygo-music/internal/app/artwork.go:
+ * finds the most vivid hue that covers much of the cover, weighted by s*s*v.
+ */
+function dominantColorFromPixels(data: Uint8ClampedArray): RGB {
+  const buckets = 18;
+  const weight = new Float64Array(buckets);
+  const sumR = new Float64Array(buckets);
+  const sumG = new Float64Array(buckets);
+  const sumB = new Float64Array(buckets);
+  let grayR = 0;
+  let grayG = 0;
+  let grayB = 0;
+
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i]! / 255;
+    const g = data[i + 1]! / 255;
+    const b = data[i + 2]! / 255;
+    grayR += r;
+    grayG += g;
+    grayB += b;
+    const [h, s, v] = rgbToHsv({ r: data[i]!, g: data[i + 1]!, b: data[i + 2]! });
+    if (s < 0.15 || v < 0.15) continue;
+    const w = s * s * v;
+    const k = Math.floor((h / 360) * buckets) % buckets;
+    weight[k] = weight[k]! + w;
+    sumR[k] = sumR[k]! + r * w;
+    sumG[k] = sumG[k]! + g * w;
+    sumB[k] = sumB[k]! + b * w;
   }
-  const hue = Math.abs(h) % 360;
-  return hsvToRgb(hue, 0.56, 0.64);
+
+  let best = 0;
+  for (let k = 1; k < buckets; k++) {
+    if (weight[k]! > weight[best]!) best = k;
+  }
+  if (weight[best]! < 2) {
+    const n = Math.max(1, data.length / 4);
+    return {
+      r: Math.round((grayR / n) * 255),
+      g: Math.round((grayG / n) * 255),
+      b: Math.round((grayB / n) * 255),
+    };
+  }
+  const w = weight[best]!;
+  return {
+    r: Math.round((sumR[best]! / w) * 255),
+    g: Math.round((sumG[best]! / w) * 255),
+    b: Math.round((sumB[best]! / w) * 255),
+  };
+}
+
+function isSameOriginUrl(raw: string): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return new URL(raw, window.location.href).origin === window.location.origin;
+  } catch {
+    return false;
+  }
 }
 
 const tintCache = new Map<string, RGB>();
 
 /**
- * Extracts a cover-driven tint RGB color. Prefers server palette dominant color,
- * otherwise samples the loaded cover image via an offscreen canvas (with CORS),
- * falling back to a rich deterministic hue keyed by track/cover.
+ * Extracts the cover's real dominant color using mygo-music's 18-hue-bucket algorithm.
+ * - Local/same-origin covers decode directly on a 24×24 offscreen canvas.
+ * - Cross-origin online covers (QQ Music, NetEase, YouTube, Apple Music) query the
+ *   server's cached `/music/cover-tint` endpoint so third-party CDN CORS headers never
+ *   force a random fallback color.
+ * - Keeps the previous tint while the next track's cover loads so backdrops crossfade smoothly.
  */
-export function useCoverTint(coverUrl: string | undefined, dominantHex: string | undefined, seedKey: string): RGB {
+export function useCoverTint(
+  serverUrl: string | undefined,
+  coverUrl: string | undefined,
+  dominantHex: string | undefined,
+): RGB {
   const parsed = parseHexColor(dominantHex);
   const [tint, setTint] = useState<RGB>(
-    () => parsed ?? (coverUrl ? tintCache.get(coverUrl) : undefined) ?? deterministicTint(seedKey || "mavio"),
+    () => parsed ?? (coverUrl ? tintCache.get(coverUrl) : undefined) ?? DEFAULT_TINT,
   );
 
   useEffect(() => {
@@ -124,70 +181,60 @@ export function useCoverTint(coverUrl: string | undefined, dominantHex: string |
       setTint(parsed);
       return;
     }
-    if (!coverUrl) {
-      setTint(deterministicTint(seedKey || "mavio"));
-      return;
-    }
+    if (!coverUrl) return;
     const cached = tintCache.get(coverUrl);
     if (cached) {
       setTint(cached);
       return;
     }
-    // Keep previous tint while loading (mygo-music: never flash gray between tracks),
-    // or seed immediately if no tint yet.
+
     let cancelled = false;
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      if (cancelled) return;
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = 24;
-        canvas.height = 24;
-        const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        if (!ctx) return;
-        ctx.drawImage(img, 0, 0, 24, 24);
-        const data = ctx.getImageData(0, 0, 24, 24).data;
-        let rSum = 0;
-        let gSum = 0;
-        let bSum = 0;
-        let wSum = 0;
-        for (let i = 0; i < data.length; i += 4) {
-          const r = data[i]!;
-          const g = data[i + 1]!;
-          const b = data[i + 2]!;
-          const [, s, v] = rgbToHsv({ r, g, b });
-          // Prefer vibrant mid-tones over near-black or near-white corners.
-          const weight = (0.15 + s * 1.4) * (v > 0.08 && v < 0.95 ? 1 : 0.2);
-          rSum += r * weight;
-          gSum += g * weight;
-          bSum += b * weight;
-          wSum += weight;
+    const controller = new AbortController();
+
+    if (isSameOriginUrl(coverUrl)) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        if (cancelled) return;
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = 24;
+          canvas.height = 24;
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          if (!ctx) return;
+          ctx.drawImage(img, 0, 0, 24, 24);
+          const picked = dominantColorFromPixels(ctx.getImageData(0, 0, 24, 24).data);
+          tintCache.set(coverUrl, picked);
+          setTint(picked);
+        } catch {
+          // Keep current tint if canvas read fails.
         }
-        if (wSum > 0) {
+      };
+      img.src = coverUrl;
+    } else if (serverUrl) {
+      const endpoint = `${serverUrl.replace(/\/$/, "")}/music/cover-tint?url=${encodeURIComponent(coverUrl)}`;
+      void fetch(endpoint, { signal: controller.signal })
+        .then((res) => (res.ok ? (res.json() as Promise<RGB>) : null))
+        .then((rgb) => {
+          if (cancelled || !rgb || typeof rgb.r !== "number") return;
           const picked: RGB = {
-            r: Math.round(rSum / wSum),
-            g: Math.round(gSum / wSum),
-            b: Math.round(bSum / wSum),
+            r: Math.max(0, Math.min(255, Math.round(rgb.r))),
+            g: Math.max(0, Math.min(255, Math.round(rgb.g))),
+            b: Math.max(0, Math.min(255, Math.round(rgb.b))),
           };
           tintCache.set(coverUrl, picked);
           setTint(picked);
-        }
-      } catch {
-        // Cross-origin image without ACAO header: use deterministic warm hue from URL.
-        const fallback = deterministicTint(coverUrl);
-        tintCache.set(coverUrl, fallback);
-        setTint(fallback);
-      }
-    };
-    img.onerror = () => {
-      if (!cancelled) setTint(deterministicTint(seedKey || coverUrl));
-    };
-    img.src = coverUrl;
+        })
+        .catch(() => {
+          // Ignore aborted / offline requests; keep previous tint cleanly.
+        });
+    }
+
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, [coverUrl, dominantHex, parsed?.r, parsed?.g, parsed?.b, seedKey]);
+  }, [serverUrl, coverUrl, parsed?.r, parsed?.g, parsed?.b]);
 
   return tint ?? DEFAULT_TINT;
 }
@@ -199,7 +246,7 @@ void main() {
 }
 `;
 
-// Faithful WebGL port of mygo-music/internal/app/backdrop.go fogSource.
+// Exact WebGL port of mygo-music/internal/app/backdrop.go fogSource (5-octave fbm).
 const FRAG_SRC = `
 precision mediump float;
 uniform vec2 u_res;
@@ -226,7 +273,7 @@ float noise(vec2 p) {
 float fbm(vec2 p) {
   float v = 0.0;
   float amp = 0.5;
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 5; i++) {
     v += amp * noise(p);
     p = p * 2.03 + vec2(1.7, 9.2);
     amp *= 0.5;
@@ -283,7 +330,6 @@ export function AmbientBackdrop({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [webglFailed, setWebglFailed] = useState(false);
 
-  // Smoothly interpolate deep/fog colors across track changes inside the render loop.
   const targetRef = useRef({ tint, playing, fog });
   targetRef.current = { tint, playing, fog };
 
@@ -349,9 +395,9 @@ export function AmbientBackdrop({
     const bins = new Uint8Array(new ArrayBuffer(64));
 
     const resize = () => {
-      // Paint at 1/5 resolution for silky-smooth blurred clouds with minimal GPU contention.
-      const w = Math.max(128, Math.round(window.innerWidth / 5));
-      const h = Math.max(72, Math.round(window.innerHeight / 5));
+      // Exact div = 3 resolution from mygo-music/internal/app/backdrop.go.
+      const w = Math.max(160, Math.round(window.innerWidth / 3));
+      const h = Math.max(90, Math.round(window.innerHeight / 3));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -380,10 +426,13 @@ export function AmbientBackdrop({
         for (let i = 0; i < 6; i++) rawBass += (bins[i] ?? 0) / 255;
         rawBass /= 6;
       }
-      smoothBass += (rawBass - smoothBass) * Math.min(1, 8 * dt);
+      // Exact barState attack (18) / release (6) smoothing from ui_kit.go.
+      const k = rawBass > smoothBass ? 18 : 6;
+      smoothBass += (rawBass - smoothBass) * Math.min(1, k * dt);
 
       const want = fogColors(tRgb);
-      const ease = Math.min(1, dt * 2.8);
+      // 700ms ease matching backdropFade.
+      const ease = Math.min(1, dt * 4.2);
       curDeep = [
         curDeep[0]! + (want.deep.r / 255 - curDeep[0]!) * ease,
         curDeep[1]! + (want.deep.g / 255 - curDeep[1]!) * ease,
@@ -421,27 +470,29 @@ export function AmbientBackdrop({
       {fog && !webglFailed ? (
         <canvas ref={canvasRef} className="size-full object-cover" />
       ) : (
-        <div
-          className="size-full transition-[background] duration-700"
-          style={{
-            background: `linear-gradient(180deg, ${rgbCss(top)} 0%, ${rgbCss(foot)} 100%)`,
-          }}
-        />
+        <>
+          <div
+            className="size-full transition-[background] duration-700"
+            style={{
+              background: `linear-gradient(180deg, ${rgbCss(top)} 0%, ${rgbCss(foot)} 100%)`,
+            }}
+          />
+          {coverUrl && (
+            <img
+              src={coverUrl}
+              alt=""
+              className="absolute inset-0 size-full scale-125 object-cover opacity-10 blur-3xl saturate-150 transition-opacity duration-700"
+            />
+          )}
+          {/* Matches drawBackdrop still-mode foot shading (0 at 0.55 -> 0.18 at 1.0) */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background: "linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.18) 100%)",
+            }}
+          />
+        </>
       )}
-      {coverUrl && (!fog || webglFailed) && (
-        <img
-          src={coverUrl}
-          alt=""
-          className="absolute inset-0 size-full scale-125 object-cover opacity-15 blur-3xl saturate-125 transition-opacity duration-700"
-        />
-      )}
-      {/* Darker vignette toward the foot so controls read crisply */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background: "linear-gradient(180deg, rgba(0,0,0,0.06) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.26) 100%)",
-        }}
-      />
     </div>
   );
 }

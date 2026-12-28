@@ -1,6 +1,13 @@
-// Comet progress scrubber with bass-reactive glowing playhead, rising smoke wisps,
-// hover/drag timestamp preview, plus AppKit-style vertical Volume Popover and slim horizontal slider,
-// faithfully crafted after mygo-music/internal/app/ui_player.go.
+// Exact canvas port of mygo-music/internal/app/ui_player.go scrubber + drawSmoke
+// + AppKit-style vertical Volume Popover + slim horizontal volume slider.
+//
+// Draws all 6 scrubber layers in exact mygo-music paint order on one high-DPI canvas:
+//   1. Track capsule (smoothly animated 4px -> 6px on hover/drag)
+//   2. Buffered/downloaded progress band
+//   3. Played streak (solid fill paused/dragging, or luminous comet gradient streak playing)
+//   4. 24 rising curling bass-reactive smoke/flame wisps (1.4s life, mygo-music drawSmoke)
+//   5. Playhead fireball glow (9 + 8*bass) + white-hot core (th * (1 + 0.25*bass))
+//   6. Hover/drag circular knob (smoothly animated 0 -> 12px with 0 1px 3px rgba(0,0,0,0.3) shadow)
 import { formatTrackTime } from "@mavio/client-ts";
 import { useEffect, useRef, useState } from "react";
 
@@ -8,13 +15,122 @@ import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import type { MusicAudioEngine } from "./audio-engine.ts";
 
+interface RGBA {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+}
+
+const WHITE: RGBA = { r: 255, g: 255, b: 255, a: 1 };
+
 function lineRandom(seed: number, offset: number): number {
   const x = Math.sin(seed + offset) * 10000;
   return x - Math.floor(x);
 }
 
-const SMOKE_LIFE = 1.4;
-const SMOKE_WISPS = 24;
+function mixRgba(a: RGBA, b: RGBA, tVal: number): RGBA {
+  const k = Math.max(0, Math.min(1, tVal));
+  return {
+    r: a.r + (b.r - a.r) * k,
+    g: a.g + (b.g - a.g) * k,
+    b: a.b + (b.b - a.b) * k,
+    a: a.a + (b.a - a.a) * k,
+  };
+}
+
+function rgbaStr(c: RGBA, alphaScale = 1): string {
+  const a = Math.max(0, Math.min(1, c.a * alphaScale));
+  return `rgba(${Math.round(c.r)},${Math.round(c.g)},${Math.round(c.b)},${a.toFixed(4)})`;
+}
+
+// Resolve any CSS color string (including var(--...), color-mix(...), hex, rgba)
+// into exact [r, g, b, a] using the browser's own color resolver on a 1×1 canvas.
+let probeCtx: CanvasRenderingContext2D | null = null;
+function resolveCssColor(css: string, host: HTMLElement | null): RGBA {
+  if (typeof document === "undefined") return { r: 255, g: 255, b: 255, a: 0.8 };
+  let resolved = css;
+  if (host && (css.includes("var(") || css.includes("color-mix("))) {
+    const tmp = document.createElement("span");
+    tmp.style.display = "none";
+    tmp.style.color = css;
+    host.appendChild(tmp);
+    resolved = getComputedStyle(tmp).color || css;
+    tmp.remove();
+  }
+  if (!probeCtx) {
+    const c = document.createElement("canvas");
+    c.width = 1;
+    c.height = 1;
+    probeCtx = c.getContext("2d", { willReadFrequently: true });
+  }
+  if (!probeCtx) return { r: 255, g: 255, b: 255, a: 0.8 };
+  probeCtx.clearRect(0, 0, 1, 1);
+  probeCtx.fillStyle = "rgba(0,0,0,0)";
+  probeCtx.fillStyle = resolved;
+  probeCtx.fillRect(0, 0, 1, 1);
+  const d = probeCtx.getImageData(0, 0, 1, 1).data;
+  return { r: d[0]!, g: d[1]!, b: d[2]!, a: d[3]! / 255 };
+}
+
+function fillCapsule(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  fill: string | CanvasGradient,
+) {
+  if (w <= 0 || h <= 0) return;
+  const r = Math.min(h / 2, w / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
+/**
+ * Draws a soft Gaussian point shadow matching mygo's `p.Shadow(Rect{x,y,0,0}, 0, 0, 0, blur, spread, color)`.
+ */
+function drawGlowPoint(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  blur: number,
+  spread: number,
+  color: RGBA,
+  alpha: number,
+) {
+  if (alpha < 0.008) return;
+  const outer = spread + blur * 1.15;
+  if (outer <= 0.5) return;
+  const innerStop = Math.max(0, Math.min(0.65, spread / outer));
+  const midStop = innerStop + (1 - innerStop) * 0.42;
+  const grad = ctx.createRadialGradient(x, y, 0, x, y, outer);
+  grad.addColorStop(0, rgbaStr(color, alpha));
+  if (innerStop > 0.02) grad.addColorStop(innerStop, rgbaStr(color, alpha * 0.92));
+  grad.addColorStop(midStop, rgbaStr(color, alpha * 0.36));
+  grad.addColorStop(1, rgbaStr(color, 0));
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(x, y, outer, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+const SMOKE_LIFE = 1.4; // seconds (mygo-music ui_player.go)
+const SMOKE_WISPS = 24; // alive at once, at most
+const PAD_X = 24;
+const PAD_TOP = 64;
+const PAD_BOTTOM = 16;
 
 export function CometScrubber({
   positionMs,
@@ -60,34 +176,128 @@ export function CometScrubber({
   const ratio = durationMs > 0 ? Math.max(0, Math.min(1, effectiveMs / durationMs)) : 0;
   const hot = hovered || dragging;
 
-  const stateRef = useRef({ ratio, playing, loading, dragging, smokeColor });
-  stateRef.current = { ratio, playing, loading, dragging, smokeColor };
+  // Keep latest props & resolved theme colors accessible inside the RAF draw loop without restarting it.
+  const stateRef = useRef({
+    ratio,
+    bufferedRatio,
+    playing,
+    loading,
+    dragging,
+    hot,
+    trackColor,
+    bufferColor,
+    fillColor,
+    smokeColor,
+    colorsDirty: true,
+    trRgba: { r: 255, g: 255, b: 255, a: 0.18 } as RGBA,
+    bufRgba: { r: 255, g: 255, b: 255, a: 0.28 } as RGBA,
+    flRgba: { r: 255, g: 255, b: 255, a: 0.88 } as RGBA,
+    smRgba: { r: 240, g: 65, b: 47, a: 1 } as RGBA,
+  });
 
-  // Comet glow + rising bass-reactive smoke wisps on canvas overlay (~30fps matching mygo-music).
+  const prev = stateRef.current;
+  const colorsChanged =
+    prev.trackColor !== trackColor ||
+    prev.bufferColor !== bufferColor ||
+    prev.fillColor !== fillColor ||
+    prev.smokeColor !== smokeColor;
+  stateRef.current = {
+    ...prev,
+    ratio,
+    bufferedRatio,
+    playing,
+    loading,
+    dragging,
+    hot,
+    trackColor,
+    bufferColor,
+    fillColor,
+    smokeColor,
+    colorsDirty: prev.colorsDirty || colorsChanged,
+  };
+
+  // Re-resolve CSS theme colors whenever `data-theme` or system color-scheme changes.
+  useEffect(() => {
+    const markDirty = () => {
+      stateRef.current.colorsDirty = true;
+    };
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    mq.addEventListener("change", markDirty);
+    const mo = new MutationObserver(markDirty);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => {
+      mq.removeEventListener("change", markDirty);
+      mo.disconnect();
+    };
+  }, []);
+
+  // Unified 6-layer canvas loop faithfully matching mygo-music/internal/app/ui_player.go.
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
-
+    const host = barRef.current;
+    if (!canvas || !host) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
-    let lastDraw = 0;
+    let lastTs = performance.now();
+    let lastSmokePaint = 0;
+
+    // Animated floats matching mygo-music: thick (4 <-> 6), knob (0 <-> 1), smoking (0 <-> 1), bass (barState).
+    let thick = stateRef.current.hot ? 6 : 4;
+    let knob = stateRef.current.hot ? 1 : 0;
+    let smoking =
+      !reduced && stateRef.current.playing && !stateRef.current.loading && !stateRef.current.dragging ? 1 : 0;
     let smoothBass = 0;
-    let smokeOpacity = 0;
     const bins = new Uint8Array(new ArrayBuffer(64));
 
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
-      if (now - lastDraw < 31) return;
-      lastDraw = now;
+      const st = stateRef.current;
 
-      const { ratio: frac, playing: isPlaying, loading: isLoading, dragging: isDragging, smokeColor: smCol } = stateRef.current;
-      const wantSmoke = isPlaying && !isLoading && !isDragging && frac > 0.002 ? 1 : 0;
-      smokeOpacity += (wantSmoke - smokeOpacity) * 0.1;
-      if (Math.abs(wantSmoke - smokeOpacity) < 0.005) smokeOpacity = wantSmoke;
+      const dt = Math.min(0.1, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
+
+      // Resolve CSS colors lazily when props or theme change.
+      if (st.colorsDirty) {
+        st.trRgba = resolveCssColor(st.trackColor, host);
+        st.bufRgba = resolveCssColor(st.bufferColor, host);
+        st.flRgba = resolveCssColor(st.fillColor, host);
+        st.smRgba = resolveCssColor(st.smokeColor, host);
+        st.colorsDirty = false;
+      }
+
+      // Snappy ease for thick (4 -> 6) and knob (0 -> 1), 600ms ease for smoking (mygo-music ui_player.go).
+      const wantThick = st.hot ? 6 : 4;
+      const wantKnob = st.hot ? 1 : 0;
+      const wantSmoke = !reduced && st.smRgba.a > 0.01 && st.playing && !st.loading && !st.dragging ? 1 : 0;
+
+      const snappyK = Math.min(1, 20 * dt);
+      const smokeK = Math.min(1, 4.5 * dt);
+      thick += (wantThick - thick) * snappyK;
+      if (Math.abs(wantThick - thick) < 0.01) thick = wantThick;
+      knob += (wantKnob - knob) * snappyK;
+      if (Math.abs(wantKnob - knob) < 0.005) knob = wantKnob;
+      smoking += (wantSmoke - smoking) * smokeK;
+      if (Math.abs(wantSmoke - smoking) < 0.005) smoking = wantSmoke;
+
+      // Throttle steady-state smoke frames to ~30fps when hover/knob animations are settled (mygo-music ui_player.go).
+      const animatingFast = Math.abs(wantThick - thick) > 0.01 || Math.abs(wantKnob - knob) > 0.005 || st.dragging;
+      if (!animatingFast && smoking > 0.01 && now - lastSmokePaint < 30) {
+        return;
+      }
+      lastSmokePaint = now;
+
+      // Audio bass level smoothed with exact mygo-music barState (attack 18, release 6).
+      let rawBass = 0;
+      if (st.playing && !reduced && engine.getFrequencyData(bins)) {
+        for (let i = 0; i < 6; i++) rawBass += (bins[i] ?? 0) / 255;
+        rawBass /= 6;
+      }
+      const bassK = rawBass > smoothBass ? 18 : 6;
+      smoothBass += (rawBass - smoothBass) * Math.min(1, bassK * dt);
+      const bass = Math.min(1, smoothBass);
 
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const rect = canvas.getBoundingClientRect();
@@ -100,63 +310,80 @@ export function CometScrubber({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, rect.width, rect.height);
 
-      if (smokeOpacity < 0.01) return;
+      const x0 = PAD_X;
+      const trackW = Math.max(1, rect.width - PAD_X * 2);
+      const cy = PAD_TOP + height / 2;
+      const y = cy - thick / 2;
+      const head = x0 + trackW * st.ratio;
 
-      let rawBass = 0;
-      if (isPlaying && engine.getFrequencyData(bins)) {
-        for (let i = 0; i < 6; i++) rawBass += (bins[i] ?? 0) / 255;
-        rawBass /= 6;
+      // 1. Background track capsule
+      fillCapsule(ctx, x0, y, trackW, thick, rgbaStr(st.trRgba));
+
+      // 2. Buffered / downloaded bar
+      if (st.bufferedRatio > 0.005 && st.bufferedRatio < 0.998) {
+        const bw = Math.max(thick, trackW * Math.min(1, st.bufferedRatio));
+        fillCapsule(ctx, x0, y, bw, thick, rgbaStr(st.bufRgba));
       }
-      smoothBass += (rawBass - smoothBass) * 0.25;
 
-      const padX = 16;
-      const trackW = Math.max(1, rect.width - padX * 2);
-      const headX = padX + trackW * frac;
-      const cy = rect.height - height / 2 - 4;
-      const tSec = now / 1000;
-      const interval = SMOKE_LIFE / SMOKE_WISPS;
-      const first = Math.floor(tSec / interval);
+      // 3. Played streak
+      const playedW = Math.max(thick, head - x0);
+      if (smoking > 0.01) {
+        const fromCol = mixRgba(st.flRgba, st.smRgba, smoking);
+        const toCol = mixRgba(st.flRgba, st.smRgba, 0.8 * smoking);
+        const grad = ctx.createLinearGradient(x0, cy, x0 + playedW, cy);
+        grad.addColorStop(0, rgbaStr(fromCol, 0.3));
+        grad.addColorStop(1, rgbaStr(toCol, 1));
+        fillCapsule(ctx, x0, y, playedW, thick, grad);
 
-      // Rising curling wisps drifting back from the playhead.
-      for (let j = 0; j < SMOKE_WISPS; j++) {
-        const k = first - j;
-        const age = tSec - k * interval;
-        if (age < 0 || age > SMOKE_LIFE) continue;
-        if (lineRandom(k, 5) > 0.6 + 0.4 * smoothBass) continue;
-        const f = age / SMOKE_LIFE;
-        const wx = headX - age * (12 + 22 * lineRandom(k, 1));
-        const wy =
-          cy -
-          age * (12 + 18 * lineRandom(k, 2)) +
-          Math.sin(age * (2.5 + 2 * lineRandom(k, 3)) + lineRandom(k, 4) * Math.PI * 2) * 6 * f;
-        const radius = 2.5 + f * (9 + 8 * lineRandom(k, 4));
-        const alpha = 0.44 * Math.pow(1 - f, 1.4) * smokeOpacity * (0.75 + 0.5 * smoothBass);
-        if (alpha < 0.01 || wx < -20) continue;
-        const grad = ctx.createRadialGradient(wx, wy, 0, wx, wy, radius);
-        grad.addColorStop(0, smCol);
-        grad.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = grad;
+        // 4. Rising curling smoke / flame wisps (exact mygo-music drawSmoke)
+        const tSec = Date.now() / 1000;
+        const interval = SMOKE_LIFE / SMOKE_WISPS;
+        const first = Math.floor(tSec / interval);
+        for (let j = 0; j < SMOKE_WISPS; j++) {
+          const k = first - j;
+          const age = tSec - k * interval;
+          if (age < 0 || age > SMOKE_LIFE) continue;
+          if (lineRandom(k, 5) > 0.6 + 0.4 * bass) continue;
+          const f = age / SMOKE_LIFE;
+          const wx = head - age * (12 + 22 * lineRandom(k, 1));
+          const wy =
+            cy -
+            age * (12 + 18 * lineRandom(k, 2)) +
+            Math.sin(age * (2.5 + 2 * lineRandom(k, 3)) + lineRandom(k, 4) * Math.PI * 2) * 6 * f;
+          const size = 3 + f * (12 + 10 * lineRandom(k, 4));
+          const alpha = 0.5 * Math.pow(1 - f, 1.4) * smoking * (0.75 + 0.5 * bass);
+          drawGlowPoint(ctx, wx, wy, size, size * 0.45, st.smRgba, alpha);
+        }
+
+        // 5. Glowing fireball head + white-hot core (ui_player.go lines 162-165)
+        const glow = 9 + 8 * bass;
+        const glowSpread = 2.5 + 2.5 * bass;
+        drawGlowPoint(ctx, head, cy, glow, glowSpread, st.smRgba, 0.95 * smoking);
+
+        const core = thick * (1 + 0.25 * bass);
+        const coreColor = mixRgba(WHITE, st.smRgba, 0.15);
         ctx.beginPath();
-        ctx.arc(wx, wy, radius, 0, Math.PI * 2);
+        ctx.arc(head, cy, core / 2, 0, Math.PI * 2);
+        ctx.fillStyle = rgbaStr(coreColor, smoking);
+        ctx.fill();
+      } else {
+        fillCapsule(ctx, x0, y, playedW, thick, rgbaStr(st.flRgba));
+      }
+
+      // 6. Animated 0 -> 12px hover/drag knob with crisp drop shadow (ui_player.go lines 170-173)
+      if (knob > 0.01) {
+        const k = 12 * knob;
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.3)";
+        ctx.shadowBlur = 3;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 1;
+        ctx.beginPath();
+        ctx.arc(head, cy, k / 2, 0, Math.PI * 2);
+        ctx.fillStyle = rgbaStr(st.flRgba, 1);
         ctx.fill();
         ctx.restore();
       }
-
-      // Luminous glowing head & white-hot core pulsing with the bass.
-      const glowR = 9 + 8 * smoothBass;
-      const headGrad = ctx.createRadialGradient(headX, cy, 0, headX, cy, glowR);
-      headGrad.addColorStop(0, "#ffffff");
-      headGrad.addColorStop(0.36, smCol);
-      headGrad.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.save();
-      ctx.globalAlpha = 0.92 * smokeOpacity;
-      ctx.fillStyle = headGrad;
-      ctx.beginPath();
-      ctx.arc(headX, cy, glowR, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
     };
 
     raf = requestAnimationFrame(draw);
@@ -230,11 +457,16 @@ export function CometScrubber({
       }}
       className="relative flex w-full cursor-pointer items-center select-none touch-none"
     >
-      {/* Smoke canvas extends beyond edges so playhead glow never clips at 0% or 100% */}
+      {/* Unified high-DPI scrubber + comet flame/smoke canvas (tall above track so wisps never clip) */}
       <canvas
         ref={canvasRef}
         aria-hidden
-        style={{ height: height + 34, width: "calc(100% + 32px)", left: -16, bottom: -4 }}
+        style={{
+          height: height + PAD_TOP + PAD_BOTTOM,
+          width: `calc(100% + ${PAD_X * 2}px)`,
+          left: -PAD_X,
+          top: -PAD_TOP,
+        }}
         className="pointer-events-none absolute"
       />
 
@@ -248,57 +480,12 @@ export function CometScrubber({
           {formatTrackTime(previewMs)}
         </span>
       )}
-
-      {/* Base track */}
-      <div
-        className="relative w-full overflow-visible rounded-full transition-[height] duration-150"
-        style={{ height: hot ? 6 : 4, backgroundColor: trackColor }}
-      >
-        {/* Buffered / downloaded progress band (matching mygo-music ui_player.go) */}
-        {bufferedRatio > 0.005 && (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-0 rounded-full transition-[width,opacity] duration-300 ease-out"
-            style={{
-              width: `${Math.min(100, Math.max(0, bufferedRatio * 100))}%`,
-              backgroundColor: bufferColor,
-              opacity: bufferedRatio >= 0.995 ? 0.65 : 1,
-            }}
-          />
-        )}
-
-        {/* Played fill (luminous comet streak when playing) */}
-        <div
-          className="relative h-full rounded-full"
-          style={{
-            width: `${ratio * 100}%`,
-            background:
-              playing && !loading && !dragging
-                ? `linear-gradient(90deg, ${trackColor} 0%, ${fillColor} 62%, ${smokeColor} 100%)`
-                : fillColor,
-          }}
-        />
-
-        {/* Hover / drag circular knob */}
-        <span
-          className="pointer-events-none absolute top-1/2 rounded-full shadow-[0_1px_4px_rgba(0,0,0,0.35)] transition-[transform,opacity] duration-150"
-          style={{
-            left: `${ratio * 100}%`,
-            width: 12,
-            height: 12,
-            backgroundColor: fillColor,
-            transform: `translate(-50%, -50%) scale(${hot ? 1 : 0})`,
-            opacity: hot ? 1 : 0,
-          }}
-        />
-      </div>
     </div>
   );
 }
 
 /** Smooth trackpad vs discrete mouse-wheel volume delta (matching mygo-music volumeScroll). */
 function wheelVolumeDelta(e: React.WheelEvent): number {
-  // Touchpad emits small fractional deltaY values; mouse wheels emit larger notched steps.
   if (Math.abs(e.deltaY) < 40 && e.deltaMode === 0) {
     return -e.deltaY / 400;
   }
@@ -369,7 +556,7 @@ export function VolumePopoverButton({
     const el = trackRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const pad = 10; // half of 20px knob
+    const pad = 10;
     const top = rect.top + pad;
     const foot = rect.bottom - pad;
     const frac = 1 - (clientY - top) / Math.max(1, foot - top);
@@ -430,16 +617,14 @@ export function VolumePopoverButton({
                 onVolumeChange(Math.max(0, effectiveVol - 0.05));
               }
             }}
-            className="relative flex h-[124px] w-7 cursor-pointer items-center justify-center select-none touch-none"
+            className="relative z-10 flex h-[124px] w-7 cursor-pointer items-center justify-center select-none touch-none"
           >
-            {/* Track rail */}
             <div className="relative h-[104px] w-1 overflow-hidden rounded-full bg-on-background/14">
               <div
                 className="absolute inset-x-0 bottom-0 rounded-full bg-accent"
                 style={{ height: `${effectiveVol * 100}%` }}
               />
             </div>
-            {/* Tactile 20px circular knob */}
             <span
               aria-hidden
               style={{ bottom: `calc(10px + ${effectiveVol} * 104px)` }}
@@ -453,16 +638,10 @@ export function VolumePopoverButton({
             type="button"
             onClick={onToggleMute}
             aria-label={t("player.mute")}
-            className="flex size-6 items-center justify-center rounded-full text-text-tertiary transition-colors hover:bg-fill hover:text-on-background"
+            className="relative z-10 flex size-6 items-center justify-center rounded-full text-text-tertiary transition-colors hover:bg-fill hover:text-on-background"
           >
             <SpeakerGlyph level={effectiveVol} size={13} />
           </button>
-
-          {/* Pointing downward arrow */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 border-r border-b border-border/85 bg-surface-overlay"
-          />
         </div>
       )}
     </div>
@@ -511,7 +690,7 @@ export function SlimVolumeSlider({
         type="button"
         onClick={onToggleMute}
         aria-label={t("player.mute")}
-        className="flex size-8 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+        className="flex size-8 items-center justify-center rounded-full text-white/70 transition-colors hover:text-white"
       >
         <SpeakerGlyph level={effectiveVol} size={16} />
       </button>
