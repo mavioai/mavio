@@ -22,7 +22,7 @@ import {
 import type { LyricLine } from "@mavio/proto/mavio/library/v1/item_pb";
 import { RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
@@ -940,7 +940,7 @@ function BorderlessLyricsPane({
   positionMs: number;
   onSeek: (ms: number) => void;
 }) {
-  const { server, current, onlineMeta, resolving } = useMusicPlayer();
+  const { server, current, onlineMeta, resolving, playing, getLivePositionMs } = useMusicPlayer();
   const mp = usePrefs().music;
   const isOnline = isOnlineTrackId(current?.id);
   const q = useLyrics(server!, current?.id ?? "", !!server && !!current && !isOnline);
@@ -1054,7 +1054,14 @@ function BorderlessLyricsPane({
               >
                 <div className={`${fontSizeClass} leading-[1.3] font-bold tracking-[-0.02em] text-white`}>
                   {hasCues ? (
-                    <SmoothWordKaraoke text={line.text} cues={line.cues} positionMs={positionMs} lineStartMs={startMs ?? 0} />
+                    <SmoothWordKaraoke
+                      text={line.text}
+                      cues={line.cues}
+                      positionMs={positionMs}
+                      lineStartMs={startMs ?? 0}
+                      playing={playing}
+                      getLivePositionMs={getLivePositionMs}
+                    />
                   ) : (
                     line.text || "♪"
                   )}
@@ -1088,42 +1095,162 @@ function BorderlessLyricsPane({
   );
 }
 
-/** Smooth per-word brightness interpolation (0.38 -> 1.0) matching mygo-music timedLines. */
+interface KaraokeSegment {
+  chunk: string;
+  startMs: number;
+  endMs: number;
+  inlineBlock: boolean;
+}
+
+/**
+ * 60fps word-by-word karaoke sweep highlight:
+ * - Un-sung characters stay softly dimmed (rgba 0.34),
+ * - Currently sung word sweeps left-to-right via linear-gradient text clip with gentle lift & soft glow,
+ * - Already sung words hold full crisp white with subtle luminance.
+ * Directly updates span styles inside requestAnimationFrame so playback never triggers 60Hz React re-renders.
+ */
 function SmoothWordKaraoke({
   text,
   cues,
   positionMs,
   lineStartMs,
+  playing,
+  getLivePositionMs,
 }: {
   text: string;
   cues: LyricLine["cues"];
   positionMs: number;
   lineStartMs: number;
+  playing: boolean;
+  getLivePositionMs: () => number;
 }) {
-  const spans: { key: number; chunk: string; alpha: number }[] = [];
-  let cursor = 0;
-  for (let i = 0; i < cues.length; i++) {
-    const c = cues[i]!;
-    const next = cues[i + 1];
-    const startPos = Math.max(cursor, Math.min(text.length, c.position));
-    const endPos = c.endPosition > startPos ? Math.min(text.length, c.endPosition) : next ? Math.min(text.length, next.position) : text.length;
-    if (startPos > cursor) {
-      spans.push({ key: spans.length, chunk: text.slice(cursor, startPos), alpha: 1 });
+  const segments = useMemo<KaraokeSegment[]>(() => {
+    const out: KaraokeSegment[] = [];
+    let cursor = 0;
+    let prevEndMs = lineStartMs;
+    for (let i = 0; i < cues.length; i++) {
+      const c = cues[i]!;
+      const next = cues[i + 1];
+      const startPos = Math.max(cursor, Math.min(text.length, c.position));
+      const endPos =
+        c.endPosition > startPos
+          ? Math.min(text.length, c.endPosition)
+          : next
+            ? Math.min(text.length, next.position)
+            : text.length;
+      const sMs = c.start ? pbDurationMs(c.start) : lineStartMs;
+      const eMs = c.end ? pbDurationMs(c.end) : next?.start ? pbDurationMs(next.start) : sMs + 300;
+      if (startPos > cursor) {
+        const gap = text.slice(cursor, startPos);
+        out.push({
+          chunk: gap,
+          startMs: prevEndMs,
+          endMs: Math.max(prevEndMs + 1, sMs),
+          inlineBlock: false,
+        });
+      }
+      const chunk = text.slice(startPos, endPos);
+      if (chunk) {
+        out.push({
+          chunk,
+          startMs: sMs,
+          endMs: Math.max(sMs + 50, eMs),
+          inlineBlock: !/\s/.test(chunk),
+        });
+      }
+      cursor = endPos;
+      prevEndMs = Math.max(sMs + 50, eMs);
     }
-    const sMs = c.start ? pbDurationMs(c.start) : lineStartMs;
-    const eMs = c.end ? pbDurationMs(c.end) : next?.start ? pbDurationMs(next.start) : sMs + 300;
-    const frac = Math.max(0, Math.min(1, (positionMs - sMs) / Math.max(50, eMs - sMs)));
-    spans.push({ key: spans.length, chunk: text.slice(startPos, endPos), alpha: 0.38 + 0.62 * frac });
-    cursor = endPos;
-  }
-  if (cursor < text.length) {
-    spans.push({ key: spans.length, chunk: text.slice(cursor), alpha: 0.38 });
-  }
+    if (cursor < text.length) {
+      out.push({
+        chunk: text.slice(cursor),
+        startMs: prevEndMs,
+        endMs: prevEndMs + 200,
+        inlineBlock: false,
+      });
+    }
+    return out;
+  }, [text, cues, lineStartMs]);
+
+  const spanRefs = useRef<(HTMLSpanElement | null)[]>([]);
+
+  const paintAt = useCallback(
+    (nowMs: number) => {
+      for (let i = 0; i < segments.length; i++) {
+        const el = spanRefs.current[i];
+        const seg = segments[i];
+        if (!el || !seg) continue;
+        const dur = Math.max(50, seg.endMs - seg.startMs);
+        const frac = Math.max(0, Math.min(1, (nowMs - seg.startMs) / dur));
+        if (frac <= 0) {
+          el.style.backgroundImage = "none";
+          el.style.webkitBackgroundClip = "";
+          el.style.backgroundClip = "";
+          el.style.color = "rgba(255,255,255,0.34)";
+          el.style.textShadow = "none";
+          el.style.filter = "none";
+          if (seg.inlineBlock) el.style.transform = "translate3d(0,0,0)";
+        } else if (frac >= 1) {
+          el.style.backgroundImage = "none";
+          el.style.webkitBackgroundClip = "";
+          el.style.backgroundClip = "";
+          el.style.color = "rgba(255,255,255,1)";
+          el.style.textShadow = "0 0 14px rgba(255,255,255,0.22)";
+          el.style.filter = "none";
+          if (seg.inlineBlock) el.style.transform = "translate3d(0,0,0)";
+        } else {
+          // Soft 24% feather gradient sweeping cleanly from 0% to 100% across the word.
+          const edge = frac * 124 - 12;
+          const p1 = Math.max(0, Math.min(100, edge - 12)).toFixed(1);
+          const p2 = Math.max(0, Math.min(100, edge + 12)).toFixed(1);
+          el.style.backgroundImage = `linear-gradient(90deg, rgba(255,255,255,1) 0%, rgba(255,255,255,1) ${p1}%, rgba(255,255,255,0.34) ${p2}%, rgba(255,255,255,0.34) 100%)`;
+          el.style.webkitBackgroundClip = "text";
+          el.style.backgroundClip = "text";
+          el.style.color = "transparent";
+          el.style.textShadow = "none";
+          const pulse = Math.sin(Math.PI * frac);
+          el.style.filter = `drop-shadow(0 0 ${(8 * pulse).toFixed(1)}px rgba(255,255,255,${(0.45 * pulse).toFixed(2)}))`;
+          if (seg.inlineBlock) {
+            el.style.transform = `translate3d(0,${(-1.4 * pulse).toFixed(2)}px,0)`;
+          }
+        }
+      }
+    },
+    [segments],
+  );
+
+  // Sync immediately when paused or scrubbing while paused.
+  useEffect(() => {
+    if (!playing) {
+      paintAt(positionMs);
+    }
+  }, [paintAt, playing, positionMs]);
+
+  // Drive smooth 60fps sweep uninterrupted while actively playing.
+  useEffect(() => {
+    if (!playing) return;
+    paintAt(getLivePositionMs());
+    let raf = 0;
+    const step = () => {
+      paintAt(getLivePositionMs());
+      raf = window.requestAnimationFrame(step);
+    };
+    raf = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(raf);
+  }, [playing, paintAt, getLivePositionMs]);
+
   return (
     <>
-      {spans.map((sp) => (
-        <span key={sp.key} style={{ color: `rgba(255,255,255,${sp.alpha.toFixed(3)})` }}>
-          {sp.chunk}
+      {segments.map((seg, i) => (
+        <span
+          key={i}
+          ref={(el) => {
+            spanRefs.current[i] = el;
+          }}
+          className={seg.inlineBlock ? "inline-block will-change-transform" : "inline whitespace-pre-wrap"}
+          style={{ color: "rgba(255,255,255,0.34)" }}
+        >
+          {seg.chunk}
         </span>
       ))}
     </>

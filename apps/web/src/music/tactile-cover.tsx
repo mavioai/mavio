@@ -13,6 +13,7 @@ import { Icon } from "../icon.tsx";
 import type { CoverStyle } from "../prefs.ts";
 import { mixRgb, type RGB, rgbCss } from "./ambient-backdrop.tsx";
 import { isCoverLoaded, markCoverLoaded } from "./cover-cache.ts";
+import { useMusicPlayer } from "./music-context.tsx";
 
 /**
  * Zero-blank player artwork:
@@ -419,7 +420,8 @@ export function TactileCover({
 
 /**
  * Spinning 33⅓ RPM Vinyl Turntable (mygo-music/internal/app/ui_retro.go):
- * Rotation angle tracks positionMs directly (200°/s) so seeks physically turn the record.
+ * Rotation angle tracks live playback time monotonically at 200°/s via rAF
+ * (never modulo-wrapping through CSS transitions, so the record never snaps backwards).
  */
 function VinylDeck({
   coverUrl,
@@ -438,7 +440,32 @@ function VinylDeck({
   progress: number;
   tint: RGB;
 }) {
-  const spinDeg = ((positionMs / 1000) * 200) % 360;
+  const { getLivePositionMs } = useMusicPlayer();
+  const discRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!playing && discRef.current) {
+      discRef.current.style.transform = `rotate(${((positionMs / 1000) * 200).toFixed(2)}deg)`;
+    }
+  }, [playing, positionMs]);
+
+  useEffect(() => {
+    const apply = (ms: number) => {
+      if (discRef.current) {
+        discRef.current.style.transform = `rotate(${((ms / 1000) * 200).toFixed(2)}deg)`;
+      }
+    };
+    if (!playing) return;
+    apply(getLivePositionMs());
+    let raf = 0;
+    const step = () => {
+      apply(getLivePositionMs());
+      raf = window.requestAnimationFrame(step);
+    };
+    raf = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(raf);
+  }, [playing, getLivePositionMs]);
+
   // Tonearm rests beside platter at 0° when paused; tracks outer edge (23°) -> inner label (42°) while playing.
   const armAngle = playing ? 23 + Math.max(0, Math.min(1, progress)) * 19 : 0;
 
@@ -501,57 +528,58 @@ function VinylDeck({
             "conic-gradient(from 40deg, #52545d, #9ea1ab, #3c3e45, #8a8d96, #3c3e45, #52545d)",
         }}
       >
-        <div
-          className="relative flex size-full items-center justify-center rounded-full bg-[#0c0c0f]"
-          style={{
-            backgroundImage:
-              "repeating-radial-gradient(circle at center, #111115 0px, #111115 1.8px, #1d1d23 2.4px, #111115 3.8px)",
-            transform: `rotate(${spinDeg}deg)`,
-            transition: playing ? "transform 110ms linear" : "transform 350ms ease-out",
-          }}
-        >
-          {/* Diagonal vinyl specular reflections */}
+        <div className="relative size-full overflow-hidden rounded-full bg-[#0c0c0f]">
+          <div
+            ref={discRef}
+            className="relative flex size-full items-center justify-center rounded-full will-change-transform"
+            style={{
+              backgroundImage:
+                "repeating-radial-gradient(circle at center, #111115 0px, #111115 1.8px, #1d1d23 2.4px, #111115 3.8px)",
+            }}
+          >
+            {/* Center printed matte-paper cover label */}
+            <div
+              className="relative size-[40%] overflow-hidden rounded-full border-2 border-black/65 shadow-inner"
+              style={{ backgroundColor: rgbCss(tint) }}
+            >
+              {coverUrl || previewUrl ? (
+                <SmoothCoverImage
+                  src={coverUrl}
+                  previewUrl={previewUrl}
+                  alt={title}
+                  tint={tint}
+                  className="size-full rounded-full"
+                />
+              ) : (
+                <div className="absolute inset-x-0 top-[42%] h-[16%] bg-white/25" />
+              )}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 rounded-full"
+                style={{
+                  background:
+                    "radial-gradient(circle, transparent 62%, rgba(0,0,0,0.42) 100%), linear-gradient(135deg, rgba(255,255,255,0.14), rgba(0,0,0,0.2))",
+                }}
+              />
+            </div>
+
+            {/* Chrome center spindle */}
+            <span
+              aria-hidden
+              className="absolute size-3 rounded-full shadow-[1px_2px_4px_rgba(0,0,0,0.75)]"
+              style={{
+                background: "radial-gradient(circle at 35% 30%, #ffffff 0%, #a5a5ac 46%, #34343a 100%)",
+              }}
+            />
+          </div>
+
+          {/* Stationary room-light diagonal specular reflections over the spinning grooves */}
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 rounded-full opacity-40"
             style={{
               background:
                 "conic-gradient(from 32deg, transparent 0deg, rgba(255,255,255,0.24) 20deg, transparent 46deg, transparent 180deg, rgba(255,255,255,0.18) 200deg, transparent 228deg)",
-            }}
-          />
-
-          {/* Center printed matte-paper cover label */}
-          <div
-            className="relative size-[40%] overflow-hidden rounded-full border-2 border-black/65 shadow-inner"
-            style={{ backgroundColor: rgbCss(tint) }}
-          >
-            {coverUrl || previewUrl ? (
-              <SmoothCoverImage
-                src={coverUrl}
-                previewUrl={previewUrl}
-                alt={title}
-                tint={tint}
-                className="size-full rounded-full"
-              />
-            ) : (
-              <div className="absolute inset-x-0 top-[42%] h-[16%] bg-white/25" />
-            )}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 rounded-full"
-              style={{
-                background:
-                  "radial-gradient(circle, transparent 62%, rgba(0,0,0,0.42) 100%), linear-gradient(135deg, rgba(255,255,255,0.14), rgba(0,0,0,0.2))",
-              }}
-            />
-          </div>
-
-          {/* Chrome center spindle */}
-          <span
-            aria-hidden
-            className="absolute size-3 rounded-full shadow-[1px_2px_4px_rgba(0,0,0,0.75)]"
-            style={{
-              background: "radial-gradient(circle at 35% 30%, #ffffff 0%, #a5a5ac 46%, #34343a 100%)",
             }}
           />
         </div>
@@ -609,12 +637,40 @@ function CassetteDeck({
   progress: number;
   tint: RGB;
 }) {
+  const { getLivePositionMs } = useMusicPlayer();
+  const reelRefs = useRef<(HTMLDivElement | null)[]>([]);
   const p = Math.max(0, Math.min(1, progress));
-  const spinDeg = ((positionMs / 1000) * 150) % 360;
   // Physical conservation of wound tape area: r = sqrt(r_hub^2 + (r_full^2 - r_hub^2) * frac).
   const leftTapePct = Math.sqrt(0.32 * 0.32 + (1 - 0.32 * 0.32) * (1 - p));
   const rightTapePct = Math.sqrt(0.32 * 0.32 + (1 - 0.32 * 0.32) * p);
   const stripeLight = mixRgb(tint, { r: 255, g: 255, b: 255 }, 0.4);
+
+  useEffect(() => {
+    if (!playing) {
+      const tf = `rotate(${((positionMs / 1000) * 150).toFixed(2)}deg)`;
+      for (const el of reelRefs.current) {
+        if (el) el.style.transform = tf;
+      }
+    }
+  }, [playing, positionMs]);
+
+  useEffect(() => {
+    const apply = (ms: number) => {
+      const tf = `rotate(${((ms / 1000) * 150).toFixed(2)}deg)`;
+      for (const el of reelRefs.current) {
+        if (el) el.style.transform = tf;
+      }
+    };
+    if (!playing) return;
+    apply(getLivePositionMs());
+    let raf = 0;
+    const step = () => {
+      apply(getLivePositionMs());
+      raf = window.requestAnimationFrame(step);
+    };
+    raf = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(raf);
+  }, [playing, getLivePositionMs]);
 
   return (
     <div className="flex size-full items-center justify-center">
@@ -668,7 +724,7 @@ function CassetteDeck({
               {[
                 { id: "L", tape: leftTapePct },
                 { id: "R", tape: rightTapePct },
-              ].map((reel) => (
+              ].map((reel, idx) => (
                 <div key={reel.id} className="relative flex aspect-square h-[125%] items-center justify-center">
                   {/* Wound magnetic brown tape with conic sheen + groove rings */}
                   <div
@@ -683,11 +739,10 @@ function CassetteDeck({
                   />
                   {/* Position-synced white 6-tooth hub */}
                   <div
-                    className="relative flex size-[42%] items-center justify-center rounded-full border-[2px] border-[#e2e2e8] bg-[#16161a]"
-                    style={{
-                      transform: `rotate(${spinDeg}deg)`,
-                      transition: playing ? "transform 110ms linear" : "transform 300ms ease-out",
+                    ref={(el) => {
+                      reelRefs.current[idx] = el;
                     }}
+                    className="relative flex size-[42%] items-center justify-center rounded-full border-[2px] border-[#e2e2e8] bg-[#16161a] will-change-transform"
                   >
                     <span className="h-full w-0.5 bg-[#e2e2e8]" />
                     <span className="absolute h-0.5 w-full bg-[#e2e2e8]" />

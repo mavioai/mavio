@@ -531,6 +531,16 @@ export class MusicAudioEngine {
     return true;
   }
 
+  /** Returns the live high-resolution playhead position in milliseconds, or null if idle. */
+  getPositionMs(): number | null {
+    const idx = this.active;
+    const deck = this.decks[idx];
+    if (!deck || !this.isLiveDeck(idx, deck)) return null;
+    const el = deck.el;
+    if (!Number.isFinite(el.currentTime)) return null;
+    return Math.max(0, (el.currentTime - deck.cueStartSec) * 1000);
+  }
+
   dispose() {
     this.stop();
     if (this.ctx) {

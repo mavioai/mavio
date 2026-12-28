@@ -120,6 +120,7 @@ export interface MusicPlayerValue {
   nowPlayingPane: NowPlayingPane;
   error: string | undefined;
   engine: MusicAudioEngine;
+  getLivePositionMs: () => number;
   platformOf: (pluginId: string | undefined) => OnlineMusicPlatform | undefined;
   promptPlatformSignIn: (srv: ServerEntry, pluginId: string) => void;
   coverUrlFor: (item: Item, size?: number) => string | undefined;
@@ -1235,6 +1236,12 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     });
   }, [coverUrlFor, current, engine, next, prev, seek, server]);
 
+  const getLivePositionMs = useCallback((): number => {
+    const live = engine.getPositionMs();
+    if (live !== null) return live;
+    return clockStore.getSnapshot().positionMs;
+  }, [clockStore, engine]);
+
   const value = useMemo<MusicPlayerValue>(
     () => ({
       server,
@@ -1259,6 +1266,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       nowPlayingPane,
       error,
       engine,
+      getLivePositionMs,
       platformOf,
       promptPlatformSignIn,
       coverUrlFor,
@@ -1315,6 +1323,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       nowPlayingPane,
       error,
       engine,
+      getLivePositionMs,
       platformOf,
       promptPlatformSignIn,
       coverUrlFor,
