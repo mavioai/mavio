@@ -59,7 +59,7 @@ func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabil
 			FollowArtist:    proto.Bool(true),
 			SavePlaylist:    proto.Bool(true),
 			ManagePlaylists: proto.Bool(true),
-			PostComment:     proto.Bool(true),
+			PostComment:     proto.Bool(false),
 			LikeComment:     proto.Bool(true),
 			Stream:          proto.Bool(true),
 			RequestHeaders: []*pluginv1.MusicHeaderRule{
@@ -1155,6 +1155,8 @@ func (p *plugin) PostMusicComment(ctx context.Context, req *pluginv1.PostMusicCo
 		return nil, err
 	}
 	var payload struct {
+		Code    int    `json:"code"`
+		Message string `json:"msg"`
 		Comment struct {
 			CommentID int64  `json:"commentId"`
 			Content   string `json:"content"`
@@ -1165,7 +1167,19 @@ func (p *plugin) PostMusicComment(ctx context.Context, req *pluginv1.PostMusicCo
 			} `json:"user"`
 		} `json:"comment"`
 	}
-	_ = json.Unmarshal(raw, &payload)
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return nil, fmt.Errorf("parse netease comment response: %w", err)
+	}
+	if payload.Code != 0 && payload.Code != 200 {
+		if payload.Code == 301 {
+			return nil, connect.NewError(connect.CodeUnauthenticated, "NetEase sign-in required")
+		}
+		msg := strings.TrimSpace(payload.Message)
+		if msg == "" {
+			msg = fmt.Sprintf("NetEase rejected comment (code %d)", payload.Code)
+		}
+		return nil, connect.NewError(connect.CodeFailedPrecondition, msg)
+	}
 	author := payload.Comment.User.Nickname
 	if author == "" {
 		author = "Me"
@@ -1193,8 +1207,18 @@ func (p *plugin) LikeMusicComment(ctx context.Context, req *pluginv1.LikeMusicCo
 	if req.GetLike() {
 		ep = "/api/v1/comment/like"
 	}
-	if _, err := p.doGet(ctx, ep+"?threadId=R_SO_4_"+url.QueryEscape(req.GetTrackId())+"&cid="+url.QueryEscape(req.GetCommentId())); err != nil {
+	raw, err := p.doGet(ctx, ep+"?threadId=R_SO_4_"+url.QueryEscape(req.GetTrackId())+"&cid="+url.QueryEscape(req.GetCommentId()))
+	if err != nil {
 		return nil, err
+	}
+	var payload struct {
+		Code int `json:"code"`
+	}
+	if json.Unmarshal(raw, &payload) == nil && payload.Code != 0 && payload.Code != 200 {
+		if payload.Code == 301 {
+			return nil, connect.NewError(connect.CodeUnauthenticated, "NetEase sign-in required")
+		}
+		return nil, connect.Errorf(connect.CodeFailedPrecondition, "NetEase rejected comment like (code %d)", payload.Code)
 	}
 	return pluginv1.LikeMusicCommentResponse_builder{Liked: proto.Bool(req.GetLike())}.Build(), nil
 }

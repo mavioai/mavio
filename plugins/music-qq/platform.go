@@ -52,7 +52,7 @@ func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabil
 			FollowArtist:    proto.Bool(true),
 			SavePlaylist:    proto.Bool(false),
 			ManagePlaylists: proto.Bool(true),
-			PostComment:     proto.Bool(true),
+			PostComment:     proto.Bool(false),
 			LikeComment:     proto.Bool(true),
 			Stream:          proto.Bool(true),
 			RequestHeaders: []*pluginv1.MusicHeaderRule{
@@ -1498,13 +1498,32 @@ func (p *plugin) PostMusicComment(ctx context.Context, req *pluginv1.PostMusicCo
 		return nil, err
 	}
 	var payload struct {
-		Req struct {
+		Code int `json:"code"`
+		Req  struct {
+			Code int `json:"code"`
 			Data struct {
-				CmID string `json:"CmId"`
+				CmID   string `json:"CmId"`
+				ErrMsg string `json:"ErrMsg"`
 			} `json:"data"`
 		} `json:"req"`
 	}
-	_ = json.Unmarshal(raw, &payload)
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return nil, fmt.Errorf("parse qq comment response: %w", err)
+	}
+	if payload.Code != 0 || payload.Req.Code != 0 {
+		code := payload.Req.Code
+		if code == 0 {
+			code = payload.Code
+		}
+		if code == 1000 || code == 200001 {
+			return nil, connect.NewError(connect.CodeUnauthenticated, "QQ Music sign-in expired")
+		}
+		msg := strings.TrimSpace(payload.Req.Data.ErrMsg)
+		if msg == "" {
+			msg = fmt.Sprintf("QQ Music rejected comment (code %d)", code)
+		}
+		return nil, connect.NewError(connect.CodeFailedPrecondition, msg)
+	}
 	return pluginv1.PostMusicCommentResponse_builder{
 		Comment: pluginv1.MusicComment_builder{
 			Id:     proto.String(payload.Req.Data.CmID),
@@ -1527,7 +1546,7 @@ func (p *plugin) LikeMusicComment(ctx context.Context, req *pluginv1.LikeMusicCo
 	if req.GetLike() {
 		doLike = 1
 	}
-	if _, err := p.postMusicuAuthed(ctx, map[string]any{
+	raw, err := p.postMusicuAuthed(ctx, map[string]any{
 		"req": map[string]any{
 			"module": "music.globalComment.CommentLike",
 			"method": "DoCommentLike",
@@ -1538,8 +1557,25 @@ func (p *plugin) LikeMusicComment(ctx context.Context, req *pluginv1.LikeMusicCo
 				"DoLike":  doLike,
 			},
 		},
-	}); err != nil {
+	})
+	if err != nil {
 		return nil, err
+	}
+	var payload struct {
+		Code int `json:"code"`
+		Req  struct {
+			Code int `json:"code"`
+		} `json:"req"`
+	}
+	if json.Unmarshal(raw, &payload) == nil && (payload.Code != 0 || payload.Req.Code != 0) {
+		code := payload.Req.Code
+		if code == 0 {
+			code = payload.Code
+		}
+		if code == 1000 || code == 200001 {
+			return nil, connect.NewError(connect.CodeUnauthenticated, "QQ Music sign-in expired")
+		}
+		return nil, connect.Errorf(connect.CodeFailedPrecondition, "QQ Music rejected comment like (code %d)", code)
 	}
 	return pluginv1.LikeMusicCommentResponse_builder{Liked: proto.Bool(req.GetLike())}.Build(), nil
 }
