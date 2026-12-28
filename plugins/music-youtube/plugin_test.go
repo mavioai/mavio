@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -105,5 +106,59 @@ func TestYouTubeVisionOSStreamAndLyrics(t *testing.T) {
 	}
 	if got, want := dl2.GetFormat(), "lrc"; got != want {
 		t.Fatalf("fallback format = %q, want %q", got, want)
+	}
+}
+
+func TestYouTubeUserLibrarySplitsOwnedAndSavedPlaylists(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/browse" {
+			http.NotFound(w, r)
+			return
+		}
+		var req map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		if req["browseId"] != "FEmusic_liked_playlists" {
+			_, _ = w.Write([]byte(`{}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{
+			"contents": {"sectionListRenderer": {"contents": [{"gridRenderer": {"items": [
+				{"musicTwoRowItemRenderer": {
+					"title": {"runs": [{"text": "我的工作歌单"}]},
+					"subtitle": {"runs": [{"text": "Playlist"}, {"text": " • "}, {"text": "Jason"}]},
+					"navigationEndpoint": {"browseEndpoint": {"browseId": "VLPLown123", "browseEndpointContextSupportedConfigs": {"browseEndpointContextMusicConfig": {"pageType": "MUSIC_PAGE_TYPE_PLAYLIST"}}}},
+					"menu": {"menuRenderer": {"items": [{"menuServiceItemRenderer": {"icon": {"iconType": "DELETE"}, "serviceEndpoint": {"confirmDialogEndpoint": {"content": {"confirmDialogRenderer": {"confirmButton": {"buttonRenderer": {"serviceEndpoint": {"deletePlaylistEndpoint": {"playlistId": "PLown123"}}}}}}}}}}]}}
+				}},
+				{"musicTwoRowItemRenderer": {
+					"title": {"runs": [{"text": "Lo-Fi Beats"}]},
+					"subtitle": {"runs": [{"text": "Playlist"}, {"text": " • "}, {"text": "YouTube Music"}]},
+					"navigationEndpoint": {"browseEndpoint": {"browseId": "VLRDCLAK5uy_saved456", "browseEndpointContextSupportedConfigs": {"browseEndpointContextMusicConfig": {"pageType": "MUSIC_PAGE_TYPE_PLAYLIST"}}}},
+					"menu": {"menuRenderer": {"items": [{"toggleMenuServiceItemRenderer": {"defaultIcon": {"iconType": "LIBRARY_SAVED"}, "defaultServiceEndpoint": {"likeEndpoint": {"status": "INDIFFERENT"}}}}]}}
+				}}
+			]}}]}}
+		}`))
+	}))
+	defer srv.Close()
+
+	p := newPlugin()
+	p.httpClient = srv.Client()
+	p.innertubeEP = srv.URL
+	p.cfg.CookiesTxt = "SAPISID=test; SID=1"
+
+	lib, err := p.GetMusicUserLibrary(t.Context(), &pluginv1.GetMusicUserLibraryRequest{})
+	if err != nil {
+		t.Fatalf("GetMusicUserLibrary err = %v", err)
+	}
+	if got, want := len(lib.GetMyPlaylists()), 1; got != want {
+		t.Fatalf("got myPlaylists = %d, want %d", got, want)
+	}
+	if got, want := lib.GetMyPlaylists()[0].GetId(), "PLown123"; got != want {
+		t.Fatalf("got myPlaylist id = %q, want %q", got, want)
+	}
+	if got, want := len(lib.GetSavedPlaylists()), 1; got != want {
+		t.Fatalf("got savedPlaylists = %d, want %d", got, want)
+	}
+	if got, want := lib.GetSavedPlaylists()[0].GetId(), "RDCLAK5uy_saved456"; got != want {
+		t.Fatalf("got savedPlaylist id = %q, want %q", got, want)
 	}
 }

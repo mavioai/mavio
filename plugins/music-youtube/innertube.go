@@ -415,7 +415,57 @@ func ytRowOf(r map[string]any) *ytParsedItem {
 			track: ytTrackFrom(videoID, name, credits, image, grey),
 		}
 	}
-	return ytCollectionOf(r["navigationEndpoint"], name, runs, image)
+	parsed := ytCollectionOf(r["navigationEndpoint"], name, runs, image)
+	if parsed != nil && parsed.kind == "playlist" && parsed.playlist != nil {
+		ytApplyPlaylistMenuOwnership(r["menu"], parsed.playlist)
+	}
+	return parsed
+}
+
+func ytApplyPlaylistMenuOwnership(menu any, pl *pluginv1.MusicPlaylistRef) {
+	if menu == nil || pl == nil {
+		return
+	}
+	var owned, saved bool
+	var walk func(v any)
+	walk = func(v any) {
+		switch x := v.(type) {
+		case map[string]any:
+			if _, ok := x["deletePlaylistEndpoint"]; ok {
+				owned = true
+			}
+			if _, ok := x["playlistEditorEndpoint"]; ok {
+				owned = true
+			}
+			if _, ok := x["playlistEditEndpoint"]; ok {
+				owned = true
+			}
+			if _, ok := x["likeEndpoint"]; ok {
+				saved = true
+			}
+			if ic, ok := x["iconType"].(string); ok {
+				switch ic {
+				case "DELETE", "EDIT":
+					owned = true
+				case "LIBRARY_SAVED", "LIBRARY_REMOVE", "BOOKMARK":
+					saved = true
+				}
+			}
+			for _, c := range x {
+				walk(c)
+			}
+		case []any:
+			for _, c := range x {
+				walk(c)
+			}
+		}
+	}
+	walk(menu)
+	if owned {
+		pl.SetMine(true)
+	} else if saved {
+		pl.SetSaved(true)
+	}
 }
 
 func ytCardOf(r map[string]any) *ytParsedItem {
@@ -433,7 +483,11 @@ func ytCardOf(r map[string]any) *ytParsedItem {
 			track: ytTrackFrom(vid, name, credits, image, false),
 		}
 	}
-	return ytCollectionOf(nav, name, runs, image)
+	parsed := ytCollectionOf(nav, name, runs, image)
+	if parsed != nil && parsed.kind == "playlist" && parsed.playlist != nil {
+		ytApplyPlaylistMenuOwnership(r["menu"], parsed.playlist)
+	}
+	return parsed
 }
 
 func ytItemsOf(list []any) []*ytParsedItem {

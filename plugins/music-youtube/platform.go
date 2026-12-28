@@ -469,17 +469,30 @@ func (p *plugin) GetMusicUserLibrary(ctx context.Context, req *pluginv1.GetMusic
 		return pluginv1.GetMusicUserLibraryResponse_builder{SignedIn: proto.Bool(false)}.Build(), nil
 	}
 	prof := ytClientWebRemix(req.GetLanguage())
+	cred := p.resolvedCred(ctx)
 	resp := pluginv1.GetMusicUserLibraryResponse_builder{SignedIn: proto.Bool(true)}
 
-	// 1. Saved/owned playlists (excluding LM Liked Music and SE Episodes for Later).
+	// 1. Owned & saved playlists (excluding LM Liked Music and SE Episodes for Later).
+	// YouTube Music returns both in FEmusic_liked_playlists; owned playlists carry
+	// DELETE/EDIT menu actions (or match the signed-in account name).
 	if ans, err := p.callInnertube(ctx, "browse", map[string]any{"browseId": "FEmusic_liked_playlists"}, prof); err == nil {
 		for _, s := range p.ytSectionsOf(ctx, ans) {
 			for _, pl := range s.GetPlaylists() {
 				if pl.GetId() == "LM" || pl.GetId() == "SE" {
 					continue
 				}
-				pl.SetSaved(true)
-				resp.SavedPlaylists = append(resp.SavedPlaylists, pl)
+				isMine := pl.GetMine()
+				if !isMine && !pl.GetSaved() && cred.AccountName != "" && pl.GetOwner() != "" && strings.EqualFold(strings.TrimSpace(pl.GetOwner()), strings.TrimSpace(cred.AccountName)) {
+					isMine = true
+				}
+				if isMine {
+					pl.SetMine(true)
+					pl.SetSaved(false)
+					resp.MyPlaylists = append(resp.MyPlaylists, pl)
+				} else {
+					pl.SetSaved(true)
+					resp.SavedPlaylists = append(resp.SavedPlaylists, pl)
+				}
 			}
 		}
 	}
