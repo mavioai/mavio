@@ -488,8 +488,7 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
                         ? t("music.playModeShuffle")
                         : t("music.playModeOrder")
                   }
-                  className="flex size-8 items-center justify-center rounded-full transition-colors hover:text-white active:scale-90"
-                  style={{ color: playMode !== "order" ? rgbCss(accent) : "rgba(255,255,255,0.65)" }}
+                  className="flex size-8 items-center justify-center rounded-full text-white/65 transition-colors hover:text-white active:scale-90"
                 >
                   {playMode === "shuffle" ? (
                     <MusicShuffleIcon size={15} />
@@ -827,8 +826,7 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
                       ? t("music.playModeShuffle")
                       : t("music.playModeOrder")
                 }
-                className="flex size-9 items-center justify-center rounded-full transition-colors hover:text-white active:scale-90"
-                style={{ color: playMode !== "order" ? rgbCss(accent) : "rgba(255,255,255,0.65)" }}
+                className="flex size-9 items-center justify-center rounded-full text-white/65 transition-colors hover:text-white active:scale-90"
               >
                 {playMode === "shuffle" ? (
                   <MusicShuffleIcon size={17} />

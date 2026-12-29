@@ -181,3 +181,34 @@ export function MusicMoreIcon({ size = 18, className }: IconProps) {
     </svg>
   );
 }
+
+/** Delicate SF-Symbols-inspired volume speaker with smooth rounded body & 0/1/2 sound wave arcs. */
+export function MusicVolumeIcon({ size = 16, level = 1, className }: IconProps & { level?: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden
+    >
+      <path d="M3.5 9.6h3.1l4.4-3.7a.85.85 0 0 1 1.4.66v10.88a.85.85 0 0 1-1.4.66l-4.4-3.7H3.5A1.5 1.5 0 0 1 2 12.9v-1.8a1.5 1.5 0 0 1 1.5-1.5Z" />
+      {level <= 0.001 ? (
+        <>
+          <path d="m16.2 9.4 5.2 5.2" />
+          <path d="m21.4 9.4-5.2 5.2" />
+        </>
+      ) : (
+        <>
+          <path d="M15.7 9.1a4.2 4.2 0 0 1 0 5.8" />
+          {level >= 0.45 && <path d="M18.6 6.4a8 8 0 0 1 0 11.2" />}
+        </>
+      )}
+    </svg>
+  );
+}

@@ -12,8 +12,8 @@ import { formatTrackTime } from "@mavio/client-ts";
 import { useEffect, useRef, useState } from "react";
 
 import { t } from "../i18n.ts";
-import { Icon } from "../icon.tsx";
 import type { MusicAudioEngine } from "./audio-engine.ts";
+import { MusicVolumeIcon } from "./music-icons.tsx";
 
 interface RGBA {
   r: number;
@@ -585,20 +585,6 @@ function wheelVolumeDelta(e: React.WheelEvent): number {
   return e.deltaY > 0 ? -0.035 : e.deltaY < 0 ? 0.035 : 0;
 }
 
-/** Speaker icon with three distinct levels: mute, low (<40%), high (>=40%). */
-function SpeakerGlyph({ level, size = 17 }: { level: number; size?: number }) {
-  if (level <= 0.001) return <Icon name="mute" size={size} />;
-  if (level < 0.4) {
-    return (
-      <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none" />
-        <path d="M15.2 8.8a4.5 4.5 0 0 1 0 6.4" />
-      </svg>
-    );
-  }
-  return <Icon name="volume" size={size} />;
-}
-
 /**
  * Native AppKit-style Volume button & vertical popover (mygo-music ui_player.go):
  * - Clicking the speaker button strictly toggles showing/hiding the volume popover.
@@ -680,7 +666,7 @@ export function VolumePopoverButton({
               : "text-text-secondary hover:text-on-background"
         } ${className}`}
       >
-        <SpeakerGlyph level={effectiveVol} size={iconSize} />
+        <MusicVolumeIcon level={effectiveVol} size={iconSize} />
       </button>
 
       {open && (
@@ -763,7 +749,7 @@ export function VolumePopoverButton({
                 : "text-text-tertiary hover:bg-fill hover:text-on-background"
             }`}
           >
-            <SpeakerGlyph level={effectiveVol} size={13} />
+            <MusicVolumeIcon level={effectiveVol} size={14} />
           </button>
         </div>
       )}

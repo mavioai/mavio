@@ -335,11 +335,7 @@ export function MiniPlayer() {
                 onClick={cyclePlayMode}
                 aria-label={playModeLabel}
                 title={playModeLabel}
-                className={`flex size-7 items-center justify-center rounded-full transition-colors active:scale-95 ${
-                  playMode !== "order"
-                    ? "text-accent-text"
-                    : "text-text-secondary hover:text-on-background"
-                }`}
+                className="flex size-7 items-center justify-center rounded-full text-text-secondary transition-colors hover:text-on-background active:scale-95"
               >
                 {playMode === "shuffle" ? (
                   <MusicShuffleIcon size={14} />
