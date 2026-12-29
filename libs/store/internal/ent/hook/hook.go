@@ -741,6 +741,18 @@ func (f TitleRuleFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, e
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TitleRuleMutation", m)
 }
 
+// The TrackSourceMappingFunc type is an adapter to allow the use of ordinary
+// function as TrackSourceMapping mutator.
+type TrackSourceMappingFunc func(context.Context, *ent.TrackSourceMappingMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f TrackSourceMappingFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.TrackSourceMappingMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TrackSourceMappingMutation", m)
+}
+
 // The TrickplayFunc type is an adapter to allow the use of ordinary
 // function as Trickplay mutator.
 type TrickplayFunc func(context.Context, *ent.TrickplayMutation) (ent.Value, error)

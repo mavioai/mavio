@@ -335,6 +335,8 @@ func Handler(opts Options) (http.Handler, error) {
 		musicDiscover = rpc.NewMusicDiscoverService(opts.MusicPlugins, opts.Store)
 	}
 	musicv1connect.RegisterMusicDiscoverServiceHandler(publicServer, musicDiscover)
+	musicJam := rpc.NewMusicJamService()
+	musicv1connect.RegisterMusicJamServiceHandler(publicServer, musicJam)
 	users := rpc.NewUserService(opts.Store)
 	users.Activity, users.Requests = opts.Activity, requestSettings
 	users.Passkeys, users.TOTP = passkeys, totp
@@ -435,6 +437,7 @@ func Handler(opts Options) (http.Handler, error) {
 		a.Bind(assistant.Services{
 			Items: items, Libraries: libraries, Playlists: playlists, Sessions: sessions, UserData: userData,
 			Discover: discover, Requests: requestService, Subtitles: subRuntime.Read,
+			MusicLibrary: musicLibrary, MusicFlows: musicFlows, MusicDiscover: musicDiscover,
 		})
 		assistantv1connect.RegisterAssistantServiceHandler(publicServer, a)
 		// A voice session's token authenticates; it acts as its user for
@@ -513,7 +516,7 @@ var services = []string{
 	libraryv1connect.LibraryServiceName, libraryv1connect.ItemServiceName, libraryv1connect.CollectionServiceName,
 	libraryv1connect.MetadataServiceName, libraryv1connect.PlaylistServiceName, libraryv1connect.SmartPlaylistServiceName, libraryv1connect.StudioServiceName,
 	libraryv1connect.GenreServiceName, libraryv1connect.PersonServiceName, libraryv1connect.MetadataReviewServiceName,
-	musicv1connect.MusicLibraryServiceName, musicv1connect.FlowServiceName, musicv1connect.MusicStatsServiceName, musicv1connect.MusicDiscoverServiceName,
+	musicv1connect.MusicLibraryServiceName, musicv1connect.FlowServiceName, musicv1connect.MusicStatsServiceName, musicv1connect.MusicDiscoverServiceName, musicv1connect.MusicJamServiceName,
 	playbackv1connect.PlaybackServiceName, playbackv1connect.PlayQueueServiceName,
 	sessionv1connect.EventServiceName, sessionv1connect.SessionServiceName, sessionv1connect.SyncPlayServiceName,
 	storagev1connect.StorageServiceName,

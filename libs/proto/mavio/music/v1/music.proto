@@ -120,6 +120,65 @@ service MusicDiscoverService {
       body: "*"
     };
   }
+  rpc BindTrackSource(BindTrackSourceRequest) returns (BindTrackSourceResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/discover/mappings"
+      body: "*"
+    };
+  }
+  rpc ListTrackSourceMappings(ListTrackSourceMappingsRequest) returns (ListTrackSourceMappingsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/discover/mappings"};
+  }
+  rpc DeleteTrackSourceMapping(DeleteTrackSourceMappingRequest) returns (DeleteTrackSourceMappingResponse) {
+    option (google.api.http) = {delete: "/v1/music/discover/mappings/{id}"};
+  }
+}
+
+// MusicJamService coordinates collaborative multi-user listening rooms where
+// participants share a synchronized mixed (local + streaming) playback queue.
+service MusicJamService {
+  rpc CreateJamSession(CreateJamSessionRequest) returns (CreateJamSessionResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/jam/sessions"
+      body: "*"
+    };
+  }
+  rpc ListJamSessions(ListJamSessionsRequest) returns (ListJamSessionsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/jam/sessions"};
+  }
+  rpc GetJamSession(GetJamSessionRequest) returns (GetJamSessionResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/jam/sessions/{code}"};
+  }
+  rpc JoinJamSession(JoinJamSessionRequest) returns (JoinJamSessionResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/jam/sessions/{code}:join"
+      body: "*"
+    };
+  }
+  rpc LeaveJamSession(LeaveJamSessionRequest) returns (LeaveJamSessionResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/jam/sessions/{code}:leave"
+      body: "*"
+    };
+  }
+  rpc UpdateJamPlayback(UpdateJamPlaybackRequest) returns (UpdateJamPlaybackResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/jam/sessions/{code}:playback"
+      body: "*"
+    };
+  }
+  rpc AddJamQueueTrack(AddJamQueueTrackRequest) returns (AddJamQueueTrackResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/jam/sessions/{code}/queue"
+      body: "*"
+    };
+  }
+  rpc RemoveJamQueueTrack(RemoveJamQueueTrackRequest) returns (RemoveJamQueueTrackResponse) {
+    option (google.api.http) = {delete: "/v1/music/jam/sessions/{code}/queue/{entry_id}"};
+  }
 }
 
 // MusicLibraryService provides music-specific library features: per-user
@@ -1318,4 +1377,160 @@ message RetryArchiveJobRequest {
 
 message RetryArchiveJobResponse {
   ArchiveJobStatus job = 1;
+}
+
+// Persistent canonical track <-> streaming platform source mapping.
+message TrackSourceMapping {
+  string id = 1;
+  string canonical_key = 2;
+  string item_id = 3;
+  string isrc = 4;
+  string musicbrainz_id = 5;
+  string plugin_id = 6;
+  string external_id_key = 7;
+  string external_id = 8;
+  string title = 9;
+  string artist = 10;
+  string album = 11;
+  string cover_url = 12;
+  int64 duration_ms = 13;
+  double confidence = 14;
+  bool pinned = 15;
+  google.protobuf.Timestamp updated_at = 16;
+}
+
+message BindTrackSourceRequest {
+  string item_id = 1;
+  string canonical_key = 2;
+  string isrc = 3;
+  string musicbrainz_id = 4;
+  string plugin_id = 5 [(buf.validate.field).required = true];
+  string external_id_key = 6;
+  string external_id = 7 [(buf.validate.field).required = true];
+  string title = 8;
+  string artist = 9;
+  string album = 10;
+  string cover_url = 11;
+  int64 duration_ms = 12;
+  bool pinned = 13;
+}
+
+message BindTrackSourceResponse {
+  TrackSourceMapping mapping = 1;
+}
+
+message ListTrackSourceMappingsRequest {
+  string item_id = 1;
+  string canonical_key = 2;
+  string plugin_id = 3;
+  string external_id = 4;
+}
+
+message ListTrackSourceMappingsResponse {
+  repeated TrackSourceMapping mappings = 1;
+}
+
+message DeleteTrackSourceMappingRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message DeleteTrackSourceMappingResponse {}
+
+// Collaborative listening session (Music Jam).
+message JamParticipant {
+  string user_id = 1;
+  string user_name = 2;
+  bool is_host = 3;
+  google.protobuf.Timestamp joined_at = 4;
+}
+
+message JamQueueEntry {
+  string id = 1;
+  string added_by_user_id = 2;
+  string added_by_name = 3;
+  string item_id = 4;
+  OnlineMusicTrack online_track = 5;
+  google.protobuf.Timestamp added_at = 6;
+}
+
+message JamSession {
+  string code = 1;
+  string name = 2;
+  string host_user_id = 3;
+  string host_name = 4;
+  repeated JamParticipant participants = 5;
+  repeated JamQueueEntry queue = 6;
+  int32 current_index = 7;
+  bool playing = 8;
+  int64 position_ms = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message CreateJamSessionRequest {
+  string name = 1;
+  repeated MixedPlaylistEntryInput initial_queue = 2;
+}
+
+message CreateJamSessionResponse {
+  JamSession session = 1;
+}
+
+message ListJamSessionsRequest {}
+
+message ListJamSessionsResponse {
+  repeated JamSession sessions = 1;
+}
+
+message GetJamSessionRequest {
+  string code = 1 [(buf.validate.field).required = true];
+}
+
+message GetJamSessionResponse {
+  JamSession session = 1;
+}
+
+message JoinJamSessionRequest {
+  string code = 1 [(buf.validate.field).required = true];
+}
+
+message JoinJamSessionResponse {
+  JamSession session = 1;
+}
+
+message LeaveJamSessionRequest {
+  string code = 1 [(buf.validate.field).required = true];
+}
+
+message LeaveJamSessionResponse {}
+
+message UpdateJamPlaybackRequest {
+  string code = 1 [(buf.validate.field).required = true];
+  int32 current_index = 2 [(buf.validate.field).int32.gte = 0];
+  bool playing = 3;
+  int64 position_ms = 4 [(buf.validate.field).int64.gte = 0];
+}
+
+message UpdateJamPlaybackResponse {
+  JamSession session = 1;
+}
+
+message AddJamQueueTrackRequest {
+  string code = 1 [(buf.validate.field).required = true];
+  MixedPlaylistEntryInput entry = 2 [(buf.validate.field).required = true];
+}
+
+message AddJamQueueTrackResponse {
+  JamSession session = 1;
+}
+
+message RemoveJamQueueTrackRequest {
+  string code = 1 [(buf.validate.field).required = true];
+  string entry_id = 2 [(buf.validate.field).required = true];
+}
+
+message RemoveJamQueueTrackResponse {
+  JamSession session = 1;
 }

@@ -230,6 +230,11 @@ func (s *Store) MusicTaste() core.MusicTasteRepository { return musicTasteRepo{s
 // MixedPlaylists returns the cross-source Mavio music playlist entry repository.
 func (s *Store) MixedPlaylists() core.MixedPlaylistRepository { return mixedPlaylistsRepo{s} }
 
+// TrackSourceMappings returns the persistent cross-source track mapping repository.
+func (s *Store) TrackSourceMappings() core.TrackSourceMappingRepository {
+	return trackSourceMappingsRepo{s}
+}
+
 // writeTx runs fn in a transaction, reusing the current one if any.
 func (s *Store) writeTx(ctx context.Context, fn func(tx *Store) error) error {
 	return s.InTx(ctx, func(tx core.Store) error { return fn(tx.(*Store)) })

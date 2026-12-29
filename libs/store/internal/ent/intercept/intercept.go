@@ -70,6 +70,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlesearchattempt"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlewanted"
 	"github.com/mavioai/mavio/libs/store/internal/ent/titlerule"
+	"github.com/mavioai/mavio/libs/store/internal/ent/tracksourcemapping"
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
@@ -1780,6 +1781,33 @@ func (f TraverseTitleRule) Traverse(ctx context.Context, q ent.Query) error {
 	return fmt.Errorf("unexpected query type %T. expect *ent.TitleRuleQuery", q)
 }
 
+// The TrackSourceMappingFunc type is an adapter to allow the use of ordinary function as a Querier.
+type TrackSourceMappingFunc func(context.Context, *ent.TrackSourceMappingQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f TrackSourceMappingFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.TrackSourceMappingQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.TrackSourceMappingQuery", q)
+}
+
+// The TraverseTrackSourceMapping type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseTrackSourceMapping func(context.Context, *ent.TrackSourceMappingQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseTrackSourceMapping) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseTrackSourceMapping) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.TrackSourceMappingQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.TrackSourceMappingQuery", q)
+}
+
 // The TrickplayFunc type is an adapter to allow the use of ordinary function as a Querier.
 type TrickplayFunc func(context.Context, *ent.TrickplayQuery) (ent.Value, error)
 
@@ -2040,6 +2068,8 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.SubtitleWantedQuery, predicate.SubtitleWanted, subtitlewanted.OrderOption]{typ: ent.TypeSubtitleWanted, tq: q}, nil
 	case *ent.TitleRuleQuery:
 		return &query[*ent.TitleRuleQuery, predicate.TitleRule, titlerule.OrderOption]{typ: ent.TypeTitleRule, tq: q}, nil
+	case *ent.TrackSourceMappingQuery:
+		return &query[*ent.TrackSourceMappingQuery, predicate.TrackSourceMapping, tracksourcemapping.OrderOption]{typ: ent.TypeTrackSourceMapping, tq: q}, nil
 	case *ent.TrickplayQuery:
 		return &query[*ent.TrickplayQuery, predicate.Trickplay, trickplay.OrderOption]{typ: ent.TypeTrickplay, tq: q}, nil
 	case *ent.UserQuery:

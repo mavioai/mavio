@@ -146,6 +146,7 @@ func (m *memStore) PlayQueues() core.PlayQueueRepository                    { pa
 func (m *memStore) Flows() core.FlowRepository                              { panic("unused") }
 func (m *memStore) MusicTaste() core.MusicTasteRepository                   { panic("unused") }
 func (m *memStore) MixedPlaylists() core.MixedPlaylistRepository            { panic("unused") }
+func (m *memStore) TrackSourceMappings() core.TrackSourceMappingRepository  { panic("unused") }
 func (m *memStore) InTx(_ context.Context, fn func(core.Store) error) error { return fn(m) }
 
 // present returns the items not missing, by path.

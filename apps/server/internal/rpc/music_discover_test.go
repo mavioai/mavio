@@ -1411,3 +1411,56 @@ func TestArchivePermissionsAndTenantIsolation(t *testing.T) {
 		t.Fatalf("member RetryArchiveJob code = %v, want PermissionDenied", connect.CodeOf(retryErr))
 	}
 }
+
+func TestTrackSourceMappingPersistenceAndLookup(t *testing.T) {
+	ctx := t.Context()
+	db, err := store.Open(ctx, "sqlite:"+filepath.Join(t.TempDir(), "mapping.db"))
+	if err != nil {
+		t.Fatalf("open store: %v", err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+
+	admin := core.User{ID: core.NewID(), Name: "admin", Kind: core.UserAdmin}
+	if err := db.Users().Create(ctx, &admin); err != nil {
+		t.Fatalf("create user: %v", err)
+	}
+	uctx := auth.WithPrincipal(ctx, auth.Principal{User: admin})
+	svc := rpc.NewMusicDiscoverService(nil, db)
+	t.Cleanup(svc.Close)
+
+	itemID := core.NewID()
+	bound, err := svc.BindTrackSource(uctx, musicv1.BindTrackSourceRequest_builder{
+		ItemId:        proto.String(itemID.String()),
+		PluginId:      proto.String("dev.mavio.music-qq"),
+		ExternalIdKey: proto.String("qqmusic"),
+		ExternalId:    proto.String("0039MnYb0qxYhV"),
+		Title:         proto.String("晴天"),
+		Artist:        proto.String("周杰伦"),
+		DurationMs:    proto.Int64(269000),
+		Pinned:        proto.Bool(true),
+	}.Build())
+	if err != nil {
+		t.Fatalf("BindTrackSource: %v", err)
+	}
+	if !bound.GetMapping().GetPinned() || bound.GetMapping().GetExternalId() != "0039MnYb0qxYhV" {
+		t.Fatalf("unexpected bound mapping: %+v", bound.GetMapping())
+	}
+
+	listed, err := svc.ListTrackSourceMappings(uctx, musicv1.ListTrackSourceMappingsRequest_builder{
+		ItemId: proto.String(itemID.String()),
+	}.Build())
+	if err != nil || len(listed.GetMappings()) != 1 {
+		t.Fatalf("ListTrackSourceMappings = %d (err=%v), want 1", len(listed.GetMappings()), err)
+	}
+	if _, err := svc.DeleteTrackSourceMapping(uctx, musicv1.DeleteTrackSourceMappingRequest_builder{
+		Id: proto.String(bound.GetMapping().GetId()),
+	}.Build()); err != nil {
+		t.Fatalf("DeleteTrackSourceMapping: %v", err)
+	}
+	listed2, err := svc.ListTrackSourceMappings(uctx, musicv1.ListTrackSourceMappingsRequest_builder{
+		ItemId: proto.String(itemID.String()),
+	}.Build())
+	if err != nil || len(listed2.GetMappings()) != 0 {
+		t.Fatalf("ListTrackSourceMappings after delete = %d (err=%v), want 0", len(listed2.GetMappings()), err)
+	}
+}

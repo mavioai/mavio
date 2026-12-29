@@ -68,6 +68,7 @@ var UserBoundProcedures = []string{
 	musicv1connect.MusicLibraryServiceName,
 	musicv1connect.MusicStatsServiceName,
 	musicv1connect.FlowServiceName,
+	musicv1connect.MusicJamServiceName,
 	libraryv1connect.PlaylistServiceName,
 	acquisitionv1connect.RequestServiceCreateRequestProcedure,
 	acquisitionv1connect.RequestServiceGetQuotaProcedure,

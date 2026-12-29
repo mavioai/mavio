@@ -167,7 +167,7 @@ func tools() []*tool {
 		}
 		return c.s.reply(c.ctx, language, "confirm_request", map[string]string{"title": discoveredTitle(t)}), nil
 	}
-	return []*tool{
+	base := []*tool{
 		def("search_library", "Finds items of the user's libraries. Every filter is optional; results come in the order asked, at most limit (default 20, at most 50).",
 			obj(map[string]any{
 				"query":      str("Text in names"),
@@ -274,6 +274,7 @@ func tools() []*tool {
 			obj(map[string]any{"done": str("")}),
 			(*call).navigate),
 	}
+	return append(base, musicTools(def)...)
 }
 
 // Kinds.

@@ -83,6 +83,15 @@ class MusicDiscoverService(Protocol):
     async def retry_archive_job(self, request: mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def bind_track_source(self, request: mavio_dot_music_dot_v1_dot_music__pb2.BindTrackSourceRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.BindTrackSourceResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def list_track_source_mappings(self, request: mavio_dot_music_dot_v1_dot_music__pb2.ListTrackSourceMappingsRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.ListTrackSourceMappingsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def delete_track_source_mapping(self, request: mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
 
 class MusicDiscoverServiceASGIApplication(ConnectASGIApplication[MusicDiscoverService]):
     def __init__(self, service: MusicDiscoverService | AsyncGenerator[MusicDiscoverService], *, interceptors: Iterable[Interceptor]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
@@ -308,6 +317,36 @@ class MusicDiscoverServiceASGIApplication(ConnectASGIApplication[MusicDiscoverSe
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=svc.retry_archive_job,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/BindTrackSource": Endpoint.unary(
+                    method=MethodInfo(
+                        name="BindTrackSource",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.BindTrackSourceRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.BindTrackSourceResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.bind_track_source,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/ListTrackSourceMappings": Endpoint.unary(
+                    method=MethodInfo(
+                        name="ListTrackSourceMappings",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.ListTrackSourceMappingsRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.ListTrackSourceMappingsResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.list_track_source_mappings,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/DeleteTrackSourceMapping": Endpoint.unary(
+                    method=MethodInfo(
+                        name="DeleteTrackSourceMapping",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.delete_track_source_mapping,
                 ),
             },
             interceptors=interceptors,
@@ -784,6 +823,358 @@ class MusicDiscoverServiceClient(ConnectClient):
                 service_name="mavio.music.v1.MusicDiscoverService",
                 input=mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobRequest,
                 output=mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def bind_track_source(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.BindTrackSourceRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.BindTrackSourceResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="BindTrackSource",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.BindTrackSourceRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.BindTrackSourceResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def list_track_source_mappings(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.ListTrackSourceMappingsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.ListTrackSourceMappingsResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListTrackSourceMappings",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.ListTrackSourceMappingsRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.ListTrackSourceMappingsResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def delete_track_source_mapping(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="DeleteTrackSourceMapping",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+
+
+class MusicJamService(Protocol):
+    async def create_jam_session(self, request: mavio_dot_music_dot_v1_dot_music__pb2.CreateJamSessionRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.CreateJamSessionResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def list_jam_sessions(self, request: mavio_dot_music_dot_v1_dot_music__pb2.ListJamSessionsRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.ListJamSessionsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def get_jam_session(self, request: mavio_dot_music_dot_v1_dot_music__pb2.GetJamSessionRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.GetJamSessionResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def join_jam_session(self, request: mavio_dot_music_dot_v1_dot_music__pb2.JoinJamSessionRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.JoinJamSessionResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def leave_jam_session(self, request: mavio_dot_music_dot_v1_dot_music__pb2.LeaveJamSessionRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.LeaveJamSessionResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def update_jam_playback(self, request: mavio_dot_music_dot_v1_dot_music__pb2.UpdateJamPlaybackRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.UpdateJamPlaybackResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def add_jam_queue_track(self, request: mavio_dot_music_dot_v1_dot_music__pb2.AddJamQueueTrackRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.AddJamQueueTrackResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def remove_jam_queue_track(self, request: mavio_dot_music_dot_v1_dot_music__pb2.RemoveJamQueueTrackRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.RemoveJamQueueTrackResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+
+class MusicJamServiceASGIApplication(ConnectASGIApplication[MusicJamService]):
+    def __init__(self, service: MusicJamService | AsyncGenerator[MusicJamService], *, interceptors: Iterable[Interceptor]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
+        super().__init__(
+            service=service,
+            endpoints=lambda svc: {
+                "/mavio.music.v1.MusicJamService/CreateJamSession": Endpoint.unary(
+                    method=MethodInfo(
+                        name="CreateJamSession",
+                        service_name="mavio.music.v1.MusicJamService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.CreateJamSessionRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.CreateJamSessionResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.create_jam_session,
+                ),
+                "/mavio.music.v1.MusicJamService/ListJamSessions": Endpoint.unary(
+                    method=MethodInfo(
+                        name="ListJamSessions",
+                        service_name="mavio.music.v1.MusicJamService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.ListJamSessionsRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.ListJamSessionsResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.list_jam_sessions,
+                ),
+                "/mavio.music.v1.MusicJamService/GetJamSession": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetJamSession",
+                        service_name="mavio.music.v1.MusicJamService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.GetJamSessionRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.GetJamSessionResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.get_jam_session,
+                ),
+                "/mavio.music.v1.MusicJamService/JoinJamSession": Endpoint.unary(
+                    method=MethodInfo(
+                        name="JoinJamSession",
+                        service_name="mavio.music.v1.MusicJamService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.JoinJamSessionRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.JoinJamSessionResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.join_jam_session,
+                ),
+                "/mavio.music.v1.MusicJamService/LeaveJamSession": Endpoint.unary(
+                    method=MethodInfo(
+                        name="LeaveJamSession",
+                        service_name="mavio.music.v1.MusicJamService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.LeaveJamSessionRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.LeaveJamSessionResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.leave_jam_session,
+                ),
+                "/mavio.music.v1.MusicJamService/UpdateJamPlayback": Endpoint.unary(
+                    method=MethodInfo(
+                        name="UpdateJamPlayback",
+                        service_name="mavio.music.v1.MusicJamService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.UpdateJamPlaybackRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.UpdateJamPlaybackResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.update_jam_playback,
+                ),
+                "/mavio.music.v1.MusicJamService/AddJamQueueTrack": Endpoint.unary(
+                    method=MethodInfo(
+                        name="AddJamQueueTrack",
+                        service_name="mavio.music.v1.MusicJamService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.AddJamQueueTrackRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.AddJamQueueTrackResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.add_jam_queue_track,
+                ),
+                "/mavio.music.v1.MusicJamService/RemoveJamQueueTrack": Endpoint.unary(
+                    method=MethodInfo(
+                        name="RemoveJamQueueTrack",
+                        service_name="mavio.music.v1.MusicJamService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.RemoveJamQueueTrackRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.RemoveJamQueueTrackResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.remove_jam_queue_track,
+                ),
+            },
+            interceptors=interceptors,
+            read_max_bytes=read_max_bytes,
+            compressions=compressions,
+        )
+
+    @property
+    def path(self) -> str:
+        """Returns the URL path to mount the application to when serving multiple applications."""
+        return "/mavio.music.v1.MusicJamService"
+
+
+class MusicJamServiceClient(ConnectClient):
+    async def create_jam_session(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.CreateJamSessionRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.CreateJamSessionResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="CreateJamSession",
+                service_name="mavio.music.v1.MusicJamService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.CreateJamSessionRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.CreateJamSessionResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def list_jam_sessions(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.ListJamSessionsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.ListJamSessionsResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListJamSessions",
+                service_name="mavio.music.v1.MusicJamService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.ListJamSessionsRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.ListJamSessionsResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def get_jam_session(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.GetJamSessionRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.GetJamSessionResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetJamSession",
+                service_name="mavio.music.v1.MusicJamService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.GetJamSessionRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.GetJamSessionResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def join_jam_session(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.JoinJamSessionRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.JoinJamSessionResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="JoinJamSession",
+                service_name="mavio.music.v1.MusicJamService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.JoinJamSessionRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.JoinJamSessionResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def leave_jam_session(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.LeaveJamSessionRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.LeaveJamSessionResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="LeaveJamSession",
+                service_name="mavio.music.v1.MusicJamService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.LeaveJamSessionRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.LeaveJamSessionResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def update_jam_playback(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.UpdateJamPlaybackRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.UpdateJamPlaybackResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="UpdateJamPlayback",
+                service_name="mavio.music.v1.MusicJamService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.UpdateJamPlaybackRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.UpdateJamPlaybackResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def add_jam_queue_track(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.AddJamQueueTrackRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.AddJamQueueTrackResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="AddJamQueueTrack",
+                service_name="mavio.music.v1.MusicJamService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.AddJamQueueTrackRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.AddJamQueueTrackResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def remove_jam_queue_track(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.RemoveJamQueueTrackRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.RemoveJamQueueTrackResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="RemoveJamQueueTrack",
+                service_name="mavio.music.v1.MusicJamService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.RemoveJamQueueTrackRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.RemoveJamQueueTrackResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,
@@ -1947,6 +2338,12 @@ class MusicDiscoverServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def retry_archive_job(self, request: mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def bind_track_source(self, request: mavio_dot_music_dot_v1_dot_music__pb2.BindTrackSourceRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.BindTrackSourceResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def list_track_source_mappings(self, request: mavio_dot_music_dot_v1_dot_music__pb2.ListTrackSourceMappingsRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.ListTrackSourceMappingsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def delete_track_source_mapping(self, request: mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
 
 class MusicDiscoverServiceWSGIApplication(ConnectWSGIApplication):
@@ -2172,6 +2569,36 @@ class MusicDiscoverServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=service.retry_archive_job,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/BindTrackSource": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="BindTrackSource",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.BindTrackSourceRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.BindTrackSourceResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.bind_track_source,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/ListTrackSourceMappings": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="ListTrackSourceMappings",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.ListTrackSourceMappingsRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.ListTrackSourceMappingsResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.list_track_source_mappings,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/DeleteTrackSourceMapping": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="DeleteTrackSourceMapping",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.delete_track_source_mapping,
                 ),
             },
             interceptors=interceptors,
@@ -2648,6 +3075,348 @@ class MusicDiscoverServiceClientSync(ConnectClientSync):
                 service_name="mavio.music.v1.MusicDiscoverService",
                 input=mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobRequest,
                 output=mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def bind_track_source(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.BindTrackSourceRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.BindTrackSourceResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="BindTrackSource",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.BindTrackSourceRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.BindTrackSourceResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def list_track_source_mappings(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.ListTrackSourceMappingsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.ListTrackSourceMappingsResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListTrackSourceMappings",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.ListTrackSourceMappingsRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.ListTrackSourceMappingsResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def delete_track_source_mapping(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="DeleteTrackSourceMapping",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+class MusicJamServiceSync(Protocol):
+    def create_jam_session(self, request: mavio_dot_music_dot_v1_dot_music__pb2.CreateJamSessionRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.CreateJamSessionResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def list_jam_sessions(self, request: mavio_dot_music_dot_v1_dot_music__pb2.ListJamSessionsRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.ListJamSessionsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def get_jam_session(self, request: mavio_dot_music_dot_v1_dot_music__pb2.GetJamSessionRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.GetJamSessionResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def join_jam_session(self, request: mavio_dot_music_dot_v1_dot_music__pb2.JoinJamSessionRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.JoinJamSessionResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def leave_jam_session(self, request: mavio_dot_music_dot_v1_dot_music__pb2.LeaveJamSessionRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.LeaveJamSessionResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def update_jam_playback(self, request: mavio_dot_music_dot_v1_dot_music__pb2.UpdateJamPlaybackRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.UpdateJamPlaybackResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def add_jam_queue_track(self, request: mavio_dot_music_dot_v1_dot_music__pb2.AddJamQueueTrackRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.AddJamQueueTrackResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def remove_jam_queue_track(self, request: mavio_dot_music_dot_v1_dot_music__pb2.RemoveJamQueueTrackRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.RemoveJamQueueTrackResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+
+class MusicJamServiceWSGIApplication(ConnectWSGIApplication):
+    def __init__(self, service: MusicJamServiceSync, interceptors: Iterable[InterceptorSync]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
+        super().__init__(
+            endpoints={
+                "/mavio.music.v1.MusicJamService/CreateJamSession": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="CreateJamSession",
+                        service_name="mavio.music.v1.MusicJamService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.CreateJamSessionRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.CreateJamSessionResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.create_jam_session,
+                ),
+                "/mavio.music.v1.MusicJamService/ListJamSessions": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="ListJamSessions",
+                        service_name="mavio.music.v1.MusicJamService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.ListJamSessionsRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.ListJamSessionsResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.list_jam_sessions,
+                ),
+                "/mavio.music.v1.MusicJamService/GetJamSession": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetJamSession",
+                        service_name="mavio.music.v1.MusicJamService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.GetJamSessionRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.GetJamSessionResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.get_jam_session,
+                ),
+                "/mavio.music.v1.MusicJamService/JoinJamSession": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="JoinJamSession",
+                        service_name="mavio.music.v1.MusicJamService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.JoinJamSessionRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.JoinJamSessionResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.join_jam_session,
+                ),
+                "/mavio.music.v1.MusicJamService/LeaveJamSession": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="LeaveJamSession",
+                        service_name="mavio.music.v1.MusicJamService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.LeaveJamSessionRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.LeaveJamSessionResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.leave_jam_session,
+                ),
+                "/mavio.music.v1.MusicJamService/UpdateJamPlayback": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="UpdateJamPlayback",
+                        service_name="mavio.music.v1.MusicJamService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.UpdateJamPlaybackRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.UpdateJamPlaybackResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.update_jam_playback,
+                ),
+                "/mavio.music.v1.MusicJamService/AddJamQueueTrack": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="AddJamQueueTrack",
+                        service_name="mavio.music.v1.MusicJamService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.AddJamQueueTrackRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.AddJamQueueTrackResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.add_jam_queue_track,
+                ),
+                "/mavio.music.v1.MusicJamService/RemoveJamQueueTrack": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="RemoveJamQueueTrack",
+                        service_name="mavio.music.v1.MusicJamService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.RemoveJamQueueTrackRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.RemoveJamQueueTrackResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.remove_jam_queue_track,
+                ),
+            },
+            interceptors=interceptors,
+            read_max_bytes=read_max_bytes,
+            compressions=compressions,
+        )
+
+    @property
+    def path(self) -> str:
+        """Returns the URL path to mount the application to when serving multiple applications."""
+        return "/mavio.music.v1.MusicJamService"
+
+
+class MusicJamServiceClientSync(ConnectClientSync):
+    def create_jam_session(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.CreateJamSessionRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.CreateJamSessionResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="CreateJamSession",
+                service_name="mavio.music.v1.MusicJamService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.CreateJamSessionRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.CreateJamSessionResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def list_jam_sessions(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.ListJamSessionsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.ListJamSessionsResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListJamSessions",
+                service_name="mavio.music.v1.MusicJamService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.ListJamSessionsRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.ListJamSessionsResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def get_jam_session(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.GetJamSessionRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.GetJamSessionResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetJamSession",
+                service_name="mavio.music.v1.MusicJamService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.GetJamSessionRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.GetJamSessionResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def join_jam_session(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.JoinJamSessionRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.JoinJamSessionResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="JoinJamSession",
+                service_name="mavio.music.v1.MusicJamService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.JoinJamSessionRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.JoinJamSessionResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def leave_jam_session(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.LeaveJamSessionRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.LeaveJamSessionResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="LeaveJamSession",
+                service_name="mavio.music.v1.MusicJamService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.LeaveJamSessionRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.LeaveJamSessionResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def update_jam_playback(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.UpdateJamPlaybackRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.UpdateJamPlaybackResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="UpdateJamPlayback",
+                service_name="mavio.music.v1.MusicJamService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.UpdateJamPlaybackRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.UpdateJamPlaybackResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def add_jam_queue_track(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.AddJamQueueTrackRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.AddJamQueueTrackResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="AddJamQueueTrack",
+                service_name="mavio.music.v1.MusicJamService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.AddJamQueueTrackRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.AddJamQueueTrackResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def remove_jam_queue_track(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.RemoveJamQueueTrackRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.RemoveJamQueueTrackResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="RemoveJamQueueTrack",
+                service_name="mavio.music.v1.MusicJamService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.RemoveJamQueueTrackRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.RemoveJamQueueTrackResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,

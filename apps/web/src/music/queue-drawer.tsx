@@ -1,8 +1,9 @@
 // Floating Liquid Glass Up Next / Queue panel anchored neatly above the bottom
 // player bar with rounded corners and breathing room (no Lyrics or EQ tabs).
 import { durationMs } from "@bufbuild/protobuf/wkt";
-import { formatTrackTime } from "@mavio/client-ts";
+import { formatTrackTime, useServersStore } from "@mavio/client-ts";
 import type { Item } from "@mavio/proto/mavio/library/v1/item_pb";
+import { type JamSession, MusicJamService } from "@mavio/proto/mavio/music/v1/music_pb";
 import { useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
@@ -11,7 +12,7 @@ import { Icon } from "../icon.tsx";
 import { usePrefs, useWidthClass } from "../prefs.ts";
 import { isTabPlace } from "../shell/places.ts";
 import { Artwork } from "../ui.tsx";
-import { useMusicPlayer } from "./music-context.tsx";
+import { isOnlineTrackId, useMusicPlayer } from "./music-context.tsx";
 
 export function QueueDrawer() {
   const {
@@ -31,10 +32,63 @@ export function QueueDrawer() {
     clearQueue,
   } = useMusicPlayer();
   const prefs = usePrefs();
+  const servers = useServersStore();
   const width = useWidthClass();
   const { pathname } = useLocation();
   const panelRef = useRef<HTMLElement>(null);
   const activeRowRef = useRef<HTMLLIElement>(null);
+  const [jamOpen, setJamOpen] = useState(false);
+  const [jam, setJam] = useState<JamSession | null>(null);
+  const [joinCode, setJoinCode] = useState("");
+  const [jamBusy, setJamBusy] = useState(false);
+
+  const startJam = async () => {
+    if (!server) return;
+    setJamBusy(true);
+    try {
+      const initialQueue = queue
+        .slice(0, 50)
+        .filter((it) => !isOnlineTrackId(it.id))
+        .map((it) => ({ itemId: it.id }));
+      const res = await servers.client(MusicJamService, server).createJamSession({
+        name: "Music Jam",
+        initialQueue,
+      });
+      if (res.session) setJam(res.session);
+    } catch {
+      // ignore transient errors
+    } finally {
+      setJamBusy(false);
+    }
+  };
+
+  const joinJam = async () => {
+    const code = joinCode.trim().toUpperCase();
+    if (!server || !code) return;
+    setJamBusy(true);
+    try {
+      const res = await servers.client(MusicJamService, server).joinJamSession({ code });
+      if (res.session) {
+        setJam(res.session);
+        setJoinCode("");
+      }
+    } catch {
+      // ignore invalid code
+    } finally {
+      setJamBusy(false);
+    }
+  };
+
+  const leaveJam = async () => {
+    if (!server || !jam) return;
+    setJamBusy(true);
+    try {
+      await servers.client(MusicJamService, server).leaveJamSession({ code: jam.code });
+      setJam(null);
+    } finally {
+      setJamBusy(false);
+    }
+  };
 
   const open = !!server && !!current && drawerTab === "queue";
   const [rendered, setRendered] = useState(open);
@@ -130,6 +184,18 @@ export function QueueDrawer() {
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setJamOpen((v) => !v)}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors active:scale-95 ${
+                jam
+                  ? "bg-accent/18 text-accent-text"
+                  : "text-text-secondary hover:bg-[var(--music-glass-pill)] hover:text-on-background"
+              }`}
+              title="Music Jam"
+            >
+              {jam ? `Jam · ${jam.code}` : "Jam"}
+            </button>
             {queue.length > 0 && (
               <button
                 type="button"
@@ -149,6 +215,61 @@ export function QueueDrawer() {
             </button>
           </div>
         </header>
+
+        {jamOpen && (
+          <div className="relative z-10 mx-3 mb-1.5 rounded-xl bg-[var(--music-glass-pill)] px-3 py-2 text-[12px]">
+            {jam ? (
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-semibold text-on-background">
+                    Jam · <span className="font-mono tracking-wider text-accent-text">{jam.code}</span>
+                  </div>
+                  <div className="truncate text-[11px] text-text-secondary">
+                    {jam.participants.map((p) => p.userName).join(" · ")}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={jamBusy}
+                  onClick={() => void leaveJam()}
+                  className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium text-danger hover:bg-danger/10"
+                >
+                  {t("action.close")}
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={jamBusy}
+                  onClick={() => void startJam()}
+                  className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold text-on-accent"
+                >
+                  Start Jam
+                </button>
+                <input
+                  type="text"
+                  value={joinCode}
+                  onChange={(e) => setJoinCode(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") void joinJam();
+                  }}
+                  placeholder="Code..."
+                  maxLength={8}
+                  className="min-w-0 flex-1 rounded-full bg-background/40 px-2.5 py-1 text-[11px] text-on-background uppercase placeholder:normal-case focus:outline-none"
+                />
+                <button
+                  type="button"
+                  disabled={jamBusy || !joinCode.trim()}
+                  onClick={() => void joinJam()}
+                  className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium text-on-background hover:bg-background/40 disabled:opacity-40"
+                >
+                  Join
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Continuous playlist with the currently playing track highlighted naturally in place */}
         <ol className="music-queue-scroll relative z-10 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2.5 py-2.5">

@@ -1220,6 +1220,23 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         stateRef.current = { ...stateRef.current, queue: nextQueue };
         setQueue(nextQueue);
         persistQueue(srv, nextQueue, st.index, st.shuffle, st.repeat, Math.round(posSec * 1000));
+        // Persist user's explicit source selection as a pinned TrackSourceMapping
+        // so future plays, lyrics, and comments automatically align to this source.
+        void servers
+          .client(MusicDiscoverService, srv)
+          .bindTrackSource({
+            itemId: !isOnlineTrackId(cur.id) ? cur.id : existingMeta?.localItemId || "",
+            pluginId: opt.pluginId,
+            externalIdKey: opt.externalIdKey || "track_id",
+            externalId: opt.externalId,
+            title: cur.name || opt.title,
+            artist: cur.artists.join(" / ") || opt.artist,
+            album: cur.albumName || opt.album || "",
+            coverUrl: opt.coverUrl || existingMeta?.track.coverUrl || "",
+            durationMs: opt.durationMs || BigInt(Math.round(clockStore.getSnapshot().durationMs)),
+            pinned: true,
+          })
+          .catch(() => {});
         await loadAndPlay(srv, item, 0, {
           sourcePriorityOverride: "streaming_first",
           disableRescueOverride: true,

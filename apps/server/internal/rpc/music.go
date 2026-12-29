@@ -1108,7 +1108,9 @@ func (s *MusicLibraryService) PrefetchLocalTrack(ctx context.Context, req *music
 
 // FlowService implements mavio.music.v1.FlowService.
 type FlowService struct {
-	store core.Store
+	store    core.Store
+	discover *MusicDiscoverService
+	storages *library.Storages
 }
 
 var _ musicv1connect.FlowServiceHandler = (*FlowService)(nil)
@@ -1304,6 +1306,10 @@ func (s *FlowService) RotateDueFlows(ctx context.Context) int {
 }
 
 func (s *FlowService) rotateFlow(ctx context.Context, u *core.User, fc core.FlowConfig) (core.FlowConfig, []core.Item, error) {
+	// Evict unloved previous _flows/<id>/ temporary tracks (auto-promoting any
+	// favorited ones) and stage fresh external tracks within DownloadBudgetMB.
+	staged := s.evictAndStageFlowTracks(ctx, u, fc)
+
 	q := core.ItemQuery{
 		Kinds: []core.ItemKind{core.KindTrack},
 		Limit: core.MaxPageSize,
@@ -1401,12 +1407,25 @@ func (s *FlowService) rotateFlow(ctx context.Context, u *core.User, fc core.Flow
 	if target <= 0 {
 		target = 25
 	}
-	if len(scored) > target {
-		scored = scored[:target]
+	seenPicked := make(map[core.ID]bool, target)
+	picked := make([]core.Item, 0, target)
+	for _, it := range staged {
+		if len(picked) >= target {
+			break
+		}
+		if !seenPicked[it.ID] {
+			seenPicked[it.ID] = true
+			picked = append(picked, it)
+		}
 	}
-	picked := make([]core.Item, len(scored))
-	for i, s := range scored {
-		picked[i] = s.it
+	for _, sc := range scored {
+		if len(picked) >= target {
+			break
+		}
+		if !seenPicked[sc.it.ID] {
+			seenPicked[sc.it.ID] = true
+			picked = append(picked, sc.it)
+		}
 	}
 
 	now := time.Now().UTC()
@@ -1439,17 +1458,10 @@ func (s *FlowService) PromoteFlowTrack(ctx context.Context, req *musicv1.Promote
 	if err != nil || !p.User.CanAccess(&it) {
 		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound.Error()).WithCause(core.ErrNotFound)
 	}
-	it.Temporary = false
-	if err := s.store.Items().Upsert(ctx, it); err != nil {
+	it, err = s.promoteFlowItem(ctx, &p.User, it)
+	if err != nil {
 		return nil, connectError(ctx, err)
 	}
-	entry := core.UserLibraryEntry{
-		UserID:  p.User.ID,
-		ItemID:  it.ID,
-		Kind:    it.Kind,
-		AddedAt: time.Now().UTC(),
-	}
-	_ = s.store.UserLibrary().Add(ctx, &entry)
 	pb, err := itemsToProto(ctx, s.store, []core.Item{it}, p.User.IsAdmin(), p.User.ID)
 	if err != nil {
 		return nil, connectError(ctx, err)

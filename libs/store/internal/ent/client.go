@@ -77,6 +77,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlesearchattempt"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlewanted"
 	"github.com/mavioai/mavio/libs/store/internal/ent/titlerule"
+	"github.com/mavioai/mavio/libs/store/internal/ent/tracksourcemapping"
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
@@ -211,6 +212,8 @@ type Client struct {
 	SubtitleWanted *SubtitleWantedClient
 	// TitleRule is the client for interacting with the TitleRule builders.
 	TitleRule *TitleRuleClient
+	// TrackSourceMapping is the client for interacting with the TrackSourceMapping builders.
+	TrackSourceMapping *TrackSourceMappingClient
 	// Trickplay is the client for interacting with the Trickplay builders.
 	Trickplay *TrickplayClient
 	// User is the client for interacting with the User builders.
@@ -293,6 +296,7 @@ func (c *Client) init() {
 	c.SubtitleSearchAttempt = NewSubtitleSearchAttemptClient(c.config)
 	c.SubtitleWanted = NewSubtitleWantedClient(c.config)
 	c.TitleRule = NewTitleRuleClient(c.config)
+	c.TrackSourceMapping = NewTrackSourceMappingClient(c.config)
 	c.Trickplay = NewTrickplayClient(c.config)
 	c.User = NewUserClient(c.config)
 	c.UserData = NewUserDataClient(c.config)
@@ -451,6 +455,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		SubtitleSearchAttempt:     NewSubtitleSearchAttemptClient(cfg),
 		SubtitleWanted:            NewSubtitleWantedClient(cfg),
 		TitleRule:                 NewTitleRuleClient(cfg),
+		TrackSourceMapping:        NewTrackSourceMappingClient(cfg),
 		Trickplay:                 NewTrickplayClient(cfg),
 		User:                      NewUserClient(cfg),
 		UserData:                  NewUserDataClient(cfg),
@@ -536,6 +541,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		SubtitleSearchAttempt:     NewSubtitleSearchAttemptClient(cfg),
 		SubtitleWanted:            NewSubtitleWantedClient(cfg),
 		TitleRule:                 NewTitleRuleClient(cfg),
+		TrackSourceMapping:        NewTrackSourceMappingClient(cfg),
 		Trickplay:                 NewTrickplayClient(cfg),
 		User:                      NewUserClient(cfg),
 		UserData:                  NewUserDataClient(cfg),
@@ -583,7 +589,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.ReleaseProfile, c.Request, c.Setting, c.StorageJob, c.Studio, c.StudioName,
 		c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent, c.SubtitleProfile,
 		c.SubtitleProfileAssignment, c.SubtitleSearchAttempt, c.SubtitleWanted,
-		c.TitleRule, c.Trickplay, c.User, c.UserData, c.UserLibraryEntry, c.Wanted,
+		c.TitleRule, c.TrackSourceMapping, c.Trickplay, c.User, c.UserData,
+		c.UserLibraryEntry, c.Wanted,
 	} {
 		n.Use(hooks...)
 	}
@@ -606,7 +613,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.ReleaseProfile, c.Request, c.Setting, c.StorageJob, c.Studio, c.StudioName,
 		c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent, c.SubtitleProfile,
 		c.SubtitleProfileAssignment, c.SubtitleSearchAttempt, c.SubtitleWanted,
-		c.TitleRule, c.Trickplay, c.User, c.UserData, c.UserLibraryEntry, c.Wanted,
+		c.TitleRule, c.TrackSourceMapping, c.Trickplay, c.User, c.UserData,
+		c.UserLibraryEntry, c.Wanted,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -737,6 +745,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SubtitleWanted.mutate(ctx, m)
 	case *TitleRuleMutation:
 		return c.TitleRule.mutate(ctx, m)
+	case *TrackSourceMappingMutation:
+		return c.TrackSourceMapping.mutate(ctx, m)
 	case *TrickplayMutation:
 		return c.Trickplay.mutate(ctx, m)
 	case *UserMutation:
@@ -10417,6 +10427,139 @@ func (c *TitleRuleClient) mutate(ctx context.Context, m *TitleRuleMutation) (Val
 	}
 }
 
+// TrackSourceMappingClient is a client for the TrackSourceMapping schema.
+type TrackSourceMappingClient struct {
+	config
+}
+
+// NewTrackSourceMappingClient returns a client for the TrackSourceMapping from the given config.
+func NewTrackSourceMappingClient(c config) *TrackSourceMappingClient {
+	return &TrackSourceMappingClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `tracksourcemapping.Hooks(f(g(h())))`.
+func (c *TrackSourceMappingClient) Use(hooks ...Hook) {
+	c.hooks.TrackSourceMapping = append(c.hooks.TrackSourceMapping, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `tracksourcemapping.Intercept(f(g(h())))`.
+func (c *TrackSourceMappingClient) Intercept(interceptors ...Interceptor) {
+	c.inters.TrackSourceMapping = append(c.inters.TrackSourceMapping, interceptors...)
+}
+
+// Create returns a builder for creating a TrackSourceMapping entity.
+func (c *TrackSourceMappingClient) Create() *TrackSourceMappingCreate {
+	mutation := newTrackSourceMappingMutation(c.config, OpCreate)
+	return &TrackSourceMappingCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of TrackSourceMapping entities.
+func (c *TrackSourceMappingClient) CreateBulk(builders ...*TrackSourceMappingCreate) *TrackSourceMappingCreateBulk {
+	return &TrackSourceMappingCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *TrackSourceMappingClient) MapCreateBulk(slice any, setFunc func(*TrackSourceMappingCreate, int)) *TrackSourceMappingCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &TrackSourceMappingCreateBulk{err: fmt.Errorf("calling to TrackSourceMappingClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*TrackSourceMappingCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &TrackSourceMappingCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for TrackSourceMapping.
+func (c *TrackSourceMappingClient) Update() *TrackSourceMappingUpdate {
+	mutation := newTrackSourceMappingMutation(c.config, OpUpdate)
+	return &TrackSourceMappingUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *TrackSourceMappingClient) UpdateOne(_m *TrackSourceMapping) *TrackSourceMappingUpdateOne {
+	mutation := newTrackSourceMappingMutation(c.config, OpUpdateOne, withTrackSourceMapping(_m))
+	return &TrackSourceMappingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *TrackSourceMappingClient) UpdateOneID(id core.ID) *TrackSourceMappingUpdateOne {
+	mutation := newTrackSourceMappingMutation(c.config, OpUpdateOne, withTrackSourceMappingID(id))
+	return &TrackSourceMappingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for TrackSourceMapping.
+func (c *TrackSourceMappingClient) Delete() *TrackSourceMappingDelete {
+	mutation := newTrackSourceMappingMutation(c.config, OpDelete)
+	return &TrackSourceMappingDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *TrackSourceMappingClient) DeleteOne(_m *TrackSourceMapping) *TrackSourceMappingDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *TrackSourceMappingClient) DeleteOneID(id core.ID) *TrackSourceMappingDeleteOne {
+	builder := c.Delete().Where(tracksourcemapping.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &TrackSourceMappingDeleteOne{builder}
+}
+
+// Query returns a query builder for TrackSourceMapping.
+func (c *TrackSourceMappingClient) Query() *TrackSourceMappingQuery {
+	return &TrackSourceMappingQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeTrackSourceMapping},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a TrackSourceMapping entity by its id.
+func (c *TrackSourceMappingClient) Get(ctx context.Context, id core.ID) (*TrackSourceMapping, error) {
+	return c.Query().Where(tracksourcemapping.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *TrackSourceMappingClient) GetX(ctx context.Context, id core.ID) *TrackSourceMapping {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *TrackSourceMappingClient) Hooks() []Hook {
+	return c.hooks.TrackSourceMapping
+}
+
+// Interceptors returns the client interceptors.
+func (c *TrackSourceMappingClient) Interceptors() []Interceptor {
+	return c.inters.TrackSourceMapping
+}
+
+func (c *TrackSourceMappingClient) mutate(ctx context.Context, m *TrackSourceMappingMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&TrackSourceMappingCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&TrackSourceMappingUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&TrackSourceMappingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&TrackSourceMappingDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown TrackSourceMapping mutation op: %q", m.Op())
+	}
+}
+
 // TrickplayClient is a client for the Trickplay schema.
 type TrickplayClient struct {
 	config
@@ -11464,7 +11607,8 @@ type (
 		QualityProfile, ReleaseProfile, Request, Setting, StorageJob, Studio,
 		StudioName, SubtitleBlocklistEntry, SubtitleHistoryEvent, SubtitleProfile,
 		SubtitleProfileAssignment, SubtitleSearchAttempt, SubtitleWanted, TitleRule,
-		Trickplay, User, UserData, UserLibraryEntry, Wanted []ent.Hook
+		TrackSourceMapping, Trickplay, User, UserData, UserLibraryEntry,
+		Wanted []ent.Hook
 	}
 	inters struct {
 		APIKey, Activity, AudioAnalysis, AuthSession, BlockedTitle, BlocklistEntry,
@@ -11478,6 +11622,7 @@ type (
 		QualityProfile, ReleaseProfile, Request, Setting, StorageJob, Studio,
 		StudioName, SubtitleBlocklistEntry, SubtitleHistoryEvent, SubtitleProfile,
 		SubtitleProfileAssignment, SubtitleSearchAttempt, SubtitleWanted, TitleRule,
-		Trickplay, User, UserData, UserLibraryEntry, Wanted []ent.Interceptor
+		TrackSourceMapping, Trickplay, User, UserData, UserLibraryEntry,
+		Wanted []ent.Interceptor
 	}
 )

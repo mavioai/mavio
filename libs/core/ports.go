@@ -71,6 +71,7 @@ type Store interface {
 	Flows() FlowRepository
 	MusicTaste() MusicTasteRepository
 	MixedPlaylists() MixedPlaylistRepository
+	TrackSourceMappings() TrackSourceMappingRepository
 
 	// InTx runs fn in a transaction. The Store passed to fn is bound to the
 	// transaction; fn's error rolls it back.
@@ -512,6 +513,16 @@ type MixedPlaylistRepository interface {
 	// BindOnlineItem upgrades matching online-only playlist entries to reference
 	// the newly archived local item ID, returning the number of rows updated.
 	BindOnlineItem(ctx context.Context, pluginID, externalID string, itemID ID) (int, error)
+}
+
+// TrackSourceMappingRepository persists canonical track <-> streaming platform
+// source bindings, including user-pinned manual overrides.
+type TrackSourceMappingRepository interface {
+	Upsert(ctx context.Context, m *TrackSourceMapping) error
+	ListByCanonicalKey(ctx context.Context, key string) ([]TrackSourceMapping, error)
+	ListByItemID(ctx context.Context, itemID ID) ([]TrackSourceMapping, error)
+	ListByExternal(ctx context.Context, pluginID, externalID string) ([]TrackSourceMapping, error)
+	Delete(ctx context.Context, id ID) error
 }
 
 // PluginAccountRepository stores encrypted external account credentials managed

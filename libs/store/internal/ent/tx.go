@@ -134,6 +134,8 @@ type Tx struct {
 	SubtitleWanted *SubtitleWantedClient
 	// TitleRule is the client for interacting with the TitleRule builders.
 	TitleRule *TitleRuleClient
+	// TrackSourceMapping is the client for interacting with the TrackSourceMapping builders.
+	TrackSourceMapping *TrackSourceMappingClient
 	// Trickplay is the client for interacting with the Trickplay builders.
 	Trickplay *TrickplayClient
 	// User is the client for interacting with the User builders.
@@ -336,6 +338,7 @@ func (tx *Tx) init() {
 	tx.SubtitleSearchAttempt = NewSubtitleSearchAttemptClient(tx.config)
 	tx.SubtitleWanted = NewSubtitleWantedClient(tx.config)
 	tx.TitleRule = NewTitleRuleClient(tx.config)
+	tx.TrackSourceMapping = NewTrackSourceMappingClient(tx.config)
 	tx.Trickplay = NewTrickplayClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.UserData = NewUserDataClient(tx.config)

@@ -14,6 +14,8 @@ import (
 const (
 	// MusicDiscoverServiceName is the fully-qualified name of the MusicDiscoverService service.
 	MusicDiscoverServiceName = "mavio.music.v1.MusicDiscoverService"
+	// MusicJamServiceName is the fully-qualified name of the MusicJamService service.
+	MusicJamServiceName = "mavio.music.v1.MusicJamService"
 	// MusicLibraryServiceName is the fully-qualified name of the MusicLibraryService service.
 	MusicLibraryServiceName = "mavio.music.v1.MusicLibraryService"
 	// FlowServiceName is the fully-qualified name of the FlowService service.
@@ -96,6 +98,39 @@ const (
 	// MusicDiscoverServiceRetryArchiveJobProcedure is the procedure name of the MusicDiscoverService's
 	// RetryArchiveJob RPC.
 	MusicDiscoverServiceRetryArchiveJobProcedure = "/mavio.music.v1.MusicDiscoverService/RetryArchiveJob"
+	// MusicDiscoverServiceBindTrackSourceProcedure is the procedure name of the MusicDiscoverService's
+	// BindTrackSource RPC.
+	MusicDiscoverServiceBindTrackSourceProcedure = "/mavio.music.v1.MusicDiscoverService/BindTrackSource"
+	// MusicDiscoverServiceListTrackSourceMappingsProcedure is the procedure name of the
+	// MusicDiscoverService's ListTrackSourceMappings RPC.
+	MusicDiscoverServiceListTrackSourceMappingsProcedure = "/mavio.music.v1.MusicDiscoverService/ListTrackSourceMappings"
+	// MusicDiscoverServiceDeleteTrackSourceMappingProcedure is the procedure name of the
+	// MusicDiscoverService's DeleteTrackSourceMapping RPC.
+	MusicDiscoverServiceDeleteTrackSourceMappingProcedure = "/mavio.music.v1.MusicDiscoverService/DeleteTrackSourceMapping"
+	// MusicJamServiceCreateJamSessionProcedure is the procedure name of the MusicJamService's
+	// CreateJamSession RPC.
+	MusicJamServiceCreateJamSessionProcedure = "/mavio.music.v1.MusicJamService/CreateJamSession"
+	// MusicJamServiceListJamSessionsProcedure is the procedure name of the MusicJamService's
+	// ListJamSessions RPC.
+	MusicJamServiceListJamSessionsProcedure = "/mavio.music.v1.MusicJamService/ListJamSessions"
+	// MusicJamServiceGetJamSessionProcedure is the procedure name of the MusicJamService's
+	// GetJamSession RPC.
+	MusicJamServiceGetJamSessionProcedure = "/mavio.music.v1.MusicJamService/GetJamSession"
+	// MusicJamServiceJoinJamSessionProcedure is the procedure name of the MusicJamService's
+	// JoinJamSession RPC.
+	MusicJamServiceJoinJamSessionProcedure = "/mavio.music.v1.MusicJamService/JoinJamSession"
+	// MusicJamServiceLeaveJamSessionProcedure is the procedure name of the MusicJamService's
+	// LeaveJamSession RPC.
+	MusicJamServiceLeaveJamSessionProcedure = "/mavio.music.v1.MusicJamService/LeaveJamSession"
+	// MusicJamServiceUpdateJamPlaybackProcedure is the procedure name of the MusicJamService's
+	// UpdateJamPlayback RPC.
+	MusicJamServiceUpdateJamPlaybackProcedure = "/mavio.music.v1.MusicJamService/UpdateJamPlayback"
+	// MusicJamServiceAddJamQueueTrackProcedure is the procedure name of the MusicJamService's
+	// AddJamQueueTrack RPC.
+	MusicJamServiceAddJamQueueTrackProcedure = "/mavio.music.v1.MusicJamService/AddJamQueueTrack"
+	// MusicJamServiceRemoveJamQueueTrackProcedure is the procedure name of the MusicJamService's
+	// RemoveJamQueueTrack RPC.
+	MusicJamServiceRemoveJamQueueTrackProcedure = "/mavio.music.v1.MusicJamService/RemoveJamQueueTrack"
 	// MusicLibraryServiceGetMyMusicLibraryProcedure is the procedure name of the MusicLibraryService's
 	// GetMyMusicLibrary RPC.
 	MusicLibraryServiceGetMyMusicLibraryProcedure = "/mavio.music.v1.MusicLibraryService/GetMyMusicLibrary"
@@ -355,6 +390,28 @@ var (
 			Procedure:  MusicDiscoverServiceRetryArchiveJobProcedure,
 		}
 	})
+	musicDiscoverServiceBindTrackSourceSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("BindTrackSource"),
+			Procedure:  MusicDiscoverServiceBindTrackSourceProcedure,
+		}
+	})
+	musicDiscoverServiceListTrackSourceMappingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("ListTrackSourceMappings"),
+			Procedure:        MusicDiscoverServiceListTrackSourceMappingsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicDiscoverServiceDeleteTrackSourceMappingSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("DeleteTrackSourceMapping"),
+			Procedure:  MusicDiscoverServiceDeleteTrackSourceMappingProcedure,
+		}
+	})
 )
 
 // MusicDiscoverServiceClient is a client for the mavio.music.v1.MusicDiscoverService service.
@@ -381,6 +438,9 @@ type MusicDiscoverServiceClient interface {
 	ArchiveOnlineMusic(context.Context, *v1.ArchiveOnlineMusicRequest) (*v1.ArchiveOnlineMusicResponse, error)
 	ListArchiveJobs(context.Context, *v1.ListArchiveJobsRequest) (*v1.ListArchiveJobsResponse, error)
 	RetryArchiveJob(context.Context, *v1.RetryArchiveJobRequest) (*v1.RetryArchiveJobResponse, error)
+	BindTrackSource(context.Context, *v1.BindTrackSourceRequest) (*v1.BindTrackSourceResponse, error)
+	ListTrackSourceMappings(context.Context, *v1.ListTrackSourceMappingsRequest) (*v1.ListTrackSourceMappingsResponse, error)
+	DeleteTrackSourceMapping(context.Context, *v1.DeleteTrackSourceMappingRequest) (*v1.DeleteTrackSourceMappingResponse, error)
 }
 
 // NewMusicDiscoverServiceClient constructs a client for the mavio.music.v1.MusicDiscoverService
@@ -414,6 +474,9 @@ type MusicDiscoverServiceHandler interface {
 	ArchiveOnlineMusic(context.Context, *v1.ArchiveOnlineMusicRequest) (*v1.ArchiveOnlineMusicResponse, error)
 	ListArchiveJobs(context.Context, *v1.ListArchiveJobsRequest) (*v1.ListArchiveJobsResponse, error)
 	RetryArchiveJob(context.Context, *v1.RetryArchiveJobRequest) (*v1.RetryArchiveJobResponse, error)
+	BindTrackSource(context.Context, *v1.BindTrackSourceRequest) (*v1.BindTrackSourceResponse, error)
+	ListTrackSourceMappings(context.Context, *v1.ListTrackSourceMappingsRequest) (*v1.ListTrackSourceMappingsResponse, error)
+	DeleteTrackSourceMapping(context.Context, *v1.DeleteTrackSourceMappingRequest) (*v1.DeleteTrackSourceMappingResponse, error)
 }
 
 // RegisterMusicDiscoverServiceHandler registers svc as the mavio.music.v1.MusicDiscoverService
@@ -443,6 +506,9 @@ func RegisterMusicDiscoverServiceHandler(server *connect.Server, svc MusicDiscov
 		connect.Method{Spec: musicDiscoverServiceArchiveOnlineMusicSpec(), Handler: adapter.archiveOnlineMusic},
 		connect.Method{Spec: musicDiscoverServiceListArchiveJobsSpec(), Handler: adapter.listArchiveJobs},
 		connect.Method{Spec: musicDiscoverServiceRetryArchiveJobSpec(), Handler: adapter.retryArchiveJob},
+		connect.Method{Spec: musicDiscoverServiceBindTrackSourceSpec(), Handler: adapter.bindTrackSource},
+		connect.Method{Spec: musicDiscoverServiceListTrackSourceMappingsSpec(), Handler: adapter.listTrackSourceMappings},
+		connect.Method{Spec: musicDiscoverServiceDeleteTrackSourceMappingSpec(), Handler: adapter.deleteTrackSourceMapping},
 	)
 }
 
@@ -535,6 +601,18 @@ func (UnimplementedMusicDiscoverServiceHandler) ListArchiveJobs(context.Context,
 
 func (UnimplementedMusicDiscoverServiceHandler) RetryArchiveJob(context.Context, *v1.RetryArchiveJobRequest) (*v1.RetryArchiveJobResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.RetryArchiveJob is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) BindTrackSource(context.Context, *v1.BindTrackSourceRequest) (*v1.BindTrackSourceResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.BindTrackSource is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) ListTrackSourceMappings(context.Context, *v1.ListTrackSourceMappingsRequest) (*v1.ListTrackSourceMappingsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.ListTrackSourceMappings is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) DeleteTrackSourceMapping(context.Context, *v1.DeleteTrackSourceMappingRequest) (*v1.DeleteTrackSourceMappingResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.DeleteTrackSourceMapping is not implemented")
 }
 
 type musicDiscoverServiceClient struct {
@@ -712,6 +790,30 @@ func (c *musicDiscoverServiceClient) ListArchiveJobs(ctx context.Context, req *v
 func (c *musicDiscoverServiceClient) RetryArchiveJob(ctx context.Context, req *v1.RetryArchiveJobRequest) (*v1.RetryArchiveJobResponse, error) {
 	var res v1.RetryArchiveJobResponse
 	if err := c.client.CallUnary(ctx, musicDiscoverServiceRetryArchiveJobSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) BindTrackSource(ctx context.Context, req *v1.BindTrackSourceRequest) (*v1.BindTrackSourceResponse, error) {
+	var res v1.BindTrackSourceResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceBindTrackSourceSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) ListTrackSourceMappings(ctx context.Context, req *v1.ListTrackSourceMappingsRequest) (*v1.ListTrackSourceMappingsResponse, error) {
+	var res v1.ListTrackSourceMappingsResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceListTrackSourceMappingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) DeleteTrackSourceMapping(ctx context.Context, req *v1.DeleteTrackSourceMappingRequest) (*v1.DeleteTrackSourceMappingResponse, error) {
+	var res v1.DeleteTrackSourceMappingResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceDeleteTrackSourceMappingSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -977,6 +1079,350 @@ func (h musicDiscoverServiceHandler) retryArchiveJob(ctx context.Context, _ conn
 		return err
 	}
 	res, err := h.svc.RetryArchiveJob(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) bindTrackSource(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.BindTrackSourceRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.BindTrackSource(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) listTrackSourceMappings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListTrackSourceMappingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListTrackSourceMappings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) deleteTrackSourceMapping(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteTrackSourceMappingRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteTrackSourceMapping(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+var (
+	musicJamServiceCreateJamSessionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicJamService").Methods().ByName("CreateJamSession"),
+			Procedure:  MusicJamServiceCreateJamSessionProcedure,
+		}
+	})
+	musicJamServiceListJamSessionsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicJamService").Methods().ByName("ListJamSessions"),
+			Procedure:        MusicJamServiceListJamSessionsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicJamServiceGetJamSessionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicJamService").Methods().ByName("GetJamSession"),
+			Procedure:        MusicJamServiceGetJamSessionProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicJamServiceJoinJamSessionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicJamService").Methods().ByName("JoinJamSession"),
+			Procedure:  MusicJamServiceJoinJamSessionProcedure,
+		}
+	})
+	musicJamServiceLeaveJamSessionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicJamService").Methods().ByName("LeaveJamSession"),
+			Procedure:  MusicJamServiceLeaveJamSessionProcedure,
+		}
+	})
+	musicJamServiceUpdateJamPlaybackSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicJamService").Methods().ByName("UpdateJamPlayback"),
+			Procedure:  MusicJamServiceUpdateJamPlaybackProcedure,
+		}
+	})
+	musicJamServiceAddJamQueueTrackSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicJamService").Methods().ByName("AddJamQueueTrack"),
+			Procedure:  MusicJamServiceAddJamQueueTrackProcedure,
+		}
+	})
+	musicJamServiceRemoveJamQueueTrackSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicJamService").Methods().ByName("RemoveJamQueueTrack"),
+			Procedure:  MusicJamServiceRemoveJamQueueTrackProcedure,
+		}
+	})
+)
+
+// MusicJamServiceClient is a client for the mavio.music.v1.MusicJamService service.
+type MusicJamServiceClient interface {
+	CreateJamSession(context.Context, *v1.CreateJamSessionRequest) (*v1.CreateJamSessionResponse, error)
+	ListJamSessions(context.Context, *v1.ListJamSessionsRequest) (*v1.ListJamSessionsResponse, error)
+	GetJamSession(context.Context, *v1.GetJamSessionRequest) (*v1.GetJamSessionResponse, error)
+	JoinJamSession(context.Context, *v1.JoinJamSessionRequest) (*v1.JoinJamSessionResponse, error)
+	LeaveJamSession(context.Context, *v1.LeaveJamSessionRequest) (*v1.LeaveJamSessionResponse, error)
+	UpdateJamPlayback(context.Context, *v1.UpdateJamPlaybackRequest) (*v1.UpdateJamPlaybackResponse, error)
+	AddJamQueueTrack(context.Context, *v1.AddJamQueueTrackRequest) (*v1.AddJamQueueTrackResponse, error)
+	RemoveJamQueueTrack(context.Context, *v1.RemoveJamQueueTrackRequest) (*v1.RemoveJamQueueTrackResponse, error)
+}
+
+// NewMusicJamServiceClient constructs a client for the mavio.music.v1.MusicJamService service.
+// Multiple service clients may share a single connect.Client.
+func NewMusicJamServiceClient(client *connect.Client) MusicJamServiceClient {
+	return &musicJamServiceClient{client: client}
+}
+
+// MusicJamServiceHandler is an implementation of the mavio.music.v1.MusicJamService service.
+type MusicJamServiceHandler interface {
+	CreateJamSession(context.Context, *v1.CreateJamSessionRequest) (*v1.CreateJamSessionResponse, error)
+	ListJamSessions(context.Context, *v1.ListJamSessionsRequest) (*v1.ListJamSessionsResponse, error)
+	GetJamSession(context.Context, *v1.GetJamSessionRequest) (*v1.GetJamSessionResponse, error)
+	JoinJamSession(context.Context, *v1.JoinJamSessionRequest) (*v1.JoinJamSessionResponse, error)
+	LeaveJamSession(context.Context, *v1.LeaveJamSessionRequest) (*v1.LeaveJamSessionResponse, error)
+	UpdateJamPlayback(context.Context, *v1.UpdateJamPlaybackRequest) (*v1.UpdateJamPlaybackResponse, error)
+	AddJamQueueTrack(context.Context, *v1.AddJamQueueTrackRequest) (*v1.AddJamQueueTrackResponse, error)
+	RemoveJamQueueTrack(context.Context, *v1.RemoveJamQueueTrackRequest) (*v1.RemoveJamQueueTrackResponse, error)
+}
+
+// RegisterMusicJamServiceHandler registers svc as the mavio.music.v1.MusicJamService implementation
+// on server.
+func RegisterMusicJamServiceHandler(server *connect.Server, svc MusicJamServiceHandler) {
+	adapter := musicJamServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: musicJamServiceCreateJamSessionSpec(), Handler: adapter.createJamSession},
+		connect.Method{Spec: musicJamServiceListJamSessionsSpec(), Handler: adapter.listJamSessions},
+		connect.Method{Spec: musicJamServiceGetJamSessionSpec(), Handler: adapter.getJamSession},
+		connect.Method{Spec: musicJamServiceJoinJamSessionSpec(), Handler: adapter.joinJamSession},
+		connect.Method{Spec: musicJamServiceLeaveJamSessionSpec(), Handler: adapter.leaveJamSession},
+		connect.Method{Spec: musicJamServiceUpdateJamPlaybackSpec(), Handler: adapter.updateJamPlayback},
+		connect.Method{Spec: musicJamServiceAddJamQueueTrackSpec(), Handler: adapter.addJamQueueTrack},
+		connect.Method{Spec: musicJamServiceRemoveJamQueueTrackSpec(), Handler: adapter.removeJamQueueTrack},
+	)
+}
+
+// UnimplementedMusicJamServiceHandler returns CodeUnimplemented from all methods.
+type UnimplementedMusicJamServiceHandler struct{}
+
+func (UnimplementedMusicJamServiceHandler) CreateJamSession(context.Context, *v1.CreateJamSessionRequest) (*v1.CreateJamSessionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicJamService.CreateJamSession is not implemented")
+}
+
+func (UnimplementedMusicJamServiceHandler) ListJamSessions(context.Context, *v1.ListJamSessionsRequest) (*v1.ListJamSessionsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicJamService.ListJamSessions is not implemented")
+}
+
+func (UnimplementedMusicJamServiceHandler) GetJamSession(context.Context, *v1.GetJamSessionRequest) (*v1.GetJamSessionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicJamService.GetJamSession is not implemented")
+}
+
+func (UnimplementedMusicJamServiceHandler) JoinJamSession(context.Context, *v1.JoinJamSessionRequest) (*v1.JoinJamSessionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicJamService.JoinJamSession is not implemented")
+}
+
+func (UnimplementedMusicJamServiceHandler) LeaveJamSession(context.Context, *v1.LeaveJamSessionRequest) (*v1.LeaveJamSessionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicJamService.LeaveJamSession is not implemented")
+}
+
+func (UnimplementedMusicJamServiceHandler) UpdateJamPlayback(context.Context, *v1.UpdateJamPlaybackRequest) (*v1.UpdateJamPlaybackResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicJamService.UpdateJamPlayback is not implemented")
+}
+
+func (UnimplementedMusicJamServiceHandler) AddJamQueueTrack(context.Context, *v1.AddJamQueueTrackRequest) (*v1.AddJamQueueTrackResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicJamService.AddJamQueueTrack is not implemented")
+}
+
+func (UnimplementedMusicJamServiceHandler) RemoveJamQueueTrack(context.Context, *v1.RemoveJamQueueTrackRequest) (*v1.RemoveJamQueueTrackResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicJamService.RemoveJamQueueTrack is not implemented")
+}
+
+type musicJamServiceClient struct {
+	client *connect.Client
+}
+
+func (c *musicJamServiceClient) CreateJamSession(ctx context.Context, req *v1.CreateJamSessionRequest) (*v1.CreateJamSessionResponse, error) {
+	var res v1.CreateJamSessionResponse
+	if err := c.client.CallUnary(ctx, musicJamServiceCreateJamSessionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicJamServiceClient) ListJamSessions(ctx context.Context, req *v1.ListJamSessionsRequest) (*v1.ListJamSessionsResponse, error) {
+	var res v1.ListJamSessionsResponse
+	if err := c.client.CallUnary(ctx, musicJamServiceListJamSessionsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicJamServiceClient) GetJamSession(ctx context.Context, req *v1.GetJamSessionRequest) (*v1.GetJamSessionResponse, error) {
+	var res v1.GetJamSessionResponse
+	if err := c.client.CallUnary(ctx, musicJamServiceGetJamSessionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicJamServiceClient) JoinJamSession(ctx context.Context, req *v1.JoinJamSessionRequest) (*v1.JoinJamSessionResponse, error) {
+	var res v1.JoinJamSessionResponse
+	if err := c.client.CallUnary(ctx, musicJamServiceJoinJamSessionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicJamServiceClient) LeaveJamSession(ctx context.Context, req *v1.LeaveJamSessionRequest) (*v1.LeaveJamSessionResponse, error) {
+	var res v1.LeaveJamSessionResponse
+	if err := c.client.CallUnary(ctx, musicJamServiceLeaveJamSessionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicJamServiceClient) UpdateJamPlayback(ctx context.Context, req *v1.UpdateJamPlaybackRequest) (*v1.UpdateJamPlaybackResponse, error) {
+	var res v1.UpdateJamPlaybackResponse
+	if err := c.client.CallUnary(ctx, musicJamServiceUpdateJamPlaybackSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicJamServiceClient) AddJamQueueTrack(ctx context.Context, req *v1.AddJamQueueTrackRequest) (*v1.AddJamQueueTrackResponse, error) {
+	var res v1.AddJamQueueTrackResponse
+	if err := c.client.CallUnary(ctx, musicJamServiceAddJamQueueTrackSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicJamServiceClient) RemoveJamQueueTrack(ctx context.Context, req *v1.RemoveJamQueueTrackRequest) (*v1.RemoveJamQueueTrackResponse, error) {
+	var res v1.RemoveJamQueueTrackResponse
+	if err := c.client.CallUnary(ctx, musicJamServiceRemoveJamQueueTrackSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type musicJamServiceHandler struct{ svc MusicJamServiceHandler }
+
+func (h musicJamServiceHandler) createJamSession(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateJamSessionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateJamSession(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicJamServiceHandler) listJamSessions(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListJamSessionsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListJamSessions(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicJamServiceHandler) getJamSession(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetJamSessionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetJamSession(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicJamServiceHandler) joinJamSession(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.JoinJamSessionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.JoinJamSession(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicJamServiceHandler) leaveJamSession(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.LeaveJamSessionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.LeaveJamSession(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicJamServiceHandler) updateJamPlayback(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdateJamPlaybackRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdateJamPlayback(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicJamServiceHandler) addJamQueueTrack(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AddJamQueueTrackRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AddJamQueueTrack(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicJamServiceHandler) removeJamQueueTrack(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RemoveJamQueueTrackRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RemoveJamQueueTrack(ctx, &req)
 	if err != nil {
 		return err
 	}

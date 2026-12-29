@@ -19,6 +19,7 @@ import (
 	"connectrpc.com/connect/v2"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/apps/server/internal/music"
@@ -954,10 +955,27 @@ func (s *MusicDiscoverService) GetOnlineTrackComments(ctx context.Context, req *
 	trackID := strings.TrimSpace(req.GetTrackId())
 
 	// Cross-platform comment enrichment for local/cloud tracks (plugin_id == "auto"):
-	// search enabled comment-capable streaming plugins in parallel by (title, artist)
-	// so one slow/offline platform never stalls fast siblings.
+	// check persisted TrackSourceMappings first (pinned overrides win), then search
+	// enabled comment-capable streaming plugins in parallel by (title, artist).
 	var pl MusicDiscoverPlugin
 	if pluginID == "auto" {
+		var lookupItemID core.ID
+		if id, err := core.ParseID(trackID); err == nil {
+			lookupItemID = id
+		}
+		if saved := s.lookupSavedMappings(ctx, lookupItemID, req.GetTitle(), req.GetArtist(), 0); len(saved) > 0 {
+			for _, sm := range saved {
+				if cand, ok := s.findPlugin(sm.PluginID); ok && cand.Platform != nil {
+					if caps := s.pluginCaps(ctx, cand); caps != nil && caps.GetComments() {
+						pl = cand
+						trackID = sm.ExternalID
+						break
+					}
+				}
+			}
+		}
+	}
+	if pluginID == "auto" && pl.Platform == nil {
 		query := strings.TrimSpace(strings.Join(nonEmptyStrings(req.GetTitle(), req.GetArtist()), " "))
 		if query == "" {
 			return &musicv1.GetOnlineTrackCommentsResponse{}, nil
@@ -1007,7 +1025,7 @@ func (s *MusicDiscoverService) GetOnlineTrackComments(ctx context.Context, req *
 		slices.SortStableFunc(matches, func(a, b commentMatch) int { return b.score - a.score })
 		pl = matches[0].pl
 		trackID = matches[0].trackID
-	} else {
+	} else if pluginID != "auto" {
 		var ok bool
 		pl, ok = s.findPlugin(pluginID)
 		if !ok || pl.Platform == nil {
@@ -1542,6 +1560,33 @@ func (s *MusicDiscoverService) resolveStreamURL(
 		return "", "", "", 0, nil, "", ""
 	}
 
+	// 1b. Check persisted TrackSourceMappings (pinned user overrides & prior
+	// verified cross-platform matches) before hitting external search APIs.
+	if saved := s.lookupSavedMappings(ctx, core.ID{}, title, artist, durationMs); len(saved) > 0 {
+		for _, sm := range saved {
+			if sm.PluginID == "" || sm.PluginID == pluginID || sm.ExternalID == "" {
+				continue
+			}
+			cand, ok := s.findPlugin(sm.PluginID)
+			if !ok || cand.Platform == nil {
+				continue
+			}
+			sctx, scancel := context.WithTimeout(ctx, 6*time.Second)
+			resp, serr := cand.Platform.GetMusicStream(sctx, pluginv1.GetMusicStreamRequest_builder{
+				TrackId: proto.String(sm.ExternalID),
+				Quality: proto.String(quality),
+			}.Build())
+			scancel()
+			if serr == nil && strings.TrimSpace(resp.GetUrl()) != "" {
+				srcName := resp.GetSourceName()
+				if srcName == "" {
+					srcName = cand.Name
+				}
+				return strings.TrimSpace(resp.GetUrl()), srcName, resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), cand.ID, cand.Name
+			}
+		}
+	}
+
 	// 2. Cross-platform rescue: search sibling music platforms in parallel so one
 	// slow/unreachable platform never stalls fast siblings, then attempt stream
 	// resolution in descending match-score order.
@@ -1648,6 +1693,7 @@ func (s *MusicDiscoverService) resolveStreamURL(
 				if srcName == "" {
 					srcName = c.pl.Name
 				}
+				s.rememberTrackMapping(ctx, core.ID{}, c.pl.ID, defaultExtKeyForPlugin(c.pl.ID), c.trackID, title, artist, "", "", durationMs, 0.85, false)
 				return strings.TrimSpace(resp.GetUrl()), srcName, resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), c.pl.ID, c.pl.Name
 			}
 		} else if c.pl.MediaSources != nil {
@@ -1765,13 +1811,49 @@ func (s *MusicDiscoverService) ListTrackSources(ctx context.Context, req *musicv
 		}
 	}
 
+	// 1b. Merge persisted pinned TrackSourceMappings (user corrections) so they
+	// always appear immediately without re-searching those platforms.
+	pinnedPlugins := map[string]bool{}
+	var localID core.ID
+	if localItemID != "" {
+		localID, _ = core.ParseID(localItemID)
+	}
+	for _, sm := range s.lookupSavedMappings(ctx, localID, title, artist, durationMs) {
+		if !sm.Pinned || sm.PluginID == "" || sm.ExternalID == "" || pinnedPlugins[sm.PluginID] {
+			continue
+		}
+		pl, ok := s.findPlugin(sm.PluginID)
+		if !ok || pl.Platform == nil {
+			continue
+		}
+		pinnedPlugins[sm.PluginID] = true
+		extKey := sm.ExternalIDKey
+		if extKey == "" {
+			extKey = defaultExtKeyForPlugin(sm.PluginID)
+		}
+		sources = append(sources, musicv1.TrackSourceOption_builder{
+			Kind:          proto.String("streaming"),
+			PluginId:      proto.String(pl.ID),
+			PluginName:    proto.String(pl.Name),
+			ExternalIdKey: proto.String(extKey),
+			ExternalId:    proto.String(sm.ExternalID),
+			Title:         proto.String(sm.Title),
+			Artist:        proto.String(sm.Artist),
+			Album:         proto.String(sm.Album),
+			CoverUrl:      proto.String(sm.CoverURL),
+			QualityLabel:  proto.String("Pinned"),
+			Available:     proto.Bool(true),
+			DurationMs:    proto.Int64(sm.DurationMs),
+		}.Build())
+	}
+
 	// 2. Query all enabled streaming music platforms in parallel.
 	query := strings.TrimSpace(strings.Join(nonEmptyStrings(title, artist), " "))
 	if query != "" {
 		var g errgroup.Group
 		g.SetLimit(6)
 		for _, pl := range s.allPlugins() {
-			if pl.Platform == nil {
+			if pl.Platform == nil || pinnedPlugins[pl.ID] {
 				continue
 			}
 			g.Go(func() error {
@@ -3144,4 +3226,215 @@ func localizedMusicCatalogName(catalogID, fallback, lang string) string {
 	default:
 		return fallback
 	}
+}
+
+func canonicalTrackMappingKey(title, artist string, itemID core.ID) string {
+	nt := music.NormalizeKey(title)
+	na := music.NormalizeKey(music.FirstArtist(artist))
+	if nt != "" && na != "" {
+		return na + "|" + nt
+	}
+	if !itemID.IsZero() {
+		return "item:" + itemID.String()
+	}
+	if nt != "" {
+		return "|" + nt
+	}
+	return ""
+}
+
+func (s *MusicDiscoverService) lookupSavedMappings(ctx context.Context, itemID core.ID, title, artist string, _ int64) []core.TrackSourceMapping {
+	if s.store == nil {
+		return nil
+	}
+	seen := map[core.ID]bool{}
+	var out []core.TrackSourceMapping
+	appendUnique := func(rows []core.TrackSourceMapping) {
+		for _, r := range rows {
+			if seen[r.ID] {
+				continue
+			}
+			seen[r.ID] = true
+			out = append(out, r)
+		}
+	}
+	if !itemID.IsZero() {
+		if rows, err := s.store.TrackSourceMappings().ListByItemID(ctx, itemID); err == nil {
+			appendUnique(rows)
+		}
+	}
+	if ck := canonicalTrackMappingKey(title, artist, itemID); ck != "" {
+		if rows, err := s.store.TrackSourceMappings().ListByCanonicalKey(ctx, ck); err == nil {
+			appendUnique(rows)
+		}
+	}
+	return out
+}
+
+func (s *MusicDiscoverService) rememberTrackMapping(
+	ctx context.Context,
+	itemID core.ID,
+	pluginID, extKey, extID, title, artist, album, coverURL string,
+	durationMs int64,
+	confidence float64,
+	pinned bool,
+) {
+	if s.store == nil || pluginID == "" || extID == "" {
+		return
+	}
+	ck := canonicalTrackMappingKey(title, artist, itemID)
+	if ck == "" {
+		return
+	}
+	if extKey == "" {
+		extKey = defaultExtKeyForPlugin(pluginID)
+	}
+	_ = s.store.TrackSourceMappings().Upsert(ctx, &core.TrackSourceMapping{
+		CanonicalKey:  ck,
+		ItemID:        itemID,
+		PluginID:      pluginID,
+		ExternalIDKey: extKey,
+		ExternalID:    extID,
+		Title:         title,
+		Artist:        artist,
+		Album:         album,
+		CoverURL:      coverURL,
+		DurationMs:    durationMs,
+		Confidence:    confidence,
+		Pinned:        pinned,
+	})
+}
+
+func trackSourceMappingToProto(m core.TrackSourceMapping) *musicv1.TrackSourceMapping {
+	var itemStr string
+	if !m.ItemID.IsZero() {
+		itemStr = m.ItemID.String()
+	}
+	return musicv1.TrackSourceMapping_builder{
+		Id:            proto.String(m.ID.String()),
+		CanonicalKey:  proto.String(m.CanonicalKey),
+		ItemId:        proto.String(itemStr),
+		Isrc:          proto.String(m.ISRC),
+		MusicbrainzId: proto.String(m.MusicBrainzID),
+		PluginId:      proto.String(m.PluginID),
+		ExternalIdKey: proto.String(m.ExternalIDKey),
+		ExternalId:    proto.String(m.ExternalID),
+		Title:         proto.String(m.Title),
+		Artist:        proto.String(m.Artist),
+		Album:         proto.String(m.Album),
+		CoverUrl:      proto.String(m.CoverURL),
+		DurationMs:    proto.Int64(m.DurationMs),
+		Confidence:    proto.Float64(m.Confidence),
+		Pinned:        proto.Bool(m.Pinned),
+		UpdatedAt:     timestamppb.New(m.UpdatedAt),
+	}.Build()
+}
+
+// BindTrackSource persists a canonical track <-> streaming source mapping,
+// allowing explicit user source corrections to be remembered permanently.
+func (s *MusicDiscoverService) BindTrackSource(ctx context.Context, req *musicv1.BindTrackSourceRequest) (*musicv1.BindTrackSourceResponse, error) {
+	if _, err := principal(ctx); err != nil {
+		return nil, err
+	}
+	if s.store == nil {
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "store unavailable")
+	}
+	var itemID core.ID
+	if raw := strings.TrimSpace(req.GetItemId()); raw != "" {
+		id, err := core.ParseID(raw)
+		if err != nil {
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "invalid item_id: %v", err)
+		}
+		itemID = id
+	}
+	ck := strings.TrimSpace(req.GetCanonicalKey())
+	if ck == "" {
+		ck = canonicalTrackMappingKey(req.GetTitle(), req.GetArtist(), itemID)
+	}
+	if ck == "" && req.GetIsrc() != "" {
+		ck = "isrc:" + strings.TrimSpace(req.GetIsrc())
+	}
+	if ck == "" {
+		return nil, connect.NewError(connect.CodeInvalidArgument, "require item_id, canonical_key, isrc, or title+artist")
+	}
+	extKey := strings.TrimSpace(req.GetExternalIdKey())
+	if extKey == "" {
+		extKey = defaultExtKeyForPlugin(req.GetPluginId())
+	}
+	m := core.TrackSourceMapping{
+		CanonicalKey:  ck,
+		ItemID:        itemID,
+		ISRC:          strings.TrimSpace(req.GetIsrc()),
+		MusicBrainzID: strings.TrimSpace(req.GetMusicbrainzId()),
+		PluginID:      strings.TrimSpace(req.GetPluginId()),
+		ExternalIDKey: extKey,
+		ExternalID:    strings.TrimSpace(req.GetExternalId()),
+		Title:         strings.TrimSpace(req.GetTitle()),
+		Artist:        strings.TrimSpace(req.GetArtist()),
+		Album:         strings.TrimSpace(req.GetAlbum()),
+		CoverURL:      strings.TrimSpace(req.GetCoverUrl()),
+		DurationMs:    req.GetDurationMs(),
+		Confidence:    1.0,
+		Pinned:        req.GetPinned(),
+	}
+	if err := s.store.TrackSourceMappings().Upsert(ctx, &m); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.BindTrackSourceResponse_builder{
+		Mapping: trackSourceMappingToProto(m),
+	}.Build(), nil
+}
+
+// ListTrackSourceMappings queries persisted track <-> platform mappings.
+func (s *MusicDiscoverService) ListTrackSourceMappings(ctx context.Context, req *musicv1.ListTrackSourceMappingsRequest) (*musicv1.ListTrackSourceMappingsResponse, error) {
+	if _, err := principal(ctx); err != nil {
+		return nil, err
+	}
+	if s.store == nil {
+		return &musicv1.ListTrackSourceMappingsResponse{}, nil
+	}
+	var (
+		rows []core.TrackSourceMapping
+		err  error
+	)
+	switch {
+	case strings.TrimSpace(req.GetItemId()) != "":
+		id, perr := core.ParseID(strings.TrimSpace(req.GetItemId()))
+		if perr != nil {
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "invalid item_id: %v", perr)
+		}
+		rows, err = s.store.TrackSourceMappings().ListByItemID(ctx, id)
+	case strings.TrimSpace(req.GetCanonicalKey()) != "":
+		rows, err = s.store.TrackSourceMappings().ListByCanonicalKey(ctx, strings.TrimSpace(req.GetCanonicalKey()))
+	case strings.TrimSpace(req.GetPluginId()) != "" && strings.TrimSpace(req.GetExternalId()) != "":
+		rows, err = s.store.TrackSourceMappings().ListByExternal(ctx, strings.TrimSpace(req.GetPluginId()), strings.TrimSpace(req.GetExternalId()))
+	default:
+		return &musicv1.ListTrackSourceMappingsResponse{}, nil
+	}
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	out := make([]*musicv1.TrackSourceMapping, len(rows))
+	for i, r := range rows {
+		out[i] = trackSourceMappingToProto(r)
+	}
+	return musicv1.ListTrackSourceMappingsResponse_builder{Mappings: out}.Build(), nil
+}
+
+// DeleteTrackSourceMapping deletes a persisted track source mapping by ID.
+func (s *MusicDiscoverService) DeleteTrackSourceMapping(ctx context.Context, req *musicv1.DeleteTrackSourceMappingRequest) (*musicv1.DeleteTrackSourceMappingResponse, error) {
+	if _, err := principal(ctx); err != nil {
+		return nil, err
+	}
+	if s.store == nil {
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "store unavailable")
+	}
+	id, err := core.ParseID(strings.TrimSpace(req.GetId()))
+	if err != nil {
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "invalid id: %v", err)
+	}
+	if err := s.store.TrackSourceMappings().Delete(ctx, id); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return &musicv1.DeleteTrackSourceMappingResponse{}, nil
 }

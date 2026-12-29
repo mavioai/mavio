@@ -553,3 +553,107 @@ pub use self::__buffa::view::RetryArchiveJobRequestOwnedView;
 pub use self::__buffa::view::RetryArchiveJobResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::RetryArchiveJobResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::TrackSourceMappingView;
+#[doc(inline)]
+pub use self::__buffa::view::TrackSourceMappingOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::BindTrackSourceRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::BindTrackSourceRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::BindTrackSourceResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::BindTrackSourceResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListTrackSourceMappingsRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListTrackSourceMappingsRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListTrackSourceMappingsResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListTrackSourceMappingsResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteTrackSourceMappingRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteTrackSourceMappingRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteTrackSourceMappingResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteTrackSourceMappingResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::JamParticipantView;
+#[doc(inline)]
+pub use self::__buffa::view::JamParticipantOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::JamQueueEntryView;
+#[doc(inline)]
+pub use self::__buffa::view::JamQueueEntryOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::JamSessionView;
+#[doc(inline)]
+pub use self::__buffa::view::JamSessionOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateJamSessionRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateJamSessionRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateJamSessionResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::CreateJamSessionResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListJamSessionsRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListJamSessionsRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListJamSessionsResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListJamSessionsResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetJamSessionRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetJamSessionRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetJamSessionResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetJamSessionResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::JoinJamSessionRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::JoinJamSessionRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::JoinJamSessionResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::JoinJamSessionResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::LeaveJamSessionRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::LeaveJamSessionRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::LeaveJamSessionResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::LeaveJamSessionResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateJamPlaybackRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateJamPlaybackRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateJamPlaybackResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateJamPlaybackResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AddJamQueueTrackRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::AddJamQueueTrackRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AddJamQueueTrackResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::AddJamQueueTrackResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::RemoveJamQueueTrackRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::RemoveJamQueueTrackRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::RemoveJamQueueTrackResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::RemoveJamQueueTrackResponseOwnedView;

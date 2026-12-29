@@ -1527,3 +1527,259 @@ class RetryArchiveJobResponse(_message.Message):
     JOB_FIELD_NUMBER: _ClassVar[int]
     job: ArchiveJobStatus
     def __init__(self, job: _Optional[_Union[ArchiveJobStatus, _Mapping]] = ...) -> None: ...
+
+class TrackSourceMapping(_message.Message):
+    __slots__ = ("id", "canonical_key", "item_id", "isrc", "musicbrainz_id", "plugin_id", "external_id_key", "external_id", "title", "artist", "album", "cover_url", "duration_ms", "confidence", "pinned", "updated_at")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    CANONICAL_KEY_FIELD_NUMBER: _ClassVar[int]
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    ISRC_FIELD_NUMBER: _ClassVar[int]
+    MUSICBRAINZ_ID_FIELD_NUMBER: _ClassVar[int]
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    EXTERNAL_ID_KEY_FIELD_NUMBER: _ClassVar[int]
+    EXTERNAL_ID_FIELD_NUMBER: _ClassVar[int]
+    TITLE_FIELD_NUMBER: _ClassVar[int]
+    ARTIST_FIELD_NUMBER: _ClassVar[int]
+    ALBUM_FIELD_NUMBER: _ClassVar[int]
+    COVER_URL_FIELD_NUMBER: _ClassVar[int]
+    DURATION_MS_FIELD_NUMBER: _ClassVar[int]
+    CONFIDENCE_FIELD_NUMBER: _ClassVar[int]
+    PINNED_FIELD_NUMBER: _ClassVar[int]
+    UPDATED_AT_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    canonical_key: str
+    item_id: str
+    isrc: str
+    musicbrainz_id: str
+    plugin_id: str
+    external_id_key: str
+    external_id: str
+    title: str
+    artist: str
+    album: str
+    cover_url: str
+    duration_ms: int
+    confidence: float
+    pinned: bool
+    updated_at: _timestamp_pb2.Timestamp
+    def __init__(self, id: _Optional[str] = ..., canonical_key: _Optional[str] = ..., item_id: _Optional[str] = ..., isrc: _Optional[str] = ..., musicbrainz_id: _Optional[str] = ..., plugin_id: _Optional[str] = ..., external_id_key: _Optional[str] = ..., external_id: _Optional[str] = ..., title: _Optional[str] = ..., artist: _Optional[str] = ..., album: _Optional[str] = ..., cover_url: _Optional[str] = ..., duration_ms: _Optional[int] = ..., confidence: _Optional[float] = ..., pinned: _Optional[bool] = ..., updated_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class BindTrackSourceRequest(_message.Message):
+    __slots__ = ("item_id", "canonical_key", "isrc", "musicbrainz_id", "plugin_id", "external_id_key", "external_id", "title", "artist", "album", "cover_url", "duration_ms", "pinned")
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    CANONICAL_KEY_FIELD_NUMBER: _ClassVar[int]
+    ISRC_FIELD_NUMBER: _ClassVar[int]
+    MUSICBRAINZ_ID_FIELD_NUMBER: _ClassVar[int]
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    EXTERNAL_ID_KEY_FIELD_NUMBER: _ClassVar[int]
+    EXTERNAL_ID_FIELD_NUMBER: _ClassVar[int]
+    TITLE_FIELD_NUMBER: _ClassVar[int]
+    ARTIST_FIELD_NUMBER: _ClassVar[int]
+    ALBUM_FIELD_NUMBER: _ClassVar[int]
+    COVER_URL_FIELD_NUMBER: _ClassVar[int]
+    DURATION_MS_FIELD_NUMBER: _ClassVar[int]
+    PINNED_FIELD_NUMBER: _ClassVar[int]
+    item_id: str
+    canonical_key: str
+    isrc: str
+    musicbrainz_id: str
+    plugin_id: str
+    external_id_key: str
+    external_id: str
+    title: str
+    artist: str
+    album: str
+    cover_url: str
+    duration_ms: int
+    pinned: bool
+    def __init__(self, item_id: _Optional[str] = ..., canonical_key: _Optional[str] = ..., isrc: _Optional[str] = ..., musicbrainz_id: _Optional[str] = ..., plugin_id: _Optional[str] = ..., external_id_key: _Optional[str] = ..., external_id: _Optional[str] = ..., title: _Optional[str] = ..., artist: _Optional[str] = ..., album: _Optional[str] = ..., cover_url: _Optional[str] = ..., duration_ms: _Optional[int] = ..., pinned: _Optional[bool] = ...) -> None: ...
+
+class BindTrackSourceResponse(_message.Message):
+    __slots__ = ("mapping",)
+    MAPPING_FIELD_NUMBER: _ClassVar[int]
+    mapping: TrackSourceMapping
+    def __init__(self, mapping: _Optional[_Union[TrackSourceMapping, _Mapping]] = ...) -> None: ...
+
+class ListTrackSourceMappingsRequest(_message.Message):
+    __slots__ = ("item_id", "canonical_key", "plugin_id", "external_id")
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    CANONICAL_KEY_FIELD_NUMBER: _ClassVar[int]
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    EXTERNAL_ID_FIELD_NUMBER: _ClassVar[int]
+    item_id: str
+    canonical_key: str
+    plugin_id: str
+    external_id: str
+    def __init__(self, item_id: _Optional[str] = ..., canonical_key: _Optional[str] = ..., plugin_id: _Optional[str] = ..., external_id: _Optional[str] = ...) -> None: ...
+
+class ListTrackSourceMappingsResponse(_message.Message):
+    __slots__ = ("mappings",)
+    MAPPINGS_FIELD_NUMBER: _ClassVar[int]
+    mappings: _containers.RepeatedCompositeFieldContainer[TrackSourceMapping]
+    def __init__(self, mappings: _Optional[_Iterable[_Union[TrackSourceMapping, _Mapping]]] = ...) -> None: ...
+
+class DeleteTrackSourceMappingRequest(_message.Message):
+    __slots__ = ("id",)
+    ID_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    def __init__(self, id: _Optional[str] = ...) -> None: ...
+
+class DeleteTrackSourceMappingResponse(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class JamParticipant(_message.Message):
+    __slots__ = ("user_id", "user_name", "is_host", "joined_at")
+    USER_ID_FIELD_NUMBER: _ClassVar[int]
+    USER_NAME_FIELD_NUMBER: _ClassVar[int]
+    IS_HOST_FIELD_NUMBER: _ClassVar[int]
+    JOINED_AT_FIELD_NUMBER: _ClassVar[int]
+    user_id: str
+    user_name: str
+    is_host: bool
+    joined_at: _timestamp_pb2.Timestamp
+    def __init__(self, user_id: _Optional[str] = ..., user_name: _Optional[str] = ..., is_host: _Optional[bool] = ..., joined_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class JamQueueEntry(_message.Message):
+    __slots__ = ("id", "added_by_user_id", "added_by_name", "item_id", "online_track", "added_at")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    ADDED_BY_USER_ID_FIELD_NUMBER: _ClassVar[int]
+    ADDED_BY_NAME_FIELD_NUMBER: _ClassVar[int]
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    ONLINE_TRACK_FIELD_NUMBER: _ClassVar[int]
+    ADDED_AT_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    added_by_user_id: str
+    added_by_name: str
+    item_id: str
+    online_track: OnlineMusicTrack
+    added_at: _timestamp_pb2.Timestamp
+    def __init__(self, id: _Optional[str] = ..., added_by_user_id: _Optional[str] = ..., added_by_name: _Optional[str] = ..., item_id: _Optional[str] = ..., online_track: _Optional[_Union[OnlineMusicTrack, _Mapping]] = ..., added_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class JamSession(_message.Message):
+    __slots__ = ("code", "name", "host_user_id", "host_name", "participants", "queue", "current_index", "playing", "position_ms", "updated_at")
+    CODE_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    HOST_USER_ID_FIELD_NUMBER: _ClassVar[int]
+    HOST_NAME_FIELD_NUMBER: _ClassVar[int]
+    PARTICIPANTS_FIELD_NUMBER: _ClassVar[int]
+    QUEUE_FIELD_NUMBER: _ClassVar[int]
+    CURRENT_INDEX_FIELD_NUMBER: _ClassVar[int]
+    PLAYING_FIELD_NUMBER: _ClassVar[int]
+    POSITION_MS_FIELD_NUMBER: _ClassVar[int]
+    UPDATED_AT_FIELD_NUMBER: _ClassVar[int]
+    code: str
+    name: str
+    host_user_id: str
+    host_name: str
+    participants: _containers.RepeatedCompositeFieldContainer[JamParticipant]
+    queue: _containers.RepeatedCompositeFieldContainer[JamQueueEntry]
+    current_index: int
+    playing: bool
+    position_ms: int
+    updated_at: _timestamp_pb2.Timestamp
+    def __init__(self, code: _Optional[str] = ..., name: _Optional[str] = ..., host_user_id: _Optional[str] = ..., host_name: _Optional[str] = ..., participants: _Optional[_Iterable[_Union[JamParticipant, _Mapping]]] = ..., queue: _Optional[_Iterable[_Union[JamQueueEntry, _Mapping]]] = ..., current_index: _Optional[int] = ..., playing: _Optional[bool] = ..., position_ms: _Optional[int] = ..., updated_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class CreateJamSessionRequest(_message.Message):
+    __slots__ = ("name", "initial_queue")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    INITIAL_QUEUE_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    initial_queue: _containers.RepeatedCompositeFieldContainer[MixedPlaylistEntryInput]
+    def __init__(self, name: _Optional[str] = ..., initial_queue: _Optional[_Iterable[_Union[MixedPlaylistEntryInput, _Mapping]]] = ...) -> None: ...
+
+class CreateJamSessionResponse(_message.Message):
+    __slots__ = ("session",)
+    SESSION_FIELD_NUMBER: _ClassVar[int]
+    session: JamSession
+    def __init__(self, session: _Optional[_Union[JamSession, _Mapping]] = ...) -> None: ...
+
+class ListJamSessionsRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class ListJamSessionsResponse(_message.Message):
+    __slots__ = ("sessions",)
+    SESSIONS_FIELD_NUMBER: _ClassVar[int]
+    sessions: _containers.RepeatedCompositeFieldContainer[JamSession]
+    def __init__(self, sessions: _Optional[_Iterable[_Union[JamSession, _Mapping]]] = ...) -> None: ...
+
+class GetJamSessionRequest(_message.Message):
+    __slots__ = ("code",)
+    CODE_FIELD_NUMBER: _ClassVar[int]
+    code: str
+    def __init__(self, code: _Optional[str] = ...) -> None: ...
+
+class GetJamSessionResponse(_message.Message):
+    __slots__ = ("session",)
+    SESSION_FIELD_NUMBER: _ClassVar[int]
+    session: JamSession
+    def __init__(self, session: _Optional[_Union[JamSession, _Mapping]] = ...) -> None: ...
+
+class JoinJamSessionRequest(_message.Message):
+    __slots__ = ("code",)
+    CODE_FIELD_NUMBER: _ClassVar[int]
+    code: str
+    def __init__(self, code: _Optional[str] = ...) -> None: ...
+
+class JoinJamSessionResponse(_message.Message):
+    __slots__ = ("session",)
+    SESSION_FIELD_NUMBER: _ClassVar[int]
+    session: JamSession
+    def __init__(self, session: _Optional[_Union[JamSession, _Mapping]] = ...) -> None: ...
+
+class LeaveJamSessionRequest(_message.Message):
+    __slots__ = ("code",)
+    CODE_FIELD_NUMBER: _ClassVar[int]
+    code: str
+    def __init__(self, code: _Optional[str] = ...) -> None: ...
+
+class LeaveJamSessionResponse(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class UpdateJamPlaybackRequest(_message.Message):
+    __slots__ = ("code", "current_index", "playing", "position_ms")
+    CODE_FIELD_NUMBER: _ClassVar[int]
+    CURRENT_INDEX_FIELD_NUMBER: _ClassVar[int]
+    PLAYING_FIELD_NUMBER: _ClassVar[int]
+    POSITION_MS_FIELD_NUMBER: _ClassVar[int]
+    code: str
+    current_index: int
+    playing: bool
+    position_ms: int
+    def __init__(self, code: _Optional[str] = ..., current_index: _Optional[int] = ..., playing: _Optional[bool] = ..., position_ms: _Optional[int] = ...) -> None: ...
+
+class UpdateJamPlaybackResponse(_message.Message):
+    __slots__ = ("session",)
+    SESSION_FIELD_NUMBER: _ClassVar[int]
+    session: JamSession
+    def __init__(self, session: _Optional[_Union[JamSession, _Mapping]] = ...) -> None: ...
+
+class AddJamQueueTrackRequest(_message.Message):
+    __slots__ = ("code", "entry")
+    CODE_FIELD_NUMBER: _ClassVar[int]
+    ENTRY_FIELD_NUMBER: _ClassVar[int]
+    code: str
+    entry: MixedPlaylistEntryInput
+    def __init__(self, code: _Optional[str] = ..., entry: _Optional[_Union[MixedPlaylistEntryInput, _Mapping]] = ...) -> None: ...
+
+class AddJamQueueTrackResponse(_message.Message):
+    __slots__ = ("session",)
+    SESSION_FIELD_NUMBER: _ClassVar[int]
+    session: JamSession
+    def __init__(self, session: _Optional[_Union[JamSession, _Mapping]] = ...) -> None: ...
+
+class RemoveJamQueueTrackRequest(_message.Message):
+    __slots__ = ("code", "entry_id")
+    CODE_FIELD_NUMBER: _ClassVar[int]
+    ENTRY_ID_FIELD_NUMBER: _ClassVar[int]
+    code: str
+    entry_id: str
+    def __init__(self, code: _Optional[str] = ..., entry_id: _Optional[str] = ...) -> None: ...
+
+class RemoveJamQueueTrackResponse(_message.Message):
+    __slots__ = ("session",)
+    SESSION_FIELD_NUMBER: _ClassVar[int]
+    session: JamSession
+    def __init__(self, session: _Optional[_Union[JamSession, _Mapping]] = ...) -> None: ...

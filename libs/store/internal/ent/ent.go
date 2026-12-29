@@ -73,6 +73,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlesearchattempt"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlewanted"
 	"github.com/mavioai/mavio/libs/store/internal/ent/titlerule"
+	"github.com/mavioai/mavio/libs/store/internal/ent/tracksourcemapping"
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
@@ -199,6 +200,7 @@ func checkColumn(t, c string) error {
 			subtitlesearchattempt.Table:     subtitlesearchattempt.ValidColumn,
 			subtitlewanted.Table:            subtitlewanted.ValidColumn,
 			titlerule.Table:                 titlerule.ValidColumn,
+			tracksourcemapping.Table:        tracksourcemapping.ValidColumn,
 			trickplay.Table:                 trickplay.ValidColumn,
 			user.Table:                      user.ValidColumn,
 			userdata.Table:                  userdata.ValidColumn,

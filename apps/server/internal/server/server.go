@@ -653,6 +653,8 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 	}
 	defer musicDiscover.Close()
 	musicFlows := rpc.NewFlowService(db)
+	musicFlows.SetDiscover(musicDiscover)
+	musicFlows.SetStorages(storages)
 	musicStats := rpc.NewMusicStatsService(db)
 	musicStats.SetActivity(activityLog)
 	h, err := httpserver.Handler(httpserver.Options{

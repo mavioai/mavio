@@ -245,6 +245,24 @@ func (a *Archiver) Run(ctx context.Context, job core.Job) error {
 			slog.InfoContext(ctx, "bound archived local item to mixed playlist entries",
 				"item", it.ID, "plugin", payload.PluginID, "external_id", payload.ExternalID, "entries", bound)
 		}
+		canonKey := NormalizeKey(FirstArtist(payload.Artist)) + "|" + NormalizeKey(payload.Title)
+		if canonKey == "|" {
+			canonKey = "item:" + it.ID.String()
+		}
+		_ = a.Store.TrackSourceMappings().Upsert(ctx, &core.TrackSourceMapping{
+			CanonicalKey:  canonKey,
+			ItemID:        it.ID,
+			PluginID:      payload.PluginID,
+			ExternalIDKey: payload.ExternalIDKey,
+			ExternalID:    payload.ExternalID,
+			Title:         payload.Title,
+			Artist:        payload.Artist,
+			Album:         payload.Album,
+			CoverURL:      payload.CoverURL,
+			DurationMs:    payload.DurationMs,
+			Confidence:    1.0,
+			Pinned:        true,
+		})
 	}
 
 	if a.Matcher != nil {

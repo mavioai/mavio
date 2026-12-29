@@ -294,3 +294,44 @@ func (MixedPlaylistEntry) Indexes() []ent.Index {
 		index.Fields("playlist_id", "position"),
 	}
 }
+
+// TrackSourceMapping persistently links a canonical track identity (local
+// ItemID, ISRC, MBID, or normalized canonical key) to a streaming source track.
+type TrackSourceMapping struct{ ent.Schema }
+
+// Annotations of TrackSourceMapping.
+func (TrackSourceMapping) Annotations() []schema.Annotation {
+	return []schema.Annotation{entsql.Annotation{Table: "track_source_mappings"}}
+}
+
+// Fields of TrackSourceMapping.
+func (TrackSourceMapping) Fields() []ent.Field {
+	return []ent.Field{
+		idField(),
+		field.String("canonical_key").Default(""),
+		field.UUID("item_id", core.ID{}).Optional().Nillable(),
+		field.String("isrc").Default(""),
+		field.String("musicbrainz_id").Default(""),
+		field.String("plugin_id"),
+		field.String("external_id_key").Default(""),
+		field.String("external_id"),
+		field.String("title").Default(""),
+		field.String("artist").Default(""),
+		field.String("album").Default(""),
+		field.String("cover_url").Default(""),
+		field.Int64("duration_ms").Default(0),
+		field.Float("confidence").Default(1.0),
+		field.Bool("pinned").Default(false),
+		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),
+	}
+}
+
+// Indexes of TrackSourceMapping.
+func (TrackSourceMapping) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("canonical_key", "plugin_id", "external_id").Unique(),
+		index.Fields("item_id"),
+		index.Fields("plugin_id", "external_id"),
+		index.Fields("isrc"),
+	}
+}

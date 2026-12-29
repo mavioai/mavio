@@ -16,6 +16,9 @@ use mavio_api::connect::mavio::hub::v1::HubServiceClient;
 use mavio_api::connect::mavio::library::v1::{
     GenreServiceClient, ItemServiceClient, LibraryServiceClient,
 };
+use mavio_api::connect::mavio::music::v1::{
+    FlowServiceClient, MusicDiscoverServiceClient, MusicJamServiceClient, MusicLibraryServiceClient,
+};
 use mavio_api::connect::mavio::playback::v1::PlaybackServiceClient;
 use mavio_api::connect::mavio::session::v1::{EventServiceClient, SessionServiceClient};
 use mavio_api::connect::mavio::user::v1::{UserDataServiceClient, UserServiceClient};
@@ -502,6 +505,26 @@ impl Connection {
     /// `EventService`, whose stream lasts as long as the device listens.
     pub fn events(&self) -> EventServiceClient<Transport> {
         EventServiceClient::new(self.transport(), self.config(None))
+    }
+
+    /// `MusicLibraryService`: mixed queues, audio analysis, radio, and library shelves.
+    pub fn music_library(&self) -> MusicLibraryServiceClient<Transport> {
+        MusicLibraryServiceClient::new(self.transport(), self.unary())
+    }
+
+    /// `MusicDiscoverService`: cross-platform online music discovery, sources, and mappings.
+    pub fn music_discover(&self) -> MusicDiscoverServiceClient<Transport> {
+        MusicDiscoverServiceClient::new(self.transport(), self.unary())
+    }
+
+    /// `FlowService`: rotating discovery playlists.
+    pub fn music_flows(&self) -> FlowServiceClient<Transport> {
+        FlowServiceClient::new(self.transport(), self.unary())
+    }
+
+    /// `MusicJamService`: collaborative multi-user listening rooms.
+    pub fn music_jam(&self) -> MusicJamServiceClient<Transport> {
+        MusicJamServiceClient::new(self.transport(), self.unary())
     }
 }
 

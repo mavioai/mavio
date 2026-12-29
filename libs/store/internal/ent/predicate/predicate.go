@@ -189,6 +189,9 @@ type SubtitleWanted func(*sql.Selector)
 // TitleRule is the predicate function for titlerule builders.
 type TitleRule func(*sql.Selector)
 
+// TrackSourceMapping is the predicate function for tracksourcemapping builders.
+type TrackSourceMapping func(*sql.Selector)
+
 // Trickplay is the predicate function for trickplay builders.
 type Trickplay func(*sql.Selector)
 

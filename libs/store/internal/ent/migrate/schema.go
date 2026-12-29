@@ -2232,6 +2232,53 @@ var (
 			},
 		},
 	}
+	// TrackSourceMappingsColumns holds the columns for the "track_source_mappings" table.
+	TrackSourceMappingsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "canonical_key", Type: field.TypeString, Default: ""},
+		{Name: "item_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "isrc", Type: field.TypeString, Default: ""},
+		{Name: "musicbrainz_id", Type: field.TypeString, Default: ""},
+		{Name: "plugin_id", Type: field.TypeString},
+		{Name: "external_id_key", Type: field.TypeString, Default: ""},
+		{Name: "external_id", Type: field.TypeString},
+		{Name: "title", Type: field.TypeString, Default: ""},
+		{Name: "artist", Type: field.TypeString, Default: ""},
+		{Name: "album", Type: field.TypeString, Default: ""},
+		{Name: "cover_url", Type: field.TypeString, Default: ""},
+		{Name: "duration_ms", Type: field.TypeInt64, Default: 0},
+		{Name: "confidence", Type: field.TypeFloat64, Default: 1},
+		{Name: "pinned", Type: field.TypeBool, Default: false},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// TrackSourceMappingsTable holds the schema information for the "track_source_mappings" table.
+	TrackSourceMappingsTable = &schema.Table{
+		Name:       "track_source_mappings",
+		Columns:    TrackSourceMappingsColumns,
+		PrimaryKey: []*schema.Column{TrackSourceMappingsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "tracksourcemapping_canonical_key_plugin_id_external_id",
+				Unique:  true,
+				Columns: []*schema.Column{TrackSourceMappingsColumns[1], TrackSourceMappingsColumns[5], TrackSourceMappingsColumns[7]},
+			},
+			{
+				Name:    "tracksourcemapping_item_id",
+				Unique:  false,
+				Columns: []*schema.Column{TrackSourceMappingsColumns[2]},
+			},
+			{
+				Name:    "tracksourcemapping_plugin_id_external_id",
+				Unique:  false,
+				Columns: []*schema.Column{TrackSourceMappingsColumns[5], TrackSourceMappingsColumns[7]},
+			},
+			{
+				Name:    "tracksourcemapping_isrc",
+				Unique:  false,
+				Columns: []*schema.Column{TrackSourceMappingsColumns[3]},
+			},
+		},
+	}
 	// TrickplayColumns holds the columns for the "trickplay" table.
 	TrickplayColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -2481,6 +2528,7 @@ var (
 		SubtitleSearchAttemptsTable,
 		SubtitleWantedTable,
 		TitleRulesTable,
+		TrackSourceMappingsTable,
 		TrickplayTable,
 		UsersTable,
 		UserDataTable,
@@ -2725,6 +2773,9 @@ func init() {
 	TitleRulesTable.ForeignKeys[0].RefTable = ItemsTable
 	TitleRulesTable.Annotation = &entsql.Annotation{
 		Table: "title_rules",
+	}
+	TrackSourceMappingsTable.Annotation = &entsql.Annotation{
+		Table: "track_source_mappings",
 	}
 	TrickplayTable.ForeignKeys[0].RefTable = ItemsTable
 	TrickplayTable.Annotation = &entsql.Annotation{

@@ -16,6 +16,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/musictasteprofile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
+	"github.com/mavioai/mavio/libs/store/internal/ent/tracksourcemapping"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userlibraryentry"
 )
 
@@ -750,6 +751,174 @@ func toMixedPlaylistEntry(e *ent.MixedPlaylistEntry) core.MixedPlaylistEntry {
 	}
 	if e.ItemID != nil {
 		out.ItemID = *e.ItemID
+	}
+	return out
+}
+
+type trackSourceMappingsRepo struct{ s *Store }
+
+func (r trackSourceMappingsRepo) Upsert(ctx context.Context, m *core.TrackSourceMapping) error {
+	if err := m.Validate(); err != nil {
+		return err
+	}
+	if m.ID.IsZero() {
+		m.ID = core.NewID()
+	}
+	if m.CanonicalKey == "" && !m.ItemID.IsZero() {
+		m.CanonicalKey = "item:" + m.ItemID.String()
+	} else if m.CanonicalKey == "" && m.ISRC != "" {
+		m.CanonicalKey = "isrc:" + m.ISRC
+	}
+	now := time.Now().UTC()
+	existing, err := r.s.read.TrackSourceMapping.Query().
+		Where(
+			tracksourcemapping.CanonicalKey(m.CanonicalKey),
+			tracksourcemapping.PluginID(m.PluginID),
+			tracksourcemapping.ExternalID(m.ExternalID),
+		).Only(ctx)
+	if err == nil {
+		upd := r.s.write.TrackSourceMapping.UpdateOneID(existing.ID).
+			SetExternalIDKey(m.ExternalIDKey).
+			SetTitle(m.Title).
+			SetArtist(m.Artist).
+			SetAlbum(m.Album).
+			SetCoverURL(m.CoverURL).
+			SetDurationMs(m.DurationMs).
+			SetConfidence(m.Confidence).
+			SetPinned(existing.Pinned || m.Pinned).
+			SetUpdatedAt(now)
+		if !m.ItemID.IsZero() {
+			upd.SetItemID(m.ItemID)
+		}
+		if m.ISRC != "" {
+			upd.SetIsrc(m.ISRC)
+		}
+		if m.MusicBrainzID != "" {
+			upd.SetMusicbrainzID(m.MusicBrainzID)
+		}
+		row, uerr := upd.Save(ctx)
+		if uerr != nil {
+			return mapErr(uerr, "update track source mapping")
+		}
+		*m = toTrackSourceMapping(row)
+		return nil
+	}
+	if !ent.IsNotFound(err) {
+		return mapErr(err, "lookup track source mapping")
+	}
+	b := r.s.write.TrackSourceMapping.Create().
+		SetID(m.ID).
+		SetCanonicalKey(m.CanonicalKey).
+		SetIsrc(m.ISRC).
+		SetMusicbrainzID(m.MusicBrainzID).
+		SetPluginID(m.PluginID).
+		SetExternalIDKey(m.ExternalIDKey).
+		SetExternalID(m.ExternalID).
+		SetTitle(m.Title).
+		SetArtist(m.Artist).
+		SetAlbum(m.Album).
+		SetCoverURL(m.CoverURL).
+		SetDurationMs(m.DurationMs).
+		SetConfidence(m.Confidence).
+		SetPinned(m.Pinned).
+		SetUpdatedAt(now)
+	if !m.ItemID.IsZero() {
+		b.SetItemID(m.ItemID)
+	}
+	row, cerr := b.Save(ctx)
+	if cerr != nil {
+		return mapErr(cerr, "create track source mapping")
+	}
+	*m = toTrackSourceMapping(row)
+	return nil
+}
+
+func (r trackSourceMappingsRepo) ListByCanonicalKey(ctx context.Context, key string) ([]core.TrackSourceMapping, error) {
+	if key == "" {
+		return nil, nil
+	}
+	rows, err := r.s.read.TrackSourceMapping.Query().
+		Where(tracksourcemapping.CanonicalKey(key)).
+		Order(
+			ent.Desc(tracksourcemapping.FieldPinned),
+			ent.Desc(tracksourcemapping.FieldConfidence),
+			ent.Desc(tracksourcemapping.FieldUpdatedAt),
+		).All(ctx)
+	if err != nil {
+		return nil, mapErr(err, "list track source mappings by canonical key")
+	}
+	return toTrackSourceMappings(rows), nil
+}
+
+func (r trackSourceMappingsRepo) ListByItemID(ctx context.Context, itemID core.ID) ([]core.TrackSourceMapping, error) {
+	if itemID.IsZero() {
+		return nil, nil
+	}
+	rows, err := r.s.read.TrackSourceMapping.Query().
+		Where(tracksourcemapping.ItemID(itemID)).
+		Order(
+			ent.Desc(tracksourcemapping.FieldPinned),
+			ent.Desc(tracksourcemapping.FieldConfidence),
+			ent.Desc(tracksourcemapping.FieldUpdatedAt),
+		).All(ctx)
+	if err != nil {
+		return nil, mapErr(err, "list track source mappings by item id")
+	}
+	return toTrackSourceMappings(rows), nil
+}
+
+func (r trackSourceMappingsRepo) ListByExternal(ctx context.Context, pluginID, externalID string) ([]core.TrackSourceMapping, error) {
+	if pluginID == "" || externalID == "" {
+		return nil, nil
+	}
+	rows, err := r.s.read.TrackSourceMapping.Query().
+		Where(
+			tracksourcemapping.PluginID(pluginID),
+			tracksourcemapping.ExternalID(externalID),
+		).
+		Order(
+			ent.Desc(tracksourcemapping.FieldPinned),
+			ent.Desc(tracksourcemapping.FieldConfidence),
+			ent.Desc(tracksourcemapping.FieldUpdatedAt),
+		).All(ctx)
+	if err != nil {
+		return nil, mapErr(err, "list track source mappings by external")
+	}
+	return toTrackSourceMappings(rows), nil
+}
+
+func (r trackSourceMappingsRepo) Delete(ctx context.Context, id core.ID) error {
+	return mapErr(r.s.write.TrackSourceMapping.DeleteOneID(id).Exec(ctx), "delete track source mapping")
+}
+
+func toTrackSourceMapping(e *ent.TrackSourceMapping) core.TrackSourceMapping {
+	out := core.TrackSourceMapping{
+		ID:            e.ID,
+		CanonicalKey:  e.CanonicalKey,
+		ISRC:          e.Isrc,
+		MusicBrainzID: e.MusicbrainzID,
+		PluginID:      e.PluginID,
+		ExternalIDKey: e.ExternalIDKey,
+		ExternalID:    e.ExternalID,
+		Title:         e.Title,
+		Artist:        e.Artist,
+		Album:         e.Album,
+		CoverURL:      e.CoverURL,
+		DurationMs:    e.DurationMs,
+		Confidence:    e.Confidence,
+		Pinned:        e.Pinned,
+		UpdatedAt:     e.UpdatedAt.UTC(),
+	}
+	if e.ItemID != nil {
+		out.ItemID = *e.ItemID
+	}
+	return out
+}
+
+func toTrackSourceMappings(rows []*ent.TrackSourceMapping) []core.TrackSourceMapping {
+	out := make([]core.TrackSourceMapping, len(rows))
+	for i, row := range rows {
+		out[i] = toTrackSourceMapping(row)
 	}
 	return out
 }

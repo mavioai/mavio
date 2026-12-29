@@ -74,6 +74,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlesearchattempt"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlewanted"
 	"github.com/mavioai/mavio/libs/store/internal/ent/titlerule"
+	"github.com/mavioai/mavio/libs/store/internal/ent/tracksourcemapping"
 	"github.com/mavioai/mavio/libs/store/internal/ent/trickplay"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
@@ -151,6 +152,7 @@ const (
 	TypeSubtitleSearchAttempt     = "SubtitleSearchAttempt"
 	TypeSubtitleWanted            = "SubtitleWanted"
 	TypeTitleRule                 = "TitleRule"
+	TypeTrackSourceMapping        = "TrackSourceMapping"
 	TypeTrickplay                 = "Trickplay"
 	TypeUser                      = "User"
 	TypeUserData                  = "UserData"
@@ -63631,6 +63633,1185 @@ func (m *TitleRuleMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown TitleRule edge %s", name)
+}
+
+// TrackSourceMappingMutation represents an operation that mutates the TrackSourceMapping nodes in the graph.
+type TrackSourceMappingMutation struct {
+	config
+	op              Op
+	typ             string
+	id              *core.ID
+	canonical_key   *string
+	item_id         *core.ID
+	isrc            *string
+	musicbrainz_id  *string
+	plugin_id       *string
+	external_id_key *string
+	external_id     *string
+	title           *string
+	artist          *string
+	album           *string
+	cover_url       *string
+	duration_ms     *int64
+	addduration_ms  *int64
+	confidence      *float64
+	addconfidence   *float64
+	pinned          *bool
+	updated_at      *time.Time
+	clearedFields   map[string]struct{}
+	done            bool
+	oldValue        func(context.Context) (*TrackSourceMapping, error)
+	predicates      []predicate.TrackSourceMapping
+}
+
+var _ ent.Mutation = (*TrackSourceMappingMutation)(nil)
+
+// tracksourcemappingOption allows management of the mutation configuration using functional options.
+type tracksourcemappingOption func(*TrackSourceMappingMutation)
+
+// newTrackSourceMappingMutation creates new mutation for the TrackSourceMapping entity.
+func newTrackSourceMappingMutation(c config, op Op, opts ...tracksourcemappingOption) *TrackSourceMappingMutation {
+	m := &TrackSourceMappingMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeTrackSourceMapping,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withTrackSourceMappingID sets the ID field of the mutation.
+func withTrackSourceMappingID(id core.ID) tracksourcemappingOption {
+	return func(m *TrackSourceMappingMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *TrackSourceMapping
+		)
+		m.oldValue = func(ctx context.Context) (*TrackSourceMapping, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().TrackSourceMapping.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withTrackSourceMapping sets the old TrackSourceMapping of the mutation.
+func withTrackSourceMapping(node *TrackSourceMapping) tracksourcemappingOption {
+	return func(m *TrackSourceMappingMutation) {
+		m.oldValue = func(context.Context) (*TrackSourceMapping, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m TrackSourceMappingMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m TrackSourceMappingMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of TrackSourceMapping entities.
+func (m *TrackSourceMappingMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *TrackSourceMappingMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *TrackSourceMappingMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().TrackSourceMapping.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCanonicalKey sets the "canonical_key" field.
+func (m *TrackSourceMappingMutation) SetCanonicalKey(s string) {
+	m.canonical_key = &s
+}
+
+// CanonicalKey returns the value of the "canonical_key" field in the mutation.
+func (m *TrackSourceMappingMutation) CanonicalKey() (r string, exists bool) {
+	v := m.canonical_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCanonicalKey returns the old "canonical_key" field's value of the TrackSourceMapping entity.
+// If the TrackSourceMapping object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackSourceMappingMutation) OldCanonicalKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCanonicalKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCanonicalKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCanonicalKey: %w", err)
+	}
+	return oldValue.CanonicalKey, nil
+}
+
+// ResetCanonicalKey resets all changes to the "canonical_key" field.
+func (m *TrackSourceMappingMutation) ResetCanonicalKey() {
+	m.canonical_key = nil
+}
+
+// SetItemID sets the "item_id" field.
+func (m *TrackSourceMappingMutation) SetItemID(c core.ID) {
+	m.item_id = &c
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *TrackSourceMappingMutation) ItemID() (r core.ID, exists bool) {
+	v := m.item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the TrackSourceMapping entity.
+// If the TrackSourceMapping object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackSourceMappingMutation) OldItemID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// ClearItemID clears the value of the "item_id" field.
+func (m *TrackSourceMappingMutation) ClearItemID() {
+	m.item_id = nil
+	m.clearedFields[tracksourcemapping.FieldItemID] = struct{}{}
+}
+
+// ItemIDCleared returns if the "item_id" field was cleared in this mutation.
+func (m *TrackSourceMappingMutation) ItemIDCleared() bool {
+	_, ok := m.clearedFields[tracksourcemapping.FieldItemID]
+	return ok
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *TrackSourceMappingMutation) ResetItemID() {
+	m.item_id = nil
+	delete(m.clearedFields, tracksourcemapping.FieldItemID)
+}
+
+// SetIsrc sets the "isrc" field.
+func (m *TrackSourceMappingMutation) SetIsrc(s string) {
+	m.isrc = &s
+}
+
+// Isrc returns the value of the "isrc" field in the mutation.
+func (m *TrackSourceMappingMutation) Isrc() (r string, exists bool) {
+	v := m.isrc
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsrc returns the old "isrc" field's value of the TrackSourceMapping entity.
+// If the TrackSourceMapping object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackSourceMappingMutation) OldIsrc(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsrc is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsrc requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsrc: %w", err)
+	}
+	return oldValue.Isrc, nil
+}
+
+// ResetIsrc resets all changes to the "isrc" field.
+func (m *TrackSourceMappingMutation) ResetIsrc() {
+	m.isrc = nil
+}
+
+// SetMusicbrainzID sets the "musicbrainz_id" field.
+func (m *TrackSourceMappingMutation) SetMusicbrainzID(s string) {
+	m.musicbrainz_id = &s
+}
+
+// MusicbrainzID returns the value of the "musicbrainz_id" field in the mutation.
+func (m *TrackSourceMappingMutation) MusicbrainzID() (r string, exists bool) {
+	v := m.musicbrainz_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMusicbrainzID returns the old "musicbrainz_id" field's value of the TrackSourceMapping entity.
+// If the TrackSourceMapping object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackSourceMappingMutation) OldMusicbrainzID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMusicbrainzID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMusicbrainzID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMusicbrainzID: %w", err)
+	}
+	return oldValue.MusicbrainzID, nil
+}
+
+// ResetMusicbrainzID resets all changes to the "musicbrainz_id" field.
+func (m *TrackSourceMappingMutation) ResetMusicbrainzID() {
+	m.musicbrainz_id = nil
+}
+
+// SetPluginID sets the "plugin_id" field.
+func (m *TrackSourceMappingMutation) SetPluginID(s string) {
+	m.plugin_id = &s
+}
+
+// PluginID returns the value of the "plugin_id" field in the mutation.
+func (m *TrackSourceMappingMutation) PluginID() (r string, exists bool) {
+	v := m.plugin_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPluginID returns the old "plugin_id" field's value of the TrackSourceMapping entity.
+// If the TrackSourceMapping object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackSourceMappingMutation) OldPluginID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPluginID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPluginID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPluginID: %w", err)
+	}
+	return oldValue.PluginID, nil
+}
+
+// ResetPluginID resets all changes to the "plugin_id" field.
+func (m *TrackSourceMappingMutation) ResetPluginID() {
+	m.plugin_id = nil
+}
+
+// SetExternalIDKey sets the "external_id_key" field.
+func (m *TrackSourceMappingMutation) SetExternalIDKey(s string) {
+	m.external_id_key = &s
+}
+
+// ExternalIDKey returns the value of the "external_id_key" field in the mutation.
+func (m *TrackSourceMappingMutation) ExternalIDKey() (r string, exists bool) {
+	v := m.external_id_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalIDKey returns the old "external_id_key" field's value of the TrackSourceMapping entity.
+// If the TrackSourceMapping object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackSourceMappingMutation) OldExternalIDKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalIDKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalIDKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalIDKey: %w", err)
+	}
+	return oldValue.ExternalIDKey, nil
+}
+
+// ResetExternalIDKey resets all changes to the "external_id_key" field.
+func (m *TrackSourceMappingMutation) ResetExternalIDKey() {
+	m.external_id_key = nil
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *TrackSourceMappingMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *TrackSourceMappingMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the TrackSourceMapping entity.
+// If the TrackSourceMapping object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackSourceMappingMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *TrackSourceMappingMutation) ResetExternalID() {
+	m.external_id = nil
+}
+
+// SetTitle sets the "title" field.
+func (m *TrackSourceMappingMutation) SetTitle(s string) {
+	m.title = &s
+}
+
+// Title returns the value of the "title" field in the mutation.
+func (m *TrackSourceMappingMutation) Title() (r string, exists bool) {
+	v := m.title
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTitle returns the old "title" field's value of the TrackSourceMapping entity.
+// If the TrackSourceMapping object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackSourceMappingMutation) OldTitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
+	}
+	return oldValue.Title, nil
+}
+
+// ResetTitle resets all changes to the "title" field.
+func (m *TrackSourceMappingMutation) ResetTitle() {
+	m.title = nil
+}
+
+// SetArtist sets the "artist" field.
+func (m *TrackSourceMappingMutation) SetArtist(s string) {
+	m.artist = &s
+}
+
+// Artist returns the value of the "artist" field in the mutation.
+func (m *TrackSourceMappingMutation) Artist() (r string, exists bool) {
+	v := m.artist
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldArtist returns the old "artist" field's value of the TrackSourceMapping entity.
+// If the TrackSourceMapping object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackSourceMappingMutation) OldArtist(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldArtist is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldArtist requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldArtist: %w", err)
+	}
+	return oldValue.Artist, nil
+}
+
+// ResetArtist resets all changes to the "artist" field.
+func (m *TrackSourceMappingMutation) ResetArtist() {
+	m.artist = nil
+}
+
+// SetAlbum sets the "album" field.
+func (m *TrackSourceMappingMutation) SetAlbum(s string) {
+	m.album = &s
+}
+
+// Album returns the value of the "album" field in the mutation.
+func (m *TrackSourceMappingMutation) Album() (r string, exists bool) {
+	v := m.album
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAlbum returns the old "album" field's value of the TrackSourceMapping entity.
+// If the TrackSourceMapping object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackSourceMappingMutation) OldAlbum(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAlbum is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAlbum requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAlbum: %w", err)
+	}
+	return oldValue.Album, nil
+}
+
+// ResetAlbum resets all changes to the "album" field.
+func (m *TrackSourceMappingMutation) ResetAlbum() {
+	m.album = nil
+}
+
+// SetCoverURL sets the "cover_url" field.
+func (m *TrackSourceMappingMutation) SetCoverURL(s string) {
+	m.cover_url = &s
+}
+
+// CoverURL returns the value of the "cover_url" field in the mutation.
+func (m *TrackSourceMappingMutation) CoverURL() (r string, exists bool) {
+	v := m.cover_url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCoverURL returns the old "cover_url" field's value of the TrackSourceMapping entity.
+// If the TrackSourceMapping object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackSourceMappingMutation) OldCoverURL(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCoverURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCoverURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCoverURL: %w", err)
+	}
+	return oldValue.CoverURL, nil
+}
+
+// ResetCoverURL resets all changes to the "cover_url" field.
+func (m *TrackSourceMappingMutation) ResetCoverURL() {
+	m.cover_url = nil
+}
+
+// SetDurationMs sets the "duration_ms" field.
+func (m *TrackSourceMappingMutation) SetDurationMs(i int64) {
+	m.duration_ms = &i
+	m.addduration_ms = nil
+}
+
+// DurationMs returns the value of the "duration_ms" field in the mutation.
+func (m *TrackSourceMappingMutation) DurationMs() (r int64, exists bool) {
+	v := m.duration_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDurationMs returns the old "duration_ms" field's value of the TrackSourceMapping entity.
+// If the TrackSourceMapping object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackSourceMappingMutation) OldDurationMs(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDurationMs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDurationMs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDurationMs: %w", err)
+	}
+	return oldValue.DurationMs, nil
+}
+
+// AddDurationMs adds i to the "duration_ms" field.
+func (m *TrackSourceMappingMutation) AddDurationMs(i int64) {
+	if m.addduration_ms != nil {
+		*m.addduration_ms += i
+	} else {
+		m.addduration_ms = &i
+	}
+}
+
+// AddedDurationMs returns the value that was added to the "duration_ms" field in this mutation.
+func (m *TrackSourceMappingMutation) AddedDurationMs() (r int64, exists bool) {
+	v := m.addduration_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDurationMs resets all changes to the "duration_ms" field.
+func (m *TrackSourceMappingMutation) ResetDurationMs() {
+	m.duration_ms = nil
+	m.addduration_ms = nil
+}
+
+// SetConfidence sets the "confidence" field.
+func (m *TrackSourceMappingMutation) SetConfidence(f float64) {
+	m.confidence = &f
+	m.addconfidence = nil
+}
+
+// Confidence returns the value of the "confidence" field in the mutation.
+func (m *TrackSourceMappingMutation) Confidence() (r float64, exists bool) {
+	v := m.confidence
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConfidence returns the old "confidence" field's value of the TrackSourceMapping entity.
+// If the TrackSourceMapping object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackSourceMappingMutation) OldConfidence(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConfidence is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConfidence requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConfidence: %w", err)
+	}
+	return oldValue.Confidence, nil
+}
+
+// AddConfidence adds f to the "confidence" field.
+func (m *TrackSourceMappingMutation) AddConfidence(f float64) {
+	if m.addconfidence != nil {
+		*m.addconfidence += f
+	} else {
+		m.addconfidence = &f
+	}
+}
+
+// AddedConfidence returns the value that was added to the "confidence" field in this mutation.
+func (m *TrackSourceMappingMutation) AddedConfidence() (r float64, exists bool) {
+	v := m.addconfidence
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConfidence resets all changes to the "confidence" field.
+func (m *TrackSourceMappingMutation) ResetConfidence() {
+	m.confidence = nil
+	m.addconfidence = nil
+}
+
+// SetPinned sets the "pinned" field.
+func (m *TrackSourceMappingMutation) SetPinned(b bool) {
+	m.pinned = &b
+}
+
+// Pinned returns the value of the "pinned" field in the mutation.
+func (m *TrackSourceMappingMutation) Pinned() (r bool, exists bool) {
+	v := m.pinned
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPinned returns the old "pinned" field's value of the TrackSourceMapping entity.
+// If the TrackSourceMapping object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackSourceMappingMutation) OldPinned(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPinned is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPinned requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPinned: %w", err)
+	}
+	return oldValue.Pinned, nil
+}
+
+// ResetPinned resets all changes to the "pinned" field.
+func (m *TrackSourceMappingMutation) ResetPinned() {
+	m.pinned = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *TrackSourceMappingMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *TrackSourceMappingMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the TrackSourceMapping entity.
+// If the TrackSourceMapping object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackSourceMappingMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *TrackSourceMappingMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the TrackSourceMappingMutation builder.
+func (m *TrackSourceMappingMutation) Where(ps ...predicate.TrackSourceMapping) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the TrackSourceMappingMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *TrackSourceMappingMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.TrackSourceMapping, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *TrackSourceMappingMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *TrackSourceMappingMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (TrackSourceMapping).
+func (m *TrackSourceMappingMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *TrackSourceMappingMutation) Fields() []string {
+	fields := make([]string, 0, 15)
+	if m.canonical_key != nil {
+		fields = append(fields, tracksourcemapping.FieldCanonicalKey)
+	}
+	if m.item_id != nil {
+		fields = append(fields, tracksourcemapping.FieldItemID)
+	}
+	if m.isrc != nil {
+		fields = append(fields, tracksourcemapping.FieldIsrc)
+	}
+	if m.musicbrainz_id != nil {
+		fields = append(fields, tracksourcemapping.FieldMusicbrainzID)
+	}
+	if m.plugin_id != nil {
+		fields = append(fields, tracksourcemapping.FieldPluginID)
+	}
+	if m.external_id_key != nil {
+		fields = append(fields, tracksourcemapping.FieldExternalIDKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, tracksourcemapping.FieldExternalID)
+	}
+	if m.title != nil {
+		fields = append(fields, tracksourcemapping.FieldTitle)
+	}
+	if m.artist != nil {
+		fields = append(fields, tracksourcemapping.FieldArtist)
+	}
+	if m.album != nil {
+		fields = append(fields, tracksourcemapping.FieldAlbum)
+	}
+	if m.cover_url != nil {
+		fields = append(fields, tracksourcemapping.FieldCoverURL)
+	}
+	if m.duration_ms != nil {
+		fields = append(fields, tracksourcemapping.FieldDurationMs)
+	}
+	if m.confidence != nil {
+		fields = append(fields, tracksourcemapping.FieldConfidence)
+	}
+	if m.pinned != nil {
+		fields = append(fields, tracksourcemapping.FieldPinned)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, tracksourcemapping.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *TrackSourceMappingMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case tracksourcemapping.FieldCanonicalKey:
+		return m.CanonicalKey()
+	case tracksourcemapping.FieldItemID:
+		return m.ItemID()
+	case tracksourcemapping.FieldIsrc:
+		return m.Isrc()
+	case tracksourcemapping.FieldMusicbrainzID:
+		return m.MusicbrainzID()
+	case tracksourcemapping.FieldPluginID:
+		return m.PluginID()
+	case tracksourcemapping.FieldExternalIDKey:
+		return m.ExternalIDKey()
+	case tracksourcemapping.FieldExternalID:
+		return m.ExternalID()
+	case tracksourcemapping.FieldTitle:
+		return m.Title()
+	case tracksourcemapping.FieldArtist:
+		return m.Artist()
+	case tracksourcemapping.FieldAlbum:
+		return m.Album()
+	case tracksourcemapping.FieldCoverURL:
+		return m.CoverURL()
+	case tracksourcemapping.FieldDurationMs:
+		return m.DurationMs()
+	case tracksourcemapping.FieldConfidence:
+		return m.Confidence()
+	case tracksourcemapping.FieldPinned:
+		return m.Pinned()
+	case tracksourcemapping.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *TrackSourceMappingMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case tracksourcemapping.FieldCanonicalKey:
+		return m.OldCanonicalKey(ctx)
+	case tracksourcemapping.FieldItemID:
+		return m.OldItemID(ctx)
+	case tracksourcemapping.FieldIsrc:
+		return m.OldIsrc(ctx)
+	case tracksourcemapping.FieldMusicbrainzID:
+		return m.OldMusicbrainzID(ctx)
+	case tracksourcemapping.FieldPluginID:
+		return m.OldPluginID(ctx)
+	case tracksourcemapping.FieldExternalIDKey:
+		return m.OldExternalIDKey(ctx)
+	case tracksourcemapping.FieldExternalID:
+		return m.OldExternalID(ctx)
+	case tracksourcemapping.FieldTitle:
+		return m.OldTitle(ctx)
+	case tracksourcemapping.FieldArtist:
+		return m.OldArtist(ctx)
+	case tracksourcemapping.FieldAlbum:
+		return m.OldAlbum(ctx)
+	case tracksourcemapping.FieldCoverURL:
+		return m.OldCoverURL(ctx)
+	case tracksourcemapping.FieldDurationMs:
+		return m.OldDurationMs(ctx)
+	case tracksourcemapping.FieldConfidence:
+		return m.OldConfidence(ctx)
+	case tracksourcemapping.FieldPinned:
+		return m.OldPinned(ctx)
+	case tracksourcemapping.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown TrackSourceMapping field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TrackSourceMappingMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case tracksourcemapping.FieldCanonicalKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCanonicalKey(v)
+		return nil
+	case tracksourcemapping.FieldItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case tracksourcemapping.FieldIsrc:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsrc(v)
+		return nil
+	case tracksourcemapping.FieldMusicbrainzID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMusicbrainzID(v)
+		return nil
+	case tracksourcemapping.FieldPluginID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPluginID(v)
+		return nil
+	case tracksourcemapping.FieldExternalIDKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalIDKey(v)
+		return nil
+	case tracksourcemapping.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
+		return nil
+	case tracksourcemapping.FieldTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTitle(v)
+		return nil
+	case tracksourcemapping.FieldArtist:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetArtist(v)
+		return nil
+	case tracksourcemapping.FieldAlbum:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAlbum(v)
+		return nil
+	case tracksourcemapping.FieldCoverURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCoverURL(v)
+		return nil
+	case tracksourcemapping.FieldDurationMs:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDurationMs(v)
+		return nil
+	case tracksourcemapping.FieldConfidence:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConfidence(v)
+		return nil
+	case tracksourcemapping.FieldPinned:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPinned(v)
+		return nil
+	case tracksourcemapping.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown TrackSourceMapping field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *TrackSourceMappingMutation) AddedFields() []string {
+	var fields []string
+	if m.addduration_ms != nil {
+		fields = append(fields, tracksourcemapping.FieldDurationMs)
+	}
+	if m.addconfidence != nil {
+		fields = append(fields, tracksourcemapping.FieldConfidence)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *TrackSourceMappingMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case tracksourcemapping.FieldDurationMs:
+		return m.AddedDurationMs()
+	case tracksourcemapping.FieldConfidence:
+		return m.AddedConfidence()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TrackSourceMappingMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case tracksourcemapping.FieldDurationMs:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDurationMs(v)
+		return nil
+	case tracksourcemapping.FieldConfidence:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConfidence(v)
+		return nil
+	}
+	return fmt.Errorf("unknown TrackSourceMapping numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *TrackSourceMappingMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(tracksourcemapping.FieldItemID) {
+		fields = append(fields, tracksourcemapping.FieldItemID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *TrackSourceMappingMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *TrackSourceMappingMutation) ClearField(name string) error {
+	switch name {
+	case tracksourcemapping.FieldItemID:
+		m.ClearItemID()
+		return nil
+	}
+	return fmt.Errorf("unknown TrackSourceMapping nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *TrackSourceMappingMutation) ResetField(name string) error {
+	switch name {
+	case tracksourcemapping.FieldCanonicalKey:
+		m.ResetCanonicalKey()
+		return nil
+	case tracksourcemapping.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case tracksourcemapping.FieldIsrc:
+		m.ResetIsrc()
+		return nil
+	case tracksourcemapping.FieldMusicbrainzID:
+		m.ResetMusicbrainzID()
+		return nil
+	case tracksourcemapping.FieldPluginID:
+		m.ResetPluginID()
+		return nil
+	case tracksourcemapping.FieldExternalIDKey:
+		m.ResetExternalIDKey()
+		return nil
+	case tracksourcemapping.FieldExternalID:
+		m.ResetExternalID()
+		return nil
+	case tracksourcemapping.FieldTitle:
+		m.ResetTitle()
+		return nil
+	case tracksourcemapping.FieldArtist:
+		m.ResetArtist()
+		return nil
+	case tracksourcemapping.FieldAlbum:
+		m.ResetAlbum()
+		return nil
+	case tracksourcemapping.FieldCoverURL:
+		m.ResetCoverURL()
+		return nil
+	case tracksourcemapping.FieldDurationMs:
+		m.ResetDurationMs()
+		return nil
+	case tracksourcemapping.FieldConfidence:
+		m.ResetConfidence()
+		return nil
+	case tracksourcemapping.FieldPinned:
+		m.ResetPinned()
+		return nil
+	case tracksourcemapping.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown TrackSourceMapping field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *TrackSourceMappingMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *TrackSourceMappingMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *TrackSourceMappingMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *TrackSourceMappingMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *TrackSourceMappingMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *TrackSourceMappingMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *TrackSourceMappingMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown TrackSourceMapping unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *TrackSourceMappingMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown TrackSourceMapping edge %s", name)
 }
 
 // TrickplayMutation represents an operation that mutates the Trickplay nodes in the graph.

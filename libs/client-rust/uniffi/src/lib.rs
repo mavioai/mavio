@@ -1420,6 +1420,225 @@ impl Client {
     pub fn remove_download(&self, server_id: String, item_id: String) -> Result<String> {
         Ok(self.0.downloads().remove(&server_id, &item_id)?)
     }
+
+    /// Searches online streaming platforms connected to a server.
+    pub async fn search_online_music(
+        &self,
+        server_id: String,
+        query: String,
+    ) -> Result<Vec<MusicTrackItem>> {
+        let rows = self
+            .call(|c| async move { c.search_online_music(&server_id, &query).await })
+            .await?;
+        Ok(rows.into_iter().map(MusicTrackItem::from).collect())
+    }
+
+    /// Persists a pinned canonical track <-> streaming source mapping.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn bind_track_source(
+        &self,
+        server_id: String,
+        item_id: String,
+        plugin_id: String,
+        external_id_key: String,
+        external_id: String,
+        title: String,
+        artist: String,
+        duration_ms: i64,
+        pinned: bool,
+    ) -> Result<()> {
+        self.call(|c| async move {
+            c.bind_track_source(
+                &server_id,
+                &item_id,
+                &plugin_id,
+                &external_id_key,
+                &external_id,
+                &title,
+                &artist,
+                duration_ms,
+                pinned,
+            )
+            .await
+        })
+        .await
+    }
+
+    /// Creates a collaborative Music Jam room on a server.
+    pub async fn create_jam_session(
+        &self,
+        server_id: String,
+        name: String,
+    ) -> Result<JamSessionInfo> {
+        let room = self
+            .call(|c| async move { c.create_jam_session(&server_id, &name).await })
+            .await?;
+        Ok(JamSessionInfo::from(room))
+    }
+
+    /// Joins an existing collaborative Music Jam room by code.
+    pub async fn join_jam_session(
+        &self,
+        server_id: String,
+        code: String,
+    ) -> Result<JamSessionInfo> {
+        let room = self
+            .call(|c| async move { c.join_jam_session(&server_id, &code).await })
+            .await?;
+        Ok(JamSessionInfo::from(room))
+    }
+}
+
+/// A unified local/cloud or online streaming track exposed to Swift/Kotlin apps.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct MusicTrackItem {
+    /// Local library item UUID when present.
+    pub item_id: String,
+    /// Streaming plugin ID.
+    pub plugin_id: String,
+    /// Streaming platform display name.
+    pub plugin_name: String,
+    /// External ID key.
+    pub external_id_key: String,
+    /// Platform track ID.
+    pub external_id: String,
+    /// Track title.
+    pub title: String,
+    /// Artist display string.
+    pub artist: String,
+    /// Album title.
+    pub album: String,
+    /// Artwork URL.
+    pub cover_url: String,
+    /// Duration in milliseconds.
+    pub duration_ms: i64,
+    /// Matched local library item ID.
+    pub local_item_id: String,
+    /// Whether the track is unavailable on its origin platform.
+    pub unavailable: bool,
+}
+
+impl From<mavio_core::MusicQueueEntry> for MusicTrackItem {
+    fn from(e: mavio_core::MusicQueueEntry) -> Self {
+        Self {
+            item_id: e.item_id,
+            plugin_id: e.plugin_id,
+            plugin_name: e.plugin_name,
+            external_id_key: e.external_id_key,
+            external_id: e.external_id,
+            title: e.title,
+            artist: e.artist,
+            album: e.album,
+            cover_url: e.cover_url,
+            duration_ms: e.duration_ms,
+            local_item_id: e.local_item_id,
+            unavailable: e.unavailable,
+        }
+    }
+}
+
+impl From<MusicTrackItem> for mavio_core::MusicQueueEntry {
+    fn from(e: MusicTrackItem) -> Self {
+        Self {
+            item_id: e.item_id,
+            plugin_id: e.plugin_id,
+            plugin_name: e.plugin_name,
+            external_id_key: e.external_id_key,
+            external_id: e.external_id,
+            title: e.title,
+            artist: e.artist,
+            album: e.album,
+            cover_url: e.cover_url,
+            duration_ms: e.duration_ms,
+            local_item_id: e.local_item_id,
+            unavailable: e.unavailable,
+        }
+    }
+}
+
+/// Collaborative Music Jam room snapshot exposed to native clients.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct JamSessionInfo {
+    /// Short 6-character join code.
+    pub code: String,
+    /// Display name of the Jam room.
+    pub name: String,
+    /// Host user ID.
+    pub host_user_id: String,
+    /// Host display name.
+    pub host_name: String,
+    /// Active participant names.
+    pub participant_names: Vec<String>,
+    /// Shared mixed queue.
+    pub queue: Vec<MusicTrackItem>,
+    /// Active track index.
+    pub current_index: i32,
+    /// Whether playback is currently active.
+    pub playing: bool,
+    /// Synchronized position in milliseconds.
+    pub position_ms: i64,
+}
+
+impl From<mavio_core::JamRoom> for JamSessionInfo {
+    fn from(r: mavio_core::JamRoom) -> Self {
+        Self {
+            code: r.code,
+            name: r.name,
+            host_user_id: r.host_user_id,
+            host_name: r.host_name,
+            participant_names: r.participant_names,
+            queue: r.queue.into_iter().map(MusicTrackItem::from).collect(),
+            current_index: r.current_index,
+            playing: r.playing,
+            position_ms: r.position_ms,
+        }
+    }
+}
+
+/// Stateful cross-platform music queue controller for native clients (iOS,
+/// macOS, tvOS, Android, Android TV, CarPlay, Android Auto).
+#[derive(uniffi::Object)]
+pub struct MusicQueueController(Mutex<mavio_core::MusicQueueState>);
+
+#[uniffi::export]
+impl MusicQueueController {
+    /// Creates an empty music queue controller.
+    #[uniffi::constructor]
+    pub fn new() -> Arc<Self> {
+        Arc::new(Self(Mutex::new(mavio_core::MusicQueueState::default())))
+    }
+
+    /// Replaces the queue and activates `start_index`.
+    pub fn set_queue(&self, entries: Vec<MusicTrackItem>, start_index: u32) {
+        let mut guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        guard.set_queue(
+            entries.into_iter().map(Into::into).collect(),
+            start_index as usize,
+        );
+    }
+
+    /// Returns the currently active track, if any.
+    pub fn current(&self) -> Option<MusicTrackItem> {
+        let guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        guard.current().cloned().map(Into::into)
+    }
+
+    /// Advances to the next playable track (auto-skipping unavailable items).
+    pub fn advance(&self, natural_end: bool) -> Option<MusicTrackItem> {
+        let mut guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        guard.advance(natural_end).cloned().map(Into::into)
+    }
+
+    /// Returns the next `lookahead` upcoming tracks to pre-cache.
+    pub fn precache_window(&self, lookahead: u32, cached_keys: Vec<String>) -> Vec<MusicTrackItem> {
+        let guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let cached: std::collections::HashSet<String> = cached_keys.into_iter().collect();
+        guard
+            .precache_window(lookahead as usize, &cached)
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    }
 }
 
 #[cfg(test)]

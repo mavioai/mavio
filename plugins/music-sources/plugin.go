@@ -42,6 +42,8 @@ func main() {
 	p := newPlugin()
 	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
 	pluginv1connect.RegisterMediaSourceProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterIndexerProviderServiceHandler(guest.Server(), p)
+	pluginv1connect.RegisterDownloadClientProviderServiceHandler(guest.Server(), p)
 	guest.HandleHTTP(p.httpHandler())
 	if err := process.Serve(context.Background(), shipped.GetId()); err != nil {
 		log.Fatal(err)

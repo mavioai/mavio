@@ -338,3 +338,37 @@ type MusicTasteProfile struct {
 	Groups     []TasteGroup
 	ComputedAt time.Time
 }
+
+// TrackSourceMapping persistently binds a canonical track identity (local
+// library ItemID, ISRC, MusicBrainz ID, or normalized canonical key) to a
+// streaming platform track so source switches, lyrics, and comments stay
+// aligned across sessions without re-searching external APIs.
+type TrackSourceMapping struct {
+	ID            ID
+	CanonicalKey  string
+	ItemID        ID
+	ISRC          string
+	MusicBrainzID string
+	PluginID      string
+	ExternalIDKey string
+	ExternalID    string
+	Title         string
+	Artist        string
+	Album         string
+	CoverURL      string
+	DurationMs    int64
+	Confidence    float64
+	Pinned        bool
+	UpdatedAt     time.Time
+}
+
+// Validate checks TrackSourceMapping invariants.
+func (m *TrackSourceMapping) Validate() error {
+	if m.CanonicalKey == "" && m.ItemID.IsZero() && m.ISRC == "" {
+		return fmt.Errorf("%w: track source mapping requires canonical_key, item_id, or isrc", ErrInvalid)
+	}
+	if m.PluginID == "" || m.ExternalID == "" {
+		return fmt.Errorf("%w: track source mapping requires plugin_id and external_id", ErrInvalid)
+	}
+	return nil
+}
