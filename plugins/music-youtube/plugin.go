@@ -62,30 +62,36 @@ type config struct {
 	EnableFallbackDownload bool   `json:"enable_fallback_download"`
 }
 
+type ytLikedCache struct {
+	set map[string]struct{}
+	at  time.Time
+}
+
 type plugin struct {
-	mu             sync.RWMutex
-	cfg            config
-	httpClient     *http.Client
-	innertubeEP    string
-	youtubeWebEP   string
-	oauthEP        string
-	bgutilOverride string
-	betterLyricsEP string
-	visitorData    string
-	visitorAt      time.Time
-	streamCache    map[string]ytCachedStream
-	likedSet       map[string]struct{}
-	likedAt        time.Time
-	lastPlayed     string
+	mu               sync.RWMutex
+	cfg              config
+	httpClient       *http.Client
+	innertubeEP      string
+	youtubeWebEP     string
+	oauthEP          string
+	bgutilOverride   string
+	betterLyricsEP   string
+	visitorData      string
+	visitorAt        time.Time
+	streamCache      map[string]ytCachedStream
+	likedByUser      map[string]*ytLikedCache
+	lastPlayedByUser map[string]string
 }
 
 func newPlugin() *plugin {
 	return &plugin{
-		cfg:          config{YtDlpPath: "yt-dlp"},
-		httpClient:   &http.Client{},
-		innertubeEP:  "https://music.youtube.com/youtubei/v1",
-		youtubeWebEP: "https://www.youtube.com/youtubei/v1",
-		streamCache:  make(map[string]ytCachedStream),
+		cfg:              config{YtDlpPath: "yt-dlp"},
+		httpClient:       &http.Client{},
+		innertubeEP:      "https://music.youtube.com/youtubei/v1",
+		youtubeWebEP:     "https://www.youtube.com/youtubei/v1",
+		streamCache:      make(map[string]ytCachedStream),
+		likedByUser:      make(map[string]*ytLikedCache),
+		lastPlayedByUser: make(map[string]string),
 	}
 }
 
@@ -163,8 +169,9 @@ func (p *plugin) innertubeSearch(ctx context.Context, query string) ([]ytSearchI
 	return extractVideoItems(raw), nil
 }
 
-// extractVideoItems walks InnerTube JSON looking for musicResponsiveListItemRenderer
-// or simplified test payloads containing videoId + title.
+// extractVideoItems walks InnerTube JSON, preferring real YouTube Music
+// musicResponsiveListItemRenderer rows (via ytRowsOf) and falling back to
+// simplified videoId + title test payloads.
 func extractVideoItems(raw []byte) []ytSearchItem {
 	var parsed any
 	if err := json.Unmarshal(raw, &parsed); err != nil {
@@ -172,6 +179,30 @@ func extractVideoItems(raw []byte) []ytSearchItem {
 	}
 	var out []ytSearchItem
 	seen := map[string]bool{}
+	if rootMap, ok := parsed.(map[string]any); ok {
+		rows, _ := ytRowsOf(rootMap)
+		for _, row := range rows {
+			if row.kind != "track" || row.track == nil || row.track.GetId() == "" || seen[row.track.GetId()] {
+				continue
+			}
+			vid := row.track.GetId()
+			seen[vid] = true
+			artist := ""
+			if len(row.track.GetArtists()) > 0 {
+				artist = row.track.GetArtists()[0].GetName()
+			}
+			thumb := row.track.GetCoverUrl()
+			if thumb == "" {
+				thumb = "https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg"
+			}
+			out = append(out, ytSearchItem{
+				VideoID:   vid,
+				Title:     row.track.GetTitle(),
+				Artist:    artist,
+				Thumbnail: thumb,
+			})
+		}
+	}
 	var walk func(v any)
 	walk = func(v any) {
 		switch m := v.(type) {
@@ -325,7 +356,27 @@ func (p *plugin) ListSources(context.Context, *pluginv1.ListSourcesRequest) (*pl
 }
 
 func (p *plugin) FetchList(ctx context.Context, req *pluginv1.FetchListRequest) (*pluginv1.FetchListResponse, error) {
-	items, err := p.innertubeSearch(ctx, req.GetSource())
+	src := strings.TrimSpace(req.GetSource())
+	// When given a YouTube/YouTube Music playlist ID (PL..., OLAK..., RD..., VL...),
+	// fetch its real tracks via InnerTube browse instead of running a text search.
+	if plID := strings.TrimPrefix(src, "youtube_playlist:"); plID != "" &&
+		(strings.HasPrefix(plID, "PL") || strings.HasPrefix(plID, "OLAK") || strings.HasPrefix(plID, "VL") || strings.HasPrefix(plID, "RD")) {
+		if plResp, err := p.GetMusicPlaylist(ctx, pluginv1.GetMusicPlaylistRequest_builder{
+			PlaylistId: proto.String(plID),
+		}.Build()); err == nil && len(plResp.GetTracks()) > 0 {
+			entries := make([]*pluginv1.ListEntry, 0, len(plResp.GetTracks()))
+			for _, tr := range plResp.GetTracks() {
+				entries = append(entries, pluginv1.ListEntry_builder{
+					Kind:        pluginv1.MediaKind_MEDIA_KIND_TRACK.Enum(),
+					Name:        proto.String(tr.GetTitle()),
+					ExternalIds: map[string]string{"youtube": tr.GetId()},
+					ImageUrl:    proto.String(tr.GetCoverUrl()),
+				}.Build())
+			}
+			return pluginv1.FetchListResponse_builder{Entries: entries}.Build(), nil
+		}
+	}
+	items, err := p.innertubeSearch(ctx, src)
 	if err != nil {
 		return &pluginv1.FetchListResponse{}, nil
 	}

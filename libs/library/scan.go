@@ -650,7 +650,16 @@ func (sc *scan) save(ctx context.Context, rfs rootFS, res Result, parent core.ID
 				return err
 			}
 		}
+		cueExpandedFiles := map[string]bool{}
+		if sc.lib.Kind == core.LibraryMusic {
+			if expanded, cerr := sc.expandMusicCueSheets(ctx, tx, rfs, folderParent, stats, &probes); cerr == nil {
+				cueExpandedFiles = expanded
+			}
+		}
 		for _, n := range res.Items {
+			if n.Kind == core.KindTrack && cueExpandedFiles[strings.ToLower(n.Path)] {
+				continue
+			}
 			id, err := p.node(ctx, n, folderParent, core.NilID)
 			if err != nil {
 				return err

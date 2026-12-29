@@ -1047,10 +1047,9 @@ var (
 	})
 	musicLibraryServicePreviewLibraryManagementSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType:       connect.StreamTypeUnary,
-			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("PreviewLibraryManagement"),
-			Procedure:        MusicLibraryServicePreviewLibraryManagementProcedure,
-			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("PreviewLibraryManagement"),
+			Procedure:  MusicLibraryServicePreviewLibraryManagementProcedure,
 		}
 	})
 	musicLibraryServiceApplyLibraryManagementSpec = sync.OnceValue(func() connect.Spec {

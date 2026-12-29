@@ -102,7 +102,7 @@ func (PlayEvent) Fields() []ent.Field {
 	return []ent.Field{
 		idField(),
 		field.UUID("user_id", core.ID{}),
-		field.UUID("item_id", core.ID{}),
+		field.UUID("item_id", core.ID{}).Optional().Nillable(),
 		field.UUID("album_id", core.ID{}).Optional().Nillable(),
 		field.String("artist_name").Default(""),
 		field.Time("played_at").Default(time.Now),
@@ -111,6 +111,7 @@ func (PlayEvent) Fields() []ent.Field {
 		field.Bool("completed").Default(false),
 		field.String("source").Default("library"),
 		field.Bool("scrobbled").Default(false),
+		field.Bool("imported").Default(false),
 		field.String("external_key").Default(""),
 		field.String("plugin_id").Default(""),
 		field.String("plugin_name").Default(""),
@@ -136,6 +137,8 @@ func (PlayEvent) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("user_id", "played_at"),
 		index.Fields("user_id", "item_id", "played_at"),
+		index.Fields("user_id", "external_key", "played_at"),
+		index.Fields("completed", "scrobbled", "played_at"),
 	}
 }
 

@@ -14,10 +14,13 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+	"unicode/utf8"
 
+	acmusic "github.com/mavioai/mavio/libs/acquire/music"
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/library"
 	"github.com/mavioai/mavio/libs/metadata"
+	"github.com/mavioai/mavio/libs/release"
 )
 
 // JobArchive is the background job kind queued when archiving streaming tracks
@@ -26,6 +29,7 @@ const JobArchive = "music.archive"
 
 // ArchivePayload is the JSON payload persisted on a JobArchive job.
 type ArchivePayload struct {
+	UserID        string `json:"user_id,omitempty"`
 	ItemID        string `json:"item_id"`
 	LibraryID     string `json:"library_id"`
 	ArchiveKind   string `json:"archive_kind,omitempty"` // "track", "album", or "playlist"
@@ -45,11 +49,12 @@ type ArchivePayload struct {
 // Archiver executes background JobArchive tasks with full P0 resource closure:
 //   - Reuses completed audio from the server's stream LRU cache when present;
 //   - Falls back to resolving & downloading the best lossless/high stream;
+//   - Rejects suspected 30s VIP trial clips via ProbeDuration;
 //   - Writes embedded tags via lofty WASM (metadata.WriteAudioTags);
 //   - Organizes singles under "_Singles/" (never polluting Albums) and full
 //     albums under "<Artist>/<Album>/" with Artist/Album parent items;
 //   - Writes to both local folders and rclone remote paths via library.Storages;
-//   - Writes synced .lrc lyrics sidecars when available;
+//   - Writes synced .lrc lyrics and cover art sidecars when available;
 //   - Attaches MediaSource, flips Virtual=false, invalidates Matcher, and
 //     enqueues library.JobProbe for ffprobe & acoustic analysis.
 type Archiver struct {
@@ -62,6 +67,7 @@ type Archiver struct {
 	WithPluginCtx func(ctx context.Context, pluginID string) context.Context
 	StreamHeaders func(ctx context.Context, rawURL string) map[string]string
 	LookupLyrics  func(ctx context.Context, pluginID, extID, title, artist string) string
+	ProbeDuration func(ctx context.Context, ext string, data []byte) (time.Duration, bool)
 	WakeProbe     func()
 }
 
@@ -87,7 +93,13 @@ func (a *Archiver) Run(ctx context.Context, job core.Job) error {
 	}
 	if !it.Virtual {
 		if existing, merr := a.Store.MediaSources().ListForItem(ctx, it.ID); merr == nil && len(existing) > 0 {
-			return nil
+			// Only upgrade an already-local track if incoming quality beats it
+			// according to libs/acquire/music's default lossless quality profile.
+			curTier := release.ParseMusic("track." + existing[0].Container).Tier
+			candTier := release.AudioTierLossless16
+			if !acmusic.ShouldUpgrade(acmusic.DefaultProfiles()[0], curTier, candTier) {
+				return nil
+			}
 		}
 	}
 	lib, err := a.Store.Libraries().Get(ctx, it.LibraryID)
@@ -110,6 +122,17 @@ func (a *Archiver) Run(ctx context.Context, job core.Job) error {
 	}
 	ext, container := InferAudioExt(contentType, sourceURL)
 
+	// 1b. Guard against archiving 30-second VIP trial preview clips into the
+	// permanent music library when the expected track duration is much longer.
+	if payload.DurationMs > 60_000 && a.ProbeDuration != nil {
+		if actualDur, ok := a.ProbeDuration(ctx, ext, audioBytes); ok && actualDur > 0 {
+			actualMs := actualDur.Milliseconds()
+			if actualMs <= 40_000 || actualMs*100 < payload.DurationMs*40 {
+				return fmt.Errorf("music archive: rejected suspected trial clip (got %dms, expected %dms)", actualMs, payload.DurationMs)
+			}
+		}
+	}
+
 	// 2. Embed normalized audio tags using the zero-CGO lofty WASM tagger.
 	audioBytes = a.embedAudioTags(ctx, ext, audioBytes, payload)
 
@@ -131,15 +154,26 @@ func (a *Archiver) Run(ctx context.Context, job core.Job) error {
 		}
 	} else {
 		relDir = "_Singles"
-		relFinal = path.Join(relDir, fmt.Sprintf("%s - %s%s", artistSeg, titleSeg, ext))
+		base := fmt.Sprintf("%s - %s", artistSeg, titleSeg)
+		relFinal = path.Join(relDir, base+ext)
+		// Avoid silently overwriting an unrelated version of the same song title.
+		if a.targetPathOccupiedByOther(ctx, targetRoot, relFinal, it.Path) {
+			suffix := SanitizeSegment(payload.Album, itemID.String()[:8])
+			relFinal = path.Join(relDir, fmt.Sprintf("%s (%s)%s", base, suffix, ext))
+		}
 	}
 
-	// 4. Persist audio (and optional .lrc lyrics sidecar) to local or rclone storage.
+	// 4. Persist audio, optional .lrc lyrics, and cover art sidecar to local or rclone storage.
 	var lrcText string
 	if a.LookupLyrics != nil {
 		lrcText = strings.TrimSpace(a.LookupLyrics(ctx, payload.PluginID, payload.ExternalID, payload.Title, payload.Artist))
 	}
-	if err := a.writeToTarget(ctx, targetRoot, relDir, relFinal, audioBytes, lrcText); err != nil {
+	var coverBytes []byte
+	var coverExt string
+	if strings.TrimSpace(payload.CoverURL) != "" {
+		coverBytes, coverExt = a.fetchCoverBytes(ctx, payload.CoverURL)
+	}
+	if err := a.writeToTarget(ctx, targetRoot, relDir, relFinal, audioBytes, lrcText, coverBytes, coverExt, isAlbumArchive); err != nil {
 		return err
 	}
 
@@ -284,7 +318,63 @@ func (a *Archiver) embedAudioTags(ctx context.Context, ext string, data []byte, 
 	return tagged
 }
 
-func (a *Archiver) writeToTarget(ctx context.Context, targetRoot, relDir, relFinal string, audioBytes []byte, lrcText string) error {
+func (a *Archiver) targetPathOccupiedByOther(ctx context.Context, targetRoot, relFinal, selfPath string) bool {
+	full := joinTargetPath(targetRoot, relFinal)
+	if selfPath != "" && selfPath == full {
+		return false
+	}
+	if a.Storages != nil {
+		st, err := a.Storages.Open(ctx, targetRoot)
+		if err != nil {
+			return false
+		}
+		defer st.Close()
+		_, err = st.Stat(ctx, relFinal)
+		return err == nil
+	}
+	_, err := os.Stat(filepath.FromSlash(full))
+	return err == nil
+}
+
+func (a *Archiver) fetchCoverBytes(ctx context.Context, coverURL string) ([]byte, string) {
+	u, err := url.Parse(strings.TrimSpace(coverURL))
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return nil, ""
+	}
+	client := a.HTTPClient
+	if client == nil {
+		return nil, ""
+	}
+	cctx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(cctx, http.MethodGet, u.String(), nil)
+	if err != nil {
+		return nil, ""
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, ""
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, ""
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+	if err != nil || len(data) < 256 {
+		return nil, ""
+	}
+	ct := strings.ToLower(resp.Header.Get("Content-Type"))
+	switch {
+	case strings.Contains(ct, "png"):
+		return data, ".png"
+	case strings.Contains(ct, "webp"):
+		return data, ".webp"
+	default:
+		return data, ".jpg"
+	}
+}
+
+func (a *Archiver) writeToTarget(ctx context.Context, targetRoot, relDir, relFinal string, audioBytes []byte, lrcText string, coverBytes []byte, coverExt string, isAlbumArchive bool) error {
 	// Prefer library.Storages so both local folders and rclone remote paths work uniformly.
 	if a.Storages != nil {
 		st, err := a.Storages.Open(ctx, targetRoot)
@@ -313,6 +403,13 @@ func (a *Archiver) writeToTarget(ctx context.Context, targetRoot, relDir, relFin
 		if lrcText != "" {
 			lrcPath := strings.TrimSuffix(relFinal, path.Ext(relFinal)) + ".lrc"
 			_ = st.WriteFile(ctx, lrcPath, []byte(lrcText))
+		}
+		if len(coverBytes) > 0 && coverExt != "" {
+			coverPath := strings.TrimSuffix(relFinal, path.Ext(relFinal)) + coverExt
+			if isAlbumArchive {
+				coverPath = path.Join(relDir, "cover"+coverExt)
+			}
+			_ = st.WriteFile(ctx, coverPath, coverBytes)
 		}
 		return nil
 	}
@@ -352,6 +449,16 @@ func (a *Archiver) writeToTarget(ctx context.Context, targetRoot, relDir, relFin
 		if lf, lerr := root.OpenFile(osLrc, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644); lerr == nil {
 			_, _ = lf.Write([]byte(lrcText))
 			_ = lf.Close()
+		}
+	}
+	if len(coverBytes) > 0 && coverExt != "" {
+		osCover := strings.TrimSuffix(osFinal, filepath.Ext(osFinal)) + coverExt
+		if isAlbumArchive {
+			osCover = filepath.Join(osDir, "cover"+coverExt)
+		}
+		if cf, cerr := root.OpenFile(osCover, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644); cerr == nil {
+			_, _ = cf.Write(coverBytes)
+			_ = cf.Close()
 		}
 	}
 	return nil
@@ -442,9 +549,30 @@ func SanitizeSegment(s, fallback string) string {
 		return fallback
 	}
 	if len(out) > 120 {
-		out = strings.TrimSpace(out[:120])
+		out = strings.TrimSpace(truncateUTF8Bytes(out, 120))
 	}
 	return out
+}
+
+func truncateUTF8Bytes(s string, maxBytes int) string {
+	if len(s) <= maxBytes {
+		return s
+	}
+	cut := 0
+	for i := range s {
+		if i > maxBytes {
+			break
+		}
+		cut = i
+	}
+	if cut == 0 && len(s) > 0 {
+		_, size := utf8.DecodeRuneInString(s)
+		if size <= maxBytes {
+			return s[:size]
+		}
+		return ""
+	}
+	return s[:cut]
 }
 
 // InferAudioExt maps an HTTP Content-Type or URL path to (fileExt, container).

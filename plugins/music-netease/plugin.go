@@ -66,18 +66,19 @@ type neteaseLikedCache struct {
 }
 
 type plugin struct {
-	mu         sync.RWMutex
-	cfg        config
-	httpClient *http.Client
-	deviceID   string
-	nmtid      string
-	likedCache *neteaseLikedCache
+	mu          sync.RWMutex
+	cfg         config
+	httpClient  *http.Client
+	deviceID    string
+	nmtid       string
+	likedCaches map[string]*neteaseLikedCache
 }
 
 func newPlugin() *plugin {
 	return &plugin{
-		cfg:      config{APIBase: defaultAPIBase, PreferredQuality: "exhigh"},
-		deviceID: generateNeteaseDeviceID(),
+		cfg:         config{APIBase: defaultAPIBase, PreferredQuality: "exhigh"},
+		deviceID:    generateNeteaseDeviceID(),
+		likedCaches: make(map[string]*neteaseLikedCache),
 	}
 }
 

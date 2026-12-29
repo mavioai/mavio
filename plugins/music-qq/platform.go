@@ -12,6 +12,7 @@ import (
 	"math/rand/v2"
 	"net/http"
 	"net/url"
+	"path"
 	"strconv"
 	"strings"
 	"time"
@@ -2769,9 +2770,12 @@ func (p *plugin) resolveQQStream(ctx context.Context, mid, wantQuality string) (
 					Data struct {
 						SIP        []string `json:"sip"`
 						MidURLInfo []struct {
-							SongMID string `json:"songmid"`
-							WifiURL string `json:"wifiurl"`
-							PURL    string `json:"purl"`
+							SongMID   string `json:"songmid"`
+							Filename  string `json:"filename"`
+							WifiURL   string `json:"wifiurl"`
+							PURL      string `json:"purl"`
+							Result    int    `json:"result"`
+							IfPreview int    `json:"ifpreview"`
 						} `json:"midurlinfo"`
 					} `json:"data"`
 				} `json:"req_0"`
@@ -2787,11 +2791,20 @@ func (p *plugin) resolveQQStream(ctx context.Context, mid, wantQuality string) (
 				if info.SongMID != "" && info.SongMID != mid {
 					continue
 				}
+				// Reject explicit 30-second VIP preview clips so they never mask
+				// cross-platform rescue or pollute the lossless cache / archive.
+				if info.IfPreview != 0 {
+					continue
+				}
 				rel := strings.TrimSpace(info.WifiURL)
 				if rel == "" {
 					rel = strings.TrimSpace(info.PURL)
 				}
 				if rel == "" {
+					continue
+				}
+				lowRel := strings.ToLower(rel)
+				if strings.Contains(lowRel, "rs02") || strings.Contains(lowRel, "try=1") || strings.Contains(lowRel, "preview=1") {
 					continue
 				}
 				relURL, err := url.Parse(rel)
@@ -2802,16 +2815,36 @@ func (p *plugin) resolveQQStream(ctx context.Context, mid, wantQuality string) (
 				if (resolved.Scheme != "http" && resolved.Scheme != "https") || !isQQStreamHost(resolved.Hostname()) {
 					continue
 				}
-				format := strings.TrimPrefix(tier.ext, ".")
+				// Derive actual quality from the returned filename when QQ Music
+				// silently downgrades an unauthenticated F000/M800 request.
+				actualQuality := tier.quality
+				actualBitrate := tier.bitrate
+				actualLabel := tier.label
+				fnUpper := strings.ToUpper(strings.TrimSpace(info.Filename))
+				if fnUpper == "" {
+					fnUpper = strings.ToUpper(path.Base(resolved.Path))
+				}
+				switch {
+				case strings.HasPrefix(fnUpper, "F000") || strings.HasPrefix(fnUpper, "RS01") || strings.HasSuffix(fnUpper, ".FLAC"):
+					actualQuality, actualBitrate, actualLabel = "lossless", 1000, "QQ Music FLAC"
+				case strings.HasPrefix(fnUpper, "M800"):
+					actualQuality, actualBitrate, actualLabel = "high", 320, "QQ Music 320k"
+				case strings.HasPrefix(fnUpper, "M500") || strings.HasPrefix(fnUpper, "C400"):
+					actualQuality, actualBitrate, actualLabel = "standard", 128, "QQ Music 128k"
+				}
+				format := strings.TrimPrefix(strings.ToLower(path.Ext(resolved.Path)), ".")
+				if format == "" {
+					format = strings.TrimPrefix(tier.ext, ".")
+				}
 				if format == "" {
 					format = "m4a"
 				}
 				return &qqResolvedStream{
 					URL:         resolved.String(),
 					Format:      format,
-					Quality:     tier.quality,
-					BitrateKbps: tier.bitrate,
-					SourceName:  tier.label,
+					Quality:     actualQuality,
+					BitrateKbps: actualBitrate,
+					SourceName:  actualLabel,
 					Headers: map[string]string{
 						"Referer":    "https://y.qq.com/",
 						"User-Agent": "Mozilla/5.0",

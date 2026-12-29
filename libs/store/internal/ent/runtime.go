@@ -1128,44 +1128,48 @@ func init() {
 	playeventDescScrobbled := playeventFields[10].Descriptor()
 	// playevent.DefaultScrobbled holds the default value on creation for the scrobbled field.
 	playevent.DefaultScrobbled = playeventDescScrobbled.Default.(bool)
+	// playeventDescImported is the schema descriptor for imported field.
+	playeventDescImported := playeventFields[11].Descriptor()
+	// playevent.DefaultImported holds the default value on creation for the imported field.
+	playevent.DefaultImported = playeventDescImported.Default.(bool)
 	// playeventDescExternalKey is the schema descriptor for external_key field.
-	playeventDescExternalKey := playeventFields[11].Descriptor()
+	playeventDescExternalKey := playeventFields[12].Descriptor()
 	// playevent.DefaultExternalKey holds the default value on creation for the external_key field.
 	playevent.DefaultExternalKey = playeventDescExternalKey.Default.(string)
 	// playeventDescPluginID is the schema descriptor for plugin_id field.
-	playeventDescPluginID := playeventFields[12].Descriptor()
+	playeventDescPluginID := playeventFields[13].Descriptor()
 	// playevent.DefaultPluginID holds the default value on creation for the plugin_id field.
 	playevent.DefaultPluginID = playeventDescPluginID.Default.(string)
 	// playeventDescPluginName is the schema descriptor for plugin_name field.
-	playeventDescPluginName := playeventFields[13].Descriptor()
+	playeventDescPluginName := playeventFields[14].Descriptor()
 	// playevent.DefaultPluginName holds the default value on creation for the plugin_name field.
 	playevent.DefaultPluginName = playeventDescPluginName.Default.(string)
 	// playeventDescExternalIDKey is the schema descriptor for external_id_key field.
-	playeventDescExternalIDKey := playeventFields[14].Descriptor()
+	playeventDescExternalIDKey := playeventFields[15].Descriptor()
 	// playevent.DefaultExternalIDKey holds the default value on creation for the external_id_key field.
 	playevent.DefaultExternalIDKey = playeventDescExternalIDKey.Default.(string)
 	// playeventDescExternalID is the schema descriptor for external_id field.
-	playeventDescExternalID := playeventFields[15].Descriptor()
+	playeventDescExternalID := playeventFields[16].Descriptor()
 	// playevent.DefaultExternalID holds the default value on creation for the external_id field.
 	playevent.DefaultExternalID = playeventDescExternalID.Default.(string)
 	// playeventDescTitle is the schema descriptor for title field.
-	playeventDescTitle := playeventFields[16].Descriptor()
+	playeventDescTitle := playeventFields[17].Descriptor()
 	// playevent.DefaultTitle holds the default value on creation for the title field.
 	playevent.DefaultTitle = playeventDescTitle.Default.(string)
 	// playeventDescAlbumName is the schema descriptor for album_name field.
-	playeventDescAlbumName := playeventFields[17].Descriptor()
+	playeventDescAlbumName := playeventFields[18].Descriptor()
 	// playevent.DefaultAlbumName holds the default value on creation for the album_name field.
 	playevent.DefaultAlbumName = playeventDescAlbumName.Default.(string)
 	// playeventDescCoverURL is the schema descriptor for cover_url field.
-	playeventDescCoverURL := playeventFields[18].Descriptor()
+	playeventDescCoverURL := playeventFields[19].Descriptor()
 	// playevent.DefaultCoverURL holds the default value on creation for the cover_url field.
 	playevent.DefaultCoverURL = playeventDescCoverURL.Default.(string)
 	// playeventDescArtistID is the schema descriptor for artist_id field.
-	playeventDescArtistID := playeventFields[19].Descriptor()
+	playeventDescArtistID := playeventFields[20].Descriptor()
 	// playevent.DefaultArtistID holds the default value on creation for the artist_id field.
 	playevent.DefaultArtistID = playeventDescArtistID.Default.(string)
 	// playeventDescAlbumExtID is the schema descriptor for album_ext_id field.
-	playeventDescAlbumExtID := playeventFields[20].Descriptor()
+	playeventDescAlbumExtID := playeventFields[21].Descriptor()
 	// playevent.DefaultAlbumExtID holds the default value on creation for the album_ext_id field.
 	playevent.DefaultAlbumExtID = playeventDescAlbumExtID.Default.(string)
 	// playeventDescID is the schema descriptor for id field.

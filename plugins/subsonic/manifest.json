@@ -15,11 +15,11 @@
       "mavio.library.v1.ItemService:read",
       "mavio.library.v1.PlaylistService",
       "mavio.playback.v1.PlayQueueService",
-      "mavio.music.v1.MusicLibraryService:read",
+      "mavio.music.v1.MusicLibraryService",
       "mavio.music.v1.MusicStatsService"
     ],
     "actAsUsers": true
   },
-  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"default_user\":{\"title\":\"Default User\",\"type\":\"string\",\"description\":\"Fallback Mavio username when Subsonic auth matches\"},\"enable_transcoding\":{\"title\":\"Allow Transcoding\",\"type\":\"boolean\",\"default\":true}},\"additionalProperties\":false}",
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"default_user\":{\"title\":\"Default User\",\"type\":\"string\",\"description\":\"Subsonic username mapped to Mavio\"},\"subsonic_password\":{\"title\":\"Subsonic Password / Token\",\"type\":\"string\",\"format\":\"password\",\"description\":\"Required password for Subsonic clients (supports both plain/enc password and salt+MD5 token auth)\"},\"enable_transcoding\":{\"title\":\"Allow Transcoding\",\"type\":\"boolean\",\"default\":true}},\"additionalProperties\":false}",
   "apiVersion": "1.0"
 }

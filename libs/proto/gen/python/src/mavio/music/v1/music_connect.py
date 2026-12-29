@@ -942,7 +942,7 @@ class MusicLibraryServiceASGIApplication(ConnectASGIApplication[MusicLibraryServ
                         service_name="mavio.music.v1.MusicLibraryService",
                         input=mavio_dot_music_dot_v1_dot_music__pb2.PreviewLibraryManagementRequest,
                         output=mavio_dot_music_dot_v1_dot_music__pb2.PreviewLibraryManagementResponse,
-                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=svc.preview_library_management,
                 ),
@@ -1235,7 +1235,6 @@ class MusicLibraryServiceClient(ConnectClient):
         *,
         headers: Headers | Mapping[str, str] | None = None,
         timeout_ms: int | None = None,
-        use_get: bool = False,
     ) -> mavio_dot_music_dot_v1_dot_music__pb2.PreviewLibraryManagementResponse:
         return await self.execute_unary(
             request=request,
@@ -1244,11 +1243,10 @@ class MusicLibraryServiceClient(ConnectClient):
                 service_name="mavio.music.v1.MusicLibraryService",
                 input=mavio_dot_music_dot_v1_dot_music__pb2.PreviewLibraryManagementRequest,
                 output=mavio_dot_music_dot_v1_dot_music__pb2.PreviewLibraryManagementResponse,
-                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,
             timeout_ms=timeout_ms,
-            use_get=use_get,
         )
 
     async def apply_library_management(
@@ -2787,7 +2785,7 @@ class MusicLibraryServiceWSGIApplication(ConnectWSGIApplication):
                         service_name="mavio.music.v1.MusicLibraryService",
                         input=mavio_dot_music_dot_v1_dot_music__pb2.PreviewLibraryManagementRequest,
                         output=mavio_dot_music_dot_v1_dot_music__pb2.PreviewLibraryManagementResponse,
-                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=service.preview_library_management,
                 ),
@@ -3080,7 +3078,6 @@ class MusicLibraryServiceClientSync(ConnectClientSync):
         *,
         headers: Headers | Mapping[str, str] | None = None,
         timeout_ms: int | None = None,
-        use_get: bool = False,
     ) -> mavio_dot_music_dot_v1_dot_music__pb2.PreviewLibraryManagementResponse:
         return self.execute_unary(
             request=request,
@@ -3089,11 +3086,10 @@ class MusicLibraryServiceClientSync(ConnectClientSync):
                 service_name="mavio.music.v1.MusicLibraryService",
                 input=mavio_dot_music_dot_v1_dot_music__pb2.PreviewLibraryManagementRequest,
                 output=mavio_dot_music_dot_v1_dot_music__pb2.PreviewLibraryManagementResponse,
-                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,
             timeout_ms=timeout_ms,
-            use_get=use_get,
         )
 
     def apply_library_management(

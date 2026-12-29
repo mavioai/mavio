@@ -185,6 +185,18 @@ func (r memItems) Get(_ context.Context, id core.ID) (core.Item, error) {
 	return it, nil
 }
 
+func (r memItems) GetMany(_ context.Context, ids []core.ID) (map[core.ID]core.Item, error) {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	out := make(map[core.ID]core.Item, len(ids))
+	for _, id := range ids {
+		if it, ok := r.m.items[id]; ok {
+			out[id] = it
+		}
+	}
+	return out, nil
+}
+
 func (r memItems) GetByPath(_ context.Context, lib core.ID, path string) (core.Item, error) {
 	r.m.mu.Lock()
 	defer r.m.mu.Unlock()

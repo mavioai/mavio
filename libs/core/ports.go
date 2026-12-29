@@ -90,6 +90,8 @@ type LibraryRepository interface {
 // ItemRepository stores items.
 type ItemRepository interface {
 	Get(ctx context.Context, id ID) (Item, error)
+	// GetMany loads items by ID in batched queries; missing IDs are omitted.
+	GetMany(ctx context.Context, ids []ID) (map[ID]Item, error)
 	GetByPath(ctx context.Context, libraryID ID, path string) (Item, error)
 	// GetByCode returns the JAV work of a library by its code key,
 	// virtual ones included.
@@ -470,6 +472,7 @@ type PlayEventQuery struct {
 type PlayEventRepository interface {
 	Add(ctx context.Context, ev *PlayEvent) error
 	List(ctx context.Context, q PlayEventQuery) ([]PlayEvent, int, error)
+	Unscrobbled(ctx context.Context, limit int) ([]PlayEvent, error)
 	MarkScrobbled(ctx context.Context, ids ...ID) error
 }
 

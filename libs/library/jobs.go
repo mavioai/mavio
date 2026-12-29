@@ -460,6 +460,9 @@ func (j *Jobs) probe(ctx context.Context, job core.Job) ([]core.Job, error) {
 				if res, ok := probed[it.Path]; ok {
 					applyMetadata(&it, res.Tags, false)
 				}
+				if it.Kind == core.KindTrack && j.Storages != nil {
+					j.enrichProbedTrack(ctx, tx, lib, &it)
+				}
 			}
 			return tx.Items().Upsert(ctx, it)
 		})

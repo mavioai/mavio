@@ -1574,7 +1574,7 @@ var (
 	// PlayEventsColumns holds the columns for the "play_events" table.
 	PlayEventsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
-		{Name: "item_id", Type: field.TypeUUID},
+		{Name: "item_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "album_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "artist_name", Type: field.TypeString, Default: ""},
 		{Name: "played_at", Type: field.TypeTime},
@@ -1583,6 +1583,7 @@ var (
 		{Name: "completed", Type: field.TypeBool, Default: false},
 		{Name: "source", Type: field.TypeString, Default: "library"},
 		{Name: "scrobbled", Type: field.TypeBool, Default: false},
+		{Name: "imported", Type: field.TypeBool, Default: false},
 		{Name: "external_key", Type: field.TypeString, Default: ""},
 		{Name: "plugin_id", Type: field.TypeString, Default: ""},
 		{Name: "plugin_name", Type: field.TypeString, Default: ""},
@@ -1603,7 +1604,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "play_events_users_play_events",
-				Columns:    []*schema.Column{PlayEventsColumns[20]},
+				Columns:    []*schema.Column{PlayEventsColumns[21]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -1612,12 +1613,22 @@ var (
 			{
 				Name:    "playevent_user_id_played_at",
 				Unique:  false,
-				Columns: []*schema.Column{PlayEventsColumns[20], PlayEventsColumns[4]},
+				Columns: []*schema.Column{PlayEventsColumns[21], PlayEventsColumns[4]},
 			},
 			{
 				Name:    "playevent_user_id_item_id_played_at",
 				Unique:  false,
-				Columns: []*schema.Column{PlayEventsColumns[20], PlayEventsColumns[1], PlayEventsColumns[4]},
+				Columns: []*schema.Column{PlayEventsColumns[21], PlayEventsColumns[1], PlayEventsColumns[4]},
+			},
+			{
+				Name:    "playevent_user_id_external_key_played_at",
+				Unique:  false,
+				Columns: []*schema.Column{PlayEventsColumns[21], PlayEventsColumns[11], PlayEventsColumns[4]},
+			},
+			{
+				Name:    "playevent_completed_scrobbled_played_at",
+				Unique:  false,
+				Columns: []*schema.Column{PlayEventsColumns[7], PlayEventsColumns[9], PlayEventsColumns[4]},
 			},
 		},
 	}

@@ -15,6 +15,7 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"time"
 
 	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -188,7 +189,8 @@ func (p *plugin) itunesPreview(ctx context.Context, query string) (string, bool)
 	return "", false
 }
 
-// searchSlskd dispatches a search query to the configured slskd instance.
+// searchSlskd dispatches a search query to the configured slskd instance and
+// polls briefly for peer file responses before returning the aggregated JSON.
 func (p *plugin) searchSlskd(ctx context.Context, query string) ([]byte, error) {
 	p.mu.RLock()
 	base := strings.TrimSuffix(p.cfg.SlskdURL, "/")
@@ -210,8 +212,76 @@ func (p *plugin) searchSlskd(ctx context.Context, query string) ([]byte, error) 
 	if err != nil {
 		return nil, err
 	}
+	raw, readErr := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
+	_ = resp.Body.Close()
+	if readErr != nil {
+		return nil, readErr
+	}
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, fmt.Errorf("slskd search status %d", resp.StatusCode)
+	}
+
+	var created struct {
+		ID string `json:"id"`
+	}
+	if json.Unmarshal(raw, &created) != nil || strings.TrimSpace(created.ID) == "" {
+		return raw, nil
+	}
+	// Poll /api/v0/searches/{id}/responses up to 3 seconds for peer matches.
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		select {
+		case <-ctx.Done():
+			return raw, nil
+		case <-time.After(400 * time.Millisecond):
+		}
+		pollReq, perr := http.NewRequestWithContext(ctx, http.MethodGet, base+"/api/v0/searches/"+url.PathEscape(created.ID)+"/responses", nil)
+		if perr != nil {
+			break
+		}
+		if key != "" {
+			pollReq.Header.Set("X-API-Key", key)
+		}
+		pollResp, perr := p.httpClient.Do(pollReq)
+		if perr != nil {
+			continue
+		}
+		pollRaw, _ := io.ReadAll(io.LimitReader(pollResp.Body, 4<<20))
+		_ = pollResp.Body.Close()
+		if pollResp.StatusCode == http.StatusOK && len(bytes.TrimSpace(pollRaw)) > 2 {
+			return pollRaw, nil
+		}
+	}
+	return raw, nil
+}
+
+// queueTidarr queues an album/track URL or ID on a configured Tidarr instance.
+func (p *plugin) queueTidarr(ctx context.Context, targetURL string) ([]byte, error) {
+	p.mu.RLock()
+	base := strings.TrimSuffix(p.cfg.TidarrURL, "/")
+	tok := p.cfg.TidarrToken
+	p.mu.RUnlock()
+	if base == "" {
+		return nil, fmt.Errorf("tidarr not configured")
+	}
+	body, _ := json.Marshal(map[string]any{"url": targetURL})
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, base+"/api/save", bytes.NewReader(body))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	if tok != "" {
+		req.Header.Set("Authorization", "Bearer "+tok)
+	}
+	resp, err := p.httpClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
 	defer resp.Body.Close()
-	return io.ReadAll(io.LimitReader(resp.Body, 2<<20))
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, fmt.Errorf("tidarr status %d", resp.StatusCode)
+	}
+	return io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 }
 
 func (p *plugin) httpHandler() http.Handler {
@@ -236,6 +306,22 @@ func (p *plugin) httpHandler() http.Handler {
 			return
 		}
 		raw, err := p.searchSlskd(r.Context(), in.Query)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadGateway)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write(raw)
+	})
+	mux.HandleFunc("POST /tidarr/download", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			URL string `json:"url"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&in); err != nil || strings.TrimSpace(in.URL) == "" {
+			http.Error(w, "missing url", http.StatusBadRequest)
+			return
+		}
+		raw, err := p.queueTidarr(r.Context(), in.URL)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadGateway)
 			return

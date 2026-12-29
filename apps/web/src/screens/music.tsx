@@ -40,7 +40,8 @@ import { Icon } from "../icon.tsx";
 import { useMusicPlayer } from "../music/music-context.tsx";
 import { Artwork, Button, Group, ItemCard, Loading, minutesText, Row, StatusView } from "../ui.tsx";
 import { ArchiveQueuePanel } from "./music/archive-queue.tsx";
-import { AlbumCard, LocalMusicTrackList, MusicTrackTable, PlaylistCard } from "./music-pages.tsx";
+import { AlbumCard, PlaylistCard } from "./music/shared.tsx";
+import { LocalMusicTrackList, MusicTrackTable } from "./music/track-tables.tsx";
 
 type MusicTab = "songs" | "albums" | "artists" | "playlists" | "forYou" | "sonic";
 type SourceScope = "all" | "local" | "streaming";

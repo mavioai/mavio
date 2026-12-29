@@ -50,6 +50,18 @@ func (r audioAnalyses) Put(ctx context.Context, a *core.AudioAnalysis) error {
 		return err
 	}
 	at := orNow(a.AnalyzedAt)
+	// Preserve existing neural embeddings when a DSP-only pass updates loudness/BPM
+	// without computing a new embedding.
+	if len(a.Embedding) == 0 || a.EmbeddingModel == "" {
+		if existing, gerr := r.s.read.AudioAnalysis.Query().Where(audioanalysis.ItemID(a.ItemID)).Only(ctx); gerr == nil {
+			if len(a.Embedding) == 0 && len(existing.Embedding) > 0 {
+				a.Embedding = slices.Clone(existing.Embedding)
+			}
+			if a.EmbeddingModel == "" && existing.EmbeddingModel != "" {
+				a.EmbeddingModel = existing.EmbeddingModel
+			}
+		}
+	}
 	err := r.s.write.AudioAnalysis.Create().
 		SetItemID(a.ItemID).
 		SetLoudnessLufs(a.LoudnessLUFS).
@@ -241,7 +253,6 @@ func (r playEventsRepo) Add(ctx context.Context, ev *core.PlayEvent) error {
 	b := r.s.write.PlayEvent.Create().
 		SetID(ev.ID).
 		SetUserID(ev.UserID).
-		SetItemID(ev.ItemID).
 		SetArtistName(ev.ArtistName).
 		SetPlayedAt(at).
 		SetDurationPlayed(ev.DurationPlayed).
@@ -249,6 +260,7 @@ func (r playEventsRepo) Add(ctx context.Context, ev *core.PlayEvent) error {
 		SetCompleted(ev.Completed).
 		SetSource(src).
 		SetScrobbled(ev.Scrobbled).
+		SetImported(ev.Imported).
 		SetExternalKey(ev.ExternalKey).
 		SetPluginID(ev.PluginID).
 		SetPluginName(ev.PluginName).
@@ -259,6 +271,9 @@ func (r playEventsRepo) Add(ctx context.Context, ev *core.PlayEvent) error {
 		SetCoverURL(ev.CoverURL).
 		SetArtistID(ev.ArtistID).
 		SetAlbumExtID(ev.AlbumExtID)
+	if !ev.ItemID.IsZero() {
+		b.SetItemID(ev.ItemID)
+	}
 	if !ev.AlbumID.IsZero() {
 		b.SetAlbumID(ev.AlbumID)
 	}
@@ -306,6 +321,29 @@ func (r playEventsRepo) List(ctx context.Context, q core.PlayEventQuery) ([]core
 	return out, total, nil
 }
 
+func (r playEventsRepo) Unscrobbled(ctx context.Context, limit int) ([]core.PlayEvent, error) {
+	if limit <= 0 {
+		limit = 100
+	}
+	rows, err := r.s.read.PlayEvent.Query().
+		Where(
+			playevent.Completed(true),
+			playevent.Scrobbled(false),
+			playevent.Imported(false),
+		).
+		Order(ent.Asc(playevent.FieldPlayedAt)).
+		Limit(limit).
+		All(ctx)
+	if err != nil {
+		return nil, mapErr(err, "list unscrobbled play events")
+	}
+	out := make([]core.PlayEvent, len(rows))
+	for i, row := range rows {
+		out[i] = toPlayEvent(row)
+	}
+	return out, nil
+}
+
 func (r playEventsRepo) MarkScrobbled(ctx context.Context, ids ...core.ID) error {
 	if len(ids) == 0 {
 		return nil
@@ -321,7 +359,6 @@ func toPlayEvent(e *ent.PlayEvent) core.PlayEvent {
 	out := core.PlayEvent{
 		ID:             e.ID,
 		UserID:         e.UserID,
-		ItemID:         e.ItemID,
 		ArtistName:     e.ArtistName,
 		PlayedAt:       e.PlayedAt.UTC(),
 		DurationPlayed: e.DurationPlayed,
@@ -329,6 +366,7 @@ func toPlayEvent(e *ent.PlayEvent) core.PlayEvent {
 		Completed:      e.Completed,
 		Source:         e.Source,
 		Scrobbled:      e.Scrobbled,
+		Imported:       e.Imported,
 		ExternalKey:    e.ExternalKey,
 		PluginID:       e.PluginID,
 		PluginName:     e.PluginName,
@@ -339,6 +377,9 @@ func toPlayEvent(e *ent.PlayEvent) core.PlayEvent {
 		CoverURL:       e.CoverURL,
 		ArtistID:       e.ArtistID,
 		AlbumExtID:     e.AlbumExtID,
+	}
+	if e.ItemID != nil {
+		out.ItemID = *e.ItemID
 	}
 	if e.AlbumID != nil {
 		out.AlbumID = *e.AlbumID

@@ -170,6 +170,7 @@ export function useCoverTint(
   serverUrl: string | undefined,
   coverUrl: string | undefined,
   dominantHex: string | undefined,
+  serverToken?: string,
 ): RGB {
   const parsed = parseHexColor(dominantHex);
   const [tint, setTint] = useState<RGB>(
@@ -213,7 +214,10 @@ export function useCoverTint(
       img.src = coverUrl;
     } else if (serverUrl) {
       const endpoint = `${serverUrl.replace(/\/$/, "")}/music/cover-tint?url=${encodeURIComponent(coverUrl)}`;
-      void fetch(endpoint, { signal: controller.signal })
+      const headers: HeadersInit | undefined = serverToken
+        ? { Authorization: `Bearer ${serverToken}` }
+        : undefined;
+      void fetch(endpoint, { signal: controller.signal, headers })
         .then((res) => (res.ok ? (res.json() as Promise<RGB>) : null))
         .then((rgb) => {
           if (cancelled || !rgb || typeof rgb.r !== "number") return;
@@ -234,7 +238,7 @@ export function useCoverTint(
       cancelled = true;
       controller.abort();
     };
-  }, [serverUrl, coverUrl, parsed?.r, parsed?.g, parsed?.b]);
+  }, [serverUrl, coverUrl, parsed?.r, parsed?.g, parsed?.b, serverToken]);
 
   return tint ?? DEFAULT_TINT;
 }

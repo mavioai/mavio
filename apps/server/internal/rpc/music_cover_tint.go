@@ -19,6 +19,8 @@ import (
 	"time"
 
 	_ "golang.org/x/image/webp"
+
+	"github.com/mavioai/mavio/libs/imaging"
 )
 
 // MusicCoverTintPath is the endpoint returning the dominant RGB color of an
@@ -37,13 +39,85 @@ type coverRGB struct {
 	B uint8 `json:"b"`
 }
 
-var coverTintHTTPClient = &http.Client{
-	Timeout: coverTintTimeout,
+// safeMusicDialContext resolves hostnames inside DialContext and rejects any
+// loopback, private, link-local, or unspecified IP before connecting, closing
+// DNS rebinding TOCTOU windows. When allowPrivate is true (tests only),
+// loopback/private addresses are permitted.
+func safeMusicDialContext(allowPrivate *bool) func(ctx context.Context, network, addr string) (net.Conn, error) {
+	dialer := &net.Dialer{
+		Timeout:   10 * time.Second,
+		KeepAlive: 30 * time.Second,
+	}
+	return func(ctx context.Context, network, addr string) (net.Conn, error) {
+		if allowPrivate != nil && *allowPrivate {
+			return dialer.DialContext(ctx, network, addr)
+		}
+		host, port, err := net.SplitHostPort(addr)
+		if err != nil {
+			return nil, err
+		}
+		if host == "" || strings.EqualFold(host, "localhost") {
+			return nil, net.InvalidAddrError("loopback")
+		}
+		if ip, perr := netip.ParseAddr(host); perr == nil {
+			if isDisallowedAddr(ip) {
+				return nil, net.InvalidAddrError("private")
+			}
+			return dialer.DialContext(ctx, network, net.JoinHostPort(ip.String(), port))
+		}
+		ips, err := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
+		if err != nil {
+			return nil, err
+		}
+		var allowed []netip.Addr
+		for _, ip := range ips {
+			if isDisallowedAddr(ip) {
+				return nil, net.InvalidAddrError("private")
+			}
+			allowed = append(allowed, ip)
+		}
+		if len(allowed) == 0 {
+			return nil, net.InvalidAddrError("unresolved")
+		}
+		var lastErr error
+		for _, ip := range allowed {
+			conn, derr := dialer.DialContext(ctx, network, net.JoinHostPort(ip.String(), port))
+			if derr == nil {
+				return conn, nil
+			}
+			lastErr = derr
+		}
+		return nil, lastErr
+	}
+}
+
+// safeMusicCheckRedirect validates redirect schemes/hosts and strips sensitive
+// credentials whenever a redirect crosses host boundaries.
+func safeMusicCheckRedirect(allowPrivate *bool, maxHops int) func(req *http.Request, via []*http.Request) error {
+	return func(req *http.Request, via []*http.Request) error {
+		if len(via) >= maxHops {
+			return http.ErrUseLastResponse
+		}
+		if req.URL == nil || (req.URL.Scheme != "http" && req.URL.Scheme != "https") {
+			return net.InvalidAddrError("invalid redirect scheme")
+		}
+		if allowPrivate == nil || !*allowPrivate {
+			if err := rejectPrivateHost(req.Context(), req.URL.Hostname()); err != nil {
+				return err
+			}
+		}
+		if len(via) > 0 && !strings.EqualFold(req.URL.Hostname(), via[len(via)-1].URL.Hostname()) {
+			req.Header.Del("Cookie")
+			req.Header.Del("Authorization")
+			req.Header.Del("Referer")
+		}
+		return nil
+	}
 }
 
 // CoverTintHandler serves GET /music/cover-tint?url=<cover_url>, returning the
-// cover's most vivid dominant RGB color using the 18-hue-bucket algorithm from
-// mygo-music (artwork.go dominantColor).
+// cover's most vivid dominant RGB color using libs/imaging.ExtractPalette with
+// the 18-hue-bucket vivid fallback.
 func (s *MusicDiscoverService) CoverTintHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
@@ -65,9 +139,11 @@ func (s *MusicDiscoverService) CoverTintHandler() http.Handler {
 			return
 		}
 
-		if err := rejectPrivateHost(r.Context(), parsed.Hostname()); err != nil {
-			http.Error(w, "forbidden host", http.StatusForbidden)
-			return
+		if !s.allowPrivateHosts {
+			if err := rejectPrivateHost(r.Context(), parsed.Hostname()); err != nil {
+				http.Error(w, "forbidden host", http.StatusForbidden)
+				return
+			}
 		}
 
 		ctx, cancel := context.WithTimeout(r.Context(), coverTintTimeout)
@@ -79,7 +155,11 @@ func (s *MusicDiscoverService) CoverTintHandler() http.Handler {
 		}
 		req.Header.Set("User-Agent", musicDefaultProxyUA)
 
-		resp, err := coverTintHTTPClient.Do(req)
+		client := s.tintClient
+		if client == nil {
+			client = s.httpClient
+		}
+		resp, err := client.Do(req)
 		if err != nil {
 			slog.WarnContext(r.Context(), "fetch cover for dominant color", "url", raw, "err", err)
 			http.Error(w, "upstream image unavailable", http.StatusBadGateway)
@@ -103,6 +183,13 @@ func (s *MusicDiscoverService) CoverTintHandler() http.Handler {
 		}
 
 		rgb := dominantCoverColor(img)
+		if pal, perr := imaging.ExtractPalette(img); perr == nil {
+			if pr, pg, pb, ok := parseHexRGB(pal.Vibrant); ok {
+				rgb = coverRGB{R: pr, G: pg, B: pb}
+			} else if pr, pg, pb, ok := parseHexRGB(pal.Dominant); ok {
+				rgb = coverRGB{R: pr, G: pg, B: pb}
+			}
+		}
 
 		s.mu.Lock()
 		if s.tints == nil {
@@ -116,6 +203,34 @@ func (s *MusicDiscoverService) CoverTintHandler() http.Handler {
 
 		writeCoverTintJSON(w, rgb)
 	})
+}
+
+func parseHexRGB(hexStr string) (uint8, uint8, uint8, bool) {
+	s := strings.TrimPrefix(strings.TrimSpace(hexStr), "#")
+	if len(s) != 6 {
+		return 0, 0, 0, false
+	}
+	var vals [3]uint8
+	for i := range 3 {
+		var v uint8
+		for j := range 2 {
+			c := s[i*2+j]
+			var d uint8
+			switch {
+			case c >= '0' && c <= '9':
+				d = c - '0'
+			case c >= 'a' && c <= 'f':
+				d = c - 'a' + 10
+			case c >= 'A' && c <= 'F':
+				d = c - 'A' + 10
+			default:
+				return 0, 0, 0, false
+			}
+			v = v*16 + d
+		}
+		vals[i] = v
+	}
+	return vals[0], vals[1], vals[2], true
 }
 
 func writeCoverTintJSON(w http.ResponseWriter, rgb coverRGB) {

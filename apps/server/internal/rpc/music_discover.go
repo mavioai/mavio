@@ -21,6 +21,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/apps/server/internal/music"
+	acmusic "github.com/mavioai/mavio/libs/acquire/music"
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/library"
 	"github.com/mavioai/mavio/libs/metadata"
@@ -128,15 +129,17 @@ func (t *musicStreamTransport) RoundTrip(r *http.Request) (*http.Response, error
 // MusicDiscoverService implements mavio.music.v1.MusicDiscoverService and
 // serves short-lived proxied audio streams for online tracks.
 type MusicDiscoverService struct {
-	plugins    func() []MusicDiscoverPlugin
-	store      core.Store
-	storages   *library.Storages
-	matcher    *music.LibraryMatcher
-	httpClient *http.Client
-	streamRT   *musicStreamTransport
-	now        func() time.Time
-	notifyJob  func()
-	wakeProbe  func()
+	plugins           func() []MusicDiscoverPlugin
+	store             core.Store
+	storages          *library.Storages
+	matcher           *music.LibraryMatcher
+	httpClient        *http.Client
+	tintClient        *http.Client
+	streamRT          *musicStreamTransport
+	allowPrivateHosts bool
+	now               func() time.Time
+	notifyJob         func()
+	wakeProbe         func()
 
 	mu                sync.Mutex
 	cache             *musicStreamCache
@@ -172,27 +175,10 @@ func NewMusicDiscoverService(plugins func() []MusicDiscoverPlugin, store ...core
 	if len(store) > 0 {
 		st = store[0]
 	}
-	streamRT := &musicStreamTransport{base: transport}
-	return &MusicDiscoverService{
-		plugins:  plugins,
-		store:    st,
-		matcher:  music.NewLibraryMatcher(st),
-		streamRT: streamRT,
-		httpClient: &http.Client{
-			Transport: streamRT,
-			// Strip sensitive headers whenever an upstream redirect crosses hosts.
-			CheckRedirect: func(req *http.Request, via []*http.Request) error {
-				if len(via) >= 10 {
-					return http.ErrUseLastResponse
-				}
-				if len(via) > 0 && !strings.EqualFold(req.URL.Hostname(), via[len(via)-1].URL.Hostname()) {
-					req.Header.Del("Cookie")
-					req.Header.Del("Authorization")
-					req.Header.Del("Referer")
-				}
-				return nil
-			},
-		},
+	svc := &MusicDiscoverService{
+		plugins:           plugins,
+		store:             st,
+		matcher:           music.NewLibraryMatcher(st),
 		now:               time.Now,
 		grants:            make(map[string]musicStreamGrant),
 		inFlight:          make(map[string]*musicStreamBuffer),
@@ -204,6 +190,26 @@ func NewMusicDiscoverService(plugins func() []MusicDiscoverPlugin, store ...core
 		prefetchUserSeq:   make(map[string]uint64),
 		caps:              make(map[string]cachedPluginCaps),
 	}
+	transport.DialContext = safeMusicDialContext(&svc.allowPrivateHosts)
+	streamRT := &musicStreamTransport{base: transport}
+	svc.streamRT = streamRT
+	svc.httpClient = &http.Client{
+		Transport:     streamRT,
+		CheckRedirect: safeMusicCheckRedirect(&svc.allowPrivateHosts, 10),
+	}
+	tintTransport := http.DefaultTransport.(*http.Transport).Clone()
+	tintTransport.DialContext = safeMusicDialContext(&svc.allowPrivateHosts)
+	svc.tintClient = &http.Client{
+		Timeout:       coverTintTimeout,
+		Transport:     tintTransport,
+		CheckRedirect: safeMusicCheckRedirect(&svc.allowPrivateHosts, 5),
+	}
+	return svc
+}
+
+// allowLoopbackForTest enables connecting to loopback httptest servers in unit tests.
+func (s *MusicDiscoverService) allowLoopbackForTest() {
+	s.allowPrivateHosts = true
 }
 
 // SetProxyTransport routes upstream audio fetches for plugins configured with a
@@ -1253,6 +1259,13 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 	if info, ok := connect.CallInfoForServerContext(ctx); ok {
 		isPrefetch = strings.TrimSpace(info.RequestHeader().Get("X-Mavio-Prefetch")) == "1"
 		lyricsOnly = strings.TrimSpace(info.RequestHeader().Get("X-Mavio-Lyrics-Only")) == "1"
+		if dev := strings.TrimSpace(info.RequestHeader().Get("X-Mavio-Device-Id")); dev != "" {
+			userKey += ":" + dev
+		} else if !p.Session.ID.IsZero() {
+			userKey += ":" + p.Session.ID.String()
+		}
+	} else if !p.Session.ID.IsZero() {
+		userKey += ":" + p.Session.ID.String()
 	}
 
 	pluginID := strings.TrimSpace(req.GetPluginId())
@@ -1317,7 +1330,11 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 	// Fast local-first routing: if a matching local/cloud track is owned and the
 	// user's source priority favors local (or quality_first with a lossless local
 	// copy), skip upstream streaming resolution altogether.
-	localID = s.findLocalTrackID(ctx, title, artist)
+	isrcHint := ""
+	if strings.EqualFold(extKey, "isrc") {
+		isrcHint = extID
+	}
+	localID = s.findLocalTrackID(ctx, isrcHint, title, artist, durationMs)
 	preferLocal := false
 	if localID != "" {
 		switch sourcePriority {
@@ -1411,17 +1428,45 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 		streamPath = MusicStreamPrefix + token
 	} else if stream.url != "" {
 		effectivePlugin := pluginID
-		effectiveCacheKey := cacheKey
+		// Key disk cache by the actual delivered quality (not merely the requested
+		// quality) so a downgraded or preview stream for a free user can never
+		// poison the lossless cache slot for VIP users or archival jobs.
+		actualQuality := strings.ToLower(strings.TrimSpace(stream.quality))
+		if actualQuality == "" {
+			actualQuality = strings.ToLower(strings.TrimSpace(quality))
+		}
+		effectiveCacheKey := ""
+		if actualQuality != "preview" {
+			effectiveCacheKey = musicCacheKey(pluginID, extKey, extID, actualQuality)
+		}
 		if stream.rescuedID != "" {
 			effectivePlugin = stream.rescuedID
 			if effectiveCacheKey != "" {
 				effectiveCacheKey += ":rescued"
 			}
 		}
+		var minCommitBytes int64
+		if durationMs > 90_000 {
+			// Guard against caching 30-second VIP preview clips into the global cache:
+			// a full track >90s at >=96 kbps is at least ~40% of its expected size.
+			kbps := int64(stream.bitrateKbps)
+			if kbps <= 0 {
+				switch actualQuality {
+				case "lossless", "hires":
+					kbps = 500
+				case "high":
+					kbps = 192
+				default:
+					kbps = 96
+				}
+			}
+			minCommitBytes = (durationMs / 1000) * (kbps * 125) * 4 / 10
+		}
 		metaSeed := cachedMusicMeta{
-			SourceName:  stream.sourceName,
-			Quality:     stream.quality,
-			BitrateKbps: stream.bitrateKbps,
+			SourceName:     stream.sourceName,
+			Quality:        actualQuality,
+			BitrateKbps:    stream.bitrateKbps,
+			MinCommitBytes: minCommitBytes,
 		}
 		refreshFn := func(rctx context.Context) (string, map[string]string, bool) {
 			u, _, _, _, hdrs, _, _ := s.resolveStreamURL(rctx, pluginID, extKey, extID, title, artist, quality, durationMs, allowRescue, true)
@@ -1628,7 +1673,7 @@ func (s *MusicDiscoverService) ListTrackSources(ctx context.Context, req *musicv
 			}
 		}
 		if localItem == nil && title != "" {
-			if matchedID := s.findLocalTrackID(ctx, title, artist); matchedID != "" {
+			if matchedID := s.findLocalTrackID(ctx, "", title, artist, durationMs); matchedID != "" {
 				if id, err := core.ParseID(matchedID); err == nil {
 					if it, err := s.store.Items().Get(ctx, id); err == nil && p.User.CanAccess(&it) {
 						localItem = &it
@@ -1710,7 +1755,7 @@ func (s *MusicDiscoverService) ListTrackSources(ctx context.Context, req *musicv
 				if best == nil || best.GetId() == "" {
 					return nil
 				}
-				converted := convertMusicTrack(pl.ID, pl.Name, defaultExternalKeyForPlugin(pl.ID), best)
+				converted := convertMusicTrack(pl.ID, pl.Name, defaultExtKeyForPlugin(pl.ID), best)
 				opt := musicv1.TrackSourceOption_builder{
 					Kind:          proto.String("streaming"),
 					PluginId:      proto.String(pl.ID),
@@ -1798,19 +1843,6 @@ func isLosslessCodecName(c string) bool {
 	return false
 }
 
-func defaultExternalKeyForPlugin(pluginID string) string {
-	switch pluginID {
-	case "dev.mavio.music-qq":
-		return "qq_songmid"
-	case "dev.mavio.music-netease":
-		return "netease_id"
-	case "dev.mavio.music-youtube":
-		return "youtube_video_id"
-	default:
-		return "track_id"
-	}
-}
-
 func pickBestPlatformTrack(tracks []*pluginv1.MusicTrack, wantTitle, wantArtist string, wantDurationMs int64) *pluginv1.MusicTrack {
 	best, _ := pickBestPlatformTrackScored(tracks, wantTitle, wantArtist, wantDurationMs)
 	return best
@@ -1819,6 +1851,12 @@ func pickBestPlatformTrack(tracks []*pluginv1.MusicTrack, wantTitle, wantArtist 
 func pickBestPlatformTrackScored(tracks []*pluginv1.MusicTrack, wantTitle, wantArtist string, wantDurationMs int64) (*pluginv1.MusicTrack, int) {
 	if len(tracks) == 0 {
 		return nil, -1
+	}
+	profile := acmusic.DefaultProfiles()[0]
+	wantIdentity := acmusic.TrackIdentity{
+		Title:       wantTitle,
+		Artist:      wantArtist,
+		DurationSec: int(wantDurationMs / 1000),
 	}
 	bestScore := -1000
 	var best *pluginv1.MusicTrack
@@ -1830,10 +1868,19 @@ func pickBestPlatformTrackScored(tracks []*pluginv1.MusicTrack, wantTitle, wantA
 		if len(tr.GetArtists()) > 0 {
 			artName = tr.GetArtists()[0].GetName()
 		}
+		acq := acmusic.ScoreCandidate(wantIdentity, acmusic.MusicCandidate{
+			Title:       tr.GetTitle(),
+			Artist:      artName,
+			ReleaseName: strings.TrimSpace(tr.GetTitle() + " " + tr.GetQualityHint()),
+			DurationSec: int(tr.GetDurationMs() / 1000),
+		}, profile)
+		if acq.Rejected {
+			continue
+		}
 		score := music.ScoreTrackMatch(
 			tr.GetTitle(), artName, tr.GetDurationMs(), tr.GetUnavailable(),
 			wantTitle, wantArtist, wantDurationMs,
-		)
+		) + int(acq.Score/10)
 		if score > bestScore {
 			bestScore = score
 			best = tr
@@ -2281,7 +2328,7 @@ func (s *MusicDiscoverService) annotateLocalMatches(ctx context.Context, tracks 
 	}
 }
 
-func (s *MusicDiscoverService) findLocalTrackID(ctx context.Context, title, artist string) string {
+func (s *MusicDiscoverService) findLocalTrackID(ctx context.Context, isrc, title, artist string, durationMs int64) string {
 	if s.matcher == nil || strings.TrimSpace(title) == "" {
 		return ""
 	}
@@ -2289,7 +2336,7 @@ func (s *MusicDiscoverService) findLocalTrackID(ctx context.Context, title, arti
 	if err != nil {
 		return ""
 	}
-	return s.matcher.MatchTrack(ctx, &p.User, "", title, artist, 0)
+	return s.matcher.MatchTrack(ctx, &p.User, isrc, title, artist, durationMs)
 }
 
 func (s *MusicDiscoverService) headersForStreamURL(ctx context.Context, rawURL string) map[string]string {

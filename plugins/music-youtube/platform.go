@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"regexp"
 	"strings"
 	"time"
@@ -9,8 +11,23 @@ import (
 	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/mavioai/mavio/libs/plugin/guest"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 )
+
+func (p *plugin) userCacheKey(ctx context.Context) string {
+	uid := strings.TrimSpace(guest.AccountUserID(ctx))
+	c := p.resolvedCred(ctx)
+	cred := strings.TrimSpace(c.AccessToken) + "|" + strings.TrimSpace(c.CookiesTxt)
+	if cred == "|" {
+		if uid != "" {
+			return "u:" + uid
+		}
+		return "anon"
+	}
+	sum := sha256.Sum256([]byte(cred))
+	return "u:" + uid + ":" + hex.EncodeToString(sum[:8])
+}
 
 func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabilitiesRequest) (*pluginv1.GetMusicCapabilitiesResponse, error) {
 	return pluginv1.GetMusicCapabilitiesResponse_builder{
@@ -529,8 +546,9 @@ func (p *plugin) GetMusicUserLibrary(ctx context.Context, req *pluginv1.GetMusic
 
 func (p *plugin) GetMusicStationTracks(ctx context.Context, req *pluginv1.GetMusicStationTracksRequest) (*pluginv1.GetMusicStationTracksResponse, error) {
 	prof := ytClientWebRemix(req.GetLanguage())
+	uKey := p.userCacheKey(ctx)
 	p.mu.RLock()
-	seed := p.lastPlayed
+	seed := p.lastPlayedByUser[uKey]
 	p.mu.RUnlock()
 
 	if seed == "" {
@@ -602,12 +620,13 @@ func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFav
 	if _, err := p.callInnertube(ctx, ep, map[string]any{"target": map[string]any{"videoId": id}}, ytClientWebRemix("en")); err != nil {
 		return nil, err
 	}
+	uKey := p.userCacheKey(ctx)
 	p.mu.Lock()
-	if p.likedSet != nil {
+	if entry := p.likedByUser[uKey]; entry != nil && entry.set != nil {
 		if req.GetFavorite() {
-			p.likedSet[id] = struct{}{}
+			entry.set[id] = struct{}{}
 		} else {
-			delete(p.likedSet, id)
+			delete(entry.set, id)
 		}
 	}
 	p.mu.Unlock()
@@ -618,9 +637,15 @@ func (p *plugin) CheckMusicLiked(ctx context.Context, req *pluginv1.CheckMusicLi
 	if len(req.GetTrackIds()) == 0 || !p.hasSession(ctx) {
 		return &pluginv1.CheckMusicLikedResponse{}, nil
 	}
+	uKey := p.userCacheKey(ctx)
 	p.mu.RLock()
-	cached := p.likedSet
-	fresh := cached != nil && time.Since(p.likedAt) < 5*time.Minute
+	entry := p.likedByUser[uKey]
+	var cached map[string]struct{}
+	fresh := false
+	if entry != nil && entry.set != nil && time.Since(entry.at) < 5*time.Minute {
+		cached = entry.set
+		fresh = true
+	}
 	p.mu.RUnlock()
 
 	if !fresh {
@@ -645,8 +670,13 @@ func (p *plugin) CheckMusicLiked(ctx context.Context, req *pluginv1.CheckMusicLi
 			}
 		}
 		p.mu.Lock()
-		p.likedSet = set
-		p.likedAt = time.Now()
+		if p.likedByUser == nil {
+			p.likedByUser = make(map[string]*ytLikedCache)
+		}
+		if len(p.likedByUser) >= 64 {
+			clear(p.likedByUser)
+		}
+		p.likedByUser[uKey] = &ytLikedCache{set: set, at: time.Now()}
 		p.mu.Unlock()
 		cached = set
 	}
@@ -681,8 +711,15 @@ func (p *plugin) GetMusicStream(ctx context.Context, req *pluginv1.GetMusicStrea
 	if ci, ok := connect.CallInfoForServerContext(ctx); ok {
 		forceRefresh = strings.TrimSpace(ci.RequestHeader().Get("X-Mavio-Refresh-Stream")) == "1"
 	}
+	uKey := p.userCacheKey(ctx)
 	p.mu.Lock()
-	p.lastPlayed = vid
+	if p.lastPlayedByUser == nil {
+		p.lastPlayedByUser = make(map[string]string)
+	}
+	if len(p.lastPlayedByUser) >= 128 {
+		clear(p.lastPlayedByUser)
+	}
+	p.lastPlayedByUser[uKey] = vid
 	p.mu.Unlock()
 
 	// 1. Prefer direct VISIONOS InnerTube audio URL (no yt-dlp subprocess needed).

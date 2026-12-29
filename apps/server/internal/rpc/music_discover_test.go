@@ -172,6 +172,7 @@ func TestMusicDiscoverService(t *testing.T) {
 			},
 		}
 	})
+	rpc.AllowLoopbackForTest(svc)
 	t.Cleanup(svc.Close)
 
 	ctx := authedMusicCtx()
@@ -417,6 +418,7 @@ func TestMusicPlatformCapabilitiesBrowseHeadersAndMutations(t *testing.T) {
 			{ID: "dev.thirdparty.custom", Name: "Custom Music", Platform: plat},
 		}
 	})
+	rpc.AllowLoopbackForTest(svc)
 	t.Cleanup(svc.Close)
 	ctx := authedMusicCtx()
 
@@ -542,6 +544,7 @@ func TestMusicStreamBufferDiskCacheAndReplay(t *testing.T) {
 		}
 	})
 	svc.SetCacheDir(cacheDir, 64<<20)
+	rpc.AllowLoopbackForTest(svc)
 	t.Cleanup(svc.Close)
 
 	res, err := svc.ResolveOnlineTrack(authedMusicCtx(), musicv1.ResolveOnlineTrackRequest_builder{
@@ -609,6 +612,7 @@ func TestMusicStreamBufferDiskCacheAndReplay(t *testing.T) {
 		}
 	})
 	svc2.SetCacheDir(cacheDir, 64<<20)
+	rpc.AllowLoopbackForTest(svc2)
 	t.Cleanup(svc2.Close)
 
 	res2, err := svc2.ResolveOnlineTrack(authedMusicCtx(), musicv1.ResolveOnlineTrackRequest_builder{
@@ -709,6 +713,7 @@ func TestMusicRapidSkipOutOfOrderAndPrefetchPromotion(t *testing.T) {
 			{ID: "dev.mavio.music-qq", Name: "QQ Music", Platform: plat},
 		}
 	})
+	rpc.AllowLoopbackForTest(svc)
 	t.Cleanup(svc.Close)
 
 	userCtx := authedMusicCtx()
@@ -805,6 +810,7 @@ func TestMusicRapidSkipOutOfOrderAndPrefetchPromotion(t *testing.T) {
 			{ID: "dev.mavio.music-qq", Name: "QQ Music", Platform: plat2},
 		}
 	})
+	rpc.AllowLoopbackForTest(svc2)
 	t.Cleanup(svc2.Close)
 
 	userID := core.NewID()
@@ -908,6 +914,7 @@ func TestResolveOnlineTrackQRCWordCues(t *testing.T) {
 			}}
 		},
 	)
+	rpc.AllowLoopbackForTest(svc)
 	t.Cleanup(svc.Close)
 
 	res, err := svc.ResolveOnlineTrack(authedMusicCtx(), musicv1.ResolveOnlineTrackRequest_builder{
@@ -971,6 +978,7 @@ func TestMusicStreamBufferRefreshesOn403(t *testing.T) {
 			Platform: plat,
 		}}
 	})
+	rpc.AllowLoopbackForTest(svc)
 	t.Cleanup(svc.Close)
 
 	res, err := svc.ResolveOnlineTrack(authedMusicCtx(), musicv1.ResolveOnlineTrackRequest_builder{
@@ -1070,6 +1078,7 @@ func TestResolveLyricsWaitsForBilingualOverFastEnglish(t *testing.T) {
 			},
 		}
 	})
+	rpc.AllowLoopbackForTest(svc)
 	t.Cleanup(svc.Close)
 
 	authn := func(next connect.ServerFunc) connect.ServerFunc {
@@ -1201,6 +1210,7 @@ func TestArchiveOnlineMusicSkipsVirtualMatchAndRunsWorker(t *testing.T) {
 		}}
 	}, db)
 	svc.SetJobNotifier(func() { notified.Store(true) })
+	rpc.AllowLoopbackForTest(svc)
 	t.Cleanup(svc.Close)
 
 	track := musicv1.OnlineMusicTrack_builder{
@@ -1298,5 +1308,81 @@ func TestArchiveOnlineMusicSkipsVirtualMatchAndRunsWorker(t *testing.T) {
 	}
 	if got, want := cResp.GetResolvedTrackId(), "qq-song-1"; got != want {
 		t.Fatalf("resolved_track_id = %q, want %q", got, want)
+	}
+}
+
+func TestArchivePermissionsAndTenantIsolation(t *testing.T) {
+	ctx := t.Context()
+	db, err := store.Open(ctx, "sqlite:"+filepath.Join(t.TempDir(), "mavio.db"))
+	if err != nil {
+		t.Fatalf("open sqlite: %v", err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+
+	musicDir := t.TempDir()
+	lib := core.Library{
+		ID:    core.NewID(),
+		Name:  "Music",
+		Kind:  core.LibraryMusic,
+		Paths: []string{filepath.ToSlash(musicDir)},
+	}
+	if err := db.Libraries().Create(ctx, &lib); err != nil {
+		t.Fatalf("create library: %v", err)
+	}
+
+	admin := core.User{ID: core.NewID(), Name: "admin", Kind: core.UserAdmin}
+	member := core.User{ID: core.NewID(), Name: "member", Kind: core.UserMember}
+	managed := core.User{ID: core.NewID(), Name: "kid", Kind: core.UserManaged, Restriction: core.RestrictionYoungerChild}
+	for _, u := range []core.User{admin, member, managed} {
+		if err := db.Users().Create(ctx, &u); err != nil {
+			t.Fatalf("create user %s: %v", u.Name, err)
+		}
+	}
+
+	svc := rpc.NewMusicDiscoverService(nil, db)
+	t.Cleanup(svc.Close)
+
+	track := musicv1.OnlineMusicTrack_builder{
+		PluginId:   proto.String("dev.mavio.music-qq"),
+		ExternalId: proto.String("qq-1"),
+		Title:      proto.String("Restricted Song"),
+		Artist:     proto.String("Tester"),
+	}.Build()
+
+	// Restricted/unprivileged member and managed user must be denied ArchiveOnlineMusic.
+	for _, u := range []core.User{member, managed} {
+		uctx := auth.WithPrincipal(ctx, auth.Principal{User: u})
+		_, err := svc.ArchiveOnlineMusic(uctx, musicv1.ArchiveOnlineMusicRequest_builder{
+			Kind:   proto.String("track"),
+			Tracks: []*musicv1.OnlineMusicTrack{track},
+		}.Build())
+		if connect.CodeOf(err) != connect.CodePermissionDenied {
+			t.Fatalf("user %s: ArchiveOnlineMusic code = %v, want PermissionDenied", u.Name, connect.CodeOf(err))
+		}
+	}
+
+	// Admin queues a job; non-admin must NOT see it in ListArchiveJobs or retry it.
+	adminCtx := auth.WithPrincipal(ctx, auth.Principal{User: admin})
+	if _, err := svc.ArchiveOnlineMusic(adminCtx, musicv1.ArchiveOnlineMusicRequest_builder{
+		Kind:   proto.String("track"),
+		Tracks: []*musicv1.OnlineMusicTrack{track},
+	}.Build()); err != nil {
+		t.Fatalf("admin ArchiveOnlineMusic: %v", err)
+	}
+
+	adminJobs, err := svc.ListArchiveJobs(adminCtx, &musicv1.ListArchiveJobsRequest{})
+	if err != nil || len(adminJobs.GetJobs()) != 1 {
+		t.Fatalf("admin ListArchiveJobs = %d (err=%v), want 1", len(adminJobs.GetJobs()), err)
+	}
+	memberCtx := auth.WithPrincipal(ctx, auth.Principal{User: member})
+	memberJobs, err := svc.ListArchiveJobs(memberCtx, &musicv1.ListArchiveJobsRequest{})
+	if err != nil || len(memberJobs.GetJobs()) != 0 {
+		t.Fatalf("member ListArchiveJobs = %d (err=%v), want 0 (tenant leak!)", len(memberJobs.GetJobs()), err)
+	}
+	_, retryErr := svc.RetryArchiveJob(memberCtx, musicv1.RetryArchiveJobRequest_builder{
+		JobId: proto.String(adminJobs.GetJobs()[0].GetJobId()),
+	}.Build())
+	if connect.CodeOf(retryErr) != connect.CodePermissionDenied {
+		t.Fatalf("member RetryArchiveJob code = %v, want PermissionDenied", connect.CodeOf(retryErr))
 	}
 }

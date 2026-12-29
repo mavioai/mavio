@@ -1,8 +1,10 @@
 package metadata
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"path"
@@ -104,18 +106,105 @@ func ReadAudioTags(ctx context.Context, filename string, data []byte) (*AudioTag
 	return &tags, nil
 }
 
-// ReadAudioTagsHeader reads up to maxBytes (default 512 KiB) from r to parse
-// header-stored audio tags without downloading the entire file. This is ideal
-// for network and cloud storage classes during library scans.
+// ReadAudioTagsHeader reads header-stored audio tags from r without downloading
+// the entire audio payload. For FLAC and ID3v2 streams whose metadata blocks
+// (such as high-resolution embedded cover art) exceed maxBytes, it inspects the
+// container header size and reads through the metadata section (capped at
+// 16 MiB) so lofty never fails with UnexpectedEof.
 func ReadAudioTagsHeader(ctx context.Context, filename string, r io.Reader, maxBytes int64) (*AudioTags, error) {
 	if maxBytes <= 0 {
 		maxBytes = 512 * 1024
 	}
-	buf, err := io.ReadAll(io.LimitReader(r, maxBytes))
+	const hardCap = 16 * 1024 * 1024
+	if maxBytes > hardCap {
+		maxBytes = hardCap
+	}
+
+	head := make([]byte, 16)
+	n, err := io.ReadFull(r, head)
+	if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
+		return nil, fmt.Errorf("read audio header %q: %w", filename, err)
+	}
+	head = head[:n]
+	if len(head) == 0 {
+		return nil, fmt.Errorf("read audio header %q: empty stream", filename)
+	}
+
+	// Inspect ID3v2 header size: "ID3" + ver(2) + flags(1) + synchsafe size(4).
+	wantBytes := maxBytes
+	if len(head) >= 10 && head[0] == 'I' && head[1] == 'D' && head[2] == '3' {
+		tagSize := int64(head[6]&0x7f)<<21 | int64(head[7]&0x7f)<<14 | int64(head[8]&0x7f)<<7 | int64(head[9]&0x7f)
+		needed := tagSize + 10 + 64*1024
+		if needed > wantBytes {
+			wantBytes = min(needed, hardCap)
+		}
+	}
+
+	// For FLAC ("fLaC"), walk the metadata block headers so large embedded
+	// METADATA_BLOCK_PICTURE blocks before VORBIS_COMMENT are never truncated.
+	if len(head) >= 4 && string(head[:4]) == "fLaC" {
+		buf, ferr := readFLACHeaderBlocks(head, r, maxBytes, hardCap)
+		if ferr != nil {
+			return nil, fmt.Errorf("read flac header %q: %w", filename, ferr)
+		}
+		return ReadAudioTags(ctx, filename, buf)
+	}
+
+	rem := wantBytes - int64(len(head))
+	if rem < 0 {
+		rem = 0
+	}
+	rest, err := io.ReadAll(io.LimitReader(r, rem))
 	if err != nil {
 		return nil, fmt.Errorf("read audio header %q: %w", filename, err)
 	}
+	buf := make([]byte, 0, len(head)+len(rest))
+	buf = append(buf, head...)
+	buf = append(buf, rest...)
 	return ReadAudioTags(ctx, filename, buf)
+}
+
+func readFLACHeaderBlocks(initial []byte, r io.Reader, minRead, hardCap int64) ([]byte, error) {
+	// Combine already-read initial bytes with the remaining reader.
+	combined := io.MultiReader(bytes.NewReader(initial), r)
+	var out bytes.Buffer
+	// Read the 4-byte "fLaC" marker.
+	magic := make([]byte, 4)
+	if _, err := io.ReadFull(combined, magic); err != nil {
+		return nil, err
+	}
+	out.Write(magic)
+
+	hdr := make([]byte, 4)
+	for int64(out.Len()) < hardCap {
+		if _, err := io.ReadFull(combined, hdr); err != nil {
+			break
+		}
+		out.Write(hdr)
+		isLast := (hdr[0] & 0x80) != 0
+		blockLen := int64(hdr[1])<<16 | int64(hdr[2])<<8 | int64(hdr[3])
+		if blockLen > 0 {
+			allow := min(blockLen, hardCap-int64(out.Len()))
+			if allow > 0 {
+				if _, err := io.CopyN(&out, combined, allow); err != nil {
+					break
+				}
+			}
+		}
+		if isLast {
+			break
+		}
+	}
+	// Read a small trailing window (or up to minRead) so lofty can also inspect
+	// the first audio frame header when needed.
+	extra := max(int64(64*1024), minRead-int64(out.Len()))
+	if extra > hardCap-int64(out.Len()) {
+		extra = hardCap - int64(out.Len())
+	}
+	if extra > 0 {
+		_, _ = io.CopyN(&out, combined, extra)
+	}
+	return out.Bytes(), nil
 }
 
 // ExtractAudioCover extracts embedded front cover art bytes and MIME type from

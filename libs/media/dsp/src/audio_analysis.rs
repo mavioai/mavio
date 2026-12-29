@@ -139,6 +139,67 @@ const MINOR_PROFILE: [f64; 12] = [
     6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17,
 ];
 
+// ITU-R BS.1770-4 Annex 2 4x oversampling polyphase FIR filter (4 phases x 12 taps).
+const TP_TAPS: usize = 12;
+const TP_PHASES: [[f64; TP_TAPS]; 4] = [
+    [
+        0.0017089843750,
+        -0.0291748046875,
+        -0.0189208984375,
+        -0.0083007812500,
+        0.0209960937500,
+        0.9999999999999,
+        0.0209960937500,
+        -0.0083007812500,
+        -0.0189208984375,
+        -0.0291748046875,
+        0.0017089843750,
+        0.0,
+    ],
+    [
+        -0.0291748046875,
+        0.0292968750000,
+        0.0517578125000,
+        -0.0976562500000,
+        0.3125000000000,
+        0.8535156250000,
+        -0.1757812500000,
+        0.0664062500000,
+        -0.0175781250000,
+        -0.0078125000000,
+        0.0146484375000,
+        -0.0009765625000,
+    ],
+    [
+        -0.0189208984375,
+        0.0517578125000,
+        -0.0312500000000,
+        -0.1171875000000,
+        0.6132812500000,
+        0.6132812500000,
+        -0.1171875000000,
+        -0.0312500000000,
+        0.0517578125000,
+        -0.0189208984375,
+        0.0,
+        0.0,
+    ],
+    [
+        -0.0009765625000,
+        0.0146484375000,
+        -0.0078125000000,
+        -0.0175781250000,
+        0.0664062500000,
+        -0.1757812500000,
+        0.8535156250000,
+        0.3125000000000,
+        -0.0976562500000,
+        0.0517578125000,
+        0.0292968750000,
+        -0.0291748046875,
+    ],
+];
+
 /// Runs complete audio analysis on interleaved f32 PCM samples.
 pub fn analyze_pcm(samples: &[f32], channels: usize, sample_rate: u32) -> AudioAnalysisOutput {
     let mut out = AudioAnalysisOutput::default();
@@ -152,8 +213,8 @@ pub fn analyze_pcm(samples: &[f32], channels: usize, sample_rate: u32) -> AudioA
     let sr = sample_rate as f64;
     out.duration_ms = ((num_frames as f64 / sr) * 1000.0).round() as i64;
 
-    // 1. Single pass for EBU R128 K-weighted block energy, true peak, mono mixdown,
-    //    and 128-bin waveform peaks.
+    // 1. Single pass for EBU R128 K-weighted block energy, 4x polyphase FIR true
+    //    peak (ITU-R BS.1770-4 Annex 2), mono mixdown, and 128-bin waveform peaks.
     let (s1_proto, s2_proto) = k_weighting_filters(sr);
     let mut f1 = vec![s1_proto; channels];
     let mut f2 = vec![s2_proto; channels];
@@ -165,7 +226,8 @@ pub fn analyze_pcm(samples: &[f32], channels: usize, sample_rate: u32) -> AudioA
 
     let mut mono = Vec::with_capacity(num_frames);
     let mut max_peak = 0.0_f64;
-    let mut prev_sample = vec![0.0_f64; channels];
+    let mut tp_hist = vec![[0.0_f64; TP_TAPS]; channels];
+    let mut tp_pos = 0usize;
     let mut rms_sum = 0.0_f64;
 
     let mut bin_peaks = [0.0_f32; WAVEFORM_BINS];
@@ -184,12 +246,22 @@ pub fn analyze_pcm(samples: &[f32], channels: usize, sample_rate: u32) -> AudioA
             if abs_s > max_peak {
                 max_peak = abs_s;
             }
-            // Lightweight midpoint inter-sample peak approximation (4x oversample bound).
-            let mid = (0.5 * (s + prev_sample[ch])).abs();
-            if mid > max_peak {
-                max_peak = mid;
+            // Push sample into per-channel 12-tap ring buffer and evaluate 4x
+            // oversampled inter-sample peaks (phases 1, 2, 3; phase 0 is direct sample).
+            let hist = &mut tp_hist[ch];
+            hist[tp_pos] = s;
+            for phase in &TP_PHASES[1..] {
+                let mut acc = 0.0_f64;
+                let mut idx = tp_pos;
+                for &coeff in phase {
+                    acc += hist[idx] * coeff;
+                    idx = if idx == 0 { TP_TAPS - 1 } else { idx - 1 };
+                }
+                let pa = acc.abs();
+                if pa > max_peak {
+                    max_peak = pa;
+                }
             }
-            prev_sample[ch] = s;
             let abs_f = abs_s as f32;
             if abs_f > frame_abs_max {
                 frame_abs_max = abs_f;
@@ -207,6 +279,7 @@ pub fn analyze_pcm(samples: &[f32], channels: usize, sample_rate: u32) -> AudioA
             let kw = f2[ch].process(f1[ch].process(s));
             frame_kw_sq += g * kw * kw;
         }
+        tp_pos = (tp_pos + 1) % TP_TAPS;
         mono_val /= channels as f64;
         mono.push(mono_val as f32);
         rms_sum += mono_val * mono_val;

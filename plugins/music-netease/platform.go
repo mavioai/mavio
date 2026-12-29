@@ -61,7 +61,7 @@ func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabil
 			FollowArtist:    proto.Bool(true),
 			SavePlaylist:    proto.Bool(true),
 			ManagePlaylists: proto.Bool(true),
-			PostComment:     proto.Bool(false),
+			PostComment:     proto.Bool(true),
 			LikeComment:     proto.Bool(true),
 			Stream:          proto.Bool(true),
 			RequestHeaders: []*pluginv1.MusicHeaderRule{
@@ -1545,9 +1545,7 @@ func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFav
 				return nil, err
 			}
 		}
-		p.mu.Lock()
-		p.likedCache = nil
-		p.mu.Unlock()
+		p.invalidateLikedCacheForCtx(ctx)
 	case "album":
 		tVal := "2"
 		if fav {
@@ -1579,6 +1577,21 @@ func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFav
 	return pluginv1.SetMusicFavoriteResponse_builder{Favorite: proto.Bool(fav)}.Build(), nil
 }
 
+func (p *plugin) invalidateLikedCacheForCtx(ctx context.Context) {
+	cookie := p.resolvedCookie(ctx)
+	if cookie != "" {
+		if prof, ok, err := p.fetchNeteaseProfile(ctx, cookie); err == nil && ok && prof != nil && prof.GetAccountId() != "" {
+			p.mu.Lock()
+			delete(p.likedCaches, prof.GetAccountId())
+			p.mu.Unlock()
+			return
+		}
+	}
+	p.mu.Lock()
+	clear(p.likedCaches)
+	p.mu.Unlock()
+}
+
 func (p *plugin) CheckMusicLiked(ctx context.Context, req *pluginv1.CheckMusicLikedRequest) (*pluginv1.CheckMusicLikedResponse, error) {
 	if len(req.GetTrackIds()) == 0 {
 		return &pluginv1.CheckMusicLikedResponse{}, nil
@@ -1593,7 +1606,7 @@ func (p *plugin) CheckMusicLiked(ctx context.Context, req *pluginv1.CheckMusicLi
 	}
 	uid := prof.GetAccountId()
 	p.mu.RLock()
-	cached := p.likedCache
+	cached := p.likedCaches[uid]
 	p.mu.RUnlock()
 
 	var likedSet map[string]struct{}
@@ -1621,7 +1634,13 @@ func (p *plugin) CheckMusicLiked(ctx context.Context, req *pluginv1.CheckMusicLi
 			likedSet[s] = struct{}{}
 		}
 		p.mu.Lock()
-		p.likedCache = &neteaseLikedCache{uid: uid, ids: ids, set: likedSet, at: time.Now()}
+		if p.likedCaches == nil {
+			p.likedCaches = make(map[string]*neteaseLikedCache)
+		}
+		if len(p.likedCaches) >= 64 {
+			clear(p.likedCaches)
+		}
+		p.likedCaches[uid] = &neteaseLikedCache{uid: uid, ids: ids, set: likedSet, at: time.Now()}
 		p.mu.Unlock()
 	}
 	out := make(map[string]bool, len(req.GetTrackIds()))
@@ -1746,9 +1765,7 @@ func (p *plugin) ManageMusicPlaylist(ctx context.Context, req *pluginv1.ManageMu
 		if code != 0 && code != 200 && code != 502 {
 			return nil, connect.Errorf(connect.CodeFailedPrecondition, "NetEase playlist %s failed (code %d)", op, code)
 		}
-		p.mu.Lock()
-		p.likedCache = nil
-		p.mu.Unlock()
+		p.invalidateLikedCacheForCtx(ctx)
 		return &pluginv1.ManageMusicPlaylistResponse{}, nil
 
 	default:

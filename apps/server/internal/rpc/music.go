@@ -5,6 +5,7 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"errors"
+	"math/rand/v2"
 	"slices"
 	"strings"
 	"time"
@@ -290,29 +291,62 @@ func (s *SmartPlaylistService) EvaluateSmartPlaylist(ctx context.Context, req *l
 		rules.Limit = int(req.GetLimit())
 	}
 
-	page, err := s.store.Items().Query(ctx, core.ItemQuery{
-		Kinds: []core.ItemKind{core.KindTrack},
-		Limit: 1000,
-	})
-	if err != nil {
-		return nil, connectError(ctx, err)
-	}
-	ids := make([]core.ID, 0, len(page.Items))
-	byID := make(map[core.ID]core.Item, len(page.Items))
-	for _, it := range page.Items {
-		if !p.User.CanAccess(&it) || it.Temporary {
-			continue
+	// Paginate across all tracks in the server so Smart Playlists never truncate
+	// at 1,000 tracks, and populate Format/Lossless from MediaSources.
+	ids := make([]core.ID, 0, 256)
+	byID := make(map[core.ID]core.Item, 256)
+	for offset := 0; ; offset += core.MaxPageSize {
+		page, err := s.store.Items().Query(ctx, core.ItemQuery{
+			Kinds:  []core.ItemKind{core.KindTrack},
+			Limit:  core.MaxPageSize,
+			Offset: offset,
+		})
+		if err != nil {
+			return nil, connectError(ctx, err)
 		}
-		ids = append(ids, it.ID)
-		byID[it.ID] = it
+		for _, it := range page.Items {
+			if !p.User.CanAccess(&it) || it.Temporary || it.Virtual {
+				continue
+			}
+			ids = append(ids, it.ID)
+			byID[it.ID] = it
+		}
+		if len(page.Items) < core.MaxPageSize {
+			break
+		}
 	}
-	analyses, _ := s.store.AudioAnalyses().GetMany(ctx, ids)
-	udMap, _ := s.store.UserData().GetMany(ctx, p.User.ID, ids)
+	analyses := make(map[core.ID]core.AudioAnalysis, len(ids))
+	udMap := make(map[core.ID]core.UserData, len(ids))
+	for start := 0; start < len(ids); start += core.MaxPageSize {
+		chunk := ids[start:min(start+core.MaxPageSize, len(ids))]
+		if am, aerr := s.store.AudioAnalyses().GetMany(ctx, chunk); aerr == nil {
+			for k, v := range am {
+				analyses[k] = v
+			}
+		}
+		if um, uerr := s.store.UserData().GetMany(ctx, p.User.ID, chunk); uerr == nil {
+			for k, v := range um {
+				udMap[k] = v
+			}
+		}
+	}
 
 	facts := make([]acmusic.SmartTrackFact, 0, len(ids))
 	for _, id := range ids {
 		it := byID[id]
 		f := acmusic.SmartTrackFact{Item: it}
+		if srcs, serr := s.store.MediaSources().ListForItem(ctx, id); serr == nil && len(srcs) > 0 {
+			f.Format = strings.ToLower(strings.TrimSpace(srcs[0].Container))
+			f.Lossless = isLosslessCodecName(f.Format)
+			if !f.Lossless {
+				for _, st := range srcs[0].Streams {
+					if st.Kind == core.StreamAudio && isLosslessCodecName(st.Codec) {
+						f.Lossless = true
+						break
+					}
+				}
+			}
+		}
 		if a, ok := analyses[id]; ok {
 			ac := a
 			f.Analysis = &ac
@@ -617,9 +651,14 @@ func (s *MusicLibraryService) FindSimilarByEar(ctx context.Context, req *musicv1
 		limit = 20
 	}
 	ranked := acmusic.FindSimilarByEar(seed, pool, limit)
-	var items []core.Item
+	rankIDs := make([]core.ID, 0, len(ranked))
 	for _, r := range ranked {
-		if it, err := s.store.Items().Get(ctx, r.ItemID); err == nil && p.User.CanAccess(&it) {
+		rankIDs = append(rankIDs, r.ItemID)
+	}
+	loadedMap := batchLoadAccessibleItems(ctx, s.store, &p.User, rankIDs)
+	items := make([]core.Item, 0, len(ranked))
+	for _, r := range ranked {
+		if it, ok := loadedMap[r.ItemID]; ok {
 			items = append(items, it)
 		}
 	}
@@ -684,14 +723,16 @@ func (s *MusicLibraryService) BridgeTwoSongs(ctx context.Context, req *musicv1.B
 	if err != nil {
 		return nil, connectError(ctx, err)
 	}
-	artistOf := map[core.ID]string{}
-	itemCache := map[core.ID]core.Item{}
-	for _, a := range append(pool, startA, endA) {
-		if it, err := s.store.Items().Get(ctx, a.ItemID); err == nil && p.User.CanAccess(&it) {
-			itemCache[a.ItemID] = it
-			if len(it.Artists) > 0 {
-				artistOf[a.ItemID] = it.Artists[0]
-			}
+	allIDs := make([]core.ID, 0, len(pool)+2)
+	for _, a := range pool {
+		allIDs = append(allIDs, a.ItemID)
+	}
+	allIDs = append(allIDs, startA.ItemID, endA.ItemID)
+	itemCache := batchLoadAccessibleItems(ctx, s.store, &p.User, allIDs)
+	artistOf := make(map[core.ID]string, len(itemCache))
+	for id, it := range itemCache {
+		if len(it.Artists) > 0 {
+			artistOf[id] = it.Artists[0]
 		}
 	}
 	steps := int(req.GetSteps())
@@ -716,6 +757,7 @@ func (s *MusicLibraryService) PreviewLibraryManagement(ctx context.Context, req 
 	if _, err := admin(ctx); err != nil {
 		return nil, err
 	}
+	s.manager.Storages = s.Storages
 	ids := make([]core.ID, 0, len(req.GetItemIds()))
 	for _, raw := range req.GetItemIds() {
 		id, err := core.ParseID(raw)
@@ -1215,23 +1257,92 @@ func (s *FlowService) RotateFlowNow(ctx context.Context, req *musicv1.RotateFlow
 	if err != nil || fc.UserID != p.User.ID {
 		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound.Error()).WithCause(core.ErrNotFound)
 	}
+	updated, picked, err := s.rotateFlow(ctx, &p.User, fc)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	pbTracks, err := itemsToProto(ctx, s.store, picked, p.User.IsAdmin(), p.User.ID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.RotateFlowNowResponse_builder{
+		Flow:   flowToProto(updated),
+		Tracks: pbTracks,
+	}.Build(), nil
+}
+
+// RotateDueFlows polls Flows().ListDue and rotates every due enabled Flow.
+func (s *FlowService) RotateDueFlows(ctx context.Context) int {
+	if s == nil || s.store == nil {
+		return 0
+	}
+	due, err := s.store.Flows().ListDue(ctx, time.Now().UTC())
+	if err != nil || len(due) == 0 {
+		return 0
+	}
+	rotated := 0
+	for _, fc := range due {
+		if !fc.Enabled {
+			continue
+		}
+		u, uerr := s.store.Users().Get(ctx, fc.UserID)
+		if uerr != nil || u.Disabled {
+			continue
+		}
+		if _, _, rerr := s.rotateFlow(ctx, &u, fc); rerr == nil {
+			rotated++
+		}
+	}
+	return rotated
+}
+
+func (s *FlowService) rotateFlow(ctx context.Context, u *core.User, fc core.FlowConfig) (core.FlowConfig, []core.Item, error) {
 	q := core.ItemQuery{
 		Kinds: []core.ItemKind{core.KindTrack},
-		Limit: 500,
+		Limit: core.MaxPageSize,
 	}
 	if !fc.LibraryID.IsZero() {
 		q.LibraryIDs = []core.ID{fc.LibraryID}
 	}
-	page, err := s.store.Items().Query(ctx, q)
-	if err != nil {
-		return nil, connectError(ctx, err)
-	}
-	seedVal := strings.ToLower(strings.TrimSpace(fc.SeedValue))
-	var picked []core.Item
-	for _, it := range page.Items {
-		if !p.User.CanAccess(&it) {
-			continue
+	var allTracks []core.Item
+	for offset := 0; offset < 5000; offset += core.MaxPageSize {
+		q.Offset = offset
+		page, err := s.store.Items().Query(ctx, q)
+		if err != nil {
+			return fc, nil, err
 		}
+		for _, it := range page.Items {
+			if !it.Virtual && u.CanAccess(&it) {
+				allTracks = append(allTracks, it)
+			}
+		}
+		if len(page.Items) < core.MaxPageSize {
+			break
+		}
+	}
+
+	// Build recency penalty from the user's last 7 days of plays + current flow playlist
+	// so every rotation delivers genuinely fresh tracks instead of the same first N rows.
+	recentPenalty := map[core.ID]float64{}
+	since := time.Now().UTC().Add(-7 * 24 * time.Hour)
+	if evs, _, err := s.store.PlayEvents().List(ctx, core.PlayEventQuery{UserID: u.ID, Since: &since, Limit: 500}); err == nil {
+		for _, ev := range evs {
+			if !ev.ItemID.IsZero() {
+				recentPenalty[ev.ItemID] += 1.5
+			}
+		}
+	}
+	if !fc.PlaylistID.IsZero() {
+		if links, err := s.store.Items().Links(ctx, fc.PlaylistID); err == nil {
+			for _, lnk := range links {
+				recentPenalty[lnk.ItemID] += 3.0
+			}
+		}
+	}
+
+	seedVal := strings.ToLower(strings.TrimSpace(fc.SeedValue))
+	var pool []core.Item
+	for _, it := range allTracks {
 		match := seedVal == ""
 		if !match {
 			switch fc.SeedKind {
@@ -1252,18 +1363,43 @@ func (s *FlowService) RotateFlowNow(ctx context.Context, req *musicv1.RotateFlow
 			}
 		}
 		if match {
-			picked = append(picked, it)
+			pool = append(pool, it)
 		}
 	}
-	if len(picked) == 0 {
-		picked = page.Items
+	if len(pool) == 0 {
+		pool = allTracks
 	}
+
+	type scoredItem struct {
+		it    core.Item
+		score float64
+	}
+	scored := make([]scoredItem, len(pool))
+	for i, it := range pool {
+		// Random freshness score minus recency penalty gives diverse rotations.
+		scored[i] = scoredItem{it: it, score: rand.Float64()*4.0 - recentPenalty[it.ID]}
+	}
+	slices.SortFunc(scored, func(a, b scoredItem) int {
+		switch {
+		case b.score > a.score:
+			return 1
+		case b.score < a.score:
+			return -1
+		default:
+			return 0
+		}
+	})
+
 	target := fc.TargetCount
 	if target <= 0 {
 		target = 25
 	}
-	if len(picked) > target {
-		picked = picked[:target]
+	if len(scored) > target {
+		scored = scored[:target]
+	}
+	picked := make([]core.Item, len(scored))
+	for i, s := range scored {
+		picked[i] = s.it
 	}
 
 	now := time.Now().UTC()
@@ -1271,7 +1407,7 @@ func (s *FlowService) RotateFlowNow(ctx context.Context, req *musicv1.RotateFlow
 	fc.LastRotatedAt = &now
 	fc.NextRotateAt = &next
 	if err := s.store.Flows().Put(ctx, &fc); err != nil {
-		return nil, connectError(ctx, err)
+		return fc, nil, err
 	}
 	if !fc.PlaylistID.IsZero() {
 		links := make([]core.Link, len(picked))
@@ -1280,14 +1416,7 @@ func (s *FlowService) RotateFlowNow(ctx context.Context, req *musicv1.RotateFlow
 		}
 		_ = s.store.Items().ReplaceLinks(ctx, fc.PlaylistID, links)
 	}
-	pbTracks, err := itemsToProto(ctx, s.store, picked, p.User.IsAdmin(), p.User.ID)
-	if err != nil {
-		return nil, connectError(ctx, err)
-	}
-	return musicv1.RotateFlowNowResponse_builder{
-		Flow:   flowToProto(fc),
-		Tracks: pbTracks,
-	}.Build(), nil
+	return fc, picked, nil
 }
 
 func (s *FlowService) PromoteFlowTrack(ctx context.Context, req *musicv1.PromoteFlowTrackRequest) (*musicv1.PromoteFlowTrackResponse, error) {
@@ -1354,7 +1483,8 @@ func flowToProto(f core.FlowConfig) *musicv1.Flow {
 
 // MusicStatsService implements mavio.music.v1.MusicStatsService.
 type MusicStatsService struct {
-	store core.Store
+	store    core.Store
+	activity interface{ Publish(core.Activity) }
 }
 
 var _ musicv1connect.MusicStatsServiceHandler = (*MusicStatsService)(nil)
@@ -1362,6 +1492,97 @@ var _ musicv1connect.MusicStatsServiceHandler = (*MusicStatsService)(nil)
 // NewMusicStatsService returns a MusicStatsService backed by store.
 func NewMusicStatsService(store core.Store) *MusicStatsService {
 	return &MusicStatsService{store: store}
+}
+
+// SetActivity connects the server activity/event bus so completed music plays
+// emit playback.completed events to scrobble plugins (Last.fm / ListenBrainz).
+func (s *MusicStatsService) SetActivity(pub interface{ Publish(core.Activity) }) {
+	s.activity = pub
+}
+
+func (s *MusicStatsService) incrementLocalUserDataPlay(ctx context.Context, userID, itemID core.ID, at time.Time) {
+	if itemID.IsZero() || userID.IsZero() {
+		return
+	}
+	d, err := s.store.UserData().Get(ctx, userID, itemID)
+	if err != nil {
+		d = core.UserData{UserID: userID, ItemID: itemID}
+	}
+	d.PlayCount++
+	d.Played = true
+	d.LastPlayedAt = &at
+	_ = s.store.UserData().Put(ctx, &d)
+}
+
+func (s *MusicStatsService) publishCompletedPlay(ctx context.Context, ev *core.PlayEvent, title, artist, album string) {
+	if s.activity == nil || ev == nil || !ev.Completed || ev.Imported || title == "" || artist == "" {
+		return
+	}
+	s.activity.Publish(core.Activity{
+		ID:     core.NewID(),
+		Type:   "playback.completed",
+		UserID: ev.UserID,
+		Time:   ev.PlayedAt,
+		Title:  artist + " - " + title,
+		Attributes: map[string]string{
+			"kind":   "track",
+			"title":  title,
+			"artist": artist,
+			"album":  album,
+		},
+	})
+	_ = s.store.PlayEvents().MarkScrobbled(ctx, ev.ID)
+}
+
+// RetryUnscrobbled dispatches any previously completed, unscrobbled music play
+// events through the activity bus and marks them scrobbled.
+func (s *MusicStatsService) RetryUnscrobbled(ctx context.Context) int {
+	if s == nil || s.store == nil || s.activity == nil {
+		return 0
+	}
+	evs, err := s.store.PlayEvents().Unscrobbled(ctx, 100)
+	if err != nil || len(evs) == 0 {
+		return 0
+	}
+	var idsToMark []core.ID
+	for _, ev := range evs {
+		title := ev.Title
+		artist := ev.ArtistName
+		album := ev.AlbumName
+		if (title == "" || artist == "") && !ev.ItemID.IsZero() {
+			if it, gerr := s.store.Items().Get(ctx, ev.ItemID); gerr == nil {
+				if title == "" {
+					title = it.Name
+				}
+				if artist == "" && len(it.Artists) > 0 {
+					artist = it.Artists[0]
+				}
+				if album == "" {
+					album = it.Album
+				}
+			}
+		}
+		if title != "" && artist != "" {
+			s.activity.Publish(core.Activity{
+				ID:     core.NewID(),
+				Type:   "playback.completed",
+				UserID: ev.UserID,
+				Time:   ev.PlayedAt,
+				Title:  artist + " - " + title,
+				Attributes: map[string]string{
+					"kind":   "track",
+					"title":  title,
+					"artist": artist,
+					"album":  album,
+				},
+			})
+		}
+		idsToMark = append(idsToMark, ev.ID)
+	}
+	if len(idsToMark) > 0 {
+		_ = s.store.PlayEvents().MarkScrobbled(ctx, idsToMark...)
+	}
+	return len(idsToMark)
 }
 
 func (s *MusicStatsService) RecordPlayEvent(ctx context.Context, req *musicv1.RecordPlayEventRequest) (*musicv1.RecordPlayEventResponse, error) {
@@ -1387,12 +1608,15 @@ func (s *MusicStatsService) RecordPlayEvent(ctx context.Context, req *musicv1.Re
 	if req.HasDurationPlayed() {
 		durPlayed = req.GetDurationPlayed().AsDuration()
 	}
+	now := time.Now().UTC()
 	ev := core.PlayEvent{
 		UserID:         p.User.ID,
 		ItemID:         it.ID,
 		AlbumID:        it.ParentID,
 		ArtistName:     artist,
-		PlayedAt:       time.Now().UTC(),
+		Title:          it.Name,
+		AlbumName:      it.Album,
+		PlayedAt:       now,
 		DurationPlayed: durPlayed,
 		TrackDuration:  it.Runtime,
 		Completed:      req.GetCompleted(),
@@ -1400,6 +1624,10 @@ func (s *MusicStatsService) RecordPlayEvent(ctx context.Context, req *musicv1.Re
 	}
 	if err := s.store.PlayEvents().Add(ctx, &ev); err != nil {
 		return nil, connectError(ctx, err)
+	}
+	if ev.Completed {
+		s.incrementLocalUserDataPlay(ctx, p.User.ID, it.ID, now)
+		s.publishCompletedPlay(ctx, &ev, it.Name, artist, it.Album)
 	}
 	return musicv1.RecordPlayEventResponse_builder{EventId: proto.String(ev.ID.String())}.Build(), nil
 }
@@ -1431,11 +1659,12 @@ func (s *MusicStatsService) RecordOnlinePlayEvent(ctx context.Context, req *musi
 	if src == "" {
 		src = "streaming"
 	}
+	now := time.Now().UTC()
 	ev := core.PlayEvent{
 		UserID:         p.User.ID,
 		ItemID:         itemID,
 		ArtistName:     strings.TrimSpace(tr.GetArtist()),
-		PlayedAt:       time.Now().UTC(),
+		PlayedAt:       now,
 		DurationPlayed: durPlayed,
 		TrackDuration:  time.Duration(tr.GetDurationMs()) * time.Millisecond,
 		Completed:      req.GetCompleted(),
@@ -1453,6 +1682,12 @@ func (s *MusicStatsService) RecordOnlinePlayEvent(ctx context.Context, req *musi
 	}
 	if err := s.store.PlayEvents().Add(ctx, &ev); err != nil {
 		return nil, connectError(ctx, err)
+	}
+	if ev.Completed {
+		if !itemID.IsZero() {
+			s.incrementLocalUserDataPlay(ctx, p.User.ID, itemID, now)
+		}
+		s.publishCompletedPlay(ctx, &ev, ev.Title, ev.ArtistName, ev.AlbumName)
 	}
 	return musicv1.RecordOnlinePlayEventResponse_builder{EventId: proto.String(ev.ID.String())}.Build(), nil
 }
@@ -1494,6 +1729,11 @@ func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetM
 	seenUnified := map[string]bool{}
 
 	for _, ev := range evs {
+		// Imported historical listening records seed Taste Groups without
+		// polluting recent 30-day listening statistics or On Repeat.
+		if ev.Imported || ev.Source == "import" {
+			continue
+		}
 		totalDur += ev.DurationPlayed
 		if ev.ArtistName != "" {
 			if artistAgg[ev.ArtistName] == nil {
@@ -1727,18 +1967,63 @@ func (s *MusicStatsService) RebuildTasteProfile(ctx context.Context, _ *musicv1.
 }
 
 func (s *MusicStatsService) rebuildTaste(ctx context.Context, u *core.User) (core.MusicTasteProfile, error) {
-	analyses, err := s.store.AudioAnalyses().ListAll(ctx, core.NilID, 500)
-	if err != nil {
-		return core.MusicTasteProfile{}, err
-	}
-	items := map[core.ID]core.Item{}
-	genreCounts := map[string]int{}
-	for _, a := range analyses {
-		if it, err := s.store.Items().Get(ctx, a.ItemID); err == nil && u.CanAccess(&it) {
-			items[a.ItemID] = it
-			for _, g := range it.Genres {
-				genreCounts[g]++
+	// Weight personal track seeds from the user's own listening history
+	// (including imported history) and personal library shelf before falling
+	// back to accessible library tracks on cold start.
+	seedWeights := map[core.ID]int{}
+	if evs, _, err := s.store.PlayEvents().List(ctx, core.PlayEventQuery{UserID: u.ID, Limit: 2000}); err == nil {
+		for _, ev := range evs {
+			if !ev.ItemID.IsZero() {
+				seedWeights[ev.ItemID]++
 			}
+		}
+	}
+	if shelf, _, err := s.store.UserLibrary().List(ctx, u.ID, core.KindTrack, 500, 0); err == nil {
+		for _, e := range shelf {
+			seedWeights[e.ItemID] += 3
+		}
+	}
+
+	var analyses []core.AudioAnalysis
+	var items map[core.ID]core.Item
+	if len(seedWeights) > 0 {
+		seedIDs := make([]core.ID, 0, len(seedWeights))
+		for id := range seedWeights {
+			seedIDs = append(seedIDs, id)
+		}
+		slices.SortFunc(seedIDs, func(a, b core.ID) int { return seedWeights[b] - seedWeights[a] })
+		if len(seedIDs) > 500 {
+			seedIDs = seedIDs[:500]
+		}
+		items = batchLoadAccessibleItems(ctx, s.store, u, seedIDs)
+		if am, err := s.store.AudioAnalyses().GetMany(ctx, seedIDs); err == nil {
+			for _, id := range seedIDs {
+				if a, ok := am[id]; ok {
+					if _, hasItem := items[id]; hasItem {
+						analyses = append(analyses, a)
+					}
+				}
+			}
+		}
+	}
+	if len(analyses) == 0 {
+		var err error
+		analyses, err = s.store.AudioAnalyses().ListAll(ctx, core.NilID, 500)
+		if err != nil {
+			return core.MusicTasteProfile{}, err
+		}
+		ids := make([]core.ID, 0, len(analyses))
+		for _, a := range analyses {
+			ids = append(ids, a.ItemID)
+		}
+		items = batchLoadAccessibleItems(ctx, s.store, u, ids)
+	}
+
+	genreCounts := map[string]int{}
+	for id, it := range items {
+		w := max(seedWeights[id], 1)
+		for _, g := range it.Genres {
+			genreCounts[g] += w
 		}
 	}
 	groups := acmusic.ClusterTasteGroups(analyses, items)
@@ -1843,6 +2128,48 @@ func (s *MusicStatsService) ImportListeningHistory(ctx context.Context, req *mus
 				parsed = append(parsed, rawPlay{Artist: art, Track: trk, PlayedAt: at, Dur: time.Duration(ms) * time.Millisecond})
 			}
 		}
+	case "listenbrainz_json":
+		type lbListen struct {
+			ListenedAt    int64 `json:"listened_at"`
+			TrackMetadata struct {
+				ArtistName  string `json:"artist_name"`
+				TrackName   string `json:"track_name"`
+				ReleaseName string `json:"release_name"`
+			} `json:"track_metadata"`
+		}
+		rawStr := strings.TrimSpace(string(req.GetPayload()))
+		var rows []lbListen
+		if strings.HasPrefix(rawStr, "[") {
+			if err := json.Unmarshal([]byte(rawStr), &rows); err != nil {
+				return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
+			}
+		} else {
+			for _, line := range strings.Split(rawStr, "\n") {
+				line = strings.TrimSpace(line)
+				if line == "" {
+					continue
+				}
+				var row lbListen
+				if err := json.Unmarshal([]byte(line), &row); err == nil {
+					rows = append(rows, row)
+				}
+			}
+		}
+		for _, r := range rows {
+			if r.TrackMetadata.TrackName == "" {
+				continue
+			}
+			at := time.Now().UTC()
+			if r.ListenedAt > 0 {
+				at = time.Unix(r.ListenedAt, 0).UTC()
+			}
+			parsed = append(parsed, rawPlay{
+				Artist:   r.TrackMetadata.ArtistName,
+				Track:    r.TrackMetadata.TrackName,
+				PlayedAt: at,
+				Dur:      3 * time.Minute,
+			})
+		}
 	case "csv":
 		r := csv.NewReader(strings.NewReader(string(req.GetPayload())))
 		recs, err := r.ReadAll()
@@ -1859,38 +2186,53 @@ func (s *MusicStatsService) ImportListeningHistory(ctx context.Context, req *mus
 		return nil, connect.Errorf(connect.CodeInvalidArgument, "unsupported format %q", req.GetFormat())
 	}
 
-	page, err := s.store.Items().Query(ctx, core.ItemQuery{Kinds: []core.ItemKind{core.KindTrack}, Limit: 1000})
-	if err != nil {
-		return nil, connectError(ctx, err)
-	}
 	index := map[string]core.Item{}
-	for _, it := range page.Items {
-		art := ""
-		if len(it.Artists) > 0 {
-			art = it.Artists[0]
+	for offset := 0; offset < 20_000; offset += core.MaxPageSize {
+		page, err := s.store.Items().Query(ctx, core.ItemQuery{
+			Kinds:  []core.ItemKind{core.KindTrack},
+			Limit:  core.MaxPageSize,
+			Offset: offset,
+		})
+		if err != nil {
+			return nil, connectError(ctx, err)
 		}
-		k := acmusic.NormalizeText(art) + "|" + acmusic.NormalizeText(it.Name)
-		index[k] = it
+		for _, it := range page.Items {
+			if it.Virtual || !p.User.CanAccess(&it) {
+				continue
+			}
+			art := ""
+			if len(it.Artists) > 0 {
+				art = it.Artists[0]
+			}
+			k := acmusic.NormalizeText(art) + "|" + acmusic.NormalizeText(it.Name)
+			index[k] = it
+		}
+		if len(page.Items) < core.MaxPageSize {
+			break
+		}
 	}
 
 	imported, unmatched := 0, 0
 	for _, rp := range parsed {
 		k := acmusic.NormalizeText(rp.Artist) + "|" + acmusic.NormalizeText(rp.Track)
-		it, ok := index[k]
-		if !ok {
-			unmatched++
-			continue
-		}
 		ev := core.PlayEvent{
 			UserID:         p.User.ID,
-			ItemID:         it.ID,
-			AlbumID:        it.ParentID,
 			ArtistName:     rp.Artist,
+			Title:          rp.Track,
 			PlayedAt:       rp.PlayedAt,
 			DurationPlayed: rp.Dur,
-			TrackDuration:  it.Runtime,
 			Completed:      true,
 			Source:         "import",
+			Scrobbled:      true,
+			Imported:       true,
+		}
+		if it, ok := index[k]; ok {
+			ev.ItemID = it.ID
+			ev.AlbumID = it.ParentID
+			ev.TrackDuration = it.Runtime
+		} else {
+			ev.ExternalKey = "import:" + k
+			unmatched++
 		}
 		if err := s.store.PlayEvents().Add(ctx, &ev); err == nil {
 			imported++
@@ -1900,4 +2242,32 @@ func (s *MusicStatsService) ImportListeningHistory(ctx context.Context, req *mus
 		ImportedCount:  proto.Int32(int32(imported)),
 		UnmatchedCount: proto.Int32(int32(unmatched)),
 	}.Build(), nil
+}
+
+func batchLoadAccessibleItems(ctx context.Context, st core.Store, u *core.User, ids []core.ID) map[core.ID]core.Item {
+	out := make(map[core.ID]core.Item, len(ids))
+	if len(ids) == 0 {
+		return out
+	}
+	seen := make(map[core.ID]struct{}, len(ids))
+	unique := make([]core.ID, 0, len(ids))
+	for _, id := range ids {
+		if id.IsZero() {
+			continue
+		}
+		if _, ok := seen[id]; !ok {
+			seen[id] = struct{}{}
+			unique = append(unique, id)
+		}
+	}
+	loaded, err := st.Items().GetMany(ctx, unique)
+	if err != nil {
+		return out
+	}
+	for id, it := range loaded {
+		if u == nil || u.CanAccess(&it) {
+			out[id] = it
+		}
+	}
+	return out
 }

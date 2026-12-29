@@ -633,10 +633,15 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 		musicDiscover.SetCacheDir(filepath.Join(cfg.CacheDir, "music"), 2<<30)
 	}
 	defer musicDiscover.Close()
+	musicFlows := rpc.NewFlowService(db)
+	musicStats := rpc.NewMusicStatsService(db)
+	musicStats.SetActivity(activityLog)
 	h, err := httpserver.Handler(httpserver.Options{
 		Assistant: helper, AccountLink: accountLink,
 		MusicPlugins:  musicPlugins,
 		MusicDiscover: musicDiscover,
+		MusicFlows:    musicFlows,
+		MusicStats:    musicStats,
 		Version:       cfg.Version, Store: db, Identity: key, Hub: hub, Database: raw.Dialect(), FFmpegVersion: ffmpegVersion, Playbacks: playbacks,
 		Images: imageServer, Plugins: plugs, JAVAvailable: plugs.JAVAvailable, Devices: plugs, Containers: deps, Proxies: proxyService, PluginProxyChanged: users.pluginChanged, Refresher: refresher, Storage: classifier, Storages: storages, Remotes: rc.Service(offline, rcDown),
 		Subtitles: subFiles, SubtitleRuntime: subs,
@@ -818,6 +823,23 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 			},
 		},
 		Logger: log,
+	})
+	g.Go(func() error {
+		ticker := time.NewTicker(15 * time.Minute)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return nil
+			case <-ticker.C:
+				if n := musicFlows.RotateDueFlows(ctx); n > 0 {
+					log.InfoContext(ctx, "rotated due music flows", "count", n)
+				}
+				if n := musicStats.RetryUnscrobbled(ctx); n > 0 {
+					log.InfoContext(ctx, "retried unscrobbled music plays", "count", n)
+				}
+			}
+		}
 	})
 	if ingestWorker, mediaWorker, scanner := newLibraryWorkers(ctx, log, db, jobNotifier, cfg.FFprobe, cfg.FFmpeg, imageServer, refresher, plugs.SegmentProviders, plugs.Resolvers, quietGate, volumeLedger, devices, growthPolicy, subs.Probed, plugs.JAVAvailable, discResolver); ingestWorker != nil {
 		// Seasons and episodes scans find in wanted series are monitored

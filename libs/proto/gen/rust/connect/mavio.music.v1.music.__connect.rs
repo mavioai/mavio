@@ -5692,7 +5692,7 @@ pub const MUSIC_LIBRARY_SERVICE_PREVIEW_LIBRARY_MANAGEMENT_SPEC: ::connectrpc::S
         "/mavio.music.v1.MusicLibraryService/PreviewLibraryManagement",
         ::connectrpc::StreamType::Unary,
     )
-    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
 /// Static [`Spec`](::connectrpc::Spec) for the `ApplyLibraryManagement` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
 pub const MUSIC_LIBRARY_SERVICE_APPLY_LIBRARY_MANAGEMENT_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
         "/mavio.music.v1.MusicLibraryService/ApplyLibraryManagement",
@@ -6507,7 +6507,7 @@ impl<S: MusicLibraryService> MusicLibraryServiceExt for S {
                 },
             )
             .with_spec(MUSIC_LIBRARY_SERVICE_FIND_SIMILAR_BY_EAR_SPEC)
-            .route_view_idempotent(
+            .route_view(
                 MUSIC_LIBRARY_SERVICE_SERVICE_NAME,
                 "PreviewLibraryManagement",
                 {
@@ -6934,7 +6934,7 @@ impl<T: MusicLibraryService> ::connectrpc::Dispatcher for MusicLibraryServiceSer
             }
             "PreviewLibraryManagement" => {
                 Some(
-                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
                         .with_spec(MUSIC_LIBRARY_SERVICE_PREVIEW_LIBRARY_MANAGEMENT_SPEC),
                 )
             }

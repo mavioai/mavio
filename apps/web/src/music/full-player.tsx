@@ -185,11 +185,27 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
     return () => document.removeEventListener("pointerdown", onDown);
   }, [menuOpen]);
 
+  const [localLikedOverrides, setLocalLikedOverrides] = useState<Record<string, boolean>>({});
   const isOnline = isOnlineTrackId(current?.id);
   const meta = isOnline && current ? onlineMeta[current.id] : undefined;
   const platCaps = platformOf(meta?.track.pluginId);
-  const liked = meta?.liked ?? meta?.track.liked ?? false;
-  const canLike = isOnline && !!platCaps?.supportsLikeTrack;
+  const localLiked = current ? (localLikedOverrides[current.id] ?? current.userData?.favorite ?? false) : false;
+  const liked = isOnline ? (meta?.liked ?? meta?.track.liked ?? false) : localLiked;
+  const canLike = !isOnline || !!platCaps?.supportsLikeTrack;
+  const handleToggleLike = useCallback(() => {
+    if (!current) return;
+    if (isOnline) {
+      void toggleOnlineLike(current);
+      return;
+    }
+    const next = !localLiked;
+    setLocalLikedOverrides((prev) => ({ ...prev, [current.id]: next }));
+    if (next) {
+      libActions.add.mutate({ itemId: current.id });
+    } else {
+      libActions.remove.mutate(current.id);
+    }
+  }, [current, isOnline, libActions.add, libActions.remove, localLiked, toggleOnlineLike]);
   // Both streaming tracks (via owning plugin) AND local/cloud tracks (via pluginId="auto") get community comments.
   const canComments = !isOnline || !!platCaps?.supportsComments;
   const canPostComment = isOnline && !!platCaps?.supportsPostComment;
@@ -197,7 +213,7 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
 
   const coverUrl = current ? coverUrlFor(current, 800) : undefined;
   const tintCoverUrl = current ? coverUrlFor(current, 160) : undefined;
-  const tint = useCoverTint(server?.url, tintCoverUrl, current?.palette?.dominant);
+  const tint = useCoverTint(server?.url, tintCoverUrl, current?.palette?.dominant, server?.token);
   const accent = luminousAccent(tint);
   const smokeRgb = mixRgb(accent, { r: 255, g: 255, b: 255 }, 0.35);
 
@@ -489,7 +505,7 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
                 {canLike && (
                   <button
                     type="button"
-                    onClick={() => void toggleOnlineLike(current)}
+                    onClick={handleToggleLike}
                     aria-label={liked ? t("music.unlike") : t("music.like")}
                     className={`flex size-8 shrink-0 items-center justify-center rounded-full transition-colors ${
                       liked ? "text-[#ff4d6d]" : "text-white/60 hover:text-white"
@@ -657,7 +673,7 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
               {canLike && (
                 <button
                   type="button"
-                  onClick={() => void toggleOnlineLike(current)}
+                  onClick={handleToggleLike}
                   aria-label={liked ? t("music.unlike") : t("music.like")}
                   className={`flex size-9 shrink-0 items-center justify-center rounded-full transition-colors ${
                     liked ? "text-[#ff4d6d]" : "text-white/65 hover:text-white"

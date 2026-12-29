@@ -56,6 +56,25 @@ func (r items) Get(ctx context.Context, id core.ID) (core.Item, error) {
 	return toItem(it), nil
 }
 
+func (r items) GetMany(ctx context.Context, ids []core.ID) (map[core.ID]core.Item, error) {
+	out := make(map[core.ID]core.Item, len(ids))
+	if len(ids) == 0 {
+		return out, nil
+	}
+	for start := 0; start < len(ids); start += upsertBatch {
+		chunk := ids[start:min(start+upsertBatch, len(ids))]
+		rows, err := r.s.read.Item.Query().Where(item.IDIn(chunk...)).WithValues().All(ctx)
+		if err != nil {
+			return nil, mapErr(err, "get many items")
+		}
+		for _, row := range rows {
+			it := toItem(row)
+			out[it.ID] = it
+		}
+	}
+	return out, nil
+}
+
 func (r items) GetByPath(ctx context.Context, libraryID core.ID, path string) (core.Item, error) {
 	it, err := r.s.read.Item.Query().
 		Where(item.LibraryID(libraryID), item.Path(path), item.PathNEQ("")).

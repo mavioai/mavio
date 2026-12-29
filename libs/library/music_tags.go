@@ -3,6 +3,7 @@ package library
 import (
 	"context"
 	"fmt"
+	"io"
 	"path"
 	"strings"
 	"time"
@@ -10,6 +11,91 @@ import (
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/metadata"
 )
+
+// enrichProbedTrack enriches a freshly probed KindTrack item using embedded
+// lofty WASM tags (ReplayGain, MBIDs, AcoustID, ISRC, DiscSubtitle, etc.) and
+// extracts embedded front cover artwork when the track/album has no cover yet.
+func (j *Jobs) enrichProbedTrack(ctx context.Context, tx core.Store, lib core.Library, it *core.Item) {
+	if j == nil || j.Storages == nil || it == nil || it.Path == "" {
+		return
+	}
+	// Strip virtual fragment (#track=NN) when opening the underlying audio file.
+	physPath := it.Path
+	if idx := strings.Index(physPath, "#"); idx > 0 {
+		physPath = physPath[:idx]
+	}
+	root, relPath, ok := RootOf(lib.Paths, physPath)
+	if !ok {
+		return
+	}
+	st, err := j.Storages.Open(ctx, root)
+	if err != nil {
+		return
+	}
+	defer st.Close()
+
+	storageClass := core.StorageLocal
+	if core.IsRemotePath(root) {
+		storageClass = core.StorageCloud
+	}
+	_, _ = EnrichTrackFromAudioTags(ctx, st, relPath, storageClass, it)
+
+	// Extract embedded front cover into the track/album folder if no local
+	// Primary image exists yet (local storage only to avoid extra cloud writes).
+	if storageClass != core.StorageLocal {
+		return
+	}
+	ownerID := it.ID
+	if !it.ParentID.IsZero() {
+		ownerID = it.ParentID
+	}
+	if existing, ierr := tx.Images().ListForOwner(ctx, ownerID); ierr == nil {
+		for _, img := range existing {
+			if img.Kind == core.ImagePrimary {
+				return
+			}
+		}
+	}
+	rc, err := st.Open(ctx, relPath)
+	if err != nil {
+		return
+	}
+	headBytes, rerr := io.ReadAll(io.LimitReader(rc, 8*1024*1024))
+	_ = rc.Close()
+	if rerr != nil || len(headBytes) == 0 {
+		return
+	}
+	pic, mime, found, err := metadata.ExtractAudioCover(ctx, path.Base(relPath), headBytes)
+	if err != nil || !found || len(pic) < 256 {
+		return
+	}
+	ext := ".jpg"
+	switch strings.ToLower(strings.TrimSpace(mime)) {
+	case "image/png":
+		ext = ".png"
+	case "image/webp":
+		ext = ".webp"
+	}
+	coverRel := path.Join(path.Dir(relPath), "cover"+ext)
+	if strings.EqualFold(path.Base(path.Dir(relPath)), "_Singles") {
+		coverRel = strings.TrimSuffix(relPath, path.Ext(relPath)) + ext
+		ownerID = it.ID
+	}
+	if _, serr := st.Stat(ctx, coverRel); serr != nil {
+		if werr := st.WriteFile(ctx, coverRel, pic); werr != nil {
+			return
+		}
+	}
+	fullCover := strings.TrimRight(root, "/") + "/" + strings.TrimLeft(coverRel, "/")
+	img := core.Image{
+		ID:      core.NewID(),
+		OwnerID: ownerID,
+		Kind:    core.ImagePrimary,
+		Path:    fullCover,
+	}
+	existing, _ := tx.Images().ListForOwner(ctx, ownerID)
+	_ = tx.Images().Replace(ctx, ownerID, append(existing, img))
+}
 
 // EnrichTrackFromAudioTags reads embedded audio tags from relPath inside st
 // using the lofty WASM reader, respecting storageClass (512 KiB header read on
@@ -185,4 +271,78 @@ func ExpandCueSheet(cueData []byte, dirPath string, libraryID, albumID core.ID, 
 		out = append(out, CueVirtualTrack{Item: it, Source: src})
 	}
 	return sheet, out, nil
+}
+
+// expandMusicCueSheets scans stats for .cue sheets in a music folder, parses
+// them via ExpandCueSheet, upserts their virtual track items + time-sliced
+// MediaSources under albumID, and returns the lowercased paths of the
+// underlying monolithic audio image files so the scanner does not also import
+// them as bogus single tracks.
+func (sc *scan) expandMusicCueSheets(
+	ctx context.Context,
+	tx core.Store,
+	rfs rootFS,
+	albumID core.ID,
+	stats map[string]core.FolderEntry,
+	probes *[]core.ID,
+) (map[string]bool, error) {
+	expandedFiles := map[string]bool{}
+	for p, st := range stats {
+		if st.IsDir || !strings.EqualFold(path.Ext(p), ".cue") {
+			continue
+		}
+		rc, err := rfs.s.Open(ctx, rfs.rel(p))
+		if err != nil {
+			continue
+		}
+		cueBytes, rerr := io.ReadAll(io.LimitReader(rc, 256*1024))
+		_ = rc.Close()
+		if rerr != nil || len(cueBytes) == 0 {
+			continue
+		}
+		dirPath := path.Dir(p)
+		// Parse once to discover referenced monolithic audio file sizes/mtimes.
+		sheet, err := metadata.ParseCue(cueBytes)
+		if err != nil || len(sheet.Tracks) == 0 {
+			continue
+		}
+		var fileSize int64
+		var fileMod time.Time
+		refPath := ""
+		if sheet.Tracks[0].File != "" {
+			refPath = path.Join(dirPath, sheet.Tracks[0].File)
+			if fi, ok := stats[refPath]; ok {
+				fileSize = fi.Size
+				fileMod = fi.ModTime
+			}
+		}
+		_, tracks, err := ExpandCueSheet(cueBytes, dirPath, sc.lib.ID, albumID, 0, fileSize, fileMod)
+		if err != nil || len(tracks) == 0 {
+			continue
+		}
+		for _, vt := range tracks {
+			if existing, gerr := tx.Items().GetByPath(ctx, sc.lib.ID, vt.Item.Path); gerr == nil {
+				vt.Item.ID = existing.ID
+				vt.Item.DateAdded = existing.DateAdded
+				vt.Source.ItemID = existing.ID
+			}
+			vt.Item.ScanGeneration = sc.gen
+			if err := tx.Items().Upsert(ctx, vt.Item); err != nil {
+				return expandedFiles, err
+			}
+			if err := tx.MediaSources().Replace(ctx, vt.Item.ID, []core.MediaSource{vt.Source}); err != nil {
+				return expandedFiles, err
+			}
+			if probes != nil {
+				*probes = append(*probes, vt.Item.ID)
+			}
+			if vt.Source.Path != "" {
+				expandedFiles[strings.ToLower(vt.Source.Path)] = true
+			}
+		}
+		if refPath != "" {
+			expandedFiles[strings.ToLower(refPath)] = true
+		}
+	}
+	return expandedFiles, nil
 }

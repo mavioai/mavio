@@ -162,8 +162,10 @@ service MusicLibraryService {
     option (google.api.http) = {get: "/v1/music/tracks/{seed_item_id}/similar-by-ear"};
   }
   rpc PreviewLibraryManagement(PreviewLibraryManagementRequest) returns (PreviewLibraryManagementResponse) {
-    option idempotency_level = NO_SIDE_EFFECTS;
-    option (google.api.http) = {get: "/v1/music/management/preview"};
+    option (google.api.http) = {
+      post: "/v1/music/management/preview"
+      body: "*"
+    };
   }
   rpc ApplyLibraryManagement(ApplyLibraryManagementRequest) returns (ApplyLibraryManagementResponse) {
     option (google.api.http) = {

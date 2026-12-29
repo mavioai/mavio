@@ -22,7 +22,7 @@ type PlayEvent struct {
 	// UserID holds the value of the "user_id" field.
 	UserID core.ID `json:"user_id,omitempty"`
 	// ItemID holds the value of the "item_id" field.
-	ItemID core.ID `json:"item_id,omitempty"`
+	ItemID *core.ID `json:"item_id,omitempty"`
 	// AlbumID holds the value of the "album_id" field.
 	AlbumID *core.ID `json:"album_id,omitempty"`
 	// ArtistName holds the value of the "artist_name" field.
@@ -39,6 +39,8 @@ type PlayEvent struct {
 	Source string `json:"source,omitempty"`
 	// Scrobbled holds the value of the "scrobbled" field.
 	Scrobbled bool `json:"scrobbled,omitempty"`
+	// Imported holds the value of the "imported" field.
+	Imported bool `json:"imported,omitempty"`
 	// ExternalKey holds the value of the "external_key" field.
 	ExternalKey string `json:"external_key,omitempty"`
 	// PluginID holds the value of the "plugin_id" field.
@@ -90,11 +92,11 @@ func (*PlayEvent) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case playevent.FieldAlbumID:
+		case playevent.FieldItemID, playevent.FieldAlbumID:
 			values[i] = &sql.NullScanner{S: new(core.ID)}
-		case playevent.FieldID, playevent.FieldUserID, playevent.FieldItemID:
+		case playevent.FieldID, playevent.FieldUserID:
 			values[i] = new(core.ID)
-		case playevent.FieldCompleted, playevent.FieldScrobbled:
+		case playevent.FieldCompleted, playevent.FieldScrobbled, playevent.FieldImported:
 			values[i] = new(sql.NullBool)
 		case playevent.FieldDurationPlayed, playevent.FieldTrackDuration:
 			values[i] = new(sql.NullInt64)
@@ -130,10 +132,11 @@ func (_m *PlayEvent) assignValues(columns []string, values []any) error {
 				_m.UserID = *value
 			}
 		case playevent.FieldItemID:
-			if value, ok := values[i].(*core.ID); !ok {
+			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field item_id", values[i])
-			} else if value != nil {
-				_m.ItemID = *value
+			} else if value.Valid {
+				_m.ItemID = new(core.ID)
+				*_m.ItemID = *value.S.(*core.ID)
 			}
 		case playevent.FieldAlbumID:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
@@ -183,6 +186,12 @@ func (_m *PlayEvent) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field scrobbled", values[i])
 			} else if value.Valid {
 				_m.Scrobbled = value.Bool
+			}
+		case playevent.FieldImported:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field imported", values[i])
+			} else if value.Valid {
+				_m.Imported = value.Bool
 			}
 		case playevent.FieldExternalKey:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -288,8 +297,10 @@ func (_m *PlayEvent) String() string {
 	builder.WriteString("user_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.UserID))
 	builder.WriteString(", ")
-	builder.WriteString("item_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ItemID))
+	if v := _m.ItemID; v != nil {
+		builder.WriteString("item_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	if v := _m.AlbumID; v != nil {
 		builder.WriteString("album_id=")
@@ -316,6 +327,9 @@ func (_m *PlayEvent) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("scrobbled=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Scrobbled))
+	builder.WriteString(", ")
+	builder.WriteString("imported=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Imported))
 	builder.WriteString(", ")
 	builder.WriteString("external_key=")
 	builder.WriteString(_m.ExternalKey)

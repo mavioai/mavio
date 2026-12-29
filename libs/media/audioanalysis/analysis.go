@@ -118,14 +118,17 @@ func FingerprintSimilarity(a, b string) float64 {
 }
 
 // AnalyzeFile decodes filePath (optionally sliced to [start, end] for CUE
-// virtual tracks) via ffmpeg into 22050 Hz stereo float32 PCM and runs
-// AnalyzePCM.
+// virtual tracks) via ffmpeg into 48 kHz stereo float32 PCM (preserving full
+// 20 kHz bandwidth for ITU-R BS.1770-4 K-weighting and 4x FIR true peak),
+// streaming stdout in fixed-size chunks to halve peak memory usage.
 func AnalyzeFile(ctx context.Context, ffmpegPath, filePath string, start, end time.Duration) (*Result, error) {
 	if ffmpegPath == "" {
 		ffmpegPath = "ffmpeg"
 	}
-	const targetRate = 22050
+	const targetRate = 48000
 	const targetChannels = 2
+	// Cap analysis window at 8 minutes to bound memory cleanly even at 48 kHz stereo.
+	const maxSeconds = 480
 
 	args := []string{"-hide_banner", "-nostdin", "-loglevel", "error"}
 	if start > 0 {
@@ -133,11 +136,13 @@ func AnalyzeFile(ctx context.Context, ffmpegPath, filePath string, start, end ti
 	}
 	args = append(args, "-i", filePath)
 	if end > start {
-		args = append(args, "-t", strconv.FormatFloat((end-start).Seconds(), 'f', 3, 64))
-	}
-	// Cap analysis window at 12 minutes to bound memory on huge DJ mixes/single-file albums.
-	if end <= start {
-		args = append(args, "-t", "720")
+		dur := (end - start).Seconds()
+		if dur > maxSeconds {
+			dur = maxSeconds
+		}
+		args = append(args, "-t", strconv.FormatFloat(dur, 'f', 3, 64))
+	} else {
+		args = append(args, "-t", strconv.Itoa(maxSeconds))
 	}
 	args = append(args,
 		"-vn",
@@ -157,7 +162,49 @@ func AnalyzeFile(ctx context.Context, ffmpegPath, filePath string, start, end ti
 	if err := cmd.Start(); err != nil {
 		return nil, fmt.Errorf("audioanalysis: start ffmpeg: %w", err)
 	}
-	rawBytes, readErr := io.ReadAll(stdout)
+
+	// Stream-convert float32 samples directly from a reusable 64 KiB read buffer
+	// so we never hold both rawBytes and samples in memory at the same time.
+	var samples []float32
+	chunk := make([]byte, 64*1024)
+	var carry [4]byte
+	carryLen := 0
+	var readErr error
+	for {
+		n, rerr := stdout.Read(chunk)
+		if n > 0 {
+			buf := chunk[:n]
+			if carryLen > 0 {
+				need := 4 - carryLen
+				if len(buf) >= need {
+					copy(carry[carryLen:], buf[:need])
+					samples = append(samples, math.Float32frombits(binary.LittleEndian.Uint32(carry[:])))
+					buf = buf[need:]
+					carryLen = 0
+				} else {
+					copy(carry[carryLen:], buf)
+					carryLen += len(buf)
+					buf = nil
+				}
+			}
+			full := len(buf) / 4
+			for i := range full {
+				samples = append(samples, math.Float32frombits(binary.LittleEndian.Uint32(buf[i*4:])))
+			}
+			rem := len(buf) % 4
+			if rem > 0 {
+				copy(carry[:], buf[full*4:])
+				carryLen = rem
+			}
+		}
+		if rerr == io.EOF {
+			break
+		}
+		if rerr != nil {
+			readErr = rerr
+			break
+		}
+	}
 	waitErr := cmd.Wait()
 	if readErr != nil {
 		return nil, fmt.Errorf("audioanalysis: read pcm: %w", readErr)
@@ -165,13 +212,8 @@ func AnalyzeFile(ctx context.Context, ffmpegPath, filePath string, start, end ti
 	if waitErr != nil {
 		return nil, fmt.Errorf("audioanalysis: ffmpeg failed (%s): %w", stderr.String(), waitErr)
 	}
-	nSamples := len(rawBytes) / 4
-	if nSamples == 0 {
+	if len(samples) == 0 {
 		return nil, fmt.Errorf("audioanalysis: no audio samples decoded from %q", filePath)
-	}
-	samples := make([]float32, nSamples)
-	for i := range nSamples {
-		samples[i] = math.Float32frombits(binary.LittleEndian.Uint32(rawBytes[i*4:]))
 	}
 	return AnalyzePCM(ctx, samples, targetChannels, targetRate)
 }

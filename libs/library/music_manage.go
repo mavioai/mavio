@@ -3,6 +3,7 @@ package library
 import (
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"path"
 	"path/filepath"
@@ -13,6 +14,11 @@ import (
 
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/metadata"
+)
+
+const (
+	musicManagePlanTTL = 24 * time.Hour
+	musicManageMaxKeep = 32
 )
 
 // TagFieldDiff represents a single tag change in a Library Management plan.
@@ -50,18 +56,20 @@ type musicUndoRecord struct {
 }
 
 type musicUndoEntry struct {
-	ItemID        core.ID
-	Root          string
-	OriginalRel   string
-	CurrentRel    string
-	OriginalPath  string
-	OriginalBytes []byte
+	ItemID       core.ID
+	Root         string
+	OriginalRel  string
+	CurrentRel   string
+	OriginalPath string
+	RevertPatch  *metadata.AudioTagPatch
 }
 
 // MusicManager implements opt-in Picard-style Library Management with strict
-// dry-run preview, atomic guarded tag writing via lofty WASM, and full undo.
+// dry-run preview, atomic guarded tag writing via lofty WASM, and lightweight
+// tag-snapshot undo compatible with both local and rclone storages.
 type MusicManager struct {
-	Store core.Store
+	Store    core.Store
+	Storages *Storages
 
 	mu    sync.Mutex
 	plans map[string]*MusicManagePlan
@@ -117,12 +125,7 @@ func (m *MusicManager) Preview(ctx context.Context, itemIDs []core.ID, writeTags
 			rel:    rel,
 		}
 		if writeTags {
-			osRoot, err := os.OpenRoot(filepath.FromSlash(root))
-			if err != nil {
-				return nil, fmt.Errorf("open library root %q: %w", root, err)
-			}
-			raw, readErr := osRoot.ReadFile(filepath.FromSlash(rel))
-			_ = osRoot.Close()
+			raw, readErr := m.readFileBytes(ctx, root, rel)
 			if readErr != nil {
 				return nil, fmt.Errorf("read %q: %w", it.Path, readErr)
 			}
@@ -147,14 +150,17 @@ func (m *MusicManager) Preview(ctx context.Context, itemIDs []core.ID, writeTags
 	}
 
 	m.mu.Lock()
+	m.pruneLocked(time.Now().UTC())
 	m.plans[plan.ID] = plan
 	m.mu.Unlock()
 	return plan, nil
 }
 
-// Apply executes a previously previewed plan atomically and records an undo ID.
+// Apply executes a previously previewed plan atomically and records a
+// lightweight tag-snapshot undo ID (never keeping full audio bytes in memory).
 func (m *MusicManager) Apply(ctx context.Context, planID string) (undoID string, updated int, err error) {
 	m.mu.Lock()
+	m.pruneLocked(time.Now().UTC())
 	plan, ok := m.plans[planID]
 	if ok {
 		delete(m.plans, planID)
@@ -170,22 +176,21 @@ func (m *MusicManager) Apply(ctx context.Context, planID string) (undoID string,
 	}
 
 	for _, d := range plan.Diffs {
-		osRoot, err := os.OpenRoot(filepath.FromSlash(d.root))
+		origBytes, err := m.readFileBytes(ctx, d.root, d.rel)
 		if err != nil {
-			return "", updated, fmt.Errorf("open root %q: %w", d.root, err)
-		}
-		origBytes, err := osRoot.ReadFile(filepath.FromSlash(d.rel))
-		if err != nil {
-			_ = osRoot.Close()
 			return "", updated, fmt.Errorf("read original %q: %w", d.Path, err)
 		}
 
+		var revertPatch *metadata.AudioTagPatch
 		curRel := d.rel
 		outBytes := origBytes
 		if plan.WriteTags && len(d.TagDiffs) > 0 {
+			if curTags, terr := metadata.ReadAudioTags(ctx, path.Base(d.rel), origBytes); terr == nil && curTags != nil {
+				rp := revertTagPatch(curTags, d.patch)
+				revertPatch = &rp
+			}
 			outBytes, err = metadata.WriteAudioTags(ctx, path.Base(d.rel), origBytes, d.patch)
 			if err != nil {
-				_ = osRoot.Close()
 				return "", updated, fmt.Errorf("write tags %q: %w", d.Path, err)
 			}
 		}
@@ -195,12 +200,11 @@ func (m *MusicManager) Apply(ctx context.Context, planID string) (undoID string,
 			targetRel = d.newRel
 		}
 
-		if err := writeAtomicInRoot(osRoot, targetRel, outBytes); err != nil {
-			_ = osRoot.Close()
+		if err := m.writeFileBytes(ctx, d.root, targetRel, outBytes); err != nil {
 			return "", updated, fmt.Errorf("atomic write %q: %w", targetRel, err)
 		}
 		if targetRel != d.rel {
-			_ = osRoot.Remove(filepath.FromSlash(d.rel))
+			_ = m.removeFile(ctx, d.root, d.rel)
 			curRel = targetRel
 			// Update item & media source path in store.
 			if it, err := m.Store.Items().Get(ctx, d.ItemID); err == nil {
@@ -212,28 +216,30 @@ func (m *MusicManager) Apply(ctx context.Context, planID string) (undoID string,
 				}
 			}
 		}
-		_ = osRoot.Close()
 
 		undo.Entries = append(undo.Entries, musicUndoEntry{
-			ItemID:        d.ItemID,
-			Root:          d.root,
-			OriginalRel:   d.rel,
-			CurrentRel:    curRel,
-			OriginalPath:  d.Path,
-			OriginalBytes: origBytes,
+			ItemID:       d.ItemID,
+			Root:         d.root,
+			OriginalRel:  d.rel,
+			CurrentRel:   curRel,
+			OriginalPath: d.Path,
+			RevertPatch:  revertPatch,
 		})
 		updated++
 	}
 
 	m.mu.Lock()
+	m.pruneLocked(time.Now().UTC())
 	m.undos[undo.ID] = undo
 	m.mu.Unlock()
 	return undo.ID, updated, nil
 }
 
-// Undo restores files and DB paths modified by an earlier Apply call.
+// Undo restores tags and file paths modified by an earlier Apply call using
+// lightweight metadata snapshots (supporting both local and rclone storages).
 func (m *MusicManager) Undo(ctx context.Context, undoID string) (int, error) {
 	m.mu.Lock()
+	m.pruneLocked(time.Now().UTC())
 	rec, ok := m.undos[undoID]
 	if ok {
 		delete(m.undos, undoID)
@@ -244,16 +250,21 @@ func (m *MusicManager) Undo(ctx context.Context, undoID string) (int, error) {
 	}
 	restored := 0
 	for _, e := range rec.Entries {
-		osRoot, err := os.OpenRoot(filepath.FromSlash(e.Root))
+		curBytes, err := m.readFileBytes(ctx, e.Root, e.CurrentRel)
 		if err != nil {
 			return restored, err
 		}
-		if err := writeAtomicInRoot(osRoot, e.OriginalRel, e.OriginalBytes); err != nil {
-			_ = osRoot.Close()
+		outBytes := curBytes
+		if e.RevertPatch != nil {
+			if reverted, werr := metadata.WriteAudioTags(ctx, path.Base(e.CurrentRel), curBytes, *e.RevertPatch); werr == nil {
+				outBytes = reverted
+			}
+		}
+		if err := m.writeFileBytes(ctx, e.Root, e.OriginalRel, outBytes); err != nil {
 			return restored, err
 		}
 		if e.CurrentRel != e.OriginalRel {
-			_ = osRoot.Remove(filepath.FromSlash(e.CurrentRel))
+			_ = m.removeFile(ctx, e.Root, e.CurrentRel)
 			if it, err := m.Store.Items().Get(ctx, e.ItemID); err == nil {
 				it.Path = e.OriginalPath
 				_ = m.Store.Items().Upsert(ctx, it)
@@ -263,10 +274,147 @@ func (m *MusicManager) Undo(ctx context.Context, undoID string) (int, error) {
 				}
 			}
 		}
-		_ = osRoot.Close()
 		restored++
 	}
 	return restored, nil
+}
+
+func (m *MusicManager) pruneLocked(now time.Time) {
+	for id, pl := range m.plans {
+		if now.Sub(pl.CreatedAt) > musicManagePlanTTL {
+			delete(m.plans, id)
+		}
+	}
+	for id, u := range m.undos {
+		if now.Sub(u.CreatedAt) > musicManagePlanTTL {
+			delete(m.undos, id)
+		}
+	}
+	for len(m.plans) > musicManageMaxKeep {
+		var oldestID string
+		var oldest time.Time
+		for id, pl := range m.plans {
+			if oldestID == "" || pl.CreatedAt.Before(oldest) {
+				oldestID, oldest = id, pl.CreatedAt
+			}
+		}
+		delete(m.plans, oldestID)
+	}
+	for len(m.undos) > musicManageMaxKeep {
+		var oldestID string
+		var oldest time.Time
+		for id, u := range m.undos {
+			if oldestID == "" || u.CreatedAt.Before(oldest) {
+				oldestID, oldest = id, u.CreatedAt
+			}
+		}
+		delete(m.undos, oldestID)
+	}
+}
+
+func (m *MusicManager) readFileBytes(ctx context.Context, root, rel string) ([]byte, error) {
+	if m.Storages != nil {
+		st, err := m.Storages.Open(ctx, root)
+		if err != nil {
+			return nil, err
+		}
+		defer st.Close()
+		rc, err := st.Open(ctx, rel)
+		if err != nil {
+			return nil, err
+		}
+		defer rc.Close()
+		return io.ReadAll(rc)
+	}
+	osRoot, err := os.OpenRoot(filepath.FromSlash(root))
+	if err != nil {
+		return nil, fmt.Errorf("open library root %q: %w", root, err)
+	}
+	defer osRoot.Close()
+	return osRoot.ReadFile(filepath.FromSlash(rel))
+}
+
+func (m *MusicManager) writeFileBytes(ctx context.Context, root, rel string, data []byte) error {
+	if m.Storages != nil {
+		st, err := m.Storages.Open(ctx, root)
+		if err != nil {
+			return err
+		}
+		defer st.Close()
+		if dir := path.Dir(rel); dir != "." && dir != "" {
+			if err := st.MkdirAll(ctx, dir); err != nil {
+				return err
+			}
+		}
+		return st.WriteFile(ctx, rel, data)
+	}
+	osRoot, err := os.OpenRoot(filepath.FromSlash(root))
+	if err != nil {
+		return err
+	}
+	defer osRoot.Close()
+	return writeAtomicInRoot(osRoot, rel, data)
+}
+
+func (m *MusicManager) removeFile(ctx context.Context, root, rel string) error {
+	if m.Storages != nil {
+		st, err := m.Storages.Open(ctx, root)
+		if err != nil {
+			return err
+		}
+		defer st.Close()
+		return st.Remove(ctx, rel)
+	}
+	osRoot, err := os.OpenRoot(filepath.FromSlash(root))
+	if err != nil {
+		return err
+	}
+	defer osRoot.Close()
+	return osRoot.Remove(filepath.FromSlash(rel))
+}
+
+func revertTagPatch(orig *metadata.AudioTags, applied metadata.AudioTagPatch) metadata.AudioTagPatch {
+	var rev metadata.AudioTagPatch
+	if applied.Title != nil {
+		v := orig.Title
+		rev.Title = &v
+	}
+	if applied.Artist != nil {
+		v := orig.Artist
+		rev.Artist = &v
+	}
+	if applied.Album != nil {
+		v := orig.Album
+		rev.Album = &v
+	}
+	if applied.AlbumArtist != nil {
+		v := orig.AlbumArtist
+		rev.AlbumArtist = &v
+	}
+	if applied.Genre != nil {
+		v := ""
+		if len(orig.Genres) > 0 {
+			v = orig.Genres[0]
+		}
+		rev.Genre = &v
+	}
+	if applied.TrackNumber != nil {
+		v := uint32(max(orig.TrackNumber, 0))
+		rev.TrackNumber = &v
+	}
+	if applied.DiscNumber != nil {
+		v := uint32(max(orig.DiscNumber, 0))
+		rev.DiscNumber = &v
+	}
+	if applied.Year != nil {
+		v := uint32(max(orig.Year, 0))
+		rev.Year = &v
+	}
+	if applied.ISRC != nil {
+		v := orig.ISRC
+		rev.ISRC = &v
+	}
+	return rev
 }
 
 func writeAtomicInRoot(root *os.Root, rel string, data []byte) error {

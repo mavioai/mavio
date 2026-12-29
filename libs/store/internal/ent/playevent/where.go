@@ -108,6 +108,11 @@ func Scrobbled(v bool) predicate.PlayEvent {
 	return predicate.PlayEvent(sql.FieldEQ(FieldScrobbled, v))
 }
 
+// Imported applies equality check predicate on the "imported" field. It's identical to ImportedEQ.
+func Imported(v bool) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldImported, v))
+}
+
 // ExternalKey applies equality check predicate on the "external_key" field. It's identical to ExternalKeyEQ.
 func ExternalKey(v string) predicate.PlayEvent {
 	return predicate.PlayEvent(sql.FieldEQ(FieldExternalKey, v))
@@ -216,6 +221,16 @@ func ItemIDLT(v core.ID) predicate.PlayEvent {
 // ItemIDLTE applies the LTE predicate on the "item_id" field.
 func ItemIDLTE(v core.ID) predicate.PlayEvent {
 	return predicate.PlayEvent(sql.FieldLTE(FieldItemID, v))
+}
+
+// ItemIDIsNil applies the IsNil predicate on the "item_id" field.
+func ItemIDIsNil() predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldIsNull(FieldItemID))
+}
+
+// ItemIDNotNil applies the NotNil predicate on the "item_id" field.
+func ItemIDNotNil() predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNotNull(FieldItemID))
 }
 
 // AlbumIDEQ applies the EQ predicate on the "album_id" field.
@@ -564,6 +579,16 @@ func ScrobbledEQ(v bool) predicate.PlayEvent {
 // ScrobbledNEQ applies the NEQ predicate on the "scrobbled" field.
 func ScrobbledNEQ(v bool) predicate.PlayEvent {
 	return predicate.PlayEvent(sql.FieldNEQ(FieldScrobbled, v))
+}
+
+// ImportedEQ applies the EQ predicate on the "imported" field.
+func ImportedEQ(v bool) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldImported, v))
+}
+
+// ImportedNEQ applies the NEQ predicate on the "imported" field.
+func ImportedNEQ(v bool) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNEQ(FieldImported, v))
 }
 
 // ExternalKeyEQ applies the EQ predicate on the "external_key" field.

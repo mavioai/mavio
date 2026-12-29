@@ -35,6 +35,8 @@ const (
 	FieldSource = "source"
 	// FieldScrobbled holds the string denoting the scrobbled field in the database.
 	FieldScrobbled = "scrobbled"
+	// FieldImported holds the string denoting the imported field in the database.
+	FieldImported = "imported"
 	// FieldExternalKey holds the string denoting the external_key field in the database.
 	FieldExternalKey = "external_key"
 	// FieldPluginID holds the string denoting the plugin_id field in the database.
@@ -81,6 +83,7 @@ var Columns = []string{
 	FieldCompleted,
 	FieldSource,
 	FieldScrobbled,
+	FieldImported,
 	FieldExternalKey,
 	FieldPluginID,
 	FieldPluginName,
@@ -118,6 +121,8 @@ var (
 	DefaultSource string
 	// DefaultScrobbled holds the default value on creation for the "scrobbled" field.
 	DefaultScrobbled bool
+	// DefaultImported holds the default value on creation for the "imported" field.
+	DefaultImported bool
 	// DefaultExternalKey holds the default value on creation for the "external_key" field.
 	DefaultExternalKey string
 	// DefaultPluginID holds the default value on creation for the "plugin_id" field.
@@ -198,6 +203,11 @@ func BySource(opts ...sql.OrderTermOption) OrderOption {
 // ByScrobbled orders the results by the scrobbled field.
 func ByScrobbled(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldScrobbled, opts...).ToFunc()
+}
+
+// ByImported orders the results by the imported field.
+func ByImported(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldImported, opts...).ToFunc()
 }
 
 // ByExternalKey orders the results by the external_key field.

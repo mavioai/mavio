@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -12,10 +14,40 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/apps/server/internal/music"
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/media/probe"
+	"github.com/mavioai/mavio/libs/metadata"
 	musicv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1"
 )
+
+func canAccessMusicLibrary(u *core.User, libID core.ID) bool {
+	if u == nil {
+		return false
+	}
+	if u.IsAdmin() {
+		return true
+	}
+	access := u.EffectiveAccess()
+	if access.Libraries == nil {
+		return true
+	}
+	return slices.Contains(access.Libraries, libID)
+}
+
+func canArchiveToLibrary(u *core.User, libID core.ID) bool {
+	if u == nil || u.Disabled {
+		return false
+	}
+	if u.Kind == core.UserManaged || u.Restriction != core.RestrictionNone {
+		return false
+	}
+	if !canAccessMusicLibrary(u, libID) {
+		return false
+	}
+	return u.IsAdmin() || u.Policy.Requests.AutoApproveMovies || u.Policy.Requests.AutoApproveSeries || u.Policy.Requests.Movies || u.Policy.Requests.Series
+}
 
 // JobMusicArchive is the background job kind queued by ArchiveOnlineMusic.
 const JobMusicArchive = music.JobArchive
@@ -40,6 +72,7 @@ func (s *MusicDiscoverService) ArchiveOnlineMusic(ctx context.Context, req *musi
 		}
 	}
 	var targetLib *core.Library
+	var matchedWant bool
 	libs, err := s.store.Libraries().List(ctx)
 	if err != nil {
 		return nil, connectError(ctx, err)
@@ -49,14 +82,27 @@ func (s *MusicDiscoverService) ArchiveOnlineMusic(ctx context.Context, req *musi
 			continue
 		}
 		if wantLibID != "" && libs[i].ID.String() == wantLibID {
+			matchedWant = true
+			if !canArchiveToLibrary(&p.User, libs[i].ID) {
+				return nil, connect.NewError(connect.CodePermissionDenied, "not permitted to archive into this music library")
+			}
 			targetLib = &libs[i]
 			break
 		}
-		if targetLib == nil {
+		if targetLib == nil && canArchiveToLibrary(&p.User, libs[i].ID) {
 			targetLib = &libs[i]
 		}
 	}
+	if wantLibID != "" && !matchedWant {
+		return nil, connect.NewError(connect.CodeNotFound, "requested music library not found")
+	}
 	if targetLib == nil {
+		// Distinguish "no music libraries exist" from "user lacks permission".
+		for i := range libs {
+			if libs[i].Kind == core.LibraryMusic {
+				return nil, connect.NewError(connect.CodePermissionDenied, "not permitted to archive into music libraries")
+			}
+		}
 		return musicv1.ArchiveOnlineMusicResponse_builder{
 			QueuedCount:       proto.Int32(0),
 			AlreadyLocalCount: proto.Int32(0),
@@ -157,6 +203,7 @@ func (s *MusicDiscoverService) ArchiveOnlineMusic(ctx context.Context, req *musi
 			trackNum = i + 1
 		}
 		payload, _ := json.Marshal(music.ArchivePayload{
+			UserID:        p.User.ID.String(),
 			ItemID:        itemID.String(),
 			LibraryID:     targetLib.ID.String(),
 			ArchiveKind:   archiveKind,
@@ -204,9 +251,22 @@ func (s *MusicDiscoverService) ArchiveOnlineMusic(ctx context.Context, req *musi
 }
 
 // RunArchiveJob executes a queued music.archive background job via the domain
-// music.Archiver (reusing stream cache, embedding lofty tags, writing .lrc
-// sidecars, supporting local + rclone storage, and queuing media.probe).
+// music.Archiver (reusing stream cache, verifying duration, embedding lofty
+// tags, writing .lrc and cover sidecars, supporting local + rclone storage,
+// and queuing media.probe).
 func (s *MusicDiscoverService) RunArchiveJob(ctx context.Context, job core.Job) error {
+	var payload music.ArchivePayload
+	if json.Unmarshal(job.Payload, &payload) == nil && payload.UserID != "" {
+		if uid, err := core.ParseID(payload.UserID); err == nil && !uid.IsZero() {
+			u := core.User{ID: uid}
+			if s.store != nil {
+				if loaded, uerr := s.store.Users().Get(ctx, uid); uerr == nil {
+					u = loaded
+				}
+			}
+			ctx = auth.WithPrincipal(ctx, auth.Principal{User: u})
+		}
+	}
 	arch := &music.Archiver{
 		Store:         s.store,
 		Storages:      s.storages,
@@ -217,9 +277,36 @@ func (s *MusicDiscoverService) RunArchiveJob(ctx context.Context, job core.Job) 
 		WithPluginCtx: withStreamPlugin,
 		StreamHeaders: s.headersForStreamURL,
 		LookupLyrics:  s.lookupArchiveLyricsLRC,
+		ProbeDuration: probeAudioBytesDuration,
 		WakeProbe:     s.wakeProbe,
 	}
 	return arch.Run(ctx, job)
+}
+
+func probeAudioBytesDuration(ctx context.Context, ext string, data []byte) (time.Duration, bool) {
+	if tags, err := metadata.ReadAudioTags(ctx, "track"+ext, data); err == nil && tags.DurationMS > 0 {
+		return time.Duration(tags.DurationMS) * time.Millisecond, true
+	}
+	tmp, err := os.CreateTemp("", "mavio-archive-probe-*"+ext)
+	if err != nil {
+		return 0, false
+	}
+	name := tmp.Name()
+	defer os.Remove(name)
+	if _, err := tmp.Write(data); err != nil {
+		_ = tmp.Close()
+		return 0, false
+	}
+	if err := tmp.Close(); err != nil {
+		return 0, false
+	}
+	pctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	res, err := (&probe.Prober{FFprobe: "ffprobe"}).Probe(pctx, probe.Request{Path: name, Audio: true})
+	if err != nil || res.Source.Duration <= 0 {
+		return 0, false
+	}
+	return res.Source.Duration, true
 }
 
 func (s *MusicDiscoverService) lookupArchivedCache(pluginID, extKey, extID string) (string, string, bool) {
@@ -291,7 +378,39 @@ func (s *MusicDiscoverService) lookupArchiveLyricsLRC(ctx context.Context, plugi
 			min := ms / 60000
 			sec := (ms % 60000) / 1000
 			cs := (ms % 1000) / 10
-			fmt.Fprintf(&b, "[%02d:%02d.%02d]%s\n", min, sec, cs, txt)
+			if cues := ln.GetCues(); len(cues) > 0 {
+				// Emit standard Enhanced LRC (<mm:ss.xx>word) so word-level karaoke timing survives archival.
+				runes := []rune(txt)
+				fmt.Fprintf(&b, "[%02d:%02d.%02d]", min, sec, cs)
+				cursor := 0
+				for _, cue := range cues {
+					pos := max(int(cue.GetPosition()), cursor)
+					end := int(cue.GetEndPosition())
+					if pos > len(runes) {
+						break
+					}
+					if end <= pos || end > len(runes) {
+						end = len(runes)
+					}
+					if pos > cursor {
+						b.WriteString(string(runes[cursor:pos]))
+					}
+					seg := string(runes[pos:end])
+					if cue.GetStart() != nil {
+						wms := max(cue.GetStart().AsDuration().Milliseconds(), 0)
+						fmt.Fprintf(&b, "<%02d:%02d.%02d>%s", wms/60000, (wms%60000)/1000, (wms%1000)/10, seg)
+					} else {
+						b.WriteString(seg)
+					}
+					cursor = end
+				}
+				if cursor < len(runes) {
+					b.WriteString(string(runes[cursor:]))
+				}
+				b.WriteByte('\n')
+			} else {
+				fmt.Fprintf(&b, "[%02d:%02d.%02d]%s\n", min, sec, cs, txt)
+			}
 			if tr := strings.TrimSpace(ln.GetTranslation()); tr != "" && tr != "//" {
 				fmt.Fprintf(&b, "[%02d:%02d.%02d]%s\n", min, sec, cs, tr)
 			}
@@ -304,9 +423,10 @@ func (s *MusicDiscoverService) lookupArchiveLyricsLRC(ctx context.Context, plugi
 }
 
 // ListArchiveJobs returns recent music.archive background jobs for UI progress
-// display and retry controls.
+// display and retry controls. Non-administrators only see their own jobs.
 func (s *MusicDiscoverService) ListArchiveJobs(ctx context.Context, req *musicv1.ListArchiveJobsRequest) (*musicv1.ListArchiveJobsResponse, error) {
-	if _, err := principal(ctx); err != nil {
+	p, err := principal(ctx)
+	if err != nil {
 		return nil, err
 	}
 	if s.store == nil {
@@ -316,23 +436,38 @@ func (s *MusicDiscoverService) ListArchiveJobs(ctx context.Context, req *musicv1
 	if limit <= 0 || limit > 100 {
 		limit = 30
 	}
+	queryLimit := limit
+	if !p.User.IsAdmin() {
+		queryLimit = min(limit*4, 200)
+	}
 	page, err := s.store.Jobs().List(ctx, core.JobQuery{
 		Kinds: []string{JobMusicArchive},
-		Limit: limit,
+		Limit: queryLimit,
 	})
 	if err != nil {
 		return nil, connectError(ctx, err)
 	}
-	out := make([]*musicv1.ArchiveJobStatus, 0, len(page.Items))
+	uidStr := p.User.ID.String()
+	out := make([]*musicv1.ArchiveJobStatus, 0, min(len(page.Items), limit))
 	for _, j := range page.Items {
+		if !p.User.IsAdmin() {
+			var pl music.ArchivePayload
+			if json.Unmarshal(j.Payload, &pl) != nil || pl.UserID != uidStr {
+				continue
+			}
+		}
 		out = append(out, archiveJobToProto(j))
+		if len(out) >= limit {
+			break
+		}
 	}
 	return musicv1.ListArchiveJobsResponse_builder{Jobs: out}.Build(), nil
 }
 
 // RetryArchiveJob re-queues a failed music.archive job immediately.
 func (s *MusicDiscoverService) RetryArchiveJob(ctx context.Context, req *musicv1.RetryArchiveJobRequest) (*musicv1.RetryArchiveJobResponse, error) {
-	if _, err := principal(ctx); err != nil {
+	p, err := principal(ctx)
+	if err != nil {
 		return nil, err
 	}
 	if s.store == nil {
@@ -350,6 +485,12 @@ func (s *MusicDiscoverService) RetryArchiveJob(ctx context.Context, req *musicv1
 		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound.Error()).WithCause(core.ErrNotFound)
 	}
 	orig := page.Items[0]
+	if !p.User.IsAdmin() {
+		var pl music.ArchivePayload
+		if json.Unmarshal(orig.Payload, &pl) != nil || pl.UserID != p.User.ID.String() {
+			return nil, connect.NewError(connect.CodePermissionDenied, "cannot retry another user's archive job")
+		}
+	}
 	now := time.Now().UTC()
 	next := core.Job{
 		ID:          core.NewID(),

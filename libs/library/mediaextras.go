@@ -484,7 +484,10 @@ func (j *Jobs) loudness(ctx context.Context, job core.Job) ([]core.Job, error) {
 		}
 		it.Loudness = &lufs
 		if fullAnalysis != nil {
-			if fullAnalysis.Fingerprint != "" {
+			// Never overwrite an existing AcoustID/Chromaprint fingerprint from
+			// embedded audio tags with the internal chroma similarity hash;
+			// the chroma hash stays stored on AudioAnalysis.Fingerprint.
+			if fullAnalysis.Fingerprint != "" && it.AudioFingerprint == "" {
 				it.AudioFingerprint = fullAnalysis.Fingerprint
 			}
 			if err := tx.AudioAnalyses().Put(ctx, fullAnalysis); err != nil {

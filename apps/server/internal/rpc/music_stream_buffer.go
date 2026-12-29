@@ -39,11 +39,12 @@ const (
 )
 
 type cachedMusicMeta struct {
-	ContentType string `json:"content_type"`
-	Size        int64  `json:"size"`
-	SourceName  string `json:"source_name,omitempty"`
-	Quality     string `json:"quality,omitempty"`
-	BitrateKbps int32  `json:"bitrate_kbps,omitempty"`
+	ContentType    string `json:"content_type"`
+	Size           int64  `json:"size"`
+	SourceName     string `json:"source_name,omitempty"`
+	Quality        string `json:"quality,omitempty"`
+	BitrateKbps    int32  `json:"bitrate_kbps,omitempty"`
+	MinCommitBytes int64  `json:"-"`
 }
 
 // musicStreamCache persists fully downloaded online music tracks in a bounded
@@ -562,7 +563,8 @@ func (b *musicStreamBuffer) run(ctx context.Context) {
 	readers := b.readers
 	b.mu.Unlock()
 
-	if complete && b.cache != nil && b.cacheKey != "" && partPath != "" {
+	allowCommit := meta.MinCommitBytes <= 0 || meta.Size >= meta.MinCommitBytes
+	if complete && allowCommit && b.cache != nil && b.cacheKey != "" && partPath != "" {
 		// If no reader currently holds the fd, close -> rename -> reopen
 		// cleanly (required on Windows, harmless on Unix).
 		if readers == 0 {

@@ -42819,43 +42819,22 @@
       }
     },
     "/v1/music/management/preview": {
-      "get": {
+      "post": {
         "tags": [
           "MusicLibraryService"
         ],
         "summary": "PreviewLibraryManagement",
         "operationId": "mavio.music.v1.MusicLibraryService.PreviewLibraryManagement",
-        "parameters": [
-          {
-            "name": "itemIds",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "title": "item_ids",
-              "minItems": 1
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.music.v1.PreviewLibraryManagementRequest"
+              }
             }
           },
-          {
-            "name": "writeTags",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "title": "write_tags"
-            }
-          },
-          {
-            "name": "organizeFiles",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "title": "organize_files"
-            }
-          }
-        ],
+          "required": true
+        },
         "responses": {
           "default": {
             "description": "An unexpected error response.",

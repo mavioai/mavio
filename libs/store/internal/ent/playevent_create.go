@@ -37,6 +37,14 @@ func (_c *PlayEventCreate) SetItemID(v core.ID) *PlayEventCreate {
 	return _c
 }
 
+// SetNillableItemID sets the "item_id" field if the given value is not nil.
+func (_c *PlayEventCreate) SetNillableItemID(v *core.ID) *PlayEventCreate {
+	if v != nil {
+		_c.SetItemID(*v)
+	}
+	return _c
+}
+
 // SetAlbumID sets the "album_id" field.
 func (_c *PlayEventCreate) SetAlbumID(v core.ID) *PlayEventCreate {
 	_c.mutation.SetAlbumID(v)
@@ -145,6 +153,20 @@ func (_c *PlayEventCreate) SetScrobbled(v bool) *PlayEventCreate {
 func (_c *PlayEventCreate) SetNillableScrobbled(v *bool) *PlayEventCreate {
 	if v != nil {
 		_c.SetScrobbled(*v)
+	}
+	return _c
+}
+
+// SetImported sets the "imported" field.
+func (_c *PlayEventCreate) SetImported(v bool) *PlayEventCreate {
+	_c.mutation.SetImported(v)
+	return _c
+}
+
+// SetNillableImported sets the "imported" field if the given value is not nil.
+func (_c *PlayEventCreate) SetNillableImported(v *bool) *PlayEventCreate {
+	if v != nil {
+		_c.SetImported(*v)
 	}
 	return _c
 }
@@ -371,6 +393,10 @@ func (_c *PlayEventCreate) defaults() {
 		v := playevent.DefaultScrobbled
 		_c.mutation.SetScrobbled(v)
 	}
+	if _, ok := _c.mutation.Imported(); !ok {
+		v := playevent.DefaultImported
+		_c.mutation.SetImported(v)
+	}
 	if _, ok := _c.mutation.ExternalKey(); !ok {
 		v := playevent.DefaultExternalKey
 		_c.mutation.SetExternalKey(v)
@@ -422,9 +448,6 @@ func (_c *PlayEventCreate) check() error {
 	if _, ok := _c.mutation.UserID(); !ok {
 		return &ValidationError{Name: "user_id", err: errors.New(`ent: missing required field "PlayEvent.user_id"`)}
 	}
-	if _, ok := _c.mutation.ItemID(); !ok {
-		return &ValidationError{Name: "item_id", err: errors.New(`ent: missing required field "PlayEvent.item_id"`)}
-	}
 	if _, ok := _c.mutation.ArtistName(); !ok {
 		return &ValidationError{Name: "artist_name", err: errors.New(`ent: missing required field "PlayEvent.artist_name"`)}
 	}
@@ -445,6 +468,9 @@ func (_c *PlayEventCreate) check() error {
 	}
 	if _, ok := _c.mutation.Scrobbled(); !ok {
 		return &ValidationError{Name: "scrobbled", err: errors.New(`ent: missing required field "PlayEvent.scrobbled"`)}
+	}
+	if _, ok := _c.mutation.Imported(); !ok {
+		return &ValidationError{Name: "imported", err: errors.New(`ent: missing required field "PlayEvent.imported"`)}
 	}
 	if _, ok := _c.mutation.ExternalKey(); !ok {
 		return &ValidationError{Name: "external_key", err: errors.New(`ent: missing required field "PlayEvent.external_key"`)}
@@ -517,7 +543,7 @@ func (_c *PlayEventCreate) createSpec() (*PlayEvent, *sqlgraph.CreateSpec) {
 	}
 	if value, ok := _c.mutation.ItemID(); ok {
 		_spec.SetField(playevent.FieldItemID, field.TypeUUID, value)
-		_node.ItemID = value
+		_node.ItemID = &value
 	}
 	if value, ok := _c.mutation.AlbumID(); ok {
 		_spec.SetField(playevent.FieldAlbumID, field.TypeUUID, value)
@@ -550,6 +576,10 @@ func (_c *PlayEventCreate) createSpec() (*PlayEvent, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Scrobbled(); ok {
 		_spec.SetField(playevent.FieldScrobbled, field.TypeBool, value)
 		_node.Scrobbled = value
+	}
+	if value, ok := _c.mutation.Imported(); ok {
+		_spec.SetField(playevent.FieldImported, field.TypeBool, value)
+		_node.Imported = value
 	}
 	if value, ok := _c.mutation.ExternalKey(); ok {
 		_spec.SetField(playevent.FieldExternalKey, field.TypeString, value)
@@ -684,6 +714,12 @@ func (u *PlayEventUpsert) UpdateItemID() *PlayEventUpsert {
 	return u
 }
 
+// ClearItemID clears the value of the "item_id" field.
+func (u *PlayEventUpsert) ClearItemID() *PlayEventUpsert {
+	u.SetNull(playevent.FieldItemID)
+	return u
+}
+
 // SetAlbumID sets the "album_id" field.
 func (u *PlayEventUpsert) SetAlbumID(v core.ID) *PlayEventUpsert {
 	u.Set(playevent.FieldAlbumID, v)
@@ -795,6 +831,18 @@ func (u *PlayEventUpsert) SetScrobbled(v bool) *PlayEventUpsert {
 // UpdateScrobbled sets the "scrobbled" field to the value that was provided on create.
 func (u *PlayEventUpsert) UpdateScrobbled() *PlayEventUpsert {
 	u.SetExcluded(playevent.FieldScrobbled)
+	return u
+}
+
+// SetImported sets the "imported" field.
+func (u *PlayEventUpsert) SetImported(v bool) *PlayEventUpsert {
+	u.Set(playevent.FieldImported, v)
+	return u
+}
+
+// UpdateImported sets the "imported" field to the value that was provided on create.
+func (u *PlayEventUpsert) UpdateImported() *PlayEventUpsert {
+	u.SetExcluded(playevent.FieldImported)
 	return u
 }
 
@@ -994,6 +1042,13 @@ func (u *PlayEventUpsertOne) UpdateItemID() *PlayEventUpsertOne {
 	})
 }
 
+// ClearItemID clears the value of the "item_id" field.
+func (u *PlayEventUpsertOne) ClearItemID() *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.ClearItemID()
+	})
+}
+
 // SetAlbumID sets the "album_id" field.
 func (u *PlayEventUpsertOne) SetAlbumID(v core.ID) *PlayEventUpsertOne {
 	return u.Update(func(s *PlayEventUpsert) {
@@ -1124,6 +1179,20 @@ func (u *PlayEventUpsertOne) SetScrobbled(v bool) *PlayEventUpsertOne {
 func (u *PlayEventUpsertOne) UpdateScrobbled() *PlayEventUpsertOne {
 	return u.Update(func(s *PlayEventUpsert) {
 		s.UpdateScrobbled()
+	})
+}
+
+// SetImported sets the "imported" field.
+func (u *PlayEventUpsertOne) SetImported(v bool) *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetImported(v)
+	})
+}
+
+// UpdateImported sets the "imported" field to the value that was provided on create.
+func (u *PlayEventUpsertOne) UpdateImported() *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateImported()
 	})
 }
 
@@ -1510,6 +1579,13 @@ func (u *PlayEventUpsertBulk) UpdateItemID() *PlayEventUpsertBulk {
 	})
 }
 
+// ClearItemID clears the value of the "item_id" field.
+func (u *PlayEventUpsertBulk) ClearItemID() *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.ClearItemID()
+	})
+}
+
 // SetAlbumID sets the "album_id" field.
 func (u *PlayEventUpsertBulk) SetAlbumID(v core.ID) *PlayEventUpsertBulk {
 	return u.Update(func(s *PlayEventUpsert) {
@@ -1640,6 +1716,20 @@ func (u *PlayEventUpsertBulk) SetScrobbled(v bool) *PlayEventUpsertBulk {
 func (u *PlayEventUpsertBulk) UpdateScrobbled() *PlayEventUpsertBulk {
 	return u.Update(func(s *PlayEventUpsert) {
 		s.UpdateScrobbled()
+	})
+}
+
+// SetImported sets the "imported" field.
+func (u *PlayEventUpsertBulk) SetImported(v bool) *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetImported(v)
+	})
+}
+
+// UpdateImported sets the "imported" field to the value that was provided on create.
+func (u *PlayEventUpsertBulk) UpdateImported() *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateImported()
 	})
 }
 

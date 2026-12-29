@@ -21,7 +21,24 @@ export interface LoadTrackOptions {
   cueEndSec?: number;
   startAtSec?: number;
   crossfadeSec?: number;
+  /** Smart fade-in timestamp (seconds) from AudioAnalysis.FadeIn. */
+  fadeInSec?: number;
+  /** Smart fade-out timestamp (seconds) from AudioAnalysis.FadeOut. */
+  fadeOutSec?: number;
   autoplay?: boolean;
+}
+
+function isCorsSafeAudioUrl(raw: string): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    const u = new URL(raw, window.location.href);
+    if (u.origin === window.location.origin) return true;
+    // Mavio server /music/stream/ and /media/ endpoints emit Access-Control-Allow-Origin: *.
+    if (u.pathname.startsWith("/music/stream/") || u.pathname.startsWith("/media/")) return true;
+    return false;
+  } catch {
+    return false;
+  }
 }
 
 export interface EngineCallbacks {
@@ -38,7 +55,9 @@ interface Deck {
   gain?: GainNode;
   cueStartSec: number;
   cueEndSec: number;
+  fadeOutSec: number;
   loudnessLufs?: number;
+  preloadedUrl?: string;
   /** Generation token matching MusicAudioEngine.loadGen when this deck owns the active track. */
   gen: number;
   /** Last reported relative position (seconds) to detect active playback progress. */
@@ -60,6 +79,7 @@ export class MusicAudioEngine {
   private muted = false;
   private loudnessEnabled = true;
   private loopEnabled = false;
+  private smartCrossfadeSec = 0;
   private callbacks: EngineCallbacks;
   private endedGuard = false;
   private buffering = false;
@@ -147,7 +167,26 @@ export class MusicAudioEngine {
       }
       deck.lastPosSec = relPos;
       this.callbacks.onTimeUpdate(relPos * 1000, rawDur * 1000);
-    }, 100);
+
+      // Early transition trigger for smart crossfade / gapless preloaded handoff:
+      // fire before HTMLAudioElement's `ended` event so there is no 40-150ms silent gap.
+      if (!this.loopEnabled && !this.endedGuard && rawDur > 5) {
+        const standby = this.decks[idx === 0 ? 1 : 0]!;
+        const hasStandbyReady = !!standby.preloadedUrl && standby.el.readyState >= 2;
+        let triggerAt = rawDur;
+        if (deck.fadeOutSec > 1 && deck.fadeOutSec < rawDur - 0.1) {
+          triggerAt = deck.fadeOutSec;
+        } else if (this.smartCrossfadeSec > 0.25 && rawDur > this.smartCrossfadeSec + 2) {
+          triggerAt = rawDur - this.smartCrossfadeSec;
+        } else if (hasStandbyReady) {
+          triggerAt = rawDur - 0.12;
+        }
+        if (triggerAt < rawDur && relPos >= triggerAt) {
+          this.endedGuard = true;
+          this.callbacks.onEnded();
+        }
+      }
+    }, 50);
   }
 
   private stopTick() {
@@ -161,7 +200,7 @@ export class MusicAudioEngine {
     const el = new Audio();
     el.preload = "auto";
     el.crossOrigin = "anonymous";
-    const deck: Deck = { el, cueStartSec: 0, cueEndSec: 0, gen: -1, lastPosSec: 0 };
+    const deck: Deck = { el, cueStartSec: 0, cueEndSec: 0, fadeOutSec: 0, gen: -1, lastPosSec: 0 };
 
     el.addEventListener("timeupdate", () => {
       if (!this.isLiveDeck(idx, deck)) return;
@@ -348,9 +387,38 @@ export class MusicAudioEngine {
     }
   }
 
+  /**
+   * Pre-warms the inactive standby deck with the upcoming track's URL so
+   * gapless / smart-crossfade transitions start instantaneously without waiting
+   * for a fresh network open + decoder warm-up.
+   */
+  preloadNext(url: string) {
+    if (!url || typeof window === "undefined") return;
+    const standbyIdx = this.active === 0 ? 1 : 0;
+    const standby = this.decks[standbyIdx]!;
+    if (standby.fadeTimer !== undefined || !standby.el.paused) return;
+    if (standby.preloadedUrl === url) return;
+    standby.gen = -1;
+    standby.preloadedUrl = url;
+    standby.el.crossOrigin = isCorsSafeAudioUrl(url) ? "anonymous" : null;
+    standby.el.src = url;
+    standby.el.load();
+  }
+
+  /**
+   * Sets the preferred smart crossfade duration (seconds) so the tick loop can
+   * trigger early transitions cleanly when no explicit fadeOutSec is available.
+   */
+  setCrossfadeSec(sec: number) {
+    this.smartCrossfadeSec = Math.max(0, Math.min(12, sec));
+  }
+
   async loadTrack(url: string, opts: LoadTrackOptions = {}) {
     const gen = ++this.loadGen;
-    this.ensureAudioGraph();
+    const corsSafe = isCorsSafeAudioUrl(url);
+    if (corsSafe) {
+      this.ensureAudioGraph();
+    }
     if (this.ctx?.state === "suspended") {
       try {
         await this.ctx.resume();
@@ -363,8 +431,11 @@ export class MusicAudioEngine {
     const crossfade = Math.max(0, Math.min(12, opts.crossfadeSec ?? 0));
     const prevIdx = this.active;
     const prevDeck = this.decks[prevIdx]!;
-    const useSwap = crossfade > 0.1 && !prevDeck.el.paused && prevDeck.el.src !== "";
-    const nextIdx = useSwap ? (prevIdx === 0 ? 1 : 0) : prevIdx;
+    const standbyIdx = prevIdx === 0 ? 1 : 0;
+    const standbyDeck = this.decks[standbyIdx]!;
+    const standbyHit = standbyDeck.preloadedUrl === url && standbyDeck.el.readyState >= 2;
+    const useSwap = standbyHit || (crossfade > 0.1 && !prevDeck.el.paused && prevDeck.el.src !== "");
+    const nextIdx = useSwap ? standbyIdx : prevIdx;
     const nextDeck = this.decks[nextIdx]!;
 
     this.stopTick();
@@ -372,17 +443,21 @@ export class MusicAudioEngine {
     // Pause and detach before marking nextDeck live so pause/emptied events
     // from the outgoing source can never fire under the new generation.
     nextDeck.gen = -1;
-    nextDeck.el.pause();
+    if (!standbyHit) {
+      nextDeck.el.pause();
+    }
 
     this.active = nextIdx;
     this.endedGuard = false;
-    this.buffering = true;
+    this.buffering = !standbyHit;
 
     nextDeck.gen = gen;
     nextDeck.lastPosSec = 0;
     nextDeck.cueStartSec = Math.max(0, opts.cueStartSec ?? 0);
     nextDeck.cueEndSec = Math.max(0, opts.cueEndSec ?? 0);
+    nextDeck.fadeOutSec = Math.max(0, opts.fadeOutSec ?? 0);
     nextDeck.loudnessLufs = opts.loudnessLufs;
+    nextDeck.preloadedUrl = undefined;
     // Use native seamless HTMLAudioElement looping for non-CUE Repeat One tracks.
     nextDeck.el.loop = this.loopEnabled && nextDeck.cueEndSec <= nextDeck.cueStartSec;
     for (let i = 0; i < this.decks.length; i++) {
@@ -391,7 +466,7 @@ export class MusicAudioEngine {
 
     const targetGain = this.targetGain(opts.loudnessLufs);
 
-    if (useSwap && this.ctx && prevDeck.gain && nextDeck.gain) {
+    if (useSwap && crossfade > 0.1 && !prevDeck.el.paused && this.ctx && prevDeck.gain && nextDeck.gain) {
       this.clearFadeTimer(prevDeck);
       const now = this.ctx.currentTime;
       prevDeck.gain.gain.cancelScheduledValues(now);
@@ -425,12 +500,18 @@ export class MusicAudioEngine {
       }
     }
 
-    // Reset the media element cleanly so stale buffered ranges and currentTime never bleed through.
-    nextDeck.el.src = url;
-    nextDeck.el.load();
-    this.callbacks.onBufferUpdate?.(0, true);
+    // Reuse the already-buffered standby deck directly on a preload hit; otherwise reset cleanly.
+    if (!standbyHit) {
+      nextDeck.el.crossOrigin = corsSafe ? "anonymous" : null;
+      nextDeck.el.src = url;
+      nextDeck.el.load();
+      this.callbacks.onBufferUpdate?.(0, true);
+    } else {
+      this.emitBuffer(nextIdx, nextDeck, false);
+    }
 
-    const seekSec = nextDeck.cueStartSec + Math.max(0, opts.startAtSec ?? 0);
+    const fadeStart = crossfade > 0.1 && opts.fadeInSec && opts.fadeInSec > 0 ? opts.fadeInSec : 0;
+    const seekSec = nextDeck.cueStartSec + Math.max(0, opts.startAtSec ?? fadeStart);
     if (seekSec > 0) {
       const applySeek = () => {
         if (!this.isLiveDeck(nextIdx, nextDeck)) return;

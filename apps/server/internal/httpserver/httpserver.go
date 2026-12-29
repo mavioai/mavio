@@ -175,6 +175,12 @@ type Options struct {
 	// MusicDiscover overrides the default MusicDiscoverService instance when
 	// the caller manages its cache directory and shutdown lifecycle.
 	MusicDiscover *rpc.MusicDiscoverService
+	// MusicFlows overrides the default FlowService instance so the server can
+	// schedule periodic RotateDueFlows runs.
+	MusicFlows *rpc.FlowService
+	// MusicStats overrides the default MusicStatsService instance so the server
+	// can dispatch playback.completed scrobble events and periodic retries.
+	MusicStats *rpc.MusicStatsService
 	// Dev serves the development player at /dev/player.
 	Dev bool
 }
@@ -311,8 +317,19 @@ func Handler(opts Options) (http.Handler, error) {
 	musicLibrary.Wake = opts.Wake
 	musicLibrary.Storages = opts.Storages
 	musicv1connect.RegisterMusicLibraryServiceHandler(publicServer, musicLibrary)
-	musicv1connect.RegisterFlowServiceHandler(publicServer, rpc.NewFlowService(opts.Store))
-	musicv1connect.RegisterMusicStatsServiceHandler(publicServer, rpc.NewMusicStatsService(opts.Store))
+	musicFlows := opts.MusicFlows
+	if musicFlows == nil {
+		musicFlows = rpc.NewFlowService(opts.Store)
+	}
+	musicv1connect.RegisterFlowServiceHandler(publicServer, musicFlows)
+	musicStats := opts.MusicStats
+	if musicStats == nil {
+		musicStats = rpc.NewMusicStatsService(opts.Store)
+	}
+	if opts.Activity != nil {
+		musicStats.SetActivity(opts.Activity)
+	}
+	musicv1connect.RegisterMusicStatsServiceHandler(publicServer, musicStats)
 	musicDiscover := opts.MusicDiscover
 	if musicDiscover == nil {
 		musicDiscover = rpc.NewMusicDiscoverService(opts.MusicPlugins, opts.Store)
@@ -448,7 +465,7 @@ func Handler(opts Options) (http.Handler, error) {
 	// can stream with Range requests and CORS without custom headers.
 	mux.Handle("GET "+rpc.MusicStreamPrefix+"{token}", musicDiscover.StreamHandler())
 	mux.Handle("HEAD "+rpc.MusicStreamPrefix+"{token}", musicDiscover.StreamHandler())
-	mux.Handle("GET "+rpc.MusicCoverTintPath, musicDiscover.CoverTintHandler())
+	mux.Handle("GET "+rpc.MusicCoverTintPath, auth.RequireMedia(authn, musicDiscover.CoverTintHandler()))
 	mux.Handle("/plugins/{id}/", pluginRoutes(authn, opts.PluginRoutes))
 	if opts.Dev {
 		mux.Handle("GET /dev/", devplayer.Handler())

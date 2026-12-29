@@ -146,6 +146,7 @@ type PlayEvent struct {
 	Completed      bool
 	Source         string // "library", "flow", "radio", "jam", "subsonic", "streaming"
 	Scrobbled      bool
+	Imported       bool
 	// Online/streaming track identity and snapshot metadata (empty for pure local plays).
 	ExternalKey   string
 	PluginID      string

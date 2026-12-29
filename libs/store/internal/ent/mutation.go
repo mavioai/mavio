@@ -45428,6 +45428,7 @@ type PlayEventMutation struct {
 	completed          *bool
 	source             *string
 	scrobbled          *bool
+	imported           *bool
 	external_key       *string
 	plugin_id          *string
 	plugin_name        *string
@@ -45603,7 +45604,7 @@ func (m *PlayEventMutation) ItemID() (r core.ID, exists bool) {
 // OldItemID returns the old "item_id" field's value of the PlayEvent entity.
 // If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *PlayEventMutation) OldItemID(ctx context.Context) (v core.ID, err error) {
+func (m *PlayEventMutation) OldItemID(ctx context.Context) (v *core.ID, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
 	}
@@ -45617,9 +45618,22 @@ func (m *PlayEventMutation) OldItemID(ctx context.Context) (v core.ID, err error
 	return oldValue.ItemID, nil
 }
 
+// ClearItemID clears the value of the "item_id" field.
+func (m *PlayEventMutation) ClearItemID() {
+	m.item_id = nil
+	m.clearedFields[playevent.FieldItemID] = struct{}{}
+}
+
+// ItemIDCleared returns if the "item_id" field was cleared in this mutation.
+func (m *PlayEventMutation) ItemIDCleared() bool {
+	_, ok := m.clearedFields[playevent.FieldItemID]
+	return ok
+}
+
 // ResetItemID resets all changes to the "item_id" field.
 func (m *PlayEventMutation) ResetItemID() {
 	m.item_id = nil
+	delete(m.clearedFields, playevent.FieldItemID)
 }
 
 // SetAlbumID sets the "album_id" field.
@@ -45961,6 +45975,42 @@ func (m *PlayEventMutation) OldScrobbled(ctx context.Context) (v bool, err error
 // ResetScrobbled resets all changes to the "scrobbled" field.
 func (m *PlayEventMutation) ResetScrobbled() {
 	m.scrobbled = nil
+}
+
+// SetImported sets the "imported" field.
+func (m *PlayEventMutation) SetImported(b bool) {
+	m.imported = &b
+}
+
+// Imported returns the value of the "imported" field in the mutation.
+func (m *PlayEventMutation) Imported() (r bool, exists bool) {
+	v := m.imported
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldImported returns the old "imported" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldImported(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldImported is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldImported requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldImported: %w", err)
+	}
+	return oldValue.Imported, nil
+}
+
+// ResetImported resets all changes to the "imported" field.
+func (m *PlayEventMutation) ResetImported() {
+	m.imported = nil
 }
 
 // SetExternalKey sets the "external_key" field.
@@ -46384,7 +46434,7 @@ func (m *PlayEventMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PlayEventMutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 21)
 	if m.user != nil {
 		fields = append(fields, playevent.FieldUserID)
 	}
@@ -46414,6 +46464,9 @@ func (m *PlayEventMutation) Fields() []string {
 	}
 	if m.scrobbled != nil {
 		fields = append(fields, playevent.FieldScrobbled)
+	}
+	if m.imported != nil {
+		fields = append(fields, playevent.FieldImported)
 	}
 	if m.external_key != nil {
 		fields = append(fields, playevent.FieldExternalKey)
@@ -46473,6 +46526,8 @@ func (m *PlayEventMutation) Field(name string) (ent.Value, bool) {
 		return m.Source()
 	case playevent.FieldScrobbled:
 		return m.Scrobbled()
+	case playevent.FieldImported:
+		return m.Imported()
 	case playevent.FieldExternalKey:
 		return m.ExternalKey()
 	case playevent.FieldPluginID:
@@ -46522,6 +46577,8 @@ func (m *PlayEventMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldSource(ctx)
 	case playevent.FieldScrobbled:
 		return m.OldScrobbled(ctx)
+	case playevent.FieldImported:
+		return m.OldImported(ctx)
 	case playevent.FieldExternalKey:
 		return m.OldExternalKey(ctx)
 	case playevent.FieldPluginID:
@@ -46620,6 +46677,13 @@ func (m *PlayEventMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetScrobbled(v)
+		return nil
+	case playevent.FieldImported:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetImported(v)
 		return nil
 	case playevent.FieldExternalKey:
 		v, ok := value.(string)
@@ -46748,6 +46812,9 @@ func (m *PlayEventMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *PlayEventMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(playevent.FieldItemID) {
+		fields = append(fields, playevent.FieldItemID)
+	}
 	if m.FieldCleared(playevent.FieldAlbumID) {
 		fields = append(fields, playevent.FieldAlbumID)
 	}
@@ -46765,6 +46832,9 @@ func (m *PlayEventMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *PlayEventMutation) ClearField(name string) error {
 	switch name {
+	case playevent.FieldItemID:
+		m.ClearItemID()
+		return nil
 	case playevent.FieldAlbumID:
 		m.ClearAlbumID()
 		return nil
@@ -46805,6 +46875,9 @@ func (m *PlayEventMutation) ResetField(name string) error {
 		return nil
 	case playevent.FieldScrobbled:
 		m.ResetScrobbled()
+		return nil
+	case playevent.FieldImported:
+		m.ResetImported()
 		return nil
 	case playevent.FieldExternalKey:
 		m.ResetExternalKey()

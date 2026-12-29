@@ -59,6 +59,12 @@ func (_u *PlayEventUpdate) SetNillableItemID(v *core.ID) *PlayEventUpdate {
 	return _u
 }
 
+// ClearItemID clears the value of the "item_id" field.
+func (_u *PlayEventUpdate) ClearItemID() *PlayEventUpdate {
+	_u.mutation.ClearItemID()
+	return _u
+}
+
 // SetAlbumID sets the "album_id" field.
 func (_u *PlayEventUpdate) SetAlbumID(v core.ID) *PlayEventUpdate {
 	_u.mutation.SetAlbumID(v)
@@ -187,6 +193,20 @@ func (_u *PlayEventUpdate) SetScrobbled(v bool) *PlayEventUpdate {
 func (_u *PlayEventUpdate) SetNillableScrobbled(v *bool) *PlayEventUpdate {
 	if v != nil {
 		_u.SetScrobbled(*v)
+	}
+	return _u
+}
+
+// SetImported sets the "imported" field.
+func (_u *PlayEventUpdate) SetImported(v bool) *PlayEventUpdate {
+	_u.mutation.SetImported(v)
+	return _u
+}
+
+// SetNillableImported sets the "imported" field if the given value is not nil.
+func (_u *PlayEventUpdate) SetNillableImported(v *bool) *PlayEventUpdate {
+	if v != nil {
+		_u.SetImported(*v)
 	}
 	return _u
 }
@@ -403,6 +423,9 @@ func (_u *PlayEventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.ItemID(); ok {
 		_spec.SetField(playevent.FieldItemID, field.TypeUUID, value)
 	}
+	if _u.mutation.ItemIDCleared() {
+		_spec.ClearField(playevent.FieldItemID, field.TypeUUID)
+	}
 	if value, ok := _u.mutation.AlbumID(); ok {
 		_spec.SetField(playevent.FieldAlbumID, field.TypeUUID, value)
 	}
@@ -435,6 +458,9 @@ func (_u *PlayEventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Scrobbled(); ok {
 		_spec.SetField(playevent.FieldScrobbled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.Imported(); ok {
+		_spec.SetField(playevent.FieldImported, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.ExternalKey(); ok {
 		_spec.SetField(playevent.FieldExternalKey, field.TypeString, value)
@@ -542,6 +568,12 @@ func (_u *PlayEventUpdateOne) SetNillableItemID(v *core.ID) *PlayEventUpdateOne 
 	if v != nil {
 		_u.SetItemID(*v)
 	}
+	return _u
+}
+
+// ClearItemID clears the value of the "item_id" field.
+func (_u *PlayEventUpdateOne) ClearItemID() *PlayEventUpdateOne {
+	_u.mutation.ClearItemID()
 	return _u
 }
 
@@ -673,6 +705,20 @@ func (_u *PlayEventUpdateOne) SetScrobbled(v bool) *PlayEventUpdateOne {
 func (_u *PlayEventUpdateOne) SetNillableScrobbled(v *bool) *PlayEventUpdateOne {
 	if v != nil {
 		_u.SetScrobbled(*v)
+	}
+	return _u
+}
+
+// SetImported sets the "imported" field.
+func (_u *PlayEventUpdateOne) SetImported(v bool) *PlayEventUpdateOne {
+	_u.mutation.SetImported(v)
+	return _u
+}
+
+// SetNillableImported sets the "imported" field if the given value is not nil.
+func (_u *PlayEventUpdateOne) SetNillableImported(v *bool) *PlayEventUpdateOne {
+	if v != nil {
+		_u.SetImported(*v)
 	}
 	return _u
 }
@@ -919,6 +965,9 @@ func (_u *PlayEventUpdateOne) sqlSave(ctx context.Context) (_node *PlayEvent, er
 	if value, ok := _u.mutation.ItemID(); ok {
 		_spec.SetField(playevent.FieldItemID, field.TypeUUID, value)
 	}
+	if _u.mutation.ItemIDCleared() {
+		_spec.ClearField(playevent.FieldItemID, field.TypeUUID)
+	}
 	if value, ok := _u.mutation.AlbumID(); ok {
 		_spec.SetField(playevent.FieldAlbumID, field.TypeUUID, value)
 	}
@@ -951,6 +1000,9 @@ func (_u *PlayEventUpdateOne) sqlSave(ctx context.Context) (_node *PlayEvent, er
 	}
 	if value, ok := _u.mutation.Scrobbled(); ok {
 		_spec.SetField(playevent.FieldScrobbled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.Imported(); ok {
+		_spec.SetField(playevent.FieldImported, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.ExternalKey(); ok {
 		_spec.SetField(playevent.FieldExternalKey, field.TypeString, value)

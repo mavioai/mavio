@@ -18,6 +18,7 @@ type ImageFacts struct {
 	Width, Height int
 	Blurhash      string
 	Thumbhash     []byte
+	Palette       *core.CoverPalette
 }
 
 // ImageAnalyzer reads an image, local or downloaded from its provider, and
@@ -73,12 +74,25 @@ func (j *Jobs) placeholders(ctx context.Context, job core.Job) ([]core.Job, erro
 		if err != nil {
 			return err
 		}
+		var primaryPalette *core.CoverPalette
 		for i := range current {
 			if f, ok := facts[current[i].ID]; ok {
 				current[i].Width, current[i].Height, current[i].Blurhash, current[i].Thumbhash = f.Width, f.Height, f.Blurhash, f.Thumbhash
+				if current[i].Kind == core.ImagePrimary && f.Palette != nil {
+					primaryPalette = f.Palette
+				}
 			}
 		}
-		return tx.Images().Replace(ctx, p.ItemID, current)
+		if err := tx.Images().Replace(ctx, p.ItemID, current); err != nil {
+			return err
+		}
+		if primaryPalette != nil {
+			if it, gerr := tx.Items().Get(ctx, p.ItemID); gerr == nil {
+				it.Palette = primaryPalette
+				_ = tx.Items().Upsert(ctx, it)
+			}
+		}
+		return nil
 	})
 	return nil, ignoreGone(err)
 }

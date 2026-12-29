@@ -558,14 +558,25 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           repeatMode,
         })
         .catch(() => {});
-      const localIds = items.filter((t) => !isOnlineTrackId(t.id)).map((t) => t.id);
-      if (localIds.length > 0) {
+      // Keep legacy pure-local PlayQueueService in sync ONLY when the entire
+      // queue is local (or with an accurately remapped local index so mixed
+      // online+local queues never corrupt currentIndex on legacy clients).
+      const localIds: string[] = [];
+      let remappedLocalIdx = 0;
+      for (let i = 0; i < items.length; i++) {
+        const t = items[i]!;
+        if (!isOnlineTrackId(t.id)) {
+          if (i <= idx) remappedLocalIdx = localIds.length;
+          localIds.push(t.id);
+        }
+      }
+      if (localIds.length > 0 && localIds.length === items.length) {
         void servers
           .client(PlayQueueService, srv)
           .savePlayQueue({
             deviceId: "web",
             itemIds: localIds,
-            currentIndex: Math.max(0, Math.min(idx, localIds.length - 1)),
+            currentIndex: Math.max(0, Math.min(remappedLocalIdx, localIds.length - 1)),
             position: { seconds: BigInt(Math.floor(posMs / 1000)), nanos: 0 },
             shuffle: shuf,
             repeatMode: rep,
@@ -768,6 +779,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         const cueStartSec = source?.cueStart ? durationMs(source.cueStart) / 1000 : 0;
         const cueEndSec = source?.cueEnd ? durationMs(source.cueEnd) / 1000 : 0;
         const lufs = analysisRes?.analysis?.loudnessLufs;
+        const fadeInSec = analysisRes?.analysis?.fadeIn ? durationMs(analysisRes.analysis.fadeIn) / 1000 : 0;
+        const fadeOutSec = analysisRes?.analysis?.fadeOut ? durationMs(analysisRes.analysis.fadeOut) / 1000 : 0;
 
         const pb = await Playback.start(
           servers,
@@ -782,10 +795,13 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         }
         playbackRef.current = pb;
 
+        engine.setCrossfadeSec(prefs().music.crossfadeSec);
         await engine.loadTrack(pb.url, {
           loudnessLufs: lufs,
           cueStartSec,
           cueEndSec,
+          fadeInSec,
+          fadeOutSec,
           crossfadeSec: crossfade,
           autoplay: true,
         });
@@ -1465,6 +1481,11 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
             crossPlatformRescue: mpNow.crossPlatformRescue,
             res,
           };
+          if (res.streamPath) {
+            const nextUrl = `${server.url.replace(/\/$/, "")}${res.streamPath}`;
+            engine.setCrossfadeSec(prefs().music.crossfadeSec);
+            engine.preloadNext(nextUrl);
+          }
         })
         .catch(() => {});
     };
