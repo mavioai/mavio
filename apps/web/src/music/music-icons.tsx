@@ -182,7 +182,7 @@ export function MusicMoreIcon({ size = 18, className }: IconProps) {
   );
 }
 
-/** Bold Apple Music / SF Symbols-style sculpted speaker with sweeping sound wave arcs. */
+/** Clean, generously proportioned outline speaker matching MyGo Music's stroke icons. */
 export function MusicVolumeIcon({ size = 18, level = 1, className }: IconProps & { level?: number }) {
   return (
     <svg
@@ -190,24 +190,24 @@ export function MusicVolumeIcon({ size = 18, level = 1, className }: IconProps &
       width={size}
       height={size}
       fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className={className}
       aria-hidden
     >
-      {/* Solid sculpted speaker body with generous proportions and smooth rounded shoulders */}
-      <path
-        fill="currentColor"
-        d="M11.15 4.18a1.15 1.15 0 0 1 1.85.91v13.82a1.15 1.15 0 0 1-1.85.91l-4.5-3.48a1.6 1.6 0 0 0-.98-.34H3.6A1.6 1.6 0 0 1 2 14.4V9.6A1.6 1.6 0 0 1 3.6 8h2.07c.36 0 .7-.12.98-.34l4.5-3.48Z"
-      />
+      <path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5Z" />
       {level <= 0.001 ? (
-        <g stroke="currentColor" strokeWidth="2.1" strokeLinecap="round">
-          <path d="m16.2 9.1 5.6 5.8" />
-          <path d="m21.8 9.1-5.6 5.8" />
-        </g>
+        <>
+          <path d="m22 9-6 6" />
+          <path d="m16 9 6 6" />
+        </>
       ) : (
-        <g stroke="currentColor" strokeWidth="2.05" strokeLinecap="round">
-          <path d="M16 8.3a5.2 5.2 0 0 1 0 7.4" />
-          {level >= 0.45 && <path d="M19.2 5.2a9.6 9.6 0 0 1 0 13.6" />}
-        </g>
+        <>
+          <path d="M16 9a5 5 0 0 1 0 6" />
+          {level >= 0.45 && <path d="M19.4 5.6a9 9 0 0 1 0 12.8" />}
+        </>
       )}
     </svg>
   );
