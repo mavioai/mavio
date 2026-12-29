@@ -308,6 +308,7 @@ func (TrackSourceMapping) Annotations() []schema.Annotation {
 func (TrackSourceMapping) Fields() []ent.Field {
 	return []ent.Field{
 		idField(),
+		field.String("user_scope").Default(""),
 		field.String("canonical_key").Default(""),
 		field.UUID("item_id", core.ID{}).Optional().Nillable(),
 		field.String("isrc").Default(""),
@@ -329,7 +330,7 @@ func (TrackSourceMapping) Fields() []ent.Field {
 // Indexes of TrackSourceMapping.
 func (TrackSourceMapping) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("canonical_key", "plugin_id", "external_id").Unique(),
+		index.Fields("user_scope", "canonical_key", "plugin_id", "external_id").Unique(),
 		index.Fields("item_id"),
 		index.Fields("plugin_id", "external_id"),
 		index.Fields("isrc"),

@@ -146,6 +146,9 @@ const (
 	// MusicLibraryServiceGetTrackAnalysisProcedure is the procedure name of the MusicLibraryService's
 	// GetTrackAnalysis RPC.
 	MusicLibraryServiceGetTrackAnalysisProcedure = "/mavio.music.v1.MusicLibraryService/GetTrackAnalysis"
+	// MusicLibraryServiceUpsertAudioEmbeddingProcedure is the procedure name of the
+	// MusicLibraryService's UpsertAudioEmbedding RPC.
+	MusicLibraryServiceUpsertAudioEmbeddingProcedure = "/mavio.music.v1.MusicLibraryService/UpsertAudioEmbedding"
 	// MusicLibraryServiceGetSongRadioProcedure is the procedure name of the MusicLibraryService's
 	// GetSongRadio RPC.
 	MusicLibraryServiceGetSongRadioProcedure = "/mavio.music.v1.MusicLibraryService/GetSongRadio"
@@ -1467,6 +1470,14 @@ var (
 			IdempotencyLevel: connect.IdempotencyNoSideEffects,
 		}
 	})
+	musicLibraryServiceUpsertAudioEmbeddingSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("UpsertAudioEmbedding"),
+			Procedure:        MusicLibraryServiceUpsertAudioEmbeddingProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
 	musicLibraryServiceGetSongRadioSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType:       connect.StreamTypeUnary,
@@ -1582,6 +1593,7 @@ type MusicLibraryServiceClient interface {
 	RemoveFromMyMusicLibrary(context.Context, *v1.RemoveFromMyMusicLibraryRequest) (*v1.RemoveFromMyMusicLibraryResponse, error)
 	SetMusicLibraryScope(context.Context, *v1.SetMusicLibraryScopeRequest) (*v1.SetMusicLibraryScopeResponse, error)
 	GetTrackAnalysis(context.Context, *v1.GetTrackAnalysisRequest) (*v1.GetTrackAnalysisResponse, error)
+	UpsertAudioEmbedding(context.Context, *v1.UpsertAudioEmbeddingRequest) (*v1.UpsertAudioEmbeddingResponse, error)
 	GetSongRadio(context.Context, *v1.GetSongRadioRequest) (*v1.GetSongRadioResponse, error)
 	BridgeTwoSongs(context.Context, *v1.BridgeTwoSongsRequest) (*v1.BridgeTwoSongsResponse, error)
 	FindSimilarByEar(context.Context, *v1.FindSimilarByEarRequest) (*v1.FindSimilarByEarResponse, error)
@@ -1612,6 +1624,7 @@ type MusicLibraryServiceHandler interface {
 	RemoveFromMyMusicLibrary(context.Context, *v1.RemoveFromMyMusicLibraryRequest) (*v1.RemoveFromMyMusicLibraryResponse, error)
 	SetMusicLibraryScope(context.Context, *v1.SetMusicLibraryScopeRequest) (*v1.SetMusicLibraryScopeResponse, error)
 	GetTrackAnalysis(context.Context, *v1.GetTrackAnalysisRequest) (*v1.GetTrackAnalysisResponse, error)
+	UpsertAudioEmbedding(context.Context, *v1.UpsertAudioEmbeddingRequest) (*v1.UpsertAudioEmbeddingResponse, error)
 	GetSongRadio(context.Context, *v1.GetSongRadioRequest) (*v1.GetSongRadioResponse, error)
 	BridgeTwoSongs(context.Context, *v1.BridgeTwoSongsRequest) (*v1.BridgeTwoSongsResponse, error)
 	FindSimilarByEar(context.Context, *v1.FindSimilarByEarRequest) (*v1.FindSimilarByEarResponse, error)
@@ -1638,6 +1651,7 @@ func RegisterMusicLibraryServiceHandler(server *connect.Server, svc MusicLibrary
 		connect.Method{Spec: musicLibraryServiceRemoveFromMyMusicLibrarySpec(), Handler: adapter.removeFromMyMusicLibrary},
 		connect.Method{Spec: musicLibraryServiceSetMusicLibraryScopeSpec(), Handler: adapter.setMusicLibraryScope},
 		connect.Method{Spec: musicLibraryServiceGetTrackAnalysisSpec(), Handler: adapter.getTrackAnalysis},
+		connect.Method{Spec: musicLibraryServiceUpsertAudioEmbeddingSpec(), Handler: adapter.upsertAudioEmbedding},
 		connect.Method{Spec: musicLibraryServiceGetSongRadioSpec(), Handler: adapter.getSongRadio},
 		connect.Method{Spec: musicLibraryServiceBridgeTwoSongsSpec(), Handler: adapter.bridgeTwoSongs},
 		connect.Method{Spec: musicLibraryServiceFindSimilarByEarSpec(), Handler: adapter.findSimilarByEar},
@@ -1676,6 +1690,10 @@ func (UnimplementedMusicLibraryServiceHandler) SetMusicLibraryScope(context.Cont
 
 func (UnimplementedMusicLibraryServiceHandler) GetTrackAnalysis(context.Context, *v1.GetTrackAnalysisRequest) (*v1.GetTrackAnalysisResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.GetTrackAnalysis is not implemented")
+}
+
+func (UnimplementedMusicLibraryServiceHandler) UpsertAudioEmbedding(context.Context, *v1.UpsertAudioEmbeddingRequest) (*v1.UpsertAudioEmbeddingResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.UpsertAudioEmbedding is not implemented")
 }
 
 func (UnimplementedMusicLibraryServiceHandler) GetSongRadio(context.Context, *v1.GetSongRadioRequest) (*v1.GetSongRadioResponse, error) {
@@ -1773,6 +1791,14 @@ func (c *musicLibraryServiceClient) SetMusicLibraryScope(ctx context.Context, re
 func (c *musicLibraryServiceClient) GetTrackAnalysis(ctx context.Context, req *v1.GetTrackAnalysisRequest) (*v1.GetTrackAnalysisResponse, error) {
 	var res v1.GetTrackAnalysisResponse
 	if err := c.client.CallUnary(ctx, musicLibraryServiceGetTrackAnalysisSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicLibraryServiceClient) UpsertAudioEmbedding(ctx context.Context, req *v1.UpsertAudioEmbeddingRequest) (*v1.UpsertAudioEmbeddingResponse, error) {
+	var res v1.UpsertAudioEmbeddingResponse
+	if err := c.client.CallUnary(ctx, musicLibraryServiceUpsertAudioEmbeddingSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -1946,6 +1972,18 @@ func (h musicLibraryServiceHandler) getTrackAnalysis(ctx context.Context, _ conn
 		return err
 	}
 	res, err := h.svc.GetTrackAnalysis(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicLibraryServiceHandler) upsertAudioEmbedding(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpsertAudioEmbeddingRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpsertAudioEmbedding(ctx, &req)
 	if err != nil {
 		return err
 	}

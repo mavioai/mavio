@@ -2235,6 +2235,7 @@ var (
 	// TrackSourceMappingsColumns holds the columns for the "track_source_mappings" table.
 	TrackSourceMappingsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
+		{Name: "user_scope", Type: field.TypeString, Default: ""},
 		{Name: "canonical_key", Type: field.TypeString, Default: ""},
 		{Name: "item_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "isrc", Type: field.TypeString, Default: ""},
@@ -2258,24 +2259,24 @@ var (
 		PrimaryKey: []*schema.Column{TrackSourceMappingsColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "tracksourcemapping_canonical_key_plugin_id_external_id",
+				Name:    "tracksourcemapping_user_scope_canonical_key_plugin_id_external_id",
 				Unique:  true,
-				Columns: []*schema.Column{TrackSourceMappingsColumns[1], TrackSourceMappingsColumns[5], TrackSourceMappingsColumns[7]},
+				Columns: []*schema.Column{TrackSourceMappingsColumns[1], TrackSourceMappingsColumns[2], TrackSourceMappingsColumns[6], TrackSourceMappingsColumns[8]},
 			},
 			{
 				Name:    "tracksourcemapping_item_id",
 				Unique:  false,
-				Columns: []*schema.Column{TrackSourceMappingsColumns[2]},
+				Columns: []*schema.Column{TrackSourceMappingsColumns[3]},
 			},
 			{
 				Name:    "tracksourcemapping_plugin_id_external_id",
 				Unique:  false,
-				Columns: []*schema.Column{TrackSourceMappingsColumns[5], TrackSourceMappingsColumns[7]},
+				Columns: []*schema.Column{TrackSourceMappingsColumns[6], TrackSourceMappingsColumns[8]},
 			},
 			{
 				Name:    "tracksourcemapping_isrc",
 				Unique:  false,
-				Columns: []*schema.Column{TrackSourceMappingsColumns[3]},
+				Columns: []*schema.Column{TrackSourceMappingsColumns[4]},
 			},
 		},
 	}

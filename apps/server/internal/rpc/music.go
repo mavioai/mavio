@@ -612,25 +612,64 @@ func (s *MusicLibraryService) GetTrackAnalysis(ctx context.Context, req *musicv1
 		return nil, connectError(ctx, err)
 	}
 	return musicv1.GetTrackAnalysisResponse_builder{
-		Analysis: musicv1.TrackAnalysis_builder{
-			ItemId:         proto.String(aa.ItemID.String()),
-			LoudnessLufs:   proto.Float64(aa.LoudnessLUFS),
-			TruePeakDbtp:   proto.Float64(aa.TruePeakDBTP),
-			FadeIn:         durationpb.New(aa.FadeIn),
-			FadeOut:        durationpb.New(aa.FadeOut),
-			Bpm:            proto.Float64(aa.BPM),
-			BpmConfidence:  proto.Float64(aa.BPMConfidence),
-			MusicalKey:     proto.String(aa.Key),
-			KeyConfidence:  proto.Float64(aa.KeyConfidence),
-			Energy:         proto.Float64(aa.Energy),
-			Danceability:   proto.Float64(aa.Danceability),
-			Valence:        proto.Float64(aa.Valence),
-			Acousticness:   proto.Float64(aa.Acousticness),
-			WaveformPeaks:  aa.WaveformPeaks,
-			EmbeddingModel: proto.String(aa.EmbeddingModel),
-			AnalyzedAt:     timestamppb.New(aa.AnalyzedAt),
-		}.Build(),
+		Analysis: trackAnalysisToProto(aa),
 	}.Build(), nil
+}
+
+// UpsertAudioEmbedding persists neural/spectral acoustic embeddings computed by
+// plugins/audio-analysis into Store.AudioAnalyses(), preserving any existing
+// DSP features (loudness, BPM, key, waveform peaks). Admin/plugin-only.
+func (s *MusicLibraryService) UpsertAudioEmbedding(ctx context.Context, req *musicv1.UpsertAudioEmbeddingRequest) (*musicv1.UpsertAudioEmbeddingResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if !p.User.IsAdmin() {
+		return nil, connect.NewError(connect.CodePermissionDenied, "admin or plugin permission required")
+	}
+	itemID, err := core.ParseID(req.GetItemId())
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
+	}
+	if _, err := s.store.Items().Get(ctx, itemID); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	aa, err := s.store.AudioAnalyses().Get(ctx, itemID)
+	if errors.Is(err, core.ErrNotFound) {
+		aa = core.AudioAnalysis{ItemID: itemID, LoudnessLUFS: -18.0, TruePeakDBTP: -1.0}
+	} else if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	aa.Embedding = slices.Clone(req.GetEmbedding())
+	aa.EmbeddingModel = strings.TrimSpace(req.GetModel())
+	aa.AnalyzedAt = time.Now().UTC()
+	if err := s.store.AudioAnalyses().Put(ctx, &aa); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.UpsertAudioEmbeddingResponse_builder{
+		Analysis: trackAnalysisToProto(aa),
+	}.Build(), nil
+}
+
+func trackAnalysisToProto(aa core.AudioAnalysis) *musicv1.TrackAnalysis {
+	return musicv1.TrackAnalysis_builder{
+		ItemId:         proto.String(aa.ItemID.String()),
+		LoudnessLufs:   proto.Float64(aa.LoudnessLUFS),
+		TruePeakDbtp:   proto.Float64(aa.TruePeakDBTP),
+		FadeIn:         durationpb.New(aa.FadeIn),
+		FadeOut:        durationpb.New(aa.FadeOut),
+		Bpm:            proto.Float64(aa.BPM),
+		BpmConfidence:  proto.Float64(aa.BPMConfidence),
+		MusicalKey:     proto.String(aa.Key),
+		KeyConfidence:  proto.Float64(aa.KeyConfidence),
+		Energy:         proto.Float64(aa.Energy),
+		Danceability:   proto.Float64(aa.Danceability),
+		Valence:        proto.Float64(aa.Valence),
+		Acousticness:   proto.Float64(aa.Acousticness),
+		WaveformPeaks:  aa.WaveformPeaks,
+		EmbeddingModel: proto.String(aa.EmbeddingModel),
+		AnalyzedAt:     timestamppb.New(aa.AnalyzedAt),
+	}.Build()
 }
 
 func (s *MusicLibraryService) FindSimilarByEar(ctx context.Context, req *musicv1.FindSimilarByEarRequest) (*musicv1.FindSimilarByEarResponse, error) {
@@ -1247,6 +1286,7 @@ func (s *FlowService) DeleteFlow(ctx context.Context, req *musicv1.DeleteFlowReq
 	if err := s.store.Flows().Delete(ctx, id); err != nil {
 		return nil, connectError(ctx, err)
 	}
+	s.cleanupFlowStaging(ctx, &p.User, fc)
 	if !fc.PlaylistID.IsZero() {
 		_ = s.store.Items().Delete(ctx, fc.PlaylistID)
 	}

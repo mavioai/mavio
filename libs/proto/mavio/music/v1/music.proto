@@ -208,6 +208,13 @@ service MusicLibraryService {
     option idempotency_level = NO_SIDE_EFFECTS;
     option (google.api.http) = {get: "/v1/music/tracks/{item_id}/analysis"};
   }
+  rpc UpsertAudioEmbedding(UpsertAudioEmbeddingRequest) returns (UpsertAudioEmbeddingResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/music/tracks/{item_id}/embedding"
+      body: "*"
+    };
+  }
   rpc GetSongRadio(GetSongRadioRequest) returns (GetSongRadioResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
     option (google.api.http) = {get: "/v1/music/tracks/{seed_item_id}/radio"};
@@ -445,6 +452,19 @@ message GetTrackAnalysisRequest {
 }
 
 message GetTrackAnalysisResponse {
+  TrackAnalysis analysis = 1;
+}
+
+message UpsertAudioEmbeddingRequest {
+  string item_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string model = 2 [(buf.validate.field).required = true];
+  repeated float embedding = 3 [(buf.validate.field).repeated.min_items = 1];
+}
+
+message UpsertAudioEmbeddingResponse {
   TrackAnalysis analysis = 1;
 }
 
@@ -1188,6 +1208,7 @@ message TrackSourceOption {
   int64 duration_ms = 15;
   string artist_id = 16;
   string album_id = 17;
+  bool pinned = 18;
 }
 
 message ListTrackSourcesRequest {

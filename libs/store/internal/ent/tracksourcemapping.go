@@ -18,6 +18,8 @@ type TrackSourceMapping struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID core.ID `json:"id,omitempty"`
+	// UserScope holds the value of the "user_scope" field.
+	UserScope string `json:"user_scope,omitempty"`
 	// CanonicalKey holds the value of the "canonical_key" field.
 	CanonicalKey string `json:"canonical_key,omitempty"`
 	// ItemID holds the value of the "item_id" field.
@@ -66,7 +68,7 @@ func (*TrackSourceMapping) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullFloat64)
 		case tracksourcemapping.FieldDurationMs:
 			values[i] = new(sql.NullInt64)
-		case tracksourcemapping.FieldCanonicalKey, tracksourcemapping.FieldIsrc, tracksourcemapping.FieldMusicbrainzID, tracksourcemapping.FieldPluginID, tracksourcemapping.FieldExternalIDKey, tracksourcemapping.FieldExternalID, tracksourcemapping.FieldTitle, tracksourcemapping.FieldArtist, tracksourcemapping.FieldAlbum, tracksourcemapping.FieldCoverURL:
+		case tracksourcemapping.FieldUserScope, tracksourcemapping.FieldCanonicalKey, tracksourcemapping.FieldIsrc, tracksourcemapping.FieldMusicbrainzID, tracksourcemapping.FieldPluginID, tracksourcemapping.FieldExternalIDKey, tracksourcemapping.FieldExternalID, tracksourcemapping.FieldTitle, tracksourcemapping.FieldArtist, tracksourcemapping.FieldAlbum, tracksourcemapping.FieldCoverURL:
 			values[i] = new(sql.NullString)
 		case tracksourcemapping.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -90,6 +92,12 @@ func (_m *TrackSourceMapping) assignValues(columns []string, values []any) error
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.ID = *value
+			}
+		case tracksourcemapping.FieldUserScope:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field user_scope", values[i])
+			} else if value.Valid {
+				_m.UserScope = value.String
 			}
 		case tracksourcemapping.FieldCanonicalKey:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -218,6 +226,9 @@ func (_m *TrackSourceMapping) String() string {
 	var builder strings.Builder
 	builder.WriteString("TrackSourceMapping(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("user_scope=")
+	builder.WriteString(_m.UserScope)
+	builder.WriteString(", ")
 	builder.WriteString("canonical_key=")
 	builder.WriteString(_m.CanonicalKey)
 	builder.WriteString(", ")

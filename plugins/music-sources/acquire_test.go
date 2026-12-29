@@ -14,7 +14,7 @@ import (
 )
 
 func TestMusicSourcesIndexerAndDownloadClientIntegration(t *testing.T) {
-	var enqueued atomic.Bool
+	var enqueued, deletedSingle, deletedAll atomic.Bool
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == "/api/v0/application":
@@ -43,6 +43,19 @@ func TestMusicSourcesIndexerAndDownloadClientIntegration(t *testing.T) {
 					]
 				}]
 			}]`))
+		case r.Method == http.MethodGet && r.URL.Path == "/api/v0/transfers/downloads/flac_peer":
+			_, _ = w.Write([]byte(`{
+				"directories": [{
+					"directory": "Music\\Jay Chou - Fantasy (2001)",
+					"files": [{"id": "f1"}]
+				}]
+			}`))
+		case r.Method == http.MethodDelete && r.URL.Path == "/api/v0/transfers/downloads/flac_peer/f1":
+			deletedSingle.Store(true)
+			w.WriteHeader(http.StatusNoContent)
+		case r.Method == http.MethodDelete && strings.Contains(r.URL.Path, "/all/completed"):
+			deletedAll.Store(true)
+			w.WriteHeader(http.StatusNoContent)
 		default:
 			http.NotFound(w, r)
 		}
@@ -51,7 +64,7 @@ func TestMusicSourcesIndexerAndDownloadClientIntegration(t *testing.T) {
 
 	p := newPlugin()
 	p.httpClient = srv.Client()
-	cfgRaw, _ := json.Marshal(config{SlskdURL: srv.URL, SlskdAPIKey: "secret"})
+	cfgRaw, _ := json.Marshal(config{SlskdURL: srv.URL, SlskdAPIKey: "secret", SlskdDownloadDir: "/downloads/slskd"})
 	if _, err := p.Configure(t.Context(), pluginv1.ConfigureRequest_builder{
 		ConfigJson: proto.String(string(cfgRaw)),
 	}.Build()); err != nil {
@@ -90,5 +103,17 @@ func TestMusicSourcesIndexerAndDownloadClientIntegration(t *testing.T) {
 	dls, err := p.ListDownloads(t.Context(), &pluginv1.ListDownloadsRequest{})
 	if err != nil || len(dls.GetDownloads()) != 1 || dls.GetDownloads()[0].GetStatus() != pluginv1.DownloadStatus_DOWNLOAD_STATUS_COMPLETED {
 		t.Fatalf("ListDownloads = %+v, err=%v", dls, err)
+	}
+	if got, want := dls.GetDownloads()[0].GetOutputPath(), "/downloads/slskd/Jay Chou - Fantasy (2001)"; got != want {
+		t.Fatalf("OutputPath = %q, want %q (must map to local slskd_download_dir)", got, want)
+	}
+	if _, err := p.RemoveDownload(t.Context(), pluginv1.RemoveDownloadRequest_builder{
+		ClientId:   proto.String("slskd"),
+		DownloadId: proto.String(dlResp.GetDownloadId()),
+	}.Build()); err != nil {
+		t.Fatalf("RemoveDownload: %v", err)
+	}
+	if !deletedSingle.Load() || deletedAll.Load() {
+		t.Fatalf("RemoveDownload single=%v all=%v, want single=true all=false", deletedSingle.Load(), deletedAll.Load())
 	}
 }

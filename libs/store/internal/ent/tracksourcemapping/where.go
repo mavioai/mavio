@@ -55,6 +55,11 @@ func IDLTE(id core.ID) predicate.TrackSourceMapping {
 	return predicate.TrackSourceMapping(sql.FieldLTE(FieldID, id))
 }
 
+// UserScope applies equality check predicate on the "user_scope" field. It's identical to UserScopeEQ.
+func UserScope(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldEQ(FieldUserScope, v))
+}
+
 // CanonicalKey applies equality check predicate on the "canonical_key" field. It's identical to CanonicalKeyEQ.
 func CanonicalKey(v string) predicate.TrackSourceMapping {
 	return predicate.TrackSourceMapping(sql.FieldEQ(FieldCanonicalKey, v))
@@ -128,6 +133,71 @@ func Pinned(v bool) predicate.TrackSourceMapping {
 // UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
 func UpdatedAt(v time.Time) predicate.TrackSourceMapping {
 	return predicate.TrackSourceMapping(sql.FieldEQ(FieldUpdatedAt, v))
+}
+
+// UserScopeEQ applies the EQ predicate on the "user_scope" field.
+func UserScopeEQ(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldEQ(FieldUserScope, v))
+}
+
+// UserScopeNEQ applies the NEQ predicate on the "user_scope" field.
+func UserScopeNEQ(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldNEQ(FieldUserScope, v))
+}
+
+// UserScopeIn applies the In predicate on the "user_scope" field.
+func UserScopeIn(vs ...string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldIn(FieldUserScope, vs...))
+}
+
+// UserScopeNotIn applies the NotIn predicate on the "user_scope" field.
+func UserScopeNotIn(vs ...string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldNotIn(FieldUserScope, vs...))
+}
+
+// UserScopeGT applies the GT predicate on the "user_scope" field.
+func UserScopeGT(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldGT(FieldUserScope, v))
+}
+
+// UserScopeGTE applies the GTE predicate on the "user_scope" field.
+func UserScopeGTE(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldGTE(FieldUserScope, v))
+}
+
+// UserScopeLT applies the LT predicate on the "user_scope" field.
+func UserScopeLT(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldLT(FieldUserScope, v))
+}
+
+// UserScopeLTE applies the LTE predicate on the "user_scope" field.
+func UserScopeLTE(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldLTE(FieldUserScope, v))
+}
+
+// UserScopeContains applies the Contains predicate on the "user_scope" field.
+func UserScopeContains(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldContains(FieldUserScope, v))
+}
+
+// UserScopeHasPrefix applies the HasPrefix predicate on the "user_scope" field.
+func UserScopeHasPrefix(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldHasPrefix(FieldUserScope, v))
+}
+
+// UserScopeHasSuffix applies the HasSuffix predicate on the "user_scope" field.
+func UserScopeHasSuffix(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldHasSuffix(FieldUserScope, v))
+}
+
+// UserScopeEqualFold applies the EqualFold predicate on the "user_scope" field.
+func UserScopeEqualFold(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldEqualFold(FieldUserScope, v))
+}
+
+// UserScopeContainsFold applies the ContainsFold predicate on the "user_scope" field.
+func UserScopeContainsFold(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldContainsFold(FieldUserScope, v))
 }
 
 // CanonicalKeyEQ applies the EQ predicate on the "canonical_key" field.

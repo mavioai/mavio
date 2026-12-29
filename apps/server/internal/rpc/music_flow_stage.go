@@ -18,6 +18,7 @@ import (
 	"github.com/mavioai/mavio/apps/server/internal/music"
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/library"
+	"github.com/mavioai/mavio/libs/metadata"
 	musicv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1"
 )
 
@@ -61,6 +62,55 @@ func (s *FlowService) resolveFlowLibrary(ctx context.Context, u *core.User, fc c
 	return core.Library{}, false
 }
 
+// listFlowTemporaryTracks paginates through the entire target library to locate
+// all temporary tracks staged under _flows/<flow-id>/, avoiding any 500-item cutoff.
+func (s *FlowService) listFlowTemporaryTracks(ctx context.Context, libID, flowID core.ID) []core.Item {
+	prefix := flowDirPrefix(flowID)
+	var out []core.Item
+	for offset := 0; ; offset += core.MaxPageSize {
+		page, err := s.store.Items().Query(ctx, core.ItemQuery{
+			LibraryIDs: []core.ID{libID},
+			Kinds:      []core.ItemKind{core.KindTrack},
+			Limit:      core.MaxPageSize,
+			Offset:     offset,
+		})
+		if err != nil {
+			return out
+		}
+		for _, it := range page.Items {
+			if it.Temporary && strings.Contains(it.Path, prefix) {
+				out = append(out, it)
+			}
+		}
+		if len(page.Items) < core.MaxPageSize {
+			break
+		}
+	}
+	return out
+}
+
+// cleanupFlowStaging removes all temporary files and items staged for a deleted Flow.
+func (s *FlowService) cleanupFlowStaging(ctx context.Context, u *core.User, fc core.FlowConfig) {
+	lib, ok := s.resolveFlowLibrary(ctx, u, fc)
+	if !ok {
+		return
+	}
+	for _, it := range s.listFlowTemporaryTracks(ctx, lib.ID, fc.ID) {
+		s.evictFlowItem(ctx, lib, it)
+	}
+}
+
+// ensureFlowIgnoreFile writes an empty _flows/.ignore marker so Mavio's
+// library Scanner (dotignore.go) ignores the _flows staging directory and
+// never treats "_flows" as an Artist or <flow-id> as an Album.
+func (s *FlowService) ensureFlowIgnoreFile(ctx context.Context, root string) {
+	rel := path.Join(flowStageDirName, ".ignore")
+	if s.flowFileExists(ctx, root, rel) {
+		return
+	}
+	_ = s.writeFlowFile(ctx, root, rel, []byte("# Managed by Mavio Flows temporary staging\n*\n"))
+}
+
 // evictAndStageFlowTracks enforces DownloadBudgetMB for fc:
 //  1. Promotes any temporary _flows/<flow-id>/ track that the user favorited.
 //  2. Evicts unloved temporary tracks from prior rotations (and any overflow
@@ -72,22 +122,7 @@ func (s *FlowService) evictAndStageFlowTracks(ctx context.Context, u *core.User,
 	if !ok {
 		return nil
 	}
-	prefix := flowDirPrefix(fc.ID)
-	page, err := s.store.Items().Query(ctx, core.ItemQuery{
-		LibraryIDs: []core.ID{lib.ID},
-		Kinds:      []core.ItemKind{core.KindTrack},
-		Limit:      500,
-	})
-	if err != nil {
-		return nil
-	}
-
-	var tempTracks []core.Item
-	for _, it := range page.Items {
-		if it.Temporary && strings.Contains(it.Path, prefix) {
-			tempTracks = append(tempTracks, it)
-		}
-	}
+	tempTracks := s.listFlowTemporaryTracks(ctx, lib.ID, fc.ID)
 
 	// 1. Auto-promote favorited temporary tracks; evict unloved prior-rotation tracks.
 	for _, it := range tempTracks {
@@ -95,6 +130,9 @@ func (s *FlowService) evictAndStageFlowTracks(ctx context.Context, u *core.User,
 		if ud.Favorite {
 			if promoted, perr := s.promoteFlowItem(ctx, u, it); perr == nil {
 				slog.InfoContext(ctx, "auto-promoted favorited flow track", "flow", fc.ID, "item", promoted.ID, "path", promoted.Path)
+				continue
+			} else {
+				slog.WarnContext(ctx, "auto-promote favorited flow track failed, keeping temporary", "flow", fc.ID, "item", it.ID, "err", perr)
 				continue
 			}
 		}
@@ -116,6 +154,13 @@ func (s *FlowService) evictAndStageFlowTracks(ctx context.Context, u *core.User,
 	}
 
 	root := lib.Paths[0]
+	s.ensureFlowIgnoreFile(ctx, root)
+
+	var scanGen int64
+	if sf, serr := s.store.Scans().Folder(ctx, lib.ID, root); serr == nil {
+		scanGen = sf.Generation
+	}
+
 	var (
 		usedBytes int64
 		staged    []core.Item
@@ -151,17 +196,18 @@ func (s *FlowService) evictAndStageFlowTracks(ctx context.Context, u *core.User,
 			artists = []string{a}
 		}
 		it := core.Item{
-			ID:        core.NewID(),
-			LibraryID: lib.ID,
-			Kind:      core.KindTrack,
-			Name:      strings.TrimSpace(cand.GetTitle()),
-			SortName:  strings.ToLower(strings.TrimSpace(cand.GetTitle())),
-			Album:     strings.TrimSpace(cand.GetAlbum()),
-			Artists:   artists,
-			Path:      fullPath,
-			Runtime:   time.Duration(cand.GetDurationMs()) * time.Millisecond,
-			Temporary: true,
-			DateAdded: now,
+			ID:             core.NewID(),
+			LibraryID:      lib.ID,
+			Kind:           core.KindTrack,
+			Name:           strings.TrimSpace(cand.GetTitle()),
+			SortName:       strings.ToLower(strings.TrimSpace(cand.GetTitle())),
+			Album:          strings.TrimSpace(cand.GetAlbum()),
+			Artists:        artists,
+			Path:           fullPath,
+			Runtime:        time.Duration(cand.GetDurationMs()) * time.Millisecond,
+			Temporary:      true,
+			ScanGeneration: scanGen,
+			DateAdded:      now,
 		}
 		if err := s.store.Items().Upsert(ctx, it); err != nil {
 			s.removeFlowFile(ctx, root, rel)
@@ -188,31 +234,54 @@ func (s *FlowService) evictFlowItem(ctx context.Context, lib core.Library, it co
 }
 
 // promoteFlowItem moves a temporary _flows/ track into the permanent library
-// layout (<Artist>/<Album>/<Title>.<ext>), clears Temporary, and adds it to
-// the user's personal music library.
+// layout (<Artist>/<Album>/<Title>.<ext>) without clobbering existing files,
+// writes embedded audio tags, clears Temporary, and adds it to the user's
+// personal music library. Any I/O error fails loudly so Temporary is preserved.
 func (s *FlowService) promoteFlowItem(ctx context.Context, u *core.User, it core.Item) (core.Item, error) {
 	lib, err := s.store.Libraries().Get(ctx, it.LibraryID)
-	if err == nil && len(lib.Paths) > 0 && strings.Contains(it.Path, "/"+flowStageDirName+"/") {
-		if root, oldRel, ok := library.RootOf(lib.Paths, it.Path); ok {
-			artistDir := music.SanitizeSegment(firstNonEmptySlice(it.Artists), "Unknown Artist")
-			albumDir := music.SanitizeSegment(it.Album, "_Singles")
-			ext := strings.ToLower(path.Ext(oldRel))
-			if ext == "" {
-				ext = ".flac"
-			}
-			base := music.SanitizeSegment(it.Name, "track")
-			newRel := path.Join(artistDir, albumDir, base+ext)
-			if raw, rerr := s.readFlowFile(ctx, root, oldRel); rerr == nil && len(raw) > 0 {
-				if werr := s.writeFlowFile(ctx, root, newRel, raw); werr == nil {
-					s.removeFlowFile(ctx, root, oldRel)
-					newFull := path.Join(root, newRel)
-					it.Path = newFull
-					if srcs, serr := s.store.MediaSources().ListForItem(ctx, it.ID); serr == nil && len(srcs) > 0 {
-						srcs[0].Path = newFull
-						_ = s.store.MediaSources().Replace(ctx, it.ID, srcs)
-					}
-				}
-			}
+	if err != nil {
+		return it, fmt.Errorf("load flow track library: %w", err)
+	}
+	if len(lib.Paths) > 0 && strings.Contains(it.Path, "/"+flowStageDirName+"/") {
+		root, oldRel, ok := library.RootOf(lib.Paths, it.Path)
+		if !ok {
+			return it, fmt.Errorf("staged track path %q outside library roots", it.Path)
+		}
+		raw, rerr := s.readFlowFile(ctx, root, oldRel)
+		if rerr != nil {
+			return it, fmt.Errorf("read staged track %q: %w", oldRel, rerr)
+		}
+		if len(raw) == 0 {
+			return it, fmt.Errorf("staged track %q is empty", oldRel)
+		}
+		artistName := firstNonEmptySlice(it.Artists)
+		artistDir := music.SanitizeSegment(artistName, "Unknown Artist")
+		albumDir := music.SanitizeSegment(it.Album, "_Singles")
+		ext := strings.ToLower(path.Ext(oldRel))
+		if ext == "" {
+			ext = ".flac"
+		}
+		base := music.SanitizeSegment(it.Name, "track")
+		newRel := s.uniqueFlowTargetRel(ctx, root, artistDir, albumDir, base, ext)
+
+		// Best-effort embedded metadata tags so future scans recognize the promoted track cleanly.
+		if tagged, terr := metadata.WriteAudioTags(ctx, path.Base(newRel), raw, metadata.AudioTagPatch{
+			Title:  &it.Name,
+			Artist: &artistName,
+			Album:  &it.Album,
+		}); terr == nil && len(tagged) > 0 {
+			raw = tagged
+		}
+		if werr := s.writeFlowFile(ctx, root, newRel, raw); werr != nil {
+			return it, fmt.Errorf("write promoted track %q: %w", newRel, werr)
+		}
+		s.removeFlowFile(ctx, root, oldRel)
+		newFull := path.Join(root, newRel)
+		it.Path = newFull
+		if srcs, serr := s.store.MediaSources().ListForItem(ctx, it.ID); serr == nil && len(srcs) > 0 {
+			srcs[0].Path = newFull
+			srcs[0].Size = int64(len(raw))
+			_ = s.store.MediaSources().Replace(ctx, it.ID, srcs)
 		}
 	}
 	it.Temporary = false
@@ -227,6 +296,39 @@ func (s *FlowService) promoteFlowItem(ctx context.Context, u *core.User, it core
 	}
 	_ = s.store.UserLibrary().Add(ctx, &entry)
 	return it, nil
+}
+
+func (s *FlowService) uniqueFlowTargetRel(ctx context.Context, root, artistDir, albumDir, base, ext string) string {
+	cand := path.Join(artistDir, albumDir, base+ext)
+	if !s.flowFileExists(ctx, root, cand) {
+		return cand
+	}
+	for n := 2; n <= 999; n++ {
+		next := path.Join(artistDir, albumDir, fmt.Sprintf("%s (%d)%s", base, n, ext))
+		if !s.flowFileExists(ctx, root, next) {
+			return next
+		}
+	}
+	return path.Join(artistDir, albumDir, base+"-"+core.NewID().String()[:8]+ext)
+}
+
+func (s *FlowService) flowFileExists(ctx context.Context, root, rel string) bool {
+	if s.storages != nil {
+		st, err := s.storages.Open(ctx, root)
+		if err != nil {
+			return false
+		}
+		defer st.Close()
+		_, err = st.Stat(ctx, rel)
+		return err == nil
+	}
+	osRoot, err := os.OpenRoot(filepath.FromSlash(root))
+	if err != nil {
+		return false
+	}
+	defer func() { _ = osRoot.Close() }()
+	_, err = osRoot.Stat(filepath.FromSlash(rel))
+	return err == nil
 }
 
 func firstNonEmptySlice(xs []string) string {
@@ -267,6 +369,11 @@ func (s *FlowService) writeFlowFile(ctx context.Context, root, rel string, data 
 			return err
 		}
 		defer st.Close()
+		if dir := path.Dir(rel); dir != "." && dir != "" {
+			if err := st.MkdirAll(ctx, dir); err != nil {
+				return err
+			}
+		}
 		tmp := rel + ".part"
 		w, err := st.Create(ctx, tmp)
 		if err != nil {
@@ -332,15 +439,33 @@ func (s *MusicDiscoverService) DiscoverFlowCandidates(ctx context.Context, u *co
 			return tracks
 		}
 	}
-	// Fallback: pull from the first available online music catalog chart.
+	// Fallback: pull from the best matching online music catalog chart using
+	// its raw catalog_id (not the composite pluginID:catalogID display ID).
 	cats, err := s.ListMusicCatalogs(uctx, &musicv1.ListMusicCatalogsRequest{})
 	if err != nil || len(cats.GetCatalogs()) == 0 {
 		return nil
 	}
-	first := cats.GetCatalogs()[0]
+	chosen := cats.GetCatalogs()[0]
+	lowSeed := strings.ToLower(q)
+	if lowSeed != "" {
+		for _, c := range cats.GetCatalogs() {
+			if strings.Contains(strings.ToLower(c.GetName()), lowSeed) || strings.Contains(strings.ToLower(c.GetCatalogId()), lowSeed) {
+				chosen = c
+				break
+			}
+		}
+	}
+	catID := chosen.GetCatalogId()
+	if catID == "" {
+		if _, after, ok := strings.Cut(chosen.GetId(), ":"); ok {
+			catID = after
+		} else {
+			catID = chosen.GetId()
+		}
+	}
 	browsed, err := s.BrowseMusicCatalog(uctx, musicv1.BrowseMusicCatalogRequest_builder{
-		PluginId:  proto.String(first.GetPluginId()),
-		CatalogId: proto.String(first.GetId()),
+		PluginId:  proto.String(chosen.GetPluginId()),
+		CatalogId: proto.String(catID),
 		Page:      proto.Int32(1),
 	}.Build())
 	if err != nil {
@@ -355,14 +480,15 @@ func (s *MusicDiscoverService) DiscoverFlowCandidates(ctx context.Context, u *co
 }
 
 // DownloadFlowTrackBytes resolves and downloads an online candidate's audio
-// bytes within maxBytes using the caller's linked account credentials and
-// SSRF-safe transport.
+// bytes within maxBytes using the caller's linked account credentials, plugin
+// proxy routing, dynamic stream headers, and SSRF-safe transport. Preview-only
+// 30s clips are rejected so they never pollute offline Flow staging.
 func (s *MusicDiscoverService) DownloadFlowTrackBytes(ctx context.Context, u *core.User, tr *musicv1.OnlineMusicTrack, maxBytes int64) ([]byte, string, error) {
 	if tr == nil || maxBytes <= 0 {
 		return nil, "", fmt.Errorf("invalid flow track or budget")
 	}
 	uctx := auth.WithPrincipal(ctx, auth.Principal{User: *u})
-	streamURL, _, _, _, hdrs, _, _ := s.resolveStreamURL(
+	streamURL, _, qual, _, hdrs, rescuedPlugin, _ := s.resolveStreamURL(
 		uctx,
 		tr.GetPluginId(),
 		tr.GetExternalIdKey(),
@@ -377,14 +503,28 @@ func (s *MusicDiscoverService) DownloadFlowTrackBytes(ctx context.Context, u *co
 	if streamURL == "" {
 		return nil, "", fmt.Errorf("no stream url for %s", tr.GetTitle())
 	}
-	dctx, cancel := context.WithTimeout(ctx, 25*time.Second)
+	if strings.EqualFold(qual, "preview") {
+		return nil, "", fmt.Errorf("refusing 30s preview clip for flow staging: %s", tr.GetTitle())
+	}
+	effPlugin := tr.GetPluginId()
+	if rescuedPlugin != "" {
+		effPlugin = rescuedPlugin
+	}
+	dctx, cancel := context.WithTimeout(withStreamPlugin(uctx, effPlugin), 25*time.Second)
 	defer cancel()
 	req, err := http.NewRequestWithContext(dctx, http.MethodGet, streamURL, nil)
 	if err != nil {
 		return nil, "", err
 	}
+	for k, v := range s.headersForStreamURL(uctx, streamURL) {
+		if k != "" && v != "" {
+			req.Header.Set(k, v)
+		}
+	}
 	for k, v := range hdrs {
-		req.Header.Set(k, v)
+		if k != "" && v != "" {
+			req.Header.Set(k, v)
+		}
 	}
 	resp, err := s.httpClient.Do(req)
 	if err != nil {

@@ -3495,6 +3495,553 @@ impl ::buffa::HasMessageView for super::super::GetTrackAnalysisResponse {
     type ViewHandle = GetTrackAnalysisResponseOwnedView;
 }
 #[derive(Clone, Debug, Default)]
+pub struct UpsertAudioEmbeddingRequestView<'a> {
+    /// Field 1: `item_id`
+    pub item_id: ::core::option::Option<&'a str>,
+    /// Field 2: `model`
+    pub model: ::core::option::Option<&'a str>,
+    /// Field 3: `embedding`
+    pub embedding: ::buffa::RepeatedView<'a, f32>,
+    pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+}
+impl<'a> ::buffa::MessageView<'a> for UpsertAudioEmbeddingRequestView<'a> {
+    type Owned = super::super::UpsertAudioEmbeddingRequest;
+    fn decode_view(buf: &'a [u8]) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        let __limit = ::core::cell::Cell::new(::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT);
+        let __elem = ::core::cell::Cell::new(::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT);
+        <Self as ::buffa::MessageView>::decode_view_ctx(
+            buf,
+            ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                .with_element_memory(&__elem),
+        )
+    }
+    fn decode_view_with_ctx(
+        buf: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+    }
+    #[inline]
+    fn merge_view_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        cur: &'a [u8],
+        before_tag: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+        let _ = ctx;
+        #[allow(unused_variables)]
+        let view = self;
+        let mut cur = cur;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.item_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.model = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            3u32 => {
+                if tag.wire_type() == ::buffa::encoding::WireType::LengthDelimited {
+                    let payload = ::buffa::types::borrow_bytes(&mut cur)?;
+                    ::buffa::types::extend_packed_float(
+                        payload,
+                        view.embedding.as_mut_vec(),
+                    )?;
+                } else if tag.wire_type() == ::buffa::encoding::WireType::Fixed32 {
+                    view.embedding.push(::buffa::types::decode_float(&mut cur)?);
+                } else {
+                    return Err(
+                        ::buffa::encoding::wire_type_mismatch(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        ),
+                    );
+                }
+            }
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                let span_len = before_tag.len() - cur.len();
+                view.__buffa_unknown_fields.push_record(before_tag, span_len, ctx)?;
+            }
+        }
+        ::core::result::Result::Ok(cur)
+    }
+    fn to_owned_message(
+        &self,
+    ) -> ::core::result::Result<
+        super::super::UpsertAudioEmbeddingRequest,
+        ::buffa::DecodeError,
+    > {
+        self.to_owned_from_source(None)
+    }
+    #[allow(clippy::useless_conversion, clippy::needless_update)]
+    fn to_owned_from_source(
+        &self,
+        __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+    ) -> ::core::result::Result<
+        super::super::UpsertAudioEmbeddingRequest,
+        ::buffa::DecodeError,
+    > {
+        #[allow(unused_imports)]
+        use ::buffa::alloc::string::ToString as _;
+        let _ = __buffa_src;
+        ::core::result::Result::Ok(super::super::UpsertAudioEmbeddingRequest {
+            item_id: self.item_id.map(|s| s.to_string()),
+            model: self.model.map(|s| s.to_string()),
+            embedding: self.embedding.to_vec(),
+            __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
+            ..::core::default::Default::default()
+        })
+    }
+}
+impl<'a> ::buffa::ViewEncode<'a> for UpsertAudioEmbeddingRequestView<'a> {
+    #[allow(clippy::needless_borrow, clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.item_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.model {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if !self.embedding.is_empty() {
+            let payload: u64 = self.embedding.len() as u64
+                * ::buffa::types::FIXED32_ENCODED_LEN as u64;
+            size += 1u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    #[allow(clippy::needless_borrow)]
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.item_id {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.model {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        if !self.embedding.is_empty() {
+            let payload: u64 = self.embedding.len() as u64
+                * ::buffa::types::FIXED32_ENCODED_LEN as u64;
+            ::buffa::types::put_len_delimited_header(3u32, payload, buf);
+            for &v in &self.embedding {
+                ::buffa::types::encode_float(v, buf);
+            }
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+}
+impl<'a> ::buffa::MessageName for UpsertAudioEmbeddingRequestView<'a> {
+    const PACKAGE: &'static str = "mavio.music.v1";
+    const NAME: &'static str = "UpsertAudioEmbeddingRequest";
+    const FULL_NAME: &'static str = "mavio.music.v1.UpsertAudioEmbeddingRequest";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.UpsertAudioEmbeddingRequest";
+}
+::buffa::impl_default_view_instance!(UpsertAudioEmbeddingRequestView);
+::buffa::impl_view_reborrow!(UpsertAudioEmbeddingRequestView);
+/** Self-contained, `'static` owned view of a `UpsertAudioEmbeddingRequest` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`UpsertAudioEmbeddingRequestView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`UpsertAudioEmbeddingRequestView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+#[derive(Clone, Debug)]
+pub struct UpsertAudioEmbeddingRequestOwnedView(
+    ::buffa::OwnedView<UpsertAudioEmbeddingRequestView<'static>>,
+);
+impl UpsertAudioEmbeddingRequestOwnedView {
+    /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+    ///
+    /// The view borrows directly from the buffer's data; the buffer is
+    /// retained inside the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+    /// protobuf data.
+    pub fn decode(
+        bytes: ::buffa::bytes::Bytes,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            UpsertAudioEmbeddingRequestOwnedView(::buffa::OwnedView::decode(bytes)?),
+        )
+    }
+    /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+    /// max message size).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+    /// exceeds the configured limits.
+    pub fn decode_with_options(
+        bytes: ::buffa::bytes::Bytes,
+        opts: &::buffa::DecodeOptions,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            UpsertAudioEmbeddingRequestOwnedView(
+                ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+            ),
+        )
+    }
+    /// Build from an owned message via an encode → decode round-trip.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+    /// message's encoded size exceeds the 2 GiB protobuf limit, or
+    /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+    /// somehow invalid (should not happen for well-formed messages).
+    pub fn from_owned(
+        msg: &super::super::UpsertAudioEmbeddingRequest,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            UpsertAudioEmbeddingRequestOwnedView(::buffa::OwnedView::from_owned(msg)?),
+        )
+    }
+    /// Borrow the full [`UpsertAudioEmbeddingRequestView`] with its lifetime tied to `&self`.
+    #[must_use]
+    pub fn view(&self) -> &UpsertAudioEmbeddingRequestView<'_> {
+        self.0.reborrow()
+    }
+    /// Convert to the owned message type.
+    ///
+    /// Infallible: this type's constructors wire-decode their
+    /// buffer, and a view produced by wire decoding always
+    /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+    /// whose contract also governs handles converted from a raw
+    /// [`::buffa::OwnedView`].
+    #[must_use]
+    pub fn to_owned_message(&self) -> super::super::UpsertAudioEmbeddingRequest {
+        self.0.to_owned_message()
+    }
+    /// The underlying bytes buffer.
+    #[must_use]
+    pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+        self.0.bytes()
+    }
+    /// Consume the handle, returning the underlying bytes buffer.
+    #[must_use]
+    pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+        self.0.into_bytes()
+    }
+    /// Field 1: `item_id`
+    #[must_use]
+    pub fn item_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().item_id
+    }
+    /// Field 2: `model`
+    #[must_use]
+    pub fn model(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().model
+    }
+    /// Field 3: `embedding`
+    #[must_use]
+    pub fn embedding(&self) -> &::buffa::RepeatedView<'_, f32> {
+        &self.0.reborrow().embedding
+    }
+}
+impl ::core::convert::From<::buffa::OwnedView<UpsertAudioEmbeddingRequestView<'static>>>
+for UpsertAudioEmbeddingRequestOwnedView {
+    fn from(
+        inner: ::buffa::OwnedView<UpsertAudioEmbeddingRequestView<'static>>,
+    ) -> Self {
+        UpsertAudioEmbeddingRequestOwnedView(inner)
+    }
+}
+impl ::core::convert::From<UpsertAudioEmbeddingRequestOwnedView>
+for ::buffa::OwnedView<UpsertAudioEmbeddingRequestView<'static>> {
+    fn from(wrapper: UpsertAudioEmbeddingRequestOwnedView) -> Self {
+        wrapper.0
+    }
+}
+impl ::core::convert::AsRef<::buffa::OwnedView<UpsertAudioEmbeddingRequestView<'static>>>
+for UpsertAudioEmbeddingRequestOwnedView {
+    fn as_ref(&self) -> &::buffa::OwnedView<UpsertAudioEmbeddingRequestView<'static>> {
+        &self.0
+    }
+}
+impl ::buffa::HasMessageView for super::super::UpsertAudioEmbeddingRequest {
+    type View<'a> = UpsertAudioEmbeddingRequestView<'a>;
+    type ViewHandle = UpsertAudioEmbeddingRequestOwnedView;
+}
+#[derive(Clone, Debug, Default)]
+pub struct UpsertAudioEmbeddingResponseView<'a> {
+    /// Field 1: `analysis`
+    pub analysis: ::buffa::MessageFieldView<
+        super::super::__buffa::view::TrackAnalysisView<'a>,
+    >,
+    pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+}
+impl<'a> ::buffa::MessageView<'a> for UpsertAudioEmbeddingResponseView<'a> {
+    type Owned = super::super::UpsertAudioEmbeddingResponse;
+    fn decode_view(buf: &'a [u8]) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        let __limit = ::core::cell::Cell::new(::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT);
+        let __elem = ::core::cell::Cell::new(::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT);
+        <Self as ::buffa::MessageView>::decode_view_ctx(
+            buf,
+            ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                .with_element_memory(&__elem),
+        )
+    }
+    fn decode_view_with_ctx(
+        buf: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+    }
+    #[inline]
+    fn merge_view_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        cur: &'a [u8],
+        before_tag: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+        let _ = ctx;
+        #[allow(unused_variables)]
+        let view = self;
+        let mut cur = cur;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                match view.analysis.as_mut() {
+                    Some(existing) => {
+                        ::buffa::MessageView::merge_into_view(existing, sub, __sub_ctx)?
+                    }
+                    None => {
+                        view.analysis = ::buffa::MessageFieldView::set(
+                            <super::super::__buffa::view::TrackAnalysisView as ::buffa::MessageView>::decode_view_ctx(
+                                sub,
+                                __sub_ctx,
+                            )?,
+                        );
+                    }
+                }
+            }
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                let span_len = before_tag.len() - cur.len();
+                view.__buffa_unknown_fields.push_record(before_tag, span_len, ctx)?;
+            }
+        }
+        ::core::result::Result::Ok(cur)
+    }
+    fn to_owned_message(
+        &self,
+    ) -> ::core::result::Result<
+        super::super::UpsertAudioEmbeddingResponse,
+        ::buffa::DecodeError,
+    > {
+        self.to_owned_from_source(None)
+    }
+    #[allow(clippy::useless_conversion, clippy::needless_update)]
+    fn to_owned_from_source(
+        &self,
+        __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+    ) -> ::core::result::Result<
+        super::super::UpsertAudioEmbeddingResponse,
+        ::buffa::DecodeError,
+    > {
+        #[allow(unused_imports)]
+        use ::buffa::alloc::string::ToString as _;
+        let _ = __buffa_src;
+        ::core::result::Result::Ok(super::super::UpsertAudioEmbeddingResponse {
+            analysis: match self.analysis.as_option() {
+                Some(v) => {
+                    ::buffa::MessageField::<
+                        super::super::TrackAnalysis,
+                        ::buffa::Inline<super::super::TrackAnalysis>,
+                    >::some(v.to_owned_from_source(__buffa_src)?)
+                }
+                None => ::buffa::MessageField::none(),
+            },
+            __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
+            ..::core::default::Default::default()
+        })
+    }
+}
+impl<'a> ::buffa::ViewEncode<'a> for UpsertAudioEmbeddingResponseView<'a> {
+    #[allow(clippy::needless_borrow, clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if self.analysis.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.analysis.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    #[allow(clippy::needless_borrow)]
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if self.analysis.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                1u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.analysis.write_to(__cache, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+}
+impl<'a> ::buffa::MessageName for UpsertAudioEmbeddingResponseView<'a> {
+    const PACKAGE: &'static str = "mavio.music.v1";
+    const NAME: &'static str = "UpsertAudioEmbeddingResponse";
+    const FULL_NAME: &'static str = "mavio.music.v1.UpsertAudioEmbeddingResponse";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.UpsertAudioEmbeddingResponse";
+}
+::buffa::impl_default_view_instance!(UpsertAudioEmbeddingResponseView);
+::buffa::impl_view_reborrow!(UpsertAudioEmbeddingResponseView);
+/** Self-contained, `'static` owned view of a `UpsertAudioEmbeddingResponse` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`UpsertAudioEmbeddingResponseView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`UpsertAudioEmbeddingResponseView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+#[derive(Clone, Debug)]
+pub struct UpsertAudioEmbeddingResponseOwnedView(
+    ::buffa::OwnedView<UpsertAudioEmbeddingResponseView<'static>>,
+);
+impl UpsertAudioEmbeddingResponseOwnedView {
+    /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+    ///
+    /// The view borrows directly from the buffer's data; the buffer is
+    /// retained inside the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+    /// protobuf data.
+    pub fn decode(
+        bytes: ::buffa::bytes::Bytes,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            UpsertAudioEmbeddingResponseOwnedView(::buffa::OwnedView::decode(bytes)?),
+        )
+    }
+    /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+    /// max message size).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+    /// exceeds the configured limits.
+    pub fn decode_with_options(
+        bytes: ::buffa::bytes::Bytes,
+        opts: &::buffa::DecodeOptions,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            UpsertAudioEmbeddingResponseOwnedView(
+                ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+            ),
+        )
+    }
+    /// Build from an owned message via an encode → decode round-trip.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+    /// message's encoded size exceeds the 2 GiB protobuf limit, or
+    /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+    /// somehow invalid (should not happen for well-formed messages).
+    pub fn from_owned(
+        msg: &super::super::UpsertAudioEmbeddingResponse,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            UpsertAudioEmbeddingResponseOwnedView(::buffa::OwnedView::from_owned(msg)?),
+        )
+    }
+    /// Borrow the full [`UpsertAudioEmbeddingResponseView`] with its lifetime tied to `&self`.
+    #[must_use]
+    pub fn view(&self) -> &UpsertAudioEmbeddingResponseView<'_> {
+        self.0.reborrow()
+    }
+    /// Convert to the owned message type.
+    ///
+    /// Infallible: this type's constructors wire-decode their
+    /// buffer, and a view produced by wire decoding always
+    /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+    /// whose contract also governs handles converted from a raw
+    /// [`::buffa::OwnedView`].
+    #[must_use]
+    pub fn to_owned_message(&self) -> super::super::UpsertAudioEmbeddingResponse {
+        self.0.to_owned_message()
+    }
+    /// The underlying bytes buffer.
+    #[must_use]
+    pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+        self.0.bytes()
+    }
+    /// Consume the handle, returning the underlying bytes buffer.
+    #[must_use]
+    pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+        self.0.into_bytes()
+    }
+    /// Field 1: `analysis`
+    #[must_use]
+    pub fn analysis(
+        &self,
+    ) -> &::buffa::MessageFieldView<super::super::__buffa::view::TrackAnalysisView<'_>> {
+        &self.0.reborrow().analysis
+    }
+}
+impl ::core::convert::From<::buffa::OwnedView<UpsertAudioEmbeddingResponseView<'static>>>
+for UpsertAudioEmbeddingResponseOwnedView {
+    fn from(
+        inner: ::buffa::OwnedView<UpsertAudioEmbeddingResponseView<'static>>,
+    ) -> Self {
+        UpsertAudioEmbeddingResponseOwnedView(inner)
+    }
+}
+impl ::core::convert::From<UpsertAudioEmbeddingResponseOwnedView>
+for ::buffa::OwnedView<UpsertAudioEmbeddingResponseView<'static>> {
+    fn from(wrapper: UpsertAudioEmbeddingResponseOwnedView) -> Self {
+        wrapper.0
+    }
+}
+impl ::core::convert::AsRef<
+    ::buffa::OwnedView<UpsertAudioEmbeddingResponseView<'static>>,
+> for UpsertAudioEmbeddingResponseOwnedView {
+    fn as_ref(&self) -> &::buffa::OwnedView<UpsertAudioEmbeddingResponseView<'static>> {
+        &self.0
+    }
+}
+impl ::buffa::HasMessageView for super::super::UpsertAudioEmbeddingResponse {
+    type View<'a> = UpsertAudioEmbeddingResponseView<'a>;
+    type ViewHandle = UpsertAudioEmbeddingResponseOwnedView;
+}
+#[derive(Clone, Debug, Default)]
 pub struct GetSongRadioRequestView<'a> {
     /// Field 1: `seed_item_id`
     pub seed_item_id: ::core::option::Option<&'a str>,
@@ -32120,6 +32667,8 @@ pub struct TrackSourceOptionView<'a> {
     pub artist_id: ::core::option::Option<&'a str>,
     /// Field 17: `album_id`
     pub album_id: ::core::option::Option<&'a str>,
+    /// Field 18: `pinned`
+    pub pinned: ::core::option::Option<bool>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for TrackSourceOptionView<'a> {
@@ -32271,6 +32820,13 @@ impl<'a> ::buffa::MessageView<'a> for TrackSourceOptionView<'a> {
                 )?;
                 view.album_id = Some(::buffa::types::borrow_str(&mut cur)?);
             }
+            18u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.pinned = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -32310,6 +32866,7 @@ impl<'a> ::buffa::MessageView<'a> for TrackSourceOptionView<'a> {
             duration_ms: self.duration_ms,
             artist_id: self.artist_id.map(|s| s.to_string()),
             album_id: self.album_id.map(|s| s.to_string()),
+            pinned: self.pinned,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -32372,6 +32929,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TrackSourceOptionView<'a> {
         if let Some(ref v) = self.album_id {
             size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if self.pinned.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -32433,6 +32993,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TrackSourceOptionView<'a> {
         }
         if let Some(ref v) = self.album_id {
             ::buffa::types::put_string_field(17u32, v, buf);
+        }
+        if let Some(v) = self.pinned {
+            ::buffa::types::put_bool_field(18u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -32615,6 +33178,11 @@ impl TrackSourceOptionOwnedView {
     #[must_use]
     pub fn album_id(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().album_id
+    }
+    /// Field 18: `pinned`
+    #[must_use]
+    pub fn pinned(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().pinned
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<TrackSourceOptionView<'static>>>

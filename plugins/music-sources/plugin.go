@@ -51,11 +51,12 @@ func main() {
 }
 
 type config struct {
-	SlskdURL       string `json:"slskd_url"`
-	SlskdAPIKey    string `json:"slskd_api_key"`
-	TidarrURL      string `json:"tidarr_url"`
-	TidarrToken    string `json:"tidarr_token"`
-	EnablePreviews *bool  `json:"enable_previews"`
+	SlskdURL         string `json:"slskd_url"`
+	SlskdAPIKey      string `json:"slskd_api_key"`
+	SlskdDownloadDir string `json:"slskd_download_dir"`
+	TidarrURL        string `json:"tidarr_url"`
+	TidarrToken      string `json:"tidarr_token"`
+	EnablePreviews   *bool  `json:"enable_previews"`
 }
 
 func (c config) previewsEnabled() bool {
@@ -63,18 +64,20 @@ func (c config) previewsEnabled() bool {
 }
 
 type plugin struct {
-	mu         sync.RWMutex
-	cfg        config
-	httpClient *http.Client
-	deezerBase string
-	itunesBase string
+	mu           sync.RWMutex
+	cfg          config
+	httpClient   *http.Client
+	deezerBase   string
+	itunesBase   string
+	grabPayloads map[string]slskdGrabPayload
 }
 
 func newPlugin() *plugin {
 	return &plugin{
-		httpClient: &http.Client{},
-		deezerBase: "https://api.deezer.com",
-		itunesBase: "https://itunes.apple.com",
+		httpClient:   &http.Client{},
+		deezerBase:   "https://api.deezer.com",
+		itunesBase:   "https://itunes.apple.com",
+		grabPayloads: map[string]slskdGrabPayload{},
 	}
 }
 

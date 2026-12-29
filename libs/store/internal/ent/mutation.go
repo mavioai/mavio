@@ -63641,6 +63641,7 @@ type TrackSourceMappingMutation struct {
 	op              Op
 	typ             string
 	id              *core.ID
+	user_scope      *string
 	canonical_key   *string
 	item_id         *core.ID
 	isrc            *string
@@ -63766,6 +63767,42 @@ func (m *TrackSourceMappingMutation) IDs(ctx context.Context) ([]core.ID, error)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
+}
+
+// SetUserScope sets the "user_scope" field.
+func (m *TrackSourceMappingMutation) SetUserScope(s string) {
+	m.user_scope = &s
+}
+
+// UserScope returns the value of the "user_scope" field in the mutation.
+func (m *TrackSourceMappingMutation) UserScope() (r string, exists bool) {
+	v := m.user_scope
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserScope returns the old "user_scope" field's value of the TrackSourceMapping entity.
+// If the TrackSourceMapping object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackSourceMappingMutation) OldUserScope(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserScope is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserScope requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserScope: %w", err)
+	}
+	return oldValue.UserScope, nil
+}
+
+// ResetUserScope resets all changes to the "user_scope" field.
+func (m *TrackSourceMappingMutation) ResetUserScope() {
+	m.user_scope = nil
 }
 
 // SetCanonicalKey sets the "canonical_key" field.
@@ -64395,7 +64432,10 @@ func (m *TrackSourceMappingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TrackSourceMappingMutation) Fields() []string {
-	fields := make([]string, 0, 15)
+	fields := make([]string, 0, 16)
+	if m.user_scope != nil {
+		fields = append(fields, tracksourcemapping.FieldUserScope)
+	}
 	if m.canonical_key != nil {
 		fields = append(fields, tracksourcemapping.FieldCanonicalKey)
 	}
@@ -64449,6 +64489,8 @@ func (m *TrackSourceMappingMutation) Fields() []string {
 // schema.
 func (m *TrackSourceMappingMutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case tracksourcemapping.FieldUserScope:
+		return m.UserScope()
 	case tracksourcemapping.FieldCanonicalKey:
 		return m.CanonicalKey()
 	case tracksourcemapping.FieldItemID:
@@ -64488,6 +64530,8 @@ func (m *TrackSourceMappingMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *TrackSourceMappingMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case tracksourcemapping.FieldUserScope:
+		return m.OldUserScope(ctx)
 	case tracksourcemapping.FieldCanonicalKey:
 		return m.OldCanonicalKey(ctx)
 	case tracksourcemapping.FieldItemID:
@@ -64527,6 +64571,13 @@ func (m *TrackSourceMappingMutation) OldField(ctx context.Context, name string) 
 // type.
 func (m *TrackSourceMappingMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case tracksourcemapping.FieldUserScope:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserScope(v)
+		return nil
 	case tracksourcemapping.FieldCanonicalKey:
 		v, ok := value.(string)
 		if !ok {
@@ -64717,6 +64768,9 @@ func (m *TrackSourceMappingMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *TrackSourceMappingMutation) ResetField(name string) error {
 	switch name {
+	case tracksourcemapping.FieldUserScope:
+		m.ResetUserScope()
+		return nil
 	case tracksourcemapping.FieldCanonicalKey:
 		m.ResetCanonicalKey()
 		return nil

@@ -1640,6 +1640,199 @@ func (b0 GetTrackAnalysisResponse_builder) Build() *GetTrackAnalysisResponse {
 	return m0
 }
 
+type UpsertAudioEmbeddingRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ItemId      *string                `protobuf:"bytes,1,opt,name=item_id,json=itemId"`
+	xxx_hidden_Model       *string                `protobuf:"bytes,2,opt,name=model"`
+	xxx_hidden_Embedding   []float32              `protobuf:"fixed32,3,rep,packed,name=embedding"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *UpsertAudioEmbeddingRequest) Reset() {
+	*x = UpsertAudioEmbeddingRequest{}
+	mi := &file_mavio_music_v1_music_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpsertAudioEmbeddingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpsertAudioEmbeddingRequest) ProtoMessage() {}
+
+func (x *UpsertAudioEmbeddingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_music_v1_music_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpsertAudioEmbeddingRequest) GetItemId() string {
+	if x != nil {
+		if x.xxx_hidden_ItemId != nil {
+			return *x.xxx_hidden_ItemId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UpsertAudioEmbeddingRequest) GetModel() string {
+	if x != nil {
+		if x.xxx_hidden_Model != nil {
+			return *x.xxx_hidden_Model
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UpsertAudioEmbeddingRequest) GetEmbedding() []float32 {
+	if x != nil {
+		return x.xxx_hidden_Embedding
+	}
+	return nil
+}
+
+func (x *UpsertAudioEmbeddingRequest) SetItemId(v string) {
+	x.xxx_hidden_ItemId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+}
+
+func (x *UpsertAudioEmbeddingRequest) SetModel(v string) {
+	x.xxx_hidden_Model = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *UpsertAudioEmbeddingRequest) SetEmbedding(v []float32) {
+	x.xxx_hidden_Embedding = v
+}
+
+func (x *UpsertAudioEmbeddingRequest) HasItemId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *UpsertAudioEmbeddingRequest) HasModel() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *UpsertAudioEmbeddingRequest) ClearItemId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ItemId = nil
+}
+
+func (x *UpsertAudioEmbeddingRequest) ClearModel() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Model = nil
+}
+
+type UpsertAudioEmbeddingRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ItemId    *string
+	Model     *string
+	Embedding []float32
+}
+
+func (b0 UpsertAudioEmbeddingRequest_builder) Build() *UpsertAudioEmbeddingRequest {
+	m0 := &UpsertAudioEmbeddingRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ItemId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		x.xxx_hidden_ItemId = b.ItemId
+	}
+	if b.Model != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		x.xxx_hidden_Model = b.Model
+	}
+	x.xxx_hidden_Embedding = b.Embedding
+	return m0
+}
+
+type UpsertAudioEmbeddingResponse struct {
+	state               protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Analysis *TrackAnalysis         `protobuf:"bytes,1,opt,name=analysis"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *UpsertAudioEmbeddingResponse) Reset() {
+	*x = UpsertAudioEmbeddingResponse{}
+	mi := &file_mavio_music_v1_music_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpsertAudioEmbeddingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpsertAudioEmbeddingResponse) ProtoMessage() {}
+
+func (x *UpsertAudioEmbeddingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_music_v1_music_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpsertAudioEmbeddingResponse) GetAnalysis() *TrackAnalysis {
+	if x != nil {
+		return x.xxx_hidden_Analysis
+	}
+	return nil
+}
+
+func (x *UpsertAudioEmbeddingResponse) SetAnalysis(v *TrackAnalysis) {
+	x.xxx_hidden_Analysis = v
+}
+
+func (x *UpsertAudioEmbeddingResponse) HasAnalysis() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Analysis != nil
+}
+
+func (x *UpsertAudioEmbeddingResponse) ClearAnalysis() {
+	x.xxx_hidden_Analysis = nil
+}
+
+type UpsertAudioEmbeddingResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Analysis *TrackAnalysis
+}
+
+func (b0 UpsertAudioEmbeddingResponse_builder) Build() *UpsertAudioEmbeddingResponse {
+	m0 := &UpsertAudioEmbeddingResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Analysis = b.Analysis
+	return m0
+}
+
 type GetSongRadioRequest struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_SeedItemId  *string                `protobuf:"bytes,1,opt,name=seed_item_id,json=seedItemId"`
@@ -1652,7 +1845,7 @@ type GetSongRadioRequest struct {
 
 func (x *GetSongRadioRequest) Reset() {
 	*x = GetSongRadioRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[12]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1664,7 +1857,7 @@ func (x *GetSongRadioRequest) String() string {
 func (*GetSongRadioRequest) ProtoMessage() {}
 
 func (x *GetSongRadioRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[12]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1757,7 +1950,7 @@ type GetSongRadioResponse struct {
 
 func (x *GetSongRadioResponse) Reset() {
 	*x = GetSongRadioResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[13]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1769,7 +1962,7 @@ func (x *GetSongRadioResponse) String() string {
 func (*GetSongRadioResponse) ProtoMessage() {}
 
 func (x *GetSongRadioResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[13]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1820,7 +2013,7 @@ type BridgeTwoSongsRequest struct {
 
 func (x *BridgeTwoSongsRequest) Reset() {
 	*x = BridgeTwoSongsRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[14]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1832,7 +2025,7 @@ func (x *BridgeTwoSongsRequest) String() string {
 func (*BridgeTwoSongsRequest) ProtoMessage() {}
 
 func (x *BridgeTwoSongsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[14]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1957,7 +2150,7 @@ type BridgeTwoSongsResponse struct {
 
 func (x *BridgeTwoSongsResponse) Reset() {
 	*x = BridgeTwoSongsResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[15]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1969,7 +2162,7 @@ func (x *BridgeTwoSongsResponse) String() string {
 func (*BridgeTwoSongsResponse) ProtoMessage() {}
 
 func (x *BridgeTwoSongsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[15]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2019,7 +2212,7 @@ type FindSimilarByEarRequest struct {
 
 func (x *FindSimilarByEarRequest) Reset() {
 	*x = FindSimilarByEarRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[16]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2031,7 +2224,7 @@ func (x *FindSimilarByEarRequest) String() string {
 func (*FindSimilarByEarRequest) ProtoMessage() {}
 
 func (x *FindSimilarByEarRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[16]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2128,7 +2321,7 @@ type SimilarTrack struct {
 
 func (x *SimilarTrack) Reset() {
 	*x = SimilarTrack{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[17]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2140,7 +2333,7 @@ func (x *SimilarTrack) String() string {
 func (*SimilarTrack) ProtoMessage() {}
 
 func (x *SimilarTrack) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[17]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2257,7 +2450,7 @@ type FindSimilarByEarResponse struct {
 
 func (x *FindSimilarByEarResponse) Reset() {
 	*x = FindSimilarByEarResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[18]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2269,7 +2462,7 @@ func (x *FindSimilarByEarResponse) String() string {
 func (*FindSimilarByEarResponse) ProtoMessage() {}
 
 func (x *FindSimilarByEarResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[18]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2320,7 +2513,7 @@ type TagFieldDiff struct {
 
 func (x *TagFieldDiff) Reset() {
 	*x = TagFieldDiff{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[19]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2332,7 +2525,7 @@ func (x *TagFieldDiff) String() string {
 func (*TagFieldDiff) ProtoMessage() {}
 
 func (x *TagFieldDiff) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[19]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2465,7 +2658,7 @@ type LibraryManagementItemDiff struct {
 
 func (x *LibraryManagementItemDiff) Reset() {
 	*x = LibraryManagementItemDiff{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[20]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2477,7 +2670,7 @@ func (x *LibraryManagementItemDiff) String() string {
 func (*LibraryManagementItemDiff) ProtoMessage() {}
 
 func (x *LibraryManagementItemDiff) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[20]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2624,7 +2817,7 @@ type PreviewLibraryManagementRequest struct {
 
 func (x *PreviewLibraryManagementRequest) Reset() {
 	*x = PreviewLibraryManagementRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[21]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2636,7 +2829,7 @@ func (x *PreviewLibraryManagementRequest) String() string {
 func (*PreviewLibraryManagementRequest) ProtoMessage() {}
 
 func (x *PreviewLibraryManagementRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[21]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2742,7 +2935,7 @@ type PreviewLibraryManagementResponse struct {
 
 func (x *PreviewLibraryManagementResponse) Reset() {
 	*x = PreviewLibraryManagementResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[22]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2754,7 +2947,7 @@ func (x *PreviewLibraryManagementResponse) String() string {
 func (*PreviewLibraryManagementResponse) ProtoMessage() {}
 
 func (x *PreviewLibraryManagementResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[22]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2835,7 +3028,7 @@ type ApplyLibraryManagementRequest struct {
 
 func (x *ApplyLibraryManagementRequest) Reset() {
 	*x = ApplyLibraryManagementRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[23]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2847,7 +3040,7 @@ func (x *ApplyLibraryManagementRequest) String() string {
 func (*ApplyLibraryManagementRequest) ProtoMessage() {}
 
 func (x *ApplyLibraryManagementRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[23]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2914,7 +3107,7 @@ type ApplyLibraryManagementResponse struct {
 
 func (x *ApplyLibraryManagementResponse) Reset() {
 	*x = ApplyLibraryManagementResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[24]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2926,7 +3119,7 @@ func (x *ApplyLibraryManagementResponse) String() string {
 func (*ApplyLibraryManagementResponse) ProtoMessage() {}
 
 func (x *ApplyLibraryManagementResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[24]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3021,7 +3214,7 @@ type UndoLibraryManagementRequest struct {
 
 func (x *UndoLibraryManagementRequest) Reset() {
 	*x = UndoLibraryManagementRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[25]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3033,7 +3226,7 @@ func (x *UndoLibraryManagementRequest) String() string {
 func (*UndoLibraryManagementRequest) ProtoMessage() {}
 
 func (x *UndoLibraryManagementRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[25]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3099,7 +3292,7 @@ type UndoLibraryManagementResponse struct {
 
 func (x *UndoLibraryManagementResponse) Reset() {
 	*x = UndoLibraryManagementResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[26]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3111,7 +3304,7 @@ func (x *UndoLibraryManagementResponse) String() string {
 func (*UndoLibraryManagementResponse) ProtoMessage() {}
 
 func (x *UndoLibraryManagementResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[26]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3186,7 +3379,7 @@ type Flow struct {
 
 func (x *Flow) Reset() {
 	*x = Flow{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[27]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3198,7 +3391,7 @@ func (x *Flow) String() string {
 func (*Flow) ProtoMessage() {}
 
 func (x *Flow) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[27]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3610,7 +3803,7 @@ type ListFlowsRequest struct {
 
 func (x *ListFlowsRequest) Reset() {
 	*x = ListFlowsRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[28]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3622,7 +3815,7 @@ func (x *ListFlowsRequest) String() string {
 func (*ListFlowsRequest) ProtoMessage() {}
 
 func (x *ListFlowsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[28]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3654,7 +3847,7 @@ type ListFlowsResponse struct {
 
 func (x *ListFlowsResponse) Reset() {
 	*x = ListFlowsResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[29]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3666,7 +3859,7 @@ func (x *ListFlowsResponse) String() string {
 func (*ListFlowsResponse) ProtoMessage() {}
 
 func (x *ListFlowsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[29]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3721,7 +3914,7 @@ type CreateFlowRequest struct {
 
 func (x *CreateFlowRequest) Reset() {
 	*x = CreateFlowRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[30]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3733,7 +3926,7 @@ func (x *CreateFlowRequest) String() string {
 func (*CreateFlowRequest) ProtoMessage() {}
 
 func (x *CreateFlowRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[30]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3980,7 +4173,7 @@ type CreateFlowResponse struct {
 
 func (x *CreateFlowResponse) Reset() {
 	*x = CreateFlowResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[31]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3992,7 +4185,7 @@ func (x *CreateFlowResponse) String() string {
 func (*CreateFlowResponse) ProtoMessage() {}
 
 func (x *CreateFlowResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[31]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4057,7 +4250,7 @@ type UpdateFlowRequest struct {
 
 func (x *UpdateFlowRequest) Reset() {
 	*x = UpdateFlowRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[32]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4069,7 +4262,7 @@ func (x *UpdateFlowRequest) String() string {
 func (*UpdateFlowRequest) ProtoMessage() {}
 
 func (x *UpdateFlowRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[32]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4345,7 +4538,7 @@ type UpdateFlowResponse struct {
 
 func (x *UpdateFlowResponse) Reset() {
 	*x = UpdateFlowResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[33]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4357,7 +4550,7 @@ func (x *UpdateFlowResponse) String() string {
 func (*UpdateFlowResponse) ProtoMessage() {}
 
 func (x *UpdateFlowResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[33]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4415,7 +4608,7 @@ type DeleteFlowRequest struct {
 
 func (x *DeleteFlowRequest) Reset() {
 	*x = DeleteFlowRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[34]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4427,7 +4620,7 @@ func (x *DeleteFlowRequest) String() string {
 func (*DeleteFlowRequest) ProtoMessage() {}
 
 func (x *DeleteFlowRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[34]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4490,7 +4683,7 @@ type DeleteFlowResponse struct {
 
 func (x *DeleteFlowResponse) Reset() {
 	*x = DeleteFlowResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[35]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4502,7 +4695,7 @@ func (x *DeleteFlowResponse) String() string {
 func (*DeleteFlowResponse) ProtoMessage() {}
 
 func (x *DeleteFlowResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[35]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4536,7 +4729,7 @@ type RotateFlowNowRequest struct {
 
 func (x *RotateFlowNowRequest) Reset() {
 	*x = RotateFlowNowRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[36]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4548,7 +4741,7 @@ func (x *RotateFlowNowRequest) String() string {
 func (*RotateFlowNowRequest) ProtoMessage() {}
 
 func (x *RotateFlowNowRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[36]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4613,7 +4806,7 @@ type RotateFlowNowResponse struct {
 
 func (x *RotateFlowNowResponse) Reset() {
 	*x = RotateFlowNowResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[37]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4625,7 +4818,7 @@ func (x *RotateFlowNowResponse) String() string {
 func (*RotateFlowNowResponse) ProtoMessage() {}
 
 func (x *RotateFlowNowResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[37]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4699,7 +4892,7 @@ type PromoteFlowTrackRequest struct {
 
 func (x *PromoteFlowTrackRequest) Reset() {
 	*x = PromoteFlowTrackRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[38]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4711,7 +4904,7 @@ func (x *PromoteFlowTrackRequest) String() string {
 func (*PromoteFlowTrackRequest) ProtoMessage() {}
 
 func (x *PromoteFlowTrackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[38]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4807,7 +5000,7 @@ type PromoteFlowTrackResponse struct {
 
 func (x *PromoteFlowTrackResponse) Reset() {
 	*x = PromoteFlowTrackResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[39]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4819,7 +5012,7 @@ func (x *PromoteFlowTrackResponse) String() string {
 func (*PromoteFlowTrackResponse) ProtoMessage() {}
 
 func (x *PromoteFlowTrackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[39]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4880,7 +5073,7 @@ type RecordPlayEventRequest struct {
 
 func (x *RecordPlayEventRequest) Reset() {
 	*x = RecordPlayEventRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[40]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4892,7 +5085,7 @@ func (x *RecordPlayEventRequest) String() string {
 func (*RecordPlayEventRequest) ProtoMessage() {}
 
 func (x *RecordPlayEventRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[40]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5043,7 +5236,7 @@ type RecordPlayEventResponse struct {
 
 func (x *RecordPlayEventResponse) Reset() {
 	*x = RecordPlayEventResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[41]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5055,7 +5248,7 @@ func (x *RecordPlayEventResponse) String() string {
 func (*RecordPlayEventResponse) ProtoMessage() {}
 
 func (x *RecordPlayEventResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[41]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5124,7 +5317,7 @@ type RecordOnlinePlayEventRequest struct {
 
 func (x *RecordOnlinePlayEventRequest) Reset() {
 	*x = RecordOnlinePlayEventRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[42]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5136,7 +5329,7 @@ func (x *RecordOnlinePlayEventRequest) String() string {
 func (*RecordOnlinePlayEventRequest) ProtoMessage() {}
 
 func (x *RecordOnlinePlayEventRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[42]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5279,7 +5472,7 @@ type RecordOnlinePlayEventResponse struct {
 
 func (x *RecordOnlinePlayEventResponse) Reset() {
 	*x = RecordOnlinePlayEventResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[43]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5291,7 +5484,7 @@ func (x *RecordOnlinePlayEventResponse) String() string {
 func (*RecordOnlinePlayEventResponse) ProtoMessage() {}
 
 func (x *RecordOnlinePlayEventResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[43]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5361,7 +5554,7 @@ type UnifiedPlayRecord struct {
 
 func (x *UnifiedPlayRecord) Reset() {
 	*x = UnifiedPlayRecord{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[44]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5373,7 +5566,7 @@ func (x *UnifiedPlayRecord) String() string {
 func (*UnifiedPlayRecord) ProtoMessage() {}
 
 func (x *UnifiedPlayRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[44]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5539,7 +5732,7 @@ type RankedPlayItem struct {
 
 func (x *RankedPlayItem) Reset() {
 	*x = RankedPlayItem{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[45]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5551,7 +5744,7 @@ func (x *RankedPlayItem) String() string {
 func (*RankedPlayItem) ProtoMessage() {}
 
 func (x *RankedPlayItem) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[45]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5664,7 +5857,7 @@ type RankedArtistPlay struct {
 
 func (x *RankedArtistPlay) Reset() {
 	*x = RankedArtistPlay{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[46]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5676,7 +5869,7 @@ func (x *RankedArtistPlay) String() string {
 func (*RankedArtistPlay) ProtoMessage() {}
 
 func (x *RankedArtistPlay) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[46]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5796,7 +5989,7 @@ type GetMusicStatsRequest struct {
 
 func (x *GetMusicStatsRequest) Reset() {
 	*x = GetMusicStatsRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[47]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5808,7 +6001,7 @@ func (x *GetMusicStatsRequest) String() string {
 func (*GetMusicStatsRequest) ProtoMessage() {}
 
 func (x *GetMusicStatsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[47]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5908,7 +6101,7 @@ type GetMusicStatsResponse struct {
 
 func (x *GetMusicStatsResponse) Reset() {
 	*x = GetMusicStatsResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[48]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5920,7 +6113,7 @@ func (x *GetMusicStatsResponse) String() string {
 func (*GetMusicStatsResponse) ProtoMessage() {}
 
 func (x *GetMusicStatsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[48]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6104,7 +6297,7 @@ type TasteGroup struct {
 
 func (x *TasteGroup) Reset() {
 	*x = TasteGroup{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[49]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6116,7 +6309,7 @@ func (x *TasteGroup) String() string {
 func (*TasteGroup) ProtoMessage() {}
 
 func (x *TasteGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[49]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6358,7 +6551,7 @@ type GetTasteProfileRequest struct {
 
 func (x *GetTasteProfileRequest) Reset() {
 	*x = GetTasteProfileRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[50]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6370,7 +6563,7 @@ func (x *GetTasteProfileRequest) String() string {
 func (*GetTasteProfileRequest) ProtoMessage() {}
 
 func (x *GetTasteProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[50]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6404,7 +6597,7 @@ type GetTasteProfileResponse struct {
 
 func (x *GetTasteProfileResponse) Reset() {
 	*x = GetTasteProfileResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[51]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6416,7 +6609,7 @@ func (x *GetTasteProfileResponse) String() string {
 func (*GetTasteProfileResponse) ProtoMessage() {}
 
 func (x *GetTasteProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[51]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6499,7 +6692,7 @@ type RebuildTasteProfileRequest struct {
 
 func (x *RebuildTasteProfileRequest) Reset() {
 	*x = RebuildTasteProfileRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[52]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6511,7 +6704,7 @@ func (x *RebuildTasteProfileRequest) String() string {
 func (*RebuildTasteProfileRequest) ProtoMessage() {}
 
 func (x *RebuildTasteProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[52]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6545,7 +6738,7 @@ type RebuildTasteProfileResponse struct {
 
 func (x *RebuildTasteProfileResponse) Reset() {
 	*x = RebuildTasteProfileResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[53]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6557,7 +6750,7 @@ func (x *RebuildTasteProfileResponse) String() string {
 func (*RebuildTasteProfileResponse) ProtoMessage() {}
 
 func (x *RebuildTasteProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[53]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6644,7 +6837,7 @@ type ImportListeningHistoryRequest struct {
 
 func (x *ImportListeningHistoryRequest) Reset() {
 	*x = ImportListeningHistoryRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[54]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6656,7 +6849,7 @@ func (x *ImportListeningHistoryRequest) String() string {
 func (*ImportListeningHistoryRequest) ProtoMessage() {}
 
 func (x *ImportListeningHistoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[54]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6756,7 +6949,7 @@ type ImportListeningHistoryResponse struct {
 
 func (x *ImportListeningHistoryResponse) Reset() {
 	*x = ImportListeningHistoryResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[55]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6768,7 +6961,7 @@ func (x *ImportListeningHistoryResponse) String() string {
 func (*ImportListeningHistoryResponse) ProtoMessage() {}
 
 func (x *ImportListeningHistoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[55]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6865,7 +7058,7 @@ type MusicCatalog struct {
 
 func (x *MusicCatalog) Reset() {
 	*x = MusicCatalog{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[56]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6877,7 +7070,7 @@ func (x *MusicCatalog) String() string {
 func (*MusicCatalog) ProtoMessage() {}
 
 func (x *MusicCatalog) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[56]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7119,7 +7312,7 @@ type OnlineMusicTrack struct {
 
 func (x *OnlineMusicTrack) Reset() {
 	*x = OnlineMusicTrack{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[57]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7131,7 +7324,7 @@ func (x *OnlineMusicTrack) String() string {
 func (*OnlineMusicTrack) ProtoMessage() {}
 
 func (x *OnlineMusicTrack) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[57]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7699,7 +7892,7 @@ type ListMusicCatalogsRequest struct {
 
 func (x *ListMusicCatalogsRequest) Reset() {
 	*x = ListMusicCatalogsRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[58]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7711,7 +7904,7 @@ func (x *ListMusicCatalogsRequest) String() string {
 func (*ListMusicCatalogsRequest) ProtoMessage() {}
 
 func (x *ListMusicCatalogsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[58]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7778,7 +7971,7 @@ type ListMusicCatalogsResponse struct {
 
 func (x *ListMusicCatalogsResponse) Reset() {
 	*x = ListMusicCatalogsResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[59]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7790,7 +7983,7 @@ func (x *ListMusicCatalogsResponse) String() string {
 func (*ListMusicCatalogsResponse) ProtoMessage() {}
 
 func (x *ListMusicCatalogsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[59]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7871,7 +8064,7 @@ type BrowseMusicCatalogRequest struct {
 
 func (x *BrowseMusicCatalogRequest) Reset() {
 	*x = BrowseMusicCatalogRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[60]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7883,7 +8076,7 @@ func (x *BrowseMusicCatalogRequest) String() string {
 func (*BrowseMusicCatalogRequest) ProtoMessage() {}
 
 func (x *BrowseMusicCatalogRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[60]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8045,7 +8238,7 @@ type BrowseMusicCatalogResponse struct {
 
 func (x *BrowseMusicCatalogResponse) Reset() {
 	*x = BrowseMusicCatalogResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[61]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8057,7 +8250,7 @@ func (x *BrowseMusicCatalogResponse) String() string {
 func (*BrowseMusicCatalogResponse) ProtoMessage() {}
 
 func (x *BrowseMusicCatalogResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[61]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8190,7 +8383,7 @@ type SearchOnlineMusicRequest struct {
 
 func (x *SearchOnlineMusicRequest) Reset() {
 	*x = SearchOnlineMusicRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[62]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8202,7 +8395,7 @@ func (x *SearchOnlineMusicRequest) String() string {
 func (*SearchOnlineMusicRequest) ProtoMessage() {}
 
 func (x *SearchOnlineMusicRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[62]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8331,7 +8524,7 @@ type SearchOnlineMusicResponse struct {
 
 func (x *SearchOnlineMusicResponse) Reset() {
 	*x = SearchOnlineMusicResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[63]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8343,7 +8536,7 @@ func (x *SearchOnlineMusicResponse) String() string {
 func (*SearchOnlineMusicResponse) ProtoMessage() {}
 
 func (x *SearchOnlineMusicResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[63]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8400,7 +8593,7 @@ type ResolveOnlineTrackRequest struct {
 
 func (x *ResolveOnlineTrackRequest) Reset() {
 	*x = ResolveOnlineTrackRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[64]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8412,7 +8605,7 @@ func (x *ResolveOnlineTrackRequest) String() string {
 func (*ResolveOnlineTrackRequest) ProtoMessage() {}
 
 func (x *ResolveOnlineTrackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[64]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8739,7 +8932,7 @@ type ResolveOnlineTrackResponse struct {
 
 func (x *ResolveOnlineTrackResponse) Reset() {
 	*x = ResolveOnlineTrackResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[65]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8751,7 +8944,7 @@ func (x *ResolveOnlineTrackResponse) String() string {
 func (*ResolveOnlineTrackResponse) ProtoMessage() {}
 
 func (x *ResolveOnlineTrackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[65]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9053,7 +9246,7 @@ type OnlineMusicPlatform struct {
 
 func (x *OnlineMusicPlatform) Reset() {
 	*x = OnlineMusicPlatform{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[66]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9065,7 +9258,7 @@ func (x *OnlineMusicPlatform) String() string {
 func (*OnlineMusicPlatform) ProtoMessage() {}
 
 func (x *OnlineMusicPlatform) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[66]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9675,7 +9868,7 @@ type OnlineMusicArtist struct {
 
 func (x *OnlineMusicArtist) Reset() {
 	*x = OnlineMusicArtist{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[67]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9687,7 +9880,7 @@ func (x *OnlineMusicArtist) String() string {
 func (*OnlineMusicArtist) ProtoMessage() {}
 
 func (x *OnlineMusicArtist) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[67]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9952,7 +10145,7 @@ type OnlineMusicAlbum struct {
 
 func (x *OnlineMusicAlbum) Reset() {
 	*x = OnlineMusicAlbum{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[68]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9964,7 +10157,7 @@ func (x *OnlineMusicAlbum) String() string {
 func (*OnlineMusicAlbum) ProtoMessage() {}
 
 func (x *OnlineMusicAlbum) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[68]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10355,7 +10548,7 @@ type OnlineMusicPlaylist struct {
 
 func (x *OnlineMusicPlaylist) Reset() {
 	*x = OnlineMusicPlaylist{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[69]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10367,7 +10560,7 @@ func (x *OnlineMusicPlaylist) String() string {
 func (*OnlineMusicPlaylist) ProtoMessage() {}
 
 func (x *OnlineMusicPlaylist) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[69]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10775,7 +10968,7 @@ type OnlineMusicStation struct {
 
 func (x *OnlineMusicStation) Reset() {
 	*x = OnlineMusicStation{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[70]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10787,7 +10980,7 @@ func (x *OnlineMusicStation) String() string {
 func (*OnlineMusicStation) ProtoMessage() {}
 
 func (x *OnlineMusicStation) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[70]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11017,7 +11210,7 @@ type OnlineMusicLink struct {
 
 func (x *OnlineMusicLink) Reset() {
 	*x = OnlineMusicLink{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[71]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11029,7 +11222,7 @@ func (x *OnlineMusicLink) String() string {
 func (*OnlineMusicLink) ProtoMessage() {}
 
 func (x *OnlineMusicLink) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[71]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11236,7 +11429,7 @@ type OnlineMusicSection struct {
 
 func (x *OnlineMusicSection) Reset() {
 	*x = OnlineMusicSection{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[72]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11248,7 +11441,7 @@ func (x *OnlineMusicSection) String() string {
 func (*OnlineMusicSection) ProtoMessage() {}
 
 func (x *OnlineMusicSection) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[72]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11639,7 +11832,7 @@ type OnlineTrackComment struct {
 
 func (x *OnlineTrackComment) Reset() {
 	*x = OnlineTrackComment{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[73]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11651,7 +11844,7 @@ func (x *OnlineTrackComment) String() string {
 func (*OnlineTrackComment) ProtoMessage() {}
 
 func (x *OnlineTrackComment) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[73]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12029,7 +12222,7 @@ type GetOnlineMusicHomeRequest struct {
 
 func (x *GetOnlineMusicHomeRequest) Reset() {
 	*x = GetOnlineMusicHomeRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[74]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12041,7 +12234,7 @@ func (x *GetOnlineMusicHomeRequest) String() string {
 func (*GetOnlineMusicHomeRequest) ProtoMessage() {}
 
 func (x *GetOnlineMusicHomeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[74]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12141,7 +12334,7 @@ type GetOnlineMusicHomeResponse struct {
 
 func (x *GetOnlineMusicHomeResponse) Reset() {
 	*x = GetOnlineMusicHomeResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[75]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12153,7 +12346,7 @@ func (x *GetOnlineMusicHomeResponse) String() string {
 func (*GetOnlineMusicHomeResponse) ProtoMessage() {}
 
 func (x *GetOnlineMusicHomeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[75]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12251,7 +12444,7 @@ type SearchOnlineMusicRichRequest struct {
 
 func (x *SearchOnlineMusicRichRequest) Reset() {
 	*x = SearchOnlineMusicRichRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[76]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12263,7 +12456,7 @@ func (x *SearchOnlineMusicRichRequest) String() string {
 func (*SearchOnlineMusicRichRequest) ProtoMessage() {}
 
 func (x *SearchOnlineMusicRichRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[76]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12489,7 +12682,7 @@ type SearchOnlineMusicRichResponse struct {
 
 func (x *SearchOnlineMusicRichResponse) Reset() {
 	*x = SearchOnlineMusicRichResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[77]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12501,7 +12694,7 @@ func (x *SearchOnlineMusicRichResponse) String() string {
 func (*SearchOnlineMusicRichResponse) ProtoMessage() {}
 
 func (x *SearchOnlineMusicRichResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[77]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12639,7 +12832,7 @@ type GetOnlineAlbumRequest struct {
 
 func (x *GetOnlineAlbumRequest) Reset() {
 	*x = GetOnlineAlbumRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[78]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12651,7 +12844,7 @@ func (x *GetOnlineAlbumRequest) String() string {
 func (*GetOnlineAlbumRequest) ProtoMessage() {}
 
 func (x *GetOnlineAlbumRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[78]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12780,7 +12973,7 @@ type GetOnlineAlbumResponse struct {
 
 func (x *GetOnlineAlbumResponse) Reset() {
 	*x = GetOnlineAlbumResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[79]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12792,7 +12985,7 @@ func (x *GetOnlineAlbumResponse) String() string {
 func (*GetOnlineAlbumResponse) ProtoMessage() {}
 
 func (x *GetOnlineAlbumResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[79]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12867,7 +13060,7 @@ type GetOnlineArtistRequest struct {
 
 func (x *GetOnlineArtistRequest) Reset() {
 	*x = GetOnlineArtistRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[80]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12879,7 +13072,7 @@ func (x *GetOnlineArtistRequest) String() string {
 func (*GetOnlineArtistRequest) ProtoMessage() {}
 
 func (x *GetOnlineArtistRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[80]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13009,7 +13202,7 @@ type GetOnlineArtistResponse struct {
 
 func (x *GetOnlineArtistResponse) Reset() {
 	*x = GetOnlineArtistResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[81]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13021,7 +13214,7 @@ func (x *GetOnlineArtistResponse) String() string {
 func (*GetOnlineArtistResponse) ProtoMessage() {}
 
 func (x *GetOnlineArtistResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[81]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13111,7 +13304,7 @@ type GetOnlinePlaylistRequest struct {
 
 func (x *GetOnlinePlaylistRequest) Reset() {
 	*x = GetOnlinePlaylistRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[82]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13123,7 +13316,7 @@ func (x *GetOnlinePlaylistRequest) String() string {
 func (*GetOnlinePlaylistRequest) ProtoMessage() {}
 
 func (x *GetOnlinePlaylistRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[82]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13252,7 +13445,7 @@ type GetOnlinePlaylistResponse struct {
 
 func (x *GetOnlinePlaylistResponse) Reset() {
 	*x = GetOnlinePlaylistResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[83]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13264,7 +13457,7 @@ func (x *GetOnlinePlaylistResponse) String() string {
 func (*GetOnlinePlaylistResponse) ProtoMessage() {}
 
 func (x *GetOnlinePlaylistResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[83]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13338,7 +13531,7 @@ type GetOnlineUserLibraryRequest struct {
 
 func (x *GetOnlineUserLibraryRequest) Reset() {
 	*x = GetOnlineUserLibraryRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[84]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13350,7 +13543,7 @@ func (x *GetOnlineUserLibraryRequest) String() string {
 func (*GetOnlineUserLibraryRequest) ProtoMessage() {}
 
 func (x *GetOnlineUserLibraryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[84]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13450,7 +13643,7 @@ type GetOnlineUserLibraryResponse struct {
 
 func (x *GetOnlineUserLibraryResponse) Reset() {
 	*x = GetOnlineUserLibraryResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[85]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13462,7 +13655,7 @@ func (x *GetOnlineUserLibraryResponse) String() string {
 func (*GetOnlineUserLibraryResponse) ProtoMessage() {}
 
 func (x *GetOnlineUserLibraryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[85]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13573,7 +13766,7 @@ type GetOnlineStationTracksRequest struct {
 
 func (x *GetOnlineStationTracksRequest) Reset() {
 	*x = GetOnlineStationTracksRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[86]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13585,7 +13778,7 @@ func (x *GetOnlineStationTracksRequest) String() string {
 func (*GetOnlineStationTracksRequest) ProtoMessage() {}
 
 func (x *GetOnlineStationTracksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[86]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13714,7 +13907,7 @@ type GetOnlineStationTracksResponse struct {
 
 func (x *GetOnlineStationTracksResponse) Reset() {
 	*x = GetOnlineStationTracksResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[87]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13726,7 +13919,7 @@ func (x *GetOnlineStationTracksResponse) String() string {
 func (*GetOnlineStationTracksResponse) ProtoMessage() {}
 
 func (x *GetOnlineStationTracksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[87]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13806,7 +13999,7 @@ type GetOnlineTrackCommentsRequest struct {
 
 func (x *GetOnlineTrackCommentsRequest) Reset() {
 	*x = GetOnlineTrackCommentsRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[88]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13818,7 +14011,7 @@ func (x *GetOnlineTrackCommentsRequest) String() string {
 func (*GetOnlineTrackCommentsRequest) ProtoMessage() {}
 
 func (x *GetOnlineTrackCommentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[88]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14116,7 +14309,7 @@ type GetOnlineTrackCommentsResponse struct {
 
 func (x *GetOnlineTrackCommentsResponse) Reset() {
 	*x = GetOnlineTrackCommentsResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[89]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14128,7 +14321,7 @@ func (x *GetOnlineTrackCommentsResponse) String() string {
 func (*GetOnlineTrackCommentsResponse) ProtoMessage() {}
 
 func (x *GetOnlineTrackCommentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[89]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14487,7 +14680,7 @@ type SetOnlineFavoriteRequest struct {
 
 func (x *SetOnlineFavoriteRequest) Reset() {
 	*x = SetOnlineFavoriteRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[90]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14499,7 +14692,7 @@ func (x *SetOnlineFavoriteRequest) String() string {
 func (*SetOnlineFavoriteRequest) ProtoMessage() {}
 
 func (x *SetOnlineFavoriteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[90]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14659,7 +14852,7 @@ type SetOnlineFavoriteResponse struct {
 
 func (x *SetOnlineFavoriteResponse) Reset() {
 	*x = SetOnlineFavoriteResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[91]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14671,7 +14864,7 @@ func (x *SetOnlineFavoriteResponse) String() string {
 func (*SetOnlineFavoriteResponse) ProtoMessage() {}
 
 func (x *SetOnlineFavoriteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[91]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14736,7 +14929,7 @@ type GetOnlineMusicBrowseRequest struct {
 
 func (x *GetOnlineMusicBrowseRequest) Reset() {
 	*x = GetOnlineMusicBrowseRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[92]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14748,7 +14941,7 @@ func (x *GetOnlineMusicBrowseRequest) String() string {
 func (*GetOnlineMusicBrowseRequest) ProtoMessage() {}
 
 func (x *GetOnlineMusicBrowseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[92]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14882,7 +15075,7 @@ type GetOnlineMusicBrowseResponse struct {
 
 func (x *GetOnlineMusicBrowseResponse) Reset() {
 	*x = GetOnlineMusicBrowseResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[93]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14894,7 +15087,7 @@ func (x *GetOnlineMusicBrowseResponse) String() string {
 func (*GetOnlineMusicBrowseResponse) ProtoMessage() {}
 
 func (x *GetOnlineMusicBrowseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[93]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15072,7 +15265,7 @@ type OnlineLikedTrackQuery struct {
 
 func (x *OnlineLikedTrackQuery) Reset() {
 	*x = OnlineLikedTrackQuery{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[94]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15084,7 +15277,7 @@ func (x *OnlineLikedTrackQuery) String() string {
 func (*OnlineLikedTrackQuery) ProtoMessage() {}
 
 func (x *OnlineLikedTrackQuery) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[94]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15180,7 +15373,7 @@ type CheckOnlineLikedRequest struct {
 
 func (x *CheckOnlineLikedRequest) Reset() {
 	*x = CheckOnlineLikedRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[95]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15192,7 +15385,7 @@ func (x *CheckOnlineLikedRequest) String() string {
 func (*CheckOnlineLikedRequest) ProtoMessage() {}
 
 func (x *CheckOnlineLikedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[95]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15239,7 +15432,7 @@ type CheckOnlineLikedResponse struct {
 
 func (x *CheckOnlineLikedResponse) Reset() {
 	*x = CheckOnlineLikedResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[96]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15251,7 +15444,7 @@ func (x *CheckOnlineLikedResponse) String() string {
 func (*CheckOnlineLikedResponse) ProtoMessage() {}
 
 func (x *CheckOnlineLikedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[96]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15303,7 +15496,7 @@ type ManageOnlinePlaylistRequest struct {
 
 func (x *ManageOnlinePlaylistRequest) Reset() {
 	*x = ManageOnlinePlaylistRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[97]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15315,7 +15508,7 @@ func (x *ManageOnlinePlaylistRequest) String() string {
 func (*ManageOnlinePlaylistRequest) ProtoMessage() {}
 
 func (x *ManageOnlinePlaylistRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[97]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15489,7 +15682,7 @@ type ManageOnlinePlaylistResponse struct {
 
 func (x *ManageOnlinePlaylistResponse) Reset() {
 	*x = ManageOnlinePlaylistResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[98]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15501,7 +15694,7 @@ func (x *ManageOnlinePlaylistResponse) String() string {
 func (*ManageOnlinePlaylistResponse) ProtoMessage() {}
 
 func (x *ManageOnlinePlaylistResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[98]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15561,7 +15754,7 @@ type PostOnlineCommentRequest struct {
 
 func (x *PostOnlineCommentRequest) Reset() {
 	*x = PostOnlineCommentRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[99]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15573,7 +15766,7 @@ func (x *PostOnlineCommentRequest) String() string {
 func (*PostOnlineCommentRequest) ProtoMessage() {}
 
 func (x *PostOnlineCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[99]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15701,7 +15894,7 @@ type PostOnlineCommentResponse struct {
 
 func (x *PostOnlineCommentResponse) Reset() {
 	*x = PostOnlineCommentResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[100]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15713,7 +15906,7 @@ func (x *PostOnlineCommentResponse) String() string {
 func (*PostOnlineCommentResponse) ProtoMessage() {}
 
 func (x *PostOnlineCommentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[100]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15774,7 +15967,7 @@ type LikeOnlineCommentRequest struct {
 
 func (x *LikeOnlineCommentRequest) Reset() {
 	*x = LikeOnlineCommentRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[101]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15786,7 +15979,7 @@ func (x *LikeOnlineCommentRequest) String() string {
 func (*LikeOnlineCommentRequest) ProtoMessage() {}
 
 func (x *LikeOnlineCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[101]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15945,7 +16138,7 @@ type LikeOnlineCommentResponse struct {
 
 func (x *LikeOnlineCommentResponse) Reset() {
 	*x = LikeOnlineCommentResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[102]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15957,7 +16150,7 @@ func (x *LikeOnlineCommentResponse) String() string {
 func (*LikeOnlineCommentResponse) ProtoMessage() {}
 
 func (x *LikeOnlineCommentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[102]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16028,6 +16221,7 @@ type TrackSourceOption struct {
 	xxx_hidden_DurationMs    int64                  `protobuf:"varint,15,opt,name=duration_ms,json=durationMs"`
 	xxx_hidden_ArtistId      *string                `protobuf:"bytes,16,opt,name=artist_id,json=artistId"`
 	xxx_hidden_AlbumId       *string                `protobuf:"bytes,17,opt,name=album_id,json=albumId"`
+	xxx_hidden_Pinned        bool                   `protobuf:"varint,18,opt,name=pinned"`
 	XXX_raceDetectHookData   protoimpl.RaceDetectHookData
 	XXX_presence             [1]uint32
 	unknownFields            protoimpl.UnknownFields
@@ -16036,7 +16230,7 @@ type TrackSourceOption struct {
 
 func (x *TrackSourceOption) Reset() {
 	*x = TrackSourceOption{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[103]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16048,7 +16242,7 @@ func (x *TrackSourceOption) String() string {
 func (*TrackSourceOption) ProtoMessage() {}
 
 func (x *TrackSourceOption) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[103]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16217,89 +16411,101 @@ func (x *TrackSourceOption) GetAlbumId() string {
 	return ""
 }
 
+func (x *TrackSourceOption) GetPinned() bool {
+	if x != nil {
+		return x.xxx_hidden_Pinned
+	}
+	return false
+}
+
 func (x *TrackSourceOption) SetKind(v string) {
 	x.xxx_hidden_Kind = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 18)
 }
 
 func (x *TrackSourceOption) SetPluginId(v string) {
 	x.xxx_hidden_PluginId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 18)
 }
 
 func (x *TrackSourceOption) SetPluginName(v string) {
 	x.xxx_hidden_PluginName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 18)
 }
 
 func (x *TrackSourceOption) SetExternalIdKey(v string) {
 	x.xxx_hidden_ExternalIdKey = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 18)
 }
 
 func (x *TrackSourceOption) SetExternalId(v string) {
 	x.xxx_hidden_ExternalId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 18)
 }
 
 func (x *TrackSourceOption) SetLocalItemId(v string) {
 	x.xxx_hidden_LocalItemId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 18)
 }
 
 func (x *TrackSourceOption) SetTitle(v string) {
 	x.xxx_hidden_Title = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 18)
 }
 
 func (x *TrackSourceOption) SetArtist(v string) {
 	x.xxx_hidden_Artist = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 18)
 }
 
 func (x *TrackSourceOption) SetAlbum(v string) {
 	x.xxx_hidden_Album = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 18)
 }
 
 func (x *TrackSourceOption) SetQualityLabel(v string) {
 	x.xxx_hidden_QualityLabel = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 18)
 }
 
 func (x *TrackSourceOption) SetBitrateKbps(v int32) {
 	x.xxx_hidden_BitrateKbps = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 18)
 }
 
 func (x *TrackSourceOption) SetLossless(v bool) {
 	x.xxx_hidden_Lossless = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 18)
 }
 
 func (x *TrackSourceOption) SetAvailable(v bool) {
 	x.xxx_hidden_Available = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 18)
 }
 
 func (x *TrackSourceOption) SetCoverUrl(v string) {
 	x.xxx_hidden_CoverUrl = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 18)
 }
 
 func (x *TrackSourceOption) SetDurationMs(v int64) {
 	x.xxx_hidden_DurationMs = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 18)
 }
 
 func (x *TrackSourceOption) SetArtistId(v string) {
 	x.xxx_hidden_ArtistId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 18)
 }
 
 func (x *TrackSourceOption) SetAlbumId(v string) {
 	x.xxx_hidden_AlbumId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 17)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 18)
+}
+
+func (x *TrackSourceOption) SetPinned(v bool) {
+	x.xxx_hidden_Pinned = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 18)
 }
 
 func (x *TrackSourceOption) HasKind() bool {
@@ -16421,6 +16627,13 @@ func (x *TrackSourceOption) HasAlbumId() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 16)
 }
 
+func (x *TrackSourceOption) HasPinned() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 17)
+}
+
 func (x *TrackSourceOption) ClearKind() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Kind = nil
@@ -16506,6 +16719,11 @@ func (x *TrackSourceOption) ClearAlbumId() {
 	x.xxx_hidden_AlbumId = nil
 }
 
+func (x *TrackSourceOption) ClearPinned() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 17)
+	x.xxx_hidden_Pinned = false
+}
+
 type TrackSourceOption_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -16527,6 +16745,7 @@ type TrackSourceOption_builder struct {
 	DurationMs    *int64
 	ArtistId      *string
 	AlbumId       *string
+	Pinned        *bool
 }
 
 func (b0 TrackSourceOption_builder) Build() *TrackSourceOption {
@@ -16534,72 +16753,76 @@ func (b0 TrackSourceOption_builder) Build() *TrackSourceOption {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Kind != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 18)
 		x.xxx_hidden_Kind = b.Kind
 	}
 	if b.PluginId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 18)
 		x.xxx_hidden_PluginId = b.PluginId
 	}
 	if b.PluginName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 18)
 		x.xxx_hidden_PluginName = b.PluginName
 	}
 	if b.ExternalIdKey != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 18)
 		x.xxx_hidden_ExternalIdKey = b.ExternalIdKey
 	}
 	if b.ExternalId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 18)
 		x.xxx_hidden_ExternalId = b.ExternalId
 	}
 	if b.LocalItemId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 18)
 		x.xxx_hidden_LocalItemId = b.LocalItemId
 	}
 	if b.Title != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 18)
 		x.xxx_hidden_Title = b.Title
 	}
 	if b.Artist != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 18)
 		x.xxx_hidden_Artist = b.Artist
 	}
 	if b.Album != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 18)
 		x.xxx_hidden_Album = b.Album
 	}
 	if b.QualityLabel != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 18)
 		x.xxx_hidden_QualityLabel = b.QualityLabel
 	}
 	if b.BitrateKbps != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 18)
 		x.xxx_hidden_BitrateKbps = *b.BitrateKbps
 	}
 	if b.Lossless != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 18)
 		x.xxx_hidden_Lossless = *b.Lossless
 	}
 	if b.Available != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 18)
 		x.xxx_hidden_Available = *b.Available
 	}
 	if b.CoverUrl != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 18)
 		x.xxx_hidden_CoverUrl = b.CoverUrl
 	}
 	if b.DurationMs != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 18)
 		x.xxx_hidden_DurationMs = *b.DurationMs
 	}
 	if b.ArtistId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 18)
 		x.xxx_hidden_ArtistId = b.ArtistId
 	}
 	if b.AlbumId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 17)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 18)
 		x.xxx_hidden_AlbumId = b.AlbumId
+	}
+	if b.Pinned != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 18)
+		x.xxx_hidden_Pinned = *b.Pinned
 	}
 	return m0
 }
@@ -16622,7 +16845,7 @@ type ListTrackSourcesRequest struct {
 
 func (x *ListTrackSourcesRequest) Reset() {
 	*x = ListTrackSourcesRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[104]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16634,7 +16857,7 @@ func (x *ListTrackSourcesRequest) String() string {
 func (*ListTrackSourcesRequest) ProtoMessage() {}
 
 func (x *ListTrackSourcesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[104]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16919,7 +17142,7 @@ type ListTrackSourcesResponse struct {
 
 func (x *ListTrackSourcesResponse) Reset() {
 	*x = ListTrackSourcesResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[105]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16931,7 +17154,7 @@ func (x *ListTrackSourcesResponse) String() string {
 func (*ListTrackSourcesResponse) ProtoMessage() {}
 
 func (x *ListTrackSourcesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[105]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16984,7 +17207,7 @@ type ArchiveOnlineMusicRequest struct {
 
 func (x *ArchiveOnlineMusicRequest) Reset() {
 	*x = ArchiveOnlineMusicRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[106]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16996,7 +17219,7 @@ func (x *ArchiveOnlineMusicRequest) String() string {
 func (*ArchiveOnlineMusicRequest) ProtoMessage() {}
 
 func (x *ArchiveOnlineMusicRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[106]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17177,7 +17400,7 @@ type ArchiveOnlineMusicResponse struct {
 
 func (x *ArchiveOnlineMusicResponse) Reset() {
 	*x = ArchiveOnlineMusicResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[107]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17189,7 +17412,7 @@ func (x *ArchiveOnlineMusicResponse) String() string {
 func (*ArchiveOnlineMusicResponse) ProtoMessage() {}
 
 func (x *ArchiveOnlineMusicResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[107]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17331,7 +17554,7 @@ type MixedPlaylistEntry struct {
 
 func (x *MixedPlaylistEntry) Reset() {
 	*x = MixedPlaylistEntry{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[108]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17343,7 +17566,7 @@ func (x *MixedPlaylistEntry) String() string {
 func (*MixedPlaylistEntry) ProtoMessage() {}
 
 func (x *MixedPlaylistEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[108]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17540,7 +17763,7 @@ type MixedPlaylistEntryInput struct {
 
 func (x *MixedPlaylistEntryInput) Reset() {
 	*x = MixedPlaylistEntryInput{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[109]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17552,7 +17775,7 @@ func (x *MixedPlaylistEntryInput) String() string {
 func (*MixedPlaylistEntryInput) ProtoMessage() {}
 
 func (x *MixedPlaylistEntryInput) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[109]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17642,7 +17865,7 @@ type ListMixedPlaylistEntriesRequest struct {
 
 func (x *ListMixedPlaylistEntriesRequest) Reset() {
 	*x = ListMixedPlaylistEntriesRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[110]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17654,7 +17877,7 @@ func (x *ListMixedPlaylistEntriesRequest) String() string {
 func (*ListMixedPlaylistEntriesRequest) ProtoMessage() {}
 
 func (x *ListMixedPlaylistEntriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[110]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17719,7 +17942,7 @@ type ListMixedPlaylistEntriesResponse struct {
 
 func (x *ListMixedPlaylistEntriesResponse) Reset() {
 	*x = ListMixedPlaylistEntriesResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[111]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17731,7 +17954,7 @@ func (x *ListMixedPlaylistEntriesResponse) String() string {
 func (*ListMixedPlaylistEntriesResponse) ProtoMessage() {}
 
 func (x *ListMixedPlaylistEntriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[111]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17805,7 +18028,7 @@ type AddMixedPlaylistEntriesRequest struct {
 
 func (x *AddMixedPlaylistEntriesRequest) Reset() {
 	*x = AddMixedPlaylistEntriesRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[112]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17817,7 +18040,7 @@ func (x *AddMixedPlaylistEntriesRequest) String() string {
 func (*AddMixedPlaylistEntriesRequest) ProtoMessage() {}
 
 func (x *AddMixedPlaylistEntriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[112]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17896,7 +18119,7 @@ type AddMixedPlaylistEntriesResponse struct {
 
 func (x *AddMixedPlaylistEntriesResponse) Reset() {
 	*x = AddMixedPlaylistEntriesResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[113]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17908,7 +18131,7 @@ func (x *AddMixedPlaylistEntriesResponse) String() string {
 func (*AddMixedPlaylistEntriesResponse) ProtoMessage() {}
 
 func (x *AddMixedPlaylistEntriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[113]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17958,7 +18181,7 @@ type RemoveMixedPlaylistEntriesRequest struct {
 
 func (x *RemoveMixedPlaylistEntriesRequest) Reset() {
 	*x = RemoveMixedPlaylistEntriesRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[114]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17970,7 +18193,7 @@ func (x *RemoveMixedPlaylistEntriesRequest) String() string {
 func (*RemoveMixedPlaylistEntriesRequest) ProtoMessage() {}
 
 func (x *RemoveMixedPlaylistEntriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[114]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18046,7 +18269,7 @@ type RemoveMixedPlaylistEntriesResponse struct {
 
 func (x *RemoveMixedPlaylistEntriesResponse) Reset() {
 	*x = RemoveMixedPlaylistEntriesResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[115]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18058,7 +18281,7 @@ func (x *RemoveMixedPlaylistEntriesResponse) String() string {
 func (*RemoveMixedPlaylistEntriesResponse) ProtoMessage() {}
 
 func (x *RemoveMixedPlaylistEntriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[115]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18092,7 +18315,7 @@ type PrefetchLocalTrackRequest struct {
 
 func (x *PrefetchLocalTrackRequest) Reset() {
 	*x = PrefetchLocalTrackRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[116]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18104,7 +18327,7 @@ func (x *PrefetchLocalTrackRequest) String() string {
 func (*PrefetchLocalTrackRequest) ProtoMessage() {}
 
 func (x *PrefetchLocalTrackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[116]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18170,7 +18393,7 @@ type PrefetchLocalTrackResponse struct {
 
 func (x *PrefetchLocalTrackResponse) Reset() {
 	*x = PrefetchLocalTrackResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[117]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18182,7 +18405,7 @@ func (x *PrefetchLocalTrackResponse) String() string {
 func (*PrefetchLocalTrackResponse) ProtoMessage() {}
 
 func (x *PrefetchLocalTrackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[117]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18248,7 +18471,7 @@ type MusicPreferences struct {
 
 func (x *MusicPreferences) Reset() {
 	*x = MusicPreferences{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[118]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18260,7 +18483,7 @@ func (x *MusicPreferences) String() string {
 func (*MusicPreferences) ProtoMessage() {}
 
 func (x *MusicPreferences) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[118]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18415,7 +18638,7 @@ type GetMusicPreferencesRequest struct {
 
 func (x *GetMusicPreferencesRequest) Reset() {
 	*x = GetMusicPreferencesRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[119]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18427,7 +18650,7 @@ func (x *GetMusicPreferencesRequest) String() string {
 func (*GetMusicPreferencesRequest) ProtoMessage() {}
 
 func (x *GetMusicPreferencesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[119]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18459,7 +18682,7 @@ type GetMusicPreferencesResponse struct {
 
 func (x *GetMusicPreferencesResponse) Reset() {
 	*x = GetMusicPreferencesResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[120]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18471,7 +18694,7 @@ func (x *GetMusicPreferencesResponse) String() string {
 func (*GetMusicPreferencesResponse) ProtoMessage() {}
 
 func (x *GetMusicPreferencesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[120]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18527,7 +18750,7 @@ type UpdateMusicPreferencesRequest struct {
 
 func (x *UpdateMusicPreferencesRequest) Reset() {
 	*x = UpdateMusicPreferencesRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[121]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18539,7 +18762,7 @@ func (x *UpdateMusicPreferencesRequest) String() string {
 func (*UpdateMusicPreferencesRequest) ProtoMessage() {}
 
 func (x *UpdateMusicPreferencesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[121]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18595,7 +18818,7 @@ type UpdateMusicPreferencesResponse struct {
 
 func (x *UpdateMusicPreferencesResponse) Reset() {
 	*x = UpdateMusicPreferencesResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[122]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18607,7 +18830,7 @@ func (x *UpdateMusicPreferencesResponse) String() string {
 func (*UpdateMusicPreferencesResponse) ProtoMessage() {}
 
 func (x *UpdateMusicPreferencesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[122]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18672,7 +18895,7 @@ type MixedPlayQueue struct {
 
 func (x *MixedPlayQueue) Reset() {
 	*x = MixedPlayQueue{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[123]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18684,7 +18907,7 @@ func (x *MixedPlayQueue) String() string {
 func (*MixedPlayQueue) ProtoMessage() {}
 
 func (x *MixedPlayQueue) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[123]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18936,7 +19159,7 @@ type GetMixedPlayQueueRequest struct {
 
 func (x *GetMixedPlayQueueRequest) Reset() {
 	*x = GetMixedPlayQueueRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[124]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18948,7 +19171,7 @@ func (x *GetMixedPlayQueueRequest) String() string {
 func (*GetMixedPlayQueueRequest) ProtoMessage() {}
 
 func (x *GetMixedPlayQueueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[124]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19012,7 +19235,7 @@ type GetMixedPlayQueueResponse struct {
 
 func (x *GetMixedPlayQueueResponse) Reset() {
 	*x = GetMixedPlayQueueResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[125]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19024,7 +19247,7 @@ func (x *GetMixedPlayQueueResponse) String() string {
 func (*GetMixedPlayQueueResponse) ProtoMessage() {}
 
 func (x *GetMixedPlayQueueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[125]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19087,7 +19310,7 @@ type SaveMixedPlayQueueRequest struct {
 
 func (x *SaveMixedPlayQueueRequest) Reset() {
 	*x = SaveMixedPlayQueueRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[126]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[128]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19099,7 +19322,7 @@ func (x *SaveMixedPlayQueueRequest) String() string {
 func (*SaveMixedPlayQueueRequest) ProtoMessage() {}
 
 func (x *SaveMixedPlayQueueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[126]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[128]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19292,7 +19515,7 @@ type SaveMixedPlayQueueResponse struct {
 
 func (x *SaveMixedPlayQueueResponse) Reset() {
 	*x = SaveMixedPlayQueueResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[127]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[129]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19304,7 +19527,7 @@ func (x *SaveMixedPlayQueueResponse) String() string {
 func (*SaveMixedPlayQueueResponse) ProtoMessage() {}
 
 func (x *SaveMixedPlayQueueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[127]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[129]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19373,7 +19596,7 @@ type ArchiveJobStatus struct {
 
 func (x *ArchiveJobStatus) Reset() {
 	*x = ArchiveJobStatus{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[128]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[130]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19385,7 +19608,7 @@ func (x *ArchiveJobStatus) String() string {
 func (*ArchiveJobStatus) ProtoMessage() {}
 
 func (x *ArchiveJobStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[128]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[130]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19782,7 +20005,7 @@ type ListArchiveJobsRequest struct {
 
 func (x *ListArchiveJobsRequest) Reset() {
 	*x = ListArchiveJobsRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[129]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[131]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19794,7 +20017,7 @@ func (x *ListArchiveJobsRequest) String() string {
 func (*ListArchiveJobsRequest) ProtoMessage() {}
 
 func (x *ListArchiveJobsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[129]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[131]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19855,7 +20078,7 @@ type ListArchiveJobsResponse struct {
 
 func (x *ListArchiveJobsResponse) Reset() {
 	*x = ListArchiveJobsResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[130]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[132]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19867,7 +20090,7 @@ func (x *ListArchiveJobsResponse) String() string {
 func (*ListArchiveJobsResponse) ProtoMessage() {}
 
 func (x *ListArchiveJobsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[130]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[132]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19916,7 +20139,7 @@ type RetryArchiveJobRequest struct {
 
 func (x *RetryArchiveJobRequest) Reset() {
 	*x = RetryArchiveJobRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[131]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[133]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19928,7 +20151,7 @@ func (x *RetryArchiveJobRequest) String() string {
 func (*RetryArchiveJobRequest) ProtoMessage() {}
 
 func (x *RetryArchiveJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[131]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[133]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19992,7 +20215,7 @@ type RetryArchiveJobResponse struct {
 
 func (x *RetryArchiveJobResponse) Reset() {
 	*x = RetryArchiveJobResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[132]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[134]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20004,7 +20227,7 @@ func (x *RetryArchiveJobResponse) String() string {
 func (*RetryArchiveJobResponse) ProtoMessage() {}
 
 func (x *RetryArchiveJobResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[132]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[134]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20078,7 +20301,7 @@ type TrackSourceMapping struct {
 
 func (x *TrackSourceMapping) Reset() {
 	*x = TrackSourceMapping{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[133]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[135]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20090,7 +20313,7 @@ func (x *TrackSourceMapping) String() string {
 func (*TrackSourceMapping) ProtoMessage() {}
 
 func (x *TrackSourceMapping) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[133]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[135]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20631,7 +20854,7 @@ type BindTrackSourceRequest struct {
 
 func (x *BindTrackSourceRequest) Reset() {
 	*x = BindTrackSourceRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[134]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[136]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20643,7 +20866,7 @@ func (x *BindTrackSourceRequest) String() string {
 func (*BindTrackSourceRequest) ProtoMessage() {}
 
 func (x *BindTrackSourceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[134]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[136]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21085,7 +21308,7 @@ type BindTrackSourceResponse struct {
 
 func (x *BindTrackSourceResponse) Reset() {
 	*x = BindTrackSourceResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[135]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[137]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21097,7 +21320,7 @@ func (x *BindTrackSourceResponse) String() string {
 func (*BindTrackSourceResponse) ProtoMessage() {}
 
 func (x *BindTrackSourceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[135]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[137]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21158,7 +21381,7 @@ type ListTrackSourceMappingsRequest struct {
 
 func (x *ListTrackSourceMappingsRequest) Reset() {
 	*x = ListTrackSourceMappingsRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[136]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[138]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21170,7 +21393,7 @@ func (x *ListTrackSourceMappingsRequest) String() string {
 func (*ListTrackSourceMappingsRequest) ProtoMessage() {}
 
 func (x *ListTrackSourceMappingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[136]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[138]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21330,7 +21553,7 @@ type ListTrackSourceMappingsResponse struct {
 
 func (x *ListTrackSourceMappingsResponse) Reset() {
 	*x = ListTrackSourceMappingsResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[137]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[139]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21342,7 +21565,7 @@ func (x *ListTrackSourceMappingsResponse) String() string {
 func (*ListTrackSourceMappingsResponse) ProtoMessage() {}
 
 func (x *ListTrackSourceMappingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[137]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[139]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21391,7 +21614,7 @@ type DeleteTrackSourceMappingRequest struct {
 
 func (x *DeleteTrackSourceMappingRequest) Reset() {
 	*x = DeleteTrackSourceMappingRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[138]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[140]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21403,7 +21626,7 @@ func (x *DeleteTrackSourceMappingRequest) String() string {
 func (*DeleteTrackSourceMappingRequest) ProtoMessage() {}
 
 func (x *DeleteTrackSourceMappingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[138]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[140]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21466,7 +21689,7 @@ type DeleteTrackSourceMappingResponse struct {
 
 func (x *DeleteTrackSourceMappingResponse) Reset() {
 	*x = DeleteTrackSourceMappingResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[139]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[141]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21478,7 +21701,7 @@ func (x *DeleteTrackSourceMappingResponse) String() string {
 func (*DeleteTrackSourceMappingResponse) ProtoMessage() {}
 
 func (x *DeleteTrackSourceMappingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[139]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[141]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21516,7 +21739,7 @@ type JamParticipant struct {
 
 func (x *JamParticipant) Reset() {
 	*x = JamParticipant{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[140]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[142]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21528,7 +21751,7 @@ func (x *JamParticipant) String() string {
 func (*JamParticipant) ProtoMessage() {}
 
 func (x *JamParticipant) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[140]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[142]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21684,7 +21907,7 @@ type JamQueueEntry struct {
 
 func (x *JamQueueEntry) Reset() {
 	*x = JamQueueEntry{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[141]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[143]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21696,7 +21919,7 @@ func (x *JamQueueEntry) String() string {
 func (*JamQueueEntry) ProtoMessage() {}
 
 func (x *JamQueueEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[141]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[143]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21915,7 +22138,7 @@ type JamSession struct {
 
 func (x *JamSession) Reset() {
 	*x = JamSession{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[142]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[144]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21927,7 +22150,7 @@ func (x *JamSession) String() string {
 func (*JamSession) ProtoMessage() {}
 
 func (x *JamSession) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[142]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[144]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22231,7 +22454,7 @@ type CreateJamSessionRequest struct {
 
 func (x *CreateJamSessionRequest) Reset() {
 	*x = CreateJamSessionRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[143]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[145]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22243,7 +22466,7 @@ func (x *CreateJamSessionRequest) String() string {
 func (*CreateJamSessionRequest) ProtoMessage() {}
 
 func (x *CreateJamSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[143]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[145]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22322,7 +22545,7 @@ type CreateJamSessionResponse struct {
 
 func (x *CreateJamSessionResponse) Reset() {
 	*x = CreateJamSessionResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[144]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[146]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22334,7 +22557,7 @@ func (x *CreateJamSessionResponse) String() string {
 func (*CreateJamSessionResponse) ProtoMessage() {}
 
 func (x *CreateJamSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[144]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[146]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22389,7 +22612,7 @@ type ListJamSessionsRequest struct {
 
 func (x *ListJamSessionsRequest) Reset() {
 	*x = ListJamSessionsRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[145]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[147]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22401,7 +22624,7 @@ func (x *ListJamSessionsRequest) String() string {
 func (*ListJamSessionsRequest) ProtoMessage() {}
 
 func (x *ListJamSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[145]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[147]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22433,7 +22656,7 @@ type ListJamSessionsResponse struct {
 
 func (x *ListJamSessionsResponse) Reset() {
 	*x = ListJamSessionsResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[146]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[148]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22445,7 +22668,7 @@ func (x *ListJamSessionsResponse) String() string {
 func (*ListJamSessionsResponse) ProtoMessage() {}
 
 func (x *ListJamSessionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[146]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[148]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22494,7 +22717,7 @@ type GetJamSessionRequest struct {
 
 func (x *GetJamSessionRequest) Reset() {
 	*x = GetJamSessionRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[147]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[149]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22506,7 +22729,7 @@ func (x *GetJamSessionRequest) String() string {
 func (*GetJamSessionRequest) ProtoMessage() {}
 
 func (x *GetJamSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[147]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[149]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22570,7 +22793,7 @@ type GetJamSessionResponse struct {
 
 func (x *GetJamSessionResponse) Reset() {
 	*x = GetJamSessionResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[148]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[150]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22582,7 +22805,7 @@ func (x *GetJamSessionResponse) String() string {
 func (*GetJamSessionResponse) ProtoMessage() {}
 
 func (x *GetJamSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[148]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[150]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22640,7 +22863,7 @@ type JoinJamSessionRequest struct {
 
 func (x *JoinJamSessionRequest) Reset() {
 	*x = JoinJamSessionRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[149]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[151]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22652,7 +22875,7 @@ func (x *JoinJamSessionRequest) String() string {
 func (*JoinJamSessionRequest) ProtoMessage() {}
 
 func (x *JoinJamSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[149]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[151]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22716,7 +22939,7 @@ type JoinJamSessionResponse struct {
 
 func (x *JoinJamSessionResponse) Reset() {
 	*x = JoinJamSessionResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[150]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[152]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22728,7 +22951,7 @@ func (x *JoinJamSessionResponse) String() string {
 func (*JoinJamSessionResponse) ProtoMessage() {}
 
 func (x *JoinJamSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[150]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[152]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22786,7 +23009,7 @@ type LeaveJamSessionRequest struct {
 
 func (x *LeaveJamSessionRequest) Reset() {
 	*x = LeaveJamSessionRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[151]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[153]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22798,7 +23021,7 @@ func (x *LeaveJamSessionRequest) String() string {
 func (*LeaveJamSessionRequest) ProtoMessage() {}
 
 func (x *LeaveJamSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[151]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[153]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22861,7 +23084,7 @@ type LeaveJamSessionResponse struct {
 
 func (x *LeaveJamSessionResponse) Reset() {
 	*x = LeaveJamSessionResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[152]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[154]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22873,7 +23096,7 @@ func (x *LeaveJamSessionResponse) String() string {
 func (*LeaveJamSessionResponse) ProtoMessage() {}
 
 func (x *LeaveJamSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[152]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[154]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22910,7 +23133,7 @@ type UpdateJamPlaybackRequest struct {
 
 func (x *UpdateJamPlaybackRequest) Reset() {
 	*x = UpdateJamPlaybackRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[153]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[155]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22922,7 +23145,7 @@ func (x *UpdateJamPlaybackRequest) String() string {
 func (*UpdateJamPlaybackRequest) ProtoMessage() {}
 
 func (x *UpdateJamPlaybackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[153]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[155]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23073,7 +23296,7 @@ type UpdateJamPlaybackResponse struct {
 
 func (x *UpdateJamPlaybackResponse) Reset() {
 	*x = UpdateJamPlaybackResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[154]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[156]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23085,7 +23308,7 @@ func (x *UpdateJamPlaybackResponse) String() string {
 func (*UpdateJamPlaybackResponse) ProtoMessage() {}
 
 func (x *UpdateJamPlaybackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[154]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[156]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23144,7 +23367,7 @@ type AddJamQueueTrackRequest struct {
 
 func (x *AddJamQueueTrackRequest) Reset() {
 	*x = AddJamQueueTrackRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[155]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[157]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23156,7 +23379,7 @@ func (x *AddJamQueueTrackRequest) String() string {
 func (*AddJamQueueTrackRequest) ProtoMessage() {}
 
 func (x *AddJamQueueTrackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[155]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[157]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23244,7 +23467,7 @@ type AddJamQueueTrackResponse struct {
 
 func (x *AddJamQueueTrackResponse) Reset() {
 	*x = AddJamQueueTrackResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[156]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[158]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23256,7 +23479,7 @@ func (x *AddJamQueueTrackResponse) String() string {
 func (*AddJamQueueTrackResponse) ProtoMessage() {}
 
 func (x *AddJamQueueTrackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[156]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[158]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23315,7 +23538,7 @@ type RemoveJamQueueTrackRequest struct {
 
 func (x *RemoveJamQueueTrackRequest) Reset() {
 	*x = RemoveJamQueueTrackRequest{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[157]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[159]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23327,7 +23550,7 @@ func (x *RemoveJamQueueTrackRequest) String() string {
 func (*RemoveJamQueueTrackRequest) ProtoMessage() {}
 
 func (x *RemoveJamQueueTrackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[157]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[159]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23423,7 +23646,7 @@ type RemoveJamQueueTrackResponse struct {
 
 func (x *RemoveJamQueueTrackResponse) Reset() {
 	*x = RemoveJamQueueTrackResponse{}
-	mi := &file_mavio_music_v1_music_proto_msgTypes[158]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[160]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23435,7 +23658,7 @@ func (x *RemoveJamQueueTrackResponse) String() string {
 func (*RemoveJamQueueTrackResponse) ProtoMessage() {}
 
 func (x *RemoveJamQueueTrackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_music_v1_music_proto_msgTypes[158]
+	mi := &file_mavio_music_v1_music_proto_msgTypes[160]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23538,6 +23761,12 @@ const file_mavio_music_v1_music_proto_rawDesc = "" +
 	"\x17GetTrackAnalysisRequest\x12$\n" +
 	"\aitem_id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x06itemId\"U\n" +
 	"\x18GetTrackAnalysisResponse\x129\n" +
+	"\banalysis\x18\x01 \x01(\v2\x1d.mavio.music.v1.TrackAnalysisR\banalysis\"\x89\x01\n" +
+	"\x1bUpsertAudioEmbeddingRequest\x12$\n" +
+	"\aitem_id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x06itemId\x12\x1c\n" +
+	"\x05model\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x05model\x12&\n" +
+	"\tembedding\x18\x03 \x03(\x02B\b\xbaH\x05\x92\x01\x02\b\x01R\tembedding\"Y\n" +
+	"\x1cUpsertAudioEmbeddingResponse\x129\n" +
 	"\banalysis\x18\x01 \x01(\v2\x1d.mavio.music.v1.TrackAnalysisR\banalysis\"e\n" +
 	"\x13GetSongRadioRequest\x12-\n" +
 	"\fseed_item_id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\n" +
@@ -24050,7 +24279,7 @@ const file_mavio_music_v1_music_proto_rawDesc = "" +
 	"comment_id\x18\x03 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\tcommentId\x12\x12\n" +
 	"\x04like\x18\x04 \x01(\bR\x04like\"1\n" +
 	"\x19LikeOnlineCommentResponse\x12\x14\n" +
-	"\x05liked\x18\x01 \x01(\bR\x05liked\"\x8e\x04\n" +
+	"\x05liked\x18\x01 \x01(\bR\x05liked\"\xa6\x04\n" +
 	"\x11TrackSourceOption\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1b\n" +
 	"\tplugin_id\x18\x02 \x01(\tR\bpluginId\x12\x1f\n" +
@@ -24072,7 +24301,8 @@ const file_mavio_music_v1_music_proto_rawDesc = "" +
 	"\vduration_ms\x18\x0f \x01(\x03R\n" +
 	"durationMs\x12\x1b\n" +
 	"\tartist_id\x18\x10 \x01(\tR\bartistId\x12\x19\n" +
-	"\balbum_id\x18\x11 \x01(\tR\aalbumId\"\xef\x01\n" +
+	"\balbum_id\x18\x11 \x01(\tR\aalbumId\x12\x16\n" +
+	"\x06pinned\x18\x12 \x01(\bR\x06pinned\"\xef\x01\n" +
 	"\x17ListTrackSourcesRequest\x12\x17\n" +
 	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x12\x1b\n" +
 	"\tplugin_id\x18\x02 \x01(\tR\bpluginId\x12\x1f\n" +
@@ -24348,13 +24578,14 @@ const file_mavio_music_v1_music_proto_rawDesc = "" +
 	"\x0fLeaveJamSession\x12&.mavio.music.v1.LeaveJamSessionRequest\x1a'.mavio.music.v1.LeaveJamSessionResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/music/jam/sessions/{code}:leave\x12\x9b\x01\n" +
 	"\x11UpdateJamPlayback\x12(.mavio.music.v1.UpdateJamPlaybackRequest\x1a).mavio.music.v1.UpdateJamPlaybackResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/v1/music/jam/sessions/{code}:playback\x12\x95\x01\n" +
 	"\x10AddJamQueueTrack\x12'.mavio.music.v1.AddJamQueueTrackRequest\x1a(.mavio.music.v1.AddJamQueueTrackResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/music/jam/sessions/{code}/queue\x12\xa6\x01\n" +
-	"\x13RemoveJamQueueTrack\x12*.mavio.music.v1.RemoveJamQueueTrackRequest\x1a+.mavio.music.v1.RemoveJamQueueTrackResponse\"6\x82\xd3\xe4\x93\x020*./v1/music/jam/sessions/{code}/queue/{entry_id}2\xf6\x17\n" +
+	"\x13RemoveJamQueueTrack\x12*.mavio.music.v1.RemoveJamQueueTrackRequest\x1a+.mavio.music.v1.RemoveJamQueueTrackResponse\"6\x82\xd3\xe4\x93\x020*./v1/music/jam/sessions/{code}/queue/{entry_id}2\x9e\x19\n" +
 	"\x13MusicLibraryService\x12\x89\x01\n" +
 	"\x11GetMyMusicLibrary\x12(.mavio.music.v1.GetMyMusicLibraryRequest\x1a).mavio.music.v1.GetMyMusicLibraryResponse\"\x1f\x82\xd3\xe4\x93\x02\x16\x12\x14/v1/music/my-library\x90\x02\x01\x12\x95\x01\n" +
 	"\x13AddToMyMusicLibrary\x12*.mavio.music.v1.AddToMyMusicLibraryRequest\x1a+.mavio.music.v1.AddToMyMusicLibraryResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/music/my-library/items\x12\xab\x01\n" +
 	"\x18RemoveFromMyMusicLibrary\x12/.mavio.music.v1.RemoveFromMyMusicLibraryRequest\x1a0.mavio.music.v1.RemoveFromMyMusicLibraryResponse\",\x82\xd3\xe4\x93\x02&*$/v1/music/my-library/items/{item_id}\x12\x98\x01\n" +
 	"\x14SetMusicLibraryScope\x12+.mavio.music.v1.SetMusicLibraryScopeRequest\x1a,.mavio.music.v1.SetMusicLibraryScopeResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/v1/music/my-library/scope\x12\x95\x01\n" +
-	"\x10GetTrackAnalysis\x12'.mavio.music.v1.GetTrackAnalysisRequest\x1a(.mavio.music.v1.GetTrackAnalysisResponse\".\x82\xd3\xe4\x93\x02%\x12#/v1/music/tracks/{item_id}/analysis\x90\x02\x01\x12\x8b\x01\n" +
+	"\x10GetTrackAnalysis\x12'.mavio.music.v1.GetTrackAnalysisRequest\x1a(.mavio.music.v1.GetTrackAnalysisResponse\".\x82\xd3\xe4\x93\x02%\x12#/v1/music/tracks/{item_id}/analysis\x90\x02\x01\x12\xa5\x01\n" +
+	"\x14UpsertAudioEmbedding\x12+.mavio.music.v1.UpsertAudioEmbeddingRequest\x1a,.mavio.music.v1.UpsertAudioEmbeddingResponse\"2\x82\xd3\xe4\x93\x02):\x01*\x1a$/v1/music/tracks/{item_id}/embedding\x90\x02\x02\x12\x8b\x01\n" +
 	"\fGetSongRadio\x12#.mavio.music.v1.GetSongRadioRequest\x1a$.mavio.music.v1.GetSongRadioResponse\"0\x82\xd3\xe4\x93\x02'\x12%/v1/music/tracks/{seed_item_id}/radio\x90\x02\x01\x12\x83\x01\n" +
 	"\x0eBridgeTwoSongs\x12%.mavio.music.v1.BridgeTwoSongsRequest\x1a&.mavio.music.v1.BridgeTwoSongsResponse\"\"\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/music/tracks:bridge\x90\x02\x01\x12\xa0\x01\n" +
 	"\x10FindSimilarByEar\x12'.mavio.music.v1.FindSimilarByEarRequest\x1a(.mavio.music.v1.FindSimilarByEarResponse\"9\x82\xd3\xe4\x93\x020\x12./v1/music/tracks/{seed_item_id}/similar-by-ear\x90\x02\x01\x12\xa6\x01\n" +
@@ -24390,7 +24621,7 @@ const file_mavio_music_v1_music_proto_rawDesc = "" +
 	"MusicProtoP\x01ZAgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1;musicv1\xa2\x02\x03MMX\xaa\x02\x0eMavio.Music.V1\xca\x02\x0eMavio\\Music\\V1\xe2\x02\x1aMavio\\Music\\V1\\GPBMetadata\xea\x02\x10Mavio::Music::V1b\beditionsp\xe8\a"
 
 var file_mavio_music_v1_music_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_mavio_music_v1_music_proto_msgTypes = make([]protoimpl.MessageInfo, 160)
+var file_mavio_music_v1_music_proto_msgTypes = make([]protoimpl.MessageInfo, 162)
 var file_mavio_music_v1_music_proto_goTypes = []any{
 	(MusicLibraryScope)(0),                     // 0: mavio.music.v1.MusicLibraryScope
 	(*UserLibraryEntry)(nil),                   // 1: mavio.music.v1.UserLibraryEntry
@@ -24405,423 +24636,428 @@ var file_mavio_music_v1_music_proto_goTypes = []any{
 	(*TrackAnalysis)(nil),                      // 10: mavio.music.v1.TrackAnalysis
 	(*GetTrackAnalysisRequest)(nil),            // 11: mavio.music.v1.GetTrackAnalysisRequest
 	(*GetTrackAnalysisResponse)(nil),           // 12: mavio.music.v1.GetTrackAnalysisResponse
-	(*GetSongRadioRequest)(nil),                // 13: mavio.music.v1.GetSongRadioRequest
-	(*GetSongRadioResponse)(nil),               // 14: mavio.music.v1.GetSongRadioResponse
-	(*BridgeTwoSongsRequest)(nil),              // 15: mavio.music.v1.BridgeTwoSongsRequest
-	(*BridgeTwoSongsResponse)(nil),             // 16: mavio.music.v1.BridgeTwoSongsResponse
-	(*FindSimilarByEarRequest)(nil),            // 17: mavio.music.v1.FindSimilarByEarRequest
-	(*SimilarTrack)(nil),                       // 18: mavio.music.v1.SimilarTrack
-	(*FindSimilarByEarResponse)(nil),           // 19: mavio.music.v1.FindSimilarByEarResponse
-	(*TagFieldDiff)(nil),                       // 20: mavio.music.v1.TagFieldDiff
-	(*LibraryManagementItemDiff)(nil),          // 21: mavio.music.v1.LibraryManagementItemDiff
-	(*PreviewLibraryManagementRequest)(nil),    // 22: mavio.music.v1.PreviewLibraryManagementRequest
-	(*PreviewLibraryManagementResponse)(nil),   // 23: mavio.music.v1.PreviewLibraryManagementResponse
-	(*ApplyLibraryManagementRequest)(nil),      // 24: mavio.music.v1.ApplyLibraryManagementRequest
-	(*ApplyLibraryManagementResponse)(nil),     // 25: mavio.music.v1.ApplyLibraryManagementResponse
-	(*UndoLibraryManagementRequest)(nil),       // 26: mavio.music.v1.UndoLibraryManagementRequest
-	(*UndoLibraryManagementResponse)(nil),      // 27: mavio.music.v1.UndoLibraryManagementResponse
-	(*Flow)(nil),                               // 28: mavio.music.v1.Flow
-	(*ListFlowsRequest)(nil),                   // 29: mavio.music.v1.ListFlowsRequest
-	(*ListFlowsResponse)(nil),                  // 30: mavio.music.v1.ListFlowsResponse
-	(*CreateFlowRequest)(nil),                  // 31: mavio.music.v1.CreateFlowRequest
-	(*CreateFlowResponse)(nil),                 // 32: mavio.music.v1.CreateFlowResponse
-	(*UpdateFlowRequest)(nil),                  // 33: mavio.music.v1.UpdateFlowRequest
-	(*UpdateFlowResponse)(nil),                 // 34: mavio.music.v1.UpdateFlowResponse
-	(*DeleteFlowRequest)(nil),                  // 35: mavio.music.v1.DeleteFlowRequest
-	(*DeleteFlowResponse)(nil),                 // 36: mavio.music.v1.DeleteFlowResponse
-	(*RotateFlowNowRequest)(nil),               // 37: mavio.music.v1.RotateFlowNowRequest
-	(*RotateFlowNowResponse)(nil),              // 38: mavio.music.v1.RotateFlowNowResponse
-	(*PromoteFlowTrackRequest)(nil),            // 39: mavio.music.v1.PromoteFlowTrackRequest
-	(*PromoteFlowTrackResponse)(nil),           // 40: mavio.music.v1.PromoteFlowTrackResponse
-	(*RecordPlayEventRequest)(nil),             // 41: mavio.music.v1.RecordPlayEventRequest
-	(*RecordPlayEventResponse)(nil),            // 42: mavio.music.v1.RecordPlayEventResponse
-	(*RecordOnlinePlayEventRequest)(nil),       // 43: mavio.music.v1.RecordOnlinePlayEventRequest
-	(*RecordOnlinePlayEventResponse)(nil),      // 44: mavio.music.v1.RecordOnlinePlayEventResponse
-	(*UnifiedPlayRecord)(nil),                  // 45: mavio.music.v1.UnifiedPlayRecord
-	(*RankedPlayItem)(nil),                     // 46: mavio.music.v1.RankedPlayItem
-	(*RankedArtistPlay)(nil),                   // 47: mavio.music.v1.RankedArtistPlay
-	(*GetMusicStatsRequest)(nil),               // 48: mavio.music.v1.GetMusicStatsRequest
-	(*GetMusicStatsResponse)(nil),              // 49: mavio.music.v1.GetMusicStatsResponse
-	(*TasteGroup)(nil),                         // 50: mavio.music.v1.TasteGroup
-	(*GetTasteProfileRequest)(nil),             // 51: mavio.music.v1.GetTasteProfileRequest
-	(*GetTasteProfileResponse)(nil),            // 52: mavio.music.v1.GetTasteProfileResponse
-	(*RebuildTasteProfileRequest)(nil),         // 53: mavio.music.v1.RebuildTasteProfileRequest
-	(*RebuildTasteProfileResponse)(nil),        // 54: mavio.music.v1.RebuildTasteProfileResponse
-	(*ImportListeningHistoryRequest)(nil),      // 55: mavio.music.v1.ImportListeningHistoryRequest
-	(*ImportListeningHistoryResponse)(nil),     // 56: mavio.music.v1.ImportListeningHistoryResponse
-	(*MusicCatalog)(nil),                       // 57: mavio.music.v1.MusicCatalog
-	(*OnlineMusicTrack)(nil),                   // 58: mavio.music.v1.OnlineMusicTrack
-	(*ListMusicCatalogsRequest)(nil),           // 59: mavio.music.v1.ListMusicCatalogsRequest
-	(*ListMusicCatalogsResponse)(nil),          // 60: mavio.music.v1.ListMusicCatalogsResponse
-	(*BrowseMusicCatalogRequest)(nil),          // 61: mavio.music.v1.BrowseMusicCatalogRequest
-	(*BrowseMusicCatalogResponse)(nil),         // 62: mavio.music.v1.BrowseMusicCatalogResponse
-	(*SearchOnlineMusicRequest)(nil),           // 63: mavio.music.v1.SearchOnlineMusicRequest
-	(*SearchOnlineMusicResponse)(nil),          // 64: mavio.music.v1.SearchOnlineMusicResponse
-	(*ResolveOnlineTrackRequest)(nil),          // 65: mavio.music.v1.ResolveOnlineTrackRequest
-	(*ResolveOnlineTrackResponse)(nil),         // 66: mavio.music.v1.ResolveOnlineTrackResponse
-	(*OnlineMusicPlatform)(nil),                // 67: mavio.music.v1.OnlineMusicPlatform
-	(*OnlineMusicArtist)(nil),                  // 68: mavio.music.v1.OnlineMusicArtist
-	(*OnlineMusicAlbum)(nil),                   // 69: mavio.music.v1.OnlineMusicAlbum
-	(*OnlineMusicPlaylist)(nil),                // 70: mavio.music.v1.OnlineMusicPlaylist
-	(*OnlineMusicStation)(nil),                 // 71: mavio.music.v1.OnlineMusicStation
-	(*OnlineMusicLink)(nil),                    // 72: mavio.music.v1.OnlineMusicLink
-	(*OnlineMusicSection)(nil),                 // 73: mavio.music.v1.OnlineMusicSection
-	(*OnlineTrackComment)(nil),                 // 74: mavio.music.v1.OnlineTrackComment
-	(*GetOnlineMusicHomeRequest)(nil),          // 75: mavio.music.v1.GetOnlineMusicHomeRequest
-	(*GetOnlineMusicHomeResponse)(nil),         // 76: mavio.music.v1.GetOnlineMusicHomeResponse
-	(*SearchOnlineMusicRichRequest)(nil),       // 77: mavio.music.v1.SearchOnlineMusicRichRequest
-	(*SearchOnlineMusicRichResponse)(nil),      // 78: mavio.music.v1.SearchOnlineMusicRichResponse
-	(*GetOnlineAlbumRequest)(nil),              // 79: mavio.music.v1.GetOnlineAlbumRequest
-	(*GetOnlineAlbumResponse)(nil),             // 80: mavio.music.v1.GetOnlineAlbumResponse
-	(*GetOnlineArtistRequest)(nil),             // 81: mavio.music.v1.GetOnlineArtistRequest
-	(*GetOnlineArtistResponse)(nil),            // 82: mavio.music.v1.GetOnlineArtistResponse
-	(*GetOnlinePlaylistRequest)(nil),           // 83: mavio.music.v1.GetOnlinePlaylistRequest
-	(*GetOnlinePlaylistResponse)(nil),          // 84: mavio.music.v1.GetOnlinePlaylistResponse
-	(*GetOnlineUserLibraryRequest)(nil),        // 85: mavio.music.v1.GetOnlineUserLibraryRequest
-	(*GetOnlineUserLibraryResponse)(nil),       // 86: mavio.music.v1.GetOnlineUserLibraryResponse
-	(*GetOnlineStationTracksRequest)(nil),      // 87: mavio.music.v1.GetOnlineStationTracksRequest
-	(*GetOnlineStationTracksResponse)(nil),     // 88: mavio.music.v1.GetOnlineStationTracksResponse
-	(*GetOnlineTrackCommentsRequest)(nil),      // 89: mavio.music.v1.GetOnlineTrackCommentsRequest
-	(*GetOnlineTrackCommentsResponse)(nil),     // 90: mavio.music.v1.GetOnlineTrackCommentsResponse
-	(*SetOnlineFavoriteRequest)(nil),           // 91: mavio.music.v1.SetOnlineFavoriteRequest
-	(*SetOnlineFavoriteResponse)(nil),          // 92: mavio.music.v1.SetOnlineFavoriteResponse
-	(*GetOnlineMusicBrowseRequest)(nil),        // 93: mavio.music.v1.GetOnlineMusicBrowseRequest
-	(*GetOnlineMusicBrowseResponse)(nil),       // 94: mavio.music.v1.GetOnlineMusicBrowseResponse
-	(*OnlineLikedTrackQuery)(nil),              // 95: mavio.music.v1.OnlineLikedTrackQuery
-	(*CheckOnlineLikedRequest)(nil),            // 96: mavio.music.v1.CheckOnlineLikedRequest
-	(*CheckOnlineLikedResponse)(nil),           // 97: mavio.music.v1.CheckOnlineLikedResponse
-	(*ManageOnlinePlaylistRequest)(nil),        // 98: mavio.music.v1.ManageOnlinePlaylistRequest
-	(*ManageOnlinePlaylistResponse)(nil),       // 99: mavio.music.v1.ManageOnlinePlaylistResponse
-	(*PostOnlineCommentRequest)(nil),           // 100: mavio.music.v1.PostOnlineCommentRequest
-	(*PostOnlineCommentResponse)(nil),          // 101: mavio.music.v1.PostOnlineCommentResponse
-	(*LikeOnlineCommentRequest)(nil),           // 102: mavio.music.v1.LikeOnlineCommentRequest
-	(*LikeOnlineCommentResponse)(nil),          // 103: mavio.music.v1.LikeOnlineCommentResponse
-	(*TrackSourceOption)(nil),                  // 104: mavio.music.v1.TrackSourceOption
-	(*ListTrackSourcesRequest)(nil),            // 105: mavio.music.v1.ListTrackSourcesRequest
-	(*ListTrackSourcesResponse)(nil),           // 106: mavio.music.v1.ListTrackSourcesResponse
-	(*ArchiveOnlineMusicRequest)(nil),          // 107: mavio.music.v1.ArchiveOnlineMusicRequest
-	(*ArchiveOnlineMusicResponse)(nil),         // 108: mavio.music.v1.ArchiveOnlineMusicResponse
-	(*MixedPlaylistEntry)(nil),                 // 109: mavio.music.v1.MixedPlaylistEntry
-	(*MixedPlaylistEntryInput)(nil),            // 110: mavio.music.v1.MixedPlaylistEntryInput
-	(*ListMixedPlaylistEntriesRequest)(nil),    // 111: mavio.music.v1.ListMixedPlaylistEntriesRequest
-	(*ListMixedPlaylistEntriesResponse)(nil),   // 112: mavio.music.v1.ListMixedPlaylistEntriesResponse
-	(*AddMixedPlaylistEntriesRequest)(nil),     // 113: mavio.music.v1.AddMixedPlaylistEntriesRequest
-	(*AddMixedPlaylistEntriesResponse)(nil),    // 114: mavio.music.v1.AddMixedPlaylistEntriesResponse
-	(*RemoveMixedPlaylistEntriesRequest)(nil),  // 115: mavio.music.v1.RemoveMixedPlaylistEntriesRequest
-	(*RemoveMixedPlaylistEntriesResponse)(nil), // 116: mavio.music.v1.RemoveMixedPlaylistEntriesResponse
-	(*PrefetchLocalTrackRequest)(nil),          // 117: mavio.music.v1.PrefetchLocalTrackRequest
-	(*PrefetchLocalTrackResponse)(nil),         // 118: mavio.music.v1.PrefetchLocalTrackResponse
-	(*MusicPreferences)(nil),                   // 119: mavio.music.v1.MusicPreferences
-	(*GetMusicPreferencesRequest)(nil),         // 120: mavio.music.v1.GetMusicPreferencesRequest
-	(*GetMusicPreferencesResponse)(nil),        // 121: mavio.music.v1.GetMusicPreferencesResponse
-	(*UpdateMusicPreferencesRequest)(nil),      // 122: mavio.music.v1.UpdateMusicPreferencesRequest
-	(*UpdateMusicPreferencesResponse)(nil),     // 123: mavio.music.v1.UpdateMusicPreferencesResponse
-	(*MixedPlayQueue)(nil),                     // 124: mavio.music.v1.MixedPlayQueue
-	(*GetMixedPlayQueueRequest)(nil),           // 125: mavio.music.v1.GetMixedPlayQueueRequest
-	(*GetMixedPlayQueueResponse)(nil),          // 126: mavio.music.v1.GetMixedPlayQueueResponse
-	(*SaveMixedPlayQueueRequest)(nil),          // 127: mavio.music.v1.SaveMixedPlayQueueRequest
-	(*SaveMixedPlayQueueResponse)(nil),         // 128: mavio.music.v1.SaveMixedPlayQueueResponse
-	(*ArchiveJobStatus)(nil),                   // 129: mavio.music.v1.ArchiveJobStatus
-	(*ListArchiveJobsRequest)(nil),             // 130: mavio.music.v1.ListArchiveJobsRequest
-	(*ListArchiveJobsResponse)(nil),            // 131: mavio.music.v1.ListArchiveJobsResponse
-	(*RetryArchiveJobRequest)(nil),             // 132: mavio.music.v1.RetryArchiveJobRequest
-	(*RetryArchiveJobResponse)(nil),            // 133: mavio.music.v1.RetryArchiveJobResponse
-	(*TrackSourceMapping)(nil),                 // 134: mavio.music.v1.TrackSourceMapping
-	(*BindTrackSourceRequest)(nil),             // 135: mavio.music.v1.BindTrackSourceRequest
-	(*BindTrackSourceResponse)(nil),            // 136: mavio.music.v1.BindTrackSourceResponse
-	(*ListTrackSourceMappingsRequest)(nil),     // 137: mavio.music.v1.ListTrackSourceMappingsRequest
-	(*ListTrackSourceMappingsResponse)(nil),    // 138: mavio.music.v1.ListTrackSourceMappingsResponse
-	(*DeleteTrackSourceMappingRequest)(nil),    // 139: mavio.music.v1.DeleteTrackSourceMappingRequest
-	(*DeleteTrackSourceMappingResponse)(nil),   // 140: mavio.music.v1.DeleteTrackSourceMappingResponse
-	(*JamParticipant)(nil),                     // 141: mavio.music.v1.JamParticipant
-	(*JamQueueEntry)(nil),                      // 142: mavio.music.v1.JamQueueEntry
-	(*JamSession)(nil),                         // 143: mavio.music.v1.JamSession
-	(*CreateJamSessionRequest)(nil),            // 144: mavio.music.v1.CreateJamSessionRequest
-	(*CreateJamSessionResponse)(nil),           // 145: mavio.music.v1.CreateJamSessionResponse
-	(*ListJamSessionsRequest)(nil),             // 146: mavio.music.v1.ListJamSessionsRequest
-	(*ListJamSessionsResponse)(nil),            // 147: mavio.music.v1.ListJamSessionsResponse
-	(*GetJamSessionRequest)(nil),               // 148: mavio.music.v1.GetJamSessionRequest
-	(*GetJamSessionResponse)(nil),              // 149: mavio.music.v1.GetJamSessionResponse
-	(*JoinJamSessionRequest)(nil),              // 150: mavio.music.v1.JoinJamSessionRequest
-	(*JoinJamSessionResponse)(nil),             // 151: mavio.music.v1.JoinJamSessionResponse
-	(*LeaveJamSessionRequest)(nil),             // 152: mavio.music.v1.LeaveJamSessionRequest
-	(*LeaveJamSessionResponse)(nil),            // 153: mavio.music.v1.LeaveJamSessionResponse
-	(*UpdateJamPlaybackRequest)(nil),           // 154: mavio.music.v1.UpdateJamPlaybackRequest
-	(*UpdateJamPlaybackResponse)(nil),          // 155: mavio.music.v1.UpdateJamPlaybackResponse
-	(*AddJamQueueTrackRequest)(nil),            // 156: mavio.music.v1.AddJamQueueTrackRequest
-	(*AddJamQueueTrackResponse)(nil),           // 157: mavio.music.v1.AddJamQueueTrackResponse
-	(*RemoveJamQueueTrackRequest)(nil),         // 158: mavio.music.v1.RemoveJamQueueTrackRequest
-	(*RemoveJamQueueTrackResponse)(nil),        // 159: mavio.music.v1.RemoveJamQueueTrackResponse
-	nil,                                        // 160: mavio.music.v1.CheckOnlineLikedResponse.LikedEntry
-	(*v1.Item)(nil),                            // 161: mavio.library.v1.Item
-	(*timestamppb.Timestamp)(nil),              // 162: google.protobuf.Timestamp
-	(v1.ItemKind)(0),                           // 163: mavio.library.v1.ItemKind
-	(*durationpb.Duration)(nil),                // 164: google.protobuf.Duration
-	(*v1.GetLyricsResponse)(nil),               // 165: mavio.library.v1.GetLyricsResponse
+	(*UpsertAudioEmbeddingRequest)(nil),        // 13: mavio.music.v1.UpsertAudioEmbeddingRequest
+	(*UpsertAudioEmbeddingResponse)(nil),       // 14: mavio.music.v1.UpsertAudioEmbeddingResponse
+	(*GetSongRadioRequest)(nil),                // 15: mavio.music.v1.GetSongRadioRequest
+	(*GetSongRadioResponse)(nil),               // 16: mavio.music.v1.GetSongRadioResponse
+	(*BridgeTwoSongsRequest)(nil),              // 17: mavio.music.v1.BridgeTwoSongsRequest
+	(*BridgeTwoSongsResponse)(nil),             // 18: mavio.music.v1.BridgeTwoSongsResponse
+	(*FindSimilarByEarRequest)(nil),            // 19: mavio.music.v1.FindSimilarByEarRequest
+	(*SimilarTrack)(nil),                       // 20: mavio.music.v1.SimilarTrack
+	(*FindSimilarByEarResponse)(nil),           // 21: mavio.music.v1.FindSimilarByEarResponse
+	(*TagFieldDiff)(nil),                       // 22: mavio.music.v1.TagFieldDiff
+	(*LibraryManagementItemDiff)(nil),          // 23: mavio.music.v1.LibraryManagementItemDiff
+	(*PreviewLibraryManagementRequest)(nil),    // 24: mavio.music.v1.PreviewLibraryManagementRequest
+	(*PreviewLibraryManagementResponse)(nil),   // 25: mavio.music.v1.PreviewLibraryManagementResponse
+	(*ApplyLibraryManagementRequest)(nil),      // 26: mavio.music.v1.ApplyLibraryManagementRequest
+	(*ApplyLibraryManagementResponse)(nil),     // 27: mavio.music.v1.ApplyLibraryManagementResponse
+	(*UndoLibraryManagementRequest)(nil),       // 28: mavio.music.v1.UndoLibraryManagementRequest
+	(*UndoLibraryManagementResponse)(nil),      // 29: mavio.music.v1.UndoLibraryManagementResponse
+	(*Flow)(nil),                               // 30: mavio.music.v1.Flow
+	(*ListFlowsRequest)(nil),                   // 31: mavio.music.v1.ListFlowsRequest
+	(*ListFlowsResponse)(nil),                  // 32: mavio.music.v1.ListFlowsResponse
+	(*CreateFlowRequest)(nil),                  // 33: mavio.music.v1.CreateFlowRequest
+	(*CreateFlowResponse)(nil),                 // 34: mavio.music.v1.CreateFlowResponse
+	(*UpdateFlowRequest)(nil),                  // 35: mavio.music.v1.UpdateFlowRequest
+	(*UpdateFlowResponse)(nil),                 // 36: mavio.music.v1.UpdateFlowResponse
+	(*DeleteFlowRequest)(nil),                  // 37: mavio.music.v1.DeleteFlowRequest
+	(*DeleteFlowResponse)(nil),                 // 38: mavio.music.v1.DeleteFlowResponse
+	(*RotateFlowNowRequest)(nil),               // 39: mavio.music.v1.RotateFlowNowRequest
+	(*RotateFlowNowResponse)(nil),              // 40: mavio.music.v1.RotateFlowNowResponse
+	(*PromoteFlowTrackRequest)(nil),            // 41: mavio.music.v1.PromoteFlowTrackRequest
+	(*PromoteFlowTrackResponse)(nil),           // 42: mavio.music.v1.PromoteFlowTrackResponse
+	(*RecordPlayEventRequest)(nil),             // 43: mavio.music.v1.RecordPlayEventRequest
+	(*RecordPlayEventResponse)(nil),            // 44: mavio.music.v1.RecordPlayEventResponse
+	(*RecordOnlinePlayEventRequest)(nil),       // 45: mavio.music.v1.RecordOnlinePlayEventRequest
+	(*RecordOnlinePlayEventResponse)(nil),      // 46: mavio.music.v1.RecordOnlinePlayEventResponse
+	(*UnifiedPlayRecord)(nil),                  // 47: mavio.music.v1.UnifiedPlayRecord
+	(*RankedPlayItem)(nil),                     // 48: mavio.music.v1.RankedPlayItem
+	(*RankedArtistPlay)(nil),                   // 49: mavio.music.v1.RankedArtistPlay
+	(*GetMusicStatsRequest)(nil),               // 50: mavio.music.v1.GetMusicStatsRequest
+	(*GetMusicStatsResponse)(nil),              // 51: mavio.music.v1.GetMusicStatsResponse
+	(*TasteGroup)(nil),                         // 52: mavio.music.v1.TasteGroup
+	(*GetTasteProfileRequest)(nil),             // 53: mavio.music.v1.GetTasteProfileRequest
+	(*GetTasteProfileResponse)(nil),            // 54: mavio.music.v1.GetTasteProfileResponse
+	(*RebuildTasteProfileRequest)(nil),         // 55: mavio.music.v1.RebuildTasteProfileRequest
+	(*RebuildTasteProfileResponse)(nil),        // 56: mavio.music.v1.RebuildTasteProfileResponse
+	(*ImportListeningHistoryRequest)(nil),      // 57: mavio.music.v1.ImportListeningHistoryRequest
+	(*ImportListeningHistoryResponse)(nil),     // 58: mavio.music.v1.ImportListeningHistoryResponse
+	(*MusicCatalog)(nil),                       // 59: mavio.music.v1.MusicCatalog
+	(*OnlineMusicTrack)(nil),                   // 60: mavio.music.v1.OnlineMusicTrack
+	(*ListMusicCatalogsRequest)(nil),           // 61: mavio.music.v1.ListMusicCatalogsRequest
+	(*ListMusicCatalogsResponse)(nil),          // 62: mavio.music.v1.ListMusicCatalogsResponse
+	(*BrowseMusicCatalogRequest)(nil),          // 63: mavio.music.v1.BrowseMusicCatalogRequest
+	(*BrowseMusicCatalogResponse)(nil),         // 64: mavio.music.v1.BrowseMusicCatalogResponse
+	(*SearchOnlineMusicRequest)(nil),           // 65: mavio.music.v1.SearchOnlineMusicRequest
+	(*SearchOnlineMusicResponse)(nil),          // 66: mavio.music.v1.SearchOnlineMusicResponse
+	(*ResolveOnlineTrackRequest)(nil),          // 67: mavio.music.v1.ResolveOnlineTrackRequest
+	(*ResolveOnlineTrackResponse)(nil),         // 68: mavio.music.v1.ResolveOnlineTrackResponse
+	(*OnlineMusicPlatform)(nil),                // 69: mavio.music.v1.OnlineMusicPlatform
+	(*OnlineMusicArtist)(nil),                  // 70: mavio.music.v1.OnlineMusicArtist
+	(*OnlineMusicAlbum)(nil),                   // 71: mavio.music.v1.OnlineMusicAlbum
+	(*OnlineMusicPlaylist)(nil),                // 72: mavio.music.v1.OnlineMusicPlaylist
+	(*OnlineMusicStation)(nil),                 // 73: mavio.music.v1.OnlineMusicStation
+	(*OnlineMusicLink)(nil),                    // 74: mavio.music.v1.OnlineMusicLink
+	(*OnlineMusicSection)(nil),                 // 75: mavio.music.v1.OnlineMusicSection
+	(*OnlineTrackComment)(nil),                 // 76: mavio.music.v1.OnlineTrackComment
+	(*GetOnlineMusicHomeRequest)(nil),          // 77: mavio.music.v1.GetOnlineMusicHomeRequest
+	(*GetOnlineMusicHomeResponse)(nil),         // 78: mavio.music.v1.GetOnlineMusicHomeResponse
+	(*SearchOnlineMusicRichRequest)(nil),       // 79: mavio.music.v1.SearchOnlineMusicRichRequest
+	(*SearchOnlineMusicRichResponse)(nil),      // 80: mavio.music.v1.SearchOnlineMusicRichResponse
+	(*GetOnlineAlbumRequest)(nil),              // 81: mavio.music.v1.GetOnlineAlbumRequest
+	(*GetOnlineAlbumResponse)(nil),             // 82: mavio.music.v1.GetOnlineAlbumResponse
+	(*GetOnlineArtistRequest)(nil),             // 83: mavio.music.v1.GetOnlineArtistRequest
+	(*GetOnlineArtistResponse)(nil),            // 84: mavio.music.v1.GetOnlineArtistResponse
+	(*GetOnlinePlaylistRequest)(nil),           // 85: mavio.music.v1.GetOnlinePlaylistRequest
+	(*GetOnlinePlaylistResponse)(nil),          // 86: mavio.music.v1.GetOnlinePlaylistResponse
+	(*GetOnlineUserLibraryRequest)(nil),        // 87: mavio.music.v1.GetOnlineUserLibraryRequest
+	(*GetOnlineUserLibraryResponse)(nil),       // 88: mavio.music.v1.GetOnlineUserLibraryResponse
+	(*GetOnlineStationTracksRequest)(nil),      // 89: mavio.music.v1.GetOnlineStationTracksRequest
+	(*GetOnlineStationTracksResponse)(nil),     // 90: mavio.music.v1.GetOnlineStationTracksResponse
+	(*GetOnlineTrackCommentsRequest)(nil),      // 91: mavio.music.v1.GetOnlineTrackCommentsRequest
+	(*GetOnlineTrackCommentsResponse)(nil),     // 92: mavio.music.v1.GetOnlineTrackCommentsResponse
+	(*SetOnlineFavoriteRequest)(nil),           // 93: mavio.music.v1.SetOnlineFavoriteRequest
+	(*SetOnlineFavoriteResponse)(nil),          // 94: mavio.music.v1.SetOnlineFavoriteResponse
+	(*GetOnlineMusicBrowseRequest)(nil),        // 95: mavio.music.v1.GetOnlineMusicBrowseRequest
+	(*GetOnlineMusicBrowseResponse)(nil),       // 96: mavio.music.v1.GetOnlineMusicBrowseResponse
+	(*OnlineLikedTrackQuery)(nil),              // 97: mavio.music.v1.OnlineLikedTrackQuery
+	(*CheckOnlineLikedRequest)(nil),            // 98: mavio.music.v1.CheckOnlineLikedRequest
+	(*CheckOnlineLikedResponse)(nil),           // 99: mavio.music.v1.CheckOnlineLikedResponse
+	(*ManageOnlinePlaylistRequest)(nil),        // 100: mavio.music.v1.ManageOnlinePlaylistRequest
+	(*ManageOnlinePlaylistResponse)(nil),       // 101: mavio.music.v1.ManageOnlinePlaylistResponse
+	(*PostOnlineCommentRequest)(nil),           // 102: mavio.music.v1.PostOnlineCommentRequest
+	(*PostOnlineCommentResponse)(nil),          // 103: mavio.music.v1.PostOnlineCommentResponse
+	(*LikeOnlineCommentRequest)(nil),           // 104: mavio.music.v1.LikeOnlineCommentRequest
+	(*LikeOnlineCommentResponse)(nil),          // 105: mavio.music.v1.LikeOnlineCommentResponse
+	(*TrackSourceOption)(nil),                  // 106: mavio.music.v1.TrackSourceOption
+	(*ListTrackSourcesRequest)(nil),            // 107: mavio.music.v1.ListTrackSourcesRequest
+	(*ListTrackSourcesResponse)(nil),           // 108: mavio.music.v1.ListTrackSourcesResponse
+	(*ArchiveOnlineMusicRequest)(nil),          // 109: mavio.music.v1.ArchiveOnlineMusicRequest
+	(*ArchiveOnlineMusicResponse)(nil),         // 110: mavio.music.v1.ArchiveOnlineMusicResponse
+	(*MixedPlaylistEntry)(nil),                 // 111: mavio.music.v1.MixedPlaylistEntry
+	(*MixedPlaylistEntryInput)(nil),            // 112: mavio.music.v1.MixedPlaylistEntryInput
+	(*ListMixedPlaylistEntriesRequest)(nil),    // 113: mavio.music.v1.ListMixedPlaylistEntriesRequest
+	(*ListMixedPlaylistEntriesResponse)(nil),   // 114: mavio.music.v1.ListMixedPlaylistEntriesResponse
+	(*AddMixedPlaylistEntriesRequest)(nil),     // 115: mavio.music.v1.AddMixedPlaylistEntriesRequest
+	(*AddMixedPlaylistEntriesResponse)(nil),    // 116: mavio.music.v1.AddMixedPlaylistEntriesResponse
+	(*RemoveMixedPlaylistEntriesRequest)(nil),  // 117: mavio.music.v1.RemoveMixedPlaylistEntriesRequest
+	(*RemoveMixedPlaylistEntriesResponse)(nil), // 118: mavio.music.v1.RemoveMixedPlaylistEntriesResponse
+	(*PrefetchLocalTrackRequest)(nil),          // 119: mavio.music.v1.PrefetchLocalTrackRequest
+	(*PrefetchLocalTrackResponse)(nil),         // 120: mavio.music.v1.PrefetchLocalTrackResponse
+	(*MusicPreferences)(nil),                   // 121: mavio.music.v1.MusicPreferences
+	(*GetMusicPreferencesRequest)(nil),         // 122: mavio.music.v1.GetMusicPreferencesRequest
+	(*GetMusicPreferencesResponse)(nil),        // 123: mavio.music.v1.GetMusicPreferencesResponse
+	(*UpdateMusicPreferencesRequest)(nil),      // 124: mavio.music.v1.UpdateMusicPreferencesRequest
+	(*UpdateMusicPreferencesResponse)(nil),     // 125: mavio.music.v1.UpdateMusicPreferencesResponse
+	(*MixedPlayQueue)(nil),                     // 126: mavio.music.v1.MixedPlayQueue
+	(*GetMixedPlayQueueRequest)(nil),           // 127: mavio.music.v1.GetMixedPlayQueueRequest
+	(*GetMixedPlayQueueResponse)(nil),          // 128: mavio.music.v1.GetMixedPlayQueueResponse
+	(*SaveMixedPlayQueueRequest)(nil),          // 129: mavio.music.v1.SaveMixedPlayQueueRequest
+	(*SaveMixedPlayQueueResponse)(nil),         // 130: mavio.music.v1.SaveMixedPlayQueueResponse
+	(*ArchiveJobStatus)(nil),                   // 131: mavio.music.v1.ArchiveJobStatus
+	(*ListArchiveJobsRequest)(nil),             // 132: mavio.music.v1.ListArchiveJobsRequest
+	(*ListArchiveJobsResponse)(nil),            // 133: mavio.music.v1.ListArchiveJobsResponse
+	(*RetryArchiveJobRequest)(nil),             // 134: mavio.music.v1.RetryArchiveJobRequest
+	(*RetryArchiveJobResponse)(nil),            // 135: mavio.music.v1.RetryArchiveJobResponse
+	(*TrackSourceMapping)(nil),                 // 136: mavio.music.v1.TrackSourceMapping
+	(*BindTrackSourceRequest)(nil),             // 137: mavio.music.v1.BindTrackSourceRequest
+	(*BindTrackSourceResponse)(nil),            // 138: mavio.music.v1.BindTrackSourceResponse
+	(*ListTrackSourceMappingsRequest)(nil),     // 139: mavio.music.v1.ListTrackSourceMappingsRequest
+	(*ListTrackSourceMappingsResponse)(nil),    // 140: mavio.music.v1.ListTrackSourceMappingsResponse
+	(*DeleteTrackSourceMappingRequest)(nil),    // 141: mavio.music.v1.DeleteTrackSourceMappingRequest
+	(*DeleteTrackSourceMappingResponse)(nil),   // 142: mavio.music.v1.DeleteTrackSourceMappingResponse
+	(*JamParticipant)(nil),                     // 143: mavio.music.v1.JamParticipant
+	(*JamQueueEntry)(nil),                      // 144: mavio.music.v1.JamQueueEntry
+	(*JamSession)(nil),                         // 145: mavio.music.v1.JamSession
+	(*CreateJamSessionRequest)(nil),            // 146: mavio.music.v1.CreateJamSessionRequest
+	(*CreateJamSessionResponse)(nil),           // 147: mavio.music.v1.CreateJamSessionResponse
+	(*ListJamSessionsRequest)(nil),             // 148: mavio.music.v1.ListJamSessionsRequest
+	(*ListJamSessionsResponse)(nil),            // 149: mavio.music.v1.ListJamSessionsResponse
+	(*GetJamSessionRequest)(nil),               // 150: mavio.music.v1.GetJamSessionRequest
+	(*GetJamSessionResponse)(nil),              // 151: mavio.music.v1.GetJamSessionResponse
+	(*JoinJamSessionRequest)(nil),              // 152: mavio.music.v1.JoinJamSessionRequest
+	(*JoinJamSessionResponse)(nil),             // 153: mavio.music.v1.JoinJamSessionResponse
+	(*LeaveJamSessionRequest)(nil),             // 154: mavio.music.v1.LeaveJamSessionRequest
+	(*LeaveJamSessionResponse)(nil),            // 155: mavio.music.v1.LeaveJamSessionResponse
+	(*UpdateJamPlaybackRequest)(nil),           // 156: mavio.music.v1.UpdateJamPlaybackRequest
+	(*UpdateJamPlaybackResponse)(nil),          // 157: mavio.music.v1.UpdateJamPlaybackResponse
+	(*AddJamQueueTrackRequest)(nil),            // 158: mavio.music.v1.AddJamQueueTrackRequest
+	(*AddJamQueueTrackResponse)(nil),           // 159: mavio.music.v1.AddJamQueueTrackResponse
+	(*RemoveJamQueueTrackRequest)(nil),         // 160: mavio.music.v1.RemoveJamQueueTrackRequest
+	(*RemoveJamQueueTrackResponse)(nil),        // 161: mavio.music.v1.RemoveJamQueueTrackResponse
+	nil,                                        // 162: mavio.music.v1.CheckOnlineLikedResponse.LikedEntry
+	(*v1.Item)(nil),                            // 163: mavio.library.v1.Item
+	(*timestamppb.Timestamp)(nil),              // 164: google.protobuf.Timestamp
+	(v1.ItemKind)(0),                           // 165: mavio.library.v1.ItemKind
+	(*durationpb.Duration)(nil),                // 166: google.protobuf.Duration
+	(*v1.GetLyricsResponse)(nil),               // 167: mavio.library.v1.GetLyricsResponse
 }
 var file_mavio_music_v1_music_proto_depIdxs = []int32{
-	161, // 0: mavio.music.v1.UserLibraryEntry.item:type_name -> mavio.library.v1.Item
-	162, // 1: mavio.music.v1.UserLibraryEntry.added_at:type_name -> google.protobuf.Timestamp
-	163, // 2: mavio.music.v1.GetMyMusicLibraryRequest.kind:type_name -> mavio.library.v1.ItemKind
+	163, // 0: mavio.music.v1.UserLibraryEntry.item:type_name -> mavio.library.v1.Item
+	164, // 1: mavio.music.v1.UserLibraryEntry.added_at:type_name -> google.protobuf.Timestamp
+	165, // 2: mavio.music.v1.GetMyMusicLibraryRequest.kind:type_name -> mavio.library.v1.ItemKind
 	1,   // 3: mavio.music.v1.GetMyMusicLibraryResponse.entries:type_name -> mavio.music.v1.UserLibraryEntry
 	0,   // 4: mavio.music.v1.GetMyMusicLibraryResponse.scope:type_name -> mavio.music.v1.MusicLibraryScope
 	1,   // 5: mavio.music.v1.AddToMyMusicLibraryResponse.entry:type_name -> mavio.music.v1.UserLibraryEntry
 	0,   // 6: mavio.music.v1.SetMusicLibraryScopeRequest.scope:type_name -> mavio.music.v1.MusicLibraryScope
 	0,   // 7: mavio.music.v1.SetMusicLibraryScopeResponse.scope:type_name -> mavio.music.v1.MusicLibraryScope
-	164, // 8: mavio.music.v1.TrackAnalysis.fade_in:type_name -> google.protobuf.Duration
-	164, // 9: mavio.music.v1.TrackAnalysis.fade_out:type_name -> google.protobuf.Duration
-	162, // 10: mavio.music.v1.TrackAnalysis.analyzed_at:type_name -> google.protobuf.Timestamp
+	166, // 8: mavio.music.v1.TrackAnalysis.fade_in:type_name -> google.protobuf.Duration
+	166, // 9: mavio.music.v1.TrackAnalysis.fade_out:type_name -> google.protobuf.Duration
+	164, // 10: mavio.music.v1.TrackAnalysis.analyzed_at:type_name -> google.protobuf.Timestamp
 	10,  // 11: mavio.music.v1.GetTrackAnalysisResponse.analysis:type_name -> mavio.music.v1.TrackAnalysis
-	161, // 12: mavio.music.v1.GetSongRadioResponse.tracks:type_name -> mavio.library.v1.Item
-	161, // 13: mavio.music.v1.BridgeTwoSongsResponse.tracks:type_name -> mavio.library.v1.Item
-	161, // 14: mavio.music.v1.SimilarTrack.track:type_name -> mavio.library.v1.Item
-	18,  // 15: mavio.music.v1.FindSimilarByEarResponse.tracks:type_name -> mavio.music.v1.SimilarTrack
-	20,  // 16: mavio.music.v1.LibraryManagementItemDiff.tag_diffs:type_name -> mavio.music.v1.TagFieldDiff
-	21,  // 17: mavio.music.v1.PreviewLibraryManagementResponse.diffs:type_name -> mavio.music.v1.LibraryManagementItemDiff
-	162, // 18: mavio.music.v1.Flow.last_rotated_at:type_name -> google.protobuf.Timestamp
-	162, // 19: mavio.music.v1.Flow.next_rotate_at:type_name -> google.protobuf.Timestamp
-	162, // 20: mavio.music.v1.Flow.created_at:type_name -> google.protobuf.Timestamp
-	28,  // 21: mavio.music.v1.ListFlowsResponse.flows:type_name -> mavio.music.v1.Flow
-	28,  // 22: mavio.music.v1.CreateFlowResponse.flow:type_name -> mavio.music.v1.Flow
-	28,  // 23: mavio.music.v1.UpdateFlowResponse.flow:type_name -> mavio.music.v1.Flow
-	28,  // 24: mavio.music.v1.RotateFlowNowResponse.flow:type_name -> mavio.music.v1.Flow
-	161, // 25: mavio.music.v1.RotateFlowNowResponse.tracks:type_name -> mavio.library.v1.Item
-	161, // 26: mavio.music.v1.PromoteFlowTrackResponse.track:type_name -> mavio.library.v1.Item
-	164, // 27: mavio.music.v1.RecordPlayEventRequest.duration_played:type_name -> google.protobuf.Duration
-	58,  // 28: mavio.music.v1.RecordOnlinePlayEventRequest.track:type_name -> mavio.music.v1.OnlineMusicTrack
-	164, // 29: mavio.music.v1.RecordOnlinePlayEventRequest.duration_played:type_name -> google.protobuf.Duration
-	161, // 30: mavio.music.v1.UnifiedPlayRecord.item:type_name -> mavio.library.v1.Item
-	58,  // 31: mavio.music.v1.UnifiedPlayRecord.online_track:type_name -> mavio.music.v1.OnlineMusicTrack
-	162, // 32: mavio.music.v1.UnifiedPlayRecord.played_at:type_name -> google.protobuf.Timestamp
-	161, // 33: mavio.music.v1.RankedPlayItem.item:type_name -> mavio.library.v1.Item
-	164, // 34: mavio.music.v1.RankedPlayItem.total_duration:type_name -> google.protobuf.Duration
-	164, // 35: mavio.music.v1.RankedArtistPlay.total_duration:type_name -> google.protobuf.Duration
-	164, // 36: mavio.music.v1.GetMusicStatsResponse.total_listening_time:type_name -> google.protobuf.Duration
-	46,  // 37: mavio.music.v1.GetMusicStatsResponse.top_tracks:type_name -> mavio.music.v1.RankedPlayItem
-	46,  // 38: mavio.music.v1.GetMusicStatsResponse.on_repeat:type_name -> mavio.music.v1.RankedPlayItem
-	47,  // 39: mavio.music.v1.GetMusicStatsResponse.top_artists:type_name -> mavio.music.v1.RankedArtistPlay
-	46,  // 40: mavio.music.v1.GetMusicStatsResponse.recent_plays:type_name -> mavio.music.v1.RankedPlayItem
-	45,  // 41: mavio.music.v1.GetMusicStatsResponse.recent_unified_plays:type_name -> mavio.music.v1.UnifiedPlayRecord
-	45,  // 42: mavio.music.v1.GetMusicStatsResponse.unified_on_repeat:type_name -> mavio.music.v1.UnifiedPlayRecord
-	161, // 43: mavio.music.v1.TasteGroup.tracks:type_name -> mavio.library.v1.Item
-	50,  // 44: mavio.music.v1.GetTasteProfileResponse.groups:type_name -> mavio.music.v1.TasteGroup
-	162, // 45: mavio.music.v1.GetTasteProfileResponse.computed_at:type_name -> google.protobuf.Timestamp
-	50,  // 46: mavio.music.v1.RebuildTasteProfileResponse.groups:type_name -> mavio.music.v1.TasteGroup
-	162, // 47: mavio.music.v1.RebuildTasteProfileResponse.computed_at:type_name -> google.protobuf.Timestamp
-	57,  // 48: mavio.music.v1.ListMusicCatalogsResponse.catalogs:type_name -> mavio.music.v1.MusicCatalog
-	57,  // 49: mavio.music.v1.BrowseMusicCatalogResponse.catalog:type_name -> mavio.music.v1.MusicCatalog
-	58,  // 50: mavio.music.v1.BrowseMusicCatalogResponse.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
-	58,  // 51: mavio.music.v1.SearchOnlineMusicResponse.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
-	165, // 52: mavio.music.v1.ResolveOnlineTrackResponse.lyrics:type_name -> mavio.library.v1.GetLyricsResponse
-	58,  // 53: mavio.music.v1.OnlineMusicSection.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
-	69,  // 54: mavio.music.v1.OnlineMusicSection.albums:type_name -> mavio.music.v1.OnlineMusicAlbum
-	68,  // 55: mavio.music.v1.OnlineMusicSection.artists:type_name -> mavio.music.v1.OnlineMusicArtist
-	70,  // 56: mavio.music.v1.OnlineMusicSection.playlists:type_name -> mavio.music.v1.OnlineMusicPlaylist
-	71,  // 57: mavio.music.v1.OnlineMusicSection.stations:type_name -> mavio.music.v1.OnlineMusicStation
-	72,  // 58: mavio.music.v1.OnlineMusicSection.links:type_name -> mavio.music.v1.OnlineMusicLink
-	67,  // 59: mavio.music.v1.GetOnlineMusicHomeResponse.platforms:type_name -> mavio.music.v1.OnlineMusicPlatform
-	73,  // 60: mavio.music.v1.GetOnlineMusicHomeResponse.sections:type_name -> mavio.music.v1.OnlineMusicSection
-	58,  // 61: mavio.music.v1.SearchOnlineMusicRichResponse.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
-	69,  // 62: mavio.music.v1.SearchOnlineMusicRichResponse.albums:type_name -> mavio.music.v1.OnlineMusicAlbum
-	68,  // 63: mavio.music.v1.SearchOnlineMusicRichResponse.artists:type_name -> mavio.music.v1.OnlineMusicArtist
-	70,  // 64: mavio.music.v1.SearchOnlineMusicRichResponse.playlists:type_name -> mavio.music.v1.OnlineMusicPlaylist
-	69,  // 65: mavio.music.v1.GetOnlineAlbumResponse.album:type_name -> mavio.music.v1.OnlineMusicAlbum
-	58,  // 66: mavio.music.v1.GetOnlineAlbumResponse.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
-	68,  // 67: mavio.music.v1.GetOnlineArtistResponse.artist:type_name -> mavio.music.v1.OnlineMusicArtist
-	58,  // 68: mavio.music.v1.GetOnlineArtistResponse.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
-	69,  // 69: mavio.music.v1.GetOnlineArtistResponse.albums:type_name -> mavio.music.v1.OnlineMusicAlbum
-	70,  // 70: mavio.music.v1.GetOnlinePlaylistResponse.playlist:type_name -> mavio.music.v1.OnlineMusicPlaylist
-	58,  // 71: mavio.music.v1.GetOnlinePlaylistResponse.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
-	58,  // 72: mavio.music.v1.GetOnlineUserLibraryResponse.liked_tracks:type_name -> mavio.music.v1.OnlineMusicTrack
-	70,  // 73: mavio.music.v1.GetOnlineUserLibraryResponse.my_playlists:type_name -> mavio.music.v1.OnlineMusicPlaylist
-	70,  // 74: mavio.music.v1.GetOnlineUserLibraryResponse.saved_playlists:type_name -> mavio.music.v1.OnlineMusicPlaylist
-	69,  // 75: mavio.music.v1.GetOnlineUserLibraryResponse.saved_albums:type_name -> mavio.music.v1.OnlineMusicAlbum
-	58,  // 76: mavio.music.v1.GetOnlineUserLibraryResponse.recent_tracks:type_name -> mavio.music.v1.OnlineMusicTrack
-	71,  // 77: mavio.music.v1.GetOnlineStationTracksResponse.station:type_name -> mavio.music.v1.OnlineMusicStation
-	58,  // 78: mavio.music.v1.GetOnlineStationTracksResponse.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
-	74,  // 79: mavio.music.v1.GetOnlineTrackCommentsResponse.comments:type_name -> mavio.music.v1.OnlineTrackComment
-	74,  // 80: mavio.music.v1.GetOnlineTrackCommentsResponse.recent_hot_comments:type_name -> mavio.music.v1.OnlineTrackComment
-	74,  // 81: mavio.music.v1.GetOnlineTrackCommentsResponse.hot_comments:type_name -> mavio.music.v1.OnlineTrackComment
-	73,  // 82: mavio.music.v1.GetOnlineMusicBrowseResponse.sections:type_name -> mavio.music.v1.OnlineMusicSection
-	95,  // 83: mavio.music.v1.CheckOnlineLikedRequest.tracks:type_name -> mavio.music.v1.OnlineLikedTrackQuery
-	160, // 84: mavio.music.v1.CheckOnlineLikedResponse.liked:type_name -> mavio.music.v1.CheckOnlineLikedResponse.LikedEntry
-	70,  // 85: mavio.music.v1.ManageOnlinePlaylistResponse.playlist:type_name -> mavio.music.v1.OnlineMusicPlaylist
-	74,  // 86: mavio.music.v1.PostOnlineCommentResponse.comment:type_name -> mavio.music.v1.OnlineTrackComment
-	104, // 87: mavio.music.v1.ListTrackSourcesResponse.sources:type_name -> mavio.music.v1.TrackSourceOption
-	58,  // 88: mavio.music.v1.ArchiveOnlineMusicRequest.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
-	161, // 89: mavio.music.v1.MixedPlaylistEntry.item:type_name -> mavio.library.v1.Item
-	58,  // 90: mavio.music.v1.MixedPlaylistEntry.online_track:type_name -> mavio.music.v1.OnlineMusicTrack
-	162, // 91: mavio.music.v1.MixedPlaylistEntry.added_at:type_name -> google.protobuf.Timestamp
-	58,  // 92: mavio.music.v1.MixedPlaylistEntryInput.online_track:type_name -> mavio.music.v1.OnlineMusicTrack
-	161, // 93: mavio.music.v1.ListMixedPlaylistEntriesResponse.playlist:type_name -> mavio.library.v1.Item
-	109, // 94: mavio.music.v1.ListMixedPlaylistEntriesResponse.entries:type_name -> mavio.music.v1.MixedPlaylistEntry
-	110, // 95: mavio.music.v1.AddMixedPlaylistEntriesRequest.entries:type_name -> mavio.music.v1.MixedPlaylistEntryInput
-	109, // 96: mavio.music.v1.AddMixedPlaylistEntriesResponse.entries:type_name -> mavio.music.v1.MixedPlaylistEntry
-	119, // 97: mavio.music.v1.GetMusicPreferencesResponse.preferences:type_name -> mavio.music.v1.MusicPreferences
-	119, // 98: mavio.music.v1.UpdateMusicPreferencesRequest.preferences:type_name -> mavio.music.v1.MusicPreferences
-	119, // 99: mavio.music.v1.UpdateMusicPreferencesResponse.preferences:type_name -> mavio.music.v1.MusicPreferences
-	109, // 100: mavio.music.v1.MixedPlayQueue.entries:type_name -> mavio.music.v1.MixedPlaylistEntry
-	164, // 101: mavio.music.v1.MixedPlayQueue.position:type_name -> google.protobuf.Duration
-	162, // 102: mavio.music.v1.MixedPlayQueue.updated_at:type_name -> google.protobuf.Timestamp
-	124, // 103: mavio.music.v1.GetMixedPlayQueueResponse.queue:type_name -> mavio.music.v1.MixedPlayQueue
-	110, // 104: mavio.music.v1.SaveMixedPlayQueueRequest.entries:type_name -> mavio.music.v1.MixedPlaylistEntryInput
-	164, // 105: mavio.music.v1.SaveMixedPlayQueueRequest.position:type_name -> google.protobuf.Duration
-	124, // 106: mavio.music.v1.SaveMixedPlayQueueResponse.queue:type_name -> mavio.music.v1.MixedPlayQueue
-	162, // 107: mavio.music.v1.ArchiveJobStatus.created_at:type_name -> google.protobuf.Timestamp
-	162, // 108: mavio.music.v1.ArchiveJobStatus.finished_at:type_name -> google.protobuf.Timestamp
-	129, // 109: mavio.music.v1.ListArchiveJobsResponse.jobs:type_name -> mavio.music.v1.ArchiveJobStatus
-	129, // 110: mavio.music.v1.RetryArchiveJobResponse.job:type_name -> mavio.music.v1.ArchiveJobStatus
-	162, // 111: mavio.music.v1.TrackSourceMapping.updated_at:type_name -> google.protobuf.Timestamp
-	134, // 112: mavio.music.v1.BindTrackSourceResponse.mapping:type_name -> mavio.music.v1.TrackSourceMapping
-	134, // 113: mavio.music.v1.ListTrackSourceMappingsResponse.mappings:type_name -> mavio.music.v1.TrackSourceMapping
-	162, // 114: mavio.music.v1.JamParticipant.joined_at:type_name -> google.protobuf.Timestamp
-	58,  // 115: mavio.music.v1.JamQueueEntry.online_track:type_name -> mavio.music.v1.OnlineMusicTrack
-	162, // 116: mavio.music.v1.JamQueueEntry.added_at:type_name -> google.protobuf.Timestamp
-	141, // 117: mavio.music.v1.JamSession.participants:type_name -> mavio.music.v1.JamParticipant
-	142, // 118: mavio.music.v1.JamSession.queue:type_name -> mavio.music.v1.JamQueueEntry
-	162, // 119: mavio.music.v1.JamSession.updated_at:type_name -> google.protobuf.Timestamp
-	110, // 120: mavio.music.v1.CreateJamSessionRequest.initial_queue:type_name -> mavio.music.v1.MixedPlaylistEntryInput
-	143, // 121: mavio.music.v1.CreateJamSessionResponse.session:type_name -> mavio.music.v1.JamSession
-	143, // 122: mavio.music.v1.ListJamSessionsResponse.sessions:type_name -> mavio.music.v1.JamSession
-	143, // 123: mavio.music.v1.GetJamSessionResponse.session:type_name -> mavio.music.v1.JamSession
-	143, // 124: mavio.music.v1.JoinJamSessionResponse.session:type_name -> mavio.music.v1.JamSession
-	143, // 125: mavio.music.v1.UpdateJamPlaybackResponse.session:type_name -> mavio.music.v1.JamSession
-	110, // 126: mavio.music.v1.AddJamQueueTrackRequest.entry:type_name -> mavio.music.v1.MixedPlaylistEntryInput
-	143, // 127: mavio.music.v1.AddJamQueueTrackResponse.session:type_name -> mavio.music.v1.JamSession
-	143, // 128: mavio.music.v1.RemoveJamQueueTrackResponse.session:type_name -> mavio.music.v1.JamSession
-	59,  // 129: mavio.music.v1.MusicDiscoverService.ListMusicCatalogs:input_type -> mavio.music.v1.ListMusicCatalogsRequest
-	61,  // 130: mavio.music.v1.MusicDiscoverService.BrowseMusicCatalog:input_type -> mavio.music.v1.BrowseMusicCatalogRequest
-	63,  // 131: mavio.music.v1.MusicDiscoverService.SearchOnlineMusic:input_type -> mavio.music.v1.SearchOnlineMusicRequest
-	65,  // 132: mavio.music.v1.MusicDiscoverService.ResolveOnlineTrack:input_type -> mavio.music.v1.ResolveOnlineTrackRequest
-	75,  // 133: mavio.music.v1.MusicDiscoverService.GetOnlineMusicHome:input_type -> mavio.music.v1.GetOnlineMusicHomeRequest
-	77,  // 134: mavio.music.v1.MusicDiscoverService.SearchOnlineMusicRich:input_type -> mavio.music.v1.SearchOnlineMusicRichRequest
-	79,  // 135: mavio.music.v1.MusicDiscoverService.GetOnlineAlbum:input_type -> mavio.music.v1.GetOnlineAlbumRequest
-	81,  // 136: mavio.music.v1.MusicDiscoverService.GetOnlineArtist:input_type -> mavio.music.v1.GetOnlineArtistRequest
-	83,  // 137: mavio.music.v1.MusicDiscoverService.GetOnlinePlaylist:input_type -> mavio.music.v1.GetOnlinePlaylistRequest
-	85,  // 138: mavio.music.v1.MusicDiscoverService.GetOnlineUserLibrary:input_type -> mavio.music.v1.GetOnlineUserLibraryRequest
-	87,  // 139: mavio.music.v1.MusicDiscoverService.GetOnlineStationTracks:input_type -> mavio.music.v1.GetOnlineStationTracksRequest
-	89,  // 140: mavio.music.v1.MusicDiscoverService.GetOnlineTrackComments:input_type -> mavio.music.v1.GetOnlineTrackCommentsRequest
-	91,  // 141: mavio.music.v1.MusicDiscoverService.SetOnlineFavorite:input_type -> mavio.music.v1.SetOnlineFavoriteRequest
-	93,  // 142: mavio.music.v1.MusicDiscoverService.GetOnlineMusicBrowse:input_type -> mavio.music.v1.GetOnlineMusicBrowseRequest
-	96,  // 143: mavio.music.v1.MusicDiscoverService.CheckOnlineLiked:input_type -> mavio.music.v1.CheckOnlineLikedRequest
-	98,  // 144: mavio.music.v1.MusicDiscoverService.ManageOnlinePlaylist:input_type -> mavio.music.v1.ManageOnlinePlaylistRequest
-	100, // 145: mavio.music.v1.MusicDiscoverService.PostOnlineComment:input_type -> mavio.music.v1.PostOnlineCommentRequest
-	102, // 146: mavio.music.v1.MusicDiscoverService.LikeOnlineComment:input_type -> mavio.music.v1.LikeOnlineCommentRequest
-	105, // 147: mavio.music.v1.MusicDiscoverService.ListTrackSources:input_type -> mavio.music.v1.ListTrackSourcesRequest
-	107, // 148: mavio.music.v1.MusicDiscoverService.ArchiveOnlineMusic:input_type -> mavio.music.v1.ArchiveOnlineMusicRequest
-	130, // 149: mavio.music.v1.MusicDiscoverService.ListArchiveJobs:input_type -> mavio.music.v1.ListArchiveJobsRequest
-	132, // 150: mavio.music.v1.MusicDiscoverService.RetryArchiveJob:input_type -> mavio.music.v1.RetryArchiveJobRequest
-	135, // 151: mavio.music.v1.MusicDiscoverService.BindTrackSource:input_type -> mavio.music.v1.BindTrackSourceRequest
-	137, // 152: mavio.music.v1.MusicDiscoverService.ListTrackSourceMappings:input_type -> mavio.music.v1.ListTrackSourceMappingsRequest
-	139, // 153: mavio.music.v1.MusicDiscoverService.DeleteTrackSourceMapping:input_type -> mavio.music.v1.DeleteTrackSourceMappingRequest
-	144, // 154: mavio.music.v1.MusicJamService.CreateJamSession:input_type -> mavio.music.v1.CreateJamSessionRequest
-	146, // 155: mavio.music.v1.MusicJamService.ListJamSessions:input_type -> mavio.music.v1.ListJamSessionsRequest
-	148, // 156: mavio.music.v1.MusicJamService.GetJamSession:input_type -> mavio.music.v1.GetJamSessionRequest
-	150, // 157: mavio.music.v1.MusicJamService.JoinJamSession:input_type -> mavio.music.v1.JoinJamSessionRequest
-	152, // 158: mavio.music.v1.MusicJamService.LeaveJamSession:input_type -> mavio.music.v1.LeaveJamSessionRequest
-	154, // 159: mavio.music.v1.MusicJamService.UpdateJamPlayback:input_type -> mavio.music.v1.UpdateJamPlaybackRequest
-	156, // 160: mavio.music.v1.MusicJamService.AddJamQueueTrack:input_type -> mavio.music.v1.AddJamQueueTrackRequest
-	158, // 161: mavio.music.v1.MusicJamService.RemoveJamQueueTrack:input_type -> mavio.music.v1.RemoveJamQueueTrackRequest
-	2,   // 162: mavio.music.v1.MusicLibraryService.GetMyMusicLibrary:input_type -> mavio.music.v1.GetMyMusicLibraryRequest
-	4,   // 163: mavio.music.v1.MusicLibraryService.AddToMyMusicLibrary:input_type -> mavio.music.v1.AddToMyMusicLibraryRequest
-	6,   // 164: mavio.music.v1.MusicLibraryService.RemoveFromMyMusicLibrary:input_type -> mavio.music.v1.RemoveFromMyMusicLibraryRequest
-	8,   // 165: mavio.music.v1.MusicLibraryService.SetMusicLibraryScope:input_type -> mavio.music.v1.SetMusicLibraryScopeRequest
-	11,  // 166: mavio.music.v1.MusicLibraryService.GetTrackAnalysis:input_type -> mavio.music.v1.GetTrackAnalysisRequest
-	13,  // 167: mavio.music.v1.MusicLibraryService.GetSongRadio:input_type -> mavio.music.v1.GetSongRadioRequest
-	15,  // 168: mavio.music.v1.MusicLibraryService.BridgeTwoSongs:input_type -> mavio.music.v1.BridgeTwoSongsRequest
-	17,  // 169: mavio.music.v1.MusicLibraryService.FindSimilarByEar:input_type -> mavio.music.v1.FindSimilarByEarRequest
-	22,  // 170: mavio.music.v1.MusicLibraryService.PreviewLibraryManagement:input_type -> mavio.music.v1.PreviewLibraryManagementRequest
-	24,  // 171: mavio.music.v1.MusicLibraryService.ApplyLibraryManagement:input_type -> mavio.music.v1.ApplyLibraryManagementRequest
-	26,  // 172: mavio.music.v1.MusicLibraryService.UndoLibraryManagement:input_type -> mavio.music.v1.UndoLibraryManagementRequest
-	111, // 173: mavio.music.v1.MusicLibraryService.ListMixedPlaylistEntries:input_type -> mavio.music.v1.ListMixedPlaylistEntriesRequest
-	113, // 174: mavio.music.v1.MusicLibraryService.AddMixedPlaylistEntries:input_type -> mavio.music.v1.AddMixedPlaylistEntriesRequest
-	115, // 175: mavio.music.v1.MusicLibraryService.RemoveMixedPlaylistEntries:input_type -> mavio.music.v1.RemoveMixedPlaylistEntriesRequest
-	117, // 176: mavio.music.v1.MusicLibraryService.PrefetchLocalTrack:input_type -> mavio.music.v1.PrefetchLocalTrackRequest
-	120, // 177: mavio.music.v1.MusicLibraryService.GetMusicPreferences:input_type -> mavio.music.v1.GetMusicPreferencesRequest
-	122, // 178: mavio.music.v1.MusicLibraryService.UpdateMusicPreferences:input_type -> mavio.music.v1.UpdateMusicPreferencesRequest
-	125, // 179: mavio.music.v1.MusicLibraryService.GetMixedPlayQueue:input_type -> mavio.music.v1.GetMixedPlayQueueRequest
-	127, // 180: mavio.music.v1.MusicLibraryService.SaveMixedPlayQueue:input_type -> mavio.music.v1.SaveMixedPlayQueueRequest
-	29,  // 181: mavio.music.v1.FlowService.ListFlows:input_type -> mavio.music.v1.ListFlowsRequest
-	31,  // 182: mavio.music.v1.FlowService.CreateFlow:input_type -> mavio.music.v1.CreateFlowRequest
-	33,  // 183: mavio.music.v1.FlowService.UpdateFlow:input_type -> mavio.music.v1.UpdateFlowRequest
-	35,  // 184: mavio.music.v1.FlowService.DeleteFlow:input_type -> mavio.music.v1.DeleteFlowRequest
-	37,  // 185: mavio.music.v1.FlowService.RotateFlowNow:input_type -> mavio.music.v1.RotateFlowNowRequest
-	39,  // 186: mavio.music.v1.FlowService.PromoteFlowTrack:input_type -> mavio.music.v1.PromoteFlowTrackRequest
-	41,  // 187: mavio.music.v1.MusicStatsService.RecordPlayEvent:input_type -> mavio.music.v1.RecordPlayEventRequest
-	43,  // 188: mavio.music.v1.MusicStatsService.RecordOnlinePlayEvent:input_type -> mavio.music.v1.RecordOnlinePlayEventRequest
-	48,  // 189: mavio.music.v1.MusicStatsService.GetMusicStats:input_type -> mavio.music.v1.GetMusicStatsRequest
-	51,  // 190: mavio.music.v1.MusicStatsService.GetTasteProfile:input_type -> mavio.music.v1.GetTasteProfileRequest
-	53,  // 191: mavio.music.v1.MusicStatsService.RebuildTasteProfile:input_type -> mavio.music.v1.RebuildTasteProfileRequest
-	55,  // 192: mavio.music.v1.MusicStatsService.ImportListeningHistory:input_type -> mavio.music.v1.ImportListeningHistoryRequest
-	60,  // 193: mavio.music.v1.MusicDiscoverService.ListMusicCatalogs:output_type -> mavio.music.v1.ListMusicCatalogsResponse
-	62,  // 194: mavio.music.v1.MusicDiscoverService.BrowseMusicCatalog:output_type -> mavio.music.v1.BrowseMusicCatalogResponse
-	64,  // 195: mavio.music.v1.MusicDiscoverService.SearchOnlineMusic:output_type -> mavio.music.v1.SearchOnlineMusicResponse
-	66,  // 196: mavio.music.v1.MusicDiscoverService.ResolveOnlineTrack:output_type -> mavio.music.v1.ResolveOnlineTrackResponse
-	76,  // 197: mavio.music.v1.MusicDiscoverService.GetOnlineMusicHome:output_type -> mavio.music.v1.GetOnlineMusicHomeResponse
-	78,  // 198: mavio.music.v1.MusicDiscoverService.SearchOnlineMusicRich:output_type -> mavio.music.v1.SearchOnlineMusicRichResponse
-	80,  // 199: mavio.music.v1.MusicDiscoverService.GetOnlineAlbum:output_type -> mavio.music.v1.GetOnlineAlbumResponse
-	82,  // 200: mavio.music.v1.MusicDiscoverService.GetOnlineArtist:output_type -> mavio.music.v1.GetOnlineArtistResponse
-	84,  // 201: mavio.music.v1.MusicDiscoverService.GetOnlinePlaylist:output_type -> mavio.music.v1.GetOnlinePlaylistResponse
-	86,  // 202: mavio.music.v1.MusicDiscoverService.GetOnlineUserLibrary:output_type -> mavio.music.v1.GetOnlineUserLibraryResponse
-	88,  // 203: mavio.music.v1.MusicDiscoverService.GetOnlineStationTracks:output_type -> mavio.music.v1.GetOnlineStationTracksResponse
-	90,  // 204: mavio.music.v1.MusicDiscoverService.GetOnlineTrackComments:output_type -> mavio.music.v1.GetOnlineTrackCommentsResponse
-	92,  // 205: mavio.music.v1.MusicDiscoverService.SetOnlineFavorite:output_type -> mavio.music.v1.SetOnlineFavoriteResponse
-	94,  // 206: mavio.music.v1.MusicDiscoverService.GetOnlineMusicBrowse:output_type -> mavio.music.v1.GetOnlineMusicBrowseResponse
-	97,  // 207: mavio.music.v1.MusicDiscoverService.CheckOnlineLiked:output_type -> mavio.music.v1.CheckOnlineLikedResponse
-	99,  // 208: mavio.music.v1.MusicDiscoverService.ManageOnlinePlaylist:output_type -> mavio.music.v1.ManageOnlinePlaylistResponse
-	101, // 209: mavio.music.v1.MusicDiscoverService.PostOnlineComment:output_type -> mavio.music.v1.PostOnlineCommentResponse
-	103, // 210: mavio.music.v1.MusicDiscoverService.LikeOnlineComment:output_type -> mavio.music.v1.LikeOnlineCommentResponse
-	106, // 211: mavio.music.v1.MusicDiscoverService.ListTrackSources:output_type -> mavio.music.v1.ListTrackSourcesResponse
-	108, // 212: mavio.music.v1.MusicDiscoverService.ArchiveOnlineMusic:output_type -> mavio.music.v1.ArchiveOnlineMusicResponse
-	131, // 213: mavio.music.v1.MusicDiscoverService.ListArchiveJobs:output_type -> mavio.music.v1.ListArchiveJobsResponse
-	133, // 214: mavio.music.v1.MusicDiscoverService.RetryArchiveJob:output_type -> mavio.music.v1.RetryArchiveJobResponse
-	136, // 215: mavio.music.v1.MusicDiscoverService.BindTrackSource:output_type -> mavio.music.v1.BindTrackSourceResponse
-	138, // 216: mavio.music.v1.MusicDiscoverService.ListTrackSourceMappings:output_type -> mavio.music.v1.ListTrackSourceMappingsResponse
-	140, // 217: mavio.music.v1.MusicDiscoverService.DeleteTrackSourceMapping:output_type -> mavio.music.v1.DeleteTrackSourceMappingResponse
-	145, // 218: mavio.music.v1.MusicJamService.CreateJamSession:output_type -> mavio.music.v1.CreateJamSessionResponse
-	147, // 219: mavio.music.v1.MusicJamService.ListJamSessions:output_type -> mavio.music.v1.ListJamSessionsResponse
-	149, // 220: mavio.music.v1.MusicJamService.GetJamSession:output_type -> mavio.music.v1.GetJamSessionResponse
-	151, // 221: mavio.music.v1.MusicJamService.JoinJamSession:output_type -> mavio.music.v1.JoinJamSessionResponse
-	153, // 222: mavio.music.v1.MusicJamService.LeaveJamSession:output_type -> mavio.music.v1.LeaveJamSessionResponse
-	155, // 223: mavio.music.v1.MusicJamService.UpdateJamPlayback:output_type -> mavio.music.v1.UpdateJamPlaybackResponse
-	157, // 224: mavio.music.v1.MusicJamService.AddJamQueueTrack:output_type -> mavio.music.v1.AddJamQueueTrackResponse
-	159, // 225: mavio.music.v1.MusicJamService.RemoveJamQueueTrack:output_type -> mavio.music.v1.RemoveJamQueueTrackResponse
-	3,   // 226: mavio.music.v1.MusicLibraryService.GetMyMusicLibrary:output_type -> mavio.music.v1.GetMyMusicLibraryResponse
-	5,   // 227: mavio.music.v1.MusicLibraryService.AddToMyMusicLibrary:output_type -> mavio.music.v1.AddToMyMusicLibraryResponse
-	7,   // 228: mavio.music.v1.MusicLibraryService.RemoveFromMyMusicLibrary:output_type -> mavio.music.v1.RemoveFromMyMusicLibraryResponse
-	9,   // 229: mavio.music.v1.MusicLibraryService.SetMusicLibraryScope:output_type -> mavio.music.v1.SetMusicLibraryScopeResponse
-	12,  // 230: mavio.music.v1.MusicLibraryService.GetTrackAnalysis:output_type -> mavio.music.v1.GetTrackAnalysisResponse
-	14,  // 231: mavio.music.v1.MusicLibraryService.GetSongRadio:output_type -> mavio.music.v1.GetSongRadioResponse
-	16,  // 232: mavio.music.v1.MusicLibraryService.BridgeTwoSongs:output_type -> mavio.music.v1.BridgeTwoSongsResponse
-	19,  // 233: mavio.music.v1.MusicLibraryService.FindSimilarByEar:output_type -> mavio.music.v1.FindSimilarByEarResponse
-	23,  // 234: mavio.music.v1.MusicLibraryService.PreviewLibraryManagement:output_type -> mavio.music.v1.PreviewLibraryManagementResponse
-	25,  // 235: mavio.music.v1.MusicLibraryService.ApplyLibraryManagement:output_type -> mavio.music.v1.ApplyLibraryManagementResponse
-	27,  // 236: mavio.music.v1.MusicLibraryService.UndoLibraryManagement:output_type -> mavio.music.v1.UndoLibraryManagementResponse
-	112, // 237: mavio.music.v1.MusicLibraryService.ListMixedPlaylistEntries:output_type -> mavio.music.v1.ListMixedPlaylistEntriesResponse
-	114, // 238: mavio.music.v1.MusicLibraryService.AddMixedPlaylistEntries:output_type -> mavio.music.v1.AddMixedPlaylistEntriesResponse
-	116, // 239: mavio.music.v1.MusicLibraryService.RemoveMixedPlaylistEntries:output_type -> mavio.music.v1.RemoveMixedPlaylistEntriesResponse
-	118, // 240: mavio.music.v1.MusicLibraryService.PrefetchLocalTrack:output_type -> mavio.music.v1.PrefetchLocalTrackResponse
-	121, // 241: mavio.music.v1.MusicLibraryService.GetMusicPreferences:output_type -> mavio.music.v1.GetMusicPreferencesResponse
-	123, // 242: mavio.music.v1.MusicLibraryService.UpdateMusicPreferences:output_type -> mavio.music.v1.UpdateMusicPreferencesResponse
-	126, // 243: mavio.music.v1.MusicLibraryService.GetMixedPlayQueue:output_type -> mavio.music.v1.GetMixedPlayQueueResponse
-	128, // 244: mavio.music.v1.MusicLibraryService.SaveMixedPlayQueue:output_type -> mavio.music.v1.SaveMixedPlayQueueResponse
-	30,  // 245: mavio.music.v1.FlowService.ListFlows:output_type -> mavio.music.v1.ListFlowsResponse
-	32,  // 246: mavio.music.v1.FlowService.CreateFlow:output_type -> mavio.music.v1.CreateFlowResponse
-	34,  // 247: mavio.music.v1.FlowService.UpdateFlow:output_type -> mavio.music.v1.UpdateFlowResponse
-	36,  // 248: mavio.music.v1.FlowService.DeleteFlow:output_type -> mavio.music.v1.DeleteFlowResponse
-	38,  // 249: mavio.music.v1.FlowService.RotateFlowNow:output_type -> mavio.music.v1.RotateFlowNowResponse
-	40,  // 250: mavio.music.v1.FlowService.PromoteFlowTrack:output_type -> mavio.music.v1.PromoteFlowTrackResponse
-	42,  // 251: mavio.music.v1.MusicStatsService.RecordPlayEvent:output_type -> mavio.music.v1.RecordPlayEventResponse
-	44,  // 252: mavio.music.v1.MusicStatsService.RecordOnlinePlayEvent:output_type -> mavio.music.v1.RecordOnlinePlayEventResponse
-	49,  // 253: mavio.music.v1.MusicStatsService.GetMusicStats:output_type -> mavio.music.v1.GetMusicStatsResponse
-	52,  // 254: mavio.music.v1.MusicStatsService.GetTasteProfile:output_type -> mavio.music.v1.GetTasteProfileResponse
-	54,  // 255: mavio.music.v1.MusicStatsService.RebuildTasteProfile:output_type -> mavio.music.v1.RebuildTasteProfileResponse
-	56,  // 256: mavio.music.v1.MusicStatsService.ImportListeningHistory:output_type -> mavio.music.v1.ImportListeningHistoryResponse
-	193, // [193:257] is the sub-list for method output_type
-	129, // [129:193] is the sub-list for method input_type
-	129, // [129:129] is the sub-list for extension type_name
-	129, // [129:129] is the sub-list for extension extendee
-	0,   // [0:129] is the sub-list for field type_name
+	10,  // 12: mavio.music.v1.UpsertAudioEmbeddingResponse.analysis:type_name -> mavio.music.v1.TrackAnalysis
+	163, // 13: mavio.music.v1.GetSongRadioResponse.tracks:type_name -> mavio.library.v1.Item
+	163, // 14: mavio.music.v1.BridgeTwoSongsResponse.tracks:type_name -> mavio.library.v1.Item
+	163, // 15: mavio.music.v1.SimilarTrack.track:type_name -> mavio.library.v1.Item
+	20,  // 16: mavio.music.v1.FindSimilarByEarResponse.tracks:type_name -> mavio.music.v1.SimilarTrack
+	22,  // 17: mavio.music.v1.LibraryManagementItemDiff.tag_diffs:type_name -> mavio.music.v1.TagFieldDiff
+	23,  // 18: mavio.music.v1.PreviewLibraryManagementResponse.diffs:type_name -> mavio.music.v1.LibraryManagementItemDiff
+	164, // 19: mavio.music.v1.Flow.last_rotated_at:type_name -> google.protobuf.Timestamp
+	164, // 20: mavio.music.v1.Flow.next_rotate_at:type_name -> google.protobuf.Timestamp
+	164, // 21: mavio.music.v1.Flow.created_at:type_name -> google.protobuf.Timestamp
+	30,  // 22: mavio.music.v1.ListFlowsResponse.flows:type_name -> mavio.music.v1.Flow
+	30,  // 23: mavio.music.v1.CreateFlowResponse.flow:type_name -> mavio.music.v1.Flow
+	30,  // 24: mavio.music.v1.UpdateFlowResponse.flow:type_name -> mavio.music.v1.Flow
+	30,  // 25: mavio.music.v1.RotateFlowNowResponse.flow:type_name -> mavio.music.v1.Flow
+	163, // 26: mavio.music.v1.RotateFlowNowResponse.tracks:type_name -> mavio.library.v1.Item
+	163, // 27: mavio.music.v1.PromoteFlowTrackResponse.track:type_name -> mavio.library.v1.Item
+	166, // 28: mavio.music.v1.RecordPlayEventRequest.duration_played:type_name -> google.protobuf.Duration
+	60,  // 29: mavio.music.v1.RecordOnlinePlayEventRequest.track:type_name -> mavio.music.v1.OnlineMusicTrack
+	166, // 30: mavio.music.v1.RecordOnlinePlayEventRequest.duration_played:type_name -> google.protobuf.Duration
+	163, // 31: mavio.music.v1.UnifiedPlayRecord.item:type_name -> mavio.library.v1.Item
+	60,  // 32: mavio.music.v1.UnifiedPlayRecord.online_track:type_name -> mavio.music.v1.OnlineMusicTrack
+	164, // 33: mavio.music.v1.UnifiedPlayRecord.played_at:type_name -> google.protobuf.Timestamp
+	163, // 34: mavio.music.v1.RankedPlayItem.item:type_name -> mavio.library.v1.Item
+	166, // 35: mavio.music.v1.RankedPlayItem.total_duration:type_name -> google.protobuf.Duration
+	166, // 36: mavio.music.v1.RankedArtistPlay.total_duration:type_name -> google.protobuf.Duration
+	166, // 37: mavio.music.v1.GetMusicStatsResponse.total_listening_time:type_name -> google.protobuf.Duration
+	48,  // 38: mavio.music.v1.GetMusicStatsResponse.top_tracks:type_name -> mavio.music.v1.RankedPlayItem
+	48,  // 39: mavio.music.v1.GetMusicStatsResponse.on_repeat:type_name -> mavio.music.v1.RankedPlayItem
+	49,  // 40: mavio.music.v1.GetMusicStatsResponse.top_artists:type_name -> mavio.music.v1.RankedArtistPlay
+	48,  // 41: mavio.music.v1.GetMusicStatsResponse.recent_plays:type_name -> mavio.music.v1.RankedPlayItem
+	47,  // 42: mavio.music.v1.GetMusicStatsResponse.recent_unified_plays:type_name -> mavio.music.v1.UnifiedPlayRecord
+	47,  // 43: mavio.music.v1.GetMusicStatsResponse.unified_on_repeat:type_name -> mavio.music.v1.UnifiedPlayRecord
+	163, // 44: mavio.music.v1.TasteGroup.tracks:type_name -> mavio.library.v1.Item
+	52,  // 45: mavio.music.v1.GetTasteProfileResponse.groups:type_name -> mavio.music.v1.TasteGroup
+	164, // 46: mavio.music.v1.GetTasteProfileResponse.computed_at:type_name -> google.protobuf.Timestamp
+	52,  // 47: mavio.music.v1.RebuildTasteProfileResponse.groups:type_name -> mavio.music.v1.TasteGroup
+	164, // 48: mavio.music.v1.RebuildTasteProfileResponse.computed_at:type_name -> google.protobuf.Timestamp
+	59,  // 49: mavio.music.v1.ListMusicCatalogsResponse.catalogs:type_name -> mavio.music.v1.MusicCatalog
+	59,  // 50: mavio.music.v1.BrowseMusicCatalogResponse.catalog:type_name -> mavio.music.v1.MusicCatalog
+	60,  // 51: mavio.music.v1.BrowseMusicCatalogResponse.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
+	60,  // 52: mavio.music.v1.SearchOnlineMusicResponse.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
+	167, // 53: mavio.music.v1.ResolveOnlineTrackResponse.lyrics:type_name -> mavio.library.v1.GetLyricsResponse
+	60,  // 54: mavio.music.v1.OnlineMusicSection.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
+	71,  // 55: mavio.music.v1.OnlineMusicSection.albums:type_name -> mavio.music.v1.OnlineMusicAlbum
+	70,  // 56: mavio.music.v1.OnlineMusicSection.artists:type_name -> mavio.music.v1.OnlineMusicArtist
+	72,  // 57: mavio.music.v1.OnlineMusicSection.playlists:type_name -> mavio.music.v1.OnlineMusicPlaylist
+	73,  // 58: mavio.music.v1.OnlineMusicSection.stations:type_name -> mavio.music.v1.OnlineMusicStation
+	74,  // 59: mavio.music.v1.OnlineMusicSection.links:type_name -> mavio.music.v1.OnlineMusicLink
+	69,  // 60: mavio.music.v1.GetOnlineMusicHomeResponse.platforms:type_name -> mavio.music.v1.OnlineMusicPlatform
+	75,  // 61: mavio.music.v1.GetOnlineMusicHomeResponse.sections:type_name -> mavio.music.v1.OnlineMusicSection
+	60,  // 62: mavio.music.v1.SearchOnlineMusicRichResponse.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
+	71,  // 63: mavio.music.v1.SearchOnlineMusicRichResponse.albums:type_name -> mavio.music.v1.OnlineMusicAlbum
+	70,  // 64: mavio.music.v1.SearchOnlineMusicRichResponse.artists:type_name -> mavio.music.v1.OnlineMusicArtist
+	72,  // 65: mavio.music.v1.SearchOnlineMusicRichResponse.playlists:type_name -> mavio.music.v1.OnlineMusicPlaylist
+	71,  // 66: mavio.music.v1.GetOnlineAlbumResponse.album:type_name -> mavio.music.v1.OnlineMusicAlbum
+	60,  // 67: mavio.music.v1.GetOnlineAlbumResponse.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
+	70,  // 68: mavio.music.v1.GetOnlineArtistResponse.artist:type_name -> mavio.music.v1.OnlineMusicArtist
+	60,  // 69: mavio.music.v1.GetOnlineArtistResponse.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
+	71,  // 70: mavio.music.v1.GetOnlineArtistResponse.albums:type_name -> mavio.music.v1.OnlineMusicAlbum
+	72,  // 71: mavio.music.v1.GetOnlinePlaylistResponse.playlist:type_name -> mavio.music.v1.OnlineMusicPlaylist
+	60,  // 72: mavio.music.v1.GetOnlinePlaylistResponse.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
+	60,  // 73: mavio.music.v1.GetOnlineUserLibraryResponse.liked_tracks:type_name -> mavio.music.v1.OnlineMusicTrack
+	72,  // 74: mavio.music.v1.GetOnlineUserLibraryResponse.my_playlists:type_name -> mavio.music.v1.OnlineMusicPlaylist
+	72,  // 75: mavio.music.v1.GetOnlineUserLibraryResponse.saved_playlists:type_name -> mavio.music.v1.OnlineMusicPlaylist
+	71,  // 76: mavio.music.v1.GetOnlineUserLibraryResponse.saved_albums:type_name -> mavio.music.v1.OnlineMusicAlbum
+	60,  // 77: mavio.music.v1.GetOnlineUserLibraryResponse.recent_tracks:type_name -> mavio.music.v1.OnlineMusicTrack
+	73,  // 78: mavio.music.v1.GetOnlineStationTracksResponse.station:type_name -> mavio.music.v1.OnlineMusicStation
+	60,  // 79: mavio.music.v1.GetOnlineStationTracksResponse.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
+	76,  // 80: mavio.music.v1.GetOnlineTrackCommentsResponse.comments:type_name -> mavio.music.v1.OnlineTrackComment
+	76,  // 81: mavio.music.v1.GetOnlineTrackCommentsResponse.recent_hot_comments:type_name -> mavio.music.v1.OnlineTrackComment
+	76,  // 82: mavio.music.v1.GetOnlineTrackCommentsResponse.hot_comments:type_name -> mavio.music.v1.OnlineTrackComment
+	75,  // 83: mavio.music.v1.GetOnlineMusicBrowseResponse.sections:type_name -> mavio.music.v1.OnlineMusicSection
+	97,  // 84: mavio.music.v1.CheckOnlineLikedRequest.tracks:type_name -> mavio.music.v1.OnlineLikedTrackQuery
+	162, // 85: mavio.music.v1.CheckOnlineLikedResponse.liked:type_name -> mavio.music.v1.CheckOnlineLikedResponse.LikedEntry
+	72,  // 86: mavio.music.v1.ManageOnlinePlaylistResponse.playlist:type_name -> mavio.music.v1.OnlineMusicPlaylist
+	76,  // 87: mavio.music.v1.PostOnlineCommentResponse.comment:type_name -> mavio.music.v1.OnlineTrackComment
+	106, // 88: mavio.music.v1.ListTrackSourcesResponse.sources:type_name -> mavio.music.v1.TrackSourceOption
+	60,  // 89: mavio.music.v1.ArchiveOnlineMusicRequest.tracks:type_name -> mavio.music.v1.OnlineMusicTrack
+	163, // 90: mavio.music.v1.MixedPlaylistEntry.item:type_name -> mavio.library.v1.Item
+	60,  // 91: mavio.music.v1.MixedPlaylistEntry.online_track:type_name -> mavio.music.v1.OnlineMusicTrack
+	164, // 92: mavio.music.v1.MixedPlaylistEntry.added_at:type_name -> google.protobuf.Timestamp
+	60,  // 93: mavio.music.v1.MixedPlaylistEntryInput.online_track:type_name -> mavio.music.v1.OnlineMusicTrack
+	163, // 94: mavio.music.v1.ListMixedPlaylistEntriesResponse.playlist:type_name -> mavio.library.v1.Item
+	111, // 95: mavio.music.v1.ListMixedPlaylistEntriesResponse.entries:type_name -> mavio.music.v1.MixedPlaylistEntry
+	112, // 96: mavio.music.v1.AddMixedPlaylistEntriesRequest.entries:type_name -> mavio.music.v1.MixedPlaylistEntryInput
+	111, // 97: mavio.music.v1.AddMixedPlaylistEntriesResponse.entries:type_name -> mavio.music.v1.MixedPlaylistEntry
+	121, // 98: mavio.music.v1.GetMusicPreferencesResponse.preferences:type_name -> mavio.music.v1.MusicPreferences
+	121, // 99: mavio.music.v1.UpdateMusicPreferencesRequest.preferences:type_name -> mavio.music.v1.MusicPreferences
+	121, // 100: mavio.music.v1.UpdateMusicPreferencesResponse.preferences:type_name -> mavio.music.v1.MusicPreferences
+	111, // 101: mavio.music.v1.MixedPlayQueue.entries:type_name -> mavio.music.v1.MixedPlaylistEntry
+	166, // 102: mavio.music.v1.MixedPlayQueue.position:type_name -> google.protobuf.Duration
+	164, // 103: mavio.music.v1.MixedPlayQueue.updated_at:type_name -> google.protobuf.Timestamp
+	126, // 104: mavio.music.v1.GetMixedPlayQueueResponse.queue:type_name -> mavio.music.v1.MixedPlayQueue
+	112, // 105: mavio.music.v1.SaveMixedPlayQueueRequest.entries:type_name -> mavio.music.v1.MixedPlaylistEntryInput
+	166, // 106: mavio.music.v1.SaveMixedPlayQueueRequest.position:type_name -> google.protobuf.Duration
+	126, // 107: mavio.music.v1.SaveMixedPlayQueueResponse.queue:type_name -> mavio.music.v1.MixedPlayQueue
+	164, // 108: mavio.music.v1.ArchiveJobStatus.created_at:type_name -> google.protobuf.Timestamp
+	164, // 109: mavio.music.v1.ArchiveJobStatus.finished_at:type_name -> google.protobuf.Timestamp
+	131, // 110: mavio.music.v1.ListArchiveJobsResponse.jobs:type_name -> mavio.music.v1.ArchiveJobStatus
+	131, // 111: mavio.music.v1.RetryArchiveJobResponse.job:type_name -> mavio.music.v1.ArchiveJobStatus
+	164, // 112: mavio.music.v1.TrackSourceMapping.updated_at:type_name -> google.protobuf.Timestamp
+	136, // 113: mavio.music.v1.BindTrackSourceResponse.mapping:type_name -> mavio.music.v1.TrackSourceMapping
+	136, // 114: mavio.music.v1.ListTrackSourceMappingsResponse.mappings:type_name -> mavio.music.v1.TrackSourceMapping
+	164, // 115: mavio.music.v1.JamParticipant.joined_at:type_name -> google.protobuf.Timestamp
+	60,  // 116: mavio.music.v1.JamQueueEntry.online_track:type_name -> mavio.music.v1.OnlineMusicTrack
+	164, // 117: mavio.music.v1.JamQueueEntry.added_at:type_name -> google.protobuf.Timestamp
+	143, // 118: mavio.music.v1.JamSession.participants:type_name -> mavio.music.v1.JamParticipant
+	144, // 119: mavio.music.v1.JamSession.queue:type_name -> mavio.music.v1.JamQueueEntry
+	164, // 120: mavio.music.v1.JamSession.updated_at:type_name -> google.protobuf.Timestamp
+	112, // 121: mavio.music.v1.CreateJamSessionRequest.initial_queue:type_name -> mavio.music.v1.MixedPlaylistEntryInput
+	145, // 122: mavio.music.v1.CreateJamSessionResponse.session:type_name -> mavio.music.v1.JamSession
+	145, // 123: mavio.music.v1.ListJamSessionsResponse.sessions:type_name -> mavio.music.v1.JamSession
+	145, // 124: mavio.music.v1.GetJamSessionResponse.session:type_name -> mavio.music.v1.JamSession
+	145, // 125: mavio.music.v1.JoinJamSessionResponse.session:type_name -> mavio.music.v1.JamSession
+	145, // 126: mavio.music.v1.UpdateJamPlaybackResponse.session:type_name -> mavio.music.v1.JamSession
+	112, // 127: mavio.music.v1.AddJamQueueTrackRequest.entry:type_name -> mavio.music.v1.MixedPlaylistEntryInput
+	145, // 128: mavio.music.v1.AddJamQueueTrackResponse.session:type_name -> mavio.music.v1.JamSession
+	145, // 129: mavio.music.v1.RemoveJamQueueTrackResponse.session:type_name -> mavio.music.v1.JamSession
+	61,  // 130: mavio.music.v1.MusicDiscoverService.ListMusicCatalogs:input_type -> mavio.music.v1.ListMusicCatalogsRequest
+	63,  // 131: mavio.music.v1.MusicDiscoverService.BrowseMusicCatalog:input_type -> mavio.music.v1.BrowseMusicCatalogRequest
+	65,  // 132: mavio.music.v1.MusicDiscoverService.SearchOnlineMusic:input_type -> mavio.music.v1.SearchOnlineMusicRequest
+	67,  // 133: mavio.music.v1.MusicDiscoverService.ResolveOnlineTrack:input_type -> mavio.music.v1.ResolveOnlineTrackRequest
+	77,  // 134: mavio.music.v1.MusicDiscoverService.GetOnlineMusicHome:input_type -> mavio.music.v1.GetOnlineMusicHomeRequest
+	79,  // 135: mavio.music.v1.MusicDiscoverService.SearchOnlineMusicRich:input_type -> mavio.music.v1.SearchOnlineMusicRichRequest
+	81,  // 136: mavio.music.v1.MusicDiscoverService.GetOnlineAlbum:input_type -> mavio.music.v1.GetOnlineAlbumRequest
+	83,  // 137: mavio.music.v1.MusicDiscoverService.GetOnlineArtist:input_type -> mavio.music.v1.GetOnlineArtistRequest
+	85,  // 138: mavio.music.v1.MusicDiscoverService.GetOnlinePlaylist:input_type -> mavio.music.v1.GetOnlinePlaylistRequest
+	87,  // 139: mavio.music.v1.MusicDiscoverService.GetOnlineUserLibrary:input_type -> mavio.music.v1.GetOnlineUserLibraryRequest
+	89,  // 140: mavio.music.v1.MusicDiscoverService.GetOnlineStationTracks:input_type -> mavio.music.v1.GetOnlineStationTracksRequest
+	91,  // 141: mavio.music.v1.MusicDiscoverService.GetOnlineTrackComments:input_type -> mavio.music.v1.GetOnlineTrackCommentsRequest
+	93,  // 142: mavio.music.v1.MusicDiscoverService.SetOnlineFavorite:input_type -> mavio.music.v1.SetOnlineFavoriteRequest
+	95,  // 143: mavio.music.v1.MusicDiscoverService.GetOnlineMusicBrowse:input_type -> mavio.music.v1.GetOnlineMusicBrowseRequest
+	98,  // 144: mavio.music.v1.MusicDiscoverService.CheckOnlineLiked:input_type -> mavio.music.v1.CheckOnlineLikedRequest
+	100, // 145: mavio.music.v1.MusicDiscoverService.ManageOnlinePlaylist:input_type -> mavio.music.v1.ManageOnlinePlaylistRequest
+	102, // 146: mavio.music.v1.MusicDiscoverService.PostOnlineComment:input_type -> mavio.music.v1.PostOnlineCommentRequest
+	104, // 147: mavio.music.v1.MusicDiscoverService.LikeOnlineComment:input_type -> mavio.music.v1.LikeOnlineCommentRequest
+	107, // 148: mavio.music.v1.MusicDiscoverService.ListTrackSources:input_type -> mavio.music.v1.ListTrackSourcesRequest
+	109, // 149: mavio.music.v1.MusicDiscoverService.ArchiveOnlineMusic:input_type -> mavio.music.v1.ArchiveOnlineMusicRequest
+	132, // 150: mavio.music.v1.MusicDiscoverService.ListArchiveJobs:input_type -> mavio.music.v1.ListArchiveJobsRequest
+	134, // 151: mavio.music.v1.MusicDiscoverService.RetryArchiveJob:input_type -> mavio.music.v1.RetryArchiveJobRequest
+	137, // 152: mavio.music.v1.MusicDiscoverService.BindTrackSource:input_type -> mavio.music.v1.BindTrackSourceRequest
+	139, // 153: mavio.music.v1.MusicDiscoverService.ListTrackSourceMappings:input_type -> mavio.music.v1.ListTrackSourceMappingsRequest
+	141, // 154: mavio.music.v1.MusicDiscoverService.DeleteTrackSourceMapping:input_type -> mavio.music.v1.DeleteTrackSourceMappingRequest
+	146, // 155: mavio.music.v1.MusicJamService.CreateJamSession:input_type -> mavio.music.v1.CreateJamSessionRequest
+	148, // 156: mavio.music.v1.MusicJamService.ListJamSessions:input_type -> mavio.music.v1.ListJamSessionsRequest
+	150, // 157: mavio.music.v1.MusicJamService.GetJamSession:input_type -> mavio.music.v1.GetJamSessionRequest
+	152, // 158: mavio.music.v1.MusicJamService.JoinJamSession:input_type -> mavio.music.v1.JoinJamSessionRequest
+	154, // 159: mavio.music.v1.MusicJamService.LeaveJamSession:input_type -> mavio.music.v1.LeaveJamSessionRequest
+	156, // 160: mavio.music.v1.MusicJamService.UpdateJamPlayback:input_type -> mavio.music.v1.UpdateJamPlaybackRequest
+	158, // 161: mavio.music.v1.MusicJamService.AddJamQueueTrack:input_type -> mavio.music.v1.AddJamQueueTrackRequest
+	160, // 162: mavio.music.v1.MusicJamService.RemoveJamQueueTrack:input_type -> mavio.music.v1.RemoveJamQueueTrackRequest
+	2,   // 163: mavio.music.v1.MusicLibraryService.GetMyMusicLibrary:input_type -> mavio.music.v1.GetMyMusicLibraryRequest
+	4,   // 164: mavio.music.v1.MusicLibraryService.AddToMyMusicLibrary:input_type -> mavio.music.v1.AddToMyMusicLibraryRequest
+	6,   // 165: mavio.music.v1.MusicLibraryService.RemoveFromMyMusicLibrary:input_type -> mavio.music.v1.RemoveFromMyMusicLibraryRequest
+	8,   // 166: mavio.music.v1.MusicLibraryService.SetMusicLibraryScope:input_type -> mavio.music.v1.SetMusicLibraryScopeRequest
+	11,  // 167: mavio.music.v1.MusicLibraryService.GetTrackAnalysis:input_type -> mavio.music.v1.GetTrackAnalysisRequest
+	13,  // 168: mavio.music.v1.MusicLibraryService.UpsertAudioEmbedding:input_type -> mavio.music.v1.UpsertAudioEmbeddingRequest
+	15,  // 169: mavio.music.v1.MusicLibraryService.GetSongRadio:input_type -> mavio.music.v1.GetSongRadioRequest
+	17,  // 170: mavio.music.v1.MusicLibraryService.BridgeTwoSongs:input_type -> mavio.music.v1.BridgeTwoSongsRequest
+	19,  // 171: mavio.music.v1.MusicLibraryService.FindSimilarByEar:input_type -> mavio.music.v1.FindSimilarByEarRequest
+	24,  // 172: mavio.music.v1.MusicLibraryService.PreviewLibraryManagement:input_type -> mavio.music.v1.PreviewLibraryManagementRequest
+	26,  // 173: mavio.music.v1.MusicLibraryService.ApplyLibraryManagement:input_type -> mavio.music.v1.ApplyLibraryManagementRequest
+	28,  // 174: mavio.music.v1.MusicLibraryService.UndoLibraryManagement:input_type -> mavio.music.v1.UndoLibraryManagementRequest
+	113, // 175: mavio.music.v1.MusicLibraryService.ListMixedPlaylistEntries:input_type -> mavio.music.v1.ListMixedPlaylistEntriesRequest
+	115, // 176: mavio.music.v1.MusicLibraryService.AddMixedPlaylistEntries:input_type -> mavio.music.v1.AddMixedPlaylistEntriesRequest
+	117, // 177: mavio.music.v1.MusicLibraryService.RemoveMixedPlaylistEntries:input_type -> mavio.music.v1.RemoveMixedPlaylistEntriesRequest
+	119, // 178: mavio.music.v1.MusicLibraryService.PrefetchLocalTrack:input_type -> mavio.music.v1.PrefetchLocalTrackRequest
+	122, // 179: mavio.music.v1.MusicLibraryService.GetMusicPreferences:input_type -> mavio.music.v1.GetMusicPreferencesRequest
+	124, // 180: mavio.music.v1.MusicLibraryService.UpdateMusicPreferences:input_type -> mavio.music.v1.UpdateMusicPreferencesRequest
+	127, // 181: mavio.music.v1.MusicLibraryService.GetMixedPlayQueue:input_type -> mavio.music.v1.GetMixedPlayQueueRequest
+	129, // 182: mavio.music.v1.MusicLibraryService.SaveMixedPlayQueue:input_type -> mavio.music.v1.SaveMixedPlayQueueRequest
+	31,  // 183: mavio.music.v1.FlowService.ListFlows:input_type -> mavio.music.v1.ListFlowsRequest
+	33,  // 184: mavio.music.v1.FlowService.CreateFlow:input_type -> mavio.music.v1.CreateFlowRequest
+	35,  // 185: mavio.music.v1.FlowService.UpdateFlow:input_type -> mavio.music.v1.UpdateFlowRequest
+	37,  // 186: mavio.music.v1.FlowService.DeleteFlow:input_type -> mavio.music.v1.DeleteFlowRequest
+	39,  // 187: mavio.music.v1.FlowService.RotateFlowNow:input_type -> mavio.music.v1.RotateFlowNowRequest
+	41,  // 188: mavio.music.v1.FlowService.PromoteFlowTrack:input_type -> mavio.music.v1.PromoteFlowTrackRequest
+	43,  // 189: mavio.music.v1.MusicStatsService.RecordPlayEvent:input_type -> mavio.music.v1.RecordPlayEventRequest
+	45,  // 190: mavio.music.v1.MusicStatsService.RecordOnlinePlayEvent:input_type -> mavio.music.v1.RecordOnlinePlayEventRequest
+	50,  // 191: mavio.music.v1.MusicStatsService.GetMusicStats:input_type -> mavio.music.v1.GetMusicStatsRequest
+	53,  // 192: mavio.music.v1.MusicStatsService.GetTasteProfile:input_type -> mavio.music.v1.GetTasteProfileRequest
+	55,  // 193: mavio.music.v1.MusicStatsService.RebuildTasteProfile:input_type -> mavio.music.v1.RebuildTasteProfileRequest
+	57,  // 194: mavio.music.v1.MusicStatsService.ImportListeningHistory:input_type -> mavio.music.v1.ImportListeningHistoryRequest
+	62,  // 195: mavio.music.v1.MusicDiscoverService.ListMusicCatalogs:output_type -> mavio.music.v1.ListMusicCatalogsResponse
+	64,  // 196: mavio.music.v1.MusicDiscoverService.BrowseMusicCatalog:output_type -> mavio.music.v1.BrowseMusicCatalogResponse
+	66,  // 197: mavio.music.v1.MusicDiscoverService.SearchOnlineMusic:output_type -> mavio.music.v1.SearchOnlineMusicResponse
+	68,  // 198: mavio.music.v1.MusicDiscoverService.ResolveOnlineTrack:output_type -> mavio.music.v1.ResolveOnlineTrackResponse
+	78,  // 199: mavio.music.v1.MusicDiscoverService.GetOnlineMusicHome:output_type -> mavio.music.v1.GetOnlineMusicHomeResponse
+	80,  // 200: mavio.music.v1.MusicDiscoverService.SearchOnlineMusicRich:output_type -> mavio.music.v1.SearchOnlineMusicRichResponse
+	82,  // 201: mavio.music.v1.MusicDiscoverService.GetOnlineAlbum:output_type -> mavio.music.v1.GetOnlineAlbumResponse
+	84,  // 202: mavio.music.v1.MusicDiscoverService.GetOnlineArtist:output_type -> mavio.music.v1.GetOnlineArtistResponse
+	86,  // 203: mavio.music.v1.MusicDiscoverService.GetOnlinePlaylist:output_type -> mavio.music.v1.GetOnlinePlaylistResponse
+	88,  // 204: mavio.music.v1.MusicDiscoverService.GetOnlineUserLibrary:output_type -> mavio.music.v1.GetOnlineUserLibraryResponse
+	90,  // 205: mavio.music.v1.MusicDiscoverService.GetOnlineStationTracks:output_type -> mavio.music.v1.GetOnlineStationTracksResponse
+	92,  // 206: mavio.music.v1.MusicDiscoverService.GetOnlineTrackComments:output_type -> mavio.music.v1.GetOnlineTrackCommentsResponse
+	94,  // 207: mavio.music.v1.MusicDiscoverService.SetOnlineFavorite:output_type -> mavio.music.v1.SetOnlineFavoriteResponse
+	96,  // 208: mavio.music.v1.MusicDiscoverService.GetOnlineMusicBrowse:output_type -> mavio.music.v1.GetOnlineMusicBrowseResponse
+	99,  // 209: mavio.music.v1.MusicDiscoverService.CheckOnlineLiked:output_type -> mavio.music.v1.CheckOnlineLikedResponse
+	101, // 210: mavio.music.v1.MusicDiscoverService.ManageOnlinePlaylist:output_type -> mavio.music.v1.ManageOnlinePlaylistResponse
+	103, // 211: mavio.music.v1.MusicDiscoverService.PostOnlineComment:output_type -> mavio.music.v1.PostOnlineCommentResponse
+	105, // 212: mavio.music.v1.MusicDiscoverService.LikeOnlineComment:output_type -> mavio.music.v1.LikeOnlineCommentResponse
+	108, // 213: mavio.music.v1.MusicDiscoverService.ListTrackSources:output_type -> mavio.music.v1.ListTrackSourcesResponse
+	110, // 214: mavio.music.v1.MusicDiscoverService.ArchiveOnlineMusic:output_type -> mavio.music.v1.ArchiveOnlineMusicResponse
+	133, // 215: mavio.music.v1.MusicDiscoverService.ListArchiveJobs:output_type -> mavio.music.v1.ListArchiveJobsResponse
+	135, // 216: mavio.music.v1.MusicDiscoverService.RetryArchiveJob:output_type -> mavio.music.v1.RetryArchiveJobResponse
+	138, // 217: mavio.music.v1.MusicDiscoverService.BindTrackSource:output_type -> mavio.music.v1.BindTrackSourceResponse
+	140, // 218: mavio.music.v1.MusicDiscoverService.ListTrackSourceMappings:output_type -> mavio.music.v1.ListTrackSourceMappingsResponse
+	142, // 219: mavio.music.v1.MusicDiscoverService.DeleteTrackSourceMapping:output_type -> mavio.music.v1.DeleteTrackSourceMappingResponse
+	147, // 220: mavio.music.v1.MusicJamService.CreateJamSession:output_type -> mavio.music.v1.CreateJamSessionResponse
+	149, // 221: mavio.music.v1.MusicJamService.ListJamSessions:output_type -> mavio.music.v1.ListJamSessionsResponse
+	151, // 222: mavio.music.v1.MusicJamService.GetJamSession:output_type -> mavio.music.v1.GetJamSessionResponse
+	153, // 223: mavio.music.v1.MusicJamService.JoinJamSession:output_type -> mavio.music.v1.JoinJamSessionResponse
+	155, // 224: mavio.music.v1.MusicJamService.LeaveJamSession:output_type -> mavio.music.v1.LeaveJamSessionResponse
+	157, // 225: mavio.music.v1.MusicJamService.UpdateJamPlayback:output_type -> mavio.music.v1.UpdateJamPlaybackResponse
+	159, // 226: mavio.music.v1.MusicJamService.AddJamQueueTrack:output_type -> mavio.music.v1.AddJamQueueTrackResponse
+	161, // 227: mavio.music.v1.MusicJamService.RemoveJamQueueTrack:output_type -> mavio.music.v1.RemoveJamQueueTrackResponse
+	3,   // 228: mavio.music.v1.MusicLibraryService.GetMyMusicLibrary:output_type -> mavio.music.v1.GetMyMusicLibraryResponse
+	5,   // 229: mavio.music.v1.MusicLibraryService.AddToMyMusicLibrary:output_type -> mavio.music.v1.AddToMyMusicLibraryResponse
+	7,   // 230: mavio.music.v1.MusicLibraryService.RemoveFromMyMusicLibrary:output_type -> mavio.music.v1.RemoveFromMyMusicLibraryResponse
+	9,   // 231: mavio.music.v1.MusicLibraryService.SetMusicLibraryScope:output_type -> mavio.music.v1.SetMusicLibraryScopeResponse
+	12,  // 232: mavio.music.v1.MusicLibraryService.GetTrackAnalysis:output_type -> mavio.music.v1.GetTrackAnalysisResponse
+	14,  // 233: mavio.music.v1.MusicLibraryService.UpsertAudioEmbedding:output_type -> mavio.music.v1.UpsertAudioEmbeddingResponse
+	16,  // 234: mavio.music.v1.MusicLibraryService.GetSongRadio:output_type -> mavio.music.v1.GetSongRadioResponse
+	18,  // 235: mavio.music.v1.MusicLibraryService.BridgeTwoSongs:output_type -> mavio.music.v1.BridgeTwoSongsResponse
+	21,  // 236: mavio.music.v1.MusicLibraryService.FindSimilarByEar:output_type -> mavio.music.v1.FindSimilarByEarResponse
+	25,  // 237: mavio.music.v1.MusicLibraryService.PreviewLibraryManagement:output_type -> mavio.music.v1.PreviewLibraryManagementResponse
+	27,  // 238: mavio.music.v1.MusicLibraryService.ApplyLibraryManagement:output_type -> mavio.music.v1.ApplyLibraryManagementResponse
+	29,  // 239: mavio.music.v1.MusicLibraryService.UndoLibraryManagement:output_type -> mavio.music.v1.UndoLibraryManagementResponse
+	114, // 240: mavio.music.v1.MusicLibraryService.ListMixedPlaylistEntries:output_type -> mavio.music.v1.ListMixedPlaylistEntriesResponse
+	116, // 241: mavio.music.v1.MusicLibraryService.AddMixedPlaylistEntries:output_type -> mavio.music.v1.AddMixedPlaylistEntriesResponse
+	118, // 242: mavio.music.v1.MusicLibraryService.RemoveMixedPlaylistEntries:output_type -> mavio.music.v1.RemoveMixedPlaylistEntriesResponse
+	120, // 243: mavio.music.v1.MusicLibraryService.PrefetchLocalTrack:output_type -> mavio.music.v1.PrefetchLocalTrackResponse
+	123, // 244: mavio.music.v1.MusicLibraryService.GetMusicPreferences:output_type -> mavio.music.v1.GetMusicPreferencesResponse
+	125, // 245: mavio.music.v1.MusicLibraryService.UpdateMusicPreferences:output_type -> mavio.music.v1.UpdateMusicPreferencesResponse
+	128, // 246: mavio.music.v1.MusicLibraryService.GetMixedPlayQueue:output_type -> mavio.music.v1.GetMixedPlayQueueResponse
+	130, // 247: mavio.music.v1.MusicLibraryService.SaveMixedPlayQueue:output_type -> mavio.music.v1.SaveMixedPlayQueueResponse
+	32,  // 248: mavio.music.v1.FlowService.ListFlows:output_type -> mavio.music.v1.ListFlowsResponse
+	34,  // 249: mavio.music.v1.FlowService.CreateFlow:output_type -> mavio.music.v1.CreateFlowResponse
+	36,  // 250: mavio.music.v1.FlowService.UpdateFlow:output_type -> mavio.music.v1.UpdateFlowResponse
+	38,  // 251: mavio.music.v1.FlowService.DeleteFlow:output_type -> mavio.music.v1.DeleteFlowResponse
+	40,  // 252: mavio.music.v1.FlowService.RotateFlowNow:output_type -> mavio.music.v1.RotateFlowNowResponse
+	42,  // 253: mavio.music.v1.FlowService.PromoteFlowTrack:output_type -> mavio.music.v1.PromoteFlowTrackResponse
+	44,  // 254: mavio.music.v1.MusicStatsService.RecordPlayEvent:output_type -> mavio.music.v1.RecordPlayEventResponse
+	46,  // 255: mavio.music.v1.MusicStatsService.RecordOnlinePlayEvent:output_type -> mavio.music.v1.RecordOnlinePlayEventResponse
+	51,  // 256: mavio.music.v1.MusicStatsService.GetMusicStats:output_type -> mavio.music.v1.GetMusicStatsResponse
+	54,  // 257: mavio.music.v1.MusicStatsService.GetTasteProfile:output_type -> mavio.music.v1.GetTasteProfileResponse
+	56,  // 258: mavio.music.v1.MusicStatsService.RebuildTasteProfile:output_type -> mavio.music.v1.RebuildTasteProfileResponse
+	58,  // 259: mavio.music.v1.MusicStatsService.ImportListeningHistory:output_type -> mavio.music.v1.ImportListeningHistoryResponse
+	195, // [195:260] is the sub-list for method output_type
+	130, // [130:195] is the sub-list for method input_type
+	130, // [130:130] is the sub-list for extension type_name
+	130, // [130:130] is the sub-list for extension extendee
+	0,   // [0:130] is the sub-list for field type_name
 }
 
 func init() { file_mavio_music_v1_music_proto_init() }
@@ -24835,7 +25071,7 @@ func file_mavio_music_v1_music_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_music_v1_music_proto_rawDesc), len(file_mavio_music_v1_music_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   160,
+			NumMessages:   162,
 			NumExtensions: 0,
 			NumServices:   5,
 		},

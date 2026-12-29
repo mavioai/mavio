@@ -1421,10 +1421,15 @@ func TestTrackSourceMappingPersistenceAndLookup(t *testing.T) {
 	t.Cleanup(func() { _ = db.Close() })
 
 	admin := core.User{ID: core.NewID(), Name: "admin", Kind: core.UserAdmin}
+	member := core.User{ID: core.NewID(), Name: "member", Kind: core.UserMember}
 	if err := db.Users().Create(ctx, &admin); err != nil {
-		t.Fatalf("create user: %v", err)
+		t.Fatalf("create admin: %v", err)
+	}
+	if err := db.Users().Create(ctx, &member); err != nil {
+		t.Fatalf("create member: %v", err)
 	}
 	uctx := auth.WithPrincipal(ctx, auth.Principal{User: admin})
+	mctx := auth.WithPrincipal(ctx, auth.Principal{User: member})
 	svc := rpc.NewMusicDiscoverService(nil, db)
 	t.Cleanup(svc.Close)
 
@@ -1446,16 +1451,45 @@ func TestTrackSourceMappingPersistenceAndLookup(t *testing.T) {
 		t.Fatalf("unexpected bound mapping: %+v", bound.GetMapping())
 	}
 
+	// Non-admin member cannot see or delete admin's personal pin (multi-tenant isolation).
+	if _, err := svc.DeleteTrackSourceMapping(mctx, musicv1.DeleteTrackSourceMappingRequest_builder{
+		Id: proto.String(bound.GetMapping().GetId()),
+	}.Build()); connect.CodeOf(err) != connect.CodePermissionDenied {
+		t.Fatalf("member DeleteTrackSourceMapping(admin pin) code = %v, want PermissionDenied", connect.CodeOf(err))
+	}
+
+	// Pinning a second track on the same plugin unpins the first pin.
+	bound2, err := svc.BindTrackSource(uctx, musicv1.BindTrackSourceRequest_builder{
+		ItemId:        proto.String(itemID.String()),
+		PluginId:      proto.String("dev.mavio.music-qq"),
+		ExternalIdKey: proto.String("qqmusic"),
+		ExternalId:    proto.String("0099NewVersion"),
+		Title:         proto.String("晴天"),
+		Artist:        proto.String("周杰伦"),
+		DurationMs:    proto.Int64(269000),
+		Pinned:        proto.Bool(true),
+	}.Build())
+	if err != nil {
+		t.Fatalf("BindTrackSource #2: %v", err)
+	}
 	listed, err := svc.ListTrackSourceMappings(uctx, musicv1.ListTrackSourceMappingsRequest_builder{
 		ItemId: proto.String(itemID.String()),
 	}.Build())
-	if err != nil || len(listed.GetMappings()) != 1 {
-		t.Fatalf("ListTrackSourceMappings = %d (err=%v), want 1", len(listed.GetMappings()), err)
+	if err != nil || len(listed.GetMappings()) != 2 {
+		t.Fatalf("ListTrackSourceMappings = %d (err=%v), want 2", len(listed.GetMappings()), err)
+	}
+	if listed.GetMappings()[0].GetExternalId() != "0099NewVersion" || !listed.GetMappings()[0].GetPinned() || listed.GetMappings()[1].GetPinned() {
+		t.Fatalf("re-bind did not unpin previous mapping: %+v", listed.GetMappings())
 	}
 	if _, err := svc.DeleteTrackSourceMapping(uctx, musicv1.DeleteTrackSourceMappingRequest_builder{
 		Id: proto.String(bound.GetMapping().GetId()),
 	}.Build()); err != nil {
-		t.Fatalf("DeleteTrackSourceMapping: %v", err)
+		t.Fatalf("DeleteTrackSourceMapping #1: %v", err)
+	}
+	if _, err := svc.DeleteTrackSourceMapping(uctx, musicv1.DeleteTrackSourceMappingRequest_builder{
+		Id: proto.String(bound2.GetMapping().GetId()),
+	}.Build()); err != nil {
+		t.Fatalf("DeleteTrackSourceMapping #2: %v", err)
 	}
 	listed2, err := svc.ListTrackSourceMappings(uctx, musicv1.ListTrackSourceMappingsRequest_builder{
 		ItemId: proto.String(itemID.String()),

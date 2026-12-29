@@ -1199,6 +1199,9 @@ class MusicLibraryService(Protocol):
     async def get_track_analysis(self, request: mavio_dot_music_dot_v1_dot_music__pb2.GetTrackAnalysisRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.GetTrackAnalysisResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def upsert_audio_embedding(self, request: mavio_dot_music_dot_v1_dot_music__pb2.UpsertAudioEmbeddingRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.UpsertAudioEmbeddingResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
     async def get_song_radio(self, request: mavio_dot_music_dot_v1_dot_music__pb2.GetSongRadioRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.GetSongRadioResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
@@ -1296,6 +1299,16 @@ class MusicLibraryServiceASGIApplication(ConnectASGIApplication[MusicLibraryServ
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=svc.get_track_analysis,
+                ),
+                "/mavio.music.v1.MusicLibraryService/UpsertAudioEmbedding": Endpoint.unary(
+                    method=MethodInfo(
+                        name="UpsertAudioEmbedding",
+                        service_name="mavio.music.v1.MusicLibraryService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.UpsertAudioEmbeddingRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.UpsertAudioEmbeddingResponse,
+                        idempotency_level=IdempotencyLevel.IDEMPOTENT,
+                    ),
+                    function=svc.upsert_audio_embedding,
                 ),
                 "/mavio.music.v1.MusicLibraryService/GetSongRadio": Endpoint.unary(
                     method=MethodInfo(
@@ -1552,6 +1565,26 @@ class MusicLibraryServiceClient(ConnectClient):
             headers=headers,
             timeout_ms=timeout_ms,
             use_get=use_get,
+        )
+
+    async def upsert_audio_embedding(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.UpsertAudioEmbeddingRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.UpsertAudioEmbeddingResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="UpsertAudioEmbedding",
+                service_name="mavio.music.v1.MusicLibraryService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.UpsertAudioEmbeddingRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.UpsertAudioEmbeddingResponse,
+                idempotency_level=IdempotencyLevel.IDEMPOTENT,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
         )
 
     async def get_song_radio(
@@ -3434,6 +3467,8 @@ class MusicLibraryServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def get_track_analysis(self, request: mavio_dot_music_dot_v1_dot_music__pb2.GetTrackAnalysisRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.GetTrackAnalysisResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def upsert_audio_embedding(self, request: mavio_dot_music_dot_v1_dot_music__pb2.UpsertAudioEmbeddingRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.UpsertAudioEmbeddingResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def get_song_radio(self, request: mavio_dot_music_dot_v1_dot_music__pb2.GetSongRadioRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.GetSongRadioResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def bridge_two_songs(self, request: mavio_dot_music_dot_v1_dot_music__pb2.BridgeTwoSongsRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.BridgeTwoSongsResponse:
@@ -3517,6 +3552,16 @@ class MusicLibraryServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=service.get_track_analysis,
+                ),
+                "/mavio.music.v1.MusicLibraryService/UpsertAudioEmbedding": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="UpsertAudioEmbedding",
+                        service_name="mavio.music.v1.MusicLibraryService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.UpsertAudioEmbeddingRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.UpsertAudioEmbeddingResponse,
+                        idempotency_level=IdempotencyLevel.IDEMPOTENT,
+                    ),
+                    function=service.upsert_audio_embedding,
                 ),
                 "/mavio.music.v1.MusicLibraryService/GetSongRadio": EndpointSync.unary(
                     method=MethodInfo(
@@ -3773,6 +3818,26 @@ class MusicLibraryServiceClientSync(ConnectClientSync):
             headers=headers,
             timeout_ms=timeout_ms,
             use_get=use_get,
+        )
+
+    def upsert_audio_embedding(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.UpsertAudioEmbeddingRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.UpsertAudioEmbeddingResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="UpsertAudioEmbedding",
+                service_name="mavio.music.v1.MusicLibraryService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.UpsertAudioEmbeddingRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.UpsertAudioEmbeddingResponse,
+                idempotency_level=IdempotencyLevel.IDEMPOTENT,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
         )
 
     def get_song_radio(

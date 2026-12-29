@@ -141,6 +141,22 @@ class GetTrackAnalysisResponse(_message.Message):
     analysis: TrackAnalysis
     def __init__(self, analysis: _Optional[_Union[TrackAnalysis, _Mapping]] = ...) -> None: ...
 
+class UpsertAudioEmbeddingRequest(_message.Message):
+    __slots__ = ("item_id", "model", "embedding")
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    MODEL_FIELD_NUMBER: _ClassVar[int]
+    EMBEDDING_FIELD_NUMBER: _ClassVar[int]
+    item_id: str
+    model: str
+    embedding: _containers.RepeatedScalarFieldContainer[float]
+    def __init__(self, item_id: _Optional[str] = ..., model: _Optional[str] = ..., embedding: _Optional[_Iterable[float]] = ...) -> None: ...
+
+class UpsertAudioEmbeddingResponse(_message.Message):
+    __slots__ = ("analysis",)
+    ANALYSIS_FIELD_NUMBER: _ClassVar[int]
+    analysis: TrackAnalysis
+    def __init__(self, analysis: _Optional[_Union[TrackAnalysis, _Mapping]] = ...) -> None: ...
+
 class GetSongRadioRequest(_message.Message):
     __slots__ = ("seed_item_id", "limit")
     SEED_ITEM_ID_FIELD_NUMBER: _ClassVar[int]
@@ -1223,7 +1239,7 @@ class LikeOnlineCommentResponse(_message.Message):
     def __init__(self, liked: _Optional[bool] = ...) -> None: ...
 
 class TrackSourceOption(_message.Message):
-    __slots__ = ("kind", "plugin_id", "plugin_name", "external_id_key", "external_id", "local_item_id", "title", "artist", "album", "quality_label", "bitrate_kbps", "lossless", "available", "cover_url", "duration_ms", "artist_id", "album_id")
+    __slots__ = ("kind", "plugin_id", "plugin_name", "external_id_key", "external_id", "local_item_id", "title", "artist", "album", "quality_label", "bitrate_kbps", "lossless", "available", "cover_url", "duration_ms", "artist_id", "album_id", "pinned")
     KIND_FIELD_NUMBER: _ClassVar[int]
     PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
     PLUGIN_NAME_FIELD_NUMBER: _ClassVar[int]
@@ -1241,6 +1257,7 @@ class TrackSourceOption(_message.Message):
     DURATION_MS_FIELD_NUMBER: _ClassVar[int]
     ARTIST_ID_FIELD_NUMBER: _ClassVar[int]
     ALBUM_ID_FIELD_NUMBER: _ClassVar[int]
+    PINNED_FIELD_NUMBER: _ClassVar[int]
     kind: str
     plugin_id: str
     plugin_name: str
@@ -1258,7 +1275,8 @@ class TrackSourceOption(_message.Message):
     duration_ms: int
     artist_id: str
     album_id: str
-    def __init__(self, kind: _Optional[str] = ..., plugin_id: _Optional[str] = ..., plugin_name: _Optional[str] = ..., external_id_key: _Optional[str] = ..., external_id: _Optional[str] = ..., local_item_id: _Optional[str] = ..., title: _Optional[str] = ..., artist: _Optional[str] = ..., album: _Optional[str] = ..., quality_label: _Optional[str] = ..., bitrate_kbps: _Optional[int] = ..., lossless: _Optional[bool] = ..., available: _Optional[bool] = ..., cover_url: _Optional[str] = ..., duration_ms: _Optional[int] = ..., artist_id: _Optional[str] = ..., album_id: _Optional[str] = ...) -> None: ...
+    pinned: bool
+    def __init__(self, kind: _Optional[str] = ..., plugin_id: _Optional[str] = ..., plugin_name: _Optional[str] = ..., external_id_key: _Optional[str] = ..., external_id: _Optional[str] = ..., local_item_id: _Optional[str] = ..., title: _Optional[str] = ..., artist: _Optional[str] = ..., album: _Optional[str] = ..., quality_label: _Optional[str] = ..., bitrate_kbps: _Optional[int] = ..., lossless: _Optional[bool] = ..., available: _Optional[bool] = ..., cover_url: _Optional[str] = ..., duration_ms: _Optional[int] = ..., artist_id: _Optional[str] = ..., album_id: _Optional[str] = ..., pinned: _Optional[bool] = ...) -> None: ...
 
 class ListTrackSourcesRequest(_message.Message):
     __slots__ = ("item_id", "plugin_id", "external_id", "title", "artist", "album", "duration_ms", "quality")

@@ -54,18 +54,40 @@ type jamRoom struct {
 // shared mixed (local + streaming) queues and synchronized playback state.
 type MusicJamService struct {
 	mu    sync.RWMutex
+	store core.Store
 	rooms map[string]*jamRoom
 	now   func() time.Time
 }
 
 var _ musicv1connect.MusicJamServiceHandler = (*MusicJamService)(nil)
 
-// NewMusicJamService returns an in-memory MusicJamService.
-func NewMusicJamService() *MusicJamService {
+// NewMusicJamService returns an in-memory MusicJamService. Passing store
+// enables library access verification for local item_ids queued into rooms.
+func NewMusicJamService(store ...core.Store) *MusicJamService {
+	var st core.Store
+	if len(store) > 0 {
+		st = store[0]
+	}
 	return &MusicJamService{
+		store: st,
 		rooms: make(map[string]*jamRoom),
 		now:   func() time.Time { return time.Now().UTC() },
 	}
+}
+
+func (s *MusicJamService) validateLocalAccess(ctx context.Context, u *core.User, rawItemID string) error {
+	if rawItemID == "" || s.store == nil {
+		return nil
+	}
+	id, err := core.ParseID(rawItemID)
+	if err != nil {
+		return connect.Errorf(connect.CodeInvalidArgument, "invalid item_id: %v", err)
+	}
+	it, err := s.store.Items().Get(ctx, id)
+	if err != nil || !u.CanAccess(&it) {
+		return connect.NewError(connect.CodePermissionDenied, "item not accessible")
+	}
+	return nil
 }
 
 func (s *MusicJamService) genCodeLocked() string {
@@ -160,11 +182,15 @@ func (s *MusicJamService) CreateJamSession(ctx context.Context, req *musicv1.Cre
 		if in == nil || (strings.TrimSpace(in.GetItemId()) == "" && in.GetOnlineTrack() == nil) {
 			continue
 		}
+		itemID := strings.TrimSpace(in.GetItemId())
+		if err := s.validateLocalAccess(ctx, &p.User, itemID); err != nil {
+			return nil, err
+		}
 		room.queue = append(room.queue, jamQueueItem{
 			id:          core.NewID().String(),
 			addedByID:   p.User.ID,
 			addedByName: p.User.Name,
-			itemID:      strings.TrimSpace(in.GetItemId()),
+			itemID:      itemID,
 			onlineTrack: in.GetOnlineTrack(),
 			addedAt:     now,
 		})
@@ -174,15 +200,20 @@ func (s *MusicJamService) CreateJamSession(ctx context.Context, req *musicv1.Cre
 }
 
 func (s *MusicJamService) ListJamSessions(ctx context.Context, _ *musicv1.ListJamSessionsRequest) (*musicv1.ListJamSessionsResponse, error) {
-	if _, err := principal(ctx); err != nil {
+	p, err := principal(ctx)
+	if err != nil {
 		return nil, err
 	}
 	now := s.now()
 	s.mu.Lock()
 	s.pruneLocked(now)
-	out := make([]*musicv1.JamSession, 0, len(s.rooms))
+	out := make([]*musicv1.JamSession, 0)
+	// Return only sessions the caller belongs to so 6-character invite codes
+	// are never leaked to unrelated users on the server.
 	for _, r := range s.rooms {
-		out = append(out, jamRoomToProto(r))
+		if isJamMember(r, p.User.ID) {
+			out = append(out, jamRoomToProto(r))
+		}
 	}
 	s.mu.Unlock()
 	return musicv1.ListJamSessionsResponse_builder{Sessions: out}.Build(), nil
@@ -303,6 +334,10 @@ func (s *MusicJamService) AddJamQueueTrack(ctx context.Context, req *musicv1.Add
 	if in == nil || (strings.TrimSpace(in.GetItemId()) == "" && in.GetOnlineTrack() == nil) {
 		return nil, connect.NewError(connect.CodeInvalidArgument, "entry requires item_id or online_track")
 	}
+	itemID := strings.TrimSpace(in.GetItemId())
+	if err := s.validateLocalAccess(ctx, &p.User, itemID); err != nil {
+		return nil, err
+	}
 	code := strings.ToUpper(strings.TrimSpace(req.GetCode()))
 	now := s.now()
 	s.mu.Lock()
@@ -318,7 +353,7 @@ func (s *MusicJamService) AddJamQueueTrack(ctx context.Context, req *musicv1.Add
 		id:          core.NewID().String(),
 		addedByID:   p.User.ID,
 		addedByName: p.User.Name,
-		itemID:      strings.TrimSpace(in.GetItemId()),
+		itemID:      itemID,
 		onlineTrack: in.GetOnlineTrack(),
 		addedAt:     now,
 	})
@@ -343,15 +378,27 @@ func (s *MusicJamService) RemoveJamQueueTrack(ctx context.Context, req *musicv1.
 	if !isJamMember(room, p.User.ID) {
 		return nil, connect.NewError(connect.CodePermissionDenied, "join jam session before modifying queue")
 	}
-	next := make([]jamQueueItem, 0, len(room.queue))
-	for _, e := range room.queue {
-		if e.id != entryID {
-			next = append(next, e)
+	removedIdx := -1
+	for i, e := range room.queue {
+		if e.id == entryID {
+			if room.hostUserID != p.User.ID && e.addedByID != p.User.ID {
+				return nil, connect.NewError(connect.CodePermissionDenied, "only the host or contributor can remove this track")
+			}
+			removedIdx = i
+			break
 		}
 	}
-	room.queue = next
-	if int(room.currentIndex) >= len(room.queue) && len(room.queue) > 0 {
-		room.currentIndex = int32(len(room.queue) - 1)
+	if removedIdx >= 0 {
+		room.queue = append(room.queue[:removedIdx], room.queue[removedIdx+1:]...)
+		switch {
+		case len(room.queue) == 0:
+			room.currentIndex = 0
+			room.playing = false
+		case removedIdx < int(room.currentIndex):
+			room.currentIndex--
+		case int(room.currentIndex) >= len(room.queue):
+			room.currentIndex = int32(len(room.queue) - 1)
+		}
 	}
 	room.updatedAt = now
 	return musicv1.RemoveJamQueueTrackResponse_builder{Session: jamRoomToProto(room)}.Build(), nil

@@ -757,6 +757,41 @@ func toMixedPlaylistEntry(e *ent.MixedPlaylistEntry) core.MixedPlaylistEntry {
 
 type trackSourceMappingsRepo struct{ s *Store }
 
+func (r trackSourceMappingsRepo) Get(ctx context.Context, id core.ID) (core.TrackSourceMapping, error) {
+	row, err := r.s.read.TrackSourceMapping.Get(ctx, id)
+	if err != nil {
+		return core.TrackSourceMapping{}, mapErr(err, "get track source mapping")
+	}
+	return toTrackSourceMapping(row), nil
+}
+
+func (r trackSourceMappingsRepo) UnpinForPlugin(ctx context.Context, userScope, canonicalKey string, itemID core.ID, pluginID string) error {
+	if pluginID == "" {
+		return nil
+	}
+	q := r.s.write.TrackSourceMapping.Update().
+		Where(
+			tracksourcemapping.UserScope(userScope),
+			tracksourcemapping.PluginID(pluginID),
+			tracksourcemapping.Pinned(true),
+		)
+	switch {
+	case canonicalKey != "" && !itemID.IsZero():
+		q = q.Where(tracksourcemapping.Or(
+			tracksourcemapping.CanonicalKey(canonicalKey),
+			tracksourcemapping.ItemID(itemID),
+		))
+	case canonicalKey != "":
+		q = q.Where(tracksourcemapping.CanonicalKey(canonicalKey))
+	case !itemID.IsZero():
+		q = q.Where(tracksourcemapping.ItemID(itemID))
+	default:
+		return nil
+	}
+	_, err := q.SetPinned(false).Save(ctx)
+	return mapErr(err, "unpin previous track source mappings")
+}
+
 func (r trackSourceMappingsRepo) Upsert(ctx context.Context, m *core.TrackSourceMapping) error {
 	if err := m.Validate(); err != nil {
 		return err
@@ -772,6 +807,7 @@ func (r trackSourceMappingsRepo) Upsert(ctx context.Context, m *core.TrackSource
 	now := time.Now().UTC()
 	existing, err := r.s.read.TrackSourceMapping.Query().
 		Where(
+			tracksourcemapping.UserScope(m.UserScope),
 			tracksourcemapping.CanonicalKey(m.CanonicalKey),
 			tracksourcemapping.PluginID(m.PluginID),
 			tracksourcemapping.ExternalID(m.ExternalID),
@@ -785,7 +821,7 @@ func (r trackSourceMappingsRepo) Upsert(ctx context.Context, m *core.TrackSource
 			SetCoverURL(m.CoverURL).
 			SetDurationMs(m.DurationMs).
 			SetConfidence(m.Confidence).
-			SetPinned(existing.Pinned || m.Pinned).
+			SetPinned(m.Pinned || existing.Pinned).
 			SetUpdatedAt(now)
 		if !m.ItemID.IsZero() {
 			upd.SetItemID(m.ItemID)
@@ -808,6 +844,7 @@ func (r trackSourceMappingsRepo) Upsert(ctx context.Context, m *core.TrackSource
 	}
 	b := r.s.write.TrackSourceMapping.Create().
 		SetID(m.ID).
+		SetUserScope(m.UserScope).
 		SetCanonicalKey(m.CanonicalKey).
 		SetIsrc(m.ISRC).
 		SetMusicbrainzID(m.MusicBrainzID).
@@ -833,54 +870,66 @@ func (r trackSourceMappingsRepo) Upsert(ctx context.Context, m *core.TrackSource
 	return nil
 }
 
-func (r trackSourceMappingsRepo) ListByCanonicalKey(ctx context.Context, key string) ([]core.TrackSourceMapping, error) {
+func (r trackSourceMappingsRepo) ListByCanonicalKey(ctx context.Context, key string, userScopes ...string) ([]core.TrackSourceMapping, error) {
 	if key == "" {
 		return nil, nil
 	}
-	rows, err := r.s.read.TrackSourceMapping.Query().
-		Where(tracksourcemapping.CanonicalKey(key)).
-		Order(
-			ent.Desc(tracksourcemapping.FieldPinned),
-			ent.Desc(tracksourcemapping.FieldConfidence),
-			ent.Desc(tracksourcemapping.FieldUpdatedAt),
-		).All(ctx)
+	q := r.s.read.TrackSourceMapping.Query().
+		Where(tracksourcemapping.CanonicalKey(key))
+	if len(userScopes) > 0 {
+		q = q.Where(tracksourcemapping.UserScopeIn(userScopes...))
+	}
+	rows, err := q.Order(
+		ent.Desc(tracksourcemapping.FieldUserScope),
+		ent.Desc(tracksourcemapping.FieldPinned),
+		ent.Desc(tracksourcemapping.FieldConfidence),
+		ent.Desc(tracksourcemapping.FieldUpdatedAt),
+	).All(ctx)
 	if err != nil {
 		return nil, mapErr(err, "list track source mappings by canonical key")
 	}
 	return toTrackSourceMappings(rows), nil
 }
 
-func (r trackSourceMappingsRepo) ListByItemID(ctx context.Context, itemID core.ID) ([]core.TrackSourceMapping, error) {
+func (r trackSourceMappingsRepo) ListByItemID(ctx context.Context, itemID core.ID, userScopes ...string) ([]core.TrackSourceMapping, error) {
 	if itemID.IsZero() {
 		return nil, nil
 	}
-	rows, err := r.s.read.TrackSourceMapping.Query().
-		Where(tracksourcemapping.ItemID(itemID)).
-		Order(
-			ent.Desc(tracksourcemapping.FieldPinned),
-			ent.Desc(tracksourcemapping.FieldConfidence),
-			ent.Desc(tracksourcemapping.FieldUpdatedAt),
-		).All(ctx)
+	q := r.s.read.TrackSourceMapping.Query().
+		Where(tracksourcemapping.ItemID(itemID))
+	if len(userScopes) > 0 {
+		q = q.Where(tracksourcemapping.UserScopeIn(userScopes...))
+	}
+	rows, err := q.Order(
+		ent.Desc(tracksourcemapping.FieldUserScope),
+		ent.Desc(tracksourcemapping.FieldPinned),
+		ent.Desc(tracksourcemapping.FieldConfidence),
+		ent.Desc(tracksourcemapping.FieldUpdatedAt),
+	).All(ctx)
 	if err != nil {
 		return nil, mapErr(err, "list track source mappings by item id")
 	}
 	return toTrackSourceMappings(rows), nil
 }
 
-func (r trackSourceMappingsRepo) ListByExternal(ctx context.Context, pluginID, externalID string) ([]core.TrackSourceMapping, error) {
+func (r trackSourceMappingsRepo) ListByExternal(ctx context.Context, pluginID, externalID string, userScopes ...string) ([]core.TrackSourceMapping, error) {
 	if pluginID == "" || externalID == "" {
 		return nil, nil
 	}
-	rows, err := r.s.read.TrackSourceMapping.Query().
+	q := r.s.read.TrackSourceMapping.Query().
 		Where(
 			tracksourcemapping.PluginID(pluginID),
 			tracksourcemapping.ExternalID(externalID),
-		).
-		Order(
-			ent.Desc(tracksourcemapping.FieldPinned),
-			ent.Desc(tracksourcemapping.FieldConfidence),
-			ent.Desc(tracksourcemapping.FieldUpdatedAt),
-		).All(ctx)
+		)
+	if len(userScopes) > 0 {
+		q = q.Where(tracksourcemapping.UserScopeIn(userScopes...))
+	}
+	rows, err := q.Order(
+		ent.Desc(tracksourcemapping.FieldUserScope),
+		ent.Desc(tracksourcemapping.FieldPinned),
+		ent.Desc(tracksourcemapping.FieldConfidence),
+		ent.Desc(tracksourcemapping.FieldUpdatedAt),
+	).All(ctx)
 	if err != nil {
 		return nil, mapErr(err, "list track source mappings by external")
 	}
@@ -894,6 +943,7 @@ func (r trackSourceMappingsRepo) Delete(ctx context.Context, id core.ID) error {
 func toTrackSourceMapping(e *ent.TrackSourceMapping) core.TrackSourceMapping {
 	out := core.TrackSourceMapping{
 		ID:            e.ID,
+		UserScope:     e.UserScope,
 		CanonicalKey:  e.CanonicalKey,
 		ISRC:          e.Isrc,
 		MusicBrainzID: e.MusicbrainzID,

@@ -265,12 +265,12 @@ func (_q *TrackSourceMappingQuery) Clone() *TrackSourceMappingQuery {
 // Example:
 //
 //	var v []struct {
-//		CanonicalKey string `json:"canonical_key,omitempty"`
+//		UserScope string `json:"user_scope,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.TrackSourceMapping.Query().
-//		GroupBy(tracksourcemapping.FieldCanonicalKey).
+//		GroupBy(tracksourcemapping.FieldUserScope).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *TrackSourceMappingQuery) GroupBy(field string, fields ...string) *TrackSourceMappingGroupBy {
@@ -288,11 +288,11 @@ func (_q *TrackSourceMappingQuery) GroupBy(field string, fields ...string) *Trac
 // Example:
 //
 //	var v []struct {
-//		CanonicalKey string `json:"canonical_key,omitempty"`
+//		UserScope string `json:"user_scope,omitempty"`
 //	}
 //
 //	client.TrackSourceMapping.Query().
-//		Select(tracksourcemapping.FieldCanonicalKey).
+//		Select(tracksourcemapping.FieldUserScope).
 //		Scan(ctx, &v)
 func (_q *TrackSourceMappingQuery) Select(fields ...string) *TrackSourceMappingSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

@@ -2,10 +2,10 @@
 // player bar with rounded corners and breathing room (no Lyrics or EQ tabs).
 import { durationMs } from "@bufbuild/protobuf/wkt";
 import { formatTrackTime, useServersStore } from "@mavio/client-ts";
-import type { Item } from "@mavio/proto/mavio/library/v1/item_pb";
-import { type JamSession, MusicJamService } from "@mavio/proto/mavio/music/v1/music_pb";
+import { type Item, ItemService } from "@mavio/proto/mavio/library/v1/item_pb";
+import { type JamSession, MusicJamService, type OnlineMusicTrack } from "@mavio/proto/mavio/music/v1/music_pb";
 import { useLocation } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
@@ -20,13 +20,18 @@ export function QueueDrawer() {
     queue,
     index,
     current,
+    onlineMeta,
     activeStation,
     playing,
     viewMode,
     drawerTab,
     coverUrlFor,
+    getLivePositionMs,
+    playMixedTracks,
     setDrawerTab,
     jumpTo,
+    togglePlay,
+    seek,
     removeAt,
     moveItem,
     clearQueue,
@@ -41,6 +46,43 @@ export function QueueDrawer() {
   const [jam, setJam] = useState<JamSession | null>(null);
   const [joinCode, setJoinCode] = useState("");
   const [jamBusy, setJamBusy] = useState(false);
+  const lastJamStampRef = useRef<string>("");
+  const lastJamQueueSigRef = useRef<string>("");
+
+  const hydrateJamQueue = useCallback(
+    async (sess: JamSession) => {
+      if (!server || sess.queue.length === 0) return;
+      const sig = sess.queue.map((e) => e.id).join(",");
+      if (sig === lastJamQueueSigRef.current) return;
+      lastJamQueueSigRef.current = sig;
+
+      const resolved: Array<{ item?: Item; onlineTrack?: OnlineMusicTrack }> = [];
+      for (const e of sess.queue) {
+        if (e.itemId) {
+          try {
+            const r = await servers.client(ItemService, server).getItem({ id: e.itemId });
+            if (r.item) {
+              resolved.push({ item: r.item });
+              continue;
+            }
+          } catch {
+            // fall through to onlineTrack if present
+          }
+        }
+        if (e.onlineTrack) {
+          resolved.push({ onlineTrack: e.onlineTrack });
+        }
+      }
+      if (resolved.length > 0) {
+        const targetIdx = Math.min(Math.max(0, sess.currentIndex), resolved.length - 1);
+        playMixedTracks(server, resolved, targetIdx);
+        if (sess.positionMs > 1500n) {
+          window.setTimeout(() => seek(Number(sess.positionMs)), 400);
+        }
+      }
+    },
+    [playMixedTracks, seek, server, servers],
+  );
 
   const startJam = async () => {
     if (!server) return;
@@ -48,13 +90,30 @@ export function QueueDrawer() {
     try {
       const initialQueue = queue
         .slice(0, 50)
-        .filter((it) => !isOnlineTrackId(it.id))
-        .map((it) => ({ itemId: it.id }));
+        .map((it) => {
+          if (!isOnlineTrackId(it.id)) return { itemId: it.id };
+          const meta = onlineMeta[it.id];
+          return meta?.track ? { itemId: "", onlineTrack: meta.track } : null;
+        })
+        .filter((x): x is NonNullable<typeof x> => x !== null);
       const res = await servers.client(MusicJamService, server).createJamSession({
         name: "Music Jam",
         initialQueue,
       });
-      if (res.session) setJam(res.session);
+      if (res.session) {
+        lastJamQueueSigRef.current = res.session.queue.map((e) => e.id).join(",");
+        lastJamStampRef.current = `${res.session.updatedAt?.seconds ?? 0n}:${res.session.updatedAt?.nanos ?? 0}`;
+        setJam(res.session);
+        void servers
+          .client(MusicJamService, server)
+          .updateJamPlayback({
+            code: res.session.code,
+            currentIndex: Math.max(0, index),
+            playing,
+            positionMs: BigInt(Math.max(0, Math.round(getLivePositionMs()))),
+          })
+          .catch(() => {});
+      }
     } catch {
       // ignore transient errors
     } finally {
@@ -69,8 +128,11 @@ export function QueueDrawer() {
     try {
       const res = await servers.client(MusicJamService, server).joinJamSession({ code });
       if (res.session) {
+        lastJamStampRef.current = `${res.session.updatedAt?.seconds ?? 0n}:${res.session.updatedAt?.nanos ?? 0}`;
+        lastJamQueueSigRef.current = "";
         setJam(res.session);
         setJoinCode("");
+        await hydrateJamQueue(res.session);
       }
     } catch {
       // ignore invalid code
@@ -84,11 +146,70 @@ export function QueueDrawer() {
     setJamBusy(true);
     try {
       await servers.client(MusicJamService, server).leaveJamSession({ code: jam.code });
+      lastJamQueueSigRef.current = "";
       setJam(null);
     } finally {
       setJamBusy(false);
     }
   };
+
+  // Broadcast local track / play-pause changes to the active Jam room.
+  useEffect(() => {
+    if (!server || !jam) return;
+    const posMs = BigInt(Math.max(0, Math.round(getLivePositionMs())));
+    void servers
+      .client(MusicJamService, server)
+      .updateJamPlayback({
+        code: jam.code,
+        currentIndex: Math.max(0, index),
+        playing,
+        positionMs: posMs,
+      })
+      .then((r) => {
+        if (r.session) {
+          lastJamStampRef.current = `${r.session.updatedAt?.seconds ?? 0n}:${r.session.updatedAt?.nanos ?? 0}`;
+          setJam(r.session);
+        }
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, playing]);
+
+  // Poll active Jam session every 3s to synchronize remote peer queue & playback updates.
+  useEffect(() => {
+    if (!server || !jam) return;
+    const code = jam.code;
+    const timer = window.setInterval(() => {
+      void servers
+        .client(MusicJamService, server)
+        .getJamSession({ code })
+        .then((res) => {
+          const s = res.session;
+          if (!s) return;
+          const stamp = `${s.updatedAt?.seconds ?? 0n}:${s.updatedAt?.nanos ?? 0}`;
+          setJam(s);
+          if (stamp === lastJamStampRef.current) return;
+          lastJamStampRef.current = stamp;
+          const sig = s.queue.map((e) => e.id).join(",");
+          if (sig !== lastJamQueueSigRef.current) {
+            void hydrateJamQueue(s);
+            return;
+          }
+          if (s.currentIndex !== index && s.currentIndex >= 0 && s.currentIndex < queue.length) {
+            jumpTo(s.currentIndex);
+          }
+          if (s.playing !== playing) {
+            togglePlay();
+          }
+          const driftMs = Math.abs(Number(s.positionMs) - getLivePositionMs());
+          if (driftMs > 4000) {
+            seek(Number(s.positionMs));
+          }
+        })
+        .catch(() => {});
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [getLivePositionMs, hydrateJamQueue, index, jam, jumpTo, playing, queue.length, seek, server, servers, togglePlay]);
 
   const open = !!server && !!current && drawerTab === "queue";
   const [rendered, setRendered] = useState(open);

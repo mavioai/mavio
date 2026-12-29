@@ -14,6 +14,8 @@ const (
 	Label = "track_source_mapping"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
+	// FieldUserScope holds the string denoting the user_scope field in the database.
+	FieldUserScope = "user_scope"
 	// FieldCanonicalKey holds the string denoting the canonical_key field in the database.
 	FieldCanonicalKey = "canonical_key"
 	// FieldItemID holds the string denoting the item_id field in the database.
@@ -51,6 +53,7 @@ const (
 // Columns holds all SQL columns for tracksourcemapping fields.
 var Columns = []string{
 	FieldID,
+	FieldUserScope,
 	FieldCanonicalKey,
 	FieldItemID,
 	FieldIsrc,
@@ -79,6 +82,8 @@ func ValidColumn(column string) bool {
 }
 
 var (
+	// DefaultUserScope holds the default value on creation for the "user_scope" field.
+	DefaultUserScope string
 	// DefaultCanonicalKey holds the default value on creation for the "canonical_key" field.
 	DefaultCanonicalKey string
 	// DefaultIsrc holds the default value on creation for the "isrc" field.
@@ -115,6 +120,11 @@ type OrderOption func(*sql.Selector)
 // ByID orders the results by the id field.
 func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
+}
+
+// ByUserScope orders the results by the user_scope field.
+func ByUserScope(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUserScope, opts...).ToFunc()
 }
 
 // ByCanonicalKey orders the results by the canonical_key field.

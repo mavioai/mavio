@@ -70,6 +70,14 @@ pub use self::__buffa::view::GetTrackAnalysisResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::GetTrackAnalysisResponseOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::UpsertAudioEmbeddingRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::UpsertAudioEmbeddingRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpsertAudioEmbeddingResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::UpsertAudioEmbeddingResponseOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::GetSongRadioRequestView;
 #[doc(inline)]
 pub use self::__buffa::view::GetSongRadioRequestOwnedView;

@@ -24,6 +24,20 @@ type TrackSourceMappingCreate struct {
 	conflict []sql.ConflictOption
 }
 
+// SetUserScope sets the "user_scope" field.
+func (_c *TrackSourceMappingCreate) SetUserScope(v string) *TrackSourceMappingCreate {
+	_c.mutation.SetUserScope(v)
+	return _c
+}
+
+// SetNillableUserScope sets the "user_scope" field if the given value is not nil.
+func (_c *TrackSourceMappingCreate) SetNillableUserScope(v *string) *TrackSourceMappingCreate {
+	if v != nil {
+		_c.SetUserScope(*v)
+	}
+	return _c
+}
+
 // SetCanonicalKey sets the "canonical_key" field.
 func (_c *TrackSourceMappingCreate) SetCanonicalKey(v string) *TrackSourceMappingCreate {
 	_c.mutation.SetCanonicalKey(v)
@@ -267,6 +281,10 @@ func (_c *TrackSourceMappingCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *TrackSourceMappingCreate) defaults() {
+	if _, ok := _c.mutation.UserScope(); !ok {
+		v := tracksourcemapping.DefaultUserScope
+		_c.mutation.SetUserScope(v)
+	}
 	if _, ok := _c.mutation.CanonicalKey(); !ok {
 		v := tracksourcemapping.DefaultCanonicalKey
 		_c.mutation.SetCanonicalKey(v)
@@ -323,6 +341,9 @@ func (_c *TrackSourceMappingCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *TrackSourceMappingCreate) check() error {
+	if _, ok := _c.mutation.UserScope(); !ok {
+		return &ValidationError{Name: "user_scope", err: errors.New(`ent: missing required field "TrackSourceMapping.user_scope"`)}
+	}
 	if _, ok := _c.mutation.CanonicalKey(); !ok {
 		return &ValidationError{Name: "canonical_key", err: errors.New(`ent: missing required field "TrackSourceMapping.canonical_key"`)}
 	}
@@ -401,6 +422,10 @@ func (_c *TrackSourceMappingCreate) createSpec() (*TrackSourceMapping, *sqlgraph
 		_node.ID = id
 		_spec.ID.Value = &id
 	}
+	if value, ok := _c.mutation.UserScope(); ok {
+		_spec.SetField(tracksourcemapping.FieldUserScope, field.TypeString, value)
+		_node.UserScope = value
+	}
 	if value, ok := _c.mutation.CanonicalKey(); ok {
 		_spec.SetField(tracksourcemapping.FieldCanonicalKey, field.TypeString, value)
 		_node.CanonicalKey = value
@@ -468,7 +493,7 @@ func (_c *TrackSourceMappingCreate) createSpec() (*TrackSourceMapping, *sqlgraph
 // of the `INSERT` statement. For example:
 //
 //	client.TrackSourceMapping.Create().
-//		SetCanonicalKey(v).
+//		SetUserScope(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -477,7 +502,7 @@ func (_c *TrackSourceMappingCreate) createSpec() (*TrackSourceMapping, *sqlgraph
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.TrackSourceMappingUpsert) {
-//			SetCanonicalKey(v+v).
+//			SetUserScope(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *TrackSourceMappingCreate) OnConflict(opts ...sql.ConflictOption) *TrackSourceMappingUpsertOne {
@@ -512,6 +537,18 @@ type (
 		*sql.UpdateSet
 	}
 )
+
+// SetUserScope sets the "user_scope" field.
+func (u *TrackSourceMappingUpsert) SetUserScope(v string) *TrackSourceMappingUpsert {
+	u.Set(tracksourcemapping.FieldUserScope, v)
+	return u
+}
+
+// UpdateUserScope sets the "user_scope" field to the value that was provided on create.
+func (u *TrackSourceMappingUpsert) UpdateUserScope() *TrackSourceMappingUpsert {
+	u.SetExcluded(tracksourcemapping.FieldUserScope)
+	return u
+}
 
 // SetCanonicalKey sets the "canonical_key" field.
 func (u *TrackSourceMappingUpsert) SetCanonicalKey(v string) *TrackSourceMappingUpsert {
@@ -757,6 +794,20 @@ func (u *TrackSourceMappingUpsertOne) Update(set func(*TrackSourceMappingUpsert)
 		set(&TrackSourceMappingUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUserScope sets the "user_scope" field.
+func (u *TrackSourceMappingUpsertOne) SetUserScope(v string) *TrackSourceMappingUpsertOne {
+	return u.Update(func(s *TrackSourceMappingUpsert) {
+		s.SetUserScope(v)
+	})
+}
+
+// UpdateUserScope sets the "user_scope" field to the value that was provided on create.
+func (u *TrackSourceMappingUpsertOne) UpdateUserScope() *TrackSourceMappingUpsertOne {
+	return u.Update(func(s *TrackSourceMappingUpsert) {
+		s.UpdateUserScope()
+	})
 }
 
 // SetCanonicalKey sets the "canonical_key" field.
@@ -1126,7 +1177,7 @@ func (_c *TrackSourceMappingCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.TrackSourceMappingUpsert) {
-//			SetCanonicalKey(v+v).
+//			SetUserScope(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *TrackSourceMappingCreateBulk) OnConflict(opts ...sql.ConflictOption) *TrackSourceMappingUpsertBulk {
@@ -1203,6 +1254,20 @@ func (u *TrackSourceMappingUpsertBulk) Update(set func(*TrackSourceMappingUpsert
 		set(&TrackSourceMappingUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUserScope sets the "user_scope" field.
+func (u *TrackSourceMappingUpsertBulk) SetUserScope(v string) *TrackSourceMappingUpsertBulk {
+	return u.Update(func(s *TrackSourceMappingUpsert) {
+		s.SetUserScope(v)
+	})
+}
+
+// UpdateUserScope sets the "user_scope" field to the value that was provided on create.
+func (u *TrackSourceMappingUpsertBulk) UpdateUserScope() *TrackSourceMappingUpsertBulk {
+	return u.Update(func(s *TrackSourceMappingUpsert) {
+		s.UpdateUserScope()
+	})
 }
 
 // SetCanonicalKey sets the "canonical_key" field.

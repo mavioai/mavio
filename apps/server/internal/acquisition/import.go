@@ -175,7 +175,7 @@ func (r *Runtime) importFiles(ctx context.Context, local string) ([]importFile, 
 		return nil, err
 	}
 	if !fi.IsDir() {
-		if !parser.IsVideoFile(local) {
+		if !parser.IsVideoFile(local) && !parser.IsAudioFile(local) {
 			return nil, nil
 		}
 		return []importFile{{path: local, rel: fi.Name(), size: fi.Size()}}, nil
@@ -189,7 +189,7 @@ func (r *Runtime) importFiles(ctx context.Context, local string) ([]importFile, 
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		if d.IsDir() || !parser.IsVideoFile(p) {
+		if d.IsDir() || (!parser.IsVideoFile(p) && !parser.IsAudioFile(p)) {
 			return nil
 		}
 		info, err := d.Info()

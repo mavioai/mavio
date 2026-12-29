@@ -8,6 +8,7 @@ import (
 	"math"
 	"math/cmplx"
 	"os/exec"
+	"strings"
 	"time"
 )
 
@@ -22,24 +23,28 @@ const (
 )
 
 // decodeMonoPCM16k uses ffmpeg to decode up to maxDecodeSecs of mono 16 kHz
-// float32 PCM without CGO.
-func decodeMonoPCM16k(ctx context.Context, ffmpegPath, audioPath string) ([]float32, error) {
+// float32 PCM without CGO, honoring optional CUE track start/duration bounds
+// and skipping non-local remote URIs (e.g. rclone:) that ffmpeg cannot open directly.
+func decodeMonoPCM16k(ctx context.Context, ffmpegPath, audioPath string, startSec, durSec float64) ([]float32, error) {
 	if ffmpegPath == "" {
 		ffmpegPath = "ffmpeg"
 	}
+	if strings.Contains(audioPath, ":") && !strings.HasPrefix(audioPath, "/") && (len(audioPath) < 2 || audioPath[1] != ':') {
+		return nil, fmt.Errorf("non-local remote path %q unsupported by local ffmpeg", audioPath)
+	}
 	dctx, cancel := context.WithTimeout(ctx, 45*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(
-		dctx,
-		ffmpegPath,
-		"-v", "error",
-		"-i", audioPath,
-		"-t", fmt.Sprintf("%d", maxDecodeSecs),
-		"-ac", "1",
-		"-ar", fmt.Sprintf("%d", melSampleRate),
-		"-f", "f32le",
-		"pipe:1",
-	)
+	args := []string{"-v", "error"}
+	if startSec > 0 {
+		args = append(args, "-ss", fmt.Sprintf("%.3f", startSec))
+	}
+	args = append(args, "-i", audioPath)
+	capDur := float64(maxDecodeSecs)
+	if durSec > 0 && durSec < capDur {
+		capDur = durSec
+	}
+	args = append(args, "-t", fmt.Sprintf("%.3f", capDur), "-ac", "1", "-ar", fmt.Sprintf("%d", melSampleRate), "-f", "f32le", "pipe:1")
+	cmd := exec.CommandContext(dctx, ffmpegPath, args...)
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr

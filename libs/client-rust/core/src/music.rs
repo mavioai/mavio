@@ -7,16 +7,21 @@
 //! across every platform.
 
 use std::collections::HashSet;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use buffa_types::google::protobuf::Duration as ProtoDuration;
+use mavio_api::proto::mavio::library::v1::ImageKind;
 use mavio_api::proto::mavio::music::v1::{
-    BindTrackSourceRequest, CreateJamSessionRequest, GetJamSessionRequest,
-    GetMixedPlayQueueRequest, JamSession, JoinJamSessionRequest, MixedPlaylistEntry,
-    MixedPlaylistEntryInput, OnlineMusicTrack, SaveMixedPlayQueueRequest, SearchOnlineMusicRequest,
+    AddJamQueueTrackRequest, BindTrackSourceRequest, CreateJamSessionRequest, GetJamSessionRequest,
+    GetMixedPlayQueueRequest, JamSession, JoinJamSessionRequest, LeaveJamSessionRequest,
+    MixedPlaylistEntry, MixedPlaylistEntryInput, OnlineMusicTrack, RemoveJamQueueTrackRequest,
+    SaveMixedPlayQueueRequest, SearchOnlineMusicRequest, UpdateJamPlaybackRequest,
 };
 
 use crate::client::Core;
+use crate::connection::Connection;
 use crate::error::Result;
+use crate::view;
 
 /// Repeat behavior of a music queue.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -119,7 +124,7 @@ impl MusicQueueEntry {
         }
     }
 
-    fn from_mixed_proto(entry: &MixedPlaylistEntry) -> Option<Self> {
+    fn from_mixed_proto(conn: &Connection, entry: &MixedPlaylistEntry) -> Option<Self> {
         if entry.is_local.unwrap_or(false) && entry.item.is_set() {
             let it = entry.item.as_option()?;
             let dur_ms = it
@@ -128,11 +133,15 @@ impl MusicQueueEntry {
                 .map(|d| d.seconds * 1000 + i64::from(d.nanos) / 1_000_000)
                 .unwrap_or(0);
             let id = it.id.clone().unwrap_or_default();
+            let cover_url = view::artwork(conn, it, ImageKind::IMAGE_KIND_PRIMARY)
+                .map(|a| a.url)
+                .unwrap_or_default();
             return Some(Self {
                 item_id: id.clone(),
                 title: it.name.clone().unwrap_or_default(),
                 artist: it.artists.join(", "),
                 album: it.album_name.clone().unwrap_or_default(),
+                cover_url,
                 duration_ms: dur_ms,
                 local_item_id: id,
                 ..Default::default()
@@ -160,6 +169,7 @@ impl MusicQueueEntry {
                 cover_url: Some(self.cover_url.clone()),
                 duration_ms: Some(self.duration_ms),
                 local_item_id: Some(self.local_item_id.clone()),
+                unavailable: Some(self.unavailable),
                 ..Default::default()
             }
             .into(),
@@ -179,14 +189,17 @@ pub struct MusicQueueState {
     pub shuffle: bool,
     /// Active repeat behavior.
     pub repeat: MusicRepeatMode,
-    /// Deterministic cursor used for shuffle stepping without external RNG state.
+    /// Runtime-seeded cursor for shuffle stepping.
     shuffle_seed: u64,
+    /// History of played indices in shuffle mode so `previous()` rewinds cleanly.
+    shuffle_history: Vec<usize>,
 }
 
 impl MusicQueueState {
     /// Replaces the queue with `entries` and activates `start_index`.
     pub fn set_queue(&mut self, entries: Vec<MusicQueueEntry>, start_index: usize) {
         self.entries = entries;
+        self.shuffle_history.clear();
         self.current_index = if self.entries.is_empty() {
             0
         } else {
@@ -243,6 +256,7 @@ impl MusicQueueState {
     /// Empties the queue and resets index to 0.
     pub fn clear(&mut self) {
         self.entries.clear();
+        self.shuffle_history.clear();
         self.current_index = 0;
     }
 
@@ -264,13 +278,44 @@ impl MusicQueueState {
             return self.current();
         }
         if self.shuffle && len > 1 {
+            let playable: Vec<usize> = self
+                .entries
+                .iter()
+                .enumerate()
+                .filter(|(i, e)| {
+                    *i != self.current_index && (!e.unavailable || !e.local_item_id.is_empty())
+                })
+                .map(|(i, _)| i)
+                .collect();
+            if playable.is_empty() {
+                return None;
+            }
+            if self.shuffle_seed == 0 {
+                self.shuffle_seed = SystemTime::now()
+                    .duration_since(UNIX_EPOCH)
+                    .map(|d| d.as_nanos() as u64)
+                    .unwrap_or(0x9e37_79b9_7f4a_7c15)
+                    | 1;
+            }
+            // Prefer unvisited playable tracks before repeating recent history.
+            let unvisited: Vec<usize> = playable
+                .iter()
+                .copied()
+                .filter(|idx| !self.shuffle_history.contains(idx))
+                .collect();
+            let pool = if unvisited.is_empty() {
+                &playable
+            } else {
+                &unvisited
+            };
             self.shuffle_seed = self
                 .shuffle_seed
                 .wrapping_mul(6_364_136_223_846_793_005)
                 .wrapping_add(1_442_695_040_888_963_407);
-            let mut next = (self.shuffle_seed as usize) % len;
-            if next == self.current_index {
-                next = (next + 1) % len;
+            let next = pool[(self.shuffle_seed >> 16) as usize % pool.len()];
+            self.shuffle_history.push(self.current_index);
+            if self.shuffle_history.len() > 64 {
+                self.shuffle_history.remove(0);
             }
             self.current_index = next;
             return self.current();
@@ -303,6 +348,14 @@ impl MusicQueueState {
         }
         if position_ms > 3000 {
             return self.current();
+        }
+        if self.shuffle {
+            while let Some(prev) = self.shuffle_history.pop() {
+                if prev < self.entries.len() {
+                    self.current_index = prev;
+                    return self.current();
+                }
+            }
         }
         if self.current_index > 0 {
             self.current_index -= 1;
@@ -433,7 +486,7 @@ impl Core {
             let entries: Vec<MusicQueueEntry> = q
                 .entries
                 .iter()
-                .filter_map(MusicQueueEntry::from_mixed_proto)
+                .filter_map(|e| MusicQueueEntry::from_mixed_proto(&conn, e))
                 .collect();
             let idx = usize::try_from(q.current_index.unwrap_or(0)).unwrap_or(0);
             state.set_queue(entries, idx);
@@ -583,6 +636,94 @@ impl Core {
             .ok_or_else(|| crate::error::Error::Invalid("empty jam session".into()))?;
         Ok(JamRoom::from_proto(sess))
     }
+
+    /// Leaves a collaborative Music Jam room.
+    pub async fn leave_jam_session(&self, server_id: &str, code: &str) -> Result<()> {
+        let conn = self.servers().connection(server_id)?;
+        conn.music_jam()
+            .leave_jam_session(LeaveJamSessionRequest {
+                code: Some(code.to_owned()),
+                ..Default::default()
+            })
+            .await?;
+        Ok(())
+    }
+
+    /// Broadcasts playback index/playing/position updates to a Music Jam room.
+    pub async fn update_jam_playback(
+        &self,
+        server_id: &str,
+        code: &str,
+        current_index: i32,
+        playing: bool,
+        position_ms: i64,
+    ) -> Result<JamRoom> {
+        let conn = self.servers().connection(server_id)?;
+        let resp = conn
+            .music_jam()
+            .update_jam_playback(UpdateJamPlaybackRequest {
+                code: Some(code.to_owned()),
+                current_index: Some(current_index),
+                playing: Some(playing),
+                position_ms: Some(position_ms.max(0)),
+                ..Default::default()
+            })
+            .await?
+            .into_owned();
+        let sess = resp
+            .session
+            .as_option()
+            .ok_or_else(|| crate::error::Error::Invalid("empty jam session".into()))?;
+        Ok(JamRoom::from_proto(sess))
+    }
+
+    /// Appends a local or online track to a collaborative Music Jam room queue.
+    pub async fn add_jam_queue_track(
+        &self,
+        server_id: &str,
+        code: &str,
+        entry: &MusicQueueEntry,
+    ) -> Result<JamRoom> {
+        let conn = self.servers().connection(server_id)?;
+        let resp = conn
+            .music_jam()
+            .add_jam_queue_track(AddJamQueueTrackRequest {
+                code: Some(code.to_owned()),
+                entry: entry.to_mixed_input().into(),
+                ..Default::default()
+            })
+            .await?
+            .into_owned();
+        let sess = resp
+            .session
+            .as_option()
+            .ok_or_else(|| crate::error::Error::Invalid("empty jam session".into()))?;
+        Ok(JamRoom::from_proto(sess))
+    }
+
+    /// Removes a track entry from a collaborative Music Jam room queue.
+    pub async fn remove_jam_queue_track(
+        &self,
+        server_id: &str,
+        code: &str,
+        entry_id: &str,
+    ) -> Result<JamRoom> {
+        let conn = self.servers().connection(server_id)?;
+        let resp = conn
+            .music_jam()
+            .remove_jam_queue_track(RemoveJamQueueTrackRequest {
+                code: Some(code.to_owned()),
+                entry_id: Some(entry_id.to_owned()),
+                ..Default::default()
+            })
+            .await?
+            .into_owned();
+        let sess = resp
+            .session
+            .as_option()
+            .ok_or_else(|| crate::error::Error::Invalid("empty jam session".into()))?;
+        Ok(JamRoom::from_proto(sess))
+    }
 }
 
 #[cfg(test)]
@@ -632,5 +773,34 @@ mod tests {
         assert_eq!(q.current().unwrap().item_id, "d");
         q.remove_at(1);
         assert_eq!(q.current().unwrap().item_id, "d");
+    }
+
+    #[test]
+    fn shuffle_skips_unavailable_and_rewinds_history() {
+        let mut q = MusicQueueState::default();
+        q.set_queue(
+            vec![
+                track("a", false),
+                track("dead1", true),
+                track("dead2", true),
+                track("b", false),
+                track("c", false),
+            ],
+            0,
+        );
+        q.shuffle = true;
+        let first = q.advance(true).unwrap().item_id.clone();
+        assert!(
+            first == "b" || first == "c",
+            "shuffle picked unavailable {first}"
+        );
+        let second = q.advance(true).unwrap().item_id.clone();
+        assert!(
+            second != first && (second == "b" || second == "c"),
+            "shuffle picked {second} after {first}"
+        );
+        // Rewinding in shuffle mode returns through exact shuffle history.
+        assert_eq!(q.previous(0).unwrap().item_id, first);
+        assert_eq!(q.previous(0).unwrap().item_id, "a");
     }
 }

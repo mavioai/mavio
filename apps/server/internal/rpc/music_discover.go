@@ -1812,21 +1812,26 @@ func (s *MusicDiscoverService) ListTrackSources(ctx context.Context, req *musicv
 	}
 
 	// 1b. Merge persisted pinned TrackSourceMappings (user corrections) so they
-	// always appear immediately without re-searching those platforms.
-	pinnedPlugins := map[string]bool{}
+	// always appear at the top, while STILL querying all platforms so users can
+	// always re-bind if a pinned track was chosen in error.
+	pinnedExtKeys := map[string]bool{}
 	var localID core.ID
 	if localItemID != "" {
 		localID, _ = core.ParseID(localItemID)
 	}
 	for _, sm := range s.lookupSavedMappings(ctx, localID, title, artist, durationMs) {
-		if !sm.Pinned || sm.PluginID == "" || sm.ExternalID == "" || pinnedPlugins[sm.PluginID] {
+		if !sm.Pinned || sm.PluginID == "" || sm.ExternalID == "" {
+			continue
+		}
+		dedupeKey := sm.PluginID + ":" + sm.ExternalID
+		if pinnedExtKeys[dedupeKey] {
 			continue
 		}
 		pl, ok := s.findPlugin(sm.PluginID)
 		if !ok || pl.Platform == nil {
 			continue
 		}
-		pinnedPlugins[sm.PluginID] = true
+		pinnedExtKeys[dedupeKey] = true
 		extKey := sm.ExternalIDKey
 		if extKey == "" {
 			extKey = defaultExtKeyForPlugin(sm.PluginID)
@@ -1844,16 +1849,17 @@ func (s *MusicDiscoverService) ListTrackSources(ctx context.Context, req *musicv
 			QualityLabel:  proto.String("Pinned"),
 			Available:     proto.Bool(true),
 			DurationMs:    proto.Int64(sm.DurationMs),
+			Pinned:        proto.Bool(true),
 		}.Build())
 	}
 
-	// 2. Query all enabled streaming music platforms in parallel.
+	// 2. Query all enabled streaming music platforms in parallel (deduping pinned entries).
 	query := strings.TrimSpace(strings.Join(nonEmptyStrings(title, artist), " "))
 	if query != "" {
 		var g errgroup.Group
 		g.SetLimit(6)
 		for _, pl := range s.allPlugins() {
-			if pl.Platform == nil || pinnedPlugins[pl.ID] {
+			if pl.Platform == nil {
 				continue
 			}
 			g.Go(func() error {
@@ -1868,7 +1874,7 @@ func (s *MusicDiscoverService) ListTrackSources(ctx context.Context, req *musicv
 					return nil
 				}
 				best := pickBestPlatformTrack(sr.GetTracks(), title, artist, durationMs)
-				if best == nil || best.GetId() == "" {
+				if best == nil || best.GetId() == "" || pinnedExtKeys[pl.ID+":"+best.GetId()] {
 					return nil
 				}
 				converted := convertMusicTrack(pl.ID, pl.Name, defaultExtKeyForPlugin(pl.ID), best)
@@ -2291,8 +2297,10 @@ func (s *MusicDiscoverService) resolveLyrics(
 	}
 
 	var tasks []func(context.Context) candidate
+	seenLyricSrc := map[string]bool{}
 	if pl, ok := s.findPlugin(pluginID); ok && pl.Lyrics != nil && extID != "" {
 		owner := pl
+		seenLyricSrc[pl.ID+":"+extID] = true
 		tasks = append(tasks, func(tctx context.Context) candidate {
 			resp, err := owner.Lyrics.DownloadLyrics(tctx, pluginv1.DownloadLyricsRequest_builder{
 				Id: proto.String(extID),
@@ -2302,6 +2310,37 @@ func (s *MusicDiscoverService) resolveLyrics(
 			}
 			parsed := parsePluginLyrics(resp)
 			return candidate{resp: parsed, score: scoreOnlineLyrics(parsed, true)}
+		})
+	}
+	// Honor persisted/pinned TrackSourceMappings so lyrics align with user-bound sources.
+	for _, sm := range s.lookupSavedMappings(ctx, core.ID{}, title, artist, 0) {
+		if sm.PluginID == "" || sm.ExternalID == "" || seenLyricSrc[sm.PluginID+":"+sm.ExternalID] {
+			continue
+		}
+		pl, ok := s.findPlugin(sm.PluginID)
+		if !ok || pl.Lyrics == nil {
+			continue
+		}
+		seenLyricSrc[sm.PluginID+":"+sm.ExternalID] = true
+		mappedPl := pl
+		mappedID := sm.ExternalID
+		boost := 0
+		if sm.Pinned {
+			boost = 25
+		}
+		tasks = append(tasks, func(tctx context.Context) candidate {
+			resp, err := mappedPl.Lyrics.DownloadLyrics(tctx, pluginv1.DownloadLyricsRequest_builder{
+				Id: proto.String(mappedID),
+			}.Build())
+			if err != nil {
+				return candidate{}
+			}
+			parsed := parsePluginLyrics(resp)
+			sc := scoreOnlineLyrics(parsed, true)
+			if sc > 0 {
+				sc += boost
+			}
+			return candidate{resp: parsed, score: sc}
 		})
 	}
 
@@ -3243,10 +3282,18 @@ func canonicalTrackMappingKey(title, artist string, itemID core.ID) string {
 	return ""
 }
 
+func userScopesForCtx(ctx context.Context) []string {
+	if p, ok := auth.FromContext(ctx); ok && !p.User.ID.IsZero() {
+		return []string{p.User.ID.String(), ""}
+	}
+	return []string{""}
+}
+
 func (s *MusicDiscoverService) lookupSavedMappings(ctx context.Context, itemID core.ID, title, artist string, _ int64) []core.TrackSourceMapping {
 	if s.store == nil {
 		return nil
 	}
+	scopes := userScopesForCtx(ctx)
 	seen := map[core.ID]bool{}
 	var out []core.TrackSourceMapping
 	appendUnique := func(rows []core.TrackSourceMapping) {
@@ -3259,12 +3306,12 @@ func (s *MusicDiscoverService) lookupSavedMappings(ctx context.Context, itemID c
 		}
 	}
 	if !itemID.IsZero() {
-		if rows, err := s.store.TrackSourceMappings().ListByItemID(ctx, itemID); err == nil {
+		if rows, err := s.store.TrackSourceMappings().ListByItemID(ctx, itemID, scopes...); err == nil {
 			appendUnique(rows)
 		}
 	}
 	if ck := canonicalTrackMappingKey(title, artist, itemID); ck != "" {
-		if rows, err := s.store.TrackSourceMappings().ListByCanonicalKey(ctx, ck); err == nil {
+		if rows, err := s.store.TrackSourceMappings().ListByCanonicalKey(ctx, ck, scopes...); err == nil {
 			appendUnique(rows)
 		}
 	}
@@ -3330,10 +3377,12 @@ func trackSourceMappingToProto(m core.TrackSourceMapping) *musicv1.TrackSourceMa
 	}.Build()
 }
 
-// BindTrackSource persists a canonical track <-> streaming source mapping,
-// allowing explicit user source corrections to be remembered permanently.
+// BindTrackSource persists a per-user canonical track <-> streaming source
+// mapping so explicit source corrections are remembered without overwriting
+// other household members' or global archiver mappings.
 func (s *MusicDiscoverService) BindTrackSource(ctx context.Context, req *musicv1.BindTrackSourceRequest) (*musicv1.BindTrackSourceResponse, error) {
-	if _, err := principal(ctx); err != nil {
+	p, err := principal(ctx)
+	if err != nil {
 		return nil, err
 	}
 	if s.store == nil {
@@ -3344,6 +3393,13 @@ func (s *MusicDiscoverService) BindTrackSource(ctx context.Context, req *musicv1
 		id, err := core.ParseID(raw)
 		if err != nil {
 			return nil, connect.Errorf(connect.CodeInvalidArgument, "invalid item_id: %v", err)
+		}
+		if it, ierr := s.store.Items().Get(ctx, id); ierr == nil {
+			if !p.User.CanAccess(&it) {
+				return nil, connect.NewError(connect.CodePermissionDenied, "cannot access item")
+			}
+		} else if !errors.Is(ierr, core.ErrNotFound) {
+			return nil, connectError(ctx, ierr)
 		}
 		itemID = id
 	}
@@ -3361,12 +3417,18 @@ func (s *MusicDiscoverService) BindTrackSource(ctx context.Context, req *musicv1
 	if extKey == "" {
 		extKey = defaultExtKeyForPlugin(req.GetPluginId())
 	}
+	userScope := p.User.ID.String()
+	pluginID := strings.TrimSpace(req.GetPluginId())
+	if req.GetPinned() {
+		_ = s.store.TrackSourceMappings().UnpinForPlugin(ctx, userScope, ck, itemID, pluginID)
+	}
 	m := core.TrackSourceMapping{
+		UserScope:     userScope,
 		CanonicalKey:  ck,
 		ItemID:        itemID,
 		ISRC:          strings.TrimSpace(req.GetIsrc()),
 		MusicBrainzID: strings.TrimSpace(req.GetMusicbrainzId()),
-		PluginID:      strings.TrimSpace(req.GetPluginId()),
+		PluginID:      pluginID,
 		ExternalIDKey: extKey,
 		ExternalID:    strings.TrimSpace(req.GetExternalId()),
 		Title:         strings.TrimSpace(req.GetTitle()),
@@ -3385,7 +3447,8 @@ func (s *MusicDiscoverService) BindTrackSource(ctx context.Context, req *musicv1
 	}.Build(), nil
 }
 
-// ListTrackSourceMappings queries persisted track <-> platform mappings.
+// ListTrackSourceMappings queries persisted track <-> platform mappings visible
+// to the caller (their own personal pins + global mappings).
 func (s *MusicDiscoverService) ListTrackSourceMappings(ctx context.Context, req *musicv1.ListTrackSourceMappingsRequest) (*musicv1.ListTrackSourceMappingsResponse, error) {
 	if _, err := principal(ctx); err != nil {
 		return nil, err
@@ -3393,6 +3456,7 @@ func (s *MusicDiscoverService) ListTrackSourceMappings(ctx context.Context, req 
 	if s.store == nil {
 		return &musicv1.ListTrackSourceMappingsResponse{}, nil
 	}
+	scopes := userScopesForCtx(ctx)
 	var (
 		rows []core.TrackSourceMapping
 		err  error
@@ -3403,11 +3467,11 @@ func (s *MusicDiscoverService) ListTrackSourceMappings(ctx context.Context, req 
 		if perr != nil {
 			return nil, connect.Errorf(connect.CodeInvalidArgument, "invalid item_id: %v", perr)
 		}
-		rows, err = s.store.TrackSourceMappings().ListByItemID(ctx, id)
+		rows, err = s.store.TrackSourceMappings().ListByItemID(ctx, id, scopes...)
 	case strings.TrimSpace(req.GetCanonicalKey()) != "":
-		rows, err = s.store.TrackSourceMappings().ListByCanonicalKey(ctx, strings.TrimSpace(req.GetCanonicalKey()))
+		rows, err = s.store.TrackSourceMappings().ListByCanonicalKey(ctx, strings.TrimSpace(req.GetCanonicalKey()), scopes...)
 	case strings.TrimSpace(req.GetPluginId()) != "" && strings.TrimSpace(req.GetExternalId()) != "":
-		rows, err = s.store.TrackSourceMappings().ListByExternal(ctx, strings.TrimSpace(req.GetPluginId()), strings.TrimSpace(req.GetExternalId()))
+		rows, err = s.store.TrackSourceMappings().ListByExternal(ctx, strings.TrimSpace(req.GetPluginId()), strings.TrimSpace(req.GetExternalId()), scopes...)
 	default:
 		return &musicv1.ListTrackSourceMappingsResponse{}, nil
 	}
@@ -3421,9 +3485,11 @@ func (s *MusicDiscoverService) ListTrackSourceMappings(ctx context.Context, req 
 	return musicv1.ListTrackSourceMappingsResponse_builder{Mappings: out}.Build(), nil
 }
 
-// DeleteTrackSourceMapping deletes a persisted track source mapping by ID.
+// DeleteTrackSourceMapping deletes a persisted track source mapping owned by
+// the caller (or any mapping when called by an administrator).
 func (s *MusicDiscoverService) DeleteTrackSourceMapping(ctx context.Context, req *musicv1.DeleteTrackSourceMappingRequest) (*musicv1.DeleteTrackSourceMappingResponse, error) {
-	if _, err := principal(ctx); err != nil {
+	p, err := principal(ctx)
+	if err != nil {
 		return nil, err
 	}
 	if s.store == nil {
@@ -3432,6 +3498,13 @@ func (s *MusicDiscoverService) DeleteTrackSourceMapping(ctx context.Context, req
 	id, err := core.ParseID(strings.TrimSpace(req.GetId()))
 	if err != nil {
 		return nil, connect.Errorf(connect.CodeInvalidArgument, "invalid id: %v", err)
+	}
+	existing, err := s.store.TrackSourceMappings().Get(ctx, id)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	if !p.User.IsAdmin() && existing.UserScope != p.User.ID.String() {
+		return nil, connect.NewError(connect.CodePermissionDenied, "cannot delete another user's or global track mapping")
 	}
 	if err := s.store.TrackSourceMappings().Delete(ctx, id); err != nil {
 		return nil, connectError(ctx, err)

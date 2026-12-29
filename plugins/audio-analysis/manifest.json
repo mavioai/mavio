@@ -21,7 +21,7 @@
     }
   ],
   "permissions": {
-    "api": ["mavio.library.v1.ItemService:read", "mavio.music.v1.MusicLibraryService:read"],
+    "api": ["mavio.library.v1.ItemService:read", "mavio.music.v1.MusicLibraryService"],
     "events": ["item.added"]
   },
   "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"model_dir\":{\"title\":\"Model Directory\",\"type\":\"string\",\"description\":\"Directory storing MusiCNN ONNX weights\"},\"max_concurrency\":{\"title\":\"Max Concurrent Tracks\",\"type\":\"integer\",\"minimum\":1,\"maximum\":8,\"default\":2}},\"additionalProperties\":false}",

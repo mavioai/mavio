@@ -522,6 +522,60 @@ public nonisolated struct Mavio_Music_V1_GetTrackAnalysisResponse: Sendable {
   fileprivate var _analysis: Mavio_Music_V1_TrackAnalysis? = nil
 }
 
+public nonisolated struct Mavio_Music_V1_UpsertAudioEmbeddingRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var itemID: String {
+    get {_itemID ?? String()}
+    set {_itemID = newValue}
+  }
+  /// Returns true if `itemID` has been explicitly set.
+  public var hasItemID: Bool {self._itemID != nil}
+  /// Clears the value of `itemID`. Subsequent reads from it will return its default value.
+  public mutating func clearItemID() {self._itemID = nil}
+
+  public var model: String {
+    get {_model ?? String()}
+    set {_model = newValue}
+  }
+  /// Returns true if `model` has been explicitly set.
+  public var hasModel: Bool {self._model != nil}
+  /// Clears the value of `model`. Subsequent reads from it will return its default value.
+  public mutating func clearModel() {self._model = nil}
+
+  public var embedding: [Float] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _itemID: String? = nil
+  fileprivate var _model: String? = nil
+}
+
+public nonisolated struct Mavio_Music_V1_UpsertAudioEmbeddingResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var analysis: Mavio_Music_V1_TrackAnalysis {
+    get {_analysis ?? Mavio_Music_V1_TrackAnalysis()}
+    set {_analysis = newValue}
+  }
+  /// Returns true if `analysis` has been explicitly set.
+  public var hasAnalysis: Bool {self._analysis != nil}
+  /// Clears the value of `analysis`. Subsequent reads from it will return its default value.
+  public mutating func clearAnalysis() {self._analysis = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _analysis: Mavio_Music_V1_TrackAnalysis? = nil
+}
+
 public nonisolated struct Mavio_Music_V1_GetSongRadioRequest: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -4786,6 +4840,15 @@ public nonisolated struct Mavio_Music_V1_TrackSourceOption: @unchecked Sendable 
   /// Clears the value of `albumID`. Subsequent reads from it will return its default value.
   public mutating func clearAlbumID() {_uniqueStorage()._albumID = nil}
 
+  public var pinned: Bool {
+    get {_storage._pinned ?? false}
+    set {_uniqueStorage()._pinned = newValue}
+  }
+  /// Returns true if `pinned` has been explicitly set.
+  public var hasPinned: Bool {_storage._pinned != nil}
+  /// Clears the value of `pinned`. Subsequent reads from it will return its default value.
+  public mutating func clearPinned() {_uniqueStorage()._pinned = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -7361,6 +7424,84 @@ nonisolated extension Mavio_Music_V1_GetTrackAnalysisResponse: SwiftProtobuf.Mes
   }
 
   public static func ==(lhs: Mavio_Music_V1_GetTrackAnalysisResponse, rhs: Mavio_Music_V1_GetTrackAnalysisResponse) -> Bool {
+    if lhs._analysis != rhs._analysis {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Music_V1_UpsertAudioEmbeddingRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".UpsertAudioEmbeddingRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_id\0\u{1}model\0\u{1}embedding\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._itemID) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._model) }()
+      case 3: try { try decoder.decodeRepeatedFloatField(value: &self.embedding) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._itemID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._model {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    if !self.embedding.isEmpty {
+      try visitor.visitPackedFloatField(value: self.embedding, fieldNumber: 3)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Music_V1_UpsertAudioEmbeddingRequest, rhs: Mavio_Music_V1_UpsertAudioEmbeddingRequest) -> Bool {
+    if lhs._itemID != rhs._itemID {return false}
+    if lhs._model != rhs._model {return false}
+    if lhs.embedding != rhs.embedding {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Music_V1_UpsertAudioEmbeddingResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".UpsertAudioEmbeddingResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}analysis\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._analysis) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._analysis {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Music_V1_UpsertAudioEmbeddingResponse, rhs: Mavio_Music_V1_UpsertAudioEmbeddingResponse) -> Bool {
     if lhs._analysis != rhs._analysis {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
@@ -11891,7 +12032,7 @@ nonisolated extension Mavio_Music_V1_LikeOnlineCommentResponse: SwiftProtobuf.Me
 
 nonisolated extension Mavio_Music_V1_TrackSourceOption: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".TrackSourceOption"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}kind\0\u{3}plugin_id\0\u{3}plugin_name\0\u{3}external_id_key\0\u{3}external_id\0\u{3}local_item_id\0\u{1}title\0\u{1}artist\0\u{1}album\0\u{3}quality_label\0\u{3}bitrate_kbps\0\u{1}lossless\0\u{1}available\0\u{3}cover_url\0\u{3}duration_ms\0\u{3}artist_id\0\u{3}album_id\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}kind\0\u{3}plugin_id\0\u{3}plugin_name\0\u{3}external_id_key\0\u{3}external_id\0\u{3}local_item_id\0\u{1}title\0\u{1}artist\0\u{1}album\0\u{3}quality_label\0\u{3}bitrate_kbps\0\u{1}lossless\0\u{1}available\0\u{3}cover_url\0\u{3}duration_ms\0\u{3}artist_id\0\u{3}album_id\0\u{1}pinned\0")
 
   fileprivate class _StorageClass {
     var _kind: String? = nil
@@ -11911,6 +12052,7 @@ nonisolated extension Mavio_Music_V1_TrackSourceOption: SwiftProtobuf.Message, S
     var _durationMs: Int64? = nil
     var _artistID: String? = nil
     var _albumID: String? = nil
+    var _pinned: Bool? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -11938,6 +12080,7 @@ nonisolated extension Mavio_Music_V1_TrackSourceOption: SwiftProtobuf.Message, S
       _durationMs = source._durationMs
       _artistID = source._artistID
       _albumID = source._albumID
+      _pinned = source._pinned
     }
   }
 
@@ -11973,6 +12116,7 @@ nonisolated extension Mavio_Music_V1_TrackSourceOption: SwiftProtobuf.Message, S
         case 15: try { try decoder.decodeSingularInt64Field(value: &_storage._durationMs) }()
         case 16: try { try decoder.decodeSingularStringField(value: &_storage._artistID) }()
         case 17: try { try decoder.decodeSingularStringField(value: &_storage._albumID) }()
+        case 18: try { try decoder.decodeSingularBoolField(value: &_storage._pinned) }()
         default: break
         }
       }
@@ -12036,6 +12180,9 @@ nonisolated extension Mavio_Music_V1_TrackSourceOption: SwiftProtobuf.Message, S
       try { if let v = _storage._albumID {
         try visitor.visitSingularStringField(value: v, fieldNumber: 17)
       } }()
+      try { if let v = _storage._pinned {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 18)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -12062,6 +12209,7 @@ nonisolated extension Mavio_Music_V1_TrackSourceOption: SwiftProtobuf.Message, S
         if _storage._durationMs != rhs_storage._durationMs {return false}
         if _storage._artistID != rhs_storage._artistID {return false}
         if _storage._albumID != rhs_storage._albumID {return false}
+        if _storage._pinned != rhs_storage._pinned {return false}
         return true
       }
       if !storagesAreEqual {return false}

@@ -23,6 +23,17 @@ func musicTools(def func(name, desc string, params, returns map[string]any, fn f
 			}, "query"),
 			obj(map[string]any{"tracks": arrOf(trackSchema)}),
 			(*call).searchMusic),
+		def("play_online_music", "Plays or queues an online streaming track found by search_music into the caller's cross-device mixed play queue and resolves its playback stream.",
+			obj(map[string]any{
+				"plugin_id":       str("Streaming plugin ID from search_music"),
+				"external_id":     str("Track external_id from search_music"),
+				"external_id_key": str("Optional external ID key (e.g. qqmusic, netease, youtube)"),
+				"title":           str("Track title"),
+				"artist":          str("Track artist"),
+				"device_id":       str("Target device queue ID, default web"),
+			}, "plugin_id", "external_id", "title"),
+			obj(map[string]any{"playing": str(""), "stream_path": str(""), "local_item_id": str("")}),
+			(*call).playOnlineMusic),
 		def("list_flows", "Lists the user's rotating music discovery playlists (Flows) with their seeds and offline download budgets.",
 			obj(map[string]any{}),
 			obj(map[string]any{"flows": arrOf(obj(map[string]any{
@@ -80,7 +91,7 @@ func (c *call) searchMusic(raw json.RawMessage) (any, error) {
 		PluginID   string `json:"plugin_id,omitempty"`
 		ExternalID string `json:"external_id,omitempty"`
 	}
-	var tracks []trackRow
+	tracks := make([]trackRow, 0)
 	if c.s.cfg.Services.Items != nil {
 		if resp, err := c.s.cfg.Services.Items.ListItems(c.ctx, libraryv1.ListItemsRequest_builder{
 			Search: proto.String(strings.TrimSpace(a.Query)),
@@ -125,6 +136,63 @@ func (c *call) searchMusic(raw json.RawMessage) (any, error) {
 	return map[string]any{"tracks": tracks}, nil
 }
 
+func (c *call) playOnlineMusic(raw json.RawMessage) (any, error) {
+	if err := c.commit(); err != nil {
+		return nil, err
+	}
+	if c.s.cfg.Services.MusicDiscover == nil {
+		return nil, errUnavailable("music discover")
+	}
+	var a struct {
+		PluginID      string `json:"plugin_id"`
+		ExternalID    string `json:"external_id"`
+		ExternalIDKey string `json:"external_id_key"`
+		Title         string `json:"title"`
+		Artist        string `json:"artist"`
+		DeviceID      string `json:"device_id"`
+	}
+	if err := json.Unmarshal(raw, &a); err != nil {
+		return nil, err
+	}
+	res, err := c.s.cfg.Services.MusicDiscover.ResolveOnlineTrack(c.ctx, musicv1.ResolveOnlineTrackRequest_builder{
+		PluginId:      proto.String(strings.TrimSpace(a.PluginID)),
+		ExternalIdKey: proto.String(strings.TrimSpace(a.ExternalIDKey)),
+		ExternalId:    proto.String(strings.TrimSpace(a.ExternalID)),
+		Title:         proto.String(strings.TrimSpace(a.Title)),
+		Artist:        proto.String(strings.TrimSpace(a.Artist)),
+	}.Build())
+	if err != nil {
+		return nil, err
+	}
+	if c.s.cfg.Services.MusicLibrary != nil {
+		dev := strings.TrimSpace(a.DeviceID)
+		if dev == "" {
+			dev = "web"
+		}
+		entry := musicv1.MixedPlaylistEntryInput_builder{
+			ItemId: proto.String(res.GetLocalItemId()),
+			OnlineTrack: musicv1.OnlineMusicTrack_builder{
+				PluginId:      proto.String(strings.TrimSpace(a.PluginID)),
+				ExternalIdKey: proto.String(strings.TrimSpace(a.ExternalIDKey)),
+				ExternalId:    proto.String(strings.TrimSpace(a.ExternalID)),
+				Title:         proto.String(strings.TrimSpace(a.Title)),
+				Artist:        proto.String(strings.TrimSpace(a.Artist)),
+				LocalItemId:   proto.String(res.GetLocalItemId()),
+			}.Build(),
+		}.Build()
+		_, _ = c.s.cfg.Services.MusicLibrary.SaveMixedPlayQueue(c.ctx, musicv1.SaveMixedPlayQueueRequest_builder{
+			DeviceId:     proto.String(dev),
+			Entries:      []*musicv1.MixedPlaylistEntryInput{entry},
+			CurrentIndex: proto.Int32(0),
+		}.Build())
+	}
+	return map[string]any{
+		"playing":       strings.TrimSpace(a.Title),
+		"stream_path":   res.GetStreamPath(),
+		"local_item_id": res.GetLocalItemId(),
+	}, nil
+}
+
 func (c *call) listFlows(_ json.RawMessage) (any, error) {
 	if c.s.cfg.Services.MusicFlows == nil {
 		return map[string]any{"flows": []any{}}, nil
@@ -149,6 +217,9 @@ func (c *call) listFlows(_ json.RawMessage) (any, error) {
 }
 
 func (c *call) createFlow(raw json.RawMessage) (any, error) {
+	if err := c.commit(); err != nil {
+		return nil, err
+	}
 	if c.s.cfg.Services.MusicFlows == nil {
 		return nil, errUnavailable("music flows")
 	}
@@ -158,7 +229,7 @@ func (c *call) createFlow(raw json.RawMessage) (any, error) {
 		SeedValue        string `json:"seed_value"`
 		TargetCount      int32  `json:"target_count"`
 		RotateEveryHours int32  `json:"rotate_every_hours"`
-		DownloadBudgetMB int32  `json:"download_budget_mb"`
+		DownloadBudgetMB *int32 `json:"download_budget_mb"`
 	}
 	if err := json.Unmarshal(raw, &a); err != nil {
 		return nil, err
@@ -169,13 +240,17 @@ func (c *call) createFlow(raw json.RawMessage) (any, error) {
 	if a.RotateEveryHours <= 0 {
 		a.RotateEveryHours = 24
 	}
+	budget := int32(250)
+	if a.DownloadBudgetMB != nil && *a.DownloadBudgetMB >= 0 {
+		budget = *a.DownloadBudgetMB
+	}
 	resp, err := c.s.cfg.Services.MusicFlows.CreateFlow(c.ctx, musicv1.CreateFlowRequest_builder{
 		Name:             proto.String(strings.TrimSpace(a.Name)),
 		SeedKind:         proto.String(strings.TrimSpace(a.SeedKind)),
 		SeedValue:        proto.String(strings.TrimSpace(a.SeedValue)),
 		TargetCount:      proto.Int32(a.TargetCount),
 		RotateEveryHours: proto.Int32(a.RotateEveryHours),
-		DownloadBudgetMb: proto.Int32(a.DownloadBudgetMB),
+		DownloadBudgetMb: proto.Int32(budget),
 	}.Build())
 	if err != nil {
 		return nil, err

@@ -13,6 +13,7 @@ import (
 	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/apps/server/internal/rpc"
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/library"
 	musicv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 	"github.com/mavioai/mavio/libs/store"
@@ -87,6 +88,8 @@ func TestFlowOfflineStagingPromotionAndEviction(t *testing.T) {
 
 	flowSvc := rpc.NewFlowService(db)
 	flowSvc.SetDiscover(discoverSvc)
+	// Exercise the production s.storages != nil codepath (verifying st.MkdirAll + _flows/.ignore).
+	flowSvc.SetStorages(&library.Storages{})
 
 	created, err := flowSvc.CreateFlow(uctx, musicv1.CreateFlowRequest_builder{
 		LibraryId:        proto.String(musicLib.ID.String()),
@@ -111,6 +114,10 @@ func TestFlowOfflineStagingPromotionAndEviction(t *testing.T) {
 	}
 	if len(rot1.GetTracks()) != 2 {
 		t.Fatalf("rotation #1 tracks = %d, want 2", len(rot1.GetTracks()))
+	}
+	// _flows/.ignore must exist so library scans never index _flows as an artist/album.
+	if _, err := os.Stat(filepath.Join(rootDir, "_flows", ".ignore")); err != nil {
+		t.Fatalf("missing _flows/.ignore marker: %v", err)
 	}
 	var keptID, evictedID core.ID
 	var evictedPath string

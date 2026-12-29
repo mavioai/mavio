@@ -35,6 +35,12 @@ func TestMusicJamCollaborativeSessionLifecycle(t *testing.T) {
 		t.Fatalf("unexpected created session: %+v", created.GetSession())
 	}
 
+	// Unjoined user Bob must NOT see Alice's private room code in ListJamSessions.
+	bobList, err := svc.ListJamSessions(bobCtx, &musicv1.ListJamSessionsRequest{})
+	if err != nil || len(bobList.GetSessions()) != 0 {
+		t.Fatalf("unjoined ListJamSessions = %d (err=%v), want 0 (room code leak!)", len(bobList.GetSessions()), err)
+	}
+
 	// Bob cannot control playback before joining.
 	if _, err := svc.UpdateJamPlayback(bobCtx, musicv1.UpdateJamPlaybackRequest_builder{
 		Code:    proto.String(code),
@@ -70,6 +76,14 @@ func TestMusicJamCollaborativeSessionLifecycle(t *testing.T) {
 	}.Build())
 	if err != nil || !synced.GetSession().GetPlaying() || synced.GetSession().GetPositionMs() != 42000 {
 		t.Fatalf("UpdateJamPlayback = %+v, err=%v", synced, err)
+	}
+	// Host deletes track 0 (before currentIndex=1) -> currentIndex must decrement to 0.
+	afterDel, err := svc.RemoveJamQueueTrack(aliceCtx, musicv1.RemoveJamQueueTrackRequest_builder{
+		Code:    proto.String(code),
+		EntryId: proto.String(added.GetSession().GetQueue()[0].GetId()),
+	}.Build())
+	if err != nil || afterDel.GetSession().GetCurrentIndex() != 0 {
+		t.Fatalf("RemoveJamQueueTrack before currentIndex = %+v, err=%v", afterDel, err)
 	}
 
 	// Host Alice leaves -> Bob automatically becomes host!

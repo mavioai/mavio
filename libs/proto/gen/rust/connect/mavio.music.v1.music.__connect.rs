@@ -358,6 +358,18 @@ pub type OwnedGetTrackAnalysisRequestView = ::buffa::view::OwnedView<
 pub type OwnedGetTrackAnalysisResponseView = ::buffa::view::OwnedView<
     crate::proto::mavio::music::v1::__buffa::view::GetTrackAnalysisResponseView<'static>,
 >;
+///Shorthand for `OwnedView<UpsertAudioEmbeddingRequestView<'static>>`.
+pub type OwnedUpsertAudioEmbeddingRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::UpsertAudioEmbeddingRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<UpsertAudioEmbeddingResponseView<'static>>`.
+pub type OwnedUpsertAudioEmbeddingResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::UpsertAudioEmbeddingResponseView<
+        'static,
+    >,
+>;
 ///Shorthand for `OwnedView<GetSongRadioRequestView<'static>>`.
 pub type OwnedGetSongRadioRequestView = ::buffa::view::OwnedView<
     crate::proto::mavio::music::v1::__buffa::view::GetSongRadioRequestView<'static>,
@@ -1968,6 +1980,46 @@ for crate::proto::mavio::music::v1::__buffa::view::GetTrackAnalysisResponseView<
 impl ::connectrpc::Encodable<crate::proto::mavio::music::v1::GetTrackAnalysisResponse>
 for ::buffa::view::OwnedView<
     crate::proto::mavio::music::v1::__buffa::view::GetTrackAnalysisResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::music::v1::UpsertAudioEmbeddingResponse,
+>
+for crate::proto::mavio::music::v1::__buffa::view::UpsertAudioEmbeddingResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::music::v1::UpsertAudioEmbeddingResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::UpsertAudioEmbeddingResponseView<
+        'static,
+    >,
 > {
     fn encode(
         &self,
@@ -7890,6 +7942,12 @@ pub const MUSIC_LIBRARY_SERVICE_GET_TRACK_ANALYSIS_SPEC: ::connectrpc::Spec = ::
         ::connectrpc::StreamType::Unary,
     )
     .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `UpsertAudioEmbedding` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const MUSIC_LIBRARY_SERVICE_UPSERT_AUDIO_EMBEDDING_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.music.v1.MusicLibraryService/UpsertAudioEmbedding",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Idempotent);
 /// Static [`Spec`](::connectrpc::Spec) for the `GetSongRadio` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
 pub const MUSIC_LIBRARY_SERVICE_GET_SONG_RADIO_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
         "/mavio.music.v1.MusicLibraryService/GetSongRadio",
@@ -8139,6 +8197,29 @@ pub trait MusicLibraryService: Send + Sync + 'static {
         Output = ::connectrpc::ServiceResult<
             impl ::connectrpc::Encodable<
                 crate::proto::mavio::music::v1::GetTrackAnalysisResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the UpsertAudioEmbedding RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn upsert_audio_embedding<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::music::v1::UpsertAudioEmbeddingRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::music::v1::UpsertAudioEmbeddingResponse,
             > + Send + use<'a, Self>,
         >,
     > + Send;
@@ -8641,6 +8722,35 @@ impl<S: MusicLibraryService> MusicLibraryServiceExt for S {
                 },
             )
             .with_spec(MUSIC_LIBRARY_SERVICE_GET_TRACK_ANALYSIS_SPEC)
+            .route_view(
+                MUSIC_LIBRARY_SERVICE_SERVICE_NAME,
+                "UpsertAudioEmbedding",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::music::v1::__buffa::view::UpsertAudioEmbeddingRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::music::v1::UpsertAudioEmbeddingRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.upsert_audio_embedding(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::music::v1::UpsertAudioEmbeddingResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(MUSIC_LIBRARY_SERVICE_UPSERT_AUDIO_EMBEDDING_SPEC)
             .route_view_idempotent(
                 MUSIC_LIBRARY_SERVICE_SERVICE_NAME,
                 "GetSongRadio",
@@ -9135,6 +9245,12 @@ impl<T: MusicLibraryService> ::connectrpc::Dispatcher for MusicLibraryServiceSer
                         .with_spec(MUSIC_LIBRARY_SERVICE_GET_TRACK_ANALYSIS_SPEC),
                 )
             }
+            "UpsertAudioEmbedding" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(MUSIC_LIBRARY_SERVICE_UPSERT_AUDIO_EMBEDDING_SPEC),
+                )
+            }
             "GetSongRadio" => {
                 Some(
                     ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
@@ -9345,6 +9461,28 @@ impl<T: MusicLibraryService> ::connectrpc::Dispatcher for MusicLibraryServiceSer
                         .await?
                         .encode::<
                             crate::proto::mavio::music::v1::GetTrackAnalysisResponse,
+                        >(format)
+                })
+            }
+            "UpsertAudioEmbedding" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::music::v1::UpsertAudioEmbeddingRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::music::v1::__buffa::view::UpsertAudioEmbeddingRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::music::v1::UpsertAudioEmbeddingRequest,
+                    >::from_parts(&req, &body);
+                    svc.upsert_audio_embedding(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::music::v1::UpsertAudioEmbeddingResponse,
                         >(format)
                 })
             }
@@ -10003,6 +10141,51 @@ where
                 &self.transport,
                 &self.config,
                 MUSIC_LIBRARY_SERVICE_GET_TRACK_ANALYSIS_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the UpsertAudioEmbedding RPC. Sends a request to /mavio.music.v1.MusicLibraryService/UpsertAudioEmbedding.
+    pub async fn upsert_audio_embedding(
+        &self,
+        request: crate::proto::mavio::music::v1::UpsertAudioEmbeddingRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::UpsertAudioEmbeddingResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.upsert_audio_embedding_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the UpsertAudioEmbedding RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn upsert_audio_embedding_with_options(
+        &self,
+        request: crate::proto::mavio::music::v1::UpsertAudioEmbeddingRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::UpsertAudioEmbeddingResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                MUSIC_LIBRARY_SERVICE_UPSERT_AUDIO_EMBEDDING_SPEC
                     .with_origin(::connectrpc::SpecOrigin::Client),
                 request,
                 options,

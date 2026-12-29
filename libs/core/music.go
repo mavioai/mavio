@@ -344,7 +344,10 @@ type MusicTasteProfile struct {
 // streaming platform track so source switches, lyrics, and comments stay
 // aligned across sessions without re-searching external APIs.
 type TrackSourceMapping struct {
-	ID            ID
+	ID ID
+	// UserScope isolates per-user manual source pins (user UUID string) from
+	// global admin/archiver mappings ("").
+	UserScope     string
 	CanonicalKey  string
 	ItemID        ID
 	ISRC          string

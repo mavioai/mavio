@@ -21,6 +21,8 @@ import (
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 )
 
+const maxCachedGrabPayloads = 512
+
 type slskdSearchResponse struct {
 	Username          string      `json:"username"`
 	HasFreeUploadSlot bool        `json:"hasFreeUploadSlot"`
@@ -39,7 +41,19 @@ type slskdFile struct {
 
 type slskdGrabPayload struct {
 	Username string      `json:"username"`
+	Dir      string      `json:"dir"`
 	Files    []slskdFile `json:"files"`
+}
+
+func normalizeSlskdDir(raw string) string {
+	norm := strings.ReplaceAll(strings.TrimSpace(raw), "\\", "/")
+	norm = strings.TrimSuffix(norm, "/")
+	norm = strings.TrimPrefix(norm, "/")
+	return norm
+}
+
+func slskdDownloadID(username, rawDir string) string {
+	return username + "/" + normalizeSlskdDir(rawDir)
 }
 
 // ============================================================================
@@ -59,7 +73,7 @@ func (p *plugin) ListDefinitions(context.Context, *pluginv1.ListDefinitionsReque
 			pluginv1.IndexerDefinition_builder{
 				Id:          proto.String("tidarr"),
 				Name:        proto.String("Tidarr"),
-				Description: proto.String("Queue lossless Tidal releases through a configured Tidarr instance"),
+				Description: proto.String("Search and queue lossless Tidal releases through a configured Tidarr instance"),
 				Protocol:    pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT.Enum(),
 				Privacy:     pluginv1.IndexerPrivacy_INDEXER_PRIVACY_PRIVATE.Enum(),
 			}.Build(),
@@ -139,8 +153,10 @@ func (p *plugin) SearchReleases(ctx context.Context, req *pluginv1.SearchRelease
 		return &pluginv1.SearchReleasesResponse{}, nil
 	}
 	wantSlskd := len(req.GetIndexerIds()) == 0 || slices.Contains(req.GetIndexerIds(), "slskd")
+	wantTidarr := len(req.GetIndexerIds()) == 0 || slices.Contains(req.GetIndexerIds(), "tidarr")
 	p.mu.RLock()
 	hasSlskd := strings.TrimSpace(p.cfg.SlskdURL) != ""
+	hasTidarr := strings.TrimSpace(p.cfg.TidarrURL) != ""
 	p.mu.RUnlock()
 
 	var (
@@ -155,7 +171,18 @@ func (p *plugin) SearchReleases(ctx context.Context, req *pluginv1.SearchRelease
 				Message:   proto.String(err.Error()),
 			}.Build())
 		} else {
-			releases = append(releases, slskdResponsesToReleases(raw, int(req.GetLimit()))...)
+			releases = append(releases, p.slskdResponsesToReleases(raw, int(req.GetLimit()))...)
+		}
+	}
+	if wantTidarr && hasTidarr {
+		rels, err := p.searchTidarrReleases(ctx, query, int(req.GetLimit()))
+		if err != nil {
+			failures = append(failures, pluginv1.IndexerFailure_builder{
+				IndexerId: proto.String("tidarr"),
+				Message:   proto.String(err.Error()),
+			}.Build())
+		} else {
+			releases = append(releases, rels...)
 		}
 	}
 	return pluginv1.SearchReleasesResponse_builder{
@@ -169,12 +196,43 @@ func (p *plugin) GetReleaseFile(_ context.Context, req *pluginv1.GetReleaseFileR
 	if u == "" {
 		return nil, connect.NewError(connect.CodeInvalidArgument, "missing download_url")
 	}
+	if strings.HasPrefix(u, "slskd://grab/") {
+		guid := strings.TrimPrefix(u, "slskd://grab/")
+		p.mu.RLock()
+		payload, ok := p.grabPayloads[guid]
+		p.mu.RUnlock()
+		if ok {
+			raw, _ := json.Marshal(payload)
+			return pluginv1.GetReleaseFileResponse_builder{
+				Data:        raw,
+				ContentType: proto.String("application/json"),
+				FileName:    proto.String(guid + ".slskd.json"),
+				MagnetUrl:   proto.String(u),
+			}.Build(), nil
+		}
+	}
 	return pluginv1.GetReleaseFileResponse_builder{
 		MagnetUrl: proto.String(u),
 	}.Build(), nil
 }
 
-func slskdResponsesToReleases(raw []byte, limit int) []*pluginv1.Release {
+func (p *plugin) cacheGrabPayload(guid string, payload slskdGrabPayload) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.grabPayloads == nil {
+		p.grabPayloads = map[string]slskdGrabPayload{}
+	}
+	if len(p.grabPayloads) >= maxCachedGrabPayloads {
+		// Evict one arbitrary old entry to bound memory.
+		for k := range p.grabPayloads {
+			delete(p.grabPayloads, k)
+			break
+		}
+	}
+	p.grabPayloads[guid] = payload
+}
+
+func (p *plugin) slskdResponsesToReleases(raw []byte, limit int) []*pluginv1.Release {
 	var peers []slskdSearchResponse
 	if err := json.Unmarshal(raw, &peers); err != nil {
 		return nil
@@ -200,7 +258,7 @@ func slskdResponsesToReleases(raw []byte, limit int) []*pluginv1.Release {
 			if !isAudioReleaseExt(ext) {
 				continue
 			}
-			dir := path.Dir(norm)
+			dir := normalizeSlskdDir(path.Dir(norm))
 			key := peer.Username + "\x00" + dir
 			g := byKey[key]
 			if g == nil {
@@ -252,10 +310,13 @@ func slskdResponsesToReleases(raw []byte, limit int) []*pluginv1.Release {
 			qualTag = fmt.Sprintf("%s %d", g.codec, g.maxBitRate)
 		}
 		title := fmt.Sprintf("%s [%s]", folderTitle, qualTag)
-		payloadBytes, _ := json.Marshal(slskdGrabPayload{Username: g.username, Files: g.files})
-		grabURI := "slskd://" + url.PathEscape(g.username) + "?payload=" + base64.RawURLEncoding.EncodeToString(payloadBytes)
+		payload := slskdGrabPayload{Username: g.username, Dir: g.folder, Files: g.files}
+		payloadBytes, _ := json.Marshal(payload)
 		sum := sha256.Sum256(payloadBytes)
 		guid := hex.EncodeToString(sum[:16])
+		p.cacheGrabPayload(guid, payload)
+		// Short deterministic grab handle avoids URL length truncation for multi-disc albums.
+		grabURI := "slskd://grab/" + guid
 
 		cats := []int32{3000}
 		if g.lossless {
@@ -288,6 +349,86 @@ func slskdResponsesToReleases(raw []byte, limit int) []*pluginv1.Release {
 		}.Build())
 	}
 	return out
+}
+
+func (p *plugin) searchTidarrReleases(ctx context.Context, query string, limit int) ([]*pluginv1.Release, error) {
+	p.mu.RLock()
+	base := strings.TrimSuffix(p.cfg.TidarrURL, "/")
+	tok := p.cfg.TidarrToken
+	p.mu.RUnlock()
+	if base == "" {
+		return nil, nil
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/api/search?q="+url.QueryEscape(query), nil)
+	if err != nil {
+		return nil, err
+	}
+	if tok != "" {
+		req.Header.Set("Authorization", "Bearer "+tok)
+	}
+	resp, err := p.httpClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("tidarr search status %d", resp.StatusCode)
+	}
+	var payload struct {
+		Albums struct {
+			Items []struct {
+				ID           any    `json:"id"`
+				Title        string `json:"title"`
+				URL          string `json:"url"`
+				AudioQuality string `json:"audioQuality"`
+				Artist       struct {
+					Name string `json:"name"`
+				} `json:"artist"`
+				NumberOfTracks int `json:"numberOfTracks"`
+			} `json:"items"`
+		} `json:"albums"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 2<<20)).Decode(&payload); err != nil {
+		return nil, err
+	}
+	if limit <= 0 {
+		limit = 25
+	}
+	var out []*pluginv1.Release
+	for _, a := range payload.Albums.Items {
+		if len(out) >= limit {
+			break
+		}
+		target := strings.TrimSpace(a.URL)
+		if target == "" {
+			target = fmt.Sprintf("https://tidal.com/browse/album/%v", a.ID)
+		}
+		qual := strings.TrimSpace(a.AudioQuality)
+		if qual == "" {
+			qual = "LOSSLESS"
+		}
+		title := fmt.Sprintf("%s - %s [FLAC %s]", strings.TrimSpace(a.Artist.Name), strings.TrimSpace(a.Title), qual)
+		guid := fmt.Sprintf("tidarr:%v", a.ID)
+		out = append(out, pluginv1.Release_builder{
+			IndexerId:            proto.String("tidarr"),
+			Guid:                 proto.String(guid),
+			Title:                proto.String(title),
+			DownloadUrl:          proto.String(target),
+			MagnetUrl:            proto.String(target),
+			InfoHash:             proto.String(guid),
+			Protocol:             pluginv1.DownloadProtocol_DOWNLOAD_PROTOCOL_TORRENT.Enum(),
+			Categories:           []int32{3000, 3040},
+			Files:                proto.Int32(int32(max(a.NumberOfTracks, 1))),
+			Seeders:              proto.Int32(10),
+			Peers:                proto.Int32(10),
+			DownloadVolumeFactor: proto.Float64(0),
+			Origin:               proto.String("Tidal"),
+			Source:               proto.String("tidarr"),
+			Container:            proto.String("FLAC"),
+			Codec:                proto.String("FLAC"),
+		}.Build())
+	}
+	return out, nil
 }
 
 func isAudioReleaseExt(ext string) bool {
@@ -384,12 +525,21 @@ func (p *plugin) AddDownload(ctx context.Context, req *pluginv1.AddDownloadReque
 		if target == "" {
 			target = strings.TrimSpace(req.GetTitle())
 		}
-		if _, err := p.queueTidarr(ctx, target); err != nil {
+		raw, err := p.queueTidarr(ctx, target)
+		if err != nil {
 			return nil, connect.Errorf(connect.CodeFailedPrecondition, "tidarr download: %v", err)
 		}
-		sum := sha256.Sum256([]byte(target))
+		var respDoc struct {
+			ID string `json:"id"`
+		}
+		_ = json.Unmarshal(raw, &respDoc)
+		dlID := strings.TrimSpace(respDoc.ID)
+		if dlID == "" {
+			sum := sha256.Sum256([]byte(target))
+			dlID = "tidarr:" + hex.EncodeToString(sum[:8])
+		}
 		return pluginv1.AddDownloadResponse_builder{
-			DownloadId: proto.String("tidarr:" + hex.EncodeToString(sum[:8])),
+			DownloadId: proto.String(dlID),
 		}.Build(), nil
 	default:
 		return nil, connect.Errorf(connect.CodeNotFound, "unknown download client %q", req.GetClientId())
@@ -405,15 +555,27 @@ func (p *plugin) addSlskdDownload(ctx context.Context, req *pluginv1.AddDownload
 		return nil, connect.NewError(connect.CodeFailedPrecondition, "slskd not configured")
 	}
 	var payload slskdGrabPayload
-	if raw := req.GetData(); len(raw) > 0 {
-		if err := json.Unmarshal(raw, &payload); err != nil {
+	switch {
+	case len(req.GetData()) > 0:
+		if err := json.Unmarshal(req.GetData(), &payload); err != nil {
 			return nil, connect.Errorf(connect.CodeInvalidArgument, "invalid slskd payload: %v", err)
 		}
-	} else if u, err := url.Parse(req.GetMagnetUrl()); err == nil && u.Scheme == "slskd" {
-		b64 := u.Query().Get("payload")
-		dec, derr := base64.RawURLEncoding.DecodeString(b64)
-		if derr != nil || json.Unmarshal(dec, &payload) != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, "invalid slskd grab URI")
+	case strings.HasPrefix(req.GetMagnetUrl(), "slskd://grab/"):
+		guid := strings.TrimPrefix(req.GetMagnetUrl(), "slskd://grab/")
+		p.mu.RLock()
+		cached, ok := p.grabPayloads[guid]
+		p.mu.RUnlock()
+		if !ok {
+			return nil, connect.NewError(connect.CodeNotFound, "slskd release payload expired; re-search")
+		}
+		payload = cached
+	default:
+		if u, err := url.Parse(req.GetMagnetUrl()); err == nil && u.Scheme == "slskd" {
+			b64 := u.Query().Get("payload")
+			dec, derr := base64.RawURLEncoding.DecodeString(b64)
+			if derr != nil || json.Unmarshal(dec, &payload) != nil {
+				return nil, connect.NewError(connect.CodeInvalidArgument, "invalid slskd grab URI")
+			}
 		}
 	}
 	if payload.Username == "" || len(payload.Files) == 0 {
@@ -436,28 +598,46 @@ func (p *plugin) addSlskdDownload(ctx context.Context, req *pluginv1.AddDownload
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return nil, connect.Errorf(connect.CodeFailedPrecondition, "slskd enqueue status %d", resp.StatusCode)
 	}
-	dlID := payload.Username + "/" + path.Dir(strings.ReplaceAll(payload.Files[0].Filename, "\\", "/"))
+	dir := payload.Dir
+	if dir == "" {
+		dir = path.Dir(strings.ReplaceAll(payload.Files[0].Filename, "\\", "/"))
+	}
 	return pluginv1.AddDownloadResponse_builder{
-		DownloadId: proto.String(dlID),
+		DownloadId: proto.String(slskdDownloadID(payload.Username, dir)),
 	}.Build(), nil
 }
 
 func (p *plugin) ListDownloads(ctx context.Context, req *pluginv1.ListDownloadsRequest) (*pluginv1.ListDownloadsResponse, error) {
 	wantSlskd := len(req.GetClientIds()) == 0 || slices.Contains(req.GetClientIds(), "slskd")
+	wantTidarr := len(req.GetClientIds()) == 0 || slices.Contains(req.GetClientIds(), "tidarr")
 	p.mu.RLock()
-	base := strings.TrimSuffix(p.cfg.SlskdURL, "/")
-	key := p.cfg.SlskdAPIKey
+	slskdBase := strings.TrimSuffix(p.cfg.SlskdURL, "/")
+	slskdKey := p.cfg.SlskdAPIKey
+	slskdDir := strings.TrimSuffix(strings.ReplaceAll(strings.TrimSpace(p.cfg.SlskdDownloadDir), "\\", "/"), "/")
+	tidarrBase := strings.TrimSuffix(p.cfg.TidarrURL, "/")
+	tidarrTok := p.cfg.TidarrToken
 	p.mu.RUnlock()
 
 	var (
 		downloads []*pluginv1.Download
 		failures  []*pluginv1.DownloadClientFailure
 	)
-	if wantSlskd && base != "" {
-		dls, err := p.listSlskdDownloads(ctx, base, key)
+	if wantSlskd && slskdBase != "" {
+		dls, err := p.listSlskdDownloads(ctx, slskdBase, slskdKey, slskdDir)
 		if err != nil {
 			failures = append(failures, pluginv1.DownloadClientFailure_builder{
 				ClientId: proto.String("slskd"),
+				Message:  proto.String(err.Error()),
+			}.Build())
+		} else {
+			downloads = append(downloads, dls...)
+		}
+	}
+	if wantTidarr && tidarrBase != "" {
+		dls, err := p.listTidarrDownloads(ctx, tidarrBase, tidarrTok)
+		if err != nil {
+			failures = append(failures, pluginv1.DownloadClientFailure_builder{
+				ClientId: proto.String("tidarr"),
 				Message:  proto.String(err.Error()),
 			}.Build())
 		} else {
@@ -485,17 +665,41 @@ func (p *plugin) GetDownload(ctx context.Context, req *pluginv1.GetDownloadReque
 	return nil, connect.NewError(connect.CodeNotFound, "download not found")
 }
 
+// RemoveDownload removes ONLY the specific download identified by
+// req.GetDownloadId(), never clearing unrelated completed transfers.
 func (p *plugin) RemoveDownload(ctx context.Context, req *pluginv1.RemoveDownloadRequest) (*pluginv1.RemoveDownloadResponse, error) {
-	if req.GetClientId() == "slskd" {
+	dlID := strings.TrimSpace(req.GetDownloadId())
+	if dlID == "" {
+		return &pluginv1.RemoveDownloadResponse{}, nil
+	}
+	switch req.GetClientId() {
+	case "slskd":
+		username, targetDir, ok := strings.Cut(dlID, "/")
+		if !ok || username == "" {
+			return &pluginv1.RemoveDownloadResponse{}, nil
+		}
 		p.mu.RLock()
 		base := strings.TrimSuffix(p.cfg.SlskdURL, "/")
 		key := p.cfg.SlskdAPIKey
 		p.mu.RUnlock()
+		if base == "" {
+			return &pluginv1.RemoveDownloadResponse{}, nil
+		}
+		if err := p.removeSlskdDirectoryTransfers(ctx, base, key, username, targetDir); err != nil {
+			return nil, connect.Errorf(connect.CodeUnavailable, "remove slskd download: %v", err)
+		}
+	case "tidarr":
+		p.mu.RLock()
+		base := strings.TrimSuffix(p.cfg.TidarrURL, "/")
+		tok := p.cfg.TidarrToken
+		p.mu.RUnlock()
 		if base != "" {
-			httpReq, err := http.NewRequestWithContext(ctx, http.MethodDelete, base+"/api/v0/transfers/downloads/all/completed", nil)
+			body, _ := json.Marshal(map[string]string{"id": dlID})
+			httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, base+"/api/remove", bytes.NewReader(body))
 			if err == nil {
-				if key != "" {
-					httpReq.Header.Set("X-API-Key", key)
+				httpReq.Header.Set("Content-Type", "application/json")
+				if tok != "" {
+					httpReq.Header.Set("Authorization", "Bearer "+tok)
 				}
 				if resp, derr := p.httpClient.Do(httpReq); derr == nil {
 					_ = resp.Body.Close()
@@ -506,11 +710,67 @@ func (p *plugin) RemoveDownload(ctx context.Context, req *pluginv1.RemoveDownloa
 	return &pluginv1.RemoveDownloadResponse{}, nil
 }
 
+func (p *plugin) removeSlskdDirectoryTransfers(ctx context.Context, base, key, username, targetDir string) error {
+	httpReq, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/api/v0/transfers/downloads/"+url.PathEscape(username), nil)
+	if err != nil {
+		return err
+	}
+	if key != "" {
+		httpReq.Header.Set("X-API-Key", key)
+	}
+	resp, err := p.httpClient.Do(httpReq)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode == http.StatusNotFound {
+		return nil
+	}
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("slskd get user transfers status %d", resp.StatusCode)
+	}
+	var user struct {
+		Directories []struct {
+			Directory string `json:"directory"`
+			Files     []struct {
+				ID string `json:"id"`
+			} `json:"files"`
+		} `json:"directories"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&user); err != nil {
+		return err
+	}
+	wantDir := normalizeSlskdDir(targetDir)
+	for _, dir := range user.Directories {
+		if normalizeSlskdDir(dir.Directory) != wantDir {
+			continue
+		}
+		for _, f := range dir.Files {
+			if f.ID == "" {
+				continue
+			}
+			delURL := fmt.Sprintf("%s/api/v0/transfers/downloads/%s/%s?remove=true",
+				base, url.PathEscape(username), url.PathEscape(f.ID))
+			delReq, derr := http.NewRequestWithContext(ctx, http.MethodDelete, delURL, nil)
+			if derr != nil {
+				continue
+			}
+			if key != "" {
+				delReq.Header.Set("X-API-Key", key)
+			}
+			if delResp, derr := p.httpClient.Do(delReq); derr == nil {
+				_ = delResp.Body.Close()
+			}
+		}
+	}
+	return nil
+}
+
 func (p *plugin) MarkDownloadImported(context.Context, *pluginv1.MarkDownloadImportedRequest) (*pluginv1.MarkDownloadImportedResponse, error) {
 	return &pluginv1.MarkDownloadImportedResponse{}, nil
 }
 
-func (p *plugin) listSlskdDownloads(ctx context.Context, base, key string) ([]*pluginv1.Download, error) {
+func (p *plugin) listSlskdDownloads(ctx context.Context, base, key, localDownloadDir string) ([]*pluginv1.Download, error) {
 	httpReq, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/api/v0/transfers/downloads", nil)
 	if err != nil {
 		return nil, err
@@ -575,20 +835,77 @@ func (p *plugin) listSlskdDownloads(ctx context.Context, base, key string) ([]*p
 			case anyActive:
 				status = pluginv1.DownloadStatus_DOWNLOAD_STATUS_DOWNLOADING
 			}
-			normDir := strings.ReplaceAll(dir.Directory, "\\", "/")
+			normDir := normalizeSlskdDir(dir.Directory)
+			leaf := path.Base(normDir)
+			// slskd stores completed transfers under <slskd_download_dir>/<leaf_folder>
+			// (never at the remote peer's Windows/Unix share path!).
+			outputPath := ""
+			if localDownloadDir != "" && leaf != "" && leaf != "." && leaf != "/" {
+				outputPath = path.Join(localDownloadDir, leaf)
+			}
 			out = append(out, pluginv1.Download_builder{
 				ClientId:      proto.String("slskd"),
-				Id:            proto.String(u.Username + "/" + normDir),
-				Title:         proto.String(path.Base(normDir)),
+				Id:            proto.String(slskdDownloadID(u.Username, normDir)),
+				Title:         proto.String(leaf),
 				Category:      proto.String("music"),
 				TotalSize:     proto.Int64(total),
 				RemainingSize: proto.Int64(rem),
-				OutputPath:    proto.String(normDir),
+				OutputPath:    proto.String(outputPath),
 				Status:        status.Enum(),
 				CanMoveFiles:  proto.Bool(true),
 				CanBeRemoved:  proto.Bool(true),
 			}.Build())
 		}
+	}
+	return out, nil
+}
+
+func (p *plugin) listTidarrDownloads(ctx context.Context, base, tok string) ([]*pluginv1.Download, error) {
+	httpReq, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/api/list", nil)
+	if err != nil {
+		return nil, err
+	}
+	if tok != "" {
+		httpReq.Header.Set("Authorization", "Bearer "+tok)
+	}
+	resp, err := p.httpClient.Do(httpReq)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("tidarr list status %d", resp.StatusCode)
+	}
+	var items []struct {
+		ID         string `json:"id"`
+		Title      string `json:"title"`
+		Status     string `json:"status"`
+		OutputPath string `json:"outputPath"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 2<<20)).Decode(&items); err != nil {
+		return nil, err
+	}
+	var out []*pluginv1.Download
+	for _, it := range items {
+		st := pluginv1.DownloadStatus_DOWNLOAD_STATUS_QUEUED
+		switch strings.ToLower(it.Status) {
+		case "finished", "completed", "done":
+			st = pluginv1.DownloadStatus_DOWNLOAD_STATUS_COMPLETED
+		case "error", "failed":
+			st = pluginv1.DownloadStatus_DOWNLOAD_STATUS_FAILED
+		case "processing", "downloading":
+			st = pluginv1.DownloadStatus_DOWNLOAD_STATUS_DOWNLOADING
+		}
+		out = append(out, pluginv1.Download_builder{
+			ClientId:     proto.String("tidarr"),
+			Id:           proto.String(it.ID),
+			Title:        proto.String(it.Title),
+			Category:     proto.String("music"),
+			OutputPath:   proto.String(it.OutputPath),
+			Status:       st.Enum(),
+			CanMoveFiles: proto.Bool(true),
+			CanBeRemoved: proto.Bool(true),
+		}.Build())
 	}
 	return out, nil
 }

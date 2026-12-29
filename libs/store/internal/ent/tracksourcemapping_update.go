@@ -30,6 +30,20 @@ func (_u *TrackSourceMappingUpdate) Where(ps ...predicate.TrackSourceMapping) *T
 	return _u
 }
 
+// SetUserScope sets the "user_scope" field.
+func (_u *TrackSourceMappingUpdate) SetUserScope(v string) *TrackSourceMappingUpdate {
+	_u.mutation.SetUserScope(v)
+	return _u
+}
+
+// SetNillableUserScope sets the "user_scope" field if the given value is not nil.
+func (_u *TrackSourceMappingUpdate) SetNillableUserScope(v *string) *TrackSourceMappingUpdate {
+	if v != nil {
+		_u.SetUserScope(*v)
+	}
+	return _u
+}
+
 // SetCanonicalKey sets the "canonical_key" field.
 func (_u *TrackSourceMappingUpdate) SetCanonicalKey(v string) *TrackSourceMappingUpdate {
 	_u.mutation.SetCanonicalKey(v)
@@ -308,6 +322,9 @@ func (_u *TrackSourceMappingUpdate) sqlSave(ctx context.Context) (_node int, err
 			}
 		}
 	}
+	if value, ok := _u.mutation.UserScope(); ok {
+		_spec.SetField(tracksourcemapping.FieldUserScope, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.CanonicalKey(); ok {
 		_spec.SetField(tracksourcemapping.FieldCanonicalKey, field.TypeString, value)
 	}
@@ -382,6 +399,20 @@ type TrackSourceMappingUpdateOne struct {
 	hooks     []Hook
 	mutation  *TrackSourceMappingMutation
 	modifiers []func(*sql.UpdateBuilder)
+}
+
+// SetUserScope sets the "user_scope" field.
+func (_u *TrackSourceMappingUpdateOne) SetUserScope(v string) *TrackSourceMappingUpdateOne {
+	_u.mutation.SetUserScope(v)
+	return _u
+}
+
+// SetNillableUserScope sets the "user_scope" field if the given value is not nil.
+func (_u *TrackSourceMappingUpdateOne) SetNillableUserScope(v *string) *TrackSourceMappingUpdateOne {
+	if v != nil {
+		_u.SetUserScope(*v)
+	}
+	return _u
 }
 
 // SetCanonicalKey sets the "canonical_key" field.
@@ -691,6 +722,9 @@ func (_u *TrackSourceMappingUpdateOne) sqlSave(ctx context.Context) (_node *Trac
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UserScope(); ok {
+		_spec.SetField(tracksourcemapping.FieldUserScope, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.CanonicalKey(); ok {
 		_spec.SetField(tracksourcemapping.FieldCanonicalKey, field.TypeString, value)

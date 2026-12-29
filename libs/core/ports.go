@@ -516,12 +516,16 @@ type MixedPlaylistRepository interface {
 }
 
 // TrackSourceMappingRepository persists canonical track <-> streaming platform
-// source bindings, including user-pinned manual overrides.
+// source bindings, including per-user pinned overrides and global mappings.
 type TrackSourceMappingRepository interface {
+	Get(ctx context.Context, id ID) (TrackSourceMapping, error)
 	Upsert(ctx context.Context, m *TrackSourceMapping) error
-	ListByCanonicalKey(ctx context.Context, key string) ([]TrackSourceMapping, error)
-	ListByItemID(ctx context.Context, itemID ID) ([]TrackSourceMapping, error)
-	ListByExternal(ctx context.Context, pluginID, externalID string) ([]TrackSourceMapping, error)
+	// UnpinForPlugin clears pinned=true on other mappings matching the same
+	// scope, plugin, and canonical key or item ID so re-binding replaces old pins.
+	UnpinForPlugin(ctx context.Context, userScope, canonicalKey string, itemID ID, pluginID string) error
+	ListByCanonicalKey(ctx context.Context, key string, userScopes ...string) ([]TrackSourceMapping, error)
+	ListByItemID(ctx context.Context, itemID ID, userScopes ...string) ([]TrackSourceMapping, error)
+	ListByExternal(ctx context.Context, pluginID, externalID string, userScopes ...string) ([]TrackSourceMapping, error)
 	Delete(ctx context.Context, id ID) error
 }
 

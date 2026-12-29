@@ -26,6 +26,8 @@ import (
 	"github.com/mavioai/mavio/libs/plugin/guest/process"
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1/libraryv1connect"
+	musicv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1"
+	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1/musicv1connect"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1/pluginv1connect"
 )
@@ -200,20 +202,70 @@ func (p *plugin) Shutdown(context.Context, *pluginv1.ShutdownRequest) (*pluginv1
 	return &pluginv1.ShutdownResponse{}, nil
 }
 
-// analyzeFile decodes an audio file and computes its normalized acoustic
-// embedding using ONNX MusiCNN when loaded or the log-mel spectral fallback.
-func (p *plugin) analyzeFile(ctx context.Context, audioPath string) ([]float32, string, error) {
+// analyzeFile decodes an audio file (honoring optional CUE start/end offsets)
+// and computes its normalized acoustic embedding using ONNX MusiCNN when loaded
+// or the log-mel spectral fallback.
+func (p *plugin) analyzeFile(ctx context.Context, audioPath string, startSec, durSec float64) ([]float32, string, error) {
 	p.mu.RLock()
 	ff := p.cfg.FFmpegPath
 	sess := p.sess
 	engine := p.engineName
 	p.mu.RUnlock()
 
-	pcm, err := decodeMonoPCM16k(ctx, ff, audioPath)
+	pcm, err := decodeMonoPCM16k(ctx, ff, audioPath, startSec, durSec)
 	if err != nil {
 		return nil, "", err
 	}
 	return p.embedPCM(pcm, sess, engine)
+}
+
+func (p *plugin) hostMusicClient() musicv1connect.MusicLibraryServiceClient {
+	hc := guest.HostClient()
+	if hc == nil || guest.HostURL == "" {
+		return nil
+	}
+	return musicv1connect.NewMusicLibraryServiceClient(guest.ConnectClient(hc, guest.HostURL))
+}
+
+func (p *plugin) pushHostEmbedding(ctx context.Context, itemID, model string, vec []float32) {
+	cli := p.hostMusicClient()
+	if cli == nil || itemID == "" || len(vec) == 0 {
+		return
+	}
+	if _, err := cli.UpsertAudioEmbedding(ctx, musicv1.UpsertAudioEmbeddingRequest_builder{
+		ItemId:    proto.String(itemID),
+		Model:     proto.String(model),
+		Embedding: vec,
+	}.Build()); err != nil {
+		slog.Warn("audio-analysis failed to persist embedding to host store", "item", itemID, "model", model, "err", err)
+	}
+}
+
+func (p *plugin) needsRecompute(itemID string) bool {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	cur, ok := p.embeddings[itemID]
+	if !ok || len(cur.Vector) == 0 {
+		return true
+	}
+	// Recompute whenever the active engine upgraded (e.g. fallback -> musicnn-onnx).
+	return cur.Model != p.engineName
+}
+
+func cueBoundsForSource(src *libraryv1.MediaSource) (startSec, durSec float64) {
+	if src == nil {
+		return 0, 0
+	}
+	if src.GetCueStart() != nil {
+		startSec = src.GetCueStart().AsDuration().Seconds()
+	}
+	if src.GetCueEnd() != nil {
+		endSec := src.GetCueEnd().AsDuration().Seconds()
+		if endSec > startSec {
+			durSec = endSec - startSec
+		}
+	}
+	return startSec, durSec
 }
 
 func (p *plugin) embedPCM(pcm []float32, sess *ortSession, engine string) ([]float32, string, error) {
@@ -247,35 +299,43 @@ func (p *plugin) RunTask(ctx context.Context, req *pluginv1.RunTaskRequest) (*pl
 	}
 	var analyzed int
 	if itemsCli := p.hostItemsClient(); itemsCli != nil {
-		resp, err := itemsCli.ListItems(ctx, libraryv1.ListItemsRequest_builder{
-			Kinds: []libraryv1.ItemKind{libraryv1.ItemKind_ITEM_KIND_TRACK},
-			Limit: proto.Int32(200),
-		}.Build())
-		if err == nil {
+		const pageSize int32 = 200
+		for offset := int32(0); ; offset += pageSize {
+			resp, err := itemsCli.ListItems(ctx, libraryv1.ListItemsRequest_builder{
+				Kinds:  []libraryv1.ItemKind{libraryv1.ItemKind_ITEM_KIND_TRACK},
+				Limit:  proto.Int32(pageSize),
+				Offset: proto.Int32(offset),
+			}.Build())
+			if err != nil || len(resp.GetItems()) == 0 {
+				break
+			}
 			for _, it := range resp.GetItems() {
 				id := it.GetId()
-				p.mu.RLock()
-				_, exists := p.embeddings[id]
-				p.mu.RUnlock()
-				if exists {
+				if !p.needsRecompute(id) {
 					continue
 				}
 				det, derr := itemsCli.GetItem(ctx, libraryv1.GetItemRequest_builder{Id: proto.String(id)}.Build())
 				if derr != nil || len(det.GetMediaSources()) == 0 {
 					continue
 				}
-				fp := det.GetMediaSources()[0].GetPath()
+				src := det.GetMediaSources()[0]
+				fp := src.GetPath()
 				if fp == "" {
 					continue
 				}
-				vec, model, aerr := p.analyzeFile(ctx, fp)
+				startSec, durSec := cueBoundsForSource(src)
+				vec, model, aerr := p.analyzeFile(ctx, fp, startSec, durSec)
 				if aerr != nil {
 					continue
 				}
 				p.mu.Lock()
 				p.embeddings[id] = storedEmbedding{Model: model, Vector: vec}
 				p.mu.Unlock()
+				p.pushHostEmbedding(ctx, id, model, vec)
 				analyzed++
+			}
+			if int32(len(resp.GetItems())) < pageSize {
+				break
 			}
 		}
 	}
@@ -305,14 +365,17 @@ func (p *plugin) Consume(ctx context.Context, req *pluginv1.ConsumeRequest) (*pl
 		if err != nil || det.GetItem().GetKind() != libraryv1.ItemKind_ITEM_KIND_TRACK || len(det.GetMediaSources()) == 0 {
 			continue
 		}
-		fp := det.GetMediaSources()[0].GetPath()
+		src := det.GetMediaSources()[0]
+		fp := src.GetPath()
 		if fp == "" {
 			continue
 		}
-		if vec, model, aerr := p.analyzeFile(ctx, fp); aerr == nil && len(vec) > 0 {
+		startSec, durSec := cueBoundsForSource(src)
+		if vec, model, aerr := p.analyzeFile(ctx, fp, startSec, durSec); aerr == nil && len(vec) > 0 {
 			p.mu.Lock()
 			p.embeddings[ev.GetItemId()] = storedEmbedding{Model: model, Vector: vec}
 			p.mu.Unlock()
+			p.pushHostEmbedding(ctx, ev.GetItemId(), model, vec)
 			updated = true
 		}
 	}
@@ -369,7 +432,7 @@ func (p *plugin) httpHandler() http.Handler {
 			http.Error(w, "item_id and file_path required", http.StatusBadRequest)
 			return
 		}
-		vec, model, err := p.analyzeFile(r.Context(), in.FilePath)
+		vec, model, err := p.analyzeFile(r.Context(), in.FilePath, 0, 0)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusUnprocessableEntity)
 			return
@@ -377,6 +440,7 @@ func (p *plugin) httpHandler() http.Handler {
 		p.mu.Lock()
 		p.embeddings[in.ItemID] = storedEmbedding{Model: model, Vector: vec}
 		p.mu.Unlock()
+		p.pushHostEmbedding(r.Context(), in.ItemID, model, vec)
 		p.saveDiskIndex()
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]any{
@@ -423,7 +487,7 @@ func (p *plugin) httpHandler() http.Handler {
 		}
 		var matches []match
 		for id, entry := range p.embeddings {
-			if id == seedID {
+			if id == seedID || entry.Model != seed.Model || len(entry.Vector) != len(seed.Vector) {
 				continue
 			}
 			matches = append(matches, match{ItemID: id, Similarity: cosineSimilarity(seed.Vector, entry.Vector)})

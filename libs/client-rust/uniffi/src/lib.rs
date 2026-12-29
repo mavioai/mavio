@@ -1487,6 +1487,161 @@ impl Client {
             .await?;
         Ok(JamSessionInfo::from(room))
     }
+
+    /// Polls live state of an active collaborative Music Jam room.
+    pub async fn get_jam_session(&self, server_id: String, code: String) -> Result<JamSessionInfo> {
+        let room = self
+            .call(|c| async move { c.get_jam_session(&server_id, &code).await })
+            .await?;
+        Ok(JamSessionInfo::from(room))
+    }
+
+    /// Leaves an active collaborative Music Jam room.
+    pub async fn leave_jam_session(&self, server_id: String, code: String) -> Result<()> {
+        self.call(|c| async move { c.leave_jam_session(&server_id, &code).await })
+            .await
+    }
+
+    /// Updates synchronized playback state for a Music Jam room.
+    pub async fn update_jam_playback(
+        &self,
+        server_id: String,
+        code: String,
+        current_index: i32,
+        playing: bool,
+        position_ms: i64,
+    ) -> Result<JamSessionInfo> {
+        let room = self
+            .call(|c| async move {
+                c.update_jam_playback(&server_id, &code, current_index, playing, position_ms)
+                    .await
+            })
+            .await?;
+        Ok(JamSessionInfo::from(room))
+    }
+
+    /// Appends a track to a collaborative Music Jam room queue.
+    pub async fn add_jam_queue_track(
+        &self,
+        server_id: String,
+        code: String,
+        track: MusicTrackItem,
+    ) -> Result<JamSessionInfo> {
+        let entry: mavio_core::MusicQueueEntry = track.into();
+        let room = self
+            .call(|c| async move { c.add_jam_queue_track(&server_id, &code, &entry).await })
+            .await?;
+        Ok(JamSessionInfo::from(room))
+    }
+
+    /// Removes a track entry from a collaborative Music Jam room queue.
+    pub async fn remove_jam_queue_track(
+        &self,
+        server_id: String,
+        code: String,
+        entry_id: String,
+    ) -> Result<JamSessionInfo> {
+        let room = self
+            .call(|c| async move { c.remove_jam_queue_track(&server_id, &code, &entry_id).await })
+            .await?;
+        Ok(JamSessionInfo::from(room))
+    }
+
+    /// Loads the user's cross-device mixed music queue from a server.
+    pub async fn load_mixed_play_queue(
+        &self,
+        server_id: String,
+        device_id: String,
+    ) -> Result<MusicQueueSnapshot> {
+        let st = self
+            .call(|c| async move { c.load_mixed_play_queue(&server_id, &device_id).await })
+            .await?;
+        Ok(MusicQueueSnapshot::from(st))
+    }
+
+    /// Persists the user's cross-device mixed music queue to a server.
+    pub async fn save_mixed_play_queue(
+        &self,
+        server_id: String,
+        device_id: String,
+        snapshot: MusicQueueSnapshot,
+        position_ms: i64,
+    ) -> Result<()> {
+        let st: mavio_core::MusicQueueState = snapshot.into();
+        self.call(|c| async move {
+            c.save_mixed_play_queue(&server_id, &device_id, &st, position_ms)
+                .await
+        })
+        .await
+    }
+}
+
+/// Repeat mode of a native music queue.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum MusicRepeat {
+    /// Stop at the end of the queue.
+    Off,
+    /// Loop the entire queue.
+    All,
+    /// Repeat the active track.
+    One,
+}
+
+impl From<mavio_core::MusicRepeatMode> for MusicRepeat {
+    fn from(m: mavio_core::MusicRepeatMode) -> Self {
+        match m {
+            mavio_core::MusicRepeatMode::Off => Self::Off,
+            mavio_core::MusicRepeatMode::All => Self::All,
+            mavio_core::MusicRepeatMode::One => Self::One,
+        }
+    }
+}
+
+impl From<MusicRepeat> for mavio_core::MusicRepeatMode {
+    fn from(m: MusicRepeat) -> Self {
+        match m {
+            MusicRepeat::Off => Self::Off,
+            MusicRepeat::All => Self::All,
+            MusicRepeat::One => Self::One,
+        }
+    }
+}
+
+/// Serializable snapshot of a mixed music queue for cross-device cloud sync.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct MusicQueueSnapshot {
+    /// Ordered mixed tracks.
+    pub entries: Vec<MusicTrackItem>,
+    /// Active track index.
+    pub current_index: u32,
+    /// Shuffle toggle.
+    pub shuffle: bool,
+    /// Repeat mode.
+    pub repeat: MusicRepeat,
+}
+
+impl From<mavio_core::MusicQueueState> for MusicQueueSnapshot {
+    fn from(s: mavio_core::MusicQueueState) -> Self {
+        Self {
+            entries: s.entries.into_iter().map(MusicTrackItem::from).collect(),
+            current_index: s.current_index as u32,
+            shuffle: s.shuffle,
+            repeat: s.repeat.into(),
+        }
+    }
+}
+
+impl From<MusicQueueSnapshot> for mavio_core::MusicQueueState {
+    fn from(s: MusicQueueSnapshot) -> Self {
+        let mut st = mavio_core::MusicQueueState::default();
+        st.set_queue(
+            s.entries.into_iter().map(Into::into).collect(),
+            s.current_index as usize,
+        );
+        st.shuffle = s.shuffle;
+        st.repeat = s.repeat.into();
+        st
+    }
 }
 
 /// A unified local/cloud or online streaming track exposed to Swift/Kotlin apps.
@@ -1623,10 +1778,77 @@ impl MusicQueueController {
         guard.current().cloned().map(Into::into)
     }
 
+    /// Returns a full snapshot of the queue state for cloud persistence.
+    pub fn snapshot(&self) -> MusicQueueSnapshot {
+        let guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        MusicQueueSnapshot::from(guard.clone())
+    }
+
+    /// Restores queue state from a cloud snapshot.
+    pub fn restore(&self, snapshot: MusicQueueSnapshot) {
+        let mut guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        *guard = snapshot.into();
+    }
+
+    /// Appends tracks to the end of the queue.
+    pub fn enqueue(&self, entries: Vec<MusicTrackItem>) {
+        let mut guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        guard.enqueue(entries.into_iter().map(Into::into).collect());
+    }
+
+    /// Inserts tracks immediately after the active track.
+    pub fn insert_next(&self, entries: Vec<MusicTrackItem>) {
+        let mut guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        guard.insert_next(entries.into_iter().map(Into::into).collect());
+    }
+
+    /// Removes the track at `index`.
+    pub fn remove_at(&self, index: u32) {
+        let mut guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        guard.remove_at(index as usize);
+    }
+
+    /// Moves a track from `from_index` to `to_index`.
+    pub fn move_item(&self, from_index: u32, to_index: u32) {
+        let mut guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        guard.move_item(from_index as usize, to_index as usize);
+    }
+
+    /// Clears the entire queue.
+    pub fn clear(&self) {
+        let mut guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        guard.clear();
+    }
+
     /// Advances to the next playable track (auto-skipping unavailable items).
     pub fn advance(&self, natural_end: bool) -> Option<MusicTrackItem> {
         let mut guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
         guard.advance(natural_end).cloned().map(Into::into)
+    }
+
+    /// Steps back to the previous track (rewinding shuffle history when shuffled).
+    pub fn previous(&self, position_ms: i64) -> Option<MusicTrackItem> {
+        let mut guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        guard.previous(position_ms).cloned().map(Into::into)
+    }
+
+    /// Toggles shuffle mode and returns the new state.
+    pub fn set_shuffle(&self, enabled: bool) {
+        let mut guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        guard.shuffle = enabled;
+    }
+
+    /// Sets repeat mode (`Off`, `All`, `One`).
+    pub fn set_repeat(&self, mode: MusicRepeat) {
+        let mut guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        guard.repeat = mode.into();
+    }
+
+    /// Cycles repeat mode (`Off -> All -> One -> Off`) and returns the new mode.
+    pub fn cycle_repeat(&self) -> MusicRepeat {
+        let mut guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        guard.repeat = guard.repeat.next();
+        guard.repeat.into()
     }
 
     /// Returns the next `lookahead` upcoming tracks to pre-cache.

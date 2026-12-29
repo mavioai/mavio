@@ -1563,52 +1563,56 @@ func init() {
 	titlerule.DefaultID = titleruleDescID.Default.(func() core.ID)
 	tracksourcemappingFields := schema.TrackSourceMapping{}.Fields()
 	_ = tracksourcemappingFields
+	// tracksourcemappingDescUserScope is the schema descriptor for user_scope field.
+	tracksourcemappingDescUserScope := tracksourcemappingFields[1].Descriptor()
+	// tracksourcemapping.DefaultUserScope holds the default value on creation for the user_scope field.
+	tracksourcemapping.DefaultUserScope = tracksourcemappingDescUserScope.Default.(string)
 	// tracksourcemappingDescCanonicalKey is the schema descriptor for canonical_key field.
-	tracksourcemappingDescCanonicalKey := tracksourcemappingFields[1].Descriptor()
+	tracksourcemappingDescCanonicalKey := tracksourcemappingFields[2].Descriptor()
 	// tracksourcemapping.DefaultCanonicalKey holds the default value on creation for the canonical_key field.
 	tracksourcemapping.DefaultCanonicalKey = tracksourcemappingDescCanonicalKey.Default.(string)
 	// tracksourcemappingDescIsrc is the schema descriptor for isrc field.
-	tracksourcemappingDescIsrc := tracksourcemappingFields[3].Descriptor()
+	tracksourcemappingDescIsrc := tracksourcemappingFields[4].Descriptor()
 	// tracksourcemapping.DefaultIsrc holds the default value on creation for the isrc field.
 	tracksourcemapping.DefaultIsrc = tracksourcemappingDescIsrc.Default.(string)
 	// tracksourcemappingDescMusicbrainzID is the schema descriptor for musicbrainz_id field.
-	tracksourcemappingDescMusicbrainzID := tracksourcemappingFields[4].Descriptor()
+	tracksourcemappingDescMusicbrainzID := tracksourcemappingFields[5].Descriptor()
 	// tracksourcemapping.DefaultMusicbrainzID holds the default value on creation for the musicbrainz_id field.
 	tracksourcemapping.DefaultMusicbrainzID = tracksourcemappingDescMusicbrainzID.Default.(string)
 	// tracksourcemappingDescExternalIDKey is the schema descriptor for external_id_key field.
-	tracksourcemappingDescExternalIDKey := tracksourcemappingFields[6].Descriptor()
+	tracksourcemappingDescExternalIDKey := tracksourcemappingFields[7].Descriptor()
 	// tracksourcemapping.DefaultExternalIDKey holds the default value on creation for the external_id_key field.
 	tracksourcemapping.DefaultExternalIDKey = tracksourcemappingDescExternalIDKey.Default.(string)
 	// tracksourcemappingDescTitle is the schema descriptor for title field.
-	tracksourcemappingDescTitle := tracksourcemappingFields[8].Descriptor()
+	tracksourcemappingDescTitle := tracksourcemappingFields[9].Descriptor()
 	// tracksourcemapping.DefaultTitle holds the default value on creation for the title field.
 	tracksourcemapping.DefaultTitle = tracksourcemappingDescTitle.Default.(string)
 	// tracksourcemappingDescArtist is the schema descriptor for artist field.
-	tracksourcemappingDescArtist := tracksourcemappingFields[9].Descriptor()
+	tracksourcemappingDescArtist := tracksourcemappingFields[10].Descriptor()
 	// tracksourcemapping.DefaultArtist holds the default value on creation for the artist field.
 	tracksourcemapping.DefaultArtist = tracksourcemappingDescArtist.Default.(string)
 	// tracksourcemappingDescAlbum is the schema descriptor for album field.
-	tracksourcemappingDescAlbum := tracksourcemappingFields[10].Descriptor()
+	tracksourcemappingDescAlbum := tracksourcemappingFields[11].Descriptor()
 	// tracksourcemapping.DefaultAlbum holds the default value on creation for the album field.
 	tracksourcemapping.DefaultAlbum = tracksourcemappingDescAlbum.Default.(string)
 	// tracksourcemappingDescCoverURL is the schema descriptor for cover_url field.
-	tracksourcemappingDescCoverURL := tracksourcemappingFields[11].Descriptor()
+	tracksourcemappingDescCoverURL := tracksourcemappingFields[12].Descriptor()
 	// tracksourcemapping.DefaultCoverURL holds the default value on creation for the cover_url field.
 	tracksourcemapping.DefaultCoverURL = tracksourcemappingDescCoverURL.Default.(string)
 	// tracksourcemappingDescDurationMs is the schema descriptor for duration_ms field.
-	tracksourcemappingDescDurationMs := tracksourcemappingFields[12].Descriptor()
+	tracksourcemappingDescDurationMs := tracksourcemappingFields[13].Descriptor()
 	// tracksourcemapping.DefaultDurationMs holds the default value on creation for the duration_ms field.
 	tracksourcemapping.DefaultDurationMs = tracksourcemappingDescDurationMs.Default.(int64)
 	// tracksourcemappingDescConfidence is the schema descriptor for confidence field.
-	tracksourcemappingDescConfidence := tracksourcemappingFields[13].Descriptor()
+	tracksourcemappingDescConfidence := tracksourcemappingFields[14].Descriptor()
 	// tracksourcemapping.DefaultConfidence holds the default value on creation for the confidence field.
 	tracksourcemapping.DefaultConfidence = tracksourcemappingDescConfidence.Default.(float64)
 	// tracksourcemappingDescPinned is the schema descriptor for pinned field.
-	tracksourcemappingDescPinned := tracksourcemappingFields[14].Descriptor()
+	tracksourcemappingDescPinned := tracksourcemappingFields[15].Descriptor()
 	// tracksourcemapping.DefaultPinned holds the default value on creation for the pinned field.
 	tracksourcemapping.DefaultPinned = tracksourcemappingDescPinned.Default.(bool)
 	// tracksourcemappingDescUpdatedAt is the schema descriptor for updated_at field.
-	tracksourcemappingDescUpdatedAt := tracksourcemappingFields[15].Descriptor()
+	tracksourcemappingDescUpdatedAt := tracksourcemappingFields[16].Descriptor()
 	// tracksourcemapping.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	tracksourcemapping.DefaultUpdatedAt = tracksourcemappingDescUpdatedAt.Default.(func() time.Time)
 	// tracksourcemapping.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

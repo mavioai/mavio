@@ -335,7 +335,7 @@ func Handler(opts Options) (http.Handler, error) {
 		musicDiscover = rpc.NewMusicDiscoverService(opts.MusicPlugins, opts.Store)
 	}
 	musicv1connect.RegisterMusicDiscoverServiceHandler(publicServer, musicDiscover)
-	musicJam := rpc.NewMusicJamService()
+	musicJam := rpc.NewMusicJamService(opts.Store)
 	musicv1connect.RegisterMusicJamServiceHandler(publicServer, musicJam)
 	users := rpc.NewUserService(opts.Store)
 	users.Activity, users.Requests = opts.Activity, requestSettings
