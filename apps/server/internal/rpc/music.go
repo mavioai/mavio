@@ -7,6 +7,7 @@ import (
 	"errors"
 	"math/rand/v2"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -1359,7 +1360,7 @@ func (s *FlowService) rotateFlow(ctx context.Context, u *core.User, fc core.Flow
 					}
 				}
 			case core.FlowSeedArtist:
-				for _, a := range append(it.Artists, it.AlbumArtists...) {
+				for _, a := range slices.Concat(it.Artists, it.AlbumArtists) {
 					if strings.Contains(strings.ToLower(a), seedVal) {
 						match = true
 					}
@@ -2214,15 +2215,42 @@ func (s *MusicStatsService) ImportListeningHistory(ctx context.Context, req *mus
 		}
 	case "csv":
 		r := csv.NewReader(strings.NewReader(string(req.GetPayload())))
+		r.FieldsPerRecord = -1
 		recs, err := r.ReadAll()
 		if err != nil {
 			return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 		}
 		for i, row := range recs {
-			if i == 0 || len(row) < 2 {
+			if len(row) < 2 {
 				continue
 			}
-			parsed = append(parsed, rawPlay{Artist: row[0], Track: row[1], PlayedAt: time.Now().UTC(), Dur: 3 * time.Minute})
+			artist := strings.TrimSpace(row[0])
+			track := strings.TrimSpace(row[1])
+			if i == 0 && (strings.EqualFold(artist, "artist") || strings.EqualFold(track, "track")) {
+				continue
+			}
+			if track == "" {
+				continue
+			}
+			playedAt := time.Now().UTC()
+			if len(row) >= 3 {
+				if t, ok := parseImportTimestamp(row[2]); ok {
+					playedAt = t
+				}
+			}
+			dur := 3 * time.Minute
+			if len(row) >= 4 {
+				if rawMS := strings.TrimSpace(row[3]); rawMS != "" {
+					if ms, perr := strconv.ParseInt(rawMS, 10, 64); perr == nil && ms >= 0 {
+						// Mirror Spotify JSON import behavior: ignore accidental <30s skips.
+						if ms < 30_000 {
+							continue
+						}
+						dur = time.Duration(ms) * time.Millisecond
+					}
+				}
+			}
+			parsed = append(parsed, rawPlay{Artist: artist, Track: track, PlayedAt: playedAt, Dur: dur})
 		}
 	default:
 		return nil, connect.Errorf(connect.CodeInvalidArgument, "unsupported format %q", req.GetFormat())
@@ -2284,6 +2312,31 @@ func (s *MusicStatsService) ImportListeningHistory(ctx context.Context, req *mus
 		ImportedCount:  proto.Int32(int32(imported)),
 		UnmatchedCount: proto.Int32(int32(unmatched)),
 	}.Build(), nil
+}
+
+func parseImportTimestamp(raw string) (time.Time, bool) {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return time.Time{}, false
+	}
+	if n, err := strconv.ParseInt(s, 10, 64); err == nil && n > 0 {
+		if n > 1e12 {
+			return time.UnixMilli(n).UTC(), true
+		}
+		return time.Unix(n, 0).UTC(), true
+	}
+	for _, layout := range []string{
+		time.RFC3339,
+		"2006-01-02 15:04:05",
+		"2006-01-02 15:04",
+		"2006-01-02T15:04:05",
+		"2006-01-02",
+	} {
+		if t, err := time.Parse(layout, s); err == nil {
+			return t.UTC(), true
+		}
+	}
+	return time.Time{}, false
 }
 
 func batchLoadAccessibleItems(ctx context.Context, st core.Store, u *core.User, ids []core.ID) map[core.ID]core.Item {

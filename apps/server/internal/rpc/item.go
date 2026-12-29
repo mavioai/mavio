@@ -8,7 +8,6 @@ import (
 	"io"
 	"path"
 	"slices"
-	"strings"
 	"time"
 
 	"connectrpc.com/connect/v2"
@@ -312,7 +311,7 @@ func (s *ItemService) lyricFile(ctx context.Context, lib *core.Library, media st
 		return "", "", false
 	}
 	defer st.Close()
-	stem := strings.TrimSuffix(rel, path.Ext(rel))
+	stem := library.LyricStem(rel)
 	for _, ext := range metadata.LyricExtensions {
 		f, err := st.Open(ctx, stem+ext)
 		if err != nil {

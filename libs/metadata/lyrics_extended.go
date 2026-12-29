@@ -336,6 +336,10 @@ func ParseYRC(content string) (*Lyrics, bool) {
 		if raw == "" || strings.HasPrefix(raw, "{") {
 			continue
 		}
+		if m := idTag.FindStringSubmatch(raw); m != nil {
+			out.Metadata.set(strings.ToLower(m[1]), strings.TrimSpace(m[2]))
+			continue
+		}
 		m := yrcLineRe.FindStringSubmatch(raw)
 		if m == nil {
 			continue
@@ -395,6 +399,7 @@ func ParseYRC(content string) (*Lyrics, bool) {
 		return nil, false
 	}
 	out.Metadata.Synced = true
+	applyOffsetAndSortLyrics(&out)
 	return &out, true
 }
 
@@ -510,7 +515,52 @@ func ParseQRC(content string) (*Lyrics, bool) {
 		return nil, false
 	}
 	out.Metadata.Synced = true
+	applyOffsetAndSortLyrics(&out)
 	return &out, true
+}
+
+// applyOffsetAndSortLyrics shifts all line and word-cue timestamps by
+// out.Metadata.Offset (clamped at 0) and stably orders lines by Start time.
+func applyOffsetAndSortLyrics(out *Lyrics) {
+	if out == nil || len(out.Lines) == 0 {
+		return
+	}
+	if offset := out.Metadata.Offset; offset != 0 {
+		shift := func(d time.Duration) time.Duration { return max(0, d+offset) }
+		for i := range out.Lines {
+			if out.Lines[i].Start != nil {
+				s := shift(*out.Lines[i].Start)
+				out.Lines[i].Start = &s
+			}
+			if out.Lines[i].End != nil {
+				e := shift(*out.Lines[i].End)
+				out.Lines[i].End = &e
+			}
+			for j := range out.Lines[i].Cues {
+				out.Lines[i].Cues[j].Start = shift(out.Lines[i].Cues[j].Start)
+				if out.Lines[i].Cues[j].End != nil {
+					e := shift(*out.Lines[i].Cues[j].End)
+					out.Lines[i].Cues[j].End = &e
+				}
+			}
+		}
+	}
+	slices.SortStableFunc(out.Lines, func(a, b LyricLine) int {
+		switch {
+		case a.Start == nil && b.Start == nil:
+			return 0
+		case a.Start == nil:
+			return 1
+		case b.Start == nil:
+			return -1
+		case *a.Start < *b.Start:
+			return -1
+		case *a.Start > *b.Start:
+			return 1
+		default:
+			return 0
+		}
+	})
 }
 
 // MergeLyricTranslations attaches line-synced translation and romanization

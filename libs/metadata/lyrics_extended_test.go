@@ -86,3 +86,41 @@ func TestParseQRC(t *testing.T) {
 		t.Errorf("qrc line1 = %+v", l.Lines[1])
 	}
 }
+
+func TestBilingualLRCMergeAndOffsetYRCQRC(t *testing.T) {
+	// Same-timestamp translation line in bilingual .lrc merges into primary line's Translation.
+	lrc := "[00:01.00]<00:01.00>Hello <00:01.50>world\n[00:01.00]你好世界\n[00:04.00]Next\n"
+	parsed, ok := ParseLyrics("bilingual.lrc", lrc)
+	if !ok {
+		t.Fatal("ParseLyrics(bilingual.lrc) = false")
+	}
+	if len(parsed.Lines) != 2 {
+		t.Fatalf("got %d lines, want 2 (bilingual merged): %+v", len(parsed.Lines), parsed.Lines)
+	}
+	if parsed.Lines[0].Text != "Hello world" || parsed.Lines[0].Translation != "你好世界" || len(parsed.Lines[0].Cues) != 2 {
+		t.Fatalf("line0 = %+v, want merged translation preserving cues", parsed.Lines[0])
+	}
+
+	// QRC [offset:500] shifts line and word cue timestamps earlier by 500ms (LRC convention) and sorts lines.
+	qrc := "[offset:500]\n[3000,1000]Second(3000,1000)\n[1000,1000]First(1000,1000)\n"
+	ql, ok := ParseQRC(qrc)
+	if !ok || len(ql.Lines) != 2 {
+		t.Fatalf("ParseQRC(offset) = %v, %+v", ok, ql)
+	}
+	if ql.Lines[0].Text != "First" || *ql.Lines[0].Start != 500*time.Millisecond || ql.Lines[0].Cues[0].Start != 500*time.Millisecond {
+		t.Fatalf("qrc shifted line0 = %+v, want First @ 500ms", ql.Lines[0])
+	}
+
+	// YRC [offset:500] shifts timestamps earlier by 500ms and clamps at 0.
+	yrc := "[offset:500]\n[300,1000](300,500,0)Hi\n[2000,1000](2000,500,0)There\n"
+	yl, ok := ParseYRC(yrc)
+	if !ok || len(yl.Lines) != 2 {
+		t.Fatalf("ParseYRC(offset) = %v, %+v", ok, yl)
+	}
+	if *yl.Lines[0].Start != 0 || yl.Lines[0].Cues[0].Start != 0 {
+		t.Fatalf("yrc clamped line0 = %+v, want 0ms", yl.Lines[0])
+	}
+	if *yl.Lines[1].Start != 1500*time.Millisecond || yl.Lines[1].Cues[0].Start != 1500*time.Millisecond {
+		t.Fatalf("yrc shifted line1 = %+v, want 1500ms", yl.Lines[1])
+	}
+}

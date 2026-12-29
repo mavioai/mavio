@@ -95,6 +95,93 @@ func TestMusicManagerPreviewApplyUndo(t *testing.T) {
 	}
 }
 
+func TestMusicManagerCaseOnlyRenameAndDuplicateTracklessSafety(t *testing.T) {
+	ctx := t.Context()
+	root := filepath.ToSlash(t.TempDir())
+
+	// 1. Case-only path rename (critical on case-insensitive macOS APFS / Windows NTFS).
+	lowerRel := "jay chou/fantasy (2001)/01 - love.flac"
+	lowerFull := filepath.FromSlash(root + "/" + lowerRel)
+	if err := os.MkdirAll(filepath.Dir(lowerFull), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(lowerFull, minimalTestFLAC(), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lrcFull := filepath.FromSlash(root + "/jay chou/fantasy (2001)/01 - love.lrc")
+	if err := os.WriteFile(lrcFull, []byte("[00:01.00]Hello\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	// 2. Two trackless tracks with identical sanitized title/artist/album must NOT overwrite each other.
+	dup1Rel := "unsorted/a.flac"
+	dup2Rel := "unsorted/b.flac"
+	if err := os.MkdirAll(filepath.FromSlash(root+"/unsorted"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.FromSlash(root+"/"+dup1Rel), minimalTestFLAC(), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.FromSlash(root+"/"+dup2Rel), minimalTestFLAC(), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	ms := newMemStore()
+	lib := core.Library{ID: core.NewID(), Name: "Music", Kind: core.LibraryMusic, Paths: []string{root}}
+	if err := ms.Libraries().Create(ctx, &lib); err != nil {
+		t.Fatal(err)
+	}
+	tn := 1
+	caseItem := core.Item{
+		ID: core.NewID(), LibraryID: lib.ID, Kind: core.KindTrack,
+		Name: "Love", Album: "Fantasy", Artists: []string{"Jay Chou"}, AlbumArtists: []string{"Jay Chou"},
+		IndexNumber: &tn, ProductionYear: 2001, Path: root + "/" + lowerRel, DateAdded: time.Now(),
+	}
+	dup1 := core.Item{
+		ID: core.NewID(), LibraryID: lib.ID, Kind: core.KindTrack,
+		Name: "Bonus", Album: "Extras", Artists: []string{"Artist"}, AlbumArtists: []string{"Artist"},
+		Path: root + "/" + dup1Rel, DateAdded: time.Now(),
+	}
+	dup2 := core.Item{
+		ID: core.NewID(), LibraryID: lib.ID, Kind: core.KindTrack,
+		Name: "Bonus", Album: "Extras", Artists: []string{"Artist"}, AlbumArtists: []string{"Artist"},
+		Path: root + "/" + dup2Rel, DateAdded: time.Now(),
+	}
+	for _, it := range []core.Item{caseItem, dup1, dup2} {
+		if err := ms.Items().Upsert(ctx, it); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	mgr := NewMusicManager(ms)
+	plan, err := mgr.Preview(ctx, []core.ID{caseItem.ID, dup1.ID, dup2.ID}, false, true)
+	if err != nil {
+		t.Fatalf("Preview: %v", err)
+	}
+	if len(plan.Diffs) != 3 {
+		t.Fatalf("expected 3 diffs, got %d", len(plan.Diffs))
+	}
+	if plan.Diffs[1].NewPath == plan.Diffs[2].NewPath {
+		t.Fatalf("duplicate trackless items collided on %q", plan.Diffs[1].NewPath)
+	}
+
+	undoID, updated, err := mgr.Apply(ctx, plan.ID)
+	if err != nil || updated != 3 {
+		t.Fatalf("Apply = undo=%q updated=%d err=%v", undoID, updated, err)
+	}
+	for _, d := range plan.Diffs {
+		if _, err := os.Stat(filepath.FromSlash(d.NewPath)); err != nil {
+			t.Fatalf("organized file missing (self-deleted!): %q: %v", d.NewPath, err)
+		}
+	}
+	if _, err := mgr.Undo(ctx, undoID); err != nil {
+		t.Fatalf("Undo: %v", err)
+	}
+	if _, err := os.Stat(lowerFull); err != nil {
+		t.Fatalf("case-only undo deleted file %q: %v", lowerFull, err)
+	}
+}
+
 func TestExpandCueSheet(t *testing.T) {
 	cue := []byte(`PERFORMER "周杰伦"
 TITLE "叶惠美"

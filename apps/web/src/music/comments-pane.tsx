@@ -403,7 +403,7 @@ export function MusicCommentsPane({
     const nextLiked = !currentLiked;
     setLikedOverrides((prev) => ({ ...prev, [cm.id]: nextLiked }));
     likeComment.mutate(
-      { pluginId, trackId, commentId: cm.id, like: nextLiked },
+      { pluginId: effectivePluginId, trackId: effectiveTrackId, commentId: cm.id, like: nextLiked },
       {
         onError: (err) => {
           setLikedOverrides((prev) => ({ ...prev, [cm.id]: currentLiked }));
@@ -423,7 +423,7 @@ export function MusicCommentsPane({
     if (!text || postComment.isPending) return;
     setFeedbackErr(null);
     postComment.mutate(
-      { pluginId, trackId, text },
+      { pluginId: effectivePluginId, trackId: effectiveTrackId, text },
       {
         onSuccess: (resp) => {
           setCommentText("");

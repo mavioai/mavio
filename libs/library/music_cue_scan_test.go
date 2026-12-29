@@ -156,3 +156,65 @@ FILE "album.wav" WAVE
 		t.Fatalf("CUE title edit wiped scraped metadata: %+v", gotEdited)
 	}
 }
+
+func TestLyricStemAndArtistDirWithLooseTrack(t *testing.T) {
+	if got, want := LyricStem("Artist/Album/CDImage.flac#track=02"), "Artist/Album/CDImage.track02"; got != want {
+		t.Fatalf("LyricStem(cue) = %q, want %q", got, want)
+	}
+	if got, want := LyricStem("Artist/Album/01 - Song.flac"), "Artist/Album/01 - Song"; got != want {
+		t.Fatalf("LyricStem(plain) = %q, want %q", got, want)
+	}
+
+	// Artist root containing both child album folders and a stray loose audio file
+	// must resolve as KindMusicArtist so child albums keep their artist container.
+	ctx := t.Context()
+	rootDir := t.TempDir()
+	artistDir := filepath.Join(rootDir, "Jay Chou")
+	albumDir := filepath.Join(artistDir, "Fantasy (2001)")
+	if err := os.MkdirAll(albumDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(artistDir, "stray-single.flac"), []byte("flac"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(albumDir, "01 - Love.flac"), []byte("flac"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	st := newMemStore()
+	lib := core.Library{
+		ID:    core.NewID(),
+		Name:  "Music",
+		Kind:  core.LibraryMusic,
+		Paths: []string{filepath.ToSlash(rootDir)},
+	}
+	if err := st.Libraries().Create(ctx, &lib); err != nil {
+		t.Fatal(err)
+	}
+	sc := &Scanner{Store: st, Resolver: NewResolver()}
+	if _, err := sc.Scan(ctx, lib); err != nil {
+		t.Fatalf("Scan: %v", err)
+	}
+	page, err := st.Items().Query(ctx, core.ItemQuery{
+		LibraryIDs: []core.ID{lib.ID},
+		Limit:      50,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var artistID, albumParent core.ID
+	for _, it := range page.Items {
+		if it.Kind == core.KindMusicArtist && it.Name == "Jay Chou" {
+			artistID = it.ID
+		}
+		if it.Kind == core.KindMusicAlbum && it.Name == "Fantasy" {
+			albumParent = it.ParentID
+		}
+	}
+	if artistID.IsZero() {
+		t.Fatalf("expected Jay Chou to resolve as KindMusicArtist, got items: %+v", page.Items)
+	}
+	if albumParent != artistID {
+		t.Fatalf("album parent = %s, want artistID %s", albumParent, artistID)
+	}
+}

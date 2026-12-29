@@ -109,3 +109,64 @@ func TestNavidromeNSPImportAndEvaluate(t *testing.T) {
 		t.Fatalf("EvaluateSmartRules = %v, want [t1, t2]", got)
 	}
 }
+
+func TestScoreCandidateTradSimpMultiArtistAndCanonicalKey(t *testing.T) {
+	prof := DefaultProfiles()[0]
+	// Traditional Cantonese/Mandarin query matches Simplified Chinese candidate.
+	want := TrackIdentity{Artist: "陳奕迅", Title: "浮誇", DurationSec: 283}
+	got := ScoreCandidate(want, MusicCandidate{
+		Title:       "浮夸 (Live)",
+		Artist:      "陈奕迅 / 合唱团",
+		DurationSec: 283,
+	}, prof)
+	if got.Rejected || got.ReviewHold {
+		t.Fatalf("expected traditional/simplified multi-artist match to pass, got %+v", got)
+	}
+
+	// CanonicalTrackKey distinguishes 2m30s vs 12m30s and preserves 5s buckets.
+	k1 := CanonicalTrackKey(TrackIdentity{Artist: "Jay Chou", Title: "Test", DurationSec: 150})
+	k2 := CanonicalTrackKey(TrackIdentity{Artist: "Jay Chou", Title: "Test", DurationSec: 750})
+	k3 := CanonicalTrackKey(TrackIdentity{Artist: "Jay Chou", Title: "Test", DurationSec: 155})
+	if k1 == k2 {
+		t.Fatalf("CanonicalTrackKey collided across 10-minute boundary: %q == %q", k1, k2)
+	}
+	if k1 == k3 {
+		t.Fatalf("CanonicalTrackKey degraded 5s bucket: %q == %q", k1, k3)
+	}
+}
+
+func TestSmartPlaylistCamelCaseAndSorting(t *testing.T) {
+	now := time.Now()
+	artists1 := make([]string, 1, 4)
+	artists1[0] = "Zed"
+	tNew := SmartTrackFact{
+		Item:      core.Item{ID: core.NewID(), Name: "Newer", Artists: artists1, AlbumArtists: []string{"AlbumArt"}, DateAdded: now.Add(-24 * time.Hour), Runtime: 180 * time.Second},
+		PlayCount: 12,
+	}
+	tOld := SmartTrackFact{
+		Item:      core.Item{ID: core.NewID(), Name: "Older", Artists: []string{"Alpha"}, DateAdded: now.Add(-240 * time.Hour), Runtime: 300 * time.Second},
+		PlayCount: 5,
+	}
+
+	// Web builder emits camelCase "playCount"; EvaluateSmartRules must normalize it.
+	group := core.SmartRuleGroup{
+		Match:  "all",
+		Rules:  []core.SmartRule{{Field: "playCount", Operator: "gte", Value: "5"}},
+		SortBy: "date_added_days",
+		Order:  "asc",
+	}
+	got := EvaluateSmartRules(group, []SmartTrackFact{tOld, tNew}, now)
+	if len(got) != 2 || got[0] != tNew.Item.ID || got[1] != tOld.Item.ID {
+		t.Fatalf("date_added_days asc = %v, want [tNew (1d), tOld (10d)]", got)
+	}
+	if len(artists1) != 1 || artists1[0] != "Zed" {
+		t.Fatalf("EvaluateSmartRules mutated caller's Artists slice backing array")
+	}
+
+	// Artist sort ascending puts Alpha before Zed.
+	group.SortBy = "artist"
+	got = EvaluateSmartRules(group, []SmartTrackFact{tNew, tOld}, now)
+	if len(got) != 2 || got[0] != tOld.Item.ID || got[1] != tNew.Item.ID {
+		t.Fatalf("artist asc = %v, want [Alpha, Zed]", got)
+	}
+}

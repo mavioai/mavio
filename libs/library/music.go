@@ -37,6 +37,30 @@ func (r *Resolver) resolveMusic(scope Scope, dir string, entries []Entry, l List
 		descend(InFolder)
 		return res, nil
 	}
+	// If a top-level folder (not inside an artist yet) has album subfolders
+	// alongside stray loose tracks (and no disc subfolders), keep it as an
+	// Artist container so child albums keep their Artist parent.
+	if scope.Parent == InFolder && l != nil && len(discs) == 0 && len(others) > 0 {
+		for _, d := range others {
+			sub, err := l.List(d.Path)
+			if err != nil {
+				return res, err
+			}
+			subFiles, subDirs := split(sub)
+			hasDiscs := false
+			for _, s := range subDirs {
+				_, isDisc := naming.ParseDiscNumber(s.Name())
+				hasDiscs = hasDiscs || r.Parser.IsMultiPartAlbum(s.Path) || isDisc
+			}
+			if len(r.tracks(subFiles)) > 0 || hasDiscs {
+				artist := Node{Kind: core.KindMusicArtist, Path: dir, Name: path.Base(dir)}
+				res.Item = &artist
+				res.Items = tracks
+				descend(InMusicArtist)
+				return res, nil
+			}
+		}
+	}
 	if len(tracks) > 0 || len(discs) > 0 {
 		folderInfo := naming.ParseMusicAlbumFolder(path.Base(dir))
 		albumName := folderInfo.Name
@@ -67,26 +91,6 @@ func (r *Resolver) resolveMusic(scope Scope, dir string, entries []Entry, l List
 		}
 		descend(InFolder)
 		return res, nil
-	}
-	if scope.Parent == InFolder && l != nil {
-		for _, d := range others {
-			sub, err := l.List(d.Path)
-			if err != nil {
-				return res, err
-			}
-			subFiles, subDirs := split(sub)
-			hasDiscs := false
-			for _, s := range subDirs {
-				_, isDisc := naming.ParseDiscNumber(s.Name())
-				hasDiscs = hasDiscs || r.Parser.IsMultiPartAlbum(s.Path) || isDisc
-			}
-			if len(r.tracks(subFiles)) > 0 || hasDiscs {
-				artist := Node{Kind: core.KindMusicArtist, Path: dir, Name: path.Base(dir)}
-				res.Item = &artist
-				descend(InMusicArtist)
-				return res, nil
-			}
-		}
 	}
 	descend(InFolder)
 	return res, nil

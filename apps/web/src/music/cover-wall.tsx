@@ -38,8 +38,8 @@ export function CoverWallPane({
   } = useMusicPlayer();
   const isOnline = isOnlineTrackId(current?.id);
   const meta = isOnline && current ? onlineMeta[current.id] : undefined;
-  const liked = meta?.liked ?? meta?.track.liked ?? false;
-  const canLike = isOnline && !!platformOf(meta?.track.pluginId)?.supportsLikeTrack;
+  const liked = isOnline ? (meta?.liked ?? meta?.track.liked ?? false) : Boolean(current?.userData?.favorite);
+  const canLike = !!current && (isOnline ? !!platformOf(meta?.track.pluginId)?.supportsLikeTrack : true);
   const q = useLyrics(server!, current?.id ?? "", !!server && !!current && !isOnline);
   const mp = usePrefs().music;
   const lyricsData = isOnline && current ? onlineMeta[current.id]?.lyrics : q.data;

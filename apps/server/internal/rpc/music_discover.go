@@ -20,6 +20,7 @@ import (
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/apps/server/internal/music"
 	acmusic "github.com/mavioai/mavio/libs/acquire/music"
 	"github.com/mavioai/mavio/libs/core"
@@ -886,6 +887,7 @@ func (s *MusicDiscoverService) GetOnlineUserLibrary(ctx context.Context, req *mu
 		out.RecentTracks = append(out.RecentTracks, c.recent...)
 	}
 	s.annotateLocalMatches(ctx, out.LikedTracks)
+	s.annotateLocalMatches(ctx, out.RecentTracks)
 	return out.Build(), nil
 }
 
@@ -1468,7 +1470,11 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 			BitrateKbps:    stream.bitrateKbps,
 			MinCommitBytes: minCommitBytes,
 		}
+		callerPrincipal, hasCaller := auth.FromContext(ctx)
 		refreshFn := func(rctx context.Context) (string, map[string]string, bool) {
+			if hasCaller {
+				rctx = auth.WithPrincipal(rctx, callerPrincipal)
+			}
 			u, _, _, _, hdrs, _, _ := s.resolveStreamURL(rctx, pluginID, extKey, extID, title, artist, quality, durationMs, allowRescue, true)
 			if u == "" {
 				return "", nil, false
@@ -1588,10 +1594,20 @@ func (s *MusicDiscoverService) resolveStreamURL(
 				}.Build())
 				cancel()
 				if err == nil && len(sr.GetTitles()) > 0 {
-					best := sr.GetTitles()[0]
-					if len(best.GetExternalIds()) > 0 {
+					var bestTitle *pluginv1.DiscoveredTitle
+					bestScore := 0
+					for _, dt := range sr.GetTitles() {
+						if len(dt.GetExternalIds()) == 0 {
+							continue
+						}
+						if sc := music.ScoreTrackMatch(dt.GetName(), "", 0, false, title, artist, durationMs); sc >= 40 && sc > bestScore {
+							bestScore = sc
+							bestTitle = dt
+						}
+					}
+					if bestTitle != nil {
 						mu.Lock()
-						cands = append(cands, rescueCand{pl: pl, title: best.GetName(), extIDs: best.GetExternalIds(), score: 10})
+						cands = append(cands, rescueCand{pl: pl, title: bestTitle.GetName(), extIDs: bestTitle.GetExternalIds(), score: bestScore})
 						mu.Unlock()
 					}
 				}
@@ -1874,7 +1890,7 @@ func pickBestPlatformTrackScored(tracks []*pluginv1.MusicTrack, wantTitle, wantA
 			ReleaseName: strings.TrimSpace(tr.GetTitle() + " " + tr.GetQualityHint()),
 			DurationSec: int(tr.GetDurationMs() / 1000),
 		}, profile)
-		if acq.Rejected {
+		if acq.Rejected || acq.ReviewHold {
 			continue
 		}
 		score := music.ScoreTrackMatch(
@@ -1886,10 +1902,10 @@ func pickBestPlatformTrackScored(tracks []*pluginv1.MusicTrack, wantTitle, wantA
 			best = tr
 		}
 	}
-	if best != nil {
+	if best != nil && bestScore >= 30 {
 		return best, bestScore
 	}
-	return tracks[0], 0
+	return nil, -1
 }
 
 func callMediaSources(ctx context.Context, pl MusicDiscoverPlugin, name string, extIDs map[string]string) (string, string) {
@@ -2545,7 +2561,7 @@ func (s *MusicDiscoverService) registerBufferGrant(
 		if activeTok := s.activeUserGrant[userKey]; activeTok != "" {
 			activeBuf = s.grants[activeTok].buffer
 		}
-		if buf != nil && buf != activeBuf && !buf.IsDone() {
+		if buf != nil && buf != activeBuf && !buf.IsDone() && !s.bufferReferencedByOtherUserLocked(buf, userKey) {
 			toCancel = append(toCancel, buf)
 		}
 	} else if isPrefetch {
@@ -2554,7 +2570,8 @@ func (s *MusicDiscoverService) registerBufferGrant(
 			activeBuf = s.grants[activeTok].buffer
 		}
 		if prevTok := s.prefetchUserGrant[userKey]; prevTok != "" {
-			if prev, ok := s.grants[prevTok]; ok && prev.buffer != nil && prev.buffer != buf && prev.buffer != activeBuf && !prev.buffer.IsDone() {
+			if prev, ok := s.grants[prevTok]; ok && prev.buffer != nil && prev.buffer != buf && prev.buffer != activeBuf && !prev.buffer.IsDone() &&
+				!s.bufferReferencedByOtherUserLocked(prev.buffer, userKey) {
 				toCancel = append(toCancel, prev.buffer)
 			}
 		}
@@ -2562,12 +2579,14 @@ func (s *MusicDiscoverService) registerBufferGrant(
 		s.prefetchUserSeq[userKey] = reqSeq
 	} else {
 		if prevTok := s.activeUserGrant[userKey]; prevTok != "" {
-			if prev, ok := s.grants[prevTok]; ok && prev.buffer != nil && prev.buffer != buf && !prev.buffer.IsDone() {
+			if prev, ok := s.grants[prevTok]; ok && prev.buffer != nil && prev.buffer != buf && !prev.buffer.IsDone() &&
+				!s.bufferReferencedByOtherUserLocked(prev.buffer, userKey) {
 				toCancel = append(toCancel, prev.buffer)
 			}
 		}
 		if prefTok := s.prefetchUserGrant[userKey]; prefTok != "" {
-			if pref, ok := s.grants[prefTok]; ok && pref.buffer != nil && pref.buffer != buf && !pref.buffer.IsDone() {
+			if pref, ok := s.grants[prefTok]; ok && pref.buffer != nil && pref.buffer != buf && !pref.buffer.IsDone() &&
+				!s.bufferReferencedByOtherUserLocked(pref.buffer, userKey) {
 				toCancel = append(toCancel, pref.buffer)
 			}
 			delete(s.prefetchUserGrant, userKey)
@@ -2598,6 +2617,32 @@ func (s *MusicDiscoverService) registerBufferGrant(
 	return token
 }
 
+// bufferReferencedByOtherUserLocked reports whether any other user/session
+// currently holds an active or prefetch grant referencing buf.
+// Caller must hold s.mu.
+func (s *MusicDiscoverService) bufferReferencedByOtherUserLocked(buf *musicStreamBuffer, excludeUserKey string) bool {
+	if buf == nil {
+		return false
+	}
+	for uk, tok := range s.activeUserGrant {
+		if uk == excludeUserKey {
+			continue
+		}
+		if g, ok := s.grants[tok]; ok && g.buffer == buf {
+			return true
+		}
+	}
+	for uk, tok := range s.prefetchUserGrant {
+		if uk == excludeUserKey {
+			continue
+		}
+		if g, ok := s.grants[tok]; ok && g.buffer == buf {
+			return true
+		}
+	}
+	return false
+}
+
 // promoteGrantIfPrefetch promotes a prefetched stream token to the user's
 // active track as soon as the player begins streaming it (e.g. when the client
 // consumed its cached prefetch response without another ResolveOnlineTrack RPC),
@@ -2608,7 +2653,8 @@ func (s *MusicDiscoverService) promoteGrantIfPrefetch(token string) {
 	g, ok := s.grants[token]
 	if ok && g.userKey != "" && s.prefetchUserGrant[g.userKey] == token {
 		if prevTok := s.activeUserGrant[g.userKey]; prevTok != "" && prevTok != token {
-			if prev, pok := s.grants[prevTok]; pok && prev.buffer != nil && prev.buffer != g.buffer && !prev.buffer.IsDone() {
+			if prev, pok := s.grants[prevTok]; pok && prev.buffer != nil && prev.buffer != g.buffer && !prev.buffer.IsDone() &&
+				!s.bufferReferencedByOtherUserLocked(prev.buffer, g.userKey) {
 				toCancel = prev.buffer
 			}
 		}

@@ -97,6 +97,7 @@ func (m *MusicManager) Preview(ctx context.Context, itemIDs []core.ID, writeTags
 		CreatedAt:     time.Now().UTC(),
 	}
 	libsCache := map[core.ID]core.Library{}
+	usedTargets := map[string]bool{}
 
 	for _, id := range itemIDs {
 		it, err := m.Store.Items().Get(ctx, id)
@@ -140,10 +141,15 @@ func (m *MusicManager) Preview(ctx context.Context, itemIDs []core.ID, writeTags
 		if organizeFiles {
 			newRel := organizedMusicRelPath(it, path.Ext(rel))
 			if newRel != "" && newRel != rel {
-				diff.newRel = newRel
-				diff.NewPath = path.Join(root, newRel)
+				newRel = m.dedupeTargetRel(ctx, root, rel, newRel, usedTargets)
+				if newRel != rel {
+					diff.newRel = newRel
+					diff.NewPath = path.Join(root, newRel)
+				}
 			}
 		}
+		targetKey := strings.ToLower(root + "|" + cmpOrString(diff.newRel, rel))
+		usedTargets[targetKey] = true
 		if len(diff.TagDiffs) > 0 || diff.NewPath != "" {
 			plan.Diffs = append(plan.Diffs, diff)
 		}
@@ -175,10 +181,21 @@ func (m *MusicManager) Apply(ctx context.Context, planID string) (undoID string,
 		CreatedAt: time.Now().UTC(),
 	}
 
+	savePartialUndo := func() string {
+		if len(undo.Entries) == 0 {
+			return ""
+		}
+		m.mu.Lock()
+		m.pruneLocked(time.Now().UTC())
+		m.undos[undo.ID] = undo
+		m.mu.Unlock()
+		return undo.ID
+	}
+
 	for _, d := range plan.Diffs {
 		origBytes, err := m.readFileBytes(ctx, d.root, d.rel)
 		if err != nil {
-			return "", updated, fmt.Errorf("read original %q: %w", d.Path, err)
+			return savePartialUndo(), updated, fmt.Errorf("read original %q: %w", d.Path, err)
 		}
 
 		var revertPatch *metadata.AudioTagPatch
@@ -191,7 +208,7 @@ func (m *MusicManager) Apply(ctx context.Context, planID string) (undoID string,
 			}
 			outBytes, err = metadata.WriteAudioTags(ctx, path.Base(d.rel), origBytes, d.patch)
 			if err != nil {
-				return "", updated, fmt.Errorf("write tags %q: %w", d.Path, err)
+				return savePartialUndo(), updated, fmt.Errorf("write tags %q: %w", d.Path, err)
 			}
 		}
 
@@ -200,11 +217,11 @@ func (m *MusicManager) Apply(ctx context.Context, planID string) (undoID string,
 			targetRel = d.newRel
 		}
 
-		if err := m.writeFileBytes(ctx, d.root, targetRel, outBytes); err != nil {
-			return "", updated, fmt.Errorf("atomic write %q: %w", targetRel, err)
+		if err := m.replaceOrMoveFile(ctx, d.root, d.rel, targetRel, outBytes); err != nil {
+			return savePartialUndo(), updated, fmt.Errorf("atomic write %q: %w", targetRel, err)
 		}
 		if targetRel != d.rel {
-			_ = m.removeFile(ctx, d.root, d.rel)
+			m.moveSidecarLyrics(ctx, d.root, d.rel, targetRel)
 			curRel = targetRel
 			// Update item & media source path in store.
 			if it, err := m.Store.Items().Get(ctx, d.ItemID); err == nil {
@@ -228,11 +245,7 @@ func (m *MusicManager) Apply(ctx context.Context, planID string) (undoID string,
 		updated++
 	}
 
-	m.mu.Lock()
-	m.pruneLocked(time.Now().UTC())
-	m.undos[undo.ID] = undo
-	m.mu.Unlock()
-	return undo.ID, updated, nil
+	return savePartialUndo(), updated, nil
 }
 
 // Undo restores tags and file paths modified by an earlier Apply call using
@@ -260,11 +273,11 @@ func (m *MusicManager) Undo(ctx context.Context, undoID string) (int, error) {
 				outBytes = reverted
 			}
 		}
-		if err := m.writeFileBytes(ctx, e.Root, e.OriginalRel, outBytes); err != nil {
+		if err := m.replaceOrMoveFile(ctx, e.Root, e.CurrentRel, e.OriginalRel, outBytes); err != nil {
 			return restored, err
 		}
 		if e.CurrentRel != e.OriginalRel {
-			_ = m.removeFile(ctx, e.Root, e.CurrentRel)
+			m.moveSidecarLyrics(ctx, e.Root, e.CurrentRel, e.OriginalRel)
 			if it, err := m.Store.Items().Get(ctx, e.ItemID); err == nil {
 				it.Path = e.OriginalPath
 				_ = m.Store.Items().Upsert(ctx, it)
@@ -356,6 +369,147 @@ func (m *MusicManager) writeFileBytes(ctx context.Context, root, rel string, dat
 	return writeAtomicInRoot(osRoot, rel, data)
 }
 
+func cmpOrString(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
+}
+
+// dedupeTargetRel avoids overwriting another file in the same batch or on disk
+// when two tracks without track numbers share the same sanitized filename.
+func (m *MusicManager) dedupeTargetRel(ctx context.Context, root, origRel, targetRel string, used map[string]bool) string {
+	ext := path.Ext(targetRel)
+	base := strings.TrimSuffix(targetRel, ext)
+	cand := targetRel
+	for n := 2; ; n++ {
+		key := strings.ToLower(root + "|" + cand)
+		isSelf := strings.EqualFold(cand, origRel)
+		if !used[key] && (isSelf || !m.fileExists(ctx, root, cand)) {
+			return cand
+		}
+		cand = fmt.Sprintf("%s (%d)%s", base, n, ext)
+		if n > 999 {
+			return cand
+		}
+	}
+}
+
+func (m *MusicManager) fileExists(ctx context.Context, root, rel string) bool {
+	if m.Storages != nil {
+		st, err := m.Storages.Open(ctx, root)
+		if err != nil {
+			return false
+		}
+		defer st.Close()
+		_, err = st.Stat(ctx, rel)
+		return err == nil
+	}
+	osRoot, err := os.OpenRoot(filepath.FromSlash(root))
+	if err != nil {
+		return false
+	}
+	defer osRoot.Close()
+	_, err = osRoot.Stat(filepath.FromSlash(rel))
+	return err == nil
+}
+
+// replaceOrMoveFile writes data to targetRel safely without deleting the file
+// when oldRel and targetRel differ only by case on case-insensitive filesystems
+// (macOS APFS/HFS+, Windows NTFS).
+func (m *MusicManager) replaceOrMoveFile(ctx context.Context, root, oldRel, targetRel string, data []byte) error {
+	if targetRel == oldRel {
+		return m.writeFileBytes(ctx, root, targetRel, data)
+	}
+	if m.Storages != nil {
+		if strings.EqualFold(oldRel, targetRel) {
+			tmpRel := targetRel + ".mavio-case-" + core.NewID().String()[:8]
+			if err := m.writeFileBytes(ctx, root, tmpRel, data); err != nil {
+				return err
+			}
+			_ = m.removeFile(ctx, root, oldRel)
+			if err := m.writeFileBytes(ctx, root, targetRel, data); err != nil {
+				return err
+			}
+			_ = m.removeFile(ctx, root, tmpRel)
+			return nil
+		}
+		if err := m.writeFileBytes(ctx, root, targetRel, data); err != nil {
+			return err
+		}
+		_ = m.removeFile(ctx, root, oldRel)
+		return nil
+	}
+
+	osRoot, err := os.OpenRoot(filepath.FromSlash(root))
+	if err != nil {
+		return err
+	}
+	defer osRoot.Close()
+
+	samePhysical := false
+	if oldInfo, oerr := osRoot.Stat(filepath.FromSlash(oldRel)); oerr == nil {
+		if newInfo, nerr := osRoot.Stat(filepath.FromSlash(targetRel)); nerr == nil && os.SameFile(oldInfo, newInfo) {
+			samePhysical = true
+		}
+	}
+
+	if samePhysical {
+		dir := path.Dir(targetRel)
+		if dir != "." && dir != "" {
+			if err := osRoot.MkdirAll(filepath.FromSlash(dir), 0o755); err != nil {
+				return err
+			}
+		}
+		tmpNew := targetRel + ".mavio-new-" + core.NewID().String()[:8]
+		if err := writeAtomicInRoot(osRoot, tmpNew, data); err != nil {
+			return err
+		}
+		tmpOld := oldRel + ".mavio-old-" + core.NewID().String()[:8]
+		if err := osRoot.Rename(filepath.FromSlash(oldRel), filepath.FromSlash(tmpOld)); err != nil {
+			_ = osRoot.Remove(filepath.FromSlash(tmpNew))
+			return err
+		}
+		if err := osRoot.Rename(filepath.FromSlash(tmpNew), filepath.FromSlash(targetRel)); err != nil {
+			_ = osRoot.Rename(filepath.FromSlash(tmpOld), filepath.FromSlash(oldRel))
+			_ = osRoot.Remove(filepath.FromSlash(tmpNew))
+			return err
+		}
+		_ = osRoot.Remove(filepath.FromSlash(tmpOld))
+		return nil
+	}
+
+	if err := writeAtomicInRoot(osRoot, targetRel, data); err != nil {
+		return err
+	}
+	if oldInfo, oerr := osRoot.Stat(filepath.FromSlash(oldRel)); oerr == nil {
+		if newInfo, nerr := osRoot.Stat(filepath.FromSlash(targetRel)); nerr == nil && os.SameFile(oldInfo, newInfo) {
+			return nil
+		}
+	}
+	_ = osRoot.Remove(filepath.FromSlash(oldRel))
+	return nil
+}
+
+// moveSidecarLyrics keeps companion .lrc / .ttml sidecar files alongside an
+// organized audio track when it is moved or renamed.
+func (m *MusicManager) moveSidecarLyrics(ctx context.Context, root, oldRel, targetRel string) {
+	oldStem := strings.TrimSuffix(oldRel, path.Ext(oldRel))
+	newStem := strings.TrimSuffix(targetRel, path.Ext(targetRel))
+	if oldStem == newStem {
+		return
+	}
+	for _, ext := range []string{".lrc", ".ttml"} {
+		src := oldStem + ext
+		dst := newStem + ext
+		raw, err := m.readFileBytes(ctx, root, src)
+		if err != nil || len(raw) == 0 {
+			continue
+		}
+		_ = m.replaceOrMoveFile(ctx, root, src, dst, raw)
+	}
+}
+
 func (m *MusicManager) removeFile(ctx context.Context, root, rel string) error {
 	if m.Storages != nil {
 		st, err := m.Storages.Open(ctx, root)
@@ -413,6 +567,26 @@ func revertTagPatch(orig *metadata.AudioTags, applied metadata.AudioTagPatch) me
 	if applied.ISRC != nil {
 		v := orig.ISRC
 		rev.ISRC = &v
+	}
+	if applied.CatalogNumber != nil {
+		v := orig.CatalogNumber
+		rev.CatalogNumber = &v
+	}
+	if applied.DiscSubtitle != nil {
+		v := orig.DiscSubtitle
+		rev.DiscSubtitle = &v
+	}
+	if applied.ReleaseType != nil {
+		v := orig.ReleaseType
+		rev.ReleaseType = &v
+	}
+	if applied.MusicBrainzTrackID != nil {
+		v := orig.MusicBrainzTrackID
+		rev.MusicBrainzTrackID = &v
+	}
+	if applied.MusicBrainzAlbumID != nil {
+		v := orig.MusicBrainzAlbumID
+		rev.MusicBrainzAlbumID = &v
 	}
 	return rev
 }

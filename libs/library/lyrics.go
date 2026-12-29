@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"io/fs"
 	"log/slog"
+	"os"
 	"path"
+	"path/filepath"
 	"slices"
 	"strings"
 	"time"
@@ -174,6 +176,21 @@ func download(ctx context.Context, p LyricsProvider, id string) (string, string,
 	return content, ext, parsed, nil
 }
 
+// LyricStem returns the relative sidecar lyric path stem (without extension)
+// for a media file path relative to its library root. For CUE virtual tracks
+// ("Album/CDImage.flac#track=02"), it returns a per-track stem
+// ("Album/CDImage.track02") so individual tracks never collide on one .lrc file.
+func LyricStem(rel string) string {
+	if base, trackSuffix, ok := strings.Cut(rel, "#track="); ok {
+		cleanBase := strings.TrimSuffix(base, path.Ext(base))
+		if trackSuffix != "" {
+			return cleanBase + ".track" + trackSuffix
+		}
+		return cleanBase
+	}
+	return strings.TrimSuffix(rel, path.Ext(rel))
+}
+
 // save downloads a provider's lyrics and saves them beside a track.
 func (l *Lyrics) save(ctx context.Context, lib core.Library, it core.Item, p LyricsProvider, id string) error {
 	content, ext, _, err := download(ctx, p, id)
@@ -184,12 +201,30 @@ func (l *Lyrics) save(ctx context.Context, lib core.Library, it core.Item, p Lyr
 	if !ok {
 		return fmt.Errorf("%w: %s is outside the library's folders", core.ErrInvalid, it.Path)
 	}
+	stem := LyricStem(rel)
+	if l.Storages == nil {
+		osRoot, err := os.OpenRoot(filepath.FromSlash(root))
+		if err != nil {
+			return err
+		}
+		defer osRoot.Close()
+		if err := writeAtomicInRoot(osRoot, stem+ext, []byte(content)); err != nil {
+			return fmt.Errorf("save lyrics: %w", err)
+		}
+		for _, other := range metadata.LyricExtensions {
+			if other != ext {
+				if err := osRoot.Remove(filepath.FromSlash(stem + other)); err != nil && !errors.Is(err, fs.ErrNotExist) {
+					return fmt.Errorf("remove old lyrics: %w", err)
+				}
+			}
+		}
+		return nil
+	}
 	st, err := l.Storages.Open(ctx, root)
 	if err != nil {
 		return err
 	}
 	defer st.Close()
-	stem := strings.TrimSuffix(rel, path.Ext(rel))
 	if err := st.WriteFile(ctx, stem+ext, []byte(content)); err != nil {
 		return fmt.Errorf("save lyrics: %w", err)
 	}
@@ -235,6 +270,28 @@ func (l *Lyrics) hasLyrics(ctx context.Context, lib core.Library, media string) 
 	if !ok {
 		return true
 	}
+	stemRel := LyricStem(rel)
+	dirRel := path.Dir(stemRel)
+	stemBase := path.Base(stemRel)
+	if l.Storages == nil {
+		osRoot, err := os.OpenRoot(filepath.FromSlash(root))
+		if err != nil {
+			return true
+		}
+		defer osRoot.Close()
+		des, err := fs.ReadDir(osRoot.FS(), dirRel)
+		if err != nil {
+			return true
+		}
+		for _, de := range des {
+			for _, ext := range metadata.LyricExtensions {
+				if strings.EqualFold(de.Name(), stemBase+ext) {
+					return true
+				}
+			}
+		}
+		return false
+	}
 	// The folder is listed once rather than each lyric file stat'ed: on
 	// cloud drives each stat lists the folder.
 	st, err := l.Storages.Open(core.WithReadIntent(ctx, core.ReadIntent{Kind: core.ReadBackground}), root)
@@ -242,15 +299,13 @@ func (l *Lyrics) hasLyrics(ctx context.Context, lib core.Library, media string) 
 		return true
 	}
 	defer st.Close()
-	des, err := st.ReadDir(ctx, path.Dir(rel))
+	des, err := st.ReadDir(ctx, dirRel)
 	if err != nil {
 		return true
 	}
-	base := path.Base(rel)
-	stem := strings.TrimSuffix(base, path.Ext(base))
 	for _, de := range des {
 		for _, ext := range metadata.LyricExtensions {
-			if strings.EqualFold(de.Name(), stem+ext) {
+			if strings.EqualFold(de.Name(), stemBase+ext) {
 				return true
 			}
 		}

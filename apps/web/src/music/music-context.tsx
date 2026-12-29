@@ -604,7 +604,23 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   // Persist mixed (local + streaming) play queue to server when queue/index/mode changes.
   const persistQueue = useCallback(
     (srv: ServerEntry | undefined, items: Item[], idx: number, shuf: boolean, rep: RepeatMode, posMs = 0) => {
-      if (!srv?.token || items.length === 0) return;
+      if (!srv?.token) return;
+      const repeatMode = rep === RepeatMode.ONE ? "one" : rep === RepeatMode.ALL ? "all" : "";
+      if (items.length === 0) {
+        void servers
+          .client(MusicLibraryService, srv)
+          .saveMixedPlayQueue({
+            deviceId: "web",
+            entries: [],
+            currentIndex: 0,
+            position: { seconds: 0n, nanos: 0 },
+            shuffle: shuf,
+            repeatMode,
+          })
+          .catch(() => {});
+        void servers.client(PlayQueueService, srv).clearPlayQueue({ deviceId: "web" }).catch(() => {});
+        return;
+      }
       const entries = items
         .slice(0, 200)
         .map((it) => {
@@ -623,7 +639,6 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         })
         .filter((x): x is NonNullable<typeof x> => x !== null);
       if (entries.length === 0) return;
-      const repeatMode = rep === RepeatMode.ONE ? "one" : rep === RepeatMode.ALL ? "all" : "";
       void servers
         .client(MusicLibraryService, srv)
         .saveMixedPlayQueue({
@@ -670,7 +685,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       srv: ServerEntry,
       track: Item,
       crossfade: number,
-      opts?: { sourcePriorityOverride?: MusicSourcePriority; disableRescueOverride?: boolean },
+      opts?: { sourcePriorityOverride?: MusicSourcePriority; disableRescueOverride?: boolean; startAtSec?: number },
     ) => {
       const seq = ++loadSeqRef.current;
       flushListenTracker(false);
@@ -824,6 +839,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           }
           await engine.loadTrack(streamUrl, {
             crossfadeSec: crossfade,
+            startAtSec: opts?.startAtSec,
             autoplay: true,
           });
         } catch (err) {
@@ -882,6 +898,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           fadeInSec,
           fadeOutSec,
           crossfadeSec: crossfade,
+          startAtSec: opts?.startAtSec,
           autoplay: true,
         });
       } catch (err) {
@@ -967,6 +984,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
               const target = st.queue.length;
               setQueue(nextQueue);
               setIndex(target);
+              persistQueue(st.server, nextQueue, target, st.shuffle, st.repeat, 0);
               void loadAndPlay(st.server!, nextQueue[target]!, xfade);
             })
             .catch(() => engine.pause());
@@ -1120,8 +1138,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           nextQueue[st.index] = it;
           stateRef.current = { ...stateRef.current, queue: nextQueue };
           setQueue(nextQueue);
-          await loadAndPlay(srv, it, 0);
-          if (posSec > 1) engine.seek(posSec);
+          persistQueue(srv, nextQueue, st.index, st.shuffle, st.repeat, Math.round(posSec * 1000));
+          await loadAndPlay(srv, it, 0, { startAtSec: posSec > 1 ? posSec : 0 });
         } catch (err) {
           setError(err instanceof Error ? err.message : "Failed to switch to local source");
         }
@@ -1165,14 +1183,15 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         nextQueue[st.index] = item;
         stateRef.current = { ...stateRef.current, queue: nextQueue };
         setQueue(nextQueue);
+        persistQueue(srv, nextQueue, st.index, st.shuffle, st.repeat, Math.round(posSec * 1000));
         await loadAndPlay(srv, item, 0, {
           sourcePriorityOverride: "streaming_first",
           disableRescueOverride: true,
+          startAtSec: posSec > 1 ? posSec : 0,
         });
-        if (posSec > 1) engine.seek(posSec);
       }
     },
-    [clockStore, engine, loadAndPlay, servers],
+    [clockStore, loadAndPlay, persistQueue, servers],
   );
 
   const enqueueOnline = useCallback(
@@ -1453,39 +1472,48 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
 
   const removeAt = useCallback(
     (idx: number) => {
-      setQueue((q) => {
-        if (idx < 0 || idx >= q.length) return q;
-        const nextQ = [...q.slice(0, idx), ...q.slice(idx + 1)];
-        if (nextQ.length === 0) {
-          engine.stop();
-          setIndex(-1);
-          return [];
-        }
-        if (idx < stateRef.current.index) setIndex(stateRef.current.index - 1);
-        else if (idx === stateRef.current.index) {
-          const nextIdx = Math.min(idx, nextQ.length - 1);
-          setIndex(nextIdx);
-          if (stateRef.current.server) void loadAndPlay(stateRef.current.server, nextQ[nextIdx]!, 0);
-        }
-        return nextQ;
-      });
+      const st = stateRef.current;
+      if (idx < 0 || idx >= st.queue.length) return;
+      const nextQ = [...st.queue.slice(0, idx), ...st.queue.slice(idx + 1)];
+      if (nextQ.length === 0) {
+        engine.stop();
+        setQueue([]);
+        setIndex(-1);
+        persistQueue(st.server, [], 0, st.shuffle, st.repeat, 0);
+        return;
+      }
+      let nextIdx = st.index;
+      if (idx < st.index) {
+        nextIdx = st.index - 1;
+        setIndex(nextIdx);
+      } else if (idx === st.index) {
+        nextIdx = Math.min(idx, nextQ.length - 1);
+        setIndex(nextIdx);
+        if (st.server) void loadAndPlay(st.server, nextQ[nextIdx]!, 0);
+      }
+      setQueue(nextQ);
+      persistQueue(st.server, nextQ, nextIdx, st.shuffle, st.repeat, idx === st.index ? 0 : clockStore.getSnapshot().positionMs);
     },
-    [engine, loadAndPlay],
+    [clockStore, engine, loadAndPlay, persistQueue],
   );
 
-  const moveItem = useCallback((from: number, to: number) => {
-    setQueue((q) => {
-      if (from < 0 || from >= q.length || to < 0 || to >= q.length || from === to) return q;
-      const copy = [...q];
+  const moveItem = useCallback(
+    (from: number, to: number) => {
+      const st = stateRef.current;
+      if (from < 0 || from >= st.queue.length || to < 0 || to >= st.queue.length || from === to) return;
+      const copy = [...st.queue];
       const [moved] = copy.splice(from, 1);
       copy.splice(to, 0, moved!);
-      const curIdx = stateRef.current.index;
-      if (curIdx === from) setIndex(to);
-      else if (from < curIdx && to >= curIdx) setIndex(curIdx - 1);
-      else if (from > curIdx && to <= curIdx) setIndex(curIdx + 1);
-      return copy;
-    });
-  }, []);
+      let nextIdx = st.index;
+      if (st.index === from) nextIdx = to;
+      else if (from < st.index && to >= st.index) nextIdx = st.index - 1;
+      else if (from > st.index && to <= st.index) nextIdx = st.index + 1;
+      setQueue(copy);
+      setIndex(nextIdx);
+      persistQueue(st.server, copy, nextIdx, st.shuffle, st.repeat, clockStore.getSnapshot().positionMs);
+    },
+    [clockStore, persistQueue],
+  );
 
   const syncLocalFavorite = useCallback((itemId: string, favorite: boolean) => {
     setQueue((q) => {
@@ -1523,9 +1551,9 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     setDrawerTab("none");
     setViewMode("bar");
     if (stateRef.current.server?.token) {
-      void servers.client(PlayQueueService, stateRef.current.server).clearPlayQueue({ deviceId: "web" }).catch(() => {});
+      persistQueue(stateRef.current.server, [], 0, stateRef.current.shuffle, stateRef.current.repeat, 0);
     }
-  }, [clockStore, engine, flushListenTracker, servers, stopProgressPoll]);
+  }, [clockStore, engine, flushListenTracker, persistQueue, stopProgressPoll]);
 
   // Prefetch the next track in the queue once the current track is playing
   // steadily (modeled on mygo-music/internal/player/ahead.go), so skipping or

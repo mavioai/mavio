@@ -190,9 +190,42 @@ func parseLRC(content string) (*Lyrics, bool) {
 			}
 			line.Cues = append(line.Cues, cue)
 		}
+		// Merge bilingual LRC translation lines that share the exact same timestamp
+		// right after a lyric line (e.g. archived Enhanced LRC + translation) into
+		// prev.Translation so the translation never steals active karaoke highlight.
+		if len(out.Lines) > 0 && len(l.tags) == 0 {
+			prev := &out.Lines[len(out.Lines)-1]
+			curText := strings.TrimSpace(string(l.text))
+			if prev.Start != nil && *prev.Start == start && prev.Translation == "" &&
+				curText != "" && prev.Text != "" && curText != strings.TrimSpace(prev.Text) &&
+				(len(prev.Cues) > 0 || isLikelyBilingualPair(prev.Text, curText)) {
+				prev.Translation = curText
+				continue
+			}
+		}
 		out.Lines = append(out.Lines, line)
 	}
 	return &out, true
+}
+
+func isLikelyBilingualPair(a, b string) bool {
+	hasCJK := func(s string) bool {
+		for _, r := range s {
+			if unicode.In(r, unicode.Han, unicode.Hiragana, unicode.Katakana, unicode.Hangul) {
+				return true
+			}
+		}
+		return false
+	}
+	hasLatin := func(s string) bool {
+		for _, r := range s {
+			if (r >= 'A' && r <= 'Z') || (r >= 'a' && r <= 'z') {
+				return true
+			}
+		}
+		return false
+	}
+	return (hasCJK(a) && !hasCJK(b) && hasLatin(b)) || (!hasCJK(a) && hasLatin(a) && hasCJK(b)) || (hasCJK(a) && hasCJK(b))
 }
 
 // utf16Offsets maps rune positions of text to UTF-16 code unit positions,

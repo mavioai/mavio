@@ -173,15 +173,25 @@ func (a *Archiver) Run(ctx context.Context, job core.Job) error {
 	if strings.TrimSpace(payload.CoverURL) != "" {
 		coverBytes, coverExt = a.fetchCoverBytes(ctx, payload.CoverURL)
 	}
-	if err := a.writeToTarget(ctx, targetRoot, relDir, relFinal, audioBytes, lrcText, coverBytes, coverExt, isAlbumArchive); err != nil {
+	coverFullPath, err := a.writeToTarget(ctx, targetRoot, relDir, relFinal, audioBytes, lrcText, coverBytes, coverExt, isAlbumArchive)
+	if err != nil {
 		return err
+	}
+
+	// Inherit the library's current scan generation so a concurrent library scan
+	// does not mark freshly archived items missing.
+	var libGen int64
+	if fs, ferr := a.Store.Scans().Folder(ctx, lib.ID, targetRoot); ferr == nil && fs.Generation > 0 {
+		libGen = fs.Generation
 	}
 
 	// 5. Link Album/Artist parent items for album archives so the archived album
 	// appears immediately in My Library -> Albums & Artists.
+	var albumID core.ID
 	if isAlbumArchive {
-		if albumID := a.ensureAlbumHierarchy(ctx, lib.ID, targetRoot, artistSeg, albumSeg, payload); !albumID.IsZero() {
-			it.ParentID = albumID
+		if id := a.ensureAlbumHierarchy(ctx, lib.ID, targetRoot, artistSeg, albumSeg, payload, libGen); !id.IsZero() {
+			albumID = id
+			it.ParentID = id
 		}
 	}
 
@@ -201,11 +211,34 @@ func (a *Archiver) Run(ctx context.Context, job core.Job) error {
 	}
 	it.Path = fullPath
 	it.Virtual = false
+	if libGen > it.ScanGeneration {
+		it.ScanGeneration = libGen
+	}
 	if payload.ISRC != "" && it.ISRC == "" {
 		it.ISRC = payload.ISRC
 	}
 	if err := a.Store.Items().Upsert(ctx, it); err != nil {
 		return fmt.Errorf("music archive: mark item local: %w", err)
+	}
+	if coverFullPath != "" {
+		if existingImgs, ierr := a.Store.Images().ListForOwner(ctx, it.ID); ierr != nil || len(existingImgs) == 0 {
+			_ = a.Store.Images().Replace(ctx, it.ID, []core.Image{{
+				ID:      core.NewID(),
+				OwnerID: it.ID,
+				Kind:    core.ImagePrimary,
+				Path:    coverFullPath,
+			}})
+		}
+		if !albumID.IsZero() {
+			if existingImgs, ierr := a.Store.Images().ListForOwner(ctx, albumID); ierr != nil || len(existingImgs) == 0 {
+				_ = a.Store.Images().Replace(ctx, albumID, []core.Image{{
+					ID:      core.NewID(),
+					OwnerID: albumID,
+					Kind:    core.ImagePrimary,
+					Path:    coverFullPath,
+				}})
+			}
+		}
 	}
 	if payload.PluginID != "" && payload.ExternalID != "" {
 		if bound, berr := a.Store.MixedPlaylists().BindOnlineItem(ctx, payload.PluginID, payload.ExternalID, it.ID); berr == nil && bound > 0 {
@@ -343,7 +376,10 @@ func (a *Archiver) targetPathOccupiedByOther(ctx context.Context, targetRoot, re
 }
 
 func (a *Archiver) fetchCoverBytes(ctx context.Context, coverURL string) ([]byte, string) {
-	u, err := url.Parse(strings.TrimSpace(coverURL))
+	// Expand streaming cover URL templates (QQ Music {size}x{size}, NetEase {size}y{size})
+	// before requesting so cover fetches do not 404 on literal "{size}".
+	expanded := strings.ReplaceAll(strings.TrimSpace(coverURL), "{size}", "800")
+	u, err := url.Parse(expanded)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return nil, ""
 	}
@@ -380,31 +416,40 @@ func (a *Archiver) fetchCoverBytes(ctx context.Context, coverURL string) ([]byte
 	}
 }
 
-func (a *Archiver) writeToTarget(ctx context.Context, targetRoot, relDir, relFinal string, audioBytes []byte, lrcText string, coverBytes []byte, coverExt string, isAlbumArchive bool) error {
+func (a *Archiver) writeToTarget(ctx context.Context, targetRoot, relDir, relFinal string, audioBytes []byte, lrcText string, coverBytes []byte, coverExt string, isAlbumArchive bool) (string, error) {
+	var coverFullPath string
 	// Prefer library.Storages so both local folders and rclone remote paths work uniformly.
 	if a.Storages != nil {
 		st, err := a.Storages.Open(ctx, targetRoot)
 		if err != nil {
-			return fmt.Errorf("music archive: open storage %q: %w", targetRoot, err)
+			return "", fmt.Errorf("music archive: open storage %q: %w", targetRoot, err)
 		}
 		defer st.Close()
 		if err := st.MkdirAll(ctx, relDir); err != nil {
-			return fmt.Errorf("music archive: mkdir %q: %w", relDir, err)
+			return "", fmt.Errorf("music archive: mkdir %q: %w", relDir, err)
 		}
-		// Remove any existing file at relFinal before creating.
-		_ = st.Remove(ctx, relFinal)
-		w, err := st.Create(ctx, relFinal)
+		relPart := relFinal + ".part"
+		_ = st.Remove(ctx, relPart)
+		w, err := st.Create(ctx, relPart)
 		if err != nil {
-			return fmt.Errorf("music archive: create %q: %w", relFinal, err)
+			return "", fmt.Errorf("music archive: create %q: %w", relPart, err)
 		}
 		if _, werr := w.Write(audioBytes); werr != nil {
 			_ = w.Close()
-			_ = st.Remove(ctx, relFinal)
-			return fmt.Errorf("music archive: write %q: %w", relFinal, werr)
+			_ = st.Remove(ctx, relPart)
+			return "", fmt.Errorf("music archive: write %q: %w", relPart, werr)
 		}
 		if cerr := w.Close(); cerr != nil {
+			_ = st.Remove(ctx, relPart)
+			return "", fmt.Errorf("music archive: close %q: %w", relPart, cerr)
+		}
+		if rerr := st.Rename(ctx, relPart, relFinal); rerr != nil {
+			// Fall back to removing any pre-existing target then renaming again.
 			_ = st.Remove(ctx, relFinal)
-			return fmt.Errorf("music archive: close %q: %w", relFinal, cerr)
+			if rerr2 := st.Rename(ctx, relPart, relFinal); rerr2 != nil {
+				_ = st.Remove(ctx, relPart)
+				return "", fmt.Errorf("music archive: finalize %q: %w", relFinal, rerr2)
+			}
 		}
 		if lrcText != "" {
 			lrcPath := strings.TrimSuffix(relFinal, path.Ext(relFinal)) + ".lrc"
@@ -415,40 +460,42 @@ func (a *Archiver) writeToTarget(ctx context.Context, targetRoot, relDir, relFin
 			if isAlbumArchive {
 				coverPath = path.Join(relDir, "cover"+coverExt)
 			}
-			_ = st.WriteFile(ctx, coverPath, coverBytes)
+			if st.WriteFile(ctx, coverPath, coverBytes) == nil {
+				coverFullPath = joinTargetPath(targetRoot, coverPath)
+			}
 		}
-		return nil
+		return coverFullPath, nil
 	}
 
 	// Direct local fallback via os.OpenRoot (used in tests without library.Storages).
 	localRoot := filepath.FromSlash(targetRoot)
 	root, err := os.OpenRoot(localRoot)
 	if err != nil {
-		return fmt.Errorf("music archive: open library root %q: %w", localRoot, err)
+		return "", fmt.Errorf("music archive: open library root %q: %w", localRoot, err)
 	}
 	defer root.Close()
 	osDir := filepath.FromSlash(relDir)
 	if err := root.MkdirAll(osDir, 0o755); err != nil {
-		return fmt.Errorf("music archive: create folder %q: %w", osDir, err)
+		return "", fmt.Errorf("music archive: create folder %q: %w", osDir, err)
 	}
 	osFinal := filepath.FromSlash(relFinal)
 	osPart := osFinal + ".part"
 	f, err := root.OpenFile(osPart, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644)
 	if err != nil {
-		return fmt.Errorf("music archive: create file %q: %w", osPart, err)
+		return "", fmt.Errorf("music archive: create file %q: %w", osPart, err)
 	}
 	_, werr := f.Write(audioBytes)
 	cerr := f.Close()
 	if werr != nil || cerr != nil {
 		_ = root.Remove(osPart)
 		if werr != nil {
-			return fmt.Errorf("music archive: write audio: %w", werr)
+			return "", fmt.Errorf("music archive: write audio: %w", werr)
 		}
-		return fmt.Errorf("music archive: close audio: %w", cerr)
+		return "", fmt.Errorf("music archive: close audio: %w", cerr)
 	}
 	if err := root.Rename(osPart, osFinal); err != nil {
 		_ = root.Remove(osPart)
-		return fmt.Errorf("music archive: finalize file: %w", err)
+		return "", fmt.Errorf("music archive: finalize file: %w", err)
 	}
 	if lrcText != "" {
 		osLrc := strings.TrimSuffix(osFinal, filepath.Ext(osFinal)) + ".lrc"
@@ -458,19 +505,22 @@ func (a *Archiver) writeToTarget(ctx context.Context, targetRoot, relDir, relFin
 		}
 	}
 	if len(coverBytes) > 0 && coverExt != "" {
-		osCover := strings.TrimSuffix(osFinal, filepath.Ext(osFinal)) + coverExt
+		coverRel := strings.TrimSuffix(relFinal, path.Ext(relFinal)) + coverExt
 		if isAlbumArchive {
-			osCover = filepath.Join(osDir, "cover"+coverExt)
+			coverRel = path.Join(relDir, "cover"+coverExt)
 		}
+		osCover := filepath.FromSlash(coverRel)
 		if cf, cerr := root.OpenFile(osCover, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644); cerr == nil {
 			_, _ = cf.Write(coverBytes)
-			_ = cf.Close()
+			if cf.Close() == nil {
+				coverFullPath = joinTargetPath(targetRoot, coverRel)
+			}
 		}
 	}
-	return nil
+	return coverFullPath, nil
 }
 
-func (a *Archiver) ensureAlbumHierarchy(ctx context.Context, libID core.ID, targetRoot, artistSeg, albumSeg string, p ArchivePayload) core.ID {
+func (a *Archiver) ensureAlbumHierarchy(ctx context.Context, libID core.ID, targetRoot, artistSeg, albumSeg string, p ArchivePayload, libGen int64) core.ID {
 	artistPath := joinTargetPath(targetRoot, artistSeg)
 	albumPath := joinTargetPath(targetRoot, path.Join(artistSeg, albumSeg))
 
@@ -484,12 +534,13 @@ func (a *Archiver) ensureAlbumHierarchy(ctx context.Context, libID core.ID, targ
 		}
 		artistID = core.NewID()
 		_ = a.Store.Items().Upsert(ctx, core.Item{
-			ID:        artistID,
-			LibraryID: libID,
-			Kind:      core.KindMusicArtist,
-			Name:      artistName,
-			Path:      artistPath,
-			DateAdded: time.Now().UTC(),
+			ID:             artistID,
+			LibraryID:      libID,
+			Kind:           core.KindMusicArtist,
+			Name:           artistName,
+			Path:           artistPath,
+			ScanGeneration: libGen,
+			DateAdded:      time.Now().UTC(),
 		})
 	}
 
@@ -506,6 +557,7 @@ func (a *Archiver) ensureAlbumHierarchy(ctx context.Context, libID core.ID, targ
 		AlbumArtists:   []string{FirstArtist(p.Artist)},
 		ProductionYear: p.Year,
 		Path:           albumPath,
+		ScanGeneration: libGen,
 		DateAdded:      time.Now().UTC(),
 	})
 	return albumID

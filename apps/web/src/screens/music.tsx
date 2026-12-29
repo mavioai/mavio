@@ -832,7 +832,7 @@ function PlaylistsAndFlowsTab({
                         <option value="artist">Artist</option>
                         <option value="year">Year</option>
                         <option value="energy">Energy (0-1)</option>
-                        <option value="playCount">Play Count</option>
+                        <option value="play_count">Play Count</option>
                       </select>
                       <select className={input} value={spOp} onChange={(e) => setSpOp(e.target.value)}>
                         <option value="gt">&gt;</option>

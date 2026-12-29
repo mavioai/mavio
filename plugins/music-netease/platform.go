@@ -1520,6 +1520,28 @@ func (p *plugin) GetMusicTrackComments(ctx context.Context, req *pluginv1.GetMus
 	}.Build(), nil
 }
 
+func checkNeteaseWriteCode(raw []byte) error {
+	var res struct {
+		Code    int    `json:"code"`
+		Message string `json:"message"`
+		Msg     string `json:"msg"`
+	}
+	if err := json.Unmarshal(raw, &res); err != nil {
+		return nil
+	}
+	if res.Code == 301 || res.Code == 302 {
+		return connect.NewError(connect.CodeUnauthenticated, "NetEase Cloud Music sign-in required")
+	}
+	if res.Code != 0 && res.Code != 200 {
+		msg := strings.TrimSpace(res.Message)
+		if msg == "" {
+			msg = strings.TrimSpace(res.Msg)
+		}
+		return connect.Errorf(connect.CodeFailedPrecondition, "NetEase rejected request (code=%d %s)", res.Code, msg)
+	}
+	return nil
+}
+
 func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFavoriteRequest) (*pluginv1.SetMusicFavoriteResponse, error) {
 	cookie := p.resolvedCookie(ctx)
 	if cookie == "" {
@@ -1535,15 +1557,20 @@ func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFav
 		if fav {
 			likeStr = "true"
 		}
-		if _, err := p.postEAPI(ctx, "/api/radio/like", map[string]any{
+		raw, err := p.postEAPI(ctx, "/api/radio/like", map[string]any{
 			"alg":     "itembased",
 			"trackId": id,
 			"like":    likeStr,
 			"time":    "3",
-		}, false); err != nil {
-			if _, err2 := p.doGet(ctx, "/api/radio/like?trackId="+url.QueryEscape(id)+"&like="+likeStr); err2 != nil {
+		}, false)
+		if err != nil {
+			raw, err = p.doGet(ctx, "/api/radio/like?trackId="+url.QueryEscape(id)+"&like="+likeStr)
+			if err != nil {
 				return nil, err
 			}
+		}
+		if err := checkNeteaseWriteCode(raw); err != nil {
+			return nil, err
 		}
 		p.invalidateLikedCacheForCtx(ctx)
 	case "album":
@@ -1551,8 +1578,11 @@ func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFav
 		if fav {
 			tVal = "1"
 		}
-		_, err := p.doGet(ctx, "/api/album/sub?id="+url.QueryEscape(id)+"&t="+tVal)
+		raw, err := p.doGet(ctx, "/api/album/sub?id="+url.QueryEscape(id)+"&t="+tVal)
 		if err != nil {
+			return nil, err
+		}
+		if err := checkNeteaseWriteCode(raw); err != nil {
 			return nil, err
 		}
 	case "artist":
@@ -1560,8 +1590,11 @@ func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFav
 		if fav {
 			ep = "/api/artist/sub?artistId="
 		}
-		_, err := p.doGet(ctx, ep+url.QueryEscape(id))
+		raw, err := p.doGet(ctx, ep+url.QueryEscape(id))
 		if err != nil {
+			return nil, err
+		}
+		if err := checkNeteaseWriteCode(raw); err != nil {
 			return nil, err
 		}
 	case "playlist":
@@ -1569,10 +1602,15 @@ func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFav
 		if fav {
 			tVal = "1"
 		}
-		_, err := p.doGet(ctx, "/api/playlist/subscribe?id="+url.QueryEscape(id)+"&t="+tVal)
+		raw, err := p.doGet(ctx, "/api/playlist/subscribe?id="+url.QueryEscape(id)+"&t="+tVal)
 		if err != nil {
 			return nil, err
 		}
+		if err := checkNeteaseWriteCode(raw); err != nil {
+			return nil, err
+		}
+	default:
+		return nil, connect.Errorf(connect.CodeUnimplemented, "favoriting %q is not supported on NetEase", kind)
 	}
 	return pluginv1.SetMusicFavoriteResponse_builder{Favorite: proto.Bool(fav)}.Build(), nil
 }
@@ -1667,10 +1705,16 @@ func (p *plugin) ManageMusicPlaylist(ctx context.Context, req *pluginv1.ManageMu
 		if err != nil {
 			return nil, err
 		}
+		if err := checkNeteaseWriteCode(raw); err != nil {
+			return nil, err
+		}
 		var payload struct {
 			ID int64 `json:"id"`
 		}
 		_ = json.Unmarshal(raw, &payload)
+		if payload.ID <= 0 {
+			return nil, connect.NewError(connect.CodeFailedPrecondition, "NetEase did not return a created playlist ID")
+		}
 		return pluginv1.ManageMusicPlaylistResponse_builder{
 			Playlist: pluginv1.MusicPlaylistRef_builder{
 				Id:   proto.String(strconv.FormatInt(payload.ID, 10)),
@@ -1685,7 +1729,11 @@ func (p *plugin) ManageMusicPlaylist(ctx context.Context, req *pluginv1.ManageMu
 		if id == "" || name == "" {
 			return nil, connect.NewError(connect.CodeInvalidArgument, "missing playlist_id or name")
 		}
-		if _, err := p.doGet(ctx, "/api/playlist/update/name?id="+url.QueryEscape(id)+"&name="+url.QueryEscape(name)); err != nil {
+		raw, err := p.doGet(ctx, "/api/playlist/update/name?id="+url.QueryEscape(id)+"&name="+url.QueryEscape(name))
+		if err != nil {
+			return nil, err
+		}
+		if err := checkNeteaseWriteCode(raw); err != nil {
 			return nil, err
 		}
 		return pluginv1.ManageMusicPlaylistResponse_builder{
@@ -1701,7 +1749,11 @@ func (p *plugin) ManageMusicPlaylist(ctx context.Context, req *pluginv1.ManageMu
 		if id == "" {
 			return nil, connect.NewError(connect.CodeInvalidArgument, "missing playlist_id")
 		}
-		if _, err := p.doGet(ctx, "/api/playlist/remove?ids=["+url.QueryEscape(id)+"]"); err != nil {
+		raw, err := p.doGet(ctx, "/api/playlist/remove?ids=["+url.QueryEscape(id)+"]")
+		if err != nil {
+			return nil, err
+		}
+		if err := checkNeteaseWriteCode(raw); err != nil {
 			return nil, err
 		}
 		return &pluginv1.ManageMusicPlaylistResponse{}, nil
@@ -1761,6 +1813,9 @@ func (p *plugin) ManageMusicPlaylist(ctx context.Context, req *pluginv1.ManageMu
 					}
 				}
 			}
+		}
+		if code == 301 || code == 302 {
+			return nil, connect.NewError(connect.CodeUnauthenticated, "NetEase Cloud Music sign-in required")
 		}
 		if code != 0 && code != 200 && code != 502 {
 			return nil, connect.Errorf(connect.CodeFailedPrecondition, "NetEase playlist %s failed (code %d)", op, code)

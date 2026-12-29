@@ -3,6 +3,7 @@ package music
 import (
 	"encoding/json"
 	"fmt"
+	"math/rand/v2"
 	"slices"
 	"strconv"
 	"strings"
@@ -190,11 +191,11 @@ func matchGroup(g core.SmartRuleGroup, tr SmartTrackFact, now time.Time) bool {
 }
 
 func matchRule(r core.SmartRule, tr SmartTrackFact, now time.Time) bool {
-	switch strings.ToLower(r.Field) {
+	switch mapNSPField(r.Field) {
 	case "genre":
 		return matchStringSlice(tr.Item.Genres, r.Operator, r.Value)
 	case "artist":
-		return matchStringSlice(append(tr.Item.Artists, tr.Item.AlbumArtists...), r.Operator, r.Value)
+		return matchStringSlice(slices.Concat(tr.Item.Artists, tr.Item.AlbumArtists), r.Operator, r.Value)
 	case "album":
 		return matchString(tr.Item.Album, r.Operator, r.Value)
 	case "title", "name":
@@ -343,6 +344,11 @@ func matchDays(ageDays float64, op, s string) bool {
 }
 
 func sortSmartTracks(list []SmartTrackFact, sortBy, order string) {
+	key := mapNSPField(sortBy)
+	if key == "random" {
+		rand.Shuffle(len(list), func(i, j int) { list[i], list[j] = list[j], list[i] })
+		return
+	}
 	desc := strings.EqualFold(order, "desc")
 	cmpFloat := func(a, b float64) int {
 		if a < b {
@@ -353,15 +359,48 @@ func sortSmartTracks(list []SmartTrackFact, sortBy, order string) {
 		}
 		return 0
 	}
+	firstArtist := func(it core.Item) string {
+		if len(it.Artists) > 0 {
+			return strings.ToLower(it.Artists[0])
+		}
+		if len(it.AlbumArtists) > 0 {
+			return strings.ToLower(it.AlbumArtists[0])
+		}
+		return ""
+	}
 	slices.SortStableFunc(list, func(a, b SmartTrackFact) int {
 		var d int
-		switch strings.ToLower(sortBy) {
+		switch key {
 		case "play_count":
 			d = a.PlayCount - b.PlayCount
 		case "year":
 			d = a.Item.ProductionYear - b.Item.ProductionYear
-		case "date_added", "date_added_days":
+		case "date_added":
 			d = a.Item.DateAdded.Compare(b.Item.DateAdded)
+		case "date_added_days":
+			// Age in days: smaller age (newer DateAdded) sorts first in ascending order.
+			d = b.Item.DateAdded.Compare(a.Item.DateAdded)
+		case "last_played_days":
+			// Age in days since last play: more recently played (smaller age) sorts first ascending;
+			// never-played tracks sort last in ascending order.
+			switch {
+			case a.LastPlayed == nil && b.LastPlayed == nil:
+				d = 0
+			case a.LastPlayed == nil:
+				d = 1
+			case b.LastPlayed == nil:
+				d = -1
+			default:
+				d = b.LastPlayed.Compare(*a.LastPlayed)
+			}
+		case "rating":
+			d = cmpFloat(a.Rating, b.Rating)
+		case "duration_sec":
+			d = cmpFloat(a.Item.Runtime.Seconds(), b.Item.Runtime.Seconds())
+		case "artist":
+			d = strings.Compare(firstArtist(a.Item), firstArtist(b.Item))
+		case "album":
+			d = strings.Compare(strings.ToLower(a.Item.Album), strings.ToLower(b.Item.Album))
 		case "bpm":
 			var ba, bb float64
 			if a.Analysis != nil {

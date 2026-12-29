@@ -2154,6 +2154,27 @@ func (p *plugin) GetMusicTrackComments(ctx context.Context, req *pluginv1.GetMus
 	}.Build(), nil
 }
 
+func checkQQMusicuWrite(raw []byte) error {
+	var res struct {
+		Code int `json:"code"`
+		Req  struct {
+			Code    int    `json:"code"`
+			Subcode int    `json:"subcode"`
+			Msg     string `json:"msg"`
+		} `json:"req"`
+	}
+	if err := json.Unmarshal(raw, &res); err != nil {
+		return nil
+	}
+	if res.Code == 1000 || res.Code == 200001 || res.Req.Code == 1000 || res.Req.Code == 200001 || res.Req.Subcode == 1000 {
+		return connect.NewError(connect.CodeUnauthenticated, "QQ Music session expired; please sign in again")
+	}
+	if res.Code != 0 || res.Req.Code != 0 || res.Req.Subcode != 0 {
+		return connect.Errorf(connect.CodeFailedPrecondition, "QQ Music rejected request (code=%d req=%d sub=%d %s)", res.Code, res.Req.Code, res.Req.Subcode, strings.TrimSpace(res.Req.Msg))
+	}
+	return nil
+}
+
 func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFavoriteRequest) (*pluginv1.SetMusicFavoriteResponse, error) {
 	cred := p.resolvedCred(ctx)
 	if cred.Cookie == "" && cred.MusicKey == "" {
@@ -2174,7 +2195,7 @@ func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFav
 			method = "AddSonglist"
 		}
 		// dirId 201 is QQ Music's standard "我喜欢" directory ID.
-		_, err := p.postMusicuAuthed(ctx, map[string]any{
+		raw, err := p.postMusicuAuthed(ctx, map[string]any{
 			"req": map[string]any{
 				"module": "music.musicasset.PlaylistDetailWrite",
 				"method": method,
@@ -2189,12 +2210,15 @@ func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFav
 		if err != nil {
 			return nil, err
 		}
+		if err := checkQQMusicuWrite(raw); err != nil {
+			return nil, err
+		}
 	case "album":
 		method := "CancelFavAlbum"
 		if fav {
 			method = "FavAlbum"
 		}
-		_, err := p.postMusicuAuthed(ctx, map[string]any{
+		raw, err := p.postMusicuAuthed(ctx, map[string]any{
 			"req": map[string]any{
 				"module": "music.musicasset.AlbumFavWrite",
 				"method": method,
@@ -2204,12 +2228,15 @@ func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFav
 		if err != nil {
 			return nil, err
 		}
+		if err := checkQQMusicuWrite(raw); err != nil {
+			return nil, err
+		}
 	case "artist":
 		method := "CancelFollowArtist"
 		if fav {
 			method = "FollowArtist"
 		}
-		_, err := p.postMusicuAuthed(ctx, map[string]any{
+		raw, err := p.postMusicuAuthed(ctx, map[string]any{
 			"req": map[string]any{
 				"module": "music.musicasset.ArtistFollow",
 				"method": method,
@@ -2219,8 +2246,11 @@ func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFav
 		if err != nil {
 			return nil, err
 		}
+		if err := checkQQMusicuWrite(raw); err != nil {
+			return nil, err
+		}
 	default:
-		// Best-effort acceptance for playlist bookmarking.
+		return nil, connect.Errorf(connect.CodeUnimplemented, "favoriting %q is not supported on QQ Music", kind)
 	}
 	return pluginv1.SetMusicFavoriteResponse_builder{Favorite: proto.Bool(fav)}.Build(), nil
 }
@@ -2321,6 +2351,9 @@ func (p *plugin) ManageMusicPlaylist(ctx context.Context, req *pluginv1.ManageMu
 		if err != nil {
 			return nil, err
 		}
+		if err := checkQQMusicuWrite(raw); err != nil {
+			return nil, err
+		}
 		var payload struct {
 			Req struct {
 				Data struct {
@@ -2333,6 +2366,9 @@ func (p *plugin) ManageMusicPlaylist(ctx context.Context, req *pluginv1.ManageMu
 		idVal := payload.Req.Data.TID
 		if idVal == 0 {
 			idVal = payload.Req.Data.DirID
+		}
+		if idVal <= 0 {
+			return nil, connect.NewError(connect.CodeFailedPrecondition, "QQ Music did not return a created playlist ID")
 		}
 		return pluginv1.ManageMusicPlaylistResponse_builder{
 			Playlist: pluginv1.MusicPlaylistRef_builder{
@@ -2387,7 +2423,7 @@ func (p *plugin) ManageMusicPlaylist(ctx context.Context, req *pluginv1.ManageMu
 				tagList = strings.Join(tags, ",")
 			}
 		}
-		if _, err := p.postMusicuAuthed(ctx, map[string]any{
+		if raw, err := p.postMusicuAuthed(ctx, map[string]any{
 			"req": map[string]any{
 				"module": "music.musicasset.PlaylistBaseWrite",
 				"method": "EditPlaylist",
@@ -2404,6 +2440,8 @@ func (p *plugin) ManageMusicPlaylist(ctx context.Context, req *pluginv1.ManageMu
 			},
 		}); err != nil {
 			return nil, err
+		} else if err := checkQQMusicuWrite(raw); err != nil {
+			return nil, err
 		}
 		return pluginv1.ManageMusicPlaylistResponse_builder{
 			Playlist: pluginv1.MusicPlaylistRef_builder{
@@ -2418,13 +2456,15 @@ func (p *plugin) ManageMusicPlaylist(ctx context.Context, req *pluginv1.ManageMu
 		if dirID == 0 {
 			return nil, connect.NewError(connect.CodeInvalidArgument, "missing playlist_id")
 		}
-		if _, err := p.postMusicuAuthed(ctx, map[string]any{
+		if raw, err := p.postMusicuAuthed(ctx, map[string]any{
 			"req": map[string]any{
 				"module": "music.musicasset.PlaylistBaseWrite",
 				"method": "DelPlaylist",
 				"param":  map[string]any{"dirId": dirID},
 			},
 		}); err != nil {
+			return nil, err
+		} else if err := checkQQMusicuWrite(raw); err != nil {
 			return nil, err
 		}
 		return &pluginv1.ManageMusicPlaylistResponse{}, nil
@@ -2447,7 +2487,7 @@ func (p *plugin) ManageMusicPlaylist(ctx context.Context, req *pluginv1.ManageMu
 		if action == "remove_tracks" {
 			method = "DelSonglist"
 		}
-		if _, err := p.postMusicuAuthed(ctx, map[string]any{
+		if raw, err := p.postMusicuAuthed(ctx, map[string]any{
 			"req": map[string]any{
 				"module": "music.musicasset.PlaylistDetailWrite",
 				"method": method,
@@ -2457,6 +2497,8 @@ func (p *plugin) ManageMusicPlaylist(ctx context.Context, req *pluginv1.ManageMu
 				},
 			},
 		}); err != nil {
+			return nil, err
+		} else if err := checkQQMusicuWrite(raw); err != nil {
 			return nil, err
 		}
 		return &pluginv1.ManageMusicPlaylistResponse{}, nil

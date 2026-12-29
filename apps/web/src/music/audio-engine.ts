@@ -621,7 +621,10 @@ export class MusicAudioEngine {
     if (this.masterGain && this.ctx) {
       this.masterGain.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, 0.02);
     } else {
-      this.decks[this.active]!.el.volume = this.muted ? 0 : this.volume;
+      for (const d of this.decks) {
+        const gain = this.targetGain(d.loudnessLufs);
+        d.el.volume = this.muted ? 0 : Math.max(0, Math.min(1, this.volume * gain));
+      }
     }
   }
 
@@ -636,6 +639,8 @@ export class MusicAudioEngine {
     const gain = this.targetGain(deck.loudnessLufs);
     if (this.ctx && deck.gain) {
       deck.gain.gain.setTargetAtTime(gain, this.ctx.currentTime, 0.05);
+    } else {
+      deck.el.volume = this.muted ? 0 : Math.max(0, Math.min(1, this.volume * gain));
     }
   }
 
