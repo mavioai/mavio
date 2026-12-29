@@ -129,9 +129,31 @@ func (s *Searcher) criteria(ctx context.Context, q Search) (*criteria, error) {
 		return &criteria{kind: release.Movie, categories: or(q.Categories, xxxCategory), jav: jav.QueryVariants(code)}, nil
 	case core.KindSeries:
 		return s.seriesCriteria(ctx, item, q)
+	case core.KindMusicAlbum, core.KindTrack:
+		query := strings.TrimSpace(q.Query)
+		if query == "" {
+			artist := ""
+			if len(item.AlbumArtists) > 0 && strings.TrimSpace(item.AlbumArtists[0]) != "" {
+				artist = strings.TrimSpace(item.AlbumArtists[0])
+			} else if len(item.Artists) > 0 {
+				artist = strings.TrimSpace(item.Artists[0])
+			}
+			query = strings.TrimSpace(artist + " " + strings.TrimSpace(item.Name))
+		}
+		if query == "" {
+			return nil, fmt.Errorf("music %s %s has empty search query: %w", item.Kind, item.ID, core.ErrInvalid)
+		}
+		textSearch := q
+		textSearch.Query = query
+		textSearch.Type = pluginv1.IndexerSearchType_INDEXER_SEARCH_TYPE_UNSPECIFIED
+		return &criteria{
+			target:     item.ID,
+			categories: or(q.Categories, 3000, 3040, 3010),
+			text:       &textSearch,
+		}, nil
 	case core.KindSeason, core.KindEpisode:
 	default:
-		return nil, fmt.Errorf("%s %s is not searched for releases, only movies, JAV works, series, seasons and episodes: %w", item.Kind, item.ID, core.ErrInvalid)
+		return nil, fmt.Errorf("%s %s is not searched for releases, only movies, JAV works, series, seasons, episodes and music: %w", item.Kind, item.ID, core.ErrInvalid)
 	}
 	series, err := s.series(ctx, item)
 	if err != nil {

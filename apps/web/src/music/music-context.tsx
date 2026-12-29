@@ -151,10 +151,15 @@ export interface MusicPlayerValue {
   platformOf: (pluginId: string | undefined) => OnlineMusicPlatform | undefined;
   promptPlatformSignIn: (srv: ServerEntry, pluginId: string) => void;
   coverUrlFor: (item: Item, size?: number) => string | undefined;
-  playTracks: (server: ServerEntry, tracks: Item[], startIndex?: number) => void;
+  playTracks: (server: ServerEntry, tracks: Item[], startIndex?: number, opts?: { startAtSec?: number }) => Promise<void>;
   enqueue: (server: ServerEntry, tracks: Item[]) => void;
   playOnlineTracks: (server: ServerEntry, tracks: OnlineMusicTrack[], startIndex?: number) => void;
-  playMixedTracks: (server: ServerEntry, entries: Array<{ item?: Item; onlineTrack?: OnlineMusicTrack }>, startIndex?: number) => void;
+  playMixedTracks: (
+    server: ServerEntry,
+    entries: Array<{ item?: Item; onlineTrack?: OnlineMusicTrack }>,
+    startIndex?: number,
+    opts?: { startAtSec?: number },
+  ) => Promise<void>;
   switchTrackSource: (source: TrackSourceOption) => Promise<void>;
   enqueueOnline: (server: ServerEntry, tracks: OnlineMusicTrack[]) => void;
   startOnlineStation: (server: ServerEntry, pluginId: string, stationId: string, name?: string) => Promise<void>;

@@ -311,7 +311,8 @@ func ScoreCandidate(want TrackIdentity, cand MusicCandidate, profile AudioQualit
 		score += 100
 	}
 
-	// Title + Artist match (including East Asian reversed romanized order).
+	// Title / Album + Artist match (including East Asian reversed romanized order).
+	artScore := artistMatchScore(want.Artist, cand.Artist)
 	wt, ct := NormalizeText(want.Title), NormalizeText(cand.Title)
 	if wt != "" && ct != "" {
 		switch {
@@ -320,16 +321,34 @@ func ScoreCandidate(want TrackIdentity, cand MusicCandidate, profile AudioQualit
 		case strings.Contains(ct, wt) || strings.Contains(wt, ct):
 			score += 25
 		default:
-			score -= 20
-			if !isrcMatch {
-				res.ReviewHold = true
-				if res.Reason == "" {
-					res.Reason = "title mismatch"
+			// Album-oriented indexers (slskd folders, Tidarr albums, Prowlarr packs)
+			// title their releases by album name rather than individual track name.
+			// Allow an album-level match for a wanted track only when the artist also
+			// matches positively, preventing unrelated artists' homonymous albums.
+			wa := NormalizeText(want.Album)
+			ca := NormalizeText(cand.Album)
+			if ca == "" {
+				ca = ct
+			}
+			albumMatch := wa != "" && ca != "" && artScore > 0 && (wa == ca || strings.Contains(ca, wa) || strings.Contains(wa, ca))
+			if albumMatch {
+				if wa == ca {
+					score += 30
+				} else {
+					score += 25
+				}
+			} else {
+				score -= 20
+				if !isrcMatch {
+					res.ReviewHold = true
+					if res.Reason == "" {
+						res.Reason = "title mismatch"
+					}
 				}
 			}
 		}
 	}
-	score += artistMatchScore(want.Artist, cand.Artist)
+	score += artScore
 
 	// Duration delta check.
 	if want.DurationSec > 0 && cand.DurationSec > 0 {

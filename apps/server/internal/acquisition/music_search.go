@@ -43,6 +43,7 @@ func musicCandidateFromRelease(rel *Release) acmusic.MusicCandidate {
 	return acmusic.MusicCandidate{
 		Title:       cmp.Or(strings.TrimSpace(parsed.Album), rel.Title),
 		Artist:      strings.TrimSpace(parsed.Artist),
+		Album:       strings.TrimSpace(parsed.Album),
 		ReleaseName: rel.Title,
 		Source:      cmp.Or(rel.IndexerName, rel.IndexerID),
 		Seeders:     seeders,

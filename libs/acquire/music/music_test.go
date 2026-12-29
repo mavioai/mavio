@@ -227,4 +227,26 @@ func TestScoreCandidateRejectsUnrelatedHiResTitleMismatch(t *testing.T) {
 	if !got.ReviewHold && !got.Rejected {
 		t.Fatalf("unrelated Hi-Res release bypassed title guard: %+v", got)
 	}
+
+	// KindTrack belonging to an album matches an album-level FLAC release by the same artist.
+	wantTrack := TrackIdentity{Artist: "Jay Chou", Title: "Simple Love", Album: "Fantasy"}
+	albumHit := ScoreCandidate(wantTrack, MusicCandidate{
+		Title:       "Fantasy",
+		Album:       "Fantasy",
+		Artist:      "Jay Chou",
+		ReleaseName: "Jay Chou - Fantasy (2001) [FLAC 16-44.1]",
+	}, prof)
+	if albumHit.Rejected || albumHit.ReviewHold || albumHit.Score < 30 {
+		t.Fatalf("expected same-artist album-level release to pass for KindTrack, got %+v", albumHit)
+	}
+	// Same album name by a DIFFERENT artist must still be held for review.
+	wrongArtist := ScoreCandidate(wantTrack, MusicCandidate{
+		Title:       "Fantasy",
+		Album:       "Fantasy",
+		Artist:      "Other Artist",
+		ReleaseName: "Other Artist - Fantasy [FLAC 16-44.1]",
+	}, prof)
+	if !wrongArtist.ReviewHold && !wrongArtist.Rejected {
+		t.Fatalf("different artist homonymous album bypassed guard: %+v", wrongArtist)
+	}
 }

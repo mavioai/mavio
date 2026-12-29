@@ -1,11 +1,13 @@
 package assistant
 
 import (
+	"cmp"
 	"encoding/json"
 	"strings"
 
 	"google.golang.org/protobuf/proto"
 
+	"github.com/mavioai/mavio/apps/server/internal/auth"
 	assistantv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/assistant/v1"
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 	musicv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1"
@@ -254,6 +256,37 @@ func (c *call) playOnlineMusic(raw json.RawMessage) (any, error) {
 	if tgt.here {
 		if c.act == nil {
 			return nil, failure("no_device", map[string]string{"device": "here"}, "the request has no device; name one from list_devices")
+		}
+		p, _ := auth.FromContext(c.ctx)
+		clientLower := strings.ToLower(strings.TrimSpace(p.Session.Client))
+		isWebCaller := clientLower == "" || strings.Contains(clientLower, "web")
+		if !isWebCaller && strings.TrimSpace(p.Session.DeviceID) != "" {
+			queueDev = strings.TrimSpace(p.Session.DeviceID)
+		}
+		if dName := strings.TrimSpace(p.Session.DeviceName); dName != "" {
+			targetDevice = dName
+		}
+		// Native clients currently execute PlayAction via ItemIds; when a non-Web
+		// client requests an online-only track with no local library copy, persist
+		// it into that device's mixed queue and return queued:true instead of
+		// emitting an empty-ItemIds action that triggers assistant.cantDo.
+		if !isWebCaller && localID == "" {
+			if c.s.cfg.Services.MusicLibrary != nil {
+				entry := musicv1.MixedPlaylistEntryInput_builder{
+					OnlineTrack: track,
+				}.Build()
+				_, _ = c.s.cfg.Services.MusicLibrary.SaveMixedPlayQueue(c.ctx, musicv1.SaveMixedPlayQueueRequest_builder{
+					DeviceId:     proto.String(queueDev),
+					Entries:      []*musicv1.MixedPlaylistEntryInput{entry},
+					CurrentIndex: proto.Int32(0),
+				}.Build())
+			}
+			return map[string]any{
+				"playing":       "",
+				"queued":        true,
+				"local_item_id": "",
+				"device":        cmp.Or(targetDevice, "here"),
+			}, nil
 		}
 		// Always include OnlineTracks (with LocalItemId populated when matched) so
 		// Web routes music playback through MusicPlayerProvider (local-first) instead

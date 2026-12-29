@@ -3,8 +3,8 @@
 // player carrying out the rest — and the dialogs that play an item on
 // another device of the user and control it.
 import { durationFromMs, durationMs } from "@bufbuild/protobuf/wkt";
-import { errorMessage, type ServerEntry, useSendCommand, useSessions } from "@mavio/client-ts";
-import { type Item, ItemKind } from "@mavio/proto/mavio/library/v1/item_pb";
+import { errorMessage, type ServerEntry, useSendCommand, useServersStore, useSessions } from "@mavio/client-ts";
+import { type Item, ItemKind, ItemService } from "@mavio/proto/mavio/library/v1/item_pb";
 import { PlayStateCommand, type Session } from "@mavio/proto/mavio/session/v1/session_pb";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -14,6 +14,7 @@ import { Tip } from "../controls/tooltip.tsx";
 import { useServerEvents } from "../events.tsx";
 import { t } from "../i18n.ts";
 import { Icon, type IconName } from "../icon.tsx";
+import { useMusicPlayer } from "../music/music-context.tsx";
 import { Button, subtitleOf } from "../ui.tsx";
 import { field } from "../controls/styles.ts";
 import { Modal } from "../controls/dialog.tsx";
@@ -38,6 +39,8 @@ interface Shown {
  */
 export function RemoteCommands() {
   const router = useRouter();
+  const servers = useServersStore();
+  const musicPlayer = useMusicPlayer();
   const [message, setMessage] = useState<Shown>();
   useServerEvents((server, e) => {
     if (e.kind.case !== "command") return;
@@ -45,9 +48,41 @@ export function RemoteCommands() {
     const c = command?.kind;
     if (c?.case === "play") {
       const start = c.value.startPosition ? Math.round(durationMs(c.value.startPosition)) : undefined;
-      // The items after the first are queued in the player; an item asked
-      // for while playing another takes its place.
-      playItems(router, server.id, c.value.itemIds, c.value.startIndex, { start: start || undefined }, router.state.location.pathname.includes("/play/"));
+      const ids = c.value.itemIds;
+      const startIdx = Math.max(0, Math.min(c.value.startIndex, Math.max(0, ids.length - 1)));
+      const firstId = ids[startIdx];
+      if (firstId) {
+        void servers
+          .client(ItemService, server)
+          .getItem({ id: firstId })
+          .then(async (res) => {
+            if (res.item?.kind === ItemKind.TRACK) {
+              const fetched = await Promise.all(
+                ids.map((id, i) =>
+                  i === startIdx
+                    ? Promise.resolve(res.item!)
+                    : servers
+                        .client(ItemService, server)
+                        .getItem({ id })
+                        .then((r) => r.item)
+                        .catch(() => undefined),
+                ),
+              );
+              const tracks = fetched.filter((it): it is Item => !!it);
+              if (tracks.length > 0) {
+                const idx = Math.max(0, tracks.findIndex((t) => t.id === firstId));
+                await musicPlayer.playTracks(server, tracks, idx, {
+                  startAtSec: start && start > 0 ? start / 1000 : undefined,
+                });
+                return;
+              }
+            }
+            playItems(router, server.id, ids, c.value.startIndex, { start: start || undefined }, router.state.location.pathname.includes("/play/"));
+          })
+          .catch(() => {
+            playItems(router, server.id, ids, c.value.startIndex, { start: start || undefined }, router.state.location.pathname.includes("/play/"));
+          });
+      }
     } else if (c?.case === "message") {
       setMessage({ from: fromUserName, text: c.value.text, timeoutMs: c.value.timeout ? durationMs(c.value.timeout) : undefined });
     }
