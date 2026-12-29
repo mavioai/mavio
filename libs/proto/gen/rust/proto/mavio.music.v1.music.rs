@@ -27725,6 +27725,11 @@ pub struct JamQueueEntry {
         ::buffa_types::google::protobuf::Timestamp,
         ::buffa::Inline<::buffa_types::google::protobuf::Timestamp>,
     >,
+    /// Field 7: `item`
+    pub item: ::buffa::MessageField<
+        super::super::library::v1::Item,
+        ::buffa::Inline<super::super::library::v1::Item>,
+    >,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -27737,6 +27742,7 @@ impl ::core::fmt::Debug for JamQueueEntry {
             .field("item_id", &self.item_id)
             .field("online_track", &self.online_track)
             .field("added_at", &self.added_at)
+            .field("item", &self.item)
             .finish()
     }
 }
@@ -27834,6 +27840,14 @@ impl ::buffa::Message for JamQueueEntry {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if self.item.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.item.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -27871,6 +27885,14 @@ impl ::buffa::Message for JamQueueEntry {
                 buf,
             );
             self.added_at.write_to(__cache, buf);
+        }
+        if self.item.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                7u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.item.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -27951,6 +27973,17 @@ impl ::buffa::Message for JamQueueEntry {
                     ctx,
                 )?;
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.item.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -27965,6 +27998,7 @@ impl ::buffa::Message for JamQueueEntry {
         self.item_id = ::core::option::Option::None;
         self.online_track = ::buffa::MessageField::none();
         self.added_at = ::buffa::MessageField::none();
+        self.item = ::buffa::MessageField::none();
         self.__buffa_unknown_fields.clear();
     }
 }

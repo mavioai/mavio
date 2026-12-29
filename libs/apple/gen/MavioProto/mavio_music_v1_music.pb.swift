@@ -6379,6 +6379,15 @@ public nonisolated struct Mavio_Music_V1_JamQueueEntry: Sendable {
   /// Clears the value of `addedAt`. Subsequent reads from it will return its default value.
   public mutating func clearAddedAt() {self._addedAt = nil}
 
+  public var item: Mavio_Library_V1_Item {
+    get {_item ?? Mavio_Library_V1_Item()}
+    set {_item = newValue}
+  }
+  /// Returns true if `item` has been explicitly set.
+  public var hasItem: Bool {self._item != nil}
+  /// Clears the value of `item`. Subsequent reads from it will return its default value.
+  public mutating func clearItem() {self._item = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -6389,6 +6398,7 @@ public nonisolated struct Mavio_Music_V1_JamQueueEntry: Sendable {
   fileprivate var _itemID: String? = nil
   fileprivate var _onlineTrack: Mavio_Music_V1_OnlineMusicTrack? = nil
   fileprivate var _addedAt: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+  fileprivate var _item: Mavio_Library_V1_Item? = nil
 }
 
 public nonisolated struct Mavio_Music_V1_JamSession: Sendable {
@@ -13894,7 +13904,7 @@ nonisolated extension Mavio_Music_V1_JamParticipant: SwiftProtobuf.Message, Swif
 
 nonisolated extension Mavio_Music_V1_JamQueueEntry: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".JamQueueEntry"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{3}added_by_user_id\0\u{3}added_by_name\0\u{3}item_id\0\u{3}online_track\0\u{3}added_at\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{3}added_by_user_id\0\u{3}added_by_name\0\u{3}item_id\0\u{3}online_track\0\u{3}added_at\0\u{1}item\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -13908,6 +13918,7 @@ nonisolated extension Mavio_Music_V1_JamQueueEntry: SwiftProtobuf.Message, Swift
       case 4: try { try decoder.decodeSingularStringField(value: &self._itemID) }()
       case 5: try { try decoder.decodeSingularMessageField(value: &self._onlineTrack) }()
       case 6: try { try decoder.decodeSingularMessageField(value: &self._addedAt) }()
+      case 7: try { try decoder.decodeSingularMessageField(value: &self._item) }()
       default: break
       }
     }
@@ -13936,6 +13947,9 @@ nonisolated extension Mavio_Music_V1_JamQueueEntry: SwiftProtobuf.Message, Swift
     try { if let v = self._addedAt {
       try visitor.visitSingularMessageField(value: v, fieldNumber: 6)
     } }()
+    try { if let v = self._item {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 7)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -13946,6 +13960,7 @@ nonisolated extension Mavio_Music_V1_JamQueueEntry: SwiftProtobuf.Message, Swift
     if lhs._itemID != rhs._itemID {return false}
     if lhs._onlineTrack != rhs._onlineTrack {return false}
     if lhs._addedAt != rhs._addedAt {return false}
+    if lhs._item != rhs._item {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

@@ -64,20 +64,26 @@ func (c config) previewsEnabled() bool {
 }
 
 type plugin struct {
-	mu           sync.RWMutex
-	cfg          config
-	httpClient   *http.Client
-	deezerBase   string
-	itunesBase   string
-	grabPayloads map[string]slskdGrabPayload
+	mu                 sync.RWMutex
+	cfg                config
+	httpClient         *http.Client
+	deezerBase         string
+	itunesBase         string
+	grabPayloads       map[string]slskdGrabPayload
+	slskdPollInterval  time.Duration
+	slskdMinCollect    time.Duration
+	slskdSearchTimeout time.Duration
 }
 
 func newPlugin() *plugin {
 	return &plugin{
-		httpClient:   &http.Client{},
-		deezerBase:   "https://api.deezer.com",
-		itunesBase:   "https://itunes.apple.com",
-		grabPayloads: map[string]slskdGrabPayload{},
+		httpClient:         &http.Client{},
+		deezerBase:         "https://api.deezer.com",
+		itunesBase:         "https://itunes.apple.com",
+		grabPayloads:       map[string]slskdGrabPayload{},
+		slskdPollInterval:  400 * time.Millisecond,
+		slskdMinCollect:    2 * time.Second,
+		slskdSearchTimeout: 3200 * time.Millisecond,
 	}
 }
 
@@ -232,13 +238,48 @@ func (p *plugin) searchSlskd(ctx context.Context, query string) ([]byte, error) 
 	if json.Unmarshal(raw, &created) != nil || strings.TrimSpace(created.ID) == "" {
 		return raw, nil
 	}
-	// Poll /api/v0/searches/{id}/responses up to 3 seconds for peer matches.
-	deadline := time.Now().Add(3 * time.Second)
+	// Always clean up the server-side slskd search state after collecting peer
+	// responses so slskd does not accumulate stale searches in memory.
+	defer func(searchID string) {
+		cctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
+		defer cancel()
+		delReq, derr := http.NewRequestWithContext(cctx, http.MethodDelete, base+"/api/v0/searches/"+url.PathEscape(searchID), nil)
+		if derr != nil {
+			return
+		}
+		if key != "" {
+			delReq.Header.Set("X-API-Key", key)
+		}
+		if delResp, derr := p.httpClient.Do(delReq); derr == nil {
+			_ = delResp.Body.Close()
+		}
+	}(created.ID)
+
+	pollInterval := p.slskdPollInterval
+	if pollInterval <= 0 {
+		pollInterval = 400 * time.Millisecond
+	}
+	minCollect := p.slskdMinCollect
+	if minCollect <= 0 {
+		minCollect = 2 * time.Second
+	}
+	searchTimeout := p.slskdSearchTimeout
+	if searchTimeout <= 0 {
+		searchTimeout = 3200 * time.Millisecond
+	}
+	// Accumulate peer responses over at least minCollect (~2s) so slower FLAC
+	// peers are not discarded in favor of the first fast MP3 packet.
+	start := time.Now()
+	deadline := start.Add(searchTimeout)
+	var latest []byte
 	for time.Now().Before(deadline) {
 		select {
 		case <-ctx.Done():
+			if len(latest) > 0 {
+				return latest, nil
+			}
 			return raw, nil
-		case <-time.After(400 * time.Millisecond):
+		case <-time.After(pollInterval):
 		}
 		pollReq, perr := http.NewRequestWithContext(ctx, http.MethodGet, base+"/api/v0/searches/"+url.PathEscape(created.ID)+"/responses", nil)
 		if perr != nil {
@@ -254,8 +295,14 @@ func (p *plugin) searchSlskd(ctx context.Context, query string) ([]byte, error) 
 		pollRaw, _ := io.ReadAll(io.LimitReader(pollResp.Body, 4<<20))
 		_ = pollResp.Body.Close()
 		if pollResp.StatusCode == http.StatusOK && len(bytes.TrimSpace(pollRaw)) > 2 {
-			return pollRaw, nil
+			latest = pollRaw
+			if time.Since(start) >= minCollect {
+				return latest, nil
+			}
 		}
+	}
+	if len(latest) > 0 {
+		return latest, nil
 	}
 	return raw, nil
 }

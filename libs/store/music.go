@@ -821,7 +821,7 @@ func (r trackSourceMappingsRepo) Upsert(ctx context.Context, m *core.TrackSource
 			SetCoverURL(m.CoverURL).
 			SetDurationMs(m.DurationMs).
 			SetConfidence(m.Confidence).
-			SetPinned(m.Pinned || existing.Pinned).
+			SetPinned(m.Pinned).
 			SetUpdatedAt(now)
 		if !m.ItemID.IsZero() {
 			upd.SetItemID(m.ItemID)
@@ -880,8 +880,8 @@ func (r trackSourceMappingsRepo) ListByCanonicalKey(ctx context.Context, key str
 		q = q.Where(tracksourcemapping.UserScopeIn(userScopes...))
 	}
 	rows, err := q.Order(
-		ent.Desc(tracksourcemapping.FieldUserScope),
 		ent.Desc(tracksourcemapping.FieldPinned),
+		ent.Desc(tracksourcemapping.FieldUserScope),
 		ent.Desc(tracksourcemapping.FieldConfidence),
 		ent.Desc(tracksourcemapping.FieldUpdatedAt),
 	).All(ctx)
@@ -901,8 +901,8 @@ func (r trackSourceMappingsRepo) ListByItemID(ctx context.Context, itemID core.I
 		q = q.Where(tracksourcemapping.UserScopeIn(userScopes...))
 	}
 	rows, err := q.Order(
-		ent.Desc(tracksourcemapping.FieldUserScope),
 		ent.Desc(tracksourcemapping.FieldPinned),
+		ent.Desc(tracksourcemapping.FieldUserScope),
 		ent.Desc(tracksourcemapping.FieldConfidence),
 		ent.Desc(tracksourcemapping.FieldUpdatedAt),
 	).All(ctx)
@@ -925,8 +925,8 @@ func (r trackSourceMappingsRepo) ListByExternal(ctx context.Context, pluginID, e
 		q = q.Where(tracksourcemapping.UserScopeIn(userScopes...))
 	}
 	rows, err := q.Order(
-		ent.Desc(tracksourcemapping.FieldUserScope),
 		ent.Desc(tracksourcemapping.FieldPinned),
+		ent.Desc(tracksourcemapping.FieldUserScope),
 		ent.Desc(tracksourcemapping.FieldConfidence),
 		ent.Desc(tracksourcemapping.FieldUpdatedAt),
 	).All(ctx)

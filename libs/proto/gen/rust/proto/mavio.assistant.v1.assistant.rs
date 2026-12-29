@@ -4113,6 +4113,12 @@ pub struct PlayAction {
     pub audio_stream_index: ::core::option::Option<i32>,
     /// Field 5: `subtitle_stream_index`
     pub subtitle_stream_index: ::core::option::Option<i32>,
+    /// Online streaming music tracks to play directly when not yet in the local library.
+    ///
+    /// Field 6: `online_tracks`
+    pub online_tracks: ::buffa::alloc::vec::Vec<
+        super::super::music::v1::OnlineMusicTrack,
+    >,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -4124,6 +4130,7 @@ impl ::core::fmt::Debug for PlayAction {
             .field("start_position", &self.start_position)
             .field("audio_stream_index", &self.audio_stream_index)
             .field("subtitle_stream_index", &self.subtitle_stream_index)
+            .field("online_tracks", &self.online_tracks)
             .finish()
     }
 }
@@ -4197,6 +4204,14 @@ impl ::buffa::Message for PlayAction {
         if let Some(v) = self.subtitle_stream_index {
             size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
         }
+        for v in &self.online_tracks {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -4226,6 +4241,14 @@ impl ::buffa::Message for PlayAction {
         }
         if let Some(v) = self.subtitle_stream_index {
             ::buffa::types::put_int32_field(5u32, v, buf);
+        }
+        for v in &self.online_tracks {
+            ::buffa::types::put_len_delimited_header(
+                6u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -4289,6 +4312,18 @@ impl ::buffa::Message for PlayAction {
                     ::buffa::types::decode_int32(buf)?,
                 );
             }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.online_tracks.push(elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -4302,6 +4337,7 @@ impl ::buffa::Message for PlayAction {
         self.start_position = ::buffa::MessageField::none();
         self.audio_stream_index = ::core::option::Option::None;
         self.subtitle_stream_index = ::core::option::Option::None;
+        self.online_tracks.clear();
         self.__buffa_unknown_fields.clear();
     }
 }

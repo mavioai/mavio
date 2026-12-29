@@ -63,13 +63,22 @@ func octaveTempoCost(bpmA, bpmB float64) float64 {
 	return min(gap, 0.07+math.Abs(1.0-gap))
 }
 
+// compatibleEmbeddings reports whether two AudioAnalysis records share the
+// exact same non-empty embedding model and vector dimensionality, preventing
+// cross-model dot products (e.g. 64-d spectral fallback vs. 200-d MusiCNN).
+func compatibleEmbeddings(a, b core.AudioAnalysis) bool {
+	return a.EmbeddingModel != "" &&
+		a.EmbeddingModel == b.EmbeddingModel &&
+		len(a.Embedding) > 0 &&
+		len(a.Embedding) == len(b.Embedding)
+}
+
 func cosineDistance(a, b []float32) (float64, bool) {
-	n := min(len(a), len(b))
-	if n == 0 {
+	if len(a) == 0 || len(a) != len(b) {
 		return 0, false
 	}
 	var dot, na, nb float64
-	for i := range n {
+	for i := range len(a) {
 		fa, fb := float64(a[i]), float64(b[i])
 		dot += fa * fb
 		na += fa * fa
@@ -93,8 +102,10 @@ func sonicDistance(a, b core.AudioAnalysis, st featureStats) float64 {
 		sumSq += d * d
 	}
 	dspDist := math.Sqrt(sumSq/4.0)*0.75 + octaveTempoCost(a.BPM, b.BPM)*0.25
-	if embDist, ok := cosineDistance(a.Embedding, b.Embedding); ok {
-		return 0.55*embDist + 0.45*dspDist
+	if compatibleEmbeddings(a, b) {
+		if embDist, ok := cosineDistance(a.Embedding, b.Embedding); ok {
+			return 0.55*embDist + 0.45*dspDist
+		}
 	}
 	return dspDist
 }
@@ -114,7 +125,7 @@ func FindSimilarByEar(seed core.AudioAnalysis, pool []core.AudioAnalysis, limit 
 		d := sonicDistance(seed, c, st)
 		sim := math.Exp(-d * 1.4)
 		reason := fmt.Sprintf("BPM %.0f · Energy %.0f%%", c.BPM, c.Energy*100)
-		if len(seed.Embedding) > 0 && len(c.Embedding) > 0 {
+		if compatibleEmbeddings(seed, c) {
 			reason = "Neural embedding + " + reason
 		}
 		out = append(out, SimilarResult{
@@ -207,7 +218,9 @@ func interpolateAnalysis(a, b core.AudioAnalysis, alpha float64) core.AudioAnaly
 		Valence:      lerp(a.Valence, b.Valence),
 		Acousticness: lerp(a.Acousticness, b.Acousticness),
 	}
-	if n := min(len(a.Embedding), len(b.Embedding)); n > 0 {
+	if compatibleEmbeddings(a, b) {
+		n := len(a.Embedding)
+		out.EmbeddingModel = a.EmbeddingModel
 		out.Embedding = make([]float32, n)
 		for i := range n {
 			out.Embedding[i] = float32(lerp(float64(a.Embedding[i]), float64(b.Embedding[i])))

@@ -1370,10 +1370,11 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 	if !preferLocal {
 		// Fast path: reuse an already in-flight buffer (e.g. from next-track prefetch)
 		// or a completed entry in the persistent LRU disk cache with zero upstream call.
-		// Rescued buffers live under cacheKey+":rescued" so disableRescue=true never
-		// serves a previously rescued sibling stream.
+		// Skip cached buffers when the user has pinned a replacement mapping so
+		// same-plugin or cross-plugin overrides take effect immediately.
 		var cachedBuf *musicStreamBuffer
-		if cacheKey != "" {
+		pinnedOverride := allowRescue && s.hasPinnedOverride(ctx, localID, pluginID, extID, title, artist, durationMs)
+		if cacheKey != "" && !pinnedOverride {
 			if buf := s.acquireExistingBuffer(cacheKey); buf != nil {
 				cachedBuf = buf
 			} else if allowRescue {
@@ -1531,6 +1532,48 @@ func (s *MusicDiscoverService) resolveStreamURL(
 	durationMs int64,
 	allowRescue, refresh bool,
 ) (string, string, string, int32, map[string]string, string, string) {
+	// 0. Check explicit user-pinned TrackSourceMappings FIRST (both same-plugin
+	// version overrides such as studio vs. live and cross-plugin pins).
+	var savedMappings []core.TrackSourceMapping
+	if allowRescue {
+		var itemID core.ID
+		if idStr := s.findLocalTrackID(ctx, "", title, artist, durationMs); idStr != "" {
+			itemID, _ = core.ParseID(idStr)
+		}
+		savedMappings = s.lookupSavedMappings(ctx, itemID, title, artist, durationMs)
+		for _, sm := range savedMappings {
+			if !sm.Pinned || sm.PluginID == "" || sm.ExternalID == "" {
+				continue
+			}
+			cand, ok := s.findPlugin(sm.PluginID)
+			if !ok || cand.Platform == nil {
+				continue
+			}
+			sctx, scancel := context.WithTimeout(ctx, musicPluginCallTimeout)
+			if refresh {
+				var ci *connect.CallInfo
+				sctx, ci = connect.NewClientContext(sctx)
+				ci.RequestHeader().Set("X-Mavio-Refresh-Stream", "1")
+			}
+			resp, serr := cand.Platform.GetMusicStream(sctx, pluginv1.GetMusicStreamRequest_builder{
+				TrackId: proto.String(sm.ExternalID),
+				Quality: proto.String(quality),
+			}.Build())
+			scancel()
+			if serr == nil && strings.TrimSpace(resp.GetUrl()) != "" {
+				srcName := resp.GetSourceName()
+				if srcName == "" {
+					srcName = cand.Name
+				}
+				rID, rName := "", ""
+				if cand.ID != pluginID {
+					rID, rName = cand.ID, cand.Name
+				}
+				return strings.TrimSpace(resp.GetUrl()), srcName, resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), rID, rName
+			}
+		}
+	}
+
 	// 1. Prefer the owning plugin's quality-aware GetMusicStream if available.
 	if pl, ok := s.findPlugin(pluginID); ok {
 		if pl.Platform != nil && extID != "" {
@@ -1560,30 +1603,35 @@ func (s *MusicDiscoverService) resolveStreamURL(
 		return "", "", "", 0, nil, "", ""
 	}
 
-	// 1b. Check persisted TrackSourceMappings (pinned user overrides & prior
-	// verified cross-platform matches) before hitting external search APIs.
-	if saved := s.lookupSavedMappings(ctx, core.ID{}, title, artist, durationMs); len(saved) > 0 {
-		for _, sm := range saved {
-			if sm.PluginID == "" || sm.PluginID == pluginID || sm.ExternalID == "" {
-				continue
+	// 1b. Check unpinned prior verified TrackSourceMappings before hitting
+	// external search APIs (pinned entries were already attempted in step 0).
+	for _, sm := range savedMappings {
+		if sm.Pinned || sm.PluginID == "" || sm.ExternalID == "" {
+			continue
+		}
+		if sm.PluginID == pluginID && sm.ExternalID == extID {
+			continue
+		}
+		cand, ok := s.findPlugin(sm.PluginID)
+		if !ok || cand.Platform == nil {
+			continue
+		}
+		sctx, scancel := context.WithTimeout(ctx, 6*time.Second)
+		resp, serr := cand.Platform.GetMusicStream(sctx, pluginv1.GetMusicStreamRequest_builder{
+			TrackId: proto.String(sm.ExternalID),
+			Quality: proto.String(quality),
+		}.Build())
+		scancel()
+		if serr == nil && strings.TrimSpace(resp.GetUrl()) != "" {
+			srcName := resp.GetSourceName()
+			if srcName == "" {
+				srcName = cand.Name
 			}
-			cand, ok := s.findPlugin(sm.PluginID)
-			if !ok || cand.Platform == nil {
-				continue
+			rID, rName := "", ""
+			if cand.ID != pluginID {
+				rID, rName = cand.ID, cand.Name
 			}
-			sctx, scancel := context.WithTimeout(ctx, 6*time.Second)
-			resp, serr := cand.Platform.GetMusicStream(sctx, pluginv1.GetMusicStreamRequest_builder{
-				TrackId: proto.String(sm.ExternalID),
-				Quality: proto.String(quality),
-			}.Build())
-			scancel()
-			if serr == nil && strings.TrimSpace(resp.GetUrl()) != "" {
-				srcName := resp.GetSourceName()
-				if srcName == "" {
-					srcName = cand.Name
-				}
-				return strings.TrimSpace(resp.GetUrl()), srcName, resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), cand.ID, cand.Name
-			}
+			return strings.TrimSpace(resp.GetUrl()), srcName, resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), rID, rName
 		}
 	}
 
@@ -2292,13 +2340,54 @@ func (s *MusicDiscoverService) resolveLyrics(
 	onLateUpgrade func(*libraryv1.GetLyricsResponse, int),
 ) (*libraryv1.GetLyricsResponse, int) {
 	type candidate struct {
-		resp  *libraryv1.GetLyricsResponse
-		score int
+		resp   *libraryv1.GetLyricsResponse
+		score  int
+		pinned bool
 	}
 
 	var tasks []func(context.Context) candidate
 	seenLyricSrc := map[string]bool{}
-	if pl, ok := s.findPlugin(pluginID); ok && pl.Lyrics != nil && extID != "" {
+	pinnedTaskCount := 0
+
+	var itemID core.ID
+	if idStr := s.findLocalTrackID(ctx, "", title, artist, 0); idStr != "" {
+		itemID, _ = core.ParseID(idStr)
+	}
+	// Honor persisted/pinned TrackSourceMappings first so user-pinned sources
+	// (including same-plugin version overrides) decisively outrank unpinned hits.
+	for _, sm := range s.lookupSavedMappings(ctx, itemID, title, artist, 0) {
+		if sm.PluginID == "" || sm.ExternalID == "" || seenLyricSrc[sm.PluginID+":"+sm.ExternalID] {
+			continue
+		}
+		pl, ok := s.findPlugin(sm.PluginID)
+		if !ok || pl.Lyrics == nil {
+			continue
+		}
+		seenLyricSrc[sm.PluginID+":"+sm.ExternalID] = true
+		mappedPl := pl
+		mappedID := sm.ExternalID
+		isPinned := sm.Pinned
+		boost := 0
+		if isPinned {
+			boost = 100
+			pinnedTaskCount++
+		}
+		tasks = append(tasks, func(tctx context.Context) candidate {
+			resp, err := mappedPl.Lyrics.DownloadLyrics(tctx, pluginv1.DownloadLyricsRequest_builder{
+				Id: proto.String(mappedID),
+			}.Build())
+			if err != nil {
+				return candidate{pinned: isPinned}
+			}
+			parsed := parsePluginLyrics(resp)
+			sc := scoreOnlineLyrics(parsed, true)
+			if sc > 0 {
+				sc += boost
+			}
+			return candidate{resp: parsed, score: sc, pinned: isPinned}
+		})
+	}
+	if pl, ok := s.findPlugin(pluginID); ok && pl.Lyrics != nil && extID != "" && !seenLyricSrc[pl.ID+":"+extID] {
 		owner := pl
 		seenLyricSrc[pl.ID+":"+extID] = true
 		tasks = append(tasks, func(tctx context.Context) candidate {
@@ -2310,37 +2399,6 @@ func (s *MusicDiscoverService) resolveLyrics(
 			}
 			parsed := parsePluginLyrics(resp)
 			return candidate{resp: parsed, score: scoreOnlineLyrics(parsed, true)}
-		})
-	}
-	// Honor persisted/pinned TrackSourceMappings so lyrics align with user-bound sources.
-	for _, sm := range s.lookupSavedMappings(ctx, core.ID{}, title, artist, 0) {
-		if sm.PluginID == "" || sm.ExternalID == "" || seenLyricSrc[sm.PluginID+":"+sm.ExternalID] {
-			continue
-		}
-		pl, ok := s.findPlugin(sm.PluginID)
-		if !ok || pl.Lyrics == nil {
-			continue
-		}
-		seenLyricSrc[sm.PluginID+":"+sm.ExternalID] = true
-		mappedPl := pl
-		mappedID := sm.ExternalID
-		boost := 0
-		if sm.Pinned {
-			boost = 25
-		}
-		tasks = append(tasks, func(tctx context.Context) candidate {
-			resp, err := mappedPl.Lyrics.DownloadLyrics(tctx, pluginv1.DownloadLyricsRequest_builder{
-				Id: proto.String(mappedID),
-			}.Build())
-			if err != nil {
-				return candidate{}
-			}
-			parsed := parsePluginLyrics(resp)
-			sc := scoreOnlineLyrics(parsed, true)
-			if sc > 0 {
-				sc += boost
-			}
-			return candidate{resp: parsed, score: sc}
 		})
 	}
 
@@ -2419,15 +2477,22 @@ func (s *MusicDiscoverService) resolveLyrics(
 		}()
 	}
 
+	pinnedReceived := 0
 	for range len(tasks) {
 		select {
 		case c := <-ch:
 			received++
+			if c.pinned {
+				pinnedReceived++
+			}
 			if c.score > best.score {
 				best = c
 			}
-			// Synced + word-timed + translated (125+): unbeatable, return immediately.
-			if best.score >= 120 {
+			// Wait for pinned mapping tasks before returning early on an unpinned
+			// candidate, so a user-pinned source always wins the race.
+			pinnedSettled := pinnedTaskCount == 0 || (best.pinned && best.score > 100) || pinnedReceived >= pinnedTaskCount
+			// Synced + word-timed + translated (125+): unbeatable once pinned settled.
+			if pinnedSettled && best.score >= 120 {
 				return best.resp, best.score
 			}
 			// Once we already have translated synced lyrics (95+), only wait a
@@ -2435,7 +2500,7 @@ func (s *MusicDiscoverService) resolveLyrics(
 			// single-language synced lyrics (60-90), allow enough time for
 			// bilingual QRC/YRC sources (two-step search + download) to finish
 			// while playback is already running asynchronously.
-			if best.score >= 95 {
+			if pinnedSettled && best.score >= 95 {
 				if !graceShort {
 					if graceTimer != nil {
 						graceTimer.Stop()
@@ -2444,7 +2509,7 @@ func (s *MusicDiscoverService) resolveLyrics(
 					graceC = graceTimer.C
 					graceShort = true
 				}
-			} else if best.score >= 60 && graceTimer == nil {
+			} else if pinnedSettled && best.score >= 60 && graceTimer == nil {
 				graceTimer = time.NewTimer(musicLyricsBilingualGrace)
 				graceC = graceTimer.C
 			}
@@ -3318,6 +3383,43 @@ func (s *MusicDiscoverService) lookupSavedMappings(ctx context.Context, itemID c
 	return out
 }
 
+func (s *MusicDiscoverService) hasPinnedOverride(ctx context.Context, localIDStr, pluginID, extID, title, artist string, durationMs int64) bool {
+	if s.store == nil {
+		return false
+	}
+	var itemID core.ID
+	if localIDStr != "" {
+		itemID, _ = core.ParseID(localIDStr)
+	}
+	for _, sm := range s.lookupSavedMappings(ctx, itemID, title, artist, durationMs) {
+		if sm.Pinned && sm.PluginID != "" && sm.ExternalID != "" && (sm.PluginID != pluginID || sm.ExternalID != extID) {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *MusicDiscoverService) invalidateLyricsCache(title, pluginID, extID string) {
+	normTitle := strings.ToLower(strings.TrimSpace(title))
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.lyricsCache) == 0 {
+		return
+	}
+	for k := range s.lyricsCache {
+		parts := strings.Split(k, "\x00")
+		if len(parts) < 4 {
+			delete(s.lyricsCache, k)
+			continue
+		}
+		if (normTitle != "" && parts[2] == normTitle) ||
+			(pluginID != "" && extID != "" && parts[0] == pluginID && parts[1] == extID) ||
+			(normTitle == "" && pluginID == "") {
+			delete(s.lyricsCache, k)
+		}
+	}
+}
+
 func (s *MusicDiscoverService) rememberTrackMapping(
 	ctx context.Context,
 	itemID core.ID,
@@ -3335,6 +3437,16 @@ func (s *MusicDiscoverService) rememberTrackMapping(
 	}
 	if extKey == "" {
 		extKey = defaultExtKeyForPlugin(pluginID)
+	}
+	// Do not downgrade an existing global pinned mapping during automatic rescue memory.
+	if !pinned {
+		if rows, err := s.store.TrackSourceMappings().ListByCanonicalKey(ctx, ck, ""); err == nil {
+			for _, ex := range rows {
+				if ex.PluginID == pluginID && ex.ExternalID == extID && ex.Pinned {
+					return
+				}
+			}
+		}
 	}
 	_ = s.store.TrackSourceMappings().Upsert(ctx, &core.TrackSourceMapping{
 		CanonicalKey:  ck,
@@ -3442,6 +3554,7 @@ func (s *MusicDiscoverService) BindTrackSource(ctx context.Context, req *musicv1
 	if err := s.store.TrackSourceMappings().Upsert(ctx, &m); err != nil {
 		return nil, connectError(ctx, err)
 	}
+	s.invalidateLyricsCache(m.Title, m.PluginID, m.ExternalID)
 	return musicv1.BindTrackSourceResponse_builder{
 		Mapping: trackSourceMappingToProto(m),
 	}.Build(), nil
@@ -3509,5 +3622,6 @@ func (s *MusicDiscoverService) DeleteTrackSourceMapping(ctx context.Context, req
 	if err := s.store.TrackSourceMappings().Delete(ctx, id); err != nil {
 		return nil, connectError(ctx, err)
 	}
+	s.invalidateLyricsCache(existing.Title, existing.PluginID, existing.ExternalID)
 	return &musicv1.DeleteTrackSourceMappingResponse{}, nil
 }

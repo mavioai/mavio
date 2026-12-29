@@ -6,6 +6,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
+	assistantv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/assistant/v1"
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 	musicv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1"
 )
@@ -164,21 +165,38 @@ func (c *call) playOnlineMusic(raw json.RawMessage) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	track := musicv1.OnlineMusicTrack_builder{
+		PluginId:      proto.String(strings.TrimSpace(a.PluginID)),
+		ExternalIdKey: proto.String(strings.TrimSpace(a.ExternalIDKey)),
+		ExternalId:    proto.String(strings.TrimSpace(a.ExternalID)),
+		Title:         proto.String(strings.TrimSpace(a.Title)),
+		Artist:        proto.String(strings.TrimSpace(a.Artist)),
+		LocalItemId:   proto.String(res.GetLocalItemId()),
+	}.Build()
+	// Dispatch an immediate ClientAction so the requesting device starts playback right away.
+	if localID := strings.TrimSpace(res.GetLocalItemId()); localID != "" {
+		c.action(assistantv1.ClientAction_builder{
+			Play: assistantv1.PlayAction_builder{
+				ItemIds:    []string{localID},
+				StartIndex: proto.Int32(0),
+			}.Build(),
+		}.Build())
+	} else {
+		c.action(assistantv1.ClientAction_builder{
+			Play: assistantv1.PlayAction_builder{
+				OnlineTracks: []*musicv1.OnlineMusicTrack{track},
+				StartIndex:   proto.Int32(0),
+			}.Build(),
+		}.Build())
+	}
 	if c.s.cfg.Services.MusicLibrary != nil {
 		dev := strings.TrimSpace(a.DeviceID)
 		if dev == "" {
 			dev = "web"
 		}
 		entry := musicv1.MixedPlaylistEntryInput_builder{
-			ItemId: proto.String(res.GetLocalItemId()),
-			OnlineTrack: musicv1.OnlineMusicTrack_builder{
-				PluginId:      proto.String(strings.TrimSpace(a.PluginID)),
-				ExternalIdKey: proto.String(strings.TrimSpace(a.ExternalIDKey)),
-				ExternalId:    proto.String(strings.TrimSpace(a.ExternalID)),
-				Title:         proto.String(strings.TrimSpace(a.Title)),
-				Artist:        proto.String(strings.TrimSpace(a.Artist)),
-				LocalItemId:   proto.String(res.GetLocalItemId()),
-			}.Build(),
+			ItemId:      proto.String(res.GetLocalItemId()),
+			OnlineTrack: track,
 		}.Build()
 		_, _ = c.s.cfg.Services.MusicLibrary.SaveMixedPlayQueue(c.ctx, musicv1.SaveMixedPlayQueueRequest_builder{
 			DeviceId:     proto.String(dev),

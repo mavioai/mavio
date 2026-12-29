@@ -61,8 +61,9 @@ type config struct {
 }
 
 type storedEmbedding struct {
-	Model  string    `json:"model"`
-	Vector []float32 `json:"vector"`
+	Model      string    `json:"model"`
+	Vector     []float32 `json:"vector"`
+	HostSynced bool      `json:"host_synced,omitempty"`
 }
 
 type plugin struct {
@@ -227,10 +228,13 @@ func (p *plugin) hostMusicClient() musicv1connect.MusicLibraryServiceClient {
 	return musicv1connect.NewMusicLibraryServiceClient(guest.ConnectClient(hc, guest.HostURL))
 }
 
-func (p *plugin) pushHostEmbedding(ctx context.Context, itemID, model string, vec []float32) {
+func (p *plugin) pushHostEmbedding(ctx context.Context, itemID, model string, vec []float32) error {
 	cli := p.hostMusicClient()
-	if cli == nil || itemID == "" || len(vec) == 0 {
-		return
+	if cli == nil {
+		return fmt.Errorf("host music client unavailable")
+	}
+	if itemID == "" || len(vec) == 0 {
+		return fmt.Errorf("empty item_id or embedding")
 	}
 	if _, err := cli.UpsertAudioEmbedding(ctx, musicv1.UpsertAudioEmbeddingRequest_builder{
 		ItemId:    proto.String(itemID),
@@ -238,7 +242,9 @@ func (p *plugin) pushHostEmbedding(ctx context.Context, itemID, model string, ve
 		Embedding: vec,
 	}.Build()); err != nil {
 		slog.Warn("audio-analysis failed to persist embedding to host store", "item", itemID, "model", model, "err", err)
+		return err
 	}
+	return nil
 }
 
 func (p *plugin) needsRecompute(itemID string) bool {
@@ -248,8 +254,19 @@ func (p *plugin) needsRecompute(itemID string) bool {
 	if !ok || len(cur.Vector) == 0 {
 		return true
 	}
-	// Recompute whenever the active engine upgraded (e.g. fallback -> musicnn-onnx).
-	return cur.Model != p.engineName
+	// Recompute whenever the active engine upgraded (e.g. fallback -> musicnn-onnx)
+	// or a previous host UpsertAudioEmbedding failed and must be retried.
+	return cur.Model != p.engineName || !cur.HostSynced
+}
+
+func (p *plugin) pendingHostSync(itemID string) (storedEmbedding, bool) {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	cur, ok := p.embeddings[itemID]
+	if ok && len(cur.Vector) > 0 && cur.Model == p.engineName && !cur.HostSynced {
+		return cur, true
+	}
+	return storedEmbedding{}, false
 }
 
 func cueBoundsForSource(src *libraryv1.MediaSource) (startSec, durSec float64) {
@@ -297,7 +314,7 @@ func (p *plugin) RunTask(ctx context.Context, req *pluginv1.RunTaskRequest) (*pl
 	if req.GetTaskId() != "analyze-embeddings" {
 		return nil, connect.Errorf(connect.CodeNotFound, "unknown task %q", req.GetTaskId())
 	}
-	var analyzed int
+	var analyzed, synced, dirty int
 	if itemsCli := p.hostItemsClient(); itemsCli != nil {
 		const pageSize int32 = 200
 		for offset := int32(0); ; offset += pageSize {
@@ -314,6 +331,22 @@ func (p *plugin) RunTask(ctx context.Context, req *pluginv1.RunTaskRequest) (*pl
 				if !p.needsRecompute(id) {
 					continue
 				}
+				// If the vector is already up to date locally and only failed
+				// host persistence previously, retry UpsertAudioEmbedding directly.
+				if cached, ok := p.pendingHostSync(id); ok {
+					if p.pushHostEmbedding(ctx, id, cached.Model, cached.Vector) == nil {
+						p.mu.Lock()
+						cached.HostSynced = true
+						p.embeddings[id] = cached
+						p.mu.Unlock()
+						synced++
+						dirty++
+						if dirty%20 == 0 {
+							p.saveDiskIndex()
+						}
+					}
+					continue
+				}
 				det, derr := itemsCli.GetItem(ctx, libraryv1.GetItemRequest_builder{Id: proto.String(id)}.Build())
 				if derr != nil || len(det.GetMediaSources()) == 0 {
 					continue
@@ -328,18 +361,22 @@ func (p *plugin) RunTask(ctx context.Context, req *pluginv1.RunTaskRequest) (*pl
 				if aerr != nil {
 					continue
 				}
+				hostOK := p.pushHostEmbedding(ctx, id, model, vec) == nil
 				p.mu.Lock()
-				p.embeddings[id] = storedEmbedding{Model: model, Vector: vec}
+				p.embeddings[id] = storedEmbedding{Model: model, Vector: vec, HostSynced: hostOK}
 				p.mu.Unlock()
-				p.pushHostEmbedding(ctx, id, model, vec)
 				analyzed++
+				dirty++
+				if dirty%20 == 0 {
+					p.saveDiskIndex()
+				}
 			}
 			if int32(len(resp.GetItems())) < pageSize {
 				break
 			}
 		}
 	}
-	if analyzed > 0 {
+	if dirty > 0 {
 		p.saveDiskIndex()
 	}
 	p.mu.RLock()
@@ -347,7 +384,7 @@ func (p *plugin) RunTask(ctx context.Context, req *pluginv1.RunTaskRequest) (*pl
 	eng := p.engineName
 	p.mu.RUnlock()
 	return pluginv1.RunTaskResponse_builder{
-		Message: proto.String(fmt.Sprintf("%d track embeddings indexed (%d newly analyzed via %s)", total, analyzed, eng)),
+		Message: proto.String(fmt.Sprintf("%d track embeddings indexed (%d newly analyzed, %d re-synced via %s)", total, analyzed, synced, eng)),
 	}.Build(), nil
 }
 
@@ -372,10 +409,10 @@ func (p *plugin) Consume(ctx context.Context, req *pluginv1.ConsumeRequest) (*pl
 		}
 		startSec, durSec := cueBoundsForSource(src)
 		if vec, model, aerr := p.analyzeFile(ctx, fp, startSec, durSec); aerr == nil && len(vec) > 0 {
+			hostOK := p.pushHostEmbedding(ctx, ev.GetItemId(), model, vec) == nil
 			p.mu.Lock()
-			p.embeddings[ev.GetItemId()] = storedEmbedding{Model: model, Vector: vec}
+			p.embeddings[ev.GetItemId()] = storedEmbedding{Model: model, Vector: vec, HostSynced: hostOK}
 			p.mu.Unlock()
-			p.pushHostEmbedding(ctx, ev.GetItemId(), model, vec)
 			updated = true
 		}
 	}
@@ -437,10 +474,10 @@ func (p *plugin) httpHandler() http.Handler {
 			http.Error(w, err.Error(), http.StatusUnprocessableEntity)
 			return
 		}
+		hostOK := p.pushHostEmbedding(r.Context(), in.ItemID, model, vec) == nil
 		p.mu.Lock()
-		p.embeddings[in.ItemID] = storedEmbedding{Model: model, Vector: vec}
+		p.embeddings[in.ItemID] = storedEmbedding{Model: model, Vector: vec, HostSynced: hostOK}
 		p.mu.Unlock()
-		p.pushHostEmbedding(r.Context(), in.ItemID, model, vec)
 		p.saveDiskIndex()
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]any{

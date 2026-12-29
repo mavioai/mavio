@@ -6,6 +6,7 @@ from google.protobuf import duration_pb2 as _duration_pb2
 from google.protobuf import timestamp_pb2 as _timestamp_pb2
 from mavio.intent.v1 import intent_pb2 as _intent_pb2
 from mavio.library.v1 import item_pb2 as _item_pb2
+from mavio.music.v1 import music_pb2 as _music_pb2
 from mavio.plugin.v1 import ai_pb2 as _ai_pb2
 from mavio.plugin.v1 import voice_pb2 as _voice_pb2
 from google.protobuf.internal import containers as _containers
@@ -295,18 +296,20 @@ class ClientAction(_message.Message):
     def __init__(self, id: _Optional[str] = ..., play: _Optional[_Union[PlayAction, _Mapping]] = ..., control: _Optional[_Union[ControlAction, _Mapping]] = ..., streams: _Optional[_Union[StreamsAction, _Mapping]] = ..., navigate: _Optional[_Union[NavigateAction, _Mapping]] = ..., show_items: _Optional[_Union[ShowItemsAction, _Mapping]] = ...) -> None: ...
 
 class PlayAction(_message.Message):
-    __slots__ = ("item_ids", "start_index", "start_position", "audio_stream_index", "subtitle_stream_index")
+    __slots__ = ("item_ids", "start_index", "start_position", "audio_stream_index", "subtitle_stream_index", "online_tracks")
     ITEM_IDS_FIELD_NUMBER: _ClassVar[int]
     START_INDEX_FIELD_NUMBER: _ClassVar[int]
     START_POSITION_FIELD_NUMBER: _ClassVar[int]
     AUDIO_STREAM_INDEX_FIELD_NUMBER: _ClassVar[int]
     SUBTITLE_STREAM_INDEX_FIELD_NUMBER: _ClassVar[int]
+    ONLINE_TRACKS_FIELD_NUMBER: _ClassVar[int]
     item_ids: _containers.RepeatedScalarFieldContainer[str]
     start_index: int
     start_position: _duration_pb2.Duration
     audio_stream_index: int
     subtitle_stream_index: int
-    def __init__(self, item_ids: _Optional[_Iterable[str]] = ..., start_index: _Optional[int] = ..., start_position: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., audio_stream_index: _Optional[int] = ..., subtitle_stream_index: _Optional[int] = ...) -> None: ...
+    online_tracks: _containers.RepeatedCompositeFieldContainer[_music_pb2.OnlineMusicTrack]
+    def __init__(self, item_ids: _Optional[_Iterable[str]] = ..., start_index: _Optional[int] = ..., start_position: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., audio_stream_index: _Optional[int] = ..., subtitle_stream_index: _Optional[int] = ..., online_tracks: _Optional[_Iterable[_Union[_music_pb2.OnlineMusicTrack, _Mapping]]] = ...) -> None: ...
 
 class ControlAction(_message.Message):
     __slots__ = ("command", "value", "segment")

@@ -26,7 +26,9 @@ import {
 } from "@mavio/proto/mavio/library/v1/item_pb";
 import { UserDataService } from "@mavio/proto/mavio/user/v1/user_pb";
 import {
+  type JamSession,
   MusicDiscoverService,
+  MusicJamService,
   MusicLibraryService,
   MusicStatsService,
   type OnlineMusicPlatform,
@@ -104,6 +106,17 @@ export function onlineTrackToItem(track: OnlineMusicTrack): Item {
   });
 }
 
+// Bridge so AssistantProvider (mounted above MusicPlayerProvider in Shell) can
+// immediately trigger online music playback on ClientAction{Play:{onlineTracks}}.
+type OnlineMusicPlayHandler = (srv: ServerEntry, tracks: OnlineMusicTrack[], startIndex?: number) => void;
+let activeOnlineMusicPlayHandler: OnlineMusicPlayHandler | null = null;
+
+export function dispatchOnlineMusicPlay(srv: ServerEntry, tracks: OnlineMusicTrack[], startIndex = 0): boolean {
+  if (!activeOnlineMusicPlayHandler || tracks.length === 0) return false;
+  activeOnlineMusicPlayHandler(srv, tracks, startIndex);
+  return true;
+}
+
 export interface MusicPlayerValue {
   server: ServerEntry | undefined;
   queue: Item[];
@@ -112,6 +125,11 @@ export interface MusicPlayerValue {
   analysis: TrackAnalysis | null | undefined;
   onlineMeta: Record<string, OnlineTrackMeta>;
   activeStation: ActiveStation | undefined;
+  jam: JamSession | null;
+  jamBusy: boolean;
+  startJam: () => Promise<void>;
+  joinJam: (code: string) => Promise<void>;
+  leaveJam: () => Promise<void>;
   resolving: boolean;
   lyricsLoading: boolean;
   playing: boolean;
@@ -1100,8 +1118,30 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         persistQueue(srv, nextQ, stateRef.current.index, stateRef.current.shuffle, stateRef.current.repeat, clockStore.getSnapshot().positionMs);
         return nextQ;
       });
+      if (jamRef.current && !applyingRemoteJamRef.current) {
+        const code = jamRef.current.code;
+        for (const t of tracks) {
+          const entry = !isOnlineTrackId(t.id)
+            ? { itemId: t.id }
+            : onlineMetaRef.current[t.id]?.track
+              ? { itemId: "", onlineTrack: onlineMetaRef.current[t.id]!.track }
+              : null;
+          if (entry) {
+            void servers
+              .client(MusicJamService, srv)
+              .addJamQueueTrack({ code, entry })
+              .then((res) => {
+                if (res.session) {
+                  lastJamQueueSigRef.current = res.session.queue.map((e) => e.id).join(",");
+                  setJam(res.session);
+                }
+              })
+              .catch(() => {});
+          }
+        }
+      }
     },
-    [persistQueue, playTracks],
+    [clockStore, persistQueue, playTracks, servers],
   );
 
   const playOnlineTracks = useCallback(
@@ -1527,6 +1567,21 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     (idx: number) => {
       const st = stateRef.current;
       if (idx < 0 || idx >= st.queue.length) return;
+      if (jamRef.current && st.server && !applyingRemoteJamRef.current) {
+        const entryId = jamRef.current.queue[idx]?.id;
+        if (entryId) {
+          void servers
+            .client(MusicJamService, st.server)
+            .removeJamQueueTrack({ code: jamRef.current.code, entryId })
+            .then((res) => {
+              if (res.session) {
+                lastJamQueueSigRef.current = res.session.queue.map((e) => e.id).join(",");
+                setJam(res.session);
+              }
+            })
+            .catch(() => {});
+        }
+      }
       const nextQ = [...st.queue.slice(0, idx), ...st.queue.slice(idx + 1)];
       if (nextQ.length === 0) {
         engine.stop();
@@ -1825,6 +1880,207 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     return clockStore.getSnapshot().positionMs;
   }, [clockStore, engine]);
 
+  const [jam, setJam] = useState<JamSession | null>(null);
+  const [jamBusy, setJamBusy] = useState(false);
+  const jamRef = useRef<JamSession | null>(null);
+  jamRef.current = jam;
+  const lastJamStampRef = useRef<string>("");
+  const lastJamQueueSigRef = useRef<string>("");
+  const applyingRemoteJamRef = useRef<boolean>(false);
+
+  // Register online music play handler for AssistantProvider ClientActions.
+  useEffect(() => {
+    activeOnlineMusicPlayHandler = (srv, tracks, startIndex = 0) => {
+      playOnlineTracks(srv, tracks, startIndex);
+    };
+    return () => {
+      activeOnlineMusicPlayHandler = null;
+    };
+  }, [playOnlineTracks]);
+
+  const hydrateJamQueue = useCallback(
+    async (srv: ServerEntry, sess: JamSession) => {
+      if (sess.queue.length === 0) return;
+      const sig = sess.queue.map((e) => e.id).join(",");
+      if (sig === lastJamQueueSigRef.current) return;
+      lastJamQueueSigRef.current = sig;
+
+      const resolved: Array<{ item?: Item; onlineTrack?: OnlineMusicTrack }> = [];
+      for (const e of sess.queue) {
+        if (e.item) {
+          resolved.push({ item: e.item });
+          continue;
+        }
+        if (e.itemId) {
+          try {
+            const r = await servers.client(ItemService, srv).getItem({ id: e.itemId });
+            if (r.item) {
+              resolved.push({ item: r.item });
+              continue;
+            }
+          } catch {
+            // fall through to onlineTrack
+          }
+        }
+        if (e.onlineTrack) {
+          resolved.push({ onlineTrack: e.onlineTrack });
+        }
+      }
+      if (resolved.length > 0) {
+        applyingRemoteJamRef.current = true;
+        const targetIdx = Math.min(Math.max(0, sess.currentIndex), resolved.length - 1);
+        playMixedTracks(srv, resolved, targetIdx);
+        if (sess.positionMs > 1500n) {
+          window.setTimeout(() => seek(Number(sess.positionMs)), 400);
+        }
+        window.setTimeout(() => {
+          applyingRemoteJamRef.current = false;
+        }, 600);
+      }
+    },
+    [playMixedTracks, seek, servers],
+  );
+
+  const startJam = useCallback(async () => {
+    const st = stateRef.current;
+    if (!st.server) return;
+    const srv = st.server;
+    setJamBusy(true);
+    try {
+      const initialQueue = st.queue
+        .slice(0, 50)
+        .map((it) => {
+          if (!isOnlineTrackId(it.id)) return { itemId: it.id };
+          const meta = onlineMetaRef.current[it.id];
+          return meta?.track ? { itemId: "", onlineTrack: meta.track } : null;
+        })
+        .filter((x): x is NonNullable<typeof x> => x !== null);
+      const res = await servers.client(MusicJamService, srv).createJamSession({
+        name: "Music Jam",
+        initialQueue,
+      });
+      if (res.session) {
+        lastJamQueueSigRef.current = res.session.queue.map((e) => e.id).join(",");
+        lastJamStampRef.current = `${res.session.updatedAt?.seconds ?? 0n}:${res.session.updatedAt?.nanos ?? 0}`;
+        setJam(res.session);
+        void servers
+          .client(MusicJamService, srv)
+          .updateJamPlayback({
+            code: res.session.code,
+            currentIndex: Math.max(0, st.index),
+            playing: st.playing,
+            positionMs: BigInt(Math.max(0, Math.round(getLivePositionMs()))),
+          })
+          .catch(() => {});
+      }
+    } catch {
+      // ignore transient errors
+    } finally {
+      setJamBusy(false);
+    }
+  }, [getLivePositionMs, servers]);
+
+  const joinJam = useCallback(
+    async (rawCode: string) => {
+      const srv = stateRef.current.server ?? connectedServers[0];
+      const code = rawCode.trim().toUpperCase();
+      if (!srv || !code) return;
+      setJamBusy(true);
+      try {
+        const res = await servers.client(MusicJamService, srv).joinJamSession({ code });
+        if (res.session) {
+          lastJamStampRef.current = `${res.session.updatedAt?.seconds ?? 0n}:${res.session.updatedAt?.nanos ?? 0}`;
+          lastJamQueueSigRef.current = "";
+          setJam(res.session);
+          await hydrateJamQueue(srv, res.session);
+        }
+      } catch {
+        // ignore invalid code
+      } finally {
+        setJamBusy(false);
+      }
+    },
+    [connectedServers, hydrateJamQueue, servers],
+  );
+
+  const leaveJam = useCallback(async () => {
+    const srv = stateRef.current.server ?? connectedServers[0];
+    const curJam = jamRef.current;
+    if (!srv || !curJam) return;
+    setJamBusy(true);
+    try {
+      await servers.client(MusicJamService, srv).leaveJamSession({ code: curJam.code });
+      lastJamQueueSigRef.current = "";
+      setJam(null);
+    } finally {
+      setJamBusy(false);
+    }
+  }, [connectedServers, servers]);
+
+  // Broadcast local track / play-pause changes to the active Jam room (suppressed
+  // while applying remote Jam updates to prevent ping-pong position=0 echo loops).
+  useEffect(() => {
+    if (!server || !jam || applyingRemoteJamRef.current) return;
+    const posMs = BigInt(Math.max(0, Math.round(getLivePositionMs())));
+    void servers
+      .client(MusicJamService, server)
+      .updateJamPlayback({
+        code: jam.code,
+        currentIndex: Math.max(0, index),
+        playing,
+        positionMs: posMs,
+      })
+      .then((r) => {
+        if (r.session) {
+          lastJamStampRef.current = `${r.session.updatedAt?.seconds ?? 0n}:${r.session.updatedAt?.nanos ?? 0}`;
+          setJam(r.session);
+        }
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, playing]);
+
+  // Persistent 3s Jam poll living in MusicPlayerProvider (never dropped when opening FullPlayer).
+  useEffect(() => {
+    if (!server || !jam) return;
+    const code = jam.code;
+    const timer = window.setInterval(() => {
+      void servers
+        .client(MusicJamService, server)
+        .getJamSession({ code })
+        .then((res) => {
+          const s = res.session;
+          if (!s) return;
+          const stamp = `${s.updatedAt?.seconds ?? 0n}:${s.updatedAt?.nanos ?? 0}`;
+          setJam(s);
+          if (stamp === lastJamStampRef.current) return;
+          lastJamStampRef.current = stamp;
+          const sig = s.queue.map((e) => e.id).join(",");
+          if (sig !== lastJamQueueSigRef.current) {
+            void hydrateJamQueue(server, s);
+            return;
+          }
+          const st = stateRef.current;
+          applyingRemoteJamRef.current = true;
+          if (s.currentIndex !== st.index && s.currentIndex >= 0 && s.currentIndex < st.queue.length) {
+            jumpTo(s.currentIndex);
+          }
+          if (s.playing !== st.playing) {
+            togglePlay();
+          }
+          const driftMs = Math.abs(Number(s.positionMs) - getLivePositionMs());
+          if (driftMs > 4000) {
+            seek(Number(s.positionMs));
+          }
+          window.setTimeout(() => {
+            applyingRemoteJamRef.current = false;
+          }, 500);
+        })
+        .catch(() => {});
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [getLivePositionMs, hydrateJamQueue, jam, jumpTo, seek, server, servers, togglePlay]);
+
   const value = useMemo<MusicPlayerValue>(
     () => ({
       server,
@@ -1834,6 +2090,11 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       analysis,
       onlineMeta,
       activeStation,
+      jam,
+      jamBusy,
+      startJam,
+      joinJam,
+      leaveJam,
       resolving,
       lyricsLoading,
       playing,
@@ -1897,6 +2158,11 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       analysis,
       onlineMeta,
       activeStation,
+      jam,
+      jamBusy,
+      startJam,
+      joinJam,
+      leaveJam,
       resolving,
       lyricsLoading,
       playing,

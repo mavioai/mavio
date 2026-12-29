@@ -170,3 +170,47 @@ func TestSmartPlaylistCamelCaseAndSorting(t *testing.T) {
 		t.Fatalf("artist asc = %v, want [Alpha, Zed]", got)
 	}
 }
+
+func TestSonicCrossModelEmbeddingGuard(t *testing.T) {
+	seed := core.AudioAnalysis{
+		ItemID:         core.NewID(),
+		BPM:            120,
+		Energy:         0.8,
+		EmbeddingModel: "musicnn-onnx",
+		Embedding:      []float32{1, 0, 0, 0},
+	}
+	sameModel := core.AudioAnalysis{
+		ItemID:         core.NewID(),
+		BPM:            120,
+		Energy:         0.8,
+		EmbeddingModel: "musicnn-onnx",
+		Embedding:      []float32{1, 0, 0, 0},
+	}
+	diffModel := core.AudioAnalysis{
+		ItemID:         core.NewID(),
+		BPM:            120,
+		Energy:         0.8,
+		EmbeddingModel: "logmel-spectral-fallback",
+		Embedding:      []float32{1, 0, 0, 0},
+	}
+	sim := FindSimilarByEar(seed, []core.AudioAnalysis{sameModel, diffModel}, 5)
+	if len(sim) != 2 {
+		t.Fatalf("got %d results, want 2", len(sim))
+	}
+	for _, r := range sim {
+		if r.ItemID == sameModel.ItemID && r.Reason[:6] != "Neural" {
+			t.Fatalf("sameModel reason = %q, want Neural prefix", r.Reason)
+		}
+		if r.ItemID == diffModel.ItemID && r.Reason[:6] == "Neural" {
+			t.Fatalf("diffModel reason = %q, must NOT mix mismatched embedding models", r.Reason)
+		}
+	}
+	mid := interpolateAnalysis(seed, diffModel, 0.5)
+	if len(mid.Embedding) != 0 || mid.EmbeddingModel != "" {
+		t.Fatalf("interpolateAnalysis mixed mismatched models: model=%q dim=%d", mid.EmbeddingModel, len(mid.Embedding))
+	}
+	midSame := interpolateAnalysis(seed, sameModel, 0.5)
+	if midSame.EmbeddingModel != "musicnn-onnx" || len(midSame.Embedding) != 4 {
+		t.Fatalf("interpolateAnalysis lost matching model: model=%q dim=%d", midSame.EmbeddingModel, len(midSame.Embedding))
+	}
+}

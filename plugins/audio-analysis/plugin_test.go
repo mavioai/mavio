@@ -42,3 +42,26 @@ func TestAudioAnalysisEmbeddingsSimilarity(t *testing.T) {
 		t.Fatalf("unexpected matches = %+v", resp.Matches)
 	}
 }
+
+func TestAudioAnalysisHostSyncRetryFlag(t *testing.T) {
+	p := newPlugin()
+	p.embeddings["unsynced"] = storedEmbedding{
+		Model:      p.engineName,
+		Vector:     []float32{0.5, 0.5},
+		HostSynced: false,
+	}
+	p.embeddings["synced"] = storedEmbedding{
+		Model:      p.engineName,
+		Vector:     []float32{0.5, 0.5},
+		HostSynced: true,
+	}
+	if !p.needsRecompute("unsynced") {
+		t.Fatalf("needsRecompute(unsynced) = false, want true so failed host sync retries")
+	}
+	if _, ok := p.pendingHostSync("unsynced"); !ok {
+		t.Fatalf("pendingHostSync(unsynced) = false, want true")
+	}
+	if p.needsRecompute("synced") {
+		t.Fatalf("needsRecompute(synced) = true, want false")
+	}
+}

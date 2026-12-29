@@ -9,8 +9,9 @@ package assistantv1
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/intent/v1"
-	v11 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
-	v12 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
+	v12 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
+	v11 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1"
+	v13 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -3451,12 +3452,13 @@ func (*clientAction_ShowItems) isClientAction_Kind() {}
 
 // PlayAction plays items, as a queue.
 type PlayAction struct {
-	state                          protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_ItemIds             []string               `protobuf:"bytes,1,rep,name=item_ids,json=itemIds"`
-	xxx_hidden_StartIndex          int32                  `protobuf:"varint,2,opt,name=start_index,json=startIndex"`
-	xxx_hidden_StartPosition       *durationpb.Duration   `protobuf:"bytes,3,opt,name=start_position,json=startPosition"`
-	xxx_hidden_AudioStreamIndex    int32                  `protobuf:"varint,4,opt,name=audio_stream_index,json=audioStreamIndex"`
-	xxx_hidden_SubtitleStreamIndex int32                  `protobuf:"varint,5,opt,name=subtitle_stream_index,json=subtitleStreamIndex"`
+	state                          protoimpl.MessageState   `protogen:"opaque.v1"`
+	xxx_hidden_ItemIds             []string                 `protobuf:"bytes,1,rep,name=item_ids,json=itemIds"`
+	xxx_hidden_StartIndex          int32                    `protobuf:"varint,2,opt,name=start_index,json=startIndex"`
+	xxx_hidden_StartPosition       *durationpb.Duration     `protobuf:"bytes,3,opt,name=start_position,json=startPosition"`
+	xxx_hidden_AudioStreamIndex    int32                    `protobuf:"varint,4,opt,name=audio_stream_index,json=audioStreamIndex"`
+	xxx_hidden_SubtitleStreamIndex int32                    `protobuf:"varint,5,opt,name=subtitle_stream_index,json=subtitleStreamIndex"`
+	xxx_hidden_OnlineTracks        *[]*v11.OnlineMusicTrack `protobuf:"bytes,6,rep,name=online_tracks,json=onlineTracks"`
 	XXX_raceDetectHookData         protoimpl.RaceDetectHookData
 	XXX_presence                   [1]uint32
 	unknownFields                  protoimpl.UnknownFields
@@ -3523,13 +3525,22 @@ func (x *PlayAction) GetSubtitleStreamIndex() int32 {
 	return 0
 }
 
+func (x *PlayAction) GetOnlineTracks() []*v11.OnlineMusicTrack {
+	if x != nil {
+		if x.xxx_hidden_OnlineTracks != nil {
+			return *x.xxx_hidden_OnlineTracks
+		}
+	}
+	return nil
+}
+
 func (x *PlayAction) SetItemIds(v []string) {
 	x.xxx_hidden_ItemIds = v
 }
 
 func (x *PlayAction) SetStartIndex(v int32) {
 	x.xxx_hidden_StartIndex = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
 }
 
 func (x *PlayAction) SetStartPosition(v *durationpb.Duration) {
@@ -3538,12 +3549,16 @@ func (x *PlayAction) SetStartPosition(v *durationpb.Duration) {
 
 func (x *PlayAction) SetAudioStreamIndex(v int32) {
 	x.xxx_hidden_AudioStreamIndex = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
 }
 
 func (x *PlayAction) SetSubtitleStreamIndex(v int32) {
 	x.xxx_hidden_SubtitleStreamIndex = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+}
+
+func (x *PlayAction) SetOnlineTracks(v []*v11.OnlineMusicTrack) {
+	x.xxx_hidden_OnlineTracks = &v
 }
 
 func (x *PlayAction) HasStartIndex() bool {
@@ -3605,6 +3620,8 @@ type PlayAction_builder struct {
 	// to the user's preferences, -1 is none.
 	AudioStreamIndex    *int32
 	SubtitleStreamIndex *int32
+	// Online streaming music tracks to play directly when not yet in the local library.
+	OnlineTracks []*v11.OnlineMusicTrack
 }
 
 func (b0 PlayAction_builder) Build() *PlayAction {
@@ -3613,18 +3630,19 @@ func (b0 PlayAction_builder) Build() *PlayAction {
 	_, _ = b, x
 	x.xxx_hidden_ItemIds = b.ItemIds
 	if b.StartIndex != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
 		x.xxx_hidden_StartIndex = *b.StartIndex
 	}
 	x.xxx_hidden_StartPosition = b.StartPosition
 	if b.AudioStreamIndex != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
 		x.xxx_hidden_AudioStreamIndex = *b.AudioStreamIndex
 	}
 	if b.SubtitleStreamIndex != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
 		x.xxx_hidden_SubtitleStreamIndex = *b.SubtitleStreamIndex
 	}
+	x.xxx_hidden_OnlineTracks = &b.OnlineTracks
 	return m0
 }
 
@@ -4059,7 +4077,7 @@ func (b0 NavigateAction_builder) Build() *NavigateAction {
 // ShowItemsAction shows items, to choose from when choose is set.
 type ShowItemsAction struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Items       *[]*v11.Item           `protobuf:"bytes,1,rep,name=items"`
+	xxx_hidden_Items       *[]*v12.Item           `protobuf:"bytes,1,rep,name=items"`
 	xxx_hidden_Choose      bool                   `protobuf:"varint,2,opt,name=choose"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
@@ -4092,7 +4110,7 @@ func (x *ShowItemsAction) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-func (x *ShowItemsAction) GetItems() []*v11.Item {
+func (x *ShowItemsAction) GetItems() []*v12.Item {
 	if x != nil {
 		if x.xxx_hidden_Items != nil {
 			return *x.xxx_hidden_Items
@@ -4108,7 +4126,7 @@ func (x *ShowItemsAction) GetChoose() bool {
 	return false
 }
 
-func (x *ShowItemsAction) SetItems(v []*v11.Item) {
+func (x *ShowItemsAction) SetItems(v []*v12.Item) {
 	x.xxx_hidden_Items = &v
 }
 
@@ -4132,7 +4150,7 @@ func (x *ShowItemsAction) ClearChoose() {
 type ShowItemsAction_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	Items  []*v11.Item
+	Items  []*v12.Item
 	Choose *bool
 }
 
@@ -4537,7 +4555,7 @@ func (b0 Done_builder) Build() *Done {
 type StartVoiceSessionRequest struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Language    *string                `protobuf:"bytes,1,opt,name=language"`
-	xxx_hidden_Mode        v12.VoiceMode          `protobuf:"varint,2,opt,name=mode,enum=mavio.plugin.v1.VoiceMode"`
+	xxx_hidden_Mode        v13.VoiceMode          `protobuf:"varint,2,opt,name=mode,enum=mavio.plugin.v1.VoiceMode"`
 	xxx_hidden_Context     *AskContext            `protobuf:"bytes,3,opt,name=context"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
@@ -4580,13 +4598,13 @@ func (x *StartVoiceSessionRequest) GetLanguage() string {
 	return ""
 }
 
-func (x *StartVoiceSessionRequest) GetMode() v12.VoiceMode {
+func (x *StartVoiceSessionRequest) GetMode() v13.VoiceMode {
 	if x != nil {
 		if protoimpl.X.Present(&(x.XXX_presence[0]), 1) {
 			return x.xxx_hidden_Mode
 		}
 	}
-	return v12.VoiceMode(0)
+	return v13.VoiceMode(0)
 }
 
 func (x *StartVoiceSessionRequest) GetContext() *AskContext {
@@ -4601,7 +4619,7 @@ func (x *StartVoiceSessionRequest) SetLanguage(v string) {
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
 }
 
-func (x *StartVoiceSessionRequest) SetMode(v v12.VoiceMode) {
+func (x *StartVoiceSessionRequest) SetMode(v v13.VoiceMode) {
 	x.xxx_hidden_Mode = v
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
 }
@@ -4638,7 +4656,7 @@ func (x *StartVoiceSessionRequest) ClearLanguage() {
 
 func (x *StartVoiceSessionRequest) ClearMode() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
-	x.xxx_hidden_Mode = v12.VoiceMode_VOICE_MODE_UNSPECIFIED
+	x.xxx_hidden_Mode = v13.VoiceMode_VOICE_MODE_UNSPECIFIED
 }
 
 func (x *StartVoiceSessionRequest) ClearContext() {
@@ -4650,7 +4668,7 @@ type StartVoiceSessionRequest_builder struct {
 
 	// The language spoken, BCP 47; empty, the recognizer detects it.
 	Language *string
-	Mode     *v12.VoiceMode
+	Mode     *v13.VoiceMode
 	// Where the session starts; the client sends its changes as context
 	// events.
 	Context *AskContext
@@ -4818,7 +4836,7 @@ type AssistantConversation struct {
 	xxx_hidden_DeviceName  *string                `protobuf:"bytes,3,opt,name=device_name,json=deviceName"`
 	xxx_hidden_CreateTime  *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=create_time,json=createTime"`
 	xxx_hidden_UpdateTime  *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=update_time,json=updateTime"`
-	xxx_hidden_Usage       *v12.AiUsage           `protobuf:"bytes,6,opt,name=usage"`
+	xxx_hidden_Usage       *v13.AiUsage           `protobuf:"bytes,6,opt,name=usage"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -4894,7 +4912,7 @@ func (x *AssistantConversation) GetUpdateTime() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *AssistantConversation) GetUsage() *v12.AiUsage {
+func (x *AssistantConversation) GetUsage() *v13.AiUsage {
 	if x != nil {
 		return x.xxx_hidden_Usage
 	}
@@ -4924,7 +4942,7 @@ func (x *AssistantConversation) SetUpdateTime(v *timestamppb.Timestamp) {
 	x.xxx_hidden_UpdateTime = v
 }
 
-func (x *AssistantConversation) SetUsage(v *v12.AiUsage) {
+func (x *AssistantConversation) SetUsage(v *v13.AiUsage) {
 	x.xxx_hidden_Usage = v
 }
 
@@ -5007,7 +5025,7 @@ type AssistantConversation_builder struct {
 	CreateTime *timestamppb.Timestamp
 	UpdateTime *timestamppb.Timestamp
 	// What the model used.
-	Usage *v12.AiUsage
+	Usage *v13.AiUsage
 }
 
 func (b0 AssistantConversation_builder) Build() *AssistantConversation {
@@ -6443,7 +6461,7 @@ var File_mavio_assistant_v1_assistant_proto protoreflect.FileDescriptor
 
 const file_mavio_assistant_v1_assistant_proto_rawDesc = "" +
 	"\n" +
-	"\"mavio/assistant/v1/assistant.proto\x12\x12mavio.assistant.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cmavio/intent/v1/intent.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x18mavio/plugin/v1/ai.proto\x1a\x1bmavio/plugin/v1/voice.proto\"\xcf\x05\n" +
+	"\"mavio/assistant/v1/assistant.proto\x12\x12mavio.assistant.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cmavio/intent/v1/intent.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1amavio/music/v1/music.proto\x1a\x18mavio/plugin/v1/ai.proto\x1a\x1bmavio/plugin/v1/voice.proto\"\xcf\x05\n" +
 	"\x11AssistantSettings\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12-\n" +
 	"\x05model\x18\x02 \x01(\tB\x17\xbaH\x14r\x122\x10^(ai/[^/]+/.+)?$R\x05model\x12\x1b\n" +
@@ -6556,7 +6574,7 @@ const file_mavio_assistant_v1_assistant_proto_rawDesc = "" +
 	"\bnavigate\x18\x05 \x01(\v2\".mavio.assistant.v1.NavigateActionH\x00R\bnavigate\x12D\n" +
 	"\n" +
 	"show_items\x18\x06 \x01(\v2#.mavio.assistant.v1.ShowItemsActionH\x00R\tshowItemsB\x06\n" +
-	"\x04kind\"\xec\x01\n" +
+	"\x04kind\"\xb3\x02\n" +
 	"\n" +
 	"PlayAction\x12\x19\n" +
 	"\bitem_ids\x18\x01 \x03(\tR\aitemIds\x12\x1f\n" +
@@ -6564,7 +6582,8 @@ const file_mavio_assistant_v1_assistant_proto_rawDesc = "" +
 	"startIndex\x12@\n" +
 	"\x0estart_position\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\rstartPosition\x12,\n" +
 	"\x12audio_stream_index\x18\x04 \x01(\x05R\x10audioStreamIndex\x122\n" +
-	"\x15subtitle_stream_index\x18\x05 \x01(\x05R\x13subtitleStreamIndex\"}\n" +
+	"\x15subtitle_stream_index\x18\x05 \x01(\x05R\x13subtitleStreamIndex\x12E\n" +
+	"\ronline_tracks\x18\x06 \x03(\v2 .mavio.music.v1.OnlineMusicTrackR\fonlineTracks\"}\n" +
 	"\rControlAction\x12<\n" +
 	"\acommand\x18\x01 \x01(\x0e2\".mavio.assistant.v1.ControlCommandR\acommand\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\x01R\x05value\x12\x18\n" +
@@ -6755,10 +6774,11 @@ var file_mavio_assistant_v1_assistant_proto_goTypes = []any{
 	(*UpdateAssistantSettingsResponse)(nil),     // 47: mavio.assistant.v1.UpdateAssistantSettingsResponse
 	(*durationpb.Duration)(nil),                 // 48: google.protobuf.Duration
 	(*v1.Intent)(nil),                           // 49: mavio.intent.v1.Intent
-	(*v11.Item)(nil),                            // 50: mavio.library.v1.Item
-	(v12.VoiceMode)(0),                          // 51: mavio.plugin.v1.VoiceMode
-	(*timestamppb.Timestamp)(nil),               // 52: google.protobuf.Timestamp
-	(*v12.AiUsage)(nil),                         // 53: mavio.plugin.v1.AiUsage
+	(*v11.OnlineMusicTrack)(nil),                // 50: mavio.music.v1.OnlineMusicTrack
+	(*v12.Item)(nil),                            // 51: mavio.library.v1.Item
+	(v13.VoiceMode)(0),                          // 52: mavio.plugin.v1.VoiceMode
+	(*timestamppb.Timestamp)(nil),               // 53: google.protobuf.Timestamp
+	(*v13.AiUsage)(nil),                         // 54: mavio.plugin.v1.AiUsage
 }
 var file_mavio_assistant_v1_assistant_proto_depIdxs = []int32{
 	0,  // 0: mavio.assistant.v1.AssistantSettings.ai_access:type_name -> mavio.assistant.v1.AssistantAccess
@@ -6782,60 +6802,61 @@ var file_mavio_assistant_v1_assistant_proto_depIdxs = []int32{
 	23, // 18: mavio.assistant.v1.ClientAction.navigate:type_name -> mavio.assistant.v1.NavigateAction
 	24, // 19: mavio.assistant.v1.ClientAction.show_items:type_name -> mavio.assistant.v1.ShowItemsAction
 	48, // 20: mavio.assistant.v1.PlayAction.start_position:type_name -> google.protobuf.Duration
-	1,  // 21: mavio.assistant.v1.ControlAction.command:type_name -> mavio.assistant.v1.ControlCommand
-	2,  // 22: mavio.assistant.v1.NavigateAction.target:type_name -> mavio.assistant.v1.NavigateTarget
-	50, // 23: mavio.assistant.v1.ShowItemsAction.items:type_name -> mavio.library.v1.Item
-	51, // 24: mavio.assistant.v1.StartVoiceSessionRequest.mode:type_name -> mavio.plugin.v1.VoiceMode
-	13, // 25: mavio.assistant.v1.StartVoiceSessionRequest.context:type_name -> mavio.assistant.v1.AskContext
-	52, // 26: mavio.assistant.v1.StartVoiceSessionResponse.expire_time:type_name -> google.protobuf.Timestamp
-	52, // 27: mavio.assistant.v1.AssistantConversation.create_time:type_name -> google.protobuf.Timestamp
-	52, // 28: mavio.assistant.v1.AssistantConversation.update_time:type_name -> google.protobuf.Timestamp
-	53, // 29: mavio.assistant.v1.AssistantConversation.usage:type_name -> mavio.plugin.v1.AiUsage
-	52, // 30: mavio.assistant.v1.AssistantMessage.time:type_name -> google.protobuf.Timestamp
-	29, // 31: mavio.assistant.v1.ListAssistantConversationsResponse.conversations:type_name -> mavio.assistant.v1.AssistantConversation
-	29, // 32: mavio.assistant.v1.GetAssistantConversationResponse.conversation:type_name -> mavio.assistant.v1.AssistantConversation
-	30, // 33: mavio.assistant.v1.GetAssistantConversationResponse.messages:type_name -> mavio.assistant.v1.AssistantMessage
-	52, // 34: mavio.assistant.v1.AssistantMemory.create_time:type_name -> google.protobuf.Timestamp
-	52, // 35: mavio.assistant.v1.AssistantMemory.update_time:type_name -> google.protobuf.Timestamp
-	52, // 36: mavio.assistant.v1.AssistantMemory.use_time:type_name -> google.protobuf.Timestamp
-	37, // 37: mavio.assistant.v1.ListAssistantMemoriesResponse.memories:type_name -> mavio.assistant.v1.AssistantMemory
-	37, // 38: mavio.assistant.v1.UpdateAssistantMemoryResponse.memory:type_name -> mavio.assistant.v1.AssistantMemory
-	3,  // 39: mavio.assistant.v1.GetAssistantSettingsResponse.settings:type_name -> mavio.assistant.v1.AssistantSettings
-	7,  // 40: mavio.assistant.v1.GetAssistantSettingsResponse.recognizers:type_name -> mavio.assistant.v1.VoiceEngine
-	7,  // 41: mavio.assistant.v1.GetAssistantSettingsResponse.voices:type_name -> mavio.assistant.v1.VoiceEngine
-	3,  // 42: mavio.assistant.v1.UpdateAssistantSettingsRequest.settings:type_name -> mavio.assistant.v1.AssistantSettings
-	3,  // 43: mavio.assistant.v1.UpdateAssistantSettingsResponse.settings:type_name -> mavio.assistant.v1.AssistantSettings
-	5,  // 44: mavio.assistant.v1.AssistantService.GetAssistant:input_type -> mavio.assistant.v1.GetAssistantRequest
-	8,  // 45: mavio.assistant.v1.AssistantService.Ask:input_type -> mavio.assistant.v1.AskRequest
-	9,  // 46: mavio.assistant.v1.AssistantService.SteerAsk:input_type -> mavio.assistant.v1.SteerAskRequest
-	11, // 47: mavio.assistant.v1.AssistantService.AbortAsk:input_type -> mavio.assistant.v1.AbortAskRequest
-	27, // 48: mavio.assistant.v1.AssistantService.StartVoiceSession:input_type -> mavio.assistant.v1.StartVoiceSessionRequest
-	31, // 49: mavio.assistant.v1.AssistantService.ListAssistantConversations:input_type -> mavio.assistant.v1.ListAssistantConversationsRequest
-	33, // 50: mavio.assistant.v1.AssistantService.GetAssistantConversation:input_type -> mavio.assistant.v1.GetAssistantConversationRequest
-	35, // 51: mavio.assistant.v1.AssistantService.DeleteAssistantConversation:input_type -> mavio.assistant.v1.DeleteAssistantConversationRequest
-	38, // 52: mavio.assistant.v1.AssistantService.ListAssistantMemories:input_type -> mavio.assistant.v1.ListAssistantMemoriesRequest
-	40, // 53: mavio.assistant.v1.AssistantService.UpdateAssistantMemory:input_type -> mavio.assistant.v1.UpdateAssistantMemoryRequest
-	42, // 54: mavio.assistant.v1.AssistantService.DeleteAssistantMemories:input_type -> mavio.assistant.v1.DeleteAssistantMemoriesRequest
-	44, // 55: mavio.assistant.v1.AssistantService.GetAssistantSettings:input_type -> mavio.assistant.v1.GetAssistantSettingsRequest
-	46, // 56: mavio.assistant.v1.AssistantService.UpdateAssistantSettings:input_type -> mavio.assistant.v1.UpdateAssistantSettingsRequest
-	6,  // 57: mavio.assistant.v1.AssistantService.GetAssistant:output_type -> mavio.assistant.v1.GetAssistantResponse
-	16, // 58: mavio.assistant.v1.AssistantService.Ask:output_type -> mavio.assistant.v1.AskResponse
-	10, // 59: mavio.assistant.v1.AssistantService.SteerAsk:output_type -> mavio.assistant.v1.SteerAskResponse
-	12, // 60: mavio.assistant.v1.AssistantService.AbortAsk:output_type -> mavio.assistant.v1.AbortAskResponse
-	28, // 61: mavio.assistant.v1.AssistantService.StartVoiceSession:output_type -> mavio.assistant.v1.StartVoiceSessionResponse
-	32, // 62: mavio.assistant.v1.AssistantService.ListAssistantConversations:output_type -> mavio.assistant.v1.ListAssistantConversationsResponse
-	34, // 63: mavio.assistant.v1.AssistantService.GetAssistantConversation:output_type -> mavio.assistant.v1.GetAssistantConversationResponse
-	36, // 64: mavio.assistant.v1.AssistantService.DeleteAssistantConversation:output_type -> mavio.assistant.v1.DeleteAssistantConversationResponse
-	39, // 65: mavio.assistant.v1.AssistantService.ListAssistantMemories:output_type -> mavio.assistant.v1.ListAssistantMemoriesResponse
-	41, // 66: mavio.assistant.v1.AssistantService.UpdateAssistantMemory:output_type -> mavio.assistant.v1.UpdateAssistantMemoryResponse
-	43, // 67: mavio.assistant.v1.AssistantService.DeleteAssistantMemories:output_type -> mavio.assistant.v1.DeleteAssistantMemoriesResponse
-	45, // 68: mavio.assistant.v1.AssistantService.GetAssistantSettings:output_type -> mavio.assistant.v1.GetAssistantSettingsResponse
-	47, // 69: mavio.assistant.v1.AssistantService.UpdateAssistantSettings:output_type -> mavio.assistant.v1.UpdateAssistantSettingsResponse
-	57, // [57:70] is the sub-list for method output_type
-	44, // [44:57] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	50, // 21: mavio.assistant.v1.PlayAction.online_tracks:type_name -> mavio.music.v1.OnlineMusicTrack
+	1,  // 22: mavio.assistant.v1.ControlAction.command:type_name -> mavio.assistant.v1.ControlCommand
+	2,  // 23: mavio.assistant.v1.NavigateAction.target:type_name -> mavio.assistant.v1.NavigateTarget
+	51, // 24: mavio.assistant.v1.ShowItemsAction.items:type_name -> mavio.library.v1.Item
+	52, // 25: mavio.assistant.v1.StartVoiceSessionRequest.mode:type_name -> mavio.plugin.v1.VoiceMode
+	13, // 26: mavio.assistant.v1.StartVoiceSessionRequest.context:type_name -> mavio.assistant.v1.AskContext
+	53, // 27: mavio.assistant.v1.StartVoiceSessionResponse.expire_time:type_name -> google.protobuf.Timestamp
+	53, // 28: mavio.assistant.v1.AssistantConversation.create_time:type_name -> google.protobuf.Timestamp
+	53, // 29: mavio.assistant.v1.AssistantConversation.update_time:type_name -> google.protobuf.Timestamp
+	54, // 30: mavio.assistant.v1.AssistantConversation.usage:type_name -> mavio.plugin.v1.AiUsage
+	53, // 31: mavio.assistant.v1.AssistantMessage.time:type_name -> google.protobuf.Timestamp
+	29, // 32: mavio.assistant.v1.ListAssistantConversationsResponse.conversations:type_name -> mavio.assistant.v1.AssistantConversation
+	29, // 33: mavio.assistant.v1.GetAssistantConversationResponse.conversation:type_name -> mavio.assistant.v1.AssistantConversation
+	30, // 34: mavio.assistant.v1.GetAssistantConversationResponse.messages:type_name -> mavio.assistant.v1.AssistantMessage
+	53, // 35: mavio.assistant.v1.AssistantMemory.create_time:type_name -> google.protobuf.Timestamp
+	53, // 36: mavio.assistant.v1.AssistantMemory.update_time:type_name -> google.protobuf.Timestamp
+	53, // 37: mavio.assistant.v1.AssistantMemory.use_time:type_name -> google.protobuf.Timestamp
+	37, // 38: mavio.assistant.v1.ListAssistantMemoriesResponse.memories:type_name -> mavio.assistant.v1.AssistantMemory
+	37, // 39: mavio.assistant.v1.UpdateAssistantMemoryResponse.memory:type_name -> mavio.assistant.v1.AssistantMemory
+	3,  // 40: mavio.assistant.v1.GetAssistantSettingsResponse.settings:type_name -> mavio.assistant.v1.AssistantSettings
+	7,  // 41: mavio.assistant.v1.GetAssistantSettingsResponse.recognizers:type_name -> mavio.assistant.v1.VoiceEngine
+	7,  // 42: mavio.assistant.v1.GetAssistantSettingsResponse.voices:type_name -> mavio.assistant.v1.VoiceEngine
+	3,  // 43: mavio.assistant.v1.UpdateAssistantSettingsRequest.settings:type_name -> mavio.assistant.v1.AssistantSettings
+	3,  // 44: mavio.assistant.v1.UpdateAssistantSettingsResponse.settings:type_name -> mavio.assistant.v1.AssistantSettings
+	5,  // 45: mavio.assistant.v1.AssistantService.GetAssistant:input_type -> mavio.assistant.v1.GetAssistantRequest
+	8,  // 46: mavio.assistant.v1.AssistantService.Ask:input_type -> mavio.assistant.v1.AskRequest
+	9,  // 47: mavio.assistant.v1.AssistantService.SteerAsk:input_type -> mavio.assistant.v1.SteerAskRequest
+	11, // 48: mavio.assistant.v1.AssistantService.AbortAsk:input_type -> mavio.assistant.v1.AbortAskRequest
+	27, // 49: mavio.assistant.v1.AssistantService.StartVoiceSession:input_type -> mavio.assistant.v1.StartVoiceSessionRequest
+	31, // 50: mavio.assistant.v1.AssistantService.ListAssistantConversations:input_type -> mavio.assistant.v1.ListAssistantConversationsRequest
+	33, // 51: mavio.assistant.v1.AssistantService.GetAssistantConversation:input_type -> mavio.assistant.v1.GetAssistantConversationRequest
+	35, // 52: mavio.assistant.v1.AssistantService.DeleteAssistantConversation:input_type -> mavio.assistant.v1.DeleteAssistantConversationRequest
+	38, // 53: mavio.assistant.v1.AssistantService.ListAssistantMemories:input_type -> mavio.assistant.v1.ListAssistantMemoriesRequest
+	40, // 54: mavio.assistant.v1.AssistantService.UpdateAssistantMemory:input_type -> mavio.assistant.v1.UpdateAssistantMemoryRequest
+	42, // 55: mavio.assistant.v1.AssistantService.DeleteAssistantMemories:input_type -> mavio.assistant.v1.DeleteAssistantMemoriesRequest
+	44, // 56: mavio.assistant.v1.AssistantService.GetAssistantSettings:input_type -> mavio.assistant.v1.GetAssistantSettingsRequest
+	46, // 57: mavio.assistant.v1.AssistantService.UpdateAssistantSettings:input_type -> mavio.assistant.v1.UpdateAssistantSettingsRequest
+	6,  // 58: mavio.assistant.v1.AssistantService.GetAssistant:output_type -> mavio.assistant.v1.GetAssistantResponse
+	16, // 59: mavio.assistant.v1.AssistantService.Ask:output_type -> mavio.assistant.v1.AskResponse
+	10, // 60: mavio.assistant.v1.AssistantService.SteerAsk:output_type -> mavio.assistant.v1.SteerAskResponse
+	12, // 61: mavio.assistant.v1.AssistantService.AbortAsk:output_type -> mavio.assistant.v1.AbortAskResponse
+	28, // 62: mavio.assistant.v1.AssistantService.StartVoiceSession:output_type -> mavio.assistant.v1.StartVoiceSessionResponse
+	32, // 63: mavio.assistant.v1.AssistantService.ListAssistantConversations:output_type -> mavio.assistant.v1.ListAssistantConversationsResponse
+	34, // 64: mavio.assistant.v1.AssistantService.GetAssistantConversation:output_type -> mavio.assistant.v1.GetAssistantConversationResponse
+	36, // 65: mavio.assistant.v1.AssistantService.DeleteAssistantConversation:output_type -> mavio.assistant.v1.DeleteAssistantConversationResponse
+	39, // 66: mavio.assistant.v1.AssistantService.ListAssistantMemories:output_type -> mavio.assistant.v1.ListAssistantMemoriesResponse
+	41, // 67: mavio.assistant.v1.AssistantService.UpdateAssistantMemory:output_type -> mavio.assistant.v1.UpdateAssistantMemoryResponse
+	43, // 68: mavio.assistant.v1.AssistantService.DeleteAssistantMemories:output_type -> mavio.assistant.v1.DeleteAssistantMemoriesResponse
+	45, // 69: mavio.assistant.v1.AssistantService.GetAssistantSettings:output_type -> mavio.assistant.v1.GetAssistantSettingsResponse
+	47, // 70: mavio.assistant.v1.AssistantService.UpdateAssistantSettings:output_type -> mavio.assistant.v1.UpdateAssistantSettingsResponse
+	58, // [58:71] is the sub-list for method output_type
+	45, // [45:58] is the sub-list for method input_type
+	45, // [45:45] is the sub-list for extension type_name
+	45, // [45:45] is the sub-list for extension extendee
+	0,  // [0:45] is the sub-list for field type_name
 }
 
 func init() { file_mavio_assistant_v1_assistant_proto_init() }

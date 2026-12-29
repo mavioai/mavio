@@ -8,6 +8,7 @@ import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 import "mavio/intent/v1/intent.proto";
 import "mavio/library/v1/item.proto";
+import "mavio/music/v1/music.proto";
 import "mavio/plugin/v1/ai.proto";
 import "mavio/plugin/v1/voice.proto";
 
@@ -364,6 +365,8 @@ message PlayAction {
   // to the user's preferences, -1 is none.
   int32 audio_stream_index = 4;
   int32 subtitle_stream_index = 5;
+  // Online streaming music tracks to play directly when not yet in the local library.
+  repeated mavio.music.v1.OnlineMusicTrack online_tracks = 6;
 }
 
 // ControlAction changes the playback.

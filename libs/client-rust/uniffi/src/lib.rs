@@ -1647,6 +1647,8 @@ impl From<MusicQueueSnapshot> for mavio_core::MusicQueueState {
 /// A unified local/cloud or online streaming track exposed to Swift/Kotlin apps.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct MusicTrackItem {
+    /// Server-assigned queue/Jam entry ID (for removing from a Jam room).
+    pub entry_id: String,
     /// Local library item UUID when present.
     pub item_id: String,
     /// Streaming plugin ID.
@@ -1676,6 +1678,7 @@ pub struct MusicTrackItem {
 impl From<mavio_core::MusicQueueEntry> for MusicTrackItem {
     fn from(e: mavio_core::MusicQueueEntry) -> Self {
         Self {
+            entry_id: e.entry_id,
             item_id: e.item_id,
             plugin_id: e.plugin_id,
             plugin_name: e.plugin_name,
@@ -1695,6 +1698,7 @@ impl From<mavio_core::MusicQueueEntry> for MusicTrackItem {
 impl From<MusicTrackItem> for mavio_core::MusicQueueEntry {
     fn from(e: MusicTrackItem) -> Self {
         Self {
+            entry_id: e.entry_id,
             item_id: e.item_id,
             plugin_id: e.plugin_id,
             plugin_name: e.plugin_name,

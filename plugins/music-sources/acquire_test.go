@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"google.golang.org/protobuf/proto"
 
@@ -14,13 +15,16 @@ import (
 )
 
 func TestMusicSourcesIndexerAndDownloadClientIntegration(t *testing.T) {
-	var enqueued, deletedSingle, deletedAll atomic.Bool
+	var enqueued, deletedSingle, deletedAll, deletedSearch atomic.Bool
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == "/api/v0/application":
 			_, _ = w.Write([]byte(`{"version":"0.22.3"}`))
 		case r.Method == http.MethodPost && r.URL.Path == "/api/v0/searches":
 			_, _ = w.Write([]byte(`{"id":"search-1"}`))
+		case r.Method == http.MethodDelete && r.URL.Path == "/api/v0/searches/search-1":
+			deletedSearch.Store(true)
+			w.WriteHeader(http.StatusNoContent)
 		case r.Method == http.MethodGet && r.URL.Path == "/api/v0/searches/search-1/responses":
 			_, _ = w.Write([]byte(`[{
 				"username": "flac_peer",
@@ -64,6 +68,9 @@ func TestMusicSourcesIndexerAndDownloadClientIntegration(t *testing.T) {
 
 	p := newPlugin()
 	p.httpClient = srv.Client()
+	p.slskdPollInterval = 5 * time.Millisecond
+	p.slskdMinCollect = 10 * time.Millisecond
+	p.slskdSearchTimeout = 100 * time.Millisecond
 	cfgRaw, _ := json.Marshal(config{SlskdURL: srv.URL, SlskdAPIKey: "secret", SlskdDownloadDir: "/downloads/slskd"})
 	if _, err := p.Configure(t.Context(), pluginv1.ConfigureRequest_builder{
 		ConfigJson: proto.String(string(cfgRaw)),
@@ -115,5 +122,18 @@ func TestMusicSourcesIndexerAndDownloadClientIntegration(t *testing.T) {
 	}
 	if !deletedSingle.Load() || deletedAll.Load() {
 		t.Fatalf("RemoveDownload single=%v all=%v, want single=true all=false", deletedSingle.Load(), deletedAll.Load())
+	}
+	if !deletedSearch.Load() {
+		t.Fatalf("expected DELETE /api/v0/searches/search-1 cleanup after search")
+	}
+	if dls.GetDownloads()[0].GetCanMoveFiles() {
+		t.Fatalf("slskd CanMoveFiles = true, want false to protect multi-track album imports")
+	}
+	// Multi-disc CD1 folder combines parent album name and defaults download dir to /app/downloads.
+	if got, want := slskdReleaseFolderName("Music/Pink Floyd - The Wall/CD1"), "Pink Floyd - The Wall - CD1"; got != want {
+		t.Fatalf("slskdReleaseFolderName = %q, want %q", got, want)
+	}
+	if got, want := slskdLocalOutputPath("", "Music/Pink Floyd - The Wall/CD1"), "/app/downloads/Pink Floyd - The Wall/CD1"; got != want {
+		t.Fatalf("slskdLocalOutputPath = %q, want %q", got, want)
 	}
 }

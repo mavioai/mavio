@@ -1659,20 +1659,22 @@ class JamParticipant(_message.Message):
     def __init__(self, user_id: _Optional[str] = ..., user_name: _Optional[str] = ..., is_host: _Optional[bool] = ..., joined_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
 
 class JamQueueEntry(_message.Message):
-    __slots__ = ("id", "added_by_user_id", "added_by_name", "item_id", "online_track", "added_at")
+    __slots__ = ("id", "added_by_user_id", "added_by_name", "item_id", "online_track", "added_at", "item")
     ID_FIELD_NUMBER: _ClassVar[int]
     ADDED_BY_USER_ID_FIELD_NUMBER: _ClassVar[int]
     ADDED_BY_NAME_FIELD_NUMBER: _ClassVar[int]
     ITEM_ID_FIELD_NUMBER: _ClassVar[int]
     ONLINE_TRACK_FIELD_NUMBER: _ClassVar[int]
     ADDED_AT_FIELD_NUMBER: _ClassVar[int]
+    ITEM_FIELD_NUMBER: _ClassVar[int]
     id: str
     added_by_user_id: str
     added_by_name: str
     item_id: str
     online_track: OnlineMusicTrack
     added_at: _timestamp_pb2.Timestamp
-    def __init__(self, id: _Optional[str] = ..., added_by_user_id: _Optional[str] = ..., added_by_name: _Optional[str] = ..., item_id: _Optional[str] = ..., online_track: _Optional[_Union[OnlineMusicTrack, _Mapping]] = ..., added_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+    item: _item_pb2.Item
+    def __init__(self, id: _Optional[str] = ..., added_by_user_id: _Optional[str] = ..., added_by_name: _Optional[str] = ..., item_id: _Optional[str] = ..., online_track: _Optional[_Union[OnlineMusicTrack, _Mapping]] = ..., added_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., item: _Optional[_Union[_item_pb2.Item, _Mapping]] = ...) -> None: ...
 
 class JamSession(_message.Message):
     __slots__ = ("code", "name", "host_user_id", "host_name", "participants", "queue", "current_index", "playing", "position_ms", "updated_at")

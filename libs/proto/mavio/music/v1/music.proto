@@ -1475,6 +1475,7 @@ message JamQueueEntry {
   string item_id = 4;
   OnlineMusicTrack online_track = 5;
   google.protobuf.Timestamp added_at = 6;
+  mavio.library.v1.Item item = 7;
 }
 
 message JamSession {

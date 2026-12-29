@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/url"
 	"path"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -21,7 +22,43 @@ import (
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 )
 
-const maxCachedGrabPayloads = 512
+const (
+	maxCachedGrabPayloads   = 512
+	defaultSlskdDownloadDir = "/app/downloads"
+)
+
+var slskdDiscFolderRe = regexp.MustCompile(`(?i)^(?:cd|disc|disk)\s*\d+$`)
+
+func slskdReleaseFolderName(normDir string) string {
+	leaf := path.Base(normDir)
+	if leaf == "" || leaf == "." || leaf == "/" {
+		return ""
+	}
+	if slskdDiscFolderRe.MatchString(leaf) {
+		parent := path.Base(path.Dir(normDir))
+		if parent != "" && parent != "." && parent != "/" {
+			return parent + " - " + leaf
+		}
+	}
+	return leaf
+}
+
+func slskdLocalOutputPath(localDownloadDir, normDir string) string {
+	if localDownloadDir == "" {
+		localDownloadDir = defaultSlskdDownloadDir
+	}
+	leaf := path.Base(normDir)
+	if leaf == "" || leaf == "." || leaf == "/" {
+		return ""
+	}
+	if slskdDiscFolderRe.MatchString(leaf) {
+		parent := path.Base(path.Dir(normDir))
+		if parent != "" && parent != "." && parent != "/" {
+			return path.Join(localDownloadDir, parent, leaf)
+		}
+	}
+	return path.Join(localDownloadDir, leaf)
+}
 
 type slskdSearchResponse struct {
 	Username          string      `json:"username"`
@@ -299,8 +336,8 @@ func (p *plugin) slskdResponsesToReleases(raw []byte, limit int) []*pluginv1.Rel
 		if len(out) >= limit {
 			break
 		}
-		folderTitle := path.Base(g.folder)
-		if folderTitle == "." || folderTitle == "/" || folderTitle == "" {
+		folderTitle := slskdReleaseFolderName(g.folder)
+		if folderTitle == "" {
 			folderTitle = strings.TrimSuffix(path.Base(strings.ReplaceAll(g.files[0].Filename, "\\", "/")), path.Ext(g.files[0].Filename))
 		}
 		qualTag := g.codec
@@ -836,23 +873,24 @@ func (p *plugin) listSlskdDownloads(ctx context.Context, base, key, localDownloa
 				status = pluginv1.DownloadStatus_DOWNLOAD_STATUS_DOWNLOADING
 			}
 			normDir := normalizeSlskdDir(dir.Directory)
-			leaf := path.Base(normDir)
-			// slskd stores completed transfers under <slskd_download_dir>/<leaf_folder>
-			// (never at the remote peer's Windows/Unix share path!).
-			outputPath := ""
-			if localDownloadDir != "" && leaf != "" && leaf != "." && leaf != "/" {
-				outputPath = path.Join(localDownloadDir, leaf)
+			title := slskdReleaseFolderName(normDir)
+			if title == "" {
+				title = path.Base(normDir)
 			}
+			// slskd stores completed transfers under <slskd_download_dir>/<leaf_folder>
+			// (defaulting to /app/downloads when unset, and preserving parent album
+			// folders for multi-disc CD1/Disc 2 subdirectories).
+			outputPath := slskdLocalOutputPath(localDownloadDir, normDir)
 			out = append(out, pluginv1.Download_builder{
 				ClientId:      proto.String("slskd"),
 				Id:            proto.String(slskdDownloadID(u.Username, normDir)),
-				Title:         proto.String(leaf),
+				Title:         proto.String(title),
 				Category:      proto.String("music"),
 				TotalSize:     proto.Int64(total),
 				RemainingSize: proto.Int64(rem),
 				OutputPath:    proto.String(outputPath),
 				Status:        status.Enum(),
-				CanMoveFiles:  proto.Bool(true),
+				CanMoveFiles:  proto.Bool(false),
 				CanBeRemoved:  proto.Bool(true),
 			}.Build())
 		}
@@ -903,7 +941,7 @@ func (p *plugin) listTidarrDownloads(ctx context.Context, base, tok string) ([]*
 			Category:     proto.String("music"),
 			OutputPath:   proto.String(it.OutputPath),
 			Status:       st.Enum(),
-			CanMoveFiles: proto.Bool(true),
+			CanMoveFiles: proto.Bool(false),
 			CanBeRemoved: proto.Bool(true),
 		}.Build())
 	}

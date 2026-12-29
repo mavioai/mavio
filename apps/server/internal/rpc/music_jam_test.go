@@ -35,10 +35,16 @@ func TestMusicJamCollaborativeSessionLifecycle(t *testing.T) {
 		t.Fatalf("unexpected created session: %+v", created.GetSession())
 	}
 
-	// Unjoined user Bob must NOT see Alice's private room code in ListJamSessions.
+	// Unjoined user Bob must NOT see Alice's private room code in ListJamSessions
+	// and must NOT be able to inspect room state via GetJamSession before joining.
 	bobList, err := svc.ListJamSessions(bobCtx, &musicv1.ListJamSessionsRequest{})
 	if err != nil || len(bobList.GetSessions()) != 0 {
 		t.Fatalf("unjoined ListJamSessions = %d (err=%v), want 0 (room code leak!)", len(bobList.GetSessions()), err)
+	}
+	if _, err := svc.GetJamSession(bobCtx, musicv1.GetJamSessionRequest_builder{
+		Code: proto.String(code),
+	}.Build()); connect.CodeOf(err) != connect.CodePermissionDenied {
+		t.Fatalf("unjoined GetJamSession code = %v, want PermissionDenied", connect.CodeOf(err))
 	}
 
 	// Bob cannot control playback before joining.

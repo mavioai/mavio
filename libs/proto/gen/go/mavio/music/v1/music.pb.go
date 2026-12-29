@@ -21899,6 +21899,7 @@ type JamQueueEntry struct {
 	xxx_hidden_ItemId        *string                `protobuf:"bytes,4,opt,name=item_id,json=itemId"`
 	xxx_hidden_OnlineTrack   *OnlineMusicTrack      `protobuf:"bytes,5,opt,name=online_track,json=onlineTrack"`
 	xxx_hidden_AddedAt       *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=added_at,json=addedAt"`
+	xxx_hidden_Item          *v1.Item               `protobuf:"bytes,7,opt,name=item"`
 	XXX_raceDetectHookData   protoimpl.RaceDetectHookData
 	XXX_presence             [1]uint32
 	unknownFields            protoimpl.UnknownFields
@@ -21984,24 +21985,31 @@ func (x *JamQueueEntry) GetAddedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *JamQueueEntry) GetItem() *v1.Item {
+	if x != nil {
+		return x.xxx_hidden_Item
+	}
+	return nil
+}
+
 func (x *JamQueueEntry) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 7)
 }
 
 func (x *JamQueueEntry) SetAddedByUserId(v string) {
 	x.xxx_hidden_AddedByUserId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 7)
 }
 
 func (x *JamQueueEntry) SetAddedByName(v string) {
 	x.xxx_hidden_AddedByName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 7)
 }
 
 func (x *JamQueueEntry) SetItemId(v string) {
 	x.xxx_hidden_ItemId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 7)
 }
 
 func (x *JamQueueEntry) SetOnlineTrack(v *OnlineMusicTrack) {
@@ -22010,6 +22018,10 @@ func (x *JamQueueEntry) SetOnlineTrack(v *OnlineMusicTrack) {
 
 func (x *JamQueueEntry) SetAddedAt(v *timestamppb.Timestamp) {
 	x.xxx_hidden_AddedAt = v
+}
+
+func (x *JamQueueEntry) SetItem(v *v1.Item) {
+	x.xxx_hidden_Item = v
 }
 
 func (x *JamQueueEntry) HasId() bool {
@@ -22054,6 +22066,13 @@ func (x *JamQueueEntry) HasAddedAt() bool {
 	return x.xxx_hidden_AddedAt != nil
 }
 
+func (x *JamQueueEntry) HasItem() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Item != nil
+}
+
 func (x *JamQueueEntry) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -22082,6 +22101,10 @@ func (x *JamQueueEntry) ClearAddedAt() {
 	x.xxx_hidden_AddedAt = nil
 }
 
+func (x *JamQueueEntry) ClearItem() {
+	x.xxx_hidden_Item = nil
+}
+
 type JamQueueEntry_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -22091,6 +22114,7 @@ type JamQueueEntry_builder struct {
 	ItemId        *string
 	OnlineTrack   *OnlineMusicTrack
 	AddedAt       *timestamppb.Timestamp
+	Item          *v1.Item
 }
 
 func (b0 JamQueueEntry_builder) Build() *JamQueueEntry {
@@ -22098,23 +22122,24 @@ func (b0 JamQueueEntry_builder) Build() *JamQueueEntry {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 7)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.AddedByUserId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 7)
 		x.xxx_hidden_AddedByUserId = b.AddedByUserId
 	}
 	if b.AddedByName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 7)
 		x.xxx_hidden_AddedByName = b.AddedByName
 	}
 	if b.ItemId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 7)
 		x.xxx_hidden_ItemId = b.ItemId
 	}
 	x.xxx_hidden_OnlineTrack = b.OnlineTrack
 	x.xxx_hidden_AddedAt = b.AddedAt
+	x.xxx_hidden_Item = b.Item
 	return m0
 }
 
@@ -24479,14 +24504,15 @@ const file_mavio_music_v1_music_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1b\n" +
 	"\tuser_name\x18\x02 \x01(\tR\buserName\x12\x17\n" +
 	"\ais_host\x18\x03 \x01(\bR\x06isHost\x127\n" +
-	"\tjoined_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\bjoinedAt\"\x81\x02\n" +
+	"\tjoined_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\bjoinedAt\"\xad\x02\n" +
 	"\rJamQueueEntry\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
 	"\x10added_by_user_id\x18\x02 \x01(\tR\raddedByUserId\x12\"\n" +
 	"\radded_by_name\x18\x03 \x01(\tR\vaddedByName\x12\x17\n" +
 	"\aitem_id\x18\x04 \x01(\tR\x06itemId\x12C\n" +
 	"\fonline_track\x18\x05 \x01(\v2 .mavio.music.v1.OnlineMusicTrackR\vonlineTrack\x125\n" +
-	"\badded_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\aaddedAt\"\x87\x03\n" +
+	"\badded_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\aaddedAt\x12*\n" +
+	"\x04item\x18\a \x01(\v2\x16.mavio.library.v1.ItemR\x04item\"\x87\x03\n" +
 	"\n" +
 	"JamSession\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12\x12\n" +
@@ -24911,153 +24937,154 @@ var file_mavio_music_v1_music_proto_depIdxs = []int32{
 	164, // 115: mavio.music.v1.JamParticipant.joined_at:type_name -> google.protobuf.Timestamp
 	60,  // 116: mavio.music.v1.JamQueueEntry.online_track:type_name -> mavio.music.v1.OnlineMusicTrack
 	164, // 117: mavio.music.v1.JamQueueEntry.added_at:type_name -> google.protobuf.Timestamp
-	143, // 118: mavio.music.v1.JamSession.participants:type_name -> mavio.music.v1.JamParticipant
-	144, // 119: mavio.music.v1.JamSession.queue:type_name -> mavio.music.v1.JamQueueEntry
-	164, // 120: mavio.music.v1.JamSession.updated_at:type_name -> google.protobuf.Timestamp
-	112, // 121: mavio.music.v1.CreateJamSessionRequest.initial_queue:type_name -> mavio.music.v1.MixedPlaylistEntryInput
-	145, // 122: mavio.music.v1.CreateJamSessionResponse.session:type_name -> mavio.music.v1.JamSession
-	145, // 123: mavio.music.v1.ListJamSessionsResponse.sessions:type_name -> mavio.music.v1.JamSession
-	145, // 124: mavio.music.v1.GetJamSessionResponse.session:type_name -> mavio.music.v1.JamSession
-	145, // 125: mavio.music.v1.JoinJamSessionResponse.session:type_name -> mavio.music.v1.JamSession
-	145, // 126: mavio.music.v1.UpdateJamPlaybackResponse.session:type_name -> mavio.music.v1.JamSession
-	112, // 127: mavio.music.v1.AddJamQueueTrackRequest.entry:type_name -> mavio.music.v1.MixedPlaylistEntryInput
-	145, // 128: mavio.music.v1.AddJamQueueTrackResponse.session:type_name -> mavio.music.v1.JamSession
-	145, // 129: mavio.music.v1.RemoveJamQueueTrackResponse.session:type_name -> mavio.music.v1.JamSession
-	61,  // 130: mavio.music.v1.MusicDiscoverService.ListMusicCatalogs:input_type -> mavio.music.v1.ListMusicCatalogsRequest
-	63,  // 131: mavio.music.v1.MusicDiscoverService.BrowseMusicCatalog:input_type -> mavio.music.v1.BrowseMusicCatalogRequest
-	65,  // 132: mavio.music.v1.MusicDiscoverService.SearchOnlineMusic:input_type -> mavio.music.v1.SearchOnlineMusicRequest
-	67,  // 133: mavio.music.v1.MusicDiscoverService.ResolveOnlineTrack:input_type -> mavio.music.v1.ResolveOnlineTrackRequest
-	77,  // 134: mavio.music.v1.MusicDiscoverService.GetOnlineMusicHome:input_type -> mavio.music.v1.GetOnlineMusicHomeRequest
-	79,  // 135: mavio.music.v1.MusicDiscoverService.SearchOnlineMusicRich:input_type -> mavio.music.v1.SearchOnlineMusicRichRequest
-	81,  // 136: mavio.music.v1.MusicDiscoverService.GetOnlineAlbum:input_type -> mavio.music.v1.GetOnlineAlbumRequest
-	83,  // 137: mavio.music.v1.MusicDiscoverService.GetOnlineArtist:input_type -> mavio.music.v1.GetOnlineArtistRequest
-	85,  // 138: mavio.music.v1.MusicDiscoverService.GetOnlinePlaylist:input_type -> mavio.music.v1.GetOnlinePlaylistRequest
-	87,  // 139: mavio.music.v1.MusicDiscoverService.GetOnlineUserLibrary:input_type -> mavio.music.v1.GetOnlineUserLibraryRequest
-	89,  // 140: mavio.music.v1.MusicDiscoverService.GetOnlineStationTracks:input_type -> mavio.music.v1.GetOnlineStationTracksRequest
-	91,  // 141: mavio.music.v1.MusicDiscoverService.GetOnlineTrackComments:input_type -> mavio.music.v1.GetOnlineTrackCommentsRequest
-	93,  // 142: mavio.music.v1.MusicDiscoverService.SetOnlineFavorite:input_type -> mavio.music.v1.SetOnlineFavoriteRequest
-	95,  // 143: mavio.music.v1.MusicDiscoverService.GetOnlineMusicBrowse:input_type -> mavio.music.v1.GetOnlineMusicBrowseRequest
-	98,  // 144: mavio.music.v1.MusicDiscoverService.CheckOnlineLiked:input_type -> mavio.music.v1.CheckOnlineLikedRequest
-	100, // 145: mavio.music.v1.MusicDiscoverService.ManageOnlinePlaylist:input_type -> mavio.music.v1.ManageOnlinePlaylistRequest
-	102, // 146: mavio.music.v1.MusicDiscoverService.PostOnlineComment:input_type -> mavio.music.v1.PostOnlineCommentRequest
-	104, // 147: mavio.music.v1.MusicDiscoverService.LikeOnlineComment:input_type -> mavio.music.v1.LikeOnlineCommentRequest
-	107, // 148: mavio.music.v1.MusicDiscoverService.ListTrackSources:input_type -> mavio.music.v1.ListTrackSourcesRequest
-	109, // 149: mavio.music.v1.MusicDiscoverService.ArchiveOnlineMusic:input_type -> mavio.music.v1.ArchiveOnlineMusicRequest
-	132, // 150: mavio.music.v1.MusicDiscoverService.ListArchiveJobs:input_type -> mavio.music.v1.ListArchiveJobsRequest
-	134, // 151: mavio.music.v1.MusicDiscoverService.RetryArchiveJob:input_type -> mavio.music.v1.RetryArchiveJobRequest
-	137, // 152: mavio.music.v1.MusicDiscoverService.BindTrackSource:input_type -> mavio.music.v1.BindTrackSourceRequest
-	139, // 153: mavio.music.v1.MusicDiscoverService.ListTrackSourceMappings:input_type -> mavio.music.v1.ListTrackSourceMappingsRequest
-	141, // 154: mavio.music.v1.MusicDiscoverService.DeleteTrackSourceMapping:input_type -> mavio.music.v1.DeleteTrackSourceMappingRequest
-	146, // 155: mavio.music.v1.MusicJamService.CreateJamSession:input_type -> mavio.music.v1.CreateJamSessionRequest
-	148, // 156: mavio.music.v1.MusicJamService.ListJamSessions:input_type -> mavio.music.v1.ListJamSessionsRequest
-	150, // 157: mavio.music.v1.MusicJamService.GetJamSession:input_type -> mavio.music.v1.GetJamSessionRequest
-	152, // 158: mavio.music.v1.MusicJamService.JoinJamSession:input_type -> mavio.music.v1.JoinJamSessionRequest
-	154, // 159: mavio.music.v1.MusicJamService.LeaveJamSession:input_type -> mavio.music.v1.LeaveJamSessionRequest
-	156, // 160: mavio.music.v1.MusicJamService.UpdateJamPlayback:input_type -> mavio.music.v1.UpdateJamPlaybackRequest
-	158, // 161: mavio.music.v1.MusicJamService.AddJamQueueTrack:input_type -> mavio.music.v1.AddJamQueueTrackRequest
-	160, // 162: mavio.music.v1.MusicJamService.RemoveJamQueueTrack:input_type -> mavio.music.v1.RemoveJamQueueTrackRequest
-	2,   // 163: mavio.music.v1.MusicLibraryService.GetMyMusicLibrary:input_type -> mavio.music.v1.GetMyMusicLibraryRequest
-	4,   // 164: mavio.music.v1.MusicLibraryService.AddToMyMusicLibrary:input_type -> mavio.music.v1.AddToMyMusicLibraryRequest
-	6,   // 165: mavio.music.v1.MusicLibraryService.RemoveFromMyMusicLibrary:input_type -> mavio.music.v1.RemoveFromMyMusicLibraryRequest
-	8,   // 166: mavio.music.v1.MusicLibraryService.SetMusicLibraryScope:input_type -> mavio.music.v1.SetMusicLibraryScopeRequest
-	11,  // 167: mavio.music.v1.MusicLibraryService.GetTrackAnalysis:input_type -> mavio.music.v1.GetTrackAnalysisRequest
-	13,  // 168: mavio.music.v1.MusicLibraryService.UpsertAudioEmbedding:input_type -> mavio.music.v1.UpsertAudioEmbeddingRequest
-	15,  // 169: mavio.music.v1.MusicLibraryService.GetSongRadio:input_type -> mavio.music.v1.GetSongRadioRequest
-	17,  // 170: mavio.music.v1.MusicLibraryService.BridgeTwoSongs:input_type -> mavio.music.v1.BridgeTwoSongsRequest
-	19,  // 171: mavio.music.v1.MusicLibraryService.FindSimilarByEar:input_type -> mavio.music.v1.FindSimilarByEarRequest
-	24,  // 172: mavio.music.v1.MusicLibraryService.PreviewLibraryManagement:input_type -> mavio.music.v1.PreviewLibraryManagementRequest
-	26,  // 173: mavio.music.v1.MusicLibraryService.ApplyLibraryManagement:input_type -> mavio.music.v1.ApplyLibraryManagementRequest
-	28,  // 174: mavio.music.v1.MusicLibraryService.UndoLibraryManagement:input_type -> mavio.music.v1.UndoLibraryManagementRequest
-	113, // 175: mavio.music.v1.MusicLibraryService.ListMixedPlaylistEntries:input_type -> mavio.music.v1.ListMixedPlaylistEntriesRequest
-	115, // 176: mavio.music.v1.MusicLibraryService.AddMixedPlaylistEntries:input_type -> mavio.music.v1.AddMixedPlaylistEntriesRequest
-	117, // 177: mavio.music.v1.MusicLibraryService.RemoveMixedPlaylistEntries:input_type -> mavio.music.v1.RemoveMixedPlaylistEntriesRequest
-	119, // 178: mavio.music.v1.MusicLibraryService.PrefetchLocalTrack:input_type -> mavio.music.v1.PrefetchLocalTrackRequest
-	122, // 179: mavio.music.v1.MusicLibraryService.GetMusicPreferences:input_type -> mavio.music.v1.GetMusicPreferencesRequest
-	124, // 180: mavio.music.v1.MusicLibraryService.UpdateMusicPreferences:input_type -> mavio.music.v1.UpdateMusicPreferencesRequest
-	127, // 181: mavio.music.v1.MusicLibraryService.GetMixedPlayQueue:input_type -> mavio.music.v1.GetMixedPlayQueueRequest
-	129, // 182: mavio.music.v1.MusicLibraryService.SaveMixedPlayQueue:input_type -> mavio.music.v1.SaveMixedPlayQueueRequest
-	31,  // 183: mavio.music.v1.FlowService.ListFlows:input_type -> mavio.music.v1.ListFlowsRequest
-	33,  // 184: mavio.music.v1.FlowService.CreateFlow:input_type -> mavio.music.v1.CreateFlowRequest
-	35,  // 185: mavio.music.v1.FlowService.UpdateFlow:input_type -> mavio.music.v1.UpdateFlowRequest
-	37,  // 186: mavio.music.v1.FlowService.DeleteFlow:input_type -> mavio.music.v1.DeleteFlowRequest
-	39,  // 187: mavio.music.v1.FlowService.RotateFlowNow:input_type -> mavio.music.v1.RotateFlowNowRequest
-	41,  // 188: mavio.music.v1.FlowService.PromoteFlowTrack:input_type -> mavio.music.v1.PromoteFlowTrackRequest
-	43,  // 189: mavio.music.v1.MusicStatsService.RecordPlayEvent:input_type -> mavio.music.v1.RecordPlayEventRequest
-	45,  // 190: mavio.music.v1.MusicStatsService.RecordOnlinePlayEvent:input_type -> mavio.music.v1.RecordOnlinePlayEventRequest
-	50,  // 191: mavio.music.v1.MusicStatsService.GetMusicStats:input_type -> mavio.music.v1.GetMusicStatsRequest
-	53,  // 192: mavio.music.v1.MusicStatsService.GetTasteProfile:input_type -> mavio.music.v1.GetTasteProfileRequest
-	55,  // 193: mavio.music.v1.MusicStatsService.RebuildTasteProfile:input_type -> mavio.music.v1.RebuildTasteProfileRequest
-	57,  // 194: mavio.music.v1.MusicStatsService.ImportListeningHistory:input_type -> mavio.music.v1.ImportListeningHistoryRequest
-	62,  // 195: mavio.music.v1.MusicDiscoverService.ListMusicCatalogs:output_type -> mavio.music.v1.ListMusicCatalogsResponse
-	64,  // 196: mavio.music.v1.MusicDiscoverService.BrowseMusicCatalog:output_type -> mavio.music.v1.BrowseMusicCatalogResponse
-	66,  // 197: mavio.music.v1.MusicDiscoverService.SearchOnlineMusic:output_type -> mavio.music.v1.SearchOnlineMusicResponse
-	68,  // 198: mavio.music.v1.MusicDiscoverService.ResolveOnlineTrack:output_type -> mavio.music.v1.ResolveOnlineTrackResponse
-	78,  // 199: mavio.music.v1.MusicDiscoverService.GetOnlineMusicHome:output_type -> mavio.music.v1.GetOnlineMusicHomeResponse
-	80,  // 200: mavio.music.v1.MusicDiscoverService.SearchOnlineMusicRich:output_type -> mavio.music.v1.SearchOnlineMusicRichResponse
-	82,  // 201: mavio.music.v1.MusicDiscoverService.GetOnlineAlbum:output_type -> mavio.music.v1.GetOnlineAlbumResponse
-	84,  // 202: mavio.music.v1.MusicDiscoverService.GetOnlineArtist:output_type -> mavio.music.v1.GetOnlineArtistResponse
-	86,  // 203: mavio.music.v1.MusicDiscoverService.GetOnlinePlaylist:output_type -> mavio.music.v1.GetOnlinePlaylistResponse
-	88,  // 204: mavio.music.v1.MusicDiscoverService.GetOnlineUserLibrary:output_type -> mavio.music.v1.GetOnlineUserLibraryResponse
-	90,  // 205: mavio.music.v1.MusicDiscoverService.GetOnlineStationTracks:output_type -> mavio.music.v1.GetOnlineStationTracksResponse
-	92,  // 206: mavio.music.v1.MusicDiscoverService.GetOnlineTrackComments:output_type -> mavio.music.v1.GetOnlineTrackCommentsResponse
-	94,  // 207: mavio.music.v1.MusicDiscoverService.SetOnlineFavorite:output_type -> mavio.music.v1.SetOnlineFavoriteResponse
-	96,  // 208: mavio.music.v1.MusicDiscoverService.GetOnlineMusicBrowse:output_type -> mavio.music.v1.GetOnlineMusicBrowseResponse
-	99,  // 209: mavio.music.v1.MusicDiscoverService.CheckOnlineLiked:output_type -> mavio.music.v1.CheckOnlineLikedResponse
-	101, // 210: mavio.music.v1.MusicDiscoverService.ManageOnlinePlaylist:output_type -> mavio.music.v1.ManageOnlinePlaylistResponse
-	103, // 211: mavio.music.v1.MusicDiscoverService.PostOnlineComment:output_type -> mavio.music.v1.PostOnlineCommentResponse
-	105, // 212: mavio.music.v1.MusicDiscoverService.LikeOnlineComment:output_type -> mavio.music.v1.LikeOnlineCommentResponse
-	108, // 213: mavio.music.v1.MusicDiscoverService.ListTrackSources:output_type -> mavio.music.v1.ListTrackSourcesResponse
-	110, // 214: mavio.music.v1.MusicDiscoverService.ArchiveOnlineMusic:output_type -> mavio.music.v1.ArchiveOnlineMusicResponse
-	133, // 215: mavio.music.v1.MusicDiscoverService.ListArchiveJobs:output_type -> mavio.music.v1.ListArchiveJobsResponse
-	135, // 216: mavio.music.v1.MusicDiscoverService.RetryArchiveJob:output_type -> mavio.music.v1.RetryArchiveJobResponse
-	138, // 217: mavio.music.v1.MusicDiscoverService.BindTrackSource:output_type -> mavio.music.v1.BindTrackSourceResponse
-	140, // 218: mavio.music.v1.MusicDiscoverService.ListTrackSourceMappings:output_type -> mavio.music.v1.ListTrackSourceMappingsResponse
-	142, // 219: mavio.music.v1.MusicDiscoverService.DeleteTrackSourceMapping:output_type -> mavio.music.v1.DeleteTrackSourceMappingResponse
-	147, // 220: mavio.music.v1.MusicJamService.CreateJamSession:output_type -> mavio.music.v1.CreateJamSessionResponse
-	149, // 221: mavio.music.v1.MusicJamService.ListJamSessions:output_type -> mavio.music.v1.ListJamSessionsResponse
-	151, // 222: mavio.music.v1.MusicJamService.GetJamSession:output_type -> mavio.music.v1.GetJamSessionResponse
-	153, // 223: mavio.music.v1.MusicJamService.JoinJamSession:output_type -> mavio.music.v1.JoinJamSessionResponse
-	155, // 224: mavio.music.v1.MusicJamService.LeaveJamSession:output_type -> mavio.music.v1.LeaveJamSessionResponse
-	157, // 225: mavio.music.v1.MusicJamService.UpdateJamPlayback:output_type -> mavio.music.v1.UpdateJamPlaybackResponse
-	159, // 226: mavio.music.v1.MusicJamService.AddJamQueueTrack:output_type -> mavio.music.v1.AddJamQueueTrackResponse
-	161, // 227: mavio.music.v1.MusicJamService.RemoveJamQueueTrack:output_type -> mavio.music.v1.RemoveJamQueueTrackResponse
-	3,   // 228: mavio.music.v1.MusicLibraryService.GetMyMusicLibrary:output_type -> mavio.music.v1.GetMyMusicLibraryResponse
-	5,   // 229: mavio.music.v1.MusicLibraryService.AddToMyMusicLibrary:output_type -> mavio.music.v1.AddToMyMusicLibraryResponse
-	7,   // 230: mavio.music.v1.MusicLibraryService.RemoveFromMyMusicLibrary:output_type -> mavio.music.v1.RemoveFromMyMusicLibraryResponse
-	9,   // 231: mavio.music.v1.MusicLibraryService.SetMusicLibraryScope:output_type -> mavio.music.v1.SetMusicLibraryScopeResponse
-	12,  // 232: mavio.music.v1.MusicLibraryService.GetTrackAnalysis:output_type -> mavio.music.v1.GetTrackAnalysisResponse
-	14,  // 233: mavio.music.v1.MusicLibraryService.UpsertAudioEmbedding:output_type -> mavio.music.v1.UpsertAudioEmbeddingResponse
-	16,  // 234: mavio.music.v1.MusicLibraryService.GetSongRadio:output_type -> mavio.music.v1.GetSongRadioResponse
-	18,  // 235: mavio.music.v1.MusicLibraryService.BridgeTwoSongs:output_type -> mavio.music.v1.BridgeTwoSongsResponse
-	21,  // 236: mavio.music.v1.MusicLibraryService.FindSimilarByEar:output_type -> mavio.music.v1.FindSimilarByEarResponse
-	25,  // 237: mavio.music.v1.MusicLibraryService.PreviewLibraryManagement:output_type -> mavio.music.v1.PreviewLibraryManagementResponse
-	27,  // 238: mavio.music.v1.MusicLibraryService.ApplyLibraryManagement:output_type -> mavio.music.v1.ApplyLibraryManagementResponse
-	29,  // 239: mavio.music.v1.MusicLibraryService.UndoLibraryManagement:output_type -> mavio.music.v1.UndoLibraryManagementResponse
-	114, // 240: mavio.music.v1.MusicLibraryService.ListMixedPlaylistEntries:output_type -> mavio.music.v1.ListMixedPlaylistEntriesResponse
-	116, // 241: mavio.music.v1.MusicLibraryService.AddMixedPlaylistEntries:output_type -> mavio.music.v1.AddMixedPlaylistEntriesResponse
-	118, // 242: mavio.music.v1.MusicLibraryService.RemoveMixedPlaylistEntries:output_type -> mavio.music.v1.RemoveMixedPlaylistEntriesResponse
-	120, // 243: mavio.music.v1.MusicLibraryService.PrefetchLocalTrack:output_type -> mavio.music.v1.PrefetchLocalTrackResponse
-	123, // 244: mavio.music.v1.MusicLibraryService.GetMusicPreferences:output_type -> mavio.music.v1.GetMusicPreferencesResponse
-	125, // 245: mavio.music.v1.MusicLibraryService.UpdateMusicPreferences:output_type -> mavio.music.v1.UpdateMusicPreferencesResponse
-	128, // 246: mavio.music.v1.MusicLibraryService.GetMixedPlayQueue:output_type -> mavio.music.v1.GetMixedPlayQueueResponse
-	130, // 247: mavio.music.v1.MusicLibraryService.SaveMixedPlayQueue:output_type -> mavio.music.v1.SaveMixedPlayQueueResponse
-	32,  // 248: mavio.music.v1.FlowService.ListFlows:output_type -> mavio.music.v1.ListFlowsResponse
-	34,  // 249: mavio.music.v1.FlowService.CreateFlow:output_type -> mavio.music.v1.CreateFlowResponse
-	36,  // 250: mavio.music.v1.FlowService.UpdateFlow:output_type -> mavio.music.v1.UpdateFlowResponse
-	38,  // 251: mavio.music.v1.FlowService.DeleteFlow:output_type -> mavio.music.v1.DeleteFlowResponse
-	40,  // 252: mavio.music.v1.FlowService.RotateFlowNow:output_type -> mavio.music.v1.RotateFlowNowResponse
-	42,  // 253: mavio.music.v1.FlowService.PromoteFlowTrack:output_type -> mavio.music.v1.PromoteFlowTrackResponse
-	44,  // 254: mavio.music.v1.MusicStatsService.RecordPlayEvent:output_type -> mavio.music.v1.RecordPlayEventResponse
-	46,  // 255: mavio.music.v1.MusicStatsService.RecordOnlinePlayEvent:output_type -> mavio.music.v1.RecordOnlinePlayEventResponse
-	51,  // 256: mavio.music.v1.MusicStatsService.GetMusicStats:output_type -> mavio.music.v1.GetMusicStatsResponse
-	54,  // 257: mavio.music.v1.MusicStatsService.GetTasteProfile:output_type -> mavio.music.v1.GetTasteProfileResponse
-	56,  // 258: mavio.music.v1.MusicStatsService.RebuildTasteProfile:output_type -> mavio.music.v1.RebuildTasteProfileResponse
-	58,  // 259: mavio.music.v1.MusicStatsService.ImportListeningHistory:output_type -> mavio.music.v1.ImportListeningHistoryResponse
-	195, // [195:260] is the sub-list for method output_type
-	130, // [130:195] is the sub-list for method input_type
-	130, // [130:130] is the sub-list for extension type_name
-	130, // [130:130] is the sub-list for extension extendee
-	0,   // [0:130] is the sub-list for field type_name
+	163, // 118: mavio.music.v1.JamQueueEntry.item:type_name -> mavio.library.v1.Item
+	143, // 119: mavio.music.v1.JamSession.participants:type_name -> mavio.music.v1.JamParticipant
+	144, // 120: mavio.music.v1.JamSession.queue:type_name -> mavio.music.v1.JamQueueEntry
+	164, // 121: mavio.music.v1.JamSession.updated_at:type_name -> google.protobuf.Timestamp
+	112, // 122: mavio.music.v1.CreateJamSessionRequest.initial_queue:type_name -> mavio.music.v1.MixedPlaylistEntryInput
+	145, // 123: mavio.music.v1.CreateJamSessionResponse.session:type_name -> mavio.music.v1.JamSession
+	145, // 124: mavio.music.v1.ListJamSessionsResponse.sessions:type_name -> mavio.music.v1.JamSession
+	145, // 125: mavio.music.v1.GetJamSessionResponse.session:type_name -> mavio.music.v1.JamSession
+	145, // 126: mavio.music.v1.JoinJamSessionResponse.session:type_name -> mavio.music.v1.JamSession
+	145, // 127: mavio.music.v1.UpdateJamPlaybackResponse.session:type_name -> mavio.music.v1.JamSession
+	112, // 128: mavio.music.v1.AddJamQueueTrackRequest.entry:type_name -> mavio.music.v1.MixedPlaylistEntryInput
+	145, // 129: mavio.music.v1.AddJamQueueTrackResponse.session:type_name -> mavio.music.v1.JamSession
+	145, // 130: mavio.music.v1.RemoveJamQueueTrackResponse.session:type_name -> mavio.music.v1.JamSession
+	61,  // 131: mavio.music.v1.MusicDiscoverService.ListMusicCatalogs:input_type -> mavio.music.v1.ListMusicCatalogsRequest
+	63,  // 132: mavio.music.v1.MusicDiscoverService.BrowseMusicCatalog:input_type -> mavio.music.v1.BrowseMusicCatalogRequest
+	65,  // 133: mavio.music.v1.MusicDiscoverService.SearchOnlineMusic:input_type -> mavio.music.v1.SearchOnlineMusicRequest
+	67,  // 134: mavio.music.v1.MusicDiscoverService.ResolveOnlineTrack:input_type -> mavio.music.v1.ResolveOnlineTrackRequest
+	77,  // 135: mavio.music.v1.MusicDiscoverService.GetOnlineMusicHome:input_type -> mavio.music.v1.GetOnlineMusicHomeRequest
+	79,  // 136: mavio.music.v1.MusicDiscoverService.SearchOnlineMusicRich:input_type -> mavio.music.v1.SearchOnlineMusicRichRequest
+	81,  // 137: mavio.music.v1.MusicDiscoverService.GetOnlineAlbum:input_type -> mavio.music.v1.GetOnlineAlbumRequest
+	83,  // 138: mavio.music.v1.MusicDiscoverService.GetOnlineArtist:input_type -> mavio.music.v1.GetOnlineArtistRequest
+	85,  // 139: mavio.music.v1.MusicDiscoverService.GetOnlinePlaylist:input_type -> mavio.music.v1.GetOnlinePlaylistRequest
+	87,  // 140: mavio.music.v1.MusicDiscoverService.GetOnlineUserLibrary:input_type -> mavio.music.v1.GetOnlineUserLibraryRequest
+	89,  // 141: mavio.music.v1.MusicDiscoverService.GetOnlineStationTracks:input_type -> mavio.music.v1.GetOnlineStationTracksRequest
+	91,  // 142: mavio.music.v1.MusicDiscoverService.GetOnlineTrackComments:input_type -> mavio.music.v1.GetOnlineTrackCommentsRequest
+	93,  // 143: mavio.music.v1.MusicDiscoverService.SetOnlineFavorite:input_type -> mavio.music.v1.SetOnlineFavoriteRequest
+	95,  // 144: mavio.music.v1.MusicDiscoverService.GetOnlineMusicBrowse:input_type -> mavio.music.v1.GetOnlineMusicBrowseRequest
+	98,  // 145: mavio.music.v1.MusicDiscoverService.CheckOnlineLiked:input_type -> mavio.music.v1.CheckOnlineLikedRequest
+	100, // 146: mavio.music.v1.MusicDiscoverService.ManageOnlinePlaylist:input_type -> mavio.music.v1.ManageOnlinePlaylistRequest
+	102, // 147: mavio.music.v1.MusicDiscoverService.PostOnlineComment:input_type -> mavio.music.v1.PostOnlineCommentRequest
+	104, // 148: mavio.music.v1.MusicDiscoverService.LikeOnlineComment:input_type -> mavio.music.v1.LikeOnlineCommentRequest
+	107, // 149: mavio.music.v1.MusicDiscoverService.ListTrackSources:input_type -> mavio.music.v1.ListTrackSourcesRequest
+	109, // 150: mavio.music.v1.MusicDiscoverService.ArchiveOnlineMusic:input_type -> mavio.music.v1.ArchiveOnlineMusicRequest
+	132, // 151: mavio.music.v1.MusicDiscoverService.ListArchiveJobs:input_type -> mavio.music.v1.ListArchiveJobsRequest
+	134, // 152: mavio.music.v1.MusicDiscoverService.RetryArchiveJob:input_type -> mavio.music.v1.RetryArchiveJobRequest
+	137, // 153: mavio.music.v1.MusicDiscoverService.BindTrackSource:input_type -> mavio.music.v1.BindTrackSourceRequest
+	139, // 154: mavio.music.v1.MusicDiscoverService.ListTrackSourceMappings:input_type -> mavio.music.v1.ListTrackSourceMappingsRequest
+	141, // 155: mavio.music.v1.MusicDiscoverService.DeleteTrackSourceMapping:input_type -> mavio.music.v1.DeleteTrackSourceMappingRequest
+	146, // 156: mavio.music.v1.MusicJamService.CreateJamSession:input_type -> mavio.music.v1.CreateJamSessionRequest
+	148, // 157: mavio.music.v1.MusicJamService.ListJamSessions:input_type -> mavio.music.v1.ListJamSessionsRequest
+	150, // 158: mavio.music.v1.MusicJamService.GetJamSession:input_type -> mavio.music.v1.GetJamSessionRequest
+	152, // 159: mavio.music.v1.MusicJamService.JoinJamSession:input_type -> mavio.music.v1.JoinJamSessionRequest
+	154, // 160: mavio.music.v1.MusicJamService.LeaveJamSession:input_type -> mavio.music.v1.LeaveJamSessionRequest
+	156, // 161: mavio.music.v1.MusicJamService.UpdateJamPlayback:input_type -> mavio.music.v1.UpdateJamPlaybackRequest
+	158, // 162: mavio.music.v1.MusicJamService.AddJamQueueTrack:input_type -> mavio.music.v1.AddJamQueueTrackRequest
+	160, // 163: mavio.music.v1.MusicJamService.RemoveJamQueueTrack:input_type -> mavio.music.v1.RemoveJamQueueTrackRequest
+	2,   // 164: mavio.music.v1.MusicLibraryService.GetMyMusicLibrary:input_type -> mavio.music.v1.GetMyMusicLibraryRequest
+	4,   // 165: mavio.music.v1.MusicLibraryService.AddToMyMusicLibrary:input_type -> mavio.music.v1.AddToMyMusicLibraryRequest
+	6,   // 166: mavio.music.v1.MusicLibraryService.RemoveFromMyMusicLibrary:input_type -> mavio.music.v1.RemoveFromMyMusicLibraryRequest
+	8,   // 167: mavio.music.v1.MusicLibraryService.SetMusicLibraryScope:input_type -> mavio.music.v1.SetMusicLibraryScopeRequest
+	11,  // 168: mavio.music.v1.MusicLibraryService.GetTrackAnalysis:input_type -> mavio.music.v1.GetTrackAnalysisRequest
+	13,  // 169: mavio.music.v1.MusicLibraryService.UpsertAudioEmbedding:input_type -> mavio.music.v1.UpsertAudioEmbeddingRequest
+	15,  // 170: mavio.music.v1.MusicLibraryService.GetSongRadio:input_type -> mavio.music.v1.GetSongRadioRequest
+	17,  // 171: mavio.music.v1.MusicLibraryService.BridgeTwoSongs:input_type -> mavio.music.v1.BridgeTwoSongsRequest
+	19,  // 172: mavio.music.v1.MusicLibraryService.FindSimilarByEar:input_type -> mavio.music.v1.FindSimilarByEarRequest
+	24,  // 173: mavio.music.v1.MusicLibraryService.PreviewLibraryManagement:input_type -> mavio.music.v1.PreviewLibraryManagementRequest
+	26,  // 174: mavio.music.v1.MusicLibraryService.ApplyLibraryManagement:input_type -> mavio.music.v1.ApplyLibraryManagementRequest
+	28,  // 175: mavio.music.v1.MusicLibraryService.UndoLibraryManagement:input_type -> mavio.music.v1.UndoLibraryManagementRequest
+	113, // 176: mavio.music.v1.MusicLibraryService.ListMixedPlaylistEntries:input_type -> mavio.music.v1.ListMixedPlaylistEntriesRequest
+	115, // 177: mavio.music.v1.MusicLibraryService.AddMixedPlaylistEntries:input_type -> mavio.music.v1.AddMixedPlaylistEntriesRequest
+	117, // 178: mavio.music.v1.MusicLibraryService.RemoveMixedPlaylistEntries:input_type -> mavio.music.v1.RemoveMixedPlaylistEntriesRequest
+	119, // 179: mavio.music.v1.MusicLibraryService.PrefetchLocalTrack:input_type -> mavio.music.v1.PrefetchLocalTrackRequest
+	122, // 180: mavio.music.v1.MusicLibraryService.GetMusicPreferences:input_type -> mavio.music.v1.GetMusicPreferencesRequest
+	124, // 181: mavio.music.v1.MusicLibraryService.UpdateMusicPreferences:input_type -> mavio.music.v1.UpdateMusicPreferencesRequest
+	127, // 182: mavio.music.v1.MusicLibraryService.GetMixedPlayQueue:input_type -> mavio.music.v1.GetMixedPlayQueueRequest
+	129, // 183: mavio.music.v1.MusicLibraryService.SaveMixedPlayQueue:input_type -> mavio.music.v1.SaveMixedPlayQueueRequest
+	31,  // 184: mavio.music.v1.FlowService.ListFlows:input_type -> mavio.music.v1.ListFlowsRequest
+	33,  // 185: mavio.music.v1.FlowService.CreateFlow:input_type -> mavio.music.v1.CreateFlowRequest
+	35,  // 186: mavio.music.v1.FlowService.UpdateFlow:input_type -> mavio.music.v1.UpdateFlowRequest
+	37,  // 187: mavio.music.v1.FlowService.DeleteFlow:input_type -> mavio.music.v1.DeleteFlowRequest
+	39,  // 188: mavio.music.v1.FlowService.RotateFlowNow:input_type -> mavio.music.v1.RotateFlowNowRequest
+	41,  // 189: mavio.music.v1.FlowService.PromoteFlowTrack:input_type -> mavio.music.v1.PromoteFlowTrackRequest
+	43,  // 190: mavio.music.v1.MusicStatsService.RecordPlayEvent:input_type -> mavio.music.v1.RecordPlayEventRequest
+	45,  // 191: mavio.music.v1.MusicStatsService.RecordOnlinePlayEvent:input_type -> mavio.music.v1.RecordOnlinePlayEventRequest
+	50,  // 192: mavio.music.v1.MusicStatsService.GetMusicStats:input_type -> mavio.music.v1.GetMusicStatsRequest
+	53,  // 193: mavio.music.v1.MusicStatsService.GetTasteProfile:input_type -> mavio.music.v1.GetTasteProfileRequest
+	55,  // 194: mavio.music.v1.MusicStatsService.RebuildTasteProfile:input_type -> mavio.music.v1.RebuildTasteProfileRequest
+	57,  // 195: mavio.music.v1.MusicStatsService.ImportListeningHistory:input_type -> mavio.music.v1.ImportListeningHistoryRequest
+	62,  // 196: mavio.music.v1.MusicDiscoverService.ListMusicCatalogs:output_type -> mavio.music.v1.ListMusicCatalogsResponse
+	64,  // 197: mavio.music.v1.MusicDiscoverService.BrowseMusicCatalog:output_type -> mavio.music.v1.BrowseMusicCatalogResponse
+	66,  // 198: mavio.music.v1.MusicDiscoverService.SearchOnlineMusic:output_type -> mavio.music.v1.SearchOnlineMusicResponse
+	68,  // 199: mavio.music.v1.MusicDiscoverService.ResolveOnlineTrack:output_type -> mavio.music.v1.ResolveOnlineTrackResponse
+	78,  // 200: mavio.music.v1.MusicDiscoverService.GetOnlineMusicHome:output_type -> mavio.music.v1.GetOnlineMusicHomeResponse
+	80,  // 201: mavio.music.v1.MusicDiscoverService.SearchOnlineMusicRich:output_type -> mavio.music.v1.SearchOnlineMusicRichResponse
+	82,  // 202: mavio.music.v1.MusicDiscoverService.GetOnlineAlbum:output_type -> mavio.music.v1.GetOnlineAlbumResponse
+	84,  // 203: mavio.music.v1.MusicDiscoverService.GetOnlineArtist:output_type -> mavio.music.v1.GetOnlineArtistResponse
+	86,  // 204: mavio.music.v1.MusicDiscoverService.GetOnlinePlaylist:output_type -> mavio.music.v1.GetOnlinePlaylistResponse
+	88,  // 205: mavio.music.v1.MusicDiscoverService.GetOnlineUserLibrary:output_type -> mavio.music.v1.GetOnlineUserLibraryResponse
+	90,  // 206: mavio.music.v1.MusicDiscoverService.GetOnlineStationTracks:output_type -> mavio.music.v1.GetOnlineStationTracksResponse
+	92,  // 207: mavio.music.v1.MusicDiscoverService.GetOnlineTrackComments:output_type -> mavio.music.v1.GetOnlineTrackCommentsResponse
+	94,  // 208: mavio.music.v1.MusicDiscoverService.SetOnlineFavorite:output_type -> mavio.music.v1.SetOnlineFavoriteResponse
+	96,  // 209: mavio.music.v1.MusicDiscoverService.GetOnlineMusicBrowse:output_type -> mavio.music.v1.GetOnlineMusicBrowseResponse
+	99,  // 210: mavio.music.v1.MusicDiscoverService.CheckOnlineLiked:output_type -> mavio.music.v1.CheckOnlineLikedResponse
+	101, // 211: mavio.music.v1.MusicDiscoverService.ManageOnlinePlaylist:output_type -> mavio.music.v1.ManageOnlinePlaylistResponse
+	103, // 212: mavio.music.v1.MusicDiscoverService.PostOnlineComment:output_type -> mavio.music.v1.PostOnlineCommentResponse
+	105, // 213: mavio.music.v1.MusicDiscoverService.LikeOnlineComment:output_type -> mavio.music.v1.LikeOnlineCommentResponse
+	108, // 214: mavio.music.v1.MusicDiscoverService.ListTrackSources:output_type -> mavio.music.v1.ListTrackSourcesResponse
+	110, // 215: mavio.music.v1.MusicDiscoverService.ArchiveOnlineMusic:output_type -> mavio.music.v1.ArchiveOnlineMusicResponse
+	133, // 216: mavio.music.v1.MusicDiscoverService.ListArchiveJobs:output_type -> mavio.music.v1.ListArchiveJobsResponse
+	135, // 217: mavio.music.v1.MusicDiscoverService.RetryArchiveJob:output_type -> mavio.music.v1.RetryArchiveJobResponse
+	138, // 218: mavio.music.v1.MusicDiscoverService.BindTrackSource:output_type -> mavio.music.v1.BindTrackSourceResponse
+	140, // 219: mavio.music.v1.MusicDiscoverService.ListTrackSourceMappings:output_type -> mavio.music.v1.ListTrackSourceMappingsResponse
+	142, // 220: mavio.music.v1.MusicDiscoverService.DeleteTrackSourceMapping:output_type -> mavio.music.v1.DeleteTrackSourceMappingResponse
+	147, // 221: mavio.music.v1.MusicJamService.CreateJamSession:output_type -> mavio.music.v1.CreateJamSessionResponse
+	149, // 222: mavio.music.v1.MusicJamService.ListJamSessions:output_type -> mavio.music.v1.ListJamSessionsResponse
+	151, // 223: mavio.music.v1.MusicJamService.GetJamSession:output_type -> mavio.music.v1.GetJamSessionResponse
+	153, // 224: mavio.music.v1.MusicJamService.JoinJamSession:output_type -> mavio.music.v1.JoinJamSessionResponse
+	155, // 225: mavio.music.v1.MusicJamService.LeaveJamSession:output_type -> mavio.music.v1.LeaveJamSessionResponse
+	157, // 226: mavio.music.v1.MusicJamService.UpdateJamPlayback:output_type -> mavio.music.v1.UpdateJamPlaybackResponse
+	159, // 227: mavio.music.v1.MusicJamService.AddJamQueueTrack:output_type -> mavio.music.v1.AddJamQueueTrackResponse
+	161, // 228: mavio.music.v1.MusicJamService.RemoveJamQueueTrack:output_type -> mavio.music.v1.RemoveJamQueueTrackResponse
+	3,   // 229: mavio.music.v1.MusicLibraryService.GetMyMusicLibrary:output_type -> mavio.music.v1.GetMyMusicLibraryResponse
+	5,   // 230: mavio.music.v1.MusicLibraryService.AddToMyMusicLibrary:output_type -> mavio.music.v1.AddToMyMusicLibraryResponse
+	7,   // 231: mavio.music.v1.MusicLibraryService.RemoveFromMyMusicLibrary:output_type -> mavio.music.v1.RemoveFromMyMusicLibraryResponse
+	9,   // 232: mavio.music.v1.MusicLibraryService.SetMusicLibraryScope:output_type -> mavio.music.v1.SetMusicLibraryScopeResponse
+	12,  // 233: mavio.music.v1.MusicLibraryService.GetTrackAnalysis:output_type -> mavio.music.v1.GetTrackAnalysisResponse
+	14,  // 234: mavio.music.v1.MusicLibraryService.UpsertAudioEmbedding:output_type -> mavio.music.v1.UpsertAudioEmbeddingResponse
+	16,  // 235: mavio.music.v1.MusicLibraryService.GetSongRadio:output_type -> mavio.music.v1.GetSongRadioResponse
+	18,  // 236: mavio.music.v1.MusicLibraryService.BridgeTwoSongs:output_type -> mavio.music.v1.BridgeTwoSongsResponse
+	21,  // 237: mavio.music.v1.MusicLibraryService.FindSimilarByEar:output_type -> mavio.music.v1.FindSimilarByEarResponse
+	25,  // 238: mavio.music.v1.MusicLibraryService.PreviewLibraryManagement:output_type -> mavio.music.v1.PreviewLibraryManagementResponse
+	27,  // 239: mavio.music.v1.MusicLibraryService.ApplyLibraryManagement:output_type -> mavio.music.v1.ApplyLibraryManagementResponse
+	29,  // 240: mavio.music.v1.MusicLibraryService.UndoLibraryManagement:output_type -> mavio.music.v1.UndoLibraryManagementResponse
+	114, // 241: mavio.music.v1.MusicLibraryService.ListMixedPlaylistEntries:output_type -> mavio.music.v1.ListMixedPlaylistEntriesResponse
+	116, // 242: mavio.music.v1.MusicLibraryService.AddMixedPlaylistEntries:output_type -> mavio.music.v1.AddMixedPlaylistEntriesResponse
+	118, // 243: mavio.music.v1.MusicLibraryService.RemoveMixedPlaylistEntries:output_type -> mavio.music.v1.RemoveMixedPlaylistEntriesResponse
+	120, // 244: mavio.music.v1.MusicLibraryService.PrefetchLocalTrack:output_type -> mavio.music.v1.PrefetchLocalTrackResponse
+	123, // 245: mavio.music.v1.MusicLibraryService.GetMusicPreferences:output_type -> mavio.music.v1.GetMusicPreferencesResponse
+	125, // 246: mavio.music.v1.MusicLibraryService.UpdateMusicPreferences:output_type -> mavio.music.v1.UpdateMusicPreferencesResponse
+	128, // 247: mavio.music.v1.MusicLibraryService.GetMixedPlayQueue:output_type -> mavio.music.v1.GetMixedPlayQueueResponse
+	130, // 248: mavio.music.v1.MusicLibraryService.SaveMixedPlayQueue:output_type -> mavio.music.v1.SaveMixedPlayQueueResponse
+	32,  // 249: mavio.music.v1.FlowService.ListFlows:output_type -> mavio.music.v1.ListFlowsResponse
+	34,  // 250: mavio.music.v1.FlowService.CreateFlow:output_type -> mavio.music.v1.CreateFlowResponse
+	36,  // 251: mavio.music.v1.FlowService.UpdateFlow:output_type -> mavio.music.v1.UpdateFlowResponse
+	38,  // 252: mavio.music.v1.FlowService.DeleteFlow:output_type -> mavio.music.v1.DeleteFlowResponse
+	40,  // 253: mavio.music.v1.FlowService.RotateFlowNow:output_type -> mavio.music.v1.RotateFlowNowResponse
+	42,  // 254: mavio.music.v1.FlowService.PromoteFlowTrack:output_type -> mavio.music.v1.PromoteFlowTrackResponse
+	44,  // 255: mavio.music.v1.MusicStatsService.RecordPlayEvent:output_type -> mavio.music.v1.RecordPlayEventResponse
+	46,  // 256: mavio.music.v1.MusicStatsService.RecordOnlinePlayEvent:output_type -> mavio.music.v1.RecordOnlinePlayEventResponse
+	51,  // 257: mavio.music.v1.MusicStatsService.GetMusicStats:output_type -> mavio.music.v1.GetMusicStatsResponse
+	54,  // 258: mavio.music.v1.MusicStatsService.GetTasteProfile:output_type -> mavio.music.v1.GetTasteProfileResponse
+	56,  // 259: mavio.music.v1.MusicStatsService.RebuildTasteProfile:output_type -> mavio.music.v1.RebuildTasteProfileResponse
+	58,  // 260: mavio.music.v1.MusicStatsService.ImportListeningHistory:output_type -> mavio.music.v1.ImportListeningHistoryResponse
+	196, // [196:261] is the sub-list for method output_type
+	131, // [131:196] is the sub-list for method input_type
+	131, // [131:131] is the sub-list for extension type_name
+	131, // [131:131] is the sub-list for extension extendee
+	0,   // [0:131] is the sub-list for field type_name
 }
 
 func init() { file_mavio_music_v1_music_proto_init() }

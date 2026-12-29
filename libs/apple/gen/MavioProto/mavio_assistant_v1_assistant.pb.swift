@@ -1209,6 +1209,9 @@ public nonisolated struct Mavio_Assistant_V1_PlayAction: Sendable {
   /// Clears the value of `subtitleStreamIndex`. Subsequent reads from it will return its default value.
   public mutating func clearSubtitleStreamIndex() {self._subtitleStreamIndex = nil}
 
+  /// Online streaming music tracks to play directly when not yet in the local library.
+  public var onlineTracks: [Mavio_Music_V1_OnlineMusicTrack] = []
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -3107,7 +3110,7 @@ nonisolated extension Mavio_Assistant_V1_ClientAction: SwiftProtobuf.Message, Sw
 
 nonisolated extension Mavio_Assistant_V1_PlayAction: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".PlayAction"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_ids\0\u{3}start_index\0\u{3}start_position\0\u{3}audio_stream_index\0\u{3}subtitle_stream_index\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_ids\0\u{3}start_index\0\u{3}start_position\0\u{3}audio_stream_index\0\u{3}subtitle_stream_index\0\u{3}online_tracks\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -3120,6 +3123,7 @@ nonisolated extension Mavio_Assistant_V1_PlayAction: SwiftProtobuf.Message, Swif
       case 3: try { try decoder.decodeSingularMessageField(value: &self._startPosition) }()
       case 4: try { try decoder.decodeSingularInt32Field(value: &self._audioStreamIndex) }()
       case 5: try { try decoder.decodeSingularInt32Field(value: &self._subtitleStreamIndex) }()
+      case 6: try { try decoder.decodeRepeatedMessageField(value: &self.onlineTracks) }()
       default: break
       }
     }
@@ -3145,6 +3149,9 @@ nonisolated extension Mavio_Assistant_V1_PlayAction: SwiftProtobuf.Message, Swif
     try { if let v = self._subtitleStreamIndex {
       try visitor.visitSingularInt32Field(value: v, fieldNumber: 5)
     } }()
+    if !self.onlineTracks.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.onlineTracks, fieldNumber: 6)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -3154,6 +3161,7 @@ nonisolated extension Mavio_Assistant_V1_PlayAction: SwiftProtobuf.Message, Swif
     if lhs._startPosition != rhs._startPosition {return false}
     if lhs._audioStreamIndex != rhs._audioStreamIndex {return false}
     if lhs._subtitleStreamIndex != rhs._subtitleStreamIndex {return false}
+    if lhs.onlineTracks != rhs.onlineTracks {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

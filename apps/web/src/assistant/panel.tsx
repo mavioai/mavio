@@ -39,6 +39,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import { locale, t } from "../i18n.ts";
 import { Tip } from "../controls/tooltip.tsx";
 import { Icon } from "../icon.tsx";
+import { dispatchOnlineMusicPlay } from "../music/music-context.tsx";
 import { playItems } from "../queue.ts";
 import { isTabPlace } from "../shell/places.ts";
 import { Artwork, subtitleOf } from "../ui.tsx";
@@ -198,6 +199,9 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       const p = openPlayer();
       switch (k.case) {
         case "play":
+          if (k.value.onlineTracks.length > 0) {
+            return dispatchOnlineMusicPlay(srv, k.value.onlineTracks, k.value.startIndex);
+          }
           // The items after the first are queued in the player.
           return playItems(router, srv.id, k.value.itemIds, k.value.startIndex, {
             start: k.value.startPosition ? durationMs(k.value.startPosition) : undefined,

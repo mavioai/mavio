@@ -44252,6 +44252,10 @@ pub struct JamQueueEntryView<'a> {
     pub added_at: ::buffa::MessageFieldView<
         ::buffa_types::google::protobuf::__buffa::view::TimestampView<'a>,
     >,
+    /// Field 7: `item`
+    pub item: ::buffa::MessageFieldView<
+        super::super::super::super::library::v1::__buffa::view::ItemView<'a>,
+    >,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for JamQueueEntryView<'a> {
@@ -44354,6 +44358,27 @@ impl<'a> ::buffa::MessageView<'a> for JamQueueEntryView<'a> {
                     }
                 }
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                match view.item.as_mut() {
+                    Some(existing) => {
+                        ::buffa::MessageView::merge_into_view(existing, sub, __sub_ctx)?
+                    }
+                    None => {
+                        view.item = ::buffa::MessageFieldView::set(
+                            <super::super::super::super::library::v1::__buffa::view::ItemView as ::buffa::MessageView>::decode_view_ctx(
+                                sub,
+                                __sub_ctx,
+                            )?,
+                        );
+                    }
+                }
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -44398,6 +44423,15 @@ impl<'a> ::buffa::MessageView<'a> for JamQueueEntryView<'a> {
                 }
                 None => ::buffa::MessageField::none(),
             },
+            item: match self.item.as_option() {
+                Some(v) => {
+                    ::buffa::MessageField::<
+                        super::super::super::super::library::v1::Item,
+                        ::buffa::Inline<super::super::super::super::library::v1::Item>,
+                    >::some(v.to_owned_from_source(__buffa_src)?)
+                }
+                None => ::buffa::MessageField::none(),
+            },
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -44432,6 +44466,14 @@ impl<'a> ::buffa::ViewEncode<'a> for JamQueueEntryView<'a> {
         if self.added_at.is_set() {
             let __slot = __cache.reserve();
             let inner_size = self.added_at.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.item.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.item.compute_size(__cache);
             __cache.set(__slot, inner_size);
             size
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
@@ -44475,6 +44517,14 @@ impl<'a> ::buffa::ViewEncode<'a> for JamQueueEntryView<'a> {
                 buf,
             );
             self.added_at.write_to(__cache, buf);
+        }
+        if self.item.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                7u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.item.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -44604,6 +44654,15 @@ impl JamQueueEntryOwnedView {
         ::buffa_types::google::protobuf::__buffa::view::TimestampView<'_>,
     > {
         &self.0.reborrow().added_at
+    }
+    /// Field 7: `item`
+    #[must_use]
+    pub fn item(
+        &self,
+    ) -> &::buffa::MessageFieldView<
+        super::super::super::super::library::v1::__buffa::view::ItemView<'_>,
+    > {
+        &self.0.reborrow().item
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<JamQueueEntryView<'static>>>

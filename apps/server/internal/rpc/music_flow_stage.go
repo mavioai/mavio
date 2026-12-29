@@ -2,6 +2,7 @@ package rpc
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"log/slog"
@@ -89,14 +90,38 @@ func (s *FlowService) listFlowTemporaryTracks(ctx context.Context, libID, flowID
 	return out
 }
 
-// cleanupFlowStaging removes all temporary files and items staged for a deleted Flow.
-func (s *FlowService) cleanupFlowStaging(ctx context.Context, u *core.User, fc core.FlowConfig) {
-	lib, ok := s.resolveFlowLibrary(ctx, u, fc)
+// cleanupFlowStaging removes all temporary files, empty staging folder, and
+// temporary items staged for a deleted Flow. It resolves the library directly
+// without gating on current user access so revoked permissions cannot leak
+// orphaned temporary files on disk.
+func (s *FlowService) cleanupFlowStaging(ctx context.Context, _ *core.User, fc core.FlowConfig) {
+	var (
+		lib core.Library
+		ok  bool
+	)
+	if !fc.LibraryID.IsZero() {
+		if got, err := s.store.Libraries().Get(ctx, fc.LibraryID); err == nil && got.Kind == core.LibraryMusic && len(got.Paths) > 0 {
+			lib, ok = got, true
+		}
+	}
+	if !ok {
+		if libs, err := s.store.Libraries().List(ctx); err == nil {
+			for _, l := range libs {
+				if l.Kind == core.LibraryMusic && len(l.Paths) > 0 {
+					lib, ok = l, true
+					break
+				}
+			}
+		}
+	}
 	if !ok {
 		return
 	}
 	for _, it := range s.listFlowTemporaryTracks(ctx, lib.ID, fc.ID) {
 		s.evictFlowItem(ctx, lib, it)
+	}
+	if len(lib.Paths) > 0 {
+		s.removeFlowFile(ctx, lib.Paths[0], path.Join(flowStageDirName, fc.ID.String()))
 	}
 }
 
@@ -235,13 +260,18 @@ func (s *FlowService) evictFlowItem(ctx context.Context, lib core.Library, it co
 
 // promoteFlowItem moves a temporary _flows/ track into the permanent library
 // layout (<Artist>/<Album>/<Title>.<ext>) without clobbering existing files,
-// writes embedded audio tags, clears Temporary, and adds it to the user's
+// writes embedded audio tags, ensures Artist/Album hierarchy, persists cover
+// art, queues a media.probe job, clears Temporary, and adds it to the user's
 // personal music library. Any I/O error fails loudly so Temporary is preserved.
 func (s *FlowService) promoteFlowItem(ctx context.Context, u *core.User, it core.Item) (core.Item, error) {
 	lib, err := s.store.Libraries().Get(ctx, it.LibraryID)
 	if err != nil {
 		return it, fmt.Errorf("load flow track library: %w", err)
 	}
+	var (
+		albumID       core.ID
+		coverFullPath string
+	)
 	if len(lib.Paths) > 0 && strings.Contains(it.Path, "/"+flowStageDirName+"/") {
 		root, oldRel, ok := library.RootOf(lib.Paths, it.Path)
 		if !ok {
@@ -275,9 +305,39 @@ func (s *FlowService) promoteFlowItem(ctx context.Context, u *core.User, it core
 		if werr := s.writeFlowFile(ctx, root, newRel, raw); werr != nil {
 			return it, fmt.Errorf("write promoted track %q: %w", newRel, werr)
 		}
+		// Persist embedded cover artwork beside the promoted album when present.
+		if coverData, mime, hasCover, cerr := metadata.ExtractAudioCover(ctx, path.Base(newRel), raw); cerr == nil && hasCover && len(coverData) > 0 {
+			coverExt := ".jpg"
+			if strings.Contains(strings.ToLower(mime), "png") {
+				coverExt = ".png"
+			} else if strings.Contains(strings.ToLower(mime), "webp") {
+				coverExt = ".webp"
+			}
+			coverRel := path.Join(artistDir, albumDir, "cover"+coverExt)
+			if !s.flowFileExists(ctx, root, coverRel) {
+				if s.writeFlowFile(ctx, root, coverRel, coverData) == nil {
+					coverFullPath = path.Join(root, coverRel)
+				}
+			} else {
+				coverFullPath = path.Join(root, coverRel)
+			}
+		}
+
 		s.removeFlowFile(ctx, root, oldRel)
 		newFull := path.Join(root, newRel)
 		it.Path = newFull
+
+		var libGen int64
+		if sf, serr := s.store.Scans().Folder(ctx, lib.ID, root); serr == nil && sf.Generation > 0 {
+			libGen = sf.Generation
+			if libGen > it.ScanGeneration {
+				it.ScanGeneration = libGen
+			}
+		}
+		albumID = s.ensurePromotedAlbumHierarchy(ctx, lib.ID, root, artistDir, albumDir, artistName, it.Album, libGen)
+		if !albumID.IsZero() {
+			it.ParentID = albumID
+		}
 		if srcs, serr := s.store.MediaSources().ListForItem(ctx, it.ID); serr == nil && len(srcs) > 0 {
 			srcs[0].Path = newFull
 			srcs[0].Size = int64(len(raw))
@@ -288,14 +348,96 @@ func (s *FlowService) promoteFlowItem(ctx context.Context, u *core.User, it core
 	if err := s.store.Items().Upsert(ctx, it); err != nil {
 		return it, err
 	}
+	if coverFullPath != "" {
+		if existingImgs, ierr := s.store.Images().ListForOwner(ctx, it.ID); ierr != nil || len(existingImgs) == 0 {
+			_ = s.store.Images().Replace(ctx, it.ID, []core.Image{{
+				ID:      core.NewID(),
+				OwnerID: it.ID,
+				Kind:    core.ImagePrimary,
+				Path:    coverFullPath,
+			}})
+		}
+		if !albumID.IsZero() {
+			if existingImgs, ierr := s.store.Images().ListForOwner(ctx, albumID); ierr != nil || len(existingImgs) == 0 {
+				_ = s.store.Images().Replace(ctx, albumID, []core.Image{{
+					ID:      core.NewID(),
+					OwnerID: albumID,
+					Kind:    core.ImagePrimary,
+					Path:    coverFullPath,
+				}})
+			}
+		}
+	}
+	now := time.Now().UTC()
+	if probePayload, merr := json.Marshal(library.ProbePayload{ItemID: it.ID, LibraryID: lib.ID}); merr == nil {
+		_, _ = s.store.Jobs().Enqueue(ctx, &core.Job{
+			ID:          core.NewID(),
+			Kind:        library.JobProbe,
+			UniqueKey:   library.JobProbe + ":" + it.ID.String(),
+			Payload:     probePayload,
+			State:       core.JobPending,
+			MaxAttempts: 3,
+			RunAt:       now,
+			CreatedAt:   now,
+		})
+	}
 	entry := core.UserLibraryEntry{
 		UserID:  u.ID,
 		ItemID:  it.ID,
 		Kind:    it.Kind,
-		AddedAt: time.Now().UTC(),
+		AddedAt: now,
 	}
 	_ = s.store.UserLibrary().Add(ctx, &entry)
 	return it, nil
+}
+
+func (s *FlowService) ensurePromotedAlbumHierarchy(ctx context.Context, libID core.ID, root, artistDir, albumDir, artistName, albumName string, libGen int64) core.ID {
+	artistPath := path.Join(root, artistDir)
+	albumPath := path.Join(root, artistDir, albumDir)
+	now := time.Now().UTC()
+
+	var artistID core.ID
+	if existing, err := s.store.Items().GetByPath(ctx, libID, artistPath); err == nil {
+		artistID = existing.ID
+	} else {
+		displayArtist := music.FirstArtist(artistName)
+		if displayArtist == "" {
+			displayArtist = artistDir
+		}
+		artistID = core.NewID()
+		_ = s.store.Items().Upsert(ctx, core.Item{
+			ID:             artistID,
+			LibraryID:      libID,
+			Kind:           core.KindMusicArtist,
+			Name:           displayArtist,
+			Path:           artistPath,
+			ScanGeneration: libGen,
+			DateAdded:      now,
+		})
+	}
+	if strings.TrimSpace(albumName) == "" {
+		return artistID
+	}
+	if existing, err := s.store.Items().GetByPath(ctx, libID, albumPath); err == nil {
+		return existing.ID
+	}
+	albumID := core.NewID()
+	var albumArtists []string
+	if a := music.FirstArtist(artistName); a != "" {
+		albumArtists = []string{a}
+	}
+	_ = s.store.Items().Upsert(ctx, core.Item{
+		ID:             albumID,
+		LibraryID:      libID,
+		ParentID:       artistID,
+		Kind:           core.KindMusicAlbum,
+		Name:           strings.TrimSpace(albumName),
+		AlbumArtists:   albumArtists,
+		Path:           albumPath,
+		ScanGeneration: libGen,
+		DateAdded:      now,
+	})
+	return albumID
 }
 
 func (s *FlowService) uniqueFlowTargetRel(ctx context.Context, root, artistDir, albumDir, base, ext string) string {

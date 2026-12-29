@@ -67,6 +67,8 @@ impl MusicRepeatMode {
 /// Unified local/cloud + online streaming track entry in a mixed queue.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct MusicQueueEntry {
+    /// Server-assigned queue/Jam entry ID (used for `remove_jam_queue_track`).
+    pub entry_id: String,
     /// Local library item UUID when the track is in the user's library.
     pub item_id: String,
     /// Streaming plugin ID (e.g. `dev.mavio.music-qq`), empty for local-only tracks.
@@ -109,6 +111,7 @@ impl MusicQueueEntry {
 
     fn from_online_proto(tr: &OnlineMusicTrack) -> Self {
         Self {
+            entry_id: String::new(),
             item_id: String::new(),
             plugin_id: tr.plugin_id.clone().unwrap_or_default(),
             plugin_name: tr.plugin_name.clone().unwrap_or_default(),
@@ -429,7 +432,7 @@ pub struct JamRoom {
 }
 
 impl JamRoom {
-    fn from_proto(s: &JamSession) -> Self {
+    fn from_proto(conn: Option<&Connection>, s: &JamSession) -> Self {
         let participant_names = s
             .participants
             .iter()
@@ -439,16 +442,47 @@ impl JamRoom {
             .queue
             .iter()
             .filter_map(|e| {
+                let entry_id = e.id.clone().unwrap_or_default();
+                if let Some(it) = e.item.as_option() {
+                    let dur_ms = it
+                        .runtime
+                        .as_option()
+                        .map(|d| d.seconds * 1000 + i64::from(d.nanos) / 1_000_000)
+                        .unwrap_or(0);
+                    let id = it
+                        .id
+                        .clone()
+                        .or_else(|| e.item_id.clone())
+                        .unwrap_or_default();
+                    let cover_url = conn
+                        .and_then(|c| view::artwork(c, it, ImageKind::IMAGE_KIND_PRIMARY))
+                        .map(|a| a.url)
+                        .unwrap_or_default();
+                    return Some(MusicQueueEntry {
+                        entry_id,
+                        item_id: id.clone(),
+                        title: it.name.clone().unwrap_or_default(),
+                        artist: it.artists.join(", "),
+                        album: it.album_name.clone().unwrap_or_default(),
+                        cover_url,
+                        duration_ms: dur_ms,
+                        local_item_id: id,
+                        ..Default::default()
+                    });
+                }
                 if let Some(id) = e.item_id.as_deref().filter(|s| !s.is_empty()) {
                     return Some(MusicQueueEntry {
+                        entry_id,
                         item_id: id.to_owned(),
                         local_item_id: id.to_owned(),
                         ..Default::default()
                     });
                 }
-                e.online_track
-                    .as_option()
-                    .map(MusicQueueEntry::from_online_proto)
+                e.online_track.as_option().map(|tr| {
+                    let mut entry = MusicQueueEntry::from_online_proto(tr);
+                    entry.entry_id = entry_id;
+                    entry
+                })
             })
             .collect();
         Self {
@@ -598,7 +632,7 @@ impl Core {
             .session
             .as_option()
             .ok_or_else(|| crate::error::Error::Invalid("empty jam session".into()))?;
-        Ok(JamRoom::from_proto(sess))
+        Ok(JamRoom::from_proto(Some(&conn), sess))
     }
 
     /// Joins an existing collaborative Music Jam room by code.
@@ -616,7 +650,7 @@ impl Core {
             .session
             .as_option()
             .ok_or_else(|| crate::error::Error::Invalid("empty jam session".into()))?;
-        Ok(JamRoom::from_proto(sess))
+        Ok(JamRoom::from_proto(Some(&conn), sess))
     }
 
     /// Fetches live state of a Music Jam room by code.
@@ -634,7 +668,7 @@ impl Core {
             .session
             .as_option()
             .ok_or_else(|| crate::error::Error::Invalid("empty jam session".into()))?;
-        Ok(JamRoom::from_proto(sess))
+        Ok(JamRoom::from_proto(Some(&conn), sess))
     }
 
     /// Leaves a collaborative Music Jam room.
@@ -674,7 +708,7 @@ impl Core {
             .session
             .as_option()
             .ok_or_else(|| crate::error::Error::Invalid("empty jam session".into()))?;
-        Ok(JamRoom::from_proto(sess))
+        Ok(JamRoom::from_proto(Some(&conn), sess))
     }
 
     /// Appends a local or online track to a collaborative Music Jam room queue.
@@ -698,7 +732,7 @@ impl Core {
             .session
             .as_option()
             .ok_or_else(|| crate::error::Error::Invalid("empty jam session".into()))?;
-        Ok(JamRoom::from_proto(sess))
+        Ok(JamRoom::from_proto(Some(&conn), sess))
     }
 
     /// Removes a track entry from a collaborative Music Jam room queue.
@@ -722,7 +756,7 @@ impl Core {
             .session
             .as_option()
             .ok_or_else(|| crate::error::Error::Invalid("empty jam session".into()))?;
-        Ok(JamRoom::from_proto(sess))
+        Ok(JamRoom::from_proto(Some(&conn), sess))
     }
 }
 
@@ -802,5 +836,60 @@ mod tests {
         // Rewinding in shuffle mode returns through exact shuffle history.
         assert_eq!(q.previous(0).unwrap().item_id, first);
         assert_eq!(q.previous(0).unwrap().item_id, "a");
+    }
+
+    #[test]
+    fn jam_room_preserves_entry_id_and_hydrates_local_item() {
+        use mavio_api::proto::mavio::library::v1::Item;
+        use mavio_api::proto::mavio::music::v1::JamQueueEntry;
+
+        let sess = JamSession {
+            code: Some("ABC123".into()),
+            name: Some("Living Room".into()),
+            queue: vec![
+                JamQueueEntry {
+                    id: Some("entry-local-1".into()),
+                    item_id: Some("item-uuid-1".into()),
+                    item: Item {
+                        id: Some("item-uuid-1".into()),
+                        name: Some("Qing Tian".into()),
+                        artists: vec!["Jay Chou".into()],
+                        album_name: Some("Ye Hui Mei".into()),
+                        runtime: ProtoDuration {
+                            seconds: 269,
+                            nanos: 0,
+                            ..Default::default()
+                        }
+                        .into(),
+                        ..Default::default()
+                    }
+                    .into(),
+                    ..Default::default()
+                },
+                JamQueueEntry {
+                    id: Some("entry-online-2".into()),
+                    online_track: OnlineMusicTrack {
+                        plugin_id: Some("dev.mavio.music-qq".into()),
+                        external_id: Some("qq-1".into()),
+                        title: Some("Nightcall".into()),
+                        artist: Some("Kavinsky".into()),
+                        ..Default::default()
+                    }
+                    .into(),
+                    ..Default::default()
+                },
+            ],
+            ..Default::default()
+        };
+        let room = JamRoom::from_proto(None, &sess);
+        assert_eq!(room.queue.len(), 2);
+        assert_eq!(room.queue[0].entry_id, "entry-local-1");
+        assert_eq!(room.queue[0].item_id, "item-uuid-1");
+        assert_eq!(room.queue[0].title, "Qing Tian");
+        assert_eq!(room.queue[0].artist, "Jay Chou");
+        assert_eq!(room.queue[0].album, "Ye Hui Mei");
+        assert_eq!(room.queue[0].duration_ms, 269_000);
+        assert_eq!(room.queue[1].entry_id, "entry-online-2");
+        assert_eq!(room.queue[1].title, "Nightcall");
     }
 }
