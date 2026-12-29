@@ -416,6 +416,10 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     engine.setEqGains(musicPrefs.eqGains);
   }, [engine, musicPrefs.eqGains]);
 
+  useEffect(() => {
+    engine.setLoop(repeat === RepeatMode.ONE);
+  }, [engine, repeat]);
+
   // Persist play queue to server when queue/index/mode changes.
   const persistQueue = useCallback(
     (srv: ServerEntry | undefined, items: Item[], idx: number, shuf: boolean, rep: RepeatMode, posMs = 0) => {
@@ -654,9 +658,13 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       const st = stateRef.current;
       if (!st.server || st.queue.length === 0) return;
       if (naturalEnd && st.repeat === RepeatMode.ONE) {
-        engine.seek(0);
         clockStore.update({ positionMs: 0 });
-        void engine.play();
+        void engine.replay().then((ok) => {
+          const cur = stateRef.current;
+          if (!ok && cur.server && cur.queue[cur.index]) {
+            void loadAndPlay(cur.server, cur.queue[cur.index]!, 0);
+          }
+        });
         return;
       }
       let nextIdx = st.index + 1;

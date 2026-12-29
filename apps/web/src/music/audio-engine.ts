@@ -59,6 +59,7 @@ export class MusicAudioEngine {
   private volume = 0.9;
   private muted = false;
   private loudnessEnabled = true;
+  private loopEnabled = false;
   private callbacks: EngineCallbacks;
   private endedGuard = false;
   private buffering = false;
@@ -382,6 +383,11 @@ export class MusicAudioEngine {
     nextDeck.cueStartSec = Math.max(0, opts.cueStartSec ?? 0);
     nextDeck.cueEndSec = Math.max(0, opts.cueEndSec ?? 0);
     nextDeck.loudnessLufs = opts.loudnessLufs;
+    // Use native seamless HTMLAudioElement looping for non-CUE Repeat One tracks.
+    nextDeck.el.loop = this.loopEnabled && nextDeck.cueEndSec <= nextDeck.cueStartSec;
+    for (let i = 0; i < this.decks.length; i++) {
+      if (i !== nextIdx) this.decks[i]!.el.loop = false;
+    }
 
     const targetGain = this.targetGain(opts.loudnessLufs);
 
@@ -458,6 +464,7 @@ export class MusicAudioEngine {
     }
     const deck = this.decks[this.active]!;
     if (deck.el.src) {
+      this.endedGuard = false;
       try {
         await deck.el.play();
       } catch (err) {
@@ -465,6 +472,29 @@ export class MusicAudioEngine {
         throw err;
       }
     }
+  }
+
+  /** Restarts the active track from its beginning (used for Repeat One fallback and CUE tracks). */
+  async replay(): Promise<boolean> {
+    this.endedGuard = false;
+    const idx = this.active;
+    const deck = this.decks[idx]!;
+    if (!this.isLiveDeck(idx, deck) || !deck.el.src) return false;
+    deck.lastPosSec = 0;
+    deck.el.currentTime = deck.cueStartSec;
+    try {
+      await this.play();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Enables or disables native single-track looping on the active deck (when not a CUE slice). */
+  setLoop(enabled: boolean) {
+    this.loopEnabled = enabled;
+    const deck = this.decks[this.active]!;
+    deck.el.loop = enabled && deck.cueEndSec <= deck.cueStartSec;
   }
 
   pause() {
@@ -492,6 +522,7 @@ export class MusicAudioEngine {
     const deck = this.decks[this.active]!;
     const abs = deck.cueStartSec + Math.max(0, relSec);
     if (Number.isFinite(abs)) {
+      this.endedGuard = false;
       deck.lastPosSec = Math.max(0, relSec);
       deck.el.currentTime = abs;
     }
