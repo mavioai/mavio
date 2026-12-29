@@ -35,6 +35,26 @@ const (
 	FieldSource = "source"
 	// FieldScrobbled holds the string denoting the scrobbled field in the database.
 	FieldScrobbled = "scrobbled"
+	// FieldExternalKey holds the string denoting the external_key field in the database.
+	FieldExternalKey = "external_key"
+	// FieldPluginID holds the string denoting the plugin_id field in the database.
+	FieldPluginID = "plugin_id"
+	// FieldPluginName holds the string denoting the plugin_name field in the database.
+	FieldPluginName = "plugin_name"
+	// FieldExternalIDKey holds the string denoting the external_id_key field in the database.
+	FieldExternalIDKey = "external_id_key"
+	// FieldExternalID holds the string denoting the external_id field in the database.
+	FieldExternalID = "external_id"
+	// FieldTitle holds the string denoting the title field in the database.
+	FieldTitle = "title"
+	// FieldAlbumName holds the string denoting the album_name field in the database.
+	FieldAlbumName = "album_name"
+	// FieldCoverURL holds the string denoting the cover_url field in the database.
+	FieldCoverURL = "cover_url"
+	// FieldArtistID holds the string denoting the artist_id field in the database.
+	FieldArtistID = "artist_id"
+	// FieldAlbumExtID holds the string denoting the album_ext_id field in the database.
+	FieldAlbumExtID = "album_ext_id"
 	// EdgeUser holds the string denoting the user edge name in mutations.
 	EdgeUser = "user"
 	// Table holds the table name of the playevent in the database.
@@ -61,6 +81,16 @@ var Columns = []string{
 	FieldCompleted,
 	FieldSource,
 	FieldScrobbled,
+	FieldExternalKey,
+	FieldPluginID,
+	FieldPluginName,
+	FieldExternalIDKey,
+	FieldExternalID,
+	FieldTitle,
+	FieldAlbumName,
+	FieldCoverURL,
+	FieldArtistID,
+	FieldAlbumExtID,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -88,6 +118,26 @@ var (
 	DefaultSource string
 	// DefaultScrobbled holds the default value on creation for the "scrobbled" field.
 	DefaultScrobbled bool
+	// DefaultExternalKey holds the default value on creation for the "external_key" field.
+	DefaultExternalKey string
+	// DefaultPluginID holds the default value on creation for the "plugin_id" field.
+	DefaultPluginID string
+	// DefaultPluginName holds the default value on creation for the "plugin_name" field.
+	DefaultPluginName string
+	// DefaultExternalIDKey holds the default value on creation for the "external_id_key" field.
+	DefaultExternalIDKey string
+	// DefaultExternalID holds the default value on creation for the "external_id" field.
+	DefaultExternalID string
+	// DefaultTitle holds the default value on creation for the "title" field.
+	DefaultTitle string
+	// DefaultAlbumName holds the default value on creation for the "album_name" field.
+	DefaultAlbumName string
+	// DefaultCoverURL holds the default value on creation for the "cover_url" field.
+	DefaultCoverURL string
+	// DefaultArtistID holds the default value on creation for the "artist_id" field.
+	DefaultArtistID string
+	// DefaultAlbumExtID holds the default value on creation for the "album_ext_id" field.
+	DefaultAlbumExtID string
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() core.ID
 )
@@ -148,6 +198,56 @@ func BySource(opts ...sql.OrderTermOption) OrderOption {
 // ByScrobbled orders the results by the scrobbled field.
 func ByScrobbled(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldScrobbled, opts...).ToFunc()
+}
+
+// ByExternalKey orders the results by the external_key field.
+func ByExternalKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExternalKey, opts...).ToFunc()
+}
+
+// ByPluginID orders the results by the plugin_id field.
+func ByPluginID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPluginID, opts...).ToFunc()
+}
+
+// ByPluginName orders the results by the plugin_name field.
+func ByPluginName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPluginName, opts...).ToFunc()
+}
+
+// ByExternalIDKey orders the results by the external_id_key field.
+func ByExternalIDKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExternalIDKey, opts...).ToFunc()
+}
+
+// ByExternalID orders the results by the external_id field.
+func ByExternalID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExternalID, opts...).ToFunc()
+}
+
+// ByTitle orders the results by the title field.
+func ByTitle(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTitle, opts...).ToFunc()
+}
+
+// ByAlbumName orders the results by the album_name field.
+func ByAlbumName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAlbumName, opts...).ToFunc()
+}
+
+// ByCoverURL orders the results by the cover_url field.
+func ByCoverURL(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCoverURL, opts...).ToFunc()
+}
+
+// ByArtistID orders the results by the artist_id field.
+func ByArtistID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldArtistID, opts...).ToFunc()
+}
+
+// ByAlbumExtID orders the results by the album_ext_id field.
+func ByAlbumExtID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAlbumExtID, opts...).ToFunc()
 }
 
 // ByUserField orders the results by user field.

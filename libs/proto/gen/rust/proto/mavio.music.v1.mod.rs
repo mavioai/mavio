@@ -190,6 +190,18 @@ pub use self::__buffa::view::RecordPlayEventResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::RecordPlayEventResponseOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::RecordOnlinePlayEventRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::RecordOnlinePlayEventRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::RecordOnlinePlayEventResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::RecordOnlinePlayEventResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UnifiedPlayRecordView;
+#[doc(inline)]
+pub use self::__buffa::view::UnifiedPlayRecordOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::RankedPlayItemView;
 #[doc(inline)]
 pub use self::__buffa::view::RankedPlayItemOwnedView;
@@ -421,3 +433,63 @@ pub use self::__buffa::view::LikeOnlineCommentRequestOwnedView;
 pub use self::__buffa::view::LikeOnlineCommentResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::LikeOnlineCommentResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::TrackSourceOptionView;
+#[doc(inline)]
+pub use self::__buffa::view::TrackSourceOptionOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListTrackSourcesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListTrackSourcesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListTrackSourcesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListTrackSourcesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ArchiveOnlineMusicRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ArchiveOnlineMusicRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ArchiveOnlineMusicResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ArchiveOnlineMusicResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MixedPlaylistEntryView;
+#[doc(inline)]
+pub use self::__buffa::view::MixedPlaylistEntryOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MixedPlaylistEntryInputView;
+#[doc(inline)]
+pub use self::__buffa::view::MixedPlaylistEntryInputOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListMixedPlaylistEntriesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListMixedPlaylistEntriesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListMixedPlaylistEntriesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListMixedPlaylistEntriesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AddMixedPlaylistEntriesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::AddMixedPlaylistEntriesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AddMixedPlaylistEntriesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::AddMixedPlaylistEntriesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::RemoveMixedPlaylistEntriesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::RemoveMixedPlaylistEntriesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::RemoveMixedPlaylistEntriesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::RemoveMixedPlaylistEntriesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::PrefetchLocalTrackRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::PrefetchLocalTrackRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::PrefetchLocalTrackResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::PrefetchLocalTrackResponseOwnedView;

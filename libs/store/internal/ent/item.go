@@ -263,9 +263,11 @@ type ItemEdges struct {
 	AudioAnalysis *AudioAnalysis `json:"audio_analysis,omitempty"`
 	// UserLibraryEntries holds the value of the user_library_entries edge.
 	UserLibraryEntries []*UserLibraryEntry `json:"user_library_entries,omitempty"`
+	// MixedEntries holds the value of the mixed_entries edge.
+	MixedEntries []*MixedPlaylistEntry `json:"mixed_entries,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [33]bool
+	loadedTypes [34]bool
 }
 
 // LibraryOrErr returns the Library value or an error if the edge
@@ -579,6 +581,15 @@ func (e ItemEdges) UserLibraryEntriesOrErr() ([]*UserLibraryEntry, error) {
 		return e.UserLibraryEntries, nil
 	}
 	return nil, &NotLoadedError{edge: "user_library_entries"}
+}
+
+// MixedEntriesOrErr returns the MixedEntries value or an error if the edge
+// was not loaded in eager-loading.
+func (e ItemEdges) MixedEntriesOrErr() ([]*MixedPlaylistEntry, error) {
+	if e.loadedTypes[33] {
+		return e.MixedEntries, nil
+	}
+	return nil, &NotLoadedError{edge: "mixed_entries"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -1330,6 +1341,11 @@ func (_m *Item) QueryAudioAnalysis() *AudioAnalysisQuery {
 // QueryUserLibraryEntries queries the "user_library_entries" edge of the Item entity.
 func (_m *Item) QueryUserLibraryEntries() *UserLibraryEntryQuery {
 	return NewItemClient(_m.config).QueryUserLibraryEntries(_m)
+}
+
+// QueryMixedEntries queries the "mixed_entries" edge of the Item entity.
+func (_m *Item) QueryMixedEntries() *MixedPlaylistEntryQuery {
+	return NewItemClient(_m.config).QueryMixedEntries(_m)
 }
 
 // Update returns a builder for updating this Item.

@@ -47,6 +47,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
 	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/mixedplaylistentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/musictasteprofile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
@@ -124,6 +125,7 @@ const (
 	TypeMediaSegment              = "MediaSegment"
 	TypeMediaSource               = "MediaSource"
 	TypeMetadataCandidate         = "MetadataCandidate"
+	TypeMixedPlaylistEntry        = "MixedPlaylistEntry"
 	TypeMusicTasteProfile         = "MusicTasteProfile"
 	TypePendingRelease            = "PendingRelease"
 	TypePerson                    = "Person"
@@ -22797,6 +22799,9 @@ type ItemMutation struct {
 	user_library_entries            map[core.ID]struct{}
 	removeduser_library_entries     map[core.ID]struct{}
 	cleareduser_library_entries     bool
+	mixed_entries                   map[core.ID]struct{}
+	removedmixed_entries            map[core.ID]struct{}
+	clearedmixed_entries            bool
 	done                            bool
 	oldValue                        func(context.Context) (*Item, error)
 	predicates                      []predicate.Item
@@ -28308,6 +28313,60 @@ func (m *ItemMutation) ResetUserLibraryEntries() {
 	m.removeduser_library_entries = nil
 }
 
+// AddMixedEntryIDs adds the "mixed_entries" edge to the MixedPlaylistEntry entity by ids.
+func (m *ItemMutation) AddMixedEntryIDs(ids ...core.ID) {
+	if m.mixed_entries == nil {
+		m.mixed_entries = make(map[core.ID]struct{})
+	}
+	for i := range ids {
+		m.mixed_entries[ids[i]] = struct{}{}
+	}
+}
+
+// ClearMixedEntries clears the "mixed_entries" edge to the MixedPlaylistEntry entity.
+func (m *ItemMutation) ClearMixedEntries() {
+	m.clearedmixed_entries = true
+}
+
+// MixedEntriesCleared reports if the "mixed_entries" edge to the MixedPlaylistEntry entity was cleared.
+func (m *ItemMutation) MixedEntriesCleared() bool {
+	return m.clearedmixed_entries
+}
+
+// RemoveMixedEntryIDs removes the "mixed_entries" edge to the MixedPlaylistEntry entity by IDs.
+func (m *ItemMutation) RemoveMixedEntryIDs(ids ...core.ID) {
+	if m.removedmixed_entries == nil {
+		m.removedmixed_entries = make(map[core.ID]struct{})
+	}
+	for i := range ids {
+		delete(m.mixed_entries, ids[i])
+		m.removedmixed_entries[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedMixedEntries returns the removed IDs of the "mixed_entries" edge to the MixedPlaylistEntry entity.
+func (m *ItemMutation) RemovedMixedEntriesIDs() (ids []core.ID) {
+	for id := range m.removedmixed_entries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// MixedEntriesIDs returns the "mixed_entries" edge IDs in the mutation.
+func (m *ItemMutation) MixedEntriesIDs() (ids []core.ID) {
+	for id := range m.mixed_entries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetMixedEntries resets all changes to the "mixed_entries" edge.
+func (m *ItemMutation) ResetMixedEntries() {
+	m.mixed_entries = nil
+	m.clearedmixed_entries = false
+	m.removedmixed_entries = nil
+}
+
 // Where appends a list predicates to the ItemMutation builder.
 func (m *ItemMutation) Where(ps ...predicate.Item) {
 	m.predicates = append(m.predicates, ps...)
@@ -30208,7 +30267,7 @@ func (m *ItemMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *ItemMutation) AddedEdges() []string {
-	edges := make([]string, 0, 33)
+	edges := make([]string, 0, 34)
 	if m.library != nil {
 		edges = append(edges, item.EdgeLibrary)
 	}
@@ -30307,6 +30366,9 @@ func (m *ItemMutation) AddedEdges() []string {
 	}
 	if m.user_library_entries != nil {
 		edges = append(edges, item.EdgeUserLibraryEntries)
+	}
+	if m.mixed_entries != nil {
+		edges = append(edges, item.EdgeMixedEntries)
 	}
 	return edges
 }
@@ -30497,13 +30559,19 @@ func (m *ItemMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case item.EdgeMixedEntries:
+		ids := make([]ent.Value, 0, len(m.mixed_entries))
+		for id := range m.mixed_entries {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *ItemMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 33)
+	edges := make([]string, 0, 34)
 	if m.removedchildren != nil {
 		edges = append(edges, item.EdgeChildren)
 	}
@@ -30578,6 +30646,9 @@ func (m *ItemMutation) RemovedEdges() []string {
 	}
 	if m.removeduser_library_entries != nil {
 		edges = append(edges, item.EdgeUserLibraryEntries)
+	}
+	if m.removedmixed_entries != nil {
+		edges = append(edges, item.EdgeMixedEntries)
 	}
 	return edges
 }
@@ -30736,13 +30807,19 @@ func (m *ItemMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case item.EdgeMixedEntries:
+		ids := make([]ent.Value, 0, len(m.removedmixed_entries))
+		for id := range m.removedmixed_entries {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *ItemMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 33)
+	edges := make([]string, 0, 34)
 	if m.clearedlibrary {
 		edges = append(edges, item.EdgeLibrary)
 	}
@@ -30842,6 +30919,9 @@ func (m *ItemMutation) ClearedEdges() []string {
 	if m.cleareduser_library_entries {
 		edges = append(edges, item.EdgeUserLibraryEntries)
 	}
+	if m.clearedmixed_entries {
+		edges = append(edges, item.EdgeMixedEntries)
+	}
 	return edges
 }
 
@@ -30915,6 +30995,8 @@ func (m *ItemMutation) EdgeCleared(name string) bool {
 		return m.clearedaudio_analysis
 	case item.EdgeUserLibraryEntries:
 		return m.cleareduser_library_entries
+	case item.EdgeMixedEntries:
+		return m.clearedmixed_entries
 	}
 	return false
 }
@@ -31053,6 +31135,9 @@ func (m *ItemMutation) ResetEdge(name string) error {
 		return nil
 	case item.EdgeUserLibraryEntries:
 		m.ResetUserLibraryEntries()
+		return nil
+	case item.EdgeMixedEntries:
+		m.ResetMixedEntries()
 		return nil
 	}
 	return fmt.Errorf("unknown Item edge %s", name)
@@ -40777,6 +40862,1239 @@ func (m *MetadataCandidateMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown MetadataCandidate edge %s", name)
 }
 
+// MixedPlaylistEntryMutation represents an operation that mutates the MixedPlaylistEntry nodes in the graph.
+type MixedPlaylistEntryMutation struct {
+	config
+	op              Op
+	typ             string
+	id              *core.ID
+	position        *int
+	addposition     *int
+	item_id         *core.ID
+	plugin_id       *string
+	plugin_name     *string
+	external_id_key *string
+	external_id     *string
+	title           *string
+	artist          *string
+	artist_id       *string
+	album           *string
+	album_id        *string
+	cover_url       *string
+	duration_ms     *int64
+	addduration_ms  *int64
+	added_at        *time.Time
+	clearedFields   map[string]struct{}
+	playlist        *core.ID
+	clearedplaylist bool
+	done            bool
+	oldValue        func(context.Context) (*MixedPlaylistEntry, error)
+	predicates      []predicate.MixedPlaylistEntry
+}
+
+var _ ent.Mutation = (*MixedPlaylistEntryMutation)(nil)
+
+// mixedplaylistentryOption allows management of the mutation configuration using functional options.
+type mixedplaylistentryOption func(*MixedPlaylistEntryMutation)
+
+// newMixedPlaylistEntryMutation creates new mutation for the MixedPlaylistEntry entity.
+func newMixedPlaylistEntryMutation(c config, op Op, opts ...mixedplaylistentryOption) *MixedPlaylistEntryMutation {
+	m := &MixedPlaylistEntryMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMixedPlaylistEntry,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMixedPlaylistEntryID sets the ID field of the mutation.
+func withMixedPlaylistEntryID(id core.ID) mixedplaylistentryOption {
+	return func(m *MixedPlaylistEntryMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MixedPlaylistEntry
+		)
+		m.oldValue = func(ctx context.Context) (*MixedPlaylistEntry, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MixedPlaylistEntry.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMixedPlaylistEntry sets the old MixedPlaylistEntry of the mutation.
+func withMixedPlaylistEntry(node *MixedPlaylistEntry) mixedplaylistentryOption {
+	return func(m *MixedPlaylistEntryMutation) {
+		m.oldValue = func(context.Context) (*MixedPlaylistEntry, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MixedPlaylistEntryMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MixedPlaylistEntryMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MixedPlaylistEntry entities.
+func (m *MixedPlaylistEntryMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MixedPlaylistEntryMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MixedPlaylistEntryMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MixedPlaylistEntry.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetPlaylistID sets the "playlist_id" field.
+func (m *MixedPlaylistEntryMutation) SetPlaylistID(c core.ID) {
+	m.playlist = &c
+}
+
+// PlaylistID returns the value of the "playlist_id" field in the mutation.
+func (m *MixedPlaylistEntryMutation) PlaylistID() (r core.ID, exists bool) {
+	v := m.playlist
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlaylistID returns the old "playlist_id" field's value of the MixedPlaylistEntry entity.
+// If the MixedPlaylistEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MixedPlaylistEntryMutation) OldPlaylistID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlaylistID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlaylistID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlaylistID: %w", err)
+	}
+	return oldValue.PlaylistID, nil
+}
+
+// ResetPlaylistID resets all changes to the "playlist_id" field.
+func (m *MixedPlaylistEntryMutation) ResetPlaylistID() {
+	m.playlist = nil
+}
+
+// SetPosition sets the "position" field.
+func (m *MixedPlaylistEntryMutation) SetPosition(i int) {
+	m.position = &i
+	m.addposition = nil
+}
+
+// Position returns the value of the "position" field in the mutation.
+func (m *MixedPlaylistEntryMutation) Position() (r int, exists bool) {
+	v := m.position
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPosition returns the old "position" field's value of the MixedPlaylistEntry entity.
+// If the MixedPlaylistEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MixedPlaylistEntryMutation) OldPosition(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPosition is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPosition requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPosition: %w", err)
+	}
+	return oldValue.Position, nil
+}
+
+// AddPosition adds i to the "position" field.
+func (m *MixedPlaylistEntryMutation) AddPosition(i int) {
+	if m.addposition != nil {
+		*m.addposition += i
+	} else {
+		m.addposition = &i
+	}
+}
+
+// AddedPosition returns the value that was added to the "position" field in this mutation.
+func (m *MixedPlaylistEntryMutation) AddedPosition() (r int, exists bool) {
+	v := m.addposition
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPosition resets all changes to the "position" field.
+func (m *MixedPlaylistEntryMutation) ResetPosition() {
+	m.position = nil
+	m.addposition = nil
+}
+
+// SetItemID sets the "item_id" field.
+func (m *MixedPlaylistEntryMutation) SetItemID(c core.ID) {
+	m.item_id = &c
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *MixedPlaylistEntryMutation) ItemID() (r core.ID, exists bool) {
+	v := m.item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the MixedPlaylistEntry entity.
+// If the MixedPlaylistEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MixedPlaylistEntryMutation) OldItemID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// ClearItemID clears the value of the "item_id" field.
+func (m *MixedPlaylistEntryMutation) ClearItemID() {
+	m.item_id = nil
+	m.clearedFields[mixedplaylistentry.FieldItemID] = struct{}{}
+}
+
+// ItemIDCleared returns if the "item_id" field was cleared in this mutation.
+func (m *MixedPlaylistEntryMutation) ItemIDCleared() bool {
+	_, ok := m.clearedFields[mixedplaylistentry.FieldItemID]
+	return ok
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *MixedPlaylistEntryMutation) ResetItemID() {
+	m.item_id = nil
+	delete(m.clearedFields, mixedplaylistentry.FieldItemID)
+}
+
+// SetPluginID sets the "plugin_id" field.
+func (m *MixedPlaylistEntryMutation) SetPluginID(s string) {
+	m.plugin_id = &s
+}
+
+// PluginID returns the value of the "plugin_id" field in the mutation.
+func (m *MixedPlaylistEntryMutation) PluginID() (r string, exists bool) {
+	v := m.plugin_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPluginID returns the old "plugin_id" field's value of the MixedPlaylistEntry entity.
+// If the MixedPlaylistEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MixedPlaylistEntryMutation) OldPluginID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPluginID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPluginID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPluginID: %w", err)
+	}
+	return oldValue.PluginID, nil
+}
+
+// ResetPluginID resets all changes to the "plugin_id" field.
+func (m *MixedPlaylistEntryMutation) ResetPluginID() {
+	m.plugin_id = nil
+}
+
+// SetPluginName sets the "plugin_name" field.
+func (m *MixedPlaylistEntryMutation) SetPluginName(s string) {
+	m.plugin_name = &s
+}
+
+// PluginName returns the value of the "plugin_name" field in the mutation.
+func (m *MixedPlaylistEntryMutation) PluginName() (r string, exists bool) {
+	v := m.plugin_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPluginName returns the old "plugin_name" field's value of the MixedPlaylistEntry entity.
+// If the MixedPlaylistEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MixedPlaylistEntryMutation) OldPluginName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPluginName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPluginName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPluginName: %w", err)
+	}
+	return oldValue.PluginName, nil
+}
+
+// ResetPluginName resets all changes to the "plugin_name" field.
+func (m *MixedPlaylistEntryMutation) ResetPluginName() {
+	m.plugin_name = nil
+}
+
+// SetExternalIDKey sets the "external_id_key" field.
+func (m *MixedPlaylistEntryMutation) SetExternalIDKey(s string) {
+	m.external_id_key = &s
+}
+
+// ExternalIDKey returns the value of the "external_id_key" field in the mutation.
+func (m *MixedPlaylistEntryMutation) ExternalIDKey() (r string, exists bool) {
+	v := m.external_id_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalIDKey returns the old "external_id_key" field's value of the MixedPlaylistEntry entity.
+// If the MixedPlaylistEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MixedPlaylistEntryMutation) OldExternalIDKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalIDKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalIDKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalIDKey: %w", err)
+	}
+	return oldValue.ExternalIDKey, nil
+}
+
+// ResetExternalIDKey resets all changes to the "external_id_key" field.
+func (m *MixedPlaylistEntryMutation) ResetExternalIDKey() {
+	m.external_id_key = nil
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *MixedPlaylistEntryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *MixedPlaylistEntryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the MixedPlaylistEntry entity.
+// If the MixedPlaylistEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MixedPlaylistEntryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *MixedPlaylistEntryMutation) ResetExternalID() {
+	m.external_id = nil
+}
+
+// SetTitle sets the "title" field.
+func (m *MixedPlaylistEntryMutation) SetTitle(s string) {
+	m.title = &s
+}
+
+// Title returns the value of the "title" field in the mutation.
+func (m *MixedPlaylistEntryMutation) Title() (r string, exists bool) {
+	v := m.title
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTitle returns the old "title" field's value of the MixedPlaylistEntry entity.
+// If the MixedPlaylistEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MixedPlaylistEntryMutation) OldTitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
+	}
+	return oldValue.Title, nil
+}
+
+// ResetTitle resets all changes to the "title" field.
+func (m *MixedPlaylistEntryMutation) ResetTitle() {
+	m.title = nil
+}
+
+// SetArtist sets the "artist" field.
+func (m *MixedPlaylistEntryMutation) SetArtist(s string) {
+	m.artist = &s
+}
+
+// Artist returns the value of the "artist" field in the mutation.
+func (m *MixedPlaylistEntryMutation) Artist() (r string, exists bool) {
+	v := m.artist
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldArtist returns the old "artist" field's value of the MixedPlaylistEntry entity.
+// If the MixedPlaylistEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MixedPlaylistEntryMutation) OldArtist(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldArtist is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldArtist requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldArtist: %w", err)
+	}
+	return oldValue.Artist, nil
+}
+
+// ResetArtist resets all changes to the "artist" field.
+func (m *MixedPlaylistEntryMutation) ResetArtist() {
+	m.artist = nil
+}
+
+// SetArtistID sets the "artist_id" field.
+func (m *MixedPlaylistEntryMutation) SetArtistID(s string) {
+	m.artist_id = &s
+}
+
+// ArtistID returns the value of the "artist_id" field in the mutation.
+func (m *MixedPlaylistEntryMutation) ArtistID() (r string, exists bool) {
+	v := m.artist_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldArtistID returns the old "artist_id" field's value of the MixedPlaylistEntry entity.
+// If the MixedPlaylistEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MixedPlaylistEntryMutation) OldArtistID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldArtistID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldArtistID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldArtistID: %w", err)
+	}
+	return oldValue.ArtistID, nil
+}
+
+// ResetArtistID resets all changes to the "artist_id" field.
+func (m *MixedPlaylistEntryMutation) ResetArtistID() {
+	m.artist_id = nil
+}
+
+// SetAlbum sets the "album" field.
+func (m *MixedPlaylistEntryMutation) SetAlbum(s string) {
+	m.album = &s
+}
+
+// Album returns the value of the "album" field in the mutation.
+func (m *MixedPlaylistEntryMutation) Album() (r string, exists bool) {
+	v := m.album
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAlbum returns the old "album" field's value of the MixedPlaylistEntry entity.
+// If the MixedPlaylistEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MixedPlaylistEntryMutation) OldAlbum(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAlbum is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAlbum requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAlbum: %w", err)
+	}
+	return oldValue.Album, nil
+}
+
+// ResetAlbum resets all changes to the "album" field.
+func (m *MixedPlaylistEntryMutation) ResetAlbum() {
+	m.album = nil
+}
+
+// SetAlbumID sets the "album_id" field.
+func (m *MixedPlaylistEntryMutation) SetAlbumID(s string) {
+	m.album_id = &s
+}
+
+// AlbumID returns the value of the "album_id" field in the mutation.
+func (m *MixedPlaylistEntryMutation) AlbumID() (r string, exists bool) {
+	v := m.album_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAlbumID returns the old "album_id" field's value of the MixedPlaylistEntry entity.
+// If the MixedPlaylistEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MixedPlaylistEntryMutation) OldAlbumID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAlbumID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAlbumID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAlbumID: %w", err)
+	}
+	return oldValue.AlbumID, nil
+}
+
+// ResetAlbumID resets all changes to the "album_id" field.
+func (m *MixedPlaylistEntryMutation) ResetAlbumID() {
+	m.album_id = nil
+}
+
+// SetCoverURL sets the "cover_url" field.
+func (m *MixedPlaylistEntryMutation) SetCoverURL(s string) {
+	m.cover_url = &s
+}
+
+// CoverURL returns the value of the "cover_url" field in the mutation.
+func (m *MixedPlaylistEntryMutation) CoverURL() (r string, exists bool) {
+	v := m.cover_url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCoverURL returns the old "cover_url" field's value of the MixedPlaylistEntry entity.
+// If the MixedPlaylistEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MixedPlaylistEntryMutation) OldCoverURL(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCoverURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCoverURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCoverURL: %w", err)
+	}
+	return oldValue.CoverURL, nil
+}
+
+// ResetCoverURL resets all changes to the "cover_url" field.
+func (m *MixedPlaylistEntryMutation) ResetCoverURL() {
+	m.cover_url = nil
+}
+
+// SetDurationMs sets the "duration_ms" field.
+func (m *MixedPlaylistEntryMutation) SetDurationMs(i int64) {
+	m.duration_ms = &i
+	m.addduration_ms = nil
+}
+
+// DurationMs returns the value of the "duration_ms" field in the mutation.
+func (m *MixedPlaylistEntryMutation) DurationMs() (r int64, exists bool) {
+	v := m.duration_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDurationMs returns the old "duration_ms" field's value of the MixedPlaylistEntry entity.
+// If the MixedPlaylistEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MixedPlaylistEntryMutation) OldDurationMs(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDurationMs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDurationMs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDurationMs: %w", err)
+	}
+	return oldValue.DurationMs, nil
+}
+
+// AddDurationMs adds i to the "duration_ms" field.
+func (m *MixedPlaylistEntryMutation) AddDurationMs(i int64) {
+	if m.addduration_ms != nil {
+		*m.addduration_ms += i
+	} else {
+		m.addduration_ms = &i
+	}
+}
+
+// AddedDurationMs returns the value that was added to the "duration_ms" field in this mutation.
+func (m *MixedPlaylistEntryMutation) AddedDurationMs() (r int64, exists bool) {
+	v := m.addduration_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDurationMs resets all changes to the "duration_ms" field.
+func (m *MixedPlaylistEntryMutation) ResetDurationMs() {
+	m.duration_ms = nil
+	m.addduration_ms = nil
+}
+
+// SetAddedAt sets the "added_at" field.
+func (m *MixedPlaylistEntryMutation) SetAddedAt(t time.Time) {
+	m.added_at = &t
+}
+
+// AddedAt returns the value of the "added_at" field in the mutation.
+func (m *MixedPlaylistEntryMutation) AddedAt() (r time.Time, exists bool) {
+	v := m.added_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAddedAt returns the old "added_at" field's value of the MixedPlaylistEntry entity.
+// If the MixedPlaylistEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MixedPlaylistEntryMutation) OldAddedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAddedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAddedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAddedAt: %w", err)
+	}
+	return oldValue.AddedAt, nil
+}
+
+// ResetAddedAt resets all changes to the "added_at" field.
+func (m *MixedPlaylistEntryMutation) ResetAddedAt() {
+	m.added_at = nil
+}
+
+// ClearPlaylist clears the "playlist" edge to the Item entity.
+func (m *MixedPlaylistEntryMutation) ClearPlaylist() {
+	m.clearedplaylist = true
+	m.clearedFields[mixedplaylistentry.FieldPlaylistID] = struct{}{}
+}
+
+// PlaylistCleared reports if the "playlist" edge to the Item entity was cleared.
+func (m *MixedPlaylistEntryMutation) PlaylistCleared() bool {
+	return m.clearedplaylist
+}
+
+// PlaylistIDs returns the "playlist" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PlaylistID instead. It exists only for internal usage by the builders.
+func (m *MixedPlaylistEntryMutation) PlaylistIDs() (ids []core.ID) {
+	if id := m.playlist; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPlaylist resets all changes to the "playlist" edge.
+func (m *MixedPlaylistEntryMutation) ResetPlaylist() {
+	m.playlist = nil
+	m.clearedplaylist = false
+}
+
+// Where appends a list predicates to the MixedPlaylistEntryMutation builder.
+func (m *MixedPlaylistEntryMutation) Where(ps ...predicate.MixedPlaylistEntry) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MixedPlaylistEntryMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MixedPlaylistEntryMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MixedPlaylistEntry, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MixedPlaylistEntryMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MixedPlaylistEntryMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MixedPlaylistEntry).
+func (m *MixedPlaylistEntryMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MixedPlaylistEntryMutation) Fields() []string {
+	fields := make([]string, 0, 15)
+	if m.playlist != nil {
+		fields = append(fields, mixedplaylistentry.FieldPlaylistID)
+	}
+	if m.position != nil {
+		fields = append(fields, mixedplaylistentry.FieldPosition)
+	}
+	if m.item_id != nil {
+		fields = append(fields, mixedplaylistentry.FieldItemID)
+	}
+	if m.plugin_id != nil {
+		fields = append(fields, mixedplaylistentry.FieldPluginID)
+	}
+	if m.plugin_name != nil {
+		fields = append(fields, mixedplaylistentry.FieldPluginName)
+	}
+	if m.external_id_key != nil {
+		fields = append(fields, mixedplaylistentry.FieldExternalIDKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, mixedplaylistentry.FieldExternalID)
+	}
+	if m.title != nil {
+		fields = append(fields, mixedplaylistentry.FieldTitle)
+	}
+	if m.artist != nil {
+		fields = append(fields, mixedplaylistentry.FieldArtist)
+	}
+	if m.artist_id != nil {
+		fields = append(fields, mixedplaylistentry.FieldArtistID)
+	}
+	if m.album != nil {
+		fields = append(fields, mixedplaylistentry.FieldAlbum)
+	}
+	if m.album_id != nil {
+		fields = append(fields, mixedplaylistentry.FieldAlbumID)
+	}
+	if m.cover_url != nil {
+		fields = append(fields, mixedplaylistentry.FieldCoverURL)
+	}
+	if m.duration_ms != nil {
+		fields = append(fields, mixedplaylistentry.FieldDurationMs)
+	}
+	if m.added_at != nil {
+		fields = append(fields, mixedplaylistentry.FieldAddedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MixedPlaylistEntryMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case mixedplaylistentry.FieldPlaylistID:
+		return m.PlaylistID()
+	case mixedplaylistentry.FieldPosition:
+		return m.Position()
+	case mixedplaylistentry.FieldItemID:
+		return m.ItemID()
+	case mixedplaylistentry.FieldPluginID:
+		return m.PluginID()
+	case mixedplaylistentry.FieldPluginName:
+		return m.PluginName()
+	case mixedplaylistentry.FieldExternalIDKey:
+		return m.ExternalIDKey()
+	case mixedplaylistentry.FieldExternalID:
+		return m.ExternalID()
+	case mixedplaylistentry.FieldTitle:
+		return m.Title()
+	case mixedplaylistentry.FieldArtist:
+		return m.Artist()
+	case mixedplaylistentry.FieldArtistID:
+		return m.ArtistID()
+	case mixedplaylistentry.FieldAlbum:
+		return m.Album()
+	case mixedplaylistentry.FieldAlbumID:
+		return m.AlbumID()
+	case mixedplaylistentry.FieldCoverURL:
+		return m.CoverURL()
+	case mixedplaylistentry.FieldDurationMs:
+		return m.DurationMs()
+	case mixedplaylistentry.FieldAddedAt:
+		return m.AddedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MixedPlaylistEntryMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case mixedplaylistentry.FieldPlaylistID:
+		return m.OldPlaylistID(ctx)
+	case mixedplaylistentry.FieldPosition:
+		return m.OldPosition(ctx)
+	case mixedplaylistentry.FieldItemID:
+		return m.OldItemID(ctx)
+	case mixedplaylistentry.FieldPluginID:
+		return m.OldPluginID(ctx)
+	case mixedplaylistentry.FieldPluginName:
+		return m.OldPluginName(ctx)
+	case mixedplaylistentry.FieldExternalIDKey:
+		return m.OldExternalIDKey(ctx)
+	case mixedplaylistentry.FieldExternalID:
+		return m.OldExternalID(ctx)
+	case mixedplaylistentry.FieldTitle:
+		return m.OldTitle(ctx)
+	case mixedplaylistentry.FieldArtist:
+		return m.OldArtist(ctx)
+	case mixedplaylistentry.FieldArtistID:
+		return m.OldArtistID(ctx)
+	case mixedplaylistentry.FieldAlbum:
+		return m.OldAlbum(ctx)
+	case mixedplaylistentry.FieldAlbumID:
+		return m.OldAlbumID(ctx)
+	case mixedplaylistentry.FieldCoverURL:
+		return m.OldCoverURL(ctx)
+	case mixedplaylistentry.FieldDurationMs:
+		return m.OldDurationMs(ctx)
+	case mixedplaylistentry.FieldAddedAt:
+		return m.OldAddedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown MixedPlaylistEntry field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MixedPlaylistEntryMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case mixedplaylistentry.FieldPlaylistID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlaylistID(v)
+		return nil
+	case mixedplaylistentry.FieldPosition:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPosition(v)
+		return nil
+	case mixedplaylistentry.FieldItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case mixedplaylistentry.FieldPluginID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPluginID(v)
+		return nil
+	case mixedplaylistentry.FieldPluginName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPluginName(v)
+		return nil
+	case mixedplaylistentry.FieldExternalIDKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalIDKey(v)
+		return nil
+	case mixedplaylistentry.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
+		return nil
+	case mixedplaylistentry.FieldTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTitle(v)
+		return nil
+	case mixedplaylistentry.FieldArtist:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetArtist(v)
+		return nil
+	case mixedplaylistentry.FieldArtistID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetArtistID(v)
+		return nil
+	case mixedplaylistentry.FieldAlbum:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAlbum(v)
+		return nil
+	case mixedplaylistentry.FieldAlbumID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAlbumID(v)
+		return nil
+	case mixedplaylistentry.FieldCoverURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCoverURL(v)
+		return nil
+	case mixedplaylistentry.FieldDurationMs:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDurationMs(v)
+		return nil
+	case mixedplaylistentry.FieldAddedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAddedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MixedPlaylistEntry field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MixedPlaylistEntryMutation) AddedFields() []string {
+	var fields []string
+	if m.addposition != nil {
+		fields = append(fields, mixedplaylistentry.FieldPosition)
+	}
+	if m.addduration_ms != nil {
+		fields = append(fields, mixedplaylistentry.FieldDurationMs)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MixedPlaylistEntryMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case mixedplaylistentry.FieldPosition:
+		return m.AddedPosition()
+	case mixedplaylistentry.FieldDurationMs:
+		return m.AddedDurationMs()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MixedPlaylistEntryMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case mixedplaylistentry.FieldPosition:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPosition(v)
+		return nil
+	case mixedplaylistentry.FieldDurationMs:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDurationMs(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MixedPlaylistEntry numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MixedPlaylistEntryMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(mixedplaylistentry.FieldItemID) {
+		fields = append(fields, mixedplaylistentry.FieldItemID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MixedPlaylistEntryMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MixedPlaylistEntryMutation) ClearField(name string) error {
+	switch name {
+	case mixedplaylistentry.FieldItemID:
+		m.ClearItemID()
+		return nil
+	}
+	return fmt.Errorf("unknown MixedPlaylistEntry nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MixedPlaylistEntryMutation) ResetField(name string) error {
+	switch name {
+	case mixedplaylistentry.FieldPlaylistID:
+		m.ResetPlaylistID()
+		return nil
+	case mixedplaylistentry.FieldPosition:
+		m.ResetPosition()
+		return nil
+	case mixedplaylistentry.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case mixedplaylistentry.FieldPluginID:
+		m.ResetPluginID()
+		return nil
+	case mixedplaylistentry.FieldPluginName:
+		m.ResetPluginName()
+		return nil
+	case mixedplaylistentry.FieldExternalIDKey:
+		m.ResetExternalIDKey()
+		return nil
+	case mixedplaylistentry.FieldExternalID:
+		m.ResetExternalID()
+		return nil
+	case mixedplaylistentry.FieldTitle:
+		m.ResetTitle()
+		return nil
+	case mixedplaylistentry.FieldArtist:
+		m.ResetArtist()
+		return nil
+	case mixedplaylistentry.FieldArtistID:
+		m.ResetArtistID()
+		return nil
+	case mixedplaylistentry.FieldAlbum:
+		m.ResetAlbum()
+		return nil
+	case mixedplaylistentry.FieldAlbumID:
+		m.ResetAlbumID()
+		return nil
+	case mixedplaylistentry.FieldCoverURL:
+		m.ResetCoverURL()
+		return nil
+	case mixedplaylistentry.FieldDurationMs:
+		m.ResetDurationMs()
+		return nil
+	case mixedplaylistentry.FieldAddedAt:
+		m.ResetAddedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown MixedPlaylistEntry field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MixedPlaylistEntryMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.playlist != nil {
+		edges = append(edges, mixedplaylistentry.EdgePlaylist)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MixedPlaylistEntryMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case mixedplaylistentry.EdgePlaylist:
+		if id := m.playlist; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MixedPlaylistEntryMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MixedPlaylistEntryMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MixedPlaylistEntryMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedplaylist {
+		edges = append(edges, mixedplaylistentry.EdgePlaylist)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MixedPlaylistEntryMutation) EdgeCleared(name string) bool {
+	switch name {
+	case mixedplaylistentry.EdgePlaylist:
+		return m.clearedplaylist
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MixedPlaylistEntryMutation) ClearEdge(name string) error {
+	switch name {
+	case mixedplaylistentry.EdgePlaylist:
+		m.ClearPlaylist()
+		return nil
+	}
+	return fmt.Errorf("unknown MixedPlaylistEntry unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MixedPlaylistEntryMutation) ResetEdge(name string) error {
+	switch name {
+	case mixedplaylistentry.EdgePlaylist:
+		m.ResetPlaylist()
+		return nil
+	}
+	return fmt.Errorf("unknown MixedPlaylistEntry edge %s", name)
+}
+
 // MusicTasteProfileMutation represents an operation that mutates the MusicTasteProfile nodes in the graph.
 type MusicTasteProfileMutation struct {
 	config
@@ -44110,6 +45428,16 @@ type PlayEventMutation struct {
 	completed          *bool
 	source             *string
 	scrobbled          *bool
+	external_key       *string
+	plugin_id          *string
+	plugin_name        *string
+	external_id_key    *string
+	external_id        *string
+	title              *string
+	album_name         *string
+	cover_url          *string
+	artist_id          *string
+	album_ext_id       *string
 	clearedFields      map[string]struct{}
 	user               *core.ID
 	cleareduser        bool
@@ -44635,6 +45963,366 @@ func (m *PlayEventMutation) ResetScrobbled() {
 	m.scrobbled = nil
 }
 
+// SetExternalKey sets the "external_key" field.
+func (m *PlayEventMutation) SetExternalKey(s string) {
+	m.external_key = &s
+}
+
+// ExternalKey returns the value of the "external_key" field in the mutation.
+func (m *PlayEventMutation) ExternalKey() (r string, exists bool) {
+	v := m.external_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalKey returns the old "external_key" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldExternalKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalKey: %w", err)
+	}
+	return oldValue.ExternalKey, nil
+}
+
+// ResetExternalKey resets all changes to the "external_key" field.
+func (m *PlayEventMutation) ResetExternalKey() {
+	m.external_key = nil
+}
+
+// SetPluginID sets the "plugin_id" field.
+func (m *PlayEventMutation) SetPluginID(s string) {
+	m.plugin_id = &s
+}
+
+// PluginID returns the value of the "plugin_id" field in the mutation.
+func (m *PlayEventMutation) PluginID() (r string, exists bool) {
+	v := m.plugin_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPluginID returns the old "plugin_id" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldPluginID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPluginID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPluginID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPluginID: %w", err)
+	}
+	return oldValue.PluginID, nil
+}
+
+// ResetPluginID resets all changes to the "plugin_id" field.
+func (m *PlayEventMutation) ResetPluginID() {
+	m.plugin_id = nil
+}
+
+// SetPluginName sets the "plugin_name" field.
+func (m *PlayEventMutation) SetPluginName(s string) {
+	m.plugin_name = &s
+}
+
+// PluginName returns the value of the "plugin_name" field in the mutation.
+func (m *PlayEventMutation) PluginName() (r string, exists bool) {
+	v := m.plugin_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPluginName returns the old "plugin_name" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldPluginName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPluginName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPluginName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPluginName: %w", err)
+	}
+	return oldValue.PluginName, nil
+}
+
+// ResetPluginName resets all changes to the "plugin_name" field.
+func (m *PlayEventMutation) ResetPluginName() {
+	m.plugin_name = nil
+}
+
+// SetExternalIDKey sets the "external_id_key" field.
+func (m *PlayEventMutation) SetExternalIDKey(s string) {
+	m.external_id_key = &s
+}
+
+// ExternalIDKey returns the value of the "external_id_key" field in the mutation.
+func (m *PlayEventMutation) ExternalIDKey() (r string, exists bool) {
+	v := m.external_id_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalIDKey returns the old "external_id_key" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldExternalIDKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalIDKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalIDKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalIDKey: %w", err)
+	}
+	return oldValue.ExternalIDKey, nil
+}
+
+// ResetExternalIDKey resets all changes to the "external_id_key" field.
+func (m *PlayEventMutation) ResetExternalIDKey() {
+	m.external_id_key = nil
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *PlayEventMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *PlayEventMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *PlayEventMutation) ResetExternalID() {
+	m.external_id = nil
+}
+
+// SetTitle sets the "title" field.
+func (m *PlayEventMutation) SetTitle(s string) {
+	m.title = &s
+}
+
+// Title returns the value of the "title" field in the mutation.
+func (m *PlayEventMutation) Title() (r string, exists bool) {
+	v := m.title
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTitle returns the old "title" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldTitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
+	}
+	return oldValue.Title, nil
+}
+
+// ResetTitle resets all changes to the "title" field.
+func (m *PlayEventMutation) ResetTitle() {
+	m.title = nil
+}
+
+// SetAlbumName sets the "album_name" field.
+func (m *PlayEventMutation) SetAlbumName(s string) {
+	m.album_name = &s
+}
+
+// AlbumName returns the value of the "album_name" field in the mutation.
+func (m *PlayEventMutation) AlbumName() (r string, exists bool) {
+	v := m.album_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAlbumName returns the old "album_name" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldAlbumName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAlbumName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAlbumName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAlbumName: %w", err)
+	}
+	return oldValue.AlbumName, nil
+}
+
+// ResetAlbumName resets all changes to the "album_name" field.
+func (m *PlayEventMutation) ResetAlbumName() {
+	m.album_name = nil
+}
+
+// SetCoverURL sets the "cover_url" field.
+func (m *PlayEventMutation) SetCoverURL(s string) {
+	m.cover_url = &s
+}
+
+// CoverURL returns the value of the "cover_url" field in the mutation.
+func (m *PlayEventMutation) CoverURL() (r string, exists bool) {
+	v := m.cover_url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCoverURL returns the old "cover_url" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldCoverURL(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCoverURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCoverURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCoverURL: %w", err)
+	}
+	return oldValue.CoverURL, nil
+}
+
+// ResetCoverURL resets all changes to the "cover_url" field.
+func (m *PlayEventMutation) ResetCoverURL() {
+	m.cover_url = nil
+}
+
+// SetArtistID sets the "artist_id" field.
+func (m *PlayEventMutation) SetArtistID(s string) {
+	m.artist_id = &s
+}
+
+// ArtistID returns the value of the "artist_id" field in the mutation.
+func (m *PlayEventMutation) ArtistID() (r string, exists bool) {
+	v := m.artist_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldArtistID returns the old "artist_id" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldArtistID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldArtistID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldArtistID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldArtistID: %w", err)
+	}
+	return oldValue.ArtistID, nil
+}
+
+// ResetArtistID resets all changes to the "artist_id" field.
+func (m *PlayEventMutation) ResetArtistID() {
+	m.artist_id = nil
+}
+
+// SetAlbumExtID sets the "album_ext_id" field.
+func (m *PlayEventMutation) SetAlbumExtID(s string) {
+	m.album_ext_id = &s
+}
+
+// AlbumExtID returns the value of the "album_ext_id" field in the mutation.
+func (m *PlayEventMutation) AlbumExtID() (r string, exists bool) {
+	v := m.album_ext_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAlbumExtID returns the old "album_ext_id" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldAlbumExtID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAlbumExtID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAlbumExtID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAlbumExtID: %w", err)
+	}
+	return oldValue.AlbumExtID, nil
+}
+
+// ResetAlbumExtID resets all changes to the "album_ext_id" field.
+func (m *PlayEventMutation) ResetAlbumExtID() {
+	m.album_ext_id = nil
+}
+
 // ClearUser clears the "user" edge to the User entity.
 func (m *PlayEventMutation) ClearUser() {
 	m.cleareduser = true
@@ -44696,7 +46384,7 @@ func (m *PlayEventMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PlayEventMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 20)
 	if m.user != nil {
 		fields = append(fields, playevent.FieldUserID)
 	}
@@ -44727,6 +46415,36 @@ func (m *PlayEventMutation) Fields() []string {
 	if m.scrobbled != nil {
 		fields = append(fields, playevent.FieldScrobbled)
 	}
+	if m.external_key != nil {
+		fields = append(fields, playevent.FieldExternalKey)
+	}
+	if m.plugin_id != nil {
+		fields = append(fields, playevent.FieldPluginID)
+	}
+	if m.plugin_name != nil {
+		fields = append(fields, playevent.FieldPluginName)
+	}
+	if m.external_id_key != nil {
+		fields = append(fields, playevent.FieldExternalIDKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, playevent.FieldExternalID)
+	}
+	if m.title != nil {
+		fields = append(fields, playevent.FieldTitle)
+	}
+	if m.album_name != nil {
+		fields = append(fields, playevent.FieldAlbumName)
+	}
+	if m.cover_url != nil {
+		fields = append(fields, playevent.FieldCoverURL)
+	}
+	if m.artist_id != nil {
+		fields = append(fields, playevent.FieldArtistID)
+	}
+	if m.album_ext_id != nil {
+		fields = append(fields, playevent.FieldAlbumExtID)
+	}
 	return fields
 }
 
@@ -44755,6 +46473,26 @@ func (m *PlayEventMutation) Field(name string) (ent.Value, bool) {
 		return m.Source()
 	case playevent.FieldScrobbled:
 		return m.Scrobbled()
+	case playevent.FieldExternalKey:
+		return m.ExternalKey()
+	case playevent.FieldPluginID:
+		return m.PluginID()
+	case playevent.FieldPluginName:
+		return m.PluginName()
+	case playevent.FieldExternalIDKey:
+		return m.ExternalIDKey()
+	case playevent.FieldExternalID:
+		return m.ExternalID()
+	case playevent.FieldTitle:
+		return m.Title()
+	case playevent.FieldAlbumName:
+		return m.AlbumName()
+	case playevent.FieldCoverURL:
+		return m.CoverURL()
+	case playevent.FieldArtistID:
+		return m.ArtistID()
+	case playevent.FieldAlbumExtID:
+		return m.AlbumExtID()
 	}
 	return nil, false
 }
@@ -44784,6 +46522,26 @@ func (m *PlayEventMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldSource(ctx)
 	case playevent.FieldScrobbled:
 		return m.OldScrobbled(ctx)
+	case playevent.FieldExternalKey:
+		return m.OldExternalKey(ctx)
+	case playevent.FieldPluginID:
+		return m.OldPluginID(ctx)
+	case playevent.FieldPluginName:
+		return m.OldPluginName(ctx)
+	case playevent.FieldExternalIDKey:
+		return m.OldExternalIDKey(ctx)
+	case playevent.FieldExternalID:
+		return m.OldExternalID(ctx)
+	case playevent.FieldTitle:
+		return m.OldTitle(ctx)
+	case playevent.FieldAlbumName:
+		return m.OldAlbumName(ctx)
+	case playevent.FieldCoverURL:
+		return m.OldCoverURL(ctx)
+	case playevent.FieldArtistID:
+		return m.OldArtistID(ctx)
+	case playevent.FieldAlbumExtID:
+		return m.OldAlbumExtID(ctx)
 	}
 	return nil, fmt.Errorf("unknown PlayEvent field %s", name)
 }
@@ -44862,6 +46620,76 @@ func (m *PlayEventMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetScrobbled(v)
+		return nil
+	case playevent.FieldExternalKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalKey(v)
+		return nil
+	case playevent.FieldPluginID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPluginID(v)
+		return nil
+	case playevent.FieldPluginName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPluginName(v)
+		return nil
+	case playevent.FieldExternalIDKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalIDKey(v)
+		return nil
+	case playevent.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
+		return nil
+	case playevent.FieldTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTitle(v)
+		return nil
+	case playevent.FieldAlbumName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAlbumName(v)
+		return nil
+	case playevent.FieldCoverURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCoverURL(v)
+		return nil
+	case playevent.FieldArtistID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetArtistID(v)
+		return nil
+	case playevent.FieldAlbumExtID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAlbumExtID(v)
 		return nil
 	}
 	return fmt.Errorf("unknown PlayEvent field %s", name)
@@ -44977,6 +46805,36 @@ func (m *PlayEventMutation) ResetField(name string) error {
 		return nil
 	case playevent.FieldScrobbled:
 		m.ResetScrobbled()
+		return nil
+	case playevent.FieldExternalKey:
+		m.ResetExternalKey()
+		return nil
+	case playevent.FieldPluginID:
+		m.ResetPluginID()
+		return nil
+	case playevent.FieldPluginName:
+		m.ResetPluginName()
+		return nil
+	case playevent.FieldExternalIDKey:
+		m.ResetExternalIDKey()
+		return nil
+	case playevent.FieldExternalID:
+		m.ResetExternalID()
+		return nil
+	case playevent.FieldTitle:
+		m.ResetTitle()
+		return nil
+	case playevent.FieldAlbumName:
+		m.ResetAlbumName()
+		return nil
+	case playevent.FieldCoverURL:
+		m.ResetCoverURL()
+		return nil
+	case playevent.FieldArtistID:
+		m.ResetArtistID()
+		return nil
+	case playevent.FieldAlbumExtID:
+		m.ResetAlbumExtID()
 		return nil
 	}
 	return fmt.Errorf("unknown PlayEvent field %s", name)

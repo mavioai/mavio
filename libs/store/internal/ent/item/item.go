@@ -245,6 +245,8 @@ const (
 	EdgeAudioAnalysis = "audio_analysis"
 	// EdgeUserLibraryEntries holds the string denoting the user_library_entries edge name in mutations.
 	EdgeUserLibraryEntries = "user_library_entries"
+	// EdgeMixedEntries holds the string denoting the mixed_entries edge name in mutations.
+	EdgeMixedEntries = "mixed_entries"
 	// Table holds the table name of the item in the database.
 	Table = "items"
 	// LibraryTable is the table that holds the library relation/edge.
@@ -466,6 +468,13 @@ const (
 	UserLibraryEntriesInverseTable = "user_library_entries"
 	// UserLibraryEntriesColumn is the table column denoting the user_library_entries relation/edge.
 	UserLibraryEntriesColumn = "item_id"
+	// MixedEntriesTable is the table that holds the mixed_entries relation/edge.
+	MixedEntriesTable = "music_playlist_entries"
+	// MixedEntriesInverseTable is the table name for the MixedPlaylistEntry entity.
+	// It exists in this package in order to avoid circular dependency with the "mixedplaylistentry" package.
+	MixedEntriesInverseTable = "music_playlist_entries"
+	// MixedEntriesColumn is the table column denoting the mixed_entries relation/edge.
+	MixedEntriesColumn = "playlist_id"
 )
 
 // Columns holds all SQL columns for item fields.
@@ -1440,6 +1449,20 @@ func ByUserLibraryEntries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOptio
 		sqlgraph.OrderByNeighborTerms(s, newUserLibraryEntriesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByMixedEntriesCount orders the results by mixed_entries count.
+func ByMixedEntriesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newMixedEntriesStep(), opts...)
+	}
+}
+
+// ByMixedEntries orders the results by mixed_entries terms.
+func ByMixedEntries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newMixedEntriesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newLibraryStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -1669,5 +1692,12 @@ func newUserLibraryEntriesStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(UserLibraryEntriesInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, UserLibraryEntriesTable, UserLibraryEntriesColumn),
+	)
+}
+func newMixedEntriesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(MixedEntriesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, MixedEntriesTable, MixedEntriesColumn),
 	)
 }

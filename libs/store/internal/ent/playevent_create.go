@@ -149,6 +149,146 @@ func (_c *PlayEventCreate) SetNillableScrobbled(v *bool) *PlayEventCreate {
 	return _c
 }
 
+// SetExternalKey sets the "external_key" field.
+func (_c *PlayEventCreate) SetExternalKey(v string) *PlayEventCreate {
+	_c.mutation.SetExternalKey(v)
+	return _c
+}
+
+// SetNillableExternalKey sets the "external_key" field if the given value is not nil.
+func (_c *PlayEventCreate) SetNillableExternalKey(v *string) *PlayEventCreate {
+	if v != nil {
+		_c.SetExternalKey(*v)
+	}
+	return _c
+}
+
+// SetPluginID sets the "plugin_id" field.
+func (_c *PlayEventCreate) SetPluginID(v string) *PlayEventCreate {
+	_c.mutation.SetPluginID(v)
+	return _c
+}
+
+// SetNillablePluginID sets the "plugin_id" field if the given value is not nil.
+func (_c *PlayEventCreate) SetNillablePluginID(v *string) *PlayEventCreate {
+	if v != nil {
+		_c.SetPluginID(*v)
+	}
+	return _c
+}
+
+// SetPluginName sets the "plugin_name" field.
+func (_c *PlayEventCreate) SetPluginName(v string) *PlayEventCreate {
+	_c.mutation.SetPluginName(v)
+	return _c
+}
+
+// SetNillablePluginName sets the "plugin_name" field if the given value is not nil.
+func (_c *PlayEventCreate) SetNillablePluginName(v *string) *PlayEventCreate {
+	if v != nil {
+		_c.SetPluginName(*v)
+	}
+	return _c
+}
+
+// SetExternalIDKey sets the "external_id_key" field.
+func (_c *PlayEventCreate) SetExternalIDKey(v string) *PlayEventCreate {
+	_c.mutation.SetExternalIDKey(v)
+	return _c
+}
+
+// SetNillableExternalIDKey sets the "external_id_key" field if the given value is not nil.
+func (_c *PlayEventCreate) SetNillableExternalIDKey(v *string) *PlayEventCreate {
+	if v != nil {
+		_c.SetExternalIDKey(*v)
+	}
+	return _c
+}
+
+// SetExternalID sets the "external_id" field.
+func (_c *PlayEventCreate) SetExternalID(v string) *PlayEventCreate {
+	_c.mutation.SetExternalID(v)
+	return _c
+}
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (_c *PlayEventCreate) SetNillableExternalID(v *string) *PlayEventCreate {
+	if v != nil {
+		_c.SetExternalID(*v)
+	}
+	return _c
+}
+
+// SetTitle sets the "title" field.
+func (_c *PlayEventCreate) SetTitle(v string) *PlayEventCreate {
+	_c.mutation.SetTitle(v)
+	return _c
+}
+
+// SetNillableTitle sets the "title" field if the given value is not nil.
+func (_c *PlayEventCreate) SetNillableTitle(v *string) *PlayEventCreate {
+	if v != nil {
+		_c.SetTitle(*v)
+	}
+	return _c
+}
+
+// SetAlbumName sets the "album_name" field.
+func (_c *PlayEventCreate) SetAlbumName(v string) *PlayEventCreate {
+	_c.mutation.SetAlbumName(v)
+	return _c
+}
+
+// SetNillableAlbumName sets the "album_name" field if the given value is not nil.
+func (_c *PlayEventCreate) SetNillableAlbumName(v *string) *PlayEventCreate {
+	if v != nil {
+		_c.SetAlbumName(*v)
+	}
+	return _c
+}
+
+// SetCoverURL sets the "cover_url" field.
+func (_c *PlayEventCreate) SetCoverURL(v string) *PlayEventCreate {
+	_c.mutation.SetCoverURL(v)
+	return _c
+}
+
+// SetNillableCoverURL sets the "cover_url" field if the given value is not nil.
+func (_c *PlayEventCreate) SetNillableCoverURL(v *string) *PlayEventCreate {
+	if v != nil {
+		_c.SetCoverURL(*v)
+	}
+	return _c
+}
+
+// SetArtistID sets the "artist_id" field.
+func (_c *PlayEventCreate) SetArtistID(v string) *PlayEventCreate {
+	_c.mutation.SetArtistID(v)
+	return _c
+}
+
+// SetNillableArtistID sets the "artist_id" field if the given value is not nil.
+func (_c *PlayEventCreate) SetNillableArtistID(v *string) *PlayEventCreate {
+	if v != nil {
+		_c.SetArtistID(*v)
+	}
+	return _c
+}
+
+// SetAlbumExtID sets the "album_ext_id" field.
+func (_c *PlayEventCreate) SetAlbumExtID(v string) *PlayEventCreate {
+	_c.mutation.SetAlbumExtID(v)
+	return _c
+}
+
+// SetNillableAlbumExtID sets the "album_ext_id" field if the given value is not nil.
+func (_c *PlayEventCreate) SetNillableAlbumExtID(v *string) *PlayEventCreate {
+	if v != nil {
+		_c.SetAlbumExtID(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *PlayEventCreate) SetID(v core.ID) *PlayEventCreate {
 	_c.mutation.SetID(v)
@@ -231,6 +371,46 @@ func (_c *PlayEventCreate) defaults() {
 		v := playevent.DefaultScrobbled
 		_c.mutation.SetScrobbled(v)
 	}
+	if _, ok := _c.mutation.ExternalKey(); !ok {
+		v := playevent.DefaultExternalKey
+		_c.mutation.SetExternalKey(v)
+	}
+	if _, ok := _c.mutation.PluginID(); !ok {
+		v := playevent.DefaultPluginID
+		_c.mutation.SetPluginID(v)
+	}
+	if _, ok := _c.mutation.PluginName(); !ok {
+		v := playevent.DefaultPluginName
+		_c.mutation.SetPluginName(v)
+	}
+	if _, ok := _c.mutation.ExternalIDKey(); !ok {
+		v := playevent.DefaultExternalIDKey
+		_c.mutation.SetExternalIDKey(v)
+	}
+	if _, ok := _c.mutation.ExternalID(); !ok {
+		v := playevent.DefaultExternalID
+		_c.mutation.SetExternalID(v)
+	}
+	if _, ok := _c.mutation.Title(); !ok {
+		v := playevent.DefaultTitle
+		_c.mutation.SetTitle(v)
+	}
+	if _, ok := _c.mutation.AlbumName(); !ok {
+		v := playevent.DefaultAlbumName
+		_c.mutation.SetAlbumName(v)
+	}
+	if _, ok := _c.mutation.CoverURL(); !ok {
+		v := playevent.DefaultCoverURL
+		_c.mutation.SetCoverURL(v)
+	}
+	if _, ok := _c.mutation.ArtistID(); !ok {
+		v := playevent.DefaultArtistID
+		_c.mutation.SetArtistID(v)
+	}
+	if _, ok := _c.mutation.AlbumExtID(); !ok {
+		v := playevent.DefaultAlbumExtID
+		_c.mutation.SetAlbumExtID(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := playevent.DefaultID()
 		_c.mutation.SetID(v)
@@ -265,6 +445,36 @@ func (_c *PlayEventCreate) check() error {
 	}
 	if _, ok := _c.mutation.Scrobbled(); !ok {
 		return &ValidationError{Name: "scrobbled", err: errors.New(`ent: missing required field "PlayEvent.scrobbled"`)}
+	}
+	if _, ok := _c.mutation.ExternalKey(); !ok {
+		return &ValidationError{Name: "external_key", err: errors.New(`ent: missing required field "PlayEvent.external_key"`)}
+	}
+	if _, ok := _c.mutation.PluginID(); !ok {
+		return &ValidationError{Name: "plugin_id", err: errors.New(`ent: missing required field "PlayEvent.plugin_id"`)}
+	}
+	if _, ok := _c.mutation.PluginName(); !ok {
+		return &ValidationError{Name: "plugin_name", err: errors.New(`ent: missing required field "PlayEvent.plugin_name"`)}
+	}
+	if _, ok := _c.mutation.ExternalIDKey(); !ok {
+		return &ValidationError{Name: "external_id_key", err: errors.New(`ent: missing required field "PlayEvent.external_id_key"`)}
+	}
+	if _, ok := _c.mutation.ExternalID(); !ok {
+		return &ValidationError{Name: "external_id", err: errors.New(`ent: missing required field "PlayEvent.external_id"`)}
+	}
+	if _, ok := _c.mutation.Title(); !ok {
+		return &ValidationError{Name: "title", err: errors.New(`ent: missing required field "PlayEvent.title"`)}
+	}
+	if _, ok := _c.mutation.AlbumName(); !ok {
+		return &ValidationError{Name: "album_name", err: errors.New(`ent: missing required field "PlayEvent.album_name"`)}
+	}
+	if _, ok := _c.mutation.CoverURL(); !ok {
+		return &ValidationError{Name: "cover_url", err: errors.New(`ent: missing required field "PlayEvent.cover_url"`)}
+	}
+	if _, ok := _c.mutation.ArtistID(); !ok {
+		return &ValidationError{Name: "artist_id", err: errors.New(`ent: missing required field "PlayEvent.artist_id"`)}
+	}
+	if _, ok := _c.mutation.AlbumExtID(); !ok {
+		return &ValidationError{Name: "album_ext_id", err: errors.New(`ent: missing required field "PlayEvent.album_ext_id"`)}
 	}
 	if len(_c.mutation.UserIDs()) == 0 {
 		return &ValidationError{Name: "user", err: errors.New(`ent: missing required edge "PlayEvent.user"`)}
@@ -340,6 +550,46 @@ func (_c *PlayEventCreate) createSpec() (*PlayEvent, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Scrobbled(); ok {
 		_spec.SetField(playevent.FieldScrobbled, field.TypeBool, value)
 		_node.Scrobbled = value
+	}
+	if value, ok := _c.mutation.ExternalKey(); ok {
+		_spec.SetField(playevent.FieldExternalKey, field.TypeString, value)
+		_node.ExternalKey = value
+	}
+	if value, ok := _c.mutation.PluginID(); ok {
+		_spec.SetField(playevent.FieldPluginID, field.TypeString, value)
+		_node.PluginID = value
+	}
+	if value, ok := _c.mutation.PluginName(); ok {
+		_spec.SetField(playevent.FieldPluginName, field.TypeString, value)
+		_node.PluginName = value
+	}
+	if value, ok := _c.mutation.ExternalIDKey(); ok {
+		_spec.SetField(playevent.FieldExternalIDKey, field.TypeString, value)
+		_node.ExternalIDKey = value
+	}
+	if value, ok := _c.mutation.ExternalID(); ok {
+		_spec.SetField(playevent.FieldExternalID, field.TypeString, value)
+		_node.ExternalID = value
+	}
+	if value, ok := _c.mutation.Title(); ok {
+		_spec.SetField(playevent.FieldTitle, field.TypeString, value)
+		_node.Title = value
+	}
+	if value, ok := _c.mutation.AlbumName(); ok {
+		_spec.SetField(playevent.FieldAlbumName, field.TypeString, value)
+		_node.AlbumName = value
+	}
+	if value, ok := _c.mutation.CoverURL(); ok {
+		_spec.SetField(playevent.FieldCoverURL, field.TypeString, value)
+		_node.CoverURL = value
+	}
+	if value, ok := _c.mutation.ArtistID(); ok {
+		_spec.SetField(playevent.FieldArtistID, field.TypeString, value)
+		_node.ArtistID = value
+	}
+	if value, ok := _c.mutation.AlbumExtID(); ok {
+		_spec.SetField(playevent.FieldAlbumExtID, field.TypeString, value)
+		_node.AlbumExtID = value
 	}
 	if nodes := _c.mutation.UserIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -545,6 +795,126 @@ func (u *PlayEventUpsert) SetScrobbled(v bool) *PlayEventUpsert {
 // UpdateScrobbled sets the "scrobbled" field to the value that was provided on create.
 func (u *PlayEventUpsert) UpdateScrobbled() *PlayEventUpsert {
 	u.SetExcluded(playevent.FieldScrobbled)
+	return u
+}
+
+// SetExternalKey sets the "external_key" field.
+func (u *PlayEventUpsert) SetExternalKey(v string) *PlayEventUpsert {
+	u.Set(playevent.FieldExternalKey, v)
+	return u
+}
+
+// UpdateExternalKey sets the "external_key" field to the value that was provided on create.
+func (u *PlayEventUpsert) UpdateExternalKey() *PlayEventUpsert {
+	u.SetExcluded(playevent.FieldExternalKey)
+	return u
+}
+
+// SetPluginID sets the "plugin_id" field.
+func (u *PlayEventUpsert) SetPluginID(v string) *PlayEventUpsert {
+	u.Set(playevent.FieldPluginID, v)
+	return u
+}
+
+// UpdatePluginID sets the "plugin_id" field to the value that was provided on create.
+func (u *PlayEventUpsert) UpdatePluginID() *PlayEventUpsert {
+	u.SetExcluded(playevent.FieldPluginID)
+	return u
+}
+
+// SetPluginName sets the "plugin_name" field.
+func (u *PlayEventUpsert) SetPluginName(v string) *PlayEventUpsert {
+	u.Set(playevent.FieldPluginName, v)
+	return u
+}
+
+// UpdatePluginName sets the "plugin_name" field to the value that was provided on create.
+func (u *PlayEventUpsert) UpdatePluginName() *PlayEventUpsert {
+	u.SetExcluded(playevent.FieldPluginName)
+	return u
+}
+
+// SetExternalIDKey sets the "external_id_key" field.
+func (u *PlayEventUpsert) SetExternalIDKey(v string) *PlayEventUpsert {
+	u.Set(playevent.FieldExternalIDKey, v)
+	return u
+}
+
+// UpdateExternalIDKey sets the "external_id_key" field to the value that was provided on create.
+func (u *PlayEventUpsert) UpdateExternalIDKey() *PlayEventUpsert {
+	u.SetExcluded(playevent.FieldExternalIDKey)
+	return u
+}
+
+// SetExternalID sets the "external_id" field.
+func (u *PlayEventUpsert) SetExternalID(v string) *PlayEventUpsert {
+	u.Set(playevent.FieldExternalID, v)
+	return u
+}
+
+// UpdateExternalID sets the "external_id" field to the value that was provided on create.
+func (u *PlayEventUpsert) UpdateExternalID() *PlayEventUpsert {
+	u.SetExcluded(playevent.FieldExternalID)
+	return u
+}
+
+// SetTitle sets the "title" field.
+func (u *PlayEventUpsert) SetTitle(v string) *PlayEventUpsert {
+	u.Set(playevent.FieldTitle, v)
+	return u
+}
+
+// UpdateTitle sets the "title" field to the value that was provided on create.
+func (u *PlayEventUpsert) UpdateTitle() *PlayEventUpsert {
+	u.SetExcluded(playevent.FieldTitle)
+	return u
+}
+
+// SetAlbumName sets the "album_name" field.
+func (u *PlayEventUpsert) SetAlbumName(v string) *PlayEventUpsert {
+	u.Set(playevent.FieldAlbumName, v)
+	return u
+}
+
+// UpdateAlbumName sets the "album_name" field to the value that was provided on create.
+func (u *PlayEventUpsert) UpdateAlbumName() *PlayEventUpsert {
+	u.SetExcluded(playevent.FieldAlbumName)
+	return u
+}
+
+// SetCoverURL sets the "cover_url" field.
+func (u *PlayEventUpsert) SetCoverURL(v string) *PlayEventUpsert {
+	u.Set(playevent.FieldCoverURL, v)
+	return u
+}
+
+// UpdateCoverURL sets the "cover_url" field to the value that was provided on create.
+func (u *PlayEventUpsert) UpdateCoverURL() *PlayEventUpsert {
+	u.SetExcluded(playevent.FieldCoverURL)
+	return u
+}
+
+// SetArtistID sets the "artist_id" field.
+func (u *PlayEventUpsert) SetArtistID(v string) *PlayEventUpsert {
+	u.Set(playevent.FieldArtistID, v)
+	return u
+}
+
+// UpdateArtistID sets the "artist_id" field to the value that was provided on create.
+func (u *PlayEventUpsert) UpdateArtistID() *PlayEventUpsert {
+	u.SetExcluded(playevent.FieldArtistID)
+	return u
+}
+
+// SetAlbumExtID sets the "album_ext_id" field.
+func (u *PlayEventUpsert) SetAlbumExtID(v string) *PlayEventUpsert {
+	u.Set(playevent.FieldAlbumExtID, v)
+	return u
+}
+
+// UpdateAlbumExtID sets the "album_ext_id" field to the value that was provided on create.
+func (u *PlayEventUpsert) UpdateAlbumExtID() *PlayEventUpsert {
+	u.SetExcluded(playevent.FieldAlbumExtID)
 	return u
 }
 
@@ -754,6 +1124,146 @@ func (u *PlayEventUpsertOne) SetScrobbled(v bool) *PlayEventUpsertOne {
 func (u *PlayEventUpsertOne) UpdateScrobbled() *PlayEventUpsertOne {
 	return u.Update(func(s *PlayEventUpsert) {
 		s.UpdateScrobbled()
+	})
+}
+
+// SetExternalKey sets the "external_key" field.
+func (u *PlayEventUpsertOne) SetExternalKey(v string) *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetExternalKey(v)
+	})
+}
+
+// UpdateExternalKey sets the "external_key" field to the value that was provided on create.
+func (u *PlayEventUpsertOne) UpdateExternalKey() *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateExternalKey()
+	})
+}
+
+// SetPluginID sets the "plugin_id" field.
+func (u *PlayEventUpsertOne) SetPluginID(v string) *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetPluginID(v)
+	})
+}
+
+// UpdatePluginID sets the "plugin_id" field to the value that was provided on create.
+func (u *PlayEventUpsertOne) UpdatePluginID() *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdatePluginID()
+	})
+}
+
+// SetPluginName sets the "plugin_name" field.
+func (u *PlayEventUpsertOne) SetPluginName(v string) *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetPluginName(v)
+	})
+}
+
+// UpdatePluginName sets the "plugin_name" field to the value that was provided on create.
+func (u *PlayEventUpsertOne) UpdatePluginName() *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdatePluginName()
+	})
+}
+
+// SetExternalIDKey sets the "external_id_key" field.
+func (u *PlayEventUpsertOne) SetExternalIDKey(v string) *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetExternalIDKey(v)
+	})
+}
+
+// UpdateExternalIDKey sets the "external_id_key" field to the value that was provided on create.
+func (u *PlayEventUpsertOne) UpdateExternalIDKey() *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateExternalIDKey()
+	})
+}
+
+// SetExternalID sets the "external_id" field.
+func (u *PlayEventUpsertOne) SetExternalID(v string) *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetExternalID(v)
+	})
+}
+
+// UpdateExternalID sets the "external_id" field to the value that was provided on create.
+func (u *PlayEventUpsertOne) UpdateExternalID() *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateExternalID()
+	})
+}
+
+// SetTitle sets the "title" field.
+func (u *PlayEventUpsertOne) SetTitle(v string) *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetTitle(v)
+	})
+}
+
+// UpdateTitle sets the "title" field to the value that was provided on create.
+func (u *PlayEventUpsertOne) UpdateTitle() *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateTitle()
+	})
+}
+
+// SetAlbumName sets the "album_name" field.
+func (u *PlayEventUpsertOne) SetAlbumName(v string) *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetAlbumName(v)
+	})
+}
+
+// UpdateAlbumName sets the "album_name" field to the value that was provided on create.
+func (u *PlayEventUpsertOne) UpdateAlbumName() *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateAlbumName()
+	})
+}
+
+// SetCoverURL sets the "cover_url" field.
+func (u *PlayEventUpsertOne) SetCoverURL(v string) *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetCoverURL(v)
+	})
+}
+
+// UpdateCoverURL sets the "cover_url" field to the value that was provided on create.
+func (u *PlayEventUpsertOne) UpdateCoverURL() *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateCoverURL()
+	})
+}
+
+// SetArtistID sets the "artist_id" field.
+func (u *PlayEventUpsertOne) SetArtistID(v string) *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetArtistID(v)
+	})
+}
+
+// UpdateArtistID sets the "artist_id" field to the value that was provided on create.
+func (u *PlayEventUpsertOne) UpdateArtistID() *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateArtistID()
+	})
+}
+
+// SetAlbumExtID sets the "album_ext_id" field.
+func (u *PlayEventUpsertOne) SetAlbumExtID(v string) *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetAlbumExtID(v)
+	})
+}
+
+// UpdateAlbumExtID sets the "album_ext_id" field to the value that was provided on create.
+func (u *PlayEventUpsertOne) UpdateAlbumExtID() *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateAlbumExtID()
 	})
 }
 
@@ -1130,6 +1640,146 @@ func (u *PlayEventUpsertBulk) SetScrobbled(v bool) *PlayEventUpsertBulk {
 func (u *PlayEventUpsertBulk) UpdateScrobbled() *PlayEventUpsertBulk {
 	return u.Update(func(s *PlayEventUpsert) {
 		s.UpdateScrobbled()
+	})
+}
+
+// SetExternalKey sets the "external_key" field.
+func (u *PlayEventUpsertBulk) SetExternalKey(v string) *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetExternalKey(v)
+	})
+}
+
+// UpdateExternalKey sets the "external_key" field to the value that was provided on create.
+func (u *PlayEventUpsertBulk) UpdateExternalKey() *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateExternalKey()
+	})
+}
+
+// SetPluginID sets the "plugin_id" field.
+func (u *PlayEventUpsertBulk) SetPluginID(v string) *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetPluginID(v)
+	})
+}
+
+// UpdatePluginID sets the "plugin_id" field to the value that was provided on create.
+func (u *PlayEventUpsertBulk) UpdatePluginID() *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdatePluginID()
+	})
+}
+
+// SetPluginName sets the "plugin_name" field.
+func (u *PlayEventUpsertBulk) SetPluginName(v string) *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetPluginName(v)
+	})
+}
+
+// UpdatePluginName sets the "plugin_name" field to the value that was provided on create.
+func (u *PlayEventUpsertBulk) UpdatePluginName() *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdatePluginName()
+	})
+}
+
+// SetExternalIDKey sets the "external_id_key" field.
+func (u *PlayEventUpsertBulk) SetExternalIDKey(v string) *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetExternalIDKey(v)
+	})
+}
+
+// UpdateExternalIDKey sets the "external_id_key" field to the value that was provided on create.
+func (u *PlayEventUpsertBulk) UpdateExternalIDKey() *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateExternalIDKey()
+	})
+}
+
+// SetExternalID sets the "external_id" field.
+func (u *PlayEventUpsertBulk) SetExternalID(v string) *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetExternalID(v)
+	})
+}
+
+// UpdateExternalID sets the "external_id" field to the value that was provided on create.
+func (u *PlayEventUpsertBulk) UpdateExternalID() *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateExternalID()
+	})
+}
+
+// SetTitle sets the "title" field.
+func (u *PlayEventUpsertBulk) SetTitle(v string) *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetTitle(v)
+	})
+}
+
+// UpdateTitle sets the "title" field to the value that was provided on create.
+func (u *PlayEventUpsertBulk) UpdateTitle() *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateTitle()
+	})
+}
+
+// SetAlbumName sets the "album_name" field.
+func (u *PlayEventUpsertBulk) SetAlbumName(v string) *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetAlbumName(v)
+	})
+}
+
+// UpdateAlbumName sets the "album_name" field to the value that was provided on create.
+func (u *PlayEventUpsertBulk) UpdateAlbumName() *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateAlbumName()
+	})
+}
+
+// SetCoverURL sets the "cover_url" field.
+func (u *PlayEventUpsertBulk) SetCoverURL(v string) *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetCoverURL(v)
+	})
+}
+
+// UpdateCoverURL sets the "cover_url" field to the value that was provided on create.
+func (u *PlayEventUpsertBulk) UpdateCoverURL() *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateCoverURL()
+	})
+}
+
+// SetArtistID sets the "artist_id" field.
+func (u *PlayEventUpsertBulk) SetArtistID(v string) *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetArtistID(v)
+	})
+}
+
+// UpdateArtistID sets the "artist_id" field to the value that was provided on create.
+func (u *PlayEventUpsertBulk) UpdateArtistID() *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateArtistID()
+	})
+}
+
+// SetAlbumExtID sets the "album_ext_id" field.
+func (u *PlayEventUpsertBulk) SetAlbumExtID(v string) *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetAlbumExtID(v)
+	})
+}
+
+// UpdateAlbumExtID sets the "album_ext_id" field to the value that was provided on create.
+func (u *PlayEventUpsertBulk) UpdateAlbumExtID() *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateAlbumExtID()
 	})
 }
 

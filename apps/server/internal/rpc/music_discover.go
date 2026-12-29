@@ -5,7 +5,9 @@ import (
 	"crypto/rand"
 	"crypto/tls"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -914,14 +916,57 @@ func (s *MusicDiscoverService) GetOnlineTrackComments(ctx context.Context, req *
 	if _, err := principal(ctx); err != nil {
 		return nil, err
 	}
-	pl, ok := s.findPlugin(req.GetPluginId())
-	if !ok || pl.Platform == nil {
-		return &musicv1.GetOnlineTrackCommentsResponse{}, nil
+	pluginID := strings.TrimSpace(req.GetPluginId())
+	trackID := strings.TrimSpace(req.GetTrackId())
+
+	// Cross-platform comment enrichment for local/cloud tracks (plugin_id == "auto"):
+	// search enabled comment-capable streaming plugins by (title, artist).
+	var pl MusicDiscoverPlugin
+	var ok bool
+	if pluginID == "auto" {
+		query := strings.TrimSpace(strings.Join(nonEmptyStrings(req.GetTitle(), req.GetArtist()), " "))
+		if query == "" {
+			return &musicv1.GetOnlineTrackCommentsResponse{}, nil
+		}
+		for _, cand := range s.allPlugins() {
+			if cand.Platform == nil {
+				continue
+			}
+			caps := s.pluginCaps(ctx, cand)
+			if caps == nil || !caps.GetComments() {
+				continue
+			}
+			sctx, scancel := context.WithTimeout(ctx, 5*time.Second)
+			sr, serr := cand.Platform.SearchMusicPlatform(sctx, pluginv1.SearchMusicPlatformRequest_builder{
+				Query: proto.String(query),
+				Kind:  proto.String("tracks"),
+				Limit: proto.Int32(5),
+			}.Build())
+			scancel()
+			if serr != nil || len(sr.GetTracks()) == 0 {
+				continue
+			}
+			if best := pickBestPlatformTrack(sr.GetTracks(), req.GetTitle(), req.GetArtist(), 0); best != nil && best.GetId() != "" {
+				pl = cand
+				trackID = best.GetId()
+				ok = true
+				break
+			}
+		}
+		if !ok {
+			return &musicv1.GetOnlineTrackCommentsResponse{}, nil
+		}
+	} else {
+		pl, ok = s.findPlugin(pluginID)
+		if !ok || pl.Platform == nil {
+			return &musicv1.GetOnlineTrackCommentsResponse{}, nil
+		}
 	}
+
 	pctx, cancel := context.WithTimeout(ctx, musicPluginCallTimeout)
 	defer cancel()
 	resp, err := pl.Platform.GetMusicTrackComments(pctx, pluginv1.GetMusicTrackCommentsRequest_builder{
-		TrackId: proto.String(req.GetTrackId()),
+		TrackId: proto.String(trackID),
 		Offset:  proto.Int32(req.GetOffset()),
 		Limit:   proto.Int32(req.GetLimit()),
 		Section: proto.String(req.GetSection()),
@@ -1170,6 +1215,12 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 	title := strings.TrimSpace(req.GetTitle())
 	artist := strings.TrimSpace(req.GetArtist())
 	quality := strings.TrimSpace(req.GetQuality())
+	sourcePriority := strings.TrimSpace(req.GetSourcePriority())
+	if sourcePriority == "" {
+		sourcePriority = "local_first"
+	}
+	allowRescue := !req.GetDisableRescue()
+	durationMs := req.GetDurationMs()
 
 	// Fast hydration path: player already started audio and asynchronously
 	// awaits the in-flight/cached lyrics race without touching audio grants.
@@ -1195,21 +1246,14 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 		bitrateKbps int32
 		headers     map[string]string
 		reusedBuf   *musicStreamBuffer
+		rescuedID   string
+		rescuedName string
 	}
 	var (
 		stream     resolvedStream
 		lyricsResp *libraryv1.GetLyricsResponse
 		localID    string
 	)
-
-	// Fast path: reuse an already in-flight buffer (e.g. from next-track prefetch)
-	// or a completed entry in the persistent LRU disk cache with zero upstream call.
-	var cachedBuf *musicStreamBuffer
-	if cacheKey != "" {
-		if buf := s.acquireExistingBuffer(cacheKey); buf != nil {
-			cachedBuf = buf
-		}
-	}
 
 	// Start or join a deduplicated background lyrics race so slow upstream
 	// sources never delay audio start AND late arrivals stay cached for the
@@ -1224,27 +1268,52 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 		lyricsDone, getLyrics = s.startOrGetLyrics(ctx, pluginID, extID, title, artist)
 	}
 
-	var g errgroup.Group
-	if cachedBuf != nil {
-		meta := cachedBuf.MetaSeed()
-		stream = resolvedStream{
-			sourceName:  meta.SourceName,
-			quality:     meta.Quality,
-			bitrateKbps: meta.BitrateKbps,
-			reusedBuf:   cachedBuf,
+	// Fast local-first routing: if a matching local/cloud track is owned and the
+	// user's source priority favors local (or quality_first with a lossless local
+	// copy), skip upstream streaming resolution altogether.
+	localID = s.findLocalTrackID(ctx, title, artist)
+	preferLocal := false
+	if localID != "" {
+		switch sourcePriority {
+		case "streaming_first":
+			preferLocal = false
+		case "quality_first":
+			preferLocal = s.isLocalTrackLossless(ctx, localID)
+		default: // "local_first"
+			preferLocal = true
 		}
-	} else {
-		g.Go(func() error {
-			u, name, qual, br, hdrs := s.resolveStreamURL(ctx, pluginID, extKey, extID, title, artist, quality, false)
-			stream = resolvedStream{url: u, sourceName: name, quality: qual, bitrateKbps: br, headers: hdrs}
-			return nil
-		})
 	}
-	g.Go(func() error {
-		localID = s.findLocalTrackID(ctx, title, artist)
-		return nil
-	})
-	_ = g.Wait()
+
+	if !preferLocal {
+		// Fast path: reuse an already in-flight buffer (e.g. from next-track prefetch)
+		// or a completed entry in the persistent LRU disk cache with zero upstream call.
+		var cachedBuf *musicStreamBuffer
+		if cacheKey != "" {
+			if buf := s.acquireExistingBuffer(cacheKey); buf != nil {
+				cachedBuf = buf
+			}
+		}
+		if cachedBuf != nil {
+			meta := cachedBuf.MetaSeed()
+			stream = resolvedStream{
+				sourceName:  meta.SourceName,
+				quality:     meta.Quality,
+				bitrateKbps: meta.BitrateKbps,
+				reusedBuf:   cachedBuf,
+			}
+		} else {
+			u, name, qual, br, hdrs, rID, rName := s.resolveStreamURL(ctx, pluginID, extKey, extID, title, artist, quality, durationMs, allowRescue, false)
+			stream = resolvedStream{
+				url:         u,
+				sourceName:  name,
+				quality:     qual,
+				bitrateKbps: br,
+				headers:     hdrs,
+				rescuedID:   rID,
+				rescuedName: rName,
+			}
+		}
+	}
 
 	// If the caller already aborted (e.g. rapid track skipping), release any
 	// retained buffer and exit without registering grants or canceling newer work.
@@ -1289,13 +1358,17 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 		token := s.registerBufferGrant(userKey, pluginID, isPrefetch, reqSeq, stream.reusedBuf, "", nil)
 		streamPath = MusicStreamPrefix + token
 	} else if stream.url != "" {
+		effectivePlugin := pluginID
+		if stream.rescuedID != "" {
+			effectivePlugin = stream.rescuedID
+		}
 		metaSeed := cachedMusicMeta{
 			SourceName:  stream.sourceName,
 			Quality:     stream.quality,
 			BitrateKbps: stream.bitrateKbps,
 		}
 		refreshFn := func(rctx context.Context) (string, map[string]string, bool) {
-			u, _, _, _, hdrs := s.resolveStreamURL(rctx, pluginID, extKey, extID, title, artist, quality, true)
+			u, _, _, _, hdrs, _, _ := s.resolveStreamURL(rctx, pluginID, extKey, extID, title, artist, quality, durationMs, allowRescue, true)
 			if u == "" {
 				return "", nil, false
 			}
@@ -1312,20 +1385,27 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 			}
 			return u, merged, true
 		}
-		token := s.mintGrant(ctx, userKey, pluginID, isPrefetch, reqSeq, cacheKey, metaSeed, stream.url, stream.headers, refreshFn)
+		token := s.mintGrant(ctx, userKey, effectivePlugin, isPrefetch, reqSeq, cacheKey, metaSeed, stream.url, stream.headers, refreshFn)
 		streamPath = MusicStreamPrefix + token
 	}
 	return musicv1.ResolveOnlineTrackResponse_builder{
-		StreamPath:  proto.String(streamPath),
-		SourceName:  proto.String(stream.sourceName),
-		Lyrics:      lyricsResp,
-		Quality:     proto.String(stream.quality),
-		BitrateKbps: proto.Int32(stream.bitrateKbps),
-		LocalItemId: proto.String(localID),
+		StreamPath:          proto.String(streamPath),
+		SourceName:          proto.String(stream.sourceName),
+		Lyrics:              lyricsResp,
+		Quality:             proto.String(stream.quality),
+		BitrateKbps:         proto.Int32(stream.bitrateKbps),
+		LocalItemId:         proto.String(localID),
+		RescuedByPluginId:   proto.String(stream.rescuedID),
+		RescuedByPluginName: proto.String(stream.rescuedName),
 	}.Build(), nil
 }
 
-func (s *MusicDiscoverService) resolveStreamURL(ctx context.Context, pluginID, extKey, extID, title, artist, quality string, refresh bool) (string, string, string, int32, map[string]string) {
+func (s *MusicDiscoverService) resolveStreamURL(
+	ctx context.Context,
+	pluginID, extKey, extID, title, artist, quality string,
+	durationMs int64,
+	allowRescue, refresh bool,
+) (string, string, string, int32, map[string]string, string, string) {
 	// 1. Prefer the owning plugin's quality-aware GetMusicStream if available.
 	if pl, ok := s.findPlugin(pluginID); ok {
 		if pl.Platform != nil && extID != "" {
@@ -1341,58 +1421,76 @@ func (s *MusicDiscoverService) resolveStreamURL(ctx context.Context, pluginID, e
 			}.Build())
 			cancel()
 			if err == nil && strings.TrimSpace(resp.GetUrl()) != "" {
-				return strings.TrimSpace(resp.GetUrl()), resp.GetSourceName(), resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders()
+				return strings.TrimSpace(resp.GetUrl()), resp.GetSourceName(), resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), "", ""
 			}
 		}
 		if pl.MediaSources != nil {
 			if u, name := callMediaSources(ctx, pl, title, map[string]string{extKey: extID}); u != "" {
-				return u, name, "", 0, nil
+				return u, name, "", 0, nil, "", ""
 			}
 		}
 	}
 
-	// 2. Fallback: search other music plugins that support both Discovery and
-	// Platform/MediaSources (e.g. an Apple Music chart track resolved via QQ SVIP
-	// or NetEase, or a VIP-locked track resolved on the sibling platform).
-	searchQuery := strings.TrimSpace(strings.Join(nonEmptyStrings(artist, title), " "))
+	if !allowRescue {
+		return "", "", "", 0, nil, "", ""
+	}
+
+	// 2. Cross-platform rescue: search sibling music platforms via SearchMusic
+	// first (structured track matching with title/artist/duration scoring), then
+	// fall back to Discovery.SearchTitles.
+	searchQuery := strings.TrimSpace(strings.Join(nonEmptyStrings(title, artist), " "))
 	if searchQuery == "" {
-		return "", "", "", 0, nil
+		return "", "", "", 0, nil, "", ""
 	}
 	pls := s.allPlugins()
 	for _, pl := range pls {
-		if pl.ID == pluginID || (pl.MediaSources == nil && pl.Platform == nil) || pl.Discovery == nil {
-			continue
-		}
-		pctx, cancel := context.WithTimeout(ctx, musicPluginCallTimeout)
-		sr, err := pl.Discovery.SearchTitles(pctx, pluginv1.SearchTitlesRequest_builder{
-			Query: proto.String(searchQuery),
-			Page:  proto.Int32(1),
-		}.Build())
-		cancel()
-		if err != nil || len(sr.GetTitles()) == 0 {
-			continue
-		}
-		best := sr.GetTitles()[0]
-		if len(best.GetExternalIds()) == 0 {
+		if pl.ID == pluginID || (pl.MediaSources == nil && pl.Platform == nil) {
 			continue
 		}
 		if pl.Platform != nil {
-			_, bestID := pickPrimaryExternalID(best.GetExternalIds())
-			if bestID != "" {
-				sctx, scancel := context.WithTimeout(ctx, musicPluginCallTimeout)
-				resp, err := pl.Platform.GetMusicStream(sctx, pluginv1.GetMusicStreamRequest_builder{
-					TrackId: proto.String(bestID),
-					Quality: proto.String(quality),
-				}.Build())
-				scancel()
-				if err == nil && strings.TrimSpace(resp.GetUrl()) != "" {
-					return strings.TrimSpace(resp.GetUrl()), resp.GetSourceName(), resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders()
+			pctx, cancel := context.WithTimeout(ctx, musicPluginCallTimeout)
+			sr, err := pl.Platform.SearchMusicPlatform(pctx, pluginv1.SearchMusicPlatformRequest_builder{
+				Query: proto.String(searchQuery),
+				Kind:  proto.String("tracks"),
+				Limit: proto.Int32(6),
+			}.Build())
+			cancel()
+			if err == nil && len(sr.GetTracks()) > 0 {
+				if best := pickBestPlatformTrack(sr.GetTracks(), title, artist, durationMs); best != nil && best.GetId() != "" {
+					sctx, scancel := context.WithTimeout(ctx, musicPluginCallTimeout)
+					resp, serr := pl.Platform.GetMusicStream(sctx, pluginv1.GetMusicStreamRequest_builder{
+						TrackId: proto.String(best.GetId()),
+						Quality: proto.String(quality),
+					}.Build())
+					scancel()
+					if serr == nil && strings.TrimSpace(resp.GetUrl()) != "" {
+						srcName := resp.GetSourceName()
+						if srcName == "" {
+							srcName = pl.Name
+						}
+						return strings.TrimSpace(resp.GetUrl()), srcName, resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), pl.ID, pl.Name
+					}
 				}
 			}
 		}
-		if pl.MediaSources != nil {
-			if u, name := callMediaSources(ctx, pl, best.GetName(), best.GetExternalIds()); u != "" {
-				return u, name, "", 0, nil
+		if pl.Discovery != nil {
+			pctx, cancel := context.WithTimeout(ctx, musicPluginCallTimeout)
+			sr, err := pl.Discovery.SearchTitles(pctx, pluginv1.SearchTitlesRequest_builder{
+				Query: proto.String(searchQuery),
+				Page:  proto.Int32(1),
+			}.Build())
+			cancel()
+			if err != nil || len(sr.GetTitles()) == 0 {
+				continue
+			}
+			best := sr.GetTitles()[0]
+			if len(best.GetExternalIds()) == 0 {
+				continue
+			}
+			if pl.MediaSources != nil {
+				if u, name := callMediaSources(ctx, pl, best.GetName(), best.GetExternalIds()); u != "" {
+					return u, name, "", 0, nil, pl.ID, pl.Name
+				}
 			}
 		}
 	}
@@ -1404,10 +1502,408 @@ func (s *MusicDiscoverService) resolveStreamURL(ctx context.Context, pluginID, e
 			continue
 		}
 		if u, name := callMediaSources(ctx, pl, searchQuery, nil); u != "" {
-			return u, name, "preview", 128, nil
+			return u, name, "preview", 128, nil, pl.ID, pl.Name
 		}
 	}
-	return "", "", "", 0, nil
+	return "", "", "", 0, nil, "", ""
+}
+
+// ListTrackSources discovers every playable version of a track across the
+// local/cloud library and all enabled streaming music plugins.
+func (s *MusicDiscoverService) ListTrackSources(ctx context.Context, req *musicv1.ListTrackSourcesRequest) (*musicv1.ListTrackSourcesResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	title := strings.TrimSpace(req.GetTitle())
+	artist := strings.TrimSpace(req.GetArtist())
+	durationMs := req.GetDurationMs()
+	localItemID := strings.TrimSpace(req.GetItemId())
+
+	var (
+		mu      sync.Mutex
+		sources []*musicv1.TrackSourceOption
+	)
+
+	// 1. Resolve local/cloud library match (explicit item_id or canonical match).
+	if s.store != nil {
+		var localItem *core.Item
+		if localItemID != "" {
+			if id, err := core.ParseID(localItemID); err == nil {
+				if it, err := s.store.Items().Get(ctx, id); err == nil && p.User.CanAccess(&it) {
+					localItem = &it
+					if title == "" {
+						title = it.Name
+					}
+					if artist == "" && len(it.Artists) > 0 {
+						artist = strings.Join(it.Artists, ", ")
+					}
+					if durationMs == 0 && it.Runtime > 0 {
+						durationMs = it.Runtime.Milliseconds()
+					}
+				}
+			}
+		}
+		if localItem == nil && title != "" {
+			if matchedID := s.findLocalTrackID(ctx, title, artist); matchedID != "" {
+				if id, err := core.ParseID(matchedID); err == nil {
+					if it, err := s.store.Items().Get(ctx, id); err == nil && p.User.CanAccess(&it) {
+						localItem = &it
+					}
+				}
+			}
+		}
+		if localItem != nil {
+			kind := "local"
+			qLabel := "Local"
+			var bitrateKbps int32
+			lossless := false
+			if ms, err := s.store.MediaSources().ListForItem(ctx, localItem.ID); err == nil && len(ms) > 0 {
+				src := ms[0]
+				if strings.Contains(src.Path, ":") && !strings.HasPrefix(src.Path, "/") {
+					kind = "cloud"
+				}
+				if src.Bitrate > 0 {
+					bitrateKbps = int32(src.Bitrate / 1000)
+				}
+				codec := strings.ToUpper(strings.TrimSpace(src.Container))
+				for _, st := range src.Streams {
+					if st.Kind == core.StreamAudio && st.Codec != "" {
+						codec = strings.ToUpper(st.Codec)
+						if st.Bitrate > 0 && bitrateKbps == 0 {
+							bitrateKbps = int32(st.Bitrate / 1000)
+						}
+						break
+					}
+				}
+				lossless = isLosslessCodecName(codec)
+				if codec != "" && bitrateKbps > 0 {
+					qLabel = fmt.Sprintf("%s %d kbps", codec, bitrateKbps)
+				} else if codec != "" {
+					qLabel = codec
+				}
+			}
+			artName := strings.Join(localItem.Artists, ", ")
+			if artName == "" {
+				artName = artist
+			}
+			sources = append(sources, musicv1.TrackSourceOption_builder{
+				Kind:         proto.String(kind),
+				PluginName:   proto.String(qLabel),
+				LocalItemId:  proto.String(localItem.ID.String()),
+				Title:        proto.String(localItem.Name),
+				Artist:       proto.String(artName),
+				Album:        proto.String(localItem.Album),
+				QualityLabel: proto.String(qLabel),
+				BitrateKbps:  proto.Int32(bitrateKbps),
+				Lossless:     proto.Bool(lossless),
+				Available:    proto.Bool(true),
+				DurationMs:   proto.Int64(localItem.Runtime.Milliseconds()),
+			}.Build())
+		}
+	}
+
+	// 2. Query all enabled streaming music platforms in parallel.
+	query := strings.TrimSpace(strings.Join(nonEmptyStrings(title, artist), " "))
+	if query != "" {
+		var g errgroup.Group
+		g.SetLimit(6)
+		for _, pl := range s.allPlugins() {
+			if pl.Platform == nil {
+				continue
+			}
+			g.Go(func() error {
+				pctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+				defer cancel()
+				sr, err := pl.Platform.SearchMusicPlatform(pctx, pluginv1.SearchMusicPlatformRequest_builder{
+					Query: proto.String(query),
+					Kind:  proto.String("tracks"),
+					Limit: proto.Int32(6),
+				}.Build())
+				if err != nil || len(sr.GetTracks()) == 0 {
+					return nil
+				}
+				best := pickBestPlatformTrack(sr.GetTracks(), title, artist, durationMs)
+				if best == nil || best.GetId() == "" {
+					return nil
+				}
+				converted := convertMusicTrack(pl.ID, pl.Name, defaultExternalKeyForPlugin(pl.ID), best)
+				opt := musicv1.TrackSourceOption_builder{
+					Kind:          proto.String("streaming"),
+					PluginId:      proto.String(pl.ID),
+					PluginName:    proto.String(pl.Name),
+					ExternalIdKey: proto.String(converted.GetExternalIdKey()),
+					ExternalId:    proto.String(converted.GetExternalId()),
+					Title:         proto.String(converted.GetTitle()),
+					Artist:        proto.String(converted.GetArtist()),
+					Album:         proto.String(converted.GetAlbum()),
+					QualityLabel:  proto.String(converted.GetQualityHint()),
+					Lossless:      proto.Bool(strings.Contains(strings.ToLower(converted.GetQualityHint()), "flac") || strings.Contains(strings.ToLower(converted.GetQualityHint()), "lossless")),
+					Available:     proto.Bool(!converted.GetUnavailable()),
+					CoverUrl:      proto.String(converted.GetCoverUrl()),
+					DurationMs:    proto.Int64(converted.GetDurationMs()),
+				}.Build()
+				mu.Lock()
+				sources = append(sources, opt)
+				mu.Unlock()
+				return nil
+			})
+		}
+		_ = g.Wait()
+	}
+
+	// Order cleanly: local lossless > cloud lossless > owning plugin > streaming > local lossy.
+	owningPlugin := strings.TrimSpace(req.GetPluginId())
+	rankOpt := func(o *musicv1.TrackSourceOption) int {
+		switch o.GetKind() {
+		case "local":
+			if o.GetLossless() {
+				return 0
+			}
+			return 4
+		case "cloud":
+			if o.GetLossless() {
+				return 1
+			}
+			return 5
+		default:
+			if !o.GetAvailable() {
+				return 9
+			}
+			if owningPlugin != "" && o.GetPluginId() == owningPlugin {
+				return 2
+			}
+			return 3
+		}
+	}
+	slices.SortStableFunc(sources, func(a, b *musicv1.TrackSourceOption) int {
+		return rankOpt(a) - rankOpt(b)
+	})
+	return musicv1.ListTrackSourcesResponse_builder{Sources: sources}.Build(), nil
+}
+
+// ArchiveOnlineMusic queues one or more streaming tracks (from a track, album,
+// or playlist) into the user's local/cloud Music library as monitored items
+// backed by a background music.archive acquisition job.
+func (s *MusicDiscoverService) ArchiveOnlineMusic(ctx context.Context, req *musicv1.ArchiveOnlineMusicRequest) (*musicv1.ArchiveOnlineMusicResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if s.store == nil {
+		return nil, connect.Errorf(connect.CodeFailedPrecondition, "music library storage is unavailable")
+	}
+
+	// Locate target music library.
+	var targetLib *core.Library
+	libs, err := s.store.Libraries().List(ctx)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	wantLibID := strings.TrimSpace(req.GetLibraryId())
+	for i := range libs {
+		if libs[i].Kind != core.LibraryMusic {
+			continue
+		}
+		if wantLibID == "" || libs[i].ID.String() == wantLibID {
+			targetLib = &libs[i]
+			break
+		}
+	}
+	if targetLib == nil {
+		return musicv1.ArchiveOnlineMusicResponse_builder{
+			QueuedCount:       proto.Int32(0),
+			AlreadyLocalCount: proto.Int32(0),
+			StatusMessage:     proto.String("no_music_library"),
+		}.Build(), nil
+	}
+
+	tracks := req.GetTracks()
+	if len(tracks) == 0 && strings.TrimSpace(req.GetTitle()) != "" {
+		tracks = []*musicv1.OnlineMusicTrack{
+			musicv1.OnlineMusicTrack_builder{
+				Title:  proto.String(req.GetTitle()),
+				Artist: proto.String(req.GetArtist()),
+			}.Build(),
+		}
+	}
+
+	var (
+		queued       int32
+		alreadyLocal int32
+		reqIDs       []string
+		now          = time.Now().UTC()
+	)
+	for _, tr := range tracks {
+		tTitle := strings.TrimSpace(tr.GetTitle())
+		tArtist := strings.TrimSpace(tr.GetArtist())
+		if tTitle == "" {
+			continue
+		}
+		if existingID := s.findLocalTrackID(ctx, tTitle, tArtist); existingID != "" {
+			alreadyLocal++
+			continue
+		}
+
+		itemID := core.NewID()
+		extIDs := map[core.Provider]string{}
+		if k, v := strings.TrimSpace(tr.GetExternalIdKey()), strings.TrimSpace(tr.GetExternalId()); k != "" && v != "" {
+			extIDs[core.Provider(k)] = v
+		}
+		artists := nonEmptyStrings(tArtist)
+		it := core.Item{
+			ID:          itemID,
+			LibraryID:   targetLib.ID,
+			Kind:        core.KindTrack,
+			Name:        tTitle,
+			Artists:     artists,
+			Album:       strings.TrimSpace(tr.GetAlbum()),
+			Runtime:     time.Duration(tr.GetDurationMs()) * time.Millisecond,
+			ExternalIDs: extIDs,
+			Virtual:     true,
+			Monitored:   true,
+			DateAdded:   now,
+		}
+		if err := s.store.Items().Upsert(ctx, it); err != nil {
+			continue
+		}
+		_ = s.store.UserLibrary().Add(ctx, &core.UserLibraryEntry{
+			UserID:  p.User.ID,
+			ItemID:  itemID,
+			Kind:    core.KindTrack,
+			Pinned:  true,
+			AddedAt: now,
+		})
+		payload, _ := json.Marshal(map[string]any{
+			"item_id":         itemID.String(),
+			"library_id":      targetLib.ID.String(),
+			"plugin_id":       tr.GetPluginId(),
+			"external_id_key": tr.GetExternalIdKey(),
+			"external_id":     tr.GetExternalId(),
+			"title":           tTitle,
+			"artist":          tArtist,
+			"album":           tr.GetAlbum(),
+			"duration_ms":     tr.GetDurationMs(),
+		})
+		dedupeKey := "music.archive:" + normalizeMusicKey(tTitle) + "|" + normalizeMusicKey(firstArtist(tArtist))
+		_, _ = s.store.Jobs().Enqueue(ctx, &core.Job{
+			ID:          core.NewID(),
+			Kind:        "music.archive",
+			UniqueKey:   dedupeKey,
+			Payload:     payload,
+			State:       core.JobPending,
+			MaxAttempts: 3,
+			RunAt:       now,
+			CreatedAt:   now,
+		})
+		queued++
+		reqIDs = append(reqIDs, itemID.String())
+	}
+
+	return musicv1.ArchiveOnlineMusicResponse_builder{
+		QueuedCount:       proto.Int32(queued),
+		AlreadyLocalCount: proto.Int32(alreadyLocal),
+		StatusMessage:     proto.String("queued"),
+		RequestIds:        reqIDs,
+	}.Build(), nil
+}
+
+func (s *MusicDiscoverService) isLocalTrackLossless(ctx context.Context, localID string) bool {
+	if s.store == nil || localID == "" {
+		return false
+	}
+	id, err := core.ParseID(localID)
+	if err != nil {
+		return false
+	}
+	ms, err := s.store.MediaSources().ListForItem(ctx, id)
+	if err != nil || len(ms) == 0 {
+		return false
+	}
+	if isLosslessCodecName(ms[0].Container) {
+		return true
+	}
+	for _, st := range ms[0].Streams {
+		if st.Kind == core.StreamAudio && isLosslessCodecName(st.Codec) {
+			return true
+		}
+	}
+	return false
+}
+
+func isLosslessCodecName(c string) bool {
+	switch strings.ToLower(strings.TrimSpace(c)) {
+	case "flac", "alac", "wav", "pcm", "ape", "wv", "wavpack", "dsf", "dsd", "aiff":
+		return true
+	}
+	return false
+}
+
+func defaultExternalKeyForPlugin(pluginID string) string {
+	switch pluginID {
+	case "dev.mavio.music-qq":
+		return "qq_songmid"
+	case "dev.mavio.music-netease":
+		return "netease_id"
+	case "dev.mavio.music-youtube":
+		return "youtube_video_id"
+	default:
+		return "track_id"
+	}
+}
+
+func pickBestPlatformTrack(tracks []*pluginv1.MusicTrack, wantTitle, wantArtist string, wantDurationMs int64) *pluginv1.MusicTrack {
+	if len(tracks) == 0 {
+		return nil
+	}
+	wt := normalizeMusicKey(wantTitle)
+	wa := normalizeMusicKey(firstArtist(wantArtist))
+	bestScore := -1
+	var best *pluginv1.MusicTrack
+	for _, tr := range tracks {
+		if tr == nil || tr.GetId() == "" {
+			continue
+		}
+		score := 0
+		if !tr.GetUnavailable() {
+			score += 20
+		}
+		tt := normalizeMusicKey(tr.GetTitle())
+		var artName string
+		if len(tr.GetArtists()) > 0 {
+			artName = tr.GetArtists()[0].GetName()
+		}
+		ta := normalizeMusicKey(firstArtist(artName))
+		if wt != "" && tt == wt {
+			score += 50
+		} else if wt != "" && (strings.Contains(tt, wt) || strings.Contains(wt, tt)) {
+			score += 25
+		}
+		if wa != "" && ta == wa {
+			score += 35
+		} else if wa != "" && (strings.Contains(ta, wa) || strings.Contains(wa, ta)) {
+			score += 18
+		}
+		if wantDurationMs > 0 && tr.GetDurationMs() > 0 {
+			diff := tr.GetDurationMs() - wantDurationMs
+			if diff < 0 {
+				diff = -diff
+			}
+			if diff <= 3000 {
+				score += 20
+			} else if diff <= 8000 {
+				score += 8
+			}
+		}
+		if score > bestScore {
+			bestScore = score
+			best = tr
+		}
+	}
+	if best != nil {
+		return best
+	}
+	return tracks[0]
 }
 
 func callMediaSources(ctx context.Context, pl MusicDiscoverPlugin, name string, extIDs map[string]string) (string, string) {

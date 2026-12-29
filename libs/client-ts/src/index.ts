@@ -324,6 +324,7 @@ export {
   formatTrackTime,
   loudnessGainLinear,
   sizedMusicCover,
+  useArchiveOnlineMusic,
   useBridgeTwoSongs,
   useBrowseMusicCatalog,
   useCheckOnlineLiked,
@@ -332,6 +333,8 @@ export {
   useFlows,
   useLikeOnlineComment,
   useManageOnlinePlaylist,
+  useMixedPlaylistActions,
+  useMixedPlaylistEntries,
   useMusicCatalogs,
   useMusicDiscovery,
   useMusicLibraryActions,
@@ -355,4 +358,5 @@ export {
   useSongRadio,
   useTasteProfile,
   useTrackAnalysis,
+  useTrackSources,
 } from "./music.ts";

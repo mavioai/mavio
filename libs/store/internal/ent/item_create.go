@@ -30,6 +30,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
 	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/mixedplaylistentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleblocklistentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitlehistoryevent"
@@ -1565,6 +1566,21 @@ func (_c *ItemCreate) AddUserLibraryEntries(v ...*UserLibraryEntry) *ItemCreate 
 	return _c.AddUserLibraryEntryIDs(ids...)
 }
 
+// AddMixedEntryIDs adds the "mixed_entries" edge to the MixedPlaylistEntry entity by IDs.
+func (_c *ItemCreate) AddMixedEntryIDs(ids ...core.ID) *ItemCreate {
+	_c.mutation.AddMixedEntryIDs(ids...)
+	return _c
+}
+
+// AddMixedEntries adds the "mixed_entries" edges to the MixedPlaylistEntry entity.
+func (_c *ItemCreate) AddMixedEntries(v ...*MixedPlaylistEntry) *ItemCreate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddMixedEntryIDs(ids...)
+}
+
 // Mutation returns the ItemMutation object of the builder.
 func (_c *ItemCreate) Mutation() *ItemMutation {
 	return _c.mutation
@@ -2824,6 +2840,22 @@ func (_c *ItemCreate) createSpec() (*Item, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(userlibraryentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.MixedEntriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.MixedEntriesTable,
+			Columns: []string{item.MixedEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mixedplaylistentry.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

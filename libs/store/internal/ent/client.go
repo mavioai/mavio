@@ -51,6 +51,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
 	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/mixedplaylistentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/musictasteprofile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
@@ -158,6 +159,8 @@ type Client struct {
 	MediaSource *MediaSourceClient
 	// MetadataCandidate is the client for interacting with the MetadataCandidate builders.
 	MetadataCandidate *MetadataCandidateClient
+	// MixedPlaylistEntry is the client for interacting with the MixedPlaylistEntry builders.
+	MixedPlaylistEntry *MixedPlaylistEntryClient
 	// MusicTasteProfile is the client for interacting with the MusicTasteProfile builders.
 	MusicTasteProfile *MusicTasteProfileClient
 	// PendingRelease is the client for interacting with the PendingRelease builders.
@@ -264,6 +267,7 @@ func (c *Client) init() {
 	c.MediaSegment = NewMediaSegmentClient(c.config)
 	c.MediaSource = NewMediaSourceClient(c.config)
 	c.MetadataCandidate = NewMetadataCandidateClient(c.config)
+	c.MixedPlaylistEntry = NewMixedPlaylistEntryClient(c.config)
 	c.MusicTasteProfile = NewMusicTasteProfileClient(c.config)
 	c.PendingRelease = NewPendingReleaseClient(c.config)
 	c.Person = NewPersonClient(c.config)
@@ -421,6 +425,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		MediaSegment:              NewMediaSegmentClient(cfg),
 		MediaSource:               NewMediaSourceClient(cfg),
 		MetadataCandidate:         NewMetadataCandidateClient(cfg),
+		MixedPlaylistEntry:        NewMixedPlaylistEntryClient(cfg),
 		MusicTasteProfile:         NewMusicTasteProfileClient(cfg),
 		PendingRelease:            NewPendingReleaseClient(cfg),
 		Person:                    NewPersonClient(cfg),
@@ -505,6 +510,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		MediaSegment:              NewMediaSegmentClient(cfg),
 		MediaSource:               NewMediaSourceClient(cfg),
 		MetadataCandidate:         NewMetadataCandidateClient(cfg),
+		MixedPlaylistEntry:        NewMixedPlaylistEntryClient(cfg),
 		MusicTasteProfile:         NewMusicTasteProfileClient(cfg),
 		PendingRelease:            NewPendingReleaseClient(cfg),
 		Person:                    NewPersonClient(cfg),
@@ -571,13 +577,13 @@ func (c *Client) Use(hooks ...Hook) {
 		c.HistoryEvent, c.Image, c.ImportList, c.Invitation, c.Issue, c.IssueComment,
 		c.Item, c.ItemLink, c.ItemLocalization, c.ItemValue, c.Job, c.Library,
 		c.LibraryRule, c.MediaSegment, c.MediaSource, c.MetadataCandidate,
-		c.MusicTasteProfile, c.PendingRelease, c.Person, c.PersonAlias, c.PlayEvent,
-		c.PlayQueue, c.PluginAccount, c.PluginConfig, c.PluginContainer, c.Proxy,
-		c.QualityDefinition, c.QualityProfile, c.ReleaseProfile, c.Request, c.Setting,
-		c.StorageJob, c.Studio, c.StudioName, c.SubtitleBlocklistEntry,
-		c.SubtitleHistoryEvent, c.SubtitleProfile, c.SubtitleProfileAssignment,
-		c.SubtitleSearchAttempt, c.SubtitleWanted, c.TitleRule, c.Trickplay, c.User,
-		c.UserData, c.UserLibraryEntry, c.Wanted,
+		c.MixedPlaylistEntry, c.MusicTasteProfile, c.PendingRelease, c.Person,
+		c.PersonAlias, c.PlayEvent, c.PlayQueue, c.PluginAccount, c.PluginConfig,
+		c.PluginContainer, c.Proxy, c.QualityDefinition, c.QualityProfile,
+		c.ReleaseProfile, c.Request, c.Setting, c.StorageJob, c.Studio, c.StudioName,
+		c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent, c.SubtitleProfile,
+		c.SubtitleProfileAssignment, c.SubtitleSearchAttempt, c.SubtitleWanted,
+		c.TitleRule, c.Trickplay, c.User, c.UserData, c.UserLibraryEntry, c.Wanted,
 	} {
 		n.Use(hooks...)
 	}
@@ -594,13 +600,13 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.HistoryEvent, c.Image, c.ImportList, c.Invitation, c.Issue, c.IssueComment,
 		c.Item, c.ItemLink, c.ItemLocalization, c.ItemValue, c.Job, c.Library,
 		c.LibraryRule, c.MediaSegment, c.MediaSource, c.MetadataCandidate,
-		c.MusicTasteProfile, c.PendingRelease, c.Person, c.PersonAlias, c.PlayEvent,
-		c.PlayQueue, c.PluginAccount, c.PluginConfig, c.PluginContainer, c.Proxy,
-		c.QualityDefinition, c.QualityProfile, c.ReleaseProfile, c.Request, c.Setting,
-		c.StorageJob, c.Studio, c.StudioName, c.SubtitleBlocklistEntry,
-		c.SubtitleHistoryEvent, c.SubtitleProfile, c.SubtitleProfileAssignment,
-		c.SubtitleSearchAttempt, c.SubtitleWanted, c.TitleRule, c.Trickplay, c.User,
-		c.UserData, c.UserLibraryEntry, c.Wanted,
+		c.MixedPlaylistEntry, c.MusicTasteProfile, c.PendingRelease, c.Person,
+		c.PersonAlias, c.PlayEvent, c.PlayQueue, c.PluginAccount, c.PluginConfig,
+		c.PluginContainer, c.Proxy, c.QualityDefinition, c.QualityProfile,
+		c.ReleaseProfile, c.Request, c.Setting, c.StorageJob, c.Studio, c.StudioName,
+		c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent, c.SubtitleProfile,
+		c.SubtitleProfileAssignment, c.SubtitleSearchAttempt, c.SubtitleWanted,
+		c.TitleRule, c.Trickplay, c.User, c.UserData, c.UserLibraryEntry, c.Wanted,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -679,6 +685,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.MediaSource.mutate(ctx, m)
 	case *MetadataCandidateMutation:
 		return c.MetadataCandidate.mutate(ctx, m)
+	case *MixedPlaylistEntryMutation:
+		return c.MixedPlaylistEntry.mutate(ctx, m)
 	case *MusicTasteProfileMutation:
 		return c.MusicTasteProfile.mutate(ctx, m)
 	case *PendingReleaseMutation:
@@ -5137,6 +5145,22 @@ func (c *ItemClient) QueryUserLibraryEntries(_m *Item) *UserLibraryEntryQuery {
 	return query
 }
 
+// QueryMixedEntries queries the mixed_entries edge of a Item.
+func (c *ItemClient) QueryMixedEntries(_m *Item) *MixedPlaylistEntryQuery {
+	query := (&MixedPlaylistEntryClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(item.Table, item.FieldID, id),
+			sqlgraph.To(mixedplaylistentry.Table, mixedplaylistentry.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, item.MixedEntriesTable, item.MixedEntriesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *ItemClient) Hooks() []Hook {
 	return c.hooks.Item
@@ -6564,6 +6588,155 @@ func (c *MetadataCandidateClient) mutate(ctx context.Context, m *MetadataCandida
 		return (&MetadataCandidateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown MetadataCandidate mutation op: %q", m.Op())
+	}
+}
+
+// MixedPlaylistEntryClient is a client for the MixedPlaylistEntry schema.
+type MixedPlaylistEntryClient struct {
+	config
+}
+
+// NewMixedPlaylistEntryClient returns a client for the MixedPlaylistEntry from the given config.
+func NewMixedPlaylistEntryClient(c config) *MixedPlaylistEntryClient {
+	return &MixedPlaylistEntryClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `mixedplaylistentry.Hooks(f(g(h())))`.
+func (c *MixedPlaylistEntryClient) Use(hooks ...Hook) {
+	c.hooks.MixedPlaylistEntry = append(c.hooks.MixedPlaylistEntry, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `mixedplaylistentry.Intercept(f(g(h())))`.
+func (c *MixedPlaylistEntryClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MixedPlaylistEntry = append(c.inters.MixedPlaylistEntry, interceptors...)
+}
+
+// Create returns a builder for creating a MixedPlaylistEntry entity.
+func (c *MixedPlaylistEntryClient) Create() *MixedPlaylistEntryCreate {
+	mutation := newMixedPlaylistEntryMutation(c.config, OpCreate)
+	return &MixedPlaylistEntryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MixedPlaylistEntry entities.
+func (c *MixedPlaylistEntryClient) CreateBulk(builders ...*MixedPlaylistEntryCreate) *MixedPlaylistEntryCreateBulk {
+	return &MixedPlaylistEntryCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MixedPlaylistEntryClient) MapCreateBulk(slice any, setFunc func(*MixedPlaylistEntryCreate, int)) *MixedPlaylistEntryCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MixedPlaylistEntryCreateBulk{err: fmt.Errorf("calling to MixedPlaylistEntryClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MixedPlaylistEntryCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MixedPlaylistEntryCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MixedPlaylistEntry.
+func (c *MixedPlaylistEntryClient) Update() *MixedPlaylistEntryUpdate {
+	mutation := newMixedPlaylistEntryMutation(c.config, OpUpdate)
+	return &MixedPlaylistEntryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MixedPlaylistEntryClient) UpdateOne(_m *MixedPlaylistEntry) *MixedPlaylistEntryUpdateOne {
+	mutation := newMixedPlaylistEntryMutation(c.config, OpUpdateOne, withMixedPlaylistEntry(_m))
+	return &MixedPlaylistEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MixedPlaylistEntryClient) UpdateOneID(id core.ID) *MixedPlaylistEntryUpdateOne {
+	mutation := newMixedPlaylistEntryMutation(c.config, OpUpdateOne, withMixedPlaylistEntryID(id))
+	return &MixedPlaylistEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MixedPlaylistEntry.
+func (c *MixedPlaylistEntryClient) Delete() *MixedPlaylistEntryDelete {
+	mutation := newMixedPlaylistEntryMutation(c.config, OpDelete)
+	return &MixedPlaylistEntryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MixedPlaylistEntryClient) DeleteOne(_m *MixedPlaylistEntry) *MixedPlaylistEntryDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MixedPlaylistEntryClient) DeleteOneID(id core.ID) *MixedPlaylistEntryDeleteOne {
+	builder := c.Delete().Where(mixedplaylistentry.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MixedPlaylistEntryDeleteOne{builder}
+}
+
+// Query returns a query builder for MixedPlaylistEntry.
+func (c *MixedPlaylistEntryClient) Query() *MixedPlaylistEntryQuery {
+	return &MixedPlaylistEntryQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMixedPlaylistEntry},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MixedPlaylistEntry entity by its id.
+func (c *MixedPlaylistEntryClient) Get(ctx context.Context, id core.ID) (*MixedPlaylistEntry, error) {
+	return c.Query().Where(mixedplaylistentry.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MixedPlaylistEntryClient) GetX(ctx context.Context, id core.ID) *MixedPlaylistEntry {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryPlaylist queries the playlist edge of a MixedPlaylistEntry.
+func (c *MixedPlaylistEntryClient) QueryPlaylist(_m *MixedPlaylistEntry) *ItemQuery {
+	query := (&ItemClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(mixedplaylistentry.Table, mixedplaylistentry.FieldID, id),
+			sqlgraph.To(item.Table, item.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, mixedplaylistentry.PlaylistTable, mixedplaylistentry.PlaylistColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *MixedPlaylistEntryClient) Hooks() []Hook {
+	return c.hooks.MixedPlaylistEntry
+}
+
+// Interceptors returns the client interceptors.
+func (c *MixedPlaylistEntryClient) Interceptors() []Interceptor {
+	return c.inters.MixedPlaylistEntry
+}
+
+func (c *MixedPlaylistEntryClient) mutate(ctx context.Context, m *MixedPlaylistEntryMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MixedPlaylistEntryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MixedPlaylistEntryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MixedPlaylistEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MixedPlaylistEntryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MixedPlaylistEntry mutation op: %q", m.Op())
 	}
 }
 
@@ -11285,11 +11458,11 @@ type (
 		DownloadPathMapping, EpisodeState, ExtraFile, FlowConfig, FolderState, Genre,
 		GenreAlias, HistoryEvent, Image, ImportList, Invitation, Issue, IssueComment,
 		Item, ItemLink, ItemLocalization, ItemValue, Job, Library, LibraryRule,
-		MediaSegment, MediaSource, MetadataCandidate, MusicTasteProfile,
-		PendingRelease, Person, PersonAlias, PlayEvent, PlayQueue, PluginAccount,
-		PluginConfig, PluginContainer, Proxy, QualityDefinition, QualityProfile,
-		ReleaseProfile, Request, Setting, StorageJob, Studio, StudioName,
-		SubtitleBlocklistEntry, SubtitleHistoryEvent, SubtitleProfile,
+		MediaSegment, MediaSource, MetadataCandidate, MixedPlaylistEntry,
+		MusicTasteProfile, PendingRelease, Person, PersonAlias, PlayEvent, PlayQueue,
+		PluginAccount, PluginConfig, PluginContainer, Proxy, QualityDefinition,
+		QualityProfile, ReleaseProfile, Request, Setting, StorageJob, Studio,
+		StudioName, SubtitleBlocklistEntry, SubtitleHistoryEvent, SubtitleProfile,
 		SubtitleProfileAssignment, SubtitleSearchAttempt, SubtitleWanted, TitleRule,
 		Trickplay, User, UserData, UserLibraryEntry, Wanted []ent.Hook
 	}
@@ -11299,11 +11472,11 @@ type (
 		DownloadPathMapping, EpisodeState, ExtraFile, FlowConfig, FolderState, Genre,
 		GenreAlias, HistoryEvent, Image, ImportList, Invitation, Issue, IssueComment,
 		Item, ItemLink, ItemLocalization, ItemValue, Job, Library, LibraryRule,
-		MediaSegment, MediaSource, MetadataCandidate, MusicTasteProfile,
-		PendingRelease, Person, PersonAlias, PlayEvent, PlayQueue, PluginAccount,
-		PluginConfig, PluginContainer, Proxy, QualityDefinition, QualityProfile,
-		ReleaseProfile, Request, Setting, StorageJob, Studio, StudioName,
-		SubtitleBlocklistEntry, SubtitleHistoryEvent, SubtitleProfile,
+		MediaSegment, MediaSource, MetadataCandidate, MixedPlaylistEntry,
+		MusicTasteProfile, PendingRelease, Person, PersonAlias, PlayEvent, PlayQueue,
+		PluginAccount, PluginConfig, PluginContainer, Proxy, QualityDefinition,
+		QualityProfile, ReleaseProfile, Request, Setting, StorageJob, Studio,
+		StudioName, SubtitleBlocklistEntry, SubtitleHistoryEvent, SubtitleProfile,
 		SubtitleProfileAssignment, SubtitleSearchAttempt, SubtitleWanted, TitleRule,
 		Trickplay, User, UserData, UserLibraryEntry, Wanted []ent.Interceptor
 	}

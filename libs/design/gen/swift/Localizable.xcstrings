@@ -55728,6 +55728,546 @@
           }
         }
       }
+    },
+    "music.myLibrary": {
+      "comment": "Unified Music Library navigation label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Library"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的曲库"
+          }
+        }
+      }
+    },
+    "music.mavioPlaylists": {
+      "comment": "Sidebar group heading for Mavio cross-source, smart, and Flow playlists.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mavio Playlists"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mavio 歌单"
+          }
+        }
+      }
+    },
+    "music.createMavioPlaylist": {
+      "comment": "Action to create a Mavio cross-source playlist.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Mavio Playlist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建 Mavio 歌单"
+          }
+        }
+      }
+    },
+    "music.addToMavioPlaylist": {
+      "comment": "Action to add any local or streaming track to a Mavio playlist.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to Mavio Playlist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入 Mavio 歌单"
+          }
+        }
+      }
+    },
+    "music.archiveToLibrary": {
+      "comment": "Action to queue an online track, album, or playlist for local lossless archival.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive to Library"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "归档到本地曲库"
+          }
+        }
+      }
+    },
+    "music.archivedQueued": {
+      "comment": "Feedback toast after queueing online music for archival.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queued %@ for local archival"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加入本地归档队列（%@ 首）"
+          }
+        }
+      }
+    },
+    "music.archivedAlreadyLocal": {
+      "comment": "Feedback message when every selected track is already stored locally.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already in local library"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地曲库已收录"
+          }
+        }
+      }
+    },
+    "music.archivedNoLibrary": {
+      "comment": "Guidance when archiving without a local Music library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a Music library in Settings first"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先在媒体库设置中添加「音乐」库"
+          }
+        }
+      }
+    },
+    "music.sourcesTitle": {
+      "comment": "Heading for switching between local, cloud, and streaming versions of a track.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versions & Sources"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用音源版本"
+          }
+        }
+      }
+    },
+    "music.sourcesLoading": {
+      "comment": "Loading state while discovering alternate track sources.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finding playable sources…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在查找可用音源…"
+          }
+        }
+      }
+    },
+    "music.sourcesEmpty": {
+      "comment": "Empty state when no alternate playable versions exist.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No alternate sources found"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂未找到其他可用音源"
+          }
+        }
+      }
+    },
+    "music.sourceLocal": {
+      "comment": "Badge label for a local disk audio source.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地"
+          }
+        }
+      }
+    },
+    "music.sourceCloud": {
+      "comment": "Badge label for an rclone cloud audio source.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网盘"
+          }
+        }
+      }
+    },
+    "music.rescuedBy": {
+      "comment": "Subtle badge shown when an unavailable track was automatically played via another platform.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rescued via %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已由 %@ 自动补源"
+          }
+        }
+      }
+    },
+    "music.tabSongs": {
+      "comment": "My Library tab showing saved/owned songs.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Songs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌曲"
+          }
+        }
+      }
+    },
+    "music.tabAlbums": {
+      "comment": "My Library tab showing full albums.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albums"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专辑"
+          }
+        }
+      }
+    },
+    "music.tabArtists": {
+      "comment": "My Library tab showing artists.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artists"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "艺人"
+          }
+        }
+      }
+    },
+    "music.sourceScopeAll": {
+      "comment": "Filter pill showing both local/cloud and streaming items.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Sources"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部来源"
+          }
+        }
+      }
+    },
+    "music.sourceScopeLocal": {
+      "comment": "Filter pill showing local and rclone cloud items.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local & Cloud"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地与网盘"
+          }
+        }
+      }
+    },
+    "music.sourceScopeStreaming": {
+      "comment": "Filter pill showing saved streaming items.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved Streaming"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "流媒体收藏"
+          }
+        }
+      }
+    },
+    "music.mixedPlaylistHint": {
+      "comment": "Subtitle for a Mavio cross-source playlist.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mix local lossless files, cloud tracks, and streaming songs in one playlist."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持将本地无损、网盘与各流媒体平台的歌曲自由混编在同一歌单中。"
+          }
+        }
+      }
+    },
+    "musicSettings.sourcePriority": {
+      "comment": "Setting controlling local vs streaming source routing preference.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source Priority"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音源优先级策略"
+          }
+        }
+      }
+    },
+    "musicSettings.sourcePriorityDetail": {
+      "comment": "Helper description for source priority.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose how Mavio selects between local lossless files and streaming platforms when multiple sources exist."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当同一首歌曲同时存在本地无损与流媒体音源时，决定优先使用的播放来源。"
+          }
+        }
+      }
+    },
+    "musicSettings.priorityLocalFirst": {
+      "comment": "Prefer local/cloud files whenever matched.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local & Cloud First"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地/网盘优先"
+          }
+        }
+      }
+    },
+    "musicSettings.priorityQualityFirst": {
+      "comment": "Prefer local lossless files, otherwise pick highest-quality streaming.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lossless Quality First"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无损音质优先"
+          }
+        }
+      }
+    },
+    "musicSettings.priorityStreamingFirst": {
+      "comment": "Prefer streaming platform playback unless unavailable.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streaming First"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "流媒体优先"
+          }
+        }
+      }
+    },
+    "musicSettings.crossPlatformRescue": {
+      "comment": "Toggle for cross-platform fallback when a track is unavailable.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-Rescue Unavailable Tracks"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灰歌自动跨平台换源"
+          }
+        }
+      }
+    },
+    "musicSettings.crossPlatformRescueDetail": {
+      "comment": "Helper description for auto-rescue.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatically play a matching version from local storage or another enabled platform when a track is unavailable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原平台曲目置灰或无版权时，自动从本地曲库或其他已启用流媒体平台寻源接续播放。"
+          }
+        }
+      }
+    },
+    "musicSettings.autoArchiveLiked": {
+      "comment": "Toggle for automatically queueing liked streaming tracks for local archival.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-Archive Liked Songs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "红心歌曲自动无损归档"
+          }
+        }
+      }
+    },
+    "musicSettings.autoArchiveLikedDetail": {
+      "comment": "Helper description for auto-archive liked songs.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatically queue newly liked streaming songs for background archival into your local Music library."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在流媒体平台点红心时，后台自动将歌曲加入本地音乐库归档队列。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

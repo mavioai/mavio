@@ -39,6 +39,26 @@ type PlayEvent struct {
 	Source string `json:"source,omitempty"`
 	// Scrobbled holds the value of the "scrobbled" field.
 	Scrobbled bool `json:"scrobbled,omitempty"`
+	// ExternalKey holds the value of the "external_key" field.
+	ExternalKey string `json:"external_key,omitempty"`
+	// PluginID holds the value of the "plugin_id" field.
+	PluginID string `json:"plugin_id,omitempty"`
+	// PluginName holds the value of the "plugin_name" field.
+	PluginName string `json:"plugin_name,omitempty"`
+	// ExternalIDKey holds the value of the "external_id_key" field.
+	ExternalIDKey string `json:"external_id_key,omitempty"`
+	// ExternalID holds the value of the "external_id" field.
+	ExternalID string `json:"external_id,omitempty"`
+	// Title holds the value of the "title" field.
+	Title string `json:"title,omitempty"`
+	// AlbumName holds the value of the "album_name" field.
+	AlbumName string `json:"album_name,omitempty"`
+	// CoverURL holds the value of the "cover_url" field.
+	CoverURL string `json:"cover_url,omitempty"`
+	// ArtistID holds the value of the "artist_id" field.
+	ArtistID string `json:"artist_id,omitempty"`
+	// AlbumExtID holds the value of the "album_ext_id" field.
+	AlbumExtID string `json:"album_ext_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the PlayEventQuery when eager-loading is set.
 	Edges        PlayEventEdges `json:"edges"`
@@ -78,7 +98,7 @@ func (*PlayEvent) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case playevent.FieldDurationPlayed, playevent.FieldTrackDuration:
 			values[i] = new(sql.NullInt64)
-		case playevent.FieldArtistName, playevent.FieldSource:
+		case playevent.FieldArtistName, playevent.FieldSource, playevent.FieldExternalKey, playevent.FieldPluginID, playevent.FieldPluginName, playevent.FieldExternalIDKey, playevent.FieldExternalID, playevent.FieldTitle, playevent.FieldAlbumName, playevent.FieldCoverURL, playevent.FieldArtistID, playevent.FieldAlbumExtID:
 			values[i] = new(sql.NullString)
 		case playevent.FieldPlayedAt:
 			values[i] = new(sql.NullTime)
@@ -164,6 +184,66 @@ func (_m *PlayEvent) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Scrobbled = value.Bool
 			}
+		case playevent.FieldExternalKey:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field external_key", values[i])
+			} else if value.Valid {
+				_m.ExternalKey = value.String
+			}
+		case playevent.FieldPluginID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field plugin_id", values[i])
+			} else if value.Valid {
+				_m.PluginID = value.String
+			}
+		case playevent.FieldPluginName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field plugin_name", values[i])
+			} else if value.Valid {
+				_m.PluginName = value.String
+			}
+		case playevent.FieldExternalIDKey:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field external_id_key", values[i])
+			} else if value.Valid {
+				_m.ExternalIDKey = value.String
+			}
+		case playevent.FieldExternalID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field external_id", values[i])
+			} else if value.Valid {
+				_m.ExternalID = value.String
+			}
+		case playevent.FieldTitle:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field title", values[i])
+			} else if value.Valid {
+				_m.Title = value.String
+			}
+		case playevent.FieldAlbumName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field album_name", values[i])
+			} else if value.Valid {
+				_m.AlbumName = value.String
+			}
+		case playevent.FieldCoverURL:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field cover_url", values[i])
+			} else if value.Valid {
+				_m.CoverURL = value.String
+			}
+		case playevent.FieldArtistID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field artist_id", values[i])
+			} else if value.Valid {
+				_m.ArtistID = value.String
+			}
+		case playevent.FieldAlbumExtID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field album_ext_id", values[i])
+			} else if value.Valid {
+				_m.AlbumExtID = value.String
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -236,6 +316,36 @@ func (_m *PlayEvent) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("scrobbled=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Scrobbled))
+	builder.WriteString(", ")
+	builder.WriteString("external_key=")
+	builder.WriteString(_m.ExternalKey)
+	builder.WriteString(", ")
+	builder.WriteString("plugin_id=")
+	builder.WriteString(_m.PluginID)
+	builder.WriteString(", ")
+	builder.WriteString("plugin_name=")
+	builder.WriteString(_m.PluginName)
+	builder.WriteString(", ")
+	builder.WriteString("external_id_key=")
+	builder.WriteString(_m.ExternalIDKey)
+	builder.WriteString(", ")
+	builder.WriteString("external_id=")
+	builder.WriteString(_m.ExternalID)
+	builder.WriteString(", ")
+	builder.WriteString("title=")
+	builder.WriteString(_m.Title)
+	builder.WriteString(", ")
+	builder.WriteString("album_name=")
+	builder.WriteString(_m.AlbumName)
+	builder.WriteString(", ")
+	builder.WriteString("cover_url=")
+	builder.WriteString(_m.CoverURL)
+	builder.WriteString(", ")
+	builder.WriteString("artist_id=")
+	builder.WriteString(_m.ArtistID)
+	builder.WriteString(", ")
+	builder.WriteString("album_ext_id=")
+	builder.WriteString(_m.AlbumExtID)
 	builder.WriteByte(')')
 	return builder.String()
 }

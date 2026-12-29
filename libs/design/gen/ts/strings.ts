@@ -3199,7 +3199,37 @@ export type MessageKey =
   | 'music.losslessBadge'
   | 'music.playModeOrder'
   | 'music.playModeOne'
-  | 'music.playModeShuffle';
+  | 'music.playModeShuffle'
+  | 'music.myLibrary'
+  | 'music.mavioPlaylists'
+  | 'music.createMavioPlaylist'
+  | 'music.addToMavioPlaylist'
+  | 'music.archiveToLibrary'
+  | 'music.archivedQueued'
+  | 'music.archivedAlreadyLocal'
+  | 'music.archivedNoLibrary'
+  | 'music.sourcesTitle'
+  | 'music.sourcesLoading'
+  | 'music.sourcesEmpty'
+  | 'music.sourceLocal'
+  | 'music.sourceCloud'
+  | 'music.rescuedBy'
+  | 'music.tabSongs'
+  | 'music.tabAlbums'
+  | 'music.tabArtists'
+  | 'music.sourceScopeAll'
+  | 'music.sourceScopeLocal'
+  | 'music.sourceScopeStreaming'
+  | 'music.mixedPlaylistHint'
+  | 'musicSettings.sourcePriority'
+  | 'musicSettings.sourcePriorityDetail'
+  | 'musicSettings.priorityLocalFirst'
+  | 'musicSettings.priorityQualityFirst'
+  | 'musicSettings.priorityStreamingFirst'
+  | 'musicSettings.crossPlatformRescue'
+  | 'musicSettings.crossPlatformRescueDetail'
+  | 'musicSettings.autoArchiveLiked'
+  | 'musicSettings.autoArchiveLikedDetail';
 
 /** The ICU MessageFormat strings of each locale. */
 export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: string } } = {
@@ -6391,7 +6421,37 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.losslessBadge": "LOSSLESS",
     "music.playModeOrder": "Sequential Loop",
     "music.playModeOne": "Repeat One",
-    "music.playModeShuffle": "Shuffle"
+    "music.playModeShuffle": "Shuffle",
+    "music.myLibrary": "My Library",
+    "music.mavioPlaylists": "Mavio Playlists",
+    "music.createMavioPlaylist": "New Mavio Playlist",
+    "music.addToMavioPlaylist": "Add to Mavio Playlist",
+    "music.archiveToLibrary": "Archive to Library",
+    "music.archivedQueued": "Queued {count} for local archival",
+    "music.archivedAlreadyLocal": "Already in local library",
+    "music.archivedNoLibrary": "Add a Music library in Settings first",
+    "music.sourcesTitle": "Versions & Sources",
+    "music.sourcesLoading": "Finding playable sources…",
+    "music.sourcesEmpty": "No alternate sources found",
+    "music.sourceLocal": "Local",
+    "music.sourceCloud": "Cloud",
+    "music.rescuedBy": "Rescued via {platform}",
+    "music.tabSongs": "Songs",
+    "music.tabAlbums": "Albums",
+    "music.tabArtists": "Artists",
+    "music.sourceScopeAll": "All Sources",
+    "music.sourceScopeLocal": "Local & Cloud",
+    "music.sourceScopeStreaming": "Saved Streaming",
+    "music.mixedPlaylistHint": "Mix local lossless files, cloud tracks, and streaming songs in one playlist.",
+    "musicSettings.sourcePriority": "Source Priority",
+    "musicSettings.sourcePriorityDetail": "Choose how Mavio selects between local lossless files and streaming platforms when multiple sources exist.",
+    "musicSettings.priorityLocalFirst": "Local & Cloud First",
+    "musicSettings.priorityQualityFirst": "Lossless Quality First",
+    "musicSettings.priorityStreamingFirst": "Streaming First",
+    "musicSettings.crossPlatformRescue": "Auto-Rescue Unavailable Tracks",
+    "musicSettings.crossPlatformRescueDetail": "Automatically play a matching version from local storage or another enabled platform when a track is unavailable.",
+    "musicSettings.autoArchiveLiked": "Auto-Archive Liked Songs",
+    "musicSettings.autoArchiveLikedDetail": "Automatically queue newly liked streaming songs for background archival into your local Music library."
   },
   "zh-Hans": {
     "nav.home": "首页",
@@ -9581,6 +9641,36 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.losslessBadge": "无损",
     "music.playModeOrder": "顺序播放",
     "music.playModeOne": "单曲循环",
-    "music.playModeShuffle": "随机播放"
+    "music.playModeShuffle": "随机播放",
+    "music.myLibrary": "我的曲库",
+    "music.mavioPlaylists": "Mavio 歌单",
+    "music.createMavioPlaylist": "新建 Mavio 歌单",
+    "music.addToMavioPlaylist": "加入 Mavio 歌单",
+    "music.archiveToLibrary": "归档到本地曲库",
+    "music.archivedQueued": "已加入本地归档队列（{count} 首）",
+    "music.archivedAlreadyLocal": "本地曲库已收录",
+    "music.archivedNoLibrary": "请先在媒体库设置中添加「音乐」库",
+    "music.sourcesTitle": "可用音源版本",
+    "music.sourcesLoading": "正在查找可用音源…",
+    "music.sourcesEmpty": "暂未找到其他可用音源",
+    "music.sourceLocal": "本地",
+    "music.sourceCloud": "网盘",
+    "music.rescuedBy": "已由 {platform} 自动补源",
+    "music.tabSongs": "歌曲",
+    "music.tabAlbums": "专辑",
+    "music.tabArtists": "艺人",
+    "music.sourceScopeAll": "全部来源",
+    "music.sourceScopeLocal": "本地与网盘",
+    "music.sourceScopeStreaming": "流媒体收藏",
+    "music.mixedPlaylistHint": "支持将本地无损、网盘与各流媒体平台的歌曲自由混编在同一歌单中。",
+    "musicSettings.sourcePriority": "音源优先级策略",
+    "musicSettings.sourcePriorityDetail": "当同一首歌曲同时存在本地无损与流媒体音源时，决定优先使用的播放来源。",
+    "musicSettings.priorityLocalFirst": "本地/网盘优先",
+    "musicSettings.priorityQualityFirst": "无损音质优先",
+    "musicSettings.priorityStreamingFirst": "流媒体优先",
+    "musicSettings.crossPlatformRescue": "灰歌自动跨平台换源",
+    "musicSettings.crossPlatformRescueDetail": "原平台曲目置灰或无版权时，自动从本地曲库或其他已启用流媒体平台寻源接续播放。",
+    "musicSettings.autoArchiveLiked": "红心歌曲自动无损归档",
+    "musicSettings.autoArchiveLikedDetail": "在流媒体平台点红心时，后台自动将歌曲加入本地音乐库归档队列。"
   }
 };

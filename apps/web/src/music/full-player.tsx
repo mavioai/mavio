@@ -14,10 +14,12 @@ import { durationMs as pbDurationMs } from "@bufbuild/protobuf/wkt";
 import {
   formatTrackTime,
   lyricLineAt,
+  useArchiveOnlineMusic,
   useFindSimilarByEar,
   useLyrics,
   useMusicLibraryActions,
   useOnlineTrackComments,
+  useTrackSources,
 } from "@mavio/client-ts";
 import type { LyricLine } from "@mavio/proto/mavio/library/v1/item_pb";
 import { useNavigate } from "@tanstack/react-router";
@@ -87,6 +89,7 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
     setNowPlayingPane,
     startSongRadio,
     playTracks,
+    switchTrackSource,
     enqueue,
   } = useMusicPlayer();
   const { positionMs, durationMs, bufferedRatio, buffering } = useMusicClock();
@@ -101,6 +104,9 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
   const [pullY, setPullY] = useState(0);
   const [chromeVisible, setChromeVisible] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [archiveNotice, setArchiveNotice] = useState<string | null>(null);
+  const archiveMut = useArchiveOnlineMusic(server);
   const [scrubPreviewMs, setScrubPreviewMs] = useState<number | null>(null);
   const pullRef = useRef<{ startY: number; samples: { t: number; y: number }[] } | null>(null);
   const idleTimerRef = useRef<number | null>(null);
@@ -186,7 +192,8 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
   const platCaps = platformOf(meta?.track.pluginId);
   const liked = meta?.liked ?? meta?.track.liked ?? false;
   const canLike = isOnline && !!platCaps?.supportsLikeTrack;
-  const canComments = isOnline && !!platCaps?.supportsComments;
+  // Both streaming tracks (via owning plugin) AND local/cloud tracks (via pluginId="auto") get community comments.
+  const canComments = !isOnline || !!platCaps?.supportsComments;
   const canPostComment = isOnline && !!platCaps?.supportsPostComment;
   const canLikeComment = isOnline && !!platCaps?.supportsLikeComment;
 
@@ -196,12 +203,28 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
   const accent = luminousAccent(tint);
   const smokeRgb = mixRgb(accent, { r: 255, g: 255, b: 255 }, 0.35);
 
+  const artistSummary = current ? (current.artists.length ? current.artists : current.albumArtists).join(", ") : "";
   const similar = useFindSimilarByEar(server, current?.id, 15, nowPlayingPane === "similar" && !!current && !isOnline);
   const comments = useOnlineTrackComments(
     server,
-    meta?.track.pluginId ?? "",
-    meta?.track.externalId ?? "",
+    isOnline ? (meta?.track.pluginId ?? "") : "auto",
+    isOnline ? (meta?.track.externalId ?? "") : (current?.id ?? ""),
     canComments && !!current,
+    current?.name ?? "",
+    artistSummary,
+  );
+  const sourcesQuery = useTrackSources(
+    server,
+    {
+      itemId: !isOnline ? current?.id : meta?.localItemId,
+      pluginId: meta?.track.pluginId,
+      externalId: meta?.track.externalId,
+      title: current?.name ?? "",
+      artist: artistSummary,
+      album: meta?.track.album || current?.albumName || "",
+      durationMs,
+    },
+    sourcesOpen && !!current,
   );
 
   const tabs: { id: NowPlayingPane; label: string; count?: number }[] = [
@@ -575,6 +598,16 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
                 <h1 className="truncate text-[22px] leading-tight font-bold tracking-[-0.02em] text-white">
                   {current.name}
                 </h1>
+                {meta?.rescuedByPluginName && (
+                  <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-white/12 px-2 py-0.5 text-[10.5px] font-medium text-white/75">
+                    <span>{t("music.rescuedBy", { platform: meta.rescuedByPluginName })}</span>
+                  </div>
+                )}
+                {archiveNotice && (
+                  <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-accent/25 px-2.5 py-0.5 text-[11px] font-medium text-white">
+                    <span>{archiveNotice}</span>
+                  </div>
+                )}
                 <div className="mt-1 flex items-center gap-1.5 truncate text-[15px] text-white/60">
                   {isOnline && meta?.track.artistId ? (
                     <button
@@ -701,6 +734,91 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
                       <span className="text-xs text-white/60">{mp.showTranslation ? "ON" : "OFF"}</span>
                     </button>
                     <div className="my-1 h-px bg-white/10" />
+                    <button
+                      type="button"
+                      onClick={() => setSourcesOpen((v) => !v)}
+                      className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left hover:bg-white/10"
+                    >
+                      <span className="flex items-center gap-2">
+                        <Icon name="audio" size={14} />
+                        <span>{t("music.sourcesTitle")}</span>
+                      </span>
+                      <Icon name="expand" size={12} className={`transition-transform ${sourcesOpen ? "rotate-180" : ""}`} />
+                    </button>
+                    {sourcesOpen && (
+                      <div className="mx-1 mb-1 max-h-44 space-y-1 overflow-y-auto rounded-xl bg-white/[0.06] p-1.5">
+                        {sourcesQuery.isPending ? (
+                          <div className="px-2 py-1.5 text-[11.5px] text-white/60">{t("music.sourcesLoading")}</div>
+                        ) : (sourcesQuery.data?.sources.length ?? 0) === 0 ? (
+                          <div className="px-2 py-1.5 text-[11.5px] text-white/60">{t("music.sourcesEmpty")}</div>
+                        ) : (
+                          sourcesQuery.data!.sources.map((opt, idx) => {
+                            const isCurrentOpt =
+                              (!isOnline && opt.localItemId === current.id) ||
+                              (isOnline && opt.pluginId === meta?.track.pluginId && opt.externalId === meta?.track.externalId);
+                            return (
+                              <button
+                                key={`${opt.kind}:${opt.localItemId || opt.pluginId}:${opt.externalId}:${idx}`}
+                                type="button"
+                                disabled={!opt.available}
+                                onClick={() => {
+                                  setMenuOpen(false);
+                                  setSourcesOpen(false);
+                                  void switchTrackSource(opt);
+                                }}
+                                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] transition-colors disabled:opacity-40 ${
+                                  isCurrentOpt ? "bg-white/18 font-semibold text-white" : "text-white/80 hover:bg-white/10"
+                                }`}
+                              >
+                                <span className="min-w-0 truncate">
+                                  {opt.kind === "local"
+                                    ? t("music.sourceLocal")
+                                    : opt.kind === "cloud"
+                                      ? t("music.sourceCloud")
+                                      : opt.pluginName || opt.pluginId}
+                                </span>
+                                <span className="shrink-0 text-[10.5px] text-white/55">
+                                  {opt.qualityLabel || (opt.lossless ? "FLAC" : "")}
+                                </span>
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
+                    )}
+                    {isOnline && meta?.track && !meta.localItemId && (
+                      <button
+                        type="button"
+                        disabled={archiveMut.isPending}
+                        onClick={() => {
+                          setMenuOpen(false);
+                          archiveMut.mutate(
+                            {
+                              kind: "track",
+                              tracks: [meta.track],
+                              title: meta.track.title,
+                              artist: meta.track.artist,
+                            },
+                            {
+                              onSuccess: (res) => {
+                                const msg =
+                                  res.statusMessage === "no_music_library"
+                                    ? t("music.archivedNoLibrary")
+                                    : res.queuedCount > 0
+                                      ? t("music.archivedQueued", { count: res.queuedCount })
+                                      : t("music.archivedAlreadyLocal");
+                                setArchiveNotice(msg);
+                                window.setTimeout(() => setArchiveNotice(null), 4000);
+                              },
+                            },
+                          );
+                        }}
+                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-white/10"
+                      >
+                        <Icon name="downloads" size={14} />
+                        <span>{t("music.archiveToLibrary")}</span>
+                      </button>
+                    )}
                     {isOnline && meta?.track.artistId && (
                       <button
                         type="button"
@@ -934,16 +1052,18 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
               </OverlayScrollArea>
             )}
 
-            {activePane === "comments" && meta && (
+            {activePane === "comments" && (
               <MusicCommentsPane
                 server={server}
-                pluginId={meta.track.pluginId}
-                trackId={meta.track.externalId}
+                pluginId={isOnline ? (meta?.track.pluginId ?? "") : "auto"}
+                trackId={isOnline ? (meta?.track.externalId ?? "") : current.id}
                 initialData={comments.data}
                 initialLoading={comments.isPending}
                 canPostComment={canPostComment}
                 canLikeComment={canLikeComment}
-                onRequireSignIn={() => promptPlatformSignIn(server, meta.track.pluginId)}
+                onRequireSignIn={() => {
+                  if (meta?.track.pluginId) promptPlatformSignIn(server, meta.track.pluginId);
+                }}
               />
             )}
 

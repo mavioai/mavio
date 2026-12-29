@@ -131,7 +131,9 @@ func (e *UserLibraryEntry) Validate() error {
 }
 
 // PlayEvent is an append-only listening record powering 30-day top plays,
-// On Repeat, Year in Review, Taste Groups, and external scrobbling.
+// On Repeat, Year in Review, Taste Groups, cross-source Recently Played, and
+// external scrobbling. Either ItemID (local/cloud item) or ExternalKey
+// (streaming track) must be set.
 type PlayEvent struct {
 	ID             ID
 	UserID         ID
@@ -142,17 +144,64 @@ type PlayEvent struct {
 	DurationPlayed time.Duration
 	TrackDuration  time.Duration
 	Completed      bool
-	Source         string // "library", "flow", "radio", "jam", "subsonic"
+	Source         string // "library", "flow", "radio", "jam", "subsonic", "streaming"
 	Scrobbled      bool
+	// Online/streaming track identity and snapshot metadata (empty for pure local plays).
+	ExternalKey   string
+	PluginID      string
+	PluginName    string
+	ExternalIDKey string
+	ExternalID    string
+	Title         string
+	AlbumName     string
+	CoverURL      string
+	ArtistID      string
+	AlbumExtID    string
 }
 
 // Validate checks PlayEvent invariants.
 func (e *PlayEvent) Validate() error {
-	if e.ID.IsZero() || e.UserID.IsZero() || e.ItemID.IsZero() {
-		return fmt.Errorf("%w: play event requires ID, user ID and item ID", ErrInvalid)
+	if e.ID.IsZero() || e.UserID.IsZero() || (e.ItemID.IsZero() && e.ExternalKey == "") {
+		return fmt.Errorf("%w: play event requires ID, user ID and item ID or external key", ErrInvalid)
 	}
 	if e.DurationPlayed < 0 || e.TrackDuration < 0 {
 		return fmt.Errorf("%w: play event %s has negative duration", ErrInvalid, e.ID)
+	}
+	return nil
+}
+
+// MixedPlaylistEntry represents an ordered entry inside a Mavio playlist that
+// can reference either a local/cloud library ItemID or an online streaming
+// track (or both when matched).
+type MixedPlaylistEntry struct {
+	ID            ID
+	PlaylistID    ID
+	Position      int
+	ItemID        ID
+	PluginID      string
+	PluginName    string
+	ExternalIDKey string
+	ExternalID    string
+	Title         string
+	Artist        string
+	ArtistID      string
+	Album         string
+	AlbumID       string
+	CoverURL      string
+	DurationMs    int64
+	AddedAt       time.Time
+}
+
+// Validate checks MixedPlaylistEntry invariants.
+func (e *MixedPlaylistEntry) Validate() error {
+	if e.ID.IsZero() || e.PlaylistID.IsZero() {
+		return fmt.Errorf("%w: mixed playlist entry requires ID and playlist ID", ErrInvalid)
+	}
+	if e.ItemID.IsZero() && (e.PluginID == "" || e.ExternalID == "") {
+		return fmt.Errorf("%w: mixed playlist entry %s requires item ID or plugin track reference", ErrInvalid, e.ID)
+	}
+	if e.Position < 0 || e.DurationMs < 0 {
+		return fmt.Errorf("%w: mixed playlist entry %s has negative position or duration", ErrInvalid, e.ID)
 	}
 	return nil
 }

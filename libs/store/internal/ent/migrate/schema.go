@@ -1412,6 +1412,46 @@ var (
 			},
 		},
 	}
+	// MusicPlaylistEntriesColumns holds the columns for the "music_playlist_entries" table.
+	MusicPlaylistEntriesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "position", Type: field.TypeInt, Default: 0},
+		{Name: "item_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "plugin_id", Type: field.TypeString, Default: ""},
+		{Name: "plugin_name", Type: field.TypeString, Default: ""},
+		{Name: "external_id_key", Type: field.TypeString, Default: ""},
+		{Name: "external_id", Type: field.TypeString, Default: ""},
+		{Name: "title", Type: field.TypeString, Default: ""},
+		{Name: "artist", Type: field.TypeString, Default: ""},
+		{Name: "artist_id", Type: field.TypeString, Default: ""},
+		{Name: "album", Type: field.TypeString, Default: ""},
+		{Name: "album_id", Type: field.TypeString, Default: ""},
+		{Name: "cover_url", Type: field.TypeString, Default: ""},
+		{Name: "duration_ms", Type: field.TypeInt64, Default: 0},
+		{Name: "added_at", Type: field.TypeTime},
+		{Name: "playlist_id", Type: field.TypeUUID},
+	}
+	// MusicPlaylistEntriesTable holds the schema information for the "music_playlist_entries" table.
+	MusicPlaylistEntriesTable = &schema.Table{
+		Name:       "music_playlist_entries",
+		Columns:    MusicPlaylistEntriesColumns,
+		PrimaryKey: []*schema.Column{MusicPlaylistEntriesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "music_playlist_entries_items_mixed_entries",
+				Columns:    []*schema.Column{MusicPlaylistEntriesColumns[15]},
+				RefColumns: []*schema.Column{ItemsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "mixedplaylistentry_playlist_id_position",
+				Unique:  false,
+				Columns: []*schema.Column{MusicPlaylistEntriesColumns[15], MusicPlaylistEntriesColumns[1]},
+			},
+		},
+	}
 	// MusicTasteProfilesColumns holds the columns for the "music_taste_profiles" table.
 	MusicTasteProfilesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -1543,6 +1583,16 @@ var (
 		{Name: "completed", Type: field.TypeBool, Default: false},
 		{Name: "source", Type: field.TypeString, Default: "library"},
 		{Name: "scrobbled", Type: field.TypeBool, Default: false},
+		{Name: "external_key", Type: field.TypeString, Default: ""},
+		{Name: "plugin_id", Type: field.TypeString, Default: ""},
+		{Name: "plugin_name", Type: field.TypeString, Default: ""},
+		{Name: "external_id_key", Type: field.TypeString, Default: ""},
+		{Name: "external_id", Type: field.TypeString, Default: ""},
+		{Name: "title", Type: field.TypeString, Default: ""},
+		{Name: "album_name", Type: field.TypeString, Default: ""},
+		{Name: "cover_url", Type: field.TypeString, Default: ""},
+		{Name: "artist_id", Type: field.TypeString, Default: ""},
+		{Name: "album_ext_id", Type: field.TypeString, Default: ""},
 		{Name: "user_id", Type: field.TypeUUID},
 	}
 	// PlayEventsTable holds the schema information for the "play_events" table.
@@ -1553,7 +1603,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "play_events_users_play_events",
-				Columns:    []*schema.Column{PlayEventsColumns[10]},
+				Columns:    []*schema.Column{PlayEventsColumns[20]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -1562,12 +1612,12 @@ var (
 			{
 				Name:    "playevent_user_id_played_at",
 				Unique:  false,
-				Columns: []*schema.Column{PlayEventsColumns[10], PlayEventsColumns[4]},
+				Columns: []*schema.Column{PlayEventsColumns[20], PlayEventsColumns[4]},
 			},
 			{
 				Name:    "playevent_user_id_item_id_played_at",
 				Unique:  false,
-				Columns: []*schema.Column{PlayEventsColumns[10], PlayEventsColumns[1], PlayEventsColumns[4]},
+				Columns: []*schema.Column{PlayEventsColumns[20], PlayEventsColumns[1], PlayEventsColumns[4]},
 			},
 		},
 	}
@@ -2393,6 +2443,7 @@ var (
 		MediaSegmentsTable,
 		MediaSourcesTable,
 		MetadataCandidatesTable,
+		MusicPlaylistEntriesTable,
 		MusicTasteProfilesTable,
 		PendingReleasesTable,
 		PeopleTable,
@@ -2568,6 +2619,10 @@ func init() {
 	MetadataCandidatesTable.ForeignKeys[0].RefTable = ItemsTable
 	MetadataCandidatesTable.Annotation = &entsql.Annotation{
 		Table: "metadata_candidates",
+	}
+	MusicPlaylistEntriesTable.ForeignKeys[0].RefTable = ItemsTable
+	MusicPlaylistEntriesTable.Annotation = &entsql.Annotation{
+		Table: "music_playlist_entries",
 	}
 	MusicTasteProfilesTable.ForeignKeys[0].RefTable = UsersTable
 	MusicTasteProfilesTable.Annotation = &entsql.Annotation{

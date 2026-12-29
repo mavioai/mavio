@@ -175,6 +175,7 @@ func (Item) Edges() []ent.Edge {
 		edge.To("subtitle_wanted", SubtitleWanted.Type).Annotations(cascade()).Unique(),
 		edge.To("audio_analysis", AudioAnalysis.Type).Annotations(cascade()).Unique(),
 		edge.To("user_library_entries", UserLibraryEntry.Type).Annotations(cascade()),
+		edge.To("mixed_entries", MixedPlaylistEntry.Type).Annotations(cascade()),
 	}
 }
 

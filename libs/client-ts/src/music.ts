@@ -627,18 +627,20 @@ export function useOnlineUserLibrary(
   });
 }
 
-/** Hot and recent comments for a streaming track. */
+/** Hot and recent comments for a streaming or local/cloud track (pluginId="auto" searches by title+artist). */
 export function useOnlineTrackComments(
   server: ServerEntry | undefined,
   pluginId: string,
   trackId: string,
   enabled = true,
+  title = "",
+  artist = "",
 ) {
   const servers = useServersStore();
   return useQuery({
     queryKey:
       server && pluginId && trackId
-        ? serverKey(server.id, "music", "discover", "comments", pluginId, trackId)
+        ? serverKey(server.id, "music", "discover", "comments", pluginId, trackId, title, artist)
         : ["music", "discover", "comments", "none"],
     queryFn: () =>
       servers.client(MusicDiscoverService, server!).getOnlineTrackComments({
@@ -646,6 +648,8 @@ export function useOnlineTrackComments(
         trackId,
         offset: 0,
         limit: 30,
+        title,
+        artist,
       }),
     enabled: !!server?.token && !!pluginId && !!trackId && enabled,
     staleTime: 5 * 60_000,
@@ -775,4 +779,171 @@ export function useLikeOnlineComment(server: ServerEntry | undefined) {
       }
     },
   });
+}
+
+/** Discovers every available local, cloud, and streaming source version for a track. */
+export function useTrackSources(
+  server: ServerEntry | undefined,
+  params: {
+    itemId?: string;
+    pluginId?: string;
+    externalId?: string;
+    title: string;
+    artist: string;
+    album?: string;
+    durationMs?: number;
+  },
+  enabled = true,
+) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey:
+      server && (params.itemId || params.title)
+        ? serverKey(server.id, "music", "sources", params.itemId ?? "", params.pluginId ?? "", params.externalId ?? "", params.title, params.artist)
+        : ["music", "sources", "none"],
+    queryFn: () =>
+      servers.client(MusicDiscoverService, server!).listTrackSources({
+        itemId: params.itemId ?? "",
+        pluginId: params.pluginId ?? "",
+        externalId: params.externalId ?? "",
+        title: params.title,
+        artist: params.artist,
+        album: params.album ?? "",
+        durationMs: BigInt(Math.max(0, Math.round(params.durationMs ?? 0))),
+      }),
+    enabled: !!server?.token && !!(params.itemId || params.title) && enabled,
+    staleTime: 3 * 60_000,
+    retry: false,
+  });
+}
+
+/** Queues online tracks, albums, or playlists for background archival into the local Music library. */
+export function useArchiveOnlineMusic(server: ServerEntry | undefined) {
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: {
+      kind: "track" | "album" | "playlist";
+      tracks: Array<{
+        pluginId: string;
+        pluginName?: string;
+        externalIdKey: string;
+        externalId: string;
+        title: string;
+        artist?: string;
+        album?: string;
+        coverUrl?: string;
+        durationMs?: bigint;
+      }>;
+      title?: string;
+      artist?: string;
+      libraryId?: string;
+    }) =>
+      servers.client(MusicDiscoverService, server!).archiveOnlineMusic({
+        kind: v.kind,
+        tracks: v.tracks.map((tr) => ({
+          pluginId: tr.pluginId,
+          pluginName: tr.pluginName ?? "",
+          externalIdKey: tr.externalIdKey,
+          externalId: tr.externalId,
+          title: tr.title,
+          artist: tr.artist ?? "",
+          album: tr.album ?? "",
+          coverUrl: tr.coverUrl ?? "",
+          durationMs: tr.durationMs ?? 0n,
+          kind: "track",
+        })),
+        title: v.title ?? "",
+        artist: v.artist ?? "",
+        libraryId: v.libraryId ?? "",
+      }),
+    onSuccess: () => {
+      if (server) {
+        void qc.invalidateQueries({ queryKey: serverKey(server.id, "music", "my-library") });
+      }
+    },
+  });
+}
+
+/** Lists cross-source (local + streaming) entries inside a Mavio playlist. */
+export function useMixedPlaylistEntries(
+  server: ServerEntry | undefined,
+  playlistId: string | undefined,
+  enabled = true,
+) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey:
+      server && playlistId
+        ? serverKey(server.id, "music", "mixed-playlist", playlistId)
+        : ["music", "mixed-playlist", "none"],
+    queryFn: () =>
+      servers.client(MusicLibraryService, server!).listMixedPlaylistEntries({
+        playlistId: playlistId!,
+      }),
+    enabled: !!server?.token && !!playlistId && enabled,
+    staleTime: 60_000,
+    retry: false,
+  });
+}
+
+/** Adds or removes local and streaming entries inside a Mavio cross-source playlist. */
+export function useMixedPlaylistActions(server: ServerEntry | undefined) {
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  const invalidate = (playlistId: string) => {
+    if (!server) return;
+    void qc.invalidateQueries({ queryKey: serverKey(server.id, "music", "mixed-playlist", playlistId) });
+    void qc.invalidateQueries({ queryKey: serverKey(server.id, "playlists") });
+  };
+  const add = useMutation({
+    mutationFn: (v: {
+      playlistId: string;
+      entries: Array<{
+        itemId?: string;
+        onlineTrack?: {
+          pluginId: string;
+          pluginName?: string;
+          externalIdKey: string;
+          externalId: string;
+          title: string;
+          artist?: string;
+          artistId?: string;
+          album?: string;
+          albumId?: string;
+          coverUrl?: string;
+          durationMs?: bigint;
+        };
+      }>;
+    }) =>
+      servers.client(MusicLibraryService, server!).addMixedPlaylistEntries({
+        playlistId: v.playlistId,
+        entries: v.entries.map((e) => ({
+          itemId: e.itemId ?? "",
+          onlineTrack: e.onlineTrack
+            ? {
+                pluginId: e.onlineTrack.pluginId,
+                pluginName: e.onlineTrack.pluginName ?? "",
+                externalIdKey: e.onlineTrack.externalIdKey,
+                externalId: e.onlineTrack.externalId,
+                title: e.onlineTrack.title,
+                artist: e.onlineTrack.artist ?? "",
+                artistId: e.onlineTrack.artistId ?? "",
+                album: e.onlineTrack.album ?? "",
+                albumId: e.onlineTrack.albumId ?? "",
+                coverUrl: e.onlineTrack.coverUrl ?? "",
+                durationMs: e.onlineTrack.durationMs ?? 0n,
+                kind: "track",
+              }
+            : undefined,
+        })),
+      }),
+    onSuccess: (_d, vars) => invalidate(vars.playlistId),
+  });
+  const remove = useMutation({
+    mutationFn: (v: { playlistId: string; entryIds: string[] }) =>
+      servers.client(MusicLibraryService, server!).removeMixedPlaylistEntries(v),
+    onSuccess: (_d, vars) => invalidate(vars.playlistId),
+  });
+  return { add, remove };
 }

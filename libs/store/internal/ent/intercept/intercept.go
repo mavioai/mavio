@@ -43,6 +43,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
 	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/mixedplaylistentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/musictasteprofile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
@@ -1077,6 +1078,33 @@ func (f TraverseMetadataCandidate) Traverse(ctx context.Context, q ent.Query) er
 	return fmt.Errorf("unexpected query type %T. expect *ent.MetadataCandidateQuery", q)
 }
 
+// The MixedPlaylistEntryFunc type is an adapter to allow the use of ordinary function as a Querier.
+type MixedPlaylistEntryFunc func(context.Context, *ent.MixedPlaylistEntryQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f MixedPlaylistEntryFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.MixedPlaylistEntryQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.MixedPlaylistEntryQuery", q)
+}
+
+// The TraverseMixedPlaylistEntry type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseMixedPlaylistEntry func(context.Context, *ent.MixedPlaylistEntryQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseMixedPlaylistEntry) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseMixedPlaylistEntry) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MixedPlaylistEntryQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.MixedPlaylistEntryQuery", q)
+}
+
 // The MusicTasteProfileFunc type is an adapter to allow the use of ordinary function as a Querier.
 type MusicTasteProfileFunc func(context.Context, *ent.MusicTasteProfileQuery) (ent.Value, error)
 
@@ -1960,6 +1988,8 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.MediaSourceQuery, predicate.MediaSource, mediasource.OrderOption]{typ: ent.TypeMediaSource, tq: q}, nil
 	case *ent.MetadataCandidateQuery:
 		return &query[*ent.MetadataCandidateQuery, predicate.MetadataCandidate, metadatacandidate.OrderOption]{typ: ent.TypeMetadataCandidate, tq: q}, nil
+	case *ent.MixedPlaylistEntryQuery:
+		return &query[*ent.MixedPlaylistEntryQuery, predicate.MixedPlaylistEntry, mixedplaylistentry.OrderOption]{typ: ent.TypeMixedPlaylistEntry, tq: q}, nil
 	case *ent.MusicTasteProfileQuery:
 		return &query[*ent.MusicTasteProfileQuery, predicate.MusicTasteProfile, musictasteprofile.OrderOption]{typ: ent.TypeMusicTasteProfile, tq: q}, nil
 	case *ent.PendingReleaseQuery:

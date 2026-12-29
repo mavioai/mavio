@@ -181,7 +181,7 @@ const musicTabs: { to: "/music" | "/music/charts" | "/music/liked" | "/music/lib
   { to: "/music", icon: "discover", label: () => t("music.tabExplore") },
   { to: "/music/charts", icon: "music", label: () => t("music.chartsHeading") },
   { to: "/music/liked", icon: "favorite", label: () => t("music.likedSongs") },
-  { to: "/music/library", icon: "playlists", label: () => t("music.localLibrary") },
+  { to: "/music/library", icon: "playlists", label: () => t("music.myLibrary") },
 ];
 
 /**

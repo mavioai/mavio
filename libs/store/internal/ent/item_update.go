@@ -30,6 +30,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
 	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/mixedplaylistentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/subtitleblocklistentry"
@@ -1941,6 +1942,21 @@ func (_u *ItemUpdate) AddUserLibraryEntries(v ...*UserLibraryEntry) *ItemUpdate 
 	return _u.AddUserLibraryEntryIDs(ids...)
 }
 
+// AddMixedEntryIDs adds the "mixed_entries" edge to the MixedPlaylistEntry entity by IDs.
+func (_u *ItemUpdate) AddMixedEntryIDs(ids ...core.ID) *ItemUpdate {
+	_u.mutation.AddMixedEntryIDs(ids...)
+	return _u
+}
+
+// AddMixedEntries adds the "mixed_entries" edges to the MixedPlaylistEntry entity.
+func (_u *ItemUpdate) AddMixedEntries(v ...*MixedPlaylistEntry) *ItemUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddMixedEntryIDs(ids...)
+}
+
 // Mutation returns the ItemMutation object of the builder.
 func (_u *ItemUpdate) Mutation() *ItemMutation {
 	return _u.mutation
@@ -2517,6 +2533,27 @@ func (_u *ItemUpdate) RemoveUserLibraryEntries(v ...*UserLibraryEntry) *ItemUpda
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveUserLibraryEntryIDs(ids...)
+}
+
+// ClearMixedEntries clears all "mixed_entries" edges to the MixedPlaylistEntry entity.
+func (_u *ItemUpdate) ClearMixedEntries() *ItemUpdate {
+	_u.mutation.ClearMixedEntries()
+	return _u
+}
+
+// RemoveMixedEntryIDs removes the "mixed_entries" edge to MixedPlaylistEntry entities by IDs.
+func (_u *ItemUpdate) RemoveMixedEntryIDs(ids ...core.ID) *ItemUpdate {
+	_u.mutation.RemoveMixedEntryIDs(ids...)
+	return _u
+}
+
+// RemoveMixedEntries removes "mixed_entries" edges to MixedPlaylistEntry entities.
+func (_u *ItemUpdate) RemoveMixedEntries(v ...*MixedPlaylistEntry) *ItemUpdate {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveMixedEntryIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -4318,6 +4355,51 @@ func (_u *ItemUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(userlibraryentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.MixedEntriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.MixedEntriesTable,
+			Columns: []string{item.MixedEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mixedplaylistentry.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedMixedEntriesIDs(); len(nodes) > 0 && !_u.mutation.MixedEntriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.MixedEntriesTable,
+			Columns: []string{item.MixedEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mixedplaylistentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MixedEntriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.MixedEntriesTable,
+			Columns: []string{item.MixedEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mixedplaylistentry.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -6229,6 +6311,21 @@ func (_u *ItemUpdateOne) AddUserLibraryEntries(v ...*UserLibraryEntry) *ItemUpda
 	return _u.AddUserLibraryEntryIDs(ids...)
 }
 
+// AddMixedEntryIDs adds the "mixed_entries" edge to the MixedPlaylistEntry entity by IDs.
+func (_u *ItemUpdateOne) AddMixedEntryIDs(ids ...core.ID) *ItemUpdateOne {
+	_u.mutation.AddMixedEntryIDs(ids...)
+	return _u
+}
+
+// AddMixedEntries adds the "mixed_entries" edges to the MixedPlaylistEntry entity.
+func (_u *ItemUpdateOne) AddMixedEntries(v ...*MixedPlaylistEntry) *ItemUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddMixedEntryIDs(ids...)
+}
+
 // Mutation returns the ItemMutation object of the builder.
 func (_u *ItemUpdateOne) Mutation() *ItemMutation {
 	return _u.mutation
@@ -6805,6 +6902,27 @@ func (_u *ItemUpdateOne) RemoveUserLibraryEntries(v ...*UserLibraryEntry) *ItemU
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveUserLibraryEntryIDs(ids...)
+}
+
+// ClearMixedEntries clears all "mixed_entries" edges to the MixedPlaylistEntry entity.
+func (_u *ItemUpdateOne) ClearMixedEntries() *ItemUpdateOne {
+	_u.mutation.ClearMixedEntries()
+	return _u
+}
+
+// RemoveMixedEntryIDs removes the "mixed_entries" edge to MixedPlaylistEntry entities by IDs.
+func (_u *ItemUpdateOne) RemoveMixedEntryIDs(ids ...core.ID) *ItemUpdateOne {
+	_u.mutation.RemoveMixedEntryIDs(ids...)
+	return _u
+}
+
+// RemoveMixedEntries removes "mixed_entries" edges to MixedPlaylistEntry entities.
+func (_u *ItemUpdateOne) RemoveMixedEntries(v ...*MixedPlaylistEntry) *ItemUpdateOne {
+	ids := make([]core.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveMixedEntryIDs(ids...)
 }
 
 // Where appends a list predicates to the ItemUpdate builder.
@@ -8636,6 +8754,51 @@ func (_u *ItemUpdateOne) sqlSave(ctx context.Context) (_node *Item, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(userlibraryentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.MixedEntriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.MixedEntriesTable,
+			Columns: []string{item.MixedEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mixedplaylistentry.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedMixedEntriesIDs(); len(nodes) > 0 && !_u.mutation.MixedEntriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.MixedEntriesTable,
+			Columns: []string{item.MixedEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mixedplaylistentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MixedEntriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   item.MixedEntriesTable,
+			Columns: []string{item.MixedEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mixedplaylistentry.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

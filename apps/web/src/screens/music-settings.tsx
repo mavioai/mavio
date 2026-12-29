@@ -35,7 +35,7 @@ import { Select } from "../controls/select.tsx";
 import { input } from "../controls/styles.ts";
 import { t } from "../i18n.ts";
 import { EQ_BANDS, EQ_PRESETS } from "../music/audio-engine.ts";
-import { type AudioQuality, type LyricsSize, setMusicPrefs, usePrefs } from "../prefs.ts";
+import { type AudioQuality, type LyricsSize, type MusicSourcePriority, setMusicPrefs, usePrefs } from "../prefs.ts";
 import type { SettingsSearch } from "../search-params.ts";
 import { Button, Group, Row } from "../ui.tsx";
 import { BackLink, Page, PageLink } from "./admin/common.tsx";
@@ -201,6 +201,32 @@ function MusicOverview({ server, admin }: { server: ServerEntry; admin: boolean 
             on={mp.autoplayRadio}
             label={t("musicSettings.autoplayRadio")}
             onChange={(autoplayRadio) => setMusicPrefs({ autoplayRadio })}
+          />
+        </Row>
+        <Row label={t("musicSettings.sourcePriority")} detail={t("musicSettings.sourcePriorityDetail")}>
+          <Select
+            label={t("musicSettings.sourcePriority")}
+            value={mp.sourcePriority}
+            options={[
+              { value: "local_first", label: t("musicSettings.priorityLocalFirst") },
+              { value: "quality_first", label: t("musicSettings.priorityQualityFirst") },
+              { value: "streaming_first", label: t("musicSettings.priorityStreamingFirst") },
+            ]}
+            onChange={(v) => setMusicPrefs({ sourcePriority: v as MusicSourcePriority })}
+          />
+        </Row>
+        <Row label={t("musicSettings.crossPlatformRescue")} detail={t("musicSettings.crossPlatformRescueDetail")}>
+          <Switch
+            on={mp.crossPlatformRescue}
+            label={t("musicSettings.crossPlatformRescue")}
+            onChange={(crossPlatformRescue) => setMusicPrefs({ crossPlatformRescue })}
+          />
+        </Row>
+        <Row label={t("musicSettings.autoArchiveLiked")} detail={t("musicSettings.autoArchiveLikedDetail")}>
+          <Switch
+            on={mp.autoArchiveLiked}
+            label={t("musicSettings.autoArchiveLiked")}
+            onChange={(autoArchiveLiked) => setMusicPrefs({ autoArchiveLiked })}
           />
         </Row>
       </Group>

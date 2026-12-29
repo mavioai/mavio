@@ -6102,4 +6102,64 @@
     <string name="music_play_mode_one">Repeat One</string>
     <!-- Playback mode that plays tracks in random order. -->
     <string name="music_play_mode_shuffle">Shuffle</string>
+    <!-- Unified Music Library navigation label. -->
+    <string name="music_my_library">My Library</string>
+    <!-- Sidebar group heading for Mavio cross-source, smart, and Flow playlists. -->
+    <string name="music_mavio_playlists">Mavio Playlists</string>
+    <!-- Action to create a Mavio cross-source playlist. -->
+    <string name="music_create_mavio_playlist">New Mavio Playlist</string>
+    <!-- Action to add any local or streaming track to a Mavio playlist. -->
+    <string name="music_add_to_mavio_playlist">Add to Mavio Playlist</string>
+    <!-- Action to queue an online track, album, or playlist for local lossless archival. -->
+    <string name="music_archive_to_library">Archive to Library</string>
+    <!-- Feedback toast after queueing online music for archival. -->
+    <string name="music_archived_queued">Queued %s for local archival</string>
+    <!-- Feedback message when every selected track is already stored locally. -->
+    <string name="music_archived_already_local">Already in local library</string>
+    <!-- Guidance when archiving without a local Music library. -->
+    <string name="music_archived_no_library">Add a Music library in Settings first</string>
+    <!-- Heading for switching between local, cloud, and streaming versions of a track. -->
+    <string name="music_sources_title">Versions &amp; Sources</string>
+    <!-- Loading state while discovering alternate track sources. -->
+    <string name="music_sources_loading">Finding playable sources…</string>
+    <!-- Empty state when no alternate playable versions exist. -->
+    <string name="music_sources_empty">No alternate sources found</string>
+    <!-- Badge label for a local disk audio source. -->
+    <string name="music_source_local">Local</string>
+    <!-- Badge label for an rclone cloud audio source. -->
+    <string name="music_source_cloud">Cloud</string>
+    <!-- Subtle badge shown when an unavailable track was automatically played via another platform. -->
+    <string name="music_rescued_by">Rescued via %s</string>
+    <!-- My Library tab showing saved/owned songs. -->
+    <string name="music_tab_songs">Songs</string>
+    <!-- My Library tab showing full albums. -->
+    <string name="music_tab_albums">Albums</string>
+    <!-- My Library tab showing artists. -->
+    <string name="music_tab_artists">Artists</string>
+    <!-- Filter pill showing both local/cloud and streaming items. -->
+    <string name="music_source_scope_all">All Sources</string>
+    <!-- Filter pill showing local and rclone cloud items. -->
+    <string name="music_source_scope_local">Local &amp; Cloud</string>
+    <!-- Filter pill showing saved streaming items. -->
+    <string name="music_source_scope_streaming">Saved Streaming</string>
+    <!-- Subtitle for a Mavio cross-source playlist. -->
+    <string name="music_mixed_playlist_hint">Mix local lossless files, cloud tracks, and streaming songs in one playlist.</string>
+    <!-- Setting controlling local vs streaming source routing preference. -->
+    <string name="music_settings_source_priority">Source Priority</string>
+    <!-- Helper description for source priority. -->
+    <string name="music_settings_source_priority_detail">Choose how Mavio selects between local lossless files and streaming platforms when multiple sources exist.</string>
+    <!-- Prefer local/cloud files whenever matched. -->
+    <string name="music_settings_priority_local_first">Local &amp; Cloud First</string>
+    <!-- Prefer local lossless files, otherwise pick highest-quality streaming. -->
+    <string name="music_settings_priority_quality_first">Lossless Quality First</string>
+    <!-- Prefer streaming platform playback unless unavailable. -->
+    <string name="music_settings_priority_streaming_first">Streaming First</string>
+    <!-- Toggle for cross-platform fallback when a track is unavailable. -->
+    <string name="music_settings_cross_platform_rescue">Auto-Rescue Unavailable Tracks</string>
+    <!-- Helper description for auto-rescue. -->
+    <string name="music_settings_cross_platform_rescue_detail">Automatically play a matching version from local storage or another enabled platform when a track is unavailable.</string>
+    <!-- Toggle for automatically queueing liked streaming tracks for local archival. -->
+    <string name="music_settings_auto_archive_liked">Auto-Archive Liked Songs</string>
+    <!-- Helper description for auto-archive liked songs. -->
+    <string name="music_settings_auto_archive_liked_detail">Automatically queue newly liked streaming songs for background archival into your local Music library.</string>
 </resources>

@@ -429,6 +429,18 @@ func (f MetadataCandidateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MetadataCandidateMutation", m)
 }
 
+// The MixedPlaylistEntryFunc type is an adapter to allow the use of ordinary
+// function as MixedPlaylistEntry mutator.
+type MixedPlaylistEntryFunc func(context.Context, *ent.MixedPlaylistEntryMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MixedPlaylistEntryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MixedPlaylistEntryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MixedPlaylistEntryMutation", m)
+}
+
 // The MusicTasteProfileFunc type is an adapter to allow the use of ordinary
 // function as MusicTasteProfile mutator.
 type MusicTasteProfileFunc func(context.Context, *ent.MusicTasteProfileMutation) (ent.Value, error)

@@ -111,6 +111,9 @@ type MediaSource func(*sql.Selector)
 // MetadataCandidate is the predicate function for metadatacandidate builders.
 type MetadataCandidate func(*sql.Selector)
 
+// MixedPlaylistEntry is the predicate function for mixedplaylistentry builders.
+type MixedPlaylistEntry func(*sql.Selector)
+
 // MusicTasteProfile is the predicate function for musictasteprofile builders.
 type MusicTasteProfile func(*sql.Selector)
 

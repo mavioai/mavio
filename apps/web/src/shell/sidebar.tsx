@@ -13,9 +13,13 @@ import {
   useMusicDiscovery,
   useOnlineMusicHome,
   useOnlineUserLibrary,
+  usePlaylists,
+  useServersStore,
 } from "@mavio/client-ts";
 import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
+import { PlaylistService } from "@mavio/proto/mavio/library/v1/playlist_pb";
 import type { OnlineMusicPlaylist } from "@mavio/proto/mavio/music/v1/music_pb";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
@@ -226,12 +230,19 @@ function MusicSidebarBody({
 }) {
   const navigate = useNavigate();
   const player = useMusicPlayer();
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  const [mavioOpen, setMavioOpen] = useState(true);
   const [mineOpen, setMineOpen] = useState(true);
   const [savedOpen, setSavedOpen] = useState(true);
   const [creating, setCreating] = useState(false);
+  const [creatingMavio, setCreatingMavio] = useState(false);
   const [newName, setNewName] = useState("");
+  const [mavioName, setMavioName] = useState("");
+  const [mavioBusy, setMavioBusy] = useState(false);
   const [targetPlugin, setTargetPlugin] = useState("");
   const homeQuery = useOnlineMusicHome(musicServer, "", discoverLanguage, !rail && !!musicServer);
+  const mavioPlaylists = usePlaylists(!rail ? musicServer : undefined);
   const manageablePlatforms = (homeQuery.data?.platforms ?? []).filter((p) => p.supportsManagePlaylists);
   const managePlaylist = useManageOnlinePlaylist(musicServer);
   const chosenPlugin = targetPlugin || manageablePlatforms[0]?.pluginId || "";
@@ -251,7 +262,54 @@ function MusicSidebarBody({
       <NavItem rail={rail} to="/music" icon="discover" label={t("music.tabExplore")} exact link={link} />
       <NavItem rail={rail} to="/music/charts" icon="music" label={t("music.chartsHeading")} link={link} />
       <NavItem rail={rail} to="/music/liked" icon="favorite" label={t("music.likedSongs")} link={link} />
-      <NavItem rail={rail} to="/music/library" icon="playlists" label={t("music.localLibrary")} link={link} />
+      <NavItem rail={rail} to="/music/library" icon="playlists" label={t("music.myLibrary")} link={link} />
+
+      {!rail && musicServer && (
+        <div className="mt-3 flex flex-col gap-0.5">
+          <div className="flex items-center gap-0.5 px-1">
+            <button
+              type="button"
+              aria-expanded={mavioOpen}
+              onClick={() => setMavioOpen((v) => !v)}
+              className="flex h-[26px] min-w-0 flex-1 items-center justify-between gap-1.5 rounded-[6px] px-1.5 text-left type-caption font-semibold text-text-tertiary transition-colors hover:bg-fill hover:text-text-secondary"
+            >
+              <span className="truncate">{t("music.mavioPlaylists")}</span>
+              <Icon
+                name="expand"
+                size={13}
+                className={`shrink-0 transition-transform duration-150 ${mavioOpen ? "" : "-rotate-90"}`}
+              />
+            </button>
+            <Tip label={t("music.createMavioPlaylist")} side="right">
+              <button
+                type="button"
+                onClick={() => {
+                  setMavioName("");
+                  setCreatingMavio(true);
+                }}
+                aria-label={t("music.createMavioPlaylist")}
+                className="flex size-[26px] shrink-0 items-center justify-center rounded-[6px] text-text-tertiary transition-colors hover:bg-fill hover:text-on-background"
+              >
+                <Icon name="add" size={14} />
+              </button>
+            </Tip>
+          </div>
+          {mavioOpen &&
+            (mavioPlaylists.data ?? []).slice(0, 14).map((pl) => (
+              <Link
+                key={pl.id}
+                to="/music/mavio-playlist/$playlistId"
+                params={{ playlistId: pl.id }}
+                className="flex min-h-8 items-center gap-2 rounded-[9px] px-2 type-footnote text-on-background hover:bg-fill data-[status=active]:bg-fill-selected data-[status=active]:font-semibold"
+              >
+                <span className="flex size-6 shrink-0 items-center justify-center rounded bg-accent/15 text-accent-text">
+                  <Icon name="playlists" size={13} />
+                </span>
+                <span className="min-w-0 flex-1 truncate">{pl.name}</span>
+              </Link>
+            ))}
+        </div>
+      )}
 
       {!rail && (myPlaylists.length > 0 || manageablePlatforms.length > 0) && (
         <div className="mt-3 flex flex-col gap-0.5">
@@ -330,6 +388,51 @@ function MusicSidebarBody({
           </Link>
         </Tip>
       </div>
+
+      {creatingMavio && musicServer && (
+        <Sheet title={t("music.createMavioPlaylist")} onClose={() => setCreatingMavio(false)}>
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const name = mavioName.trim();
+              if (!name || mavioBusy) return;
+              setMavioBusy(true);
+              try {
+                const res = await servers.client(PlaylistService, musicServer).createPlaylist({ name });
+                void qc.invalidateQueries({ queryKey: ["server", musicServer.id, "playlists"] });
+                setCreatingMavio(false);
+                if (res.playlist?.id) {
+                  void navigate({
+                    to: "/music/mavio-playlist/$playlistId",
+                    params: { playlistId: res.playlist.id },
+                  });
+                }
+              } finally {
+                setMavioBusy(false);
+              }
+            }}
+          >
+            <p className="type-footnote text-text-secondary">{t("music.mixedPlaylistHint")}</p>
+            <input
+              type="text"
+              value={mavioName}
+              onChange={(e) => setMavioName(e.target.value)}
+              placeholder={t("music.playlistNamePlaceholder")}
+              className={input}
+              autoFocus
+            />
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setCreatingMavio(false)}>
+                {t("action.cancel")}
+              </Button>
+              <Button type="submit" disabled={!mavioName.trim() || mavioBusy}>
+                {t("music.createMavioPlaylist")}
+              </Button>
+            </div>
+          </form>
+        </Sheet>
+      )}
 
       {creating && musicServer && (
         <Sheet title={t("music.createPlaylist")} onClose={() => setCreating(false)}>

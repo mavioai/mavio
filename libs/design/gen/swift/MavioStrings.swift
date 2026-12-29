@@ -9889,6 +9889,100 @@ public enum MavioStrings {
     /// Playback mode that plays tracks in random order.
     public static var musicPlayModeShuffle: String { NSLocalizedString("music.playModeShuffle", bundle: .module, comment: "") }
 
+    /// Unified Music Library navigation label.
+    public static var musicMyLibrary: String { NSLocalizedString("music.myLibrary", bundle: .module, comment: "") }
+
+    /// Sidebar group heading for Mavio cross-source, smart, and Flow playlists.
+    public static var musicMavioPlaylists: String { NSLocalizedString("music.mavioPlaylists", bundle: .module, comment: "") }
+
+    /// Action to create a Mavio cross-source playlist.
+    public static var musicCreateMavioPlaylist: String { NSLocalizedString("music.createMavioPlaylist", bundle: .module, comment: "") }
+
+    /// Action to add any local or streaming track to a Mavio playlist.
+    public static var musicAddToMavioPlaylist: String { NSLocalizedString("music.addToMavioPlaylist", bundle: .module, comment: "") }
+
+    /// Action to queue an online track, album, or playlist for local lossless archival.
+    public static var musicArchiveToLibrary: String { NSLocalizedString("music.archiveToLibrary", bundle: .module, comment: "") }
+
+    /// Feedback toast after queueing online music for archival.
+    public static func musicArchivedQueued(count: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("music.archivedQueued", bundle: .module, comment: ""), count)
+    }
+
+    /// Feedback message when every selected track is already stored locally.
+    public static var musicArchivedAlreadyLocal: String { NSLocalizedString("music.archivedAlreadyLocal", bundle: .module, comment: "") }
+
+    /// Guidance when archiving without a local Music library.
+    public static var musicArchivedNoLibrary: String { NSLocalizedString("music.archivedNoLibrary", bundle: .module, comment: "") }
+
+    /// Heading for switching between local, cloud, and streaming versions of a track.
+    public static var musicSourcesTitle: String { NSLocalizedString("music.sourcesTitle", bundle: .module, comment: "") }
+
+    /// Loading state while discovering alternate track sources.
+    public static var musicSourcesLoading: String { NSLocalizedString("music.sourcesLoading", bundle: .module, comment: "") }
+
+    /// Empty state when no alternate playable versions exist.
+    public static var musicSourcesEmpty: String { NSLocalizedString("music.sourcesEmpty", bundle: .module, comment: "") }
+
+    /// Badge label for a local disk audio source.
+    public static var musicSourceLocal: String { NSLocalizedString("music.sourceLocal", bundle: .module, comment: "") }
+
+    /// Badge label for an rclone cloud audio source.
+    public static var musicSourceCloud: String { NSLocalizedString("music.sourceCloud", bundle: .module, comment: "") }
+
+    /// Subtle badge shown when an unavailable track was automatically played via another platform.
+    public static func musicRescuedBy(platform: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("music.rescuedBy", bundle: .module, comment: ""), platform)
+    }
+
+    /// My Library tab showing saved/owned songs.
+    public static var musicTabSongs: String { NSLocalizedString("music.tabSongs", bundle: .module, comment: "") }
+
+    /// My Library tab showing full albums.
+    public static var musicTabAlbums: String { NSLocalizedString("music.tabAlbums", bundle: .module, comment: "") }
+
+    /// My Library tab showing artists.
+    public static var musicTabArtists: String { NSLocalizedString("music.tabArtists", bundle: .module, comment: "") }
+
+    /// Filter pill showing both local/cloud and streaming items.
+    public static var musicSourceScopeAll: String { NSLocalizedString("music.sourceScopeAll", bundle: .module, comment: "") }
+
+    /// Filter pill showing local and rclone cloud items.
+    public static var musicSourceScopeLocal: String { NSLocalizedString("music.sourceScopeLocal", bundle: .module, comment: "") }
+
+    /// Filter pill showing saved streaming items.
+    public static var musicSourceScopeStreaming: String { NSLocalizedString("music.sourceScopeStreaming", bundle: .module, comment: "") }
+
+    /// Subtitle for a Mavio cross-source playlist.
+    public static var musicMixedPlaylistHint: String { NSLocalizedString("music.mixedPlaylistHint", bundle: .module, comment: "") }
+
+    /// Setting controlling local vs streaming source routing preference.
+    public static var musicSettingsSourcePriority: String { NSLocalizedString("musicSettings.sourcePriority", bundle: .module, comment: "") }
+
+    /// Helper description for source priority.
+    public static var musicSettingsSourcePriorityDetail: String { NSLocalizedString("musicSettings.sourcePriorityDetail", bundle: .module, comment: "") }
+
+    /// Prefer local/cloud files whenever matched.
+    public static var musicSettingsPriorityLocalFirst: String { NSLocalizedString("musicSettings.priorityLocalFirst", bundle: .module, comment: "") }
+
+    /// Prefer local lossless files, otherwise pick highest-quality streaming.
+    public static var musicSettingsPriorityQualityFirst: String { NSLocalizedString("musicSettings.priorityQualityFirst", bundle: .module, comment: "") }
+
+    /// Prefer streaming platform playback unless unavailable.
+    public static var musicSettingsPriorityStreamingFirst: String { NSLocalizedString("musicSettings.priorityStreamingFirst", bundle: .module, comment: "") }
+
+    /// Toggle for cross-platform fallback when a track is unavailable.
+    public static var musicSettingsCrossPlatformRescue: String { NSLocalizedString("musicSettings.crossPlatformRescue", bundle: .module, comment: "") }
+
+    /// Helper description for auto-rescue.
+    public static var musicSettingsCrossPlatformRescueDetail: String { NSLocalizedString("musicSettings.crossPlatformRescueDetail", bundle: .module, comment: "") }
+
+    /// Toggle for automatically queueing liked streaming tracks for local archival.
+    public static var musicSettingsAutoArchiveLiked: String { NSLocalizedString("musicSettings.autoArchiveLiked", bundle: .module, comment: "") }
+
+    /// Helper description for auto-archive liked songs.
+    public static var musicSettingsAutoArchiveLikedDetail: String { NSLocalizedString("musicSettings.autoArchiveLikedDetail", bundle: .module, comment: "") }
+
     /// The string the server names by key, of the keyed namespaces (activityTitle, taskName, taskDescription,
     /// jobKind), with its arguments by name; nil when there is no such string or an argument is missing.
     public static func keyed(_ key: String, _ args: [String: String]) -> String? {

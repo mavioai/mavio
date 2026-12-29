@@ -1,4 +1,4 @@
-h1:i/Z0GY7g7mWa5J+blbXS1L13thxQ3zUaSMIvG/N9Y98=
+h1:BwNlwaH57ahAkgX0ZF3mZgZvfARTNeA4z20v0E8+hcQ=
 20261015150610_init.sql h1:ZWckeu33J1aJsQOafEqBX7TX3Ngsic31TvlpvQy+nGs=
 20261016082144_user_home_layout.sql h1:OJEgL6GKDl6o4bqHhEU+QkRt9sCXuySNuapFoIcsuZs=
 20261017070834_plugin_containers.sql h1:mCf1B0BzKqtmcGIxbxtemIJqbX/mkqLdInLDzLC47IM=
@@ -23,3 +23,4 @@ h1:i/Z0GY7g7mWa5J+blbXS1L13thxQ3zUaSMIvG/N9Y98=
 20261211151243_secondary_subtitle.sql h1:ETPEIiYW38ZR5ghIpIrU+DGlmGXPJdj/+ReCDR3zQgo=
 20261225143501_music.sql h1:DfiTwF4nh+otJfKuHb7APAGEP+7kxJjXZSGyiRfD9og=
 20261226131255_plugin_account_credentials.sql h1:jMqPMbLICo0neP493dOZmFhPP/5kR/lX8D4noAJHfY8=
+20261229080112_music_hybrid.sql h1:ZRetOm2y5yfSlOGllWBjMM0Sq4PQluo6oBxwqcXugk4=

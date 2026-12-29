@@ -1,7 +1,6 @@
 // Integrated Music Workspace (docs/music.md §7.2):
-// For You (stats, On Repeat, Sound Groups, Flows), Library (My Library vs Whole Server,
-// high-density track table), Playlists & Flows (Smart Playlists + .nsp import + Flows),
-// and Bridge Two Songs & Find Similar By Ear.
+// Entity-first My Library (Songs, Albums, Artists, Playlists & Flows, For You,
+// and Sonic Discovery) with unified source scope (All / Local & Cloud / Streaming).
 import { create } from "@bufbuild/protobuf";
 import { durationMs } from "@bufbuild/protobuf/wkt";
 import {
@@ -9,6 +8,7 @@ import {
   errorMessage,
   formatTrackTime,
   type ServerEntry,
+  sizedMusicCover,
   useBridgeTwoSongs,
   useFindSimilarByEar,
   useFlowActions,
@@ -20,6 +20,7 @@ import {
   useMusicStats,
   useMusicStatsActions,
   useMyMusicLibrary,
+  useOnlineUserLibrary,
   usePlaylists,
   useServersStore,
   useSmartPlaylistActions,
@@ -33,13 +34,15 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
+import { input } from "../controls/styles.ts";
 import { discoverLanguage, t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { useMusicPlayer } from "../music/music-context.tsx";
 import { Artwork, Button, Group, ItemCard, Loading, minutesText, Row, StatusView } from "../ui.tsx";
-import { input } from "../controls/styles.ts";
+import { AlbumCard, LocalMusicTrackList, MusicTrackTable, PlaylistCard } from "./music-pages.tsx";
 
-type MusicTab = "forYou" | "library" | "playlists" | "sonic";
+type MusicTab = "songs" | "albums" | "artists" | "playlists" | "forYou" | "sonic";
+type SourceScope = "all" | "local" | "streaming";
 
 export function MusicScreen() {
   const allLibraries = useLibraries();
@@ -67,7 +70,8 @@ export function MusicScreen() {
   const [selectedServerId, setSelectedServerId] = useState<string>("");
   const activeEntry = musicServers.find((m) => m.server.id === selectedServerId) ?? musicServers[0];
   const hasLocalLibrary = (activeEntry?.libraryIds.length ?? 0) > 0;
-  const [tab, setTab] = useState<MusicTab>("forYou");
+  const [tab, setTab] = useState<MusicTab>("songs");
+  const [sourceScope, setSourceScope] = useState<SourceScope>("all");
 
   const activeServer = activeEntry?.server;
   const libraryIds = activeEntry?.libraryIds ?? [];
@@ -79,22 +83,26 @@ export function MusicScreen() {
 
   if (musicServers.length === 0) {
     if (onlineMusic.pending) return <Loading />;
-    return <StatusView icon="music" title={t("music.localLibrary")} message={t("state.empty")} />;
+    return <StatusView icon="music" title={t("music.myLibrary")} message={t("state.empty")} />;
   }
 
   const server = activeServer!;
 
   const tabs: { id: MusicTab; label: string }[] = [
-    { id: "forYou", label: t("music.tabForYou") },
-    { id: "library", label: t("music.tabLibrary") },
+    { id: "songs", label: t("music.tabSongs") },
+    { id: "albums", label: t("music.tabAlbums") },
+    { id: "artists", label: t("music.tabArtists") },
     { id: "playlists", label: t("music.tabPlaylists") },
+    { id: "forYou", label: t("music.tabForYou") },
     { id: "sonic", label: t("music.tabSonic") },
   ];
+
+  const showScopeBar = tab === "songs" || tab === "albums" || tab === "artists" || tab === "playlists";
 
   return (
     <div className="flex flex-col gap-6 px-margin pt-6 pb-32 [main:has([data-back-row])_&]:pt-0">
       <header className="flex flex-wrap items-center gap-4">
-        <h1 className="type-title1">{t("music.localLibrary")}</h1>
+        <h1 className="type-title1">{t("music.myLibrary")}</h1>
         <div role="tablist" className="flex flex-wrap rounded-[9px] bg-fill p-0.5">
           {tabs.map((item) => (
             <button
@@ -145,14 +153,47 @@ export function MusicScreen() {
         </div>
       </header>
 
-      {tab === "forYou" && (hasLocalLibrary ? <ForYouTab server={server} /> : <NoLocalMusicLibraryCard server={server} />)}
-      {tab === "library" && (hasLocalLibrary ? <LibraryTab server={server} libraryIds={libraryIds} /> : <NoLocalMusicLibraryCard server={server} />)}
-      {tab === "playlists" &&
-        (hasLocalLibrary ? (
-          <PlaylistsAndFlowsTab server={server} defaultLibraryId={libraryIds[0] ?? ""} />
-        ) : (
-          <NoLocalMusicLibraryCard server={server} />
-        ))}
+      {showScopeBar && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(
+            [
+              { id: "all", label: t("music.sourceScopeAll") },
+              { id: "local", label: t("music.sourceScopeLocal") },
+              { id: "streaming", label: t("music.sourceScopeStreaming") },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setSourceScope(opt.id)}
+              className={`rounded-full px-3.5 py-1.5 type-footnote font-semibold transition-colors ${
+                sourceScope === opt.id ? "bg-accent text-on-accent" : "bg-fill text-text-secondary hover:text-on-background"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {(tab === "songs" || tab === "albums" || tab === "artists") && (
+        <UnifiedEntityLibraryTab
+          server={server}
+          libraryIds={libraryIds}
+          hasLocalLibrary={hasLocalLibrary}
+          entity={tab}
+          sourceScope={sourceScope}
+        />
+      )}
+      {tab === "playlists" && (
+        <PlaylistsAndFlowsTab
+          server={server}
+          defaultLibraryId={libraryIds[0] ?? ""}
+          hasLocalLibrary={hasLocalLibrary}
+          sourceScope={sourceScope}
+        />
+      )}
+      {tab === "forYou" && <ForYouTab server={server} hasLocalLibrary={hasLocalLibrary} />}
       {tab === "sonic" && (hasLocalLibrary ? <SonicTab server={server} libraryIds={libraryIds} /> : <NoLocalMusicLibraryCard server={server} />)}
     </div>
   );
@@ -179,7 +220,7 @@ function NoLocalMusicLibraryCard({ server }: { server: ServerEntry }) {
   );
 }
 
-/** Shared query fetching tracks in a server's music libraries. */
+/** Shared query fetching tracks/albums/artists in a server's music libraries. */
 function useServerMusicItems(server: ServerEntry, libraryIds: string[], kind: ItemKind, limit = 500) {
   const servers = useServersStore();
   return useQuery({
@@ -193,11 +234,12 @@ function useServerMusicItems(server: ServerEntry, libraryIds: string[], kind: It
           sort: [{ field: SortField.NAME }],
         })
       ).items,
+    enabled: libraryIds.length > 0,
     staleTime: 60_000,
   });
 }
 
-function ForYouTab({ server }: { server: ServerEntry }) {
+function ForYouTab({ server, hasLocalLibrary }: { server: ServerEntry; hasLocalLibrary: boolean }) {
   const stats = useMusicStats(server, 30, 12);
   const taste = useTasteProfile(server);
   const flows = useFlows(server);
@@ -208,6 +250,7 @@ function ForYouTab({ server }: { server: ServerEntry }) {
   if (stats.isPending && taste.isPending) return <Loading />;
 
   const listenMins = stats.data?.totalListeningTime ? Math.round(durationMs(stats.data.totalListeningTime) / 60_000) : 0;
+  const recentUnified = (stats.data?.recentUnifiedPlays ?? []).filter((r) => !!r.item || !!r.onlineTrack);
 
   return (
     <div className="flex flex-col gap-8">
@@ -358,27 +401,39 @@ function ForYouTab({ server }: { server: ServerEntry }) {
 
         <section className="flex flex-col gap-2">
           <h2 className="type-title3">{t("music.recentlyPlayed")}</h2>
-          {(stats.data?.recentPlays.length ?? 0) === 0 ? (
+          {recentUnified.length === 0 ? (
             <p className="type-callout text-text-secondary">{t("state.empty")}</p>
           ) : (
             <div className="rounded-xl bg-surface p-2">
-              {stats.data!.recentPlays.map((r, i) => {
-                const tr = r.item;
-                if (!tr) return null;
+              {recentUnified.map((r, i) => {
+                const local = r.item;
+                const online = r.onlineTrack;
+                const title = local?.name || online?.title || "";
+                const artist = local
+                  ? (local.artists.length ? local.artists : local.albumArtists).join(", ")
+                  : online?.artist || "";
+                const badge = local ? t("music.localLossless") : online?.pluginName || "";
                 return (
                   <button
-                    key={`${tr.id}-${i}`}
+                    key={`${local?.id ?? online?.externalId ?? i}-${i}`}
                     type="button"
-                    onClick={() => player.playTracks(server, [tr], 0)}
+                    onClick={() =>
+                      player.playMixedTracks(
+                        server,
+                        recentUnified.map((x) => ({ item: x.item, onlineTrack: x.onlineTrack })),
+                        i,
+                      )
+                    }
                     className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-fill"
                   >
                     <Icon name="play" size={14} className="shrink-0 text-text-tertiary" />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate type-callout font-medium">{tr.name}</div>
-                      <div className="truncate type-caption text-text-secondary">
-                        {(tr.artists.length ? tr.artists : tr.albumArtists).join(", ")}
-                      </div>
+                      <div className="truncate type-callout font-medium">{title}</div>
+                      <div className="truncate type-caption text-text-secondary">{artist}</div>
                     </div>
+                    {badge && (
+                      <span className="shrink-0 rounded-full bg-fill px-2 py-0.5 text-[10px] text-text-secondary">{badge}</span>
+                    )}
                   </button>
                 );
               })}
@@ -386,24 +441,40 @@ function ForYouTab({ server }: { server: ServerEntry }) {
           )}
         </section>
       </div>
+
+      {!hasLocalLibrary && <NoLocalMusicLibraryCard server={server} />}
     </div>
   );
 }
 
-function LibraryTab({ server, libraryIds }: { server: ServerEntry; libraryIds: string[] }) {
-  const [sub, setSub] = useState<"tracks" | "albums" | "artists">("tracks");
+function UnifiedEntityLibraryTab({
+  server,
+  libraryIds,
+  hasLocalLibrary,
+  entity,
+  sourceScope,
+}: {
+  server: ServerEntry;
+  libraryIds: string[];
+  hasLocalLibrary: boolean;
+  entity: "songs" | "albums" | "artists";
+  sourceScope: SourceScope;
+}) {
   const [filterText, setFilterText] = useState("");
   const myLib = useMyMusicLibrary(server, ItemKind.UNSPECIFIED, 500, 0);
   const libActions = useMusicLibraryActions(server);
+  const userLib = useOnlineUserLibrary(server, "", discoverLanguage, !!server);
   const player = useMusicPlayer();
 
   const scope = myLib.data?.scope ?? MusicLibraryScope.SERVER;
-  const personalIds = useMemo(() => new Set((myLib.data?.entries ?? []).map((e) => e.itemId)), [myLib.data]);
-
-  const kind = sub === "tracks" ? ItemKind.TRACK : sub === "albums" ? ItemKind.MUSIC_ALBUM : ItemKind.MUSIC_ARTIST;
+  const kind = entity === "songs" ? ItemKind.TRACK : entity === "albums" ? ItemKind.MUSIC_ALBUM : ItemKind.MUSIC_ARTIST;
   const serverItems = useServerMusicItems(server, libraryIds, kind, 500);
 
-  const items = useMemo(() => {
+  const showLocal = sourceScope === "all" || sourceScope === "local";
+  const showStreaming = sourceScope === "all" || sourceScope === "streaming";
+
+  const localItems = useMemo(() => {
+    if (!hasLocalLibrary || !showLocal) return [];
     const base =
       scope === MusicLibraryScope.PERSONAL
         ? (myLib.data?.entries ?? []).map((e) => e.item).filter((x): x is Item => !!x && x.kind === kind)
@@ -416,48 +487,89 @@ function LibraryTab({ server, libraryIds }: { server: ServerEntry; libraryIds: s
         i.albumName.toLowerCase().includes(q) ||
         i.artists.some((a) => a.toLowerCase().includes(q)),
     );
-  }, [filterText, kind, myLib.data, scope, serverItems.data]);
+  }, [filterText, hasLocalLibrary, kind, myLib.data, scope, serverItems.data, showLocal]);
+
+  const onlineTracks = useMemo(() => {
+    if (!showStreaming) return [];
+    const base = userLib.data?.likedTracks ?? [];
+    const q = filterText.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter(
+      (tr) =>
+        tr.title.toLowerCase().includes(q) ||
+        tr.artist.toLowerCase().includes(q) ||
+        tr.album.toLowerCase().includes(q),
+    );
+  }, [filterText, showStreaming, userLib.data?.likedTracks]);
+
+  const onlineAlbums = useMemo(() => {
+    if (!showStreaming) return [];
+    const base = userLib.data?.savedAlbums ?? [];
+    const q = filterText.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter((alb) => alb.name.toLowerCase().includes(q) || alb.artist.toLowerCase().includes(q));
+  }, [filterText, showStreaming, userLib.data?.savedAlbums]);
+
+  const onlineArtists = useMemo(() => {
+    if (!showStreaming) return [];
+    const map = new Map<string, { pluginId: string; pluginName: string; id: string; name: string; imageUrl: string }>();
+    for (const tr of userLib.data?.likedTracks ?? []) {
+      if (!tr.artist || !tr.artistId) continue;
+      const k = `${tr.pluginId}:${tr.artistId}`;
+      if (!map.has(k)) {
+        map.set(k, {
+          pluginId: tr.pluginId,
+          pluginName: tr.pluginName,
+          id: tr.artistId,
+          name: tr.artist,
+          imageUrl: tr.coverUrl,
+        });
+      }
+    }
+    const list = [...map.values()];
+    const q = filterText.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter((ar) => ar.name.toLowerCase().includes(q));
+  }, [filterText, showStreaming, userLib.data?.likedTracks]);
+
+  if (sourceScope === "local" && !hasLocalLibrary) {
+    return <NoLocalMusicLibraryCard server={server} />;
+  }
+
+  const mixedSongs = [
+    ...localItems.map((item) => ({ item })),
+    ...onlineTracks.map((onlineTrack) => ({ onlineTrack })),
+  ];
+
+  const loading =
+    (showLocal && hasLocalLibrary && serverItems.isPending && localItems.length === 0) &&
+    (showStreaming && userLib.isPending);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3">
-        {/* Personal vs Server scope toggle */}
-        <div className="flex rounded-[9px] bg-fill p-0.5">
-          <button
-            type="button"
-            onClick={() => libActions.setScope.mutate(MusicLibraryScope.SERVER)}
-            className={`rounded-[7px] px-3 py-1 type-footnote font-semibold ${
-              scope !== MusicLibraryScope.PERSONAL ? "bg-surface-overlay shadow-level1" : "text-text-secondary"
-            }`}
-          >
-            {t("music.scopeServer")}
-          </button>
-          <button
-            type="button"
-            onClick={() => libActions.setScope.mutate(MusicLibraryScope.PERSONAL)}
-            className={`rounded-[7px] px-3 py-1 type-footnote font-semibold ${
-              scope === MusicLibraryScope.PERSONAL ? "bg-surface-overlay shadow-level1" : "text-text-secondary"
-            }`}
-          >
-            {t("music.scopePersonal")}
-          </button>
-        </div>
-
-        {/* Sub-view switcher */}
-        <div className="flex rounded-[9px] bg-fill p-0.5">
-          {(["tracks", "albums", "artists"] as const).map((k) => (
+        {showLocal && hasLocalLibrary && (
+          <div className="flex rounded-[9px] bg-fill p-0.5">
             <button
-              key={k}
               type="button"
-              onClick={() => setSub(k)}
-              className={`rounded-[7px] px-3 py-1 type-footnote font-semibold capitalize ${
-                sub === k ? "bg-surface-overlay shadow-level1" : "text-text-secondary"
+              onClick={() => libActions.setScope.mutate(MusicLibraryScope.SERVER)}
+              className={`rounded-[7px] px-3 py-1 type-footnote font-semibold ${
+                scope !== MusicLibraryScope.PERSONAL ? "bg-surface-overlay shadow-level1" : "text-text-secondary"
               }`}
             >
-              {k}
+              {t("music.scopeServer")}
             </button>
-          ))}
-        </div>
+            <button
+              type="button"
+              onClick={() => libActions.setScope.mutate(MusicLibraryScope.PERSONAL)}
+              className={`rounded-[7px] px-3 py-1 type-footnote font-semibold ${
+                scope === MusicLibraryScope.PERSONAL ? "bg-surface-overlay shadow-level1" : "text-text-secondary"
+              }`}
+            >
+              {t("music.scopePersonal")}
+            </button>
+          </div>
+        )}
 
         <input
           type="search"
@@ -467,14 +579,14 @@ function LibraryTab({ server, libraryIds }: { server: ServerEntry; libraryIds: s
           className={`${input} max-w-xs`}
         />
 
-        {sub === "tracks" && items.length > 0 && (
+        {entity === "songs" && mixedSongs.length > 0 && (
           <div className="ms-auto flex gap-2">
-            <Button onClick={() => player.playTracks(server, items, 0)}>{t("music.playAll")}</Button>
+            <Button onClick={() => player.playMixedTracks(server, mixedSongs, 0)}>{t("music.playAll")}</Button>
             <Button
               variant="secondary"
               onClick={() => {
-                const shuffled = [...items].sort(() => Math.random() - 0.5);
-                player.playTracks(server, shuffled, 0);
+                const shuffled = [...mixedSongs].sort(() => Math.random() - 0.5);
+                player.playMixedTracks(server, shuffled, 0);
               }}
             >
               {t("music.shuffleAll")}
@@ -483,99 +595,114 @@ function LibraryTab({ server, libraryIds }: { server: ServerEntry; libraryIds: s
         )}
       </div>
 
-      {serverItems.isPending ? (
+      {loading ? (
         <Loading />
-      ) : items.length === 0 ? (
-        <StatusView icon="music" title={t("state.empty")} />
-      ) : sub === "tracks" ? (
-        <div className="overflow-x-auto rounded-xl bg-surface">
-          <table className="w-full text-left">
-            <thead className="border-b border-border type-caption text-text-secondary">
-              <tr>
-                <th className="w-10 px-3 py-2.5">#</th>
-                <th className="px-3 py-2.5">Title</th>
-                <th className="hidden px-3 py-2.5 sm:table-cell">Artist</th>
-                <th className="hidden px-3 py-2.5 md:table-cell">Album</th>
-                <th className="px-3 py-2.5 text-right">Time</th>
-                <th className="w-36 px-3 py-2.5 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/50">
-              {items.map((tr, i) => {
-                const inPersonal = personalIds.has(tr.id);
-                const img = artwork(server, tr, ImageKind.PRIMARY, 64);
-                return (
-                  <tr key={tr.id} className="group hover:bg-fill/60">
-                    <td className="px-3 py-2 type-caption text-text-tertiary tabular-nums">{i + 1}</td>
-                    <td className="px-3 py-2">
-                      <button
-                        type="button"
-                        onClick={() => player.playTracks(server, items, i)}
-                        className="flex min-w-0 items-center gap-2.5 text-left"
-                      >
-                        <Artwork src={img?.url} alt={tr.name} icon="music" className="size-8 shrink-0 rounded" />
-                        <span className="truncate type-callout font-medium hover:underline">{tr.name}</span>
-                      </button>
-                    </td>
-                    <td className="hidden px-3 py-2 type-footnote text-text-secondary sm:table-cell">
-                      {(tr.artists.length ? tr.artists : tr.albumArtists).join(", ")}
-                    </td>
-                    <td className="hidden px-3 py-2 type-footnote text-text-secondary md:table-cell">
-                      {tr.albumName}
-                    </td>
-                    <td className="px-3 py-2 text-right type-caption text-text-secondary tabular-nums">
-                      {tr.runtime ? formatTrackTime(durationMs(tr.runtime)) : ""}
-                    </td>
-                    <td className="px-3 py-2 text-right">
-                      <div className="inline-flex items-center gap-1">
-                        <button
-                          type="button"
-                          title={t("music.songRadio")}
-                          onClick={() => void player.startSongRadio(server, tr)}
-                          className="rounded p-1.5 text-text-secondary hover:bg-fill hover:text-on-background"
-                        >
-                          <Icon name="discover" size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          title="Add to queue"
-                          onClick={() => player.enqueue(server, [tr])}
-                          className="rounded p-1.5 text-text-secondary hover:bg-fill hover:text-on-background"
-                        >
-                          <Icon name="add" size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          title={inPersonal ? t("music.removeFromMyLibrary") : t("music.addToMyLibrary")}
-                          onClick={() =>
-                            inPersonal ? libActions.remove.mutate(tr.id) : libActions.add.mutate({ itemId: tr.id })
-                          }
-                          className={`rounded p-1.5 hover:bg-fill ${inPersonal ? "text-accent-text" : "text-text-secondary"}`}
-                        >
-                          <Icon name="favorite" fill={inPersonal} size={14} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+      ) : entity === "songs" ? (
+        mixedSongs.length === 0 ? (
+          <StatusView icon="music" title={t("state.empty")} />
+        ) : (
+          <div className="flex flex-col gap-6">
+            {localItems.length > 0 && (
+              <section className="flex flex-col gap-2.5">
+                {onlineTracks.length > 0 && <h2 className="type-title3">{t("music.sourceScopeLocal")}</h2>}
+                <LocalMusicTrackList server={server} tracks={localItems} numbered />
+              </section>
+            )}
+            {onlineTracks.length > 0 && (
+              <section className="flex flex-col gap-2.5">
+                {localItems.length > 0 && <h2 className="type-title3">{t("music.sourceScopeStreaming")}</h2>}
+                <MusicTrackTable server={server} tracks={onlineTracks} numbered />
+              </section>
+            )}
+          </div>
+        )
+      ) : entity === "albums" ? (
+        localItems.length === 0 && onlineAlbums.length === 0 ? (
+          <StatusView icon="music" title={t("state.empty")} />
+        ) : (
+          <div className="flex flex-col gap-6">
+            {localItems.length > 0 && (
+              <section className="flex flex-col gap-2.5">
+                {onlineAlbums.length > 0 && <h2 className="type-title3">{t("music.sourceScopeLocal")}</h2>}
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                  {localItems.map((item) => (
+                    <ItemCard key={item.id} server={server} serverId={server.id} item={item} shape="square" fluid />
+                  ))}
+                </div>
+              </section>
+            )}
+            {onlineAlbums.length > 0 && (
+              <section className="flex flex-col gap-2.5">
+                {localItems.length > 0 && <h2 className="type-title3">{t("music.sourceScopeStreaming")}</h2>}
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                  {onlineAlbums.map((alb) => (
+                    <AlbumCard key={`${alb.pluginId}:${alb.id}`} album={alb} />
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        )
+      ) : localItems.length === 0 && onlineArtists.length === 0 ? (
+        <StatusView icon="profile" title={t("state.empty")} />
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {items.map((item) => (
-            <ItemCard key={item.id} server={server} serverId={server.id} item={item} shape="square" fluid />
-          ))}
+        <div className="flex flex-col gap-6">
+          {localItems.length > 0 && (
+            <section className="flex flex-col gap-2.5">
+              {onlineArtists.length > 0 && <h2 className="type-title3">{t("music.sourceScopeLocal")}</h2>}
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                {localItems.map((item) => (
+                  <ItemCard key={item.id} server={server} serverId={server.id} item={item} shape="square" fluid />
+                ))}
+              </div>
+            </section>
+          )}
+          {onlineArtists.length > 0 && (
+            <section className="flex flex-col gap-2.5">
+              {localItems.length > 0 && <h2 className="type-title3">{t("music.sourceScopeStreaming")}</h2>}
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
+                {onlineArtists.map((ar) => (
+                  <Link
+                    key={`${ar.pluginId}:${ar.id}`}
+                    to="/music/artist/$pluginId/$artistId"
+                    params={{ pluginId: ar.pluginId, artistId: ar.id }}
+                    className="group flex flex-col items-center gap-2.5 rounded-2xl p-3 text-center transition hover:bg-fill/60"
+                  >
+                    <Artwork
+                      src={sizedMusicCover(ar.imageUrl, 240)}
+                      alt={ar.name}
+                      icon="profile"
+                      className="aspect-square w-full max-w-32 rounded-full shadow-level1 transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                    <div className="w-full min-w-0">
+                      <div className="truncate type-callout font-semibold group-hover:text-accent-text">{ar.name}</div>
+                      <div className="truncate type-caption text-text-secondary">{ar.pluginName}</div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       )}
     </div>
   );
 }
 
-function PlaylistsAndFlowsTab({ server, defaultLibraryId }: { server: ServerEntry; defaultLibraryId: string }) {
+function PlaylistsAndFlowsTab({
+  server,
+  defaultLibraryId,
+  hasLocalLibrary,
+  sourceScope,
+}: {
+  server: ServerEntry;
+  defaultLibraryId: string;
+  hasLocalLibrary: boolean;
+  sourceScope: SourceScope;
+}) {
   const playlists = usePlaylists(server);
   const flows = useFlows(server);
+  const userLib = useOnlineUserLibrary(server, "", discoverLanguage, !!server);
   const smartActions = useSmartPlaylistActions(server);
   const flowActions = useFlowActions(server);
   const player = useMusicPlayer();
@@ -594,6 +721,13 @@ function PlaylistsAndFlowsTab({ server, defaultLibraryId }: { server: ServerEntr
   const [flowSeedValue, setFlowSeedValue] = useState("");
   const [flowCount, setFlowCount] = useState(25);
 
+  const showLocal = sourceScope === "all" || sourceScope === "local";
+  const showStreaming = sourceScope === "all" || sourceScope === "streaming";
+  const streamingPlaylists = [
+    ...(userLib.data?.myPlaylists ?? []),
+    ...(userLib.data?.savedPlaylists ?? []),
+  ];
+
   const createSmart = () => {
     if (!spName.trim()) return;
     const rules = create(SmartRuleGroupSchema, {
@@ -608,196 +742,231 @@ function PlaylistsAndFlowsTab({ server, defaultLibraryId }: { server: ServerEntr
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
-      {/* Smart Playlists & Navidrome .nsp import */}
-      <div className="flex flex-col gap-4">
-        <h2 className="type-title3">{t("music.smartPlaylists")}</h2>
-        <Group title={t("music.createSmartPlaylist")}>
-          <div className="flex flex-col gap-3 p-4">
-            <input
-              className={input}
-              placeholder="Playlist name (e.g. Upbeat Workout)"
-              value={spName}
-              onChange={(e) => setSpName(e.target.value)}
-            />
-            <div className="grid grid-cols-3 gap-2">
-              <select className={input} value={spField} onChange={(e) => setSpField(e.target.value)}>
-                <option value="bpm">BPM</option>
-                <option value="genre">Genre</option>
-                <option value="artist">Artist</option>
-                <option value="year">Year</option>
-                <option value="energy">Energy (0-1)</option>
-                <option value="playCount">Play Count</option>
-              </select>
-              <select className={input} value={spOp} onChange={(e) => setSpOp(e.target.value)}>
-                <option value="gt">&gt;</option>
-                <option value="lt">&lt;</option>
-                <option value="is">is</option>
-                <option value="contains">contains</option>
-              </select>
-              <input className={input} value={spValue} onChange={(e) => setSpValue(e.target.value)} />
-            </div>
-            <div className="flex items-center gap-2">
-              <Button disabled={!spName.trim() || smartActions.create.isPending} onClick={createSmart}>
-                {t("music.createSmartPlaylist")}
-              </Button>
-              {smartActions.create.isError && (
-                <span className="type-footnote text-danger">{errorMessage(smartActions.create.error)}</span>
-              )}
-            </div>
+    <div className="flex flex-col gap-8">
+      {showStreaming && streamingPlaylists.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="type-title3">{t("music.sourceScopeStreaming")}</h2>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+            {streamingPlaylists.map((pl) => (
+              <PlaylistCard key={`${pl.pluginId}:${pl.id}`} playlist={pl} />
+            ))}
           </div>
-        </Group>
+        </section>
+      )}
 
-        <Group title={t("music.importNsp")}>
-          <div className="flex flex-col gap-2.5 p-4">
-            <input
-              className={input}
-              placeholder="Imported playlist name"
-              value={nspName}
-              onChange={(e) => setNspName(e.target.value)}
-            />
-            <textarea
-              rows={3}
-              className={`${input} font-mono text-xs`}
-              placeholder='{"all":[{"gt":{"playCount":3}}],"sort":"playCount","order":"desc","limit":50}'
-              value={nspJson}
-              onChange={(e) => setNspJson(e.target.value)}
-            />
-            <Button
-              variant="secondary"
-              disabled={!nspName.trim() || !nspJson.trim() || smartActions.importNsp.isPending}
-              onClick={() =>
-                smartActions.importNsp.mutate(
-                  { name: nspName.trim(), nspJson },
-                  {
-                    onSuccess: () => {
-                      setNspName("");
-                      setNspJson("");
-                    },
-                  },
-                )
-              }
-            >
-              {t("music.importNsp")}
-            </Button>
-            {smartActions.importNsp.isError && (
-              <span className="type-footnote text-danger">{errorMessage(smartActions.importNsp.error)}</span>
+      {showLocal && (
+        <div className="grid gap-8 lg:grid-cols-2">
+          {/* Mavio Cross-Source Playlists & Smart Playlists */}
+          <div className="flex flex-col gap-4">
+            <h2 className="type-title3">{t("music.mavioPlaylists")}</h2>
+            <Group title={t("music.mavioPlaylists")}>
+              {(playlists.data ?? []).map((p) => (
+                <Row key={p.id} label={p.name}>
+                  <div className="flex items-center gap-2">
+                    <Link
+                      to="/music/mavio-playlist/$playlistId"
+                      params={{ playlistId: p.id }}
+                      className="inline-flex h-8 items-center rounded-md bg-fill px-3 type-footnote font-semibold text-on-background hover:bg-fill-selected"
+                    >
+                      {t("music.browseMore")}
+                    </Link>
+                    <Button
+                      variant="secondary"
+                      onClick={() =>
+                        smartActions.evaluate.mutate(
+                          { id: p.id, limit: 100 },
+                          {
+                            onSuccess: (res) => {
+                              if (res.items.length > 0) player.playTracks(server, res.items, 0);
+                            },
+                          },
+                        )
+                      }
+                    >
+                      {t("player.play")}
+                    </Button>
+                  </div>
+                </Row>
+              ))}
+              {playlists.isSuccess && playlists.data.length === 0 && (
+                <div className="p-4 type-callout text-text-secondary">{t("music.mixedPlaylistHint")}</div>
+              )}
+            </Group>
+
+            {hasLocalLibrary && (
+              <>
+                <h2 className="type-title3">{t("music.smartPlaylists")}</h2>
+                <Group title={t("music.createSmartPlaylist")}>
+                  <div className="flex flex-col gap-3 p-4">
+                    <input
+                      className={input}
+                      placeholder="Playlist name (e.g. Upbeat Workout)"
+                      value={spName}
+                      onChange={(e) => setSpName(e.target.value)}
+                    />
+                    <div className="grid grid-cols-3 gap-2">
+                      <select className={input} value={spField} onChange={(e) => setSpField(e.target.value)}>
+                        <option value="bpm">BPM</option>
+                        <option value="genre">Genre</option>
+                        <option value="artist">Artist</option>
+                        <option value="year">Year</option>
+                        <option value="energy">Energy (0-1)</option>
+                        <option value="playCount">Play Count</option>
+                      </select>
+                      <select className={input} value={spOp} onChange={(e) => setSpOp(e.target.value)}>
+                        <option value="gt">&gt;</option>
+                        <option value="lt">&lt;</option>
+                        <option value="is">is</option>
+                        <option value="contains">contains</option>
+                      </select>
+                      <input className={input} value={spValue} onChange={(e) => setSpValue(e.target.value)} />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button disabled={!spName.trim() || smartActions.create.isPending} onClick={createSmart}>
+                        {t("music.createSmartPlaylist")}
+                      </Button>
+                      {smartActions.create.isError && (
+                        <span className="type-footnote text-danger">{errorMessage(smartActions.create.error)}</span>
+                      )}
+                    </div>
+                  </div>
+                </Group>
+
+                <Group title={t("music.importNsp")}>
+                  <div className="flex flex-col gap-2.5 p-4">
+                    <input
+                      className={input}
+                      placeholder="Imported playlist name"
+                      value={nspName}
+                      onChange={(e) => setNspName(e.target.value)}
+                    />
+                    <textarea
+                      rows={3}
+                      className={`${input} font-mono text-xs`}
+                      placeholder='{"all":[{"gt":{"playCount":3}}],"sort":"playCount","order":"desc","limit":50}'
+                      value={nspJson}
+                      onChange={(e) => setNspJson(e.target.value)}
+                    />
+                    <Button
+                      variant="secondary"
+                      disabled={!nspName.trim() || !nspJson.trim() || smartActions.importNsp.isPending}
+                      onClick={() =>
+                        smartActions.importNsp.mutate(
+                          { name: nspName.trim(), nspJson },
+                          {
+                            onSuccess: () => {
+                              setNspName("");
+                              setNspJson("");
+                            },
+                          },
+                        )
+                      }
+                    >
+                      {t("music.importNsp")}
+                    </Button>
+                    {smartActions.importNsp.isError && (
+                      <span className="type-footnote text-danger">{errorMessage(smartActions.importNsp.error)}</span>
+                    )}
+                  </div>
+                </Group>
+              </>
             )}
           </div>
-        </Group>
 
-        <Group title="Playlists">
-          {(playlists.data ?? []).map((p) => (
-            <Row key={p.id} label={p.name}>
-              <Button
-                variant="secondary"
-                onClick={() =>
-                  smartActions.evaluate.mutate(
-                    { id: p.id, limit: 100 },
-                    {
-                      onSuccess: (res) => {
-                        if (res.items.length > 0) player.playTracks(server, res.items, 0);
-                      },
-                    },
-                  )
-                }
-              >
-                {t("player.play")}
-              </Button>
-            </Row>
-          ))}
-          {playlists.isSuccess && playlists.data.length === 0 && (
-            <div className="p-4 type-callout text-text-secondary">{t("state.empty")}</div>
-          )}
-        </Group>
-      </div>
+          {/* Flows */}
+          <div className="flex flex-col gap-4">
+            <h2 className="type-title3">{t("music.flows")}</h2>
+            {hasLocalLibrary ? (
+              <>
+                <Group title={t("music.createFlow")}>
+                  <div className="flex flex-col gap-3 p-4">
+                    <input
+                      className={input}
+                      placeholder="Flow name (e.g. Weekly Shoegaze Discovery)"
+                      value={flowName}
+                      onChange={(e) => setFlowName(e.target.value)}
+                    />
+                    <div className="grid grid-cols-3 gap-2">
+                      <select className={input} value={flowSeedKind} onChange={(e) => setFlowSeedKind(e.target.value)}>
+                        <option value="genre">Genre</option>
+                        <option value="artist">Artist</option>
+                        <option value="mood">Mood</option>
+                        <option value="taste_group">Sound Group</option>
+                      </select>
+                      <input
+                        className={input}
+                        placeholder="Seed value"
+                        value={flowSeedValue}
+                        onChange={(e) => setFlowSeedValue(e.target.value)}
+                      />
+                      <input
+                        type="number"
+                        min={5}
+                        max={100}
+                        className={input}
+                        value={flowCount}
+                        onChange={(e) => setFlowCount(Number(e.target.value))}
+                      />
+                    </div>
+                    <Button
+                      disabled={!flowName.trim() || flowActions.create.isPending}
+                      onClick={() =>
+                        flowActions.create.mutate(
+                          {
+                            libraryId: defaultLibraryId,
+                            name: flowName.trim(),
+                            seedKind: flowSeedKind,
+                            seedValue: flowSeedValue.trim(),
+                            targetCount: flowCount,
+                          },
+                          {
+                            onSuccess: () => {
+                              setFlowName("");
+                              setFlowSeedValue("");
+                            },
+                          },
+                        )
+                      }
+                    >
+                      {t("music.createFlow")}
+                    </Button>
+                  </div>
+                </Group>
 
-      {/* Flows */}
-      <div className="flex flex-col gap-4">
-        <h2 className="type-title3">{t("music.flows")}</h2>
-        <Group title={t("music.createFlow")}>
-          <div className="flex flex-col gap-3 p-4">
-            <input
-              className={input}
-              placeholder="Flow name (e.g. Weekly Shoegaze Discovery)"
-              value={flowName}
-              onChange={(e) => setFlowName(e.target.value)}
-            />
-            <div className="grid grid-cols-3 gap-2">
-              <select className={input} value={flowSeedKind} onChange={(e) => setFlowSeedKind(e.target.value)}>
-                <option value="genre">Genre</option>
-                <option value="artist">Artist</option>
-                <option value="mood">Mood</option>
-                <option value="taste_group">Sound Group</option>
-              </select>
-              <input
-                className={input}
-                placeholder="Seed value"
-                value={flowSeedValue}
-                onChange={(e) => setFlowSeedValue(e.target.value)}
-              />
-              <input
-                type="number"
-                min={5}
-                max={100}
-                className={input}
-                value={flowCount}
-                onChange={(e) => setFlowCount(Number(e.target.value))}
-              />
-            </div>
-            <Button
-              disabled={!flowName.trim() || flowActions.create.isPending}
-              onClick={() =>
-                flowActions.create.mutate(
-                  {
-                    libraryId: defaultLibraryId,
-                    name: flowName.trim(),
-                    seedKind: flowSeedKind,
-                    seedValue: flowSeedValue.trim(),
-                    targetCount: flowCount,
-                  },
-                  {
-                    onSuccess: () => {
-                      setFlowName("");
-                      setFlowSeedValue("");
-                    },
-                  },
-                )
-              }
-            >
-              {t("music.createFlow")}
-            </Button>
+                <Group title="Active Flows">
+                  {(flows.data ?? []).map((f) => (
+                    <Row key={f.id} label={f.name} detail={`${f.seedKind}: ${f.seedValue || "auto"} · ${f.targetCount} tracks`}>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="secondary"
+                          disabled={flowActions.rotateNow.isPending}
+                          onClick={() =>
+                            flowActions.rotateNow.mutate(f.id, {
+                              onSuccess: (res) => {
+                                if (res.tracks.length > 0) player.playTracks(server, res.tracks, 0);
+                              },
+                            })
+                          }
+                        >
+                          {t("music.rotateNow")}
+                        </Button>
+                        <Button variant="secondary" className="text-danger" onClick={() => flowActions.remove.mutate(f.id)}>
+                          {t("action.delete")}
+                        </Button>
+                      </div>
+                    </Row>
+                  ))}
+                  {flows.isSuccess && flows.data.length === 0 && (
+                    <div className="p-4 type-callout text-text-secondary">{t("state.empty")}</div>
+                  )}
+                </Group>
+              </>
+            ) : (
+              <NoLocalMusicLibraryCard server={server} />
+            )}
           </div>
-        </Group>
-
-        <Group title="Active Flows">
-          {(flows.data ?? []).map((f) => (
-            <Row key={f.id} label={f.name} detail={`${f.seedKind}: ${f.seedValue || "auto"} · ${f.targetCount} tracks`}>
-              <div className="flex gap-2">
-                <Button
-                  variant="secondary"
-                  disabled={flowActions.rotateNow.isPending}
-                  onClick={() =>
-                    flowActions.rotateNow.mutate(f.id, {
-                      onSuccess: (res) => {
-                        if (res.tracks.length > 0) player.playTracks(server, res.tracks, 0);
-                      },
-                    })
-                  }
-                >
-                  {t("music.rotateNow")}
-                </Button>
-                <Button variant="secondary" className="text-danger" onClick={() => flowActions.remove.mutate(f.id)}>
-                  {t("action.delete")}
-                </Button>
-              </div>
-            </Row>
-          ))}
-          {flows.isSuccess && flows.data.length === 0 && (
-            <div className="p-4 type-callout text-text-secondary">{t("state.empty")}</div>
-          )}
-        </Group>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

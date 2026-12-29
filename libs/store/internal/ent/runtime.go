@@ -41,6 +41,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
 	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/mixedplaylistentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/musictasteprofile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
@@ -975,6 +976,64 @@ func init() {
 	metadatacandidateDescID := metadatacandidateFields[0].Descriptor()
 	// metadatacandidate.DefaultID holds the default value on creation for the id field.
 	metadatacandidate.DefaultID = metadatacandidateDescID.Default.(func() core.ID)
+	mixedplaylistentryFields := schema.MixedPlaylistEntry{}.Fields()
+	_ = mixedplaylistentryFields
+	// mixedplaylistentryDescPosition is the schema descriptor for position field.
+	mixedplaylistentryDescPosition := mixedplaylistentryFields[2].Descriptor()
+	// mixedplaylistentry.DefaultPosition holds the default value on creation for the position field.
+	mixedplaylistentry.DefaultPosition = mixedplaylistentryDescPosition.Default.(int)
+	// mixedplaylistentryDescPluginID is the schema descriptor for plugin_id field.
+	mixedplaylistentryDescPluginID := mixedplaylistentryFields[4].Descriptor()
+	// mixedplaylistentry.DefaultPluginID holds the default value on creation for the plugin_id field.
+	mixedplaylistentry.DefaultPluginID = mixedplaylistentryDescPluginID.Default.(string)
+	// mixedplaylistentryDescPluginName is the schema descriptor for plugin_name field.
+	mixedplaylistentryDescPluginName := mixedplaylistentryFields[5].Descriptor()
+	// mixedplaylistentry.DefaultPluginName holds the default value on creation for the plugin_name field.
+	mixedplaylistentry.DefaultPluginName = mixedplaylistentryDescPluginName.Default.(string)
+	// mixedplaylistentryDescExternalIDKey is the schema descriptor for external_id_key field.
+	mixedplaylistentryDescExternalIDKey := mixedplaylistentryFields[6].Descriptor()
+	// mixedplaylistentry.DefaultExternalIDKey holds the default value on creation for the external_id_key field.
+	mixedplaylistentry.DefaultExternalIDKey = mixedplaylistentryDescExternalIDKey.Default.(string)
+	// mixedplaylistentryDescExternalID is the schema descriptor for external_id field.
+	mixedplaylistentryDescExternalID := mixedplaylistentryFields[7].Descriptor()
+	// mixedplaylistentry.DefaultExternalID holds the default value on creation for the external_id field.
+	mixedplaylistentry.DefaultExternalID = mixedplaylistentryDescExternalID.Default.(string)
+	// mixedplaylistentryDescTitle is the schema descriptor for title field.
+	mixedplaylistentryDescTitle := mixedplaylistentryFields[8].Descriptor()
+	// mixedplaylistentry.DefaultTitle holds the default value on creation for the title field.
+	mixedplaylistentry.DefaultTitle = mixedplaylistentryDescTitle.Default.(string)
+	// mixedplaylistentryDescArtist is the schema descriptor for artist field.
+	mixedplaylistentryDescArtist := mixedplaylistentryFields[9].Descriptor()
+	// mixedplaylistentry.DefaultArtist holds the default value on creation for the artist field.
+	mixedplaylistentry.DefaultArtist = mixedplaylistentryDescArtist.Default.(string)
+	// mixedplaylistentryDescArtistID is the schema descriptor for artist_id field.
+	mixedplaylistentryDescArtistID := mixedplaylistentryFields[10].Descriptor()
+	// mixedplaylistentry.DefaultArtistID holds the default value on creation for the artist_id field.
+	mixedplaylistentry.DefaultArtistID = mixedplaylistentryDescArtistID.Default.(string)
+	// mixedplaylistentryDescAlbum is the schema descriptor for album field.
+	mixedplaylistentryDescAlbum := mixedplaylistentryFields[11].Descriptor()
+	// mixedplaylistentry.DefaultAlbum holds the default value on creation for the album field.
+	mixedplaylistentry.DefaultAlbum = mixedplaylistentryDescAlbum.Default.(string)
+	// mixedplaylistentryDescAlbumID is the schema descriptor for album_id field.
+	mixedplaylistentryDescAlbumID := mixedplaylistentryFields[12].Descriptor()
+	// mixedplaylistentry.DefaultAlbumID holds the default value on creation for the album_id field.
+	mixedplaylistentry.DefaultAlbumID = mixedplaylistentryDescAlbumID.Default.(string)
+	// mixedplaylistentryDescCoverURL is the schema descriptor for cover_url field.
+	mixedplaylistentryDescCoverURL := mixedplaylistentryFields[13].Descriptor()
+	// mixedplaylistentry.DefaultCoverURL holds the default value on creation for the cover_url field.
+	mixedplaylistentry.DefaultCoverURL = mixedplaylistentryDescCoverURL.Default.(string)
+	// mixedplaylistentryDescDurationMs is the schema descriptor for duration_ms field.
+	mixedplaylistentryDescDurationMs := mixedplaylistentryFields[14].Descriptor()
+	// mixedplaylistentry.DefaultDurationMs holds the default value on creation for the duration_ms field.
+	mixedplaylistentry.DefaultDurationMs = mixedplaylistentryDescDurationMs.Default.(int64)
+	// mixedplaylistentryDescAddedAt is the schema descriptor for added_at field.
+	mixedplaylistentryDescAddedAt := mixedplaylistentryFields[15].Descriptor()
+	// mixedplaylistentry.DefaultAddedAt holds the default value on creation for the added_at field.
+	mixedplaylistentry.DefaultAddedAt = mixedplaylistentryDescAddedAt.Default.(func() time.Time)
+	// mixedplaylistentryDescID is the schema descriptor for id field.
+	mixedplaylistentryDescID := mixedplaylistentryFields[0].Descriptor()
+	// mixedplaylistentry.DefaultID holds the default value on creation for the id field.
+	mixedplaylistentry.DefaultID = mixedplaylistentryDescID.Default.(func() core.ID)
 	musictasteprofileFields := schema.MusicTasteProfile{}.Fields()
 	_ = musictasteprofileFields
 	// musictasteprofileDescComputedAt is the schema descriptor for computed_at field.
@@ -1069,6 +1128,46 @@ func init() {
 	playeventDescScrobbled := playeventFields[10].Descriptor()
 	// playevent.DefaultScrobbled holds the default value on creation for the scrobbled field.
 	playevent.DefaultScrobbled = playeventDescScrobbled.Default.(bool)
+	// playeventDescExternalKey is the schema descriptor for external_key field.
+	playeventDescExternalKey := playeventFields[11].Descriptor()
+	// playevent.DefaultExternalKey holds the default value on creation for the external_key field.
+	playevent.DefaultExternalKey = playeventDescExternalKey.Default.(string)
+	// playeventDescPluginID is the schema descriptor for plugin_id field.
+	playeventDescPluginID := playeventFields[12].Descriptor()
+	// playevent.DefaultPluginID holds the default value on creation for the plugin_id field.
+	playevent.DefaultPluginID = playeventDescPluginID.Default.(string)
+	// playeventDescPluginName is the schema descriptor for plugin_name field.
+	playeventDescPluginName := playeventFields[13].Descriptor()
+	// playevent.DefaultPluginName holds the default value on creation for the plugin_name field.
+	playevent.DefaultPluginName = playeventDescPluginName.Default.(string)
+	// playeventDescExternalIDKey is the schema descriptor for external_id_key field.
+	playeventDescExternalIDKey := playeventFields[14].Descriptor()
+	// playevent.DefaultExternalIDKey holds the default value on creation for the external_id_key field.
+	playevent.DefaultExternalIDKey = playeventDescExternalIDKey.Default.(string)
+	// playeventDescExternalID is the schema descriptor for external_id field.
+	playeventDescExternalID := playeventFields[15].Descriptor()
+	// playevent.DefaultExternalID holds the default value on creation for the external_id field.
+	playevent.DefaultExternalID = playeventDescExternalID.Default.(string)
+	// playeventDescTitle is the schema descriptor for title field.
+	playeventDescTitle := playeventFields[16].Descriptor()
+	// playevent.DefaultTitle holds the default value on creation for the title field.
+	playevent.DefaultTitle = playeventDescTitle.Default.(string)
+	// playeventDescAlbumName is the schema descriptor for album_name field.
+	playeventDescAlbumName := playeventFields[17].Descriptor()
+	// playevent.DefaultAlbumName holds the default value on creation for the album_name field.
+	playevent.DefaultAlbumName = playeventDescAlbumName.Default.(string)
+	// playeventDescCoverURL is the schema descriptor for cover_url field.
+	playeventDescCoverURL := playeventFields[18].Descriptor()
+	// playevent.DefaultCoverURL holds the default value on creation for the cover_url field.
+	playevent.DefaultCoverURL = playeventDescCoverURL.Default.(string)
+	// playeventDescArtistID is the schema descriptor for artist_id field.
+	playeventDescArtistID := playeventFields[19].Descriptor()
+	// playevent.DefaultArtistID holds the default value on creation for the artist_id field.
+	playevent.DefaultArtistID = playeventDescArtistID.Default.(string)
+	// playeventDescAlbumExtID is the schema descriptor for album_ext_id field.
+	playeventDescAlbumExtID := playeventFields[20].Descriptor()
+	// playevent.DefaultAlbumExtID holds the default value on creation for the album_ext_id field.
+	playevent.DefaultAlbumExtID = playeventDescAlbumExtID.Default.(string)
 	// playeventDescID is the schema descriptor for id field.
 	playeventDescID := playeventFields[0].Descriptor()
 	// playevent.DefaultID holds the default value on creation for the id field.

@@ -10,12 +10,12 @@ import { libraryStaleTime, serverKey, useServersStore } from "./hooks.ts";
 import type { ServerEntry } from "./servers.ts";
 
 /** The caller's playlists. */
-export function usePlaylists(server: ServerEntry, enabled = true) {
+export function usePlaylists(server: ServerEntry | undefined, enabled = true) {
   const servers = useServersStore();
   return useQuery({
-    queryKey: serverKey(server.id, "playlists"),
-    queryFn: async () => (await servers.client(PlaylistService, server).listPlaylists({})).playlists,
-    enabled,
+    queryKey: server ? serverKey(server.id, "playlists") : ["playlists", "none"],
+    queryFn: async () => (await servers.client(PlaylistService, server!).listPlaylists({})).playlists,
+    enabled: !!server?.token && enabled,
     staleTime: libraryStaleTime,
   });
 }

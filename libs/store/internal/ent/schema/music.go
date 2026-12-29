@@ -111,6 +111,16 @@ func (PlayEvent) Fields() []ent.Field {
 		field.Bool("completed").Default(false),
 		field.String("source").Default("library"),
 		field.Bool("scrobbled").Default(false),
+		field.String("external_key").Default(""),
+		field.String("plugin_id").Default(""),
+		field.String("plugin_name").Default(""),
+		field.String("external_id_key").Default(""),
+		field.String("external_id").Default(""),
+		field.String("title").Default(""),
+		field.String("album_name").Default(""),
+		field.String("cover_url").Default(""),
+		field.String("artist_id").Default(""),
+		field.String("album_ext_id").Default(""),
 	}
 }
 
@@ -233,5 +243,50 @@ func (MusicTasteProfile) Fields() []ent.Field {
 func (MusicTasteProfile) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("user", User.Type).Ref("music_taste").Field("user_id").Unique().Required(),
+	}
+}
+
+// MixedPlaylistEntry holds an ordered cross-source track entry inside a Mavio
+// playlist, referencing a local library Item, an online streaming track, or both.
+type MixedPlaylistEntry struct{ ent.Schema }
+
+// Annotations of MixedPlaylistEntry.
+func (MixedPlaylistEntry) Annotations() []schema.Annotation {
+	return []schema.Annotation{entsql.Annotation{Table: "music_playlist_entries"}}
+}
+
+// Fields of MixedPlaylistEntry.
+func (MixedPlaylistEntry) Fields() []ent.Field {
+	return []ent.Field{
+		idField(),
+		field.UUID("playlist_id", core.ID{}),
+		field.Int("position").Default(0),
+		field.UUID("item_id", core.ID{}).Optional().Nillable(),
+		field.String("plugin_id").Default(""),
+		field.String("plugin_name").Default(""),
+		field.String("external_id_key").Default(""),
+		field.String("external_id").Default(""),
+		field.String("title").Default(""),
+		field.String("artist").Default(""),
+		field.String("artist_id").Default(""),
+		field.String("album").Default(""),
+		field.String("album_id").Default(""),
+		field.String("cover_url").Default(""),
+		field.Int64("duration_ms").Default(0),
+		field.Time("added_at").Default(time.Now),
+	}
+}
+
+// Edges of MixedPlaylistEntry.
+func (MixedPlaylistEntry) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.From("playlist", Item.Type).Ref("mixed_entries").Field("playlist_id").Unique().Required(),
+	}
+}
+
+// Indexes of MixedPlaylistEntry.
+func (MixedPlaylistEntry) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("playlist_id", "position"),
 	}
 }

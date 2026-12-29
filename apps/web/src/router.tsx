@@ -42,6 +42,7 @@ const MusicLikedScreen = lazyRouteComponent(() => import("./screens/music-pages.
 const MusicAlbumScreen = lazyRouteComponent(() => import("./screens/music-pages.tsx"), "MusicAlbumScreen");
 const MusicArtistScreen = lazyRouteComponent(() => import("./screens/music-pages.tsx"), "MusicArtistScreen");
 const MusicPlaylistScreen = lazyRouteComponent(() => import("./screens/music-pages.tsx"), "MusicPlaylistScreen");
+const MavioMixedPlaylistScreen = lazyRouteComponent(() => import("./screens/music-pages.tsx"), "MavioMixedPlaylistScreen");
 const MusicBrowseScreen = lazyRouteComponent(() => import("./screens/music-pages.tsx"), "MusicBrowseScreen");
 const MusicLocalLibraryScreen = lazyRouteComponent(() => import("./screens/music.tsx"), "MusicScreen");
 import { Shell } from "./shell/shell.tsx";
@@ -156,6 +157,7 @@ const musicLibrary = createRoute({ getParentRoute: () => root, path: "/music/lib
 const musicAlbum = createRoute({ getParentRoute: () => root, path: "/music/album/$pluginId/$albumId", component: MusicAlbumScreen });
 const musicArtist = createRoute({ getParentRoute: () => root, path: "/music/artist/$pluginId/$artistId", component: MusicArtistScreen });
 const musicPlaylist = createRoute({ getParentRoute: () => root, path: "/music/playlist/$pluginId/$playlistId", component: MusicPlaylistScreen });
+const musicMavioPlaylist = createRoute({ getParentRoute: () => root, path: "/music/mavio-playlist/$playlistId", component: MavioMixedPlaylistScreen });
 const musicBrowse = createRoute({ getParentRoute: () => root, path: "/music/browse/$pluginId/$page", component: MusicBrowseScreen });
 
 const catalog = createRoute({
@@ -259,6 +261,7 @@ export const router = createRouter({
     musicAlbum,
     musicArtist,
     musicPlaylist,
+    musicMavioPlaylist,
     musicBrowse,
     discover,
     catalog,

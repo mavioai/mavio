@@ -108,6 +108,56 @@ func Scrobbled(v bool) predicate.PlayEvent {
 	return predicate.PlayEvent(sql.FieldEQ(FieldScrobbled, v))
 }
 
+// ExternalKey applies equality check predicate on the "external_key" field. It's identical to ExternalKeyEQ.
+func ExternalKey(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldExternalKey, v))
+}
+
+// PluginID applies equality check predicate on the "plugin_id" field. It's identical to PluginIDEQ.
+func PluginID(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldPluginID, v))
+}
+
+// PluginName applies equality check predicate on the "plugin_name" field. It's identical to PluginNameEQ.
+func PluginName(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldPluginName, v))
+}
+
+// ExternalIDKey applies equality check predicate on the "external_id_key" field. It's identical to ExternalIDKeyEQ.
+func ExternalIDKey(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldExternalIDKey, v))
+}
+
+// ExternalID applies equality check predicate on the "external_id" field. It's identical to ExternalIDEQ.
+func ExternalID(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldExternalID, v))
+}
+
+// Title applies equality check predicate on the "title" field. It's identical to TitleEQ.
+func Title(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldTitle, v))
+}
+
+// AlbumName applies equality check predicate on the "album_name" field. It's identical to AlbumNameEQ.
+func AlbumName(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldAlbumName, v))
+}
+
+// CoverURL applies equality check predicate on the "cover_url" field. It's identical to CoverURLEQ.
+func CoverURL(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldCoverURL, v))
+}
+
+// ArtistID applies equality check predicate on the "artist_id" field. It's identical to ArtistIDEQ.
+func ArtistID(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldArtistID, v))
+}
+
+// AlbumExtID applies equality check predicate on the "album_ext_id" field. It's identical to AlbumExtIDEQ.
+func AlbumExtID(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldAlbumExtID, v))
+}
+
 // UserIDEQ applies the EQ predicate on the "user_id" field.
 func UserIDEQ(v core.ID) predicate.PlayEvent {
 	return predicate.PlayEvent(sql.FieldEQ(FieldUserID, v))
@@ -514,6 +564,656 @@ func ScrobbledEQ(v bool) predicate.PlayEvent {
 // ScrobbledNEQ applies the NEQ predicate on the "scrobbled" field.
 func ScrobbledNEQ(v bool) predicate.PlayEvent {
 	return predicate.PlayEvent(sql.FieldNEQ(FieldScrobbled, v))
+}
+
+// ExternalKeyEQ applies the EQ predicate on the "external_key" field.
+func ExternalKeyEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldExternalKey, v))
+}
+
+// ExternalKeyNEQ applies the NEQ predicate on the "external_key" field.
+func ExternalKeyNEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNEQ(FieldExternalKey, v))
+}
+
+// ExternalKeyIn applies the In predicate on the "external_key" field.
+func ExternalKeyIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldIn(FieldExternalKey, vs...))
+}
+
+// ExternalKeyNotIn applies the NotIn predicate on the "external_key" field.
+func ExternalKeyNotIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNotIn(FieldExternalKey, vs...))
+}
+
+// ExternalKeyGT applies the GT predicate on the "external_key" field.
+func ExternalKeyGT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGT(FieldExternalKey, v))
+}
+
+// ExternalKeyGTE applies the GTE predicate on the "external_key" field.
+func ExternalKeyGTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGTE(FieldExternalKey, v))
+}
+
+// ExternalKeyLT applies the LT predicate on the "external_key" field.
+func ExternalKeyLT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLT(FieldExternalKey, v))
+}
+
+// ExternalKeyLTE applies the LTE predicate on the "external_key" field.
+func ExternalKeyLTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLTE(FieldExternalKey, v))
+}
+
+// ExternalKeyContains applies the Contains predicate on the "external_key" field.
+func ExternalKeyContains(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContains(FieldExternalKey, v))
+}
+
+// ExternalKeyHasPrefix applies the HasPrefix predicate on the "external_key" field.
+func ExternalKeyHasPrefix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasPrefix(FieldExternalKey, v))
+}
+
+// ExternalKeyHasSuffix applies the HasSuffix predicate on the "external_key" field.
+func ExternalKeyHasSuffix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasSuffix(FieldExternalKey, v))
+}
+
+// ExternalKeyEqualFold applies the EqualFold predicate on the "external_key" field.
+func ExternalKeyEqualFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEqualFold(FieldExternalKey, v))
+}
+
+// ExternalKeyContainsFold applies the ContainsFold predicate on the "external_key" field.
+func ExternalKeyContainsFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContainsFold(FieldExternalKey, v))
+}
+
+// PluginIDEQ applies the EQ predicate on the "plugin_id" field.
+func PluginIDEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldPluginID, v))
+}
+
+// PluginIDNEQ applies the NEQ predicate on the "plugin_id" field.
+func PluginIDNEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNEQ(FieldPluginID, v))
+}
+
+// PluginIDIn applies the In predicate on the "plugin_id" field.
+func PluginIDIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldIn(FieldPluginID, vs...))
+}
+
+// PluginIDNotIn applies the NotIn predicate on the "plugin_id" field.
+func PluginIDNotIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNotIn(FieldPluginID, vs...))
+}
+
+// PluginIDGT applies the GT predicate on the "plugin_id" field.
+func PluginIDGT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGT(FieldPluginID, v))
+}
+
+// PluginIDGTE applies the GTE predicate on the "plugin_id" field.
+func PluginIDGTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGTE(FieldPluginID, v))
+}
+
+// PluginIDLT applies the LT predicate on the "plugin_id" field.
+func PluginIDLT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLT(FieldPluginID, v))
+}
+
+// PluginIDLTE applies the LTE predicate on the "plugin_id" field.
+func PluginIDLTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLTE(FieldPluginID, v))
+}
+
+// PluginIDContains applies the Contains predicate on the "plugin_id" field.
+func PluginIDContains(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContains(FieldPluginID, v))
+}
+
+// PluginIDHasPrefix applies the HasPrefix predicate on the "plugin_id" field.
+func PluginIDHasPrefix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasPrefix(FieldPluginID, v))
+}
+
+// PluginIDHasSuffix applies the HasSuffix predicate on the "plugin_id" field.
+func PluginIDHasSuffix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasSuffix(FieldPluginID, v))
+}
+
+// PluginIDEqualFold applies the EqualFold predicate on the "plugin_id" field.
+func PluginIDEqualFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEqualFold(FieldPluginID, v))
+}
+
+// PluginIDContainsFold applies the ContainsFold predicate on the "plugin_id" field.
+func PluginIDContainsFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContainsFold(FieldPluginID, v))
+}
+
+// PluginNameEQ applies the EQ predicate on the "plugin_name" field.
+func PluginNameEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldPluginName, v))
+}
+
+// PluginNameNEQ applies the NEQ predicate on the "plugin_name" field.
+func PluginNameNEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNEQ(FieldPluginName, v))
+}
+
+// PluginNameIn applies the In predicate on the "plugin_name" field.
+func PluginNameIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldIn(FieldPluginName, vs...))
+}
+
+// PluginNameNotIn applies the NotIn predicate on the "plugin_name" field.
+func PluginNameNotIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNotIn(FieldPluginName, vs...))
+}
+
+// PluginNameGT applies the GT predicate on the "plugin_name" field.
+func PluginNameGT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGT(FieldPluginName, v))
+}
+
+// PluginNameGTE applies the GTE predicate on the "plugin_name" field.
+func PluginNameGTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGTE(FieldPluginName, v))
+}
+
+// PluginNameLT applies the LT predicate on the "plugin_name" field.
+func PluginNameLT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLT(FieldPluginName, v))
+}
+
+// PluginNameLTE applies the LTE predicate on the "plugin_name" field.
+func PluginNameLTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLTE(FieldPluginName, v))
+}
+
+// PluginNameContains applies the Contains predicate on the "plugin_name" field.
+func PluginNameContains(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContains(FieldPluginName, v))
+}
+
+// PluginNameHasPrefix applies the HasPrefix predicate on the "plugin_name" field.
+func PluginNameHasPrefix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasPrefix(FieldPluginName, v))
+}
+
+// PluginNameHasSuffix applies the HasSuffix predicate on the "plugin_name" field.
+func PluginNameHasSuffix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasSuffix(FieldPluginName, v))
+}
+
+// PluginNameEqualFold applies the EqualFold predicate on the "plugin_name" field.
+func PluginNameEqualFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEqualFold(FieldPluginName, v))
+}
+
+// PluginNameContainsFold applies the ContainsFold predicate on the "plugin_name" field.
+func PluginNameContainsFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContainsFold(FieldPluginName, v))
+}
+
+// ExternalIDKeyEQ applies the EQ predicate on the "external_id_key" field.
+func ExternalIDKeyEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldExternalIDKey, v))
+}
+
+// ExternalIDKeyNEQ applies the NEQ predicate on the "external_id_key" field.
+func ExternalIDKeyNEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNEQ(FieldExternalIDKey, v))
+}
+
+// ExternalIDKeyIn applies the In predicate on the "external_id_key" field.
+func ExternalIDKeyIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldIn(FieldExternalIDKey, vs...))
+}
+
+// ExternalIDKeyNotIn applies the NotIn predicate on the "external_id_key" field.
+func ExternalIDKeyNotIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNotIn(FieldExternalIDKey, vs...))
+}
+
+// ExternalIDKeyGT applies the GT predicate on the "external_id_key" field.
+func ExternalIDKeyGT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGT(FieldExternalIDKey, v))
+}
+
+// ExternalIDKeyGTE applies the GTE predicate on the "external_id_key" field.
+func ExternalIDKeyGTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGTE(FieldExternalIDKey, v))
+}
+
+// ExternalIDKeyLT applies the LT predicate on the "external_id_key" field.
+func ExternalIDKeyLT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLT(FieldExternalIDKey, v))
+}
+
+// ExternalIDKeyLTE applies the LTE predicate on the "external_id_key" field.
+func ExternalIDKeyLTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLTE(FieldExternalIDKey, v))
+}
+
+// ExternalIDKeyContains applies the Contains predicate on the "external_id_key" field.
+func ExternalIDKeyContains(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContains(FieldExternalIDKey, v))
+}
+
+// ExternalIDKeyHasPrefix applies the HasPrefix predicate on the "external_id_key" field.
+func ExternalIDKeyHasPrefix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasPrefix(FieldExternalIDKey, v))
+}
+
+// ExternalIDKeyHasSuffix applies the HasSuffix predicate on the "external_id_key" field.
+func ExternalIDKeyHasSuffix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasSuffix(FieldExternalIDKey, v))
+}
+
+// ExternalIDKeyEqualFold applies the EqualFold predicate on the "external_id_key" field.
+func ExternalIDKeyEqualFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEqualFold(FieldExternalIDKey, v))
+}
+
+// ExternalIDKeyContainsFold applies the ContainsFold predicate on the "external_id_key" field.
+func ExternalIDKeyContainsFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContainsFold(FieldExternalIDKey, v))
+}
+
+// ExternalIDEQ applies the EQ predicate on the "external_id" field.
+func ExternalIDEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldExternalID, v))
+}
+
+// ExternalIDNEQ applies the NEQ predicate on the "external_id" field.
+func ExternalIDNEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNEQ(FieldExternalID, v))
+}
+
+// ExternalIDIn applies the In predicate on the "external_id" field.
+func ExternalIDIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldIn(FieldExternalID, vs...))
+}
+
+// ExternalIDNotIn applies the NotIn predicate on the "external_id" field.
+func ExternalIDNotIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNotIn(FieldExternalID, vs...))
+}
+
+// ExternalIDGT applies the GT predicate on the "external_id" field.
+func ExternalIDGT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGT(FieldExternalID, v))
+}
+
+// ExternalIDGTE applies the GTE predicate on the "external_id" field.
+func ExternalIDGTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGTE(FieldExternalID, v))
+}
+
+// ExternalIDLT applies the LT predicate on the "external_id" field.
+func ExternalIDLT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLT(FieldExternalID, v))
+}
+
+// ExternalIDLTE applies the LTE predicate on the "external_id" field.
+func ExternalIDLTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLTE(FieldExternalID, v))
+}
+
+// ExternalIDContains applies the Contains predicate on the "external_id" field.
+func ExternalIDContains(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContains(FieldExternalID, v))
+}
+
+// ExternalIDHasPrefix applies the HasPrefix predicate on the "external_id" field.
+func ExternalIDHasPrefix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasPrefix(FieldExternalID, v))
+}
+
+// ExternalIDHasSuffix applies the HasSuffix predicate on the "external_id" field.
+func ExternalIDHasSuffix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasSuffix(FieldExternalID, v))
+}
+
+// ExternalIDEqualFold applies the EqualFold predicate on the "external_id" field.
+func ExternalIDEqualFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEqualFold(FieldExternalID, v))
+}
+
+// ExternalIDContainsFold applies the ContainsFold predicate on the "external_id" field.
+func ExternalIDContainsFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContainsFold(FieldExternalID, v))
+}
+
+// TitleEQ applies the EQ predicate on the "title" field.
+func TitleEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldTitle, v))
+}
+
+// TitleNEQ applies the NEQ predicate on the "title" field.
+func TitleNEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNEQ(FieldTitle, v))
+}
+
+// TitleIn applies the In predicate on the "title" field.
+func TitleIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldIn(FieldTitle, vs...))
+}
+
+// TitleNotIn applies the NotIn predicate on the "title" field.
+func TitleNotIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNotIn(FieldTitle, vs...))
+}
+
+// TitleGT applies the GT predicate on the "title" field.
+func TitleGT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGT(FieldTitle, v))
+}
+
+// TitleGTE applies the GTE predicate on the "title" field.
+func TitleGTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGTE(FieldTitle, v))
+}
+
+// TitleLT applies the LT predicate on the "title" field.
+func TitleLT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLT(FieldTitle, v))
+}
+
+// TitleLTE applies the LTE predicate on the "title" field.
+func TitleLTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLTE(FieldTitle, v))
+}
+
+// TitleContains applies the Contains predicate on the "title" field.
+func TitleContains(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContains(FieldTitle, v))
+}
+
+// TitleHasPrefix applies the HasPrefix predicate on the "title" field.
+func TitleHasPrefix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasPrefix(FieldTitle, v))
+}
+
+// TitleHasSuffix applies the HasSuffix predicate on the "title" field.
+func TitleHasSuffix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasSuffix(FieldTitle, v))
+}
+
+// TitleEqualFold applies the EqualFold predicate on the "title" field.
+func TitleEqualFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEqualFold(FieldTitle, v))
+}
+
+// TitleContainsFold applies the ContainsFold predicate on the "title" field.
+func TitleContainsFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContainsFold(FieldTitle, v))
+}
+
+// AlbumNameEQ applies the EQ predicate on the "album_name" field.
+func AlbumNameEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldAlbumName, v))
+}
+
+// AlbumNameNEQ applies the NEQ predicate on the "album_name" field.
+func AlbumNameNEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNEQ(FieldAlbumName, v))
+}
+
+// AlbumNameIn applies the In predicate on the "album_name" field.
+func AlbumNameIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldIn(FieldAlbumName, vs...))
+}
+
+// AlbumNameNotIn applies the NotIn predicate on the "album_name" field.
+func AlbumNameNotIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNotIn(FieldAlbumName, vs...))
+}
+
+// AlbumNameGT applies the GT predicate on the "album_name" field.
+func AlbumNameGT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGT(FieldAlbumName, v))
+}
+
+// AlbumNameGTE applies the GTE predicate on the "album_name" field.
+func AlbumNameGTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGTE(FieldAlbumName, v))
+}
+
+// AlbumNameLT applies the LT predicate on the "album_name" field.
+func AlbumNameLT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLT(FieldAlbumName, v))
+}
+
+// AlbumNameLTE applies the LTE predicate on the "album_name" field.
+func AlbumNameLTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLTE(FieldAlbumName, v))
+}
+
+// AlbumNameContains applies the Contains predicate on the "album_name" field.
+func AlbumNameContains(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContains(FieldAlbumName, v))
+}
+
+// AlbumNameHasPrefix applies the HasPrefix predicate on the "album_name" field.
+func AlbumNameHasPrefix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasPrefix(FieldAlbumName, v))
+}
+
+// AlbumNameHasSuffix applies the HasSuffix predicate on the "album_name" field.
+func AlbumNameHasSuffix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasSuffix(FieldAlbumName, v))
+}
+
+// AlbumNameEqualFold applies the EqualFold predicate on the "album_name" field.
+func AlbumNameEqualFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEqualFold(FieldAlbumName, v))
+}
+
+// AlbumNameContainsFold applies the ContainsFold predicate on the "album_name" field.
+func AlbumNameContainsFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContainsFold(FieldAlbumName, v))
+}
+
+// CoverURLEQ applies the EQ predicate on the "cover_url" field.
+func CoverURLEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldCoverURL, v))
+}
+
+// CoverURLNEQ applies the NEQ predicate on the "cover_url" field.
+func CoverURLNEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNEQ(FieldCoverURL, v))
+}
+
+// CoverURLIn applies the In predicate on the "cover_url" field.
+func CoverURLIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldIn(FieldCoverURL, vs...))
+}
+
+// CoverURLNotIn applies the NotIn predicate on the "cover_url" field.
+func CoverURLNotIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNotIn(FieldCoverURL, vs...))
+}
+
+// CoverURLGT applies the GT predicate on the "cover_url" field.
+func CoverURLGT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGT(FieldCoverURL, v))
+}
+
+// CoverURLGTE applies the GTE predicate on the "cover_url" field.
+func CoverURLGTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGTE(FieldCoverURL, v))
+}
+
+// CoverURLLT applies the LT predicate on the "cover_url" field.
+func CoverURLLT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLT(FieldCoverURL, v))
+}
+
+// CoverURLLTE applies the LTE predicate on the "cover_url" field.
+func CoverURLLTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLTE(FieldCoverURL, v))
+}
+
+// CoverURLContains applies the Contains predicate on the "cover_url" field.
+func CoverURLContains(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContains(FieldCoverURL, v))
+}
+
+// CoverURLHasPrefix applies the HasPrefix predicate on the "cover_url" field.
+func CoverURLHasPrefix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasPrefix(FieldCoverURL, v))
+}
+
+// CoverURLHasSuffix applies the HasSuffix predicate on the "cover_url" field.
+func CoverURLHasSuffix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasSuffix(FieldCoverURL, v))
+}
+
+// CoverURLEqualFold applies the EqualFold predicate on the "cover_url" field.
+func CoverURLEqualFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEqualFold(FieldCoverURL, v))
+}
+
+// CoverURLContainsFold applies the ContainsFold predicate on the "cover_url" field.
+func CoverURLContainsFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContainsFold(FieldCoverURL, v))
+}
+
+// ArtistIDEQ applies the EQ predicate on the "artist_id" field.
+func ArtistIDEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldArtistID, v))
+}
+
+// ArtistIDNEQ applies the NEQ predicate on the "artist_id" field.
+func ArtistIDNEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNEQ(FieldArtistID, v))
+}
+
+// ArtistIDIn applies the In predicate on the "artist_id" field.
+func ArtistIDIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldIn(FieldArtistID, vs...))
+}
+
+// ArtistIDNotIn applies the NotIn predicate on the "artist_id" field.
+func ArtistIDNotIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNotIn(FieldArtistID, vs...))
+}
+
+// ArtistIDGT applies the GT predicate on the "artist_id" field.
+func ArtistIDGT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGT(FieldArtistID, v))
+}
+
+// ArtistIDGTE applies the GTE predicate on the "artist_id" field.
+func ArtistIDGTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGTE(FieldArtistID, v))
+}
+
+// ArtistIDLT applies the LT predicate on the "artist_id" field.
+func ArtistIDLT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLT(FieldArtistID, v))
+}
+
+// ArtistIDLTE applies the LTE predicate on the "artist_id" field.
+func ArtistIDLTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLTE(FieldArtistID, v))
+}
+
+// ArtistIDContains applies the Contains predicate on the "artist_id" field.
+func ArtistIDContains(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContains(FieldArtistID, v))
+}
+
+// ArtistIDHasPrefix applies the HasPrefix predicate on the "artist_id" field.
+func ArtistIDHasPrefix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasPrefix(FieldArtistID, v))
+}
+
+// ArtistIDHasSuffix applies the HasSuffix predicate on the "artist_id" field.
+func ArtistIDHasSuffix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasSuffix(FieldArtistID, v))
+}
+
+// ArtistIDEqualFold applies the EqualFold predicate on the "artist_id" field.
+func ArtistIDEqualFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEqualFold(FieldArtistID, v))
+}
+
+// ArtistIDContainsFold applies the ContainsFold predicate on the "artist_id" field.
+func ArtistIDContainsFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContainsFold(FieldArtistID, v))
+}
+
+// AlbumExtIDEQ applies the EQ predicate on the "album_ext_id" field.
+func AlbumExtIDEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldAlbumExtID, v))
+}
+
+// AlbumExtIDNEQ applies the NEQ predicate on the "album_ext_id" field.
+func AlbumExtIDNEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNEQ(FieldAlbumExtID, v))
+}
+
+// AlbumExtIDIn applies the In predicate on the "album_ext_id" field.
+func AlbumExtIDIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldIn(FieldAlbumExtID, vs...))
+}
+
+// AlbumExtIDNotIn applies the NotIn predicate on the "album_ext_id" field.
+func AlbumExtIDNotIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNotIn(FieldAlbumExtID, vs...))
+}
+
+// AlbumExtIDGT applies the GT predicate on the "album_ext_id" field.
+func AlbumExtIDGT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGT(FieldAlbumExtID, v))
+}
+
+// AlbumExtIDGTE applies the GTE predicate on the "album_ext_id" field.
+func AlbumExtIDGTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGTE(FieldAlbumExtID, v))
+}
+
+// AlbumExtIDLT applies the LT predicate on the "album_ext_id" field.
+func AlbumExtIDLT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLT(FieldAlbumExtID, v))
+}
+
+// AlbumExtIDLTE applies the LTE predicate on the "album_ext_id" field.
+func AlbumExtIDLTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLTE(FieldAlbumExtID, v))
+}
+
+// AlbumExtIDContains applies the Contains predicate on the "album_ext_id" field.
+func AlbumExtIDContains(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContains(FieldAlbumExtID, v))
+}
+
+// AlbumExtIDHasPrefix applies the HasPrefix predicate on the "album_ext_id" field.
+func AlbumExtIDHasPrefix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasPrefix(FieldAlbumExtID, v))
+}
+
+// AlbumExtIDHasSuffix applies the HasSuffix predicate on the "album_ext_id" field.
+func AlbumExtIDHasSuffix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasSuffix(FieldAlbumExtID, v))
+}
+
+// AlbumExtIDEqualFold applies the EqualFold predicate on the "album_ext_id" field.
+func AlbumExtIDEqualFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEqualFold(FieldAlbumExtID, v))
+}
+
+// AlbumExtIDContainsFold applies the ContainsFold predicate on the "album_ext_id" field.
+func AlbumExtIDContainsFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContainsFold(FieldAlbumExtID, v))
 }
 
 // HasUser applies the HasEdge predicate on the "user" edge.

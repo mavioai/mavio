@@ -70,6 +70,7 @@ type Store interface {
 	PlayQueues() PlayQueueRepository
 	Flows() FlowRepository
 	MusicTaste() MusicTasteRepository
+	MixedPlaylists() MixedPlaylistRepository
 
 	// InTx runs fn in a transaction. The Store passed to fn is bound to the
 	// transaction; fn's error rolls it back.
@@ -493,6 +494,14 @@ type FlowRepository interface {
 type MusicTasteRepository interface {
 	Get(ctx context.Context, userID ID) (MusicTasteProfile, error)
 	Put(ctx context.Context, p *MusicTasteProfile) error
+}
+
+// MixedPlaylistRepository stores ordered cross-source entries (local items and
+// streaming track references) belonging to Mavio playlists.
+type MixedPlaylistRepository interface {
+	List(ctx context.Context, playlistID ID) ([]MixedPlaylistEntry, error)
+	Add(ctx context.Context, playlistID ID, entries []MixedPlaylistEntry) ([]MixedPlaylistEntry, error)
+	Remove(ctx context.Context, playlistID ID, entryIDs ...ID) error
 }
 
 // PluginAccountRepository stores encrypted external account credentials managed

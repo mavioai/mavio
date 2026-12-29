@@ -97,6 +97,19 @@ service MusicDiscoverService {
       body: "*"
     };
   }
+  rpc ListTrackSources(ListTrackSourcesRequest) returns (ListTrackSourcesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {
+      post: "/v1/music/discover/sources"
+      body: "*"
+    };
+  }
+  rpc ArchiveOnlineMusic(ArchiveOnlineMusicRequest) returns (ArchiveOnlineMusicResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/discover/archive"
+      body: "*"
+    };
+  }
 }
 
 // MusicLibraryService provides music-specific library features: per-user
@@ -154,6 +167,28 @@ service MusicLibraryService {
       body: "*"
     };
   }
+  rpc ListMixedPlaylistEntries(ListMixedPlaylistEntriesRequest) returns (ListMixedPlaylistEntriesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/playlists/{playlist_id}/entries"};
+  }
+  rpc AddMixedPlaylistEntries(AddMixedPlaylistEntriesRequest) returns (AddMixedPlaylistEntriesResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/playlists/{playlist_id}/entries:add"
+      body: "*"
+    };
+  }
+  rpc RemoveMixedPlaylistEntries(RemoveMixedPlaylistEntriesRequest) returns (RemoveMixedPlaylistEntriesResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/playlists/{playlist_id}/entries:remove"
+      body: "*"
+    };
+  }
+  rpc PrefetchLocalTrack(PrefetchLocalTrackRequest) returns (PrefetchLocalTrackResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/tracks/{item_id}:prefetch"
+      body: "*"
+    };
+  }
 }
 
 // FlowService manages rotating music discovery playlists (Flows).
@@ -197,6 +232,12 @@ service MusicStatsService {
   rpc RecordPlayEvent(RecordPlayEventRequest) returns (RecordPlayEventResponse) {
     option (google.api.http) = {
       post: "/v1/music/stats/play-events"
+      body: "*"
+    };
+  }
+  rpc RecordOnlinePlayEvent(RecordOnlinePlayEventRequest) returns (RecordOnlinePlayEventResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/stats/online-play-events"
       body: "*"
     };
   }
@@ -538,6 +579,25 @@ message RecordPlayEventResponse {
   string event_id = 1;
 }
 
+message RecordOnlinePlayEventRequest {
+  OnlineMusicTrack track = 1 [(buf.validate.field).required = true];
+  google.protobuf.Duration duration_played = 2 [(buf.validate.field).duration.gte = {}];
+  bool completed = 3;
+  string source = 4;
+}
+
+message RecordOnlinePlayEventResponse {
+  string event_id = 1;
+}
+
+message UnifiedPlayRecord {
+  bool is_local = 1;
+  mavio.library.v1.Item item = 2;
+  OnlineMusicTrack online_track = 3;
+  google.protobuf.Timestamp played_at = 4;
+  int32 play_count = 5;
+}
+
 message RankedPlayItem {
   mavio.library.v1.Item item = 1;
   int32 play_count = 2;
@@ -566,6 +626,7 @@ message GetMusicStatsResponse {
   repeated RankedPlayItem on_repeat = 4;
   repeated RankedArtistPlay top_artists = 5;
   repeated RankedPlayItem recent_plays = 6;
+  repeated UnifiedPlayRecord recent_unified_plays = 7;
 }
 
 message TasteGroup {
@@ -679,6 +740,12 @@ message ResolveOnlineTrackRequest {
   string artist = 5;
   // Preferred audio quality: "standard", "high", "lossless", or "hires".
   string quality = 6;
+  // Source routing priority: "local_first" (default), "quality_first", or "streaming_first".
+  string source_priority = 7;
+  // When true, disables automatic cross-platform rescue when the owning plugin fails.
+  bool disable_rescue = 8;
+  // Optional track duration in milliseconds to improve cross-platform matching.
+  int64 duration_ms = 9;
 }
 
 message ResolveOnlineTrackResponse {
@@ -691,6 +758,9 @@ message ResolveOnlineTrackResponse {
   int32 bitrate_kbps = 5;
   // Set when a local library item was matched and can be played directly.
   string local_item_id = 6;
+  // Set when playback was automatically rescued from another streaming plugin.
+  string rescued_by_plugin_id = 7;
+  string rescued_by_plugin_name = 8;
 }
 
 message OnlineMusicPlatform {
@@ -910,6 +980,9 @@ message GetOnlineTrackCommentsRequest {
   string section = 5;
   // Opaque cursor from the previous page.
   string cursor = 6;
+  // Optional track title & artist for cross-platform lookup when plugin_id is "auto".
+  string title = 7;
+  string artist = 8;
 }
 
 message GetOnlineTrackCommentsResponse {
@@ -997,4 +1070,118 @@ message LikeOnlineCommentRequest {
 
 message LikeOnlineCommentResponse {
   bool liked = 1;
+}
+
+message TrackSourceOption {
+  // "local", "cloud", or "streaming".
+  string kind = 1;
+  string plugin_id = 2;
+  string plugin_name = 3;
+  string external_id_key = 4;
+  string external_id = 5;
+  string local_item_id = 6;
+  string title = 7;
+  string artist = 8;
+  string album = 9;
+  string quality_label = 10;
+  int32 bitrate_kbps = 11;
+  bool lossless = 12;
+  bool available = 13;
+  string cover_url = 14;
+  int64 duration_ms = 15;
+}
+
+message ListTrackSourcesRequest {
+  string item_id = 1;
+  string plugin_id = 2;
+  string external_id = 3;
+  string title = 4;
+  string artist = 5;
+  string album = 6;
+  int64 duration_ms = 7;
+  string quality = 8;
+}
+
+message ListTrackSourcesResponse {
+  repeated TrackSourceOption sources = 1;
+}
+
+message ArchiveOnlineMusicRequest {
+  // "track", "album", or "playlist".
+  string kind = 1 [(buf.validate.field).required = true];
+  repeated OnlineMusicTrack tracks = 2;
+  string title = 3;
+  string artist = 4;
+  string library_id = 5;
+}
+
+message ArchiveOnlineMusicResponse {
+  int32 queued_count = 1;
+  int32 already_local_count = 2;
+  string status_message = 3;
+  repeated string request_ids = 4;
+}
+
+message MixedPlaylistEntry {
+  string id = 1;
+  int32 position = 2;
+  bool is_local = 3;
+  mavio.library.v1.Item item = 4;
+  OnlineMusicTrack online_track = 5;
+  google.protobuf.Timestamp added_at = 6;
+}
+
+message MixedPlaylistEntryInput {
+  string item_id = 1;
+  OnlineMusicTrack online_track = 2;
+}
+
+message ListMixedPlaylistEntriesRequest {
+  string playlist_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message ListMixedPlaylistEntriesResponse {
+  mavio.library.v1.Item playlist = 1;
+  repeated MixedPlaylistEntry entries = 2;
+}
+
+message AddMixedPlaylistEntriesRequest {
+  string playlist_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  repeated MixedPlaylistEntryInput entries = 2 [(buf.validate.field).repeated.min_items = 1];
+}
+
+message AddMixedPlaylistEntriesResponse {
+  repeated MixedPlaylistEntry entries = 1;
+}
+
+message RemoveMixedPlaylistEntriesRequest {
+  string playlist_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  repeated string entry_ids = 2 [(buf.validate.field).repeated = {
+    min_items: 1
+    items: {
+      string: {uuid: true}
+    }
+  }];
+}
+
+message RemoveMixedPlaylistEntriesResponse {}
+
+message PrefetchLocalTrackRequest {
+  string item_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message PrefetchLocalTrackResponse {
+  bool warmed = 1;
 }

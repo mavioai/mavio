@@ -28,9 +28,15 @@ export type CoverStyle = "cover" | "vinyl" | "cassette";
 /** Animated Stage lyrics visualizer style. */
 export type StageStyle = "flow" | "steps" | "tilt";
 
+/** Source routing priority when a track exists in both local/cloud and streaming. */
+export type MusicSourcePriority = "local_first" | "quality_first" | "streaming_first";
+
 /** Music playback, equalizer, lyrics and visual preferences stored on this device. */
 export interface MusicPrefs {
   audioQuality: AudioQuality;
+  sourcePriority: MusicSourcePriority;
+  crossPlatformRescue: boolean;
+  autoArchiveLiked: boolean;
   loudnessNorm: boolean;
   crossfadeSec: number;
   autoplayRadio: boolean;
@@ -50,6 +56,9 @@ export interface MusicPrefs {
 
 export const defaultMusicPrefs: MusicPrefs = {
   audioQuality: "original",
+  sourcePriority: "local_first",
+  crossPlatformRescue: true,
+  autoArchiveLiked: false,
   loudnessNorm: true,
   crossfadeSec: 2,
   autoplayRadio: true,

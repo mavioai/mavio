@@ -12,6 +12,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/audioanalysis"
 	"github.com/mavioai/mavio/libs/store/internal/ent/flowconfig"
 	"github.com/mavioai/mavio/libs/store/internal/ent/item"
+	"github.com/mavioai/mavio/libs/store/internal/ent/mixedplaylistentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/musictasteprofile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
@@ -247,7 +248,17 @@ func (r playEventsRepo) Add(ctx context.Context, ev *core.PlayEvent) error {
 		SetTrackDuration(ev.TrackDuration).
 		SetCompleted(ev.Completed).
 		SetSource(src).
-		SetScrobbled(ev.Scrobbled)
+		SetScrobbled(ev.Scrobbled).
+		SetExternalKey(ev.ExternalKey).
+		SetPluginID(ev.PluginID).
+		SetPluginName(ev.PluginName).
+		SetExternalIDKey(ev.ExternalIDKey).
+		SetExternalID(ev.ExternalID).
+		SetTitle(ev.Title).
+		SetAlbumName(ev.AlbumName).
+		SetCoverURL(ev.CoverURL).
+		SetArtistID(ev.ArtistID).
+		SetAlbumExtID(ev.AlbumExtID)
 	if !ev.AlbumID.IsZero() {
 		b.SetAlbumID(ev.AlbumID)
 	}
@@ -318,6 +329,16 @@ func toPlayEvent(e *ent.PlayEvent) core.PlayEvent {
 		Completed:      e.Completed,
 		Source:         e.Source,
 		Scrobbled:      e.Scrobbled,
+		ExternalKey:    e.ExternalKey,
+		PluginID:       e.PluginID,
+		PluginName:     e.PluginName,
+		ExternalIDKey:  e.ExternalIDKey,
+		ExternalID:     e.ExternalID,
+		Title:          e.Title,
+		AlbumName:      e.AlbumName,
+		CoverURL:       e.CoverURL,
+		ArtistID:       e.ArtistID,
+		AlbumExtID:     e.AlbumExtID,
 	}
 	if e.AlbumID != nil {
 		out.AlbumID = *e.AlbumID
@@ -551,4 +572,114 @@ func (r musicTasteRepo) Put(ctx context.Context, p *core.MusicTasteProfile) erro
 	}
 	p.ComputedAt = at.UTC()
 	return nil
+}
+
+type mixedPlaylistsRepo struct{ s *Store }
+
+func (r mixedPlaylistsRepo) List(ctx context.Context, playlistID core.ID) ([]core.MixedPlaylistEntry, error) {
+	rows, err := r.s.read.MixedPlaylistEntry.Query().
+		Where(mixedplaylistentry.PlaylistID(playlistID)).
+		Order(ent.Asc(mixedplaylistentry.FieldPosition), ent.Asc(mixedplaylistentry.FieldAddedAt)).
+		All(ctx)
+	if err != nil {
+		return nil, mapErr(err, "list mixed playlist entries")
+	}
+	out := make([]core.MixedPlaylistEntry, len(rows))
+	for i, row := range rows {
+		out[i] = toMixedPlaylistEntry(row)
+	}
+	return out, nil
+}
+
+func (r mixedPlaylistsRepo) Add(ctx context.Context, playlistID core.ID, entries []core.MixedPlaylistEntry) ([]core.MixedPlaylistEntry, error) {
+	if len(entries) == 0 {
+		return nil, nil
+	}
+	var out []core.MixedPlaylistEntry
+	err := r.s.writeTx(ctx, func(tx *Store) error {
+		existing, err := tx.write.MixedPlaylistEntry.Query().
+			Where(mixedplaylistentry.PlaylistID(playlistID)).
+			Order(ent.Desc(mixedplaylistentry.FieldPosition)).
+			Limit(1).
+			All(ctx)
+		if err != nil {
+			return mapErr(err, "query max mixed playlist position")
+		}
+		nextPos := 0
+		if len(existing) > 0 {
+			nextPos = existing[0].Position + 1
+		}
+		out = make([]core.MixedPlaylistEntry, 0, len(entries))
+		for _, entry := range entries {
+			if entry.ID.IsZero() {
+				entry.ID = core.NewID()
+			}
+			entry.PlaylistID = playlistID
+			entry.Position = nextPos
+			nextPos++
+			if err := entry.Validate(); err != nil {
+				return err
+			}
+			b := tx.write.MixedPlaylistEntry.Create().
+				SetID(entry.ID).
+				SetPlaylistID(playlistID).
+				SetPosition(entry.Position).
+				SetPluginID(entry.PluginID).
+				SetPluginName(entry.PluginName).
+				SetExternalIDKey(entry.ExternalIDKey).
+				SetExternalID(entry.ExternalID).
+				SetTitle(entry.Title).
+				SetArtist(entry.Artist).
+				SetArtistID(entry.ArtistID).
+				SetAlbum(entry.Album).
+				SetAlbumID(entry.AlbumID).
+				SetCoverURL(entry.CoverURL).
+				SetDurationMs(entry.DurationMs).
+				SetAddedAt(orNow(entry.AddedAt))
+			if !entry.ItemID.IsZero() {
+				b.SetItemID(entry.ItemID)
+			}
+			row, err := b.Save(ctx)
+			if err != nil {
+				return mapErr(err, "add mixed playlist entry")
+			}
+			out = append(out, toMixedPlaylistEntry(row))
+		}
+		return nil
+	})
+	return out, err
+}
+
+func (r mixedPlaylistsRepo) Remove(ctx context.Context, playlistID core.ID, entryIDs ...core.ID) error {
+	if len(entryIDs) == 0 {
+		return nil
+	}
+	_, err := r.s.write.MixedPlaylistEntry.Delete().
+		Where(mixedplaylistentry.PlaylistID(playlistID), mixedplaylistentry.IDIn(entryIDs...)).
+		Exec(ctx)
+	return mapErr(err, "remove mixed playlist entries")
+}
+
+func toMixedPlaylistEntry(e *ent.MixedPlaylistEntry) core.MixedPlaylistEntry {
+	out := core.MixedPlaylistEntry{
+		ID:            e.ID,
+		PlaylistID:    e.PlaylistID,
+		Position:      e.Position,
+		PluginID:      e.PluginID,
+		PluginName:    e.PluginName,
+		ExternalIDKey: e.ExternalIDKey,
+		ExternalID:    e.ExternalID,
+		Title:         e.Title,
+		Artist:        e.Artist,
+		ArtistID:      e.ArtistID,
+		Album:         e.Album,
+		AlbumID:       e.AlbumID,
+		CoverURL:      e.CoverURL,
+		DurationMs:    e.DurationMs,
+		AddedAt:       e.AddedAt.UTC(),
+	}
+	if e.ItemID != nil {
+		out.ItemID = *e.ItemID
+	}
+	return out
 }

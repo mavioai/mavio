@@ -82,6 +82,8 @@ type Tx struct {
 	MediaSource *MediaSourceClient
 	// MetadataCandidate is the client for interacting with the MetadataCandidate builders.
 	MetadataCandidate *MetadataCandidateClient
+	// MixedPlaylistEntry is the client for interacting with the MixedPlaylistEntry builders.
+	MixedPlaylistEntry *MixedPlaylistEntryClient
 	// MusicTasteProfile is the client for interacting with the MusicTasteProfile builders.
 	MusicTasteProfile *MusicTasteProfileClient
 	// PendingRelease is the client for interacting with the PendingRelease builders.
@@ -308,6 +310,7 @@ func (tx *Tx) init() {
 	tx.MediaSegment = NewMediaSegmentClient(tx.config)
 	tx.MediaSource = NewMediaSourceClient(tx.config)
 	tx.MetadataCandidate = NewMetadataCandidateClient(tx.config)
+	tx.MixedPlaylistEntry = NewMixedPlaylistEntryClient(tx.config)
 	tx.MusicTasteProfile = NewMusicTasteProfileClient(tx.config)
 	tx.PendingRelease = NewPendingReleaseClient(tx.config)
 	tx.Person = NewPersonClient(tx.config)

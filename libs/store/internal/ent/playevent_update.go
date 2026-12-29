@@ -191,6 +191,146 @@ func (_u *PlayEventUpdate) SetNillableScrobbled(v *bool) *PlayEventUpdate {
 	return _u
 }
 
+// SetExternalKey sets the "external_key" field.
+func (_u *PlayEventUpdate) SetExternalKey(v string) *PlayEventUpdate {
+	_u.mutation.SetExternalKey(v)
+	return _u
+}
+
+// SetNillableExternalKey sets the "external_key" field if the given value is not nil.
+func (_u *PlayEventUpdate) SetNillableExternalKey(v *string) *PlayEventUpdate {
+	if v != nil {
+		_u.SetExternalKey(*v)
+	}
+	return _u
+}
+
+// SetPluginID sets the "plugin_id" field.
+func (_u *PlayEventUpdate) SetPluginID(v string) *PlayEventUpdate {
+	_u.mutation.SetPluginID(v)
+	return _u
+}
+
+// SetNillablePluginID sets the "plugin_id" field if the given value is not nil.
+func (_u *PlayEventUpdate) SetNillablePluginID(v *string) *PlayEventUpdate {
+	if v != nil {
+		_u.SetPluginID(*v)
+	}
+	return _u
+}
+
+// SetPluginName sets the "plugin_name" field.
+func (_u *PlayEventUpdate) SetPluginName(v string) *PlayEventUpdate {
+	_u.mutation.SetPluginName(v)
+	return _u
+}
+
+// SetNillablePluginName sets the "plugin_name" field if the given value is not nil.
+func (_u *PlayEventUpdate) SetNillablePluginName(v *string) *PlayEventUpdate {
+	if v != nil {
+		_u.SetPluginName(*v)
+	}
+	return _u
+}
+
+// SetExternalIDKey sets the "external_id_key" field.
+func (_u *PlayEventUpdate) SetExternalIDKey(v string) *PlayEventUpdate {
+	_u.mutation.SetExternalIDKey(v)
+	return _u
+}
+
+// SetNillableExternalIDKey sets the "external_id_key" field if the given value is not nil.
+func (_u *PlayEventUpdate) SetNillableExternalIDKey(v *string) *PlayEventUpdate {
+	if v != nil {
+		_u.SetExternalIDKey(*v)
+	}
+	return _u
+}
+
+// SetExternalID sets the "external_id" field.
+func (_u *PlayEventUpdate) SetExternalID(v string) *PlayEventUpdate {
+	_u.mutation.SetExternalID(v)
+	return _u
+}
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (_u *PlayEventUpdate) SetNillableExternalID(v *string) *PlayEventUpdate {
+	if v != nil {
+		_u.SetExternalID(*v)
+	}
+	return _u
+}
+
+// SetTitle sets the "title" field.
+func (_u *PlayEventUpdate) SetTitle(v string) *PlayEventUpdate {
+	_u.mutation.SetTitle(v)
+	return _u
+}
+
+// SetNillableTitle sets the "title" field if the given value is not nil.
+func (_u *PlayEventUpdate) SetNillableTitle(v *string) *PlayEventUpdate {
+	if v != nil {
+		_u.SetTitle(*v)
+	}
+	return _u
+}
+
+// SetAlbumName sets the "album_name" field.
+func (_u *PlayEventUpdate) SetAlbumName(v string) *PlayEventUpdate {
+	_u.mutation.SetAlbumName(v)
+	return _u
+}
+
+// SetNillableAlbumName sets the "album_name" field if the given value is not nil.
+func (_u *PlayEventUpdate) SetNillableAlbumName(v *string) *PlayEventUpdate {
+	if v != nil {
+		_u.SetAlbumName(*v)
+	}
+	return _u
+}
+
+// SetCoverURL sets the "cover_url" field.
+func (_u *PlayEventUpdate) SetCoverURL(v string) *PlayEventUpdate {
+	_u.mutation.SetCoverURL(v)
+	return _u
+}
+
+// SetNillableCoverURL sets the "cover_url" field if the given value is not nil.
+func (_u *PlayEventUpdate) SetNillableCoverURL(v *string) *PlayEventUpdate {
+	if v != nil {
+		_u.SetCoverURL(*v)
+	}
+	return _u
+}
+
+// SetArtistID sets the "artist_id" field.
+func (_u *PlayEventUpdate) SetArtistID(v string) *PlayEventUpdate {
+	_u.mutation.SetArtistID(v)
+	return _u
+}
+
+// SetNillableArtistID sets the "artist_id" field if the given value is not nil.
+func (_u *PlayEventUpdate) SetNillableArtistID(v *string) *PlayEventUpdate {
+	if v != nil {
+		_u.SetArtistID(*v)
+	}
+	return _u
+}
+
+// SetAlbumExtID sets the "album_ext_id" field.
+func (_u *PlayEventUpdate) SetAlbumExtID(v string) *PlayEventUpdate {
+	_u.mutation.SetAlbumExtID(v)
+	return _u
+}
+
+// SetNillableAlbumExtID sets the "album_ext_id" field if the given value is not nil.
+func (_u *PlayEventUpdate) SetNillableAlbumExtID(v *string) *PlayEventUpdate {
+	if v != nil {
+		_u.SetAlbumExtID(*v)
+	}
+	return _u
+}
+
 // SetUser sets the "user" edge to the User entity.
 func (_u *PlayEventUpdate) SetUser(v *User) *PlayEventUpdate {
 	return _u.SetUserID(v.ID)
@@ -295,6 +435,36 @@ func (_u *PlayEventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Scrobbled(); ok {
 		_spec.SetField(playevent.FieldScrobbled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.ExternalKey(); ok {
+		_spec.SetField(playevent.FieldExternalKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PluginID(); ok {
+		_spec.SetField(playevent.FieldPluginID, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PluginName(); ok {
+		_spec.SetField(playevent.FieldPluginName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ExternalIDKey(); ok {
+		_spec.SetField(playevent.FieldExternalIDKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ExternalID(); ok {
+		_spec.SetField(playevent.FieldExternalID, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Title(); ok {
+		_spec.SetField(playevent.FieldTitle, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.AlbumName(); ok {
+		_spec.SetField(playevent.FieldAlbumName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.CoverURL(); ok {
+		_spec.SetField(playevent.FieldCoverURL, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ArtistID(); ok {
+		_spec.SetField(playevent.FieldArtistID, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.AlbumExtID(); ok {
+		_spec.SetField(playevent.FieldAlbumExtID, field.TypeString, value)
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -507,6 +677,146 @@ func (_u *PlayEventUpdateOne) SetNillableScrobbled(v *bool) *PlayEventUpdateOne 
 	return _u
 }
 
+// SetExternalKey sets the "external_key" field.
+func (_u *PlayEventUpdateOne) SetExternalKey(v string) *PlayEventUpdateOne {
+	_u.mutation.SetExternalKey(v)
+	return _u
+}
+
+// SetNillableExternalKey sets the "external_key" field if the given value is not nil.
+func (_u *PlayEventUpdateOne) SetNillableExternalKey(v *string) *PlayEventUpdateOne {
+	if v != nil {
+		_u.SetExternalKey(*v)
+	}
+	return _u
+}
+
+// SetPluginID sets the "plugin_id" field.
+func (_u *PlayEventUpdateOne) SetPluginID(v string) *PlayEventUpdateOne {
+	_u.mutation.SetPluginID(v)
+	return _u
+}
+
+// SetNillablePluginID sets the "plugin_id" field if the given value is not nil.
+func (_u *PlayEventUpdateOne) SetNillablePluginID(v *string) *PlayEventUpdateOne {
+	if v != nil {
+		_u.SetPluginID(*v)
+	}
+	return _u
+}
+
+// SetPluginName sets the "plugin_name" field.
+func (_u *PlayEventUpdateOne) SetPluginName(v string) *PlayEventUpdateOne {
+	_u.mutation.SetPluginName(v)
+	return _u
+}
+
+// SetNillablePluginName sets the "plugin_name" field if the given value is not nil.
+func (_u *PlayEventUpdateOne) SetNillablePluginName(v *string) *PlayEventUpdateOne {
+	if v != nil {
+		_u.SetPluginName(*v)
+	}
+	return _u
+}
+
+// SetExternalIDKey sets the "external_id_key" field.
+func (_u *PlayEventUpdateOne) SetExternalIDKey(v string) *PlayEventUpdateOne {
+	_u.mutation.SetExternalIDKey(v)
+	return _u
+}
+
+// SetNillableExternalIDKey sets the "external_id_key" field if the given value is not nil.
+func (_u *PlayEventUpdateOne) SetNillableExternalIDKey(v *string) *PlayEventUpdateOne {
+	if v != nil {
+		_u.SetExternalIDKey(*v)
+	}
+	return _u
+}
+
+// SetExternalID sets the "external_id" field.
+func (_u *PlayEventUpdateOne) SetExternalID(v string) *PlayEventUpdateOne {
+	_u.mutation.SetExternalID(v)
+	return _u
+}
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (_u *PlayEventUpdateOne) SetNillableExternalID(v *string) *PlayEventUpdateOne {
+	if v != nil {
+		_u.SetExternalID(*v)
+	}
+	return _u
+}
+
+// SetTitle sets the "title" field.
+func (_u *PlayEventUpdateOne) SetTitle(v string) *PlayEventUpdateOne {
+	_u.mutation.SetTitle(v)
+	return _u
+}
+
+// SetNillableTitle sets the "title" field if the given value is not nil.
+func (_u *PlayEventUpdateOne) SetNillableTitle(v *string) *PlayEventUpdateOne {
+	if v != nil {
+		_u.SetTitle(*v)
+	}
+	return _u
+}
+
+// SetAlbumName sets the "album_name" field.
+func (_u *PlayEventUpdateOne) SetAlbumName(v string) *PlayEventUpdateOne {
+	_u.mutation.SetAlbumName(v)
+	return _u
+}
+
+// SetNillableAlbumName sets the "album_name" field if the given value is not nil.
+func (_u *PlayEventUpdateOne) SetNillableAlbumName(v *string) *PlayEventUpdateOne {
+	if v != nil {
+		_u.SetAlbumName(*v)
+	}
+	return _u
+}
+
+// SetCoverURL sets the "cover_url" field.
+func (_u *PlayEventUpdateOne) SetCoverURL(v string) *PlayEventUpdateOne {
+	_u.mutation.SetCoverURL(v)
+	return _u
+}
+
+// SetNillableCoverURL sets the "cover_url" field if the given value is not nil.
+func (_u *PlayEventUpdateOne) SetNillableCoverURL(v *string) *PlayEventUpdateOne {
+	if v != nil {
+		_u.SetCoverURL(*v)
+	}
+	return _u
+}
+
+// SetArtistID sets the "artist_id" field.
+func (_u *PlayEventUpdateOne) SetArtistID(v string) *PlayEventUpdateOne {
+	_u.mutation.SetArtistID(v)
+	return _u
+}
+
+// SetNillableArtistID sets the "artist_id" field if the given value is not nil.
+func (_u *PlayEventUpdateOne) SetNillableArtistID(v *string) *PlayEventUpdateOne {
+	if v != nil {
+		_u.SetArtistID(*v)
+	}
+	return _u
+}
+
+// SetAlbumExtID sets the "album_ext_id" field.
+func (_u *PlayEventUpdateOne) SetAlbumExtID(v string) *PlayEventUpdateOne {
+	_u.mutation.SetAlbumExtID(v)
+	return _u
+}
+
+// SetNillableAlbumExtID sets the "album_ext_id" field if the given value is not nil.
+func (_u *PlayEventUpdateOne) SetNillableAlbumExtID(v *string) *PlayEventUpdateOne {
+	if v != nil {
+		_u.SetAlbumExtID(*v)
+	}
+	return _u
+}
+
 // SetUser sets the "user" edge to the User entity.
 func (_u *PlayEventUpdateOne) SetUser(v *User) *PlayEventUpdateOne {
 	return _u.SetUserID(v.ID)
@@ -641,6 +951,36 @@ func (_u *PlayEventUpdateOne) sqlSave(ctx context.Context) (_node *PlayEvent, er
 	}
 	if value, ok := _u.mutation.Scrobbled(); ok {
 		_spec.SetField(playevent.FieldScrobbled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.ExternalKey(); ok {
+		_spec.SetField(playevent.FieldExternalKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PluginID(); ok {
+		_spec.SetField(playevent.FieldPluginID, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PluginName(); ok {
+		_spec.SetField(playevent.FieldPluginName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ExternalIDKey(); ok {
+		_spec.SetField(playevent.FieldExternalIDKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ExternalID(); ok {
+		_spec.SetField(playevent.FieldExternalID, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Title(); ok {
+		_spec.SetField(playevent.FieldTitle, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.AlbumName(); ok {
+		_spec.SetField(playevent.FieldAlbumName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.CoverURL(); ok {
+		_spec.SetField(playevent.FieldCoverURL, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ArtistID(); ok {
+		_spec.SetField(playevent.FieldArtistID, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.AlbumExtID(); ok {
+		_spec.SetField(playevent.FieldAlbumExtID, field.TypeString, value)
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -775,6 +775,251 @@ func (s *MusicLibraryService) UndoLibraryManagement(ctx context.Context, req *mu
 	}.Build(), nil
 }
 
+func (s *MusicLibraryService) ListMixedPlaylistEntries(ctx context.Context, req *musicv1.ListMixedPlaylistEntriesRequest) (*musicv1.ListMixedPlaylistEntriesResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	pl, err := curatedItem(ctx, s.store, &p.User, req.GetPlaylistId(), core.KindPlaylist)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	mixed, err := s.store.MixedPlaylists().List(ctx, pl.ID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	// Also include any legacy local ItemLink entries not already represented in mixed_entries.
+	links, _ := s.store.Items().Links(ctx, pl.ID)
+	mixedItemIDs := make(map[core.ID]bool, len(mixed))
+	for _, m := range mixed {
+		if !m.ItemID.IsZero() {
+			mixedItemIDs[m.ItemID] = true
+		}
+	}
+	for _, l := range links {
+		if mixedItemIDs[l.ItemID] {
+			continue
+		}
+		mixed = append(mixed, core.MixedPlaylistEntry{
+			ID:         l.ID,
+			PlaylistID: pl.ID,
+			Position:   len(mixed),
+			ItemID:     l.ItemID,
+			AddedAt:    pl.DateAdded,
+		})
+	}
+
+	var localItems []core.Item
+	for _, e := range mixed {
+		if !e.ItemID.IsZero() {
+			if it, err := s.store.Items().Get(ctx, e.ItemID); err == nil && p.User.CanAccess(&it) {
+				localItems = append(localItems, it)
+			}
+		}
+	}
+	pbLocal, err := itemsToProto(ctx, s.store, localItems, p.User.IsAdmin(), p.User.ID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	pbByID := make(map[string]*libraryv1.Item, len(pbLocal))
+	for _, pi := range pbLocal {
+		pbByID[pi.GetId()] = pi
+	}
+	plPB, err := itemsToProto(ctx, s.store, []core.Item{pl}, p.User.IsAdmin(), p.User.ID)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+
+	out := make([]*musicv1.MixedPlaylistEntry, 0, len(mixed))
+	for i, e := range mixed {
+		if !e.ItemID.IsZero() {
+			if pi := pbByID[e.ItemID.String()]; pi != nil {
+				out = append(out, musicv1.MixedPlaylistEntry_builder{
+					Id:       proto.String(e.ID.String()),
+					Position: proto.Int32(int32(i)),
+					IsLocal:  proto.Bool(true),
+					Item:     pi,
+					AddedAt:  timestamppb.New(e.AddedAt),
+				}.Build())
+				continue
+			}
+		}
+		if e.PluginID != "" && e.ExternalID != "" {
+			ot := musicv1.OnlineMusicTrack_builder{
+				PluginId:      proto.String(e.PluginID),
+				PluginName:    proto.String(e.PluginName),
+				ExternalIdKey: proto.String(e.ExternalIDKey),
+				ExternalId:    proto.String(e.ExternalID),
+				Title:         proto.String(e.Title),
+				Artist:        proto.String(e.Artist),
+				ArtistId:      proto.String(e.ArtistID),
+				Album:         proto.String(e.Album),
+				AlbumId:       proto.String(e.AlbumID),
+				CoverUrl:      proto.String(e.CoverURL),
+				DurationMs:    proto.Int64(e.DurationMs),
+				Kind:          proto.String("track"),
+			}.Build()
+			out = append(out, musicv1.MixedPlaylistEntry_builder{
+				Id:          proto.String(e.ID.String()),
+				Position:    proto.Int32(int32(i)),
+				IsLocal:     proto.Bool(false),
+				OnlineTrack: ot,
+				AddedAt:     timestamppb.New(e.AddedAt),
+			}.Build())
+		}
+	}
+	return musicv1.ListMixedPlaylistEntriesResponse_builder{
+		Playlist: plPB[0],
+		Entries:  out,
+	}.Build(), nil
+}
+
+func (s *MusicLibraryService) AddMixedPlaylistEntries(ctx context.Context, req *musicv1.AddMixedPlaylistEntriesRequest) (*musicv1.AddMixedPlaylistEntriesResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	pl, err := curatedItem(ctx, s.store, &p.User, req.GetPlaylistId(), core.KindPlaylist)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	now := time.Now().UTC()
+	var toAdd []core.MixedPlaylistEntry
+	for _, in := range req.GetEntries() {
+		var entry core.MixedPlaylistEntry
+		entry.AddedAt = now
+		if rawID := strings.TrimSpace(in.GetItemId()); rawID != "" {
+			id, err := core.ParseID(rawID)
+			if err != nil {
+				return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
+			}
+			it, err := s.store.Items().Get(ctx, id)
+			if err != nil || !p.User.CanAccess(&it) {
+				continue
+			}
+			entry.ItemID = it.ID
+			entry.Title = it.Name
+			if len(it.Artists) > 0 {
+				entry.Artist = strings.Join(it.Artists, ", ")
+			}
+			entry.Album = it.Album
+			entry.DurationMs = it.Runtime.Milliseconds()
+		}
+		if ot := in.GetOnlineTrack(); ot != nil {
+			entry.PluginID = strings.TrimSpace(ot.GetPluginId())
+			entry.PluginName = strings.TrimSpace(ot.GetPluginName())
+			entry.ExternalIDKey = strings.TrimSpace(ot.GetExternalIdKey())
+			entry.ExternalID = strings.TrimSpace(ot.GetExternalId())
+			if entry.Title == "" {
+				entry.Title = strings.TrimSpace(ot.GetTitle())
+			}
+			if entry.Artist == "" {
+				entry.Artist = strings.TrimSpace(ot.GetArtist())
+			}
+			entry.ArtistID = strings.TrimSpace(ot.GetArtistId())
+			if entry.Album == "" {
+				entry.Album = strings.TrimSpace(ot.GetAlbum())
+			}
+			entry.AlbumID = strings.TrimSpace(ot.GetAlbumId())
+			entry.CoverURL = strings.TrimSpace(ot.GetCoverUrl())
+			if entry.DurationMs == 0 {
+				entry.DurationMs = ot.GetDurationMs()
+			}
+		}
+		if !entry.ItemID.IsZero() || (entry.PluginID != "" && entry.ExternalID != "") {
+			toAdd = append(toAdd, entry)
+		}
+	}
+	saved, err := s.store.MixedPlaylists().Add(ctx, pl.ID, toAdd)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	out := make([]*musicv1.MixedPlaylistEntry, 0, len(saved))
+	for _, e := range saved {
+		b := musicv1.MixedPlaylistEntry_builder{
+			Id:       proto.String(e.ID.String()),
+			Position: proto.Int32(int32(e.Position)),
+			IsLocal:  proto.Bool(!e.ItemID.IsZero()),
+			AddedAt:  timestamppb.New(e.AddedAt),
+		}
+		if e.PluginID != "" && e.ExternalID != "" {
+			b.OnlineTrack = musicv1.OnlineMusicTrack_builder{
+				PluginId:      proto.String(e.PluginID),
+				PluginName:    proto.String(e.PluginName),
+				ExternalIdKey: proto.String(e.ExternalIDKey),
+				ExternalId:    proto.String(e.ExternalID),
+				Title:         proto.String(e.Title),
+				Artist:        proto.String(e.Artist),
+				ArtistId:      proto.String(e.ArtistID),
+				Album:         proto.String(e.Album),
+				AlbumId:       proto.String(e.AlbumID),
+				CoverUrl:      proto.String(e.CoverURL),
+				DurationMs:    proto.Int64(e.DurationMs),
+				Kind:          proto.String("track"),
+			}.Build()
+		}
+		out = append(out, b.Build())
+	}
+	return musicv1.AddMixedPlaylistEntriesResponse_builder{Entries: out}.Build(), nil
+}
+
+func (s *MusicLibraryService) RemoveMixedPlaylistEntries(ctx context.Context, req *musicv1.RemoveMixedPlaylistEntriesRequest) (*musicv1.RemoveMixedPlaylistEntriesResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	pl, err := curatedItem(ctx, s.store, &p.User, req.GetPlaylistId(), core.KindPlaylist)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	ids := make([]core.ID, 0, len(req.GetEntryIds()))
+	for _, raw := range req.GetEntryIds() {
+		id, err := core.ParseID(raw)
+		if err != nil {
+			return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
+		}
+		ids = append(ids, id)
+	}
+	if err := s.store.MixedPlaylists().Remove(ctx, pl.ID, ids...); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	// Also clean up any matching legacy ItemLink IDs cleanly.
+	if links, err := s.store.Items().Links(ctx, pl.ID); err == nil && len(links) > 0 {
+		rmSet := make(map[core.ID]bool, len(ids))
+		for _, id := range ids {
+			rmSet[id] = true
+		}
+		kept := make([]core.Link, 0, len(links))
+		for _, l := range links {
+			if !rmSet[l.ID] {
+				kept = append(kept, l)
+			}
+		}
+		if len(kept) != len(links) {
+			_ = s.store.Items().ReplaceLinks(ctx, pl.ID, kept)
+		}
+	}
+	return &musicv1.RemoveMixedPlaylistEntriesResponse{}, nil
+}
+
+func (s *MusicLibraryService) PrefetchLocalTrack(ctx context.Context, req *musicv1.PrefetchLocalTrackRequest) (*musicv1.PrefetchLocalTrackResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	itemID, err := core.ParseID(req.GetItemId())
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
+	}
+	it, err := s.store.Items().Get(ctx, itemID)
+	if err != nil || !p.User.CanAccess(&it) {
+		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound.Error()).WithCause(core.ErrNotFound)
+	}
+	ms, err := s.store.MediaSources().ListForItem(ctx, it.ID)
+	warmed := err == nil && len(ms) > 0
+	return musicv1.PrefetchLocalTrackResponse_builder{Warmed: proto.Bool(warmed)}.Build(), nil
+}
+
 // ============================================================================
 // FlowService
 // ============================================================================
@@ -1126,6 +1371,59 @@ func (s *MusicStatsService) RecordPlayEvent(ctx context.Context, req *musicv1.Re
 	return musicv1.RecordPlayEventResponse_builder{EventId: proto.String(ev.ID.String())}.Build(), nil
 }
 
+func (s *MusicStatsService) RecordOnlinePlayEvent(ctx context.Context, req *musicv1.RecordOnlinePlayEventRequest) (*musicv1.RecordOnlinePlayEventResponse, error) {
+	p, err := principal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	tr := req.GetTrack()
+	if tr == nil || strings.TrimSpace(tr.GetTitle()) == "" {
+		return nil, connect.Errorf(connect.CodeInvalidArgument, "online track title is required")
+	}
+	var itemID core.ID
+	if rawLocal := strings.TrimSpace(tr.GetLocalItemId()); rawLocal != "" {
+		if id, perr := core.ParseID(rawLocal); perr == nil {
+			itemID = id
+		}
+	}
+	extKey := strings.TrimSpace(tr.GetPluginId()) + ":" + strings.TrimSpace(tr.GetExternalIdKey()) + ":" + strings.TrimSpace(tr.GetExternalId())
+	if strings.Trim(extKey, ":") == "" {
+		extKey = "online:" + strings.ToLower(strings.TrimSpace(tr.GetTitle())) + "|" + strings.ToLower(strings.TrimSpace(tr.GetArtist()))
+	}
+	var durPlayed time.Duration
+	if req.HasDurationPlayed() {
+		durPlayed = req.GetDurationPlayed().AsDuration()
+	}
+	src := strings.TrimSpace(req.GetSource())
+	if src == "" {
+		src = "streaming"
+	}
+	ev := core.PlayEvent{
+		UserID:         p.User.ID,
+		ItemID:         itemID,
+		ArtistName:     strings.TrimSpace(tr.GetArtist()),
+		PlayedAt:       time.Now().UTC(),
+		DurationPlayed: durPlayed,
+		TrackDuration:  time.Duration(tr.GetDurationMs()) * time.Millisecond,
+		Completed:      req.GetCompleted(),
+		Source:         src,
+		ExternalKey:    extKey,
+		PluginID:       strings.TrimSpace(tr.GetPluginId()),
+		PluginName:     strings.TrimSpace(tr.GetPluginName()),
+		ExternalIDKey:  strings.TrimSpace(tr.GetExternalIdKey()),
+		ExternalID:     strings.TrimSpace(tr.GetExternalId()),
+		Title:          strings.TrimSpace(tr.GetTitle()),
+		AlbumName:      strings.TrimSpace(tr.GetAlbum()),
+		CoverURL:       strings.TrimSpace(tr.GetCoverUrl()),
+		ArtistID:       strings.TrimSpace(tr.GetArtistId()),
+		AlbumExtID:     strings.TrimSpace(tr.GetAlbumId()),
+	}
+	if err := s.store.PlayEvents().Add(ctx, &ev); err != nil {
+		return nil, connectError(ctx, err)
+	}
+	return musicv1.RecordOnlinePlayEventResponse_builder{EventId: proto.String(ev.ID.String())}.Build(), nil
+}
+
 func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetMusicStatsRequest) (*musicv1.GetMusicStatsResponse, error) {
 	p, err := principal(ctx)
 	if err != nil {
@@ -1152,25 +1450,16 @@ func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetM
 	trackAgg := map[core.ID]*agg{}
 	repeatAgg := map[core.ID]*agg{}
 	artistAgg := map[string]*agg{}
+	unifiedCount := map[string]int{}
 	var totalDur time.Duration
 	repeatCutoff := time.Now().UTC().Add(-14 * 24 * time.Hour)
 	var recentIDs []core.ID
 	seenRecent := map[core.ID]bool{}
+	var recentUnifiedEvs []core.PlayEvent
+	seenUnified := map[string]bool{}
 
 	for _, ev := range evs {
 		totalDur += ev.DurationPlayed
-		if trackAgg[ev.ItemID] == nil {
-			trackAgg[ev.ItemID] = &agg{}
-		}
-		trackAgg[ev.ItemID].count++
-		trackAgg[ev.ItemID].dur += ev.DurationPlayed
-		if ev.PlayedAt.After(repeatCutoff) {
-			if repeatAgg[ev.ItemID] == nil {
-				repeatAgg[ev.ItemID] = &agg{}
-			}
-			repeatAgg[ev.ItemID].count++
-			repeatAgg[ev.ItemID].dur += ev.DurationPlayed
-		}
 		if ev.ArtistName != "" {
 			if artistAgg[ev.ArtistName] == nil {
 				artistAgg[ev.ArtistName] = &agg{}
@@ -1178,9 +1467,32 @@ func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetM
 			artistAgg[ev.ArtistName].count++
 			artistAgg[ev.ArtistName].dur += ev.DurationPlayed
 		}
-		if !seenRecent[ev.ItemID] && len(recentIDs) < limit {
-			seenRecent[ev.ItemID] = true
-			recentIDs = append(recentIDs, ev.ItemID)
+		uKey := ev.ExternalKey
+		if !ev.ItemID.IsZero() {
+			uKey = "item:" + ev.ItemID.String()
+			if trackAgg[ev.ItemID] == nil {
+				trackAgg[ev.ItemID] = &agg{}
+			}
+			trackAgg[ev.ItemID].count++
+			trackAgg[ev.ItemID].dur += ev.DurationPlayed
+			if ev.PlayedAt.After(repeatCutoff) {
+				if repeatAgg[ev.ItemID] == nil {
+					repeatAgg[ev.ItemID] = &agg{}
+				}
+				repeatAgg[ev.ItemID].count++
+				repeatAgg[ev.ItemID].dur += ev.DurationPlayed
+			}
+			if !seenRecent[ev.ItemID] && len(recentIDs) < limit {
+				seenRecent[ev.ItemID] = true
+				recentIDs = append(recentIDs, ev.ItemID)
+			}
+		}
+		if uKey != "" {
+			unifiedCount[uKey]++
+			if !seenUnified[uKey] && len(recentUnifiedEvs) < limit {
+				seenUnified[uKey] = true
+				recentUnifiedEvs = append(recentUnifiedEvs, ev)
+			}
 		}
 	}
 
@@ -1235,6 +1547,43 @@ func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetM
 		return out
 	}
 
+	recentUnified := make([]*musicv1.UnifiedPlayRecord, 0, len(recentUnifiedEvs))
+	for _, ev := range recentUnifiedEvs {
+		if !ev.ItemID.IsZero() {
+			if pi := pbByID[ev.ItemID.String()]; pi != nil {
+				recentUnified = append(recentUnified, musicv1.UnifiedPlayRecord_builder{
+					IsLocal:   proto.Bool(true),
+					Item:      pi,
+					PlayedAt:  timestamppb.New(ev.PlayedAt),
+					PlayCount: proto.Int32(int32(unifiedCount["item:"+ev.ItemID.String()])),
+				}.Build())
+				continue
+			}
+		}
+		if ev.Title != "" {
+			ot := musicv1.OnlineMusicTrack_builder{
+				PluginId:      proto.String(ev.PluginID),
+				PluginName:    proto.String(ev.PluginName),
+				ExternalIdKey: proto.String(ev.ExternalIDKey),
+				ExternalId:    proto.String(ev.ExternalID),
+				Title:         proto.String(ev.Title),
+				Artist:        proto.String(ev.ArtistName),
+				ArtistId:      proto.String(ev.ArtistID),
+				Album:         proto.String(ev.AlbumName),
+				AlbumId:       proto.String(ev.AlbumExtID),
+				CoverUrl:      proto.String(ev.CoverURL),
+				DurationMs:    proto.Int64(ev.TrackDuration.Milliseconds()),
+				Kind:          proto.String("track"),
+			}.Build()
+			recentUnified = append(recentUnified, musicv1.UnifiedPlayRecord_builder{
+				IsLocal:     proto.Bool(false),
+				OnlineTrack: ot,
+				PlayedAt:    timestamppb.New(ev.PlayedAt),
+				PlayCount:   proto.Int32(int32(unifiedCount[ev.ExternalKey])),
+			}.Build())
+		}
+	}
+
 	artistNames := make([]string, 0, len(artistAgg))
 	for name := range artistAgg {
 		artistNames = append(artistNames, name)
@@ -1260,6 +1609,7 @@ func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetM
 		OnRepeat:           buildRanked(onRepeatIDs, repeatAgg),
 		TopArtists:         topArtists,
 		RecentPlays:        buildRanked(recentIDs, trackAgg),
+		RecentUnifiedPlays: recentUnified,
 	}.Build(), nil
 }
 

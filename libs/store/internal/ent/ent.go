@@ -47,6 +47,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasegment"
 	"github.com/mavioai/mavio/libs/store/internal/ent/mediasource"
 	"github.com/mavioai/mavio/libs/store/internal/ent/metadatacandidate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/mixedplaylistentry"
 	"github.com/mavioai/mavio/libs/store/internal/ent/musictasteprofile"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
@@ -172,6 +173,7 @@ func checkColumn(t, c string) error {
 			mediasegment.Table:              mediasegment.ValidColumn,
 			mediasource.Table:               mediasource.ValidColumn,
 			metadatacandidate.Table:         metadatacandidate.ValidColumn,
+			mixedplaylistentry.Table:        mixedplaylistentry.ValidColumn,
 			musictasteprofile.Table:         musictasteprofile.ValidColumn,
 			pendingrelease.Table:            pendingrelease.ValidColumn,
 			person.Table:                    person.ValidColumn,

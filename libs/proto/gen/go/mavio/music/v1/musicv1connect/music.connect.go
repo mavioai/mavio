@@ -84,6 +84,12 @@ const (
 	// MusicDiscoverServiceLikeOnlineCommentProcedure is the procedure name of the
 	// MusicDiscoverService's LikeOnlineComment RPC.
 	MusicDiscoverServiceLikeOnlineCommentProcedure = "/mavio.music.v1.MusicDiscoverService/LikeOnlineComment"
+	// MusicDiscoverServiceListTrackSourcesProcedure is the procedure name of the MusicDiscoverService's
+	// ListTrackSources RPC.
+	MusicDiscoverServiceListTrackSourcesProcedure = "/mavio.music.v1.MusicDiscoverService/ListTrackSources"
+	// MusicDiscoverServiceArchiveOnlineMusicProcedure is the procedure name of the
+	// MusicDiscoverService's ArchiveOnlineMusic RPC.
+	MusicDiscoverServiceArchiveOnlineMusicProcedure = "/mavio.music.v1.MusicDiscoverService/ArchiveOnlineMusic"
 	// MusicLibraryServiceGetMyMusicLibraryProcedure is the procedure name of the MusicLibraryService's
 	// GetMyMusicLibrary RPC.
 	MusicLibraryServiceGetMyMusicLibraryProcedure = "/mavio.music.v1.MusicLibraryService/GetMyMusicLibrary"
@@ -117,6 +123,18 @@ const (
 	// MusicLibraryServiceUndoLibraryManagementProcedure is the procedure name of the
 	// MusicLibraryService's UndoLibraryManagement RPC.
 	MusicLibraryServiceUndoLibraryManagementProcedure = "/mavio.music.v1.MusicLibraryService/UndoLibraryManagement"
+	// MusicLibraryServiceListMixedPlaylistEntriesProcedure is the procedure name of the
+	// MusicLibraryService's ListMixedPlaylistEntries RPC.
+	MusicLibraryServiceListMixedPlaylistEntriesProcedure = "/mavio.music.v1.MusicLibraryService/ListMixedPlaylistEntries"
+	// MusicLibraryServiceAddMixedPlaylistEntriesProcedure is the procedure name of the
+	// MusicLibraryService's AddMixedPlaylistEntries RPC.
+	MusicLibraryServiceAddMixedPlaylistEntriesProcedure = "/mavio.music.v1.MusicLibraryService/AddMixedPlaylistEntries"
+	// MusicLibraryServiceRemoveMixedPlaylistEntriesProcedure is the procedure name of the
+	// MusicLibraryService's RemoveMixedPlaylistEntries RPC.
+	MusicLibraryServiceRemoveMixedPlaylistEntriesProcedure = "/mavio.music.v1.MusicLibraryService/RemoveMixedPlaylistEntries"
+	// MusicLibraryServicePrefetchLocalTrackProcedure is the procedure name of the MusicLibraryService's
+	// PrefetchLocalTrack RPC.
+	MusicLibraryServicePrefetchLocalTrackProcedure = "/mavio.music.v1.MusicLibraryService/PrefetchLocalTrack"
 	// FlowServiceListFlowsProcedure is the procedure name of the FlowService's ListFlows RPC.
 	FlowServiceListFlowsProcedure = "/mavio.music.v1.FlowService/ListFlows"
 	// FlowServiceCreateFlowProcedure is the procedure name of the FlowService's CreateFlow RPC.
@@ -133,6 +151,9 @@ const (
 	// MusicStatsServiceRecordPlayEventProcedure is the procedure name of the MusicStatsService's
 	// RecordPlayEvent RPC.
 	MusicStatsServiceRecordPlayEventProcedure = "/mavio.music.v1.MusicStatsService/RecordPlayEvent"
+	// MusicStatsServiceRecordOnlinePlayEventProcedure is the procedure name of the MusicStatsService's
+	// RecordOnlinePlayEvent RPC.
+	MusicStatsServiceRecordOnlinePlayEventProcedure = "/mavio.music.v1.MusicStatsService/RecordOnlinePlayEvent"
 	// MusicStatsServiceGetMusicStatsProcedure is the procedure name of the MusicStatsService's
 	// GetMusicStats RPC.
 	MusicStatsServiceGetMusicStatsProcedure = "/mavio.music.v1.MusicStatsService/GetMusicStats"
@@ -286,6 +307,21 @@ var (
 			Procedure:  MusicDiscoverServiceLikeOnlineCommentProcedure,
 		}
 	})
+	musicDiscoverServiceListTrackSourcesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("ListTrackSources"),
+			Procedure:        MusicDiscoverServiceListTrackSourcesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicDiscoverServiceArchiveOnlineMusicSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("ArchiveOnlineMusic"),
+			Procedure:  MusicDiscoverServiceArchiveOnlineMusicProcedure,
+		}
+	})
 )
 
 // MusicDiscoverServiceClient is a client for the mavio.music.v1.MusicDiscoverService service.
@@ -308,6 +344,8 @@ type MusicDiscoverServiceClient interface {
 	ManageOnlinePlaylist(context.Context, *v1.ManageOnlinePlaylistRequest) (*v1.ManageOnlinePlaylistResponse, error)
 	PostOnlineComment(context.Context, *v1.PostOnlineCommentRequest) (*v1.PostOnlineCommentResponse, error)
 	LikeOnlineComment(context.Context, *v1.LikeOnlineCommentRequest) (*v1.LikeOnlineCommentResponse, error)
+	ListTrackSources(context.Context, *v1.ListTrackSourcesRequest) (*v1.ListTrackSourcesResponse, error)
+	ArchiveOnlineMusic(context.Context, *v1.ArchiveOnlineMusicRequest) (*v1.ArchiveOnlineMusicResponse, error)
 }
 
 // NewMusicDiscoverServiceClient constructs a client for the mavio.music.v1.MusicDiscoverService
@@ -337,6 +375,8 @@ type MusicDiscoverServiceHandler interface {
 	ManageOnlinePlaylist(context.Context, *v1.ManageOnlinePlaylistRequest) (*v1.ManageOnlinePlaylistResponse, error)
 	PostOnlineComment(context.Context, *v1.PostOnlineCommentRequest) (*v1.PostOnlineCommentResponse, error)
 	LikeOnlineComment(context.Context, *v1.LikeOnlineCommentRequest) (*v1.LikeOnlineCommentResponse, error)
+	ListTrackSources(context.Context, *v1.ListTrackSourcesRequest) (*v1.ListTrackSourcesResponse, error)
+	ArchiveOnlineMusic(context.Context, *v1.ArchiveOnlineMusicRequest) (*v1.ArchiveOnlineMusicResponse, error)
 }
 
 // RegisterMusicDiscoverServiceHandler registers svc as the mavio.music.v1.MusicDiscoverService
@@ -362,6 +402,8 @@ func RegisterMusicDiscoverServiceHandler(server *connect.Server, svc MusicDiscov
 		connect.Method{Spec: musicDiscoverServiceManageOnlinePlaylistSpec(), Handler: adapter.manageOnlinePlaylist},
 		connect.Method{Spec: musicDiscoverServicePostOnlineCommentSpec(), Handler: adapter.postOnlineComment},
 		connect.Method{Spec: musicDiscoverServiceLikeOnlineCommentSpec(), Handler: adapter.likeOnlineComment},
+		connect.Method{Spec: musicDiscoverServiceListTrackSourcesSpec(), Handler: adapter.listTrackSources},
+		connect.Method{Spec: musicDiscoverServiceArchiveOnlineMusicSpec(), Handler: adapter.archiveOnlineMusic},
 	)
 }
 
@@ -438,6 +480,14 @@ func (UnimplementedMusicDiscoverServiceHandler) PostOnlineComment(context.Contex
 
 func (UnimplementedMusicDiscoverServiceHandler) LikeOnlineComment(context.Context, *v1.LikeOnlineCommentRequest) (*v1.LikeOnlineCommentResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.LikeOnlineComment is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) ListTrackSources(context.Context, *v1.ListTrackSourcesRequest) (*v1.ListTrackSourcesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.ListTrackSources is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) ArchiveOnlineMusic(context.Context, *v1.ArchiveOnlineMusicRequest) (*v1.ArchiveOnlineMusicResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.ArchiveOnlineMusic is not implemented")
 }
 
 type musicDiscoverServiceClient struct {
@@ -583,6 +633,22 @@ func (c *musicDiscoverServiceClient) PostOnlineComment(ctx context.Context, req 
 func (c *musicDiscoverServiceClient) LikeOnlineComment(ctx context.Context, req *v1.LikeOnlineCommentRequest) (*v1.LikeOnlineCommentResponse, error) {
 	var res v1.LikeOnlineCommentResponse
 	if err := c.client.CallUnary(ctx, musicDiscoverServiceLikeOnlineCommentSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) ListTrackSources(ctx context.Context, req *v1.ListTrackSourcesRequest) (*v1.ListTrackSourcesResponse, error) {
+	var res v1.ListTrackSourcesResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceListTrackSourcesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) ArchiveOnlineMusic(ctx context.Context, req *v1.ArchiveOnlineMusicRequest) (*v1.ArchiveOnlineMusicResponse, error) {
+	var res v1.ArchiveOnlineMusicResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceArchiveOnlineMusicSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -806,6 +872,30 @@ func (h musicDiscoverServiceHandler) likeOnlineComment(ctx context.Context, _ co
 	return stream.Send(res)
 }
 
+func (h musicDiscoverServiceHandler) listTrackSources(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListTrackSourcesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListTrackSources(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) archiveOnlineMusic(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ArchiveOnlineMusicRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ArchiveOnlineMusic(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
 var (
 	musicLibraryServiceGetMyMusicLibrarySpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
@@ -890,6 +980,35 @@ var (
 			Procedure:  MusicLibraryServiceUndoLibraryManagementProcedure,
 		}
 	})
+	musicLibraryServiceListMixedPlaylistEntriesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("ListMixedPlaylistEntries"),
+			Procedure:        MusicLibraryServiceListMixedPlaylistEntriesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicLibraryServiceAddMixedPlaylistEntriesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("AddMixedPlaylistEntries"),
+			Procedure:  MusicLibraryServiceAddMixedPlaylistEntriesProcedure,
+		}
+	})
+	musicLibraryServiceRemoveMixedPlaylistEntriesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("RemoveMixedPlaylistEntries"),
+			Procedure:  MusicLibraryServiceRemoveMixedPlaylistEntriesProcedure,
+		}
+	})
+	musicLibraryServicePrefetchLocalTrackSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicLibraryService").Methods().ByName("PrefetchLocalTrack"),
+			Procedure:  MusicLibraryServicePrefetchLocalTrackProcedure,
+		}
+	})
 )
 
 // MusicLibraryServiceClient is a client for the mavio.music.v1.MusicLibraryService service.
@@ -905,6 +1024,10 @@ type MusicLibraryServiceClient interface {
 	PreviewLibraryManagement(context.Context, *v1.PreviewLibraryManagementRequest) (*v1.PreviewLibraryManagementResponse, error)
 	ApplyLibraryManagement(context.Context, *v1.ApplyLibraryManagementRequest) (*v1.ApplyLibraryManagementResponse, error)
 	UndoLibraryManagement(context.Context, *v1.UndoLibraryManagementRequest) (*v1.UndoLibraryManagementResponse, error)
+	ListMixedPlaylistEntries(context.Context, *v1.ListMixedPlaylistEntriesRequest) (*v1.ListMixedPlaylistEntriesResponse, error)
+	AddMixedPlaylistEntries(context.Context, *v1.AddMixedPlaylistEntriesRequest) (*v1.AddMixedPlaylistEntriesResponse, error)
+	RemoveMixedPlaylistEntries(context.Context, *v1.RemoveMixedPlaylistEntriesRequest) (*v1.RemoveMixedPlaylistEntriesResponse, error)
+	PrefetchLocalTrack(context.Context, *v1.PrefetchLocalTrackRequest) (*v1.PrefetchLocalTrackResponse, error)
 }
 
 // NewMusicLibraryServiceClient constructs a client for the mavio.music.v1.MusicLibraryService
@@ -927,6 +1050,10 @@ type MusicLibraryServiceHandler interface {
 	PreviewLibraryManagement(context.Context, *v1.PreviewLibraryManagementRequest) (*v1.PreviewLibraryManagementResponse, error)
 	ApplyLibraryManagement(context.Context, *v1.ApplyLibraryManagementRequest) (*v1.ApplyLibraryManagementResponse, error)
 	UndoLibraryManagement(context.Context, *v1.UndoLibraryManagementRequest) (*v1.UndoLibraryManagementResponse, error)
+	ListMixedPlaylistEntries(context.Context, *v1.ListMixedPlaylistEntriesRequest) (*v1.ListMixedPlaylistEntriesResponse, error)
+	AddMixedPlaylistEntries(context.Context, *v1.AddMixedPlaylistEntriesRequest) (*v1.AddMixedPlaylistEntriesResponse, error)
+	RemoveMixedPlaylistEntries(context.Context, *v1.RemoveMixedPlaylistEntriesRequest) (*v1.RemoveMixedPlaylistEntriesResponse, error)
+	PrefetchLocalTrack(context.Context, *v1.PrefetchLocalTrackRequest) (*v1.PrefetchLocalTrackResponse, error)
 }
 
 // RegisterMusicLibraryServiceHandler registers svc as the mavio.music.v1.MusicLibraryService
@@ -945,6 +1072,10 @@ func RegisterMusicLibraryServiceHandler(server *connect.Server, svc MusicLibrary
 		connect.Method{Spec: musicLibraryServicePreviewLibraryManagementSpec(), Handler: adapter.previewLibraryManagement},
 		connect.Method{Spec: musicLibraryServiceApplyLibraryManagementSpec(), Handler: adapter.applyLibraryManagement},
 		connect.Method{Spec: musicLibraryServiceUndoLibraryManagementSpec(), Handler: adapter.undoLibraryManagement},
+		connect.Method{Spec: musicLibraryServiceListMixedPlaylistEntriesSpec(), Handler: adapter.listMixedPlaylistEntries},
+		connect.Method{Spec: musicLibraryServiceAddMixedPlaylistEntriesSpec(), Handler: adapter.addMixedPlaylistEntries},
+		connect.Method{Spec: musicLibraryServiceRemoveMixedPlaylistEntriesSpec(), Handler: adapter.removeMixedPlaylistEntries},
+		connect.Method{Spec: musicLibraryServicePrefetchLocalTrackSpec(), Handler: adapter.prefetchLocalTrack},
 	)
 }
 
@@ -993,6 +1124,22 @@ func (UnimplementedMusicLibraryServiceHandler) ApplyLibraryManagement(context.Co
 
 func (UnimplementedMusicLibraryServiceHandler) UndoLibraryManagement(context.Context, *v1.UndoLibraryManagementRequest) (*v1.UndoLibraryManagementResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.UndoLibraryManagement is not implemented")
+}
+
+func (UnimplementedMusicLibraryServiceHandler) ListMixedPlaylistEntries(context.Context, *v1.ListMixedPlaylistEntriesRequest) (*v1.ListMixedPlaylistEntriesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.ListMixedPlaylistEntries is not implemented")
+}
+
+func (UnimplementedMusicLibraryServiceHandler) AddMixedPlaylistEntries(context.Context, *v1.AddMixedPlaylistEntriesRequest) (*v1.AddMixedPlaylistEntriesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.AddMixedPlaylistEntries is not implemented")
+}
+
+func (UnimplementedMusicLibraryServiceHandler) RemoveMixedPlaylistEntries(context.Context, *v1.RemoveMixedPlaylistEntriesRequest) (*v1.RemoveMixedPlaylistEntriesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.RemoveMixedPlaylistEntries is not implemented")
+}
+
+func (UnimplementedMusicLibraryServiceHandler) PrefetchLocalTrack(context.Context, *v1.PrefetchLocalTrackRequest) (*v1.PrefetchLocalTrackResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicLibraryService.PrefetchLocalTrack is not implemented")
 }
 
 type musicLibraryServiceClient struct {
@@ -1082,6 +1229,38 @@ func (c *musicLibraryServiceClient) ApplyLibraryManagement(ctx context.Context, 
 func (c *musicLibraryServiceClient) UndoLibraryManagement(ctx context.Context, req *v1.UndoLibraryManagementRequest) (*v1.UndoLibraryManagementResponse, error) {
 	var res v1.UndoLibraryManagementResponse
 	if err := c.client.CallUnary(ctx, musicLibraryServiceUndoLibraryManagementSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicLibraryServiceClient) ListMixedPlaylistEntries(ctx context.Context, req *v1.ListMixedPlaylistEntriesRequest) (*v1.ListMixedPlaylistEntriesResponse, error) {
+	var res v1.ListMixedPlaylistEntriesResponse
+	if err := c.client.CallUnary(ctx, musicLibraryServiceListMixedPlaylistEntriesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicLibraryServiceClient) AddMixedPlaylistEntries(ctx context.Context, req *v1.AddMixedPlaylistEntriesRequest) (*v1.AddMixedPlaylistEntriesResponse, error) {
+	var res v1.AddMixedPlaylistEntriesResponse
+	if err := c.client.CallUnary(ctx, musicLibraryServiceAddMixedPlaylistEntriesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicLibraryServiceClient) RemoveMixedPlaylistEntries(ctx context.Context, req *v1.RemoveMixedPlaylistEntriesRequest) (*v1.RemoveMixedPlaylistEntriesResponse, error) {
+	var res v1.RemoveMixedPlaylistEntriesResponse
+	if err := c.client.CallUnary(ctx, musicLibraryServiceRemoveMixedPlaylistEntriesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicLibraryServiceClient) PrefetchLocalTrack(ctx context.Context, req *v1.PrefetchLocalTrackRequest) (*v1.PrefetchLocalTrackResponse, error) {
+	var res v1.PrefetchLocalTrackResponse
+	if err := c.client.CallUnary(ctx, musicLibraryServicePrefetchLocalTrackSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -1215,6 +1394,54 @@ func (h musicLibraryServiceHandler) undoLibraryManagement(ctx context.Context, _
 		return err
 	}
 	res, err := h.svc.UndoLibraryManagement(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicLibraryServiceHandler) listMixedPlaylistEntries(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListMixedPlaylistEntriesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListMixedPlaylistEntries(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicLibraryServiceHandler) addMixedPlaylistEntries(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AddMixedPlaylistEntriesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AddMixedPlaylistEntries(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicLibraryServiceHandler) removeMixedPlaylistEntries(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RemoveMixedPlaylistEntriesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RemoveMixedPlaylistEntries(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicLibraryServiceHandler) prefetchLocalTrack(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.PrefetchLocalTrackRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.PrefetchLocalTrack(ctx, &req)
 	if err != nil {
 		return err
 	}
@@ -1468,6 +1695,13 @@ var (
 			Procedure:  MusicStatsServiceRecordPlayEventProcedure,
 		}
 	})
+	musicStatsServiceRecordOnlinePlayEventSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicStatsService").Methods().ByName("RecordOnlinePlayEvent"),
+			Procedure:  MusicStatsServiceRecordOnlinePlayEventProcedure,
+		}
+	})
 	musicStatsServiceGetMusicStatsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType:       connect.StreamTypeUnary,
@@ -1503,6 +1737,7 @@ var (
 // MusicStatsServiceClient is a client for the mavio.music.v1.MusicStatsService service.
 type MusicStatsServiceClient interface {
 	RecordPlayEvent(context.Context, *v1.RecordPlayEventRequest) (*v1.RecordPlayEventResponse, error)
+	RecordOnlinePlayEvent(context.Context, *v1.RecordOnlinePlayEventRequest) (*v1.RecordOnlinePlayEventResponse, error)
 	GetMusicStats(context.Context, *v1.GetMusicStatsRequest) (*v1.GetMusicStatsResponse, error)
 	GetTasteProfile(context.Context, *v1.GetTasteProfileRequest) (*v1.GetTasteProfileResponse, error)
 	RebuildTasteProfile(context.Context, *v1.RebuildTasteProfileRequest) (*v1.RebuildTasteProfileResponse, error)
@@ -1518,6 +1753,7 @@ func NewMusicStatsServiceClient(client *connect.Client) MusicStatsServiceClient 
 // MusicStatsServiceHandler is an implementation of the mavio.music.v1.MusicStatsService service.
 type MusicStatsServiceHandler interface {
 	RecordPlayEvent(context.Context, *v1.RecordPlayEventRequest) (*v1.RecordPlayEventResponse, error)
+	RecordOnlinePlayEvent(context.Context, *v1.RecordOnlinePlayEventRequest) (*v1.RecordOnlinePlayEventResponse, error)
 	GetMusicStats(context.Context, *v1.GetMusicStatsRequest) (*v1.GetMusicStatsResponse, error)
 	GetTasteProfile(context.Context, *v1.GetTasteProfileRequest) (*v1.GetTasteProfileResponse, error)
 	RebuildTasteProfile(context.Context, *v1.RebuildTasteProfileRequest) (*v1.RebuildTasteProfileResponse, error)
@@ -1530,6 +1766,7 @@ func RegisterMusicStatsServiceHandler(server *connect.Server, svc MusicStatsServ
 	adapter := musicStatsServiceHandler{svc: svc}
 	server.Register(
 		connect.Method{Spec: musicStatsServiceRecordPlayEventSpec(), Handler: adapter.recordPlayEvent},
+		connect.Method{Spec: musicStatsServiceRecordOnlinePlayEventSpec(), Handler: adapter.recordOnlinePlayEvent},
 		connect.Method{Spec: musicStatsServiceGetMusicStatsSpec(), Handler: adapter.getMusicStats},
 		connect.Method{Spec: musicStatsServiceGetTasteProfileSpec(), Handler: adapter.getTasteProfile},
 		connect.Method{Spec: musicStatsServiceRebuildTasteProfileSpec(), Handler: adapter.rebuildTasteProfile},
@@ -1542,6 +1779,10 @@ type UnimplementedMusicStatsServiceHandler struct{}
 
 func (UnimplementedMusicStatsServiceHandler) RecordPlayEvent(context.Context, *v1.RecordPlayEventRequest) (*v1.RecordPlayEventResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicStatsService.RecordPlayEvent is not implemented")
+}
+
+func (UnimplementedMusicStatsServiceHandler) RecordOnlinePlayEvent(context.Context, *v1.RecordOnlinePlayEventRequest) (*v1.RecordOnlinePlayEventResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicStatsService.RecordOnlinePlayEvent is not implemented")
 }
 
 func (UnimplementedMusicStatsServiceHandler) GetMusicStats(context.Context, *v1.GetMusicStatsRequest) (*v1.GetMusicStatsResponse, error) {
@@ -1567,6 +1808,14 @@ type musicStatsServiceClient struct {
 func (c *musicStatsServiceClient) RecordPlayEvent(ctx context.Context, req *v1.RecordPlayEventRequest) (*v1.RecordPlayEventResponse, error) {
 	var res v1.RecordPlayEventResponse
 	if err := c.client.CallUnary(ctx, musicStatsServiceRecordPlayEventSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicStatsServiceClient) RecordOnlinePlayEvent(ctx context.Context, req *v1.RecordOnlinePlayEventRequest) (*v1.RecordOnlinePlayEventResponse, error) {
+	var res v1.RecordOnlinePlayEventResponse
+	if err := c.client.CallUnary(ctx, musicStatsServiceRecordOnlinePlayEventSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -1612,6 +1861,18 @@ func (h musicStatsServiceHandler) recordPlayEvent(ctx context.Context, _ connect
 		return err
 	}
 	res, err := h.svc.RecordPlayEvent(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicStatsServiceHandler) recordOnlinePlayEvent(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RecordOnlinePlayEventRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RecordOnlinePlayEvent(ctx, &req)
 	if err != nil {
 		return err
 	}

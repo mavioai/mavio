@@ -5135,6 +5135,29 @@ func HasUserLibraryEntriesWith(preds ...predicate.UserLibraryEntry) predicate.It
 	})
 }
 
+// HasMixedEntries applies the HasEdge predicate on the "mixed_entries" edge.
+func HasMixedEntries() predicate.Item {
+	return predicate.Item(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, MixedEntriesTable, MixedEntriesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasMixedEntriesWith applies the HasEdge predicate on the "mixed_entries" edge with a given conditions (other predicates).
+func HasMixedEntriesWith(preds ...predicate.MixedPlaylistEntry) predicate.Item {
+	return predicate.Item(func(s *sql.Selector) {
+		step := newMixedEntriesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.Item) predicate.Item {
 	return predicate.Item(sql.AndPredicates(predicates...))

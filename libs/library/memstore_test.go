@@ -95,6 +95,7 @@ func (m *memStore) Jobs() core.JobQueue                                   { retu
 func (m *memStore) Scans() core.ScanRepository                            { return memScans{m} }
 func (m *memStore) AuthSessions() core.AuthSessionRepository              { return memSessions{} }
 func (m *memStore) PluginConfigs() core.PluginConfigRepository            { panic("unused") }
+func (m *memStore) PluginAccounts() core.PluginAccountRepository          { panic("unused") }
 func (m *memStore) PluginContainers() core.PluginContainerRepository      { panic("unused") }
 func (m *memStore) DisplayPreferences() core.DisplayPreferencesRepository { panic("unused") }
 func (m *memStore) Settings() core.SettingsRepository                     { return memSettings{} }
@@ -144,6 +145,7 @@ func (m *memStore) PlayEvents() core.PlayEventRepository                    { pa
 func (m *memStore) PlayQueues() core.PlayQueueRepository                    { panic("unused") }
 func (m *memStore) Flows() core.FlowRepository                              { panic("unused") }
 func (m *memStore) MusicTaste() core.MusicTasteRepository                   { panic("unused") }
+func (m *memStore) MixedPlaylists() core.MixedPlaylistRepository            { panic("unused") }
 func (m *memStore) InTx(_ context.Context, fn func(core.Store) error) error { return fn(m) }
 
 // present returns the items not missing, by path.
