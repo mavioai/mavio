@@ -359,9 +359,15 @@ func (s *FlowService) promoteFlowItem(ctx context.Context, u *core.User, it core
 				}
 			}
 		}
+		hasAlbum := strings.TrimSpace(it.Album) != ""
 		if len(coverData) > 0 && coverExt != "" {
 			coverRel := path.Join(artistDir, albumDir, "cover"+coverExt)
-			if !s.flowFileExists(ctx, root, coverRel) {
+			if !hasAlbum {
+				// Singles without an album live together under _Singles/; name each
+				// sidecar cover after its track file so sibling singles never share artwork.
+				coverRel = path.Join(artistDir, albumDir, strings.TrimSuffix(path.Base(newRel), ext)+coverExt)
+			}
+			if !hasAlbum || !s.flowFileExists(ctx, root, coverRel) {
 				if s.writeFlowFile(ctx, root, coverRel, coverData) == nil {
 					coverFullPath = path.Join(root, coverRel)
 				}
@@ -384,9 +390,12 @@ func (s *FlowService) promoteFlowItem(ctx context.Context, u *core.User, it core
 				it.ScanGeneration = libGen
 			}
 		}
-		albumID = s.ensurePromotedAlbumHierarchy(ctx, lib.ID, root, artistDir, albumDir, artistName, it.Album, libGen)
-		if !albumID.IsZero() {
-			it.ParentID = albumID
+		parentID, parentIsAlbum := s.ensurePromotedAlbumHierarchy(ctx, lib.ID, root, artistDir, albumDir, artistName, it.Album, libGen)
+		if !parentID.IsZero() {
+			it.ParentID = parentID
+			if parentIsAlbum {
+				albumID = parentID
+			}
 		}
 		if srcs, serr := s.store.MediaSources().ListForItem(ctx, it.ID); serr == nil && len(srcs) > 0 {
 			srcs[0].Path = newFull
@@ -451,7 +460,7 @@ func (s *FlowService) promoteFlowItem(ctx context.Context, u *core.User, it core
 	return it, nil
 }
 
-func (s *FlowService) ensurePromotedAlbumHierarchy(ctx context.Context, libID core.ID, root, artistDir, albumDir, artistName, albumName string, libGen int64) core.ID {
+func (s *FlowService) ensurePromotedAlbumHierarchy(ctx context.Context, libID core.ID, root, artistDir, albumDir, artistName, albumName string, libGen int64) (core.ID, bool) {
 	artistPath := path.Join(root, artistDir)
 	albumPath := path.Join(root, artistDir, albumDir)
 	now := time.Now().UTC()
@@ -476,10 +485,10 @@ func (s *FlowService) ensurePromotedAlbumHierarchy(ctx context.Context, libID co
 		})
 	}
 	if strings.TrimSpace(albumName) == "" {
-		return artistID
+		return artistID, false
 	}
 	if existing, err := s.store.Items().GetByPath(ctx, libID, albumPath); err == nil {
-		return existing.ID
+		return existing.ID, true
 	}
 	albumID := core.NewID()
 	var albumArtists []string
@@ -497,7 +506,7 @@ func (s *FlowService) ensurePromotedAlbumHierarchy(ctx context.Context, libID co
 		ScanGeneration: libGen,
 		DateAdded:      now,
 	})
-	return albumID
+	return albumID, true
 }
 
 func (s *FlowService) uniqueFlowTargetRel(ctx context.Context, root, artistDir, albumDir, base, ext string) string {

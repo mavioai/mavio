@@ -5,14 +5,49 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/mavioai/mavio/apps/server/internal/releases"
+	"github.com/mavioai/mavio/libs/acquire"
 	acmusic "github.com/mavioai/mavio/libs/acquire/music"
 	"github.com/mavioai/mavio/libs/core"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
+	"github.com/mavioai/mavio/libs/release"
 )
+
+func musicTrackIdentity(it core.Item) (acmusic.TrackIdentity, string) {
+	artist := ""
+	if len(it.AlbumArtists) > 0 && strings.TrimSpace(it.AlbumArtists[0]) != "" {
+		artist = strings.TrimSpace(it.AlbumArtists[0])
+	} else if len(it.Artists) > 0 {
+		artist = strings.TrimSpace(it.Artists[0])
+	}
+	title := strings.TrimSpace(it.Name)
+	return acmusic.TrackIdentity{
+		ISRC:        it.ISRC,
+		Artist:      artist,
+		Title:       title,
+		Album:       it.Album,
+		DurationSec: int(it.Runtime.Seconds()),
+	}, artist
+}
+
+func musicCandidateFromRelease(rel *Release) acmusic.MusicCandidate {
+	parsed := release.ParseMusic(rel.Title)
+	seeders := 0
+	if rel.Seeders != nil {
+		seeders = *rel.Seeders
+	}
+	return acmusic.MusicCandidate{
+		Title:       cmp.Or(strings.TrimSpace(parsed.Album), rel.Title),
+		Artist:      strings.TrimSpace(parsed.Artist),
+		ReleaseName: rel.Title,
+		Source:      cmp.Or(rel.IndexerName, rel.IndexerID),
+		Seeders:     seeders,
+	}
+}
 
 // SearchMusic searches audio indexers (such as dev.mavio.music-sources via
 // slskd / Tidarr or Prowlarr audio categories) for a wanted music album or
@@ -36,14 +71,8 @@ func (r *Runtime) SearchMusic(ctx context.Context, itemID core.ID, userInvoked b
 		return err
 	}
 
-	artist := ""
-	if len(it.AlbumArtists) > 0 && strings.TrimSpace(it.AlbumArtists[0]) != "" {
-		artist = strings.TrimSpace(it.AlbumArtists[0])
-	} else if len(it.Artists) > 0 {
-		artist = strings.TrimSpace(it.Artists[0])
-	}
-	title := strings.TrimSpace(it.Name)
-	query := strings.TrimSpace(strings.TrimSpace(artist + " " + title))
+	want, artist := musicTrackIdentity(it)
+	query := strings.TrimSpace(strings.TrimSpace(artist + " " + want.Title))
 	if query == "" {
 		return fmt.Errorf("%w: music item %s has empty search query", core.ErrInvalid, itemID)
 	}
@@ -59,13 +88,6 @@ func (r *Runtime) SearchMusic(ctx context.Context, itemID core.ID, userInvoked b
 		r.logger().WarnContext(ctx, "music indexer failed", "plugin", f.Provider, "indexer", f.Indexer, "err", f.Message)
 	}
 
-	want := acmusic.TrackIdentity{
-		ISRC:        it.ISRC,
-		Artist:      artist,
-		Title:       title,
-		Album:       it.Album,
-		DurationSec: int(it.Runtime.Seconds()),
-	}
 	prof := acmusic.DefaultProfiles()[0]
 	var (
 		bestRel   *Release
@@ -73,12 +95,7 @@ func (r *Runtime) SearchMusic(ctx context.Context, itemID core.ID, userInvoked b
 	)
 	for i := range res.Releases {
 		rel := FromSearch(res.Releases[i])
-		dec := acmusic.ScoreCandidate(want, acmusic.MusicCandidate{
-			Title:       rel.Title,
-			Artist:      artist,
-			ReleaseName: rel.Title,
-			Source:      rel.IndexerName,
-		}, prof)
+		dec := acmusic.ScoreCandidate(want, musicCandidateFromRelease(rel), prof)
 		if dec.Rejected || dec.ReviewHold || dec.Score < 30 {
 			continue
 		}
@@ -89,7 +106,7 @@ func (r *Runtime) SearchMusic(ctx context.Context, itemID core.ID, userInvoked b
 	}
 
 	if bestRel != nil {
-		if _, gerr := r.grabMusicRelease(ctx, it, lib, *bestRel, int(bestScore)); gerr != nil {
+		if _, gerr := r.grabMusicRelease(ctx, it, lib, *bestRel, int(bestScore), "", ""); gerr != nil {
 			r.logger().WarnContext(ctx, "music grab failed", "item", itemID, "release", bestRel.Title, "err", gerr)
 		}
 	}
@@ -101,13 +118,59 @@ func (r *Runtime) SearchMusic(ctx context.Context, itemID core.ID, userInvoked b
 	return nil
 }
 
-func (r *Runtime) grabMusicRelease(ctx context.Context, it core.Item, lib core.Library, rel Release, score int) (core.Download, error) {
+// decideMusic scores releases found during an interactive music search,
+// returning approved releases first in descending score order.
+func (r *Runtime) decideMusic(it core.Item, found []releases.Release) []Decided {
+	want, _ := musicTrackIdentity(it)
+	prof := acmusic.DefaultProfiles()[0]
+	type scored struct {
+		dec      Decided
+		rejected bool
+	}
+	rows := make([]scored, 0, len(found))
+	for _, f := range found {
+		rel := FromSearch(f)
+		res := acmusic.ScoreCandidate(want, musicCandidateFromRelease(rel), prof)
+		var rej []acquire.Rejection
+		if res.Rejected {
+			rej = append(rej, acquire.Rejection{Reason: acquire.ReasonUnknown, Message: cmp.Or(res.Reason, "Release rejected")})
+		} else if res.ReviewHold {
+			rej = append(rej, acquire.Rejection{Reason: acquire.ReasonUnknown, Message: cmp.Or(res.Reason, "Needs manual review")})
+		}
+		rows = append(rows, scored{
+			dec: Decided{
+				Release:    f,
+				Rejections: rej,
+				Score:      int(res.Score),
+			},
+			rejected: res.Rejected || res.ReviewHold,
+		})
+	}
+	slices.SortStableFunc(rows, func(a, b scored) int {
+		if a.rejected != b.rejected {
+			if !a.rejected {
+				return -1
+			}
+			return 1
+		}
+		return cmp.Compare(b.dec.Score, a.dec.Score)
+	})
+	out := make([]Decided, len(rows))
+	for i := range rows {
+		out[i] = rows[i].dec
+	}
+	return out
+}
+
+func (r *Runtime) grabMusicRelease(ctx context.Context, it core.Item, lib core.Library, rel Release, score int, pluginID, clientID string) (core.Download, error) {
 	rn, err := r.newRun(ctx)
 	if err != nil {
 		return core.Download{}, err
 	}
 	ch := clientChoice{
 		protocol:     rel.Protocol,
+		pluginID:     pluginID,
+		clientID:     clientID,
 		indexer:      rel.IndexerName,
 		libraryPaths: lib.Paths,
 	}

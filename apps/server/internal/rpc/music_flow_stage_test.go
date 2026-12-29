@@ -192,6 +192,16 @@ func TestFlowOfflineStagingPromotionAndEviction(t *testing.T) {
 	if _, err := os.Stat(filepath.FromSlash(promotedImgs[0].Path)); err != nil {
 		t.Fatalf("promoted cover file missing on disk: %v", err)
 	}
+	// Single without an album must use a per-track cover filename (not shared cover.jpg)
+	// and must not overwrite the parent KindMusicArtist avatar.
+	if strings.HasSuffix(promotedImgs[0].Path, "/cover.jpg") {
+		t.Fatalf("albumless single wrote shared cover.jpg: %q", promotedImgs[0].Path)
+	}
+	if !promoted.ParentID.IsZero() {
+		if parentImgs, _ := db.Images().ListForOwner(ctx, promoted.ParentID); len(parentImgs) > 0 {
+			t.Fatalf("albumless single cover polluted parent artist avatar: %+v", parentImgs)
+		}
+	}
 	if _, err := db.Items().Get(ctx, evictedID); err == nil {
 		t.Fatalf("unloved temporary track %s should have been evicted from DB", evictedID)
 	}

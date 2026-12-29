@@ -143,11 +143,19 @@ func (r *Runtime) chooseClient(ctx context.Context, ch clientChoice) (Client, er
 		return Client{}, fmt.Errorf("download client %s/%s: %w", ch.pluginID, ch.clientID, core.ErrNotFound)
 	}
 	protocol := ch.protocol
+	explicitClient := ch.indexerClient != "" || ch.pluginID != ""
 	var available []Client
 	for _, c := range clients {
-		if c.GetEnabled() && c.takes(protocol) {
-			available = append(available, c)
+		if !c.GetEnabled() || !c.takes(protocol) {
+			continue
 		}
+		// Music-only download clients (slskd / Tidarr) declare DOWNLOAD_PROTOCOL_TORRENT
+		// for transport wiring, but must never enter the general movie/TV/JAV torrent
+		// round-robin pool unless explicitly requested by their own indexer or caller.
+		if !explicitClient && isExclusiveDownloadClient(c) {
+			continue
+		}
+		available = append(available, c)
 	}
 	if len(available) == 0 {
 		return Client{}, fmt.Errorf("%w: no %s download client is available", errClientUnavailable, protocol)
@@ -197,6 +205,14 @@ func (r *Runtime) chooseClient(ctx context.Context, ch clientChoice) (Client, er
 	}
 	r.lastClients[protocol] = chosen.Ref()
 	return chosen, nil
+}
+
+// isExclusiveDownloadClient reports whether c is a specialized downloader
+// (e.g. slskd / Tidarr from dev.mavio.music-sources) that cannot handle
+// general torrent files or magnet links and must only be selected when
+// explicitly named by an indexer's download_client_id or caller.
+func isExclusiveDownloadClient(c Client) bool {
+	return c.PluginID == "dev.mavio.music-sources"
 }
 
 // nearClients returns the clients of candidates that imports into a

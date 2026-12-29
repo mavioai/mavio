@@ -214,3 +214,17 @@ func TestSonicCrossModelEmbeddingGuard(t *testing.T) {
 		t.Fatalf("interpolateAnalysis lost matching model: model=%q dim=%d", midSame.EmbeddingModel, len(midSame.Embedding))
 	}
 }
+
+func TestScoreCandidateRejectsUnrelatedHiResTitleMismatch(t *testing.T) {
+	prof := DefaultProfiles()[0]
+	want := TrackIdentity{Artist: "Taylor Swift", Title: "Folklore"}
+	got := ScoreCandidate(want, MusicCandidate{
+		Title:       "Master of Puppets",
+		Artist:      "Metallica",
+		ReleaseName: "Metallica - Master of Puppets [FLAC 24-96]",
+		Seeders:     10,
+	}, prof)
+	if !got.ReviewHold && !got.Rejected {
+		t.Fatalf("unrelated Hi-Res release bypassed title guard: %+v", got)
+	}
+}

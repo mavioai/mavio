@@ -271,6 +271,9 @@ func (r *Runtime) Decide(ctx context.Context, itemID core.ID, found []releases.R
 	if isEpisodeKind(it.Kind) {
 		return r.decideEpisodes(ctx, rn, it, found)
 	}
+	if it.Kind == core.KindMusicAlbum || it.Kind == core.KindTrack {
+		return r.decideMusic(it, found), nil
+	}
 	m, err := rn.movie(ctx, itemID)
 	if errors.Is(err, core.ErrNotFound) || errors.Is(err, core.ErrInvalid) {
 		return nil, ErrNotWanted

@@ -581,6 +581,17 @@ func (r *Runtime) GrabRelease(ctx context.Context, itemID core.ID, rel *Release,
 		}
 		return d, err
 	}
+	if it.Kind == core.KindMusicAlbum || it.Kind == core.KindTrack {
+		lib, lerr := r.Store.Libraries().Get(ctx, it.LibraryID)
+		if lerr != nil {
+			return core.Download{}, lerr
+		}
+		d, err := r.grabMusicRelease(ctx, it, lib, *rel, 0, pluginID, clientID)
+		if errors.Is(err, errReleaseUnavailable) || errors.Is(err, errClientUnavailable) {
+			return d, fmt.Errorf("%w: %w", core.ErrConflict, err)
+		}
+		return d, err
+	}
 	m, err := rn.movie(ctx, itemID)
 	if err != nil {
 		return core.Download{}, err

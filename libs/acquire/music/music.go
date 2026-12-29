@@ -306,7 +306,8 @@ func ScoreCandidate(want TrackIdentity, cand MusicCandidate, profile AudioQualit
 	}
 
 	score := 0.0
-	if want.ISRC != "" && cand.ISRC != "" && strings.EqualFold(strings.TrimSpace(want.ISRC), strings.TrimSpace(cand.ISRC)) {
+	isrcMatch := want.ISRC != "" && cand.ISRC != "" && strings.EqualFold(strings.TrimSpace(want.ISRC), strings.TrimSpace(cand.ISRC))
+	if isrcMatch {
 		score += 100
 	}
 
@@ -320,6 +321,12 @@ func ScoreCandidate(want TrackIdentity, cand MusicCandidate, profile AudioQualit
 			score += 25
 		default:
 			score -= 20
+			if !isrcMatch {
+				res.ReviewHold = true
+				if res.Reason == "" {
+					res.Reason = "title mismatch"
+				}
+			}
 		}
 	}
 	score += artistMatchScore(want.Artist, cand.Artist)

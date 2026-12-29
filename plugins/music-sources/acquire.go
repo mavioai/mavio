@@ -178,6 +178,25 @@ func (p *plugin) TestIndexer(ctx context.Context, req *pluginv1.TestIndexerReque
 }
 
 func (p *plugin) SearchReleases(ctx context.Context, req *pluginv1.SearchReleasesRequest) (*pluginv1.SearchReleasesResponse, error) {
+	// Never handle movie or TV searches and never leak non-audio queries
+	// (such as movie titles or JAV codes) onto the public Soulseek network.
+	switch req.GetType() {
+	case pluginv1.IndexerSearchType_INDEXER_SEARCH_TYPE_MOVIE,
+		pluginv1.IndexerSearchType_INDEXER_SEARCH_TYPE_TV:
+		return &pluginv1.SearchReleasesResponse{}, nil
+	}
+	if cats := req.GetCategories(); len(cats) > 0 {
+		hasAudioCat := false
+		for _, cat := range cats {
+			if cat >= 3000 && cat < 4000 {
+				hasAudioCat = true
+				break
+			}
+		}
+		if !hasAudioCat {
+			return &pluginv1.SearchReleasesResponse{}, nil
+		}
+	}
 	query := strings.TrimSpace(req.GetQuery())
 	if query == "" {
 		query = strings.TrimSpace(req.GetTitle())

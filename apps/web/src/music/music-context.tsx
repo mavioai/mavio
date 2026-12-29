@@ -250,12 +250,14 @@ export function useMusicBuffering(): boolean {
   return useSyncExternalStore(store.subscribe, getBuffering, getBuffering);
 }
 
-function populateJamEntryMap(map: Map<string, string>, sess: JamSession) {
+function populateJamEntryMap(map: Map<string, string[]>, sess: JamSession) {
   map.clear();
   for (const e of sess.queue) {
-    if (e.item?.id) map.set(e.item.id, e.id);
-    else if (e.itemId) map.set(e.itemId, e.id);
-    else if (e.onlineTrack) map.set(onlineTrackToItem(e.onlineTrack).id, e.id);
+    const key = e.item?.id || e.itemId || (e.onlineTrack ? onlineTrackToItem(e.onlineTrack).id : "");
+    if (!key) continue;
+    const list = map.get(key);
+    if (list) list.push(e.id);
+    else map.set(key, [e.id]);
   }
 }
 
@@ -1585,9 +1587,10 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (idx < 0 || idx >= st.queue.length) return;
       const removedTrack = st.queue[idx];
       if (jamRef.current && st.server && !applyingRemoteJamRef.current && removedTrack) {
-        const entryId = jamEntryIdByTrackIdRef.current.get(removedTrack.id);
+        const list = jamEntryIdByTrackIdRef.current.get(removedTrack.id);
+        const entryId = list?.shift();
+        if (list && list.length === 0) jamEntryIdByTrackIdRef.current.delete(removedTrack.id);
         if (entryId) {
-          jamEntryIdByTrackIdRef.current.delete(removedTrack.id);
           void servers
             .client(MusicJamService, st.server)
             .removeJamQueueTrack({ code: jamRef.current.code, entryId })
@@ -1907,7 +1910,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const lastJamStampRef = useRef<string>("");
   const lastJamQueueSigRef = useRef<string>("");
   const applyingRemoteJamRef = useRef<boolean>(false);
-  const jamEntryIdByTrackIdRef = useRef<Map<string, string>>(new Map());
+  const jamEntryIdByTrackIdRef = useRef<Map<string, string[]>>(new Map());
 
   const syncJamEntryMap = useCallback((sess: JamSession) => {
     populateJamEntryMap(jamEntryIdByTrackIdRef.current, sess);
@@ -1926,8 +1929,23 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const hydrateJamQueue = useCallback(
     async (srv: ServerEntry, sess: JamSession) => {
       syncJamEntryMap(sess);
-      if (sess.queue.length === 0) return;
       const sig = sess.queue.map((e) => e.id).join(",");
+      if (sess.queue.length === 0) {
+        if (lastJamQueueSigRef.current !== "") {
+          lastJamQueueSigRef.current = "";
+          applyingRemoteJamRef.current = true;
+          try {
+            engine.stop();
+            setQueue([]);
+            setIndex(-1);
+          } finally {
+            queueMicrotask(() => {
+              applyingRemoteJamRef.current = false;
+            });
+          }
+        }
+        return;
+      }
       if (sig === lastJamQueueSigRef.current) return;
       lastJamQueueSigRef.current = sig;
 

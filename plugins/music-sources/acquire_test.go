@@ -137,4 +137,18 @@ func TestMusicSourcesIndexerAndDownloadClientIntegration(t *testing.T) {
 	if got, want := slskdLocalOutputPath("", "Music/Pink Floyd - The Wall/CD1"), "/app/downloads/CD1"; got != want {
 		t.Fatalf("slskdLocalOutputPath = %q, want %q", got, want)
 	}
+	// Non-audio searches (movie/TV/JAV categories) must never hit Soulseek.
+	for _, tc := range []struct {
+		name string
+		req  *pluginv1.SearchReleasesRequest
+	}{
+		{"movie-type", pluginv1.SearchReleasesRequest_builder{Query: proto.String("Inception"), Type: pluginv1.IndexerSearchType_INDEXER_SEARCH_TYPE_MOVIE.Enum()}.Build()},
+		{"tv-type", pluginv1.SearchReleasesRequest_builder{Query: proto.String("Severance"), Type: pluginv1.IndexerSearchType_INDEXER_SEARCH_TYPE_TV.Enum()}.Build()},
+		{"jav-cat", pluginv1.SearchReleasesRequest_builder{Query: proto.String("SSIS-123"), Categories: []int32{6000}}.Build()},
+	} {
+		resp, err := p.SearchReleases(t.Context(), tc.req)
+		if err != nil || len(resp.GetReleases()) != 0 {
+			t.Fatalf("%s leaked into music-sources: resp=%+v err=%v", tc.name, resp, err)
+		}
+	}
 }

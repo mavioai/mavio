@@ -255,24 +255,24 @@ func (c *call) playOnlineMusic(raw json.RawMessage) (any, error) {
 		if c.act == nil {
 			return nil, failure("no_device", map[string]string{"device": "here"}, "the request has no device; name one from list_devices")
 		}
-		if localID != "" {
-			c.action(assistantv1.ClientAction_builder{
-				Play: assistantv1.PlayAction_builder{
-					ItemIds:    []string{localID},
-					StartIndex: proto.Int32(0),
-				}.Build(),
-			}.Build())
-		} else {
-			c.action(assistantv1.ClientAction_builder{
-				Play: assistantv1.PlayAction_builder{
-					OnlineTracks: []*musicv1.OnlineMusicTrack{track},
-					StartIndex:   proto.Int32(0),
-				}.Build(),
-			}.Build())
+		// Always include OnlineTracks (with LocalItemId populated when matched) so
+		// Web routes music playback through MusicPlayerProvider (local-first) instead
+		// of navigating to the full-screen video player route.
+		playAct := assistantv1.PlayAction_builder{
+			OnlineTracks: []*musicv1.OnlineMusicTrack{track},
+			StartIndex:   proto.Int32(0),
 		}
+		if localID != "" {
+			playAct.ItemIds = []string{localID}
+		}
+		c.action(assistantv1.ClientAction_builder{
+			Play: playAct.Build(),
+		}.Build())
 	} else if tgt.session != nil {
 		targetDevice = tgt.session.GetDeviceName()
-		if d := strings.TrimSpace(tgt.session.GetDeviceId()); d != "" {
+		if strings.Contains(strings.ToLower(tgt.session.GetClient()), "web") {
+			queueDev = "web"
+		} else if d := strings.TrimSpace(tgt.session.GetDeviceId()); d != "" {
 			queueDev = d
 		}
 		if localID != "" {
