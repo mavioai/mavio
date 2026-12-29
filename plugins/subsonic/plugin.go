@@ -971,9 +971,17 @@ func (p *plugin) httpHandler() http.Handler {
 			}
 		}
 		reqFormat := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("format")))
+		p.mu.RLock()
+		allowTranscode := p.cfg.EnableTranscoding == nil || *p.cfg.EnableTranscoding
+		p.mu.RUnlock()
+		if !allowTranscode {
+			// When server admin disables Subsonic transcoding, ignore lossy
+			// bitrate caps so direct play is preferred for regular tracks.
+			maxBitrateBps = 0
+		}
 		pbReq := playbackv1.StartPlaybackRequest_builder{
 			ItemId:       proto.String(id),
-			Capabilities: subsonicAudioCapabilities(reqFormat, maxBitrateBps, timeOffsetSec),
+			Capabilities: subsonicAudioCapabilities(reqFormat, maxBitrateBps, timeOffsetSec, allowTranscode),
 		}
 		if maxBitrateBps > 0 {
 			pbReq.MaxBitrate = proto.Int64(maxBitrateBps)
@@ -1070,10 +1078,10 @@ func (p *plugin) httpHandler() http.Handler {
 }
 
 // subsonicAudioCapabilities constructs valid MEDIA_KIND_AUDIO ClientCapabilities
-// matching Subsonic format/maxBitRate/timeOffset parameters so host
-// buf.validate and decision.Builder.Audio resolve direct play or progressive
-// HTTP transcoding (including CUE sheet slicing) reliably.
-func subsonicAudioCapabilities(format string, maxBitrateBps, timeOffsetSec int64) *playbackv1.ClientCapabilities {
+// matching Subsonic format/maxBitRate/timeOffset parameters and the plugin's
+// enable_transcoding policy so host buf.validate and decision.Builder.Audio
+// resolve direct play or progressive HTTP transcoding (including CUE slicing).
+func subsonicAudioCapabilities(format string, maxBitrateBps, timeOffsetSec int64, allowTranscode bool) *playbackv1.ClientCapabilities {
 	audio := playbackv1.MediaKind_MEDIA_KIND_AUDIO
 	httpProto := playbackv1.Protocol_PROTOCOL_HTTP
 	streaming := playbackv1.Context_CONTEXT_STREAMING
@@ -1089,6 +1097,21 @@ func subsonicAudioCapabilities(format string, maxBitrateBps, timeOffsetSec int64
 			Container:  proto.String(container),
 			AudioCodec: proto.String(codec),
 		}.Build())
+	}
+
+	if !allowTranscode {
+		// Direct play all audio containers; keep only lossless FLAC fallback
+		// so monolithic CUE sheets can still be sliced cleanly without lossy transcode.
+		directPlay = append(directPlay, playbackv1.DirectPlayProfile_builder{
+			Kind:      &audio,
+			Container: proto.String("mp3,m4a,mp4,aac,flac,wav,aiff,alac,ogg,oga,opus,webm,mka,ape,wv,dsf"),
+		}.Build())
+		addTranscode("flac", "flac")
+		return playbackv1.ClientCapabilities_builder{
+			Name:        proto.String("OpenSubsonic"),
+			DirectPlay:  directPlay,
+			Transcoding: transcoding,
+		}.Build()
 	}
 
 	// Only allow raw direct play when no seek timeOffset is requested;

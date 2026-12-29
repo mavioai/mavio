@@ -476,7 +476,7 @@ type PlayEventQuery struct {
 type PlayEventRepository interface {
 	Add(ctx context.Context, ev *PlayEvent) error
 	List(ctx context.Context, q PlayEventQuery) ([]PlayEvent, int, error)
-	Unscrobbled(ctx context.Context, limit int) ([]PlayEvent, error)
+	Unscrobbled(ctx context.Context, limit int, userIDs ...ID) ([]PlayEvent, error)
 	MarkScrobbled(ctx context.Context, ids ...ID) error
 }
 

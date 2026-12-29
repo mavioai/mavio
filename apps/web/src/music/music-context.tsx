@@ -465,6 +465,16 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
             const delta = pos - cur.lastPosMs;
             if (delta > 0 && delta < 5_000) {
               cur.listenedMs += delta;
+            } else if (st.repeat === RepeatMode.ONE && cur.lastPosMs - pos > 5_000) {
+              // Native HTMLAudioElement.loop=true wraps to 0:00 without firing
+              // ended; flush the completed loop iteration and reset the counter.
+              const effDur = cur.durationMs > 0 ? cur.durationMs : dur;
+              const loopScrobbleMs =
+                effDur > 0 ? Math.min(Math.max(effDur * 0.5, Math.min(effDur * 0.8, 15_000)), 240_000) : 30_000;
+              if (cur.listenedMs >= loopScrobbleMs) {
+                submitPlayEvent(cur.server, cur.track, Math.max(cur.listenedMs, effDur), true);
+                cur.listenedMs = 0;
+              }
             }
             cur.lastPosMs = pos;
             if (dur > 0) cur.durationMs = dur;

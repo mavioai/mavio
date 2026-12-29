@@ -130,4 +130,29 @@ FILE "album.wav" WAVE
 	if len(gotSrcs) != 1 || gotSrcs[0].ProbedAt.IsZero() {
 		t.Fatalf("rescan wiped ProbedAt on unchanged CUE MediaSource: %+v", gotSrcs)
 	}
+
+	// Fourth scan: edit track title inside album.cue (advancing its mtime) ->
+	// unlocked Name should refresh while keeping scraped Genres/ExternalIDs/Runtime/ProbedAt!
+	editedCue := strings.Replace(cue, `"Breathe"`, `"Breathe (In the Air)"`, 1)
+	cuePath := filepath.Join(albumDir, "album.cue")
+	if err := os.WriteFile(cuePath, []byte(editedCue), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	future := time.Now().Add(5 * time.Second)
+	if err := os.Chtimes(cuePath, future, future); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sc.Scan(ctx, lib); err != nil {
+		t.Fatalf("fourth cue-edited scan: %v", err)
+	}
+	gotEdited, err := st.Items().Get(ctx, breathe.ID)
+	if err != nil {
+		t.Fatalf("get breathe after 4th scan: %v", err)
+	}
+	if gotEdited.Name != "Breathe (In the Air)" {
+		t.Fatalf("CUE title edit did not sync: got %q, want %q", gotEdited.Name, "Breathe (In the Air)")
+	}
+	if gotEdited.Runtime != breathe.Runtime || len(gotEdited.Genres) != 1 || gotEdited.ExternalIDs["musicbrainz_track"] != "mbid-123" {
+		t.Fatalf("CUE title edit wiped scraped metadata: %+v", gotEdited)
+	}
 }

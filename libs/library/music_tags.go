@@ -421,12 +421,18 @@ func (sc *scan) expandMusicCueSheets(
 			// Resolve actual audio file (supporting EAC .wav -> .flac/.ape/.wv fallback)
 			// so multi-FILE and transcoded CUE sheets match real files cleanly.
 			resolvedPath, fi, found := resolveCueAudioPath(dirPath, path.Base(vt.Source.Path), stats)
+			// Track the latest modtime across the backing audio file and the .cue
+			// sheet itself so editing titles inside the .cue is detected cleanly.
+			effectiveMod := fi.ModTime
+			if st.ModTime.After(effectiveMod) {
+				effectiveMod = st.ModTime
+			}
 			if found {
 				vt.Source.Path = resolvedPath
 				vt.Source.Container = strings.TrimPrefix(strings.ToLower(path.Ext(resolvedPath)), ".")
 				vt.Source.Size = fi.Size
 				vt.Source.Modified = fi.ModTime
-				vt.Item.FileModified = fi.ModTime
+				vt.Item.FileModified = effectiveMod
 				if vt.Item.IndexNumber != nil {
 					vt.Item.Path = fmt.Sprintf("%s#track=%02d", resolvedPath, *vt.Item.IndexNumber)
 				}
@@ -436,22 +442,25 @@ func (sc *scan) expandMusicCueSheets(
 			if existing, gerr := tx.Items().GetByPath(ctx, sc.lib.ID, vt.Item.Path); gerr == nil {
 				// Preserve scraped metadata, locked fields, probed duration, and
 				// unchanged MediaSources when a folder rescans (e.g. cover.jpg added).
+				// If the .cue sheet itself was modified after the item was last scanned,
+				// refresh unlocked title/artist fields from the updated .cue text.
+				cueEdited := !st.ModTime.IsZero() && st.ModTime.After(existing.FileModified)
 				merged := existing
 				merged.ParentID = albumID
 				merged.FileModified = vt.Item.FileModified
 				merged.ScanGeneration = sc.gen
 				merged.MissingSince = nil
 				if !existing.Locked {
-					if merged.Name == "" && !slices.Contains(existing.LockedFields, core.FieldName) {
+					if (merged.Name == "" || cueEdited) && vt.Item.Name != "" && !slices.Contains(existing.LockedFields, core.FieldName) {
 						merged.Name = vt.Item.Name
 					}
-					if len(merged.Artists) == 0 && len(vt.Item.Artists) > 0 {
+					if (len(merged.Artists) == 0 || cueEdited) && len(vt.Item.Artists) > 0 {
 						merged.Artists = vt.Item.Artists
 					}
-					if len(merged.AlbumArtists) == 0 && len(vt.Item.AlbumArtists) > 0 {
+					if (len(merged.AlbumArtists) == 0 || cueEdited) && len(vt.Item.AlbumArtists) > 0 {
 						merged.AlbumArtists = vt.Item.AlbumArtists
 					}
-					if merged.Album == "" {
+					if (merged.Album == "" || cueEdited) && vt.Item.Album != "" {
 						merged.Album = vt.Item.Album
 					}
 					if len(merged.Genres) == 0 && len(vt.Item.Genres) > 0 && !slices.Contains(existing.LockedFields, core.FieldGenres) {

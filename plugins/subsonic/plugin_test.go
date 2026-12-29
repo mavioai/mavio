@@ -161,4 +161,17 @@ func TestSubsonicAuthXMLJSONPAndRealPlaybackStream(t *testing.T) {
 	if !strings.Contains(recAdminSpoof.Body.String(), `"status":"failed"`) {
 		t.Fatalf("expected empty default_user to reject ?u=admin, got %s", recAdminSpoof.Body.String())
 	}
+
+	// 7. When enable_transcoding is false, stream must prefer DirectPlay and omit lossy transcode profiles.
+	off := false
+	p.cfg.EnableTranscoding = &off
+	recNoTrans := httptest.NewRecorder()
+	h.ServeHTTP(recNoTrans, httptest.NewRequest(http.MethodGet, "/rest/stream?id=track-42&maxBitRate=128&format=mp3&"+authQ, nil))
+	if recNoTrans.Code != http.StatusOK {
+		t.Fatalf("no-transcode stream status=%d", recNoTrans.Code)
+	}
+	if pb.gotMaxBitrat != 0 || len(pb.gotCaps.GetDirectPlay()) == 0 ||
+		len(pb.gotCaps.GetTranscoding()) != 1 || pb.gotCaps.GetTranscoding()[0].GetAudioCodec() != "flac" {
+		t.Fatalf("expected DirectPlay + lossless-only CUE fallback when enable_transcoding=false, got bitrate=%d caps=%+v", pb.gotMaxBitrat, pb.gotCaps)
+	}
 }

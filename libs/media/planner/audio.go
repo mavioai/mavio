@@ -271,6 +271,36 @@ func opusSampleRate(rate int) int {
 	return 48000
 }
 
+// progressiveAudioMuxer maps a normalized audio container name to an explicit
+// ffmpeg output muxer (-f) so piped outputs (such as "pipe:1", which carry no
+// filename extension) always select a valid streaming muxer.
+func progressiveAudioMuxer(container string) string {
+	switch strings.ToLower(strings.TrimSpace(container)) {
+	case "mp3":
+		return "mp3"
+	case "flac":
+		return "flac"
+	case "ogg", "oga":
+		return "ogg"
+	case "opus":
+		return "opus"
+	case "m4a", "m4b", "mp4":
+		return "mp4"
+	case "aac":
+		return "adts"
+	case "wav":
+		return "wav"
+	case "aiff", "aif":
+		return "aiff"
+	case "mka", "mkv":
+		return "matroska"
+	case "webm":
+		return "webm"
+	default:
+		return ""
+	}
+}
+
 // ProgressiveAudioArgs returns the ffmpeg arguments transcoding an audio
 // file into a progressive stream written to output.
 func (p *Planner) ProgressiveAudioArgs(j *Job, output string) []string {
@@ -299,8 +329,10 @@ func (p *Planner) ProgressiveAudioArgs(j *Job, output string) []string {
 	}
 	// Raw PCM has no header of its own; only a client asking for the raw
 	// "pcm" container gets the raw muxer, a WAV still gets its RIFF header.
+	rawPCM := false
 	if pcm, ok := strings.CutPrefix(encoder, "pcm_"); ok && strings.EqualFold(j.Container, "pcm") {
 		args = append(args, "-f", pcm)
+		rawPCM = true
 	}
 	if rate := j.AudioSampleRate; rate > 0 {
 		if strings.EqualFold(j.AudioCodec, "opus") {
@@ -312,10 +344,20 @@ func (p *Planner) ProgressiveAudioArgs(j *Job, output string) []string {
 	if f := p.AudioFilters(j); len(f) > 0 {
 		args = append(args, "-af", strings.Join(f, ","))
 	}
-	if slices.Contains(mp4Containers, strings.ToLower(j.Container)) {
-		args = append(args, "-movflags", "empty_moov+delay_moov")
+	lc := strings.ToLower(strings.TrimSpace(j.Container))
+	if slices.Contains(mp4Containers, lc) {
+		args = append(args, "-movflags", "frag_keyframe+empty_moov+delay_moov")
 	}
-	return append(args, "-map_metadata", "-1", "-id3v2_version", "3", "-write_id3v1", "1", "-y", output)
+	args = append(args, "-map_metadata", "-1")
+	if lc == "" || lc == "mp3" || lc == "wav" || lc == "aiff" || lc == "aif" {
+		args = append(args, "-id3v2_version", "3", "-write_id3v1", "1")
+	}
+	if !rawPCM {
+		if muxer := progressiveAudioMuxer(lc); muxer != "" {
+			args = append(args, "-f", muxer)
+		}
+	}
+	return append(args, "-y", output)
 }
 
 // audioBitstreamArgs returns audioBitstreamFilters as an ffmpeg option.

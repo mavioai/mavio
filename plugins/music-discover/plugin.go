@@ -9,6 +9,7 @@ import (
 	_ "embed"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -513,6 +514,17 @@ func (p *plugin) markScrobbledKey(key string) {
 	p.scrobbledKeys[key] = struct{}{}
 }
 
+// errTransientScrobble marks upstream network/5xx/429/temporary errors that
+// should trigger retry; permanent 4xx/invalid-argument rejections are logged
+// and skipped so one bad track never blocks or duplicates sibling events.
+var errTransientScrobble = errors.New("transient scrobble error")
+
+func isTransientLastfmCode(code int) bool {
+	// Last.fm official transient error codes:
+	// 8 = Operation failed, 11 = Service Offline, 16 = Temporarily unavailable, 29 = Rate limit exceeded.
+	return code == 8 || code == 11 || code == 16 || code == 29
+}
+
 // Consume receives playback.completed events and scrobbles music tracks to
 // ListenBrainz and/or Last.fm using the user's linked credentials.
 // Returns FailedPrecondition when the user has no configured scrobble accounts
@@ -521,9 +533,9 @@ func (p *plugin) markScrobbledKey(key string) {
 // duplicate already-accepted scrobbles.
 func (p *plugin) Consume(ctx context.Context, req *pluginv1.ConsumeRequest) (*pluginv1.ConsumeResponse, error) {
 	lfmKey, lfmSecret := p.lastfmKey()
-	var firstErr error
+	var firstTransient error
 	var trackEvents int
-	var deliveredAny bool
+	var handledAny bool
 	for _, ev := range req.GetEvents() {
 		if ev.GetType() != "playback.completed" {
 			continue
@@ -552,34 +564,45 @@ func (p *plugin) Consume(ctx context.Context, req *pluginv1.ConsumeRequest) (*pl
 		if hasLB {
 			lbKey := evKey + ":lb"
 			if p.wasScrobbled(lbKey) {
-				deliveredAny = true
+				handledAny = true
 			} else if err := p.scrobbleListenBrainz(ctx, lbToken, attrs["artist"], attrs["title"], attrs["album"], ts); err != nil {
-				if firstErr == nil {
-					firstErr = err
+				if errors.Is(err, errTransientScrobble) {
+					if firstTransient == nil {
+						firstTransient = err
+					}
+				} else {
+					// Permanent 4xx rejection: mark handled so it does not poison sibling events.
+					p.markScrobbledKey(lbKey)
+					handledAny = true
 				}
 			} else {
 				p.markScrobbledKey(lbKey)
-				deliveredAny = true
+				handledAny = true
 			}
 		}
 		if hasLFM {
 			lfmK := evKey + ":lfm"
 			if p.wasScrobbled(lfmK) {
-				deliveredAny = true
+				handledAny = true
 			} else if err := p.scrobbleLastfm(ctx, lfmKey, lfmSecret, lfmSK, attrs["artist"], attrs["title"], attrs["album"], ts); err != nil {
-				if firstErr == nil {
-					firstErr = err
+				if errors.Is(err, errTransientScrobble) {
+					if firstTransient == nil {
+						firstTransient = err
+					}
+				} else {
+					p.markScrobbledKey(lfmK)
+					handledAny = true
 				}
 			} else {
 				p.markScrobbledKey(lfmK)
-				deliveredAny = true
+				handledAny = true
 			}
 		}
 	}
-	if firstErr != nil {
-		return nil, connect.NewError(connect.CodeUnavailable, firstErr.Error())
+	if firstTransient != nil {
+		return nil, connect.NewError(connect.CodeUnavailable, firstTransient.Error())
 	}
-	if trackEvents > 0 && !deliveredAny {
+	if trackEvents > 0 && !handledAny {
 		return nil, connect.NewError(connect.CodeFailedPrecondition, "no scrobble credentials linked for user")
 	}
 	return &pluginv1.ConsumeResponse{}, nil
@@ -605,9 +628,13 @@ func (p *plugin) scrobbleListenBrainz(ctx context.Context, token, artist, track,
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := p.client().Do(req)
 	if err != nil {
-		return err
+		return fmt.Errorf("%w: listenbrainz request: %w", errTransientScrobble, err)
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
+		raw, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+		return fmt.Errorf("%w: listenbrainz submit-listens HTTP %d: %s", errTransientScrobble, resp.StatusCode, strings.TrimSpace(string(raw)))
+	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		raw, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
 		return fmt.Errorf("listenbrainz submit-listens HTTP %d: %s", resp.StatusCode, strings.TrimSpace(string(raw)))
@@ -652,10 +679,13 @@ func (p *plugin) scrobbleLastfm(ctx context.Context, apiKey, secret, sk, artist,
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	resp, err := p.client().Do(req)
 	if err != nil {
-		return err
+		return fmt.Errorf("%w: lastfm request: %w", errTransientScrobble, err)
 	}
 	defer resp.Body.Close()
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 16<<10))
+	if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
+		return fmt.Errorf("%w: lastfm scrobble HTTP %d: %s", errTransientScrobble, resp.StatusCode, strings.TrimSpace(string(raw)))
+	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return fmt.Errorf("lastfm scrobble HTTP %d: %s", resp.StatusCode, strings.TrimSpace(string(raw)))
 	}
@@ -664,6 +694,9 @@ func (p *plugin) scrobbleLastfm(ctx context.Context, apiKey, secret, sk, artist,
 		Message string `json:"message"`
 	}
 	if json.Unmarshal(raw, &errResp) == nil && errResp.Error != 0 {
+		if isTransientLastfmCode(errResp.Error) {
+			return fmt.Errorf("%w: lastfm scrobble error %d: %s", errTransientScrobble, errResp.Error, errResp.Message)
+		}
 		return fmt.Errorf("lastfm scrobble error %d: %s", errResp.Error, errResp.Message)
 	}
 	return nil

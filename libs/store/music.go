@@ -324,20 +324,24 @@ func (r playEventsRepo) List(ctx context.Context, q core.PlayEventQuery) ([]core
 	return out, total, nil
 }
 
-func (r playEventsRepo) Unscrobbled(ctx context.Context, limit int) ([]core.PlayEvent, error) {
+func (r playEventsRepo) Unscrobbled(ctx context.Context, limit int, userIDs ...core.ID) ([]core.PlayEvent, error) {
 	if limit <= 0 {
 		limit = 100
 	}
 	// Limit catch-up retries to the standard 14-day scrobble window so plays
 	// from users who never link an external account do not clog the queue.
 	cutoff := time.Now().UTC().Add(-14 * 24 * time.Hour)
-	rows, err := r.s.read.PlayEvent.Query().
+	q := r.s.read.PlayEvent.Query().
 		Where(
 			playevent.Completed(true),
 			playevent.Scrobbled(false),
 			playevent.Imported(false),
 			playevent.PlayedAtGTE(cutoff),
-		).
+		)
+	if len(userIDs) > 0 {
+		q = q.Where(playevent.UserIDIn(userIDs...))
+	}
+	rows, err := q.
 		Order(ent.Asc(playevent.FieldPlayedAt)).
 		Limit(limit).
 		All(ctx)
