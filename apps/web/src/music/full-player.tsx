@@ -185,27 +185,15 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
     return () => document.removeEventListener("pointerdown", onDown);
   }, [menuOpen]);
 
-  const [localLikedOverrides, setLocalLikedOverrides] = useState<Record<string, boolean>>({});
   const isOnline = isOnlineTrackId(current?.id);
   const meta = isOnline && current ? onlineMeta[current.id] : undefined;
   const platCaps = platformOf(meta?.track.pluginId);
-  const localLiked = current ? (localLikedOverrides[current.id] ?? current.userData?.favorite ?? false) : false;
-  const liked = isOnline ? (meta?.liked ?? meta?.track.liked ?? false) : localLiked;
+  const liked = isOnline ? (meta?.liked ?? meta?.track.liked ?? false) : Boolean(current?.userData?.favorite);
   const canLike = !isOnline || !!platCaps?.supportsLikeTrack;
   const handleToggleLike = useCallback(() => {
     if (!current) return;
-    if (isOnline) {
-      void toggleOnlineLike(current);
-      return;
-    }
-    const next = !localLiked;
-    setLocalLikedOverrides((prev) => ({ ...prev, [current.id]: next }));
-    if (next) {
-      libActions.add.mutate({ itemId: current.id });
-    } else {
-      libActions.remove.mutate(current.id);
-    }
-  }, [current, isOnline, libActions.add, libActions.remove, localLiked, toggleOnlineLike]);
+    void toggleOnlineLike(current);
+  }, [current, toggleOnlineLike]);
   // Both streaming tracks (via owning plugin) AND local/cloud tracks (via pluginId="auto") get community comments.
   const canComments = !isOnline || !!platCaps?.supportsComments;
   const canPostComment = isOnline && !!platCaps?.supportsPostComment;

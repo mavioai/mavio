@@ -50,7 +50,10 @@ func AnalyzePCM(ctx context.Context, samples []float32, channels, sampleRate int
 	if err != nil {
 		return nil, fmt.Errorf("audioanalysis: analyze: %w", err)
 	}
+	return resultFromRaw(raw), nil
+}
 
+func resultFromRaw(raw dspwasm.AudioAnalysisRaw) *Result {
 	keyName := ""
 	if raw.KeyIndex >= 0 && int(raw.KeyIndex) < len(pitchNames) {
 		mode := "minor"
@@ -89,7 +92,7 @@ func AnalyzePCM(ctx context.Context, samples []float32, channels, sampleRate int
 		WaveformPeaks: peaks,
 		Fingerprint:   fp,
 		Duration:      time.Duration(raw.DurationMS) * time.Millisecond,
-	}, nil
+	}
 }
 
 // FingerprintSimilarity returns a normalized similarity in [0, 1] between two
@@ -163,22 +166,41 @@ func AnalyzeFile(ctx context.Context, ffmpegPath, filePath string, start, end ti
 		return nil, fmt.Errorf("audioanalysis: start ffmpeg: %w", err)
 	}
 
-	// Stream-convert float32 samples directly from a reusable 64 KiB read buffer
-	// so we never hold both rawBytes and samples in memory at the same time.
-	var samples []float32
+	// Stream-convert float32 PCM directly into the pooled streaming WASM
+	// analyzer in reusable 64 KiB frame-aligned chunks so neither Go nor WASM
+	// ever holds the full decoded track in memory.
+	inst, err := defaultPool.Acquire(ctx)
+	if err != nil {
+		_ = cmd.Process.Kill()
+		_ = cmd.Wait()
+		return nil, fmt.Errorf("audioanalysis: acquire wasm: %w", err)
+	}
+	defer defaultPool.Release(inst)
+	if err := inst.AudioAnalyzeStart(ctx, targetChannels, targetRate); err != nil {
+		_ = cmd.Process.Kill()
+		_ = cmd.Wait()
+		return nil, fmt.Errorf("audioanalysis: start wasm stream: %w", err)
+	}
+
+	const frameBytes = targetChannels * 4 // 8 bytes per stereo f32 frame
 	chunk := make([]byte, 64*1024)
-	var carry [4]byte
+	floats := make([]float32, 0, len(chunk)/4)
+	var carry [frameBytes]byte
 	carryLen := 0
+	var totalSamples int64
 	var readErr error
 	for {
 		n, rerr := stdout.Read(chunk)
 		if n > 0 {
 			buf := chunk[:n]
+			floats = floats[:0]
 			if carryLen > 0 {
-				need := 4 - carryLen
+				need := frameBytes - carryLen
 				if len(buf) >= need {
 					copy(carry[carryLen:], buf[:need])
-					samples = append(samples, math.Float32frombits(binary.LittleEndian.Uint32(carry[:])))
+					for c := range targetChannels {
+						floats = append(floats, math.Float32frombits(binary.LittleEndian.Uint32(carry[c*4:])))
+					}
 					buf = buf[need:]
 					carryLen = 0
 				} else {
@@ -187,14 +209,24 @@ func AnalyzeFile(ctx context.Context, ffmpegPath, filePath string, start, end ti
 					buf = nil
 				}
 			}
-			full := len(buf) / 4
-			for i := range full {
-				samples = append(samples, math.Float32frombits(binary.LittleEndian.Uint32(buf[i*4:])))
+			fullFrames := len(buf) / frameBytes
+			for f := range fullFrames {
+				off := f * frameBytes
+				for c := range targetChannels {
+					floats = append(floats, math.Float32frombits(binary.LittleEndian.Uint32(buf[off+c*4:])))
+				}
 			}
-			rem := len(buf) % 4
+			rem := len(buf) % frameBytes
 			if rem > 0 {
-				copy(carry[:], buf[full*4:])
+				copy(carry[:], buf[fullFrames*frameBytes:])
 				carryLen = rem
+			}
+			if len(floats) > 0 {
+				totalSamples += int64(len(floats))
+				if perr := inst.AudioAnalyzePush(ctx, floats); perr != nil {
+					readErr = perr
+					break
+				}
 			}
 		}
 		if rerr == io.EOF {
@@ -207,13 +239,17 @@ func AnalyzeFile(ctx context.Context, ffmpegPath, filePath string, start, end ti
 	}
 	waitErr := cmd.Wait()
 	if readErr != nil {
-		return nil, fmt.Errorf("audioanalysis: read pcm: %w", readErr)
+		return nil, fmt.Errorf("audioanalysis: stream pcm: %w", readErr)
 	}
 	if waitErr != nil {
 		return nil, fmt.Errorf("audioanalysis: ffmpeg failed (%s): %w", stderr.String(), waitErr)
 	}
-	if len(samples) == 0 {
+	if totalSamples == 0 {
 		return nil, fmt.Errorf("audioanalysis: no audio samples decoded from %q", filePath)
 	}
-	return AnalyzePCM(ctx, samples, targetChannels, targetRate)
+	raw, err := inst.AudioAnalyzeFinish(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("audioanalysis: finish wasm stream: %w", err)
+	}
+	return resultFromRaw(raw), nil
 }

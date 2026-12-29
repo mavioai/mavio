@@ -13,6 +13,7 @@ use std::slice;
 thread_local! {
     static VAD_MODEL: RefCell<Option<vad::Model>> = const { RefCell::new(None) };
     static SUBSYNC_CTX: RefCell<subsync::Context> = RefCell::new(subsync::Context::new());
+    static AUDIO_STREAM: RefCell<Option<audio_analysis::StreamingAnalyzer>> = const { RefCell::new(None) };
 }
 
 const ALIGN: usize = 16;
@@ -276,4 +277,67 @@ pub unsafe extern "C" fn audio_analyze_pcm(
         *out_ptr = res;
     }
     0
+}
+
+/// Initializes a stateful streaming audio analyzer inside this WASM instance.
+/// Returns 0 on success, -1 on invalid parameters.
+#[unsafe(no_mangle)]
+pub extern "C" fn audio_analyze_init(channels: u32, sample_rate: u32) -> i32 {
+    match audio_analysis::StreamingAnalyzer::new(channels as usize, sample_rate) {
+        Some(analyzer) => {
+            AUDIO_STREAM.with(|cell| {
+                *cell.borrow_mut() = Some(analyzer);
+            });
+            0
+        }
+        None => -1,
+    }
+}
+
+/// Pushes a chunk of interleaved f32 PCM samples into the active streaming analyzer.
+/// Returns 0 on success, negative on error.
+///
+/// # Safety
+/// `samples_ptr` must hold `total_samples` readable f32 values.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn audio_analyze_push(samples_ptr: *const f32, total_samples: usize) -> i32 {
+    if total_samples == 0 {
+        return 0;
+    }
+    if samples_ptr.is_null() {
+        return -1;
+    }
+    let samples = unsafe { slice::from_raw_parts(samples_ptr, total_samples) };
+    AUDIO_STREAM.with(|cell| {
+        let mut borrow = cell.borrow_mut();
+        let Some(analyzer) = borrow.as_mut() else {
+            return -2;
+        };
+        analyzer.push(samples);
+        0
+    })
+}
+
+/// Finalizes the active streaming analyzer, writes `AudioAnalysisOutput` to `out_ptr`,
+/// and drops internal streaming buffers. Returns 0 on success, negative on error.
+///
+/// # Safety
+/// `out_ptr` must point to a valid writable `AudioAnalysisOutput` buffer.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn audio_analyze_finish(
+    out_ptr: *mut audio_analysis::AudioAnalysisOutput,
+) -> i32 {
+    if out_ptr.is_null() {
+        return -1;
+    }
+    AUDIO_STREAM.with(|cell| {
+        let Some(analyzer) = cell.borrow_mut().take() else {
+            return -2;
+        };
+        let res = analyzer.finish();
+        unsafe {
+            *out_ptr = res;
+        }
+        0
+    })
 }

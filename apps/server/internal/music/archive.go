@@ -207,6 +207,12 @@ func (a *Archiver) Run(ctx context.Context, job core.Job) error {
 	if err := a.Store.Items().Upsert(ctx, it); err != nil {
 		return fmt.Errorf("music archive: mark item local: %w", err)
 	}
+	if payload.PluginID != "" && payload.ExternalID != "" {
+		if bound, berr := a.Store.MixedPlaylists().BindOnlineItem(ctx, payload.PluginID, payload.ExternalID, it.ID); berr == nil && bound > 0 {
+			slog.InfoContext(ctx, "bound archived local item to mixed playlist entries",
+				"item", it.ID, "plugin", payload.PluginID, "external_id", payload.ExternalID, "entries", bound)
+		}
+	}
 
 	if a.Matcher != nil {
 		a.Matcher.Invalidate()

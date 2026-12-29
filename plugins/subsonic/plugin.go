@@ -38,6 +38,8 @@ import (
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/playback/v1/playbackv1connect"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1/pluginv1connect"
+	userv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1"
+	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1/userv1connect"
 )
 
 //go:embed manifest.json
@@ -55,6 +57,7 @@ const (
 	subsonicVersion = "1.16.1"
 	serverType      = "mavio"
 	serverVersion   = "0.1.0"
+	mavioUserHeader = "Mavio-User"
 )
 
 var validJSONPCallbackRe = regexp.MustCompile(`^[A-Za-z0-9_$.]{1,64}$`)
@@ -84,9 +87,11 @@ type plugin struct {
 	items      libraryv1connect.ItemServiceClient
 	libraries  libraryv1connect.LibraryServiceClient
 	playlists  libraryv1connect.PlaylistServiceClient
+	playback   playbackv1connect.PlaybackServiceClient
 	playQueues playbackv1connect.PlayQueueServiceClient
 	musicLib   musicv1connect.MusicLibraryServiceClient
 	musicStats musicv1connect.MusicStatsServiceClient
+	userData   userv1connect.UserDataServiceClient
 }
 
 func newPlugin() *plugin {
@@ -121,7 +126,7 @@ func (p *plugin) Shutdown(context.Context, *pluginv1.ShutdownRequest) (*pluginv1
 func (p *plugin) initHostClients() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if p.items != nil {
+	if p.items != nil || p.playback != nil || p.hostHTTP != nil {
 		return
 	}
 	hc := guest.HostClient()
@@ -135,66 +140,88 @@ func (p *plugin) initHostClients() {
 	p.items = libraryv1connect.NewItemServiceClient(cc)
 	p.libraries = libraryv1connect.NewLibraryServiceClient(cc)
 	p.playlists = libraryv1connect.NewPlaylistServiceClient(cc)
+	p.playback = playbackv1connect.NewPlaybackServiceClient(cc)
 	p.playQueues = playbackv1connect.NewPlayQueueServiceClient(cc)
 	p.musicLib = musicv1connect.NewMusicLibraryServiceClient(cc)
 	p.musicStats = musicv1connect.NewMusicStatsServiceClient(cc)
+	p.userData = userv1connect.NewUserDataServiceClient(cc)
+}
+
+// withMavioUser attaches the Mavio-User header required by host UserBoundProcedures
+// so every Connect RPC acts strictly as the authenticated Mavio user.
+func withMavioUser(ctx context.Context, username string) context.Context {
+	if strings.TrimSpace(username) == "" {
+		return ctx
+	}
+	nctx, ci := connect.NewClientContext(ctx)
+	ci.RequestHeader().Set(mavioUserHeader, strings.TrimSpace(username))
+	return nctx
 }
 
 // authenticate enforces standard Subsonic auth (u + p / enc:<hex>, or u + t + s
-// MD5(password+salt)) or Bearer token matching the configured subsonic_password.
-func (p *plugin) authenticate(r *http.Request) (int, string, bool) {
+// MD5(password+salt)) or Bearer token matching the configured subsonic_password,
+// returning the resolved Mavio username to propagate in Mavio-User.
+func (p *plugin) authenticate(r *http.Request) (string, int, string, bool) {
 	p.mu.RLock()
 	cfg := p.cfg
 	p.mu.RUnlock()
 
 	secret := strings.TrimSpace(cfg.SubsonicPassword)
 	if secret == "" {
-		return 40, "Subsonic password is not configured on this server", false
+		return "", 40, "Subsonic password is not configured on this server", false
 	}
 
+	defaultUser := strings.TrimSpace(cfg.DefaultUser)
 	// Allow Authorization: Bearer <subsonic_password> for API/test clients.
 	if authz := strings.TrimSpace(r.Header.Get("Authorization")); strings.HasPrefix(strings.ToLower(authz), "bearer ") {
 		tok := strings.TrimSpace(authz[7:])
 		if subtle.ConstantTimeCompare([]byte(tok), []byte(secret)) == 1 {
-			return 0, "", true
+			u := strings.TrimSpace(r.URL.Query().Get("u"))
+			if u == "" {
+				u = defaultUser
+			}
+			if u == "" {
+				return "", 10, "Required parameter 'u' or configured default_user is missing", false
+			}
+			return u, 0, "", true
 		}
-		return 40, "Wrong username or password", false
+		return "", 40, "Wrong username or password", false
 	}
 
 	q := r.URL.Query()
 	u := strings.TrimSpace(q.Get("u"))
 	if u == "" {
-		return 10, "Required parameter 'u' is missing", false
+		return "", 10, "Required parameter 'u' is missing", false
 	}
-	if cfg.DefaultUser != "" && !strings.EqualFold(u, strings.TrimSpace(cfg.DefaultUser)) {
-		return 40, "Wrong username or password", false
+	if defaultUser != "" && !strings.EqualFold(u, defaultUser) {
+		return "", 40, "Wrong username or password", false
 	}
 
 	if tok := strings.TrimSpace(q.Get("t")); tok != "" {
 		salt := q.Get("s")
 		if salt == "" {
-			return 10, "Required parameter 's' is missing", false
+			return "", 10, "Required parameter 's' is missing", false
 		}
 		sum := md5.Sum([]byte(secret + salt))
 		want := hex.EncodeToString(sum[:])
 		if subtle.ConstantTimeCompare([]byte(strings.ToLower(tok)), []byte(want)) == 1 {
-			return 0, "", true
+			return u, 0, "", true
 		}
-		return 40, "Wrong username or password", false
+		return "", 40, "Wrong username or password", false
 	}
 
 	pass := q.Get("p")
 	if strings.HasPrefix(pass, "enc:") {
 		decoded, err := hex.DecodeString(strings.TrimPrefix(pass, "enc:"))
 		if err != nil {
-			return 40, "Wrong username or password", false
+			return "", 40, "Wrong username or password", false
 		}
 		pass = string(decoded)
 	}
 	if pass != "" && subtle.ConstantTimeCompare([]byte(pass), []byte(secret)) == 1 {
-		return 0, "", true
+		return u, 0, "", true
 	}
-	return 40, "Wrong username or password", false
+	return "", 40, "Wrong username or password", false
 }
 
 func writeSubsonicError(w http.ResponseWriter, r *http.Request, code int, msg string) {
@@ -265,9 +292,6 @@ func writeSubsonicStatus(w http.ResponseWriter, r *http.Request, status string, 
 	_, _ = w.Write(buf.Bytes())
 }
 
-// writeXMLChildren serializes a Subsonic response map into XML elements using
-// Subsonic's convention: scalar fields become attributes on the element, while
-// nested maps and slices become child elements.
 func writeXMLChildren(enc *xml.Encoder, m map[string]any) {
 	if len(m) == 0 {
 		return
@@ -429,7 +453,7 @@ func subsonicAlbum(it *libraryv1.Item) map[string]any {
 	return m
 }
 
-func (p *plugin) proxyHostPath(w http.ResponseWriter, r *http.Request, hostPath string) {
+func (p *plugin) proxyHostURL(w http.ResponseWriter, r *http.Request, username, hostTarget string) {
 	p.initHostClients()
 	p.mu.RLock()
 	hc := p.hostHTTP
@@ -439,10 +463,17 @@ func (p *plugin) proxyHostPath(w http.ResponseWriter, r *http.Request, hostPath 
 		http.Error(w, "host media client unavailable", http.StatusServiceUnavailable)
 		return
 	}
-	upReq, err := http.NewRequestWithContext(r.Context(), r.Method, base+hostPath, nil)
+	target := hostTarget
+	if !strings.HasPrefix(target, "http://") && !strings.HasPrefix(target, "https://") {
+		target = base + "/" + strings.TrimLeft(target, "/")
+	}
+	upReq, err := http.NewRequestWithContext(r.Context(), r.Method, target, nil)
 	if err != nil {
 		http.Error(w, "invalid media request", http.StatusBadRequest)
 		return
+	}
+	if username != "" {
+		upReq.Header.Set(mavioUserHeader, username)
 	}
 	if rng := r.Header.Get("Range"); rng != "" {
 		upReq.Header.Set("Range", rng)
@@ -466,82 +497,141 @@ func (p *plugin) proxyHostPath(w http.ResponseWriter, r *http.Request, hostPath 
 
 func (p *plugin) httpHandler() http.Handler {
 	mux := http.NewServeMux()
-	handle := func(ep string, fn http.HandlerFunc) {
+	handle := func(ep string, fn func(w http.ResponseWriter, r *http.Request, username string)) {
 		wrapped := func(w http.ResponseWriter, r *http.Request) {
-			if code, msg, ok := p.authenticate(r); !ok {
+			username, code, msg, ok := p.authenticate(r)
+			if !ok {
 				writeSubsonicError(w, r, code, msg)
 				return
 			}
-			fn(w, r)
+			fn(w, r, username)
 		}
 		mux.HandleFunc("/rest/"+ep, wrapped)
 		mux.HandleFunc("/rest/"+ep+".view", wrapped)
 	}
 
-	handle("ping", func(w http.ResponseWriter, r *http.Request) {
+	handle("ping", func(w http.ResponseWriter, r *http.Request, _ string) {
 		writeSubsonic(w, r, nil)
 	})
-	handle("getOpenSubsonicExtensions", func(w http.ResponseWriter, r *http.Request) {
+	handle("getOpenSubsonicExtensions", func(w http.ResponseWriter, r *http.Request, _ string) {
 		writeSubsonic(w, r, map[string]any{
 			"openSubsonicExtensions": []map[string]any{
 				{"name": "songLyrics", "versions": []int{1}},
-				{"name": "transcodeOffset", "versions": []int{1}},
 			},
 		})
 	})
-	handle("getLicense", func(w http.ResponseWriter, r *http.Request) {
+	handle("getLicense", func(w http.ResponseWriter, r *http.Request, _ string) {
 		writeSubsonic(w, r, map[string]any{
 			"license": map[string]any{"valid": true, "email": "selfhosted@mavio.local"},
 		})
 	})
-	handle("getMusicFolders", func(w http.ResponseWriter, r *http.Request) {
+	handle("getMusicFolders", func(w http.ResponseWriter, r *http.Request, username string) {
 		p.initHostClients()
 		folders := []map[string]any{}
 		if p.libraries != nil {
-			if resp, err := p.libraries.ListLibraries(r.Context(), &libraryv1.ListLibrariesRequest{}); err == nil {
-				for i, lib := range resp.GetLibraries() {
-					if lib.GetKind() == libraryv1.LibraryKind_LIBRARY_KIND_MUSIC {
-						folders = append(folders, map[string]any{"id": i + 1, "name": lib.GetName()})
-					}
+			resp, err := p.libraries.ListLibraries(withMavioUser(r.Context(), username), &libraryv1.ListLibrariesRequest{})
+			if err != nil {
+				writeSubsonicError(w, r, 0, err.Error())
+				return
+			}
+			for _, lib := range resp.GetLibraries() {
+				if lib.GetKind() == libraryv1.LibraryKind_LIBRARY_KIND_MUSIC {
+					folders = append(folders, map[string]any{"id": lib.GetId(), "name": lib.GetName()})
 				}
 			}
 		}
 		writeSubsonic(w, r, map[string]any{"musicFolders": map[string]any{"musicFolder": folders}})
 	})
-	handle("getAlbumList2", func(w http.ResponseWriter, r *http.Request) {
+	handle("getAlbumList2", func(w http.ResponseWriter, r *http.Request, username string) {
 		p.initHostClients()
 		size, _ := strconv.Atoi(r.URL.Query().Get("size"))
 		if size <= 0 || size > 200 {
 			size = 40
 		}
 		offset, _ := strconv.Atoi(r.URL.Query().Get("offset"))
+		reqBuilder := libraryv1.ListItemsRequest_builder{
+			Kinds:  []libraryv1.ItemKind{libraryv1.ItemKind_ITEM_KIND_MUSIC_ALBUM},
+			Limit:  proto.Int32(int32(size)),
+			Offset: proto.Int32(int32(offset)),
+		}
+		if folderID := strings.TrimSpace(r.URL.Query().Get("musicFolderId")); folderID != "" {
+			reqBuilder.LibraryIds = []string{folderID}
+		}
+		switch strings.ToLower(strings.TrimSpace(r.URL.Query().Get("type"))) {
+		case "newest":
+			reqBuilder.Sort = []*libraryv1.SortSpec{
+				libraryv1.SortSpec_builder{
+					Field:      libraryv1.SortField_SORT_FIELD_DATE_ADDED.Enum(),
+					Descending: proto.Bool(true),
+				}.Build(),
+			}
+		case "recent":
+			reqBuilder.Sort = []*libraryv1.SortSpec{
+				libraryv1.SortSpec_builder{
+					Field:      libraryv1.SortField_SORT_FIELD_LAST_PLAYED.Enum(),
+					Descending: proto.Bool(true),
+				}.Build(),
+			}
+		case "frequent":
+			reqBuilder.Sort = []*libraryv1.SortSpec{
+				libraryv1.SortSpec_builder{
+					Field:      libraryv1.SortField_SORT_FIELD_PLAY_COUNT.Enum(),
+					Descending: proto.Bool(true),
+				}.Build(),
+			}
+		case "alphabeticalbyname", "alphabeticalbyartist":
+			reqBuilder.Sort = []*libraryv1.SortSpec{
+				libraryv1.SortSpec_builder{
+					Field: libraryv1.SortField_SORT_FIELD_NAME.Enum(),
+				}.Build(),
+			}
+		case "starred":
+			reqBuilder.Favorite = proto.Bool(true)
+		case "byyear":
+			reqBuilder.Sort = []*libraryv1.SortSpec{
+				libraryv1.SortSpec_builder{
+					Field:      libraryv1.SortField_SORT_FIELD_PREMIERE_DATE.Enum(),
+					Descending: proto.Bool(true),
+				}.Build(),
+			}
+		case "random":
+			reqBuilder.Sort = []*libraryv1.SortSpec{
+				libraryv1.SortSpec_builder{
+					Field: libraryv1.SortField_SORT_FIELD_RANDOM.Enum(),
+				}.Build(),
+			}
+		}
 		albums := []map[string]any{}
 		if p.items != nil {
-			resp, err := p.items.ListItems(r.Context(), libraryv1.ListItemsRequest_builder{
-				Kinds:  []libraryv1.ItemKind{libraryv1.ItemKind_ITEM_KIND_MUSIC_ALBUM},
-				Limit:  proto.Int32(int32(size)),
-				Offset: proto.Int32(int32(offset)),
-			}.Build())
-			if err == nil {
-				for _, it := range resp.GetItems() {
-					albums = append(albums, subsonicAlbum(it))
-				}
+			resp, err := p.items.ListItems(withMavioUser(r.Context(), username), reqBuilder.Build())
+			if err != nil {
+				writeSubsonicError(w, r, 0, err.Error())
+				return
+			}
+			for _, it := range resp.GetItems() {
+				albums = append(albums, subsonicAlbum(it))
 			}
 		}
 		writeSubsonic(w, r, map[string]any{"albumList2": map[string]any{"album": albums}})
 	})
-	handle("getArtists", func(w http.ResponseWriter, r *http.Request) {
+	handle("getArtists", func(w http.ResponseWriter, r *http.Request, username string) {
 		p.initHostClients()
+		reqBuilder := libraryv1.ListItemsRequest_builder{
+			Kinds: []libraryv1.ItemKind{libraryv1.ItemKind_ITEM_KIND_MUSIC_ARTIST},
+			Limit: proto.Int32(500),
+		}
+		if folderID := strings.TrimSpace(r.URL.Query().Get("musicFolderId")); folderID != "" {
+			reqBuilder.LibraryIds = []string{folderID}
+		}
 		artists := []map[string]any{}
 		if p.items != nil {
-			resp, err := p.items.ListItems(r.Context(), libraryv1.ListItemsRequest_builder{
-				Kinds: []libraryv1.ItemKind{libraryv1.ItemKind_ITEM_KIND_MUSIC_ARTIST},
-				Limit: proto.Int32(500),
-			}.Build())
-			if err == nil {
-				for _, it := range resp.GetItems() {
-					artists = append(artists, map[string]any{"id": it.GetId(), "name": it.GetName()})
-				}
+			resp, err := p.items.ListItems(withMavioUser(r.Context(), username), reqBuilder.Build())
+			if err != nil {
+				writeSubsonicError(w, r, 0, err.Error())
+				return
+			}
+			for _, it := range resp.GetItems() {
+				artists = append(artists, map[string]any{"id": it.GetId(), "name": it.GetName()})
 			}
 		}
 		writeSubsonic(w, r, map[string]any{
@@ -550,23 +640,29 @@ func (p *plugin) httpHandler() http.Handler {
 			},
 		})
 	})
-	handle("getArtist", func(w http.ResponseWriter, r *http.Request) {
+	handle("getArtist", func(w http.ResponseWriter, r *http.Request, username string) {
 		p.initHostClients()
 		id := strings.TrimSpace(r.URL.Query().Get("id"))
 		if id == "" {
 			writeSubsonicError(w, r, 10, "Required parameter 'id' is missing")
 			return
 		}
+		uCtx := withMavioUser(r.Context(), username)
 		art := map[string]any{"id": id, "album": []map[string]any{}}
 		if p.items != nil {
-			if resp, err := p.items.GetItem(r.Context(), libraryv1.GetItemRequest_builder{Id: proto.String(id)}.Build()); err == nil && resp.HasItem() {
+			resp, err := p.items.GetItem(uCtx, libraryv1.GetItemRequest_builder{Id: proto.String(id)}.Build())
+			if err != nil {
+				writeSubsonicError(w, r, 70, err.Error())
+				return
+			}
+			if resp.HasItem() {
 				it := resp.GetItem()
 				art["name"] = it.GetName()
 				if len(it.GetImages()) > 0 {
 					art["coverArt"] = it.GetImages()[0].GetId()
 				}
 			}
-			if albs, err := p.items.ListItems(r.Context(), libraryv1.ListItemsRequest_builder{
+			if albs, err := p.items.ListItems(uCtx, libraryv1.ListItemsRequest_builder{
 				ParentId: proto.String(id),
 				Kinds:    []libraryv1.ItemKind{libraryv1.ItemKind_ITEM_KIND_MUSIC_ALBUM},
 				Limit:    proto.Int32(200),
@@ -581,15 +677,25 @@ func (p *plugin) httpHandler() http.Handler {
 		}
 		writeSubsonic(w, r, map[string]any{"artist": art})
 	})
-	handle("getAlbum", func(w http.ResponseWriter, r *http.Request) {
+	handle("getAlbum", func(w http.ResponseWriter, r *http.Request, username string) {
 		p.initHostClients()
-		id := r.URL.Query().Get("id")
+		id := strings.TrimSpace(r.URL.Query().Get("id"))
+		if id == "" {
+			writeSubsonicError(w, r, 10, "Required parameter 'id' is missing")
+			return
+		}
+		uCtx := withMavioUser(r.Context(), username)
 		alb := map[string]any{"id": id, "song": []map[string]any{}}
-		if p.items != nil && id != "" {
-			if resp, err := p.items.GetItem(r.Context(), libraryv1.GetItemRequest_builder{Id: proto.String(id)}.Build()); err == nil && resp.HasItem() {
+		if p.items != nil {
+			resp, err := p.items.GetItem(uCtx, libraryv1.GetItemRequest_builder{Id: proto.String(id)}.Build())
+			if err != nil {
+				writeSubsonicError(w, r, 70, err.Error())
+				return
+			}
+			if resp.HasItem() {
 				alb = subsonicAlbum(resp.GetItem())
 			}
-			if trs, err := p.items.ListItems(r.Context(), libraryv1.ListItemsRequest_builder{
+			if trs, err := p.items.ListItems(uCtx, libraryv1.ListItemsRequest_builder{
 				ParentId: proto.String(id),
 				Kinds:    []libraryv1.ItemKind{libraryv1.ItemKind_ITEM_KIND_TRACK},
 				Limit:    proto.Int32(200),
@@ -604,23 +710,32 @@ func (p *plugin) httpHandler() http.Handler {
 		}
 		writeSubsonic(w, r, map[string]any{"album": alb})
 	})
-	handle("getSong", func(w http.ResponseWriter, r *http.Request) {
+	handle("getSong", func(w http.ResponseWriter, r *http.Request, username string) {
 		p.initHostClients()
-		id := r.URL.Query().Get("id")
+		id := strings.TrimSpace(r.URL.Query().Get("id"))
+		if id == "" {
+			writeSubsonicError(w, r, 10, "Required parameter 'id' is missing")
+			return
+		}
 		var song map[string]any
-		if p.items != nil && id != "" {
-			if resp, err := p.items.GetItem(r.Context(), libraryv1.GetItemRequest_builder{Id: proto.String(id)}.Build()); err == nil && resp.HasItem() {
+		if p.items != nil {
+			resp, err := p.items.GetItem(withMavioUser(r.Context(), username), libraryv1.GetItemRequest_builder{Id: proto.String(id)}.Build())
+			if err != nil {
+				writeSubsonicError(w, r, 70, err.Error())
+				return
+			}
+			if resp.HasItem() {
 				song = subsonicSong(resp.GetItem())
 			}
 		}
 		writeSubsonic(w, r, map[string]any{"song": song})
 	})
-	handle("getLyricsBySongId", func(w http.ResponseWriter, r *http.Request) {
+	handle("getLyricsBySongId", func(w http.ResponseWriter, r *http.Request, username string) {
 		p.initHostClients()
 		id := strings.TrimSpace(r.URL.Query().Get("id"))
 		structured := []map[string]any{}
 		if p.items != nil && id != "" {
-			if resp, err := p.items.GetLyrics(r.Context(), libraryv1.GetLyricsRequest_builder{ItemId: proto.String(id)}.Build()); err == nil && len(resp.GetLines()) > 0 {
+			if resp, err := p.items.GetLyrics(withMavioUser(r.Context(), username), libraryv1.GetLyricsRequest_builder{ItemId: proto.String(id)}.Build()); err == nil && len(resp.GetLines()) > 0 {
 				lines := make([]map[string]any, 0, len(resp.GetLines()))
 				synced := false
 				for _, ln := range resp.GetLines() {
@@ -642,7 +757,7 @@ func (p *plugin) httpHandler() http.Handler {
 			"lyricsList": map[string]any{"structuredLyrics": structured},
 		})
 	})
-	handle("getLyrics", func(w http.ResponseWriter, r *http.Request) {
+	handle("getLyrics", func(w http.ResponseWriter, r *http.Request, _ string) {
 		writeSubsonic(w, r, map[string]any{
 			"lyrics": map[string]any{
 				"artist": r.URL.Query().Get("artist"),
@@ -650,12 +765,12 @@ func (p *plugin) httpHandler() http.Handler {
 			},
 		})
 	})
-	handle("search3", func(w http.ResponseWriter, r *http.Request) {
+	handle("search3", func(w http.ResponseWriter, r *http.Request, username string) {
 		p.initHostClients()
 		q := strings.TrimSpace(r.URL.Query().Get("query"))
 		artists, albums, songs := []map[string]any{}, []map[string]any{}, []map[string]any{}
 		if p.items != nil && q != "" {
-			if resp, err := p.items.ListItems(r.Context(), libraryv1.ListItemsRequest_builder{
+			resp, err := p.items.ListItems(withMavioUser(r.Context(), username), libraryv1.ListItemsRequest_builder{
 				Search: proto.String(q),
 				Kinds: []libraryv1.ItemKind{
 					libraryv1.ItemKind_ITEM_KIND_MUSIC_ARTIST,
@@ -663,16 +778,19 @@ func (p *plugin) httpHandler() http.Handler {
 					libraryv1.ItemKind_ITEM_KIND_TRACK,
 				},
 				Limit: proto.Int32(60),
-			}.Build()); err == nil {
-				for _, it := range resp.GetItems() {
-					switch it.GetKind() {
-					case libraryv1.ItemKind_ITEM_KIND_MUSIC_ARTIST:
-						artists = append(artists, map[string]any{"id": it.GetId(), "name": it.GetName()})
-					case libraryv1.ItemKind_ITEM_KIND_MUSIC_ALBUM:
-						albums = append(albums, subsonicAlbum(it))
-					case libraryv1.ItemKind_ITEM_KIND_TRACK:
-						songs = append(songs, subsonicSong(it))
-					}
+			}.Build())
+			if err != nil {
+				writeSubsonicError(w, r, 0, err.Error())
+				return
+			}
+			for _, it := range resp.GetItems() {
+				switch it.GetKind() {
+				case libraryv1.ItemKind_ITEM_KIND_MUSIC_ARTIST:
+					artists = append(artists, map[string]any{"id": it.GetId(), "name": it.GetName()})
+				case libraryv1.ItemKind_ITEM_KIND_MUSIC_ALBUM:
+					albums = append(albums, subsonicAlbum(it))
+				case libraryv1.ItemKind_ITEM_KIND_TRACK:
+					songs = append(songs, subsonicSong(it))
 				}
 			}
 		}
@@ -680,27 +798,35 @@ func (p *plugin) httpHandler() http.Handler {
 			"searchResult3": map[string]any{"artist": artists, "album": albums, "song": songs},
 		})
 	})
-	handle("getSimilarSongs2", func(w http.ResponseWriter, r *http.Request) {
+	handle("getSimilarSongs2", func(w http.ResponseWriter, r *http.Request, username string) {
 		p.initHostClients()
-		id := r.URL.Query().Get("id")
+		id := strings.TrimSpace(r.URL.Query().Get("id"))
 		songs := []map[string]any{}
 		if p.musicLib != nil && id != "" {
-			if resp, err := p.musicLib.FindSimilarByEar(r.Context(), musicv1.FindSimilarByEarRequest_builder{
+			resp, err := p.musicLib.FindSimilarByEar(withMavioUser(r.Context(), username), musicv1.FindSimilarByEarRequest_builder{
 				SeedItemId: proto.String(id),
 				Limit:      proto.Int32(25),
-			}.Build()); err == nil {
-				for _, s := range resp.GetTracks() {
-					songs = append(songs, subsonicSong(s.GetTrack()))
-				}
+			}.Build())
+			if err != nil {
+				writeSubsonicError(w, r, 0, err.Error())
+				return
+			}
+			for _, s := range resp.GetTracks() {
+				songs = append(songs, subsonicSong(s.GetTrack()))
 			}
 		}
 		writeSubsonic(w, r, map[string]any{"similarSongs2": map[string]any{"song": songs}})
 	})
-	handle("getPlayQueue", func(w http.ResponseWriter, r *http.Request) {
+	handle("getPlayQueue", func(w http.ResponseWriter, r *http.Request, username string) {
 		p.initHostClients()
 		var pq map[string]any
 		if p.playQueues != nil {
-			if resp, err := p.playQueues.GetPlayQueue(r.Context(), &playbackv1.GetPlayQueueRequest{}); err == nil && resp.HasQueue() {
+			resp, err := p.playQueues.GetPlayQueue(withMavioUser(r.Context(), username), &playbackv1.GetPlayQueueRequest{})
+			if err != nil && connect.CodeOf(err) != connect.CodeNotFound {
+				writeSubsonicError(w, r, 0, err.Error())
+				return
+			}
+			if resp != nil && resp.HasQueue() {
 				q := resp.GetQueue()
 				entries := make([]map[string]any, 0, len(q.GetItems()))
 				for _, it := range q.GetItems() {
@@ -719,7 +845,7 @@ func (p *plugin) httpHandler() http.Handler {
 		}
 		writeSubsonic(w, r, map[string]any{"playQueue": pq})
 	})
-	handle("savePlayQueue", func(w http.ResponseWriter, r *http.Request) {
+	handle("savePlayQueue", func(w http.ResponseWriter, r *http.Request, username string) {
 		p.initHostClients()
 		ids := r.URL.Query()["id"]
 		cur := r.URL.Query().Get("current")
@@ -731,103 +857,188 @@ func (p *plugin) httpHandler() http.Handler {
 			}
 		}
 		if p.playQueues != nil {
-			_, _ = p.playQueues.SavePlayQueue(r.Context(), playbackv1.SavePlayQueueRequest_builder{
+			if _, err := p.playQueues.SavePlayQueue(withMavioUser(r.Context(), username), playbackv1.SavePlayQueueRequest_builder{
 				DeviceId:     proto.String("subsonic"),
 				ItemIds:      ids,
 				CurrentIndex: proto.Int32(int32(curIdx)),
-			}.Build())
+			}.Build()); err != nil {
+				writeSubsonicError(w, r, 0, err.Error())
+				return
+			}
 		}
 		writeSubsonic(w, r, nil)
 	})
-	handle("getPlaylists", func(w http.ResponseWriter, r *http.Request) {
+	handle("getPlaylists", func(w http.ResponseWriter, r *http.Request, username string) {
 		p.initHostClients()
 		lists := []map[string]any{}
 		if p.playlists != nil {
-			if resp, err := p.playlists.ListPlaylists(r.Context(), &libraryv1.ListPlaylistsRequest{}); err == nil {
-				for _, pl := range resp.GetPlaylists() {
-					lists = append(lists, map[string]any{"id": pl.GetId(), "name": pl.GetName()})
-				}
+			resp, err := p.playlists.ListPlaylists(withMavioUser(r.Context(), username), &libraryv1.ListPlaylistsRequest{})
+			if err != nil {
+				writeSubsonicError(w, r, 0, err.Error())
+				return
+			}
+			for _, pl := range resp.GetPlaylists() {
+				lists = append(lists, map[string]any{"id": pl.GetId(), "name": pl.GetName()})
 			}
 		}
 		writeSubsonic(w, r, map[string]any{"playlists": map[string]any{"playlist": lists}})
 	})
-	handle("getPlaylist", func(w http.ResponseWriter, r *http.Request) {
+	handle("getPlaylist", func(w http.ResponseWriter, r *http.Request, username string) {
 		p.initHostClients()
 		id := strings.TrimSpace(r.URL.Query().Get("id"))
 		if id == "" {
 			writeSubsonicError(w, r, 10, "Required parameter 'id' is missing")
 			return
 		}
+		uCtx := withMavioUser(r.Context(), username)
 		pl := map[string]any{"id": id, "entry": []map[string]any{}}
 		if p.items != nil {
-			if resp, err := p.items.GetItem(r.Context(), libraryv1.GetItemRequest_builder{Id: proto.String(id)}.Build()); err == nil && resp.HasItem() {
+			if resp, err := p.items.GetItem(uCtx, libraryv1.GetItemRequest_builder{Id: proto.String(id)}.Build()); err == nil && resp.HasItem() {
 				pl["name"] = resp.GetItem().GetName()
 			}
 		}
+		entries := []map[string]any{}
+		seen := map[string]bool{}
 		if p.playlists != nil {
-			if resp, err := p.playlists.ListPlaylistEntries(r.Context(), libraryv1.ListPlaylistEntriesRequest_builder{Id: proto.String(id)}.Build()); err == nil {
-				entries := make([]map[string]any, 0, len(resp.GetEntries()))
-				for _, entry := range resp.GetEntries() {
-					if entry.HasItem() {
-						entries = append(entries, subsonicSong(entry.GetItem()))
-					}
+			resp, err := p.playlists.ListPlaylistEntries(uCtx, libraryv1.ListPlaylistEntriesRequest_builder{Id: proto.String(id)}.Build())
+			if err != nil {
+				writeSubsonicError(w, r, 70, err.Error())
+				return
+			}
+			for _, entry := range resp.GetEntries() {
+				if entry.HasItem() {
+					it := entry.GetItem()
+					seen[it.GetId()] = true
+					entries = append(entries, subsonicSong(it))
 				}
-				pl["entry"] = entries
-				pl["songCount"] = len(entries)
 			}
 		}
+		// Include local tracks added via Mavio Web's cross-source mixed playlists.
+		if p.musicLib != nil {
+			if mresp, err := p.musicLib.ListMixedPlaylistEntries(uCtx, musicv1.ListMixedPlaylistEntriesRequest_builder{PlaylistId: proto.String(id)}.Build()); err == nil {
+				for _, me := range mresp.GetEntries() {
+					if me.HasItem() && !seen[me.GetItem().GetId()] {
+						seen[me.GetItem().GetId()] = true
+						entries = append(entries, subsonicSong(me.GetItem()))
+					}
+				}
+			}
+		}
+		pl["entry"] = entries
+		pl["songCount"] = len(entries)
 		writeSubsonic(w, r, map[string]any{"playlist": pl})
 	})
-	handle("scrobble", func(w http.ResponseWriter, r *http.Request) {
+	handle("scrobble", func(w http.ResponseWriter, r *http.Request, username string) {
 		p.initHostClients()
-		id := r.URL.Query().Get("id")
+		id := strings.TrimSpace(r.URL.Query().Get("id"))
 		if p.musicStats != nil && id != "" {
-			_, _ = p.musicStats.RecordPlayEvent(r.Context(), musicv1.RecordPlayEventRequest_builder{
+			if _, err := p.musicStats.RecordPlayEvent(withMavioUser(r.Context(), username), musicv1.RecordPlayEventRequest_builder{
 				ItemId:    proto.String(id),
 				Completed: proto.Bool(r.URL.Query().Get("submission") != "false"),
 				Source:    proto.String("subsonic"),
-			}.Build())
-		}
-		writeSubsonic(w, r, nil)
-	})
-	handle("stream", func(w http.ResponseWriter, r *http.Request) {
-		id := strings.TrimSpace(r.URL.Query().Get("id"))
-		if id == "" {
-			writeSubsonicError(w, r, 10, "Required parameter 'id' is missing")
-			return
-		}
-		p.proxyHostPath(w, r, "/media/direct/"+url.PathEscape(id))
-	})
-	handle("getCoverArt", func(w http.ResponseWriter, r *http.Request) {
-		id := strings.TrimSpace(r.URL.Query().Get("id"))
-		if id == "" {
-			writeSubsonicError(w, r, 10, "Required parameter 'id' is missing")
-			return
-		}
-		p.proxyHostPath(w, r, "/images/"+url.PathEscape(id))
-	})
-	handle("star", func(w http.ResponseWriter, r *http.Request) {
-		p.initHostClients()
-		if p.musicLib != nil {
-			for _, id := range append(append(r.URL.Query()["id"], r.URL.Query()["albumId"]...), r.URL.Query()["artistId"]...) {
-				if strings.TrimSpace(id) != "" {
-					_, _ = p.musicLib.AddToMyMusicLibrary(r.Context(), musicv1.AddToMyMusicLibraryRequest_builder{
-						ItemId: proto.String(id),
-					}.Build())
-				}
+			}.Build()); err != nil {
+				writeSubsonicError(w, r, 0, err.Error())
+				return
 			}
 		}
 		writeSubsonic(w, r, nil)
 	})
-	handle("unstar", func(w http.ResponseWriter, r *http.Request) {
+	handle("stream", func(w http.ResponseWriter, r *http.Request, username string) {
 		p.initHostClients()
-		if p.musicLib != nil {
-			for _, id := range append(append(r.URL.Query()["id"], r.URL.Query()["albumId"]...), r.URL.Query()["artistId"]...) {
-				if strings.TrimSpace(id) != "" {
-					_, _ = p.musicLib.RemoveFromMyMusicLibrary(r.Context(), musicv1.RemoveFromMyMusicLibraryRequest_builder{
-						ItemId: proto.String(id),
-					}.Build())
+		id := strings.TrimSpace(r.URL.Query().Get("id"))
+		if id == "" {
+			writeSubsonicError(w, r, 10, "Required parameter 'id' is missing")
+			return
+		}
+		if p.playback == nil {
+			writeSubsonicError(w, r, 0, "host PlaybackService unavailable")
+			return
+		}
+		uCtx := withMavioUser(r.Context(), username)
+		pbReq := playbackv1.StartPlaybackRequest_builder{
+			ItemId: proto.String(id),
+		}
+		if rawBR := strings.TrimSpace(r.URL.Query().Get("maxBitRate")); rawBR != "" {
+			if kbps, err := strconv.ParseInt(rawBR, 10, 64); err == nil && kbps > 0 {
+				pbReq.MaxBitrate = proto.Int64(kbps * 1000)
+			}
+		}
+		resp, err := p.playback.StartPlayback(uCtx, pbReq.Build())
+		if err != nil {
+			writeSubsonicError(w, r, 70, err.Error())
+			return
+		}
+		if pbID := resp.GetPlaybackId(); pbID != "" {
+			defer func() {
+				stopCtx := withMavioUser(context.Background(), username)
+				_, _ = p.playback.StopPlayback(stopCtx, playbackv1.StopPlaybackRequest_builder{
+					PlaybackId: proto.String(pbID),
+				}.Build())
+			}()
+		}
+		streamURL := strings.TrimSpace(resp.GetUrl())
+		if streamURL == "" {
+			writeSubsonicError(w, r, 70, "no playable stream url")
+			return
+		}
+		p.proxyHostURL(w, r, username, streamURL)
+	})
+	handle("getCoverArt", func(w http.ResponseWriter, r *http.Request, username string) {
+		id := strings.TrimSpace(r.URL.Query().Get("id"))
+		if id == "" {
+			writeSubsonicError(w, r, 10, "Required parameter 'id' is missing")
+			return
+		}
+		p.proxyHostURL(w, r, username, "/images/"+url.PathEscape(id))
+	})
+	handle("star", func(w http.ResponseWriter, r *http.Request, username string) {
+		p.initHostClients()
+		uCtx := withMavioUser(r.Context(), username)
+		ids := append(append(r.URL.Query()["id"], r.URL.Query()["albumId"]...), r.URL.Query()["artistId"]...)
+		for _, id := range ids {
+			id = strings.TrimSpace(id)
+			if id == "" {
+				continue
+			}
+			if p.userData != nil {
+				if _, err := p.userData.UpdateUserData(uCtx, userv1.UpdateUserDataRequest_builder{
+					ItemId:   proto.String(id),
+					Favorite: proto.Bool(true),
+				}.Build()); err != nil {
+					writeSubsonicError(w, r, 0, err.Error())
+					return
 				}
+			}
+			if p.musicLib != nil {
+				_, _ = p.musicLib.AddToMyMusicLibrary(uCtx, musicv1.AddToMyMusicLibraryRequest_builder{
+					ItemId: proto.String(id),
+				}.Build())
+			}
+		}
+		writeSubsonic(w, r, nil)
+	})
+	handle("unstar", func(w http.ResponseWriter, r *http.Request, username string) {
+		p.initHostClients()
+		uCtx := withMavioUser(r.Context(), username)
+		ids := append(append(r.URL.Query()["id"], r.URL.Query()["albumId"]...), r.URL.Query()["artistId"]...)
+		for _, id := range ids {
+			id = strings.TrimSpace(id)
+			if id == "" {
+				continue
+			}
+			if p.userData != nil {
+				if _, err := p.userData.UpdateUserData(uCtx, userv1.UpdateUserDataRequest_builder{
+					ItemId:   proto.String(id),
+					Favorite: proto.Bool(false),
+				}.Build()); err != nil {
+					writeSubsonicError(w, r, 0, err.Error())
+					return
+				}
+			}
+			if p.musicLib != nil {
+				_, _ = p.musicLib.RemoveFromMyMusicLibrary(uCtx, musicv1.RemoveFromMyMusicLibraryRequest_builder{
+					ItemId: proto.String(id),
+				}.Build())
 			}
 		}
 		writeSubsonic(w, r, nil)

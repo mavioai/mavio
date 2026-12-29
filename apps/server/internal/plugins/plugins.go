@@ -127,6 +127,9 @@ type Config struct {
 	// decrypted external account credentials for plugins declaring
 	// CAPABILITY_ACCOUNT_LINK; nil resolves none.
 	ResolveAccountCredentials func(ctx context.Context, pluginID string) (string, map[string]json.RawMessage)
+	// OnEventsDelivered is invoked after an event consumer plugin successfully
+	// processes a batch of events (returned a nil error).
+	OnEventsDelivered func(ctx context.Context, pluginID string, events []core.Activity)
 	// Now is the clock of task schedules; nil means time.Now.
 	Now    func() time.Time
 	Logger *slog.Logger

@@ -23,6 +23,7 @@ import (
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/auth/v1/authv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/hub/v1/hubv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1/libraryv1connect"
+	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1/musicv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/playback/v1/playbackv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/session/v1/sessionv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1/systemv1connect"
@@ -63,6 +64,10 @@ var UserBoundProcedures = []string{
 	userv1connect.DisplayPreferencesServiceName,
 	userv1connect.AccountLinkServiceName,
 	playbackv1connect.PlaybackServiceName,
+	playbackv1connect.PlayQueueServiceName,
+	musicv1connect.MusicLibraryServiceName,
+	musicv1connect.MusicStatsServiceName,
+	musicv1connect.FlowServiceName,
 	libraryv1connect.PlaylistServiceName,
 	acquisitionv1connect.RequestServiceCreateRequestProcedure,
 	acquisitionv1connect.RequestServiceGetQuotaProcedure,

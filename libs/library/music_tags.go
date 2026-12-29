@@ -20,6 +20,7 @@ func (j *Jobs) enrichProbedTrack(ctx context.Context, tx core.Store, lib core.Li
 		return
 	}
 	// Strip virtual fragment (#track=NN) when opening the underlying audio file.
+	isCue := strings.Contains(it.Path, "#track=")
 	physPath := it.Path
 	if idx := strings.Index(physPath, "#"); idx > 0 {
 		physPath = physPath[:idx]
@@ -38,7 +39,27 @@ func (j *Jobs) enrichProbedTrack(ctx context.Context, tx core.Store, lib core.Li
 	if core.IsRemotePath(root) {
 		storageClass = core.StorageCloud
 	}
-	_, _ = EnrichTrackFromAudioTags(ctx, st, relPath, storageClass, it)
+	if isCue {
+		// For CUE virtual tracks, preserve track-specific Title, Artists,
+		// IndexNumber, and Runtime parsed from the .cue sheet; only fill
+		// missing album-level tags from the underlying monolithic file.
+		origName, origArtists, origIdx, origRuntime := it.Name, it.Artists, it.IndexNumber, it.Runtime
+		_, _ = EnrichTrackFromAudioTags(ctx, st, relPath, storageClass, it)
+		if origName != "" {
+			it.Name = origName
+		}
+		if len(origArtists) > 0 {
+			it.Artists = origArtists
+		}
+		if origIdx != nil {
+			it.IndexNumber = origIdx
+		}
+		if origRuntime > 0 {
+			it.Runtime = origRuntime
+		}
+	} else {
+		_, _ = EnrichTrackFromAudioTags(ctx, st, relPath, storageClass, it)
+	}
 
 	// Extract embedded front cover into the track/album folder if no local
 	// Primary image exists yet (local storage only to avoid extra cloud writes).
@@ -49,6 +70,11 @@ func (j *Jobs) enrichProbedTrack(ctx context.Context, tx core.Store, lib core.Li
 	if !it.ParentID.IsZero() {
 		ownerID = it.ParentID
 	}
+	// Serialize cover extraction per ownerID so concurrent track probes in the
+	// same album never race writing cover.jpg or replacing tx.Images().
+	j.coverMu.Lock()
+	defer j.coverMu.Unlock()
+
 	if existing, ierr := tx.Images().ListForOwner(ctx, ownerID); ierr == nil {
 		for _, img := range existing {
 			if img.Kind == core.ImagePrimary {
@@ -60,7 +86,7 @@ func (j *Jobs) enrichProbedTrack(ctx context.Context, tx core.Store, lib core.Li
 	if err != nil {
 		return
 	}
-	headBytes, rerr := io.ReadAll(io.LimitReader(rc, 8*1024*1024))
+	headBytes, rerr := io.ReadAll(io.LimitReader(rc, 16*1024*1024))
 	_ = rc.Close()
 	if rerr != nil || len(headBytes) == 0 {
 		return
@@ -273,6 +299,37 @@ func ExpandCueSheet(cueData []byte, dirPath string, libraryID, albumID core.ID, 
 	return sheet, out, nil
 }
 
+// cueVirtualPaths returns the #track=NN virtual paths for every .cue sheet in
+// stats so unchanged-folder scans (sc.touch) keep CUE tracks in the current
+// scan generation and MarkMissing never hides them.
+func (sc *scan) cueVirtualPaths(ctx context.Context, rfs rootFS, stats map[string]core.FolderEntry) []string {
+	var paths []string
+	for p, st := range stats {
+		if st.IsDir || !strings.EqualFold(path.Ext(p), ".cue") {
+			continue
+		}
+		rc, err := rfs.s.Open(ctx, rfs.rel(p))
+		if err != nil {
+			continue
+		}
+		cueBytes, rerr := io.ReadAll(io.LimitReader(rc, 256*1024))
+		_ = rc.Close()
+		if rerr != nil || len(cueBytes) == 0 {
+			continue
+		}
+		sheet, err := metadata.ParseCue(cueBytes)
+		if err != nil || len(sheet.Tracks) == 0 {
+			continue
+		}
+		dirPath := path.Dir(p)
+		for _, tr := range sheet.Tracks {
+			audioPath := path.Join(dirPath, tr.File)
+			paths = append(paths, fmt.Sprintf("%s#track=%02d", audioPath, tr.Number))
+		}
+	}
+	return paths
+}
+
 // expandMusicCueSheets scans stats for .cue sheets in a music folder, parses
 // them via ExpandCueSheet, upserts their virtual track items + time-sliced
 // MediaSources under albumID, and returns the lowercased paths of the
@@ -301,26 +358,18 @@ func (sc *scan) expandMusicCueSheets(
 			continue
 		}
 		dirPath := path.Dir(p)
-		// Parse once to discover referenced monolithic audio file sizes/mtimes.
-		sheet, err := metadata.ParseCue(cueBytes)
-		if err != nil || len(sheet.Tracks) == 0 {
-			continue
-		}
-		var fileSize int64
-		var fileMod time.Time
-		refPath := ""
-		if sheet.Tracks[0].File != "" {
-			refPath = path.Join(dirPath, sheet.Tracks[0].File)
-			if fi, ok := stats[refPath]; ok {
-				fileSize = fi.Size
-				fileMod = fi.ModTime
-			}
-		}
-		_, tracks, err := ExpandCueSheet(cueBytes, dirPath, sc.lib.ID, albumID, 0, fileSize, fileMod)
+		_, tracks, err := ExpandCueSheet(cueBytes, dirPath, sc.lib.ID, albumID, 0, 0, time.Time{})
 		if err != nil || len(tracks) == 0 {
 			continue
 		}
 		for _, vt := range tracks {
+			// Look up each track's referenced audio file individually so
+			// multi-FILE CUE sheets record the right size & modtime per track.
+			if fi, ok := stats[vt.Source.Path]; ok {
+				vt.Source.Size = fi.Size
+				vt.Source.Modified = fi.ModTime
+				vt.Item.FileModified = fi.ModTime
+			}
 			if existing, gerr := tx.Items().GetByPath(ctx, sc.lib.ID, vt.Item.Path); gerr == nil {
 				vt.Item.ID = existing.ID
 				vt.Item.DateAdded = existing.DateAdded
@@ -339,9 +388,6 @@ func (sc *scan) expandMusicCueSheets(
 			if vt.Source.Path != "" {
 				expandedFiles[strings.ToLower(vt.Source.Path)] = true
 			}
-		}
-		if refPath != "" {
-			expandedFiles[strings.ToLower(refPath)] = true
 		}
 	}
 	return expandedFiles, nil

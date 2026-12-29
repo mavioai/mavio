@@ -299,6 +299,9 @@ func (r playEventsRepo) List(ctx context.Context, q core.PlayEventQuery) ([]core
 	if q.Until != nil {
 		eq = eq.Where(playevent.PlayedAtLTE(*q.Until))
 	}
+	if q.ExcludeImported {
+		eq = eq.Where(playevent.Imported(false), playevent.SourceNEQ("import"))
+	}
 	total, err := eq.Clone().Count(ctx)
 	if err != nil {
 		return nil, 0, mapErr(err, "count play events")
@@ -702,6 +705,21 @@ func (r mixedPlaylistsRepo) Remove(ctx context.Context, playlistID core.ID, entr
 		Where(mixedplaylistentry.PlaylistID(playlistID), mixedplaylistentry.IDIn(entryIDs...)).
 		Exec(ctx)
 	return mapErr(err, "remove mixed playlist entries")
+}
+
+func (r mixedPlaylistsRepo) BindOnlineItem(ctx context.Context, pluginID, externalID string, itemID core.ID) (int, error) {
+	if pluginID == "" || externalID == "" || itemID.IsZero() {
+		return 0, nil
+	}
+	n, err := r.s.write.MixedPlaylistEntry.Update().
+		Where(
+			mixedplaylistentry.ItemIDIsNil(),
+			mixedplaylistentry.PluginID(pluginID),
+			mixedplaylistentry.ExternalID(externalID),
+		).
+		SetItemID(itemID).
+		Save(ctx)
+	return n, mapErr(err, "bind archived item to mixed playlist entries")
 }
 
 func toMixedPlaylistEntry(e *ent.MixedPlaylistEntry) core.MixedPlaylistEntry {

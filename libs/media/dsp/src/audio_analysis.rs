@@ -1,4 +1,4 @@
-//! In-core SIMD-friendly audio analysis for Mavio Music:
+//! In-core streaming SIMD-friendly audio analysis for Mavio Music:
 //! - EBU R128 integrated loudness (ITU-R BS.1770-4 K-weighting + dual gating) & true peak
 //! - Fade-in / fade-out loudness edge timestamps for smart crossfade
 //! - Spectral-flux onset envelope & autocorrelation BPM estimation
@@ -6,12 +6,19 @@
 //! - Energy, danceability, valence & acousticness descriptors (0..1)
 //! - 128-point normalized waveform peaks for seek-bar visualization
 //! - Compact 64x32-bit chroma acoustic subfingerprint
+//!
+//! All stages execute incrementally over fixed-size streaming PCM chunks so
+//! single-worker peak memory stays within a few megabytes even for long 48 kHz
+//! stereo tracks.
 
-use realfft::RealFftPlanner;
+use realfft::{RealFftPlanner, RealToComplex, num_complex::Complex};
 use std::f64::consts::PI;
+use std::sync::Arc;
 
 pub const WAVEFORM_BINS: usize = 128;
 pub const FINGERPRINT_LEN: usize = 64;
+const FFT_SIZE: usize = 1024;
+const HOP_SIZE: usize = 512;
 
 /// C-compatible fixed-layout analysis result written directly to WASM memory.
 #[repr(C)]
@@ -99,7 +106,6 @@ impl Biquad {
 /// ITU-R BS.1770-4 Stage 1 (head-related high shelf +4dB @ ~1681Hz) and
 /// Stage 2 (RLB high-pass @ ~38Hz) computed via bilinear transform for any sample rate.
 fn k_weighting_filters(sample_rate: f64) -> (Biquad, Biquad) {
-    // Stage 1: high shelf filter (BS.1770-4 exact parameters)
     let db = 3.999843853973347_f64;
     let f0 = 1681.974450955533_f64;
     let q = 0.7071752369554196_f64;
@@ -115,7 +121,6 @@ fn k_weighting_filters(sample_rate: f64) -> (Biquad, Biquad) {
         (1.0 - k / q + k * k) / a0,
     );
 
-    // Stage 2: RLB high-pass filter
     let f0_hp = 38.13547087602444_f64;
     let q_hp = 0.5003270373238773_f64;
     let k_hp = (PI * f0_hp / sample_rate).tan();
@@ -200,265 +205,210 @@ const TP_PHASES: [[f64; TP_TAPS]; 4] = [
     ],
 ];
 
-/// Runs complete audio analysis on interleaved f32 PCM samples.
-pub fn analyze_pcm(samples: &[f32], channels: usize, sample_rate: u32) -> AudioAnalysisOutput {
-    let mut out = AudioAnalysisOutput::default();
-    if samples.is_empty() || channels == 0 || sample_rate < 8000 {
-        return out;
-    }
-    let num_frames = samples.len() / channels;
-    if num_frames == 0 {
-        return out;
-    }
-    let sr = sample_rate as f64;
-    out.duration_ms = ((num_frames as f64 / sr) * 1000.0).round() as i64;
+/// Stateful streaming audio analyzer consuming interleaved f32 PCM in chunks.
+pub struct StreamingAnalyzer {
+    channels: usize,
+    sr: f64,
+    total_frames: usize,
 
-    // 1. Single pass for EBU R128 K-weighted block energy, 4x polyphase FIR true
-    //    peak (ITU-R BS.1770-4 Annex 2), mono mixdown, and 128-bin waveform peaks.
-    let (s1_proto, s2_proto) = k_weighting_filters(sr);
-    let mut f1 = vec![s1_proto; channels];
-    let mut f2 = vec![s2_proto; channels];
+    // BS.1770-4 K-weighting & 4x polyphase FIR true peak
+    f1: Vec<Biquad>,
+    f2: Vec<Biquad>,
+    tp_hist: Vec<[f64; TP_TAPS]>,
+    tp_pos: usize,
+    max_peak: f64,
+    rms_sum: f64,
 
-    let hop_100ms = ((sr * 0.1).round() as usize).max(1);
-    let num_hops = num_frames.div_ceil(hop_100ms);
-    let mut hop_energy = vec![0.0_f64; num_hops];
-    let mut hop_counts = vec![0usize; num_hops];
+    // 100ms hop accumulators (O(duration_sec * 10) scalars)
+    hop_100ms: usize,
+    cur_hop_energy: f64,
+    cur_hop_count: usize,
+    cur_hop_peak: f32,
+    hop_energy: Vec<f64>,
+    hop_counts: Vec<usize>,
+    hop_peaks: Vec<f32>,
 
-    let mut mono = Vec::with_capacity(num_frames);
-    let mut max_peak = 0.0_f64;
-    let mut tp_hist = vec![[0.0_f64; TP_TAPS]; channels];
-    let mut tp_pos = 0usize;
-    let mut rms_sum = 0.0_f64;
-
-    let mut bin_peaks = [0.0_f32; WAVEFORM_BINS];
-
-    for frame in 0..num_frames {
-        let base = frame * channels;
-        let hop_idx = frame / hop_100ms;
-        let wf_bin = (frame * WAVEFORM_BINS / num_frames).min(WAVEFORM_BINS - 1);
-        let mut mono_val = 0.0_f64;
-        let mut frame_kw_sq = 0.0_f64;
-        let mut frame_abs_max = 0.0_f32;
-
-        for ch in 0..channels {
-            let s = samples[base + ch] as f64;
-            let abs_s = s.abs();
-            if abs_s > max_peak {
-                max_peak = abs_s;
-            }
-            // Push sample into per-channel 12-tap ring buffer and evaluate 4x
-            // oversampled inter-sample peaks (phases 1, 2, 3; phase 0 is direct sample).
-            let hist = &mut tp_hist[ch];
-            hist[tp_pos] = s;
-            for phase in &TP_PHASES[1..] {
-                let mut acc = 0.0_f64;
-                let mut idx = tp_pos;
-                for &coeff in phase {
-                    acc += hist[idx] * coeff;
-                    idx = if idx == 0 { TP_TAPS - 1 } else { idx - 1 };
-                }
-                let pa = acc.abs();
-                if pa > max_peak {
-                    max_peak = pa;
-                }
-            }
-            let abs_f = abs_s as f32;
-            if abs_f > frame_abs_max {
-                frame_abs_max = abs_f;
-            }
-            mono_val += s;
-
-            // Channel weighting per BS.1770 (L/R/C = 1.0, surrounds = 1.41, LFE = 0).
-            let g = if channels >= 6 && ch == 3 {
-                0.0
-            } else if channels >= 5 && ch >= 4 {
-                1.41
-            } else {
-                1.0
-            };
-            let kw = f2[ch].process(f1[ch].process(s));
-            frame_kw_sq += g * kw * kw;
-        }
-        tp_pos = (tp_pos + 1) % TP_TAPS;
-        mono_val /= channels as f64;
-        mono.push(mono_val as f32);
-        rms_sum += mono_val * mono_val;
-
-        if frame_abs_max > bin_peaks[wf_bin] {
-            bin_peaks[wf_bin] = frame_abs_max;
-        }
-        hop_energy[hop_idx] += frame_kw_sq;
-        hop_counts[hop_idx] += 1;
-    }
-
-    // Normalize waveform peaks to 0..255.
-    let wf_max = bin_peaks.iter().copied().fold(0.0_f32, f32::max).max(1e-6);
-    for (i, &p) in bin_peaks.iter().enumerate() {
-        out.waveform_peaks[i] = ((p / wf_max).clamp(0.0, 1.0) * 255.0).round() as u8;
-    }
-
-    out.true_peak_dbtp = if max_peak > 1e-10 {
-        20.0 * max_peak.log10()
-    } else {
-        -100.0
-    };
-
-    // 2. EBU R128 400ms gated blocks (4 consecutive 100ms hops).
-    let mut block_powers = Vec::new();
-    let mut hop_lufs = Vec::with_capacity(num_hops);
-    for i in 0..num_hops {
-        let p = if hop_counts[i] > 0 {
-            hop_energy[i] / hop_counts[i] as f64
-        } else {
-            0.0
-        };
-        let lufs = if p > 1e-12 {
-            -0.691 + 10.0 * p.log10()
-        } else {
-            -120.0
-        };
-        hop_lufs.push(lufs);
-
-        if i + 4 <= num_hops {
-            let mut sum_e = 0.0;
-            let mut sum_c = 0usize;
-            for j in i..i + 4 {
-                sum_e += hop_energy[j];
-                sum_c += hop_counts[j];
-            }
-            if sum_c > 0 {
-                let bp = sum_e / sum_c as f64;
-                if bp > 1e-12 {
-                    let blufs = -0.691 + 10.0 * bp.log10();
-                    if blufs > -70.0 {
-                        block_powers.push(bp);
-                    }
-                }
-            }
-        }
-    }
-
-    if !block_powers.is_empty() {
-        let mean_abs = block_powers.iter().sum::<f64>() / block_powers.len() as f64;
-        let rel_thresh_lufs = -0.691 + 10.0 * mean_abs.log10() - 10.0;
-        let rel_thresh_power = 10.0_f64.powf((rel_thresh_lufs + 0.691) / 10.0);
-        let mut gated_sum = 0.0;
-        let mut gated_cnt = 0usize;
-        for &bp in &block_powers {
-            if bp >= rel_thresh_power {
-                gated_sum += bp;
-                gated_cnt += 1;
-            }
-        }
-        let final_power = if gated_cnt > 0 {
-            gated_sum / gated_cnt as f64
-        } else {
-            mean_abs
-        };
-        out.loudness_lufs = (-0.691 + 10.0 * final_power.log10()).clamp(-70.0, 0.0);
-    } else if rms_sum > 0.0 {
-        let p = rms_sum / num_frames as f64;
-        out.loudness_lufs = (-0.691 + 10.0 * p.log10()).clamp(-70.0, 0.0);
-    }
-
-    // 3. Fade-in and fade-out loudness edges for smart crossfade.
-    let edge_thresh = (out.loudness_lufs - 18.0).max(-48.0);
-    let mut fade_in_hop = 0usize;
-    for (i, &l) in hop_lufs.iter().enumerate() {
-        if l >= edge_thresh {
-            fade_in_hop = i;
-            break;
-        }
-    }
-    let mut fade_out_hop = num_hops.saturating_sub(1);
-    for (i, &l) in hop_lufs.iter().enumerate().rev() {
-        if l >= edge_thresh {
-            fade_out_hop = i + 1;
-            break;
-        }
-    }
-    out.fade_in_ms = (fade_in_hop as i64 * 100).min(out.duration_ms);
-    out.fade_out_ms = (fade_out_hop as i64 * 100).min(out.duration_ms);
-    if out.fade_out_ms <= out.fade_in_ms {
-        out.fade_in_ms = 0;
-        out.fade_out_ms = out.duration_ms;
-    }
-
-    // 4. Spectral analysis (STFT): onset flux (BPM), chromagram (Key + Fingerprint),
-    //    spectral centroid / flatness (energy, valence, acousticness, danceability).
-    let fft_size = 1024usize;
-    let hop_size = 512usize;
-    if num_frames >= fft_size {
-        analyze_spectral(&mono, sr, fft_size, hop_size, &mut out);
-    }
-
-    // Energy blends RMS loudness and spectral brightness into [0, 1].
-    let rms = (rms_sum / num_frames as f64).sqrt();
-    let rms_db = if rms > 1e-8 {
-        20.0 * rms.log10()
-    } else {
-        -80.0
-    };
-    let loudness_norm = ((rms_db + 36.0) / 30.0).clamp(0.0, 1.0);
-    out.energy = (0.65 * loudness_norm + 0.35 * out.energy).clamp(0.0, 1.0);
-
-    out
+    // Incremental STFT state (bounded to FFT_SIZE = 1024 samples)
+    r2c: Arc<dyn RealToComplex<f32>>,
+    window: Vec<f32>,
+    bin_chroma: Vec<Option<usize>>,
+    stft_buf: Vec<f32>,
+    stft_input: Vec<f32>,
+    stft_spectrum: Vec<Complex<f32>>,
+    stft_scratch: Vec<Complex<f32>>,
+    prev_mag: Vec<f32>,
+    stft_frame_idx: usize,
+    flux: Vec<f64>,
+    global_chroma: [f64; 12],
+    chroma_frames: Vec<[f64; 12]>,
+    centroid_sum: f64,
+    flatness_sum: f64,
+    high_band_ratio_sum: f64,
+    valid_frames: usize,
 }
 
-fn analyze_spectral(
-    mono: &[f32],
-    sr: f64,
-    fft_size: usize,
-    hop_size: usize,
-    out: &mut AudioAnalysisOutput,
-) {
-    let mut planner = RealFftPlanner::<f32>::new();
-    let r2c = planner.plan_fft_forward(fft_size);
-    let mut input = r2c.make_input_vec();
-    let mut spectrum = r2c.make_output_vec();
-    let mut scratch = r2c.make_scratch_vec();
-
-    // Hann window.
-    let window: Vec<f32> = (0..fft_size)
-        .map(|i| 0.5 * (1.0 - (2.0 * std::f32::consts::PI * i as f32 / fft_size as f32).cos()))
-        .collect();
-
-    let num_bins = fft_size / 2 + 1;
-    let freq_per_bin = sr / fft_size as f64;
-    // Precompute pitch class (0..11) for each FFT bin in [65 Hz, 4200 Hz].
-    let mut bin_chroma: Vec<Option<usize>> = vec![None; num_bins];
-    for (b, slot) in bin_chroma.iter_mut().enumerate().skip(1) {
-        let freq = b as f64 * freq_per_bin;
-        if (65.0..=4200.0).contains(&freq) {
-            let midi = 69.0 + 12.0 * (freq / 440.0).log2();
-            let pc = (midi.round() as i32).rem_euclid(12) as usize;
-            *slot = Some(pc);
+impl StreamingAnalyzer {
+    pub fn new(channels: usize, sample_rate: u32) -> Option<Self> {
+        if channels == 0 || sample_rate < 8000 {
+            return None;
         }
+        let sr = sample_rate as f64;
+        let (s1_proto, s2_proto) = k_weighting_filters(sr);
+        let hop_100ms = ((sr * 0.1).round() as usize).max(1);
+
+        let mut planner = RealFftPlanner::<f32>::new();
+        let r2c = planner.plan_fft_forward(FFT_SIZE);
+        let stft_input = r2c.make_input_vec();
+        let stft_spectrum = r2c.make_output_vec();
+        let stft_scratch = r2c.make_scratch_vec();
+
+        let window: Vec<f32> = (0..FFT_SIZE)
+            .map(|i| 0.5 * (1.0 - (2.0 * std::f32::consts::PI * i as f32 / FFT_SIZE as f32).cos()))
+            .collect();
+
+        let num_bins = FFT_SIZE / 2 + 1;
+        let freq_per_bin = sr / FFT_SIZE as f64;
+        let mut bin_chroma: Vec<Option<usize>> = vec![None; num_bins];
+        for (b, slot) in bin_chroma.iter_mut().enumerate().skip(1) {
+            let freq = b as f64 * freq_per_bin;
+            if (65.0..=4200.0).contains(&freq) {
+                let midi = 69.0 + 12.0 * (freq / 440.0).log2();
+                let pc = (midi.round() as i32).rem_euclid(12) as usize;
+                *slot = Some(pc);
+            }
+        }
+
+        Some(Self {
+            channels,
+            sr,
+            total_frames: 0,
+            f1: vec![s1_proto; channels],
+            f2: vec![s2_proto; channels],
+            tp_hist: vec![[0.0_f64; TP_TAPS]; channels],
+            tp_pos: 0,
+            max_peak: 0.0,
+            rms_sum: 0.0,
+            hop_100ms,
+            cur_hop_energy: 0.0,
+            cur_hop_count: 0,
+            cur_hop_peak: 0.0,
+            hop_energy: Vec::new(),
+            hop_counts: Vec::new(),
+            hop_peaks: Vec::new(),
+            r2c,
+            window,
+            bin_chroma,
+            stft_buf: Vec::with_capacity(FFT_SIZE * 2),
+            stft_input,
+            stft_spectrum,
+            stft_scratch,
+            prev_mag: vec![0.0_f32; num_bins],
+            stft_frame_idx: 0,
+            flux: Vec::new(),
+            global_chroma: [0.0_f64; 12],
+            chroma_frames: Vec::new(),
+            centroid_sum: 0.0,
+            flatness_sum: 0.0,
+            high_band_ratio_sum: 0.0,
+            valid_frames: 0,
+        })
     }
 
-    let num_stft = (mono.len() - fft_size) / hop_size + 1;
-    let mut prev_mag = vec![0.0_f32; num_bins];
-    let mut flux = Vec::with_capacity(num_stft);
-    let mut global_chroma = [0.0_f64; 12];
-    let mut chroma_frames: Vec<[f64; 12]> = Vec::with_capacity(num_stft / 4 + 1);
-
-    let mut centroid_sum = 0.0_f64;
-    let mut flatness_sum = 0.0_f64;
-    let mut high_band_ratio_sum = 0.0_f64;
-    let mut valid_frames = 0usize;
-
-    for f in 0..num_stft {
-        let off = f * hop_size;
-        for i in 0..fft_size {
-            input[i] = mono[off + i] * window[i];
+    /// Feeds interleaved f32 PCM samples into the analyzer.
+    pub fn push(&mut self, samples: &[f32]) {
+        let num_frames = samples.len() / self.channels;
+        if num_frames == 0 {
+            return;
         }
-        if r2c
-            .process_with_scratch(&mut input, &mut spectrum, &mut scratch)
+        let channels = self.channels;
+        for frame in 0..num_frames {
+            let base = frame * channels;
+            let mut mono_val = 0.0_f64;
+            let mut frame_kw_sq = 0.0_f64;
+            let mut frame_abs_max = 0.0_f32;
+
+            for ch in 0..channels {
+                let s = samples[base + ch] as f64;
+                let abs_s = s.abs();
+                if abs_s > self.max_peak {
+                    self.max_peak = abs_s;
+                }
+                let hist = &mut self.tp_hist[ch];
+                hist[self.tp_pos] = s;
+                for phase in &TP_PHASES[1..] {
+                    let mut acc = 0.0_f64;
+                    let mut idx = self.tp_pos;
+                    for &coeff in phase {
+                        acc += hist[idx] * coeff;
+                        idx = if idx == 0 { TP_TAPS - 1 } else { idx - 1 };
+                    }
+                    let pa = acc.abs();
+                    if pa > self.max_peak {
+                        self.max_peak = pa;
+                    }
+                }
+                let abs_f = abs_s as f32;
+                if abs_f > frame_abs_max {
+                    frame_abs_max = abs_f;
+                }
+                mono_val += s;
+
+                let g = if channels >= 6 && ch == 3 {
+                    0.0
+                } else if channels >= 5 && ch >= 4 {
+                    1.41
+                } else {
+                    1.0
+                };
+                let kw = self.f2[ch].process(self.f1[ch].process(s));
+                frame_kw_sq += g * kw * kw;
+            }
+            self.tp_pos = (self.tp_pos + 1) % TP_TAPS;
+            mono_val /= channels as f64;
+            self.rms_sum += mono_val * mono_val;
+
+            self.cur_hop_energy += frame_kw_sq;
+            self.cur_hop_count += 1;
+            if frame_abs_max > self.cur_hop_peak {
+                self.cur_hop_peak = frame_abs_max;
+            }
+            if self.cur_hop_count >= self.hop_100ms {
+                self.hop_energy.push(self.cur_hop_energy);
+                self.hop_counts.push(self.cur_hop_count);
+                self.hop_peaks.push(self.cur_hop_peak);
+                self.cur_hop_energy = 0.0;
+                self.cur_hop_count = 0;
+                self.cur_hop_peak = 0.0;
+            }
+
+            self.stft_buf.push(mono_val as f32);
+            if self.stft_buf.len() >= FFT_SIZE {
+                self.process_stft_frame();
+                self.stft_buf.drain(..HOP_SIZE);
+            }
+        }
+        self.total_frames += num_frames;
+    }
+
+    fn process_stft_frame(&mut self) {
+        for i in 0..FFT_SIZE {
+            self.stft_input[i] = self.stft_buf[i] * self.window[i];
+        }
+        if self
+            .r2c
+            .process_with_scratch(
+                &mut self.stft_input,
+                &mut self.stft_spectrum,
+                &mut self.stft_scratch,
+            )
             .is_err()
         {
-            continue;
+            self.stft_frame_idx += 1;
+            return;
         }
 
+        let num_bins = FFT_SIZE / 2 + 1;
+        let freq_per_bin = self.sr / FFT_SIZE as f64;
         let mut frame_flux = 0.0_f32;
         let mut mag_sum = 0.0_f64;
         let mut weighted_freq = 0.0_f64;
@@ -468,13 +418,13 @@ fn analyze_spectral(
         let mut frame_chroma = [0.0_f64; 12];
 
         for b in 1..num_bins {
-            let c = spectrum[b];
+            let c = self.stft_spectrum[b];
             let mag = (c.re * c.re + c.im * c.im).sqrt();
-            let diff = mag - prev_mag[b];
+            let diff = mag - self.prev_mag[b];
             if diff > 0.0 {
                 frame_flux += diff;
             }
-            prev_mag[b] = mag;
+            self.prev_mag[b] = mag;
 
             let m64 = mag as f64;
             let freq = b as f64 * freq_per_bin;
@@ -486,91 +436,234 @@ fn analyze_spectral(
             } else {
                 high_energy += m64 * m64;
             }
-            if let Some(pc) = bin_chroma[b] {
+            if let Some(pc) = self.bin_chroma[b] {
                 frame_chroma[pc] += m64 * m64;
-                global_chroma[pc] += m64 * m64;
+                self.global_chroma[pc] += m64 * m64;
             }
         }
 
-        flux.push(frame_flux as f64);
-        if f % 4 == 0 {
-            chroma_frames.push(frame_chroma);
+        self.flux.push(frame_flux as f64);
+        if self.stft_frame_idx.is_multiple_of(4) {
+            self.chroma_frames.push(frame_chroma);
         }
 
         if mag_sum > 1e-6 {
-            centroid_sum += (weighted_freq / mag_sum) / (sr * 0.5);
+            self.centroid_sum += (weighted_freq / mag_sum) / (self.sr * 0.5);
             let geo = (log_mag_sum / (num_bins - 1) as f64).exp();
             let arith = mag_sum / (num_bins - 1) as f64;
-            flatness_sum += (geo / (arith + 1e-9)).clamp(0.0, 1.0);
-            high_band_ratio_sum += high_energy / (low_energy + high_energy + 1e-12);
-            valid_frames += 1;
+            self.flatness_sum += (geo / (arith + 1e-9)).clamp(0.0, 1.0);
+            self.high_band_ratio_sum += high_energy / (low_energy + high_energy + 1e-12);
+            self.valid_frames += 1;
         }
+        self.stft_frame_idx += 1;
     }
 
-    // BPM via normalized autocorrelation of mean-subtracted onset flux.
-    let (bpm, bpm_conf) = estimate_bpm(&flux, sr / hop_size as f64);
-    out.bpm = bpm;
-    out.bpm_confidence = bpm_conf;
+    /// Finalizes all metrics and releases streaming buffers.
+    pub fn finish(mut self) -> AudioAnalysisOutput {
+        let mut out = AudioAnalysisOutput::default();
+        if self.total_frames == 0 {
+            return out;
+        }
+        if self.cur_hop_count > 0 {
+            self.hop_energy.push(self.cur_hop_energy);
+            self.hop_counts.push(self.cur_hop_count);
+            self.hop_peaks.push(self.cur_hop_peak);
+            self.cur_hop_count = 0;
+        }
 
-    // Musical key via Krumhansl-Schmuckler correlation on global chromagram.
-    let (key_idx, is_major, key_conf) = estimate_key(&global_chroma);
-    out.key_index = key_idx;
-    out.is_major = if is_major { 1 } else { 0 };
-    out.key_confidence = key_conf;
+        out.duration_ms = ((self.total_frames as f64 / self.sr) * 1000.0).round() as i64;
 
-    // Spectral descriptors -> energy, acousticness, danceability, valence.
-    if valid_frames > 0 {
-        let mean_centroid = (centroid_sum / valid_frames as f64).clamp(0.0, 1.0);
-        let mean_flatness = (flatness_sum / valid_frames as f64).clamp(0.0, 1.0);
-        let mean_high = (high_band_ratio_sum / valid_frames as f64).clamp(0.0, 1.0);
+        // Resample 100ms peaks into 128 normalized waveform bins.
+        let mut bin_peaks = [0.0_f32; WAVEFORM_BINS];
+        let nh = self.hop_peaks.len();
+        if nh > 0 {
+            if nh >= WAVEFORM_BINS {
+                for (i, &pk) in self.hop_peaks.iter().enumerate() {
+                    let b = (i * WAVEFORM_BINS / nh).min(WAVEFORM_BINS - 1);
+                    if pk > bin_peaks[b] {
+                        bin_peaks[b] = pk;
+                    }
+                }
+            } else {
+                for (b, slot) in bin_peaks.iter_mut().enumerate() {
+                    let idx = (b * nh / WAVEFORM_BINS).min(nh - 1);
+                    *slot = self.hop_peaks[idx];
+                }
+            }
+        }
+        let wf_max = bin_peaks.iter().copied().fold(0.0_f32, f32::max).max(1e-6);
+        for (i, &p) in bin_peaks.iter().enumerate() {
+            out.waveform_peaks[i] = ((p / wf_max).clamp(0.0, 1.0) * 255.0).round() as u8;
+        }
 
-        out.energy = (mean_centroid * 1.4 + mean_high * 0.6).clamp(0.0, 1.0);
-        out.acousticness = (1.0 - (mean_high * 1.1 + mean_flatness * 0.7)).clamp(0.0, 1.0);
-        // Danceability correlates with beat regularity (bpm_conf) and tempo near 105-128 BPM.
-        let tempo_factor = if bpm > 0.0 {
-            (1.0 - ((bpm - 118.0).abs() / 80.0)).clamp(0.0, 1.0)
+        out.true_peak_dbtp = if self.max_peak > 1e-10 {
+            20.0 * self.max_peak.log10()
         } else {
-            0.3
+            -100.0
         };
-        out.danceability = (0.65 * bpm_conf + 0.35 * tempo_factor).clamp(0.0, 1.0);
-        // Valence combines major/minor mode, brightness, and tempo.
-        let mode_bias = if is_major { 0.62 } else { 0.34 };
-        out.valence =
-            (0.5 * mode_bias + 0.3 * (mean_centroid * 1.6).clamp(0.0, 1.0) + 0.2 * tempo_factor)
-                .clamp(0.0, 1.0);
-    }
 
-    // Compact 64-entry chroma subfingerprint (32-bit sign hashes of chroma deltas across segments).
-    if !chroma_frames.is_empty() {
-        let count = FINGERPRINT_LEN.min(chroma_frames.len());
-        out.fingerprint_count = count as u32;
-        for i in 0..count {
-            let start = i * chroma_frames.len() / count;
-            let end = ((i + 1) * chroma_frames.len() / count).max(start + 1);
-            let mut avg = [0.0_f64; 12];
-            for fr in &chroma_frames[start..end] {
-                for b in 0..12 {
-                    avg[b] += fr[b];
+        // EBU R128 400ms gated blocks (4 consecutive 100ms hops).
+        let num_hops = self.hop_energy.len();
+        let mut block_powers = Vec::new();
+        let mut hop_lufs = Vec::with_capacity(num_hops);
+        for i in 0..num_hops {
+            let p = if self.hop_counts[i] > 0 {
+                self.hop_energy[i] / self.hop_counts[i] as f64
+            } else {
+                0.0
+            };
+            let lufs = if p > 1e-12 {
+                -0.691 + 10.0 * p.log10()
+            } else {
+                -120.0
+            };
+            hop_lufs.push(lufs);
+
+            if i + 4 <= num_hops {
+                let mut sum_e = 0.0;
+                let mut sum_c = 0usize;
+                for j in i..i + 4 {
+                    sum_e += self.hop_energy[j];
+                    sum_c += self.hop_counts[j];
+                }
+                if sum_c > 0 {
+                    let bp = sum_e / sum_c as f64;
+                    if bp > 1e-12 {
+                        let blufs = -0.691 + 10.0 * bp.log10();
+                        if blufs > -70.0 {
+                            block_powers.push(bp);
+                        }
+                    }
                 }
             }
-            let mut bits: u32 = 0;
-            // 12 adjacent pitch-class comparisons + 12 fifth/third interval comparisons + 8 coarse energy splits = 32 bits.
-            for b in 0..12 {
-                if avg[b] > avg[(b + 1) % 12] {
-                    bits |= 1 << b;
-                }
-                if avg[b] > avg[(b + 5) % 12] {
-                    bits |= 1 << (12 + b);
-                }
-            }
-            for b in 0..8 {
-                if avg[b] + avg[b + 1] > avg[(b + 2) % 12] + avg[(b + 3) % 12] {
-                    bits |= 1 << (24 + b);
-                }
-            }
-            out.fingerprint[i] = bits;
         }
+
+        if !block_powers.is_empty() {
+            let mean_abs = block_powers.iter().sum::<f64>() / block_powers.len() as f64;
+            let rel_thresh_lufs = -0.691 + 10.0 * mean_abs.log10() - 10.0;
+            let rel_thresh_power = 10.0_f64.powf((rel_thresh_lufs + 0.691) / 10.0);
+            let mut gated_sum = 0.0;
+            let mut gated_cnt = 0usize;
+            for &bp in &block_powers {
+                if bp >= rel_thresh_power {
+                    gated_sum += bp;
+                    gated_cnt += 1;
+                }
+            }
+            let final_power = if gated_cnt > 0 {
+                gated_sum / gated_cnt as f64
+            } else {
+                mean_abs
+            };
+            out.loudness_lufs = (-0.691 + 10.0 * final_power.log10()).clamp(-70.0, 0.0);
+        } else if self.rms_sum > 0.0 {
+            let p = self.rms_sum / self.total_frames as f64;
+            out.loudness_lufs = (-0.691 + 10.0 * p.log10()).clamp(-70.0, 0.0);
+        }
+
+        // Fade-in and fade-out loudness edges for smart crossfade.
+        let edge_thresh = (out.loudness_lufs - 18.0).max(-48.0);
+        let mut fade_in_hop = 0usize;
+        for (i, &l) in hop_lufs.iter().enumerate() {
+            if l >= edge_thresh {
+                fade_in_hop = i;
+                break;
+            }
+        }
+        let mut fade_out_hop = num_hops.saturating_sub(1);
+        for (i, &l) in hop_lufs.iter().enumerate().rev() {
+            if l >= edge_thresh {
+                fade_out_hop = i + 1;
+                break;
+            }
+        }
+        out.fade_in_ms = (fade_in_hop as i64 * 100).min(out.duration_ms);
+        out.fade_out_ms = (fade_out_hop as i64 * 100).min(out.duration_ms);
+        if out.fade_out_ms <= out.fade_in_ms {
+            out.fade_in_ms = 0;
+            out.fade_out_ms = out.duration_ms;
+        }
+
+        // BPM, key, spectral descriptors & chroma subfingerprint.
+        let (bpm, bpm_conf) = estimate_bpm(&self.flux, self.sr / HOP_SIZE as f64);
+        out.bpm = bpm;
+        out.bpm_confidence = bpm_conf;
+
+        let (key_idx, is_major, key_conf) = estimate_key(&self.global_chroma);
+        out.key_index = key_idx;
+        out.is_major = if is_major { 1 } else { 0 };
+        out.key_confidence = key_conf;
+
+        if self.valid_frames > 0 {
+            let mean_centroid = (self.centroid_sum / self.valid_frames as f64).clamp(0.0, 1.0);
+            let mean_flatness = (self.flatness_sum / self.valid_frames as f64).clamp(0.0, 1.0);
+            let mean_high = (self.high_band_ratio_sum / self.valid_frames as f64).clamp(0.0, 1.0);
+
+            out.energy = (mean_centroid * 1.4 + mean_high * 0.6).clamp(0.0, 1.0);
+            out.acousticness = (1.0 - (mean_high * 1.1 + mean_flatness * 0.7)).clamp(0.0, 1.0);
+            let tempo_factor = if bpm > 0.0 {
+                (1.0 - ((bpm - 118.0).abs() / 80.0)).clamp(0.0, 1.0)
+            } else {
+                0.3
+            };
+            out.danceability = (0.65 * bpm_conf + 0.35 * tempo_factor).clamp(0.0, 1.0);
+            let mode_bias = if is_major { 0.62 } else { 0.34 };
+            out.valence = (0.5 * mode_bias
+                + 0.3 * (mean_centroid * 1.6).clamp(0.0, 1.0)
+                + 0.2 * tempo_factor)
+                .clamp(0.0, 1.0);
+        }
+
+        if !self.chroma_frames.is_empty() {
+            let count = FINGERPRINT_LEN.min(self.chroma_frames.len());
+            out.fingerprint_count = count as u32;
+            for i in 0..count {
+                let start = i * self.chroma_frames.len() / count;
+                let end = ((i + 1) * self.chroma_frames.len() / count).max(start + 1);
+                let mut avg = [0.0_f64; 12];
+                for fr in &self.chroma_frames[start..end] {
+                    for b in 0..12 {
+                        avg[b] += fr[b];
+                    }
+                }
+                let mut bits: u32 = 0;
+                for b in 0..12 {
+                    if avg[b] > avg[(b + 1) % 12] {
+                        bits |= 1 << b;
+                    }
+                    if avg[b] > avg[(b + 5) % 12] {
+                        bits |= 1 << (12 + b);
+                    }
+                }
+                for b in 0..8 {
+                    if avg[b] + avg[b + 1] > avg[(b + 2) % 12] + avg[(b + 3) % 12] {
+                        bits |= 1 << (24 + b);
+                    }
+                }
+                out.fingerprint[i] = bits;
+            }
+        }
+
+        let rms = (self.rms_sum / self.total_frames as f64).sqrt();
+        let rms_db = if rms > 1e-8 {
+            20.0 * rms.log10()
+        } else {
+            -80.0
+        };
+        let loudness_norm = ((rms_db + 36.0) / 30.0).clamp(0.0, 1.0);
+        out.energy = (0.65 * loudness_norm + 0.35 * out.energy).clamp(0.0, 1.0);
+
+        out
     }
+}
+
+/// Runs complete audio analysis on interleaved f32 PCM samples.
+pub fn analyze_pcm(samples: &[f32], channels: usize, sample_rate: u32) -> AudioAnalysisOutput {
+    let Some(mut analyzer) = StreamingAnalyzer::new(channels, sample_rate) else {
+        return AudioAnalysisOutput::default();
+    };
+    analyzer.push(samples);
+    analyzer.finish()
 }
 
 fn estimate_bpm(flux: &[f64], flux_rate: f64) -> (f64, f64) {
@@ -584,7 +677,6 @@ fn estimate_bpm(flux: &[f64], flux_rate: f64) -> (f64, f64) {
         return (0.0, 0.0);
     }
 
-    // Search 60..200 BPM lags.
     let min_lag = ((flux_rate * 60.0 / 200.0).floor() as usize).max(2);
     let max_lag = ((flux_rate * 60.0 / 60.0).ceil() as usize).min(centered.len() / 2);
     if max_lag <= min_lag {
@@ -605,8 +697,6 @@ fn estimate_bpm(flux: &[f64], flux_rate: f64) -> (f64, f64) {
     let mut best_score = 0.0_f64;
     for lag in min_lag..=max_lag {
         let norm = ac_vals[lag];
-        // Harmonic comb: reinforce fundamental tempo with its 2x lag (half-tempo)
-        // while strongly favoring the faster octave (85..170 BPM) over sub-harmonics.
         let mut comb = norm;
         if lag * 2 <= max_lag {
             comb += 0.35 * ac_vals[lag * 2];
@@ -620,7 +710,6 @@ fn estimate_bpm(flux: &[f64], flux_rate: f64) -> (f64, f64) {
         }
     }
 
-    // Parabolic interpolation around best_lag for sub-bin BPM precision.
     let refined_lag = if best_lag > min_lag && best_lag < max_lag {
         let y0 = ac_vals[best_lag - 1];
         let y1 = ac_vals[best_lag];
@@ -694,20 +783,17 @@ mod tests {
 
     #[test]
     fn analyzes_sine_and_click_track() {
-        // 4 seconds @ 22050 Hz mono: 120 BPM clicks + C major triad (C4, E4, G4)
-        // with 0.5s leading silence and 0.5s trailing silence.
         let sr = 22050usize;
         let total = sr * 4;
         let mut pcm = vec![0.0_f32; total];
         let freqs = [261.63_f64, 329.63, 392.00];
-        let beat_samples = sr / 2; // 120 BPM = 2 beats/sec
+        let beat_samples = sr / 2;
         for (i, sample) in pcm.iter_mut().enumerate().take(total - sr / 2).skip(sr / 2) {
             let t = i as f64 / sr as f64;
             let mut v = 0.0;
             for &f in &freqs {
                 v += 0.12 * (2.0 * PI * f * t).sin();
             }
-            // Add sharp percussive click on every beat (0.5s).
             let pos_in_beat = (i - sr / 2) % beat_samples;
             if pos_in_beat < 300 {
                 let env = 1.0 - (pos_in_beat as f64 / 300.0);
@@ -742,5 +828,32 @@ mod tests {
         assert!(res.waveform_peaks[0] < 10);
         assert!(res.waveform_peaks[64] > 100);
         assert!(res.fingerprint_count > 10);
+    }
+
+    #[test]
+    fn streaming_matches_oneshot_48khz_stereo() {
+        let sr = 48000usize;
+        let frames = sr * 2;
+        let mut pcm = vec![0.0_f32; frames * 2];
+        for i in 0..frames {
+            let t = i as f64 / sr as f64;
+            let l = (0.3 * (2.0 * PI * 440.0 * t).sin()) as f32;
+            let r = (0.25 * (2.0 * PI * 554.37 * t).sin()) as f32;
+            pcm[i * 2] = l;
+            pcm[i * 2 + 1] = r;
+        }
+        let oneshot = analyze_pcm(&pcm, 2, sr as u32);
+        let mut stream = StreamingAnalyzer::new(2, sr as u32).unwrap();
+        // Feed in odd-sized frame chunks to verify streaming boundary invariance.
+        for chunk in pcm.chunks(517 * 2) {
+            stream.push(chunk);
+        }
+        let streamed = stream.finish();
+        assert!((oneshot.loudness_lufs - streamed.loudness_lufs).abs() < 1e-9);
+        assert!((oneshot.true_peak_dbtp - streamed.true_peak_dbtp).abs() < 1e-9);
+        assert_eq!(oneshot.duration_ms, streamed.duration_ms);
+        assert_eq!(oneshot.key_index, streamed.key_index);
+        assert_eq!(oneshot.fingerprint, streamed.fingerprint);
+        assert_eq!(oneshot.waveform_peaks, streamed.waveform_peaks);
     }
 }

@@ -486,10 +486,12 @@ func (p *plugin) FetchList(ctx context.Context, req *pluginv1.FetchListRequest) 
 }
 
 // Consume receives playback.completed events and scrobbles music tracks to
-// ListenBrainz and/or Last.fm using the user's linked credentials (or plugin config fallback).
+// ListenBrainz and/or Last.fm using the user's linked credentials.
+// Returns an error if any upstream scrobble API fails so the host event queue
+// retries and does not prematurely mark the play event as scrobbled.
 func (p *plugin) Consume(ctx context.Context, req *pluginv1.ConsumeRequest) (*pluginv1.ConsumeResponse, error) {
-	lbToken, lfmSK := p.resolvedScrobbleCreds(ctx)
 	lfmKey, lfmSecret := p.lastfmKey()
+	var firstErr error
 	for _, ev := range req.GetEvents() {
 		if ev.GetType() != "playback.completed" {
 			continue
@@ -498,13 +500,26 @@ func (p *plugin) Consume(ctx context.Context, req *pluginv1.ConsumeRequest) (*pl
 		if attrs["kind"] != "track" || attrs["title"] == "" || attrs["artist"] == "" {
 			continue
 		}
+		lbToken, lfmSK := p.resolvedUserScrobbleCreds(ctx, ev.GetUserId())
 		ts := time.Now().Unix()
+		if ev.GetTime() != nil && ev.GetTime().IsValid() {
+			if t := ev.GetTime().AsTime().Unix(); t > 0 {
+				ts = t
+			}
+		}
 		if lbToken != "" {
-			_ = p.scrobbleListenBrainz(ctx, lbToken, attrs["artist"], attrs["title"], attrs["album"], ts)
+			if err := p.scrobbleListenBrainz(ctx, lbToken, attrs["artist"], attrs["title"], attrs["album"], ts); err != nil && firstErr == nil {
+				firstErr = err
+			}
 		}
 		if lfmKey != "" && lfmSecret != "" && lfmSK != "" {
-			_ = p.scrobbleLastfm(ctx, lfmKey, lfmSecret, lfmSK, attrs["artist"], attrs["title"], attrs["album"], ts)
+			if err := p.scrobbleLastfm(ctx, lfmKey, lfmSecret, lfmSK, attrs["artist"], attrs["title"], attrs["album"], ts); err != nil && firstErr == nil {
+				firstErr = err
+			}
 		}
+	}
+	if firstErr != nil {
+		return nil, connect.NewError(connect.CodeUnavailable, firstErr.Error())
 	}
 	return &pluginv1.ConsumeResponse{}, nil
 }
@@ -531,7 +546,11 @@ func (p *plugin) scrobbleListenBrainz(ctx context.Context, token, artist, track,
 	if err != nil {
 		return err
 	}
-	_ = resp.Body.Close()
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		raw, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+		return fmt.Errorf("listenbrainz submit-listens HTTP %d: %s", resp.StatusCode, strings.TrimSpace(string(raw)))
+	}
 	return nil
 }
 
@@ -574,7 +593,18 @@ func (p *plugin) scrobbleLastfm(ctx context.Context, apiKey, secret, sk, artist,
 	if err != nil {
 		return err
 	}
-	_ = resp.Body.Close()
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 16<<10))
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return fmt.Errorf("lastfm scrobble HTTP %d: %s", resp.StatusCode, strings.TrimSpace(string(raw)))
+	}
+	var errResp struct {
+		Error   int    `json:"error"`
+		Message string `json:"message"`
+	}
+	if json.Unmarshal(raw, &errResp) == nil && errResp.Error != 0 {
+		return fmt.Errorf("lastfm scrobble error %d: %s", errResp.Error, errResp.Message)
+	}
 	return nil
 }
 

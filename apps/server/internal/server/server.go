@@ -331,7 +331,23 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 		DataDir: cfg.PluginDataDir, DeviceID: identity.DeviceID(key.ID()), Fetch: pluginFetch, Activity: activityLog, DevicesChanged: hub.SharedSessionsChanged,
 		Catalogs: func() []string { return set.Get().PluginCatalogs }, Containers: deps, Env: users.env, Track: cfg.track("plugin"),
 		ResolveAccountCredentials: accountLink.ResolveCredentials,
-		Disabled:                  set.Get().DisabledPlugins,
+		OnEventsDelivered: func(ctx context.Context, _ string, events []core.Activity) {
+			var ids []core.ID
+			for _, ev := range events {
+				if ev.Type != "playback.completed" {
+					continue
+				}
+				if rawID := ev.Attributes["play_event_id"]; rawID != "" {
+					if id, err := core.ParseID(rawID); err == nil && !id.IsZero() {
+						ids = append(ids, id)
+					}
+				}
+			}
+			if len(ids) > 0 {
+				_ = db.PlayEvents().MarkScrobbled(ctx, ids...)
+			}
+		},
+		Disabled: set.Get().DisabledPlugins,
 		SaveDisabled: func(ctx context.Context, ids []string) error {
 			_, err := set.Change(ctx, func(s *core.ServerSettings) error {
 				s.DisabledPlugins = ids

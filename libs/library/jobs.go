@@ -140,8 +140,9 @@ type Jobs struct {
 	Now    func() time.Time
 	Logger *slog.Logger
 
-	mu    sync.Mutex
-	scans map[core.ID]*sync.Mutex
+	mu      sync.Mutex
+	coverMu sync.Mutex
+	scans   map[core.ID]*sync.Mutex
 }
 
 func (j *Jobs) logger() *slog.Logger {
@@ -414,7 +415,19 @@ func (j *Jobs) probe(ctx context.Context, job core.Job) ([]core.Job, error) {
 					continue
 				}
 				r := res.Source
-				src.Container, src.Duration, src.Bitrate = r.Container, r.Duration, r.Bitrate
+				src.Container, src.Bitrate = r.Container, r.Bitrate
+				// Preserve CUE time-sliced track durations and backfill the final
+				// CUE track's CueEnd/Duration from the underlying file's total duration.
+				if src.CueStart > 0 || src.CueEnd > 0 || strings.Contains(it.Path, "#track=") {
+					if src.CueEnd > src.CueStart {
+						src.Duration = src.CueEnd - src.CueStart
+					} else if r.Duration > src.CueStart {
+						src.CueEnd = r.Duration
+						src.Duration = r.Duration - src.CueStart
+					}
+				} else {
+					src.Duration = r.Duration
+				}
 				// Probing finds the embedded streams; the sidecar files the
 				// scan found stay after them.
 				src.Streams, src.Chapters = withSidecars(r.Streams, sidecarsOf(src.Streams)), r.Chapters
@@ -457,8 +470,10 @@ func (j *Jobs) probe(ctx context.Context, job core.Job) ([]core.Job, error) {
 				it.Runtime = current[0].Duration
 			}
 			if audio {
-				if res, ok := probed[it.Path]; ok {
-					applyMetadata(&it, res.Tags, false)
+				if !strings.Contains(it.Path, "#track=") {
+					if res, ok := probed[it.Path]; ok {
+						applyMetadata(&it, res.Tags, false)
+					}
 				}
 				if it.Kind == core.KindTrack && j.Storages != nil {
 					j.enrichProbedTrack(ctx, tx, lib, &it)

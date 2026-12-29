@@ -169,15 +169,22 @@ export class MusicAudioEngine {
       this.callbacks.onTimeUpdate(relPos * 1000, rawDur * 1000);
 
       // Early transition trigger for smart crossfade / gapless preloaded handoff:
-      // fire before HTMLAudioElement's `ended` event so there is no 40-150ms silent gap.
+      // - When Crossfade is OFF (smartCrossfadeSec <= 0.1), NEVER cut early at
+      //   fadeOutSec (quiet intros/outros must play intact); only fire 120ms
+      //   before end if the standby deck is already buffered for gapless handoff.
+      // - When Crossfade is ON, clamp fadeOutSec within [rawDur - xfade - 3, rawDur - xfade]
+      //   so a long quiet outro is never prematurely chopped.
       if (!this.loopEnabled && !this.endedGuard && rawDur > 5) {
         const standby = this.decks[idx === 0 ? 1 : 0]!;
         const hasStandbyReady = !!standby.preloadedUrl && standby.el.readyState >= 2;
         let triggerAt = rawDur;
-        if (deck.fadeOutSec > 1 && deck.fadeOutSec < rawDur - 0.1) {
-          triggerAt = deck.fadeOutSec;
-        } else if (this.smartCrossfadeSec > 0.25 && rawDur > this.smartCrossfadeSec + 2) {
-          triggerAt = rawDur - this.smartCrossfadeSec;
+        if (this.smartCrossfadeSec > 0.1 && rawDur > this.smartCrossfadeSec + 2) {
+          const baseTrigger = rawDur - this.smartCrossfadeSec;
+          if (deck.fadeOutSec > 1 && deck.fadeOutSec < baseTrigger) {
+            triggerAt = Math.max(baseTrigger - 3, deck.fadeOutSec);
+          } else {
+            triggerAt = baseTrigger;
+          }
         } else if (hasStandbyReady) {
           triggerAt = rawDur - 0.12;
         }
@@ -510,8 +517,8 @@ export class MusicAudioEngine {
       this.emitBuffer(nextIdx, nextDeck, false);
     }
 
-    const fadeStart = crossfade > 0.1 && opts.fadeInSec && opts.fadeInSec > 0 ? opts.fadeInSec : 0;
-    const seekSec = nextDeck.cueStartSec + Math.max(0, opts.startAtSec ?? fadeStart);
+    // Always begin from startAtSec (default 0) so quiet/ambient intros are never skipped.
+    const seekSec = nextDeck.cueStartSec + Math.max(0, opts.startAtSec ?? 0);
     if (seekSec > 0) {
       const applySeek = () => {
         if (!this.isLiveDeck(nextIdx, nextDeck)) return;

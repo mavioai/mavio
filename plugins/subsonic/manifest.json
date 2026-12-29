@@ -14,9 +14,11 @@
       "mavio.library.v1.LibraryService:read",
       "mavio.library.v1.ItemService:read",
       "mavio.library.v1.PlaylistService",
+      "mavio.playback.v1.PlaybackService",
       "mavio.playback.v1.PlayQueueService",
       "mavio.music.v1.MusicLibraryService",
-      "mavio.music.v1.MusicStatsService"
+      "mavio.music.v1.MusicStatsService",
+      "mavio.user.v1.UserDataService"
     ],
     "actAsUsers": true
   },

@@ -20,7 +20,7 @@ import type { OnlineMusicTrack } from "@mavio/proto/mavio/music/v1/music_pb";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { Sheet } from "../../controls/dialog.tsx";
 import { discoverLanguage, t } from "../../i18n.ts";
@@ -41,12 +41,27 @@ function VirtualizedTrackRows({
   renderRow: (index: number) => ReactNode;
 }) {
   const listRef = useRef<HTMLDivElement | null>(null);
+  const [scrollMargin, setScrollMargin] = useState(0);
   const virtualize = count > VIRTUALIZE_THRESHOLD;
+
+  useLayoutEffect(() => {
+    if (!virtualize) return;
+    const measure = () => {
+      const el = listRef.current;
+      if (!el) return;
+      const top = Math.round(el.getBoundingClientRect().top + window.scrollY);
+      setScrollMargin((prev) => (prev === top ? prev : top));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [virtualize, count]);
+
   const virtualizer = useWindowVirtualizer({
     count: virtualize ? count : 0,
     estimateSize: () => TRACK_ROW_ESTIMATE_PX,
     overscan: 10,
-    scrollMargin: listRef.current?.offsetTop ?? 0,
+    scrollMargin,
   });
 
   if (!virtualize) {

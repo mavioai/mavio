@@ -134,6 +134,9 @@ type ItemRepository interface {
 // MediaSourceRepository stores the media sources of items.
 type MediaSourceRepository interface {
 	ListForItem(ctx context.Context, itemID ID) ([]MediaSource, error)
+	// ListForItems lists the media sources of several items at once; items
+	// without sources are absent.
+	ListForItems(ctx context.Context, itemIDs []ID) (map[ID][]MediaSource, error)
 	// Replace sets the item's media sources, removing any others.
 	Replace(ctx context.Context, itemID ID, sources []MediaSource) error
 }
@@ -460,12 +463,13 @@ type UserLibraryRepository interface {
 
 // PlayEventQuery filters play history events.
 type PlayEventQuery struct {
-	UserID ID
-	ItemID ID
-	Since  *time.Time
-	Until  *time.Time
-	Limit  int
-	Offset int
+	UserID          ID
+	ItemID          ID
+	Since           *time.Time
+	Until           *time.Time
+	ExcludeImported bool
+	Limit           int
+	Offset          int
 }
 
 // PlayEventRepository stores append-only listening events.
@@ -505,6 +509,9 @@ type MixedPlaylistRepository interface {
 	List(ctx context.Context, playlistID ID) ([]MixedPlaylistEntry, error)
 	Add(ctx context.Context, playlistID ID, entries []MixedPlaylistEntry) ([]MixedPlaylistEntry, error)
 	Remove(ctx context.Context, playlistID ID, entryIDs ...ID) error
+	// BindOnlineItem upgrades matching online-only playlist entries to reference
+	// the newly archived local item ID, returning the number of rows updated.
+	BindOnlineItem(ctx context.Context, pluginID, externalID string, itemID ID) (int, error)
 }
 
 // PluginAccountRepository stores encrypted external account credentials managed

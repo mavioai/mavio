@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf16"
 
 	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
@@ -46,7 +47,7 @@ func canArchiveToLibrary(u *core.User, libID core.ID) bool {
 	if !canAccessMusicLibrary(u, libID) {
 		return false
 	}
-	return u.IsAdmin() || u.Policy.Requests.AutoApproveMovies || u.Policy.Requests.AutoApproveSeries || u.Policy.Requests.Movies || u.Policy.Requests.Series
+	return u.IsAdmin() || u.Policy.Requests.AutoApproveMovies || u.Policy.Requests.AutoApproveSeries
 }
 
 // JobMusicArchive is the background job kind queued by ArchiveOnlineMusic.
@@ -218,7 +219,7 @@ func (s *MusicDiscoverService) ArchiveOnlineMusic(ctx context.Context, req *musi
 			Year:          int(tr.GetYear()),
 			DurationMs:    tr.GetDurationMs(),
 		})
-		dedupeKey := JobMusicArchive + ":" + vKey
+		dedupeKey := JobMusicArchive + ":" + targetLib.ID.String() + ":" + vKey
 		_, _ = s.store.Jobs().Enqueue(ctx, &core.Job{
 			ID:          core.NewID(),
 			Kind:        JobMusicArchive,
@@ -316,14 +317,14 @@ func (s *MusicDiscoverService) lookupArchivedCache(pluginID, extKey, extID strin
 	if cache == nil || pluginID == "" || extID == "" {
 		return "", "", false
 	}
-	for _, qual := range []string{"lossless", "high", "standard"} {
-		key := musicCacheKey(pluginID, extKey, extID, qual)
-		if key == "" {
-			continue
-		}
-		if p, meta, ok := cache.Lookup(key); ok {
-			return p, meta.ContentType, true
-		}
+	// Only reuse lossless cached streams for archival so previously streamed
+	// low-bitrate previews/standard streams never downgrade archived library files.
+	key := musicCacheKey(pluginID, extKey, extID, "lossless")
+	if key == "" {
+		return "", "", false
+	}
+	if p, meta, ok := cache.Lookup(key); ok {
+		return p, meta.ContentType, true
 	}
 	return "", "", false
 }
@@ -380,22 +381,23 @@ func (s *MusicDiscoverService) lookupArchiveLyricsLRC(ctx context.Context, plugi
 			cs := (ms % 1000) / 10
 			if cues := ln.GetCues(); len(cues) > 0 {
 				// Emit standard Enhanced LRC (<mm:ss.xx>word) so word-level karaoke timing survives archival.
-				runes := []rune(txt)
+				// WordCue offsets are UTF-16 code units (matching libs/metadata/lyrics_extended.go).
+				u16 := utf16.Encode([]rune(txt))
 				fmt.Fprintf(&b, "[%02d:%02d.%02d]", min, sec, cs)
 				cursor := 0
 				for _, cue := range cues {
 					pos := max(int(cue.GetPosition()), cursor)
 					end := int(cue.GetEndPosition())
-					if pos > len(runes) {
+					if pos > len(u16) {
 						break
 					}
-					if end <= pos || end > len(runes) {
-						end = len(runes)
+					if end <= pos || end > len(u16) {
+						end = len(u16)
 					}
 					if pos > cursor {
-						b.WriteString(string(runes[cursor:pos]))
+						b.WriteString(string(utf16.Decode(u16[cursor:pos])))
 					}
-					seg := string(runes[pos:end])
+					seg := string(utf16.Decode(u16[pos:end]))
 					if cue.GetStart() != nil {
 						wms := max(cue.GetStart().AsDuration().Milliseconds(), 0)
 						fmt.Fprintf(&b, "<%02d:%02d.%02d>%s", wms/60000, (wms%60000)/1000, (wms%1000)/10, seg)
@@ -404,8 +406,8 @@ func (s *MusicDiscoverService) lookupArchiveLyricsLRC(ctx context.Context, plugi
 					}
 					cursor = end
 				}
-				if cursor < len(runes) {
-					b.WriteString(string(runes[cursor:]))
+				if cursor < len(u16) {
+					b.WriteString(string(utf16.Decode(u16[cursor:])))
 				}
 				b.WriteByte('\n')
 			} else {

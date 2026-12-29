@@ -368,6 +368,18 @@ func (r memSources) ListForItem(_ context.Context, id core.ID) ([]core.MediaSour
 	return append([]core.MediaSource(nil), r.m.sources[id]...), nil
 }
 
+func (r memSources) ListForItems(_ context.Context, ids []core.ID) (map[core.ID][]core.MediaSource, error) {
+	r.m.mu.Lock()
+	defer r.m.mu.Unlock()
+	out := make(map[core.ID][]core.MediaSource, len(ids))
+	for _, id := range ids {
+		if srcs := r.m.sources[id]; len(srcs) > 0 {
+			out[id] = append([]core.MediaSource(nil), srcs...)
+		}
+	}
+	return out, nil
+}
+
 func (r memSources) Replace(_ context.Context, id core.ID, sources []core.MediaSource) error {
 	r.m.mu.Lock()
 	defer r.m.mu.Unlock()

@@ -26,6 +26,28 @@ func (r mediaSources) ListForItem(ctx context.Context, itemID core.ID) ([]core.M
 	return out, nil
 }
 
+func (r mediaSources) ListForItems(ctx context.Context, itemIDs []core.ID) (map[core.ID][]core.MediaSource, error) {
+	out := make(map[core.ID][]core.MediaSource, len(itemIDs))
+	if len(itemIDs) == 0 {
+		return out, nil
+	}
+	const chunkSize = 500
+	for start := 0; start < len(itemIDs); start += chunkSize {
+		chunk := itemIDs[start:min(start+chunkSize, len(itemIDs))]
+		list, err := r.s.read.MediaSource.Query().
+			Where(mediasource.ItemIDIn(chunk...)).
+			Order(ent.Asc(mediasource.FieldOrd)).
+			All(ctx)
+		if err != nil {
+			return nil, mapErr(err, "list media sources for items")
+		}
+		for _, m := range list {
+			out[m.ItemID] = append(out[m.ItemID], toMediaSource(m))
+		}
+	}
+	return out, nil
+}
+
 func (r mediaSources) Replace(ctx context.Context, itemID core.ID, sources []core.MediaSource) error {
 	for i := range sources {
 		if sources[i].ID.IsZero() {

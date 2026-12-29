@@ -95,6 +95,9 @@ type Instance struct {
 	fnSubBest      api.Function
 	fnSubFull      api.Function
 	fnAudioAnalyze api.Function
+	fnAudioInit    api.Function
+	fnAudioPush    api.Function
+	fnAudioFinish  api.Function
 
 	// Reusable scratch allocations inside linear memory.
 	bufSamples wasmBuf
@@ -160,6 +163,9 @@ func newInstance(ctx context.Context) (*Instance, error) {
 		fnSubBest:      mod.ExportedFunction("subsync_correlate_best"),
 		fnSubFull:      mod.ExportedFunction("subsync_correlate_full"),
 		fnAudioAnalyze: mod.ExportedFunction("audio_analyze_pcm"),
+		fnAudioInit:    mod.ExportedFunction("audio_analyze_init"),
+		fnAudioPush:    mod.ExportedFunction("audio_analyze_push"),
+		fnAudioFinish:  mod.ExportedFunction("audio_analyze_finish"),
 	}
 	return inst, nil
 }
@@ -454,42 +460,96 @@ type AudioAnalysisRaw struct {
 	Fingerprint      [64]uint32
 }
 
-// AudioAnalyzePCM runs in-core audio DSP analysis on interleaved float32 PCM samples.
+// AudioAnalyzeStart initializes a streaming audio analysis session on this
+// WASM instance. Push PCM chunks via AudioAnalyzePush and finish with
+// AudioAnalyzeFinish.
+func (inst *Instance) AudioAnalyzeStart(ctx context.Context, channels, sampleRate int) error {
+	if channels <= 0 || sampleRate <= 0 {
+		return errors.New("dspwasm: invalid PCM parameters")
+	}
+	rc, err := inst.fnAudioInit.Call(ctx, uint64(channels), uint64(sampleRate))
+	if err != nil {
+		return err
+	}
+	if int32(rc[0]) != 0 {
+		return fmt.Errorf("dspwasm: audio_analyze_init failed (%d)", int32(rc[0]))
+	}
+	return nil
+}
+
+// AudioAnalyzePush feeds a chunk of interleaved float32 PCM samples into the
+// active streaming audio analysis session.
+func (inst *Instance) AudioAnalyzePush(ctx context.Context, samples []float32) error {
+	if len(samples) == 0 {
+		return nil
+	}
+	sBytes := uint32(len(samples) * 4)
+	sPtr, err := inst.ensure(ctx, &inst.bufSamples, sBytes)
+	if err != nil {
+		return err
+	}
+	if !inst.mod.Memory().Write(sPtr, float32ToBytes(samples)) {
+		return errors.New("dspwasm: write PCM chunk failed")
+	}
+	rc, err := inst.fnAudioPush.Call(ctx, uint64(sPtr), uint64(len(samples)))
+	if err != nil {
+		return err
+	}
+	if int32(rc[0]) != 0 {
+		return fmt.Errorf("dspwasm: audio_analyze_push failed (%d)", int32(rc[0]))
+	}
+	return nil
+}
+
+// AudioAnalyzeFinish completes the active streaming audio analysis session and
+// returns the computed acoustic profile.
+func (inst *Instance) AudioAnalyzeFinish(ctx context.Context) (AudioAnalysisRaw, error) {
+	var out AudioAnalysisRaw
+	const structSize = 112 + 128 + 256 // 496 bytes
+	oPtr, err := inst.ensure(ctx, &inst.bufOut, structSize)
+	if err != nil {
+		return out, err
+	}
+	rc, err := inst.fnAudioFinish.Call(ctx, uint64(oPtr))
+	if err != nil {
+		return out, err
+	}
+	if int32(rc[0]) != 0 {
+		return out, fmt.Errorf("dspwasm: audio_analyze_finish failed (%d)", int32(rc[0]))
+	}
+	raw, ok := inst.mod.Memory().Read(oPtr, structSize)
+	if !ok {
+		return out, errors.New("dspwasm: read analysis result failed")
+	}
+	return decodeAudioAnalysisRaw(raw), nil
+}
+
+// AudioAnalyzePCM runs in-core audio DSP analysis on interleaved float32 PCM
+// samples using fixed-size streaming chunks so WASM linear memory stays small.
 func (inst *Instance) AudioAnalyzePCM(ctx context.Context, samples []float32, channels, sampleRate int) (AudioAnalysisRaw, error) {
 	var out AudioAnalysisRaw
 	if len(samples) == 0 || channels <= 0 || sampleRate <= 0 {
 		return out, errors.New("dspwasm: invalid PCM parameters")
 	}
-	const structSize = 112 + 128 + 256 // 496 bytes
-	sBytes := uint32(len(samples) * 4)
-	sPtr, err := inst.ensure(ctx, &inst.bufSamples, sBytes)
-	if err != nil {
+	if err := inst.AudioAnalyzeStart(ctx, channels, sampleRate); err != nil {
 		return out, err
 	}
-	oPtr, err := inst.ensure(ctx, &inst.bufOut, structSize)
-	if err != nil {
-		return out, err
+	// Stream in 16,384-sample (~64 KiB) frame-aligned chunks to cap WASM buffer growth.
+	chunkSamples := (16384 / channels) * channels
+	if chunkSamples <= 0 {
+		chunkSamples = channels
 	}
-	mem := inst.mod.Memory()
-	if !mem.Write(sPtr, float32ToBytes(samples)) {
-		return out, errors.New("dspwasm: write PCM failed")
+	for start := 0; start < len(samples); start += chunkSamples {
+		end := min(start+chunkSamples, len(samples))
+		if err := inst.AudioAnalyzePush(ctx, samples[start:end]); err != nil {
+			return out, err
+		}
 	}
-	rc, err := inst.fnAudioAnalyze.Call(
-		ctx,
-		uint64(sPtr), uint64(len(samples)),
-		uint64(channels), uint64(sampleRate),
-		uint64(oPtr),
-	)
-	if err != nil {
-		return out, err
-	}
-	if int32(rc[0]) != 0 {
-		return out, fmt.Errorf("dspwasm: audio_analyze_pcm failed (%d)", int32(rc[0]))
-	}
-	raw, ok := mem.Read(oPtr, structSize)
-	if !ok {
-		return out, errors.New("dspwasm: read analysis result failed")
-	}
+	return inst.AudioAnalyzeFinish(ctx)
+}
+
+func decodeAudioAnalysisRaw(raw []byte) AudioAnalysisRaw {
+	var out AudioAnalysisRaw
 	f64 := func(off int) float64 { return math.Float64frombits(binary.LittleEndian.Uint64(raw[off:])) }
 	i64 := func(off int) int64 { return int64(binary.LittleEndian.Uint64(raw[off:])) }
 	i32 := func(off int) int32 { return int32(binary.LittleEndian.Uint32(raw[off:])) }
@@ -513,7 +573,7 @@ func (inst *Instance) AudioAnalyzePCM(ctx context.Context, samples []float32, ch
 	for i := range out.Fingerprint {
 		out.Fingerprint[i] = binary.LittleEndian.Uint32(raw[240+4*i:])
 	}
-	return out, nil
+	return out
 }
 
 // float32ToBytes reinterprets a little-endian float32 slice as bytes with zero copy.

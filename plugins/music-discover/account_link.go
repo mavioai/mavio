@@ -33,11 +33,10 @@ type lastfmOAuthState struct {
 	Token string `json:"token"`
 }
 
-func (p *plugin) resolvedScrobbleCreds(ctx context.Context) (lbToken, lfmSK string) {
-	cfg := p.config()
-	lbToken = cfg.ListenBrainzToken
-	lfmSK = cfg.LastfmSessionKey
-
+// resolvedUserScrobbleCreds returns per-user linked scrobble credentials from
+// ctx when an explicit userID is attached to a server event, falling back to
+// plugin-level config only when no userID is present (single-user / legacy).
+func (p *plugin) resolvedUserScrobbleCreds(ctx context.Context, userID string) (lbToken, lfmSK string) {
 	var lb listenBrainzCredential
 	if guest.DecodeAccountCredential(ctx, "listenbrainz", &lb) && lb.Token != "" {
 		lbToken = lb.Token
@@ -46,7 +45,14 @@ func (p *plugin) resolvedScrobbleCreds(ctx context.Context) (lbToken, lfmSK stri
 	if guest.DecodeAccountCredential(ctx, "lastfm", &lfm) && lfm.SessionKey != "" {
 		lfmSK = lfm.SessionKey
 	}
-	return lbToken, lfmSK
+	if lbToken != "" || lfmSK != "" {
+		return lbToken, lfmSK
+	}
+	if strings.TrimSpace(userID) == "" {
+		cfg := p.config()
+		return cfg.ListenBrainzToken, cfg.LastfmSessionKey
+	}
+	return "", ""
 }
 
 func (p *plugin) validateListenBrainzToken(ctx context.Context, token string) (string, bool, error) {

@@ -100,6 +100,9 @@ func (m *Manager) consume(ctx context.Context, id string, events []core.Activity
 			if err != nil {
 				return err
 			}
+			if m.cfg.OnEventsDelivered != nil {
+				m.cfg.OnEventsDelivered(ctx, id, batch)
+			}
 		}
 		return nil
 	}
@@ -112,6 +115,9 @@ func (m *Manager) consume(ctx context.Context, id string, events []core.Activity
 	ctx, cancel := context.WithTimeout(ctx, eventTimeout)
 	defer cancel()
 	_, err := pl.Events().Consume(ctx, req)
+	if err == nil && m.cfg.OnEventsDelivered != nil {
+		m.cfg.OnEventsDelivered(ctx, id, events)
+	}
 	return err
 }
 

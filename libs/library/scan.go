@@ -539,6 +539,9 @@ func (sc *scan) touch(ctx context.Context, rfs rootFS, res Result, parent core.I
 	for _, n := range res.Items {
 		add(n)
 	}
+	if sc.lib.Kind == core.LibraryMusic && rfs.s != nil {
+		paths = append(paths, sc.cueVirtualPaths(ctx, rfs, stats)...)
+	}
 	if err := sc.Store.Items().Touch(ctx, sc.lib.ID, sc.gen, paths...); err != nil {
 		return core.NilID, err
 	}

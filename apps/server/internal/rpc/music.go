@@ -317,6 +317,7 @@ func (s *SmartPlaylistService) EvaluateSmartPlaylist(ctx context.Context, req *l
 	}
 	analyses := make(map[core.ID]core.AudioAnalysis, len(ids))
 	udMap := make(map[core.ID]core.UserData, len(ids))
+	sourcesMap := make(map[core.ID][]core.MediaSource, len(ids))
 	for start := 0; start < len(ids); start += core.MaxPageSize {
 		chunk := ids[start:min(start+core.MaxPageSize, len(ids))]
 		if am, aerr := s.store.AudioAnalyses().GetMany(ctx, chunk); aerr == nil {
@@ -329,13 +330,18 @@ func (s *SmartPlaylistService) EvaluateSmartPlaylist(ctx context.Context, req *l
 				udMap[k] = v
 			}
 		}
+		if sm, serr := s.store.MediaSources().ListForItems(ctx, chunk); serr == nil {
+			for k, v := range sm {
+				sourcesMap[k] = v
+			}
+		}
 	}
 
 	facts := make([]acmusic.SmartTrackFact, 0, len(ids))
 	for _, id := range ids {
 		it := byID[id]
 		f := acmusic.SmartTrackFact{Item: it}
-		if srcs, serr := s.store.MediaSources().ListForItem(ctx, id); serr == nil && len(srcs) > 0 {
+		if srcs := sourcesMap[id]; len(srcs) > 0 {
 			f.Format = strings.ToLower(strings.TrimSpace(srcs[0].Container))
 			f.Lossless = isLosslessCodecName(f.Format)
 			if !f.Lossless {
@@ -1514,10 +1520,12 @@ func (s *MusicStatsService) incrementLocalUserDataPlay(ctx context.Context, user
 	_ = s.store.UserData().Put(ctx, &d)
 }
 
-func (s *MusicStatsService) publishCompletedPlay(ctx context.Context, ev *core.PlayEvent, title, artist, album string) {
+func (s *MusicStatsService) publishCompletedPlay(_ context.Context, ev *core.PlayEvent, title, artist, album string) {
 	if s.activity == nil || ev == nil || !ev.Completed || ev.Imported || title == "" || artist == "" {
 		return
 	}
+	// MarkScrobbled is deferred until an event consumer plugin confirms
+	// delivery via Manager's OnEventsDelivered hook (matched by play_event_id).
 	s.activity.Publish(core.Activity{
 		ID:     core.NewID(),
 		Type:   "playback.completed",
@@ -1525,17 +1533,19 @@ func (s *MusicStatsService) publishCompletedPlay(ctx context.Context, ev *core.P
 		Time:   ev.PlayedAt,
 		Title:  artist + " - " + title,
 		Attributes: map[string]string{
-			"kind":   "track",
-			"title":  title,
-			"artist": artist,
-			"album":  album,
+			"kind":          "track",
+			"title":         title,
+			"artist":        artist,
+			"album":         album,
+			"play_event_id": ev.ID.String(),
 		},
 	})
-	_ = s.store.PlayEvents().MarkScrobbled(ctx, ev.ID)
 }
 
 // RetryUnscrobbled dispatches any previously completed, unscrobbled music play
-// events through the activity bus and marks them scrobbled.
+// events through the activity bus. Events are marked scrobbled once a plugin
+// confirms delivery; events missing metadata are marked skipped so they do not
+// block the retry queue indefinitely.
 func (s *MusicStatsService) RetryUnscrobbled(ctx context.Context) int {
 	if s == nil || s.store == nil || s.activity == nil {
 		return 0
@@ -1544,7 +1554,8 @@ func (s *MusicStatsService) RetryUnscrobbled(ctx context.Context) int {
 	if err != nil || len(evs) == 0 {
 		return 0
 	}
-	var idsToMark []core.ID
+	var dispatched int
+	var unresolvable []core.ID
 	for _, ev := range evs {
 		title := ev.Title
 		artist := ev.ArtistName
@@ -1570,19 +1581,22 @@ func (s *MusicStatsService) RetryUnscrobbled(ctx context.Context) int {
 				Time:   ev.PlayedAt,
 				Title:  artist + " - " + title,
 				Attributes: map[string]string{
-					"kind":   "track",
-					"title":  title,
-					"artist": artist,
-					"album":  album,
+					"kind":          "track",
+					"title":         title,
+					"artist":        artist,
+					"album":         album,
+					"play_event_id": ev.ID.String(),
 				},
 			})
+			dispatched++
+		} else {
+			unresolvable = append(unresolvable, ev.ID)
 		}
-		idsToMark = append(idsToMark, ev.ID)
 	}
-	if len(idsToMark) > 0 {
-		_ = s.store.PlayEvents().MarkScrobbled(ctx, idsToMark...)
+	if len(unresolvable) > 0 {
+		_ = s.store.PlayEvents().MarkScrobbled(ctx, unresolvable...)
 	}
-	return len(idsToMark)
+	return dispatched
 }
 
 func (s *MusicStatsService) RecordPlayEvent(ctx context.Context, req *musicv1.RecordPlayEventRequest) (*musicv1.RecordPlayEventResponse, error) {
@@ -1697,7 +1711,7 @@ func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetM
 	if err != nil {
 		return nil, err
 	}
-	q := core.PlayEventQuery{UserID: p.User.ID, Limit: 5000}
+	q := core.PlayEventQuery{UserID: p.User.ID, ExcludeImported: true, Limit: 5000}
 	if days := req.GetDays(); days > 0 {
 		since := time.Now().UTC().Add(-time.Duration(days) * 24 * time.Hour)
 		q.Since = &since
@@ -1721,6 +1735,7 @@ func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetM
 	unifiedCount := map[string]int{}
 	unifiedRepeatCount := map[string]int{}
 	unifiedRepeatSample := map[string]core.PlayEvent{}
+	var totalPlays int32
 	var totalDur time.Duration
 	repeatCutoff := time.Now().UTC().Add(-14 * 24 * time.Hour)
 	var recentIDs []core.ID
@@ -1734,6 +1749,7 @@ func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetM
 		if ev.Imported || ev.Source == "import" {
 			continue
 		}
+		totalPlays++
 		totalDur += ev.DurationPlayed
 		if ev.ArtistName != "" {
 			if artistAgg[ev.ArtistName] == nil {
@@ -1909,7 +1925,7 @@ func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetM
 	}
 
 	return musicv1.GetMusicStatsResponse_builder{
-		TotalPlays:         proto.Int32(int32(len(evs))),
+		TotalPlays:         proto.Int32(totalPlays),
 		TotalListeningTime: durationpb.New(totalDur),
 		TopTracks:          buildRanked(topIDs, trackAgg),
 		OnRepeat:           buildRanked(onRepeatIDs, repeatAgg),

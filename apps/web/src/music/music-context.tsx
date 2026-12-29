@@ -24,6 +24,7 @@ import {
   ItemSchema,
   ItemService,
 } from "@mavio/proto/mavio/library/v1/item_pb";
+import { UserDataService } from "@mavio/proto/mavio/user/v1/user_pb";
 import {
   MusicDiscoverService,
   MusicLibraryService,
@@ -374,49 +375,56 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
 
   const handleEndedRef = useRef<() => void>(() => {});
 
+  const submitPlayEvent = useCallback(
+    (srv: ServerEntry, track: Item, playedMs: number, completed: boolean) => {
+      const srvId = srv.id;
+      const secs = BigInt(Math.max(1, Math.floor(playedMs / 1000)));
+      if (!isOnlineTrackId(track.id)) {
+        void servers
+          .client(MusicStatsService, srv)
+          .recordPlayEvent({
+            itemId: track.id,
+            durationPlayed: { seconds: secs, nanos: 0 },
+            completed,
+            source: "web",
+          })
+          .then(() => qc.invalidateQueries({ queryKey: ["server", srvId, "music", "stats"] }))
+          .catch(() => {});
+      } else {
+        const meta = onlineMetaRef.current[track.id];
+        if (meta?.track) {
+          void servers
+            .client(MusicStatsService, srv)
+            .recordOnlinePlayEvent({
+              track: meta.track,
+              durationPlayed: { seconds: secs, nanos: 0 },
+              completed,
+              source: "streaming",
+            })
+            .then(() => qc.invalidateQueries({ queryKey: ["server", srvId, "music", "stats"] }))
+            .catch(() => {});
+        }
+      }
+    },
+    [qc, servers],
+  );
+
   const engine = useMemo(
     () =>
       new MusicAudioEngine({
         onTimeUpdate: (pos, dur) => {
           clockStore.update(dur > 0 ? { positionMs: pos, durationMs: dur } : { positionMs: pos });
-          // Record a unified listening event (local/cloud OR online streaming) once >15s or >50% played.
+          // Follow standard scrobble completion semantics: record a completed play
+          // once the track reaches min(50% of duration, 4 minutes) (at least 15s for
+          // normal tracks, or 50% for short tracks), so UserData.PlayCount and
+          // Last.fm / ListenBrainz scrobbling fire reliably on real listens.
           const st = stateRef.current;
           const track = st.queue[st.index];
-          if (
-            track &&
-            st.server &&
-            recordedForTrackRef.current !== `${st.index}:${track.id}` &&
-            (pos >= 15_000 || (dur > 0 && pos >= dur * 0.5))
-          ) {
-            recordedForTrackRef.current = `${st.index}:${track.id}`;
-            const completed = dur > 0 && pos >= dur * 0.8;
-            const srvId = st.server.id;
-            if (!isOnlineTrackId(track.id)) {
-              void servers
-                .client(MusicStatsService, st.server)
-                .recordPlayEvent({
-                  itemId: track.id,
-                  durationPlayed: { seconds: BigInt(Math.floor(pos / 1000)), nanos: 0 },
-                  completed,
-                  source: "web",
-                })
-                .then(() => qc.invalidateQueries({ queryKey: ["server", srvId, "music", "stats"] }))
-                .catch(() => {});
-            } else {
-              const meta = onlineMetaRef.current[track.id];
-              if (meta?.track) {
-                void servers
-                  .client(MusicStatsService, st.server)
-                  .recordOnlinePlayEvent({
-                    track: meta.track,
-                    durationPlayed: { seconds: BigInt(Math.floor(pos / 1000)), nanos: 0 },
-                    completed,
-                    source: "streaming",
-                  })
-                  .then(() => qc.invalidateQueries({ queryKey: ["server", srvId, "music", "stats"] }))
-                  .catch(() => {});
-              }
-            }
+          const recKey = track ? `${st.index}:${track.id}` : "";
+          const scrobbleAtMs = dur > 0 ? Math.min(Math.max(dur * 0.5, Math.min(dur * 0.8, 15_000)), 240_000) : 30_000;
+          if (track && st.server && recordedForTrackRef.current !== recKey && pos >= scrobbleAtMs) {
+            recordedForTrackRef.current = recKey;
+            submitPlayEvent(st.server, track, pos, true);
           }
         },
         onBufferUpdate: (bufferedRatio, buffering) => {
@@ -424,10 +432,23 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           clockStore.update({ bufferedRatio: Math.max(bufferedRatio, serverBufRef.current), buffering });
         },
         onPlayState: (p) => setPlaying(p),
-        onEnded: () => handleEndedRef.current(),
+        onEnded: () => {
+          // Ensure short tracks or seeks near the end still record completion on natural end.
+          const st = stateRef.current;
+          const track = st.queue[st.index];
+          const recKey = track ? `${st.index}:${track.id}` : "";
+          if (track && st.server && recordedForTrackRef.current !== recKey) {
+            const snap = clockStore.getSnapshot();
+            if (snap.positionMs >= 5_000 || (snap.durationMs > 0 && snap.positionMs >= snap.durationMs * 0.5)) {
+              recordedForTrackRef.current = recKey;
+              submitPlayEvent(st.server, track, Math.max(snap.positionMs, snap.durationMs), true);
+            }
+          }
+          handleEndedRef.current();
+        },
         onError: (msg) => setError(msg),
       }),
-    [clockStore, servers],
+    [clockStore, submitPlayEvent],
   );
 
   useEffect(
@@ -1157,7 +1178,25 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     async (target?: Item) => {
       const st = stateRef.current;
       const item = target ?? st.queue[st.index];
-      if (!st.server || !item || !isOnlineTrackId(item.id)) return;
+      if (!st.server || !item) return;
+      if (!isOnlineTrackId(item.id)) {
+        const nextFav = !(item.userData?.favorite ?? false);
+        setQueue((prev) =>
+          prev.map((q) => (q.id === item.id ? { ...q, userData: { ...q.userData, favorite: nextFav } as Item["userData"] } : q)),
+        );
+        try {
+          await servers.client(UserDataService, st.server).updateUserData({
+            itemId: item.id,
+            favorite: nextFav,
+          });
+          void qc.invalidateQueries({ queryKey: ["server", st.server.id, "music-liked-local"] });
+        } catch {
+          setQueue((prev) =>
+            prev.map((q) => (q.id === item.id ? { ...q, userData: { ...q.userData, favorite: !nextFav } as Item["userData"] } : q)),
+          );
+        }
+        return;
+      }
       const meta = onlineMetaRef.current[item.id];
       if (!meta) return;
       const nextLiked = !(meta.liked ?? meta.track.liked);
