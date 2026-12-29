@@ -307,7 +307,10 @@ func Handler(opts Options) (http.Handler, error) {
 	playlists := rpc.NewPlaylistService(opts.Store)
 	libraryv1connect.RegisterPlaylistServiceHandler(publicServer, playlists)
 	libraryv1connect.RegisterSmartPlaylistServiceHandler(publicServer, rpc.NewSmartPlaylistService(opts.Store))
-	musicv1connect.RegisterMusicLibraryServiceHandler(publicServer, rpc.NewMusicLibraryService(opts.Store))
+	musicLibrary := rpc.NewMusicLibraryService(opts.Store)
+	musicLibrary.Wake = opts.Wake
+	musicLibrary.Storages = opts.Storages
+	musicv1connect.RegisterMusicLibraryServiceHandler(publicServer, musicLibrary)
 	musicv1connect.RegisterFlowServiceHandler(publicServer, rpc.NewFlowService(opts.Store))
 	musicv1connect.RegisterMusicStatsServiceHandler(publicServer, rpc.NewMusicStatsService(opts.Store))
 	musicDiscover := opts.MusicDiscover

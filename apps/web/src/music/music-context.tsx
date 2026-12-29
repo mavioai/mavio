@@ -34,6 +34,7 @@ import {
   type TrackSourceOption,
 } from "@mavio/proto/mavio/music/v1/music_pb";
 import { PlayQueueService, RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
 import {
   createContext,
@@ -49,7 +50,7 @@ import {
 
 import { Sheet } from "../controls/dialog.tsx";
 import { discoverLanguage, t } from "../i18n.ts";
-import { audioQualityBitrate, prefs, setMusicPrefs, usePrefs } from "../prefs.ts";
+import { audioQualityBitrate, type MusicSourcePriority, prefs, setMusicPrefs, usePrefs } from "../prefs.ts";
 import { AccountLoginSheet } from "../screens/music-accounts.tsx";
 import { EQ_PRESETS, MusicAudioEngine } from "./audio-engine.ts";
 import { preloadCover } from "./cover-cache.ts";
@@ -230,6 +231,7 @@ export function useMusicBuffering(): boolean {
 
 export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const servers = useServersStore();
+  const qc = useQueryClient();
   const { pathname } = useLocation();
   const musicPrefs = usePrefs().music;
   const [server, setServer] = useState<ServerEntry>();
@@ -304,7 +306,13 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const browserBufRef = useRef(0);
   const serverBufRef = useRef(0);
   const stopProgressPollRef = useRef<(() => void) | null>(null);
-  const prefetchRef = useRef<{ trackId: string; quality: string; res: ResolveOnlineTrackResponse } | null>(null);
+  const prefetchRef = useRef<{
+    trackId: string;
+    quality: string;
+    sourcePriority: MusicSourcePriority;
+    crossPlatformRescue: boolean;
+    res: ResolveOnlineTrackResponse;
+  } | null>(null);
 
   const stopProgressPoll = useCallback(() => {
     if (stopProgressPollRef.current) {
@@ -380,6 +388,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           ) {
             recordedForTrackRef.current = `${st.index}:${track.id}`;
             const completed = dur > 0 && pos >= dur * 0.8;
+            const srvId = st.server.id;
             if (!isOnlineTrackId(track.id)) {
               void servers
                 .client(MusicStatsService, st.server)
@@ -389,6 +398,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
                   completed,
                   source: "web",
                 })
+                .then(() => qc.invalidateQueries({ queryKey: ["server", srvId, "music", "stats"] }))
                 .catch(() => {});
             } else {
               const meta = onlineMetaRef.current[track.id];
@@ -401,6 +411,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
                     completed,
                     source: "streaming",
                   })
+                  .then(() => qc.invalidateQueries({ queryKey: ["server", srvId, "music", "stats"] }))
                   .catch(() => {});
               }
             }
@@ -463,7 +474,12 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
 
   // Load and start playing the active track whenever (server, current.id, index) changes.
   const loadAndPlay = useCallback(
-    async (srv: ServerEntry, track: Item, crossfade: number) => {
+    async (
+      srv: ServerEntry,
+      track: Item,
+      crossfade: number,
+      opts?: { sourcePriorityOverride?: MusicSourcePriority; disableRescueOverride?: boolean },
+    ) => {
       const seq = ++loadSeqRef.current;
       loadAbortRef.current?.abort();
       prefetchAbortRef.current?.abort();
@@ -512,9 +528,18 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         try {
           const mpNow = prefs().music;
           const prefQual = mpNow.audioQuality;
+          const effectivePriority = opts?.sourcePriorityOverride ?? mpNow.sourcePriority;
+          const effectiveRescue = opts?.disableRescueOverride !== undefined ? !opts.disableRescueOverride : mpNow.crossPlatformRescue;
           const qualityParam = prefQual === "original" ? "lossless" : prefQual === "high" ? "high" : "standard";
           let res: ResolveOnlineTrackResponse;
-          if (prefetchRef.current?.trackId === track.id && prefetchRef.current.quality === qualityParam) {
+          if (
+            !opts?.sourcePriorityOverride &&
+            opts?.disableRescueOverride === undefined &&
+            prefetchRef.current?.trackId === track.id &&
+            prefetchRef.current.quality === qualityParam &&
+            prefetchRef.current.sourcePriority === effectivePriority &&
+            prefetchRef.current.crossPlatformRescue === effectiveRescue
+          ) {
             res = prefetchRef.current.res;
             prefetchRef.current = null;
           } else {
@@ -526,8 +551,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
                 title: meta.track.title,
                 artist: meta.track.artist,
                 quality: qualityParam,
-                sourcePriority: mpNow.sourcePriority,
-                disableRescue: !mpNow.crossPlatformRescue,
+                sourcePriority: effectivePriority,
+                disableRescue: !effectiveRescue,
                 durationMs: meta.track.durationMs,
               },
               { signal: ctrl.signal },
@@ -566,6 +591,9 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
             return;
           }
 
+          if (!res.streamPath) {
+            throw new Error(t("music.unavailable"));
+          }
           const base = srv.url.replace(/\/+$/, "");
           const streamUrl = res.streamPath.startsWith("http") ? res.streamPath : `${base}${res.streamPath}`;
           if (seq === loadSeqRef.current) setResolving(false);
@@ -883,6 +911,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (!st.server || st.index < 0 || st.index >= st.queue.length) return;
       const srv = st.server;
       const posSec = Math.max(0, clockStore.getSnapshot().positionMs / 1000);
+      prefetchRef.current = null;
       if ((opt.kind === "local" || opt.kind === "cloud") && opt.localItemId) {
         try {
           const res = await servers.client(ItemService, srv).getItem({ id: opt.localItemId });
@@ -890,6 +919,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           const it = res.item;
           const nextQueue = [...st.queue];
           nextQueue[st.index] = it;
+          stateRef.current = { ...stateRef.current, queue: nextQueue };
           setQueue(nextQueue);
           await loadAndPlay(srv, it, 0);
           if (posSec > 1) engine.seek(posSec);
@@ -901,6 +931,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (opt.pluginId && opt.externalId) {
         const cur = st.queue[st.index]!;
         const existingMeta = isOnlineTrackId(cur.id) ? onlineMetaRef.current[cur.id] : undefined;
+        const samePlugin = existingMeta?.track.pluginId === opt.pluginId;
         const synthetic: OnlineMusicTrack = {
           ...(existingMeta?.track ?? ({} as OnlineMusicTrack)),
           $typeName: "mavio.music.v1.OnlineMusicTrack",
@@ -915,9 +946,9 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           year: existingMeta?.track.year ?? 0,
           durationMs: opt.durationMs || BigInt(Math.round(clockStore.getSnapshot().durationMs)),
           kind: "track",
-          artistId: existingMeta?.track.artistId ?? "",
-          albumId: existingMeta?.track.albumId ?? "",
-          liked: existingMeta?.liked ?? false,
+          artistId: opt.artistId || (samePlugin ? existingMeta?.track.artistId ?? "" : ""),
+          albumId: opt.albumId || (samePlugin ? existingMeta?.track.albumId ?? "" : ""),
+          liked: samePlugin ? (existingMeta?.liked ?? false) : false,
           localItemId: "",
           qualityHint: opt.qualityLabel || "",
           unavailable: false,
@@ -926,23 +957,20 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         const nextMeta: OnlineTrackMeta = {
           track: synthetic,
           lyrics: existingMeta?.lyrics,
-          liked: existingMeta?.liked ?? false,
+          liked: synthetic.liked,
           sourceName: opt.pluginName || opt.pluginId,
         };
         onlineMetaRef.current = { ...onlineMetaRef.current, [item.id]: nextMeta };
         setOnlineMeta((prev) => ({ ...prev, [item.id]: nextMeta }));
         const nextQueue = [...st.queue];
         nextQueue[st.index] = item;
+        stateRef.current = { ...stateRef.current, queue: nextQueue };
         setQueue(nextQueue);
-        // Temporarily override sourcePriority via direct resolve call so streaming selection wins.
-        const prevPriority = prefs().music.sourcePriority;
-        if (prevPriority !== "streaming_first") setMusicPrefs({ sourcePriority: "streaming_first" });
-        try {
-          await loadAndPlay(srv, item, 0);
-          if (posSec > 1) engine.seek(posSec);
-        } finally {
-          if (prevPriority !== "streaming_first") setMusicPrefs({ sourcePriority: prevPriority });
-        }
+        await loadAndPlay(srv, item, 0, {
+          sourcePriorityOverride: "streaming_first",
+          disableRescueOverride: true,
+        });
+        if (posSec > 1) engine.seek(posSec);
       }
     },
     [clockStore, engine, loadAndPlay, servers],
@@ -1326,7 +1354,13 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         )
         .then((res) => {
           if (cancelled || ctrl?.signal.aborted) return;
-          prefetchRef.current = { trackId: nextTrack.id, quality: qualityParam, res };
+          prefetchRef.current = {
+            trackId: nextTrack.id,
+            quality: qualityParam,
+            sourcePriority: mpNow.sourcePriority,
+            crossPlatformRescue: mpNow.crossPlatformRescue,
+            res,
+          };
         })
         .catch(() => {});
     };

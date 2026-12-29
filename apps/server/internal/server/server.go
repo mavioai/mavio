@@ -618,6 +618,7 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 		return out
 	}
 	musicDiscover := rpc.NewMusicDiscoverService(musicPlugins, db)
+	musicDiscover.SetJobNotifier(func() { jobNotifier.Wake(rpc.JobMusicArchive) })
 	musicDiscover.SetProxyTransport(
 		func(ctx context.Context, pluginID string) bool {
 			return !proxyService.Direct(ctx, rpc.PluginProxy(set.Get(), pluginID))
@@ -805,6 +806,16 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 	runWorker(&library.Worker{
 		Queue: db.Jobs(), Owner: fmt.Sprintf("%s:%d:sub-transcribe", hostname, os.Getpid()),
 		Notifier: jobNotifier, Handlers: subs.TranscribeHandlers(), Logger: log,
+	})
+	runWorker(&library.Worker{
+		Queue: db.Jobs(), Owner: fmt.Sprintf("%s:%d:music-archive", hostname, os.Getpid()),
+		Concurrency: 2, Notifier: jobNotifier,
+		Handlers: map[string]library.Handler{
+			rpc.JobMusicArchive: func(ctx context.Context, job core.Job) ([]core.Job, error) {
+				return nil, musicDiscover.RunArchiveJob(ctx, job)
+			},
+		},
+		Logger: log,
 	})
 	if ingestWorker, mediaWorker, scanner := newLibraryWorkers(ctx, log, db, jobNotifier, cfg.FFprobe, cfg.FFmpeg, imageServer, refresher, plugs.SegmentProviders, plugs.Resolvers, quietGate, volumeLedger, devices, growthPolicy, subs.Probed, plugs.JAVAvailable, discResolver); ingestWorker != nil {
 		// Seasons and episodes scans find in wanted series are monitored

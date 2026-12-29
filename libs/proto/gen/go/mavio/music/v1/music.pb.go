@@ -14090,6 +14090,8 @@ type GetOnlineTrackCommentsResponse struct {
 	xxx_hidden_NextCursor          *string                `protobuf:"bytes,8,opt,name=next_cursor,json=nextCursor"`
 	xxx_hidden_NextHotCursor       *string                `protobuf:"bytes,9,opt,name=next_hot_cursor,json=nextHotCursor"`
 	xxx_hidden_NextRecentHotCursor *string                `protobuf:"bytes,10,opt,name=next_recent_hot_cursor,json=nextRecentHotCursor"`
+	xxx_hidden_ResolvedPluginId    *string                `protobuf:"bytes,11,opt,name=resolved_plugin_id,json=resolvedPluginId"`
+	xxx_hidden_ResolvedTrackId     *string                `protobuf:"bytes,12,opt,name=resolved_track_id,json=resolvedTrackId"`
 	XXX_raceDetectHookData         protoimpl.RaceDetectHookData
 	XXX_presence                   [1]uint32
 	unknownFields                  protoimpl.UnknownFields
@@ -14206,18 +14208,38 @@ func (x *GetOnlineTrackCommentsResponse) GetNextRecentHotCursor() string {
 	return ""
 }
 
+func (x *GetOnlineTrackCommentsResponse) GetResolvedPluginId() string {
+	if x != nil {
+		if x.xxx_hidden_ResolvedPluginId != nil {
+			return *x.xxx_hidden_ResolvedPluginId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetOnlineTrackCommentsResponse) GetResolvedTrackId() string {
+	if x != nil {
+		if x.xxx_hidden_ResolvedTrackId != nil {
+			return *x.xxx_hidden_ResolvedTrackId
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *GetOnlineTrackCommentsResponse) SetComments(v []*OnlineTrackComment) {
 	x.xxx_hidden_Comments = &v
 }
 
 func (x *GetOnlineTrackCommentsResponse) SetTotal(v int32) {
 	x.xxx_hidden_Total = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 12)
 }
 
 func (x *GetOnlineTrackCommentsResponse) SetHasMore(v bool) {
 	x.xxx_hidden_HasMore = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 12)
 }
 
 func (x *GetOnlineTrackCommentsResponse) SetRecentHotComments(v []*OnlineTrackComment) {
@@ -14226,7 +14248,7 @@ func (x *GetOnlineTrackCommentsResponse) SetRecentHotComments(v []*OnlineTrackCo
 
 func (x *GetOnlineTrackCommentsResponse) SetHasMoreRecentHot(v bool) {
 	x.xxx_hidden_HasMoreRecentHot = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 12)
 }
 
 func (x *GetOnlineTrackCommentsResponse) SetHotComments(v []*OnlineTrackComment) {
@@ -14235,22 +14257,32 @@ func (x *GetOnlineTrackCommentsResponse) SetHotComments(v []*OnlineTrackComment)
 
 func (x *GetOnlineTrackCommentsResponse) SetHasMoreHot(v bool) {
 	x.xxx_hidden_HasMoreHot = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 12)
 }
 
 func (x *GetOnlineTrackCommentsResponse) SetNextCursor(v string) {
 	x.xxx_hidden_NextCursor = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 12)
 }
 
 func (x *GetOnlineTrackCommentsResponse) SetNextHotCursor(v string) {
 	x.xxx_hidden_NextHotCursor = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 12)
 }
 
 func (x *GetOnlineTrackCommentsResponse) SetNextRecentHotCursor(v string) {
 	x.xxx_hidden_NextRecentHotCursor = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 12)
+}
+
+func (x *GetOnlineTrackCommentsResponse) SetResolvedPluginId(v string) {
+	x.xxx_hidden_ResolvedPluginId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 12)
+}
+
+func (x *GetOnlineTrackCommentsResponse) SetResolvedTrackId(v string) {
+	x.xxx_hidden_ResolvedTrackId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 12)
 }
 
 func (x *GetOnlineTrackCommentsResponse) HasTotal() bool {
@@ -14302,6 +14334,20 @@ func (x *GetOnlineTrackCommentsResponse) HasNextRecentHotCursor() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
 }
 
+func (x *GetOnlineTrackCommentsResponse) HasResolvedPluginId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
+}
+
+func (x *GetOnlineTrackCommentsResponse) HasResolvedTrackId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
+}
+
 func (x *GetOnlineTrackCommentsResponse) ClearTotal() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
 	x.xxx_hidden_Total = 0
@@ -14337,6 +14383,16 @@ func (x *GetOnlineTrackCommentsResponse) ClearNextRecentHotCursor() {
 	x.xxx_hidden_NextRecentHotCursor = nil
 }
 
+func (x *GetOnlineTrackCommentsResponse) ClearResolvedPluginId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
+	x.xxx_hidden_ResolvedPluginId = nil
+}
+
+func (x *GetOnlineTrackCommentsResponse) ClearResolvedTrackId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
+	x.xxx_hidden_ResolvedTrackId = nil
+}
+
 type GetOnlineTrackCommentsResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -14350,6 +14406,9 @@ type GetOnlineTrackCommentsResponse_builder struct {
 	NextCursor          *string
 	NextHotCursor       *string
 	NextRecentHotCursor *string
+	// Actual platform & track ID resolved when the request used plugin_id="auto".
+	ResolvedPluginId *string
+	ResolvedTrackId  *string
 }
 
 func (b0 GetOnlineTrackCommentsResponse_builder) Build() *GetOnlineTrackCommentsResponse {
@@ -14358,34 +14417,42 @@ func (b0 GetOnlineTrackCommentsResponse_builder) Build() *GetOnlineTrackComments
 	_, _ = b, x
 	x.xxx_hidden_Comments = &b.Comments
 	if b.Total != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 12)
 		x.xxx_hidden_Total = *b.Total
 	}
 	if b.HasMore != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 12)
 		x.xxx_hidden_HasMore = *b.HasMore
 	}
 	x.xxx_hidden_RecentHotComments = &b.RecentHotComments
 	if b.HasMoreRecentHot != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 12)
 		x.xxx_hidden_HasMoreRecentHot = *b.HasMoreRecentHot
 	}
 	x.xxx_hidden_HotComments = &b.HotComments
 	if b.HasMoreHot != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 12)
 		x.xxx_hidden_HasMoreHot = *b.HasMoreHot
 	}
 	if b.NextCursor != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 12)
 		x.xxx_hidden_NextCursor = b.NextCursor
 	}
 	if b.NextHotCursor != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 12)
 		x.xxx_hidden_NextHotCursor = b.NextHotCursor
 	}
 	if b.NextRecentHotCursor != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 12)
 		x.xxx_hidden_NextRecentHotCursor = b.NextRecentHotCursor
+	}
+	if b.ResolvedPluginId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 12)
+		x.xxx_hidden_ResolvedPluginId = b.ResolvedPluginId
+	}
+	if b.ResolvedTrackId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 12)
+		x.xxx_hidden_ResolvedTrackId = b.ResolvedTrackId
 	}
 	return m0
 }
@@ -15943,6 +16010,8 @@ type TrackSourceOption struct {
 	xxx_hidden_Available     bool                   `protobuf:"varint,13,opt,name=available"`
 	xxx_hidden_CoverUrl      *string                `protobuf:"bytes,14,opt,name=cover_url,json=coverUrl"`
 	xxx_hidden_DurationMs    int64                  `protobuf:"varint,15,opt,name=duration_ms,json=durationMs"`
+	xxx_hidden_ArtistId      *string                `protobuf:"bytes,16,opt,name=artist_id,json=artistId"`
+	xxx_hidden_AlbumId       *string                `protobuf:"bytes,17,opt,name=album_id,json=albumId"`
 	XXX_raceDetectHookData   protoimpl.RaceDetectHookData
 	XXX_presence             [1]uint32
 	unknownFields            protoimpl.UnknownFields
@@ -16112,79 +16181,109 @@ func (x *TrackSourceOption) GetDurationMs() int64 {
 	return 0
 }
 
+func (x *TrackSourceOption) GetArtistId() string {
+	if x != nil {
+		if x.xxx_hidden_ArtistId != nil {
+			return *x.xxx_hidden_ArtistId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *TrackSourceOption) GetAlbumId() string {
+	if x != nil {
+		if x.xxx_hidden_AlbumId != nil {
+			return *x.xxx_hidden_AlbumId
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *TrackSourceOption) SetKind(v string) {
 	x.xxx_hidden_Kind = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 17)
 }
 
 func (x *TrackSourceOption) SetPluginId(v string) {
 	x.xxx_hidden_PluginId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 17)
 }
 
 func (x *TrackSourceOption) SetPluginName(v string) {
 	x.xxx_hidden_PluginName = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 17)
 }
 
 func (x *TrackSourceOption) SetExternalIdKey(v string) {
 	x.xxx_hidden_ExternalIdKey = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 17)
 }
 
 func (x *TrackSourceOption) SetExternalId(v string) {
 	x.xxx_hidden_ExternalId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 17)
 }
 
 func (x *TrackSourceOption) SetLocalItemId(v string) {
 	x.xxx_hidden_LocalItemId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 17)
 }
 
 func (x *TrackSourceOption) SetTitle(v string) {
 	x.xxx_hidden_Title = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 17)
 }
 
 func (x *TrackSourceOption) SetArtist(v string) {
 	x.xxx_hidden_Artist = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 17)
 }
 
 func (x *TrackSourceOption) SetAlbum(v string) {
 	x.xxx_hidden_Album = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 17)
 }
 
 func (x *TrackSourceOption) SetQualityLabel(v string) {
 	x.xxx_hidden_QualityLabel = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 17)
 }
 
 func (x *TrackSourceOption) SetBitrateKbps(v int32) {
 	x.xxx_hidden_BitrateKbps = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 17)
 }
 
 func (x *TrackSourceOption) SetLossless(v bool) {
 	x.xxx_hidden_Lossless = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 17)
 }
 
 func (x *TrackSourceOption) SetAvailable(v bool) {
 	x.xxx_hidden_Available = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 17)
 }
 
 func (x *TrackSourceOption) SetCoverUrl(v string) {
 	x.xxx_hidden_CoverUrl = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 17)
 }
 
 func (x *TrackSourceOption) SetDurationMs(v int64) {
 	x.xxx_hidden_DurationMs = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 15)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 17)
+}
+
+func (x *TrackSourceOption) SetArtistId(v string) {
+	x.xxx_hidden_ArtistId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 17)
+}
+
+func (x *TrackSourceOption) SetAlbumId(v string) {
+	x.xxx_hidden_AlbumId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 17)
 }
 
 func (x *TrackSourceOption) HasKind() bool {
@@ -16292,6 +16391,20 @@ func (x *TrackSourceOption) HasDurationMs() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 14)
 }
 
+func (x *TrackSourceOption) HasArtistId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 15)
+}
+
+func (x *TrackSourceOption) HasAlbumId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 16)
+}
+
 func (x *TrackSourceOption) ClearKind() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Kind = nil
@@ -16367,6 +16480,16 @@ func (x *TrackSourceOption) ClearDurationMs() {
 	x.xxx_hidden_DurationMs = 0
 }
 
+func (x *TrackSourceOption) ClearArtistId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 15)
+	x.xxx_hidden_ArtistId = nil
+}
+
+func (x *TrackSourceOption) ClearAlbumId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 16)
+	x.xxx_hidden_AlbumId = nil
+}
+
 type TrackSourceOption_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -16386,6 +16509,8 @@ type TrackSourceOption_builder struct {
 	Available     *bool
 	CoverUrl      *string
 	DurationMs    *int64
+	ArtistId      *string
+	AlbumId       *string
 }
 
 func (b0 TrackSourceOption_builder) Build() *TrackSourceOption {
@@ -16393,64 +16518,72 @@ func (b0 TrackSourceOption_builder) Build() *TrackSourceOption {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Kind != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 17)
 		x.xxx_hidden_Kind = b.Kind
 	}
 	if b.PluginId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 17)
 		x.xxx_hidden_PluginId = b.PluginId
 	}
 	if b.PluginName != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 17)
 		x.xxx_hidden_PluginName = b.PluginName
 	}
 	if b.ExternalIdKey != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 17)
 		x.xxx_hidden_ExternalIdKey = b.ExternalIdKey
 	}
 	if b.ExternalId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 17)
 		x.xxx_hidden_ExternalId = b.ExternalId
 	}
 	if b.LocalItemId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 17)
 		x.xxx_hidden_LocalItemId = b.LocalItemId
 	}
 	if b.Title != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 17)
 		x.xxx_hidden_Title = b.Title
 	}
 	if b.Artist != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 17)
 		x.xxx_hidden_Artist = b.Artist
 	}
 	if b.Album != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 17)
 		x.xxx_hidden_Album = b.Album
 	}
 	if b.QualityLabel != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 17)
 		x.xxx_hidden_QualityLabel = b.QualityLabel
 	}
 	if b.BitrateKbps != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 17)
 		x.xxx_hidden_BitrateKbps = *b.BitrateKbps
 	}
 	if b.Lossless != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 17)
 		x.xxx_hidden_Lossless = *b.Lossless
 	}
 	if b.Available != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 17)
 		x.xxx_hidden_Available = *b.Available
 	}
 	if b.CoverUrl != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 17)
 		x.xxx_hidden_CoverUrl = b.CoverUrl
 	}
 	if b.DurationMs != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 15)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 17)
 		x.xxx_hidden_DurationMs = *b.DurationMs
+	}
+	if b.ArtistId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 17)
+		x.xxx_hidden_ArtistId = b.ArtistId
+	}
+	if b.AlbumId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 17)
+		x.xxx_hidden_AlbumId = b.AlbumId
 	}
 	return m0
 }
@@ -18585,7 +18718,7 @@ const file_mavio_music_v1_music_proto_rawDesc = "" +
 	"\asection\x18\x05 \x01(\tR\asection\x12\x16\n" +
 	"\x06cursor\x18\x06 \x01(\tR\x06cursor\x12\x14\n" +
 	"\x05title\x18\a \x01(\tR\x05title\x12\x16\n" +
-	"\x06artist\x18\b \x01(\tR\x06artist\"\xfb\x03\n" +
+	"\x06artist\x18\b \x01(\tR\x06artist\"\xd5\x04\n" +
 	"\x1eGetOnlineTrackCommentsResponse\x12>\n" +
 	"\bcomments\x18\x01 \x03(\v2\".mavio.music.v1.OnlineTrackCommentR\bcomments\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\x12\x19\n" +
@@ -18599,7 +18732,9 @@ const file_mavio_music_v1_music_proto_rawDesc = "" +
 	"nextCursor\x12&\n" +
 	"\x0fnext_hot_cursor\x18\t \x01(\tR\rnextHotCursor\x123\n" +
 	"\x16next_recent_hot_cursor\x18\n" +
-	" \x01(\tR\x13nextRecentHotCursor\"\x8f\x01\n" +
+	" \x01(\tR\x13nextRecentHotCursor\x12,\n" +
+	"\x12resolved_plugin_id\x18\v \x01(\tR\x10resolvedPluginId\x12*\n" +
+	"\x11resolved_track_id\x18\f \x01(\tR\x0fresolvedTrackId\"\x8f\x01\n" +
 	"\x18SetOnlineFavoriteRequest\x12#\n" +
 	"\tplugin_id\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\bpluginId\x12\x1a\n" +
 	"\x04kind\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04kind\x12\x16\n" +
@@ -18650,7 +18785,7 @@ const file_mavio_music_v1_music_proto_rawDesc = "" +
 	"comment_id\x18\x03 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\tcommentId\x12\x12\n" +
 	"\x04like\x18\x04 \x01(\bR\x04like\"1\n" +
 	"\x19LikeOnlineCommentResponse\x12\x14\n" +
-	"\x05liked\x18\x01 \x01(\bR\x05liked\"\xd6\x03\n" +
+	"\x05liked\x18\x01 \x01(\bR\x05liked\"\x8e\x04\n" +
 	"\x11TrackSourceOption\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1b\n" +
 	"\tplugin_id\x18\x02 \x01(\tR\bpluginId\x12\x1f\n" +
@@ -18670,7 +18805,9 @@ const file_mavio_music_v1_music_proto_rawDesc = "" +
 	"\tavailable\x18\r \x01(\bR\tavailable\x12\x1b\n" +
 	"\tcover_url\x18\x0e \x01(\tR\bcoverUrl\x12\x1f\n" +
 	"\vduration_ms\x18\x0f \x01(\x03R\n" +
-	"durationMs\"\xef\x01\n" +
+	"durationMs\x12\x1b\n" +
+	"\tartist_id\x18\x10 \x01(\tR\bartistId\x12\x19\n" +
+	"\balbum_id\x18\x11 \x01(\tR\aalbumId\"\xef\x01\n" +
 	"\x17ListTrackSourcesRequest\x12\x17\n" +
 	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x12\x1b\n" +
 	"\tplugin_id\x18\x02 \x01(\tR\bpluginId\x12\x1f\n" +

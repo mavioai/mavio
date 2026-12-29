@@ -29,7 +29,7 @@ import {
 import { ImageKind, type Item, ItemKind, ItemService, SortField } from "@mavio/proto/mavio/library/v1/item_pb";
 import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
 import { SmartRuleGroupSchema, SmartRuleSchema } from "@mavio/proto/mavio/library/v1/playlist_pb";
-import { MusicLibraryScope } from "@mavio/proto/mavio/music/v1/music_pb";
+import { MusicLibraryScope, MusicLibraryService } from "@mavio/proto/mavio/music/v1/music_pb";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -702,6 +702,7 @@ function PlaylistsAndFlowsTab({
 }) {
   const playlists = usePlaylists(server);
   const flows = useFlows(server);
+  const servers = useServersStore();
   const userLib = useOnlineUserLibrary(server, "", discoverLanguage, !!server);
   const smartActions = useSmartPlaylistActions(server);
   const flowActions = useFlowActions(server);
@@ -772,7 +773,21 @@ function PlaylistsAndFlowsTab({
                     </Link>
                     <Button
                       variant="secondary"
-                      onClick={() =>
+                      onClick={async () => {
+                        try {
+                          const mixed = await servers
+                            .client(MusicLibraryService, server)
+                            .listMixedPlaylistEntries({ playlistId: p.id });
+                          const playable = mixed.entries
+                            .filter((e) => !!e.item || !!e.onlineTrack)
+                            .map((e) => ({ item: e.item, onlineTrack: e.onlineTrack }));
+                          if (playable.length > 0) {
+                            player.playMixedTracks(server, playable, 0);
+                            return;
+                          }
+                        } catch {
+                          // Fall through to Smart Playlist evaluation.
+                        }
                         smartActions.evaluate.mutate(
                           { id: p.id, limit: 100 },
                           {
@@ -780,8 +795,8 @@ function PlaylistsAndFlowsTab({
                               if (res.items.length > 0) player.playTracks(server, res.items, 0);
                             },
                           },
-                        )
-                      }
+                        );
+                      }}
                     >
                       {t("player.play")}
                     </Button>

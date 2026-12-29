@@ -18392,6 +18392,15 @@
           "nextRecentHotCursor": {
             "type": "string",
             "title": "next_recent_hot_cursor"
+          },
+          "resolvedPluginId": {
+            "type": "string",
+            "title": "resolved_plugin_id",
+            "description": "Actual platform \u0026 track ID resolved when the request used plugin_id=\"auto\"."
+          },
+          "resolvedTrackId": {
+            "type": "string",
+            "title": "resolved_track_id"
           }
         },
         "title": "GetOnlineTrackCommentsResponse",
@@ -20484,6 +20493,14 @@
             "type": "string",
             "title": "duration_ms",
             "format": "int64"
+          },
+          "artistId": {
+            "type": "string",
+            "title": "artist_id"
+          },
+          "albumId": {
+            "type": "string",
+            "title": "album_id"
           }
         },
         "title": "TrackSourceOption",

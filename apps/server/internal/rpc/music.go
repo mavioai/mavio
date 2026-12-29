@@ -17,6 +17,7 @@ import (
 	acmusic "github.com/mavioai/mavio/libs/acquire/music"
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/library"
+	"github.com/mavioai/mavio/libs/library/storage"
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1/libraryv1connect"
 	musicv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1"
@@ -397,8 +398,10 @@ func smartRulesToProto(in core.SmartRuleGroup) *libraryv1.SmartRuleGroup {
 
 // MusicLibraryService implements mavio.music.v1.MusicLibraryService.
 type MusicLibraryService struct {
-	store   core.Store
-	manager *library.MusicManager
+	store    core.Store
+	manager  *library.MusicManager
+	Wake     func([]core.MediaSource)
+	Storages *library.Storages
 }
 
 var _ musicv1connect.MusicLibraryServiceHandler = (*MusicLibraryService)(nil)
@@ -1012,12 +1015,42 @@ func (s *MusicLibraryService) PrefetchLocalTrack(ctx context.Context, req *music
 		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 	it, err := s.store.Items().Get(ctx, itemID)
-	if err != nil || !p.User.CanAccess(&it) {
+	if err != nil || !p.User.CanAccess(&it) || it.Virtual {
 		return nil, connect.NewError(connect.CodeNotFound, core.ErrNotFound.Error()).WithCause(core.ErrNotFound)
 	}
 	ms, err := s.store.MediaSources().ListForItem(ctx, it.ID)
-	warmed := err == nil && len(ms) > 0
-	return musicv1.PrefetchLocalTrackResponse_builder{Warmed: proto.Bool(warmed)}.Build(), nil
+	if err != nil || len(ms) == 0 {
+		return musicv1.PrefetchLocalTrackResponse_builder{Warmed: proto.Bool(false)}.Build(), nil
+	}
+	if s.Wake != nil {
+		s.Wake(ms)
+	}
+	src := ms[0]
+	if src.Path != "" && src.Disc == "" {
+		if !core.IsRemotePath(src.Path) {
+			go func(p string) {
+				_ = storage.PrefetchHeadTail(p, 0, 0)
+			}(src.Path)
+		} else if s.Storages != nil {
+			go func(p string) {
+				pctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+				defer cancel()
+				f, oerr := s.Storages.OpenPath(pctx, p)
+				if oerr != nil {
+					return
+				}
+				defer f.Close()
+				if pf, ok := f.(core.Prefetcher); ok {
+					var size int64 = 1 << 20
+					if info, serr := f.Stat(); serr == nil && info.Size() > 0 && info.Size() < size {
+						size = info.Size()
+					}
+					pf.Prefetch(0, size)
+				}
+			}(src.Path)
+		}
+	}
+	return musicv1.PrefetchLocalTrackResponse_builder{Warmed: proto.Bool(true)}.Build(), nil
 }
 
 // ============================================================================

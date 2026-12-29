@@ -4159,6 +4159,25 @@ public nonisolated struct Mavio_Music_V1_GetOnlineTrackCommentsResponse: Sendabl
   /// Clears the value of `nextRecentHotCursor`. Subsequent reads from it will return its default value.
   public mutating func clearNextRecentHotCursor() {self._nextRecentHotCursor = nil}
 
+  /// Actual platform & track ID resolved when the request used plugin_id="auto".
+  public var resolvedPluginID: String {
+    get {_resolvedPluginID ?? String()}
+    set {_resolvedPluginID = newValue}
+  }
+  /// Returns true if `resolvedPluginID` has been explicitly set.
+  public var hasResolvedPluginID: Bool {self._resolvedPluginID != nil}
+  /// Clears the value of `resolvedPluginID`. Subsequent reads from it will return its default value.
+  public mutating func clearResolvedPluginID() {self._resolvedPluginID = nil}
+
+  public var resolvedTrackID: String {
+    get {_resolvedTrackID ?? String()}
+    set {_resolvedTrackID = newValue}
+  }
+  /// Returns true if `resolvedTrackID` has been explicitly set.
+  public var hasResolvedTrackID: Bool {self._resolvedTrackID != nil}
+  /// Clears the value of `resolvedTrackID`. Subsequent reads from it will return its default value.
+  public mutating func clearResolvedTrackID() {self._resolvedTrackID = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -4170,6 +4189,8 @@ public nonisolated struct Mavio_Music_V1_GetOnlineTrackCommentsResponse: Sendabl
   fileprivate var _nextCursor: String? = nil
   fileprivate var _nextHotCursor: String? = nil
   fileprivate var _nextRecentHotCursor: String? = nil
+  fileprivate var _resolvedPluginID: String? = nil
+  fileprivate var _resolvedTrackID: String? = nil
 }
 
 public nonisolated struct Mavio_Music_V1_SetOnlineFavoriteRequest: Sendable {
@@ -4604,166 +4625,170 @@ public nonisolated struct Mavio_Music_V1_LikeOnlineCommentResponse: Sendable {
   fileprivate var _liked: Bool? = nil
 }
 
-public nonisolated struct Mavio_Music_V1_TrackSourceOption: Sendable {
+public nonisolated struct Mavio_Music_V1_TrackSourceOption: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
   /// "local", "cloud", or "streaming".
   public var kind: String {
-    get {_kind ?? String()}
-    set {_kind = newValue}
+    get {_storage._kind ?? String()}
+    set {_uniqueStorage()._kind = newValue}
   }
   /// Returns true if `kind` has been explicitly set.
-  public var hasKind: Bool {self._kind != nil}
+  public var hasKind: Bool {_storage._kind != nil}
   /// Clears the value of `kind`. Subsequent reads from it will return its default value.
-  public mutating func clearKind() {self._kind = nil}
+  public mutating func clearKind() {_uniqueStorage()._kind = nil}
 
   public var pluginID: String {
-    get {_pluginID ?? String()}
-    set {_pluginID = newValue}
+    get {_storage._pluginID ?? String()}
+    set {_uniqueStorage()._pluginID = newValue}
   }
   /// Returns true if `pluginID` has been explicitly set.
-  public var hasPluginID: Bool {self._pluginID != nil}
+  public var hasPluginID: Bool {_storage._pluginID != nil}
   /// Clears the value of `pluginID`. Subsequent reads from it will return its default value.
-  public mutating func clearPluginID() {self._pluginID = nil}
+  public mutating func clearPluginID() {_uniqueStorage()._pluginID = nil}
 
   public var pluginName: String {
-    get {_pluginName ?? String()}
-    set {_pluginName = newValue}
+    get {_storage._pluginName ?? String()}
+    set {_uniqueStorage()._pluginName = newValue}
   }
   /// Returns true if `pluginName` has been explicitly set.
-  public var hasPluginName: Bool {self._pluginName != nil}
+  public var hasPluginName: Bool {_storage._pluginName != nil}
   /// Clears the value of `pluginName`. Subsequent reads from it will return its default value.
-  public mutating func clearPluginName() {self._pluginName = nil}
+  public mutating func clearPluginName() {_uniqueStorage()._pluginName = nil}
 
   public var externalIDKey: String {
-    get {_externalIDKey ?? String()}
-    set {_externalIDKey = newValue}
+    get {_storage._externalIDKey ?? String()}
+    set {_uniqueStorage()._externalIDKey = newValue}
   }
   /// Returns true if `externalIDKey` has been explicitly set.
-  public var hasExternalIDKey: Bool {self._externalIDKey != nil}
+  public var hasExternalIDKey: Bool {_storage._externalIDKey != nil}
   /// Clears the value of `externalIDKey`. Subsequent reads from it will return its default value.
-  public mutating func clearExternalIDKey() {self._externalIDKey = nil}
+  public mutating func clearExternalIDKey() {_uniqueStorage()._externalIDKey = nil}
 
   public var externalID: String {
-    get {_externalID ?? String()}
-    set {_externalID = newValue}
+    get {_storage._externalID ?? String()}
+    set {_uniqueStorage()._externalID = newValue}
   }
   /// Returns true if `externalID` has been explicitly set.
-  public var hasExternalID: Bool {self._externalID != nil}
+  public var hasExternalID: Bool {_storage._externalID != nil}
   /// Clears the value of `externalID`. Subsequent reads from it will return its default value.
-  public mutating func clearExternalID() {self._externalID = nil}
+  public mutating func clearExternalID() {_uniqueStorage()._externalID = nil}
 
   public var localItemID: String {
-    get {_localItemID ?? String()}
-    set {_localItemID = newValue}
+    get {_storage._localItemID ?? String()}
+    set {_uniqueStorage()._localItemID = newValue}
   }
   /// Returns true if `localItemID` has been explicitly set.
-  public var hasLocalItemID: Bool {self._localItemID != nil}
+  public var hasLocalItemID: Bool {_storage._localItemID != nil}
   /// Clears the value of `localItemID`. Subsequent reads from it will return its default value.
-  public mutating func clearLocalItemID() {self._localItemID = nil}
+  public mutating func clearLocalItemID() {_uniqueStorage()._localItemID = nil}
 
   public var title: String {
-    get {_title ?? String()}
-    set {_title = newValue}
+    get {_storage._title ?? String()}
+    set {_uniqueStorage()._title = newValue}
   }
   /// Returns true if `title` has been explicitly set.
-  public var hasTitle: Bool {self._title != nil}
+  public var hasTitle: Bool {_storage._title != nil}
   /// Clears the value of `title`. Subsequent reads from it will return its default value.
-  public mutating func clearTitle() {self._title = nil}
+  public mutating func clearTitle() {_uniqueStorage()._title = nil}
 
   public var artist: String {
-    get {_artist ?? String()}
-    set {_artist = newValue}
+    get {_storage._artist ?? String()}
+    set {_uniqueStorage()._artist = newValue}
   }
   /// Returns true if `artist` has been explicitly set.
-  public var hasArtist: Bool {self._artist != nil}
+  public var hasArtist: Bool {_storage._artist != nil}
   /// Clears the value of `artist`. Subsequent reads from it will return its default value.
-  public mutating func clearArtist() {self._artist = nil}
+  public mutating func clearArtist() {_uniqueStorage()._artist = nil}
 
   public var album: String {
-    get {_album ?? String()}
-    set {_album = newValue}
+    get {_storage._album ?? String()}
+    set {_uniqueStorage()._album = newValue}
   }
   /// Returns true if `album` has been explicitly set.
-  public var hasAlbum: Bool {self._album != nil}
+  public var hasAlbum: Bool {_storage._album != nil}
   /// Clears the value of `album`. Subsequent reads from it will return its default value.
-  public mutating func clearAlbum() {self._album = nil}
+  public mutating func clearAlbum() {_uniqueStorage()._album = nil}
 
   public var qualityLabel: String {
-    get {_qualityLabel ?? String()}
-    set {_qualityLabel = newValue}
+    get {_storage._qualityLabel ?? String()}
+    set {_uniqueStorage()._qualityLabel = newValue}
   }
   /// Returns true if `qualityLabel` has been explicitly set.
-  public var hasQualityLabel: Bool {self._qualityLabel != nil}
+  public var hasQualityLabel: Bool {_storage._qualityLabel != nil}
   /// Clears the value of `qualityLabel`. Subsequent reads from it will return its default value.
-  public mutating func clearQualityLabel() {self._qualityLabel = nil}
+  public mutating func clearQualityLabel() {_uniqueStorage()._qualityLabel = nil}
 
   public var bitrateKbps: Int32 {
-    get {_bitrateKbps ?? 0}
-    set {_bitrateKbps = newValue}
+    get {_storage._bitrateKbps ?? 0}
+    set {_uniqueStorage()._bitrateKbps = newValue}
   }
   /// Returns true if `bitrateKbps` has been explicitly set.
-  public var hasBitrateKbps: Bool {self._bitrateKbps != nil}
+  public var hasBitrateKbps: Bool {_storage._bitrateKbps != nil}
   /// Clears the value of `bitrateKbps`. Subsequent reads from it will return its default value.
-  public mutating func clearBitrateKbps() {self._bitrateKbps = nil}
+  public mutating func clearBitrateKbps() {_uniqueStorage()._bitrateKbps = nil}
 
   public var lossless: Bool {
-    get {_lossless ?? false}
-    set {_lossless = newValue}
+    get {_storage._lossless ?? false}
+    set {_uniqueStorage()._lossless = newValue}
   }
   /// Returns true if `lossless` has been explicitly set.
-  public var hasLossless: Bool {self._lossless != nil}
+  public var hasLossless: Bool {_storage._lossless != nil}
   /// Clears the value of `lossless`. Subsequent reads from it will return its default value.
-  public mutating func clearLossless() {self._lossless = nil}
+  public mutating func clearLossless() {_uniqueStorage()._lossless = nil}
 
   public var available: Bool {
-    get {_available ?? false}
-    set {_available = newValue}
+    get {_storage._available ?? false}
+    set {_uniqueStorage()._available = newValue}
   }
   /// Returns true if `available` has been explicitly set.
-  public var hasAvailable: Bool {self._available != nil}
+  public var hasAvailable: Bool {_storage._available != nil}
   /// Clears the value of `available`. Subsequent reads from it will return its default value.
-  public mutating func clearAvailable() {self._available = nil}
+  public mutating func clearAvailable() {_uniqueStorage()._available = nil}
 
   public var coverURL: String {
-    get {_coverURL ?? String()}
-    set {_coverURL = newValue}
+    get {_storage._coverURL ?? String()}
+    set {_uniqueStorage()._coverURL = newValue}
   }
   /// Returns true if `coverURL` has been explicitly set.
-  public var hasCoverURL: Bool {self._coverURL != nil}
+  public var hasCoverURL: Bool {_storage._coverURL != nil}
   /// Clears the value of `coverURL`. Subsequent reads from it will return its default value.
-  public mutating func clearCoverURL() {self._coverURL = nil}
+  public mutating func clearCoverURL() {_uniqueStorage()._coverURL = nil}
 
   public var durationMs: Int64 {
-    get {_durationMs ?? 0}
-    set {_durationMs = newValue}
+    get {_storage._durationMs ?? 0}
+    set {_uniqueStorage()._durationMs = newValue}
   }
   /// Returns true if `durationMs` has been explicitly set.
-  public var hasDurationMs: Bool {self._durationMs != nil}
+  public var hasDurationMs: Bool {_storage._durationMs != nil}
   /// Clears the value of `durationMs`. Subsequent reads from it will return its default value.
-  public mutating func clearDurationMs() {self._durationMs = nil}
+  public mutating func clearDurationMs() {_uniqueStorage()._durationMs = nil}
+
+  public var artistID: String {
+    get {_storage._artistID ?? String()}
+    set {_uniqueStorage()._artistID = newValue}
+  }
+  /// Returns true if `artistID` has been explicitly set.
+  public var hasArtistID: Bool {_storage._artistID != nil}
+  /// Clears the value of `artistID`. Subsequent reads from it will return its default value.
+  public mutating func clearArtistID() {_uniqueStorage()._artistID = nil}
+
+  public var albumID: String {
+    get {_storage._albumID ?? String()}
+    set {_uniqueStorage()._albumID = newValue}
+  }
+  /// Returns true if `albumID` has been explicitly set.
+  public var hasAlbumID: Bool {_storage._albumID != nil}
+  /// Clears the value of `albumID`. Subsequent reads from it will return its default value.
+  public mutating func clearAlbumID() {_uniqueStorage()._albumID = nil}
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
-  fileprivate var _kind: String? = nil
-  fileprivate var _pluginID: String? = nil
-  fileprivate var _pluginName: String? = nil
-  fileprivate var _externalIDKey: String? = nil
-  fileprivate var _externalID: String? = nil
-  fileprivate var _localItemID: String? = nil
-  fileprivate var _title: String? = nil
-  fileprivate var _artist: String? = nil
-  fileprivate var _album: String? = nil
-  fileprivate var _qualityLabel: String? = nil
-  fileprivate var _bitrateKbps: Int32? = nil
-  fileprivate var _lossless: Bool? = nil
-  fileprivate var _available: Bool? = nil
-  fileprivate var _coverURL: String? = nil
-  fileprivate var _durationMs: Int64? = nil
+  fileprivate var _storage = _StorageClass.defaultInstance
 }
 
 public nonisolated struct Mavio_Music_V1_ListTrackSourcesRequest: Sendable {
@@ -9710,7 +9735,7 @@ nonisolated extension Mavio_Music_V1_GetOnlineTrackCommentsRequest: SwiftProtobu
 
 nonisolated extension Mavio_Music_V1_GetOnlineTrackCommentsResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".GetOnlineTrackCommentsResponse"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}comments\0\u{1}total\0\u{3}has_more\0\u{3}recent_hot_comments\0\u{3}has_more_recent_hot\0\u{3}hot_comments\0\u{3}has_more_hot\0\u{3}next_cursor\0\u{3}next_hot_cursor\0\u{3}next_recent_hot_cursor\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}comments\0\u{1}total\0\u{3}has_more\0\u{3}recent_hot_comments\0\u{3}has_more_recent_hot\0\u{3}hot_comments\0\u{3}has_more_hot\0\u{3}next_cursor\0\u{3}next_hot_cursor\0\u{3}next_recent_hot_cursor\0\u{3}resolved_plugin_id\0\u{3}resolved_track_id\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -9728,6 +9753,8 @@ nonisolated extension Mavio_Music_V1_GetOnlineTrackCommentsResponse: SwiftProtob
       case 8: try { try decoder.decodeSingularStringField(value: &self._nextCursor) }()
       case 9: try { try decoder.decodeSingularStringField(value: &self._nextHotCursor) }()
       case 10: try { try decoder.decodeSingularStringField(value: &self._nextRecentHotCursor) }()
+      case 11: try { try decoder.decodeSingularStringField(value: &self._resolvedPluginID) }()
+      case 12: try { try decoder.decodeSingularStringField(value: &self._resolvedTrackID) }()
       default: break
       }
     }
@@ -9768,6 +9795,12 @@ nonisolated extension Mavio_Music_V1_GetOnlineTrackCommentsResponse: SwiftProtob
     try { if let v = self._nextRecentHotCursor {
       try visitor.visitSingularStringField(value: v, fieldNumber: 10)
     } }()
+    try { if let v = self._resolvedPluginID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 11)
+    } }()
+    try { if let v = self._resolvedTrackID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 12)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -9782,6 +9815,8 @@ nonisolated extension Mavio_Music_V1_GetOnlineTrackCommentsResponse: SwiftProtob
     if lhs._nextCursor != rhs._nextCursor {return false}
     if lhs._nextHotCursor != rhs._nextHotCursor {return false}
     if lhs._nextRecentHotCursor != rhs._nextRecentHotCursor {return false}
+    if lhs._resolvedPluginID != rhs._resolvedPluginID {return false}
+    if lhs._resolvedTrackID != rhs._resolvedTrackID {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -10318,103 +10353,181 @@ nonisolated extension Mavio_Music_V1_LikeOnlineCommentResponse: SwiftProtobuf.Me
 
 nonisolated extension Mavio_Music_V1_TrackSourceOption: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".TrackSourceOption"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}kind\0\u{3}plugin_id\0\u{3}plugin_name\0\u{3}external_id_key\0\u{3}external_id\0\u{3}local_item_id\0\u{1}title\0\u{1}artist\0\u{1}album\0\u{3}quality_label\0\u{3}bitrate_kbps\0\u{1}lossless\0\u{1}available\0\u{3}cover_url\0\u{3}duration_ms\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}kind\0\u{3}plugin_id\0\u{3}plugin_name\0\u{3}external_id_key\0\u{3}external_id\0\u{3}local_item_id\0\u{1}title\0\u{1}artist\0\u{1}album\0\u{3}quality_label\0\u{3}bitrate_kbps\0\u{1}lossless\0\u{1}available\0\u{3}cover_url\0\u{3}duration_ms\0\u{3}artist_id\0\u{3}album_id\0")
+
+  fileprivate class _StorageClass {
+    var _kind: String? = nil
+    var _pluginID: String? = nil
+    var _pluginName: String? = nil
+    var _externalIDKey: String? = nil
+    var _externalID: String? = nil
+    var _localItemID: String? = nil
+    var _title: String? = nil
+    var _artist: String? = nil
+    var _album: String? = nil
+    var _qualityLabel: String? = nil
+    var _bitrateKbps: Int32? = nil
+    var _lossless: Bool? = nil
+    var _available: Bool? = nil
+    var _coverURL: String? = nil
+    var _durationMs: Int64? = nil
+    var _artistID: String? = nil
+    var _albumID: String? = nil
+
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _kind = source._kind
+      _pluginID = source._pluginID
+      _pluginName = source._pluginName
+      _externalIDKey = source._externalIDKey
+      _externalID = source._externalID
+      _localItemID = source._localItemID
+      _title = source._title
+      _artist = source._artist
+      _album = source._album
+      _qualityLabel = source._qualityLabel
+      _bitrateKbps = source._bitrateKbps
+      _lossless = source._lossless
+      _available = source._available
+      _coverURL = source._coverURL
+      _durationMs = source._durationMs
+      _artistID = source._artistID
+      _albumID = source._albumID
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
-    while let fieldNumber = try decoder.nextFieldNumber() {
-      // The use of inline closures is to circumvent an issue where the compiler
-      // allocates stack space for every case branch when no optimizations are
-      // enabled. https://github.com/apple/swift-protobuf/issues/1034
-      switch fieldNumber {
-      case 1: try { try decoder.decodeSingularStringField(value: &self._kind) }()
-      case 2: try { try decoder.decodeSingularStringField(value: &self._pluginID) }()
-      case 3: try { try decoder.decodeSingularStringField(value: &self._pluginName) }()
-      case 4: try { try decoder.decodeSingularStringField(value: &self._externalIDKey) }()
-      case 5: try { try decoder.decodeSingularStringField(value: &self._externalID) }()
-      case 6: try { try decoder.decodeSingularStringField(value: &self._localItemID) }()
-      case 7: try { try decoder.decodeSingularStringField(value: &self._title) }()
-      case 8: try { try decoder.decodeSingularStringField(value: &self._artist) }()
-      case 9: try { try decoder.decodeSingularStringField(value: &self._album) }()
-      case 10: try { try decoder.decodeSingularStringField(value: &self._qualityLabel) }()
-      case 11: try { try decoder.decodeSingularInt32Field(value: &self._bitrateKbps) }()
-      case 12: try { try decoder.decodeSingularBoolField(value: &self._lossless) }()
-      case 13: try { try decoder.decodeSingularBoolField(value: &self._available) }()
-      case 14: try { try decoder.decodeSingularStringField(value: &self._coverURL) }()
-      case 15: try { try decoder.decodeSingularInt64Field(value: &self._durationMs) }()
-      default: break
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeSingularStringField(value: &_storage._kind) }()
+        case 2: try { try decoder.decodeSingularStringField(value: &_storage._pluginID) }()
+        case 3: try { try decoder.decodeSingularStringField(value: &_storage._pluginName) }()
+        case 4: try { try decoder.decodeSingularStringField(value: &_storage._externalIDKey) }()
+        case 5: try { try decoder.decodeSingularStringField(value: &_storage._externalID) }()
+        case 6: try { try decoder.decodeSingularStringField(value: &_storage._localItemID) }()
+        case 7: try { try decoder.decodeSingularStringField(value: &_storage._title) }()
+        case 8: try { try decoder.decodeSingularStringField(value: &_storage._artist) }()
+        case 9: try { try decoder.decodeSingularStringField(value: &_storage._album) }()
+        case 10: try { try decoder.decodeSingularStringField(value: &_storage._qualityLabel) }()
+        case 11: try { try decoder.decodeSingularInt32Field(value: &_storage._bitrateKbps) }()
+        case 12: try { try decoder.decodeSingularBoolField(value: &_storage._lossless) }()
+        case 13: try { try decoder.decodeSingularBoolField(value: &_storage._available) }()
+        case 14: try { try decoder.decodeSingularStringField(value: &_storage._coverURL) }()
+        case 15: try { try decoder.decodeSingularInt64Field(value: &_storage._durationMs) }()
+        case 16: try { try decoder.decodeSingularStringField(value: &_storage._artistID) }()
+        case 17: try { try decoder.decodeSingularStringField(value: &_storage._albumID) }()
+        default: break
+        }
       }
     }
   }
 
   public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
-    // The use of inline closures is to circumvent an issue where the compiler
-    // allocates stack space for every if/case branch local when no optimizations
-    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
-    // https://github.com/apple/swift-protobuf/issues/1182
-    try { if let v = self._kind {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
-    } }()
-    try { if let v = self._pluginID {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
-    } }()
-    try { if let v = self._pluginName {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
-    } }()
-    try { if let v = self._externalIDKey {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
-    } }()
-    try { if let v = self._externalID {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 5)
-    } }()
-    try { if let v = self._localItemID {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 6)
-    } }()
-    try { if let v = self._title {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 7)
-    } }()
-    try { if let v = self._artist {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 8)
-    } }()
-    try { if let v = self._album {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 9)
-    } }()
-    try { if let v = self._qualityLabel {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 10)
-    } }()
-    try { if let v = self._bitrateKbps {
-      try visitor.visitSingularInt32Field(value: v, fieldNumber: 11)
-    } }()
-    try { if let v = self._lossless {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 12)
-    } }()
-    try { if let v = self._available {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 13)
-    } }()
-    try { if let v = self._coverURL {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 14)
-    } }()
-    try { if let v = self._durationMs {
-      try visitor.visitSingularInt64Field(value: v, fieldNumber: 15)
-    } }()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      try { if let v = _storage._kind {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+      } }()
+      try { if let v = _storage._pluginID {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+      } }()
+      try { if let v = _storage._pluginName {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+      } }()
+      try { if let v = _storage._externalIDKey {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+      } }()
+      try { if let v = _storage._externalID {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 5)
+      } }()
+      try { if let v = _storage._localItemID {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 6)
+      } }()
+      try { if let v = _storage._title {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 7)
+      } }()
+      try { if let v = _storage._artist {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 8)
+      } }()
+      try { if let v = _storage._album {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 9)
+      } }()
+      try { if let v = _storage._qualityLabel {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 10)
+      } }()
+      try { if let v = _storage._bitrateKbps {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 11)
+      } }()
+      try { if let v = _storage._lossless {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 12)
+      } }()
+      try { if let v = _storage._available {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 13)
+      } }()
+      try { if let v = _storage._coverURL {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 14)
+      } }()
+      try { if let v = _storage._durationMs {
+        try visitor.visitSingularInt64Field(value: v, fieldNumber: 15)
+      } }()
+      try { if let v = _storage._artistID {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 16)
+      } }()
+      try { if let v = _storage._albumID {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 17)
+      } }()
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Mavio_Music_V1_TrackSourceOption, rhs: Mavio_Music_V1_TrackSourceOption) -> Bool {
-    if lhs._kind != rhs._kind {return false}
-    if lhs._pluginID != rhs._pluginID {return false}
-    if lhs._pluginName != rhs._pluginName {return false}
-    if lhs._externalIDKey != rhs._externalIDKey {return false}
-    if lhs._externalID != rhs._externalID {return false}
-    if lhs._localItemID != rhs._localItemID {return false}
-    if lhs._title != rhs._title {return false}
-    if lhs._artist != rhs._artist {return false}
-    if lhs._album != rhs._album {return false}
-    if lhs._qualityLabel != rhs._qualityLabel {return false}
-    if lhs._bitrateKbps != rhs._bitrateKbps {return false}
-    if lhs._lossless != rhs._lossless {return false}
-    if lhs._available != rhs._available {return false}
-    if lhs._coverURL != rhs._coverURL {return false}
-    if lhs._durationMs != rhs._durationMs {return false}
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._kind != rhs_storage._kind {return false}
+        if _storage._pluginID != rhs_storage._pluginID {return false}
+        if _storage._pluginName != rhs_storage._pluginName {return false}
+        if _storage._externalIDKey != rhs_storage._externalIDKey {return false}
+        if _storage._externalID != rhs_storage._externalID {return false}
+        if _storage._localItemID != rhs_storage._localItemID {return false}
+        if _storage._title != rhs_storage._title {return false}
+        if _storage._artist != rhs_storage._artist {return false}
+        if _storage._album != rhs_storage._album {return false}
+        if _storage._qualityLabel != rhs_storage._qualityLabel {return false}
+        if _storage._bitrateKbps != rhs_storage._bitrateKbps {return false}
+        if _storage._lossless != rhs_storage._lossless {return false}
+        if _storage._available != rhs_storage._available {return false}
+        if _storage._coverURL != rhs_storage._coverURL {return false}
+        if _storage._durationMs != rhs_storage._durationMs {return false}
+        if _storage._artistID != rhs_storage._artistID {return false}
+        if _storage._albumID != rhs_storage._albumID {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

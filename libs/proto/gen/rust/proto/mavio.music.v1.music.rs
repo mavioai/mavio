@@ -17724,6 +17724,12 @@ pub struct GetOnlineTrackCommentsResponse {
     pub next_hot_cursor: ::core::option::Option<::buffa::alloc::string::String>,
     /// Field 10: `next_recent_hot_cursor`
     pub next_recent_hot_cursor: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Actual platform & track ID resolved when the request used plugin_id="auto".
+    ///
+    /// Field 11: `resolved_plugin_id`
+    pub resolved_plugin_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 12: `resolved_track_id`
+    pub resolved_track_id: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -17740,6 +17746,8 @@ impl ::core::fmt::Debug for GetOnlineTrackCommentsResponse {
             .field("next_cursor", &self.next_cursor)
             .field("next_hot_cursor", &self.next_hot_cursor)
             .field("next_recent_hot_cursor", &self.next_recent_hot_cursor)
+            .field("resolved_plugin_id", &self.resolved_plugin_id)
+            .field("resolved_track_id", &self.resolved_track_id)
             .finish()
     }
 }
@@ -17809,6 +17817,26 @@ impl GetOnlineTrackCommentsResponse {
         self.next_recent_hot_cursor = Some(value.into());
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::resolved_plugin_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_resolved_plugin_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.resolved_plugin_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::resolved_track_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_resolved_track_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.resolved_track_id = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(GetOnlineTrackCommentsResponse);
 impl ::buffa::MessageName for GetOnlineTrackCommentsResponse {
@@ -17875,6 +17903,12 @@ impl ::buffa::Message for GetOnlineTrackCommentsResponse {
         if let Some(ref v) = self.next_recent_hot_cursor {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.resolved_plugin_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.resolved_track_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -17929,6 +17963,12 @@ impl ::buffa::Message for GetOnlineTrackCommentsResponse {
         }
         if let Some(ref v) = self.next_recent_hot_cursor {
             ::buffa::types::put_string_field(10u32, v, buf);
+        }
+        if let Some(ref v) = self.resolved_plugin_id {
+            ::buffa::types::put_string_field(11u32, v, buf);
+        }
+        if let Some(ref v) = self.resolved_track_id {
+            ::buffa::types::put_string_field(12u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -18051,6 +18091,30 @@ impl ::buffa::Message for GetOnlineTrackCommentsResponse {
                     buf,
                 )?;
             }
+            11u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .resolved_plugin_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            12u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .resolved_track_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -18069,6 +18133,8 @@ impl ::buffa::Message for GetOnlineTrackCommentsResponse {
         self.next_cursor = ::core::option::Option::None;
         self.next_hot_cursor = ::core::option::Option::None;
         self.next_recent_hot_cursor = ::core::option::Option::None;
+        self.resolved_plugin_id = ::core::option::Option::None;
+        self.resolved_track_id = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -20156,6 +20222,10 @@ pub struct TrackSourceOption {
     pub cover_url: ::core::option::Option<::buffa::alloc::string::String>,
     /// Field 15: `duration_ms`
     pub duration_ms: ::core::option::Option<i64>,
+    /// Field 16: `artist_id`
+    pub artist_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 17: `album_id`
+    pub album_id: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -20177,6 +20247,8 @@ impl ::core::fmt::Debug for TrackSourceOption {
             .field("available", &self.available)
             .field("cover_url", &self.cover_url)
             .field("duration_ms", &self.duration_ms)
+            .field("artist_id", &self.artist_id)
+            .field("album_id", &self.album_id)
             .finish()
     }
 }
@@ -20326,6 +20398,26 @@ impl TrackSourceOption {
         self.duration_ms = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::artist_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_artist_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.artist_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::album_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_album_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.album_id = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(TrackSourceOption);
 impl ::buffa::MessageName for TrackSourceOption {
@@ -20392,6 +20484,12 @@ impl ::buffa::Message for TrackSourceOption {
         if let Some(v) = self.duration_ms {
             size += 1u64 + ::buffa::types::int64_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.artist_id {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.album_id {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -20446,6 +20544,12 @@ impl ::buffa::Message for TrackSourceOption {
         }
         if let Some(v) = self.duration_ms {
             ::buffa::types::put_int64_field(15u32, v, buf);
+        }
+        if let Some(ref v) = self.artist_id {
+            ::buffa::types::put_string_field(16u32, v, buf);
+        }
+        if let Some(ref v) = self.album_id {
+            ::buffa::types::put_string_field(17u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -20620,6 +20724,30 @@ impl ::buffa::Message for TrackSourceOption {
                     ::buffa::types::decode_int64(buf)?,
                 );
             }
+            16u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .artist_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            17u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .album_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -20643,6 +20771,8 @@ impl ::buffa::Message for TrackSourceOption {
         self.available = ::core::option::Option::None;
         self.cover_url = ::core::option::Option::None;
         self.duration_ms = ::core::option::Option::None;
+        self.artist_id = ::core::option::Option::None;
+        self.album_id = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

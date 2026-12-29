@@ -27963,6 +27963,12 @@ pub struct GetOnlineTrackCommentsResponseView<'a> {
     pub next_hot_cursor: ::core::option::Option<&'a str>,
     /// Field 10: `next_recent_hot_cursor`
     pub next_recent_hot_cursor: ::core::option::Option<&'a str>,
+    /// Actual platform & track ID resolved when the request used plugin_id="auto".
+    ///
+    /// Field 11: `resolved_plugin_id`
+    pub resolved_plugin_id: ::core::option::Option<&'a str>,
+    /// Field 12: `resolved_track_id`
+    pub resolved_track_id: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for GetOnlineTrackCommentsResponseView<'a> {
@@ -28045,6 +28051,20 @@ impl<'a> ::buffa::MessageView<'a> for GetOnlineTrackCommentsResponseView<'a> {
                 view.next_recent_hot_cursor = Some(
                     ::buffa::types::borrow_str(&mut cur)?,
                 );
+            }
+            11u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.resolved_plugin_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            12u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.resolved_track_id = Some(::buffa::types::borrow_str(&mut cur)?);
             }
             1u32 => {
                 ::buffa::encoding::check_wire_type(
@@ -28156,6 +28176,8 @@ impl<'a> ::buffa::MessageView<'a> for GetOnlineTrackCommentsResponseView<'a> {
             next_cursor: self.next_cursor.map(|s| s.to_string()),
             next_hot_cursor: self.next_hot_cursor.map(|s| s.to_string()),
             next_recent_hot_cursor: self.next_recent_hot_cursor.map(|s| s.to_string()),
+            resolved_plugin_id: self.resolved_plugin_id.map(|s| s.to_string()),
+            resolved_track_id: self.resolved_track_id.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -28210,6 +28232,12 @@ impl<'a> ::buffa::ViewEncode<'a> for GetOnlineTrackCommentsResponseView<'a> {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         if let Some(ref v) = self.next_recent_hot_cursor {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.resolved_plugin_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.resolved_track_id {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -28267,6 +28295,12 @@ impl<'a> ::buffa::ViewEncode<'a> for GetOnlineTrackCommentsResponseView<'a> {
         }
         if let Some(ref v) = self.next_recent_hot_cursor {
             ::buffa::types::put_string_field(10u32, v, buf);
+        }
+        if let Some(ref v) = self.resolved_plugin_id {
+            ::buffa::types::put_string_field(11u32, v, buf);
+        }
+        if let Some(ref v) = self.resolved_track_id {
+            ::buffa::types::put_string_field(12u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -28427,6 +28461,18 @@ impl GetOnlineTrackCommentsResponseOwnedView {
     #[must_use]
     pub fn next_recent_hot_cursor(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().next_recent_hot_cursor
+    }
+    /// Actual platform & track ID resolved when the request used plugin_id="auto".
+    ///
+    /// Field 11: `resolved_plugin_id`
+    #[must_use]
+    pub fn resolved_plugin_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().resolved_plugin_id
+    }
+    /// Field 12: `resolved_track_id`
+    #[must_use]
+    pub fn resolved_track_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().resolved_track_id
     }
 }
 impl ::core::convert::From<
@@ -32014,6 +32060,10 @@ pub struct TrackSourceOptionView<'a> {
     pub cover_url: ::core::option::Option<&'a str>,
     /// Field 15: `duration_ms`
     pub duration_ms: ::core::option::Option<i64>,
+    /// Field 16: `artist_id`
+    pub artist_id: ::core::option::Option<&'a str>,
+    /// Field 17: `album_id`
+    pub album_id: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for TrackSourceOptionView<'a> {
@@ -32151,6 +32201,20 @@ impl<'a> ::buffa::MessageView<'a> for TrackSourceOptionView<'a> {
                 )?;
                 view.duration_ms = Some(::buffa::types::decode_int64(&mut cur)?);
             }
+            16u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.artist_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            17u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.album_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -32188,6 +32252,8 @@ impl<'a> ::buffa::MessageView<'a> for TrackSourceOptionView<'a> {
             available: self.available,
             cover_url: self.cover_url.map(|s| s.to_string()),
             duration_ms: self.duration_ms,
+            artist_id: self.artist_id.map(|s| s.to_string()),
+            album_id: self.album_id.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -32244,6 +32310,12 @@ impl<'a> ::buffa::ViewEncode<'a> for TrackSourceOptionView<'a> {
         if let Some(v) = self.duration_ms {
             size += 1u64 + ::buffa::types::int64_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.artist_id {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.album_id {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -32299,6 +32371,12 @@ impl<'a> ::buffa::ViewEncode<'a> for TrackSourceOptionView<'a> {
         }
         if let Some(v) = self.duration_ms {
             ::buffa::types::put_int64_field(15u32, v, buf);
+        }
+        if let Some(ref v) = self.artist_id {
+            ::buffa::types::put_string_field(16u32, v, buf);
+        }
+        if let Some(ref v) = self.album_id {
+            ::buffa::types::put_string_field(17u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -32471,6 +32549,16 @@ impl TrackSourceOptionOwnedView {
     #[must_use]
     pub fn duration_ms(&self) -> ::core::option::Option<i64> {
         self.0.reborrow().duration_ms
+    }
+    /// Field 16: `artist_id`
+    #[must_use]
+    pub fn artist_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().artist_id
+    }
+    /// Field 17: `album_id`
+    #[must_use]
+    pub fn album_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().album_id
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<TrackSourceOptionView<'static>>>

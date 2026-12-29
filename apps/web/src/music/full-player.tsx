@@ -224,8 +224,17 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
       album: meta?.track.album || current?.albumName || "",
       durationMs,
     },
-    sourcesOpen && !!current,
+    menuOpen && sourcesOpen && !!current,
   );
+
+  // Close the sources sub-panel when the menu closes or the active track changes
+  // so ListTrackSources never fires automatically in the background.
+  useEffect(() => {
+    if (!menuOpen) setSourcesOpen(false);
+  }, [menuOpen]);
+  useEffect(() => {
+    setSourcesOpen(false);
+  }, [current?.id]);
 
   const tabs: { id: NowPlayingPane; label: string; count?: number }[] = [
     { id: "lyrics", label: t("music.lyrics") },

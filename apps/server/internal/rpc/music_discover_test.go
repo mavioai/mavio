@@ -6,6 +6,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -23,6 +25,7 @@ import (
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1/musicv1connect"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1/pluginv1connect"
+	"github.com/mavioai/mavio/libs/store"
 )
 
 type stubMusicDiscovery struct {
@@ -1106,5 +1109,194 @@ func TestResolveLyricsWaitsForBilingualOverFastEnglish(t *testing.T) {
 	}
 	if len(line.GetCues()) == 0 {
 		t.Fatalf("expected word-timed cues from QQ Music QRC")
+	}
+}
+
+type archiveStubPlatform struct {
+	pluginv1connect.UnimplementedMusicPlatformServiceHandler
+	streamURL   string
+	commentText string
+}
+
+func (p *archiveStubPlatform) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabilitiesRequest) (*pluginv1.GetMusicCapabilitiesResponse, error) {
+	return pluginv1.GetMusicCapabilitiesResponse_builder{
+		Capabilities: pluginv1.MusicPlatformCapabilities_builder{
+			Comments: proto.Bool(true),
+		}.Build(),
+	}.Build(), nil
+}
+
+func (p *archiveStubPlatform) SearchMusicPlatform(_ context.Context, _ *pluginv1.SearchMusicPlatformRequest) (*pluginv1.SearchMusicPlatformResponse, error) {
+	return pluginv1.SearchMusicPlatformResponse_builder{
+		Tracks: []*pluginv1.MusicTrack{
+			pluginv1.MusicTrack_builder{
+				Id:         proto.String("qq-song-1"),
+				Title:      proto.String("Qing Tian"),
+				Artists:    []*pluginv1.MusicArtistRef{pluginv1.MusicArtistRef_builder{Id: proto.String("art-1"), Name: proto.String("Jay Chou")}.Build()},
+				DurationMs: proto.Int64(269000),
+			}.Build(),
+		},
+	}.Build(), nil
+}
+
+func (p *archiveStubPlatform) GetMusicStream(context.Context, *pluginv1.GetMusicStreamRequest) (*pluginv1.GetMusicStreamResponse, error) {
+	return pluginv1.GetMusicStreamResponse_builder{
+		Url:        proto.String(p.streamURL),
+		SourceName: proto.String("QQ Music"),
+		Quality:    proto.String("lossless"),
+	}.Build(), nil
+}
+
+func (p *archiveStubPlatform) GetMusicTrackComments(context.Context, *pluginv1.GetMusicTrackCommentsRequest) (*pluginv1.GetMusicTrackCommentsResponse, error) {
+	return pluginv1.GetMusicTrackCommentsResponse_builder{
+		Comments: []*pluginv1.MusicComment{
+			pluginv1.MusicComment_builder{
+				Id:     proto.String("c1"),
+				Author: proto.String("Listener"),
+				Text:   proto.String(p.commentText),
+			}.Build(),
+		},
+		Total:   proto.Int32(10),
+		HasMore: proto.Bool(true),
+	}.Build(), nil
+}
+
+func TestArchiveOnlineMusicSkipsVirtualMatchAndRunsWorker(t *testing.T) {
+	ctx := t.Context()
+	db, err := store.Open(ctx, "sqlite:"+filepath.Join(t.TempDir(), "mavio.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	musicDir := t.TempDir()
+	lib := core.Library{
+		ID:    core.NewID(),
+		Name:  "Music",
+		Kind:  core.LibraryMusic,
+		Paths: []string{filepath.ToSlash(musicDir)},
+	}
+	if err := db.Libraries().Create(ctx, &lib); err != nil {
+		t.Fatalf("create library: %v", err)
+	}
+	user := core.User{ID: core.NewID(), Name: "tester", Kind: core.UserAdmin}
+	if err := db.Users().Create(ctx, &user); err != nil {
+		t.Fatalf("create user: %v", err)
+	}
+	actx := auth.WithPrincipal(ctx, auth.Principal{User: user})
+
+	audioBytes := bytes.Repeat([]byte("fLaC"), 2048)
+	cdn := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "audio/flac")
+		_, _ = w.Write(audioBytes)
+	}))
+	defer cdn.Close()
+
+	plat := &archiveStubPlatform{streamURL: cdn.URL + "/track.flac", commentText: "Classic!"}
+	notified := atomic.Bool{}
+	svc := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
+		return []rpc.MusicDiscoverPlugin{{
+			ID:       "dev.mavio.music-qq",
+			Name:     "QQ Music",
+			Platform: plat,
+		}}
+	}, db)
+	svc.SetJobNotifier(func() { notified.Store(true) })
+	t.Cleanup(svc.Close)
+
+	track := musicv1.OnlineMusicTrack_builder{
+		PluginId:      proto.String("dev.mavio.music-qq"),
+		PluginName:    proto.String("QQ Music"),
+		ExternalIdKey: proto.String("qq_songmid"),
+		ExternalId:    proto.String("qq-song-1"),
+		Title:         proto.String("Qing Tian"),
+		Artist:        proto.String("Jay Chou"),
+		Album:         proto.String("Ye Hui Mei"),
+		DurationMs:    proto.Int64(269000),
+	}.Build()
+
+	archResp, err := svc.ArchiveOnlineMusic(actx, musicv1.ArchiveOnlineMusicRequest_builder{
+		Kind:   proto.String("track"),
+		Tracks: []*musicv1.OnlineMusicTrack{track},
+	}.Build())
+	if err != nil {
+		t.Fatalf("ArchiveOnlineMusic: %v", err)
+	}
+	if got, want := archResp.GetQueuedCount(), int32(1); got != want {
+		t.Fatalf("queued = %d, want %d", got, want)
+	}
+	if !notified.Load() {
+		t.Fatalf("expected job notifier to be invoked")
+	}
+
+	// Before the worker runs, the virtual placeholder must NOT be matched as a playable local track.
+	preRes, err := svc.ResolveOnlineTrack(actx, musicv1.ResolveOnlineTrackRequest_builder{
+		PluginId:       proto.String("dev.mavio.music-qq"),
+		ExternalIdKey:  proto.String("qq_songmid"),
+		ExternalId:     proto.String("qq-song-1"),
+		Title:          proto.String("Qing Tian"),
+		Artist:         proto.String("Jay Chou"),
+		SourcePriority: proto.String("local_first"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("ResolveOnlineTrack before archive: %v", err)
+	}
+	if preRes.GetLocalItemId() != "" {
+		t.Fatalf("virtual item matched as local before archival: got %q, want empty", preRes.GetLocalItemId())
+	}
+	if preRes.GetStreamPath() == "" {
+		t.Fatalf("expected streaming fallback while archive is still virtual")
+	}
+
+	// Lease and run the music.archive job.
+	job, err := db.Jobs().Lease(ctx, "test-worker", []string{rpc.JobMusicArchive}, time.Minute)
+	if err != nil {
+		t.Fatalf("lease archive job: %v", err)
+	}
+	if err := svc.RunArchiveJob(ctx, job); err != nil {
+		t.Fatalf("RunArchiveJob: %v", err)
+	}
+
+	// After archival completes, local_first resolves to the real archived local item!
+	postRes, err := svc.ResolveOnlineTrack(actx, musicv1.ResolveOnlineTrackRequest_builder{
+		PluginId:       proto.String("dev.mavio.music-qq"),
+		ExternalIdKey:  proto.String("qq_songmid"),
+		ExternalId:     proto.String("qq-song-1"),
+		Title:          proto.String("Qing Tian"),
+		Artist:         proto.String("Jay Chou"),
+		SourcePriority: proto.String("local_first"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("ResolveOnlineTrack after archive: %v", err)
+	}
+	if postRes.GetLocalItemId() == "" {
+		t.Fatalf("expected archived item to match as local after RunArchiveJob")
+	}
+	itemID, err := core.ParseID(postRes.GetLocalItemId())
+	if err != nil {
+		t.Fatalf("parse local item ID: %v", err)
+	}
+	ms, err := db.MediaSources().ListForItem(ctx, itemID)
+	if err != nil || len(ms) != 1 {
+		t.Fatalf("media sources = %v (err=%v), want 1", ms, err)
+	}
+	if _, err := os.Stat(filepath.FromSlash(ms[0].Path)); err != nil {
+		t.Fatalf("archived audio file missing at %q: %v", ms[0].Path, err)
+	}
+
+	// Verify auto comment enrichment returns resolved_plugin_id & resolved_track_id for pagination.
+	cResp, err := svc.GetOnlineTrackComments(actx, musicv1.GetOnlineTrackCommentsRequest_builder{
+		PluginId: proto.String("auto"),
+		TrackId:  proto.String(itemID.String()),
+		Title:    proto.String("Qing Tian"),
+		Artist:   proto.String("Jay Chou"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("GetOnlineTrackComments(auto): %v", err)
+	}
+	if got, want := cResp.GetResolvedPluginId(), "dev.mavio.music-qq"; got != want {
+		t.Fatalf("resolved_plugin_id = %q, want %q", got, want)
+	}
+	if got, want := cResp.GetResolvedTrackId(), "qq-song-1"; got != want {
+		t.Fatalf("resolved_track_id = %q, want %q", got, want)
 	}
 }

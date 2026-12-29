@@ -137,6 +137,10 @@ export function MusicCommentsPane({
   }, []);
 
   const currentTrackKey = `${pluginId}:${trackId}`;
+  // For local/cloud tracks loaded via pluginId="auto", paginate against the actual
+  // platform & track ID returned by the server on the initial fetch.
+  const effectivePluginId = initialData?.resolvedPluginId || pluginId;
+  const effectiveTrackId = initialData?.resolvedTrackId || trackId;
 
   // Reset all paginated section states whenever the track changes.
   useEffect(() => {
@@ -203,8 +207,8 @@ export function MusicCommentsPane({
         setLoadingRecentHot(true);
         try {
           const resp = await servers.client(MusicDiscoverService, server).getOnlineTrackComments({
-            pluginId,
-            trackId,
+            pluginId: effectivePluginId,
+            trackId: effectiveTrackId,
             section: "recent_hot",
             offset: recentHotPage * 15,
             limit: 15,
@@ -228,8 +232,8 @@ export function MusicCommentsPane({
         setLoadingHot(true);
         try {
           const resp = await servers.client(MusicDiscoverService, server).getOnlineTrackComments({
-            pluginId,
-            trackId,
+            pluginId: effectivePluginId,
+            trackId: effectiveTrackId,
             section: "hot",
             offset: hotPage * 15,
             limit: 15,
@@ -252,8 +256,8 @@ export function MusicCommentsPane({
       setLoadingLatest(true);
       try {
         const resp = await servers.client(MusicDiscoverService, server).getOnlineTrackComments({
-          pluginId,
-          trackId,
+          pluginId: effectivePluginId,
+          trackId: effectiveTrackId,
           section: "latest",
           offset: latestPage * 20,
           limit: 20,
@@ -272,6 +276,8 @@ export function MusicCommentsPane({
     },
     [
       currentTrackKey,
+      effectivePluginId,
+      effectiveTrackId,
       hasMoreHot,
       hasMoreLatest,
       hasMoreRecentHot,
@@ -282,12 +288,10 @@ export function MusicCommentsPane({
       loadingHot,
       loadingLatest,
       loadingRecentHot,
-      pluginId,
       recentHotCursor,
       recentHotPage,
       server,
       servers,
-      trackId,
     ],
   );
 

@@ -996,6 +996,9 @@ message GetOnlineTrackCommentsResponse {
   string next_cursor = 8;
   string next_hot_cursor = 9;
   string next_recent_hot_cursor = 10;
+  // Actual platform & track ID resolved when the request used plugin_id="auto".
+  string resolved_plugin_id = 11;
+  string resolved_track_id = 12;
 }
 
 message SetOnlineFavoriteRequest {
@@ -1089,6 +1092,8 @@ message TrackSourceOption {
   bool available = 13;
   string cover_url = 14;
   int64 duration_ms = 15;
+  string artist_id = 16;
+  string album_id = 17;
 }
 
 message ListTrackSourcesRequest {

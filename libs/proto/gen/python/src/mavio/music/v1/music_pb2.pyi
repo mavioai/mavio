@@ -1070,7 +1070,7 @@ class GetOnlineTrackCommentsRequest(_message.Message):
     def __init__(self, plugin_id: _Optional[str] = ..., track_id: _Optional[str] = ..., offset: _Optional[int] = ..., limit: _Optional[int] = ..., section: _Optional[str] = ..., cursor: _Optional[str] = ..., title: _Optional[str] = ..., artist: _Optional[str] = ...) -> None: ...
 
 class GetOnlineTrackCommentsResponse(_message.Message):
-    __slots__ = ("comments", "total", "has_more", "recent_hot_comments", "has_more_recent_hot", "hot_comments", "has_more_hot", "next_cursor", "next_hot_cursor", "next_recent_hot_cursor")
+    __slots__ = ("comments", "total", "has_more", "recent_hot_comments", "has_more_recent_hot", "hot_comments", "has_more_hot", "next_cursor", "next_hot_cursor", "next_recent_hot_cursor", "resolved_plugin_id", "resolved_track_id")
     COMMENTS_FIELD_NUMBER: _ClassVar[int]
     TOTAL_FIELD_NUMBER: _ClassVar[int]
     HAS_MORE_FIELD_NUMBER: _ClassVar[int]
@@ -1081,6 +1081,8 @@ class GetOnlineTrackCommentsResponse(_message.Message):
     NEXT_CURSOR_FIELD_NUMBER: _ClassVar[int]
     NEXT_HOT_CURSOR_FIELD_NUMBER: _ClassVar[int]
     NEXT_RECENT_HOT_CURSOR_FIELD_NUMBER: _ClassVar[int]
+    RESOLVED_PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    RESOLVED_TRACK_ID_FIELD_NUMBER: _ClassVar[int]
     comments: _containers.RepeatedCompositeFieldContainer[OnlineTrackComment]
     total: int
     has_more: bool
@@ -1091,7 +1093,9 @@ class GetOnlineTrackCommentsResponse(_message.Message):
     next_cursor: str
     next_hot_cursor: str
     next_recent_hot_cursor: str
-    def __init__(self, comments: _Optional[_Iterable[_Union[OnlineTrackComment, _Mapping]]] = ..., total: _Optional[int] = ..., has_more: _Optional[bool] = ..., recent_hot_comments: _Optional[_Iterable[_Union[OnlineTrackComment, _Mapping]]] = ..., has_more_recent_hot: _Optional[bool] = ..., hot_comments: _Optional[_Iterable[_Union[OnlineTrackComment, _Mapping]]] = ..., has_more_hot: _Optional[bool] = ..., next_cursor: _Optional[str] = ..., next_hot_cursor: _Optional[str] = ..., next_recent_hot_cursor: _Optional[str] = ...) -> None: ...
+    resolved_plugin_id: str
+    resolved_track_id: str
+    def __init__(self, comments: _Optional[_Iterable[_Union[OnlineTrackComment, _Mapping]]] = ..., total: _Optional[int] = ..., has_more: _Optional[bool] = ..., recent_hot_comments: _Optional[_Iterable[_Union[OnlineTrackComment, _Mapping]]] = ..., has_more_recent_hot: _Optional[bool] = ..., hot_comments: _Optional[_Iterable[_Union[OnlineTrackComment, _Mapping]]] = ..., has_more_hot: _Optional[bool] = ..., next_cursor: _Optional[str] = ..., next_hot_cursor: _Optional[str] = ..., next_recent_hot_cursor: _Optional[str] = ..., resolved_plugin_id: _Optional[str] = ..., resolved_track_id: _Optional[str] = ...) -> None: ...
 
 class SetOnlineFavoriteRequest(_message.Message):
     __slots__ = ("plugin_id", "kind", "id", "favorite")
@@ -1217,7 +1221,7 @@ class LikeOnlineCommentResponse(_message.Message):
     def __init__(self, liked: _Optional[bool] = ...) -> None: ...
 
 class TrackSourceOption(_message.Message):
-    __slots__ = ("kind", "plugin_id", "plugin_name", "external_id_key", "external_id", "local_item_id", "title", "artist", "album", "quality_label", "bitrate_kbps", "lossless", "available", "cover_url", "duration_ms")
+    __slots__ = ("kind", "plugin_id", "plugin_name", "external_id_key", "external_id", "local_item_id", "title", "artist", "album", "quality_label", "bitrate_kbps", "lossless", "available", "cover_url", "duration_ms", "artist_id", "album_id")
     KIND_FIELD_NUMBER: _ClassVar[int]
     PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
     PLUGIN_NAME_FIELD_NUMBER: _ClassVar[int]
@@ -1233,6 +1237,8 @@ class TrackSourceOption(_message.Message):
     AVAILABLE_FIELD_NUMBER: _ClassVar[int]
     COVER_URL_FIELD_NUMBER: _ClassVar[int]
     DURATION_MS_FIELD_NUMBER: _ClassVar[int]
+    ARTIST_ID_FIELD_NUMBER: _ClassVar[int]
+    ALBUM_ID_FIELD_NUMBER: _ClassVar[int]
     kind: str
     plugin_id: str
     plugin_name: str
@@ -1248,7 +1254,9 @@ class TrackSourceOption(_message.Message):
     available: bool
     cover_url: str
     duration_ms: int
-    def __init__(self, kind: _Optional[str] = ..., plugin_id: _Optional[str] = ..., plugin_name: _Optional[str] = ..., external_id_key: _Optional[str] = ..., external_id: _Optional[str] = ..., local_item_id: _Optional[str] = ..., title: _Optional[str] = ..., artist: _Optional[str] = ..., album: _Optional[str] = ..., quality_label: _Optional[str] = ..., bitrate_kbps: _Optional[int] = ..., lossless: _Optional[bool] = ..., available: _Optional[bool] = ..., cover_url: _Optional[str] = ..., duration_ms: _Optional[int] = ...) -> None: ...
+    artist_id: str
+    album_id: str
+    def __init__(self, kind: _Optional[str] = ..., plugin_id: _Optional[str] = ..., plugin_name: _Optional[str] = ..., external_id_key: _Optional[str] = ..., external_id: _Optional[str] = ..., local_item_id: _Optional[str] = ..., title: _Optional[str] = ..., artist: _Optional[str] = ..., album: _Optional[str] = ..., quality_label: _Optional[str] = ..., bitrate_kbps: _Optional[int] = ..., lossless: _Optional[bool] = ..., available: _Optional[bool] = ..., cover_url: _Optional[str] = ..., duration_ms: _Optional[int] = ..., artist_id: _Optional[str] = ..., album_id: _Optional[str] = ...) -> None: ...
 
 class ListTrackSourcesRequest(_message.Message):
     __slots__ = ("item_id", "plugin_id", "external_id", "title", "artist", "album", "duration_ms", "quality")

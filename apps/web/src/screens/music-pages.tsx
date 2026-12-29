@@ -28,6 +28,7 @@ import {
   useSearchOnlineMusicRich,
   useServersStore,
   useSetOnlineFavorite,
+  useUserData,
 } from "@mavio/client-ts";
 import { ImageKind, type Item, ItemKind, ItemService, SortField } from "@mavio/proto/mavio/library/v1/item_pb";
 import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
@@ -51,6 +52,7 @@ import { input } from "../controls/styles.ts";
 import { discoverLanguage, t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { isOnlineTrackId, onlineTrackId, useMusicPlayer } from "../music/music-context.tsx";
+import { prefs, usePrefs } from "../prefs.ts";
 import { Artwork, Button, ItemCard, Loading, Shelf, StatusView } from "../ui.tsx";
 
 /** Returns the active music server and its local Music library IDs. */
@@ -1119,6 +1121,7 @@ export function MusicAlbumScreen() {
   const { pluginId, albumId } = useParams({ strict: false }) as { pluginId: string; albumId: string };
   const { server, pending } = useActiveMusicServer();
   const player = useMusicPlayer();
+  const musicPrefs = usePrefs().music;
   const platforms = useMusicPlatformMap(server);
   const q = useOnlineAlbum(server, pluginId, albumId, discoverLanguage, !!server);
   const fav = useSetOnlineFavorite(server);
@@ -1252,6 +1255,7 @@ export function MusicArtistScreen() {
   const { pluginId, artistId } = useParams({ strict: false }) as { pluginId: string; artistId: string };
   const { server, pending } = useActiveMusicServer();
   const player = useMusicPlayer();
+  const musicPrefs = usePrefs().music;
   const platforms = useMusicPlatformMap(server);
   const q = useOnlineArtist(server, pluginId, artistId, discoverLanguage, !!server);
   const fav = useSetOnlineFavorite(server);
@@ -1365,6 +1369,7 @@ export function MusicPlaylistScreen() {
   const navigate = useNavigate();
   const { server, pending } = useActiveMusicServer();
   const player = useMusicPlayer();
+  const musicPrefs = usePrefs().music;
   const platforms = useMusicPlatformMap(server);
   const q = useOnlinePlaylist(server, pluginId, playlistId, discoverLanguage, !!server);
   const userLib = useOnlineUserLibrary(server, pluginId, discoverLanguage, !!server);
@@ -1846,6 +1851,7 @@ export function MusicTrackTable({
   removableFromPlaylist?: { pluginId: string; playlistId: string };
 }) {
   const player = useMusicPlayer();
+  const musicPrefs = usePrefs().music;
   const platforms = useMusicPlatformMap(server);
   const fav = useSetOnlineFavorite(server);
   const manage = useManageOnlinePlaylist(server);
@@ -1886,6 +1892,9 @@ export function MusicTrackTable({
           const hasWritablePlatform = !!plat?.supportsManagePlaylists && writablePlaylistsFor(tr.pluginId).length > 0;
           const canAddToPlaylist = mavioPlaylists.length > 0 || hasWritablePlatform;
           const isUnavailable = tr.unavailable && !tr.localItemId;
+          // When cross-platform rescue is enabled, unavailable rows stay clickable so
+          // ResolveOnlineTrack can rescue them from sibling platforms on click.
+          const isBlocked = isUnavailable && !musicPrefs.crossPlatformRescue;
           const archivedMsg = archivedKeys[trackItemId];
 
           return (
@@ -1893,7 +1902,7 @@ export function MusicTrackTable({
               key={`${tr.pluginId}:${tr.externalIdKey}:${tr.externalId}:${i}`}
               className={`group flex items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-fill/65 ${
                 isActive ? "bg-fill-selected/70" : ""
-              } ${isUnavailable ? "opacity-55" : ""}`}
+              } ${isBlocked ? "opacity-55" : isUnavailable ? "opacity-80" : ""}`}
             >
               {numbered && (
                 <span className="w-6 shrink-0 text-right type-footnote font-semibold text-text-tertiary tabular-nums">
@@ -1902,7 +1911,7 @@ export function MusicTrackTable({
               )}
               <button
                 type="button"
-                disabled={isUnavailable}
+                disabled={isBlocked}
                 onClick={() => {
                   if (playableIdx >= 0) player.playOnlineTracks(server, playableTracks, playableIdx);
                   else player.playOnlineTracks(server, [tr], 0);
@@ -1911,7 +1920,7 @@ export function MusicTrackTable({
                 aria-label={t("player.play")}
               >
                 <Artwork src={sizedMusicCover(tr.coverUrl, 100)} alt={tr.title} icon="music" className="size-11 rounded-lg" />
-                {!isUnavailable && (
+                {!isBlocked && (
                   <span
                     className={`absolute inset-0 flex items-center justify-center bg-black/45 text-white transition-opacity ${
                       isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
@@ -1926,7 +1935,7 @@ export function MusicTrackTable({
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    disabled={isUnavailable}
+                    disabled={isBlocked}
                     onClick={() => {
                       if (playableIdx >= 0) player.playOnlineTracks(server, playableTracks, playableIdx);
                       else player.playOnlineTracks(server, [tr], 0);
@@ -2033,6 +2042,11 @@ export function MusicTrackTable({
                     fav.mutate(
                       { pluginId: tr.pluginId, kind: "track", id: tr.externalId, favorite: next },
                       {
+                        onSuccess: () => {
+                          if (next && prefs().music.autoArchiveLiked && !tr.localItemId) {
+                            archiveMut.mutate({ kind: "track", tracks: [tr], title: tr.title, artist: tr.artist });
+                          }
+                        },
                         onError: (err) => {
                           setLikedMap((m) => ({ ...m, [trackItemId]: !next }));
                           if (isUnauthenticated(err)) player.promptPlatformSignIn(server, tr.pluginId);
@@ -2088,7 +2102,7 @@ export function MusicTrackTable({
 
               <button
                 type="button"
-                disabled={isUnavailable}
+                disabled={isBlocked}
                 onClick={() => player.enqueueOnline(server, [tr])}
                 aria-label={t("music.queue")}
                 title={t("music.queue")}
@@ -2208,9 +2222,12 @@ export function LocalMusicTrackList({
   numbered?: boolean;
 }) {
   const player = useMusicPlayer();
+  const qc = useQueryClient();
+  const userDataMut = useUserData(server);
   const mavioPlaylistsQuery = usePlaylists(server);
   const mixedActions = useMixedPlaylistActions(server);
   const [pickerItem, setPickerItem] = useState<Item | null>(null);
+  const [favOverrides, setFavOverrides] = useState<Record<string, boolean>>({});
   const mavioPlaylists = mavioPlaylistsQuery.data ?? [];
 
   return (
@@ -2218,6 +2235,7 @@ export function LocalMusicTrackList({
       <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/80 bg-surface">
         {tracks.map((tr, i) => {
           const isActive = player.current?.id === tr.id;
+          const isFav = favOverrides[tr.id] ?? !!tr.userData?.favorite;
           const img = artwork(server, tr, ImageKind.PRIMARY, 96);
           const artistText = (tr.artists.length ? tr.artists : tr.albumArtists).join(", ");
           return (
@@ -2277,6 +2295,31 @@ export function LocalMusicTrackList({
                   {formatTrackTime(durationMs(tr.runtime))}
                 </span>
               )}
+              <button
+                type="button"
+                aria-label={isFav ? t("music.unlike") : t("music.like")}
+                title={isFav ? t("music.unlike") : t("music.like")}
+                onClick={() => {
+                  const next = !isFav;
+                  setFavOverrides((m) => ({ ...m, [tr.id]: next }));
+                  userDataMut.mutate(
+                    { itemId: tr.id, favorite: next },
+                    {
+                      onSuccess: () => {
+                        void qc.invalidateQueries({ queryKey: ["server", server.id, "music-liked-local"] });
+                      },
+                      onError: () => {
+                        setFavOverrides((m) => ({ ...m, [tr.id]: !next }));
+                      },
+                    },
+                  );
+                }}
+                className={`flex size-8 shrink-0 items-center justify-center rounded-full transition hover:bg-fill ${
+                  isFav ? "text-danger" : "text-text-tertiary opacity-60 hover:opacity-100"
+                }`}
+              >
+                <Icon name="favorite" fill={isFav} size={15} />
+              </button>
               <button
                 type="button"
                 onClick={() => void player.startSongRadio(server, tr)}
@@ -2382,9 +2425,8 @@ export function MavioMixedPlaylistScreen() {
     return sizedMusicCover(first.onlineTrack?.coverUrl, 400);
   })();
 
-  const mixedPlayable = entries
-    .filter((e) => !!e.item || !!e.onlineTrack)
-    .map((e) => ({ item: e.item, onlineTrack: e.onlineTrack }));
+  const validEntries = entries.filter((e) => !!e.item || !!e.onlineTrack);
+  const mixedPlayable = validEntries.map((e) => ({ item: e.item, onlineTrack: e.onlineTrack }));
 
   return (
     <div className="flex flex-col gap-8 px-margin pt-6 pb-32 [main:has([data-back-row])_&]:pt-0">
@@ -2468,13 +2510,13 @@ export function MavioMixedPlaylistScreen() {
         </div>
       </div>
 
-      {entries.length === 0 ? (
+      {validEntries.length === 0 ? (
         <div className="rounded-2xl border border-border/60 bg-surface p-10 text-center type-callout text-text-secondary">
           {t("music.mixedPlaylistHint")}
         </div>
       ) : (
         <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/80 bg-surface">
-          {entries.map((entry, idx) => {
+          {validEntries.map((entry, idx) => {
             const local = entry.item;
             const online = entry.onlineTrack;
             const title = local?.name || online?.title || "";
