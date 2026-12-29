@@ -1557,6 +1557,9 @@ func (s *MusicStatsService) RetryUnscrobbled(ctx context.Context) int {
 		hasShared := false
 		seen := map[core.ID]bool{}
 		for _, c := range creds {
+			if c.Status != core.PluginAccountConnected && c.Status != core.PluginAccountExpiring {
+				continue
+			}
 			if c.Scope == core.SharedAccountScope {
 				hasShared = true
 				break

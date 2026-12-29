@@ -465,7 +465,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
             const delta = pos - cur.lastPosMs;
             if (delta > 0 && delta < 5_000) {
               cur.listenedMs += delta;
-            } else if (st.repeat === RepeatMode.ONE && cur.lastPosMs - pos > 5_000) {
+            } else if (st.repeat === RepeatMode.ONE && cur.lastPosMs - pos > 5_000 && pos < 5_000) {
               // Native HTMLAudioElement.loop=true wraps to 0:00 without firing
               // ended; flush the completed loop iteration and reset the counter.
               const effDur = cur.durationMs > 0 ? cur.durationMs : dur;
