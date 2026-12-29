@@ -9880,6 +9880,15 @@ public enum MavioStrings {
     /// Badge shown in Now Playing when streaming lossless FLAC/WAV audio.
     public static var musicLosslessBadge: String { NSLocalizedString("music.losslessBadge", bundle: .module, comment: "") }
 
+    /// Playback mode that plays the queue in order and loops back to the start.
+    public static var musicPlayModeOrder: String { NSLocalizedString("music.playModeOrder", bundle: .module, comment: "") }
+
+    /// Playback mode that repeats the current track.
+    public static var musicPlayModeOne: String { NSLocalizedString("music.playModeOne", bundle: .module, comment: "") }
+
+    /// Playback mode that plays tracks in random order.
+    public static var musicPlayModeShuffle: String { NSLocalizedString("music.playModeShuffle", bundle: .module, comment: "") }
+
     /// The string the server names by key, of the keyed namespaces (activityTitle, taskName, taskDescription,
     /// jobKind), with its arguments by name; nil when there is no such string or an argument is missing.
     public static func keyed(_ key: String, _ args: [String: String]) -> String? {

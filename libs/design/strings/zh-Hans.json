@@ -3636,5 +3636,8 @@
   "music.fogBackdrop": "流光雾境",
   "music.buffering": "正在缓冲…",
   "music.notPlaying": "未在播放",
-  "music.losslessBadge": "无损"
+  "music.losslessBadge": "无损",
+  "music.playModeOrder": "顺序播放",
+  "music.playModeOne": "单曲循环",
+  "music.playModeShuffle": "随机播放"
 }

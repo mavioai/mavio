@@ -3,7 +3,6 @@
 // left sidebar), crisp Apple-style transport icons, comet scrubber, and clean
 // Lyrics / Playlist (right drawer) / Volume controls.
 import { formatTrackTime } from "@mavio/client-ts";
-import { RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
 import { Link, useLocation } from "@tanstack/react-router";
 import { useLayoutEffect, useRef, useState } from "react";
 
@@ -147,8 +146,7 @@ export function MiniPlayer() {
     activeStation,
     resolving,
     playing,
-    shuffle,
-    repeat,
+    playMode,
     volume,
     muted,
     viewMode,
@@ -162,8 +160,7 @@ export function MiniPlayer() {
     next,
     prev,
     seek,
-    toggleShuffle,
-    cycleRepeat,
+    cyclePlayMode,
     setVolume,
     toggleMute,
     setViewMode,
@@ -187,6 +184,12 @@ export function MiniPlayer() {
   // Matching mygo-music ui_player.go line 592: bottom bar comet smoke uses the app accent color.
   const accent = "var(--mavio-color-accent)";
   const queueOpen = drawerTab === "queue";
+  const playModeLabel =
+    playMode === "one"
+      ? t("music.playModeOne")
+      : playMode === "shuffle"
+        ? t("music.playModeShuffle")
+        : t("music.playModeOrder");
 
   // Confine the player bar strictly to the content column beside the sidebar.
   const compact = width === "compact";
@@ -324,18 +327,25 @@ export function MiniPlayer() {
             )}
           </div>
 
-          {/* Center: Crisp Apple/MyGo Music 5-button Transport over Comet Scrubber */}
+          {/* Center: 5-button Transport — Unified Play Mode (left), Prev / Play / Next, Volume Popover (right) */}
           <div className="flex w-[440px] max-w-[46vw] min-w-[240px] shrink flex-col items-stretch">
             <div className="flex items-center justify-center gap-3.5">
               <button
                 type="button"
-                onClick={toggleShuffle}
-                aria-label={t("music.shuffleAll")}
+                onClick={cyclePlayMode}
+                aria-label={playModeLabel}
+                title={playModeLabel}
                 className={`flex size-7 items-center justify-center rounded-full transition-colors active:scale-95 ${
-                  shuffle ? "text-accent-text" : "text-text-tertiary hover:text-on-background"
+                  playMode !== "order"
+                    ? "text-accent-text"
+                    : "text-text-secondary hover:text-on-background"
                 }`}
               >
-                <MusicShuffleIcon size={14} />
+                {playMode === "shuffle" ? (
+                  <MusicShuffleIcon size={14} />
+                ) : (
+                  <MusicRepeatIcon size={14} one={playMode === "one"} />
+                )}
               </button>
               <button
                 type="button"
@@ -361,16 +371,14 @@ export function MiniPlayer() {
               >
                 <MusicNextIcon size={18} />
               </button>
-              <button
-                type="button"
-                onClick={cycleRepeat}
-                aria-label="Repeat"
-                className={`flex size-7 items-center justify-center rounded-full transition-colors active:scale-95 ${
-                  repeat !== RepeatMode.OFF ? "text-accent-text" : "text-text-tertiary hover:text-on-background"
-                }`}
-              >
-                <MusicRepeatIcon size={14} one={repeat === RepeatMode.ONE} />
-              </button>
+              <VolumePopoverButton
+                volume={volume}
+                muted={muted}
+                onVolumeChange={setVolume}
+                onToggleMute={toggleMute}
+                iconSize={15}
+                className="size-7 active:scale-95"
+              />
             </div>
 
             <MiniPlayerProgress
@@ -383,8 +391,8 @@ export function MiniPlayer() {
             />
           </div>
 
-          {/* Right: Clean 3-button cluster matching MyGo Music — Lyrics, Playlist drawer, Volume */}
-          <div className="flex min-w-[116px] flex-1 basis-0 items-center justify-end gap-1.5">
+          {/* Right: Clean 2-button cluster — Lyrics & Playlist drawer */}
+          <div className="flex min-w-[84px] flex-1 basis-0 items-center justify-end gap-1.5">
             <button
               type="button"
               onClick={() => openNowPlaying("lyrics")}
@@ -409,14 +417,6 @@ export function MiniPlayer() {
             >
               <MusicQueueIcon size={17} />
             </button>
-
-            <VolumePopoverButton
-              volume={volume}
-              muted={muted}
-              onVolumeChange={setVolume}
-              onToggleMute={toggleMute}
-              className="hover:bg-[var(--music-glass-pill)]"
-            />
           </div>
         </div>
       </div>

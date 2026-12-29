@@ -3281,6 +3281,9 @@ var catalog = map[string]map[string]Message{
 		"music.buffering":                                        {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "Buffering…"}}}},
 		"music.notPlaying":                                       {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "Not Playing"}}}},
 		"music.losslessBadge":                                    {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "LOSSLESS"}}}},
+		"music.playModeOrder":                                    {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "Sequential Loop"}}}},
+		"music.playModeOne":                                      {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "Repeat One"}}}},
+		"music.playModeShuffle":                                  {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "Shuffle"}}}},
 	},
 	"zh-Hans": {
 		"nav.home":                                          {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "首页"}}}},
@@ -6548,5 +6551,8 @@ var catalog = map[string]map[string]Message{
 		"music.buffering":                                        {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "正在缓冲…"}}}},
 		"music.notPlaying":                                       {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "未在播放"}}}},
 		"music.losslessBadge":                                    {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "无损"}}}},
+		"music.playModeOrder":                                    {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "顺序播放"}}}},
+		"music.playModeOne":                                      {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "单曲循环"}}}},
+		"music.playModeShuffle":                                  {Plural: "", Forms: map[plural.Form][]Part{plural.Other: []Part{{Text: "随机播放"}}}},
 	},
 }

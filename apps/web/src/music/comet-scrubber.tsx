@@ -601,20 +601,25 @@ function SpeakerGlyph({ level, size = 17 }: { level: number; size?: number }) {
 
 /**
  * Native AppKit-style Volume button & vertical popover (mygo-music ui_player.go):
- * - Wheel / trackpad scrolling directly over the speaker adjusts volume smoothly without opening.
- * - Clicking opens a refined 52px popover with percentage readout and custom 4px track + 20px tactile knob.
+ * - Clicking the speaker button strictly toggles showing/hiding the volume popover.
+ * - The popover shows a live percentage readout, custom 4px track + 20px tactile knob,
+ *   wheel scrolling support, and a mute toggle button inside.
  */
 export function VolumePopoverButton({
   volume,
   muted,
   onVolumeChange,
   onToggleMute,
+  tone = "theme",
+  iconSize = 17,
   className = "",
 }: {
   volume: number;
   muted: boolean;
   onVolumeChange: (v: number) => void;
   onToggleMute: () => void;
+  tone?: "theme" | "dark";
+  iconSize?: number;
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -622,6 +627,7 @@ export function VolumePopoverButton({
   const wrapRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const effectiveVol = muted ? 0 : volume;
+  const isDark = tone === "dark";
 
   useEffect(() => {
     if (!open) return;
@@ -657,26 +663,42 @@ export function VolumePopoverButton({
   };
 
   return (
-    <div ref={wrapRef} className="relative" onWheel={handleWheel}>
+    <div ref={wrapRef} className="relative">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        onDoubleClick={onToggleMute}
         aria-label={t("player.volume")}
         aria-expanded={open}
         title={`${t("player.volume")} ${Math.round(effectiveVol * 100)}%`}
-        className={`flex size-8 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-fill hover:text-on-background ${className}`}
+        className={`flex items-center justify-center rounded-full transition-colors ${
+          isDark
+            ? open
+              ? "text-white"
+              : "text-white/65 hover:text-white"
+            : open
+              ? "text-on-background"
+              : "text-text-secondary hover:text-on-background"
+        } ${className}`}
       >
-        <SpeakerGlyph level={effectiveVol} size={17} />
+        <SpeakerGlyph level={effectiveVol} size={iconSize} />
       </button>
 
       {open && (
         <div
           role="dialog"
           aria-label={t("player.volume")}
-          className="music-liquid-glass absolute bottom-full left-1/2 z-50 mb-3 flex w-[52px] -translate-x-1/2 flex-col items-center gap-2 rounded-2xl py-3"
+          onWheel={handleWheel}
+          className={`absolute bottom-full left-1/2 z-50 mb-3 flex w-[52px] -translate-x-1/2 flex-col items-center gap-2 rounded-2xl py-3 ${
+            isDark
+              ? "border border-white/14 bg-[#1c1c20]/94 text-white shadow-2xl backdrop-blur-2xl"
+              : "music-liquid-glass"
+          }`}
         >
-          <span className="relative z-10 text-[11px] font-medium text-text-secondary tabular-nums">
+          <span
+            className={`relative z-10 text-[11px] font-medium tabular-nums ${
+              isDark ? "text-white/75" : "text-text-secondary"
+            }`}
+          >
             {Math.round(effectiveVol * 100)}%
           </span>
 
@@ -712,7 +734,11 @@ export function VolumePopoverButton({
             }}
             className="relative z-10 flex h-[124px] w-7 cursor-pointer items-center justify-center select-none touch-none"
           >
-            <div className="relative h-[104px] w-1 overflow-hidden rounded-full bg-on-background/14">
+            <div
+              className={`relative h-[104px] w-1 overflow-hidden rounded-full ${
+                isDark ? "bg-white/18" : "bg-on-background/14"
+              }`}
+            >
               <div
                 className="absolute inset-x-0 bottom-0 rounded-full bg-accent"
                 style={{ height: `${effectiveVol * 100}%` }}
@@ -731,100 +757,16 @@ export function VolumePopoverButton({
             type="button"
             onClick={onToggleMute}
             aria-label={t("player.mute")}
-            className="relative z-10 flex size-6 items-center justify-center rounded-full text-text-tertiary transition-colors hover:bg-fill hover:text-on-background"
+            className={`relative z-10 flex size-6 items-center justify-center rounded-full transition-colors ${
+              isDark
+                ? "text-white/65 hover:bg-white/12 hover:text-white"
+                : "text-text-tertiary hover:bg-fill hover:text-on-background"
+            }`}
           >
             <SpeakerGlyph level={effectiveVol} size={13} />
           </button>
         </div>
       )}
-    </div>
-  );
-}
-
-/**
- * Slim horizontal volume slider for Now Playing (mygo-music volumeSlider):
- * thickens smoothly 4px -> 5px on hover/drag and supports wheel scrolling.
- */
-export function SlimVolumeSlider({
-  volume,
-  muted,
-  onVolumeChange,
-  onToggleMute,
-  width = 180,
-}: {
-  volume: number;
-  muted: boolean;
-  onVolumeChange: (v: number) => void;
-  onToggleMute: () => void;
-  width?: number;
-}) {
-  const [hovered, setHovered] = useState(false);
-  const [dragging, setDragging] = useState(false);
-  const barRef = useRef<HTMLDivElement>(null);
-  const effectiveVol = muted ? 0 : volume;
-  const hot = hovered || dragging;
-
-  const applyClientX = (clientX: number) => {
-    const el = barRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    onVolumeChange(Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width))));
-  };
-
-  const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    const d = wheelVolumeDelta(e);
-    if (d !== 0) onVolumeChange(Math.max(0, Math.min(1, effectiveVol + d)));
-  };
-
-  return (
-    <div className="flex items-center justify-center gap-2" onWheel={handleWheel}>
-      <button
-        type="button"
-        onClick={onToggleMute}
-        aria-label={t("player.mute")}
-        className="flex size-8 items-center justify-center rounded-full text-white/70 transition-colors hover:text-white"
-      >
-        <SpeakerGlyph level={effectiveVol} size={16} />
-      </button>
-      <div
-        ref={barRef}
-        role="slider"
-        tabIndex={0}
-        aria-label={t("player.volume")}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(effectiveVol * 100)}
-        style={{ width }}
-        onPointerEnter={() => setHovered(true)}
-        onPointerLeave={() => setHovered(false)}
-        onPointerDown={(e) => {
-          if (e.button !== 0) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          setDragging(true);
-          applyClientX(e.clientX);
-        }}
-        onPointerMove={(e) => {
-          if (dragging) applyClientX(e.clientX);
-        }}
-        onPointerUp={() => setDragging(false)}
-        onPointerCancel={() => setDragging(false)}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowRight") onVolumeChange(Math.min(1, effectiveVol + 0.05));
-          else if (e.key === "ArrowLeft") onVolumeChange(Math.max(0, effectiveVol - 0.05));
-        }}
-        className="relative flex h-5 cursor-pointer items-center select-none touch-none"
-      >
-        <div
-          className="relative w-full overflow-hidden rounded-full bg-white/18 transition-[height] duration-150"
-          style={{ height: hot ? 5 : 4 }}
-        >
-          <div
-            className="h-full rounded-full bg-white/75 transition-colors"
-            style={{ width: `${Math.max(hot ? 3 : 2, effectiveVol * 100)}%` }}
-          />
-        </div>
-      </div>
     </div>
   );
 }

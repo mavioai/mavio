@@ -6096,4 +6096,10 @@
     <string name="music_not_playing">Not Playing</string>
     <!-- Badge shown in Now Playing when streaming lossless FLAC/WAV audio. -->
     <string name="music_lossless_badge">LOSSLESS</string>
+    <!-- Playback mode that plays the queue in order and loops back to the start. -->
+    <string name="music_play_mode_order">Sequential Loop</string>
+    <!-- Playback mode that repeats the current track. -->
+    <string name="music_play_mode_one">Repeat One</string>
+    <!-- Playback mode that plays tracks in random order. -->
+    <string name="music_play_mode_shuffle">Shuffle</string>
 </resources>

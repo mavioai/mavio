@@ -20,7 +20,6 @@ import {
   useOnlineTrackComments,
 } from "@mavio/client-ts";
 import type { LyricLine } from "@mavio/proto/mavio/library/v1/item_pb";
-import { RepeatMode } from "@mavio/proto/mavio/playback/v1/playback_pb";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -29,7 +28,7 @@ import { Icon } from "../icon.tsx";
 import { type CoverStyle, setMusicPrefs, type StageStyle, usePrefs } from "../prefs.ts";
 import { Artwork } from "../ui.tsx";
 import { AmbientBackdrop, luminousAccent, mixRgb, rgbCss, useCoverTint } from "./ambient-backdrop.tsx";
-import { CometScrubber, SlimVolumeSlider } from "./comet-scrubber.tsx";
+import { CometScrubber, VolumePopoverButton } from "./comet-scrubber.tsx";
 import { MusicCommentsPane } from "./comments-pane.tsx";
 import { CoverWallPane } from "./cover-wall.tsx";
 import { isOnlineTrackId, type NowPlayingPane, useMusicClock, useMusicPlayer } from "./music-context.tsx";
@@ -65,8 +64,7 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
     activeStation,
     resolving,
     playing,
-    shuffle,
-    repeat,
+    playMode,
     volume,
     muted,
     nowPlayingPane,
@@ -80,8 +78,7 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
     next,
     prev,
     seek,
-    toggleShuffle,
-    cycleRepeat,
+    cyclePlayMode,
     setVolume,
     toggleMute,
     jumpTo,
@@ -476,12 +473,29 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
               <div className="flex items-center gap-4">
                 <button
                   type="button"
-                  onClick={toggleShuffle}
-                  aria-label={t("music.shuffleAll")}
-                  className="flex size-8 items-center justify-center rounded-full transition-opacity hover:opacity-100"
-                  style={{ color: shuffle ? rgbCss(accent) : "rgba(255,255,255,0.45)" }}
+                  onClick={cyclePlayMode}
+                  aria-label={
+                    playMode === "one"
+                      ? t("music.playModeOne")
+                      : playMode === "shuffle"
+                        ? t("music.playModeShuffle")
+                        : t("music.playModeOrder")
+                  }
+                  title={
+                    playMode === "one"
+                      ? t("music.playModeOne")
+                      : playMode === "shuffle"
+                        ? t("music.playModeShuffle")
+                        : t("music.playModeOrder")
+                  }
+                  className="flex size-8 items-center justify-center rounded-full transition-colors hover:text-white active:scale-90"
+                  style={{ color: playMode !== "order" ? rgbCss(accent) : "rgba(255,255,255,0.65)" }}
                 >
-                  <MusicShuffleIcon size={15} />
+                  {playMode === "shuffle" ? (
+                    <MusicShuffleIcon size={15} />
+                  ) : (
+                    <MusicRepeatIcon size={15} one={playMode === "one"} />
+                  )}
                 </button>
                 <button
                   type="button"
@@ -507,15 +521,15 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
                 >
                   <MusicNextIcon size={20} />
                 </button>
-                <button
-                  type="button"
-                  onClick={cycleRepeat}
-                  aria-label="Repeat"
-                  className="flex size-8 items-center justify-center rounded-full transition-opacity hover:opacity-100"
-                  style={{ color: repeat !== RepeatMode.OFF ? rgbCss(accent) : "rgba(255,255,255,0.45)" }}
-                >
-                  <MusicRepeatIcon size={15} one={repeat === RepeatMode.ONE} />
-                </button>
+                <VolumePopoverButton
+                  volume={volume}
+                  muted={muted}
+                  onVolumeChange={setVolume}
+                  onToggleMute={toggleMute}
+                  tone="dark"
+                  iconSize={16}
+                  className="size-8 active:scale-90"
+                />
               </div>
 
               <div className="hidden flex-1 basis-0 justify-end text-xs text-white/55 tabular-nums sm:flex">
@@ -794,16 +808,33 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
               <span>{isBuffering ? t("music.buffering") : `-${formatTrackTime(remainingMs)}`}</span>
             </div>
 
-            {/* Large Clean Transport Controls matching MyGo Music */}
-            <div className="my-4 flex items-center justify-center gap-6">
+            {/* Large Clean Transport Controls — Unified Play Mode (left), Prev / Play / Next, Volume Popover (right) */}
+            <div className="mt-4 flex items-center justify-center gap-6">
               <button
                 type="button"
-                onClick={toggleShuffle}
-                aria-label={t("music.shuffleAll")}
-                className="flex size-9 items-center justify-center rounded-full transition-opacity hover:opacity-100 active:scale-90"
-                style={{ color: shuffle ? rgbCss(accent) : "rgba(255,255,255,0.45)" }}
+                onClick={cyclePlayMode}
+                aria-label={
+                  playMode === "one"
+                    ? t("music.playModeOne")
+                    : playMode === "shuffle"
+                      ? t("music.playModeShuffle")
+                      : t("music.playModeOrder")
+                }
+                title={
+                  playMode === "one"
+                    ? t("music.playModeOne")
+                    : playMode === "shuffle"
+                      ? t("music.playModeShuffle")
+                      : t("music.playModeOrder")
+                }
+                className="flex size-9 items-center justify-center rounded-full transition-colors hover:text-white active:scale-90"
+                style={{ color: playMode !== "order" ? rgbCss(accent) : "rgba(255,255,255,0.65)" }}
               >
-                <MusicShuffleIcon size={17} />
+                {playMode === "shuffle" ? (
+                  <MusicShuffleIcon size={17} />
+                ) : (
+                  <MusicRepeatIcon size={17} one={playMode === "one"} />
+                )}
               </button>
               <button
                 type="button"
@@ -829,25 +860,16 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
               >
                 <MusicNextIcon size={24} />
               </button>
-              <button
-                type="button"
-                onClick={cycleRepeat}
-                aria-label="Repeat"
-                className="flex size-9 items-center justify-center rounded-full transition-opacity hover:opacity-100 active:scale-90"
-                style={{ color: repeat !== RepeatMode.OFF ? rgbCss(accent) : "rgba(255,255,255,0.45)" }}
-              >
-                <MusicRepeatIcon size={17} one={repeat === RepeatMode.ONE} />
-              </button>
+              <VolumePopoverButton
+                volume={volume}
+                muted={muted}
+                onVolumeChange={setVolume}
+                onToggleMute={toggleMute}
+                tone="dark"
+                iconSize={18}
+                className="size-9 active:scale-90"
+              />
             </div>
-
-            {/* Slim Hover-Thickening Volume Slider with Wheel Support (mygo-music volumeSlider) */}
-            <SlimVolumeSlider
-              volume={volume}
-              muted={muted}
-              onVolumeChange={setVolume}
-              onToggleMute={toggleMute}
-              width={180}
-            />
           </div>
 
           {/* Right Column: Borderless floating content directly on the ambient backdrop */}

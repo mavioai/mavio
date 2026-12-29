@@ -3196,7 +3196,10 @@ export type MessageKey =
   | 'music.fogBackdrop'
   | 'music.buffering'
   | 'music.notPlaying'
-  | 'music.losslessBadge';
+  | 'music.losslessBadge'
+  | 'music.playModeOrder'
+  | 'music.playModeOne'
+  | 'music.playModeShuffle';
 
 /** The ICU MessageFormat strings of each locale. */
 export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: string } } = {
@@ -6385,7 +6388,10 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.fogBackdrop": "Ambient Fog",
     "music.buffering": "Buffering…",
     "music.notPlaying": "Not Playing",
-    "music.losslessBadge": "LOSSLESS"
+    "music.losslessBadge": "LOSSLESS",
+    "music.playModeOrder": "Sequential Loop",
+    "music.playModeOne": "Repeat One",
+    "music.playModeShuffle": "Shuffle"
   },
   "zh-Hans": {
     "nav.home": "首页",
@@ -9572,6 +9578,9 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.fogBackdrop": "流光雾境",
     "music.buffering": "正在缓冲…",
     "music.notPlaying": "未在播放",
-    "music.losslessBadge": "无损"
+    "music.losslessBadge": "无损",
+    "music.playModeOrder": "顺序播放",
+    "music.playModeOne": "单曲循环",
+    "music.playModeShuffle": "随机播放"
   }
 };

@@ -59,6 +59,7 @@ import { QueueDrawer } from "./queue-drawer.tsx";
 export type PlayerViewMode = "bar" | "pill" | "full";
 export type DrawerTab = "none" | "queue";
 export type NowPlayingPane = "lyrics" | "stage" | "queue" | "wall" | "comments" | "similar";
+export type MusicPlayMode = "order" | "one" | "shuffle";
 
 export interface OnlineTrackMeta {
   track: OnlineMusicTrack;
@@ -110,6 +111,7 @@ export interface MusicPlayerValue {
   playing: boolean;
   shuffle: boolean;
   repeat: RepeatMode;
+  playMode: MusicPlayMode;
   volume: number;
   muted: boolean;
   loudnessNorm: boolean;
@@ -141,6 +143,7 @@ export interface MusicPlayerValue {
   seek: (ms: number) => void;
   toggleShuffle: () => void;
   cycleRepeat: () => void;
+  cyclePlayMode: () => void;
   setVolume: (v: number) => void;
   toggleMute: () => void;
   setLoudnessNorm: (on: boolean) => void;
@@ -230,7 +233,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const [playing, setPlaying] = useState(false);
   const clockStore = useMemo(() => new MusicClockStore(), []);
   const [shuffle, setShuffle] = useState(false);
-  const [repeat, setRepeat] = useState<RepeatMode>(RepeatMode.OFF);
+  const [repeat, setRepeat] = useState<RepeatMode>(RepeatMode.ALL);
   const [volume, setVolumeState] = useState(0.9);
   const [muted, setMutedState] = useState(false);
   const [viewMode, setViewMode] = useState<PlayerViewMode>(() => prefs().music.miniPlayerStyle);
@@ -650,7 +653,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     (naturalEnd: boolean) => {
       const st = stateRef.current;
       if (!st.server || st.queue.length === 0) return;
-      if (st.repeat === RepeatMode.ONE) {
+      if (naturalEnd && st.repeat === RepeatMode.ONE) {
         engine.seek(0);
         clockStore.update({ positionMs: 0 });
         void engine.play();
@@ -674,8 +677,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       }
       const xfade = naturalEnd ? st.crossfadeSec : 0;
       if (nextIdx >= st.queue.length) {
-        if (st.repeat === RepeatMode.ALL) nextIdx = 0;
-        else if (activeStationRef.current) {
+        if (activeStationRef.current) {
           const station = activeStationRef.current;
           void servers
             .client(MusicDiscoverService, st.server)
@@ -708,6 +710,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
             })
             .catch(() => engine.pause());
           return;
+        } else if (st.repeat === RepeatMode.ALL || st.repeat === RepeatMode.ONE) {
+          nextIdx = 0;
         } else if (prefs().music.autoplayRadio && st.queue[st.index] && !isOnlineTrackId(st.queue[st.index]!.id)) {
           const seed = st.queue[st.index]!;
           void servers
@@ -749,7 +753,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       clockStore.update({ positionMs: 0 });
       return;
     }
-    const prevIdx = st.index > 0 ? st.index - 1 : st.repeat === RepeatMode.ALL ? st.queue.length - 1 : 0;
+    const prevIdx = st.index > 0 ? st.index - 1 : st.repeat !== RepeatMode.OFF ? st.queue.length - 1 : 0;
     jumpTo(prevIdx, 0);
   }, [clockStore, engine, jumpTo]);
 
@@ -980,6 +984,26 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       );
       return nextR;
     });
+  }, [clockStore, persistQueue]);
+
+  // Unified 3-state playback mode cycle: Sequential Loop -> Repeat One -> Shuffle -> Sequential Loop.
+  const playMode: MusicPlayMode = shuffle ? "shuffle" : repeat === RepeatMode.ONE ? "one" : "order";
+
+  const cyclePlayMode = useCallback(() => {
+    const st = stateRef.current;
+    const cur: MusicPlayMode = st.shuffle ? "shuffle" : st.repeat === RepeatMode.ONE ? "one" : "order";
+    const nextShuffle = cur === "one";
+    const nextRepeat = cur === "order" ? RepeatMode.ONE : RepeatMode.ALL;
+    setShuffle(nextShuffle);
+    setRepeat(nextRepeat);
+    persistQueue(
+      st.server,
+      st.queue,
+      st.index,
+      nextShuffle,
+      nextRepeat,
+      clockStore.getSnapshot().positionMs,
+    );
   }, [clockStore, persistQueue]);
 
   const setVolume = useCallback(
@@ -1304,6 +1328,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       playing,
       shuffle,
       repeat,
+      playMode,
       volume,
       muted,
       loudnessNorm,
@@ -1335,6 +1360,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       seek,
       toggleShuffle,
       cycleRepeat,
+      cyclePlayMode,
       setVolume,
       toggleMute,
       setLoudnessNorm,
@@ -1362,6 +1388,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       playing,
       shuffle,
       repeat,
+      playMode,
       volume,
       muted,
       loudnessNorm,
@@ -1393,6 +1420,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       seek,
       toggleShuffle,
       cycleRepeat,
+      cyclePlayMode,
       setVolume,
       toggleMute,
       setLoudnessNorm,

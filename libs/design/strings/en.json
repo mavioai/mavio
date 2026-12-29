@@ -3637,5 +3637,8 @@
   "music.fogBackdrop": { "message": "Ambient Fog", "description": "Toggle for living billowing cover-tinted fog backdrop." },
   "music.buffering": { "message": "Buffering…", "description": "Status shown in the player bar while loading audio." },
   "music.notPlaying": { "message": "Not Playing", "description": "Placeholder text when nothing is playing." },
-  "music.losslessBadge": { "message": "LOSSLESS", "description": "Badge shown in Now Playing when streaming lossless FLAC/WAV audio." }
+  "music.losslessBadge": { "message": "LOSSLESS", "description": "Badge shown in Now Playing when streaming lossless FLAC/WAV audio." },
+  "music.playModeOrder": { "message": "Sequential Loop", "description": "Playback mode that plays the queue in order and loops back to the start." },
+  "music.playModeOne": { "message": "Repeat One", "description": "Playback mode that repeats the current track." },
+  "music.playModeShuffle": { "message": "Shuffle", "description": "Playback mode that plays tracks in random order." }
 }

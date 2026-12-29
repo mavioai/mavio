@@ -3063,4 +3063,7 @@
     <string name="music_buffering">正在缓冲…</string>
     <string name="music_not_playing">未在播放</string>
     <string name="music_lossless_badge">无损</string>
+    <string name="music_play_mode_order">顺序播放</string>
+    <string name="music_play_mode_one">单曲循环</string>
+    <string name="music_play_mode_shuffle">随机播放</string>
 </resources>
